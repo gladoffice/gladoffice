@@ -148,3 +148,58 @@ test('Docs right click inside a text selection keeps it', async ({ page }) => {
   const items = await menuItems(root)
   expect(items, JSON.stringify(items)).toMatchObject({ cut: true, copy: true })
 })
+
+test('Docs a run picture resizes with its handles and takes the Image Format tab', async ({
+  page,
+}) => {
+  const root = await open(page, '07-images-floating.docx')
+  const square = root.locator('img.doc-inline-img--wrap-square-right')
+  const at = await centre(square)
+  await page.mouse.click(at.x, at.y)
+  const handles = root.locator('.doc-run-pic-frame:not([hidden]) .img-resize-handle')
+  await expect(handles).toHaveCount(8)
+  const tab = root.getByTestId('docs-picture-format')
+  await expect(tab.locator('[data-command="picture.ribbonRotateRight"]')).toBeEnabled()
+  await expect(tab.locator('[data-command="picture.align-center"]')).toBeDisabled()
+  const before = (await square.boundingBox())!
+  const corner = (await root.locator('.doc-run-pic-frame .img-resize-handle-sw').boundingBox())!
+  await page.mouse.move(corner.x + corner.width / 2, corner.y + corner.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(corner.x - 60, corner.y + 40, { steps: 5 })
+  await page.mouse.up()
+  await expect
+    .poll(async () => (await square.boundingBox())!.width)
+    .toBeGreaterThan(before.width + 20)
+  await expectSelected(square)
+  await tab.locator('[data-command="picture.ribbonRotateRight"]').click()
+  await expect(square).toHaveAttribute('style', /rotate\(90deg\)/)
+  // one undo step each: the rotation, then the resize
+  await page.keyboard.press('ControlOrMeta+z')
+  await expect(square).not.toHaveAttribute('style', /rotate/)
+  await page.keyboard.press('ControlOrMeta+z')
+  await expect
+    .poll(async () => Math.round((await square.boundingBox())!.width))
+    .toBe(Math.round(before.width))
+})
+
+test('a top-and-bottom picture at the start of a paragraph sits where Word puts it', async ({
+  page,
+}) => {
+  const root = await open(page, '07-images-floating.docx')
+  const chart = root.locator('img.doc-inline-img--wrap-topBottom')
+  await chart.scrollIntoViewIfNeeded()
+  // Word's PDF (Word LTSC): the chart's top is 20.8 pt below the top of the heading's glyphs
+  const gap = await chart.evaluate((el) => {
+    const heading = [...document.querySelectorAll('.tiptap p')].find((p) =>
+      p.textContent?.startsWith('Top and bottom wrap'),
+    )!
+    const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT)
+    const range = document.createRange()
+    range.setStart(walker.nextNode()!, 0)
+    range.setEnd(range.startContainer, 1)
+    const ptPerPx = 595.3 / document.querySelector('.page-wrap')!.getBoundingClientRect().width
+    return (el.getBoundingClientRect().top - range.getBoundingClientRect().top) * ptPerPx
+  })
+  expect(gap).toBeGreaterThan(18.8)
+  expect(gap).toBeLessThan(22.8)
+})

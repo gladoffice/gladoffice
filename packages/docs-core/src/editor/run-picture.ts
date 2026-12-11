@@ -1,0 +1,171 @@
+// SPDX-License-Identifier: Apache-2.0
+// A picture in a paragraph's runs (docInlineImage: in a line of text, or anchored there) takes
+// the block picture's commands (docs-picture-tab-ui.md). Its drawing XML stays the only truth:
+// an edit rewrites the edited attributes in it at once and reads the display fields back, so
+// saving writes the drawing as it stands and every other byte survives.
+import type { Node as PmNode } from '@tiptap/pm/model'
+import { NodeSelection, type EditorState, type Transaction } from '@tiptap/pm/state'
+import {
+  applyImageWrap,
+  drawingRunImage,
+  patchImageParagraphXml,
+  type ImageWrap,
+} from '@gladoffice/docx-engine'
+
+type Attrs = Record<string, unknown>
+
+const DISPLAY_FIELDS = {
+  widthPx: null,
+  heightPx: null,
+  wrap: null,
+  offsetXEmu: null,
+  offsetYEmu: null,
+  relV: null,
+  relH: null,
+  wrapDistTopEmu: null,
+  wrapDistBottomEmu: null,
+  wrapDistLeftEmu: null,
+  wrapDistRightEmu: null,
+  border: null,
+  lineCenterV: false,
+  rotDeg: null,
+  flipH: false,
+  flipV: false,
+}
+
+const RELATIVE_HEIGHT_BASE = 251658240
+
+/** a DrawingML picture run; VML pictures, shapes with a picture fill and rules stay display-only */
+export function isEditableRunPicture(node: PmNode): boolean {
+  const { xml, dataUrl, rule } = node.attrs
+  const drawing = String(xml ?? '')
+  return (
+    node.type.name === 'docInlineImage' &&
+    !rule &&
+    !!dataUrl &&
+    /^<w:drawing[\s>]/.test(drawing) &&
+    /<pic:pic[\s>]/.test(drawing)
+  )
+}
+
+/** a run picture in the block picture's attribute names, which the picture commands read */
+export function runPictureView(attrs: Attrs): Attrs {
+  return {
+    blockType: 'image',
+    // an opened picture: a replacement is new bytes for its drawing (replacedPictureAttrs)
+    docxIndex: 0,
+    imageDataUrl: attrs.dataUrl,
+    imageWidthPx: attrs.widthPx,
+    imageHeightPx: attrs.heightPx,
+    imageWrap: attrs.wrap ?? null,
+    imageAlign: null,
+    imageRotDeg: attrs.rotDeg ?? null,
+    imageFlipH: !!attrs.flipH,
+    imageFlipV: !!attrs.flipV,
+    imageOffsetXEmu: attrs.offsetXEmu ?? null,
+    imageOffsetYEmu: attrs.offsetYEmu ?? null,
+    imagePosH: null,
+    imagePosV: null,
+  }
+}
+
+const changed = (changes: Attrs, view: Attrs, key: string) =>
+  key in changes && !Object.is(changes[key] ?? null, view[key] ?? null)
+
+/** the run picture's attrs after block-picture `changes`, its drawing rewritten to match */
+export function runPictureAttrs(attrs: Attrs, changes: Attrs): Attrs {
+  const view = runPictureView(attrs)
+  let xml = String(attrs.xml)
+  const width = Number(changes.imageWidthPx ?? view.imageWidthPx)
+  const height = Number(changes.imageHeightPx ?? view.imageHeightPx)
+  const patch: Parameters<typeof patchImageParagraphXml>[1] = {}
+  if (changed(changes, view, 'imageWidthPx') || changed(changes, view, 'imageHeightPx')) {
+    patch.widthPx = width
+    patch.heightPx = height
+  }
+  if (changed(changes, view, 'imageRotDeg')) patch.rotDeg = Number(changes.imageRotDeg) || 0
+  if (changed(changes, view, 'imageFlipH')) patch.flipH = !!changes.imageFlipH
+  if (changed(changes, view, 'imageFlipV')) patch.flipV = !!changes.imageFlipV
+  if (changed(changes, view, 'imageOffsetXEmu') && changes.imageOffsetXEmu != null)
+    patch.posOffsetX = Number(changes.imageOffsetXEmu)
+  if (changed(changes, view, 'imageOffsetYEmu') && changes.imageOffsetYEmu != null)
+    patch.posOffsetY = Number(changes.imageOffsetYEmu)
+  if (Object.keys(patch).length) xml = patchImageParagraphXml(xml, patch)
+  const posH = changes.imagePosH as 'left' | 'center' | 'right' | null | undefined
+  const posV = changes.imagePosV as 'top' | 'center' | 'bottom' | null | undefined
+  if (changed(changes, view, 'imageWrap') || (posH && posV))
+    xml = rewrap(xml, (changes.imageWrap ?? view.imageWrap) as ImageWrap | null, posH, posV)
+  const next: Attrs = { ...attrs, xml }
+  if ('imageDataUrl' in changes && changes.imageDataUrl !== attrs.dataUrl) {
+    next.dataUrl = changes.imageDataUrl
+    const bytes = changes.imageReplace as { base64: string; mime: string } | undefined
+    next.replace = bytes ? { base64: bytes.base64, mime: bytes.mime } : null
+  }
+  return { ...next, ...DISPLAY_FIELDS, ...drawingRunImage(xml, String(next.dataUrl)), xml }
+}
+
+/** a new wrap: a floating picture keeps its anchor's own position, distances and stacking
+ *  unless a margin position is asked for; only the wrap element and behindDoc change */
+function rewrap(
+  xml: string,
+  wrap: ImageWrap | null,
+  posH?: 'left' | 'center' | 'right' | null,
+  posV?: 'top' | 'center' | 'bottom' | null,
+): string {
+  const anchor = /<wp:anchor\b[^>]*>/.exec(xml)?.[0]
+  const rank = Number(/relativeHeight="(\d+)"/.exec(anchor ?? '')?.[1] ?? RELATIVE_HEIGHT_BASE)
+  const margin = posH && posV ? { h: posH, v: posV } : undefined
+  let out = applyImageWrap(xml, wrap, undefined, margin, rank - RELATIVE_HEIGHT_BASE)
+  if (!anchor || !wrap) return out
+  out = out.replace(
+    /<wp:anchor\b[^>]*>/,
+    anchor.replace(/behindDoc="[^"]*"/, `behindDoc="${wrap === 'behind' ? 1 : 0}"`),
+  )
+  if (margin) return out
+  for (const tag of ['wp:simplePos', 'wp:positionH', 'wp:positionV']) {
+    const re = new RegExp(`<${tag}\\b[^>]*/>|<${tag}\\b[\\s\\S]*?</${tag}>`)
+    const kept = re.exec(xml)?.[0]
+    if (kept) out = out.replace(re, kept)
+  }
+  return out
+}
+
+/** the editable run pictures inside a top-level block at `blockPos`, in document order */
+export function runPicturesIn(block: PmNode, blockPos: number): { pos: number; node: PmNode }[] {
+  const out: { pos: number; node: PmNode }[] = []
+  block.descendants((node, offset) => {
+    if (isEditableRunPicture(node)) out.push({ pos: blockPos + 1 + offset, node })
+  })
+  return out
+}
+
+/** the selected picture, block or run, with its attributes in the block picture's names */
+export function selectedPicture(
+  state: EditorState,
+): { pos: number; node: PmNode; attrs: Attrs } | null {
+  const { selection } = state
+  if (!(selection instanceof NodeSelection)) return null
+  const { node, from: pos } = selection
+  if (node.type.name === 'docProtected' && node.attrs.blockType === 'image')
+    return { pos, node, attrs: node.attrs }
+  return isEditableRunPicture(node) ? { pos, node, attrs: runPictureView(node.attrs) } : null
+}
+
+/** write block-picture `changes` to the picture at `pos`: a run picture through its drawing */
+export function setPictureAttrs(
+  tr: Transaction,
+  pos: number,
+  node: PmNode,
+  changes: Attrs,
+): Transaction {
+  const selected = tr.selection instanceof NodeSelection && tr.selection.from === pos
+  tr.setNodeMarkup(
+    pos,
+    undefined,
+    node.type.name === 'docInlineImage'
+      ? runPictureAttrs(node.attrs, changes)
+      : { ...node.attrs, ...changes },
+  )
+  // a leaf is replaced whole, which would drop the picture's selection
+  return selected ? tr.setSelection(NodeSelection.create(tr.doc, pos)) : tr
+}

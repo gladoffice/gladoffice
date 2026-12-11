@@ -11,6 +11,7 @@ export {
 export { decodeEntities } from './parse-xml-text'
 export { sdtCheckboxGlyphs, sdtCheckboxIsChecked } from './checkbox-control'
 export {
+  drawingRunImage,
   parseDocx,
   reconcileGridColumns,
   styleRunFormat,

@@ -236,6 +236,13 @@ so that separator is not displayed before a floated picture.)
 
 - `a picture floated at the start of a paragraph wraps the first line beside it`
 
+A top-and-bottom picture at the start of a paragraph starts at the paragraph top plus its
+top wrap distance, as in Word: in `07-images-floating.docx` Word draws the chart 20.8 pt
+below the top of the heading line above it (the caret separator is not displayed there
+either; it had made a blank line and put the chart 40.5 pt down).
+
+- `a top-and-bottom picture at the start of a paragraph sits where Word puts it`
+
 Embedded charts use the Docs core SVG renderer in the editor and CLI. Pie data
 labels with `c:dLblPos="outEnd"` stay outside every slice, regardless of whether
 the text would fit inside. Non-negative clustered columns use automatic value-axis

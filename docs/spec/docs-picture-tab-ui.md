@@ -40,16 +40,30 @@ picture selects it after reopening as before.
 
 A picture inside a line of text and a floating picture anchored in a paragraph with text
 (a run picture; `07-images-floating.docx`) shows the same blue selection frame when a click
-selects it. Run pictures are display-only: they have no resize handles, no Image Format
-tab and no picture-editing menu items, since their drawing is saved as read. A press on a
-behind-text picture where no glyph is hit selects the picture, as in Word. A right click on
-a picture that is not selected first selects it (block, run and behind-text pictures), so
-the context menu opens with its items active; a right click inside a text selection keeps
-the text selection.
+selects it. A press on a behind-text picture where no glyph is hit selects the picture, as
+in Word. A right click on a picture that is not selected first selects it (block, run and
+behind-text pictures), so the context menu opens with its items active; a right click
+inside a text selection keeps the text selection.
+
+A selected DrawingML run picture is edited like a block picture (owner decision,
+2026-12-11): eight resize handles, the Image Format tab (size, rotate, flip, wrap, crop,
+replace, Remove Background, Edit Picture), the Layout tab's wrap and position grid, and
+the picture tools of the in-app agent, the CLI and MCP (`setImageProperties` matches it with
+`nodeType: "image"`; `crop_picture` and `replace_picture` take `pictureIndex`, the picture's
+place among the run pictures of the block). Every edit is written at once into the run's
+own drawing XML (`run-picture.ts`), so saving still writes that XML as it stands: only the
+edited attributes change (`wp:extent`/`a:ext`, `a:xfrm` rot and flips, the wrap element and
+`wp:position*`, and a replaced picture's `r:embed`), every other byte of the drawing is
+kept. Alignment buttons, which set a block picture's paragraph alignment, and the stacking
+order stay for block pictures. A VML run picture stays display-only.
 
 - `Docs run pictures show a selection frame and a behind-text picture selects where no text is hit`
 - `Docs right click on an unselected picture selects it and opens an active menu`
 - `Docs right click inside a text selection keeps it`
+- `Docs a run picture resizes with its handles and takes the Image Format tab`
+- `a run picture edit changes only the edited attributes of its drawing XML`
+- `run pictures of the Word fixtures and the office corpus save unchanged until edited`
+- `setImageProperties, crop_picture and replace_picture reach run pictures`
 
 The tab uses shared wrap choices, the existing Svelte dropdown and LengthInput,
 current theme tokens and original ribbon glyphs. All labels use existing translation

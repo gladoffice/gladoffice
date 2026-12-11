@@ -327,8 +327,10 @@ export function inlineToRuns(content: PmNode[]): Run[] {
       const data = xml || lazy ? null : /^data:(image\/(?:png|jpeg|gif));base64,(.+)$/.exec(dataUrl)
       const widthPx = Number(node.attrs?.widthPx)
       const heightPx = Number(node.attrs?.heightPx)
-      const newImage: NewImage | undefined =
-        !xml && widthPx > 0 && heightPx > 0
+      const replace = node.attrs?.replace as { base64: string; mime: NewImage['mime'] } | null
+      const newImage: NewImage | undefined = replace
+        ? { ...replace, widthPx, heightPx }
+        : !xml && widthPx > 0 && heightPx > 0
           ? lazy
             ? { sourcePart: lazy.partPath, base64: '', mime: 'image/png', widthPx, heightPx }
             : data

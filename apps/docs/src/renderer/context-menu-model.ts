@@ -40,6 +40,7 @@ import {
   type TableSelectKind,
 } from '@gladoffice/docs-core/editor/table-ops'
 import { linkRangeAt, linkTarget, removeLink } from '@gladoffice/docs-core/editor/link-actions'
+import { isEditableRunPicture } from '@gladoffice/docs-core/editor/run-picture'
 import { fieldRangeAt, toggleFieldCodes } from '@gladoffice/docs-core/editor/field-codes'
 import { TRANSLATE_LANGS, appLangKey } from '@gladoffice/docs-core/ai/translate-langs'
 import { WRAP_OPTIONS } from './wrap-options'
@@ -102,11 +103,15 @@ function selectedSvgPicture(editor: Editor): boolean {
     !!selection.node.attrs.imageSvg
   )
 }
-// a picture in a line of text keeps its drawing as read, so the picture editors cannot
+// a VML picture in a line of text keeps its drawing as read, so the picture editors cannot
 // change it (docs-picture-tab-ui.md)
 function selectedRunPicture(editor: Editor): boolean {
   const { selection } = editor.state
-  return selection instanceof NodeSelection && selection.node.type.name === 'docInlineImage'
+  return (
+    selection instanceof NodeSelection &&
+    selection.node.type.name === 'docInlineImage' &&
+    !isEditableRunPicture(selection.node)
+  )
 }
 export function contextMenuItems(
   props: EditorContextMenuProps,

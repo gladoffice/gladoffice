@@ -35,6 +35,7 @@
 
 ### Added
 
+- Docs pictures in a line of text and floating pictures anchored in a text paragraph take the picture ops: `setImageProperties` with `nodeType: "image"` reaches them, `cropPicture` and `replacePicture` take `pictureIndex` (from 0) for a picture in the text block at `blockIndex`, and `docs read` gives such a block's `pictures` count. Only the edited attributes of the picture's drawing change (docs/spec/docs-picture-tab-ui.md).
 - Image `autoTone`, `autoColor` and `autoEnhance` (`image apply`, MCP `image_apply`): the Auto Tone, Auto Color and Auto Enhance adjustments; `autoEnhance` with `analyse` reports the findings and planned values without changing the picture (docs/spec/image-editor.md, Auto adjustments).
 - Image `editShape` takes `strokeAlign` (`inside`, `center` or `outside`): where a closed shape's stroke lies against its edge.
 - Image `editShape` takes `strokeCap` (`butt`, `round`, `square`), `strokeJoin` (`miter`, `round`, `bevel`) and `strokeDash` (dash and gap lengths in stroke widths; `[]` is solid).

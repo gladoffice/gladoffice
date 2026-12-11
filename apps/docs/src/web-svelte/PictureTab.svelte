@@ -35,6 +35,10 @@
   // a 3D picture's poster is drawn again from its model: picture edits would not last
   const model3d = $derived(props.formatState.imageModel3d)
   const pictureDisabled = $derived(disabled || model3d)
+  const alignDisabled = $derived.by(() => {
+    void ribbonState.revision
+    return disabled || !actions.canAlign()
+  })
   function model3dCommand(command: Model3dCommand) {
     if (actions.canEdit()) props.onModel3d?.(command)
   }
@@ -207,7 +211,7 @@
           class="table-tool-button"
           class:active={(props.formatState.imageAlign ?? 'left') === value}
           aria-pressed={(props.formatState.imageAlign ?? 'left') === value}
-          {disabled}
+          disabled={alignDisabled}
           data-tip={t(label)}
           aria-label={t(label)}
           data-command={`picture.align-${value}`}

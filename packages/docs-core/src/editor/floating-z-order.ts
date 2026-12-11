@@ -3,6 +3,7 @@
 import type { Editor } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import type { ImageWrap, TextboxDisplay } from '@gladoffice/docx-engine'
+import { selectedPicture, setPictureAttrs } from './run-picture'
 
 const EMU_PER_PX = 9525
 
@@ -117,6 +118,14 @@ export function setFloatingWrap(editor: Editor, wrap: string | null): void {
     const mode = normalizedShapeWrap(wrap)
     if (mode === undefined) return
     writeFirstBox(editor, withWrapFields(boxes[0], mode), { imageWrap: mode })
+    return
+  }
+  const picture = selectedPicture(editor.state)
+  if (picture?.node.type.name === 'docInlineImage') {
+    editor.view.dispatch(
+      setPictureAttrs(editor.state.tr, picture.pos, picture.node, { imageWrap: wrap }),
+    )
+    editor.view.focus()
     return
   }
   // an inline image drops its floating-position attrs (the existing image behaviour)

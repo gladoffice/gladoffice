@@ -251,9 +251,12 @@ export function tableTextsPatchFromModel(
       if (cell.nestedTables?.length && originalCell.nestedTables?.length) {
         // the cell's own paragraphs beside its nested tables have no patch of their own
         const own = cell.paras.join('\n')
+        const ownRuns = (paras?: TableParagraph[]) =>
+          JSON.stringify(paras?.map((p) => normalizedRuns(p.runs)))
         if (
-          own !== originalCell.paras.join('\n') &&
-          own !== parsedCellParaTexts(originalCell).join('\n')
+          (own !== originalCell.paras.join('\n') &&
+            own !== parsedCellParaTexts(originalCell).join('\n')) ||
+          (runsChanged && ownRuns(cell.richParas) !== ownRuns(originalCell.richParas))
         )
           regenerate = true
         const nested = cell.nestedTables.map((nt, i) => {

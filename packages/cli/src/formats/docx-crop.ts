@@ -20,12 +20,12 @@ export async function cropPicture(
   opts: ApplyOptions,
 ): Promise<{ output?: string; error?: string }> {
   const { pictureTools, imageActions } = doc.mods
-  const target = pictureTools.pictureBlock(doc.editor.state.doc, op.blockIndex)
+  const target = pictureTools.pictureBlock(doc.editor.state.doc, op.blockIndex, op.pictureIndex)
   if ('error' in target) return { error: target.error }
   const resolved = pictureTools.resolveCrop(op)
   if ('error' in resolved) return { error: resolved.error }
   const source = /^data:image\/(png|jpeg|gif);base64,(.*)$/s.exec(
-    String(target.node.attrs.imageDataUrl ?? ''),
+    String(target.attrs.imageDataUrl ?? ''),
   )
   if (!source) return { error: `the image of block ${op.blockIndex} cannot be cropped here` }
   const [, type, base64] = source as unknown as [string, 'png' | 'jpeg' | 'gif', string]
@@ -72,11 +72,9 @@ export async function cropPicture(
     base64: Buffer.from(out).toString('base64'),
     mime: browser ? ('image/jpeg' as const) : ('image/png' as const),
   }
-  const attrs = {
-    ...target.node.attrs,
-    ...imageActions.replacedPictureAttrs(target.node.attrs, image, size),
-  }
-  doc.editor.view.dispatch(doc.editor.state.tr.setNodeMarkup(target.pos, undefined, attrs))
+  const attrs = imageActions.replacedPictureAttrs(target.attrs, image, size)
+  const { tr } = doc.editor.state
+  doc.editor.view.dispatch(pictureTools.setPictureAttrs(tr, target.pos, target.node, attrs))
   doc.mods.tools.markDocSeen(doc.editor)
   return {
     output: `Cropped the picture in block ${op.blockIndex} (now ${attrs.imageWidthPx}x${attrs.imageHeightPx}px).`,

@@ -5878,9 +5878,12 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
 }
 
 /* ProseMirror's leading caret separator makes Chromium ignore shape-outside
-   on its first line. Hide the separator so the picture wraps that line. */
+   on its first line. Hide the separator so the picture wraps that line. Before a
+   top-and-bottom picture it would be a blank line above it (Word starts the picture at
+   the paragraph top). */
 .doc-page
   .ProseMirror-separator:first-child:has(
+    + .doc-inline-img--wrap-topBottom,
     + .doc-inline-img--wrap-square-left,
     + .doc-inline-img--wrap-tight-left,
     + .doc-inline-img--wrap-through-left,
@@ -6566,6 +6569,18 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
 .ProseMirror-focused img.doc-inline-img.ProseMirror-selectednode,
 .ProseMirror-focused .doc-inline-img-anchor.ProseMirror-selectednode > img.doc-inline-img {
   outline: 2px solid var(--word-blue);
+}
+
+/* a selected run picture's handles, laid over the page (run-picture-handles.ts) */
+.doc-run-pic-frame {
+  position: absolute;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.doc-run-pic-frame > .img-resize-handle {
+  display: block;
+  pointer-events: auto;
 }
 
 .img-resize-handle {

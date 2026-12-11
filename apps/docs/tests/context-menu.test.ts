@@ -328,7 +328,7 @@ describe('EditorContextMenu picture items', () => {
     unmount()
   })
 
-  it('offers no picture editors for a selected picture in a line of text', () => {
+  it('offers no picture editors for a run picture without a DrawingML drawing', () => {
     const src = 'data:image/png;base64,AAAA'
     const editor = new Editor({
       element: document.createElement('div'),

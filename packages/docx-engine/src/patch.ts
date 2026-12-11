@@ -945,6 +945,11 @@ export async function saveDocx(
   const embedInlinePictures = (runs: Run[], relFor = embedImageMedia): Run[] =>
     runs.map((run) => {
       if (!run.image?.newImage) return run
+      // a replaced run picture keeps its drawing; only the blip points at the new bytes
+      if (run.image.xml) {
+        const xml = retargetImageBlip(run.image.xml, relFor(run.image.newImage))
+        return { ...run, image: { ...run.image, xml, newImage: undefined } }
+      }
       const paragraph = embedImage(run.image.newImage, relFor)
       const xml = paragraph.slice(paragraph.indexOf('<w:drawing>'), paragraph.lastIndexOf('</w:r>'))
       return { ...run, image: { ...run.image, xml, newImage: undefined } }

@@ -14,6 +14,7 @@
     insertTextWrappingBreak,
   } from '@gladoffice/docs-core/editor/page-break'
   import { setFloatingWrap, shapeWrapOf } from '@gladoffice/docs-core/editor/floating-z-order'
+  import { selectedPicture, setPictureAttrs } from '@gladoffice/docs-core/editor/run-picture'
   import {
     MARGIN_PRESETS,
     PAPER_SIZES,
@@ -136,7 +137,7 @@
   })
   const protectedAttrs = $derived.by(() => {
     void ribbon.revision
-    return editor.getAttributes('docProtected')
+    return selectedPicture(editor.state)?.attrs ?? editor.getAttributes('docProtected')
   })
   const isImage = $derived(protectedAttrs.blockType === 'image' && !!protectedAttrs.imageDataUrl)
   const boxes = $derived(protectedAttrs.textboxes as TextboxDisplay[] | null)
@@ -221,21 +222,19 @@
   }
   function position(h: 'left' | 'center' | 'right', v: 'top' | 'center' | 'bottom') {
     if (!canPosition) return
-    apply(
-      () =>
-        editor
-          .chain()
-          .focus()
-          .updateAttributes('docProtected', {
-            imageWrap: h === 'right' ? 'square-right' : 'square-left',
-            imagePosH: h,
-            imagePosV: v,
-            imageOffsetXEmu: null,
-            imageOffsetYEmu: null,
-          })
-          .run(),
-      true,
-    )
+    const picture = selectedPicture(editor.state)
+    if (!picture) return
+    const changes = {
+      imageWrap: h === 'right' ? 'square-right' : 'square-left',
+      imagePosH: h,
+      imagePosV: v,
+      imageOffsetXEmu: null,
+      imageOffsetYEmu: null,
+    }
+    apply(() => {
+      editor.view.dispatch(setPictureAttrs(editor.state.tr, picture.pos, picture.node, changes))
+      editor.view.focus()
+    }, true)
   }
   function captureField() {
     fieldTarget = ribbon.capture()

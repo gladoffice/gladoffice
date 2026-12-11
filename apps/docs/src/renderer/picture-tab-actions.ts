@@ -4,6 +4,7 @@ import type { Editor } from '@tiptap/core'
 import type { RibbonFormatState } from './components/ribbon-format-state'
 import { getActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
 import { imageSizeOf } from '@gladoffice/docs-core/editor/image-actions'
+import { selectedPicture } from '@gladoffice/docs-core/editor/run-picture'
 import { capturePictureTarget } from '../web-svelte/picture-edit-target'
 import { twipsToPx } from './units'
 import { WRAP_OPTIONS } from './wrap-options'
@@ -71,7 +72,7 @@ export function createPictureTabActions(context: () => PictureTabProps) {
     })
   }
   function attributes(target: PictureTarget) {
-    return target.canApply() ? target.editor.getAttributes('docProtected') : null
+    return target.canApply() ? (selectedPicture(target.editor.state)?.attrs ?? null) : null
   }
   return {
     capture,
@@ -96,7 +97,12 @@ export function createPictureTabActions(context: () => PictureTabProps) {
       const key = axis === 'h' ? 'imageFlipH' : 'imageFlipV'
       return target.update({ [key]: !attrs[key] })
     },
+    // alignment is a block picture's paragraph alignment (docs-picture-tab-ui.md)
+    canAlign() {
+      return selectedPicture(context().mainEditor.state)?.node.type.name === 'docProtected'
+    },
     align(value: 'left' | 'center' | 'right') {
+      if (!this.canAlign()) return false
       return capture().update({ imageAlign: value === 'left' ? null : value })
     },
     wrap(value: string, target = capture()) {
