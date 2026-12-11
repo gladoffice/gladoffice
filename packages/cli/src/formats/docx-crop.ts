@@ -11,9 +11,6 @@ import { imageSize } from './image-size'
 // the whole picture is decoded (docs-shared-agent.md, cropPicture): 256 MB of pixels at most
 const MAX_CROP_PIXELS = 64_000_000
 
-// pngjs reads and writes a PNG's gAMA as `gamma`, which its typings leave out
-type Gamma<T> = T & { gamma?: number }
-
 export async function cropPicture(
   doc: OpenDocument,
   op: Record<string, unknown>,
@@ -46,9 +43,7 @@ export async function cropPicture(
     const { sx, sy, sw, sh } = imageActions.cropBox(resolved.crop, pixels.width, pixels.height)
     // the canvas's size: a box rounded past the edge keeps its transparent column or row
     const [width, height] = [sw, sh]
-    const kept: Gamma<PNG> = new PNG({ width, height })
-    // pngjs hands the samples back as stored, not gamma-corrected as a canvas draws them
-    if (pixels.gamma) kept.gamma = pixels.gamma
+    const kept = new PNG({ width, height })
     const inside = Math.min(sw, pixels.width - sx) * 4
     for (let y = 0; y < Math.min(sh, pixels.height - sy); y++) {
       const from = ((sy + y) * pixels.width + sx) * 4
@@ -56,13 +51,22 @@ export async function cropPicture(
     }
     size = { width, height }
     // JPEG stays JPEG at the canvas's 0.92, the others become PNG (cropImageDataUrl)
-    out = browser
-      ? await browser.encode(
-          { width, height, data: new Uint8ClampedArray(kept.data) },
-          'image/jpeg',
-          92,
-        )
-      : new Uint8Array(PNG.sync.write(kept))
+    if (browser)
+      out = await browser.encode(
+        { width, height, data: new Uint8ClampedArray(kept.data) },
+        'image/jpeg',
+        92,
+      )
+    else {
+      out = new Uint8Array(PNG.sync.write(kept))
+      // pngjs hands the samples back as stored, not colour-managed as a canvas draws them, so
+      // they keep the source's colour space (a Display P3 screenshot's iCCP)
+      if (type === 'png') {
+        const { withPngChunks, PNG_COLOUR_CHUNKS } =
+          await import('@gladoffice/image-editor/formats/png-info')
+        out = withPngChunks(out, bytes, PNG_COLOUR_CHUNKS)
+      }
+    }
   } catch (err) {
     return { error: `the picture could not be cropped (${(err as Error).message})` }
   } finally {
@@ -87,12 +91,12 @@ async function decode(
   type: 'png' | 'jpeg' | 'gif',
   bytes: Uint8Array,
   browser: { decode(bytes: Uint8Array, what: string): Promise<Pixels> } | undefined,
-): Promise<Gamma<Pixels>> {
+): Promise<Pixels> {
   if (browser) return browser.decode(bytes, 'the JPEG picture')
   if (type === 'png') {
-    const png: Gamma<PNG> = PNG.sync.read(Buffer.from(bytes))
+    const png = PNG.sync.read(Buffer.from(bytes))
     const data = new Uint8ClampedArray(png.data.buffer, png.data.byteOffset, png.data.length)
-    return { width: png.width, height: png.height, data, gamma: png.gamma }
+    return { width: png.width, height: png.height, data }
   }
   // the canvas draws an animation's first frame
   const first = (await import('@gladoffice/image-editor/formats/gif-frames')).firstGifFrame(bytes)

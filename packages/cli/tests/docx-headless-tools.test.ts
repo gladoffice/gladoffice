@@ -5,6 +5,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { strFromU8, unzipSync } from 'fflate'
 import { PNG } from 'pngjs'
+import { concat, pngChunk } from '@gladoffice/platform/png'
 import { describe, expect, it } from 'vitest'
 import { findBrowser } from '../src/formats/diagrams'
 import { pictureBrowser } from '../src/formats/image-browser'
@@ -143,22 +144,34 @@ describe('docs apply runs the assistant tools headless', () => {
   )
 
   it(
-    "cropPicture keeps a PNG's gamma",
+    "cropPicture keeps a PNG's colour space: gAMA, cHRM, sRGB and iCCP",
     async () => {
       const dir = tempDir()
       const docx = await docxFrom(dir, 'Intro.\n')
-      // pngjs reads and writes gAMA as `gamma`, which its typings leave out
-      const png: PNG & { gamma?: number } = new PNG({ width: 4, height: 2 })
+      const png = new PNG({ width: 4, height: 2 })
       png.data.fill(128)
-      png.gamma = 1
-      const url = `data:image/png;base64,${PNG.sync.write(png).toString('base64')}`
+      const plain = new Uint8Array(PNG.sync.write(png))
+      // a Display P3 screenshot's chunks (macOS writes iCCP; others write sRGB or cHRM and gAMA)
+      const colour = [
+        pngChunk('gAMA', [0, 0, 0xb1, 0x8f]),
+        pngChunk('cHRM', new Uint8Array(32).fill(7)),
+        pngChunk('sRGB', [0]),
+        pngChunk('iCCP', [...Buffer.from('Display P3'), 0, 0, 0x78, 0x9c, 3, 0, 0, 0, 0, 1]),
+      ]
+      // right after IHDR (signature 8 bytes, IHDR 25), where PNG wants them
+      const source = concat([plain.subarray(0, 33), ...colour, plain.subarray(33)])
+      const url = `data:image/png;base64,${Buffer.from(source).toString('base64')}`
       expect((await apply(dir, docx, [{ op: 'insertPicture', url, width: '200px' }])).code).toBe(0)
       const r = await apply(dir, docx, [{ op: 'cropPicture', blockIndex: 1, right: 0.5 }])
       expect(r.code, r.stdout).toBe(0)
       const files = unzipSync(new Uint8Array(readFileSync(docx)))
       const media = Object.keys(files).filter((name) => /^word\/media\/./.test(name))
-      const kept: PNG & { gamma?: number } = PNG.sync.read(Buffer.from(files[media[0]!]!))
-      expect([kept.width, kept.gamma]).toEqual([2, 1])
+      const kept = Buffer.from(files[media[0]!]!)
+      expect(PNG.sync.read(kept).width).toBe(2)
+      for (const chunk of colour)
+        expect(kept.indexOf(chunk), Buffer.from(chunk.subarray(4, 8)).toString()).toBeGreaterThan(0)
+      // one gAMA: the source's, not an encoder's own as well
+      expect(kept.toString('latin1').split('gAMA').length).toBe(2)
     },
     T,
   )

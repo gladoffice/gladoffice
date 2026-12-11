@@ -91,6 +91,31 @@ function whole(b: Uint8Array, c: Chunk): boolean {
   return crc32(b.subarray(c.start + 4, c.end - 4)) === crc
 }
 
+/** the chunks that say how a PNG's samples map to colour */
+export const PNG_COLOUR_CHUNKS: ReadonlySet<string> = new Set(['gAMA', 'cHRM', 'sRGB', 'iCCP'])
+
+/**
+ * `png`, a new encode of `source`'s samples, with `source`'s whole chunks of `types` byte for
+ * byte right after IHDR (where PNG wants them, before PLTE and IDAT), in place of its own.
+ */
+export function withPngChunks(
+  png: Uint8Array,
+  source: Uint8Array,
+  types: ReadonlySet<string>,
+): Uint8Array {
+  const carried = chunksOf(source).filter((c) => types.has(c.type) && whole(source, c))
+  const chunks = chunksOf(png)
+  const head = chunks[0]?.end ?? 8
+  return concat([
+    png.subarray(0, head),
+    ...carried.map((c) => source.subarray(c.start, c.end)),
+    ...chunks
+      .slice(1)
+      .filter((c) => !types.has(c.type))
+      .map((c) => png.subarray(c.start, c.end)),
+  ])
+}
+
 /**
  * A damaged text chunk or chunk structure of the opened PNG: a save that encodes the pixels
  * again refuses rather than drop or break what it cannot account for.
