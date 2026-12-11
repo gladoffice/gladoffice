@@ -57,6 +57,9 @@ export default {
   allClassicalScores: 'All classical scores (MusicXML, .zip)',
   loopBadge: 'قابل للتكرار',
   loopTitle: 'يتكرر بسلاسة',
+  aiTranscribedBadge: 'AI transcription',
+  aiTranscribedTitle:
+    'AI transcription — two independent readings agree; public-domain print: {print}',
   noResults: 'لا توجد موسيقى مطابقة. جرّب كلمات أو عوامل تصفية أقل.',
   loading: 'جارٍ تحميل مكتبة الموسيقى…',
   loadFailed: 'تعذر تحميل مكتبة الموسيقى: {error}',
