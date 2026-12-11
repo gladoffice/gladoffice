@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // A map's own record (types.ts re-exports it): a group whose parts are rebuilt from it
 // (docs/spec/map-element.md, 3).
+import type { EASING_IDS } from './animation/easing'
 
 export const MAP_PROJECTIONS = ['equal-earth', 'mercator'] as const
 export type MapProjection = (typeof MAP_PROJECTIONS)[number]
@@ -25,12 +26,35 @@ export interface MapPlace {
   lon: number
 }
 
-/** between two places of the map, by name */
+/** the Lucide icons a route's vehicle may be (docs/spec/map-element.md, 7) */
+export const MAP_VEHICLES = ['plane', 'rocket', 'car', 'ship'] as const
+export type MapVehicle = (typeof MAP_VEHICLES)[number]
+
+/** between two places of the map, by name; absent styles: the map's own */
 export interface MapRoute {
   from: string
   to: string
   /** absent: along the great circle */
   path?: 'straight'
+  color?: string
+  /** px */
+  width?: number
+  dash?: 'dashed' | 'dotted'
+  arrow?: true
+  /** ms: the route-draw's length, and its delay after the step before it starts */
+  duration?: number
+  delay?: number
+  vehicle?: MapVehicle
+}
+
+/** the first stop is the view at the start, each later one a move (map-element.md, 7) */
+export interface MapCameraStop {
+  /** a region ('world': the whole map) or a point with a zoom (2: half the map's width) */
+  view: MapRegion | { lat: number; lon: number; zoom: number }
+  /** a move's start, ms on the map's clock */
+  at?: number
+  duration?: number
+  easing?: (typeof EASING_IDS)[number]
 }
 
 export interface MapSpec {
@@ -45,6 +69,9 @@ export interface MapSpec {
   states?: true
   /** absent: from the document's theme */
   colors?: Partial<Record<MapColorKey, string>>
+  camera?: MapCameraStop[]
+  /** a number per country id: filled on a scale, with a legend */
+  values?: Record<string, number>
 }
 
 export interface MapGroup {

@@ -3,7 +3,14 @@
 // spec, drops malformed entries and fields, and drops the whole spec without a region (the
 // group stays, its parts as they are).
 import type { GroupElement, MapSpec } from '../types'
-import { MAP_COLOR_KEYS, MAP_PROJECTIONS } from '../types-map'
+import {
+  MAP_COLOR_KEYS,
+  MAP_PROJECTIONS,
+  MAP_VEHICLES,
+  type MapCameraStop,
+  type MapRoute,
+} from '../types-map'
+import { EASING_IDS } from '../animation/easing'
 import { isPlainColor } from '../text/runs'
 
 const num = (v: unknown, lo: number, hi: number): v is number =>
@@ -48,7 +55,7 @@ export function sanitizeMap(group: GroupElement): void {
       (r: unknown): r is NonNullable<MapSpec['routes']>[number] =>
         record(r) && names.has(r.from as string) && names.has(r.to as string) && r.from !== r.to,
     )
-    .map((r) => ({ from: r.from, to: r.to, ...(r.path === 'straight' ? { path: r.path } : {}) }))
+    .map(routeOf)
   if (routes.length) spec.routes = routes
   const highlights = (Array.isArray(raw.highlights) ? raw.highlights : []).filter(
     (h: unknown): h is string => typeof h === 'string' && /^[A-Z0-9]{3}$/.test(h),
@@ -63,5 +70,41 @@ export function sanitizeMap(group: GroupElement): void {
     )
     if (Object.keys(colors).length) spec.colors = colors
   }
+  const camera = (Array.isArray(raw.camera) ? raw.camera : []).flatMap(stopOf)
+  if (camera.length) spec.camera = camera
+  if (record(raw.values)) {
+    const values = Object.entries(raw.values).filter(
+      ([k, v]) => /^[A-Z0-9]{3}$/.test(k) && num(v, -1e15, 1e15),
+    )
+    if (values.length) spec.values = Object.fromEntries(values) as Record<string, number>
+  }
   group.map = spec
+}
+
+function routeOf(r: MapRoute): MapRoute {
+  const out: MapRoute = { from: r.from, to: r.to }
+  if (r.path === 'straight') out.path = r.path
+  if (isPlainColor(r.color)) out.color = r.color
+  if (num(r.width, 0.5, 40)) out.width = r.width
+  if (r.dash === 'dashed' || r.dash === 'dotted') out.dash = r.dash
+  if (r.arrow === true) out.arrow = true
+  if (num(r.duration, 300, 20000)) out.duration = r.duration
+  if (num(r.delay, 0, 20000)) out.delay = r.delay
+  if (MAP_VEHICLES.includes(r.vehicle as never)) out.vehicle = r.vehicle
+  return out
+}
+
+function stopOf(s: unknown): MapCameraStop[] {
+  if (!record(s)) return []
+  const v = s.view
+  const view =
+    record(v) && num(v.lat, -85, 85) && num(v.lon, -180, 180) && num(v.zoom, 1, 1000)
+      ? { lat: v.lat, lon: v.lon, zoom: v.zoom }
+      : region(v)
+  if (!view) return []
+  const out: MapCameraStop = { view }
+  if (num(s.at, 0, 600000)) out.at = s.at
+  if (num(s.duration, 100, 60000)) out.duration = s.duration
+  if (EASING_IDS.includes(s.easing as never)) out.easing = s.easing as MapCameraStop['easing']
+  return [out]
 }

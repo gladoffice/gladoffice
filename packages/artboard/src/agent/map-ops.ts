@@ -1,14 +1,22 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * The map ops of the design catalog (docs/spec/map-element.md, 5): add a map, set its
- * region, look a place up offline, add routes, highlight countries. The editor's map
+ * region, look a place up offline, add and style routes, highlight countries, fill them by
+ * value, move the camera (section 7). The editor's map
  * panel runs the same ops. The host loads the data before the batch (`mapContext`).
  */
 import { z } from 'zod'
 import { OpError } from '@gladoffice/platform/op-catalog'
 import { findCountry, findPlace } from '@gladoffice/geo'
 import type { ArtboardDocument, GroupElement, MapRegion, MapSpec } from '../types'
-import { MAP_COLOR_KEYS, MAP_PROJECTIONS } from '../types-map'
+import {
+  MAP_COLOR_KEYS,
+  MAP_PROJECTIONS,
+  MAP_VEHICLES,
+  type MapCameraStop,
+  type MapRoute,
+} from '../types-map'
+import { EASING_IDS } from '../animation/easing'
 import { newMap, rebuildMap, type GeoData } from '../map/build'
 import { pageHeight } from '../utils/pages'
 import {
@@ -42,6 +50,29 @@ const projection = z
   .enum(MAP_PROJECTIONS)
   .describe('equal-earth (the world default) or mercator (a country or box default)')
 const placeName = z.string().min(1).max(120)
+const routeStyle = {
+  color: color.nullable().optional().describe("the route's own colour (its arrow and vehicle too)"),
+  width: z.number().min(0.5).max(40).nullable().optional().describe('px'),
+  dash: z.enum(['dashed', 'dotted']).nullable().optional(),
+  arrow: z.boolean().nullable().optional().describe('an arrowhead at its end'),
+  duration: z.number().min(300).max(20000).nullable().optional().describe('ms it takes to draw'),
+  delay: z
+    .number()
+    .min(0)
+    .max(20000)
+    .nullable()
+    .optional()
+    .describe('ms after the step before it starts'),
+  vehicle: z
+    .enum(MAP_VEHICLES)
+    .nullable()
+    .optional()
+    .describe('an icon that rides the route as it draws'),
+}
+const target = region.describe(
+  '"world", a country or a place (a name; a country first), or [west, south, east, north]',
+)
+const zoom = z.number().min(1).max(1000).optional().describe('for a place: default 6')
 
 export const MAP_OP_SCHEMAS = {
   addMap: z
@@ -96,10 +127,46 @@ export const MAP_OP_SCHEMAS = {
         .enum(['great-circle', 'straight'])
         .optional()
         .describe('default great-circle; straight is straight on the map'),
+      ...routeStyle,
     })
     .describe(
       'Add a route that draws itself from one place to another; its end pops when it arrives',
     ),
+  setMapRoute: z
+    .object({
+      op: z.literal('setMapRoute'),
+      id: elementId,
+      from: placeName,
+      to: placeName,
+      ...routeStyle,
+    })
+    .describe("Change a route's colour, width, dashes, arrow, timing or vehicle (null: the map's)"),
+  setMapCamera: z
+    .object({ op: z.literal('setMapCamera'), id: elementId, view: target.nullable(), zoom })
+    .describe("Set the map's starting view, keeping its moves; view null removes the camera"),
+  addMapCameraMove: z
+    .object({
+      op: z.literal('addMapCameraMove'),
+      id: elementId,
+      view: target,
+      zoom,
+      at: z.number().min(0).max(600000).optional().describe('ms on the map clock it starts'),
+      duration: z.number().min(100).max(60000).optional().describe('ms, default 2000'),
+      easing: z.enum(EASING_IDS).optional().describe('default glide'),
+    })
+    .describe(
+      'Fly the map: the camera zooms and pans to a country, place or box (world → country → city)',
+    ),
+  setMapValues: z
+    .object({
+      op: z.literal('setMapValues'),
+      id: elementId,
+      values: z
+        .record(z.string().min(1), z.number().nullable())
+        .nullable()
+        .describe('country names or codes to numbers; a null value removes one, null all'),
+    })
+    .describe('Fill countries by value on a colour scale from the theme, with a legend'),
   removeMapRoute: z
     .object({ op: z.literal('removeMapRoute'), id: elementId, from: placeName, to: placeName })
     .describe('Remove a route from a map'),
@@ -128,6 +195,28 @@ function regionOf(geo: GeoData, value: z.infer<typeof region>): MapRegion {
   if (value === 'world') return 'world'
   if (typeof value === 'string') return { country: country(geo, value).id }
   return { bbox: value }
+}
+
+/** a camera stop's view: a country before a place of that name */
+function cameraView(geo: GeoData, value: z.infer<typeof region>, zoom = 6): MapCameraStop['view'] {
+  if (typeof value !== 'string' || value === 'world') return regionOf(geo, value)
+  const found = findCountry(geo.countries, value)
+  if (found) return { country: found.id }
+  const { lat, lon } = lookUp(geo, value)
+  return { lat, lon, zoom }
+}
+
+const STYLE_KEYS = ['color', 'width', 'dash', 'arrow', 'duration', 'delay', 'vehicle'] as const
+
+/** a route's own style fields from an op: null (or arrow false) clears one */
+function styleRoute(route: MapRoute, op: Partial<Record<(typeof STYLE_KEYS)[number], unknown>>) {
+  for (const key of STYLE_KEYS) {
+    const value = op[key]
+    if (value === undefined) continue
+    if (value === null || value === false) delete route[key]
+    else Object.assign(route, { [key]: value })
+  }
+  return route
 }
 
 function mapOf(doc: ArtboardDocument, id: string): GroupElement & { map: MapSpec } {
@@ -214,11 +303,35 @@ export function applyMapOp(doc: ArtboardDocument, op: MapOp, context: OpContext)
       if (from === to) throw new OpError('a route needs two different places')
       if (map.routes?.some((r) => r.from === from && r.to === to))
         throw new OpError(`the map has a route from "${from}" to "${to}" already`)
-      ;(map.routes ??= []).push({
-        from,
-        to,
-        ...(op.path === 'straight' ? { path: 'straight' } : {}),
-      })
+      const route: MapRoute = { from, to, ...(op.path === 'straight' ? { path: 'straight' } : {}) }
+      ;(map.routes ??= []).push(styleRoute(route, op))
+      break
+    }
+    case 'setMapRoute': {
+      const route = map.routes?.find((r) => r.from === op.from && r.to === op.to)
+      if (!route) throw new OpError(`the map has no route from "${op.from}" to "${op.to}"`)
+      styleRoute(route, op)
+      break
+    }
+    case 'setMapCamera': {
+      if (op.view === null) delete map.camera
+      else (map.camera ??= [{ view: 'world' }])[0] = { view: cameraView(geo, op.view, op.zoom) }
+      break
+    }
+    case 'addMapCameraMove': {
+      const { op: _, id: __, view, zoom, ...timing } = op
+      ;(map.camera ??= [{ view: 'world' }]).push({ view: cameraView(geo, view, zoom), ...timing })
+      break
+    }
+    case 'setMapValues': {
+      const values = op.values === null ? {} : { ...map.values }
+      for (const [name, value] of Object.entries(op.values ?? {})) {
+        const id = country(geo, name).id
+        if (value === null) delete values[id]
+        else values[id] = value
+      }
+      if (Object.keys(values).length) map.values = values
+      else delete map.values
       break
     }
     case 'removeMapRoute': {

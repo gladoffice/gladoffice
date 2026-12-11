@@ -3393,4 +3393,10 @@ export default {
   'States and provinces': 'States and provinces',
   'Land|map colour': 'Land',
   'Borders|map colour': 'Borders',
+  'Vehicle|map route': 'Vehicle',
+  'Plane|map vehicle': 'Plane',
+  'Rocket|map vehicle': 'Rocket',
+  'Car|map vehicle': 'Car',
+  'Ship|map vehicle': 'Ship',
+  'Zoom to a country or place': 'Zoom to a country or place',
 } satisfies Record<keyof typeof en, string>

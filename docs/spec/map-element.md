@@ -101,7 +101,9 @@ interface MapSpec {
   (an open path, no fill), and for each place `Marker: <name>` (a circle) and `Label:
 <name>` (a text box right of the marker). Shapes are `path` shapes (the 0–100 box
   stretched over the part), clipped to the map's box, simplified to half a pixel of the
-  map's width, with two decimals.
+  map's width, with two decimals. The world's land is about 110,000 characters of path, so a
+  `.glad` file keeps a shape's path up to 500,000 (it was 20,000; the reader dropped the
+  land and drew its box).
 - **Box.** A new map is 80 % of the page's width or height, centred, at the region's
   aspect; a region change keeps the width and the centre and takes the new aspect. A
   country region is the box of its rings near its largest one (within that ring's span, at
@@ -184,23 +186,94 @@ shows the route and both markers, the MP4 export finishes).
 Owner decision, 2026-12-11: on top of sections 1 to 6, still Alpha, every artboard kind,
 each feature in the app's UI, the agent's ops, the CLI and MCP (one core: `map/build.ts`
 and `agent/map-ops.ts`), all of it lazy. Size budget for the whole map: about 1,800 lines
-of code besides the data tooling.
+of code besides the data tooling. The spec grows by these fields:
 
-- **Camera moves.** `MapSpec.camera`: stops, each a region or a place with a zoom, a time
-  and an easing (world → country → city). The parts then sit in one inner group named
-  `View`, which takes a `keyframes` effect (video.md, 5) of scale and move from the stops;
-  the map group clips it (`clipShape`, motion/masks-blend.md). Every output plays it as it
-  plays keyframes.
-- **Vehicles along a route.** A route's `vehicle`: an icon of the icon library (or an SVG
-  asset), drawn as a picture part `Vehicle: <from> → <to>` with a `path` effect along the
-  route (`orient`: it turns with the path), synced to the route's `route-draw` so it rides
-  the head; the route's follower dot is then off.
-- **Route styles and timing.** A route's own `color`, `width`, `dash` (`dashed`,
-  `dotted`), `arrow` (an arrowhead part at its end, which pops with the end marker) and
-  `duration` and `delay`; absent, the map's own.
-- **Highlights and a choropleth.** A highlight's own colour, and `MapSpec.values`: a
-  number per country id, coloured on a scale between two theme colours (`lt1` mixed towards
-  `accent1`, five steps by default), with a legend part; the countries fade in.
+```ts
+interface MapSpec {
+  // … section 3's fields
+  /** the camera: the first stop is the view at the start, each later one a move */
+  camera?: MapCameraStop[]
+  /** a number per country id: those countries filled on a scale, with a legend */
+  values?: Record<string, number>
+}
+interface MapCameraStop {
+  /** what the view frames: a region as MapSpec.region ('world': the whole map), or a point
+   * with a zoom (2: half the map's width round it) */
+  view: MapRegion | { lat: number; lon: number; zoom: number }
+  /** a move only: ms on the map's clock when it starts, how long it takes, its easing */
+  at?: number
+  duration?: number
+  easing?: EasingId
+}
+interface MapRoute {
+  // … section 3's fields
+  color?: string
+  /** px */
+  width?: number
+  dash?: 'dashed' | 'dotted'
+  /** an arrowhead part at the route's end */
+  arrow?: true
+  /** ms: the route-draw's own length, and its delay after the step before it starts */
+  duration?: number
+  delay?: number
+  /** a picture part that rides the route: one of MAP_VEHICLES (Lucide icons) */
+  vehicle?: 'plane' | 'rocket' | 'car' | 'ship'
+}
+```
+
+- **Camera moves.** With a `camera`, every part but the legend sits in one inner group
+  named `View` (the map's whole box), which takes a `keyframes` effect (video.md, 5) of
+  `scale`, `x` and `y`; the map group clips it (`clipShape` inset 0, motion/masks-blend.md).
+  A stop's frame is its region's box (framed as section 3 frames a region, 8 % larger, but
+  in the map's own projection) or the box of `1 / zoom` of the map round the point; the
+  scale makes the frame fit the map, centred. The step starts with the map's first step (the
+  lowest `order` of its parts, `delay` 0) and lasts until the last move ends. A move runs
+  from `at` (default: 500 ms after the move before it ends, the first at 500) for `duration`
+  (default 2000 ms), its zoom interpolated on its logarithm and sampled every tenth of the
+  move, eased by `easing` (one of EASING_IDS, default `glide`). Every output plays it as it plays
+  keyframes. No camera: no `View` group and no clip.
+- **Vehicles along a route.** A route's `vehicle` is a library icon (Lucide's `plane`,
+  `rocket`, `car`, `ship`; an image part with `generated.kind` `icon`, in the route's colour)
+  named `Vehicle: <from> → <to>`, 5 route widths wide, centred on the route's start, with a
+  `path` step along the route synced to the route's `route-draw`, with its duration and its
+  easing, so it rides the head; the plane and the rocket turn with the path (`orient`,
+  `facing` -45°, the way their drawings point), the car and the ship stay upright. The
+  route's follower dot is then off (`follower: 'none'`).
+- **Route styles and timing.** A route's own `color` (the route, its arrow and its
+  vehicle), `width` (px, 0.5–40), `dash` (the shape's `strokeStyle`), `arrow` (a part
+  `Arrow: <from> → <to>`, a filled triangle along the route's last segment that pops with
+  the end marker: `scale-in` synced to the route), `duration` (300–20000 ms) and `delay`
+  (0–20000 ms, its step's delay); absent, the map's own. A rebuild applies a route's
+  `duration` and `delay` to its kept step too. Routes never share a part or a step.
+- **A choropleth.** `values` fill their countries on a scale of five steps (fewer with fewer
+  distinct values), equal intervals between the smallest and the largest value, from the
+  highlight colour mixed 80 % towards the land colour (the lowest) to the highlight colour
+  (both the theme's unless `colors` says otherwise). Each step is a part `Values <n>` (1 the
+  lowest) over the land and under the highlights, fading in (600 ms, 150 apart, before the
+  highlights). The legend is a group `Legend` at the map's bottom left, outside `View`: per
+  step a swatch and a label (`1.2K – 4.5K`, compact English numbers); it fades in after
+  the steps. A highlight's own colour is left for later.
+- **Highlights** fade in through the animation system as in section 3; their steps are the
+  Animate panel's to change.
+- **Ops** (section 5's group): `setMapCamera { id, view, zoom? }` sets the start view and
+  keeps the moves (`view` null: no camera); `addMapCameraMove { id, view, zoom?, at?,
+duration?, easing? }` appends a move (a map without a camera starts from its whole view).
+  `view` is `"world"`, a country, a place (looked up as `addMapPlace` does; `zoom` default 6) or `[west, south, east, north]`: a name is a country first, else a place.
+  `addMapRoute` takes the route fields above, `setMapRoute { id, from, to, … }` changes
+  them (null clears one). `setMapValues { id, values }` maps country names or ids to
+  numbers (a null value removes one; `values` null clears them all).
+- **Editing.** The map's panel adds, per route, its colour, its dashes, an arrow switch and
+  a vehicle; Camera: Zoom to (a country or a place, typed) adds a move, and Clear removes the
+  camera. Values come from the agent and the CLI only.
 - **Websites and apps.** The exported site draws a map as it draws any group (SVG paths,
   CSS animations as the other elements export, motion policy honoured); no script lays it
   out, and nothing loads from another site.
+
+Acceptance (`packages/artboard/src/map/build-full.test.ts`): `a camera puts the parts in a
+clipped View group that zooms to its stops`, `a vehicle rides its route with a synced path
+step`, `a route keeps its own colour, width, dashes, arrow and timing`, `values fill the
+countries on the theme's scale with a legend`, `a full map survives save and reopen`, `a world map's land keeps its long path through save
+and reopen`;
+(`packages/artboard/src/agent/map-ops.test.ts`): `camera, route style and value ops change
+the spec`; (`packages/cli/tests/design-map.test.ts`): `the CLI flies the camera and renders
+a vehicle`.

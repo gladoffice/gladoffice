@@ -243,8 +243,8 @@ function sanitizeMotion(raw: Record<string, unknown>) {
   else delete raw.motion
 }
 const VERTICAL_ALIGN = new Set(['top', 'middle', 'bottom'])
-/** a shape path: SVG path commands and numbers only, and not too long */
-const PATH = /^[MmLlHhVvCcSsQqTtAaZz0-9eE.,+\-\s]{1,20000}$/
+/** a shape path: SVG path commands and numbers only, and not too long (a world map's land is ~110,000) */
+const PATH = /^[MmLlHhVvCcSsQqTtAaZz0-9eE.,+\-\s]{1,500000}$/
 
 /** a gradient of plain colours */
 function validGradient(v: unknown): boolean {

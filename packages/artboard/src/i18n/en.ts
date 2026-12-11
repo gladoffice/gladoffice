@@ -3437,6 +3437,12 @@ export const en = {
   'States and provinces': 'States and provinces',
   'Land|map colour': 'Land|map colour',
   'Borders|map colour': 'Borders|map colour',
+  'Vehicle|map route': 'Vehicle|map route',
+  'Plane|map vehicle': 'Plane|map vehicle',
+  'Rocket|map vehicle': 'Rocket|map vehicle',
+  'Car|map vehicle': 'Car|map vehicle',
+  'Ship|map vehicle': 'Ship|map vehicle',
+  'Zoom to a country or place': 'Zoom to a country or place',
 }
 
 export type MessageKey = keyof typeof en
