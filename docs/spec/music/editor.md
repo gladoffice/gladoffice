@@ -24,14 +24,21 @@ Part of [music.md](../music.md).
 - **Schema 2 notation**: the score draws 32nds, 64ths, double dots, chords on one
   stem with accidentals per pitch, bracketed numbered tuplets and grace groups before
   their main note (a slash for acciaccaturas). Voices share a stave and formatter;
-  voices 1 and 3 stem up and 2 and 4 down when there is more than one voice. Grace
+  voices 1 and 3 stem up and 2 and 4 down when there is more than one voice. There, a
+  rest of an up-stem voice moves up and one of a down-stem voice down, by whole staff
+  spaces (at least one), until it clears every notehead of the other voices sounding
+  during it; a whole-bar rest of a voice too. A staff of one voice keeps its rests in
+  place. The model keeps no rest position from a file, so imported rests follow the
+  same rule. Grace
   notes take no cursor time; tuplets use their sounding ticks. Selection addresses
   each voice separately, with note indices inside the voice.
 - **Bar context**: each bar uses its section's effective key, time signature and tick
   length. Changes show cancelling key naturals and the new time signature; a pickup
   reserves proportionally less rhythmic space and does not introduce a time signature.
   Tempo marks use quarter-note BPM; ramps show rit. or accel. with a dashed line,
-  continued over system breaks. Dynamics sit below, articulations and fermatas above;
+  continued over system breaks. Dynamics sit below; staccato, staccatissimo, accent and
+  tenuto on the notehead's side away from the stem, in the first space the head leaves
+  free (inside the staff when that space is); marcato and fermatas above;
   hairpins end at the next mark in any voice of that track, as in Schema 2, and continue
   across systems. Schema 3 marks: slurs as curves from note to note in their voice
   (above for stem-down and below for stem-up notes, nested ones further out, open ends

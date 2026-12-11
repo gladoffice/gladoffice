@@ -453,6 +453,8 @@ Decided by the owner, not built yet:
 - `music notation leaves a dangling grace to the check warning`
 - `music notation draws a chord on one stem with per-key accidentals`
 - `music notation aligns voices with opposite stems across staves`
+- `music notation moves a rest of one voice clear of the other voice notes, by whole staff spaces`
+- `music notation draws imported staccato dots by the notehead, away from the stem, in a space`
 - `music notation draws key and time changes and sizes bars by length`
 - `music notation draws a narrower pickup without a new time signature`
 - `music notation draws voltas and repeat barlines`

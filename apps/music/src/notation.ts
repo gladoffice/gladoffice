@@ -54,6 +54,7 @@ import {
   staveNotes,
   type Placed,
   near,
+  settleVoices,
   reserveLyricRooms,
   timeX,
 } from './notation-notes'
@@ -310,6 +311,7 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
         for (const tuplet of tuplets) tuplet.setBracketed(true)
         return [{ voice, placed, beams, tuplets, v }]
       })
+      settleVoices(voices, multi)
       if (staff.clef !== 'percussion')
         Accidental.applyAccidentals(
           voices.map((v) => v.voice),

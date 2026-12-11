@@ -2,6 +2,7 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import {
   arrange,
+  importMusicXml,
   newScore,
   parseKey,
   parseMusicFile,
@@ -239,7 +240,8 @@ describe('schema 2 notation', () => {
         expect(melody(target).textContent).toContain('p')
         expect(melody(target).textContent).toContain('f')
         expect(target.querySelector('.vf-music-hairpin path')).not.toBeNull()
-        for (const glyph of ['\ue4a0', '\ue4a2', '\ue4a4', '\ue4c0'])
+        // stem up: staccato (a dot), accent and tenuto below the head; the fermata above
+        for (const glyph of ['\ue4a1', '\ue1e7', '\ue4a5', '\ue4c0'])
           expect(melody(target).textContent).toContain(glyph)
         expect(target.textContent).toContain('Ped.')
         expect(target.textContent).toContain('*')
@@ -248,6 +250,43 @@ describe('schema 2 notation', () => {
           expect(Number(text.getAttribute('y'))).toBeLessThan(height)
       },
     )
+  })
+  it('music notation draws imported staccato dots by the notehead, away from the stem, in a space', async () => {
+    const note = (step: string, octave: number) =>
+      `<note><pitch><step>${step}</step><octave>${octave}</octave></pitch><duration>1</duration>` +
+      `<type>quarter</type><notations><articulations><staccato/></articulations></notations></note>`
+    const xml =
+      '<?xml version="1.0"?><score-partwise version="4.0"><part-list><score-part id="P1">' +
+      '<part-name>Piano</part-name></score-part></part-list><part id="P1"><measure number="1">' +
+      '<attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time>' +
+      `<clef><sign>G</sign><line>2</line></clef></attributes>${note('G', 4)}${note('C', 5)}` +
+      `${note('A', 4)}${note('B', 4)}</measure></part></score-partwise>`
+    const { doc } = await importMusicXml(xml)
+    expect(doc.sections[0]!.bars[0]!.notes[doc.tracks[0]!.id]!.map((e) => e.art)).toEqual(
+      Array(4).fill(['staccato']),
+    )
+    const { target, bars } = render(doc)
+    const staff = bars[0]!.staves[0]!
+    const space = (staff.bottom - staff.top) / 4
+    const dots = [...target.querySelectorAll('text')]
+      .filter((t) => t.textContent === '')
+      .map((t) => Number(t.getAttribute('y')))
+    expect(dots).toHaveLength(4)
+    staff.events.forEach((e, i) => {
+      const head = e.heads[0]!
+      const up = e.stem!.top < head
+      const dot = dots[i]!
+      // stem up: the dot below the head, stem down above it
+      expect(up ? dot > head : dot < head).toBe(true)
+      // C5, A4 and B4: in the staff, in the first space the head leaves free (a space from a
+      // head in a space, a space and a half from one on a line); G4's is under the staff.
+      // The stubbed text metrics put a glyph's baseline 3 px under its centre.
+      if (i === 0) return
+      expect(Math.abs(dot - 3 - head) / space).toBe(i === 3 ? 1.5 : 1)
+      expect(dot).toBeGreaterThan(staff.top)
+      expect(dot).toBeLessThan(staff.bottom)
+    })
+    expect(staff.events.map((e) => e.stem!.top < e.heads[0]!)).toEqual([true, false, true, false])
   })
   it('music notation continues hairpins and tempo ramps across systems', () => {
     const doc = score([
