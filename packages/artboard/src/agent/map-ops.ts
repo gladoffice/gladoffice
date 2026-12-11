@@ -73,7 +73,7 @@ const routeStyle = {
 const target = region.describe(
   '"world", a country or a place (a name; a country first), or [west, south, east, north]',
 )
-const zoom = z.number().min(1).max(1000).optional().describe('for a place: default 6')
+const zoom = z.number().min(1).max(1000).optional().describe('times, 1-1000 (a place: 6)')
 
 export const MAP_OP_SCHEMAS = {
   addMap: z
@@ -111,8 +111,8 @@ export const MAP_OP_SCHEMAS = {
       name: placeName.describe(
         'a city or country, looked up offline ("Paris", "Paris, US", "Japan"); with lat and lon, only its label',
       ),
-      lat: z.number().min(-90).max(90).optional(),
-      lon: z.number().min(-180).max(180).optional(),
+      lat: z.number().min(-90).max(90).optional().describe('degrees'),
+      lon: z.number().min(-180).max(180).optional().describe('degrees'),
     })
     .describe('Add a place to a map: a marker and its label that pop in; returns the place found'),
   removeMapPlace: z
