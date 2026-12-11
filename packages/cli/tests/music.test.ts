@@ -603,6 +603,10 @@ describe('music command', () => {
         Array.from({ length: pages }, (_, i) => join(dir, `long-${i + 1}.png`)),
       )
       expect(existsSync(join(dir, 'long.png'))).toBe(false)
+      // the one-page score written over the same name: the older pages are named, and kept
+      const shorter = await cli(['music', 'render', path, '--out', 'long.png'], dir)
+      expect(shorter.json().warnings?.[0]?.code).toBe('stale_pages')
+      expect(existsSync(join(dir, 'long-1.png'))).toBe(true)
       const second = await cli(['music', 'render', long, '--out', 'p2.png', '--page', '2'], dir)
       expect(second.json().detail.files).toEqual([join(dir, 'p2.png')])
       const past = await cli(['music', 'render', long, '--out', 'p.png', '--page', '99'], dir)
@@ -613,6 +617,23 @@ describe('music command', () => {
       expect(png.json().message).toMatch(/Chrome, Chromium or Edge/)
     }
   }, 300_000)
+
+  it('music render names the older page files it did not write and deletes none', async () => {
+    const { stalePages } = await import('../src/commands/music-run')
+    const dir = tempDir()
+    const names = ['x.png', 'x-1.png', 'x-2.png', 'x-10.png', 'x-3.png', 'x-02.png', 'x-a.png']
+    for (const name of [...names, 'x-2.jpg', 'xx-4.png', 'y-5.png'])
+      writeFileSync(join(dir, name), '')
+    const written = ['x-1.png', 'x-2.png'].map((name) => join(dir, name))
+    expect(stalePages(written[0]!, 'x.png', written)).toEqual(
+      ['x-3.png', 'x-10.png'].map((name) => join(dir, name)),
+    )
+    // one page written to --out: every numbered page beside it is older
+    expect(stalePages(join(dir, 'x.png'), 'x.png', [join(dir, 'x.png')])).toEqual(
+      ['x-1.png', 'x-2.png', 'x-3.png', 'x-10.png'].map((name) => join(dir, name)),
+    )
+    for (const name of names) expect(existsSync(join(dir, name))).toBe(true)
+  })
 
   it('convert turns gladmusic into MusicXML and MIDI and back', async () => {
     const dir = tempDir()
@@ -786,6 +807,16 @@ describe('music command', () => {
       code: 'unavailable',
       detail: { needs: 'library:music' },
     })
+  })
+
+  it('music search takes its words quoted or not and ranks a title word above the composer alone', async () => {
+    const dir = tempDir()
+    for (const words of [['bach minuet'], ['bach', 'minuet']]) {
+      const r = await cli(['music', 'search', ...words, '--limit', '3'], dir)
+      expect(r.code, r.stdout).toBe(0)
+      // the minuet by name before Bach's suites, whose minuet only their description names
+      expect(r.json().detail.pieces[0].id).toBe('classical-bach-minuet-bwv842')
+    }
   })
 
   it('music search prints a table in human mode', async () => {

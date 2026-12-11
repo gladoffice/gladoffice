@@ -2128,7 +2128,10 @@ language until their translation.
   detail and stays; a speck lying on a scratch goes with the scratch. Specks that crowd are
   the picture's own texture (a star field, sparkle on water): a speck with at least 6 other
   specks of its kind (light or dark) whose centres lie within 5 × Max size or a sixth of the
-  picture's short side, whichever is more, of its own stays. The second radius makes it hold at
+  picture's short side, whichever is more, of its own stays. By an edge part of that circle
+  lies outside the photo, so the count asked for shrinks with the share of the circle inside
+  (6 × that share, rounded up, at least 2): a star at the edge of a star field has fewer
+  neighbours only because the frame cuts them off. The second radius makes it hold at
   any resolution: a large night photo's stars lie far apart in pixels but are many to the
   frame, and that circle is about 6 % of a 4:3 frame, so a kind of speck counts as texture from
   about 90 to the frame on. Dust is sparse, so a scan that dust has covered that densely keeps
@@ -2169,6 +2172,9 @@ drawn in code with scripted damage, `tests/damaged-photo.ts`):
   1 % of the star pixels found, and scratches drawn over it still found at 90 % or more; the
   same at 800 × 600 with 400 stars (96 % of them were found while the radius was 5 × Max size
   alone), where 15 dust specks on the dark sky are still found at 90 % or more
+- `the detector leaves stars at the photo’s edges alone`: 800 × 600 of sky to every edge with
+  270 stars, at most 1 % of the star pixels found in the band along each edge (about 5 % at
+  the edges before the share), and 15 dust specks on that sky still found at 90 % or more
 - `remove scratches and dust raises the PSNR of a damaged picture and leaves a clean one nearly as it was`
   (measured: 23.0 dB damaged, 27.8 dB repaired; the test asks for 4 dB more)
 - `show the mask paints the found pixels red in the preview only`

@@ -1196,14 +1196,15 @@ the bars' natural widths as on screen.
   number is centred at the foot. Text is real PDF text in subset Source Serif 4
   (`sfntBytes`, served from our font folder) with the GladOffice script fallback for
   characters it lacks, so the title is searchable and copyable.
-- **Image:** File › Export › Score image (SVG)… and Score image (PNG)… write the whole
-  score, as one tall image: the title and composer, then every system. SVG is vector
-  with the music glyphs as paths; PNG is at 2× the layout size, less for a score so long
-  that the image would pass 16 megapixels or 32,000 pixels in height (the browsers'
-  canvas limits; Safari's area limit is the smallest). Both have a white paper
-  background and black ink in either theme: document content never uses chrome tokens.
-  The command line's PNG is the PDF's pages instead, one image a page (`scorePageSvgs`;
-  cli-and-acceptance.md, Render formats).
+- **Image:** File › Export › Score image (SVG)… writes the whole score as one tall image:
+  the title and composer, then every system, vector with the music glyphs as paths. Score
+  image (PNG)… writes the PDF's pages, one image a page laid out as the PDF lays it out
+  (paper, margins, title, page number; `scorePageSvgs`), at 2× the paper in points, as the
+  command line does (cli-and-acceptance.md, Render formats; 2026-12-11 trial: one tall PNG
+  came out as an unreadable strip): a score of one page is `<name>.png`; a longer one is
+  `<name>.zip` holding `<name>-1.png`, `<name>-2.png`, … (stored, not compressed again:
+  PNG already is). Both have a white paper background and black ink in either theme:
+  document content never uses chrome tokens.
 - Acceptance: `music score PDF lays the systems out on pages with title and page numbers`,
   `music score PDF uses Letter where the locale does and A4 elsewhere`,
   `music score PDF packs systems with print spacing`,
@@ -1217,7 +1218,8 @@ the bars' natural widths as on screen.
   `music score keeps a volta bracket above the first staff of its own system`,
   `music score joins a piano's two hands with a brace`,
   `music notation draws lyrics under the staff with hyphens and melisma lines`,
-  `music render measures Bravura glyphs so the score keeps key signature, dots and lyrics`.
+  `music render measures Bravura glyphs so the score keeps key signature, dots and lyrics`,
+  `music score image (PNG) is the PDF's pages: one PNG, or a zip of one a page`.
 
 ### Editor wiring
 

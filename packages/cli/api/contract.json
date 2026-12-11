@@ -34603,6 +34603,7 @@
     "silent_render",
     "sound_skipped",
     "stale_kept_value",
+    "stale_pages",
     "stand_in",
     "stored_value_kept",
     "svg_import",

@@ -45,14 +45,15 @@ export function scene(seed = 7): Pixels {
 
 /**
  * a night sky (dark blue, a little lighter near the horizon, sensor noise) over a black tree
- * line, `count` stars 1–3 px across of many brightnesses, and the mask of the stars' pixels
+ * line (none with `trees` off: stars up to every edge), `count` stars 1–3 px across of many
+ * brightnesses, and the mask of the stars' pixels
  */
-export function starField(seed = 5, w = PW, h = PH, count = 200) {
+export function starField(seed = 5, w = PW, h = PH, count = 200, trees = true) {
   const next = random(seed)
   const noise = () => 2 * Math.sqrt(-2 * Math.log(next() || 1e-9)) * Math.cos(2 * Math.PI * next())
   const glow = new Float32Array(w * h)
   const stars = new Uint8Array(w * h)
-  const horizon = (x: number) => h * 0.85 - 6 * Math.abs(Math.sin(x / 11))
+  const horizon = (x: number) => (trees ? h * 0.85 - 6 * Math.abs(Math.sin(x / 11)) : h)
   for (let s = 0; s < count; s++) {
     const [cx, cy] = [next() * w, next() * horizon(0)]
     const peak = 50 + next() * 200

@@ -4,6 +4,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { PDFDocument } from 'pdf-lib'
+import { unzipSync } from 'fflate'
 import { editor, fallbackFileApis, fileMenuItem, openFile } from './helpers'
 import { configureProvider, mockMessages, textReply, toolReply } from './agent-helpers'
 
@@ -509,6 +510,7 @@ test.describe('music score and lossless exports', () => {
       await page.keyboard.press('Escape')
     }
     const saved: Record<string, Buffer> = {}
+    let pngPages = 1
     for (const [item, ext] of [
       [/^FLAC \(lossless\)/, 'flac'],
       [/^PDF score/, 'pdf'],
@@ -518,11 +520,18 @@ test.describe('music score and lossless exports', () => {
       const download = page.waitForEvent('download', { timeout: 240_000 })
       await fileMenuItem(page, item, /^Export$/)
       const file = await download
-      expect(file.suggestedFilename()).toBe(`${base}.${ext}`)
-      const path = demos ? `${demos}/${base}.${ext}` : testInfo.outputPath(`${base}.${ext}`)
+      // a score image of several pages comes as a zip of one PNG a page
+      const name = file.suggestedFilename()
+      expect([`${base}.${ext}`, ...(ext === 'png' ? [`${base}.zip`] : [])]).toContain(name)
+      const path = demos ? `${demos}/${name}` : testInfo.outputPath(name)
       await file.saveAs(path)
       saved[ext] = await readFile(path)
       expect(saved[ext].length).toBeGreaterThan(1000)
+      if (name.endsWith('.zip')) {
+        const pages = unzipSync(saved[ext])
+        pngPages = Object.keys(pages).length
+        saved[ext] = Buffer.from(pages[`${base}-1.png`]!)
+      }
     }
     expect(saved.flac!.subarray(0, 4).toString('latin1')).toBe('fLaC')
     expect(saved.pdf!.subarray(0, 5).toString('latin1')).toBe('%PDF-')
@@ -530,6 +539,7 @@ test.describe('music score and lossless exports', () => {
     const pages = (await PDFDocument.load(saved.pdf!)).getPageCount()
     expect(pages).toBeGreaterThan(0)
     if (demos) expect(pages).toBeLessThanOrEqual(8)
+    expect(pngPages).toBe(pages)
     expect(saved.svg!.toString('utf8')).toMatch(
       /^<\?xml[^>]*>\n<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/,
     )
@@ -574,10 +584,9 @@ test.describe('music score and lossless exports', () => {
       },
     )
     if (!demos) expect([checked.samples, checked.channels]).toEqual([samples, 2])
-    // 2x the SVG, or less where a long score would pass 16 megapixels or 32,000 pixels
-    const height = Number(/<svg [^>]*height="(\d+)"/.exec(saved.svg!.toString('utf8'))![1])
-    const scale = Math.min(2, 32_000 / height, Math.sqrt(16_000_000 / (900 * height)))
-    expect(checked.width).toBe(Math.round(900 * scale))
+    // a page of the PDF at 2x its width in points (A4 or Letter)
+    const paper = (await PDFDocument.load(saved.pdf!)).getPage(0).getWidth()
+    expect(checked.width).toBe(Math.round(paper * 2))
     expect(checked.corner).toEqual([255, 255, 255, 255])
 
     // the PDF opens in GladOffice's own PDF reader

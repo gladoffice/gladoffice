@@ -316,6 +316,30 @@ describe('Remove Scratches & Dust', () => {
     expect(share(findDefects(dusty.damaged, OPTIONS), dusty.dust)).toBeGreaterThanOrEqual(0.9)
   })
 
+  it('the detector leaves stars at the photo’s edges alone', () => {
+    // a sky to every edge: a star by an edge has part of its circle outside the photo
+    const [w, h] = [800, 600]
+    // dense enough that a star inside the frame has its 6 neighbours; by the edges, without
+    // the edge share, about 5 % of the star pixels were found (measured 2026-12-11)
+    const { sky, stars } = starField(9, w, h, 270, false)
+    const found = findDefects(sky, OPTIONS)
+    const near = Math.min(w, h) / 6
+    const edges: ((x: number, y: number) => boolean)[] = [
+      (x) => x < near,
+      (x) => x >= w - near,
+      (_, y) => y < near,
+      (_, y) => y >= h - near,
+    ]
+    for (const edge of edges) {
+      const band = stars.map((v, q) => (edge(q % w, Math.floor(q / w)) ? v : 0))
+      expect(band.reduce((s, v) => s + v, 0)).toBeGreaterThan(50)
+      expect(share(found, band)).toBeLessThanOrEqual(0.01)
+    }
+    // sparse dust by the edges of as large and dark a sky is still found
+    const dusty = damage(starField(7, w, h, 0, false).sky, 11, 15)
+    expect(share(findDefects(dusty.damaged, OPTIONS), dusty.dust)).toBeGreaterThanOrEqual(0.9)
+  })
+
   it('remove scratches and dust raises the PSNR of a damaged picture and leaves a clean one nearly as it was', () => {
     // measured 2026-12-10: 23.0 dB damaged, 27.8 dB repaired, the clean one unchanged
     const before = psnr(damaged, clean)

@@ -45,6 +45,7 @@
 ### Added
 
 - `model3d search` (MCP `model3d_library_search`) works in every build, the 3D switch off included: its ids go into `addModel3d` as `src` `"model:<id>"`; without the switch the `model3d` command has only `search` (docs/spec/scene3d.md, Feature switch). `render --time` draws a moving 3D model at that moment, and `guide search "3d"` lists `addModel3d` among its first three matches.
+- `music render --out x.png` names the older page files beside it that this render did not write (`x-3.png` left by an earlier, longer score) in the warning `stale_pages`; it deletes none.
 - `convert` of a picture to `pdf` sizes the page from the picture's own resolution (PNG pHYs, JPEG JFIF or EXIF, else 96 dpi); `--dpi <n>` (1–9600) sets it, and `--page-size a4|letter` fits the picture on that paper (docs/spec/conversions.md, 10.2).
 - `convert --to avif` and `image apply` write AVIF through the image editor's encoder, which the package now ships (`avif_enc.wasm`, with the libavif and libaom licences).
 - `sheet apply` (MCP `sheet_apply`): `addPivot.sourceRange` and a `listRef` validation's `range` take `Sheet!A1:E10` and `'Sheet name'!A1:E10`; a pivot's `numFmt` covers every value cell, grand totals included; a pivot shares a batch with column widths, row heights, merges and panes (only ops that insert or delete rows or columns on its sheets are refused, and the refusal names both ops).
@@ -266,6 +267,7 @@
 
 ### Changed
 
+- `music search bach minuet` (the words not quoted) searches for every word; it used to search for the first word only.
 - Pictures saved with transparency set the colour of every fully transparent pixel to 0, so a cut-out no longer keeps the colours it hid (docs/spec/image-editor.md); a design without motion exported `--to webp` is a still WebP.
 - `design write --dry-run` says "would write" (and `design apply-template --dry-run` "would apply"); `design write`'s hint names pages for anything but a deck. The guide no longer reads a word after a range as inches (`setWordArt.style` is `n(0..11)`).
 - PDF: `pdf apply --author <name>` (MCP `author`) names the author of new notes and markup (else "AI"); `pdf_fields_set` on a form with calculation or validation scripts warns `form_scripts_not_run`, naming the fields (scripts run only in the app); a callout (`pdf_textbox_add` with `pointTo`) is a clear box whose line reaches the point; `pdf read --with notes` gives `subtype` as the PDF names it (`Highlight`, `Text`); a batch that only extracts one PDF writes it to `--out` exactly; `convert` of a PDF warns in `warnings` what it drops (`annotations_dropped`, `form_fields_flattened`, `conversion_note`, and `no_text_layer` for a scan to text); `guide pdf ocr` gives the OCR route.
