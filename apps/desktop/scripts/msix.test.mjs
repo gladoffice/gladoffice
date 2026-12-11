@@ -4,10 +4,17 @@ import assert from 'node:assert/strict'
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { appxManifest, makeappxPath, msixLayout, msixVersion, storeIdentity } from './msix.mjs'
+import {
+  appConfig,
+  appxManifest,
+  makeappxPath,
+  msixLayout,
+  msixVersion,
+  storeIdentity,
+} from './msix.mjs'
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8')
-const config = JSON.parse(read('../src-tauri/tauri.conf.json'))
+const config = appConfig()
 const store = JSON.parse(read('../store.json'))
 const manifest = appxManifest(config, store)
 const all = (pattern) => [...manifest.matchAll(pattern)].map((match) => match.slice(1))
@@ -24,7 +31,7 @@ test('the Store package names every file type the installers open', () => {
   }))
   assert.deepEqual(
     associations,
-    config.bundle.fileAssociations.map((entry) => ({
+    config.fileAssociations.map((entry) => ({
       name: entry.ext[0],
       displayName: entry.name,
       // the manifest schema takes lower-case MIME types only (macroEnabled -> macroenabled)
@@ -36,7 +43,7 @@ test('the Store package names every file type the installers open', () => {
     manifest,
     /<Application Id="GladOffice" Executable="gladoffice\.exe" EntryPoint="Windows\.FullTrustApplication">/,
   )
-  assert.equal(config.mainBinaryName, 'gladoffice')
+  assert.equal(config.executableName, 'gladoffice')
 })
 
 test('the Store package asks for full trust only and lists every interface language', () => {
@@ -66,7 +73,7 @@ test('the Store package asks for full trust only and lists every interface langu
   )
   // what the Store shows next to the logos
   assert.match(manifest, /<DisplayName>GladOffice<\/DisplayName>/)
-  assert.ok(manifest.includes(`Description="${config.bundle.shortDescription}"`))
+  assert.ok(manifest.includes(`Description="${config.description}"`))
   assert.match(manifest, /ProcessorArchitecture="x64"/)
 })
 
@@ -150,31 +157,39 @@ test('the Store package takes its identity from Partner Center or a check identi
 test('the Store layout holds the app, its logos and the manifest', (t) => {
   const root = mkdtempSync(join(tmpdir(), 'gladoffice-msix-'))
   t.after(() => rmSync(root, { recursive: true, force: true }))
-  const exe = join(root, 'gladoffice.exe')
-  writeFileSync(exe, 'MZ')
+  // electron-builder's win-unpacked: the executable, Electron's files and resources/ with the
+  // asar, the addon, the engine and the native libraries with their notices
+  const app = join(root, 'win-unpacked')
+  const files = [
+    'gladoffice.exe',
+    'ffmpeg.dll',
+    'resources/app.asar',
+    'resources/app.asar.unpacked/native/gladoffice-desktop-node.node',
+    'resources/gladoffice-engine.exe',
+    'resources/onnxruntime/onnxruntime.dll',
+    'resources/tesseract/tesseract-LICENSE',
+    'resources/pdfium/pdfium.dll',
+  ]
+  for (const file of files) {
+    mkdirSync(join(app, file, '..'), { recursive: true })
+    writeFileSync(join(app, file), file)
+  }
   const layout = join(root, 'layout')
-  msixLayout(exe, layout, { config, store })
-  assert.deepEqual(readdirSync(layout).sort(), ['AppxManifest.xml', 'Assets', 'gladoffice.exe'])
+  assert.throws(() => msixLayout(root, layout, { config, store }), /no gladoffice\.exe/)
+  msixLayout(app, layout, { config, store })
+  assert.deepEqual(readdirSync(layout).sort(), [
+    'AppxManifest.xml',
+    'Assets',
+    'ffmpeg.dll',
+    'gladoffice.exe',
+    'resources',
+  ])
   assert.deepEqual(readdirSync(join(layout, 'Assets')).sort(), [
     'Square150x150Logo.png',
     'Square44x44Logo.png',
     'StoreLogo.png',
   ])
-  assert.equal(readFileSync(join(layout, 'gladoffice.exe'), 'utf8'), 'MZ')
-  // with the native libraries beside the executable, the layout carries them and their notices
-  const libraries = {
-    onnxruntime: ['onnxruntime.dll', 'LICENSE'],
-    tesseract: ['tesseract.dll', 'tesseract-LICENSE'],
-    pdfium: ['pdfium.dll', 'LICENSE'],
-  }
-  for (const [folder, names] of Object.entries(libraries)) {
-    mkdirSync(join(root, folder))
-    for (const name of names) writeFileSync(join(root, folder, name), name)
-  }
-  const withRuntime = join(root, 'layout-native')
-  msixLayout(exe, withRuntime, { config, store })
-  for (const [folder, names] of Object.entries(libraries))
-    assert.deepEqual(readdirSync(join(withRuntime, folder)).sort(), [...names].sort())
+  for (const file of files) assert.equal(readFileSync(join(layout, file), 'utf8'), file)
   const written = readFileSync(join(layout, 'AppxManifest.xml'), 'utf8')
   assert.equal(written, manifest)
   // every file the manifest names is in the layout

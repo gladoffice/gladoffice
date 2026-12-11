@@ -597,6 +597,16 @@ export default {
     '.deb पैकेज से इंस्टॉल किया गया: नए वर्शन आपके सिस्टम का सॉफ़्टवेयर अपडेटर इंस्टॉल करता है।',
   appUpdatesDebManual:
     '.deb पैकेज से इंस्टॉल किया गया: GladOffice नए वर्शन के बारे में बताता है और उसका डाउनलोड लिंक देता है।',
+  updateSettingTitle: 'How should GladOffice update?',
+  updateSettingMode_auto: 'Check and install automatically (recommended)',
+  updateSettingMode_notify: 'Ask me when there is a new version',
+  updateSettingLater: 'You can change this later in Download & storage › Updates.',
+  updateReadyTitle: 'GladOffice {version} is ready to update.',
+  updateReadyWhatsNew: "What's new",
+  updateReadyStopAsking: "Don't ask again",
+  updateReadyNow: 'Update now',
+  updateReadyLater: 'Later',
+  updateReadyOff: 'Updates are off. You can turn them back on in Download & storage › Updates.',
   appUpdatesStore: 'Microsoft Store इस ऐप को अपने आप अपडेट करता है',
   appStorageClearCached: 'कैश किए गए टेम्पलेट, फ़ॉन्ट, इमेज और संगीत साफ़ करें',
   appStorageClearCachedWithSize:

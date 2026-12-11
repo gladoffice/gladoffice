@@ -222,15 +222,19 @@ function savedNotice(result: SaveResult | undefined, name: string): string {
     : t('savedName', { name })
 }
 
+// the desktop app's dialogs are the main process's, which take no click of the page's, though
+// its Chromium has showSaveFilePicker too (shell.md, One more click, made plain)
+const browserPicker = () =>
+  platform.app !== 'desktop' &&
+  typeof (window as Window & { showSaveFilePicker?: unknown }).showSaveFilePicker === 'function'
+
 function saveWithUserGesture(
   file: OfficeFile,
   options: SaveOptions,
   signal?: AbortSignal,
   kind?: string,
 ): Promise<OfficeFile> {
-  const nativePicker =
-    typeof (window as Window & { showSaveFilePicker?: unknown }).showSaveFilePicker === 'function'
-  if (!needsFreshSaveGesture(nativePicker, navigator.userActivation))
+  if (!needsFreshSaveGesture(browserPicker(), navigator.userActivation))
     return platform.files.save(file, options)
   // the "ready to save" prompt waits for the user, as the picker does
   options.onPick?.()
@@ -238,9 +242,7 @@ function saveWithUserGesture(
 }
 
 function exportWithUserGesture(file: OfficeFile, signal?: AbortSignal): Promise<ExportMethod> {
-  const nativePicker =
-    typeof (window as Window & { showSaveFilePicker?: unknown }).showSaveFilePicker === 'function'
-  if (!needsFreshSaveGesture(nativePicker, navigator.userActivation))
+  if (!needsFreshSaveGesture(browserPicker(), navigator.userActivation))
     return platform.files.export(file)
   return askGesture(file.name, () => platform.files.export(file), signal)
 }

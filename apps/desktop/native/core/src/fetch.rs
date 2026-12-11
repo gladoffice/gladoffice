@@ -1,0 +1,501 @@
+// SPDX-License-Identifier: Apache-2.0
+//! The webview's outgoing requests (docs/spec/desktop-network.md): AI providers and
+//! decisions, and PDF timestamps, go out from here, so neither browser CORS nor the
+//! webview's CSP (which allows no other host) applies. Only what those requests need:
+//! POST with a body, or GET without one (Test connection's model list), to an HTTPS URL
+//! (HTTP only on localhost and to the well-known timestamp
+//! servers), no cookies, no redirects,
+//! the response streamed back in pieces the page reads one at a time.
+use std::collections::HashMap;
+use std::sync::{Arc, Mutex, OnceLock};
+use std::time::Duration;
+
+use reqwest::header::{HeaderMap, HeaderName, HeaderValue};
+use serde::{Deserialize, Serialize};
+use tokio::sync::watch;
+
+/// Requests open at once; a page that leaks more is refused.
+pub const MAX_OPEN: usize = 32;
+
+/// Headers the page may not set: the connection's own, and anything that identifies or
+/// authenticates the user to a site other than through the request's own key.
+const REFUSED_HEADERS: [&str; 8] = [
+    "host",
+    "content-length",
+    "connection",
+    "transfer-encoding",
+    "cookie",
+    "origin",
+    "referer",
+    "proxy-authorization",
+];
+
+#[derive(Debug, Serialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct Head {
+    pub status: u16,
+    pub status_text: String,
+    pub headers: Vec<(String, String)>,
+}
+
+/// The well-known timestamp servers a PDF signature may reach over HTTP (owner decision,
+/// 2026-11-13; docs/spec/architecture.md, Connections narrowed at startup): exact addresses,
+/// no other path, port or query. The PDF editor's `DESKTOP_HTTP_TIMESTAMP_SERVERS`
+/// (apps/pdf/src/engine/sign/pki.ts) is the same list; its test compares them.
+const HTTP_TIMESTAMP_SERVERS: [&str; 4] = [
+    "http://timestamp.digicert.com/",
+    "http://timestamp.globalsign.com/tsa/r45standard",
+    "http://timestamp.sectigo.com/",
+    "http://freetsa.org/tsr",
+];
+
+/// Where a request may go: HTTPS anywhere (the user's provider or custom endpoint), HTTP
+/// only on localhost or 127.0.0.1 or to a well-known timestamp server; no credentials in the URL.
+pub fn check_url(text: &str) -> Result<reqwest::Url, String> {
+    let url = reqwest::Url::parse(text).map_err(|_| "The request URL is not valid.".to_string())?;
+    let loopback = matches!(url.host_str(), Some("localhost") | Some("127.0.0.1"));
+    let timestamp = || {
+        url.port().is_none()
+            && url.query().is_none()
+            && url.fragment().is_none()
+            && url.host_str().is_some_and(|host| {
+                HTTP_TIMESTAMP_SERVERS.contains(&format!("http://{host}{}", url.path()).as_str())
+            })
+    };
+    let allowed = match url.scheme() {
+        "https" => true,
+        "http" => loopback || timestamp(),
+        _ => false,
+    };
+    if !allowed || url.host_str().is_none() {
+        return Err("Requests use HTTPS (or HTTP on localhost).".into());
+    }
+    if !url.username().is_empty() || url.password().is_some() {
+        return Err("The request URL cannot contain credentials.".into());
+    }
+    Ok(url)
+}
+
+pub fn check_headers(headers: &[(String, String)]) -> Result<HeaderMap, String> {
+    let mut map = HeaderMap::new();
+    for (name, value) in headers {
+        let name = HeaderName::from_bytes(name.as_bytes())
+            .map_err(|_| "A request header name is not valid.".to_string())?;
+        if REFUSED_HEADERS.contains(&name.as_str())
+            || name.as_str().starts_with("proxy-")
+            || name.as_str().starts_with("sec-")
+        {
+            continue;
+        }
+        let value = HeaderValue::from_str(value)
+            .map_err(|_| "A request header value is not valid.".to_string())?;
+        map.append(name, value);
+    }
+    Ok(map)
+}
+
+struct Fetch {
+    cancel: watch::Sender<bool>,
+    response: tokio::sync::Mutex<Option<reqwest::Response>>,
+}
+
+impl Fetch {
+    async fn cancelled(&self) {
+        let mut receiver = self.cancel.subscribe();
+        let _ = receiver.wait_for(|cancelled| *cancelled).await;
+    }
+}
+
+/// The requests the page has open, by the id it chose.
+#[derive(Default)]
+pub struct Fetches {
+    client: OnceLock<reqwest::Client>,
+    open: Mutex<HashMap<String, Arc<Fetch>>>,
+}
+
+const CANCELLED: &str = "The request was canceled.";
+
+/// A request as the page describes it (docs/spec/desktop-network.md); its body travels apart.
+#[derive(Deserialize)]
+pub struct FetchRequest {
+    id: String,
+    url: String,
+    /// POST (the default) or GET
+    #[serde(default)]
+    method: Option<String>,
+    headers: Vec<(String, String)>,
+}
+
+/// Android's certificate checks need the JVM handed over once, before the first request; the
+/// mobile shell sets how (its mobile.rs).
+#[cfg(target_os = "android")]
+pub static CERTIFICATE_CHECKS: OnceLock<fn() -> Result<(), String>> = OnceLock::new();
+const UNREACHABLE: &str = "The provider could not be reached.";
+
+impl Fetches {
+    fn client(&self) -> Result<&reqwest::Client, String> {
+        if let Some(client) = self.client.get() {
+            return Ok(client);
+        }
+        #[cfg(target_os = "android")]
+        if let Some(prepare) = CERTIFICATE_CHECKS.get() {
+            prepare()?;
+        }
+        let client = reqwest::Client::builder()
+            .redirect(reqwest::redirect::Policy::none())
+            .connect_timeout(Duration::from_secs(30))
+            .build()
+            .map_err(|_| UNREACHABLE.to_string())?;
+        Ok(self.client.get_or_init(|| client))
+    }
+
+    fn get(&self, id: &str) -> Option<Arc<Fetch>> {
+        self.open.lock().unwrap().get(id).cloned()
+    }
+
+    fn forget(&self, id: &str) {
+        self.open.lock().unwrap().remove(id);
+    }
+
+    /// A POST with `body` (the tests' shorthand for `send`).
+    #[cfg(test)]
+    pub async fn start(
+        &self,
+        id: &str,
+        url: &str,
+        headers: &[(String, String)],
+        body: Vec<u8>,
+    ) -> Result<Head, String> {
+        self.send(id, "POST", url, headers, body).await
+    }
+
+    /// `send` for the page's description of a request; POST unless it says GET.
+    pub async fn send_request(&self, head: FetchRequest, body: Vec<u8>) -> Result<Head, String> {
+        let method = head.method.as_deref().unwrap_or("POST");
+        self.send(&head.id, method, &head.url, &head.headers, body).await
+    }
+
+    /// Send the request and answer its status and headers; the body follows through `read`.
+    /// A POST with its body, or a GET without one (Test connection's model list).
+    pub async fn send(
+        &self,
+        id: &str,
+        method: &str,
+        url: &str,
+        headers: &[(String, String)],
+        body: Vec<u8>,
+    ) -> Result<Head, String> {
+        if id.is_empty() || id.len() > 64 {
+            return Err("The request id is not valid.".into());
+        }
+        let get = match method {
+            "POST" => false,
+            "GET" if body.is_empty() => true,
+            _ => return Err("The app sends only GET requests and POST requests with a body.".into()),
+        };
+        let url = check_url(url)?;
+        let headers = check_headers(headers)?;
+        let client = self.client()?;
+        let fetch = Arc::new(Fetch {
+            cancel: watch::Sender::new(false),
+            response: tokio::sync::Mutex::new(None),
+        });
+        {
+            let mut open = self.open.lock().unwrap();
+            if open.len() >= MAX_OPEN || open.contains_key(id) {
+                return Err("Too many requests are open.".into());
+            }
+            open.insert(id.into(), fetch.clone());
+        }
+        let request = if get {
+            client.get(url).headers(headers).send()
+        } else {
+            client.post(url).headers(headers).body(body).send()
+        };
+        let answer = tokio::select! {
+            sent = request => sent.map_err(|_| UNREACHABLE.to_string()),
+            _ = fetch.cancelled() => Err(CANCELLED.to_string()),
+        };
+        let response = match answer {
+            Ok(response) => response,
+            Err(error) => {
+                self.forget(id);
+                return Err(error);
+            }
+        };
+        let head = Head {
+            status: response.status().as_u16(),
+            status_text: response.status().canonical_reason().unwrap_or("").into(),
+            headers: response
+                .headers()
+                .iter()
+                .filter_map(|(name, value)| {
+                    Some((name.as_str().to_owned(), value.to_str().ok()?.to_owned()))
+                })
+                .collect(),
+        };
+        *fetch.response.lock().await = Some(response);
+        Ok(head)
+    }
+
+    /// The next piece of the body; empty at its end (the request is then closed).
+    pub async fn read(&self, id: &str) -> Result<Vec<u8>, String> {
+        let Some(fetch) = self.get(id) else {
+            return Ok(Vec::new());
+        };
+        let mut response = fetch.response.lock().await;
+        let Some(body) = response.as_mut() else {
+            return Ok(Vec::new());
+        };
+        loop {
+            let piece = tokio::select! {
+                piece = body.chunk() => piece,
+                _ = fetch.cancelled() => {
+                    self.forget(id);
+                    return Err(CANCELLED.into());
+                }
+            };
+            match piece {
+                Ok(Some(bytes)) if bytes.is_empty() => continue,
+                Ok(Some(bytes)) => return Ok(bytes.to_vec()),
+                Ok(None) => {
+                    self.forget(id);
+                    return Ok(Vec::new());
+                }
+                Err(_) => {
+                    self.forget(id);
+                    return Err(UNREACHABLE.into());
+                }
+            }
+        }
+    }
+
+    /// Abort a request, whether it is still being sent or its body is being read.
+    pub fn cancel(&self, id: &str) {
+        if let Some(fetch) = self.open.lock().unwrap().remove(id) {
+            fetch.cancel.send_replace(true);
+        }
+    }
+
+    /// The page reloads: its requests go with it.
+    pub fn cancel_all(&self) {
+        for (_, fetch) in self.open.lock().unwrap().drain() {
+            fetch.cancel.send_replace(true);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    use tokio::net::TcpListener;
+
+    #[test]
+    fn requests_go_only_to_https_or_local_http_without_credentials() {
+        assert!(check_url("https://api.anthropic.com/v1/messages").is_ok());
+        assert!(check_url("http://localhost:11434/v1/chat/completions").is_ok());
+        assert!(check_url("http://127.0.0.1:8080/v1").is_ok());
+        for refused in [
+            "http://example.com/v1",
+            "http://192.168.1.2/v1",
+            "file:///etc/passwd",
+            "ftp://example.com/",
+            "https://user:pass@example.com/v1",
+            "tauri://localhost/",
+            "not a url",
+        ] {
+            assert!(check_url(refused).is_err(), "{refused}");
+        }
+    }
+
+    #[test]
+    fn http_goes_only_to_the_well_known_timestamp_servers() {
+        for allowed in [
+            "http://timestamp.digicert.com",
+            "http://timestamp.digicert.com/",
+            "http://timestamp.globalsign.com/tsa/r45standard",
+            "http://timestamp.sectigo.com",
+            "http://freetsa.org/tsr",
+            "https://freetsa.org/tsr",
+        ] {
+            assert!(check_url(allowed).is_ok(), "{allowed}");
+        }
+        for refused in [
+            "http://timestamp.globalsign.com/tsa/r6advanced1",
+            "http://freetsa.org/",
+            "http://timestamp.digicert.com/other",
+            "http://timestamp.digicert.com/?x=1",
+            "http://timestamp.digicert.com:8080/",
+            "http://timestamp.sectigo.com.evil.example/",
+        ] {
+            assert!(check_url(refused).is_err(), "{refused}");
+        }
+    }
+
+    #[test]
+    fn the_page_cannot_set_connection_or_identity_headers() {
+        let headers = check_headers(&[
+            ("content-type".into(), "application/json".into()),
+            ("Authorization".into(), "Bearer k".into()),
+            ("Cookie".into(), "a=b".into()),
+            ("Host".into(), "evil".into()),
+            ("Origin".into(), "tauri://localhost".into()),
+            ("Proxy-Connection".into(), "x".into()),
+            ("Sec-Fetch-Mode".into(), "cors".into()),
+        ])
+        .unwrap();
+        let names: Vec<_> = headers.keys().map(|name| name.as_str()).collect();
+        assert_eq!(names, ["content-type", "authorization"]);
+        assert!(check_headers(&[("bad name".into(), "x".into())]).is_err());
+        assert!(check_headers(&[("x".into(), "line\nbreak".into())]).is_err());
+    }
+
+    /// A one-shot HTTP server: answers `response`, then sends `tail` after `gap`.
+    async fn serve(
+        response: &'static str,
+        tail: &'static str,
+        gap: Duration,
+    ) -> (String, tokio::task::JoinHandle<String>) {
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url = format!(
+            "http://127.0.0.1:{}/v1/chat/completions",
+            listener.local_addr().unwrap().port()
+        );
+        let server = tokio::spawn(async move {
+            let (mut socket, _) = listener.accept().await.unwrap();
+            let mut request = Vec::new();
+            let mut buffer = [0u8; 4096];
+            while !String::from_utf8_lossy(&request).contains("\r\n\r\n{\"a\":1}") {
+                let read = socket.read(&mut buffer).await.unwrap();
+                if read == 0 {
+                    break;
+                }
+                request.extend_from_slice(&buffer[..read]);
+            }
+            socket.write_all(response.as_bytes()).await.unwrap();
+            tokio::time::sleep(gap).await;
+            let _ = socket.write_all(tail.as_bytes()).await;
+            String::from_utf8_lossy(&request).into_owned()
+        });
+        (url, server)
+    }
+
+    #[tokio::test]
+    async fn a_response_streams_back_in_pieces_and_its_request_is_closed_at_the_end() {
+        let (url, server) = serve(
+            "HTTP/1.1 200 OK\r\ncontent-type: text/event-stream\r\ntransfer-encoding: chunked\r\n\r\n6\r\ndata 1\r\n",
+            "6\r\ndata 2\r\n0\r\n\r\n",
+            Duration::from_millis(50),
+        )
+        .await;
+        let fetches = Fetches::default();
+        let headers = [
+            ("content-type".to_string(), "application/json".to_string()),
+            ("cookie".to_string(), "x".to_string()),
+        ];
+        let head = fetches
+            .start("r1", &url, &headers, b"{\"a\":1}".to_vec())
+            .await
+            .unwrap();
+        assert_eq!(head.status, 200);
+        assert!(head
+            .headers
+            .contains(&("content-type".into(), "text/event-stream".into())));
+        assert_eq!(fetches.read("r1").await.unwrap(), b"data 1");
+        assert_eq!(fetches.read("r1").await.unwrap(), b"data 2");
+        assert_eq!(fetches.read("r1").await.unwrap(), b"");
+        assert!(fetches.open.lock().unwrap().is_empty());
+        let request = server.await.unwrap().to_lowercase();
+        assert!(request.starts_with("post /v1/chat/completions"));
+        assert!(!request.contains("cookie"));
+    }
+
+    #[tokio::test]
+    async fn a_get_without_a_body_lists_a_custom_endpoints_models_and_other_methods_are_refused() {
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url = format!("http://127.0.0.1:{}/v1/models", listener.local_addr().unwrap().port());
+        let server = tokio::spawn(async move {
+            let (mut socket, _) = listener.accept().await.unwrap();
+            let mut request = Vec::new();
+            let mut buffer = [0u8; 4096];
+            while !String::from_utf8_lossy(&request).contains("\r\n\r\n") {
+                let read = socket.read(&mut buffer).await.unwrap();
+                if read == 0 {
+                    break;
+                }
+                request.extend_from_slice(&buffer[..read]);
+            }
+            let body = "{\"data\":[]}";
+            let answer = format!("HTTP/1.1 200 OK\r\ncontent-length: {}\r\n\r\n{body}", body.len());
+            socket.write_all(answer.as_bytes()).await.unwrap();
+            String::from_utf8_lossy(&request).into_owned()
+        });
+        let fetches = Fetches::default();
+        for refused in [("PUT", Vec::new()), ("DELETE", Vec::new()), ("GET", b"x".to_vec())] {
+            assert!(fetches.send("r0", refused.0, &url, &[], refused.1).await.is_err(), "{}", refused.0);
+        }
+        let head = fetches.send("r1", "GET", &url, &[], Vec::new()).await.unwrap();
+        assert_eq!(head.status, 200);
+        assert_eq!(fetches.read("r1").await.unwrap(), b"{\"data\":[]}");
+        let request = server.await.unwrap().to_lowercase();
+        assert!(request.starts_with("get /v1/models"), "{request}");
+    }
+
+    #[tokio::test]
+    async fn a_redirect_is_answered_not_followed() {
+        let (url, server) = serve(
+            "HTTP/1.1 307 Temporary Redirect\r\nlocation: https://example.com/\r\ncontent-length: 0\r\n\r\n",
+            "",
+            Duration::ZERO,
+        )
+        .await;
+        let fetches = Fetches::default();
+        let head = fetches
+            .start("r1", &url, &[], b"{\"a\":1}".to_vec())
+            .await
+            .unwrap();
+        assert_eq!(head.status, 307);
+        assert_eq!(fetches.read("r1").await.unwrap(), b"");
+        server.await.unwrap();
+    }
+
+    #[tokio::test]
+    async fn canceling_ends_a_body_that_is_still_streaming() {
+        let (url, server) = serve(
+            "HTTP/1.1 200 OK\r\ntransfer-encoding: chunked\r\n\r\n1\r\na\r\n",
+            "",
+            Duration::from_secs(5),
+        )
+        .await;
+        let fetches = Arc::new(Fetches::default());
+        fetches
+            .start("r1", &url, &[], b"{\"a\":1}".to_vec())
+            .await
+            .unwrap();
+        assert_eq!(fetches.read("r1").await.unwrap(), b"a");
+        let reading = tokio::spawn({
+            let fetches = fetches.clone();
+            async move { fetches.read("r1").await }
+        });
+        tokio::time::sleep(Duration::from_millis(50)).await;
+        fetches.cancel("r1");
+        assert_eq!(reading.await.unwrap(), Err(CANCELLED.to_string()));
+        assert!(fetches.open.lock().unwrap().is_empty());
+        server.abort();
+    }
+
+    #[tokio::test]
+    async fn refused_urls_and_ids_send_nothing() {
+        let fetches = Fetches::default();
+        assert!(fetches
+            .start("r1", "http://example.com/", &[], Vec::new())
+            .await
+            .is_err());
+        assert!(fetches
+            .start("", "https://example.com/", &[], Vec::new())
+            .await
+            .is_err());
+        assert!(fetches.open.lock().unwrap().is_empty());
+    }
+}

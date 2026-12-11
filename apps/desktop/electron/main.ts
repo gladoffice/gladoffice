@@ -1,0 +1,450 @@
+// SPDX-License-Identifier: Apache-2.0
+// The desktop app's main process (docs/spec/desktop-electron.md): the window, the app's two
+// schemes, the IPC gate in front of the addon, the system dialogs, the close guard, the
+// window's state, launches and the rules that keep the page to its own origin.
+import { writeFileSync } from 'node:fs'
+import { delimiter, join } from 'node:path'
+import {
+  BrowserWindow,
+  Menu,
+  MessageChannelMain,
+  app,
+  dialog,
+  ipcMain,
+  protocol,
+  screen,
+  session,
+  shell,
+  utilityProcess,
+  type IpcMainEvent,
+  type IpcMainInvokeEvent,
+} from 'electron'
+import { autoUpdater } from 'electron-updater'
+import { loadAddon, nativeFiles, type Addon } from './addon'
+import type { ComputeStart } from './compute'
+import { ComputeHost } from './compute-host'
+import { CloseGuard, FALLBACK_MS } from './close-guard'
+import { confirmAgents, dialogCommands } from './dialogs'
+import { answer, makeGate, type Caller } from './gate'
+import { debuggingSwitch, launchArgv } from './launch'
+import { APP_HOST, desktopCsp, serveApp, serveContent } from './serve'
+import {
+  ExternalLinks,
+  isAppUrl,
+  mayLeave,
+  ownOrigins,
+  permissionAllowed,
+  updaterMayReach,
+} from './policy'
+import { spellCommands } from './spell'
+import { Updates, packageKind, type Updater } from './updates'
+import { placeOn, readWindowState, writeWindowState } from './window-state'
+
+/** the apps' CSP with our own sites, made at build time (electron/build.mjs) */
+declare const __GLADOFFICE_CSP__: string
+/** apps/desktop/package.json's version, made at build time */
+declare const __GLADOFFICE_VERSION__: string
+
+const APP_ORIGIN = `app://${APP_HOST}`
+const CSP = desktopCsp(__GLADOFFICE_CSP__)
+
+// a packaged app answers no one who started it with a debugger (IPC calls, Launches)
+if (app.isPackaged && debuggingSwitch(process.argv)) app.exit(1)
+
+// before `ready`, as Electron requires; `standard` gives the schemes real origins, `secure`
+// makes them trustworthy, which cross-origin isolation and WebCodecs need
+protocol.registerSchemesAsPrivileged([
+  {
+    scheme: 'app',
+    privileges: {
+      standard: true,
+      secure: true,
+      supportFetchAPI: true,
+      corsEnabled: true,
+      stream: true,
+      codeCache: true,
+    },
+  },
+  {
+    scheme: 'gladoffice-content',
+    privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true },
+  },
+])
+
+if (process.env.GLADOFFICE_USER_DATA) app.setPath('userData', process.env.GLADOFFICE_USER_DATA)
+
+// out/main.cjs sits four folders below the repository in a development run
+const desktop = join(__dirname, '../..')
+const repo = join(desktop, '../..')
+const folders = app.isPackaged
+  ? { app: join(app.getAppPath(), 'dist'), content: join(app.getAppPath(), 'dist-usercontent') }
+  : {
+      app: process.env.GLADOFFICE_DIST ?? join(repo, 'dist'),
+      content: process.env.GLADOFFICE_CONTENT_DIST ?? join(repo, 'dist-usercontent'),
+    }
+
+// the addon's native_* functions run in their own process (The compute process)
+function computeStart(): ComputeStart {
+  const files = nativeFiles(app.isPackaged, process.resourcesPath, desktop)
+  const userData = app.getPath('userData')
+  return {
+    addon: files.addon,
+    folders: {
+      config: userData,
+      data: userData,
+      cache: join(userData, 'native-cache'),
+      web: folders.app,
+      engine: files.engine,
+      // where onnxruntime/ and the other bundled libraries are
+      resources: app.isPackaged
+        ? [process.resourcesPath]
+        : (process.env.GLADOFFICE_NATIVE_RESOURCES ?? '').split(delimiter).filter(Boolean),
+    },
+  }
+}
+
+const compute = new ComputeHost(
+  () =>
+    utilityProcess.fork(join(__dirname, 'compute.cjs'), [JSON.stringify(computeStart())], {
+      serviceName: 'GladOffice native compute',
+    }),
+  () => new MessageChannelMain(),
+)
+
+let window: BrowserWindow | null = null
+let addon: Addon | undefined
+let updates: Updates | undefined
+const guard = new CloseGuard()
+let closeFallback: ReturnType<typeof setTimeout> | undefined
+// macOS can hand files over before `ready`, when the addon is not loaded yet
+const earlyFiles: string[] = []
+
+const send = (event: string, payload: unknown) =>
+  window?.webContents.send('gladoffice:event', event, payload)
+
+function mainWindow(): BrowserWindow {
+  if (!window) throw new Error('The app window is closed.')
+  return window
+}
+
+const windowState = () => join(app.getPath('userData'), 'window-state.json')
+
+function caller(event: IpcMainEvent | IpcMainInvokeEvent): Caller {
+  const frame = event.senderFrame
+  return {
+    mainWindow: !!window && event.sender === window.webContents,
+    top: !!frame && frame === event.sender.mainFrame,
+    origin: frame?.origin,
+  }
+}
+
+function createWindow(): void {
+  const state = readWindowState(windowState())
+  const areas = screen.getAllDisplays().map((display) => display.workArea)
+  window = new BrowserWindow({
+    ...placeOn(state, areas),
+    minWidth: 720,
+    minHeight: 480,
+    title: 'GladOffice',
+    // the page draws the title bar and, but on macOS, its buttons (docs/spec/desktop.md,
+    // window frame); macOS keeps its traffic lights over the bar
+    ...(process.platform === 'darwin' ? { titleBarStyle: 'hidden' as const } : { frame: false }),
+    show: false,
+    webPreferences: {
+      preload: join(__dirname, 'preload.cjs'),
+      contextIsolation: true,
+      sandbox: true,
+      nodeIntegration: false,
+      nodeIntegrationInSubFrames: false,
+      webSecurity: true,
+      // the system's checker on Windows and macOS; on Linux spell.ts sets no dictionary
+      spellcheck: true,
+    },
+  })
+  const current = window
+  if (state.maximized) current.maximize()
+  if (state.fullScreen) current.setFullScreen(true)
+  current.once('ready-to-show', () => current.show())
+  const maximized = () => send('window-maximized', current.isMaximized())
+  current.on('maximize', maximized)
+  current.on('unmaximize', maximized)
+  current.on('close', (event) => {
+    writeWindowState(windowState(), {
+      ...current.getNormalBounds(),
+      maximized: current.isMaximized(),
+      fullScreen: current.isFullScreen(),
+    })
+    const held = guard.request()
+    if (held === 'pass') return
+    event.preventDefault()
+    // a close from the taskbar or the Dock may come to a minimised window, whose question
+    // nobody would see
+    if (current.isMinimized()) current.restore()
+    current.focus()
+    if (held === 'held') return
+    send('close-requested', null)
+    // a hung page never answers
+    clearTimeout(closeFallback)
+    closeFallback = setTimeout(() => current.isDestroyed() || current.destroy(), FALLBACK_MS)
+  })
+  current.on('closed', () => {
+    window = null
+  })
+  current.webContents.on('did-start-navigation', (details) => {
+    if (!details.isMainFrame || details.isSameDocument) return
+    guard.pageLoading()
+    addon?.pageLoading()
+    compute.pageLoading()
+  })
+  // a first page that cannot load would leave a hidden window holding the single-instance
+  // lock; ERR_ABORTED is only the page moving on to another address
+  current.loadURL(`${APP_ORIGIN}/`).catch((error: { code?: string }) => {
+    if (error.code !== 'ERR_ABORTED' && !current.isVisible()) failedStart(error)
+  })
+}
+
+function protect(): void {
+  const ses = session.defaultSession
+  // spelling's dictionaries are set up with its commands (spell.ts), before the window opens
+  // the guard behind every rule: whatever Chromium or the page asks for, only our own sites,
+  // and an embed's own site after Preview, are reached (AGENTS.md, No third-party requests)
+  const own = ownOrigins(CSP)
+  const refused = new Set<string>()
+  ses.webRequest.onBeforeRequest((details, callback) => {
+    const leaves = mayLeave(own, { ...details, frameOrigin: details.frame?.origin })
+    if (!leaves && !refused.has(new URL(details.url).host)) {
+      refused.add(new URL(details.url).host)
+      console.warn(`Refused a request to ${new URL(details.url).host} (no third-party requests)`)
+    }
+    callback({ cancel: !leaves })
+  })
+  app.on('web-contents-created', (_, contents) => {
+    contents.on('will-navigate', (event, url) => {
+      if (!isAppUrl(url)) event.preventDefault()
+    })
+    contents.on('will-redirect', (event, url) => {
+      if (!isAppUrl(url)) event.preventDefault()
+    })
+    contents.on('will-attach-webview', (event) => event.preventDefault())
+    const links = new ExternalLinks()
+    contents.on('input-event', (_, input) => {
+      if (/^(mouseDown|rawKeyDown|keyDown|gestureTap|touchStart)$/.test(input.type))
+        links.input(Date.now())
+    })
+    contents.setWindowOpenHandler(({ url }) => {
+      if (links.mayOpen(url, Date.now()))
+        shell.openExternal(url).catch((error: unknown) => console.warn(`Not opened: ${url}`, error))
+      return { action: 'deny' }
+    })
+  })
+  ses.setPermissionCheckHandler((_, permission, origin, details) =>
+    permissionAllowed(permission, origin, details.mediaType ? [details.mediaType] : []),
+  )
+  ses.setPermissionRequestHandler((_, permission, callback, details) => {
+    const media = 'mediaTypes' in details ? (details.mediaTypes ?? []) : []
+    callback(permissionAllowed(permission, details.requestingUrl, media))
+  })
+}
+
+function startAddon(): Addon {
+  const files = nativeFiles(app.isPackaged, process.resourcesPath, desktop)
+  const loaded = loadAddon(files.addon)
+  const userData = app.getPath('userData')
+  const optionalPath = (name: 'documents' | 'home') => {
+    try {
+      return app.getPath(name)
+    } catch {
+      return null
+    }
+  }
+  loaded.start(
+    {
+      config: userData,
+      data: userData,
+      cache: join(userData, 'native-cache'),
+      documents: optionalPath('documents'),
+      home: optionalPath('home'),
+      resources: [process.resourcesPath],
+      web: folders.app,
+      engine: files.engine,
+    },
+    __GLADOFFICE_VERSION__,
+    packageKind(process.platform, app.isPackaged, process.env, process.resourcesPath),
+    join(userData, 'Cache'),
+    ({ event, payload }) => send(event, payload),
+    (text) => confirmAgents(dialog, window, text),
+  )
+  return loaded
+}
+
+const feed = process.env.GLADOFFICE_UPDATE_URL
+
+function electronUpdater(): Updater {
+  autoUpdater.autoDownload = false
+  autoUpdater.autoInstallOnAppQuit = false
+  if (!app.isPackaged) {
+    // a development run has no app-update.yml, where electron-updater reads its cache
+    // folder's name
+    const config = join(app.getPath('userData'), 'dev-app-update.yml')
+    writeFileSync(config, 'updaterCacheDirName: gladoffice-updater\n')
+    autoUpdater.updateConfigPath = config
+    autoUpdater.forceDevUpdateConfig = true
+  }
+  autoUpdater.setFeedURL(
+    feed
+      ? { provider: 'generic', url: feed }
+      : { provider: 'github', owner: 'gladoffice', repo: 'gladoffice' },
+  )
+  return autoUpdater as unknown as Updater
+}
+
+function startUpdates(native: Addon): Updates {
+  // electron-updater's own session, guarded as the default one is (Updates, request guard)
+  const network = session.fromPartition('electron-updater', { cache: false })
+  let updater: Updater | undefined
+  const started = new Updates({
+    addon: native,
+    updater: () => (updater ??= electronUpdater()),
+    send: (status) => send('update-status', status),
+    fetchSignature: async (url) => {
+      const response = await network.fetch(url)
+      if (!response.ok) throw new Error(`${response.status} ${response.statusText}`)
+      return new Uint8Array(await response.arrayBuffer())
+    },
+    quit: () => app.quit(),
+    feed,
+    key: app.isPackaged ? null : (process.env.GLADOFFICE_UPDATE_PUBLIC_KEY ?? null),
+  })
+  network.webRequest.onBeforeRequest((details, callback) => {
+    const allowed = updaterMayReach(details.url, started.requesting, feed)
+    if (!allowed) console.warn(`Refused an update request to ${details.url.slice(0, 200)}`)
+    callback({ cancel: !allowed })
+  })
+  started.start()
+  return started
+}
+
+function deliver(opened: unknown): void {
+  if (opened) send('open-files', opened)
+}
+
+function serveCommands(native: Addon, updating: Updates): void {
+  const electron = {
+    ...dialogCommands(dialog, native, mainWindow),
+    ...spellCommands(session.defaultSession, process.platform, () =>
+      send('spelling-changed', null),
+    ),
+    close_guard_arm: () => guard.arm(),
+    // the page is asking about unsaved changes, for as long as the user takes
+    close_guard_answered: () => {
+      clearTimeout(closeFallback)
+      guard.answered()
+    },
+    close_window_now: () => mainWindow().destroy(),
+    window_minimize: () => mainWindow().minimize(),
+    window_toggle_maximize: () => {
+      const current = mainWindow()
+      if (current.isMaximized()) current.unmaximize()
+      else current.maximize()
+    },
+    window_close: () => mainWindow().close(),
+    window_is_maximized: () => mainWindow().isMaximized(),
+    clear_web_cache: () => session.defaultSession.clearCache(),
+    updates_check: () => updating.check(false),
+    updates_install: () => updating.install(native.updates_get().status),
+    updates_open_download: () => shell.openExternal(native.updatesDownloadUrl()),
+    // the page clears its own storage and reloads
+    clear_app_data: async () => {
+      await native.clear_app_data()
+      await session.defaultSession.clearStorageData()
+      await session.defaultSession.clearCache()
+    },
+  }
+  const gate = makeGate({ origin: APP_ORIGIN, addon: native, electron })
+  ipcMain.handle('gladoffice:invoke', (event, command: unknown, args: unknown, body: unknown) =>
+    answer(async () => gate(caller(event), command, args, body)),
+  )
+  ipcMain.on('gladoffice:dropped', (event, path: unknown) => {
+    const from = caller(event)
+    if (!from.mainWindow || !from.top || from.origin !== APP_ORIGIN) return
+    if (typeof path !== 'string' || path.length > 32_768) return
+    // a throw in an ipcMain.on listener ends the main process with every open document
+    try {
+      native.fileDropped(path)
+    } catch (error) {
+      console.error('GladOffice could not grant a dropped file', error)
+    }
+  })
+  // editor frames ask through the top window's preload, so only the top frame asks here
+  ipcMain.on('gladoffice:compute-port', (event, request: unknown) => {
+    const from = caller(event)
+    if (!from.mainWindow || !from.top || from.origin !== APP_ORIGIN) return
+    if (typeof request !== 'string') return
+    try {
+      event.sender.postMessage('gladoffice:compute-port', { request }, [compute.port()])
+    } catch (error) {
+      event.sender.send('gladoffice:compute-port', { request, error: String(error) })
+    }
+  })
+}
+
+if (!app.requestSingleInstanceLock()) {
+  app.quit()
+} else {
+  app.on('second-instance', (_, argv, cwd) => {
+    deliver(addon?.launchArgs(launchArgv(argv, !app.isPackaged), cwd))
+    if (!window) return
+    if (window.isMinimized()) window.restore()
+    window.focus()
+  })
+  app.on('open-file', (event, path) => {
+    event.preventDefault()
+    if (addon) deliver(addon.launchFiles([path]))
+    else earlyFiles.push(path)
+  })
+  app.on('window-all-closed', () => app.quit())
+  app.on('quit', (_, exitCode) => {
+    if (exitCode === 0) updates?.quitting()
+  })
+  app.on('will-quit', () => {
+    compute.stop()
+    addon?.shutdown()
+  })
+  void app
+    .whenReady()
+    .then(() => {
+      protocol.handle('app', (request) => serveApp(folders.app, CSP, request))
+      protocol.handle('gladoffice-content', (request) => serveContent(folders.content, request))
+      protect()
+      // the page has its own menus and shortcuts: Electron's default menu would add Reload and
+      // DevTools (kept in a development run). macOS keeps the app and Edit menus, which its
+      // copy and paste shortcuts need.
+      if (app.isPackaged)
+        Menu.setApplicationMenu(
+          process.platform === 'darwin'
+            ? Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }])
+            : null,
+        )
+      addon = startAddon()
+      updates = startUpdates(addon)
+      serveCommands(addon, updates)
+      // queued until the page asks (get_launch_files)
+      addon.launchArgs(launchArgv(process.argv, !app.isPackaged), process.cwd())
+      if (earlyFiles.length) addon.launchFiles(earlyFiles.splice(0))
+      createWindow()
+    })
+    .catch(failedStart)
+}
+
+/**
+ * A start that fails before the window exists says why and quits: otherwise the process
+ * stays with no window and no message, as a package with its addon in the wrong place did.
+ */
+function failedStart(error: unknown): void {
+  console.error('GladOffice could not start', error)
+  dialog.showErrorBox(
+    'GladOffice could not start',
+    `${error instanceof Error ? error.message : String(error)}\n\nPlease reinstall GladOffice. If this keeps happening, report it with this message.`,
+  )
+  app.exit(1)
+}

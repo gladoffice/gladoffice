@@ -47,14 +47,19 @@ describe('timestamp servers over http', () => {
   it('the web app refuses every http timestamp server before any request', async () => {
     const fetcher = sent();
     await expect(
-      requestTimestamp(signature, 'http://timestamp.digicert.com', ROOTS, fetcher as unknown as typeof fetch),
+      requestTimestamp(
+        signature,
+        'http://timestamp.digicert.com',
+        ROOTS,
+        fetcher as unknown as typeof fetch,
+      ),
     ).rejects.toThrow('must use HTTPS');
     expect(fetcher).not.toHaveBeenCalled();
   });
 
   it("the desktop app's request check lists the same servers", () => {
     const rust = readFileSync(
-      resolve(__dirname, '../../../desktop/src-tauri/src/fetch.rs'),
+      resolve(__dirname, '../../../desktop/native/core/src/fetch.rs'),
       'utf8',
     );
     const list = /HTTP_TIMESTAMP_SERVERS: \[&str; \d+\] = \[([\s\S]*?)\];/.exec(rust)?.[1] ?? '';

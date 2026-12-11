@@ -6,7 +6,6 @@
  * the fonts embedded in each frame; the size and frame rate come from the option groups.
  */
 import { exportSettingsFor, type ExportSettings } from '@gladoffice/platform/export-settings'
-import { OPENH264_CREDIT, openH264On } from '@gladoffice/platform/desktop-openh264'
 import type { Project } from '../model/types'
 import { dotLottieBytes, exportMedia, filenameStem, isAnimated, lottieText } from './dialog-export'
 import { SVG_EXPORT_FORMATS } from './export-formats'
@@ -74,9 +73,7 @@ export async function exportSvgAs(
   // the dialog offers video and GIF only for a drawing that moves
   if (!isAnimated(project)) throw new Error(t('export.animationNeeded'))
   const video = format !== 'gif'
-  // an MP4 the desktop app's OpenH264 writes needs no VideoEncoder (docs/spec/desktop.md)
-  if (video && typeof VideoEncoder === 'undefined' && !(format === 'mp4' && (await openH264On())))
-    throw new Error(t('export.video.unsupported'))
+  if (video && typeof VideoEncoder === 'undefined') throw new Error(t('export.video.unsupported'))
   const chosen = exportSettingsFor(video ? 'video' : 'gif', options.settings)
   // video: the output height; GIF: the output width; the drawing's aspect is kept
   const scale = video ? chosen.resolution! / project.height : chosen.width! / project.width
@@ -101,7 +98,7 @@ export async function exportSvgAs(
       onProgress: (done, total) => options.onProgress?.({ done, total }),
       ...(text ? { text } : {}),
     })
-    if (result.notice) notices.push(t(result.notice, { credit: OPENH264_CREDIT }))
+    if (result.notice) notices.push(t(result.notice))
     return {
       name: `${stem}.${result.extension}`,
       bytes: result.bytes,

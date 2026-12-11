@@ -22,6 +22,32 @@ release commit to the published release, is [`docs/RELEASE.md`](../RELEASE.md). 
 The suite estimates are estimates until the first real runs: re-measure them from those
 runs and correct this table.
 
+## Test matrix by system
+
+Owner decision, 2026-12-10 (`docs/spec/desktop-electron.md` › Tests). A **smoke** is: each
+editor opens, edits, saves and exports once, plus the OS-integration items.
+
+- **Desktop (Electron).** The full desktop E2E runs on Linux only. Electron is Chromium, so
+  the web Chromium E2E already covers the UI and the editors; the `electron` project
+  (`e2e/desktop/`) adds only desktop-specific specs: file read and write, grants, atomic
+  save, system dialogs, a real file drop, updates and the first-run question, native compute
+  (GPU included), the close guard, open-with and launch files, single instance, H.264 and
+  AAC. Windows and macOS run a short smoke plus OS-integration checks in CI: start, open and
+  save, system dialogs, drop, Ctrl and ⌘ shortcuts, IME, system fonts, codecs, GPU, update,
+  install and uninstall.
+- **Web.** The full E2E runs on Linux in Chromium, Firefox and Playwright's WebKit (per
+  change Chromium only; all three before a release, as now). macOS CI runs a smoke in real
+  Safari (the only real Safari); Windows CI runs a smoke in Chrome or Edge for OS
+  integration (fonts, file pickers, Ctrl shortcuts, IME, GPU).
+
+The desktop half is in the release suites' `desktop` job: the `electron` project on Linux
+under Xvfb, the Windows and macOS smoke, the packages from electron-builder (migration step
+10, `docs/spec/desktop-electron.md` › Migration); it does not run on push. The web half
+still differs from this plan in two places: `other-os` runs the full E2E set on three
+browsers on macOS and Windows (full) and WebKit on macOS and Chromium on Windows (lite),
+where the plan has a smoke in real Safari and in Chrome or Edge; and Playwright's WebKit on
+macOS is no longer the Safari stand-in.
+
 ## Push tier
 
 `ci.yml` and `web.yml` together are the push tier; every job runs once, in parallel where it
@@ -198,11 +224,28 @@ record new visual-diff baselines after an intended change:
   performance report-only, `--perf-report-only`; Beta: restore ≥ 95). The sites read
   the app's data (file kinds, top bar, tokens, strings), so every level tests them.
 - `os-build`: on macOS and Windows `test:web:unit`, `build:web` and `check-web-build`.
-- `desktop`: the desktop script tests, the Linux preflight, `cargo test` and
-  `cargo clippy --all-targets -- -D warnings` of `src-tauri`, then the bundles (Linux deb
-  and AppImage, Windows nsis, macOS dmg for both architectures), without the converter.
-  The `.deb` is inspected. Acceptance in `apps/desktop/scripts/ci.test.mjs`:
-  `desktop CI rejects native Clippy warnings on all targets before bundling`.
+- `desktop` ×4 (Linux x64, Windows x64, macOS arm64 and x64): the desktop script tests
+  (`node --test 'apps/desktop/scripts/*.test.mjs'`, Linux), `cargo test`, the addon's test
+  and `cargo clippy --all-targets -- -D warnings` of `apps/desktop/native`, the Electron unit
+  tests, then the packages as the release builds them, without the converter
+  (`node node_modules/electron/install.js`, the staged ONNX Runtime, Tesseract and PDFium,
+  `app-web.mjs --desktop`, `cargo build --release` of the addon and the engine for the
+  entry's target, `package.mjs --out .cache/desktop-out <system> --cargo-target … --libraries
+.cache/desktop-libraries`): Linux `.deb` (with its debconf question, then inspected by
+  `verify-deb.mjs`) and AppImage, Windows NSIS and the Store's MSIX (registered in developer
+  mode, then removed), macOS `.dmg` and `.zip` for Apple silicon (`--arch arm64`; unsigned, a
+  build-only check until Beta; ONNX Runtime publishes no Intel macOS build). `release-assets.mjs` collects the Linux and Windows assets
+  and refuses a feed naming anything else. Then the development build
+  (`electron:build`, `electron:addon`) runs the `electron` E2E project on Linux under Xvfb
+  (`GLADOFFICE_E2E_DISPLAY` set to Xvfb's display), and on Windows and macOS the smoke and
+  OS checks (`probe.spec.ts` today: start, isolation and the module worker, codecs, the drop
+  path, the window buttons, fonts and GPU; the OS-integration specs join it as they are
+  written); on Windows the NSIS installer is installed silently and uninstalled. A packaged
+  app quits on Playwright's debugging switches, so the specs drive the development build.
+  Acceptance in `apps/desktop/scripts/ci.test.mjs`: `desktop CI builds each system with
+electron-builder, macOS on Apple silicon`, `desktop CI runs the electron E2E project
+on Linux under Xvfb and the smoke elsewhere`, `desktop CI rejects native Clippy warnings on
+all targets before packaging`.
 - `notify`: when any job fails, opens the issue "Release suite (full) failing" (label
   `release-suite-full`; the other levels have their own) or comments on the open one with the
   commit and the run's link. It is the only job with `issues: write`; close the issue by
@@ -312,7 +355,10 @@ by the owner for a local `bun run deploy`. The gate's output `skipped` is then `
 skip-release-suite input of this run)." into the release notes.
 
 `desktop-release.yml` on a tag: `gate` (the reusable workflow), then `package` builds the
-Linux and Windows packages once and smoke-tests that output before attaching it:
+Linux (`.deb`, AppImage) and Windows (NSIS, and the Store's MSIX as a workflow artifact)
+packages once with electron-builder, as the release suite's `desktop` job does but with the
+converter, and smoke-tests that output before attaching it (macOS, the `.rpm` and a
+Flatpak are Beta):
 
 1. the tag names the release's one version (`node tools/ci/release-check.mjs <tag> --previous
 <latest release>`: root, `apps/web` and `packages/cli` `package.json`, `tauri.conf.json`,
@@ -325,15 +371,22 @@ Linux and Windows packages once and smoke-tests that output before attaching it:
 2. on Linux, the web build inside the packages, served by `vite preview` on 4174, opens Home
    and one file of each family (`node tools/smoke-deploy.mjs --main http://127.0.0.1:4174/
 --only app-loads,files-open`);
-3. on Linux, the installed `.deb` launches under Xvfb with openbox and passes
-   `apps/desktop/scripts/smoke.mjs` (`tauri-driver`, cached, and `WebKitWebDriver`); the
-   Windows installer has no driver on the runner and is checked by name and version only;
-4. `updates` checks `latest.json` (`release-check.mjs <tag> --latest latest.json --assets
-release-assets`: version, date, platforms, each URL a release asset of that tag, each
-   signature its `.sig` file) before uploading it.
+3. on Linux, the `.deb` installs with its debconf question at its default
+   (`DEBIAN_FRONTEND=noninteractive`) and starts, with no display, until its page has stored
+   the region the addon gave (`apps/desktop/scripts/launch-check.mjs /usr/bin/gladoffice`,
+   desktop-electron.md, Launch check; a packaged app quits on
+   Playwright's debugging switches, so the suite's `electron` project drives the development
+   build); the Windows installer was installed and uninstalled by the suite;
+4. `package` uploads the packages only (`release-assets/GladOffice-*`); `updates` signs each
+   package electron-updater's feeds (`latest*.yml`) name with the updater key (minisign, on
+   Ubuntu 24.04: `<asset>.minisig`, each checked against the key's public half), checks the
+   feeds (`release-check.mjs <tag> --feeds release-assets`: version, date, each package a
+   release asset present with its `.minisig`), then uploads the signatures and the feeds last,
+   so no app sees a feed before its package's signature. Without the updater key nothing is
+   signed and no feed is published. The apt repository is built from the `.deb` as before.
 
-The release suite runs the desktop script tests, `cargo test` and Clippy. A run by hand
-without a tag skips the gate and builds check packages.
+The release suite runs the desktop script tests, `cargo test`, Clippy and the desktop E2E. A
+run by hand without a tag skips the gate and builds check packages.
 
 `release-web.yml` on a tag: `gate` (the same reusable workflow), then `build` makes the one web
 build every deployed folder comes from, with every pack and the production addresses of
@@ -375,7 +428,6 @@ jobs:
 | `wasm-bindgen` 0.2.114 binary                                                    | system + version                                                                                 | `.github/actions/wasm`              |
 | cargo registry and targets (rust-cache)                                          | one shared entry per system and lockfiles, saved from `main` by `ci.yml` › `test` and `os-build` | `.github/actions/wasm`              |
 | ESLint (`node_modules/.cache/eslint`)                                            | `bun.lock` + eslint config + commit (newest restores)                                            | `ci.yml` › `checks`                 |
-| `tauri-driver` binary                                                            | system                                                                                           | `desktop-release.yml`               |
 | visual-diff baselines                                                            | run id (newest restores)                                                                         | `release-suite.yml` › `visual-diff` |
 
 A job whose WASM cache hits compiles no Rust for it; on a miss each job that needs the WASM
@@ -451,6 +503,14 @@ GLADOFFICE_TEST_URL=http://127.0.0.1:4174 flock ../tmp/e2e.lock bun run sweep:ui
 # axe-core scan, when the commit has it
 flock ../tmp/e2e.lock node tools/lighthouse-pages.mjs http://127.0.0.1:4174 --runs 3 --out ../tmp/lighthouse --perf-report-only
 GLADOFFICE_TEST_URL=http://127.0.0.1:4174 flock ../tmp/e2e.lock bun run check:a11y
+# the desktop job on Linux (headless: without GLADOFFICE_E2E_DISPLAY the specs run without
+# any display; the libraries as the job stages them, or --without-libraries)
+node --test 'apps/desktop/scripts/*.test.mjs'
+node node_modules/electron/install.js
+flock ../tmp/build.lock node apps/desktop/scripts/package.mjs --out ../tmp/desktop-out --linux deb,AppImage --libraries .cache/desktop-libraries
+node apps/desktop/scripts/verify-deb.mjs ../tmp/desktop-out/GladOffice-linux-amd64.deb --native-licenses ../tmp/desktop-out/stage/resources/licenses
+bun run --filter @gladoffice/desktop electron:build && bun run --filter @gladoffice/desktop electron:addon
+flock ../tmp/e2e.lock bunx playwright test -c e2e/desktop/playwright.config.ts --project=electron
 
 # Release suite (sites)
 bun run build:styles-site && bunx playwright test -c e2e/styles-site/playwright.config.ts --workers=1

@@ -2139,14 +2139,6 @@ export default {
   'An animated {format} has no sound.': 'صورة {format} المتحركة لا تحتوي على صوت.',
   'An animated picture from another app is shown still in the video.':
     'تظهر الصورة المتحركة من تطبيق آخر ثابتة في الفيديو.',
-  // OpenH264 from Cisco (English until translated; {credit} is never translated)
-  'Encoded with {credit}': 'تم الترميز باستخدام {credit}',
-  'Turn on “{credit}” in Settings › Video export to write MP4.':
-    'فعّل «{credit}» في الإعدادات › تصدير الفيديو للحفظ بتنسيق MP4.',
-  'Or turn on “{credit}” in Settings › Video export to write MP4.':
-    'يمكنك أيضًا تفعيل «{credit}» في الإعدادات › تصدير الفيديو للحفظ بتنسيق MP4.',
-  'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
-    'تعذّر تنزيل OpenH264 من Cisco أو تحميله، فلم يُستخدم. راجع الإعدادات › تصدير الفيديو.',
   'Some sounds could not be read and are left out: {names}':
     'تعذّرت قراءة بعض الأصوات وتم تخطيها: {names}',
   'Some motion is simplified in video: {effects}': 'بعض الحركات مبسّطة في الفيديو: {effects}',
@@ -3303,28 +3295,13 @@ export default {
   'Cross-hatch': 'تهشير متقاطع',
   Roughness: 'عدم انتظام الخط',
   'Hand-drawn, two passes': 'مرسوم باليد، بتمريرتين',
-  // ── missing codecs (English until translated)
+  // ── missing codecs: the Opus notice and the size fallback
   'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it.':
     'الصوت بترميز Opus لأن هذا المتصفح لا يستطيع ترميز AAC. قد يتعذّر تشغيله في بعض المشغّلات والتطبيقات.',
   'This browser cannot write {format} at this size and frame rate, so the video was saved as {other}; a lower resolution or frame rate may give {format}.':
     'لا يستطيع هذا المتصفح حفظ الفيديو بصيغة {format} بهذا الحجم ومعدل الإطارات، فحُفظ بصيغة {other}. قد يتيح خفض الدقة أو معدل الإطارات حفظه بصيغة {format}.',
-  'GladOffice cannot write {format} on this computer yet, so the video was saved as {other}.':
-    'لا يدعم GladOffice بعد الحفظ بصيغة {format} على هذا الحاسوب، فحُفظ الفيديو بصيغة {other}.',
-  'To add MP4 (H.264 and AAC), run {command} in a terminal, then restart GladOffice.':
-    'لإضافة دعم MP4 (H.264 وAAC)، نفّذ {command} في الطرفية ثم أعد تشغيل GladOffice.',
-  'To add MP4 (H.264 and AAC), install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
-    'لإضافة دعم MP4 (H.264 وAAC)، ثبّت إضافات GStreamer من مجموعة «Bad» الخاصة بتوزيعتك، ثم أعد تشغيل GladOffice.',
-  'To add H.264 video, run {command} in a terminal, then restart GladOffice.':
-    'لإضافة دعم فيديو H.264، نفّذ {command} في الطرفية ثم أعد تشغيل GladOffice.',
-  'To add H.264 video, install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
-    'لإضافة دعم فيديو H.264، ثبّت إضافات GStreamer من مجموعة «Bad» الخاصة بتوزيعتك، ثم أعد تشغيل GladOffice.',
-  'Copy command': 'نسخ الأمر',
   'Could not add {name}: this browser cannot play its video.':
     'تعذّرت إضافة «{name}»: لا يستطيع هذا المتصفح تشغيل الفيديو الذي يحتويه.',
-  'Could not add {name}: GladOffice cannot play its video on this computer yet.':
-    'تعذّرت إضافة «{name}»: لا يدعم GladOffice بعد تشغيل الفيديو الذي يحتويه على هذا الحاسوب.',
-  'Could not add {name}: GladOffice cannot play its video on this computer.':
-    'تعذّرت إضافة «{name}»: لا يستطيع GladOffice تشغيل الفيديو الذي يحتويه على هذا الحاسوب.',
   // ── maps (docs/spec/map-element.md, 4; translations follow separately)
   Map: 'Map',
   'Insert map': 'Insert map',

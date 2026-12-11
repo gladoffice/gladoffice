@@ -147,7 +147,7 @@ packages/templates/.render/
 /packages/tts-ui/src/locales/zh-TW.ts
 /packages/image-editor/src/locales/zh-TW.ts
 /packages/image-editor/src/library/locales/zh-TW.ts
-/apps/desktop/src-tauri/locales/zh-TW.json
+/apps/desktop/native/core/locales/zh-TW.json
 /packages/ebook/src/locales/zh-TW.ts
 /packages/viewer-archive/src/locales/zh-TW.ts
 /packages/viewer-font/src/locales/zh-TW.ts

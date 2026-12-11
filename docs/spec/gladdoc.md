@@ -269,7 +269,7 @@ editor-wide state is one per tab` (`apps/web/tests/shell-registry.test.ts`).
   Open folder…, and from Recent files once opened. Other browsers list only the ZIP form and never
   offer folders. The folder IO is shared with the `.glad` folder form
   (`@gladoffice/platform`, package folders: `readPackageFolder`, `writePackageFolder` over a
-  small directory interface implemented for the File System Access API, Tauri and Node).
+  small directory interface implemented for the File System Access API, the desktop app and Node).
 - **Folder form, in detail** (2026-11-24). Docs lists `gladdoc_folder` ("GladOffice
   document folder (.gladdoc)", `SaveFormat.folder`) beside `gladdoc`; the editor encodes
   both the same way and the shell leaves a `folder` format out of Save as type where
@@ -300,7 +300,7 @@ starts on the folder type for a file opened from a folder`
   The desktop app's Open dialog picks files only; the desktop app has File › **Open
   folder…** for a folder (owner decision, 2026-11-24; [shell.md](shell.md), New and Open
   with), which browsers never list. The folder code (`package-folder.ts` with its ZIP
-  library, and the desktop app's folder handle, `tauri-folder.ts`) loads only when a folder
+  library, and the desktop app's folder handle, `desktop-folder.ts`) loads only when a folder
   is picked, opened, saved or read back from Recent files: no editor's first open holds it
   (`the package-folder code is in no first open`, tools/check-web-build).
 - **Macros** (coordinator decision, 2026-11-25; [conversions.md](conversions.md), 11). A
@@ -324,7 +324,7 @@ Shared by `.gladdoc` and `.glad` (any ZIP whose first entry is a stored `mimetyp
 - `PackageDirectory`: `list(limit?)` (names and whether each is a file, a folder or
   `other`), `read(name, max?)`, `write(name, bytes)`, `remove(name)` and
   `directory(name, create?)`. Implementations: `fsaDirectory(handle)` (File System Access
-  API), the desktop app's path directory (`tauri.ts`, native commands confined to granted
+  API), the desktop app's path directory (`desktop-folder.ts`, native commands confined to granted
   folders), and Node's in the CLI.
   - **`other`** is an entry the package code never reads, writes or removes: a symbolic
     link, a device or pipe, and (desktop) a name that is not UTF-8, listed by its lossy name

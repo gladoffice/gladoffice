@@ -18,8 +18,9 @@ const require = createRequire(import.meta.url)
 
 /** a local content server listens this many ports above the app's */
 export const LOCAL_PORT_OFFSET = 10
-/** the desktop and mobile app's own origins (Tauri) */
+/** the desktop app's own origin (Electron) and the mobile app's (Tauri) */
 export const DESKTOP_APP_ORIGINS = [
+  'app://gladoffice',
   'tauri://localhost',
   'http://tauri.localhost',
   'https://tauri.localhost',

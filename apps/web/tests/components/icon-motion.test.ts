@@ -38,7 +38,7 @@ afterEach(async () => {
   vi.unstubAllGlobals()
   markMotionLevel(null)
   delete document.documentElement.dataset.motion
-  delete (globalThis as Record<string, unknown>).__TAURI_INTERNALS__
+  delete (globalThis as Record<string, unknown>).gladofficeDesktop
 })
 
 function show<Props extends Record<string, unknown>>(
@@ -95,9 +95,9 @@ it('the top bar\'s "+" and the window\'s Close carry their motion, the other win
   void unmount(component!)
   document.body.replaceChildren()
   // a desktop window that answers every command
-  ;(globalThis as Record<string, unknown>).__TAURI_INTERNALS__ = {
+  ;(globalThis as Record<string, unknown>).gladofficeDesktop = {
     invoke: async () => false,
-    transformCallback: () => 0,
+    on: () => () => undefined,
   }
   show(WindowControls)
   expect(motion('.window-close')).toEqual(['close'])

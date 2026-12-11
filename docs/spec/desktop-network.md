@@ -2,27 +2,30 @@
 
 # Desktop network access
 
-The desktop webview talks to nothing but the app itself and our own template, picture
+The desktop app's page talks to nothing but the app itself and our own template, picture
 and font sites, whose files the app does not ship (owner decision 2026-11-10;
 [desktop.md](desktop.md#what-the-app-carries)). The mobile app has the same commands and
 the same CSP ([mobile.md](mobile.md), Templates, pictures and fonts). Every other request
-it makes is either to its own content or to the app's IPC; the few requests that must leave the
-computer are sent by the app's Rust code on the webview's behalf (`fetch_send`,
-`fetch_read`, `fetch_cancel` in `apps/desktop/src-tauri/src/fetch.rs`), so the webview's
-CSP can close everything else (decided 2026-10-17).
+it makes is either to its own content or to the main process through the IPC gate
+([desktop-electron.md](desktop-electron.md), Security model); the few requests that must leave
+the computer are sent by the app's Rust code on the page's behalf (`fetch_send`,
+`fetch_read`, `fetch_cancel` in `apps/desktop/native/core/src/fetch.rs`, called through the
+addon), so the page's CSP can close everything else (decided 2026-10-17).
 
 ## The CSP's `connect-src`
 
-`tauri.conf.json`: `connect-src 'self' ipc: http://ipc.localhost blob:` and the sites
+`connect-src 'self' blob:` and the sites
 (`https://tmpl0.gladoffice.com https://img0.gladoffice.com https://img1.gladoffice.com
 https://img2.gladoffice.com https://font0.gladoffice.com https://font1.gladoffice.com`), which also appear in `img-src` (pictures) and `font-src`
-(fonts). `BASE_CSP` and `siteCsp` in `apps/desktop/scripts/app-web.mjs` make it.
+(fonts). `BASE_CSP` and `siteCsp` in `apps/desktop/scripts/app-web.mjs` make it; the main
+process serves it on every `app://` response without Tauri's `ipc:` and
+`http://ipc.localhost`, which only the mobile app still uses (`desktopCsp` in
+`apps/desktop/electron/serve.ts`). Electron's IPC is no network request and needs no source.
 
-| Source                         | Who needs it                                                                                                                                                                                                           |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `'self'`                       | The app's own files: editor chunks and WASM (`prefetch.ts`, the wasm prefetch worker), the LibreOffice converter (`convert/`), OCR data, PDF faces and subsets, `editor-preload.json`. In `tauri dev`, the dev server. |
-| `ipc:`, `http://ipc.localhost` | Tauri's IPC (Linux and macOS use `ipc:`, Windows `http://ipc.localhost`): every app command, the bridge endpoint's mail, the keychain and `fetch_*`.                                                                   |
-| `blob:`                        | Reading back object URLs the app made itself: pictures and clips not yet saved (artboard export, `inlineBlobImages`; pptx media). The web CSP allows it too; the desktop one lacked it.                                |
+| Source   | Who needs it                                                                                                                                                                            |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `'self'` | The app's own files: editor chunks and WASM (`prefetch.ts`, the wasm prefetch worker), the LibreOffice converter (`convert/`), OCR data, PDF faces and subsets, `editor-preload.json`.  |
+| `blob:`  | Reading back object URLs the app made itself: pictures and clips not yet saved (artboard export, `inlineBlobImages`; pptx media). The web CSP allows it too; the desktop one lacked it. |
 
 `style-src` and `font-src` also allow `blob:`, as the web CSP does: the e-book reader hands a book's own stylesheets and
 fonts to its page as object URLs ([viewers.md](viewers.md)); without it a book shows unstyled
@@ -43,20 +46,13 @@ line in this table.
 
 ## The update check
 
-The app's Rust code, not the webview, fetches `latest.json` and the update packages from
-GitHub's release downloads (`github.com`, which redirects to its download host), once a
-day unless the user chose **Don't check** (owner decision, 2026-11-10;
-[desktop.md](desktop.md#updates)). It sends no identifier beyond the app's version in the
-User-Agent the plugin sets.
-
-## OpenH264 from Cisco
-
-On Linux, only after the user turns on Settings › Video export › "OpenH264 Video Codec
-provided by Cisco Systems, Inc." and confirms the download in the dialog that names the
-site (owner decision, 2026-12-03), the app's Rust code (not the webview, so no CSP change)
-downloads one pinned file from `https://ciscobinary.openh264.org/`: HTTPS only, no
-redirect, at most 4 MiB, User-Agent `GladOffice/<version>` and nothing else
-(owner-approved exception, 2026-12-02; [desktop.md](desktop.md#openh264-from-cisco)).
+The main process, not the page, fetches the update feed and packages from GitHub's release
+downloads (`github.com`, which redirects to its download host) through electron-updater,
+once a day unless the user chose **Don't check**, and never before the user has answered the
+first-run question (owner decisions, 2026-11-10 and 2026-12-10;
+[desktop-electron.md](desktop-electron.md#updates)). A downloaded package installs only after
+the addon has checked its minisign signature (the `.minisig` asset beside it). It sends no
+identifier beyond the app's version in the User-Agent.
 
 ## Requests sent by the app
 
@@ -84,19 +80,19 @@ redirect, at most 4 MiB, User-Agent `GladOffice/<version>` and nothing else
   URL; no cookies, `Origin`, `Referer`, `Host`, `Proxy-*` or `Sec-*` headers from the
   page; never a redirect (a 3xx is answered as it is, and `redirect: 'error'` then fails
   as in a browser); at most 32 open at once.
-- **Editor frames.** Tauri gives its IPC entry point to the main frame only. An editor
-  frame of the app's own origin uses the top window's (`isTauriFrame()`): its platform
+- **Editor frames.** An editor frame of the app's own origin reaches the app through the
+  top window's `gladofficeDesktop` (`isDesktopFrame()`): its platform
   gets `network.fetch`, and nothing else (no keychain: only the shell reads and writes
   the remembered AI configuration, [ai.md](ai.md), Keys stay in the shell; no file
-  pickers, no file commands). A same-origin frame could reach the top window's IPC anyway; a frame of
-  another origin cannot, and gets neither.
+  pickers, no file commands; the gate refuses the shell's own commands from a frame). A frame
+  of another origin cannot reach the top window, and the gate refuses its origin anyway.
 - **Errors.** A request that cannot be sent fails like a browser's network error
   (`TypeError: Failed to fetch`); the AI panel then says the provider could not be
   reached, without mentioning CORS, which does not apply here.
 
 ## Acceptance (test names)
 
-Rust (`cargo test` in `apps/desktop/src-tauri`):
+Rust (`cargo test` in `apps/desktop/native`):
 `requests_go_only_to_https_or_local_http_without_credentials`,
 `http_goes_only_to_the_well_known_timestamp_servers`,
 `the_page_cannot_set_connection_or_identity_headers`,
@@ -105,7 +101,7 @@ Rust (`cargo test` in `apps/desktop/src-tauri`):
 `refused_urls_and_ids_send_nothing`,
 `a_get_without_a_body_lists_a_custom_endpoints_models_and_other_methods_are_refused`.
 
-Platform (`packages/platform/tests/tauri-ai.test.ts`):
+Platform (`packages/platform/tests/desktop-ai.test.ts`):
 `sends the request through the app and streams the body piece by piece`,
 `sends a GET without a body, as Test connection lists a custom endpoint’s models`,
 `refuses a Request object rather than send it without its method, headers or body`,

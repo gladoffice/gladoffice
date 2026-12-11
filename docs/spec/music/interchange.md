@@ -21,7 +21,7 @@ of its own beside the same note with measures. At most 50 lines, then "and N
 more". The title is the dialog's own (`dialogs.alert(message, title)`), and a long body
 scrolls between it and OK, which stay in view in a short window (the shell's confirm dialog);
 a body that opens overflowing is a tab stop, so the keyboard can scroll it where the browser
-does not make scrollers focusable (WebKitGTK). An app with no dialog (the hidden editor of
+does not make scrollers focusable (Safari). An app with no dialog (the hidden editor of
 Batch convert, the CLI's office page) keeps the title and message as one note (their shared
 `quietPlatform`, `@gladoffice/platform/quiet-platform`).
 Acceptance: `groupReport puts one note per kind, part and what, with its measures`,

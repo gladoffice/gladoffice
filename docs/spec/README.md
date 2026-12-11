@@ -5,7 +5,7 @@
 GladOffice is a free office suite that runs entirely in the browser, with no account and no
 tracking. It is open-source and local, and AI is optional with the user's own key. It is
 hosted as static files on Cloudflare Pages at https://gladoffice.com and is also packaged
-as a desktop app (Tauri).
+as a desktop app (Electron; [desktop-electron.md](desktop-electron.md)).
 
 This directory is the source of truth for behaviour. Change a spec before changing the
 behaviour it describes, and phrase acceptance criteria as test names.
@@ -109,8 +109,9 @@ runs unchanged inside the new shell as an isolated island, so no feature regress
     editors' UI. Template text stays in English, French and Chinese. The language menu opens on
     hover or tap. Switching is live, without a reload.
 11. Fonts and OCR data are self-hosted. There are no third-party requests.
-12. Packaging: web and PWA first. Tauri desktop builds: Windows `nsis`, macOS `dmg` and
-    Linux `deb`. No AppImage and no rpm.
+12. Packaging: web and PWA first; Alpha ships the web app only. The Electron desktop comes as
+    an Alpha update: Windows NSIS (and MSIX for the Store), macOS `dmg` once signed, Linux
+    `deb` and AppImage. The `rpm` and a Flatpak come in Beta.
 13. Spec-driven and test-driven work. KISS. Reuse code and delete what is not needed.
 14. Testing runs on this Linux machine now. The macOS and Windows CI jobs are prepared
     but have not been run yet.
@@ -358,7 +359,7 @@ The phase ledger with status and next command is in [`/TODO.md`](../../TODO.md).
 | 7     | Sheets chrome in Svelte around Univer                                                                           |
 | 8     | New Slides on the artboard canvas with rich text and PPTX import and export                                     |
 | 9     | In-app agent panels; CLI and MCP without cloud or Electron                                                      |
-| 10    | Tauri desktop packaging (`nsis`, `dmg`, `deb`); CI on Linux, macOS and Windows                                  |
+| 10    | Electron desktop packaging (NSIS, `dmg`, `deb`, AppImage); CI on Linux, macOS and Windows                       |
 
 ## PDF agent
 

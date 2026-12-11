@@ -33,8 +33,4 @@ export default {
   // English until translated
   opusSound:
     'Audio menggunakan Opus karena peramban ini tidak dapat mengodekan AAC. Beberapa pemutar dan aplikasi mungkin tidak dapat memutarnya',
-  installAdvice:
-    'Untuk menambahkan dukungan MP4 (H.264 dan AAC), jalankan {command} di terminal, lalu mulai ulang GladOffice.',
-  installAdviceGeneric:
-    'Untuk menambahkan dukungan MP4 (H.264 dan AAC), pasang plugin GStreamer “bad” dari distribusi Linux Anda, lalu mulai ulang GladOffice.',
 } satisfies Record<keyof typeof en, string>

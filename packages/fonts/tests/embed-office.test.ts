@@ -3,7 +3,6 @@
 // docs/spec/font-embedding.md, section 4 (Faces Word and PowerPoint use), Acceptance: Core
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { resetDeviceFonts } from '../src/device'
-import { setNativeFontReader } from '../src/device-faces'
 import {
   embedFaces,
   type FaceStyle,
@@ -61,7 +60,6 @@ const MAC_STYLE: Record<FaceStyle, number> = { regular: 0, bold: 1, italic: 2, b
 beforeEach(() => void serveOwnOrigin())
 afterEach(() => {
   vi.unstubAllGlobals()
-  setNativeFontReader(null)
   resetDeviceFonts()
   Reflect.deleteProperty(window, 'queryLocalFonts')
 })

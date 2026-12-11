@@ -2113,14 +2113,6 @@ export default {
   'An animated {format} has no sound.': '动画{format}没有声音。',
   'An animated picture from another app is shown still in the video.':
     '来自其他应用的动画图片在视频中以静态形式显示。',
-  // OpenH264 from Cisco (English until translated; {credit} is never translated)
-  'Encoded with {credit}': '使用{credit}编码',
-  'Turn on “{credit}” in Settings › Video export to write MP4.':
-    '在“设置›视频导出”中启用“{credit}”即可导出MP4。',
-  'Or turn on “{credit}” in Settings › Video export to write MP4.':
-    '也可在“设置›视频导出”中启用“{credit}”以导出MP4。',
-  'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
-    '无法从Cisco下载或加载OpenH264，因此未使用该编码器。请查看“设置›视频导出”。',
   'Some sounds could not be read and are left out: {names}': '部分声音无法读取，已略过：{names}',
   'Some motion is simplified in video: {effects}': '视频中部分动效已简化：{effects}',
   'Exported. {notes}': '已导出。{notes}',
@@ -3243,28 +3235,13 @@ export default {
   'Cross-hatch': '交叉排线',
   Roughness: '粗糙度',
   'Hand-drawn, two passes': '手绘双线',
-  // ── missing codecs (English until translated)
+  // ── missing codecs: the Opus notice and the size fallback
   'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it.':
     '此浏览器无法编码AAC，因此音频采用Opus。部分播放器和应用可能无法播放。',
   'This browser cannot write {format} at this size and frame rate, so the video was saved as {other}; a lower resolution or frame rate may give {format}.':
     '此浏览器无法按当前尺寸和帧率输出{format}，因此视频已保存为{other}。降低分辨率或帧率后，或许能保存为{format}。',
-  'GladOffice cannot write {format} on this computer yet, so the video was saved as {other}.':
-    'GladOffice在这台计算机上暂时无法写入{format}，因此视频已保存为{other}。',
-  'To add MP4 (H.264 and AAC), run {command} in a terminal, then restart GladOffice.':
-    '要添加MP4（H.264和AAC）支持，请在终端运行{command}，然后重启GladOffice。',
-  'To add MP4 (H.264 and AAC), install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
-    '要添加MP4（H.264和AAC）支持，请安装发行版提供的GStreamer Bad插件组，然后重启GladOffice。',
-  'To add H.264 video, run {command} in a terminal, then restart GladOffice.':
-    '要添加H.264视频支持，请在终端运行{command}，然后重启GladOffice。',
-  'To add H.264 video, install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
-    '要添加H.264视频支持，请安装发行版提供的GStreamer Bad插件组，然后重启GladOffice。',
-  'Copy command': '复制命令',
   'Could not add {name}: this browser cannot play its video.':
     '无法添加“{name}”：此浏览器无法播放其中的视频。',
-  'Could not add {name}: GladOffice cannot play its video on this computer yet.':
-    '无法添加“{name}”：GladOffice在这台计算机上暂时无法播放其中的视频。',
-  'Could not add {name}: GladOffice cannot play its video on this computer.':
-    '无法添加“{name}”：GladOffice在这台计算机上无法播放其中的视频。',
   // ── maps (docs/spec/map-element.md, 4; translations follow separately)
   Map: 'Map',
   'Insert map': 'Insert map',

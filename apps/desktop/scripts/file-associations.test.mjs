@@ -2,15 +2,17 @@
 // File associations (format audit A7; docs/spec/desktop.md, File associations): GladOffice
 // owns its own formats and is only an alternate handler for every other one, on macOS by
 // rank, on Windows by the NSIS installer's hook, on Linux by the MIME definitions the .deb
-// installs.
+// installs. The list is electron-builder.json's (docs/spec/desktop-electron.md, Packaging
+// and signing).
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { builderConfig } from './package.mjs'
 
 const read = (path) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8')
-const config = JSON.parse(read('../src-tauri/tauri.conf.json'))
-const associations = config.bundle.fileAssociations
+const config = JSON.parse(read('../electron-builder.json'))
+const associations = config.fileAssociations
 const own = {
   glad: { mime: 'application/vnd.gladoffice.design+zip', type: 'com.gladoffice.glad' },
   gladdoc: { mime: 'application/vnd.gladoffice.document+zip', type: 'com.gladoffice.gladdoc' },
@@ -23,25 +25,18 @@ const own = {
 }
 const isOwn = (association) => association.ext.some((ext) => ext in own)
 
-/** Info.plist's exported types: identifier → conforms-to list, extensions and MIME type. */
+/** The macOS app's exported types: identifier → conforms-to list, extensions and MIME type. */
 function exportedTypes() {
-  const plist = read('../src-tauri/Info.plist')
-  const strings = (body, key) =>
-    [
-      ...(new RegExp(`<key>${key}</key>\\s*(<array>[\\s\\S]*?</array>|<string>[^<]*</string>)`)
-        .exec(body)?.[1]
-        .matchAll(/<string>([^<]*)<\/string>/g) ?? []),
-    ].map(([, value]) => value)
-  const types = new Map()
-  for (const [, id, body] of plist.matchAll(
-    /<key>UTTypeIdentifier<\/key>\s*<string>([^<]+)<\/string>([\s\S]*?)<\/dict>\s*<\/dict>/g,
-  ))
-    types.set(id, {
-      conforms: strings(body, 'UTTypeConformsTo'),
-      extensions: strings(body, 'public.filename-extension'),
-      mime: strings(body, 'public.mime-type'),
-    })
-  return types
+  return new Map(
+    config.mac.extendInfo.UTExportedTypeDeclarations.map((type) => [
+      type.UTTypeIdentifier,
+      {
+        conforms: type.UTTypeConformsTo,
+        extensions: type.UTTypeTagSpecification['public.filename-extension'],
+        mime: [type.UTTypeTagSpecification['public.mime-type']].flat(),
+      },
+    ]),
+  )
 }
 
 test('GladOffice owns its own formats and names both forms macOS declares', () => {
@@ -62,7 +57,7 @@ test('GladOffice owns its own formats and names both forms macOS declares', () =
     assert.deepEqual(association.contentTypes, [type, `${type}.zip`], ext)
     const forms = association.contentTypes.map((id) => {
       const form = declared.get(id)
-      assert.ok(form, `${id} is declared in Info.plist`)
+      assert.ok(form, `${id} is an exported type`)
       assert.deepEqual(form.extensions, [ext], id)
       assert.deepEqual(form.mime, [mime], id)
       return form
@@ -97,14 +92,14 @@ test('GladOffice owns .gladaudio, both forms', () => {
   assert.ok(declared.get('com.gladoffice.gladaudio').conforms.includes('com.apple.package'))
   assert.ok(declared.get('com.gladoffice.gladaudio.zip').conforms.includes('public.zip-archive'))
   // Linux tells the ZIP form by its stored mimetype at offset 30, and by its name
-  const xml = read('../src-tauri/resources/gladoffice.xml')
+  const xml = read('../resources/gladoffice.xml')
   const type =
     /<mime-type type="application\/vnd\.gladoffice\.audio\+zip">([\s\S]*?)<\/mime-type>/.exec(xml)
   assert.ok(type, 'gladoffice.xml defines the audio project type')
   assert.match(type[1], /offset="30" value="mimetypeapplication\/vnd\.gladoffice\.audio\+zip"/)
   assert.match(type[1], /<glob pattern="\*\.gladaudio"\/>/)
   // Windows keeps it GladOffice's on install and cleans it on uninstall
-  const nsh = read('../src-tauri/windows/file-associations.nsh')
+  const nsh = read('../windows/file-associations.nsh')
   assert.match(nsh, /!insertmacro \$\{MACRO\} "gladaudio" "GladOffice audio project"/)
 })
 
@@ -124,16 +119,16 @@ test('every other format registers GladOffice only as an alternate handler', () 
 })
 
 test('the Windows installer hook keeps the earlier default for every format GladOffice did not invent', () => {
-  const hooks = config.bundle.windows.nsis.installerHooks
-  assert.equal(hooks, './windows/file-associations.nsh')
-  const nsh = read(`../src-tauri/${hooks}`)
+  const hooks = config.nsis.include
+  assert.equal(hooks, 'windows/file-associations.nsh')
+  const nsh = read(`../${hooks}`)
   assert.match(nsh, /^; SPDX-License-Identifier: Apache-2\.0/)
   const list = /!macro GLADOFFICE_OTHER_TYPES MACRO\n([\s\S]*?)!macroend/.exec(nsh)
   assert.ok(list, 'the hook lists the other types')
   const listed = [...list[1].matchAll(/!insertmacro \$\{MACRO\} "([^"]+)" "([^"]+)"/g)].map(
     ([, ext, name]) => [ext, name],
   )
-  // the class Tauri's APP_ASSOCIATE writes is the association's name
+  // the class electron-builder's APP_ASSOCIATE writes is the association's name
   const expected = associations
     .filter((association) => !isOwn(association))
     .flatMap((association) => association.ext.map((ext) => [ext, association.name]))
@@ -150,16 +145,19 @@ test('the Windows installer hook keeps the earlier default for every format Glad
       .flatMap((association) => association.ext.map((ext) => [ext, association.name])),
   )
   // the installer stays per user, with no administrator rights
-  assert.equal(config.bundle.windows.nsis.installMode, 'currentUser')
+  assert.equal(config.nsis.perMachine, false)
 })
 
-// The hooks run on a model of the user's registry, in the order Tauri's installer runs
-// them around its own APP_ASSOCIATE and APP_UNASSOCIATE (FileAssociation.nsh).
+// The hooks run on a model of the user's registry, in the order electron-builder's installer
+// runs them around its own APP_ASSOCIATE and APP_UNASSOCIATE (FileAssociation.nsh,
+// installSection.nsh, uninstaller.nsh).
 const DOCX = 'Software\\Classes\\.docx'
 const WORD = 'Word document (GladOffice)'
 
 function windowsMachine() {
-  const nsh = read('../src-tauri/windows/file-associations.nsh')
+  const nsh = read('../windows/file-associations.nsh')
+  let installed = false
+  let updated = false
   const macros = new Map()
   for (const [, name, params, body] of nsh.matchAll(
     /^!macro (\S+)([^\n]*)\n([\s\S]*?)^!macroend/gm,
@@ -199,6 +197,10 @@ function windowsMachine() {
         (quoted ?? bare).replace(/\$R0/g, () => vars.$R0),
       )
       const [op, ...rest] = words
+      if (op === '${IfNot}' && rest[0] === '${isUpdated}') {
+        skipping.push(skipping.at(-1) || updated)
+        continue
+      }
       if (op === '${If}') {
         const [left, cmp, right] = rest
         skipping.push(skipping.at(-1) || (cmp === '==' ? left !== right : left === right))
@@ -227,32 +229,40 @@ function windowsMachine() {
       else if (op !== 'System::Call') assert.fail(`the model does not run: ${line}`)
     }
   }
-  // Tauri's own macros, as FileAssociation.nsh writes them
+  // electron-builder's own macros, as its FileAssociation.nsh writes them
   const each = (callback) => {
     for (const association of associations)
       for (const ext of association.ext) callback(`Software\\Classes\\.${ext}`, association.name)
+  }
+  const uninstall = () => {
+    run('customUnInstall')
+    each((key, name) => {
+      deleteValue(`${key}\\OpenWithProgids`, name)
+      deleteKey(`Software\\Classes\\${name}`, false)
+    })
+    installed = false
   }
   return {
     read: readValue,
     keyExists: (key) => Boolean(values(key)),
     write,
     install() {
-      run('NSIS_HOOK_PREINSTALL')
+      run('customInit')
+      // an update runs the old version's uninstaller with --updated first
+      if (installed) {
+        updated = true
+        uninstall()
+        updated = false
+      }
       each((key, name) => {
-        write(key, `${name}_backup`, readValue(key, ''))
         write(key, '', name)
-        write(`Software\\Classes\\${name}\\shell\\open\\command`, '', 'GladOffice.exe "%1"')
+        write(`${key}\\OpenWithProgids`, name, '')
+        write(`Software\\Classes\\${name}\\shell\\open\\command`, '', 'gladoffice.exe "%1"')
       })
-      run('NSIS_HOOK_POSTINSTALL')
+      run('customInstall')
+      installed = true
     },
-    uninstall() {
-      run('NSIS_HOOK_PREUNINSTALL')
-      each((key, name) => {
-        write(key, '', readValue(key, `${name}_backup`))
-        deleteKey(`Software\\Classes\\${name}`, false)
-      })
-      run('NSIS_HOOK_POSTUNINSTALL')
-    },
+    uninstall,
   }
 }
 
@@ -323,6 +333,18 @@ test('another program whose class has a plain name keeps its default and its cla
     assert.match(association.name, /^GladOffice |\(GladOffice\)$/)
 })
 
+test('an update keeps the earlier default through the old version’s uninstaller', () => {
+  const machine = windowsMachine()
+  machine.write(DOCX, '', 'Word.Document.12')
+  machine.install()
+  machine.install()
+  assert.equal(machine.read(DOCX, ''), 'Word.Document.12')
+  assert.equal(machine.read(DOCX, `${WORD}_backup`), 'Word.Document.12')
+  assert.equal(machine.read(`${DOCX}\\OpenWithProgids`, WORD), '')
+  machine.uninstall()
+  assert.equal(machine.read(DOCX, ''), 'Word.Document.12')
+})
+
 test('updating and then uninstalling leaves no own format pointing at a removed class', () => {
   const GLADDOC = 'Software\\Classes\\.gladdoc'
   const machine = windowsMachine()
@@ -356,7 +378,7 @@ test('uninstalling leaves no key of GladOffice behind, for its own formats too',
 })
 
 test('the Linux MIME definitions cover every GladOffice format the desktop file names', () => {
-  const xml = read('../src-tauri/resources/gladoffice.xml')
+  const xml = read('../resources/gladoffice.xml')
   const types = [...xml.matchAll(/<mime-type type="([^"]+)">([\s\S]*?)<\/mime-type>/g)]
   const defined = Object.fromEntries(types.map(([, type, body]) => [type, body]))
   const mimes = Object.values(own).map(({ mime }) => mime)
@@ -371,10 +393,15 @@ test('the Linux MIME definitions cover every GladOffice format the desktop file 
     } else assert.match(body, /<sub-class-of type="application\/json"\/>/, ext)
   }
   // the .deb installs the definitions; the desktop file lists every association's type
-  assert.equal(
-    config.bundle.linux.deb.files['/usr/share/mime/packages/gladoffice.xml'],
-    './resources/gladoffice.xml',
+  const built = builderConfig(config, { stage: '/s', output: '/o', dist: '/d', content: '/c' })
+  assert.ok(
+    built.deb.fpm.includes(
+      `${fileURLToPath(new URL('../resources/gladoffice.xml', import.meta.url))}=/usr/share/mime/packages/gladoffice.xml`,
+    ),
   )
-  assert.match(read('../src-tauri/gladoffice.desktop'), /^MimeType=\{\{mime_type\}\}$/m)
-  assert.match(read('../src-tauri/gladoffice.desktop'), /^Exec=\{\{exec\}\} %F$/m)
+  assert.deepEqual(built.linux.mimeTypes, [...new Set(associations.map((a) => a.mimeType))])
+  // electron-builder would write a MIME definition of its own for every associated type
+  assert.equal(built.fileAssociations, undefined)
+  assert.equal(built.linux.fileAssociations, undefined)
+  assert.deepEqual(config.linux.executableArgs, ['%F'])
 })

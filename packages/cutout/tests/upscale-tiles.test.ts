@@ -14,6 +14,8 @@ import {
   NATIVE,
   tilePlan,
   TILE_MODELS,
+  toUnorm8,
+  unorm8ToFloat,
   upscaleSize,
   upscaleTiles,
   workPixels,
@@ -78,7 +80,7 @@ describe('Smart Upscale & Enhance tiles', () => {
     for (const scale of [4, 2, 1] as const) {
       const width = 3 * scale
       const result = new Uint8ClampedArray(width * width * 4)
-      writeTile(output, t, scale, result, width)
+      writeTile(toUnorm8(output, 3, side, side, NATIVE / scale), t, scale, result, width)
       for (let y = 0; y < width; y++)
         for (let x = 0; x < width; x++) {
           const at = (y * width + x) * 4
@@ -589,5 +591,62 @@ describe('Smart Denoise tiles', () => {
     expect(calls.map((c) => c.backend)).toEqual(['native', 'native', 'wasm'])
     expect(fallback.backend).toBe('wasm')
     expect([...fallback.data]).toEqual([...native.data])
+  })
+
+  it('an app that takes 8-bit tiles gets them as bytes, and the picture is the same as from float32', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    // a ×4 stand-in whose values leave 0..1 and differ inside each 2×2 block
+    const model = (input: Float32Array, h: number, w: number) => {
+      const out = new Float32Array(3 * 16 * h * w)
+      for (let c = 0; c < 3; c++)
+        for (let y = 0; y < 4 * h; y++)
+          for (let x = 0; x < 4 * w; x++)
+            out[(c * 4 * h + y) * 4 * w + x] =
+              input[(c * h + (y >> 2)) * w + (x >> 2)]! * 1.3 - 0.1 + ((x + y) % 3) * 0.011
+      return out
+    }
+    const calls: string[] = []
+    const open = (bytes: boolean, failOn = -1) => {
+      let runs = 0
+      return async (backend: Backend) => ({
+        backend,
+        async run(input: Float32Array, h: number, w = h) {
+          calls.push(`${backend} float32`)
+          return model(input, h, w)
+        },
+        ...(bytes &&
+          backend === 'native' && {
+            async runBytes(input: Uint8Array, h: number, w: number, block: number) {
+              calls.push(`${backend} bytes`)
+              if (runs++ === failOn) throw new Error('native run failed')
+              return toUnorm8(model(unorm8ToFloat(input), h, w), 3, 4 * h, 4 * w, block)
+            },
+          }),
+        release: async () => {},
+      })
+    }
+    const job = async (openBackend: ReturnType<typeof open>) => {
+      const replies: CutReply[] = []
+      const handle = cutoutHandler(
+        () => withFallback(openBackend, false, true),
+        (reply) => replies.push(reply),
+      )
+      const data = new Uint8ClampedArray(300 * 20 * 4)
+      for (let i = 0; i < data.length; i++) data[i] = (i * 29) & 255
+      const request = { id: 1, folder: 'f/', ort: 'o/', width: 300, height: 20, data }
+      await handle({ type: 'upscale', ...request, scale: 2 })
+      return replies.at(-1) as Extract<CutReply, { type: 'upscaled' }>
+    }
+    const float32 = await job(open(false))
+    expect(calls).toEqual(['native float32', 'native float32'])
+    calls.length = 0
+    const bytes = await job(open(true))
+    expect(calls).toEqual(['native bytes', 'native bytes'])
+    expect([...bytes.data]).toEqual([...float32.data])
+    // a native run that fails moves the job to WebAssembly's float32 from that tile
+    calls.length = 0
+    const moved = await job(open(true, 1))
+    expect(calls).toEqual(['native bytes', 'native bytes', 'wasm float32'])
+    expect([...moved.data]).toEqual([...float32.data])
   })
 })

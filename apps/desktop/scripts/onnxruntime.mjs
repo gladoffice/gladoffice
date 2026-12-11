@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { pathToFileURL } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { inflateRawSync } from 'node:zlib'
 
 export const VERSION = '1.28.3'
@@ -198,9 +198,11 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     directmlRedist: rest.includes('--directml-redist'),
   }
   const args = rest.filter((arg) => !arg.startsWith('--'))
-  // Tauri names the target in its hooks; the folder defaults to the bundle configs' source
-  const target = args[0] ?? process.env.TAURI_ENV_TARGET_TRIPLE
-  const folder = args[1] ?? new URL('../src-tauri/target/onnxruntime', import.meta.url).pathname
+  // the folder defaults to where scripts/package.mjs looks (its --libraries)
+  const target = args[0]
+  const folder =
+    args[1] ??
+    fileURLToPath(new URL('../../../.cache/desktop-libraries/onnxruntime', import.meta.url))
   if (command === 'stage' && target) {
     stage(target, folder, options)
       .then((files) => console.log(`staged ONNX Runtime in ${folder}:\n${files.join('\n')}`))

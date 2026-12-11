@@ -17,8 +17,10 @@ entry. Restoring it exposes the same
 captured selection. The optional prop defaults to true only for compatibility
 with legacy callers; the native root supplies the current host capability.
 
-Every baseline entry remains except the spelling entries, which needed the Electron
-spellchecker (the browser's own menu, on Shift+right-click, offers its suggestions):
+Every baseline entry remains. The spelling entries (suggestions, Add to Dictionary,
+Spelling Language) are the desktop app's alone, as they need the Electron spellchecker
+(desktop-electron.md, Spelling in the documents editor); on the web the browser's own menu,
+on Shift+right-click, offers its suggestions. The rest:
 image View/Save; Cut/Copy/Paste/Keep Text Only;
 Font and Paragraph; all table insert/delete/select, merge/split, distribute, nine
 alignments, three text directions, three AutoFit choices and properties; update,

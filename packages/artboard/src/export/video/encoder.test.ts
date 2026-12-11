@@ -46,11 +46,10 @@ describe('noH264Encoder', () => {
     const recorded = await chooseEncoder('mp4', sized)
     expect(recorded).toMatchObject({ kind: 'recorder', container: 'webm', fallback: true })
     expect(await mp4FallbackNote('mp4', recorded!, sized)).toBe('mp4-size')
-    // WebCodecs' WebM, no H.264 at all: the install advice's note
+    // no H.264 at all, on either route: no size note
     const none: EncoderEnv = { ...env(['vp9']), canEncodeAt720: async () => false }
     const vp9 = await chooseEncoder('mp4', none)
-    expect(await mp4FallbackNote('mp4', vp9!, none)).toBe('no-h264')
-    // MediaRecorder without H.264 anywhere: no advice from that route (other causes possible)
+    expect(await mp4FallbackNote('mp4', vp9!, none)).toBeNull()
     const noneRecorded = { ...none, webcodecs: false, recorder: () => true }
     const rec = await chooseEncoder('mp4', {
       ...noneRecorded,

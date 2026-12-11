@@ -48,7 +48,7 @@ installation has is in `features` ([API version and features](#api-version-and-f
 
 | Packaging                | For                                   | Needs Node | The connector's program                                                               |
 | ------------------------ | ------------------------------------- | ---------- | ------------------------------------------------------------------------------------- |
-| Desktop app (sidecar)    | Desktop users                         | No         | `gladoffice-connector` inside the app bundle (a Tauri `externalBin`)                  |
+| Desktop app (sidecar)    | Desktop users                         | No         | `gladoffice-connector` in the app's `resources/` (electron-builder)                   |
 | Standalone connector     | Browser users without the desktop app | No         | `gladoffice` from the "GladOffice connector" installer, one self-contained executable |
 | npm package `gladoffice` | Developers                            | Node 22+   | `npx gladoffice` or a global install (today's CLI)                                    |
 
@@ -110,8 +110,10 @@ sidecar uses the same build.
 ### Desktop app
 
 - `apps/desktop` bundles the standalone executable as the sidecar
-  `gladoffice-connector` (Tauri `bundle.externalBin`, built by the same
-  `build:connector` step before `tauri build`). It is never started at app launch.
+  `gladoffice-connector` (staged into the package's `resources/` by
+  `scripts/package.mjs`, built by the same `build:connector` step first;
+  [desktop-electron.md](desktop-electron.md#packaging-and-signing)). It is never started at
+  app launch.
 - **The app's binary forwards connector commands.** `GladOffice --connector <args…>`
   runs the sidecar with those arguments, passes stdin, stdout and stderr through and
   exits with its code, without opening a window or taking the single-instance lock;
@@ -675,7 +677,7 @@ remove and leaves no files`
 
 Open files (`packages/cli/tests/open-files.test.ts` with a fake endpoint;
 `packages/bridge-protocol/tests/`; `apps/web/tests/page-bridge.test.ts`;
-`apps/extension/tests/`; `cargo test` in `apps/desktop/src-tauri`):
+`apps/extension/tests/`; `cargo test` in `apps/desktop/native`):
 
 - `a write to a file open in the app is refused with file_open_in_app and writes nothing`
 - `the refusal names the endpoint, the page and the tab and the live tools to use`
@@ -717,7 +719,8 @@ Site page (`apps/web/tests/site-pages.test.ts`):
 - `the connector page links open in a new tab`
 - `the connector page is not in the top bar and About links it`
 
-Desktop (`cargo test` in `apps/desktop/src-tauri`; `apps/web/tests/`):
+Desktop (`cargo test` in `apps/desktop/native`, `apps/desktop/electron/*.test.ts`;
+`apps/web/tests/`):
 
 - `connector_arguments_forward_to_the_sidecar_without_a_window`
 - `connector_arguments_never_reach_launch_files`

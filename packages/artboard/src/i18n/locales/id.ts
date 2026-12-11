@@ -2190,14 +2190,6 @@ export default {
   'An animated {format} has no sound.': '{format} animasi tidak memiliki suara.',
   'An animated picture from another app is shown still in the video.':
     'Gambar beranimasi dari aplikasi lain ditampilkan diam di dalam video.',
-  // OpenH264 from Cisco (English until translated; {credit} is never translated)
-  'Encoded with {credit}': 'Dikodekan dengan {credit}',
-  'Turn on “{credit}” in Settings › Video export to write MP4.':
-    'Aktifkan “{credit}” di Pengaturan › Ekspor video untuk menyimpan sebagai MP4.',
-  'Or turn on “{credit}” in Settings › Video export to write MP4.':
-    'Atau aktifkan “{credit}” di Pengaturan › Ekspor video untuk menyimpan sebagai MP4.',
-  'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
-    'OpenH264 dari Cisco tidak dapat diunduh atau dimuat sehingga tidak digunakan. Lihat Pengaturan › Ekspor video.',
   'Some sounds could not be read and are left out: {names}':
     'Beberapa suara tidak dapat dibaca dan dilewati: {names}',
   'Some motion is simplified in video: {effects}':
@@ -3387,28 +3379,13 @@ export default {
   'Cross-hatch': 'Arsiran silang',
   Roughness: 'Ketidakrataan garis',
   'Hand-drawn, two passes': 'Gambar tangan, dua lintasan',
-  // ── missing codecs (English until translated)
+  // ── missing codecs: the Opus notice and the size fallback
   'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it.':
     'Audio menggunakan Opus karena peramban ini tidak dapat mengodekan AAC. Beberapa pemutar dan aplikasi mungkin tidak dapat memutarnya.',
   'This browser cannot write {format} at this size and frame rate, so the video was saved as {other}; a lower resolution or frame rate may give {format}.':
     'Peramban ini tidak dapat menyimpan video sebagai {format} dengan ukuran dan laju bingkai ini, jadi video disimpan sebagai {other}. Coba turunkan resolusi atau laju bingkai untuk menyimpannya sebagai {format}.',
-  'GladOffice cannot write {format} on this computer yet, so the video was saved as {other}.':
-    'GladOffice belum dapat menyimpan video sebagai {format} di komputer ini, jadi video disimpan sebagai {other}.',
-  'To add MP4 (H.264 and AAC), run {command} in a terminal, then restart GladOffice.':
-    'Untuk menambahkan dukungan MP4 (H.264 dan AAC), jalankan {command} di terminal, lalu mulai ulang GladOffice.',
-  'To add MP4 (H.264 and AAC), install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
-    'Untuk menambahkan dukungan MP4 (H.264 dan AAC), pasang plugin GStreamer “bad” dari distribusi Linux Anda, lalu mulai ulang GladOffice.',
-  'To add H.264 video, run {command} in a terminal, then restart GladOffice.':
-    'Untuk menambahkan dukungan video H.264, jalankan {command} di terminal, lalu mulai ulang GladOffice.',
-  'To add H.264 video, install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
-    'Untuk menambahkan dukungan video H.264, pasang plugin GStreamer “bad” dari distribusi Linux Anda, lalu mulai ulang GladOffice.',
-  'Copy command': 'Salin perintah',
   'Could not add {name}: this browser cannot play its video.':
     '{name} tidak dapat ditambahkan: peramban ini tidak dapat memutar videonya.',
-  'Could not add {name}: GladOffice cannot play its video on this computer yet.':
-    '{name} tidak dapat ditambahkan: GladOffice belum dapat memutar videonya di komputer ini.',
-  'Could not add {name}: GladOffice cannot play its video on this computer.':
-    '{name} tidak dapat ditambahkan: GladOffice tidak dapat memutar videonya di komputer ini.',
   // ── maps (docs/spec/map-element.md, 4; translations follow separately)
   Map: 'Map',
   'Insert map': 'Insert map',

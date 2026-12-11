@@ -1105,7 +1105,7 @@ licence, CC0-1.0, are unchanged.
 
 ## Android debug network security config
 
-`apps/desktop/src-tauri/gen/android/app/src/debug/res/xml/network_security_config.xml` is
+`apps/mobile/src-tauri/gen/android/app/src/debug/res/xml/network_security_config.xml` is
 `res/xml/network_security_config.xml` of the Maven library
 `org.rustls:rustls-platform-verifier` 0.2.0 (MIT OR Apache-2.0), copied unchanged, with a
 comment and one `domain-config` added that allows plain HTTP to `127.0.0.1` and `localhost`.

@@ -14,12 +14,13 @@
 #   mobile and desktop, four categories, median of three runs; during Alpha performance is
 #   report-only, --perf-report-only); the axe-core scan of the app
 #   (`bun run check:a11y`); the style and Help sites with their Lighthouse; on macOS and
-#   Windows the static build and the web unit tests; the desktop bundles for Linux, Windows
-#   and macOS (check builds, never released from here).
+#   Windows the static build and the web unit tests; the desktop packages for Linux, Windows
+#   and macOS with electron-builder (check builds, never released from here), the desktop
+#   E2E on Linux and its smoke on Windows and macOS.
 # - lite: the same Linux shards on three browsers and the load-sensitive specs on Linux,
 #   macOS on WebKit only (the Safari engine), Windows on Chromium only, the site modes, the
 #   render harness, the visual diff, the style and Help sites (without Lighthouse),
-#   os-build and the desktop bundles; no UI sweep, app Lighthouse or axe-core scan.
+#   os-build and the desktop job; no UI sweep, app Lighthouse or axe-core scan.
 # - sites: the style and Help sites and the developer docs alone: their builds, their E2E on three browsers
 #   and Lighthouse on their pages (its accessibility category is axe-core's rules).
 # A failed run opens one issue per level, or comments on the open one (job `notify`).
@@ -700,8 +701,14 @@ jobs:
         shell: bash
         run: node tools/check-web-build.mjs
 
-  # the desktop bundle for each system (Linux deb and AppImage, Windows nsis, macOS dmg as
-  # a Beta check); desktop-release.yml builds the released ones
+  # the desktop packages for each system, built with electron-builder as desktop-release.yml
+  # builds the released ones (docs/spec/desktop-electron.md, Packaging and signing): Linux
+  # .deb and AppImage, Windows NSIS and the Store's MSIX, macOS .dmg and .zip for Apple
+  # silicon (a check build: unsigned, released in Beta; ONNX Runtime publishes no Intel macOS
+  # build, so Intel Macs wait for Beta's macOS decision). Then the desktop's tests
+  # (docs/spec/desktop-electron.md, Tests): the `electron` E2E project on Linux under Xvfb,
+  # a smoke with the OS checks on Windows and macOS, and the installer's install and
+  # uninstall on Windows.
   desktop:
     if: inputs.level != 'sites'
     strategy:
@@ -709,31 +716,28 @@ jobs:
       matrix:
         include:
           - os: ubuntu-22.04
-            bundles: deb,appimage
-            args: ''
+            target: x86_64-unknown-linux-gnu
+            package: --linux deb,AppImage
           - os: windows-latest
-            bundles: nsis
-            args: ''
+            target: x86_64-pc-windows-msvc
+            package: --win
           - os: macos-latest
-            bundles: dmg
-            args: --target aarch64-apple-darwin
-          - os: macos-latest
-            bundles: dmg
-            args: --target x86_64-apple-darwin
+            target: aarch64-apple-darwin
+            package: --mac --arch arm64
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    timeout-minutes: 120
+    env:
+      # no signing identity until the Apple Developer account (and SignPath on Windows)
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Tauri system libraries
-        if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf gstreamer1.0-plugins-base gstreamer1.0-plugins-good
       # rav1e's x86-64 assembly (docs/spec/native-compute.md, Image encoding)
       - name: NASM
         shell: bash
         run: |
           case "$RUNNER_OS" in
-            Linux) sudo apt-get install -y nasm ;;
+            Linux) sudo apt-get update && sudo apt-get install -y nasm ;;
             Windows) choco install nasm -y --no-progress && echo 'C:\Program Files\NASM' >> "$GITHUB_PATH" ;;
             macOS) brew install nasm ;;
           esac
@@ -741,73 +745,91 @@ jobs:
         uses: ./.github/actions/web-setup
         with:
           packs: all
+      # the setup installs without lifecycle scripts, so Electron's own download runs here
+      - name: Electron
+        run: node node_modules/electron/install.js
       - name: Desktop verification script tests
-        run: node --test apps/desktop/scripts/preflight.test.mjs apps/desktop/scripts/verify-deb.test.mjs apps/desktop/scripts/native-notices.test.mjs apps/desktop/scripts/ci.test.mjs apps/desktop/scripts/app-web.test.mjs apps/desktop/scripts/release-assets.test.mjs apps/desktop/scripts/msix.test.mjs apps/desktop/scripts/release-workflow.test.mjs apps/desktop/scripts/apt.test.mjs apps/desktop/scripts/window-frame.test.mjs apps/desktop/scripts/file-associations.test.mjs apps/desktop/scripts/appimage-gst.test.mjs apps/desktop/scripts/pdfium.test.mjs apps/desktop/scripts/onnxruntime.test.mjs apps/desktop/scripts/tesseract.test.mjs
-      # Native prerequisite probes currently cover Linux only. macOS/Windows
-      # readiness is established by their own Cargo tests and bundle build below.
-      - name: Linux desktop preflight
         if: runner.os == 'Linux'
-        run: node apps/desktop/scripts/preflight.mjs
-      # as the release workflow: the AppImage's own GStreamer plugins, base and good only
-      - name: AppImage GStreamer plugins
-        if: runner.os == 'Linux'
-        shell: bash
-        run: |
-          set -euo pipefail
-          node apps/desktop/scripts/appimage-gst.mjs stage /usr/lib/x86_64-linux-gnu/gstreamer-1.0 .cache/gst-plugins
-          echo "GSTREAMER_PLUGINS_DIR=$PWD/.cache/gst-plugins" >> "$GITHUB_ENV"
-      - name: Spreadsheet engine WASM and the macOS targets
+        run: node --test 'apps/desktop/scripts/*.test.mjs'
+      - name: Spreadsheet engine WASM and the package's target
         uses: ./.github/actions/wasm
         with:
-          targets: wasm32-unknown-unknown,aarch64-apple-darwin,x86_64-apple-darwin
+          targets: wasm32-unknown-unknown,${{ matrix.target }}
       - name: Native desktop tests
-        run: cargo test --locked --manifest-path apps/desktop/src-tauri/Cargo.toml
+        shell: bash
+        run: |
+          cargo test --locked --manifest-path apps/desktop/native/Cargo.toml --workspace
+          cargo build --locked --manifest-path apps/desktop/native/Cargo.toml -p gladoffice-desktop-node
+          node --test apps/desktop/native/node/addon.test.mjs
       - name: Lint native desktop code
         run: |
           rustup component add clippy
-          cargo clippy --locked --manifest-path apps/desktop/src-tauri/Cargo.toml --all-targets -- -D warnings
-      # the native libraries the bundles ship, staged as desktop-release.yml does
+          cargo clippy --locked --manifest-path apps/desktop/native/Cargo.toml --workspace --all-targets -- -D warnings
+      # the main process, preload and gate on this system (Linux runs them in the push tier too)
+      - name: Electron unit tests
+        run: bun run --filter @gladoffice/desktop test:electron
+      # the native libraries the packages ship, staged as desktop-release.yml does
       # (docs/spec/native-compute.md: ONNX Runtime, OCR, PDF rendering)
-      - name: ONNX Runtime
+      - name: Native libraries
         shell: bash
         run: |
-          node apps/desktop/scripts/onnxruntime.mjs stage "$(rustc -vV | sed -n 's/^host: //p')" apps/desktop/src-tauri/target/onnxruntime
-      - name: Tesseract
-        shell: bash
-        run: |
-          node apps/desktop/scripts/tesseract.mjs build "$(rustc -vV | sed -n 's/^host: //p')" apps/desktop/src-tauri/target/tesseract
-      - name: PDFium
-        shell: bash
-        run: |
-          node apps/desktop/scripts/pdfium.mjs stage "$(rustc -vV | sed -n 's/^host: //p')" apps/desktop/src-tauri/target/pdfium
-      - name: Desktop bundle
-        working-directory: apps/desktop
+          set -euo pipefail
+          node apps/desktop/scripts/onnxruntime.mjs stage ${{ matrix.target }} .cache/desktop-libraries/onnxruntime
+          node apps/desktop/scripts/tesseract.mjs build ${{ matrix.target }} .cache/desktop-libraries/tesseract
+          node apps/desktop/scripts/pdfium.mjs stage ${{ matrix.target }} .cache/desktop-libraries/pdfium
+      - name: Web build for the app
         env:
           # a check build: the converter package is a release asset only the release
           # workflow downloads (docs/spec/desktop.md, Release workflow)
           GLADOFFICE_CONVERT_DIR: ''
-        run: bunx tauri build --bundles ${{ matrix.bundles }} ${{ matrix.args }}
-      # Test fixtures do not certify the product: inspect the actual build output
-      # and fail before upload if no package exists or any inspection fails.
-      - name: Verify generated Linux packages
+        run: node apps/desktop/scripts/app-web.mjs --desktop
+      - name: Addon and engine
+        run: cargo build --release --locked --manifest-path apps/desktop/native/Cargo.toml -p gladoffice-desktop-node -p gladoffice-desktop-core --target ${{ matrix.target }}
+      - name: Desktop packages
+        run: node apps/desktop/scripts/package.mjs --out .cache/desktop-out ${{ matrix.package }} --cargo-target apps/desktop/native/target/${{ matrix.target }} --libraries .cache/desktop-libraries
+      # Test fixtures do not certify the product: inspect the actual build output.
+      # package.mjs has given it its debconf question (deb-apt-source.mjs).
+      - name: Verify the Linux package
+        if: runner.os == 'Linux'
+        run: node apps/desktop/scripts/verify-deb.mjs .cache/desktop-out/GladOffice-linux-amd64.deb --native-licenses .cache/desktop-out/stage/resources/licenses
+      # the release's own collection: the named packages and the feeds, which may name only
+      # them; the macOS packages are not release assets until the Install dialog links them
+      - name: Release asset names
+        if: runner.os != 'macOS'
+        run: node apps/desktop/scripts/release-assets.mjs .cache/desktop-out desktop-assets
+      # the development build the desktop specs drive (e2e/desktop/electron.ts): a packaged
+      # app quits on Playwright's debugging switches
+      - name: Development build for the desktop specs
+        run: |
+          bun run --filter @gladoffice/desktop electron:build
+          bun run --filter @gladoffice/desktop electron:addon
+      - name: Desktop E2E
         if: runner.os == 'Linux'
         shell: bash
         run: |
           set -euo pipefail
-          shopt -s nullglob
-          packages=(apps/desktop/src-tauri/target/release/bundle/deb/*.deb)
-          if [ "${#packages[@]}" -eq 0 ]; then
-            echo "::error::No generated deb packages found"
-            exit 1
-          fi
-          for package in "${packages[@]}"; do
-            # the release's own post-step: the apt question and the Debian version
-            node apps/desktop/scripts/deb-apt-source.mjs "$package"
-            node apps/desktop/scripts/verify-deb.mjs "$package"
-          done
-      - name: Verify the AppImage's GStreamer plugins
-        if: runner.os == 'Linux'
-        run: node apps/desktop/scripts/appimage-gst.mjs verify apps/desktop/src-tauri/target/release/bundle/appimage/gladoffice.AppDir
+          sudo apt-get install -y xvfb
+          xvfb-run -a -s '-screen 0 1440x900x24' bash -c \
+            'GLADOFFICE_E2E_DISPLAY="$DISPLAY" bunx playwright test -c e2e/desktop/playwright.config.ts --project=electron'
+      # start, the page's isolation and worker, codecs, the drop path, the window buttons and
+      # the system's fonts and GPU on this system (Tests, Test matrix by system)
+      - name: Desktop smoke and OS checks
+        if: runner.os != 'Linux'
+        run: bunx playwright test -c e2e/desktop/playwright.config.ts --project=electron probe.spec.ts
+      # electron-builder's per-user installer, silent, then its uninstaller, which copies
+      # itself away and returns before it has finished
+      - name: Windows install and uninstall
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Start-Process (Resolve-Path desktop-assets\GladOffice-windows-x64-setup.exe) -ArgumentList '/S' -Wait
+          $app = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter gladoffice.exe | Select-Object -First 1
+          if (-not $app) { throw 'The installer put no gladoffice.exe in the per-user programs folder' }
+          Write-Output "Installed $($app.FullName)"
+          Start-Process (Join-Path $app.DirectoryName 'Uninstall GladOffice.exe') -ArgumentList '/S' -Wait
+          for ($i = 0; $i -lt 60 -and (Test-Path $app.FullName); $i++) { Start-Sleep -Seconds 1 }
+          if (Test-Path $app.FullName) { throw 'The uninstaller left gladoffice.exe' }
       # The Microsoft Store's MSIX as the release packs it (docs/spec/desktop.md, Microsoft
       # Store package); developer mode then registers the unsigned layout, which checks the
       # manifest as an install does, and removes it again.
@@ -816,7 +838,7 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          node apps/desktop/scripts/msix.mjs apps/desktop/src-tauri/target/release/gladoffice.exe msix-layout store-assets
+          node apps/desktop/scripts/msix.mjs .cache/desktop-out/win-unpacked msix-layout store-assets
           if ($LASTEXITCODE -ne 0) { throw "msix.mjs failed: $LASTEXITCODE" }
           reg add 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock' /t REG_DWORD /f /v AllowDevelopmentWithoutDevLicense /d 1
           Add-AppxPackage -Register (Resolve-Path msix-layout\AppxManifest.xml)
@@ -827,12 +849,14 @@ jobs:
           Remove-AppxPackage $package.PackageFullName
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: gladoffice-${{ matrix.bundles }}-${{ strategy.job-index }}
+          name: gladoffice-desktop-${{ matrix.target }}
           path: |
-            apps/desktop/src-tauri/target/**/release/bundle/deb/*.deb
-            apps/desktop/src-tauri/target/**/release/bundle/appimage/*.AppImage
-            apps/desktop/src-tauri/target/**/release/bundle/nsis/*-setup.exe
-            apps/desktop/src-tauri/target/**/release/bundle/dmg/*.dmg
+            .cache/desktop-out/*.deb
+            .cache/desktop-out/*.AppImage
+            .cache/desktop-out/*-setup.exe
+            .cache/desktop-out/*.dmg
+            .cache/desktop-out/*.zip
+            .cache/desktop-out/latest*.yml
             store-assets/*.msix
           if-no-files-found: error
 

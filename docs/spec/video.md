@@ -1063,19 +1063,14 @@ not fit`, `setFilm sets and resets loudness`.
   bundled AAC encoder's (`audio render`, `music render`).
   Runtimes: Chrome and Edge (Windows, macOS) and Safari encode AAC themselves; Firefox and
   Chromium builds without proprietary codecs (Playwright's Chromium on Linux, so every MP4
-  our Linux E2E writes) have no AAC encoder and use the bundled one. The desktop app (Tauri 2,
-  architecture.md → Desktop) encodes AAC on Windows (WebView2, Edge's Chromium) and macOS
-  (WKWebView); on Linux WebKitGTK encodes through GStreamer and takes AAC from `voaacenc`
-  (gstreamer1.0-plugins-bad) only: with gst-libav alone (`avenc_aac`) AAC is not encodable,
-  and WebKitGTK pulls in only plugins-base and -good, so a stock Ubuntu desktop has no AAC
-  encoder and no H.264 at all and the app writes WebM (VP9 + Opus), not an MP4 with Opus
-  (WebKitGTK 2.52.6, 2026-12-02; desktop.md, Linux media: the .deb recommends plugins-bad
-  and the Linux desktop app's notices name the install command); where it has H.264 but no
-  AAC encoder, the sound is the bundled encoder's AAC. The desktop apps carry the bundled
-  encoder's file in the app, as every file of the web build (no download). No code differs
-  per shell: the same probe decides.
+  our Linux E2E writes) have no AAC encoder and use the bundled one. The desktop app
+  (Electron, [desktop-electron.md](desktop-electron.md#video-codecs)) is Chromium on every
+  system: it encodes H.264 itself, on Linux too (its software encoder, step 1 probe,
+  2026-12-10), and has no AAC encoder on Linux, so there the sound is the bundled
+  encoder's AAC. The desktop app carries the bundled encoder's file in the app, as every
+  file of the web build (no download). No code differs per shell: the same probe decides.
   **The sound goes to the encoder one codec frame at a time** (1,024 samples for AAC, 960
-  for Opus; `soundChunks`). WebKitGTK's `AudioEncoder` stamps every packet with the
+  for Opus; `soundChunks`). WebKitGTK's `AudioEncoder` (the former Tauri app's) stamps every packet with the
   timestamp of the sample it came from, so a second of sound handed over at once gave about
   47 AAC packets with the same time: their decode times went backwards in the MP4 and
   `tools/verify-mp4.mjs` failed its full decode (the built Alpha .deb with plugins-bad,
@@ -1084,11 +1079,10 @@ not fit`, `setFilm sets and resets loudness`.
   (`encoder.test.ts`).
   Where an MP4's sound is still Opus (the rare paths above), the export notice says so (owner decision, 2026-12-02): "The
   sound is Opus because this browser cannot encode AAC; some players and apps may not play
-  it." (note `opus-sound`), with the install advice in the Linux desktop app; on every path
-  that writes an MP4: the Export dialog, Batch convert (the workspace control's `exportAs`
-  returns the dialog's notice in `notices`) and the Video viewer's Save As MP4 (its
-  WebCodecs and MediaRecorder routes, notice `opusSound`, when the file has sound; without
-  the install advice for now, desktop.md, Linux media).
+  it." (note `opus-sound`), on every path that writes an MP4: the Export dialog, Batch
+  convert (the workspace control's `exportAs` returns the dialog's notice in `notices`) and
+  the Video viewer's Save As MP4 (its WebCodecs and MediaRecorder routes, notice
+  `opusSound`, when the file has sound).
   `tools/verify-mp4.mjs` (branch
   feat/motion-guide-research) requires AAC by default and takes `--audio-codec opus` for
   files made where AAC is not encoded.
@@ -1222,11 +1216,6 @@ odd size, its edge chroma from the pixels it has`; `packages/cli/tests/video-exp
   (`apps/scene3d/tests/video-encode.test.ts`: `a 3D video as MP4 carries no export time`)
   and the Video viewer's Save As (`packages/viewer-video/tests/encode-copy.test.ts`); the
   Audio editor's own M4A writer (`encoders/mp4-mux.ts`) writes 0 there itself.
-- **OpenH264 in the Linux desktop app** (owner decision, 2026-12-02): where the WebView
-  writes no H.264 and the user turned on Settings › Video export › "OpenH264 Video Codec
-  provided by Cisco Systems, Inc.", the same I420 frames go to Cisco's OpenH264 in the app
-  (Constrained Baseline) and the MP4 keeps its sound as above; the notice names Cisco
-  ([desktop.md](desktop.md#openh264-from-cisco)).
 
 Export dialog (`components/dialogs/ExportDialog.test.ts`): `a video document opens Export on
 Video with all its scenes`, `a design still opens Export on PNG`, `Seconds per page is
@@ -1248,8 +1237,8 @@ effects exports to MP4 with an audio track of the planned length` (E2E, AAC with
 AAC encoder refused), `a video document's music clip is in the exported WebM` (E2E), `names a clip whose sound track cannot be decoded, not a clip
 without sound` (`audio-mix.test.ts`: a video clip whose container has a sound track the
 browser cannot decode is named in "Some sounds could not be read and are left out", read
-with `media/probe.ts`; 2026-12-02), `an MP4 with Opus sound says so, and the Linux desktop
-app adds the advice` (`components/dialogs/export-formats.test.ts`), `the artboard exports
+with `media/probe.ts`; 2026-12-02), `an MP4 with Opus sound says so`
+(`components/dialogs/export-formats.test.ts`), `the artboard exports
 SVG, HTML, video, GIF and a project file without its dialog` (`mount-exports.test.ts`: the
 notice comes with the file), `an MP4 whose sound stays Opus says so` and `the MediaRecorder
 route says Opus sound when it records MP4 with Opus and sound`
@@ -2534,11 +2523,8 @@ fadeIn?: number; fadeOut?: number }`: ms into the source where playing starts (a
   clip (section 3, One place for sound; until 2026-11-14 the canvas made an audio element).
   A video file the browser cannot read is refused with "Could not add {name}: this browser
   cannot play its video." (in every kind and on every path: Uploads, Elements, a drop, a
-  paste, an empty frame; it would only be a grey box), and in the Linux desktop app with
-  "Could not add {name}: GladOffice cannot play its video on this computer yet." and the
-  GStreamer install advice with Copy command when its picture is H.264, else "…on this
-  computer." without advice (an AAC sound alone does not bring it; desktop.md, Linux media;
-  2026-12-02). A file that could not be
+  paste, an empty frame; it would only be a grey box); the desktop app says the same, as it
+  plays H.264 and AAC on every system. A file that could not be
   read at all says "Could not import {name}" with the error's details. A video file whose
   container has sound and no video track (an interview saved as `.mp4`) is added as an audio
   clip, not as a blank 16:9 video (`an MP4 with sound and no picture is added as audio, not

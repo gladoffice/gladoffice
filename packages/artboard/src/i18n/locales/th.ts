@@ -2149,14 +2149,6 @@ export default {
   'An animated {format} has no sound.': '{format} เคลื่อนไหวไม่มีเสียง',
   'An animated picture from another app is shown still in the video.':
     'รูปภาพเคลื่อนไหวจากแอปพลิเคชันอื่นจะแสดงเป็นภาพนิ่งในวิดีโอ',
-  // OpenH264 from Cisco (English until translated; {credit} is never translated)
-  'Encoded with {credit}': 'เข้ารหัสด้วย {credit}',
-  'Turn on “{credit}” in Settings › Video export to write MP4.':
-    'เปิด “{credit}” ใน การตั้งค่า › ส่งออกวิดีโอ เพื่อบันทึกเป็น MP4',
-  'Or turn on “{credit}” in Settings › Video export to write MP4.':
-    'หรือเปิด “{credit}” ใน การตั้งค่า › ส่งออกวิดีโอ เพื่อบันทึกเป็น MP4',
-  'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
-    'ไม่ได้ใช้ OpenH264 จาก Cisco เพราะดาวน์โหลดหรือโหลดไม่ได้ ดูที่ การตั้งค่า › ส่งออกวิดีโอ',
   'Some sounds could not be read and are left out: {names}':
     'อ่านเสียงบางรายการไม่ได้และข้ามไป: {names}',
   'Some motion is simplified in video: {effects}':
@@ -3310,28 +3302,13 @@ export default {
   'Cross-hatch': 'แรเงาด้วยเส้นไขว้',
   Roughness: 'ความสั่นของเส้น',
   'Hand-drawn, two passes': 'วาดด้วยมือแบบลากสองรอบ',
-  // ── missing codecs (English until translated)
+  // ── missing codecs: the Opus notice and the size fallback
   'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it.':
     'เสียงใช้ Opus เพราะเบราว์เซอร์นี้เข้ารหัส AAC ไม่ได้ เครื่องเล่นและแอปบางตัวจึงอาจเล่นเสียงไม่ได้',
   'This browser cannot write {format} at this size and frame rate, so the video was saved as {other}; a lower resolution or frame rate may give {format}.':
     'เบราว์เซอร์นี้บันทึกเป็น {format} ที่ขนาดและอัตราเฟรมนี้ไม่ได้ จึงบันทึกวิดีโอเป็น {other} หากลดความละเอียดหรืออัตราเฟรมลง อาจบันทึกเป็น {format} ได้',
-  'GladOffice cannot write {format} on this computer yet, so the video was saved as {other}.':
-    'GladOffice ยังบันทึกเป็น {format} บนคอมพิวเตอร์เครื่องนี้ไม่ได้ จึงบันทึกวิดีโอเป็น {other}',
-  'To add MP4 (H.264 and AAC), run {command} in a terminal, then restart GladOffice.':
-    'หากต้องการเพิ่มการรองรับ MP4 (H.264 และ AAC) ให้เรียกใช้ {command} ในเทอร์มินัล แล้วเริ่ม GladOffice ใหม่',
-  'To add MP4 (H.264 and AAC), install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
-    'หากต้องการเพิ่มการรองรับ MP4 (H.264 และ AAC) ให้ติดตั้งชุดปลั๊กอิน GStreamer Bad ของลินุกซ์ดิสทริบิวชันที่ใช้อยู่ แล้วเริ่ม GladOffice ใหม่',
-  'To add H.264 video, run {command} in a terminal, then restart GladOffice.':
-    'หากต้องการเพิ่มการรองรับวิดีโอ H.264 ให้เรียกใช้ {command} ในเทอร์มินัล แล้วเริ่ม GladOffice ใหม่',
-  'To add H.264 video, install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
-    'หากต้องการเพิ่มการรองรับวิดีโอ H.264 ให้ติดตั้งชุดปลั๊กอิน GStreamer Bad ของลินุกซ์ดิสทริบิวชันที่ใช้อยู่ แล้วเริ่ม GladOffice ใหม่',
-  'Copy command': 'คัดลอกคำสั่ง',
   'Could not add {name}: this browser cannot play its video.':
     'เพิ่ม {name} ไม่ได้ เพราะเบราว์เซอร์นี้เล่นวิดีโอในไฟล์ไม่ได้',
-  'Could not add {name}: GladOffice cannot play its video on this computer yet.':
-    'เพิ่ม {name} ไม่ได้ เพราะ GladOffice ยังเล่นวิดีโอในไฟล์บนคอมพิวเตอร์เครื่องนี้ไม่ได้',
-  'Could not add {name}: GladOffice cannot play its video on this computer.':
-    'เพิ่ม {name} ไม่ได้ เพราะ GladOffice เล่นวิดีโอในไฟล์บนคอมพิวเตอร์เครื่องนี้ไม่ได้',
   // ── maps (docs/spec/map-element.md, 4; translations follow separately)
   Map: 'Map',
   'Insert map': 'Insert map',

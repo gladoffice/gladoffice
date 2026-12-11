@@ -2255,43 +2255,19 @@ export const en = {
   'An animated {format} has no sound.': 'An animated {format} has no sound.',
   'An animated picture from another app is shown still in the video.':
     'An animated picture from another app is shown still in the video.',
-  // OpenH264 from Cisco in the Linux desktop app ({credit} is Cisco's text, never translated)
-  'Encoded with {credit}': 'Encoded with {credit}',
-  'Or turn on “{credit}” in Settings › Video export to write MP4.':
-    'Or turn on “{credit}” in Settings › Video export to write MP4.',
-  // the AppImage, where no install advice comes before it
-  'Turn on “{credit}” in Settings › Video export to write MP4.':
-    'Turn on “{credit}” in Settings › Video export to write MP4.',
-  'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
-    'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.',
   'Living photos are shown still: this browser cannot draw them (no WebGL).':
     'Living photos are shown still: this browser cannot draw them (no WebGL).',
   'Some sounds could not be read and are left out: {names}':
     'Some sounds could not be read and are left out: {names}',
   'Some motion is simplified in video: {effects}': 'Some motion is simplified in video: {effects}',
   'Exported. {notes}': 'Exported. {notes}',
-  // ── missing codecs: the Opus notice and the Linux desktop app's install advice (desktop.md, Linux media)
+  // ── missing codecs: the Opus notice and the size fallback
   'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it.':
     'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it.',
   'This browser cannot write {format} at this size and frame rate, so the video was saved as {other}; a lower resolution or frame rate may give {format}.':
     'This browser cannot write {format} at this size and frame rate, so the video was saved as {other}; a lower resolution or frame rate may give {format}.',
-  'GladOffice cannot write {format} on this computer yet, so the video was saved as {other}.':
-    'GladOffice cannot write {format} on this computer yet, so the video was saved as {other}.',
-  'To add MP4 (H.264 and AAC), run {command} in a terminal, then restart GladOffice.':
-    'To add MP4 (H.264 and AAC), run {command} in a terminal, then restart GladOffice.',
-  'To add MP4 (H.264 and AAC), install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
-    'To add MP4 (H.264 and AAC), install your distribution’s GStreamer “bad” plugins, then restart GladOffice.',
-  'To add H.264 video, run {command} in a terminal, then restart GladOffice.':
-    'To add H.264 video, run {command} in a terminal, then restart GladOffice.',
-  'To add H.264 video, install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
-    'To add H.264 video, install your distribution’s GStreamer “bad” plugins, then restart GladOffice.',
-  'Copy command': 'Copy command',
   'Could not add {name}: this browser cannot play its video.':
     'Could not add {name}: this browser cannot play its video.',
-  'Could not add {name}: GladOffice cannot play its video on this computer yet.':
-    'Could not add {name}: GladOffice cannot play its video on this computer yet.',
-  'Could not add {name}: GladOffice cannot play its video on this computer.':
-    'Could not add {name}: GladOffice cannot play its video on this computer.',
   'This browser cannot export video. Use a recent Chrome, Edge, Firefox or Safari.':
     'This browser cannot export video. Use a recent Chrome, Edge, Firefox or Safari.',
   // ── animate panel: batch 3, gallery and batch 4 effects

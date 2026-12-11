@@ -1,0 +1,438 @@
+{
+  "$comment": "SPDX-License-Identifier: Apache-2.0. The desktop packages built with electron-builder, at build time only (docs/spec/desktop-electron.md, Packaging and signing). scripts/package.mjs stages the app and its resources and adds the paths, the version and the per-system forms of fileAssociations (contentTypes become macOS document types; Linux gets the MIME types, never electron-builder's own MIME definitions). Asset names are release-assets.json's.",
+  "appId": "com.gladoffice.app",
+  "productName": "GladOffice",
+  "executableName": "gladoffice",
+  "copyright": "© 2026 Tom Chen & GladOffice contributors",
+  "asar": true,
+  "electronLanguages": [
+    "en-US",
+    "fr",
+    "zh-CN",
+    "zh-TW",
+    "de",
+    "es",
+    "ja",
+    "ko",
+    "pt-BR",
+    "it",
+    "ru",
+    "ar",
+    "hi",
+    "id",
+    "vi",
+    "th",
+    "nl",
+    "pl",
+    "cs",
+    "ms",
+    "he"
+  ],
+  "electronFuses": {
+    "runAsNode": false,
+    "enableCookieEncryption": true,
+    "enableNodeOptionsEnvironmentVariable": false,
+    "enableNodeCliInspectArguments": false,
+    "enableEmbeddedAsarIntegrityValidation": true,
+    "onlyLoadAppFromAsar": true,
+    "grantFileProtocolExtraPrivileges": false
+  },
+  "npmRebuild": false,
+  "nodeGypRebuild": false,
+  "publish": {
+    "provider": "github",
+    "owner": "gladoffice",
+    "repo": "gladoffice",
+    "releaseType": "release"
+  },
+  "fileAssociations": [
+    {
+      "ext": ["docx"],
+      "name": "Word document (GladOffice)",
+      "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "role": "Editor",
+      "rank": "Alternate"
+    },
+    {
+      "ext": ["docm"],
+      "name": "Word macro-enabled document (GladOffice)",
+      "mimeType": "application/vnd.ms-word.document.macroEnabled.12",
+      "role": "Editor",
+      "rank": "Alternate"
+    },
+    {
+      "ext": ["dotx"],
+      "name": "Word template (GladOffice)",
+      "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.template",
+      "role": "Editor",
+      "rank": "Alternate"
+    },
+    {
+      "ext": ["dotm"],
+      "name": "Word macro-enabled template (GladOffice)",
+      "mimeType": "application/vnd.ms-word.template.macroEnabled.12",
+      "role": "Editor",
+      "rank": "Alternate"
+    },
+    {
+      "ext": ["doc"],
+      "name": "Word 97-2003 document (GladOffice)",
+      "mimeType": "application/msword",
+      "role": "Editor",
+      "rank": "Alternate"
+    },
+    {
+      "ext": ["odt"],
+      "name": "OpenDocument text (GladOffice)",
+      "mimeType": "application/vnd.oasis.opendocument.text",
+      "role": "Editor",
+      "rank": "Alternate"
+    },
+    {
+      "ext": ["rtf"],
+      "name": "Rich Text Format document (GladOffice)",
+      "mimeType": "application/rtf",
+      "role": "Editor",
+      "rank": "Alternate"
+    },
+    {
+      "ext": ["xlsx"],
+      "name": "Excel workbook (GladOffice)",
+      "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "role": "Editor",
+      "rank": "Alternate"
+    },
+    {
+      "ext": ["xlsm"],
+      "name": "Excel macro-enabled workbook (GladOffice)",
+      "mimeType": "application/vnd.ms-excel.sheet.macroEnabled.12",
+      "role": "Editor",
+      "rank": "Alternate"
+    },
+    {
+      "ext": ["xltx"],
+      "name": "Excel template (GladOffice)",
+      "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.template",
+      "role": "Editor",
+      "rank": "Alternate"
+    },
+    {
+      "ext": ["xltm"],
+      "name": "Excel macro-enabled template (GladOffice)",
+      "mimeType": "application/vnd.ms-excel.template.macroEnabled.12",
+      "role": "Editor",
+      "rank": "Alternate"
+    },
+    {
+      "ext": ["xls"],
+      "name": "Excel 97-2003 workbook (GladOffice)",
+      "mimeType": "application/vnd.ms-excel",
+      "role": "Editor",
+      "rank": "Alternate"
+    },
+    {
+      "ext": ["xlsb"],
+      "name": "Excel binary workbook (GladOffice)",
+      "mimeType": "application/vnd.ms-excel.sheet.binary.macroEnabled.12",
+      "role": "Editor",
+      "rank": "Alternate"
+    },
+    {
+      "ext": ["ods"],
+      "name": "OpenDocument spreadsheet (GladOffice)",
+      "mimeType": "application/vnd.oasis.opendocument.spreadsheet",
+      "role": "Editor",
+      "rank": "Alternate"
+    },
+    {
+      "ext": ["csv"],
+      "name": "CSV file (GladOffice)",
+      "mimeType": "text/csv",
+      "role": "Editor",
+      "rank": "Alternate"
+    },
+    {
+      "ext": ["tsv"],
+      "name": "Tab-separated values (GladOffice)",
+      "mimeType": "text/tab-separated-values",
+      "role": "Editor",
+      "rank": "Alternate"
+    },
+    {
+      "ext": ["pptx"],
+      "name": "PowerPoint presentation (GladOffice)",
+      "mimeType": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      "role": "Editor",
+      "rank": "Alternate"
+    },
+    {
+      "ext": ["pptm"],
+      "name": "PowerPoint macro-enabled presentation (GladOffice)",
+      "mimeType": "application/vnd.ms-powerpoint.presentation.macroEnabled.12",
+      "role": "Editor",
+      "rank": "Alternate"
+    },
+    {
+      "ext": ["ppsx"],
+      "name": "PowerPoint show (GladOffice)",
+      "mimeType": "application/vnd.openxmlformats-officedocument.presentationml.slideshow",
+      "role": "Editor",
+      "rank": "Alternate"
+    },
+    {
+      "ext": ["potx"],
+      "name": "PowerPoint template (GladOffice)",
+      "mimeType": "application/vnd.openxmlformats-officedocument.presentationml.template",
+      "role": "Editor",
+      "rank": "Alternate"
+    },
+    {
+      "ext": ["potm"],
+      "name": "PowerPoint macro-enabled template (GladOffice)",
+      "mimeType": "application/vnd.ms-powerpoint.template.macroEnabled.12",
+      "role": "Editor",
+      "rank": "Alternate"
+    },
+    {
+      "ext": ["ppsm"],
+      "name": "PowerPoint macro-enabled show (GladOffice)",
+      "mimeType": "application/vnd.ms-powerpoint.slideshow.macroEnabled.12",
+      "role": "Editor",
+      "rank": "Alternate"
+    },
+    {
+      "ext": ["pdf"],
+      "name": "PDF document (GladOffice)",
+      "mimeType": "application/pdf",
+      "role": "Editor",
+      "rank": "Alternate"
+    },
+    {
+      "ext": ["glad"],
+      "name": "GladOffice document",
+      "mimeType": "application/vnd.gladoffice.design+zip",
+      "contentTypes": ["com.gladoffice.glad", "com.gladoffice.glad.zip"],
+      "role": "Editor",
+      "rank": "Owner"
+    },
+    {
+      "ext": ["gladdoc"],
+      "name": "GladOffice text document",
+      "mimeType": "application/vnd.gladoffice.document+zip",
+      "contentTypes": ["com.gladoffice.gladdoc", "com.gladoffice.gladdoc.zip"],
+      "role": "Editor",
+      "rank": "Owner"
+    },
+    {
+      "ext": ["gladsheet"],
+      "name": "GladOffice spreadsheet",
+      "mimeType": "application/vnd.gladoffice.spreadsheet+zip",
+      "contentTypes": ["com.gladoffice.gladsheet", "com.gladoffice.gladsheet.zip"],
+      "role": "Editor",
+      "rank": "Owner"
+    },
+    {
+      "ext": ["gladaudio"],
+      "name": "GladOffice audio project",
+      "mimeType": "application/vnd.gladoffice.audio+zip",
+      "contentTypes": ["com.gladoffice.gladaudio", "com.gladoffice.gladaudio.zip"],
+      "role": "Editor",
+      "rank": "Owner"
+    },
+    {
+      "ext": ["md", "markdown"],
+      "name": "Markdown (GladOffice)",
+      "mimeType": "text/markdown",
+      "role": "Editor",
+      "rank": "Alternate"
+    },
+    {
+      "ext": ["txt"],
+      "name": "Plain text (GladOffice)",
+      "mimeType": "text/plain",
+      "role": "Editor",
+      "rank": "Alternate"
+    },
+    {
+      "ext": ["gladmusic"],
+      "name": "GladOffice music score",
+      "mimeType": "application/vnd.gladoffice.music+json",
+      "role": "Editor",
+      "rank": "Owner"
+    },
+    {
+      "ext": ["musicxml"],
+      "name": "MusicXML score (GladOffice)",
+      "mimeType": "application/vnd.recordare.musicxml+xml",
+      "role": "Editor",
+      "rank": "Alternate"
+    },
+    {
+      "ext": ["mxl"],
+      "name": "Compressed MusicXML score (GladOffice)",
+      "mimeType": "application/vnd.recordare.musicxml",
+      "role": "Editor",
+      "rank": "Alternate"
+    },
+    {
+      "ext": ["mid", "midi"],
+      "name": "MIDI sequence (GladOffice)",
+      "mimeType": "audio/midi",
+      "role": "Editor",
+      "rank": "Alternate"
+    },
+    {
+      "ext": ["abc"],
+      "name": "ABC notation tune (GladOffice)",
+      "mimeType": "text/vnd.abc",
+      "role": "Editor",
+      "rank": "Alternate"
+    }
+  ],
+  "linux": {
+    "target": ["deb", "AppImage"],
+    "category": "Office",
+    "icon": "icons/icon.png",
+    "synopsis": "Free office suite: documents, spreadsheets, presentations, PDF and design",
+    "description": "GladOffice is a free, open-source office suite that works on your own files with no account and no tracking. AI is optional: your own provider key, or your own AI subscription through MCP or the command line.",
+    "maintainer": "Tom Chen & GladOffice contributors <packages@gladoffice.com>",
+    "vendor": "GladOffice",
+    "executableArgs": ["%F"],
+    "syncDesktopName": true
+  },
+  "deb": {
+    "packageName": "gladoffice",
+    "artifactName": "GladOffice-linux-amd64.deb",
+    "depends": [
+      "libgtk-3-0",
+      "libnotify4",
+      "libnss3",
+      "libxss1",
+      "libxtst6",
+      "xdg-utils",
+      "libatspi2.0-0",
+      "libuuid1",
+      "libsecret-1-0",
+      "debconf (>= 0.5) | debconf-2.0"
+    ],
+    "recommends": [],
+    "compression": "xz"
+  },
+  "appImage": {
+    "artifactName": "GladOffice-linux-x86_64.AppImage"
+  },
+  "win": {
+    "target": [
+      {
+        "target": "nsis",
+        "arch": ["x64"]
+      }
+    ],
+    "icon": "icons/icon.ico"
+  },
+  "nsis": {
+    "artifactName": "GladOffice-windows-x64-setup.exe",
+    "oneClick": true,
+    "perMachine": false,
+    "include": "windows/file-associations.nsh",
+    "deleteAppDataOnUninstall": false
+  },
+  "mac": {
+    "target": [
+      {
+        "target": "dmg",
+        "arch": ["arm64", "x64"]
+      },
+      {
+        "target": "zip",
+        "arch": ["arm64", "x64"]
+      }
+    ],
+    "icon": "icons/icon.icns",
+    "category": "public.app-category.productivity",
+    "minimumSystemVersion": "12.0",
+    "hardenedRuntime": true,
+    "entitlements": "mac/entitlements.plist",
+    "entitlementsInherit": "mac/entitlements.plist",
+    "extendInfo": {
+      "UTExportedTypeDeclarations": [
+        {
+          "UTTypeIdentifier": "com.gladoffice.glad",
+          "UTTypeDescription": "GladOffice document",
+          "UTTypeConformsTo": ["com.apple.package", "public.composite-content"],
+          "UTTypeTagSpecification": {
+            "public.filename-extension": ["glad"],
+            "public.mime-type": "application/vnd.gladoffice.design+zip"
+          }
+        },
+        {
+          "UTTypeIdentifier": "com.gladoffice.glad.zip",
+          "UTTypeDescription": "GladOffice document",
+          "UTTypeConformsTo": ["public.zip-archive", "public.data", "public.composite-content"],
+          "UTTypeTagSpecification": {
+            "public.filename-extension": ["glad"],
+            "public.mime-type": "application/vnd.gladoffice.design+zip"
+          }
+        },
+        {
+          "UTTypeIdentifier": "com.gladoffice.gladdoc",
+          "UTTypeDescription": "GladOffice text document",
+          "UTTypeConformsTo": ["com.apple.package", "public.composite-content"],
+          "UTTypeTagSpecification": {
+            "public.filename-extension": ["gladdoc"],
+            "public.mime-type": "application/vnd.gladoffice.document+zip"
+          }
+        },
+        {
+          "UTTypeIdentifier": "com.gladoffice.gladdoc.zip",
+          "UTTypeDescription": "GladOffice text document",
+          "UTTypeConformsTo": ["public.zip-archive", "public.data", "public.composite-content"],
+          "UTTypeTagSpecification": {
+            "public.filename-extension": ["gladdoc"],
+            "public.mime-type": "application/vnd.gladoffice.document+zip"
+          }
+        },
+        {
+          "UTTypeIdentifier": "com.gladoffice.gladsheet",
+          "UTTypeDescription": "GladOffice spreadsheet",
+          "UTTypeConformsTo": ["com.apple.package", "public.composite-content"],
+          "UTTypeTagSpecification": {
+            "public.filename-extension": ["gladsheet"],
+            "public.mime-type": "application/vnd.gladoffice.spreadsheet+zip"
+          }
+        },
+        {
+          "UTTypeIdentifier": "com.gladoffice.gladsheet.zip",
+          "UTTypeDescription": "GladOffice spreadsheet",
+          "UTTypeConformsTo": ["public.zip-archive", "public.data", "public.composite-content"],
+          "UTTypeTagSpecification": {
+            "public.filename-extension": ["gladsheet"],
+            "public.mime-type": "application/vnd.gladoffice.spreadsheet+zip"
+          }
+        },
+        {
+          "UTTypeIdentifier": "com.gladoffice.gladaudio",
+          "UTTypeDescription": "GladOffice audio project",
+          "UTTypeConformsTo": ["com.apple.package", "public.composite-content"],
+          "UTTypeTagSpecification": {
+            "public.filename-extension": ["gladaudio"],
+            "public.mime-type": "application/vnd.gladoffice.audio+zip"
+          }
+        },
+        {
+          "UTTypeIdentifier": "com.gladoffice.gladaudio.zip",
+          "UTTypeDescription": "GladOffice audio project",
+          "UTTypeConformsTo": ["public.zip-archive", "public.data", "public.composite-content"],
+          "UTTypeTagSpecification": {
+            "public.filename-extension": ["gladaudio"],
+            "public.mime-type": "application/vnd.gladoffice.audio+zip"
+          }
+        }
+      ],
+      "NSMicrophoneUsageDescription": "GladOffice uses the microphone when you record audio or hum a tune into a score."
+    }
+  },
+  "dmg": {
+    "artifactName": "GladOffice-macos-${arch}.dmg"
+  }
+}

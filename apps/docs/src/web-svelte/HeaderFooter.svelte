@@ -171,7 +171,7 @@
     {/if}
     <div class="page-hf-edit-surface" use:editSurface></div>
     {#if sectionLabel || linked}
-      <div class="page-hf-tags" contenteditable="false">
+      <div class="page-hf-tags" contenteditable="false" spellcheck="false">
         {#if sectionLabel}<span class="page-hf-tag">{sectionLabel}</span>{/if}
         {#if linked}<span class="page-hf-tag">{translate(lang, 'appHfSameAsPrevious')}</span>{/if}
       </div>

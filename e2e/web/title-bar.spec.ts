@@ -127,12 +127,14 @@ async function fakeDesktop(page: Page): Promise<void> {
     let maximized = false
     Object.assign(window, {
       __windowCalls: calls,
-      __TAURI_INTERNALS__: {
-        transformCallback: () => 0,
+      // Electron's preload
+      gladofficeDesktop: {
+        on: () => () => undefined,
+        computePort: () => new Promise(() => {}),
         async invoke(command: string) {
           calls.push(command)
-          if (command === 'plugin:window|is_maximized') return maximized
-          if (command === 'plugin:window|toggle_maximize') maximized = !maximized
+          if (command === 'window_is_maximized') return maximized
+          if (command === 'window_toggle_maximize') maximized = !maximized
           if (command === 'get_launch_files') return []
           if (command === 'bridge_receive') return new Promise(() => {})
           return null
@@ -202,6 +204,6 @@ test('the desktop window buttons end the bar in both themes and text directions'
     )
     expect(
       await page.evaluate(() => (window as unknown as { __windowCalls: string[] }).__windowCalls),
-    ).toContain('plugin:window|toggle_maximize')
+    ).toContain('window_toggle_maximize')
   }
 })

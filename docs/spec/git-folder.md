@@ -42,7 +42,7 @@ The interface never says git, repository, commit, branch or HEAD. It says **hist
   in a folder above it, as git finds it), that repository is used and nothing in it is
   changed by turning on. Otherwise the folder becomes a new repository: `.git` in it, and a
   `.gitattributes` with the lines the format pages give for `.glad`, `.gladdoc`,
-  `.gladsheet` and `.gladaudio` folders (`GITATTRIBUTES`, `src-tauri/src/git_gix.rs`; for
+  `.gladsheet` and `.gladaudio` folders (`GITATTRIBUTES`, `apps/desktop/native/core/src/git_gix.rs`; for
   `.gladaudio` its sounds `binary`, `project.json` `text eol=lf`, `mimetype` `-text`:
   gladaudio.md, Keeping a project in git), committed alone as the first version ("Start
   history"). The file is made only when nothing is there (`create_new`): never written
@@ -212,8 +212,9 @@ The interface never says git, repository, commit, branch or HEAD. It says **hist
   cancels the pending version only when that number covers it; without one it cancels
   nothing (`an outside save leaves a later edit's pending
 version`; `an edit between the capture and the mark keeps its own version`). A
-  page that never answers is closed by the app after 12 s; a reloaded page arms the guard
-  again.
+  page that never answers is closed by the app after 12 s (a page that answers asks about
+  unsaved changes for as long as the user takes: desktop-electron.md, Unsaved changes on
+  close); a reloaded page arms the guard again.
 - **The author** is git's `user.name` and `user.email` when the repository's or the user's
   git configuration has them; otherwise `GladOffice` with an empty e-mail address, for the
   commit and for its reflog alike (a machine with no git identity at all can turn history on).
@@ -358,8 +359,8 @@ The dialog of version-history.md, with its versions read from git:
 - A document folder opens from the desktop app's File › Open folder…, a dropped folder and
   Recent files, as today (gladdoc.md, Folder form), on every system.
 - **macOS** registers `.glad`, `.gladdoc`, `.gladsheet` and `.gladaudio` as document bundles: each type's
-  exported declaration conforms to `com.apple.package` (`src-tauri/Info.plist`, which Tauri
-  merges into the app's), so Finder shows such a folder as one document. A double-click opens
+  exported declaration conforms to `com.apple.package` (`mac.extendInfo` in `apps/desktop/electron-builder.json`,
+  merged into the app's `Info.plist`), so Finder shows such a folder as one document. A double-click opens
   one through the file associations (owner answer 6; desktop.md, File associations): the
   open event hands it over as a document folder. Windows and Linux have no bundles: the
   folder opens from the app, or from its path on the command line.
@@ -376,7 +377,8 @@ that much each time." once per file and session. The save and the commit go ahea
 
 ## Code
 
-- **Native, behind one interface.** `apps/desktop/src-tauri/src/git_folder.rs`: the trait
+- **Native, behind one interface.** `apps/desktop/native/core/src/git_folder.rs` (called
+  through the addon as async tasks, [desktop-electron.md](desktop-electron.md)): the trait
   `GitStore` (find or create the repository, whether it can keep a document as raw bytes,
   what a save's files change, commit a path, the log of a path, read a path at a version,
   compare a version with its parent, set a note), the list of folders turned on, and the
@@ -388,14 +390,14 @@ that much each time." once per file and session. The save and the commit go ahea
   real repositories in temporary folders with real files.
 - **Commands** (every one confined to a folder turned on, inside a granted folder):
   `git_folder_enable(folder, document)`, `git_folder_disable(path)`, `git_folder_of(path)`,
-  `git_changes` and `git_commit` (the path, and the commit's message, as percent-encoded
-  headers; the save's files as the raw body, framed as `git_read` frames them; an empty
+  `git_changes` and `git_commit` (the path, and the commit's message, as arguments; the
+  save's files as the raw body, framed as `git_read` frames them; an empty
   commit body for the disk), `git_log(path)`, `git_read(path, version, entries?)` (a version
   is an id, `HEAD` or `<id>^`; the files, framed as `u32` name length, name, `u32` size,
   bytes, little-endian), `git_compare(path, version)`, `git_set_note(path, version, note)`,
   `git_folders()`.
 - **Platform**: `Platform.gitFolder` (`GitFolderHost`, `packages/platform/src/types.ts`), the
-  desktop app's only, in `tauri-git.ts`, which `tauri.ts` imports on the first call (a
+  desktop app's only, in `desktop-git.ts`, which `desktop.ts` imports on the first call (a
   small chunk with no imports, out of every first open); `SaveOptions.onEntries`, a package folder's entries
   as its save left them, handed to the caller; `files.recall(id)`, a stored handle taken back for a restored tab.
 - **Shell**: `apps/web/src/git-folder/`: `messages.ts` (the messages and `commitSummary`, no
@@ -584,13 +586,14 @@ File menu (`packages/ui/tests/file-menu.test.ts`):
 
 - `File lists Save with note after Save As only for a document in a git folder`
 
-Platform (`packages/platform/tests/platform-folders.test.ts`, `tauri-git.test.ts`):
+Platform (`packages/platform/tests/platform-folders.test.ts`, `desktop-git.test.ts`):
 
 - `a folder save gives back the folder's entries as written, kept CRLF line ends included`
 - `a version comes back as its files, a single file under the empty name`
 - `a close from the system waits for the pending version, then closes the window`,
   `closes after 10 s at most when the version is still not made`, `closes when the wait
-fails` (`tauri-close.test.ts`)
+fails` (`desktop-close.test.ts`; the close guard is the main process's,
+  `apps/desktop/electron/close-guard.ts`)
 
 Desktop config (`node --test apps/desktop/scripts/document-folders.test.mjs`):
 

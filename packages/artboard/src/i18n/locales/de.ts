@@ -2200,14 +2200,6 @@ export default {
   'An animated {format} has no sound.': 'Ein animiertes {format} hat keinen Ton.',
   'An animated picture from another app is shown still in the video.':
     'Ein animiertes Bild aus einer anderen App wird im Video als Standbild angezeigt.',
-  // OpenH264 from Cisco (English until translated; {credit} is never translated)
-  'Encoded with {credit}': 'Kodiert mit {credit}',
-  'Turn on “{credit}” in Settings › Video export to write MP4.':
-    'Aktivieren Sie „{credit}“ unter Einstellungen › Videoexport, um MP4 zu speichern.',
-  'Or turn on “{credit}” in Settings › Video export to write MP4.':
-    'Oder aktivieren Sie „{credit}“ unter Einstellungen › Videoexport, um MP4 zu speichern.',
-  'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
-    'OpenH264 von Cisco konnte nicht heruntergeladen oder geladen werden und wurde deshalb nicht verwendet. Siehe Einstellungen › Videoexport.',
   'Some sounds could not be read and are left out: {names}':
     'Einige Sounds konnten nicht gelesen werden und fehlen: {names}',
   'Some motion is simplified in video: {effects}':
@@ -3404,28 +3396,13 @@ export default {
   'Cross-hatch': 'Kreuzschraffur',
   Roughness: 'Rauheit',
   'Hand-drawn, two passes': 'Handgezeichnet, in zwei Durchgängen',
-  // ── missing codecs (English until translated)
+  // ── missing codecs: the Opus notice and the size fallback
   'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it.':
     'Der Ton ist in Opus codiert, weil dieser Browser kein AAC codieren kann. Manche Wiedergabeprogramme und Apps können ihn möglicherweise nicht abspielen.',
   'This browser cannot write {format} at this size and frame rate, so the video was saved as {other}; a lower resolution or frame rate may give {format}.':
     'Dieser Browser kann bei dieser Auflösung und Bildrate nicht in {format} speichern. Das Video wurde deshalb als {other} gespeichert. Mit einer niedrigeren Auflösung oder Bildrate ist {format} möglicherweise verfügbar.',
-  'GladOffice cannot write {format} on this computer yet, so the video was saved as {other}.':
-    'GladOffice kann auf diesem Computer noch nicht in {format} speichern. Das Video wurde deshalb als {other} gespeichert.',
-  'To add MP4 (H.264 and AAC), run {command} in a terminal, then restart GladOffice.':
-    'Um MP4 (H.264 und AAC) zu unterstützen, führen Sie {command} in einem Terminal aus und starten Sie GladOffice neu.',
-  'To add MP4 (H.264 and AAC), install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
-    'Installieren Sie für die MP4-Unterstützung (H.264 und AAC) die GStreamer-Plug-ins der Sammlung „bad“ aus Ihrer Distribution und starten Sie GladOffice neu.',
-  'To add H.264 video, run {command} in a terminal, then restart GladOffice.':
-    'Um H.264-Video zu unterstützen, führen Sie {command} in einem Terminal aus und starten Sie GladOffice neu.',
-  'To add H.264 video, install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
-    'Installieren Sie für die Unterstützung von H.264-Video die GStreamer-Plug-ins der Sammlung „bad“ aus Ihrer Distribution und starten Sie GladOffice neu.',
-  'Copy command': 'Befehl kopieren',
   'Could not add {name}: this browser cannot play its video.':
     '„{name}“ konnte nicht hinzugefügt werden: Dieser Browser kann das Video nicht abspielen.',
-  'Could not add {name}: GladOffice cannot play its video on this computer yet.':
-    '„{name}“ konnte nicht hinzugefügt werden: GladOffice kann das Video auf diesem Computer noch nicht abspielen.',
-  'Could not add {name}: GladOffice cannot play its video on this computer.':
-    '„{name}“ konnte nicht hinzugefügt werden: GladOffice kann das Video auf diesem Computer nicht abspielen.',
   // ── maps (docs/spec/map-element.md, 4; translations follow separately)
   Map: 'Map',
   'Insert map': 'Insert map',

@@ -193,11 +193,4 @@ export default {
   questionsText:
     'Saran dan pertanyaan dapat disampaikan sebagai isu dan diskusi di GitHub ({github}) atau melalui email ke {email}.',
   updated: 'Terakhir diperbarui: {date}',
-  // OpenH264 from Cisco (English until translated; {credit} is never translated)
-  openH264Heading: 'OpenH264 (aplikasi desktop di Linux)',
-  openH264Text:
-    'Di Linux, aplikasi desktop dapat menggunakan “{credit}” untuk mengekspor MP4 jika sistem tidak memiliki enkoder H.264. Enkoder ini tidak disertakan dalam unduhan GladOffice. Aplikasi hanya mengunduhnya langsung dari Cisco setelah Anda mengaktifkannya di Pengaturan › Ekspor video. Cisco menyediakannya dengan lisensinya sendiri, termasuk lisensi paten AVC/H.264 untuk penggunaan pribadi dan penggunaan yang tidak menghasilkan uang: {license}.',
-  openH264LicenseLink: 'Lisensi biner OpenH264',
-  desktopOpenH264:
-    'Jika OpenH264 diaktifkan di Pengaturan › Ekspor video pada Linux, aplikasi desktop akan mengunduh kodek tersebut dari Cisco (ciscobinary.openh264.org) dan hanya mengirimkan nomor versinya. Tidak ada unduhan saat fitur nonaktif. Jika dinonaktifkan, kodek dihapus.',
 } satisfies SiteStrings

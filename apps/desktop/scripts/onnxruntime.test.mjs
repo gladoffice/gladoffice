@@ -9,7 +9,7 @@ import test from 'node:test'
 import { crc32, deflateRawSync } from 'node:zlib'
 import { DIRECTML_VERSION, VERSION, checkHash, plan, stageArchives, unzip } from './onnxruntime.mjs'
 
-const read = (name) => JSON.parse(readFileSync(new URL(`../src-tauri/${name}`, import.meta.url)))
+import { LIBRARIES } from './package.mjs'
 const sha = (bytes) => createHash('sha256').update(bytes).digest('hex')
 const staged = (archives) => archives.flatMap((archive) => Object.values(archive.files))
 
@@ -86,7 +86,7 @@ test('the staged names are the ones the app opens', () => {
   )
   assert.ok(staged(plan('aarch64-apple-darwin')).includes('libonnxruntime.dylib'))
   assert.ok(staged(plan('x86_64-pc-windows-msvc')).includes('onnxruntime.dll'))
-  const rust = readFileSync(new URL('../src-tauri/src/native/onnx.rs', import.meta.url), 'utf8')
+  const rust = readFileSync(new URL('../native/core/src/native/onnx.rs', import.meta.url), 'utf8')
   for (const name of ['libonnxruntime.so.1', 'libonnxruntime.dylib', 'onnxruntime.dll'])
     assert.ok(rust.includes(`"${name}"`), name)
 })
@@ -188,23 +188,15 @@ test('a NuGet package and a release tarball unpack into the staged folder', asyn
 })
 
 test('the bundles ship the staged folder where the app looks for it', () => {
-  const linux = read('tauri.linux.conf.json').bundle.linux
-  for (const format of ['deb', 'appimage'])
-    assert.equal(linux[format].files['/usr/lib/gladoffice/onnxruntime'], './target/onnxruntime')
-  assert.equal(
-    read('tauri.macos.conf.json').bundle.macOS.files['Resources/onnxruntime'],
-    './target/onnxruntime',
-  )
-  assert.equal(
-    read('tauri.windows.conf.json').bundle.resources['target/onnxruntime/'],
-    'onnxruntime/',
-  )
+  // scripts/package.mjs copies it into the app's resources, where host::resource_folders looks
+  assert.ok(LIBRARIES.includes('onnxruntime'))
   const workflow = readFileSync(
     new URL('../../../.github/workflows/desktop-release.yml', import.meta.url),
     'utf8',
   )
   assert.ok(
-    workflow.indexOf('onnxruntime.mjs stage') < workflow.indexOf('- name: Desktop bundle'),
-    'staged before the bundle',
+    workflow.indexOf('onnxruntime.mjs stage') > 0 &&
+      workflow.indexOf('onnxruntime.mjs stage') < workflow.indexOf('- name: Desktop packages'),
+    'staged before the packages',
   )
 })

@@ -1,0 +1,93 @@
+# SPDX-License-Identifier: Apache-2.0
+# The desktop app's logic without a shell (docs/spec/desktop-electron.md, Rust layout): files
+# and grants, git folders, the keychain, AI requests, local agents, the bridge endpoint,
+# update policy, storage and native compute. The shell reaches the app through `Host`.
+[package]
+name = "gladoffice-desktop-core"
+version = "1.0.0-alpha.1"
+description = "GladOffice desktop app: the native logic behind the shell"
+authors = ["Tom Chen & GladOffice contributors"]
+license = "Apache-2.0"
+repository = "https://github.com/gladoffice/gladoffice"
+edition = "2021"
+rust-version = "1.88"
+
+[lib]
+name = "gladoffice_desktop_core"
+
+# the spreadsheet engine's process (native-compute.md, Sheets): the Electron binary cannot run
+# itself again as the engine, as the Tauri binary did
+[[bin]]
+name = "gladoffice-engine"
+path = "src/bin/engine.rs"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+semver = "1"
+# the update packages' signatures (docs/spec/desktop-electron.md, Our own signature check):
+# the crate tauri-plugin-updater used, no dependencies of its own
+minisign-verify = "0.3"
+# the bridge endpoint (docs/spec/browser-bridge.md, Desktop endpoint), AI requests and the
+# agent host (docs/spec/ai-acp.md); the runtime is the app's one (src/rt.rs)
+tokio = { version = "1", features = ["net", "io-util", "sync", "rt", "rt-multi-thread", "macros", "time", "process"] }
+reqwest = { version = "0.13", default-features = false, features = ["rustls", "http2", "system-proxy"] }
+# native OCR (docs/spec/native-compute.md, OCR): Tesseract opened at run time, the page's PNG
+# decoded and the app's gzipped language data unpacked
+libloading = "0.9"
+png = "0.18"
+flate2 = "1"
+
+# The desktop only (docs/spec/mobile.md): the mobile app keeps the WASM paths and has no
+# agent host or git folders.
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+# the per-run token of the agent's MCP entry (src/agents.rs)
+getrandom = "0.3"
+# Git folders (docs/spec/git-folder.md; owner decision, 2026-12-01): pure Rust, nothing for the
+# user to install. Only the object database, references and the index: no network or
+# transport features (remote sync is Beta). 0.90 is the newest release that builds on the
+# crate's rust-version (0.91 needs 1.95).
+# No `attributes` feature: files are committed as their raw bytes and no filter program a
+# repository configures is ever run (docs/spec/git-folder.md, Saving in a git folder).
+gix = { version = "=0.90.0", default-features = false, features = ["sha1", "index"] }
+# Trace image natively (docs/spec/native-compute.md, Trace image): the web build's own tracer
+# crate, vendored vtracer and its locked crates; nothing new.
+gladoffice-trace-wasm = { path = "../../../../packages/trace-wasm/rust" }
+# MP3 natively (native-compute.md, MP3 encoding): the web build's own encoder wrapper and its
+# pinned rusty_mp3; nothing new.
+gladoffice-mp3-wasm = { path = "../../../../tools/mp3-wasm" }
+# Native AI inference (docs/spec/native-compute.md, ONNX Runtime; owner, 2026-12-10): opens
+# the ONNX Runtime library shipped beside the app (load-dynamic), never downloads or links
+# one. rc.13 is the newest release that builds on the crate's rust-version (rc.14 needs 1.92).
+# API 24: Microsoft's DirectML build of ONNX Runtime stops at 1.24 (Windows x64).
+ort = { version = "=2.0.0-rc.13", default-features = false, features = ["std", "load-dynamic", "api-24", "cuda", "directml", "coreml"] }
+# The spreadsheet engine run natively (docs/spec/native-compute.md, Sheets): the same Rust
+# source as the WASM build (packages/xlsx-wasm), so no new third-party crate.
+xlsx-sidecar = { path = "../../../sheets/native/xlsx-engine" }
+# its formula engine, for TEXT's formatter (src/native/sheets_text.rs)
+ironcalc_base = "0.7.1"
+# AVIF out (docs/spec/native-compute.md, Image encoding; owner decision, 2026-12-10): rav1e on
+# all cores. Its x86-64 assembly needs `nasm` at build time.
+ravif = { version = "0.13", default-features = false, features = ["asm", "threading"] }
+# Native PDF page rendering (docs/spec/native-compute.md, PDF rendering; owner decision,
+# 2026-12-10): PDFium as a shared library staged by scripts/pdfium.mjs and opened at run
+# time, the build pinned there being pdfium-render's newest API.
+pdfium-render = { version = "=0.9.7", default-features = false, features = ["pdfium_8179", "thread_safe"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+# The system keychain; Android has none, its Keystore is reached through the mobile app's
+# Kotlin plugin.
+[target.'cfg(target_os = "linux")'.dependencies]
+keyring = { version = "3", features = ["sync-secret-service", "crypto-rust"] }
+
+[target.'cfg(any(target_os = "macos", target_os = "ios"))'.dependencies]
+keyring = { version = "3", features = ["apple-native"] }
+
+[target.'cfg(windows)'.dependencies]
+keyring = { version = "3", features = ["windows-native"] }
+# ReplaceFileW for atomic saves that keep the replaced file's ACL (src/atomic_save.rs);
+# LibraryLoader for ONNX Runtime's DLL folder and the DirectML check (src/native/onnx.rs);
+# SetStdHandle and a kill-on-close job for the spreadsheet engines (src/native/sheets_process.rs)
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Storage_FileSystem", "Win32_Globalization", "Win32_System_LibraryLoader", "Win32_System_Console", "Win32_System_JobObjects", "Win32_System_Threading", "Win32_Security"] }

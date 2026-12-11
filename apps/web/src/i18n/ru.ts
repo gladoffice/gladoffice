@@ -611,6 +611,16 @@ export default {
     'Установлено из пакета .deb: новые версии устанавливает средство обновления ПО вашей системы.',
   appUpdatesDebManual:
     'Установлено из пакета .deb: GladOffice сообщит о новой версии и даст ссылку для её скачивания.',
+  updateSettingTitle: 'How should GladOffice update?',
+  updateSettingMode_auto: 'Check and install automatically (recommended)',
+  updateSettingMode_notify: 'Ask me when there is a new version',
+  updateSettingLater: 'You can change this later in Download & storage › Updates.',
+  updateReadyTitle: 'GladOffice {version} is ready to update.',
+  updateReadyWhatsNew: "What's new",
+  updateReadyStopAsking: "Don't ask again",
+  updateReadyNow: 'Update now',
+  updateReadyLater: 'Later',
+  updateReadyOff: 'Updates are off. You can turn them back on in Download & storage › Updates.',
   appUpdatesStore: 'Приложение обновляется автоматически через Microsoft Store',
   appStorageClearCached: 'Очистить кэш шаблонов, шрифтов, изображений и музыки',
   appStorageClearCachedWithSize:

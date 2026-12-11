@@ -189,6 +189,61 @@
           "source": "https://raw.githubusercontent.com/aclysma/profiling/8271551172eb6fa4cba47369aedd93790c623df9/LICENSE-APACHE"
         }
       ]
+    },
+    "napi@3.17.0": {
+      "revision": "3aec61ffbbb72d9da45dbd2a7b84dfb8aef3836b",
+      "license": "MIT",
+      "texts": [
+        {
+          "file": "licenses/napi-3.17.0-LICENSE",
+          "sha256": "3f1ce66533302df3a32edbfdfc0b78f0dd34659e4c1f5817162e5ea3c2297215",
+          "source": "https://raw.githubusercontent.com/napi-rs/napi-rs/3aec61ffbbb72d9da45dbd2a7b84dfb8aef3836b/LICENSE"
+        }
+      ]
+    },
+    "napi-derive@3.8.0": {
+      "revision": "3aec61ffbbb72d9da45dbd2a7b84dfb8aef3836b",
+      "license": "MIT",
+      "texts": [
+        {
+          "file": "licenses/napi-3.17.0-LICENSE",
+          "sha256": "3f1ce66533302df3a32edbfdfc0b78f0dd34659e4c1f5817162e5ea3c2297215",
+          "source": "https://raw.githubusercontent.com/napi-rs/napi-rs/3aec61ffbbb72d9da45dbd2a7b84dfb8aef3836b/LICENSE"
+        }
+      ]
+    },
+    "napi-derive-backend@9.0.0": {
+      "revision": "3aec61ffbbb72d9da45dbd2a7b84dfb8aef3836b",
+      "license": "MIT",
+      "texts": [
+        {
+          "file": "licenses/napi-3.17.0-LICENSE",
+          "sha256": "3f1ce66533302df3a32edbfdfc0b78f0dd34659e4c1f5817162e5ea3c2297215",
+          "source": "https://raw.githubusercontent.com/napi-rs/napi-rs/3aec61ffbbb72d9da45dbd2a7b84dfb8aef3836b/LICENSE"
+        }
+      ]
+    },
+    "napi-build@2.7.0": {
+      "revision": "7c3a64925749715400e29d51c36395a9d4ed3783",
+      "license": "MIT",
+      "texts": [
+        {
+          "file": "licenses/napi-3.17.0-LICENSE",
+          "sha256": "3f1ce66533302df3a32edbfdfc0b78f0dd34659e4c1f5817162e5ea3c2297215",
+          "source": "https://raw.githubusercontent.com/napi-rs/napi-rs/7c3a64925749715400e29d51c36395a9d4ed3783/LICENSE"
+        }
+      ]
+    },
+    "napi-sys@3.4.1": {
+      "revision": "d9cb526c15e63ba30e06b4d169068c9854180595",
+      "license": "MIT",
+      "texts": [
+        {
+          "file": "licenses/napi-3.17.0-LICENSE",
+          "sha256": "3f1ce66533302df3a32edbfdfc0b78f0dd34659e4c1f5817162e5ea3c2297215",
+          "source": "https://raw.githubusercontent.com/napi-rs/napi-rs/d9cb526c15e63ba30e06b4d169068c9854180595/LICENSE"
+        }
+      ]
     }
   }
 }

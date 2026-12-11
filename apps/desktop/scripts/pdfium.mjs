@@ -9,7 +9,7 @@ import { createHash } from 'node:crypto'
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { pathToFileURL } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 export const BUILD = '8179'
 const RELEASE = `https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F${BUILD}/`
@@ -107,9 +107,10 @@ export function stageArchive(target, bytes, folder) {
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const [command, ...args] = process.argv.slice(2)
-  // Tauri names the target in its hooks; the folder defaults to the bundle configs' source
-  const target = args[0] ?? process.env.TAURI_ENV_TARGET_TRIPLE
-  const folder = args[1] ?? new URL('../src-tauri/target/pdfium', import.meta.url).pathname
+  // the folder defaults to where scripts/package.mjs looks (its --libraries)
+  const target = args[0]
+  const folder =
+    args[1] ?? fileURLToPath(new URL('../../../.cache/desktop-libraries/pdfium', import.meta.url))
   if (command === 'stage' && target) {
     stage(target, folder)
       .then((files) => console.log(`staged PDFium in ${folder}:\n${files.join('\n')}`))

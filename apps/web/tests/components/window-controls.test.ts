@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The desktop app's title bar (docs/spec/shell.md, Header, The bar is the title bar;
 // docs/spec/desktop.md, Window frame): the bar drags the window and ends in the window's
-// own buttons, which call Tauri's window plugin.
+// own buttons, which call the app's window commands.
 import { afterEach, expect, it } from 'vitest'
 import { flushSync, mount, tick, unmount } from 'svelte'
 import { topBarLabels } from '../../src/topbar'
@@ -14,20 +14,21 @@ afterEach(async () => {
   if (component) await unmount(component)
   component = undefined
   document.body.replaceChildren()
-  delete (globalThis as Record<string, unknown>).__TAURI_INTERNALS__
+  delete (globalThis as Record<string, unknown>).gladofficeDesktop
 })
 
-/** A fake desktop window: records the window plugin's commands. */
+/** A fake desktop window (Electron's preload): records the window commands. */
 function fakeWindow() {
   const state = { maximized: false, calls: [] as string[] }
-  ;(globalThis as Record<string, unknown>).__TAURI_INTERNALS__ = {
+  ;(globalThis as Record<string, unknown>).gladofficeDesktop = {
     async invoke(command: string) {
       state.calls.push(command)
-      if (command === 'plugin:window|is_maximized') return state.maximized
-      if (command === 'plugin:window|toggle_maximize') state.maximized = !state.maximized
+      if (command === 'window_is_maximized') return state.maximized
+      if (command === 'window_toggle_maximize') state.maximized = !state.maximized
       return null
     },
-    transformCallback: () => 0,
+    on: () => () => undefined,
+    computePort: async () => undefined,
   }
   return state
 }
@@ -121,10 +122,10 @@ it('the window buttons minimize, maximize and close the window', async () => {
   window.calls.length = 0
   for (const button of buttons) button.click()
   await settle()
-  expect(window.calls.filter((call) => call !== 'plugin:window|is_maximized')).toEqual([
-    'plugin:window|minimize',
-    'plugin:window|toggle_maximize',
-    'plugin:window|close',
+  expect(window.calls.filter((call) => call !== 'window_is_maximized')).toEqual([
+    'window_minimize',
+    'window_toggle_maximize',
+    'window_close',
   ])
 })
 

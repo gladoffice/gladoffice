@@ -10,7 +10,10 @@
  * Home choices and Settings, Docs, the author name, the middle-click rule), and the byte
  * compare (`same-bytes`, about 0.3 KB) of the shell's storage and Audio's saves: left in the
  * platform's entry chunk, it brought that 9 KB chunk into Audio's first open, the only one
- * that does not load it otherwise (854 ms of 810, build 24). Each has no
+ * that does not load it otherwise (854 ms of 810, build 24), and which window holds the
+ * desktop app's IPC (`desktop-window`, about 0.2 KB), which the platform, the connect policy
+ * and the content frame read: a chunk of its own put the desktop build's initial
+ * JavaScript over its 150 KB (153,619 B, 2026-12-11). Each has no
  * imports, so it takes nothing else into that chunk. A file's SHA-256
  * (`@gladoffice/platform/content-digest` with its job, about 0.4 KB) is not one of them: in
  * this chunk it put the image editor's first open over its budget (861 ms of 860). The
@@ -21,7 +24,7 @@
  * does not need at once: that chunk is in the shell's initial JavaScript.
  */
 export const sharedHelpers =
-  /\/packages\/(?:ui\/src\/(?:scroll-into-view|menu-position)|platform\/src\/(?:yield-to-main|trusted-types|worker-task|local-pref|same-bytes))\.ts$/
+  /\/packages\/(?:ui\/src\/(?:scroll-into-view|menu-position)|platform\/src\/(?:yield-to-main|trusted-types|worker-task|local-pref|same-bytes|desktop-window))\.ts$/
 
 /**
  * The formats' version rule (`@gladoffice/gladformat/version`) with the newer-file error every
@@ -299,12 +302,15 @@ export const versionHistory =
  * Git folders (docs/spec/git-folder.md), the desktop app only: ONE lazy chunk, `git-folder`,
  * loaded only where `platform.gitFolder` exists (a save, a mount, an AI session, Version
  * history). Apart from `version-history`, so a browser's first save never loads it or the
- * package-folder code it uses. The platform's native calls (`tauri-git.ts`, imported lazily
- * by `tauri.ts`) stay a chunk of their own: in this one, the shared `index` chunk that
+ * package-folder code it uses. The platform's native calls (`desktop-git.ts`, imported lazily
+ * by `desktop.ts`) stay a chunk of their own: in this one, the shared `index` chunk that
  * imports them would list all of this chunk's dependencies, 179 B Brotli in every first open.
+ * The window's unsaved-changes question (`close-window`, desktop-electron.md, Unsaved changes
+ * on close), the desktop's alone too and loaded with it on a close, joins it, so no first
+ * open carries it.
  */
 export const gitFolder =
-  /\/apps\/web\/src\/git-folder\/(?:shell|commit|messages|ai-commits)\.ts(?:\?|$)/
+  /\/apps\/web\/src\/(?:git-folder\/(?:shell|commit|messages|ai-commits)|lib\/workspace\/close-window)\.ts(?:\?|$)/
 
 /**
  * Same file in several windows (docs/spec/shell.md): the lock code and its read-only strip as
@@ -348,6 +354,16 @@ export const musicNoteValues =
  */
 export const hiddenData =
   /\/(?:apps\/web\/src\/components\/HiddenDataDialog\.svelte|packages\/ooxml-repair\/src\/hidden-data\/[^/?]+\.ts)(?:\?|$)/
+
+/**
+ * The desktop app's update dialogs as ONE lazy chunk, `app-updates`: Updates & storage
+ * (docs/spec/desktop.md) and the first-run and Ask me questions (desktop-electron.md, Updates),
+ * all loaded on use and only in the desktop app, so the questions take no request of their own.
+ * Only the three components: what Updates & storage shares with the Install dialog stays where
+ * Rollup puts it.
+ */
+export const appUpdates =
+  /\/apps\/web\/src\/components\/(?:AppUpdatesDialog|UpdateSettingPrompt|UpdateReadyPrompt)\.svelte(?:\?|$)/
 
 /**
  * PDF's idle part (docs/spec/editors/pdf.md, PDFium off the page thread): the font subsetter

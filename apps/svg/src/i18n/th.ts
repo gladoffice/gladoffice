@@ -359,7 +359,6 @@ export default {
     'เบราว์เซอร์นี้ไม่สามารถส่งออกวิดีโอได้ ใช้ Chrome, Edge, Firefox หรือ Safari เวอร์ชันล่าสุด',
   'export.video.fallbackWebm': 'เบราว์เซอร์นี้ไม่สามารถเขียน MP4 ได้ จึงบันทึกวิดีโอเป็น WebM',
   'export.video.fallbackMp4': 'เบราว์เซอร์นี้ไม่สามารถเขียน WebM ได้ จึงบันทึกวิดีโอเป็น MP4',
-  'export.video.openh264': 'เข้ารหัสด้วย {credit}',
   'export.text': 'ข้อความ',
   'export.text.embed': 'ฝังฟอนต์',
   'export.text.embedHint': 'ข้อความยังคงเป็นข้อความและแสดงผลถูกต้องทุกที่',

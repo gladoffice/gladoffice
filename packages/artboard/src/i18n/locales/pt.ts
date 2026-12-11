@@ -2197,14 +2197,6 @@ export default {
   'An animated {format} has no sound.': 'Um {format} animado não tem som.',
   'An animated picture from another app is shown still in the video.':
     'Uma imagem animada de outro aplicativo aparece estática no vídeo.',
-  // OpenH264 from Cisco (English until translated; {credit} is never translated)
-  'Encoded with {credit}': 'Codificado com {credit}',
-  'Turn on “{credit}” in Settings › Video export to write MP4.':
-    'Ative “{credit}” em Configurações › Exportação de vídeo para salvar em MP4.',
-  'Or turn on “{credit}” in Settings › Video export to write MP4.':
-    'Ou ative “{credit}” em Configurações › Exportação de vídeo para salvar em MP4.',
-  'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
-    'Não foi possível baixar ou carregar o OpenH264 da Cisco, por isso ele não foi usado. Consulte Configurações › Exportação de vídeo.',
   'Some sounds could not be read and are left out: {names}':
     'Alguns sons não puderam ser lidos e foram omitidos: {names}',
   'Some motion is simplified in video: {effects}':
@@ -3394,28 +3386,13 @@ export default {
   'Cross-hatch': 'Hachura cruzada',
   Roughness: 'Rugosidade',
   'Hand-drawn, two passes': 'À mão livre, em duas passadas',
-  // ── missing codecs (English until translated)
+  // ── missing codecs: the Opus notice and the size fallback
   'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it.':
     'O áudio está em Opus porque este navegador não consegue codificar AAC. Alguns reprodutores e aplicativos podem não reproduzi-lo.',
   'This browser cannot write {format} at this size and frame rate, so the video was saved as {other}; a lower resolution or frame rate may give {format}.':
     'Este navegador não consegue gravar em {format} com este tamanho e esta taxa de quadros. O vídeo foi salvo em {other}. Reduzir a resolução ou a taxa de quadros pode permitir a gravação em {format}.',
-  'GladOffice cannot write {format} on this computer yet, so the video was saved as {other}.':
-    'O GladOffice ainda não consegue gravar em {format} neste computador, então o vídeo foi salvo em {other}.',
-  'To add MP4 (H.264 and AAC), run {command} in a terminal, then restart GladOffice.':
-    'Para adicionar suporte a MP4 (H.264 e AAC), execute {command} em um terminal e reinicie o GladOffice.',
-  'To add MP4 (H.264 and AAC), install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
-    'Para adicionar suporte a MP4 (H.264 e AAC), instale os plugins “bad” do GStreamer da sua distribuição e reinicie o GladOffice.',
-  'To add H.264 video, run {command} in a terminal, then restart GladOffice.':
-    'Para adicionar suporte a vídeo H.264, execute {command} em um terminal e reinicie o GladOffice.',
-  'To add H.264 video, install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
-    'Para adicionar suporte a vídeo H.264, instale os plugins “bad” do GStreamer da sua distribuição e reinicie o GladOffice.',
-  'Copy command': 'Copiar comando',
   'Could not add {name}: this browser cannot play its video.':
     'Não foi possível adicionar {name}: este navegador não consegue reproduzir o vídeo.',
-  'Could not add {name}: GladOffice cannot play its video on this computer yet.':
-    'Não foi possível adicionar {name}: o GladOffice ainda não consegue reproduzir o vídeo neste computador.',
-  'Could not add {name}: GladOffice cannot play its video on this computer.':
-    'Não foi possível adicionar {name}: o GladOffice não consegue reproduzir o vídeo neste computador.',
   // ── maps (docs/spec/map-element.md, 4; translations follow separately)
   Map: 'Map',
   'Insert map': 'Insert map',

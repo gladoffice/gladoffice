@@ -61,7 +61,10 @@ export const IMAGE_EDITOR_BROTLI = 289 * 1024
 // as the whole editor's: what the moved Beta batch needs on the open screen, the Text tool's
 // press that tells a paragraph frame from a click, the Move tool's right-click layer list, the
 // tiled models' shared job state and the Filter menu's two new rows and their words
-export const PICTURE_FIRST_OPEN_BROTLI = 100_700
+// owner decision, 2026-12-11 (100,700 → 100,864 B, 98.5 KiB; measured 100,709 B on
+// feat/desktop-electron-10a): chunk-hash churn changes the Brotli size by tens of bytes; the
+// editor's code is unchanged
+export const PICTURE_FIRST_OPEN_BROTLI = 100_864
 const PICTURE_PATCH_BROTLI = 20 * 1024
 const pictureModule = /packages\/image-editor\/src\//
 const patchModule = /packages\/image-editor\/src\/patch(?:match|\.worker)\.ts/

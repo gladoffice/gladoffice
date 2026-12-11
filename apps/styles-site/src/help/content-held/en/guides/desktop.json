@@ -36,11 +36,19 @@
       ],
       "list": [
         {
-          "text": "A macOS version is coming in the Beta release.",
+          "text": "A macOS version is coming once it is signed by Apple.",
           "coming": true,
           "src": [
-            "docs/spec/desktop.md (macOS moves to the Beta release)",
-            "docs/spec/shell.md › Install (macOS is a disabled button, Coming in Beta)"
+            "docs/spec/desktop.md (macOS once its signing is set up)",
+            "docs/spec/desktop-electron.md › Packaging and signing (macOS: pending the Apple Developer account)"
+          ]
+        },
+        {
+          "text": "More Linux packages, an `.rpm` and a Flatpak, are coming in the Beta release. Until then the AppImage runs on Fedora and other systems.",
+          "coming": true,
+          "src": [
+            "docs/spec/desktop.md › Packages (.rpm, Flatpak: Beta)",
+            "docs/spec/desktop-electron.md › Packaging and signing (Linux in the Alpha update: .deb and AppImage only)"
           ]
         }
       ]
@@ -68,7 +76,7 @@
           "text": "The Windows installer and the `.deb` register GladOffice for the Office, OpenDocument, PDF, text, Markdown, music and GladOffice files it opens, so they open from your file manager. An AppImage registers nothing by itself.",
           "src": [
             "docs/spec/desktop.md › Native integration (File associations)",
-            "apps/desktop/src-tauri/tauri.conf.json bundle.fileAssociations"
+            "apps/desktop/electron-builder.json fileAssociations"
           ]
         },
         {
@@ -85,6 +93,13 @@
       "h2": "Updates",
       "list": [
         {
+          "text": "The first time you start the AppImage or the Windows app, it asks how GladOffice should update: install automatically (the default), ask you when there is a new version, or not check. It looks for no update before you answer.",
+          "src": [
+            "docs/spec/desktop-electron.md › Updates (No request before an answer), First run",
+            "apps/web/tests/components/update-prompts.test.ts the first run asks how to update after Home shows, with automatic install preselected"
+          ]
+        },
+        {
           "text": "In the app, the top bar's **Download & storage** button opens **Updates & storage**, which shows the version and has **Check for updates**.",
           "src": [
             "docs/spec/desktop.md › Updates and storage",
@@ -99,9 +114,10 @@
           ]
         },
         {
-          "text": "Installing automatically, an AppImage replaces its own file and the Windows installer runs at the next start; the new version runs from then on. Every update is checked against GladOffice's signature before it is installed.",
+          "text": "Updates come from GladOffice's releases on GitHub. Installing automatically, the app downloads a new version in the background and it runs from the next start. Every update is checked against GladOffice's own signature before it is installed; one that fails the check is deleted.",
           "src": [
             "docs/spec/desktop.md › Updates (Source, What a new version leads to)",
+            "docs/spec/desktop-electron.md › Updates (Our own signature check)",
             "apps/desktop (cargo test) the_appimage_and_windows_installer_update_themselves_only_when_set_to_install"
           ]
         },

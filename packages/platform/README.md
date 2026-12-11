@@ -93,7 +93,7 @@ whose first entry is a stored `mimetype` (`.gladdoc`, `.glad`) as the files of a
 in place, only what the previous manifest lists removed, dot-files never touched; a save that
 would move an entry is refused) over `PackageDirectory`;
 `fsaDirectory(handle)` adapts a File System Access directory handle, and the desktop app's
-`showDirectoryPicker` (tauri.ts) gives one over native commands confined to the picked
+`showDirectoryPicker` (`desktop-folder.ts`) gives one over native commands confined to the picked
 folder. `packPackage` / `unpackPackage` are the ZIP form; `prepareSaveFolder` chooses where a
 folder Save As writes without ever writing into an unrelated folder. The platform's
 `files.save(file, { saveAs: true, folder: true })` and `files.openHandles([directoryHandle])`
@@ -150,15 +150,17 @@ editor imports and exports captions through the same functions. `writeAss` write
 karaoke tag per word when a cue has `words`, and `wordsToCues` groups speech's word times
 into cues (docs/spec/tts.md, 5). Pure, no DOM.
 
-## Linux desktop media
+## Desktop app
 
-`./desktop-media` (`linuxMediaHelp`, `mediaHelpFor`, `distroFamily`, `GSTREAMER_INSTALL`):
-in the Linux desktop app, the command that installs the GStreamer plugins for MP4 and H.264
-clips, by what the app's `linux_distro` command answers (os-release, an image-based system,
-an AppImage); `command: null` for the generic advice, `aac: false` where the advice brings
-no AAC encoder (Fedora); null in a browser, on Windows and macOS, in the mobile app and in an
-app without the command, so notices keep their browser wording (docs/spec/desktop.md, Linux
-media).
+`src/desktop.ts` (its public parts exported from the package root) is the page's one way to
+the desktop app (docs/spec/desktop-electron.md, Page transport): Electron's
+`window.gladofficeDesktop` (from the preload, in the page's own or its top window) or, for
+the mobile app, Tauri's IPC. `invoke(command, args?, body?)` sends raw bytes as the body,
+`listen(event, listener)` hands over the payload, and native compute goes on the compute port
+(`native-compute.ts`). `isDesktopApp`, `desktopPickers`, `desktopKeychain`,
+`desktopPlatformOptions`, `desktopFrameOptions`, `desktopAgentHost`
+(`./desktop-agent-host`) and `desktopGitFolder` (`desktop-git.ts`) build on it;
+`./desktop-window` says which transport the window has.
 
 `./agent-attachment` is the one copy every editor's agent uses for a file the user
 attached to a message (docs/spec/workspace-agent-host.md, Run attachments):
@@ -166,14 +168,6 @@ attached to a message (docs/spec/workspace-agent-host.md, Run attachments):
 reads it through `AgentHostPort.readAttachment` within a tool's extensions, and
 `attachmentPicture` checks a picture by its signature (PNG, JPEG or WebP, never SVG),
 decodes it and returns its bytes as a data URL with its size.
-
-## OpenH264 from Cisco
-
-`./desktop-openh264` is the Linux desktop app's opt-in OpenH264 (docs/spec/desktop.md,
-OpenH264 from Cisco): `desktopOpenH264()` (null in a browser and the mobile app) gives the
-switch's `status`, `enable` and `disable`, and the export's encoder session (`start`,
-`encode` with the I420 frame as the raw invoke body, `finish`). `OPENH264_CREDIT` is
-Cisco's required text, never translated.
 
 ## Dialogs
 

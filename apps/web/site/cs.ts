@@ -192,11 +192,4 @@ export default {
   questionsText:
     'Návrhy a dotazy uvítáme ve formě hlášení a diskusí na platformě GitHub ({github}) nebo e-mailem na adrese {email}.',
   updated: 'Poslední aktualizace: {date}',
-  // OpenH264 from Cisco (English until translated; {credit} is never translated)
-  openH264Heading: 'OpenH264 (počítačová aplikace pro Linux)',
-  openH264Text:
-    'Pokud v Linuxu chybí systémový kodér H.264, může počítačová aplikace k exportu MP4 použít „{credit}“. Kodek není součástí žádného instalačního balíčku GladOffice. Aplikace jej stáhne přímo od společnosti Cisco, až když jej zapnete v části Nastavení › Export videa. Cisco ho poskytuje pod vlastní licencí, která zahrnuje i jeho patentovou licenci k AVC/H.264 pro osobní použití a pro použití, z něhož neplynou příjmy: {license}.',
-  openH264LicenseLink: 'Licence k binárnímu souboru OpenH264',
-  desktopOpenH264:
-    'Pokud v Linuxu zapnete OpenH264 v části Nastavení › Export videa, počítačová aplikace stáhne tento videokodek od společnosti Cisco (ciscobinary.openh264.org). Odešle při tom pouze číslo své verze. Dokud je tato možnost vypnutá, nic se nestahuje. Vypnutím stažený kodek odstraníte.',
 } satisfies SiteStrings

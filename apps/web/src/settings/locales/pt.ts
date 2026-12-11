@@ -39,19 +39,6 @@ export default {
   settingsCategory_ai: 'Preferências do assistente de IA',
   settingsCategory_offline: 'Uso offline e editor usado para abrir cada formato',
   settingsCategory_updates: 'Atualizações',
-  // OpenH264 from Cisco (English until translated)
-  settingsVideoExport: 'Exportação de vídeo',
-  settingsOpenH264Hint:
-    'Permite que o GladOffice exporte em MP4 (H.264) neste computador quando o sistema não tem um codificador H.264. Ativar a opção baixa o codec da Cisco (cerca de 0.6 MB); desativá-la o exclui. A licença da Cisco abrange o uso pessoal e usos que não gerem receita.',
-  settingsOpenH264Licence: 'Licença',
-  settingsOpenH264Downloading: 'Baixando da Cisco…',
-  settingsOpenH264Ready: 'Pronto · versão {version}',
-  settingsOpenH264Failed: 'Não foi possível baixar ou carregar: {reason}',
-  settingsOpenH264Retry: 'Tentar novamente',
-  settingsOpenH264ConfirmTitle: 'Baixar o OpenH264 da Cisco?',
-  settingsOpenH264ConfirmText:
-    'O GladOffice vai se conectar a ciscobinary.openh264.org e baixar o codificador H.264 da Cisco (cerca de 0.6 MB) para exportar em MP4. Só o nome e a versão do aplicativo são enviados.',
-  settingsOpenH264Download: 'Baixar',
   settingsRegion: 'Região',
   settingsDefaultPaper: 'Tamanho padrão do papel (Documento)',
   settingsDefaultPaperRegion: 'Padrão da região',
