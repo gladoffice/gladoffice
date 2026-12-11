@@ -72,3 +72,29 @@ export function cameraStep(
     params: { kf: JSON.stringify(kf) },
   }
 }
+
+/** the camera step's scale at each of its keyframes */
+export const cameraScales = (camera: ElementAnimation): { offset: number; scale: number }[] =>
+  JSON.parse(String(camera.params?.kf ?? '[]'))
+
+/**
+ * a part's step that undoes the camera's scale about its anchor (`origin`, % of its box),
+ * so it keeps its size on screen (docs/spec/map-element.md, 7, Sizes on screen)
+ */
+export function counterStep(
+  camera: ElementAnimation,
+  viewId: string,
+  [ox, oy]: [number, number],
+): ElementAnimation {
+  const scales = cameraScales(camera)
+  const kf = scales.map(({ offset, scale }, i) => {
+    // the camera's scale is linear between its keyframes, so its inverse runs on
+    // r·u / (1 + (r − 1)·u): a bezier with that curve's slopes at both ends
+    const r = (scales[i + 1]?.scale ?? scale) / scale
+    const ease = `cubic-bezier(0.333, ${r3(r / 3)}, 0.667, ${r3(1 - 1 / (3 * r))})`
+    return { offset, scale: r3(1 / scale), ...(Math.abs(r - 1) > 1e-3 ? { ease } : {}) }
+  })
+  const params: Record<string, string | boolean> = { kf: JSON.stringify(kf), add: true }
+  if (ox !== 50 || oy !== 50) params.origin = `${r3(ox)} ${r3(oy)}`
+  return { ...camera, sync: viewId, params }
+}

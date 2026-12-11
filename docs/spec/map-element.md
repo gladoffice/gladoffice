@@ -114,7 +114,8 @@ interface MapSpec {
 - **Colours** from the document's theme (`DocTheme`, else Office's): water `accent1` mixed 82 %
   towards `lt1`, land
   `lt1`, border a mix of `dk2` and `lt1`, highlight `accent1`, route `accent2`, marker
-  `accent2`, label `dk1`; the label font is the theme's minor font. `colors` overrides.
+  `accent2`, label `dk1`; the label font is the labels' own once they have one (a restyle's or a template's), else the
+  theme's minor font. `colors` overrides.
 - **Animations** (the existing motion model; the Animate panel and the timeline edit them
   as any element's): a new map's parts get automatic steps, chained by `order` and
   `delay`: each highlight `fade` (600 ms, 150 apart); each place not on a route `scale-in`
@@ -232,13 +233,23 @@ interface MapRoute {
   (default 2000 ms), its zoom interpolated on its logarithm and sampled every tenth of the
   move, eased by `easing` (one of EASING_IDS, default `glide`). Every output plays it as it plays
   keyframes. No camera: no `View` group and no clip.
+- **Sizes on screen under the camera** (owner request, 2026-12-11). Markers, labels, arrows
+  and vehicles keep their size on screen while the camera zooms: each gets a second step, an
+  additive `keyframes` step (`params.add`) synced to the `View`, whose scale is the inverse
+  of the camera's at each of its keyframes, about the part's anchor (`params.origin`: a
+  marker's and a vehicle's centre, a label's marker, an arrow's tip). A rebuild makes these
+  steps again. Strokes cannot follow (a group's scale scales its parts' strokes in every
+  output), so with a camera the routes' widths and the land's, states', values' and
+  highlights' hairlines are divided by the square root of the camera's largest scale: a
+  little thinner on the whole map, a little thicker zoomed in, never the full zoom.
 - **Vehicles along a route.** A route's `vehicle` is a library icon (Lucide's `plane`,
   `rocket`, `car`, `ship`; an image part with `generated.kind` `icon`, in the route's colour)
   named `Vehicle: <from> → <to>`, 5 route widths wide, centred on the route's start, with a
   `path` step along the route synced to the route's `route-draw`, with its duration and its
   easing, so it rides the head; the plane and the rocket turn with the path (`orient`,
   `facing` -45°, the way their drawings point), the car and the ship stay upright. The
-  route's follower dot is then off (`follower: 'none'`).
+  route's follower dot is then off (`follower: 'none'`). The vehicle is hidden until its
+  route starts: a `fade` entrance (250 ms) synced to the route.
 - **Route styles and timing.** A route's own `color` (the route, its arrow and its
   vehicle), `width` (px, 0.5–40), `dash` (the shape's `strokeStyle`), `arrow` (a part
   `Arrow: <from> → <to>`, a filled triangle along the route's last segment that pops with
@@ -271,7 +282,8 @@ duration?, easing? }` appends a move (a map without a camera starts from its who
 
 Acceptance (`packages/artboard/src/map/build-full.test.ts`): `a camera puts the parts in a
 clipped View group that zooms to its stops`, `a vehicle rides its route with a synced path
-step`, `a route keeps its own colour, width, dashes, arrow and timing`, `values fill the
+step`, `markers, labels, arrows and vehicles keep their size on screen while the camera
+zooms`, `a vehicle is hidden until its route starts`, `a route keeps its own colour, width, dashes, arrow and timing`, `values fill the
 countries on the theme's scale with a legend`, `a full map survives save and reopen`, `a world map's land keeps its long path through save
 and reopen`;
 (`packages/artboard/src/agent/map-ops.test.ts`): `camera, route style and value ops change

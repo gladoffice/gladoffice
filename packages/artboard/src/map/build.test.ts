@@ -108,6 +108,11 @@ describe('map parts', () => {
     map.map!.colors = { land: '#123456' }
     rebuildMap(doc, map, GEO)
     expect((part(map, 'Land') as ShapeElement).fill).toBe('#123456')
+    // a label font set by a restyle or a template stays through a rebuild
+    for (const c of map.children) if (c.type === 'text') c.fontFamily = 'Lora'
+    map.map!.places!.push({ name: 'Cairo', lat: 30.04, lon: 31.24 })
+    rebuildMap(doc, map, GEO)
+    expect(part(map, 'Label: Cairo')).toMatchObject({ fontFamily: 'Lora' })
   })
 })
 

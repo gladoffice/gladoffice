@@ -29,7 +29,7 @@ import { mixColors } from '../utils/color'
 import { uid } from '../utils/id'
 import { iconSrc } from '../utils/generated-icon'
 import { lucideMarkup } from '../icons/lucide-markup'
-import { cameraStep, type Rect } from './camera'
+import { cameraScales, cameraStep, counterStep, type Rect } from './camera'
 import { Car, Plane, Rocket, Ship, type IconNode } from 'lucide'
 
 const VEHICLE_ICONS: Record<MapVehicle, IconNode> = {
@@ -319,6 +319,13 @@ export function rebuildMap(
   const f = frameOf(spec, geo.countries, w, h)
   const colors = mapColors(doc, spec)
   const whole: Box = { x: 0, y: 0, width: w, height: h }
+  const camera = spec.camera?.length
+    ? cameraStep(spec.camera, (v) => cameraFrame(f, v, geo.countries), w, h)
+    : undefined
+  // strokes scale with the camera: thinned by its zoom's square root (map-element.md, 7)
+  const thin = camera ? Math.sqrt(Math.max(1, ...cameraScales(camera).map((k) => k.scale))) : 1
+  /** a part's point that stays put while the camera's scale is undone round it */
+  const anchors = new Map<CanvasElement, Pt>()
   const parts: CanvasElement[] = []
   const shape = (name: string, box: Box, path: string, look: Partial<ShapeElement>) =>
     parts.push(createShape({ name, ...round(box), shapeId: 'rect', path, strokeWidth: 0, ...look }))
@@ -335,7 +342,7 @@ export function rebuildMap(
           ] as Pt[],
         ]
   shape('Water', whole, pathIn(edge, whole, true), { fill: colors.water })
-  const hair = Math.max(0.5, Math.round((w / 1200) * 10) / 10)
+  const hair = Math.round((Math.max(0.5, Math.round((w / 1200) * 10) / 10) / thin) * 100) / 100
   shape(
     'Land',
     whole,
@@ -405,7 +412,7 @@ export function rebuildMap(
     shape(routeName(r), box, pathIn(lines, box, false), {
       fill: 'transparent',
       stroke: color,
-      strokeWidth: width,
+      strokeWidth: Math.round((width / thin) * 100) / 100,
       strokeCap: 'round',
       strokeJoin: 'round',
       ...(r.dash ? { strokeStyle: r.dash } : {}),
@@ -424,6 +431,7 @@ export function rebuildMap(
       ]
       const at = boxOf([tri])
       shape(`Arrow: ${r.from} → ${r.to}`, at, pathIn([tri], at, true), { fill: color })
+      anchors.set(parts.at(-1)!, tri[0]!)
     }
     if (r.vehicle) {
       const size = Math.max(24, width * 5)
@@ -449,11 +457,15 @@ export function rebuildMap(
       })
       vehicle.animation = step('path', 0, { path: d })
       vehicles.push(vehicle)
+      anchors.set(vehicle, [sx, sy])
     }
   }
   const radius = Math.max(5, Math.round(w / 130))
   const fontSize = Math.max(12, Math.round(w / 48))
-  const font = themeOf(doc).fonts.minor
+  const label = [...group.children, ...group.children.flatMap(viewChildren)].find(
+    (c) => c.type === 'text' && c.name?.startsWith('Label: '),
+  )
+  const font = label?.type === 'text' ? label.fontFamily : themeOf(doc).fonts.minor
   for (const p of spec.places ?? []) {
     const [cx, cy] = f.px([p.lon, p.lat])
     parts.push(
@@ -466,6 +478,7 @@ export function rebuildMap(
         strokeWidth: Math.max(1, radius / 4),
       }),
     )
+    anchors.set(parts.at(-1)!, [cx, cy])
   }
   for (const p of spec.places ?? []) {
     const [cx, cy] = f.px([p.lon, p.lat])
@@ -485,33 +498,47 @@ export function rebuildMap(
         color: colors.label,
       }),
     )
+    anchors.set(parts.at(-1)!, [cx, cy])
   }
   parts.push(...vehicles)
   if (scale.length) parts.push(legendOf(scale, fontSize, font, colors, h))
   const old = [...group.children, ...group.children.flatMap(viewChildren)]
   keepAndAnimate(old, parts, spec)
   const extra = group.children.filter((c) => !c.name || !NAMED.test(c.name))
-  if (!spec.camera?.length) {
+  const viewId = old.find((c) => c.name === 'View')?.id ?? uid()
+  // the camera's inverse steps are made again (or dropped) on every rebuild
+  for (const p of parts) {
+    const kept = (p.animations ?? []).filter(
+      (a) => !(a.effect === 'keyframes' && a.sync === viewId),
+    )
+    if (kept.length) p.animations = kept
+    else delete p.animations
+  }
+  if (!camera) {
     delete group.clipShape
     group.children = [...parts, ...extra]
     return
   }
-  const before = old.find((c) => c.name === 'View')
   const orders = parts.flatMap((p) =>
     [p.animation, ...(p.animations ?? [])].map((a) => a?.order ?? 1),
   )
+  const cam = { ...camera, order: Math.max(0, Math.min(...orders) - 1) }
+  // last in order, so a step synced to the part finds its own steps first; the sync starts
+  // it with the camera all the same
+  const last = Math.max(...orders) + 1
+  for (const [p, [ax, ay]] of anchors) {
+    const origin: [number, number] = [((ax - p.x) / p.width) * 100, ((ay - p.y) / p.height) * 100]
+    p.animations = [...(p.animations ?? []), { ...counterStep(cam, viewId, origin), order: last }]
+  }
   const view: GroupElement = {
-    id: before?.id ?? uid(),
+    id: viewId,
     type: 'group',
     ...whole,
     rotation: 0,
     opacity: 1,
     name: 'View',
     children: parts.filter((p) => p.name !== 'Legend'),
-    animation: {
-      ...cameraStep(spec.camera, (v) => cameraFrame(f, v, geo.countries), w, h),
-      order: Math.max(0, Math.min(...orders) - 1),
-    },
+    animation: cam,
   }
   group.clipShape = { inset: [0, 0, 0, 0] }
   group.children = [view, ...parts.filter((p) => p.name === 'Legend'), ...extra]
@@ -717,6 +744,12 @@ function keepAndAnimate(children: CanvasElement[], parts: CanvasElement[], spec:
         order: vehicle.animation?.order ?? ++order,
         ...(turns ? { params: { orient: true, facing: -45 } } : {}),
       })
+      // hidden until its route starts, not parked on the start before
+      const others = (vehicle.animations ?? []).filter((a) => a.sync !== route.id)
+      vehicle.animations = [
+        ...others,
+        step('fade', 250, { sync: route.id, order: vehicle.animation.order }),
+      ]
     }
   }
 }
