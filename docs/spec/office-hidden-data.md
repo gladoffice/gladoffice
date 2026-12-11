@@ -106,7 +106,7 @@ in its place without asking` (`apps/web/tests/workspace-versions.test.ts`); the 
   (owner decision, 2026-12-06; pdf-agent.md, Command line and MCP: Hidden data). A `--remove`
   list that names no category is a usage error.
   An unknown id is a usage error naming the valid ones. MCP `clean`.
-- The MCP server's instructions and the agent skill (`skills/gladoffice/SKILL.md`)
+- The MCP server's instructions and the agent skill (`skills/gladoffice/`: `SKILL.md` and `files.md`)
   tell an agent to run `inspect` before a file is shared and `clean` with the user's choice.
 
 ## Acceptance

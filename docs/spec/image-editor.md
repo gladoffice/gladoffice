@@ -3853,7 +3853,7 @@ background with the cut-out model`, `packages/cli/tests/image-ml.test.ts`). A PS
 "preview"` hands it to a model that reads pictures. The `selectDescription` op's note
     names that section.
   - **Descriptions:** the `image_read` and `image_apply` tool descriptions, `gladoffice help
-image` and SKILL.md name no other formats or options than these. `convert --to` lists
+image` and the skill's `image.md` name no other formats or options than these. `convert --to` lists
     the picture routes as one phrase (`png/jpg/webp/gif/psd/tif/tga/bmp→each other`, the
     area's `brief`), and sources with the same targets share one entry.
 - **Active layer in the file** (decision, 2026-11-18, capability audit b-5): a PSD saved by

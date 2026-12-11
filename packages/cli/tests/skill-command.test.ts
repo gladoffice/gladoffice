@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { run, tempDir } from './helpers'
@@ -20,11 +20,32 @@ function fakeMachine(agents: string[]) {
 
 /** The bundled skills (docs/spec/ai.md, The design skill): folder name → files in it. */
 const SKILLS: Record<string, string[]> = {
-  gladoffice: ['SKILL.md'],
+  gladoffice: [
+    'SKILL.md',
+    'audio.md',
+    'design.md',
+    'docs.md',
+    'errors.md',
+    'files.md',
+    'image.md',
+    'live.md',
+    'music.md',
+    'pdf.md',
+    'sheets.md',
+    'slides.md',
+    'svg.md',
+    'text.md',
+    'viewers.md',
+  ],
   'gladoffice-design': ['SKILL.md', 'guide.md'],
 }
 
 describe('gladoffice skill', () => {
+  it('the bundled folders hold exactly the files listed here', () => {
+    for (const [name, files] of Object.entries(SKILLS))
+      expect(readdirSync(join(REPO, 'skills', name)).sort()).toEqual([...files].sort())
+  })
+
   it('path prints the bundled SKILL.md', async () => {
     const r = await run(['skill', 'path', '--json'])
     expect(r.code).toBe(0)

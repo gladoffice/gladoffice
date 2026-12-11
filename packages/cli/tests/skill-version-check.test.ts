@@ -70,6 +70,24 @@ describe('check-skill-version', () => {
     expect(r.stderr).toContain('bump it')
   })
 
+  it('a change to a reference file beside SKILL.md needs the bump too', () => {
+    writeFileSync(join(repo, 'skills', 'demo', 'docs.md'), 'Run `demo docs`.\n')
+    git('add', '.')
+    git('commit', '-q', '-m', 'reference file')
+    writeFileSync(join(repo, 'skills', 'demo', 'docs.md'), 'Run `demo docs --json`.\n')
+    const r = check()
+    expect(r.ok).toBe(false)
+    expect(r.stderr).toContain('skills/demo/docs.md')
+    expect(r.stderr).toContain('bump it')
+    writeSkill('demo', skill('demo', '1.0.1', 'Run `demo --help`.'))
+    expect(check().ok).toBe(true)
+    // a new reference file counts as a change as well
+    git('add', '.')
+    git('commit', '-q', '-m', 'bumped')
+    writeFileSync(join(repo, 'skills', 'demo', 'music.md'), 'Run `demo music`.\n')
+    expect(check().stderr).toContain('skills/demo/music.md')
+  })
+
   it('requires a version and a name matching the directory on new skills', () => {
     writeSkill('other', '---\nname: other\ndescription: x\n---\n\nbody\n')
     expect(check().stderr).toContain('needs metadata.version')

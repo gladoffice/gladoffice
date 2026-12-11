@@ -132,6 +132,14 @@ describe.runIf(posix)('gladoffice setup', () => {
     expect(readFileSync(join(design, 'guide.md'), 'utf-8')).toBe(
       readFileSync(join(REPO, 'skills/gladoffice-design/guide.md'), 'utf-8'),
     )
+    // the gladoffice skill is SKILL.md and its reference files: every one is copied
+    const bundled = readdirSync(join(REPO, 'skills/gladoffice'))
+    expect(bundled.length).toBeGreaterThan(1)
+    for (const file of bundled)
+      expect(
+        readFileSync(join(m.home, '.codex', 'skills', 'gladoffice', file), 'utf-8'),
+        file,
+      ).toBe(readFileSync(join(REPO, 'skills/gladoffice', file), 'utf-8'))
     expect(item(r.json().detail.skills, 'gemini', 'gladoffice-design').status).toBe('absent')
     expect((await run(['setup'], { env: m.env })).stdout).toMatch(
       /Claude Code \(gladoffice-design\)/,
