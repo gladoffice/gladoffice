@@ -669,6 +669,22 @@ gladoffice.desktop`, so Electron's `WM_CLASS` matches the desktop file), `out/ma
 - **Where each is built.** Linux packages build on Linux (the `.rpm` needs `rpmbuild`);
   the Windows and macOS configurations are written and checked here but built only in CI
   (step 10, with the release workflows, which still run Tauri until then).
+- **What the asar takes is an allowlist** (`package.json`, the three bundles in `out/`, the
+  addon, `dist/`, `dist-usercontent/`): a development run's addon and engine in
+  `electron/out/` (530 MB) once went into it. `electron/layout.ts` names these paths once,
+  for `package.mjs` and for the main process that loads the addon from
+  `resources/app.asar.unpacked/native/`. `sizes.mjs` fails a package whose asar has anything
+  else in `out/` or a file over 60 MB.
+- **A failed start says so.** When the main process cannot start (the addon missing or from
+  another build), it shows the reason in a system error box and quits, never leaving a
+  process without a window. The box is English: it shows before any page or language exists.
+- **Launch check.** On Linux, `package.mjs` starts the unpacked app with no display
+  (`scripts/launch-check.mjs`: Ozone headless, a temporary `userData`) and waits until its
+  page stored the region the addon gave (`gladoffice.desktop.systemRegion`): the packaged
+  layout's window, page and addon, which the E2E projects (the development layout) never
+  run. Acceptance (`launch-check.test.mjs`): `a packaged app passes once its page has stored
+the region the addon gave`, `a packaged app that ends before its page runs fails with what
+it said`, `a packaged app that runs without a page fails at the time limit`.
 - **Sizes.** `node apps/desktop/scripts/sizes.mjs <out>` measures the unpacked app and the
   packages against Sizes and memory's budgets and fails over one; `package.mjs` runs it.
 - **First local build (2026-12-10, Linux x64, Electron 45.7.0).** A stand-in web build was used:

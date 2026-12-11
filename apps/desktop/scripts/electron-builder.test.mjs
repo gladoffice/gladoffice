@@ -48,11 +48,15 @@ test("Electron's locales are the 21 interface languages", () => {
 })
 
 test('the addon is unpacked from the asar and the engine and libraries are resources', () => {
-  assert.deepEqual(base.asarUnpack, ['native/*.node'])
+  // where the main process looks for it in a packaged app (electron/layout.ts)
+  assert.deepEqual(config.asarUnpack, ['native/gladoffice-desktop-node.node'])
+  // an allowlist: a development run's addon and engine in out/ (530 MB) never ship
   assert.deepEqual(config.files, [
     'package.json',
-    'out/**',
-    'native/**',
+    'out/main.cjs',
+    'out/preload.cjs',
+    'out/compute.cjs',
+    'native/gladoffice-desktop-node.node',
     { from: '/d', to: 'dist' },
     { from: '/c', to: 'dist-usercontent' },
   ])

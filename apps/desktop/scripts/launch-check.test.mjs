@@ -1,0 +1,45 @@
+// SPDX-License-Identifier: Apache-2.0
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { chmodSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { launchCheck } from './launch-check.mjs'
+
+/** a stand-in app: a shell script doing what the packaged app would */
+function fakeApp(t, body) {
+  const folder = mkdtempSync(join(tmpdir(), 'gladoffice-fake-app-'))
+  t.after(() => rmSync(folder, { recursive: true, force: true }))
+  const file = join(folder, 'gladoffice')
+  writeFileSync(file, `#!/bin/sh\n${body}\n`)
+  chmodSync(file, 0o755)
+  return file
+}
+
+test('a packaged app passes once its page has stored the region the addon gave', async (t) => {
+  const app = fakeApp(
+    t,
+    [
+      // no display reaches the app
+      'test -z "$DISPLAY" && test -z "$WAYLAND_DISPLAY" || exit 3',
+      'mkdir -p "$GLADOFFICE_USER_DATA/Local Storage/leveldb"',
+      'sleep 1',
+      'printf "META:app://gladoffice gladoffice.desktop.systemRegion" > "$GLADOFFICE_USER_DATA/Local Storage/leveldb/000003.log"',
+      'sleep 30',
+    ].join('\n'),
+  )
+  await launchCheck(app, { timeoutMs: 10_000 })
+})
+
+test('a packaged app that ends before its page runs fails with what it said', async (t) => {
+  const app = fakeApp(
+    t,
+    'echo "GladOffice could not start: cannot open shared object file" >&2\nexit 1',
+  )
+  await assert.rejects(launchCheck(app, { timeoutMs: 10_000 }), /ended \(1\)[^]*could not start/)
+})
+
+test('a packaged app that runs without a page fails at the time limit', async (t) => {
+  const app = fakeApp(t, 'sleep 30')
+  await assert.rejects(launchCheck(app, { timeoutMs: 1500 }), /no page within 1500 ms/)
+})

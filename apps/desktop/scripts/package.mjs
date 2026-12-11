@@ -13,12 +13,12 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } fr
 import { basename, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
+import { ADDON, ADDON_IN_APP, BUNDLES, engineName } from '../electron/layout.ts'
 import { addAptSource } from './deb-apt-source.mjs'
 
 const desktop = fileURLToPath(new URL('..', import.meta.url))
 const repo = resolve(desktop, '../..')
 const LIBRARIES = ['onnxruntime', 'tesseract', 'pdfium']
-const ADDON = 'gladoffice-desktop-node.node'
 /** What cargo names the addon on each system (a `.node` is that library renamed). */
 const CDYLIB = {
   linux: 'libgladoffice_desktop_node.so',
@@ -84,10 +84,12 @@ export function builderConfig(base, { stage, output, dist, content, version }) {
     [config.nsis, 'include'],
   ])
     part[key] = join(desktop, part[key])
+  config.asarUnpack = [ADDON_IN_APP]
+  // an allowlist: a development run leaves its addon and engine in out/ (sizes.mjs, strayFiles)
   config.files = [
     'package.json',
-    'out/**',
-    'native/**',
+    ...BUNDLES.map((bundle) => `out/${bundle}`),
+    ADDON_IN_APP,
     { from: dist, to: 'dist' },
     { from: content, to: 'dist-usercontent' },
   ]
@@ -109,7 +111,9 @@ function stageApp({ stage, cargoTarget, libraries, withoutLibraries, version }) 
   mkdirSync(join(app, 'native'), { recursive: true })
   mkdirSync(join(resources, 'licenses'), { recursive: true })
   run('node', [join(desktop, 'electron/build.mjs')])
-  cpSync(join(desktop, 'electron/out'), join(app, 'out'), { recursive: true })
+  mkdirSync(join(app, 'out'))
+  for (const bundle of BUNDLES)
+    cpSync(join(desktop, 'electron/out', bundle), join(app, 'out', bundle))
   const pkg = readJson(join(desktop, 'package.json'))
   writeFileSync(
     join(app, 'package.json'),
@@ -131,7 +135,7 @@ function stageApp({ stage, cargoTarget, libraries, withoutLibraries, version }) 
     )}\n`,
   )
   const release = join(cargoTarget, 'release')
-  const engine = process.platform === 'win32' ? 'gladoffice-engine.exe' : 'gladoffice-engine'
+  const engine = engineName(process.platform)
   for (const file of [CDYLIB[process.platform], engine])
     if (!existsSync(join(release, file)))
       throw new Error(
@@ -222,5 +226,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     addAptSource(deb)
     refreshFeed(join(out, 'latest-linux.yml'), deb)
   }
+  // the packaged layout's own start, which the E2E projects (the development layout) never see
+  if (values.linux && process.platform === 'linux')
+    run('node', [join(desktop, 'scripts/launch-check.mjs'), join(out, 'linux-unpacked')])
   run('node', [join(desktop, 'scripts/sizes.mjs'), out])
 }
