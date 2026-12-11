@@ -28,6 +28,7 @@ import { clipSettings, elementShown, isVideo } from '@gladoffice/artboard/video/
 import { forEachElement } from '@gladoffice/artboard/utils/pages'
 import { clipReader } from '@gladoffice/artboard/export/video/run'
 import { clipState } from '@gladoffice/artboard/export/video/scene'
+import { mediaFrameCss } from '@gladoffice/artboard/video/media-frame'
 import { stageLightFields } from '@gladoffice/artboard/video/stage-lightfield'
 import { blobOf } from '@gladoffice/platform/base64'
 import type { Timeline } from '@gladoffice/artboard/animation/timeline'
@@ -381,7 +382,7 @@ async function drawClips(
       canvas.width = frame.width
       canvas.height = frame.height
       canvas.getContext('2d')!.drawImage(frame, 0, 0)
-      canvas.style.cssText = `width:100%;height:100%;object-fit:${el.fit ?? 'contain'}`
+      canvas.style.cssText = `width:100%;height:100%;${mediaFrameCss(el)}`
       box!.replaceChildren(canvas)
     }
     reader?.close()

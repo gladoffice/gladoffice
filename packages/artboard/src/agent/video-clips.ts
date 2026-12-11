@@ -7,7 +7,15 @@
  */
 import { z } from 'zod'
 import { OpError } from '@gladoffice/platform/op-catalog'
-import type { ArtboardDocument, CanvasElement, MediaElement, Page } from '../types'
+import {
+  NEUTRAL_FILTERS,
+  type ArtboardDocument,
+  type CanvasElement,
+  type MediaElement,
+  type Page,
+} from '../types'
+import { pageHeight } from '../utils/pages'
+import { imageFilterCss } from '../utils/image-filters'
 import {
   RATE_MAX,
   RATE_MIN,
@@ -51,6 +59,18 @@ export const CLIP_SCHEMAS = {
     .describe(
       'Cut a video or audio element in two at a time: the second part starts there and plays on. Returns its id',
     ),
+  addBlurredBackdrop: z
+    .object({
+      op: z.literal('addBlurredBackdrop'),
+      id: elementId,
+      blur: z.number().min(0).max(20).optional().describe('px (default 20)'),
+      brightness: z.number().min(0).max(200).optional().describe('100 unchanged (default 70)'),
+      newId: z.string().min(1).optional(),
+    })
+    .strict()
+    .describe(
+      'Fill the scene behind a video (a portrait clip on a landscape scene) with a muted, blurred, dimmed copy of it covering the whole scene, same time and trim. Returns its id',
+    ),
 }
 
 export type ClipOp = {
@@ -61,6 +81,7 @@ export const isClipOp = (op: { op: string }): op is ClipOp => op.op in CLIP_SCHE
 
 export const CLIP_NOTES = [
   "Video and audio elements play by themselves while they show (no Play effect needed). setMediaClip sets offset (trim), rate (speed), muted, fades, volume and loop; splitElement cuts one in two at a time. design read shows each one's clip and source length.",
+  "Frame a video with updateElement: fit 'cover' (fills its box, cut at its edges) or 'contain' (default), cropScale (zoom ≥ 1), cropX/cropY (0-1, where the frame sits; 0.5 centred) and filters (as a picture's). A portrait clip on a landscape scene: addBlurredBackdrop puts a muted, blurred copy covering the scene behind it.",
 ]
 
 function media(doc: ArtboardDocument, id: string) {
@@ -107,6 +128,31 @@ export function applyClipOp(doc: ArtboardDocument, op: ClipOp): OpRecord {
     else delete el.clip
     return { op: op.op, id: el.id }
   }
+  if (op.op === 'addBlurredBackdrop') {
+    const { el, list, page } = media(doc, op.id)
+    if (el.kind !== 'video') throw new OpError(`"${op.id}" is audio: only a video has a picture`)
+    if (op.newId && allIds(doc).has(op.newId)) throw new OpError(`id "${op.newId}" is taken`)
+    const { id: _id, name, x: _x, y: _y, width: _w, height: _h, rotation: _r, ...own } = el
+    const copy: MediaElement = {
+      ...structuredClone(own),
+      id: op.newId ?? uid(),
+      name: `${name ?? 'Clip'} backdrop`,
+      x: 0,
+      y: 0,
+      width: doc.width,
+      height: pageHeight(doc, page),
+      rotation: 0,
+      opacity: 1,
+      fit: 'cover',
+      filters: { ...NEUTRAL_FILTERS, blur: op.blur ?? 20, brightness: op.brightness ?? 70 },
+      clip: { ...el.clip, muted: true },
+    }
+    // the copy is a backdrop: no entrance or motion of the clip's own
+    delete copy.animation
+    delete copy.animations
+    list.splice(list.indexOf(el), 0, copy)
+    return { op: op.op, id: el.id, created: copy.id }
+  }
   const { el, list, page } = media(doc, op.id)
   const scene = sceneLength(page)
   const { start, end } = elementWindow(el, scene)
@@ -139,9 +185,15 @@ function allIds(doc: ArtboardDocument): Set<string> {
 export function clipSummary(el: CanvasElement): Record<string, unknown> {
   if (el.type !== 'media') return {}
   const c = clipSettings(el)
+  const filters = el.filters ? imageFilterCss(el.filters) : ''
   return {
     kind: el.kind,
     ...(el.duration ? { source: el.duration } : {}),
+    ...(el.fit ? { fit: el.fit } : {}),
+    ...(el.cropScale !== undefined ? { cropScale: el.cropScale } : {}),
+    ...(el.cropX !== undefined ? { cropX: el.cropX } : {}),
+    ...(el.cropY !== undefined ? { cropY: el.cropY } : {}),
+    ...(filters ? { filters } : {}),
     clip: {
       ...(c.offset ? { offset: c.offset } : {}),
       ...(c.rate !== 1 ? { rate: c.rate } : {}),

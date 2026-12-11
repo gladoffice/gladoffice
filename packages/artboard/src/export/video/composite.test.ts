@@ -3,7 +3,13 @@
 // 10.5): a group's own clip stays while its children move under it, a keyframes clip
 // replaces the static one, a blended element is a layer of its own drawn with its blend.
 import { describe, expect, it } from 'vitest'
-import type { ArtboardDocument, CanvasElement, ElementAnimation, Page } from '../../types'
+import {
+  NEUTRAL_FILTERS,
+  type ArtboardDocument,
+  type CanvasElement,
+  type ElementAnimation,
+  type Page,
+} from '../../types'
 import { createDocument, createImage, createPage, createShape } from '../../utils/factory'
 import { keyframesParam, type Keyframe } from '../../animation/effects/keyframes'
 import { drawFrame, type Ctx2D, type DrawnPage } from './draw'
@@ -379,6 +385,7 @@ describe('masks and blends in the video export (masks-blend.md 10.5)', () => {
 
   // docs/spec/video.md, 11, Slots: a filled slot's clip covers its box
   it('a cover clip fills its box in the video export', () => {
+    const filtersSet: string[] = []
     const video = (id: string, fit?: 'cover') =>
       ({
         id,
@@ -406,7 +413,11 @@ describe('masks and blends in the video export (masks-blend.md 10.5)', () => {
                 calls.push(
                   `${String(key)}(${args.filter((a) => typeof a === 'number').join(',')})`,
                 ),
-        set: (t, key, v) => ((t[key as string] = v), true),
+        set: (t, key, v) => {
+          if (key === 'filter') filtersSet.push(String(v))
+          t[key as string] = v
+          return true
+        },
       }) as unknown as Ctx2D
       const page: DrawnPage = {
         meta,
@@ -427,6 +438,17 @@ describe('masks and blends in the video export (masks-blend.md 10.5)', () => {
     const cover = draws(video('v', 'cover'))
     expect(cover).toContain('drawImage(0,-100,400,400)')
     expect(cover).toContain('rect(0,0,400,200)')
+    // the export draws a clip's crop and blur: zoomed 1.5 at its top, blurred as CSS blurs it
+    const framed = {
+      ...video('f', 'cover'),
+      cropScale: 1.5,
+      cropY: 0,
+      filters: { ...NEUTRAL_FILTERS, blur: 10 },
+    } as CanvasElement
+    const calls = draws(framed)
+    expect(calls).toContain('drawImage(-100,0,600,600)')
+    expect(calls).toContain('rect(0,0,400,200)')
+    expect(filtersSet).toContain('blur(10px)')
   })
 
   it('a clip on an element with an outset covers its stroke and glow at inset 0', () => {

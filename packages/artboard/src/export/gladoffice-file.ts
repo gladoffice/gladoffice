@@ -68,6 +68,7 @@ import { infoEntry, sanitizeInfo } from './glad-info'
 import { nestApp, resetsOf, type GladReadNotes } from './glad-files'
 import { unknownNestedKeys } from './glad-nested'
 import { formatGladJson } from './glad-json'
+import { sanitizeMediaFrame } from '../video/media-frame'
 
 /** a built-in sound's id, one this version does not know (kept: a name), or an imported sound */
 const keptSound = (v: unknown) => isEffectSound(v) || isCatalogName(v)
@@ -132,6 +133,7 @@ function sanitizeMedia(el: MediaElement) {
     delete el.volume
   if (el.duration !== undefined && !(isFiniteNumber(el.duration) && el.duration > 0))
     delete el.duration
+  sanitizeMediaFrame(el as unknown as Record<string, unknown>)
   if (el.clip !== undefined) {
     const clip = sanitizeMediaClip(el.clip)
     if (clip) el.clip = clip
