@@ -59,10 +59,11 @@ own code`). TODO: after error 1177 the old file stays under the name `ReplaceFil
 the save does not name or remove it. The destination is never truncated or rewritten in place. A
 read-only destination refuses the replacement, so the temporary file stays writable and
 can be removed. The Windows code needs the `windows` crate; the helper otherwise has no
-Tauri dependencies.
+dependencies.
 
-The production helper has no Tauri dependencies and runs under `rustc --test` on Unix
-(on Windows it needs the `windows` crate: `cargo test`).
+The production helper (`apps/desktop/native/core/src/atomic_save.rs`, called through the
+addon) runs under `rustc --test` on Unix (on Windows it needs the `windows` crate:
+`cargo test`).
 Full Cargo tests, installed GUI save flows and macOS/Windows execution remain
 separate acceptance gates.
 
@@ -92,6 +93,6 @@ Acceptance criteria:
 Focused command:
 
 ```sh
-rustc --edition=2021 --test apps/desktop/src-tauri/src/atomic_save.rs -o /tmp/gladoffice-atomic-save-tests
+rustc --edition=2021 --test apps/desktop/native/core/src/atomic_save.rs -o /tmp/gladoffice-atomic-save-tests
 /tmp/gladoffice-atomic-save-tests
 ```

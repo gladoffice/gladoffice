@@ -917,7 +917,7 @@ Acceptance: `remembered keys live in the system keychain on the desktop, never i
 IndexedDB`, `a keychain that refuses keeps the previous key and says it was not
 stored`, `provider requests go through the desktop app's fetch`, `names the keychain`
 (`packages/ai-web/tests/desktop-ai.test.ts`); platform (`packages/platform/tests/
-tauri-ai.test.ts`): `keeps entries through the app commands and answers a missing one
+desktop-ai.test.ts`): `keeps entries through the app commands and answers a missing one
 as undefined`, `sends the request through the app and streams the body piece by piece`,
 `cancels in the app when the signal aborts, before or while the body streams`, `fails
 on a redirect like a browser asked not to follow one, and on an unreachable host`;

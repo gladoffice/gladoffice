@@ -2,20 +2,24 @@
 
 # Desktop file access
 
-The desktop webview reads and writes files only through the app's own Rust
-commands (`apps/desktop/src-tauri/src/lib.rs`). The Rust side decides which paths
-those commands may touch; a path supplied by the webview is never authority on its
-own.
+The desktop app's page reads and writes files only through the app's own Rust
+commands (`apps/desktop/native/core`, called through the addon behind the main process's IPC
+gate, `apps/desktop/electron/gate.ts`). The Rust side decides which paths those commands
+may touch; a path supplied by the page is never authority on its own.
 
 ## Granted paths
 
 A path is granted when the user hands it to the app:
 
 - the open and save dialogs, which run through the app's commands
-  `pick_open_files` and `pick_save_file` (the webview has no direct dialog
-  permission, so it cannot learn a path that Rust did not record);
+  `pick_open_files` and `pick_save_file` (the page has no dialog of its own, so it
+  cannot learn a path that Rust did not record);
 - launch arguments of the first instance and of every later instance;
-- files the operating system opens in the running app (the macOS open event).
+- files the operating system opens in the running app (the macOS open event);
+- a file or document folder dropped on the window: the preload reads its path
+  (`webUtils.getPathForFile`) and tells the main process on a channel the page cannot reach,
+  so a `File` the page builds itself is never granted ([desktop-electron.md](desktop-electron.md),
+  IPC calls).
 
 Launch arguments and opened files are filtered the same way before they are granted:
 only existing files count; directories and missing paths are dropped. The shell
@@ -44,7 +48,7 @@ Grants are kept in `granted-paths.json` in the app data directory and loaded on
 start, so a file opened earlier can still be saved in place after a restart
 (the platform restores its handle from IndexedDB, which only holds the path).
 The list is bounded: it keeps at least the 1000 most recent grants. Paths restored by the
-webview are not granted again: only the Rust record counts.
+page are not granted again: only the Rust record counts.
 
 The folder a dialog starts in is not a grant: the page's hint for a Save As and the last
 folder kept in `last-folder.json` only place the dialog

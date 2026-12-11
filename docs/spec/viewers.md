@@ -730,8 +730,7 @@ the tab closes); a file the browser cannot decode says so.
   video has no sound"). An MP4 whose sound stays Opus (no AAC encoder; WebCodecs, or
   MediaRecorder's `video/mp4;codecs=avc1,opus` when the part has sound) says so ("The sound
   is Opus because this browser cannot encode AAC; some players and apps may not play it";
-  video.md, 4); in the Linux desktop app the install advice follows it, as in the Export
-  dialog (docs/spec/desktop.md, Linux media). Notices go back with the converted file (the viewer frame's
+  video.md, 4). Notices go back with the converted file (the viewer frame's
   converter `notices`) and the shell shows them once the file is written.
 - Closing the viewer cancels a Save As still running: a WebM or MP4 conversion with the
   bundled AAC encoder's Worker, a MediaRecorder recording with its hidden video (closed

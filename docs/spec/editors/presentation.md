@@ -561,7 +561,7 @@ loan, a savings plan, a quick what-if.
     short press with no input focused ends the show, as now and as in PowerPoint (on the
     key's release, so that a held key never ends it). Holding Escape is the browser's own:
     it leaves full screen and the show goes on in the window.
-  - Where Keyboard Lock is missing (Firefox, Safari, WebKitGTK) or the browser refuses
+  - Where Keyboard Lock is missing (Firefox, Safari) or the browser refuses
     the lock, Escape in real full screen is the browser's own: it ends the full screen and
     the page never sees the key. While an input has the focus that Escape is still the
     one that leaves the input: the input loses the focus and the show goes on in the

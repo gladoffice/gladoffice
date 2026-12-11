@@ -626,7 +626,7 @@ stroke-draw.ts`; motion craft round 2, 2026-11-16). A Draw on or Route draw step
   had started; WebKitGTK 2.52.6 answers right on the first call (2026-12-02), and the
   harmless wake-up stays for older versions. On Linux WebKit the codecs are the system's
   GStreamer elements: a stock desktop has VP8/VP9 and Opus only, so MP4 needs the
-  distribution's GStreamer "bad" plugins (desktop.md, Linux media). AV1 is not a useful
+  distribution's GStreamer "bad" plugins. AV1 is not a useful
   fallback there: stock Ubuntu has no AV1 encoder, libaom's encodes at about 1/8 of H.264's
   speed, and WebKitGTK plays neither WebCodecs AV1 nor its own AV1 MP4. GIFs are palette-quantised per frame (gifenc, MIT), loop forever, and
   merge identical frames into one longer frame. An APNG or animated WebP is written by our
@@ -638,10 +638,8 @@ stroke-draw.ts`; motion craft round 2, 2026-11-16). A Draw on or Route draw step
   length); both loop forever and merge identical frames, like a GIF, and have no sound
   (the notice says so). No encoder is bundled (no x264, OpenH264, fdk-aac or
   ffmpeg.wasm), and the encoder code is loaded only when a video, GIF, APNG or WebP is
-  exported. One opt-in exception, in the Linux desktop app: with Settings › Video export ›
-  OpenH264 on, an MP4 that WebCodecs cannot write in H.264 is encoded by Cisco's OpenH264,
-  downloaded from Cisco to the user's device, through a Mediabunny custom encoder on the
-  page before falling back to WebM ([desktop.md](../desktop.md#openh264-from-cisco)).
+  exported. The desktop app is Chromium (Electron) and writes H.264 itself on every system,
+  Linux included ([desktop-electron.md](../desktop-electron.md#video-codecs)).
 - **Responsive and bounded:** the frames are composited and encoded in a worker on an
   `OffscreenCanvas` where the browser has both (the page asks the main thread for each
   page's layers, one page ahead); otherwise on the page, yielding between frames. Frames

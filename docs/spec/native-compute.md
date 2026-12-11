@@ -2,7 +2,8 @@
 
 # Native compute
 
-The desktop app (`apps/desktop`, Tauri 2; [desktop.md](desktop.md)) runs heavy work in
+The desktop app (`apps/desktop`, Electron; [desktop.md](desktop.md),
+[desktop-electron.md](desktop-electron.md)) runs heavy work in
 native code where native is measurably faster: AI inference (ONNX Runtime), the sheets
 engine, the office conversions through an installed LibreOffice, text recognition
 (Tesseract), AVIF encoding (rav1e through ravif), drawing OCR's PDF pages (PDFium), Trace
@@ -35,7 +36,7 @@ batch) need no native code and run in every build.
 
 ## Capability probe
 
-`native_caps` (`apps/desktop/src-tauri/src/native/mod.rs`) answers JSON:
+`native_caps` (`apps/desktop/native/core/src/native/mod.rs`) answers JSON:
 
 ```text
 {
@@ -62,15 +63,17 @@ batch) need no native code and run in every build.
 
 ## IPC: bytes never go through JSON
 
-Tauri's JSON IPC turns a byte array into an array of numbers, several times larger and far
-slower. Large buffers therefore travel raw:
+Native calls run in the app's compute process (an Electron `utilityProcess`, `compute.ts`,
+started on the first `native_*` call; [desktop-electron.md](desktop-electron.md#the-compute-process-step-5)),
+which loads the napi-rs addon `gladoffice-desktop-node` built on `gladoffice-desktop-core`.
+The page talks to it over a `MessagePort` the main process hands over, so bytes never pass
+through JSON or the main process:
 
-- **Request:** the command takes `request: tauri::ipc::Request<'_>`; the bytes are the
-  raw body (`InvokeBody::Raw`, read with `crate::body_bytes`, which also accepts the
-  Android JSON array) and the metadata is JSON in the `x-native-meta` header,
-  percent-encoded (`encodeURIComponent`), as `write_file` and `fetch_send` do;
-  `native::request_meta(&request)` reads it (`Null` without the header).
-- **Response:** `tauri::ipc::Response::new(bytes)`, which the page receives as an
+- **Request:** `invokeNative(command, bytes, meta)` posts `{ id, command, meta, bytes }` on
+  the port with an empty transfer list (the bytes are cloned once); `meta` is a plain
+  object. The compute process calls the addon's function of that name with `(meta, bytes)`
+  (`native/node/src/native.rs`), which hands them to the core's command.
+- **Response:** `{ id, bytes }` or `{ id, error }` on the same port, the bytes an
   `ArrayBuffer`. When the command must return metadata too it returns a **frame**:
 
   | bytes   | content                                    |
@@ -84,16 +87,16 @@ slower. Large buffers therefore travel raw:
   runs past its end, or whose JSON does not parse, is an error, which the fallback turns
   into the WASM path.
 
-- **Commands** are named `native_<feature>_<verb>` (e.g. `native_onnx_run`), one line each
-  in `lib.rs`'s `generate_handler!`, in `build.rs`'s `COMMANDS` and in
-  `capabilities/default.json` (`allow-native-<feature>-<verb>`). The mobile capability
-  grants none of them.
-- **Known limit:** when Tauri's custom IPC protocol fails on a page, Tauri falls back to
-  `postMessage` for the rest of that page and sends a byte array as JSON numbers, as it
-  does for `write_file`. Raw bodies then cost several times their size; this is Tauri's
-  behaviour for every raw command and is not detected here.
-- **Heavy work never blocks the IPC thread:** a command that computes is `async` and runs
-  its work in `tauri::async_runtime::spawn_blocking` (a sync command runs on the UI thread).
+- **Commands** are named `native_<feature>_<verb>` (e.g. `native_onnx_run`), one napi
+  export each in `native/node/src/native.rs`; the compute process runs only names of that
+  form. The mobile app has none of them.
+- **Progress** (`native-ocr-progress` and the like) comes on the same port as
+  `{ event, payload }`; `onNativeEvent` keeps its signature.
+- **A crash ends only the compute process:** the calls in flight reject, the page runs the
+  WASM path, and the next native call starts a new process; after three crashes in one
+  session the probe answers `null` for the rest of it.
+- **Heavy work never blocks:** every command is an async napi function whose work runs on
+  the core's blocking pool (`native::blocking`, `rt.rs`), where a panic answers an error.
   So are `native_caps`, whose first probe opens ONNX Runtime and NVIDIA's libraries, and
   `native_onnx_release`, whose dropped GPU session frees the provider's handles.
 
@@ -269,8 +272,10 @@ its fallback and its numbers.
 The models the page already runs in onnxruntime-web (Remove Background's U²-Net, Smart
 Upscale & Enhance's Real-ESRGAN, the image editor's AI fill, speech) run in the native ONNX
 Runtime in the desktop app: on the GPU through CUDA when the user has NVIDIA's runtime
-installed, DirectML on Windows, Core ML on macOS, else on the CPU with all cores. WebKitGTK
-has no WebGPU, so on Linux the page's only other path is WebAssembly.
+installed, DirectML on Windows, Core ML on macOS, else on the CPU with all cores. The page's
+other paths are WebGPU, where Chromium has an adapter, and WebAssembly; trying the page's
+WebGPU before native CPU waits for step 10's measurement on a machine with a real GPU and
+display ([desktop-electron.md](desktop-electron.md#owner-decisions-2026-12-10), decision 9).
 
 - **Library.** `ort` (Rust binding, MIT OR Apache-2.0) with its `load-dynamic` feature opens
   Microsoft's ONNX Runtime shared library (MIT), pinned to **1.28.3** (Windows x64:
@@ -370,14 +375,12 @@ still log one process event on Windows before that; to be checked against ONNX R
 `node apps/desktop/scripts/onnxruntime.mjs stage <target triple> <folder> [--cuda] [--directml-redist]`
 downloads Microsoft's release for the target (pinned version and SHA-256), checks it, and
 copies only the runtime's shared libraries, its `LICENSE` and its `ThirdPartyNotices.txt`
-into `<folder>` (`apps/desktop/src-tauri/target/onnxruntime/`); the release workflow runs
-it before the bundle. Linux ships them at `/usr/lib/gladoffice/onnxruntime/` in the deb
-and the AppImage (`tauri.linux.conf.json`, `files`), macOS in
-`Contents/Resources/onnxruntime/` (`tauri.macos.conf.json`), Windows in `onnxruntime/`
-beside the executable (`tauri.windows.conf.json`, `resources`), and the Microsoft Store
-layout copies that folder too (`scripts/msix.mjs`). `build.rs` creates the folder empty
-for every desktop build, so a build or bundle without staging (development, the release
-suite) still works and the app then has no native inference.
+into `<folder>`; the release workflow runs it before packaging. `scripts/package.mjs`
+(`--libraries`) puts the folder in the app's `resources/` beside `app.asar`
+(`process.resourcesPath`, handed to the addon as its resources folder) on every system, and
+the Microsoft Store layout copies it too (`scripts/msix.mjs`)
+([desktop-electron.md](desktop-electron.md#building-the-packages-step-8)). A development run
+or a package built `--without-libraries` still works; the app then has no native inference.
 
 - Linux, macOS, Windows arm64: Microsoft's GitHub release, the CPU build.
 - Windows x64: Microsoft's NuGet package `Microsoft.ML.OnnxRuntime.DirectML` 1.24.4 (MIT;
@@ -463,8 +466,8 @@ code; only the runtime they open changes. `@gladoffice/heavy-files/ort` has a th
   reports it and its next request opens the model again on WebAssembly. Speech's download
   bar never moves back: after a failed native open it holds its place until the WebAssembly
   open passes it.
-- **Workers reach the app through the page.** The models run in Web Workers, where Tauri's
-  IPC is not available (it is the main frame's). Each page module that starts a model worker
+- **Workers reach the app through the page.** The models run in Web Workers, where the
+  app's bridge (`gladofficeDesktop`) is not available (it is the window's). Each page module that starts a model worker
   calls `serveNativeOnnx(worker)` (`@gladoffice/heavy-files/native-page`, one line), which
   posts the worker one hello (`gladoffice-native-onnx`): a `MessagePort` when
   `nativeCaps().onnx` lists a GPU provider (`cuda`, `directml` or `coreml`), else none: on
@@ -541,12 +544,10 @@ multithreaded; two workbooks (two clients) do run at once.
 
 **Its own process.** Each page client's engine runs in a child process, so that a crash in it
 loses that engine only, as a WASM trap
-loses its worker, never the app with every open document. The child is the app binary
-started with `--sheets-engine` (`native/sheets_process.rs`; `main.rs` serves it before
-Tauri starts, so it opens no window; the flag is read with `args_os`, so a launch name that
-is not UTF-8 still reaches the app's own relaunch): no second binary to sign and ship. On
-Linux it runs `/proc/self/exe`, the same binary even after a package upgrade replaced the
-file. It reads the command's frames from stdin and writes the answers to a copy of its
+loses its worker, never the app with every open document. The child is `gladoffice-engine`,
+a small Rust binary of the core crate in the app's `resources/` (`native/sheets_process.rs`,
+`use_engine_binary`): the Electron binary cannot run itself again as the engine
+([desktop-electron.md](desktop-electron.md#process-model)). It reads the command's frames from stdin and writes the answers to a copy of its
 stdout, each with a u64 length first, after a `GLADSHEETS1` line that says it is ready;
 its fd 1 (Windows: its standard output handle) then points at stderr, which is null, so what
 the engine prints (IronCalc's importer `println!`s features it does not know) never reaches
@@ -573,7 +574,7 @@ panic is an error) and the engine is dropped with it.
 
 **Page side.** `nativeSheetsWorker(wasm)` (`@gladoffice/platform/native-sheets`) is the
 engine worker for `XlsxWorkerClient`'s `workerFactory` (Sheets' editor, the AI attachment
-reader). Tauri's IPC is not reachable from a worker, so the choice is made on the page, not
+reader). The app's bridge is not reachable from a worker, so the choice is made on the page, not
 in the worker's loop. It asks `nativeCaps()` on the first request; without `sheets` every
 request goes to `wasm()` unchanged. With it the engine's commands run natively, and the WASM
 worker starts only for a host's own tasks (Sheets' save plan, repair, CSV decode), which run
@@ -681,7 +682,7 @@ xls, ods and back; Pages, Numbers, Keynote, Visio and Publisher open-only) throu
 is a later decision); the web build and the mobile app keep the WebAssembly converter
 ([architecture.md](architecture.md), The converter).
 
-- **Finding it** (`apps/desktop/src-tauri/src/native/libreoffice.rs`, `find`): the first
+- **Finding it** (`apps/desktop/native/core/src/native/libreoffice.rs`, `find`): the first
   `soffice` (or `libreoffice`; `soffice.com`, `soffice.exe` on Windows) on `PATH`, then the
   usual install places: `/usr/bin/soffice`, `/usr/lib/libreoffice/program/soffice`,
   `/usr/lib64/…`, `/opt/libreoffice/program/soffice`, `/usr/local/bin/soffice`;
@@ -1284,7 +1285,7 @@ operation stay on the page's WASM PDFium, the document of record.
 - **Threads.** PDFium keeps process-wide state (font caches, the page-object caches) and is
   not thread-safe even across documents, and pdfium-render binds one library per process. A
   lock per document would therefore not be safe; every PDFium call runs under one process-wide
-  lock. Each request runs in Tauri's blocking pool (`spawn_blocking`), and the work outside
+  lock. Each request runs in the core's blocking pool (`spawn_blocking`), and the work outside
   PDFium (copying the bitmap out as RGBA, PNG encoding for OCR) runs there in parallel,
   outside the lock. Drawing pages in parallel would take one PDFium per process (worker
   processes); that is left until the numbers below ask for it.
@@ -1581,8 +1582,8 @@ average 25–51, so its numbers are noisy.
 - **IPC** adds 1.2 MB each way for a denoise tile (320×320 float32), small against a 260 ms run
   (IPC throughput, above).
 - **WebGPU not measured**: headless Chromium on this machine gets no WebGPU adapter (with and
-  without Vulkan), and the Linux desktop's WebKitGTK has no WebGPU, so on Linux the desktop's
-  only alternative to native is WebAssembly. WebGPU against DirectML (Windows) and Core ML
+  without Vulkan); the desktop app's WebGPU against native is measured in step 10 under a
+  real display (desktop-electron.md, decision 9). WebGPU against DirectML (Windows) and Core ML
   (macOS) needs those machines.
 
 8-bit tiles through the Electron compute process (2026-12-10, `e2e/desktop/compute.spec.ts`,

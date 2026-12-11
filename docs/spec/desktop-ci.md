@@ -2,8 +2,8 @@
 
 # Desktop CI acceptance gates
 
-The cross-platform desktop workflow preserves Linux deb, Windows NSIS and both
-Apple Silicon and Intel macOS DMG builds. Each runner executes the dependency-free
+The cross-platform desktop workflow preserves Linux deb and AppImage, Windows NSIS and both
+Apple Silicon and Intel macOS DMG builds (the `.rpm` and a Flatpak come in Beta). Each runner executes the dependency-free
 Node verification-script regressions and the full, locked Cargo desktop tests.
 The Cargo tests exercise the production launch routing, percent-decoded native
 paths and atomic saves; the standalone Rust routing test is not a replacement.
@@ -18,8 +18,9 @@ After a successful Linux bundle build, inspect every deb from that build's exact
 output directory with the existing verifier. Missing packages or any failed
 inspection must fail the job before artifact upload. Inspector unit tests use
 synthetic fixtures only to test the inspector; they never satisfy this actual
-GladOffice package gate. Tauri remains responsible for its one frontend build through
-beforeBuildCommand. No additional parallel frontend build is introduced.
+GladOffice package gate. The app's one frontend build (`scripts/app-web.mjs --desktop`) runs
+before electron-builder packages it (`scripts/package.mjs`, [desktop-electron.md](desktop-electron.md),
+Building the packages). No additional parallel frontend build is introduced.
 
 Acceptance criteria:
 

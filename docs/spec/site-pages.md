@@ -208,16 +208,18 @@ Toon Characters 1 and Shape Characters by Kenney, as "re-cut and rigged for Glad
 Open Peeps also "coloured with its official palette", with a link to the asset modification
 record; owner decision 2026-11-21, svg-asset-library.md 14), icons (Phosphor Icons, Octicons and Fluent UI
 System Icons under MIT, Lucide under ISC; release audit 2026-11-17), 410 font families (OFL or Apache,
-embedding, reserved names and OFL's ban on selling fonts alone), music and sounds,
-OpenH264 for the Linux desktop app (Cisco's required text and its binary licence; owner
-decision 2026-12-02, desktop.md, OpenH264 from Cisco), upstream and third-party credits, source offers, trademarks and copyright contact.
+embedding, reserved names and OFL's ban on selling fonts alone), music and sounds, the
+desktop app's Electron and Chromium licences (`LICENSE.electron.txt`, `LICENSES.chromium.html`,
+shipped in every desktop package; desktop-electron.md, Packaging and signing), upstream and
+third-party credits, source offers, trademarks and copyright contact. The OpenH264 section
+goes with the Cisco opt-in in step 9 of desktop-electron.md.
 
 **GladOffice's own copyright line** reads `© Tom Chen & GladOffice contributors` everywhere
 it appears, with the year where the line has one (owner decision, 2026-11-17); NOTICE and the
 Apache-2.0 licence files of the PDF editor and the style picker say `Copyright 2026 Tom Chen and
 GladOffice contributors` (owner decision, 2026-11-28), the template library's MIT licence
 `Copyright (c) 2026 Tom Chen & GladOffice contributors`; so do the desktop installers' and bundles'
-copyright (`apps/desktop/src-tauri/tauri.conf.json`, `bundle.copyright`) and the crate
+copyright (`apps/desktop/electron-builder.json`, `copyright`) and the crate
 authors. Lines about others never change: NOTICE's GenOffice attribution, fonts, libraries
 and vendored code keep their own. Acceptance: `GladOffice's own licence files name the owner
 and the contributors` (`tools/web-notices/tests/generator.test.mjs`).

@@ -179,8 +179,8 @@ embedFaces(uses, stored, setting): Promise<{ faces: EmbedFace[]; kept: { family:
   space, so kerning across slices is lost). A character a slice's unicode-range claims but its
   file lacks is taken from another slice that has it. Used slices merges the touched slices
   whole, Whole font every slice of the face.
-- **Device fonts** come from `sfntBytes`'s sources: Local Font Access in Chromium, the desktop
-  app's native reader elsewhere (section 8). A face in a collection (`.ttc`) is cut out. Used
+- **Device fonts** come from `sfntBytes`'s sources: Local Font Access in Chromium and the
+  desktop app (section 8). A face in a collection (`.ttc`) is cut out. Used
   slices and Whole font embed the whole face; bit 8 of `fsType` (no subsetting) makes the
   whole face embedded under Used characters too.
 - **Stored faces** are written back with their own bytes, unchanged, so open → save → open
@@ -400,17 +400,11 @@ project exports (HyperFrames, Remotion) carry Used slices with no choice.
 
 - **Chromium and Edge**: Local Font Access (`queryLocalFonts`, `FontData.blob()`), only after
   the user granted it from a click (fonts.md, Two groups).
-- **The desktop app** (WebKitGTK on Linux has no Local Font Access; WebView2 on Windows has it):
-  a Tauri command `font_file { family, bold, italic, postscript? }` returns the bytes of an
-  installed face, or nothing. It scans only the system and user font folders (Linux:
-  `/usr/share/fonts`, `/usr/local/share/fonts`, `~/.local/share/fonts`, `~/.fonts`; Windows:
-  `%WINDIR%\Fonts`, `%LOCALAPPDATA%\Microsoft\Windows\Fonts`; macOS: `/System/Library/Fonts`,
-  `/Library/Fonts`, `~/Library/Fonts`), reads each `.ttf`, `.otf`, `.ttc` and `.otc` file's
-  `name` table (family 1/16, subfamily 2/17, PostScript 6) and `OS/2` weight and selection,
-  returns the best match's bytes, and never writes anything. No new crate. The fonts package
-  uses it as its native reader by default (`desktopFontReader` from `@gladoffice/platform`;
-  `setNativeFontReader` in `@gladoffice/fonts/device-faces` overrides it in tests), so every editor frame has it, and
-  `sfntBytes` and `embedFaces` use it when Local Font Access is missing.
+- **The desktop app** is Chromium (Electron) and takes the same Local Font Access path on
+  every system; its permission handler allows `local-fonts` for the app's own origin only
+  ([desktop-electron.md](desktop-electron.md#commands)). The Tauri app's `font_file`
+  command, which scanned the font folders because WebKitGTK has no Local Font Access, and
+  `desktopFontReader` go in step 9 of that page's Migration.
 - **Firefox and Safari**: device fonts stay names (`no-browser-access`).
 
 ## 9. Budgets
@@ -530,14 +524,10 @@ UI and shell:
   file holds the carried face as it was and Outfit cut to its characters; on a fresh page the saved
   file registers the carried face again, draws with it, and lists both families as stored
 
-Desktop (`apps/desktop/src-tauri`, Rust):
-
-- `font_file finds a face by family, weight and style in the font folders`
-- `font_file reads only from the font folders and returns nothing for an unknown family`
-- `the name table is read from TrueType, OpenType and collection files`
-- `a_face_whose_tables_overlap_past_its_collection_is_refused`: a face in a collection whose
-  tables add up to more than the file holds (overlapping ranges, each copied out once) is not
-  cut out
+Desktop (`apps/desktop/electron/policy.test.ts`): `the app page asks on every route: its
+origin or any URL of it, hash routes included` and `another origin, or a permission not on
+the list, is refused` (`local-fonts` among them); the probe (`e2e/desktop/probe.spec.ts`)
+records what `queryLocalFonts()` lists after a click.
 
 CLI (`packages/cli/tests`):
 

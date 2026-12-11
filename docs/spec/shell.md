@@ -225,9 +225,11 @@ In right-to-left languages the order mirrors.
   (around the logo, the empty end of the tab strip, between the tools) move the window,
   while the logo, tabs, buttons, links and menus stay controls.
   - **Desktop app on Windows and Linux** ([desktop.md](desktop.md#window-frame)): the
-    window has no frame of its own; the bar carries the attribute that lets the app drag
-    the window (`data-tauri-drag-region="deep"`), a double-click on an empty part
-    maximises or restores, and three window buttons end the bar: **Minimize**,
+    window has no frame of its own; under `data-window-frame` the bar's empty parts drag
+    the window (`app-region: drag`, its controls `no-drag`, as with Window Controls
+    Overlay below), a double-click on an empty part maximises or restores (Chromium's own),
+    and three window buttons end the bar, calling the app's `window_minimize`,
+    `window_toggle_maximize` and `window_close` ([desktop-electron.md](desktop-electron.md#page-transport)): **Minimize**,
     **Maximize** (**Restore** while maximised) and **Close window**, each a 46 px wide
     button the bar's full height, flush with the window's edge, with a Lucide-style icon
     (`minus`, `square`, `copy` for Restore, the shell's `close`), a tooltip, a pointer

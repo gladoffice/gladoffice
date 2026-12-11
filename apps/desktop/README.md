@@ -2,58 +2,83 @@
 
 # @gladoffice/desktop
 
-The GladOffice desktop app: a Tauri 2 shell around the static web build, for Linux and
-Windows (macOS in Beta), carrying the office converter, OCR data and Remove Background so
-documents work offline. Every editor runs in the webview; native code only reads and writes
-the files the user picked, serves the bridge endpoint, keeps AI settings in the system
-keychain, sends the in-app AI's requests, starts the AI panel's local agent as the user's
-local agent settings allow (`src-tauri/src/agents.rs`, `local_agents.rs`, `user_path.rs`;
-docs/spec/ai-acp.md), updates the app and manages its storage; editors
-and UI belong in `apps/web` and the editor packages. The mobile app is the same crate.
+The GladOffice desktop app: an Electron shell around the static web build, for Linux,
+Windows and macOS, carrying the office converter, OCR data and Remove Background so
+documents work offline. Every editor runs in the page, served as `app://gladoffice/`; native
+code (Rust, behind a napi-rs addon) only reads and writes the files the user picked, serves
+the bridge endpoint, keeps AI settings in the system keychain, sends the in-app AI's
+requests, starts the AI panel's local agent as the user's local agent settings allow
+(`native/core/src/agents.rs`, `local_agents.rs`, `user_path.rs`; docs/spec/ai-acp.md), runs
+native compute, keeps the update policy and measures and clears its storage; editors and UI
+belong in `apps/web` and the editor packages. The mobile app stays on Tauri, built on the
+same core crate (docs/spec/mobile.md).
 
 ## Layout
 
-- `src-tauri/`: the Rust crate (`src/lib.rs`, atomic save, granted paths, the dialogs'
-  start folder (`start_folder.rs`), documents,
-  bridge server, agent host, keychain, fetch, updates, storage, mobile), `tauri*.conf.json`,
-  `capabilities/`, `icons/`, `resources/`; `gen/android/`: the Android project, with the
-  mobile app's own Kotlin plugins.
-- `scripts/app-web.mjs`: builds the `dist/` the app embeds (Tauri's `beforeBuildCommand`).
-- `scripts/release-assets.mjs`, `apt-repo.mjs`, `deb-apt-source.mjs`, `verify-deb.mjs`,
-  `launch-check.mjs`, `preflight.mjs`, `smoke.mjs`: release, apt repository and checks.
+- `electron/`: the main process (`main.ts`: window, single instance, window state, the close
+  guard in `close-guard.ts`, native dialogs in `dialogs.ts`, launch files), the preload
+  (`preload.ts`, one frozen `window.gladofficeDesktop`), the `app://` and
+  `gladoffice-content://` protocols (`serve.ts`), the IPC gate (`gate.ts`, the command list
+  in `commands.ts`, the permission and navigation policy in `policy.ts`), the addon loader
+  (`addon.ts`) and the native compute utility process (`compute.ts`, `compute-host.ts`).
+  `build.mjs` bundles them into `electron/out/`; `addon-build.mjs` builds the addon and the
+  engine with cargo and copies them there.
+- `native/`: the Rust workspace. `core/` (`gladoffice-desktop-core`): atomic save, granted
+  paths, the dialogs' start folder (`start_folder.rs`), git folders, bridge server, agent
+  host, keychain, fetch, update policy, storage, system region, launch files and native
+  compute (`native/`), with one context, `Host`; its `gladoffice-engine` binary is the sheets
+  engine's process. `node/` (`gladoffice-desktop-node`): the napi-rs addon, one exported
+  function per command.
+- `electron-builder.json`: the packages (identifier, names, icons, file associations, fuses,
+  languages, asset names); `scripts/package.mjs` stages the app and builds them.
+- `windows/file-associations.nsh`: the NSIS installer's association hooks; `mac/`: the
+  macOS entitlements.
+- `scripts/app-web.mjs`: builds the `dist/` the app carries (`--desktop`).
+- `scripts/release-assets.mjs`, `apt-repo.mjs`, `deb-apt-source.mjs`, `deb-version.mjs`,
+  `verify-deb.mjs`, `launch-check.mjs`, `preflight.mjs`, `smoke.mjs`, `sizes.mjs`: release,
+  apt repository and checks; `onnxruntime.mjs`, `tesseract.mjs`, `pdfium.mjs`: the native
+  libraries staged beside the app.
 - `scripts/native-notices.mjs` and `scripts/native-notices/`: the Cargo licence inventory.
-- `scripts/msix.mjs`: the Microsoft Store package's layout and manifest, packed with the
-  Windows SDK's makeappx (docs/spec/desktop.md, Microsoft Store package (MSIX)).
+- `scripts/msix.mjs`: the Microsoft Store package's layout and manifest from the unpacked
+  Windows app, packed with the Windows SDK's makeappx (docs/spec/desktop.md, Microsoft Store
+  package (MSIX)).
 - `converter.json`: the pinned converter package; `release-assets.json`: the release asset
   names; `store.json`: the Store identity (Partner Center), languages and MSIX name;
   `apt/`: the apt repository's key and maintainer scripts.
-- `src-tauri/src/openh264/` and `openh264/BINARY_LICENSE.txt`: OpenH264 from Cisco, the
-  Linux opt-in H.264 encoder downloaded from Cisco at run time and pinned by hash; never
-  bundled (docs/spec/desktop.md, OpenH264 from Cisco).
+- `src-tauri/`: the Tauri project, deleted in step 9 of the migration
+  (docs/spec/desktop-electron.md, What gets deleted) except what the mobile app needs.
 
 ## Tests
 
-- `bun run --filter @gladoffice/desktop test` (`cargo test` on `src-tauri`).
+- `bun run --filter @gladoffice/desktop test`: the Electron unit tests (Vitest), `cargo test`
+  on `native/`, the addon's own test (`native/node/addon.test.mjs`) and, until step 9,
+  `cargo test` on `src-tauri`. `test:electron` runs the Vitest part alone.
 - `node --test apps/desktop/scripts/*.test.mjs` for the scripts (CI lists them in the
   release suites' `desktop` job, `.github/workflows/release-suite.yml`; `docs/testing/ci.md`).
-- `bun run --filter @gladoffice/desktop build` (`tauri build`) takes the converter from
-  `GLADOFFICE_CONVERT_DIR` unless told to build without it; `dev` runs `tauri dev`. An
-  AppImage first needs the release workflow's staging step (`scripts/appimage-gst.mjs
-stage` into `.cache/gst-plugins` at the repository root, `GSTREAMER_PLUGINS_DIR` set to
-  it); `appimage-gst.mjs verify` checks the result.
-- No typecheck script; not part of the root `test:all`.
+- End to end: `bun run --filter @gladoffice/desktop electron:build` and `electron:addon`,
+  then `bunx playwright test -c e2e/desktop/playwright.config.ts` (on Linux headless unless
+  `GLADOFFICE_E2E_DISPLAY` names a display). After `bun install`, run
+  `node node_modules/electron/install.js` once: Bun does not run Electron's install script.
+- `electron:start` runs the app from this checkout's `dist/`; `electron:package` builds the
+  packages (`node scripts/package.mjs --out <dir> --linux deb,AppImage`, `--win` or `--mac`,
+  each on its own system).
+- `bun run --filter @gladoffice/desktop typecheck`; not part of the root `test:all`.
 
 ## Rules
 
+- The page reaches the app only through the preload's `gladofficeDesktop`; a new command
+  goes into `electron/commands.ts` with its validator and into the addon, never as an
+  `ipcRenderer` call (docs/spec/desktop-electron.md, IPC calls).
 - `src-tauri/icons/` is rendered from `scripts/app-icon.svg` by
   `bun run --filter @gladoffice/desktop icons` (needs `resvg`); do not edit the icons.
-- Third-party licence texts under `scripts/native-notices/licenses/` stay as received, and so
-  does `openh264/BINARY_LICENSE.txt` (Cisco's).
-- Cisco's OpenH264 binary never enters the repository, an installer, a pack or CI; a new
-  version is pinned by hand in `src-tauri/src/openh264/mod.rs` (`PINS`) and desktop.md.
+- Third-party licence texts under `scripts/native-notices/licenses/` stay as received.
+- A development run uses this checkout's addon in `electron/out/`, never cargo's shared
+  target folder (docs/spec/desktop-electron.md, Security model).
 
 ## Spec
 
-[docs/spec/desktop.md](../../docs/spec/desktop.md) and the `desktop-*.md` specs it links
-(file access, network, atomic save, verification, CI, native notices);
-[docs/spec/mobile.md](../../docs/spec/mobile.md) for the shared crate.
+[docs/spec/desktop-electron.md](../../docs/spec/desktop-electron.md) (the Electron design and
+migration), [docs/spec/desktop.md](../../docs/spec/desktop.md) and the `desktop-*.md` specs it
+links (file access, network, atomic save, verification, CI, native notices);
+[docs/spec/native-compute.md](../../docs/spec/native-compute.md);
+[docs/spec/mobile.md](../../docs/spec/mobile.md) for the shared core crate.
