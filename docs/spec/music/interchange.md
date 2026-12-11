@@ -532,7 +532,11 @@ ornament moved to the sounding note`. A voice other than 1 that held such a
   rit. or accel., the stop of the dashes written with it; it ends at the last bar line at
   or before that place (at least its own bar), or at the score's end when none follows.
   Its target is the tempo change that ends it, when that change goes the ramp's way;
-  otherwise the default amount (rit. and rall. 0.75 ×, accel. 1.33 ×, a whole BPM). A
+  otherwise the default amount (rit. and rall. 0.75 ×, accel. 1.33 ×, a whole BPM) of the
+  tempo last written, leaving out the defaults of earlier ramps (Puccini's Crisantemi writes
+  rit. after rit. with no "a tempo": compounded, they fell to 2 BPM); "a tempo" restores
+  that tempo too. A default outside the tempo range (20–300) stops at its limit, reported
+  (`rit./accel. default amount limited to the tempo range`). A
   second ramp starting in a bar that has one is reported (`rit./accel. in a bar that
 already has one`). Words "a tempo" and "Tempo I" / "Tempo primo" with no tempo change
   at their place set one: the tempo before the ramp that "a tempo" follows (none: the word
@@ -637,8 +641,9 @@ MusicXML lets a staff without dynamics follow its part's sound dynamics`, `music
 MusicXML gives a staff its inherited level at the onset of any of its voices`, `music
 MusicXML round-trips a Tempo I that its words cannot stand at`, `music MusicXML takes a
 rit. at a pickup end with the next bar tempo as shown only`, `music MusicXML restores the
-tempo before an accel. on the same downbeat`, `music MusicXML round-trips a mid-bar ramp
-and soundLevel`.
+tempo before an accel. on the same downbeat`, `music MusicXML takes the default amount of a
+rit. from the tempo last written`, `music MusicXML round-trips a mid-bar ramp and
+soundLevel`.
 - `--manifest sources.json` (`{"<file name>": {url, edition?, license}}`) writes
   `meta.source`, the licence and `meta.transcription` with the report as `deviations`; a file missing from it, or a licence
   other than CC0 or public domain, is an error.
