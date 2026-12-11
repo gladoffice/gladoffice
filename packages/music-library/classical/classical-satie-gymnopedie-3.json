@@ -3,6 +3,7 @@
   "id": "classical-satie-gymnopedie-3",
   "name": "Gymnopédie No. 3",
   "popularity": 58,
+  "verification": "cross-checked",
   "work": "Gymnopédie No.3",
   "composer": "Erik Satie",
   "description": "Piano and choir share the slow, three-beat sway of Satie's third gymnopédie. Its reflective A minor sound suits meditation or the closing moments of a video.",
@@ -11,5 +12,5 @@
   "moods": ["calm", "reflective"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/satie-gymnopedie-3.gladmusic"
+  "from": "reimport-a/satie-gymnopedie-3.gladmusic"
 }

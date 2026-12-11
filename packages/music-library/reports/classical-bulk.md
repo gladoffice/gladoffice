@@ -20,6 +20,9 @@ re-import comparison and their class A adoption first (Re-import with the curren
 - bulk4: 696 rows; 48 imported (1 cross-checked, 47 single-source), 360 held, 288 rejected
 - bulk5: 158 rows; 57 imported (1 cross-checked, 56 single-source), 0 held, 101 rejected
 - bulk6: three former Duet MS3 targets with a passing single-source PDMX encoding (coordinator, 2026-12-11): 2 imported (`classical-albeniz-asturias`, `classical-schumann-soldiers-march`), 1 rejected (12th Street Rag: the upload says "Key of C", a transposition, and names a performer)
+- bulk7: OpenScore Lieder, OpenScore String Quartets (one row per movement) and Hauptstimme: every candidate (More sources): 1694 rows; 797 imported, 843 held, 54 rejected
+- bulk8: PDMX tail, tiers A and B: every candidate cluster (More sources): 1483 rows; 179 imported, 534 held, 770 rejected
+- bulk9: Mutopia Public Domain entries, converted with python-ly and checked against LilyPond's own MIDI (More sources): 475 rows; 4 imported, 471 held, 0 rejected
 
 ## bulk1
 
@@ -2705,3 +2708,3670 @@ re-import comparison and their class A adoption first (Re-import with the curren
 | 2990 | Jubilate amen                                                          | rejected                | original scoring of this Kjerulf choral piece uncertain (his choral works are mostly for male voices)            |
 | 2994 | Jubilate Deo                                                           | rejected                | work cannot be identified as a definite Mozart work                                                              |
 | 2997 | Prelude in E-flat major, Op. 28 No. 19                                 | imported, single-source | `classical-chopin-prelude-op28-19`                                                                               |
+
+## bulk7
+
+Source · piece · status · id or reason.
+
+- lieder · Scott Joplin: Please Say You Will · imported · `classical-joplin-please-say-you-will` (curated)
+- hauptstimme · Johann Sebastian Bach: B Minor Mass, BWV.232 movement 03 · held · approximated: duration without a supported type quantized; approximated: unsupported note type breve converted from duratio; check out-of-range
+- hauptstimme · Johann Sebastian Bach: B Minor Mass, BWV.232 movement 17 · rejected · source movement number 17 cannot be tied to a named movement of the B minor Mass (the parts with trumpets and timpani do not fit the usual no. 17, Cru
+- hauptstimme · Johann Sebastian Bach: B Minor Mass, BWV.232 movement 19,21 · held · check out-of-range
+- hauptstimme · Johann Sebastian Bach: B Minor Mass, BWV.232 movement 08 · imported · `classical-bach-mass-b-minor-qui-sedes-bwv232` (curated)
+- hauptstimme · Johann Sebastian Bach: B Minor Mass, BWV.232 movement 04 · held · check out-of-range
+- hauptstimme · Johann Sebastian Bach: B Minor Mass, BWV.232 movement 15 · imported · `classical-bach-mass-b-minor-et-resurrexit` (curated)
+- hauptstimme · Johann Sebastian Bach: B Minor Mass, BWV.232 movement 22 · imported · `classical-bach-mass-b-minor-agnus-dei` (curated)
+- hauptstimme · Johann Sebastian Bach: B Minor Mass, BWV.232 movement 01 · held · check out-of-range
+- hauptstimme · Johann Sebastian Bach: B Minor Mass, BWV.232 movement 20 · imported · `classical-bach-mass-b-minor-benedictus` (curated)
+- hauptstimme · Johann Sebastian Bach: B Minor Mass, BWV.232 movement 18 · held · check out-of-range
+- hauptstimme · Johann Sebastian Bach: B Minor Mass, BWV.232 movement 12 · imported · `classical-bach-mass-b-minor-et-in-unum-dominum` (curated)
+- hauptstimme · Johann Sebastian Bach: B Minor Mass, BWV.232 movement 16 · imported · `classical-bach-mass-b-minor-et-in-spiritum-sanctum` (curated)
+- hauptstimme · Johann Sebastian Bach: B Minor Mass, BWV.232 movement 11 · imported · `classical-bach-mass-b-minor-patrem-omnipotentem` (curated)
+- hauptstimme · Johann Sebastian Bach: B Minor Mass, BWV.232 movement 14 · rejected · id or name already taken: classical-bach-mass-b-minor-patrem-omnipotentem / Patrem omnipotentem — Mass in B minor, BWV 232
+- hauptstimme · Johann Sebastian Bach: B Minor Mass, BWV.232 movement 06 · held · approximated: duration without a supported type quantized; approximated: unsupported note type breve converted from duratio; check out-of-range
+- hauptstimme · Johann Sebastian Bach: B Minor Mass, BWV.232 movement 10 · held · approximated: duration without a supported type quantized; approximated: unsupported note type breve converted from duratio
+- hauptstimme · Johann Sebastian Bach: B Minor Mass, BWV.232 movement 02 · imported · `classical-bach-mass-b-minor-christe-eleison` (curated)
+- hauptstimme · Johann Sebastian Bach: B Minor Mass, BWV.232 movement 13 · imported · `classical-bach-mass-b-minor-et-incarnatus` (curated)
+- hauptstimme · Johann Sebastian Bach: B Minor Mass, BWV.232 movement 05 · imported · `classical-bach-mass-b-minor-laudamus-te` (curated)
+- hauptstimme · Johann Sebastian Bach: B Minor Mass, BWV.232 movement 23 · held · approximated: duration without a supported type quantized; approximated: unsupported note type breve converted from duratio; check out-of-range
+- lieder · Augusta Holmès: Charme-du-jour · held · approximated: cue note retained as an ordinary note; check grace-dangling
+- lieder · Franz Schubert: Gretchen am Spinnrade, D.118 · imported · `classical-schubert-gretchen-am-spinnrade-d118` (curated)
+- hauptstimme · Johannes Brahms: Symphony No.4, Op.98 movement 3 · held · check out-of-range; dropped: other-articulation
+- hauptstimme · Johannes Brahms: Symphony No.4, Op.98 movement 4 · held · approximated: conflicting key; first part's value used; check out-of-range; dropped: other-articulation
+- hauptstimme · Johannes Brahms: Symphony No.4, Op.98 movement 1 · held · approximated: conflicting key; first part's value used; check out-of-range; dropped: other-articulation
+- hauptstimme · Johannes Brahms: Symphony No.4, Op.98 movement 2 · held · check out-of-range; dropped: other-articulation
+- hauptstimme · Johannes Brahms: Symphony No.3, Op.90 movement 3 · held · approximated: conflicting key; first part's value used; check out-of-range
+- hauptstimme · Johannes Brahms: Symphony No.3, Op.90 movement 4 · held · approximated: colliding soundLevel; last mark used; approximated: conflicting key; first part's value used; check hairpin-open; check out-of-range; dr
+- hauptstimme · Johannes Brahms: Symphony No.3, Op.90 movement 1 · held · approximated: conflicting key; first part's value used; approximated: duration without a supported type quantized; approximated: unsupported note type
+- hauptstimme · Johannes Brahms: Symphony No.3, Op.90 movement 2 · held · check hairpin-open; check out-of-range; dropped: other-articulation
+- lieder · Augusta Holmès: À Trianon · held · check grace-dangling
+- lieder · Thomas Arne: The Family Quarrel · rejected · voice alone, no piano or keyboard part
+- lieder · Augusta Holmès: Viens! · held · check grace-dangling
+- hauptstimme · Johannes Brahms: Symphony No.2, Op.73 movement 3 · held · approximated: conflicting key; first part's value used; check out-of-range; dropped: other-articulation
+- hauptstimme · Johannes Brahms: Symphony No.2, Op.73 movement 4 · held · approximated: conflicting key; first part's value used; approximated: key signature clamped to seven accidentals; check out-of-range; dropped: other-a
+- hauptstimme · Johannes Brahms: Symphony No.2, Op.73 movement 1 · held · approximated: conflicting key; first part's value used; approximated: key signature clamped to seven accidentals; approximated: trill wavy line past i
+- hauptstimme · Johannes Brahms: Symphony No.2, Op.73 movement 2 · held · approximated: conflicting key; first part's value used; approximated: key signature clamped to seven accidentals; check out-of-range; dropped: other-a
+- hauptstimme · Joseph Haydn: Symphony No.104 movement 1 · held · check out-of-range
+- lieder · Franz Schubert: Das Rosenband, D.280 · imported · `classical-schubert-das-rosenband-d280` (curated)
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.14 in G major, K.387 (Op. 10, No. 1), movement 1 · imported · `classical-mozart-quartet-k387-1` (curated)
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.14 in G major, K.387 (Op. 10, No. 1), movement 2 · imported · `classical-mozart-quartet-k387-2` (curated)
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.14 in G major, K.387 (Op. 10, No. 1), movement 3 · imported · `classical-mozart-quartet-k387-3` (curated)
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.14 in G major, K.387 (Op. 10, No. 1), movement 4 · held · check grace-dangling
+- lieder · Samuel Coleridge-Taylor: Viking Song · held · dropped: second lyric of a verse
+- lieder · Franz Schubert: Schwanengesang, D.957 No. 1 Liebesbotschaft · held · check hairpin-open
+- lieder · Franz Schubert: Schwanengesang, D.957 No. 2 Kriegers Ahnung · imported · `classical-schubert-schwanengesang-2` (curated)
+- lieder · Franz Schubert: Schwanengesang, D.957 No. 3 Frühlingssehnsucht · held · check hairpin-open
+- lieder · Franz Schubert: Schwanengesang, D.957 No. 5 Aufenthalt · imported · `classical-schubert-schwanengesang-5-aufenthalt` (curated)
+- lieder · Franz Schubert: Schwanengesang, D.957 No. 6 In der Ferne · held · check hairpin-open; check slur-open
+- lieder · Franz Schubert: Schwanengesang, D.957 No. 7 Abschied · imported · `classical-schubert-schwanengesang-07-abschied` (curated)
+- lieder · Franz Schubert: Schwanengesang, D.957 No. 8 Der Atlas · imported · `classical-schubert-der-atlas-d957-8` (curated)
+- lieder · Franz Schubert: Schwanengesang, D.957 No. 9 Ihr Bild · imported · `classical-schubert-schwanengesang-d957-9` (curated)
+- lieder · Franz Schubert: Schwanengesang, D.957 No. 10 Das Fischermädchen · held · check hairpin-open
+- lieder · Franz Schubert: Schwanengesang, D.957 No. 11 Die Stadt · held · check hairpin-open
+- lieder · Franz Schubert: Schwanengesang, D.957 No. 12 Am Meer · held · check hairpin-open
+- lieder · Franz Schubert: Schwanengesang, D.957 No. 13 Der Doppelgänger · imported · `classical-schubert-schwanengesang-d957-13` (curated)
+- lieder · Franz Schubert: Schwanengesang, D.957 No. 14 Die Taubenpost · held · check hairpin-open
+- hauptstimme · Franz Schubert: Symphony No.5, D.485 movement 1 · held · check out-of-range
+- quartets · Bedřich Smetana: String Quartet No.1, movement 1 · held · approximated: cue note retained as an ordinary note; dropped: soft-accent
+- quartets · Bedřich Smetana: String Quartet No.1, movement 2 · held · dropped: soft-accent
+- quartets · Bedřich Smetana: String Quartet No.1, movement 3 · held · approximated: cue note retained as an ordinary note; check out-of-range
+- quartets · Bedřich Smetana: String Quartet No.1, movement 4 · held · approximated: cue note retained as an ordinary note
+- lieder · Josephine Lang: Auf der Reise, Op.22 · held · approximated: event timing rounded or clipped to notation grid; approximated: unsupported or incomplete tuplet flattened to nota; check hairpin-open;
+- lieder · Clémence de Grandval: Le bohémien · held · check grace-dangling
+- lieder · Josephine Lang: Am Bache, Op.20 · imported · `classical-lang-am-bache-op20` (curated)
+- lieder · Clémence de Grandval: Sacrifice · held · check slur-open
+- quartets · Felix Mendelssohn: String Quartet No.6 in F Minor, Op.80, movement 1 · imported · `classical-mendelssohn-quartet-op80-1` (curated)
+- quartets · Felix Mendelssohn: String Quartet No.6 in F Minor, Op.80, movement 2 · imported · `classical-mendelssohn-quartet-op80-2` (curated)
+- quartets · Felix Mendelssohn: String Quartet No.6 in F Minor, Op.80, movement 3 · imported · `classical-mendelssohn-quartet-op80-3` (curated)
+- quartets · Felix Mendelssohn: String Quartet No.6 in F Minor, Op.80, movement 4 · imported · `classical-mendelssohn-quartet-op80-4` (curated)
+- lieder · Ruggero Leoncavallo: Mattinata · held · check hairpin-open
+- quartets · Leoš Janáček: String Quartet No.1 “Kreutzer Sonata”, movement 1 · held · check hairpin-open
+- quartets · Leoš Janáček: String Quartet No.1 “Kreutzer Sonata”, movement 2 · held · check grace-dangling; check hairpin-open
+- quartets · Leoš Janáček: String Quartet No.1 “Kreutzer Sonata”, movement 3 · held · approximated: duration # ticks disagrees with written value #; w; check param-range
+- quartets · Leoš Janáček: String Quartet No.1 “Kreutzer Sonata”, movement 4 · held · approximated: unsupported meter rounded to supported time signat; check hairpin-open
+- lieder · Joseph Barnby: To England · imported · `classical-barnby-to-england` (curated)
+- lieder · Franz Schubert: Winterreise, D.911 No. 1 Gute Nacht · held · check hairpin-open
+- lieder · Franz Schubert: Winterreise, D.911 No. 2 Die Wetterfahne · imported · `classical-schubert-winterreise-02-die-wetterfahne` (curated)
+- lieder · Franz Schubert: Winterreise, D.911 No. 3 Gefror’ne Thränen · imported · `classical-schubert-winterreise-d911-3` (curated)
+- lieder · Franz Schubert: Winterreise, D.911 No. 4 Erstarrung · held · approximated: placeholder note without a notehead silenced; its ; check hairpin-open
+- lieder · Franz Schubert: Winterreise, D.911 No. 6 Wasserfluth · imported · `classical-schubert-winterreise-d911-6` (curated)
+- lieder · Franz Schubert: Winterreise, D.911 No. 7 Auf dem Flusse · imported · `classical-schubert-winterreise-d911-7` (curated)
+- lieder · Franz Schubert: Winterreise, D.911 No. 8 Rückblick · held · check hairpin-open
+- lieder · Franz Schubert: Winterreise, D.911 No. 9 Irrlicht · imported · `classical-schubert-winterreise-9-irrlicht` (curated)
+- lieder · Franz Schubert: Winterreise, D.911 No. 10 Rast (Spätere Fassung) · imported · `classical-schubert-winterreise-10-rast` (curated)
+- lieder · Franz Schubert: Winterreise, D.911 No. 11 Frühlingstraum · imported · `classical-schubert-winterreise-11-fruhlingstraum` (curated)
+- lieder · Franz Schubert: Winterreise, D.911 No. 12 Einsamkeit (Urspruengliche Fassung) · held · check hairpin-open
+- lieder · Franz Schubert: Winterreise, D.911 No. 13 Die Post · imported · `classical-schubert-winterreise-13-die-post` (curated)
+- lieder · Franz Schubert: Winterreise, D.911 No. 14 Der greise Kopf · imported · `classical-schubert-winterreise-14-der-greise-kopf` (curated)
+- lieder · Franz Schubert: Winterreise, D.911 No. 15 Die Kraehe · held · check hairpin-open
+- lieder · Franz Schubert: Winterreise, D.911 No. 16 Letzte Hoffnung · imported · `classical-schubert-winterreise-16` (curated)
+- lieder · Franz Schubert: Winterreise, D.911 No. 17 Im Dorfe · imported · `classical-schubert-winterreise-17-im-dorfe` (curated)
+- lieder · Franz Schubert: Winterreise, D.911 No. 18 Der stuermische Morgen · imported · `classical-schubert-winterreise-d911-18` (curated)
+- lieder · Franz Schubert: Winterreise, D.911 No. 19 Täuschung · held · check hairpin-open
+- lieder · Franz Schubert: Winterreise, D.911 No. 20 Der Wegweiser · imported · `classical-schubert-winterreise-20-der-wegweiser` (curated)
+- lieder · Franz Schubert: Winterreise, D.911 No. 21 Das Wirthshaus · imported · `classical-schubert-winterreise-21-wirtshaus` (curated)
+- lieder · Franz Schubert: Winterreise, D.911 No. 22 Muth · imported · `classical-schubert-winterreise-22` (curated)
+- lieder · Franz Schubert: Winterreise, D.911 No. 23 Die Nebensonnen · imported · `classical-schubert-winterreise-23-nebensonnen` (curated)
+- lieder · Franz Schubert: Winterreise, D.911 No. 24 Der Leiermann (Spätere Fassung) · imported · `classical-schubert-winterreise-24-der-leiermann` (curated)
+- quartets · Leoš Janáček: String Quartet No.2 “Intimate Letters”, movement 1 · held · approximated: event timing rounded or clipped to notation grid; approximated: overlapping events in one voice moved after the pr; approximated: trill
+- quartets · Leoš Janáček: String Quartet No.2 “Intimate Letters”, movement 2 · held · approximated: cue note retained as an ordinary note; check hairpin-open; dropped: harmonic
+- quartets · Leoš Janáček: String Quartet No.2 “Intimate Letters”, movement 3 · held · approximated: conflicting timeSig; first part's value used; approximated: event timing rounded or clipped to notation grid; approximated: overfull mea
+- quartets · Leoš Janáček: String Quartet No.2 “Intimate Letters”, movement 4 · held · approximated: conflicting timeSig; first part's value used; approximated: cue note retained as an ordinary note; approximated: duration without a supp
+- quartets · Franz Schubert: String Quartet in E-flat major, D.87, No.10, movement 1 · imported · `classical-schubert-quartet-d87-1` (curated)
+- quartets · Franz Schubert: String Quartet in E-flat major, D.87, No.10, movement 2 · imported · `classical-schubert-quartet-d87-2` (curated)
+- quartets · Franz Schubert: String Quartet in E-flat major, D.87, No.10, movement 3 · imported · `classical-schubert-quartet-d87-3` (curated)
+- quartets · Franz Schubert: String Quartet in E-flat major, D.87, No.10, movement 4 · imported · `classical-schubert-quartet-d87-4` (curated)
+- quartets · Franz Schubert: String Quartet in G minor, D.18, No.1, movement 1 · imported · `classical-schubert-quartet-d18-1` (curated)
+- quartets · Franz Schubert: String Quartet in G minor, D.18, No.1, movement 2 · imported · `classical-schubert-quartet-d18-2` (curated)
+- quartets · Franz Schubert: String Quartet in G minor, D.18, No.1, movement 3 · held · approximated: placeholder note without a notehead silenced; its
+- quartets · Franz Schubert: String Quartet in G minor, D.18, No.1, movement 4 · imported · `classical-schubert-quartet-d18-4` (curated)
+- hauptstimme · Johannes Brahms: Ein Deutsches Requiem, Op.45 movement 1 · held · check out-of-range
+- quartets · Hugo Wolf: Italian Serenade, movement 1 · held · check grace-dangling
+- hauptstimme · Lili Boulanger: D'un matin de printemps · held · approximated: colliding ottava; last mark used; approximated: colliding tech; last mark used; approximated: conflicting key; first part's value used;
+- lieder · Robert Schumann: Dichterliebe, Op.48 No. 7 Ich grolle nicht · held · approximated: cue note retained as an ordinary note
+- lieder · Robert Schumann: Dichterliebe, Op.48 No. 5 Ich will meine Seele tauchen · held · dropped: other-notation
+- quartets · Alexander Borodin: String Quartet No.1, movement 1 · held · approximated: colliding ottava; last mark used; approximated: trill wavy line past its note's end drawn over the; check grace-dangling; check out-of-r
+- quartets · Alexander Borodin: String Quartet No.1, movement 2 · held · dropped: harmonic
+- quartets · Alexander Borodin: String Quartet No.1, movement 3 · held · approximated: colliding ottava; last mark used; check out-of-range; dropped: harmonic
+- quartets · Alexander Borodin: String Quartet No.1, movement 4 · held · approximated: trill wavy line past its note's end drawn over the; check out-of-range; dropped: harmonic
+- quartets · Franz Schubert: String Quartet in E major, D.353, No.11, movement 1 · imported · `classical-schubert-quartet-d353-1` (curated)
+- quartets · Franz Schubert: String Quartet in E major, D.353, No.11, movement 2 · held · check grace-dangling; check hairpin-open
+- quartets · Franz Schubert: String Quartet in E major, D.353, No.11, movement 3 · held · dropped: al Fine text; requires a separate Fine mark
+- quartets · Franz Schubert: String Quartet in E major, D.353, No.11, movement 4 · imported · `classical-schubert-quartet-d353-4` (curated)
+- lieder · Gustav Mahler: Lieder eines fahrenden Gesellen No. 1 Wenn mein Schatz Hochzeit macht · held · approximated: backup before measure start clamped; approximated: conflicting timeSig; first part's value used; approximated: cue note retained as an o
+- lieder · Johannes Brahms: 7 Lieder, Op.48 No. 1 Der Gang zum Liebchen · rejected · same song as the library's Brahms Op. 48 No. 1
+- lieder · Gabriel Fauré: Cinq Mélodies, Op.58 No. 3 Green · held · dropped: other-notation
+- lieder · Fanny Mendelssohn: Gartenlieder, Op.3 No. 1 Hörst du nicht die Bäume rauschen · rejected · a cappella SATB part-song, not voice and piano
+- lieder · Franz Schubert: Die schöne Müllerin, D.795 No. 1 Das Wandern · rejected · voice part on an instrument sound
+- lieder · Franz Schubert: Die schöne Müllerin, D.795 No. 2 Wohin · held · check hairpin-open
+- lieder · Franz Schubert: Die schöne Müllerin, D.795 No. 3 Halt! · held · check hairpin-open
+- lieder · Franz Schubert: Die schöne Müllerin, D.795 No. 4 Danksagung an den Bach · held · approximated: placeholder note without a notehead silenced; its ; check hairpin-open
+- lieder · Franz Schubert: Die schöne Müllerin, D.795 No. 5 Am Feierabend · rejected · voice staff named 'Hautbois' maps to a clarinet preset instead of voice; remap and re-run
+- lieder · Franz Schubert: Die schöne Müllerin, D.795 No. 6 Der Neugierige · imported · `classical-schubert-schoene-muellerin-6-der-neugierige` (curated)
+- lieder · Franz Schubert: Die schöne Müllerin, D.795 No. 7 Ungeduld · imported · `classical-schubert-schone-mullerin-7-ungeduld` (curated)
+- lieder · Franz Schubert: Die schöne Müllerin, D.795 No. 8 Morgengruß · held · dropped: lyric without text
+- lieder · Franz Schubert: Die schöne Müllerin, D.795 No. 9 Des Müllers Blumen · held · check hairpin-open
+- lieder · Franz Schubert: Die schöne Müllerin, D.795 No. 10 Tränenregen · imported · `classical-schubert-schone-mullerin-10` (curated)
+- lieder · Franz Schubert: Die schöne Müllerin, D.795 No. 11 Mein! · held · approximated: placeholder note without a notehead silenced; its
+- lieder · Franz Schubert: Die schöne Müllerin, D.795 No. 12 Pause · imported · `classical-schubert-schoene-muellerin-12-pause` (curated)
+- lieder · Franz Schubert: Die schöne Müllerin, D.795 No. 13 Mit dem grünen Lautenbande · imported · `classical-schubert-schone-mullerin-13-lautenbande` (curated)
+- lieder · Franz Schubert: Die schöne Müllerin, D.795 No. 14 Der Jäger · rejected · voice part on an instrument sound
+- lieder · Franz Schubert: Die schöne Müllerin, D.795 No. 15 Eifersucht und Stolz · held · check hairpin-open
+- lieder · Franz Schubert: Die schöne Müllerin, D.795 No. 16 Die liebe Farbe · imported · `classical-schubert-schoene-muellerin-d795-16` (curated)
+- lieder · Franz Schubert: Die schöne Müllerin, D.795 No. 17 Die böse Farbe · imported · `classical-schubert-muellerin-d795-17` (curated)
+- lieder · Franz Schubert: Die schöne Müllerin, D.795 No. 18 Trockne Blumen · held · check hairpin-open
+- lieder · Franz Schubert: Die schöne Müllerin, D.795 No. 19 Der Müller und der Bach · imported · `classical-schubert-schone-mullerin-19-muller-und-bach` (curated)
+- lieder · Franz Schubert: Die schöne Müllerin, D.795 No. 20 Des Baches Wiegenlied · imported · `classical-schubert-schone-mullerin-20` (curated)
+- lieder · Franz Schubert: 4 Lieder, Op.96 No. 3 Wandrers Nachtlied, D.768 · held · check hairpin-open
+- lieder · Fanny Mendelssohn: Gartenlieder, Op.3 No. 5 Abendlich schon rauscht der Wald · imported · `classical-fanny-mendelssohn-gartenlieder-op3-5` (curated)
+- lieder · Augusta Holmès: 20 Mélodies No. 9 Garci Perez · held · check grace-dangling
+- lieder · Edward Elgar: Is She Not Passing Fair · held · approximated: cue note retained as an ordinary note
+- lieder · Charles Ives: 114 Songs No. 108 Songs My Mother Taught Me · held · approximated: cue note retained as an ordinary note; check hairpin-open
+- lieder · Erik Satie: La diva de “L’Empire” · imported · `classical-satie-la-diva-de-l-empire` (curated)
+- lieder · Franz Schubert: Op.22 No. 1 Der Zwerg, D.771 · imported · `classical-schubert-der-zwerg-d771` (curated)
+- quartets · Antonín Dvořák: Echo of Songs, B.152, movement 1 · held · approximated: placeholder note without a notehead silenced; its ; check slur-open
+- quartets · Emilie Mayer: String Quartet in G minor, Op.14, movement 1 · held · check grace-dangling
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.18 in A major, K.464 (Op. 10, No. 5), movement 1 · imported · `classical-mozart-quartet-k464-3` (curated)
+- hauptstimme · Anton Bruckner: Symphony No.5, WAB.105 movement 4 · held · approximated: conflicting key; first part's value used; approximated: none key mode as major; check out-of-range
+- hauptstimme · Anton Bruckner: Symphony No.5, WAB.105 movement 1 · held · approximated: conflicting key; first part's value used; approximated: none key mode as major; check out-of-range; dropped: sound play
+- hauptstimme · Anton Bruckner: Symphony No.5, WAB.105 movement 2 · held · approximated: conflicting key; first part's value used; approximated: none key mode as major; check out-of-range; dropped: other-notation
+- lieder · Clara Schumann: 6 Lieder, Op.13 No. 1 Ich stand in dunklen Träumen · held · check hairpin-open
+- lieder · Clara Schumann: Lieder, Op.12 No. 4 Liebst du um Schönheit · held · dropped: other-notation
+- lieder · Robert Schumann: Dichterliebe, Op.48 No. 1 Im wunderschönen Monat Mai · held · approximated: placeholder note without a notehead silenced; its ; check slur-open
+- lieder · Fanny Mendelssohn: Gartenlieder, Op.3 No. 4 Morgengruss · rejected · a cappella SATB part-song, not voice and piano
+- lieder · Fanny Mendelssohn: 6 Lieder, Op.1 No. 6 Gondellied · held · approximated: cue note retained as an ordinary note
+- lieder · Robert Schumann: Dichterliebe, Op.48 No. 10 Hör’ ich das Liedchen klingen · imported · `classical-schumann-dichterliebe-10` (curated)
+- lieder · Franz Schubert: 4 Gesänge aus „Wilhelm Meister“, D.877 No. 1 Mignon und der Harfner · held · check hairpin-open; check out-of-range
+- lieder · Franz Schubert: 4 Gesänge aus „Wilhelm Meister“, D.877 No. 2 Lied der Mignon (Heiss mich nicht reden) · imported · `classical-schubert-wilhelm-meister-d877-2` (curated)
+- lieder · Franz Schubert: 4 Gesänge aus „Wilhelm Meister“, D.877 No. 3 Lied der Mignon (So lasst mich scheinen) · imported · `classical-schubert-wilhelm-meister-d877-3-mignon` (curated)
+- lieder · Franz Schubert: 4 Gesänge aus „Wilhelm Meister“, D.877 No. 4 Lied der Mignon (Nur wer die Sehnsucht kennt) · rejected · voice staff 'Mignon' maps to a clarinet preset instead of voice; remap and re-run
+- lieder · Clara Schumann: Lieder, Op.12 No. 2 Er ist gekommen in Sturm und Regen · held · approximated: cue note retained as an ordinary note; approximated: placeholder note without a notehead silenced; its
+- lieder · Robert Schumann: Liederkreis, Op.39 No. 1 In der Fremde [I] · held · check slur-open
+- quartets · Joseph Haydn: String Quartet in G major, Hob.III:75, Op.76 No.1, movement 1 · imported · `classical-haydn-quartet-op76-1-1` (curated)
+- quartets · Joseph Haydn: String Quartet in G major, Hob.III:75, Op.76 No.1, movement 2 · imported · `classical-haydn-quartet-op76-1-2` (curated)
+- quartets · Joseph Haydn: String Quartet in G major, Hob.III:75, Op.76 No.1, movement 3 · imported · `classical-haydn-quartet-op76-1-3` (curated)
+- quartets · Joseph Haydn: String Quartet in G major, Hob.III:75, Op.76 No.1, movement 4 · held · check grace-dangling; dropped: accidental words without an ornament
+- lieder · Fanny Mendelssohn: 6 Lieder, Op.1 No. 1 Schwanenlied · imported · `classical-fanny-mendelssohn-op1-1-schwanenlied` (curated)
+- lieder · Johannes Brahms: 4 Songs, Op.43 No. 1 Von ewiger Liebe · held · check hairpin-open
+- quartets · Felix Mendelssohn: String Quartet No.3, Op.44 No.1, movement 1 · rejected · already in the library
+- quartets · Felix Mendelssohn: String Quartet No.3, Op.44 No.1, movement 2 · held · check hairpin-open
+- quartets · Felix Mendelssohn: String Quartet No.3, Op.44 No.1, movement 3 · held · check grace-dangling; check hairpin-open; dropped: soft-accent
+- quartets · Felix Mendelssohn: String Quartet No.3, Op.44 No.1, movement 4 · held · check param-range; dropped: soft-accent
+- lieder · Clara Schumann: Lieder, Op.12 No. 11 Warum willst du And’re fragen · held · check hairpin-open
+- lieder · Robert Schumann: Liederkreis, Op.39 No. 5 Mondnacht · held · check param-range; dropped: other-notation
+- lieder · Robert Schumann: Frauenliebe und Leben, Op.42 No. 1 Seit ich ihn gesehen · imported · `classical-schumann-frauenliebe-op42-1` (curated)
+- lieder · Gabriel Fauré: Cinq Mélodies, Op.58 No. 1 Mandoline · held · approximated: placeholder note without a notehead silenced; its ; check slur-open
+- lieder · Fanny Mendelssohn: 5 Lieder, Op.10 No. 1 Nach Süden · imported · `classical-fanny-mendelssohn-op10-1` (curated)
+- lieder · Robert Schumann: Liederkreis, Op.39 No. 3 Waldesgespräch · held · approximated: cue note retained as an ordinary note; check grace-dangling; dropped: other-notation
+- lieder · Johannes Brahms: Marienlieder, Op.22 No. 6 Magdalena · imported · `classical-brahms-marienlieder-op22-6` (curated)
+- lieder · Johannes Brahms: 8 Lieder und Gesänge, Op.59 No. 8 Dein blaues Auge · held · dropped: other-direction
+- lieder · Johannes Brahms: Marienlieder, Op.22 No. 2 Marias Kirchgang · held · approximated: cue note retained as an ordinary note; dropped: lyric on a rest or grace note
+- lieder · Robert Schumann: Dichterliebe, Op.48 No. 3 Die Rose, die Lilie · imported · `classical-schumann-dichterliebe-3-rose-lilie` (curated)
+- lieder · Robert Schumann: Frauenliebe und Leben, Op.42 No. 2 Er, der Herrlichste von allen · held · check slur-open
+- lieder · Clara Schumann: 6 Lieder, Op.13 No. 6 Die stille Lotosblume · imported · `classical-clara-schumann-lotosblume-op13-6` (curated)
+- lieder · Ernest Chausson: 7 Mélodies, Op.2 No. 2 Le Charme · imported · `classical-chausson-op2-2-le-charme` (curated)
+- lieder · Clara Schumann: 6 Lieder, Op.13 No. 4 Der Mond kommt still gegangen · held · check hairpin-open
+- lieder · Johannes Brahms: 8 Lieder and Romances, Op.14 No. 5 Trennung · held · approximated: placeholder note without a notehead silenced; its ; check hairpin-open; dropped: other-direction
+- lieder · Hugo Wolf: Mörike-Lieder No. 9 Nimmersatte Liebe · imported · `classical-wolf-morike-lieder-9-nimmersatte-liebe` (curated)
+- lieder · Robert Schumann: Liederkreis, Op.39 No. 7 Auf einer Burg · imported · `classical-schumann-liederkreis-op39-7` (curated)
+- lieder · Robert Schumann: Frauenliebe und Leben, Op.42 No. 4 Du Ring an meinem Finger · held · check hairpin-open; check slur-open
+- lieder · Johannes Brahms: 4 Songs, Op.43 No. 2 Die Mainacht · held · check hairpin-open
+- lieder · Johannes Brahms: Marienlieder, Op.22 No. 7 Marias Lob · held · dropped: lyric on a rest or grace note
+- lieder · Claude Debussy: Trois Chansons de Bilitis No. 1 La flûte de Pan · imported · `classical-debussy-bilitis-1` (curated)
+- lieder · Gustav Mahler: Lieder eines fahrenden Gesellen No. 4 Die zwei blauen Augen von meinem Schatz · held · approximated: cue note retained as an ordinary note; check grace-dangling
+- lieder · Ludwig van Beethoven: 6 Lieder, Op.48 No. 4 Die Ehre Gottes aus der Natur · imported · `classical-beethoven-gellert-lieder-op48-4` (curated)
+- lieder · Clara Schumann: 6 Lieder, Op.13 No. 3 Liebeszauber · imported · `classical-clara-schumann-op13-3` (curated)
+- lieder · Ernest Chausson: 7 Mélodies, Op.2 No. 7 Le Colibri · imported · `classical-chausson-op2-7-le-colibri` (curated)
+- lieder · Claude Debussy: Ariettes oubliées No. 2 Il pleure dans mon coeur · held · approximated: placeholder note without a notehead silenced; its
+- lieder · Ludwig van Beethoven: 6 Lieder, Op.48 No. 1 Bitten · held · check hairpin-open
+- lieder · Robert Franz: 6 Gesänge, Op.14 No. 1 Widmung · imported · `classical-franz-op14-1-widmung` (curated)
+- lieder · Johannes Brahms: Marienlieder, Op.22 No. 3 Marias Wallfahrt · rejected · four-part choir (soprano, alto, tenor, bass), not voice and piano
+- lieder · Fanny Mendelssohn: 6 Lieder, Op.1 No. 3 Warum sind denn die Rosen so blass · held · check hairpin-open
+- lieder · Robert Schumann: Dichterliebe, Op.48 No. 2 Aus meinen Tränen sprießen · held · check hairpin-open
+- lieder · Fanny Mendelssohn: 6 Lieder, Op.9 No. 6 Die Mainacht · imported · `classical-fanny-mendelssohn-op9-6-die-mainacht` (curated)
+- lieder · Robert Schumann: Dichterliebe, Op.48 No. 6 Im Rhein, im heiligen Strome · held · check hairpin-open
+- lieder · Robert Schumann: Dichterliebe, Op.48 No. 11 Ein Jüngling liebt ein Mädchen · imported · `classical-schumann-dichterliebe-11` (curated)
+- lieder · Robert Schumann: Liederkreis, Op.39 No. 12 Frühlingsnacht · imported · `classical-schumann-liederkreis-op39-12` (curated)
+- lieder · Robert Schumann: Dichterliebe, Op.48 No. 12 Am leuchtenden Sommermorgen · held · check slur-open
+- lieder · Samuel Coleridge-Taylor: 6 Sorrow Songs, Op.57 No. 2 When I am dead, my dearest · held · check slur-open
+- lieder · Johannes Brahms: 2 Gesänge, Op.91 No. 2 Geistliches Wiegenlied · held · check hairpin-open
+- lieder · Hugo Wolf: Eichendorff-Lieder No. 3 Verschwiegene Liebe · imported · `classical-wolf-eichendorff-lieder-3` (curated)
+- lieder · Fanny Mendelssohn: 5 Lieder, Op.10 No. 5 Bergeslust · imported · `classical-hensel-lieder-op10-5` (curated)
+- lieder · Robert Schumann: Dichterliebe, Op.48 No. 4 Wenn ich in deine Augen seh’ · held · approximated: cue note retained as an ordinary note
+- lieder · Clara Schumann: 6 Lieder, Op.13 No. 2 Sie liebten sich beide · held · check slur-open
+- lieder · Johannes Brahms: 2 Gesänge, Op.91 No. 1 Gestillte Sehnsucht · held · approximated: event timing rounded or clipped to notation grid; approximated: overlapping events in one voice moved after the pr; approximated: unsupp
+- lieder · Robert Schumann: Dichterliebe, Op.48 No. 9 Das ist ein Flöten und Geigen · imported · `classical-schumann-dichterliebe-9` (curated)
+- lieder · Ernest Chausson: 7 Mélodies, Op.2 No. 6 Hébé · held · approximated: placeholder note without a notehead silenced; its ; check slur-open
+- lieder · Gabriel Fauré: Cinq Mélodies, Op.58 No. 2 En sourdine · held · approximated: placeholder note without a notehead silenced; its ; check slur-open
+- lieder · Robert Schumann: Liederkreis, Op.39 No. 9 Wehmuth · held · check grace-dangling; dropped: other-direction; dropped: other-notation
+- lieder · Johannes Brahms: 5 Lieder, Op.47 No. 1 Botschaft · held · approximated: placeholder note without a notehead silenced; its
+- lieder · Robert Schumann: Frauenliebe und Leben, Op.42 No. 8 Nun hast du mir den ersten Schmerz getan · imported · `classical-schumann-frauenliebe-8` (curated)
+- lieder · Richard Wagner: 5 Gedichte für eine Frauenstimme (Wesendonck-Lieder), WWV 91 No. 1 Der Engel · imported · `classical-wagner-wesendonck-1-der-engel` (curated)
+- lieder · Charles Gounod: 6 Mélodies No. 2 O Ma Belle Rebelle! · held · check hairpin-open
+- lieder · Fanny Mendelssohn: 5 Lieder, Op.10 No. 3 Abendbild · imported · `classical-fanny-mendelssohn-op10-3` (curated)
+- lieder · Gustav Mahler: Kindertotenlieder No. 3 Wenn dein Mütterlein · imported · `classical-mahler-kindertotenlieder-3` (curated)
+- lieder · Robert Schumann: Dichterliebe, Op.48 No. 16 Die alten, bösen Lieder · imported · `classical-schumann-dichterliebe-16` (curated)
+- lieder · Fanny Mendelssohn: 6 Lieder, Op.1 No. 2 Wanderlied · imported · `classical-fanny-mendelssohn-wanderlied-op1-2` (curated)
+- lieder · Clara Schumann: 6 Lieder, Op.23 No. 3 Geheimes Flüstern hier und dort · imported · `classical-clara-schumann-op23-3` (curated)
+- lieder · Johannes Brahms: 4 Gesänge, Op.46 No. 4 An die Nachtigall · held · check hairpin-open; check slur-open; dropped: other-direction
+- lieder · Robert Schumann: Frauenliebe und Leben, Op.42 No. 3 Ich kann’s nicht fassen · held · dropped: other-direction; dropped: other-notation
+- lieder · Clara Schumann: 6 Lieder, Op.13 No. 5 Ich hab’ in Deinem Auge · imported · `classical-clara-schumann-lieder-op13-5` (curated)
+- lieder · Gustav Mahler: Lieder eines fahrenden Gesellen No. 3 Ich hab’ ein glühend Messer · held · approximated: cue note retained as an ordinary note; approximated: duration # ticks disagrees with written value #; w; approximated: event timing roun
+- lieder · Robert Schumann: Dichterliebe, Op.48 No. 15 Aus alten Märchen winkt es · imported · `classical-schumann-dichterliebe-15-aus-alten-marchen` (curated)
+- lieder · Robert Schumann: Dichterliebe, Op.48 No. 8 Und wüssten’s die Blumen · held · check slur-open
+- lieder · Robert Schumann: Frauenliebe und Leben, Op.42 No. 6 Süsser Freund, du blickest · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: unsupported written
+- lieder · Robert Schumann: Liederkreis, Op.39 No. 11 Im Walde · held · approximated: cue note retained as an ordinary note
+- lieder · Gustav Mahler: Kindertotenlieder No. 4 Oft denk’ ich, sie sind nur ausgegangen · imported · `classical-mahler-kindertotenlieder-4` (curated)
+- lieder · Johannes Brahms: 6 Songs, Op.3 No. 1 Liebestreu · imported · `classical-brahms-op3-1-liebestreu` (curated)
+- lieder · Lili Boulanger: Clairières dans le ciel No. 12 Je garde une médaille d’elle · held · approximated: duration # ticks disagrees with written value #; w; approximated: unsupported written duration rounded to the notati
+- lieder · Gustav Mahler: Lieder eines fahrenden Gesellen No. 2 Gieng heut morgen übers Feld · held · approximated: cue note retained as an ordinary note; dropped: accidental words without an ornament
+- lieder · Robert Schumann: Dichterliebe, Op.48 No. 13 Ich hab’ im Traum geweinet · imported · `classical-schumann-dichterliebe-13-ich-hab-im-traum-geweinet` (curated)
+- lieder · Robert Schumann: Liederkreis, Op.39 No. 6 Schöne Fremde · held · dropped: other-direction
+- lieder · Ludwig van Beethoven: 6 Lieder, Op.48 No. 6 Busslied · imported · `classical-beethoven-gellert-lieder-op48-6` (curated)
+- lieder · Robert Schumann: Liederkreis, Op.39 No. 2 Intermezzo · held · dropped: other-direction; dropped: other-notation
+- lieder · Robert Schumann: Liederkreis, Op.39 No. 10 Zwielicht · imported · `classical-schumann-liederkreis-op39-10` (curated)
+- lieder · Robert Franz: 12 Gesänge, Op.1 No. 5 O säh ich auf der Haide dort · imported · `classical-franz-op1-5-o-sah-ich-auf-der-haide-dort` (curated)
+- lieder · Robert Schumann: Liederkreis, Op.39 No. 4 Die Stille · held · check hairpin-open
+- lieder · Ludwig van Beethoven: 6 Lieder, Op.48 No. 2 Die Liebe des Nächsten · imported · `classical-beethoven-gellert-lieder-op48-2` (curated)
+- lieder · Clara Schumann: 6 Lieder, Op.23 No. 5 Das ist ein Tag, der klingen mag · imported · `classical-clara-schumann-op23-5` (curated)
+- lieder · Pauline Viardot: 6 Mélodies, VWV 1133-11371176 No. 6 Les filles de Cadix, VWV 1135 · held · check grace-dangling; dropped: lyric on a rest or grace note
+- lieder · Richard Wagner: 5 Gedichte für eine Frauenstimme (Wesendonck-Lieder), WWV 91 No. 5 Träume · held · check hairpin-open
+- lieder · Johannes Brahms: 8 Lieder und Gesänge, Op.59 No. 5 Agnes · imported · `classical-brahms-op59-5-agnes` (curated)
+- lieder · Hugo Wolf: Eichendorff-Lieder No. 2 Der Musikant · imported · `classical-wolf-eichendorff-lieder-2` (curated)
+- lieder · Gabriel Fauré: 4 Songs, Op.51 No. 3 Spleen · held · check slur-open
+- lieder · Johannes Brahms: 5 Lieder, Op.49 No. 1 Am Sonntag Morgen · held · check slur-open
+- lieder · Ernest Chausson: 7 Mélodies, Op.2 No. 3 Les Papillons · imported · `classical-chausson-op2-3-les-papillons` (curated)
+- lieder · Fanny Mendelssohn: 5 Lieder, Op.10 No. 4 Im Herbste · imported · `classical-fanny-mendelssohn-op10-4-im-herbste` (curated)
+- lieder · Josephine Lang: 2 Lieder, Op.28 No. 1 Traumbild · held · check hairpin-open; check slur-open
+- lieder · Gustav Mahler: Kindertotenlieder No. 2 Nun seh’ ich wohl, warum so dunkle Flammen · held · check slur-open
+- lieder · Louise Reichardt: 12 Gesänge No. 6 Unruhiger Schlaf · held · check grace-dangling
+- lieder · Robert Schumann: Liederkreis, Op.39 No. 8 In der Fremde [II] · imported · `classical-schumann-liederkreis-op39-8` (curated)
+- lieder · Clara Schumann: 6 Lieder, Op.23 No. 6 O Lust, o Lust · imported · `classical-clara-schumann-op23-6` (curated)
+- lieder · Johannes Brahms: 9 Lieder und Gesänge, Op.32 No. 9 Wie bist du, meine Königin · held · dropped: soft-accent
+- lieder · Fanny Mendelssohn: 6 Lieder, Op.9 No. 2 Ferne · imported · `classical-hensel-lieder-op9-2` (curated)
+- lieder · Hugo Wolf: Eichendorff-Lieder No. 12 Heimweh · imported · `classical-wolf-eichendorff-lieder-12-heimweh` (curated)
+- lieder · Johannes Brahms: 9 Lieder und Gesänge, Op.32 No. 2 Nicht mehr zu dir zu gehen · held · approximated: event timing rounded or clipped to notation grid; approximated: placeholder note without a notehead silenced; its ; approximated: unsupp
+- lieder · Robert Schumann: Dichterliebe, Op.48 No. 14 Allnächtlich im Traume · imported · `classical-schumann-dichterliebe-14` (curated)
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.21 in D major, K.575, movement 1 · imported · `classical-mozart-quartet-k575-1` (curated)
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.21 in D major, K.575, movement 2 · imported · `classical-mozart-quartet-k575-2` (curated)
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.21 in D major, K.575, movement 3 · imported · `classical-mozart-quartet-k575-3` (curated)
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.21 in D major, K.575, movement 4 · held · check grace-dangling
+- lieder · Josephine Lang: 6 Lieder, Op.25 No. 4 Lied (Immer sich rein kindlich erfreu’n) · imported · `classical-lang-op25-4` (curated)
+- lieder · Gustav Mahler: Kindertotenlieder No. 5 In diesem Wetter · held · approximated: cue note retained as an ordinary note; approximated: event timing rounded or clipped to notation grid; approximated: overlapping events
+- lieder · Fanny Mendelssohn: 5 Lieder, Op.10 No. 2 Vorwurf · imported · `classical-fanny-mendelssohn-op10-2-vorwurf` (curated)
+- lieder · Robert Schumann: Frauenliebe und Leben, Op.42 No. 7 An meinem Herzen · held · dropped: other-notation
+- lieder · Richard Wagner: 5 Gedichte für eine Frauenstimme (Wesendonck-Lieder), WWV 91 No. 3 Im Treibhaus · held · dropped: sound play; dropped: two-note tremolo without its second note
+- lieder · Clara Schumann: 6 Lieder, Op.23 No. 1 Was weinst du, Blümlein · imported · `classical-clara-schumann-op23-1` (curated)
+- lieder · Clara Schumann: 6 Lieder, Op.23 No. 2 An einem lichten Morgen · held · check hairpin-open; check slur-open
+- lieder · Lili Boulanger: Attente · held · check slur-open
+- lieder · Frank Bridge: H.40 No. 1 Lament · held · check hairpin-open
+- lieder · Frank Bridge: Adoration, H.57 · held · check hairpin-open
+- lieder · Frank Bridge: Come to Me in my Dreams, H.71 · held · approximated: cue note retained as an ordinary note; check slur-open
+- lieder · Frank Bridge: Love went a-riding, H.114 · held · check grace-dangling
+- lieder · Frank Bridge: Thy Hand in Mine, H.124 · held · check hairpin-open
+- lieder · Frank Bridge: Blow, Blow Thou Winter Wind, H.33 · held · check grace-dangling
+- lieder · Frank Bridge: So Early in the Morning, O · held · approximated: placeholder note without a notehead silenced; its ; check out-of-range
+- lieder · Emmanuel Chabrier: Ballade des gros dindons · imported · `classical-chabrier-ballade-des-gros-dindons` (curated)
+- lieder · Emmanuel Chabrier: Chanson pour Jeanne · held · approximated: cue note retained as an ordinary note
+- lieder · Louise Farrenc: Le berger fidèle · held · dropped: expression words beyond # at one note
+- lieder · Charles Gounod: Sérénade, CG 437 · rejected · voice part on an instrument sound
+- lieder · Fanny Mendelssohn: 6 Lieder, Op.1 No. 5 Morgenständchen · imported · `classical-fanny-mendelssohn-op1-5` (curated)
+- lieder · Augusta Holmès: Les Sept Ivresses No. 7 L’Or · held · approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounded or clipped to notation grid; dropped: event with
+- quartets · Wilhelm Stenhammar: String Quartet No.4, movement 1 · held · check grace-dangling; check hairpin-open
+- quartets · Wilhelm Stenhammar: String Quartet No.4, movement 2 · held · approximated: event timing rounded or clipped to notation grid; approximated: nested tuplets flattened to notation grid; approximated: overlapping eve
+- quartets · Wilhelm Stenhammar: String Quartet No.4, movement 3 · held · approximated: technique mark moved to nearest following voice ev; check grace-dangling
+- quartets · Wilhelm Stenhammar: String Quartet No.4, movement 4 · held · approximated: conflicting timeSig; first part's value used; approximated: event timing rounded or clipped to notation grid; approximated: technique ma
+- lieder · Josephine Lang: 6 Lieder, Op.25 No. 1 Frühlings-Glaube · held · check slur-open
+- lieder · Johannes Brahms: 8 Lieder und Gesänge, Op.57 No. 8 Unbewegte laue Luft · held · check hairpin-open
+- lieder · Ludwig van Beethoven: 6 Lieder, Op.48 No. 3 Vom Tode · held · dropped: other-direction; dropped: other-notation
+- lieder · Johannes Brahms: 8 Lieder and Romances, Op.14 No. 8 Sehnsucht · imported · `classical-brahms-op14-8-sehnsucht` (curated)
+- lieder · Johannes Brahms: 8 Lieder und Gesänge, Op.59 No. 2 Auf dem See · imported · `classical-brahms-auf-dem-see-op59-2` (curated)
+- lieder · Claude Debussy: Cinq Poëmes de Baudelaire No. 2 Harmonie du Soir · held · check slur-open
+- lieder · Claude Debussy: Trois Chansons de Bilitis No. 2 La Chevelure · imported · `classical-debussy-bilitis-2-la-chevelure` (curated)
+- lieder · Louise Reichardt: 6 Lieder von Novalis, Op.4 No. 2 Frühlingslied · imported · `classical-reichardt-novalis-op4-2` (curated)
+- lieder · Robert Schumann: Frauenliebe und Leben, Op.42 No. 5 Helft mir, ihr Schwestern · held · check hairpin-open; dropped: other-notation
+- lieder · Louise Reichardt: 12 Gesänge No. 9 Der Spinnerin Nachtlied · imported · `classical-reichardt-gesange-nachtlied-9` (curated)
+- lieder · Richard Wagner: 5 Gedichte für eine Frauenstimme (Wesendonck-Lieder), WWV 91 No. 2 Stehe still! · held · check slur-open; dropped: other-notation
+- lieder · Johannes Brahms: 8 Lieder und Gesänge, Op.57 No. 4 Ach, wende diesen Blick · held · check slur-open
+- lieder · Claude Debussy: Trois Chansons de Bilitis No. 3 Le Tombeau des Naïades · held · check hairpin-open
+- lieder · Fanny Mendelssohn: 6 Lieder, Op.9 No. 1 Die Ersehnte · imported · `classical-fanny-mendelssohn-op9-1-die-ersehnte` (curated)
+- lieder · Johannes Brahms: 6 Songs, Op.7 No. 1 Treue Liebe · held · check hairpin-open
+- lieder · Fanny Mendelssohn: 6 Lieder, Op.1 No. 4 Mayenlied · held · check hairpin-open
+- lieder · Claude Debussy: Cinq Poëmes de Baudelaire No. 1 Le Balcon · held · approximated: event timing rounded or clipped to notation grid; approximated: overlapping events in one voice moved after the pr; check slur-open; dro
+- lieder · Louise Reichardt: 12 Gesänge, Op.3 No. 3 Die Blume der Blumen · held · check hairpin-open
+- lieder · Fanny Mendelssohn: 6 Lieder, Op.7 No. 3 Frühling · imported · `classical-fanny-mendelssohn-fruhling-op7-3` (curated)
+- lieder · Hugo Wolf: Eichendorff-Lieder No. 5 Der Soldat I · imported · `classical-wolf-eichendorff-lieder-5-der-soldat-i` (curated)
+- lieder · Hugo Wolf: Eichendorff-Lieder No. 6 Der Soldat II · held · approximated: conflicting key; first part's value used
+- lieder · Hugo Wolf: Eichendorff-Lieder No. 8 Nachtzauber · imported · `classical-wolf-eichendorff-lieder-8-nachtzauber` (curated)
+- lieder · Georges Bizet: Feuilles d’album No. 4 Guitare · imported · `classical-bizet-feuilles-d-album-4-guitare` (curated)
+- lieder · Franz Schubert: Op.60 No. 2 Dithyrambe, D.801 · imported · `classical-schubert-dithyrambe-d801` (curated)
+- lieder · Charles Gounod: 6 Mélodies No. 3 Aubade · imported · `classical-gounod-six-melodies-3-aubade` (curated)
+- lieder · Johannes Brahms: 6 Songs, Op.3 No. 3 Liebe und Frühling II · held · check hairpin-open
+- lieder · Richard Wagner: 5 Gedichte für eine Frauenstimme (Wesendonck-Lieder), WWV 91 No. 4 Schmerzen · imported · `classical-wagner-wesendonck-lieder-4` (curated)
+- lieder · Claude Debussy: Cinq Poëmes de Baudelaire No. 3 Le Jet d’Eau · held · approximated: conflicting timeSig; first part's value used; approximated: duration # ticks disagrees with written value #; w; approximated: event timi
+- lieder · Gabriel Fauré: 4 Songs, Op.51 No. 2 Au cimetière · held · dropped: accidental words without an ornament
+- lieder · Fanny Mendelssohn: Gartenlieder, Op.3 No. 2 Schöne Fremde · imported · `classical-fanny-mendelssohn-gartenlieder-op3-2` (curated)
+- lieder · Georges Bizet: 20 Mélodies, Op.21 No. 13 Absence · held · approximated: cue note retained as an ordinary note
+- lieder · Johannes Brahms: 6 Songs, Op.3 No. 2 Liebe und Frühling I · held · check hairpin-open
+- lieder · Johannes Brahms: 8 Lieder und Gesänge, Op.59 No. 3 Regenlied · imported · `classical-brahms-op59-3-regenlied` (curated)
+- lieder · Fanny Mendelssohn: 6 Lieder, Op.9 No. 3 Der Rosenkranz · imported · `classical-fanny-mendelssohn-op9-3` (curated)
+- lieder · Clara Schumann: 6 Lieder, Op.23 No. 4 Auf einem grünen Hügel · imported · `classical-clara-schumann-op23-4-auf-einem-gruenen-huegel` (curated)
+- lieder · Claude Debussy: Cinq Poëmes de Baudelaire No. 5 La Mort des Amants · held · dropped: other-direction; dropped: other-notation
+- lieder · Johannes Brahms: 8 Lieder und Gesänge, Op.59 No. 6 Eine gute, gute Nacht · imported · `classical-brahms-eine-gute-nacht-op59-6` (curated)
+- lieder · Hugo Wolf: Eichendorff-Lieder No. 19 Die Nacht · held · check slur-open
+- lieder · Johannes Brahms: 5 Lieder, Op.49 No. 2 An ein Veilchen · held · approximated: placeholder note without a notehead silenced; its
+- lieder · Ludwig van Beethoven: 6 Lieder, Op.48 No. 5 Gottes Macht und Vorsehung · imported · `classical-beethoven-gottes-macht-op48-5` (curated)
+- lieder · Fanny Mendelssohn: 6 Lieder, Op.9 No. 4 Die frühen Gräber · held · check hairpin-open
+- lieder · Hugo Wolf: Eichendorff-Lieder No. 1 Der Freund · imported · `classical-wolf-eichendorff-lieder-1` (curated)
+- lieder · Johannes Brahms: 5 Lieder, Op.47 No. 4 O liebliche Wangen · imported · `classical-brahms-lieder-op47-4` (curated)
+- lieder · Johannes Brahms: 6 Songs, Op.6 No. 2 Der Frühling · held · approximated: placeholder note without a notehead silenced; its
+- lieder · Johannes Brahms: 9 Lieder und Gesänge, Op.32 No. 1 Wie rafft ich mich auf in der Nacht · held · dropped: other-notation
+- lieder · Claude Debussy: Cinq Poëmes de Baudelaire No. 4 Recueillement · held · approximated: conflicting timeSig; first part's value used; approximated: duration # ticks disagrees with written value #; w; approximated: event timi
+- lieder · Josephine Lang: 6 Lieder, Op.25 No. 3 Barcarole · held · approximated: event timing rounded or clipped to notation grid; approximated: unsupported or incomplete tuplet flattened to nota; dropped: other-direc
+- quartets · Edvard Grieg: String Quartet No.1, Op.27, movement 1 · held · approximated: duration # ticks disagrees with written value #; w; dropped: harmonic; dropped: open-string
+- quartets · Edvard Grieg: String Quartet No.1, Op.27, movement 2 · held · check grace-dangling; check out-of-range; dropped: soft-accent
+- quartets · Edvard Grieg: String Quartet No.1, Op.27, movement 3 · held · dropped: al Fine text; requires a separate Fine mark; dropped: harmonic; dropped: slide
+- quartets · Edvard Grieg: String Quartet No.1, Op.27, movement 4 · held · approximated: event timing rounded or clipped to notation grid; check grace-dangling
+- lieder · Charles Gounod: 6 Mélodies No. 6 Venise · imported · `classical-gounod-melodies-6-venise` (curated)
+- lieder · Louise Reichardt: 12 Deutsche und Italiänische Romantische Gesänge No. 5 Poesia di Metastasio (I) · imported · `classical-reichardt-romantische-gesange-5` (curated)
+- lieder · Louise Reichardt: 12 Deutsche und Italiänische Romantische Gesänge No. 7 Poesia di Metastasio (II) · imported · `classical-reichardt-romantische-gesange-7-metastasio-ii` (curated)
+- lieder · Johannes Brahms: 5 Poems, Op.19 No. 4 Der Schmied · held · check hairpin-open
+- lieder · Gabriel Fauré: Cinq Mélodies, Op.58 No. 5 C’est l’extase · held · approximated: placeholder note without a notehead silenced; its
+- lieder · Gabriel Fauré: Cinq Mélodies, Op.58 No. 4 A Clymène · held · approximated: placeholder note without a notehead silenced; its ; check slur-open
+- lieder · Johannes Brahms: 6 Songs, Op.7 No. 4 Volkslied · held · dropped: other-notation
+- lieder · Charles Gounod: 6 Mélodies No. 5 Le lever · imported · `classical-gounod-six-melodies-5-le-lever` (curated)
+- lieder · Hugo Wolf: Eichendorff-Lieder No. 4 Das Ständchen · imported · `classical-wolf-eichendorff-lieder-4-standchen` (curated)
+- lieder · Georges Bizet: Feuilles d’album No. 1 À une Fleur · held · approximated: cue note retained as an ordinary note
+- lieder · Georges Bizet: Feuilles d’album No. 3 Sonnet · imported · `classical-bizet-feuilles-d-album-3` (curated)
+- lieder · Ernest Chausson: 7 Mélodies, Op.2 No. 1 Nanny · held · check hairpin-open; check slur-open
+- lieder · Louise Reichardt: 12 Deutsche und Italiänische Romantische Gesänge No. 1 Frühlingslied · imported · `classical-reichardt-12-gesange-1-fruhlingslied` (curated)
+- lieder · Georges Bizet: Feuilles d’album No. 5 Rose d’Amour · held · check slur-open; dropped: other-direction
+- lieder · Charles Gounod: 6 Mélodies No. 4 Chant d’automne · held · check hairpin-open
+- lieder · Fanny Mendelssohn: Gartenlieder, Op.3 No. 6 Im Wald · imported · `classical-fanny-mendelssohn-gartenlieder-6` (curated)
+- lieder · Lili Boulanger: Clairières dans le ciel No. 1 Elle était descendue au bas de la prairie · held · approximated: cue note retained as an ordinary note
+- lieder · Johannes Brahms: 4 Songs, Op.43 No. 3 Ich schell mein Horn ins Jammertal · held · check hairpin-open
+- lieder · Johannes Brahms: 7 Lieder, Op.48 No. 3 Liebesklage des Mädchens · imported · `classical-brahms-liebesklage-des-maedchens-op48-3` (curated)
+- lieder · Johannes Brahms: 8 Lieder und Gesänge, Op.57 No. 3 Es träumte mir · imported · `classical-brahms-op57-3-es-traumte-mir` (curated)
+- lieder · Hugo Wolf: Goethe-Lieder No. 40 Hoch beglückt in deiner Liebe · imported · `classical-wolf-goethe-lieder-40` (curated)
+- lieder · Johannes Brahms: 6 Songs, Op.6 No. 1 Spanisches Lied · imported · `classical-brahms-op6-1-spanisches-lied` (curated)
+- lieder · Lili Boulanger: Clairières dans le ciel No. 9 Les lilas qui avaient fleuri · held · approximated: cue note retained as an ordinary note; approximated: duration # ticks disagrees with written value #; w; approximated: duration without
+- lieder · Johannes Brahms: 5 Poems, Op.19 No. 5 An eine Äolsharfe · held · check hairpin-open
+- lieder · Johannes Brahms: 6 Songs, Op.3 No. 5 In der Fremde · imported · `classical-brahms-in-der-fremde-op3-5` (curated)
+- lieder · Hugo Wolf: Eichendorff-Lieder No. 17 Seemans Abschied · held · check grace-dangling
+- lieder · Johannes Brahms: 6 Songs, Op.6 No. 4 Juchhe! · imported · `classical-brahms-juchhe-op6-4` (curated)
+- lieder · Augusta Holmès: Mélodies pour piano et chant No. 1 Noël · held · check hairpin-open
+- lieder · Louise Reichardt: 12 Gesänge No. 4 Vaters Klage · imported · `classical-reichardt-gesaenge-4` (curated)
+- lieder · Johannes Brahms: 4 Songs, Op.43 No. 4 Das Lied vom Herrn von Falkenstein · imported · `classical-brahms-gesange-op43-4` (curated)
+- lieder · Johannes Brahms: 5 Lieder, Op.49 No. 5 Abenddämmerung · imported · `classical-brahms-op49-5-abenddammerung` (curated)
+- lieder · Johannes Brahms: 6 Songs, Op.7 No. 5 Die Trauernde · held · approximated: placeholder note without a notehead silenced; its ; check hairpin-open
+- lieder · George Butterworth: Bredon Hill and Other Songs No. 1 Bredon Hill · held · check hairpin-open; check slur-open
+- lieder · Ernest Chausson: 7 Mélodies, Op.2 No. 4 La dernière feuille · imported · `classical-chausson-derniere-feuille-op2-4` (curated)
+- lieder · Johannes Brahms: 5 Lieder, Op.47 No. 2 Liebesglut · imported · `classical-brahms-op47-2-liebesglut` (curated)
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.4 in C major, K.157, movement 1 · imported · `classical-mozart-quartet-k157-1` (curated)
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.4 in C major, K.157, movement 2 · imported · `classical-mozart-quartet-k157-2` (curated)
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.4 in C major, K.157, movement 3 · imported · `classical-mozart-quartet-k157-3` (curated)
+- lieder · Josephine Lang: 6 Lieder, Op.25 No. 6 Das Paradies · imported · `classical-lang-op25-6-das-paradies` (curated)
+- lieder · Johannes Brahms: 8 Lieder und Gesänge, Op.58 No. 8 Serenade · imported · `classical-brahms-op58-8` (curated)
+- lieder · Johannes Brahms: 5 Poems, Op.19 No. 2 Scheiden und Meiden · imported · `classical-brahms-scheiden-und-meiden-op19-2` (curated)
+- lieder · Josephine Lang: 6 Lieder, Op.25 No. 5 Die Wolken · held · check grace-dangling; check hairpin-open
+- lieder · Louise Reichardt: 12 Gesänge, Op.3 No. 11 An Maria (aus Novalis geistlichen Liedern) · imported · `classical-reichardt-op3-11-an-maria` (curated)
+- lieder · Louise Reichardt: 6 Lieder von Novalis, Op.4 No. 1 Sehnsucht nach dem Vaterlande · imported · `classical-reichardt-novalis-lieder-op4-1` (curated)
+- lieder · Johannes Brahms: 9 Lieder und Gesänge, Op.63 No. 9 Heimweh III · held · check hairpin-open
+- lieder · Louise Reichardt: 12 Gesänge No. 7 Volkslied · imported · `classical-reichardt-gesaenge-7-volkslied` (curated)
+- lieder · Hugo Wolf: Eichendorff-Lieder No. 14 Der verzweifelte Liebhaber · imported · `classical-wolf-eichendorff-14-der-verzweifelte-liebhaber` (curated)
+- lieder · Johannes Brahms: 4 Serious Songs, Op.121 No. 1 Denn es gehet dem Menschen wie dem Vieh · imported · `classical-brahms-ernste-gesaenge-op121-1` (curated)
+- lieder · Emilie Mayer: 3 Lieder, Op.7 No. 1 Du bist wie eine Blume · held · check grace-dangling
+- lieder · Franz Schubert: Op.60 No. 1 Greisengesang, D.778 · held · check hairpin-open
+- lieder · Johannes Brahms: 6 Songs, Op.7 No. 2 Parole · held · approximated: placeholder note without a notehead silenced; its
+- lieder · Samuel Coleridge-Taylor: 6 Sorrow Songs, Op.57 No. 1 Oh what comes over the Sea · imported · `classical-coleridge-taylor-sorrow-songs-op57-1` (curated)
+- lieder · Samuel Coleridge-Taylor: 6 Sorrow Songs, Op.57 No. 3 Oh, Roses for the flush of youth · imported · `classical-coleridge-taylor-sorrow-songs-op57-3` (curated)
+- lieder · Pauline Viardot: 6 Mélodies, VWV 1133-11371176 No. 4 Sérénade à Rosine, VWV 1137 · held · check slur-open
+- lieder · Johannes Brahms: 8 Lieder and Romances, Op.14 No. 1 Vor dem Fenster · imported · `classical-brahms-vor-dem-fenster-op14-1` (curated)
+- lieder · Johannes Brahms: 8 Lieder and Romances, Op.14 No. 4 Ein Sonett · imported · `classical-brahms-op14-4-ein-sonett` (curated)
+- lieder · Charles Gounod: 6 Mélodies No. 1 Le Premier Jour de Mai · imported · `classical-gounod-six-melodies-1-le-premier-jour-de-mai` (curated)
+- lieder · Louise Reichardt: 12 Gesänge, Op.3 No. 2 Der traurige Wanderer · imported · `classical-reichardt-op3-2-der-traurige-wanderer` (curated)
+- lieder · Hugo Wolf: Eichendorff-Lieder No. 13 Der Scholar · imported · `classical-wolf-eichendorff-lieder-13` (curated)
+- lieder · Johannes Brahms: 6 Songs, Op.3 No. 4 Lied aus dem Gedicht „Ivan“ · held · check hairpin-open
+- lieder · Samuel Coleridge-Taylor: 6 Sorrow Songs, Op.57 No. 6 Too late for love · held · check hairpin-open
+- lieder · Johannes Brahms: 8 Lieder and Romances, Op.14 No. 3 Murrays Ermordung · held · approximated: placeholder note without a notehead silenced; its
+- lieder · Fanny Mendelssohn: 6 Lieder, Op.9 No. 5 Der Maiabend · imported · `classical-fanny-mendelssohn-op9-5-der-maiabend` (curated)
+- lieder · Johanna Kinkel: 6 Lieder, Op.6 No. 6 Die Sprache der Sterne · held · dropped: lyric on a rest or grace note
+- lieder · Hugo Wolf: Eichendorff-Lieder No. 7 Die Zigeunerin · held · approximated: cue note retained as an ordinary note
+- lieder · Johannes Brahms: 4 Gesänge, Op.46 No. 1 Die Kränze · held · check hairpin-open
+- lieder · Johannes Brahms: 9 Lieder und Gesänge, Op.32 No. 3 Ich schleich umher betrübt · imported · `classical-brahms-op32-3` (curated)
+- lieder · Josephine Lang: 6 Lieder, Op.10 No. 5 Scheideblick · imported · `classical-lang-scheideblick-op10-5` (curated)
+- lieder · Hugo Wolf: Eichendorff-Lieder No. 11 Lieber Alles · imported · `classical-wolf-eichendorff-11-lieber-alles` (curated)
+- lieder · Augusta Holmès: 20 Mélodies No. 7 Noël d’Irlande · imported · `classical-holmes-20-melodies-7` (curated)
+- lieder · Josephine Lang: 6 Lieder, Op.10 No. 2 Mignons Klage · held · approximated: event timing rounded or clipped to notation grid; approximated: unsupported or incomplete tuplet flattened to nota
+- lieder · Louise Reichardt: 12 Gesänge No. 5 Für die Laute componirt · imported · `classical-reichardt-gesaenge-5-fuer-die-laute` (curated)
+- lieder · Robert Franz: 12 Gesänge, Op.1 No. 3 Die Lotosblume · held · check slur-open
+- lieder · Robert Franz: 6 Gesänge, Op.14 No. 5 Liebesfrühling · imported · `classical-franz-liebesfruhling-op14-5` (curated)
+- lieder · Louise Reichardt: 12 Gesänge No. 2 Der Sänger geht · imported · `classical-reichardt-der-saenger-geht-12-gesaenge-2` (curated)
+- lieder · Johannes Brahms: 8 Lieder und Gesänge, Op.59 No. 4 Nachklang · imported · `classical-brahms-op59-4-nachklang` (curated)
+- lieder · Johannes Brahms: 9 Lieder und Gesänge, Op.63 No. 8 Heimweh II · held · check slur-open
+- lieder · Augusta Holmès: 20 Mélodies No. 1 Chanson lointaine · imported · `classical-holmes-melodies-1` (curated)
+- lieder · Georges Bizet: Feuilles d’album No. 2 Adieux à Suzon · held · approximated: cue note retained as an ordinary note
+- lieder · Johannes Brahms: 8 Lieder und Gesänge, Op.59 No. 1 Dämmrung senkte sich von oben · imported · `classical-brahms-op59-1-dammrung-senkte-sich` (curated)
+- lieder · Johannes Brahms: 9 Lieder und Gesänge, Op.32 No. 6 Du sprichst, dass ich mich täuschte · held · approximated: placeholder note without a notehead silenced; its
+- lieder · George Butterworth: 6 Songs from A Shropshire Lad No. 5 The lads in their hundreds · imported · `classical-butterworth-shropshire-lad-5` (curated)
+- lieder · Ernest Chausson: 7 Mélodies, Op.2 No. 5 Sérénade italienne · imported · `classical-chausson-op2-5-serenade-italienne` (curated)
+- lieder · Samuel Coleridge-Taylor: 6 Sorrow Songs, Op.57 No. 4 She sat and sang alway · imported · `classical-coleridge-taylor-sorrow-songs-4-she-sat-and-sang-alway` (curated)
+- lieder · Marie Jaëll: Les Orientales No. 3 Clair de lune · held · approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounded or clipped to notation grid; approximated: overfu
+- lieder · Johannes Brahms: 6 Songs, Op.7 No. 6 Heimkehr · imported · `classical-brahms-op7-6-heimkehr` (curated)
+- lieder · Lili Boulanger: Clairières dans le ciel No. 5 Au pied de mon lit · held · check slur-open
+- lieder · Johannes Brahms: 9 Lieder und Gesänge, Op.32 No. 8 So stehn wir, ich und meine Weide · held · check hairpin-open
+- lieder · Peter Cornelius: Trauer und Trost, Op.3 No. 3 Ein Ton · imported · `classical-cornelius-trauer-und-trost-op3-3` (curated)
+- lieder · Hugo Wolf: Eichendorff-Lieder No. 9 Der Schreckenberger · imported · `classical-wolf-eichendorff-lieder-9-der-schreckenberger` (curated)
+- lieder · Hugo Wolf: Eichendorff-Lieder No. 16 Liebesglück · imported · `classical-wolf-eichendorff-lieder-16` (curated)
+- lieder · Johannes Brahms: 8 Lieder und Gesänge, Op.59 No. 7 Mein wundes Herz · held · check slur-open
+- lieder · Louise Reichardt: 12 Deutsche und Italiänische Romantische Gesänge No. 11 Aus Tiecks Genoveva · imported · `classical-reichardt-aus-tiecks-genoveva-11` (curated)
+- lieder · Johannes Brahms: 8 Lieder und Gesänge, Op.58 No. 3 Die Spröde · held · approximated: event timing rounded or clipped to notation grid; approximated: overlapping events in one voice moved after the pr; approximated: unsupp
+- lieder · Peter Warlock: Songs No. 9 The First Mercy · imported · `classical-warlock-first-mercy` (curated)
+- lieder · Johannes Brahms: 9 Lieder und Gesänge, Op.63 No. 4 An die Tauben · held · approximated: placeholder note without a notehead silenced; its
+- lieder · Johannes Brahms: 4 Gesänge, Op.46 No. 3 Die Schale der Vergessenheit · held · check slur-open
+- lieder · Johannes Brahms: 6 Songs, Op.6 No. 5 Wie die Wolke nach der Sonne · held · check hairpin-open
+- lieder · Johannes Brahms: 7 Lieder, Op.48 No. 7 Herbstgefühl · imported · `classical-brahms-op48-7` (curated)
+- lieder · Johannes Brahms: 8 Lieder and Romances, Op.14 No. 6 Gang zur Liebsten · imported · `classical-brahms-op14-6-gang-zur-liebsten` (curated)
+- lieder · Peter Cornelius: 6 Lieder, Op.1 No. 4 Schmetterling · imported · `classical-cornelius-schmetterling-op1-4` (curated)
+- lieder · Robert Franz: 12 Gesänge, Op.1 No. 12 In meinem Garten die Nelken · held · approximated: placeholder note without a notehead silenced; its ; check hairpin-open; check slur-open
+- lieder · Josephine Lang: 6 Lieder, Op.13 No. 5 An die Entfernte · held · check slur-open
+- lieder · Johannes Brahms: 5 Poems, Op.19 No. 1 Der Kuss · held · check hairpin-open
+- lieder · Louise Reichardt: 12 Gesänge, Op.3 No. 9 Hier liegt ein Spielmann begraben · imported · `classical-reichardt-spielmann-op3-9` (curated)
+- lieder · Lili Boulanger: Clairières dans le ciel No. 10 Deux ancolies · held · check slur-open
+- lieder · Johannes Brahms: 4 Gesänge, Op.46 No. 2 Magyarisch · imported · `classical-brahms-op46-2-magyarisch` (curated)
+- lieder · Johannes Brahms: 9 Lieder und Gesänge, Op.63 No. 5 Junge Lieder I · held · approximated: placeholder note without a notehead silenced; its
+- lieder · Lili Boulanger: Clairières dans le ciel No. 3 Parfois, je suis triste · held · check grace-dangling; check slur-open
+- lieder · Johannes Brahms: 8 Lieder and Romances, Op.14 No. 2 Vom verwundeten Knaben · held · check hairpin-open
+- lieder · Johannes Brahms: 8 Lieder und Gesänge, Op.57 No. 2 Wenn du nur zuweilen lächelst · imported · `classical-brahms-lieder-op57-2` (curated)
+- lieder · Peter Cornelius: Trauer und Trost, Op.3 No. 1 Trauer · imported · `classical-cornelius-trauer-und-trost-op3-1` (curated)
+- lieder · Louise Reichardt: 12 Deutsche und Italiänische Romantische Gesänge No. 9 Aus Ariels Offenbarungen · imported · `classical-reichardt-romantische-gesange-9` (curated)
+- lieder · Hugo Wolf: Eichendorff-Lieder No. 15 Unfall · held · check hairpin-open
+- lieder · Hugo Wolf: Eichendorff-Lieder No. 20 Waldmädchen · held · approximated: unsupported meter rounded to supported time signat; check slur-open
+- lieder · Emilie Mayer: 3 Lieder, Op.7 No. 3 Wenn der Abendstern die Rosen · held · approximated: event timing rounded or clipped to notation grid; approximated: unsupported or incomplete tuplet flattened to nota; dropped: other-notat
+- lieder · Lili Boulanger: Clairières dans le ciel No. 6 Si tout ceci n’est qu’un pauvre rêve · held · approximated: cue note retained as an ordinary note
+- lieder · Johannes Brahms: 7 Lieder, Op.48 No. 6 Vergangen ist mir Glück und Heil · imported · `classical-brahms-op48-6-vergangen-ist-mir-gluck-und-heil` (curated)
+- lieder · Johannes Brahms: 5 Lieder, Op.49 No. 3 Sehnsucht · held · approximated: cue note retained as an ordinary note; dropped: other-notation
+- lieder · Fanny Mendelssohn: 6 Lieder, Op.7 No. 2 Erwin · imported · `classical-hensel-erwin-op7-2` (curated)
+- lieder · Johanna Kinkel: 6 Lieder, Op.15 No. 6 untitled („War hinaus gezogen, lustig singend“) · held · approximated: placeholder note without a notehead silenced; its
+- lieder · Louise Reichardt: 12 Gesänge, Op.3 No. 10 Der Mond · held · dropped: accidental words without an ornament
+- lieder · Augusta Holmès: 20 Mélodies No. 3 La barque des amours · held · dropped: other-notation
+- lieder · Louise Reichardt: 12 Deutsche und Italiänische Romantische Gesänge No. 10 Ida (aus Ariels Offenbarungen) · imported · `classical-reichardt-romantische-gesange-10-ida` (curated)
+- lieder · Gabriel Fauré: Op.39 No. 4 Les roses d’Ispahan · rejected · already in the library
+- lieder · Ann Mounsey: Songs of Remembrance No. 6 Song of the Summer Winds · imported · `classical-mounsey-songs-of-remembrance-6-summer-winds` (curated)
+- lieder · Louise Reichardt: 12 Deutsche und Italiänische Romantische Gesänge No. 6 Notturno · imported · `classical-reichardt-romantische-gesange-6` (curated)
+- lieder · Louise Reichardt: 6 Lieder von Novalis, Op.4 3a Geistliches Lied · held · approximated: duration # ticks disagrees with written value #; w
+- lieder · Franz Schubert: Op.92 No. 1 Der Musensohn, D.764 · rejected · the voice part is written on a clarinet sound (Clarinet in C), not a voice part
+- lieder · Robert Schumann: Myrthen, Op.25 No. 2 Freisinn · imported · `classical-schumann-myrthen-2-freisinn` (curated)
+- lieder · Robert Schumann: Myrthen, Op.25 No. 24 Du bist wie ein Blume · imported · `classical-schumann-myrthen-24` (curated)
+- quartets · Ludwig van Beethoven: String Quartet No.9, Op.59 No.3, movement 1 · held · approximated: cue note retained as an ordinary note; check grace-dangling; dropped: accidental words without an ornament
+- quartets · Ludwig van Beethoven: String Quartet No.9, Op.59 No.3, movement 2 · imported · `classical-beethoven-quartet-op59-3-2` (curated)
+- quartets · Ludwig van Beethoven: String Quartet No.9, Op.59 No.3, movement 3 · held · check grace-dangling
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.15 in D minor, K.421/417b (Op. 10, No. 2), movement 1 · imported · `classical-mozart-quartet-k421-1` (curated)
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.15 in D minor, K.421/417b (Op. 10, No. 2), movement 2 · imported · `classical-mozart-quartet-k421-2` (curated)
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.15 in D minor, K.421/417b (Op. 10, No. 2), movement 3 · imported · `classical-mozart-quartet-k421-3` (curated)
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.15 in D minor, K.421/417b (Op. 10, No. 2), movement 4 · imported · `classical-mozart-quartet-k421-4` (curated)
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.16 in E-flat major, K.428/421b (Op. 10, No. 4), movement 1 · held · check grace-dangling
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.16 in E-flat major, K.428/421b (Op. 10, No. 4), movement 2 · held · check grace-dangling
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.16 in E-flat major, K.428/421b (Op. 10, No. 4), movement 3 · imported · `classical-mozart-quartet-k428-3` (curated)
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.16 in E-flat major, K.428/421b (Op. 10, No. 4), movement 4 · held · check grace-dangling
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.17 in B-flat major, K.458 (Op. 10, No. 3), movement 1 · held · approximated: trill wavy line past its note's end drawn over the
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.17 in B-flat major, K.458 (Op. 10, No. 3), movement 2 · imported · `classical-mozart-quartet-k458-2` (curated)
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.17 in B-flat major, K.458 (Op. 10, No. 3), movement 3 · imported · `classical-mozart-quartet-k458-3` (curated)
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.17 in B-flat major, K.458 (Op. 10, No. 3), movement 4 · imported · `classical-mozart-quartet-k458-4` (curated)
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.8 in F major, K.168, movement 1 · imported · `classical-mozart-quartet-k168-1` (curated)
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.8 in F major, K.168, movement 2 · held · dropped: sound play
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.8 in F major, K.168, movement 3 · held · dropped: al Fine text; requires a separate Fine mark
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.8 in F major, K.168, movement 4 · imported · `classical-mozart-quartet-k168-4` (curated)
+- quartets · Franz Schubert: String Quartet in C minor, D.703, No.12, movement 1 · imported · `classical-schubert-quartettsatz-d703-1` (curated)
+- hauptstimme · Anton Bruckner: Symphony No.5, WAB.105 movement 3b · held · approximated: placeholder note without a notehead silenced; its ; approximated: trill wavy line past its note's end drawn over the; check hairpin-open
+- lieder · Johannes Brahms: 8 Lieder und Gesänge, Op.58 No. 2 Während des Regens · imported · `classical-brahms-op58-2` (curated)
+- lieder · Johannes Brahms: 9 Lieder und Gesänge, Op.32 No. 4 Der Strom, der neben mir verrauschte · imported · `classical-brahms-der-strom-op32-4` (curated)
+- lieder · Augusta Holmès: Les Heures No. 4 L’Heure d’Azur · imported · `classical-holmes-heures-4-heure-d-azur` (curated)
+- lieder · Johanna Kinkel: 6 Lieder, Op.19 No. 6 Turm und Flut · held · approximated: cue note retained as an ordinary note; approximated: placeholder note without a notehead silenced; its
+- lieder · Franz Schubert: Op.52 No. 7 Lied des gefangenen Jägers, D.843 · held · check hairpin-open
+- lieder · Johannes Brahms: 9 Lieder und Gesänge, Op.63 No. 6 Junge Lieder II · held · check slur-open
+- lieder · Johannes Brahms: 9 Lieder und Gesänge, Op.63 No. 7 Heimweh I · imported · `classical-brahms-op63-7` (curated)
+- lieder · Lili Boulanger: Clairières dans le ciel No. 2 Elle est gravement gaie · held · approximated: cue note retained as an ordinary note; check grace-dangling
+- lieder · Johannes Brahms: 8 Lieder und Gesänge, Op.58 No. 1 Blinde Kuh · held · dropped: accidental words without an ornament
+- lieder · Ernest Chausson: Serres chaudes, Op.24 No. 3 Lassitude · imported · `classical-chausson-serres-chaudes-3-lassitude` (curated)
+- lieder · Augusta Holmès: 20 Mélodies No. 8 L’éternelle idole · held · check hairpin-open
+- lieder · Louise Reichardt: 12 Gesänge No. 10 Die Veilchen · imported · `classical-reichardt-die-veilchen-gesange-10` (curated)
+- lieder · Louise Reichardt: 12 Gesänge No. 11 Daphne am Bach · imported · `classical-reichardt-daphne-am-bach-12-gesaenge-11` (curated)
+- lieder · Robert Franz: 6 Gesänge, Op.14 No. 4 Volkslied · imported · `classical-franz-op14-4-volkslied` (curated)
+- lieder · Augusta Holmès: 20 Mélodies No. 10 Hymne à Vénus · imported · `classical-holmes-melodies-10` (curated)
+- lieder · George Butterworth: 6 Songs from A Shropshire Lad No. 2 When I was one and twenty · imported · `classical-butterworth-shropshire-lad-2-twenty-one` (curated)
+- lieder · Johannes Brahms: 6 Songs, Op.6 No. 6 Nachtigallen schwingen lustig · held · approximated: event timing rounded or clipped to notation grid; approximated: nested tuplets flattened to notation grid; approximated: overlapping eve
+- lieder · Johannes Brahms: 8 Lieder und Gesänge, Op.58 No. 4 O komme, holde Sommernacht · held · dropped: soft-accent
+- lieder · Johannes Brahms: 9 Lieder und Gesänge, Op.63 No. 3 An ein Bild · imported · `classical-brahms-an-ein-bild-op63-3` (curated)
+- lieder · George Butterworth: Bredon Hill and Other Songs No. 3 When the Lad for Longing Sighs · imported · `classical-butterworth-bredon-hill-3-when-the-lad-for-longing-sighs` (curated)
+- lieder · Johanna Kinkel: 6 Gedichte, Op.8 No. 1 Der spanische Zitherknabe · held · approximated: cue note retained as an ordinary note
+- lieder · George Butterworth: Bredon Hill and Other Songs No. 5 With Rue my Heart is Laden · imported · `classical-butterworth-bredon-hill-5-with-rue-my-heart-is-laden` (curated)
+- lieder · Ernest Chausson: Serres chaudes, Op.24 No. 4 Fauves las · held · approximated: placeholder note without a notehead silenced; its ; check slur-open
+- lieder · Augusta Holmès: 20 Mélodies No. 2 Aubade-Habanera · held · approximated: colliding ottava; last mark used
+- lieder · Louise Reichardt: 12 Gesänge, Op.3 No. 1 Frühlingsblumen · held · approximated: cue note retained as an ordinary note
+- lieder · Louise Reichardt: 12 Gesänge No. 8 Ein recht Gemüth · imported · `classical-reichardt-12-gesange-8-ein-recht-gemuth` (curated)
+- lieder · Louise Reichardt: 6 Lieder von Novalis, Op.4 No. 4 Bergmannslied · imported · `classical-reichardt-novalis-op4-4` (curated)
+- lieder · Louise Reichardt: 6 Lieder von Novalis, Op.4 No. 6 Er besucht den Klostergarten und den Kirchoff, über den letztern findet sich folgendes Gedicht · imported · `classical-reichardt-op4-6-novalis-klostergarten` (curated)
+- lieder · Robert Franz: 6 Gesänge, Op.14 No. 2 Lenz · held · approximated: unsupported meter rounded to supported time signat
+- lieder · Josephine Lang: 6 Lieder, Op.25 No. 2 Winterseufzer · imported · `classical-lang-op25-2` (curated)
+- lieder · Louise Reichardt: 12 Gesänge, Op.3 No. 5 Betteley der Vögel · imported · `classical-reichardt-betteley-der-voegel-op3-5` (curated)
+- lieder · Emilie Zumsteeg: 6 Lieder, Op.4 No. 5 Der Sternenhimmel · held · approximated: event timing rounded or clipped to notation grid; approximated: unsupported or incomplete tuplet flattened to nota
+- lieder · Peter Cornelius: 6 Lieder, Op.1 No. 3 Wiegenlied · held · dropped: lyric on a rest or grace note
+- lieder · Emilie Zumsteeg: 6 Lieder, Op.4 No. 2 Morgenfreude · imported · `classical-zumsteeg-op4-2-morgenfreude` (curated)
+- lieder · Johannes Brahms: 8 Lieder und Gesänge, Op.58 No. 7 Vorüber · imported · `classical-brahms-op58-7` (curated)
+- lieder · Fanny Mendelssohn: Gartenlieder, Op.3 No. 3 Im Herbste · rejected · a cappella SATB part-song, not a voice-and-piano lied
+- lieder · Johannes Brahms: 7 Lieder, Op.48 No. 4 Gold überwiegt die Liebe · imported · `classical-brahms-gold-uberwiegt-die-liebe-op48-4` (curated)
+- lieder · Louise Reichardt: 12 Gesänge, Op.3 No. 4 Wachtelwacht · imported · `classical-reichardt-wachtelwacht-op3-4` (curated)
+- lieder · Ernest Chausson: Serres chaudes, Op.24 No. 5 Oraison · imported · `classical-chausson-serres-chaudes-op24-5` (curated)
+- lieder · Robert Franz: 6 Gesänge, Op.26 No. 2 Lieber Schatz, sei wieder gut · imported · `classical-franz-gesange-op26-2` (curated)
+- lieder · Johannes Brahms: 6 Songs, Op.3 No. 6 Lied · held · approximated: cue note retained as an ordinary note; check hairpin-open
+- lieder · Peter Cornelius: 6 Lieder, Op.1 No. 2 Veilchen · imported · `classical-cornelius-op1-2-veilchen` (curated)
+- lieder · Robert Franz: 6 Gesänge, Op.16 No. 1 Du liebes Auge · imported · `classical-franz-du-liebes-auge-op16-1` (curated)
+- lieder · Johanna Kinkel: 6 Lieder, Op.6 No. 3 Die Geister haben’s vernommen · held · dropped: other-notation
+- lieder · Louise Reichardt: 12 Deutsche und Italiänische Romantische Gesänge No. 8 Poesie von Tieck · held · approximated: cue note retained as an ordinary note
+- lieder · Louise Reichardt: 12 Gesänge, Op.3 No. 8 Kaeuzlein · imported · `classical-reichardt-op3-8-kauzlein` (curated)
+- lieder · Lili Boulanger: Clairières dans le ciel No. 8 Vous m’avez regardé avec toute votre âme · imported · `classical-boulanger-clairieres-8-vous-m-avez-regarde` (curated)
+- lieder · Josephine Lang: 3 Lieder, Op.8 No. 2 In die Ferne · held · check hairpin-open; dropped: soft-accent
+- lieder · Louise Reichardt: 12 Gesänge, Op.3 No. 6 Kriegslied des Mays · imported · `classical-reichardt-op3-6-kriegslied-des-mays` (curated)
+- lieder · Corona Schröter: 25 Lieder No. 7 Klage · imported · `classical-schroter-25-lieder-7` (curated)
+- lieder · Johannes Brahms: 9 Lieder und Gesänge, Op.32 No. 5 Wehe, so willst du mich wieder · imported · `classical-brahms-op32-5-wehe-so-willst-du-mich-wieder` (curated)
+- lieder · Peter Cornelius: An Bertha, Op.15 No. 2 Wie lieb ich dich hab · imported · `classical-cornelius-an-bertha-op15-2` (curated)
+- lieder · Augusta Holmès: 20 Mélodies No. 5 C’est un oiseau du bois sauvage · imported · `classical-holmes-oiseau-du-bois-sauvage-5` (curated)
+- lieder · Josephine Lang: 6 Lieder, Op.26 No. 1 Wiegenlied · held · check hairpin-open; check slur-open
+- lieder · George Butterworth: Bredon Hill and Other Songs No. 4 On the Idle Hill of Summer · held · dropped: soft-accent
+- lieder · Johannes Brahms: 8 Lieder und Gesänge, Op.57 No. 5 In meiner Nächte Sehnen · imported · `classical-brahms-op57-5-in-meiner-nachte-sehnen` (curated)
+- lieder · Gabriel Fauré: 4 Songs, Op.51 No. 1 Larmes · held · approximated: placeholder note without a notehead silenced; its ; check grace-dangling
+- lieder · Augusta Holmès: 20 Mélodies No. 6 Chanson persane · held · approximated: colliding ottava; last mark used
+- lieder · Josephine Lang: 6 Lieder, Op.10 No. 4 Im Frühling · imported · `classical-lang-op10-4` (curated)
+- lieder · Josephine Lang: 6 Lieder, Op.26 No. 6 Schilflied · held · check hairpin-open; dropped: soft-accent
+- lieder · Johannes Brahms: 9 Lieder und Gesänge, Op.63 No. 2 Erinnerung · imported · `classical-brahms-op63-2-erinnerung` (curated)
+- lieder · Augusta Holmès: 20 Mélodies No. 16 La princesse sans cœur · imported · `classical-holmes-la-princesse-sans-coeur-melodies-16` (curated)
+- lieder · Augusta Holmès: 20 Mélodies No. 19 Coucher de soleil · held · check hairpin-open
+- lieder · Louise Reichardt: 12 Deutsche und Italiänische Romantische Gesänge No. 4 Wohl dem Mann · imported · `classical-reichardt-wohl-dem-mann-romantische-gesaenge-4` (curated)
+- lieder · Louise Reichardt: 6 Lieder von Novalis, Op.4 No. 5 Noch ein Bergmannslied · imported · `classical-reichardt-novalis-op4-5` (curated)
+- lieder · Louise Reichardt: 12 Deutsche und Italiänische Romantische Gesänge No. 12 Heymdal (aus Ariels Offenbarungen) · imported · `classical-reichardt-romantische-gesange-12` (curated)
+- lieder · Louise Reichardt: 12 Gesänge, Op.3 No. 7 Die Wiese · imported · `classical-reichardt-op3-7-die-wiese` (curated)
+- lieder · Augusta Holmès: 20 Mélodies No. 15 Pareil à la mer profonde · imported · `classical-holmes-20-melodies-15` (curated)
+- lieder · Johanna Kinkel: 6 Lieder, Op.19 No. 3 Liebesmacht · held · dropped: accidental words without an ornament
+- lieder · Peter Cornelius: 6 Lieder, Op.1 No. 1 Untreu · imported · `classical-cornelius-op1-1-untreu` (curated)
+- lieder · Johanna Kinkel: 6 Gedichte, Op.8 No. 6 Abreise · imported · `classical-kinkel-abreise-op8-6` (curated)
+- lieder · Louise Reichardt: 12 Gesänge, Op.3 No. 12 Duettino · held · check grace-dangling
+- lieder · George Butterworth: 6 Songs from A Shropshire Lad No. 6 Is my team ploughing · imported · `classical-butterworth-shropshire-lad-6-is-my-team-ploughing` (curated)
+- lieder · Robert Franz: 6 Gesänge, Op.14 No. 3 Waldfahrt · held · check hairpin-open
+- lieder · Augusta Holmès: Contes divins No. 4 La Belle Madeleine · imported · `classical-holmes-contes-divins-4` (curated)
+- lieder · Johanna Kinkel: 6 Lieder, Op.15 No. 4 Lust und Qual · imported · `classical-kinkel-op15-4-lust-und-qual` (curated)
+- lieder · Johannes Brahms: 8 Lieder und Gesänge, Op.57 No. 1 Von waldbekränzter Höhe · held · check slur-open
+- lieder · George Butterworth: 6 Songs from A Shropshire Lad No. 4 Think no more, lad · held · approximated: cue note retained as an ordinary note; check slur-open
+- lieder · Ernest Chausson: Serres chaudes, Op.24 No. 1 Serre chaude · held · approximated: placeholder note without a notehead silenced; its ; check slur-open
+- lieder · Peter Cornelius: 6 Lieder, Op.1 No. 5 Nachts · imported · `classical-cornelius-op1-5` (curated)
+- lieder · Peter Cornelius: Trauer und Trost, Op.3 No. 2 Angedenken · imported · `classical-cornelius-trauer-und-trost-op3-2` (curated)
+- lieder · Corona Schröter: 25 Lieder No. 1 Lied der Morgenröte · imported · `classical-schroter-25-lieder-1-morgenrote` (curated)
+- lieder · Franz Schubert: Op.52 No. 1 Ellens Gesang I, D.837 · held · approximated: placeholder note without a notehead silenced; its ; check hairpin-open
+- lieder · Ernest Chausson: Serres chaudes, Op.24 No. 2 Serre d’ennui · imported · `classical-chausson-serres-chaudes-2` (curated)
+- lieder · Augusta Holmès: 20 Mélodies No. 20 Le fil des cœurs · held · check slur-open
+- lieder · Corona Schröter: 25 Lieder No. 2 Aufmunterung zur Freude · imported · `classical-schroeter-lieder-2-aufmunterung-zur-freude` (curated)
+- lieder · Lili Boulanger: Clairières dans le ciel No. 7 Nous nous aimerons tant · held · check slur-open
+- lieder · Johannes Brahms: 5 Poems, Op.19 No. 3 In der Ferne · held · check hairpin-open
+- lieder · Johannes Brahms: 7 Lieder, Op.48 No. 2 Der Überläufer · imported · `classical-brahms-der-uberlaufer-op48-2` (curated)
+- lieder · Johannes Brahms: 9 Lieder und Gesänge, Op.32 No. 7 Bitteres zu sagen denkst du · imported · `classical-brahms-bitteres-zu-sagen-op32-7` (curated)
+- lieder · Peter Cornelius: Liebeslieder, Op.4 No. 2 Komm, wir wandeln zusammen · imported · `classical-cornelius-liebeslieder-op4-2` (curated)
+- lieder · Robert Franz: 6 Gesänge, Op.6 No. 4 Die Liebe hat gelogen! · held · check slur-open
+- lieder · Robert Franz: 6 Gesänge, Op.6 No. 6 Tränen · imported · `classical-franz-gesange-op6-6` (curated)
+- lieder · Marie Jaëll: Les Orientales No. 2 Nourmahal-la-Rousse · held · approximated: conflicting timeSig; first part's value used; approximated: duration # ticks disagrees with written value #; w; approximated: event timi
+- lieder · Robert Franz: 12 Gesänge, Op.1 No. 4 Nun holt mir eine Kanne Wein · imported · `classical-franz-op1-4-nun-holt-mir-eine-kanne-wein` (curated)
+- lieder · Robert Franz: 12 Gesänge, Op.1 No. 1 Ihr Auge · imported · `classical-franz-ihr-auge-op1-1` (curated)
+- lieder · Augusta Holmès: 20 Mélodies No. 17 Rêverie · held · dropped: other-notation
+- lieder · Josephine Lang: 6 Lieder, Op.10 No. 6 Abschied · imported · `classical-lang-op10-6-abschied` (curated)
+- lieder · Pauline Viardot: 6 Mélodies, VWV 1133-11371176 No. 1 À la Fontaine, VWV 1133 · held · approximated: off-beat harmony rounded to nearest whole beat; check unknown-chord
+- lieder · Johannes Brahms: 8 Lieder und Gesänge, Op.57 No. 6 Strahlt zuweilen auch ein mildes Licht · held · check slur-open
+- lieder · Robert Franz: 12 Gesänge, Op.1 No. 10 Schlummerlied · held · approximated: placeholder note without a notehead silenced; its
+- lieder · Augusta Holmès: Contes divins No. 3 Le chemin du ciel · imported · `classical-holmes-contes-divins-3-le-chemin-du-ciel` (curated)
+- lieder · Peter Cornelius: Trauer und Trost, Op.3 No. 4 An den Traum · imported · `classical-cornelius-op3-4-an-den-traum` (curated)
+- lieder · Augusta Holmès: 20 Mélodies No. 4 En chemin · imported · `classical-holmes-20-melodies-4` (curated)
+- lieder · Johanna Kinkel: 6 Lieder, Op.6 No. 5 Verlornes Glück · held · check grace-dangling
+- lieder · George Butterworth: Bredon Hill and Other Songs No. 2 Oh Fair Enough are Sky and Plain · imported · `classical-butterworth-bredon-hill-2-oh-fair-enough` (curated)
+- lieder · Robert Franz: 12 Gesänge, Op.1 No. 2 Nachtlied · held · check hairpin-open
+- lieder · Augusta Holmès: 20 Mélodies No. 12 Évocation d’amour · held · check hairpin-open
+- lieder · Peter Cornelius: 6 Lieder, Op.1 No. 6 Denkst du an mich · held · check hairpin-open
+- lieder · Robert Franz: 6 Gesänge, Op.6 No. 1 Wasserfahrt · imported · `classical-franz-op6-1` (curated)
+- lieder · Johanna Kinkel: 6 Lieder, Op.7 No. 3 Vorüberfahrt · held · approximated: cue note retained as an ordinary note
+- lieder · Peter Cornelius: Trauer und Trost, Op.3 No. 5 Treue · imported · `classical-cornelius-trauer-und-trost-op3-5` (curated)
+- lieder · Johanna Kinkel: 6 Lieder, Op.19 No. 4 Beduinen-Romanze · held · approximated: cue note retained as an ordinary note; approximated: placeholder note without a notehead silenced; its
+- lieder · Josephine Lang: 3 Lieder, Op.36 No. 2 Rausche, rausche, froher Bach! · imported · `classical-lang-op36-2-rausche-froher-bach` (curated)
+- lieder · Peter Warlock: Songs No. 11 My gostly fader · imported · `classical-warlock-my-gostly-fader` (curated)
+- lieder · Johannes Brahms: 9 Lieder und Gesänge, Op.63 No. 1 Frühlingstrost · imported · `classical-brahms-op63-1-fruehlingstrost` (curated)
+- lieder · Josephine Lang: 6 Lieder, Op.12 No. 2 Nachts · held · check slur-open
+- lieder · Josephine Lang: 6 Lieder, Op.13 No. 4 Schmetterling · imported · `classical-lang-schmetterling-op13-4` (curated)
+- lieder · Corona Schröter: 25 Lieder No. 13 Brautlied · imported · `classical-schroeter-brautlied-25-lieder-13` (curated)
+- lieder · Corona Schröter: 25 Lieder No. 22 An eine Blume · imported · `classical-schroeter-25-lieder-22` (curated)
+- lieder · Peter Cornelius: Trauer und Trost, Op.3 No. 6 Trost · imported · `classical-cornelius-trauer-und-trost-6` (curated)
+- lieder · Robert Franz: 6 Gesänge, Op.14 No. 6 Frage nicht · held · approximated: cue note retained as an ordinary note
+- lieder · Luise Adolpha Le Beau: 2 Duette, Op.6 No. 1 Frühlingsanfang · imported · `classical-le-beau-op6-1-fruhlingsanfang` (curated)
+- lieder · Emilie Zumsteeg: 5 Lieder No. 1 Des Kaufmanns Liebeswerbung · rejected · voice and guitar, not voice and piano
+- lieder · Emilie Zumsteeg: 5 Lieder No. 2 Der Geburtstag · rejected · parts are voice and guitar, not voice(s) and piano/keyboard (brief rule)
+- lieder · Lili Boulanger: Clairières dans le ciel No. 4 Un poète disait · held · approximated: cue note retained as an ordinary note
+- lieder · Augusta Holmès: Contes divins No. 1 L’aubépine de Saint Patrick · held · check slur-open; dropped: lyric on a rest or grace note; dropped: other-notation
+- lieder · Johanna Kinkel: 6 Lieder, Op.15 No. 1 Römische Nacht · held · check hairpin-open
+- lieder · Pauline Viardot: 6 Mélodies, VWV 1133-11371176 No. 2 Belle Yoli, VWV 1134 · held · approximated: cue note retained as an ordinary note; approximated: off-beat harmony rounded to nearest whole beat; approximated: placeholder note with
+- lieder · Robert Franz: 12 Gesänge, Op.1 No. 6 Tanzlied im Mai · imported · `classical-franz-tanzlied-im-mai-op1-6` (curated)
+- lieder · Robert Franz: 12 Gesänge, Op.1 No. 9 Jagdlied · imported · `classical-franz-op1-9-jagdlied` (curated)
+- lieder · Josephine Lang: 6 Lieder, Op.13 No. 1 Abschied · held · check hairpin-open
+- lieder · Luise Adolpha Le Beau: 2 Duette, Op.6 No. 2 Abendlied · held · check hairpin-open
+- lieder · Johannes Brahms: 6 Songs, Op.6 No. 3 Nachwirkung · imported · `classical-brahms-op6-3` (curated)
+- lieder · Peter Cornelius: An Bertha, Op.15 No. 4 Dein Bildnis · imported · `classical-cornelius-an-bertha-op15-4-dein-bildnis` (curated)
+- lieder · Josephine Lang: 3 Lieder, Op.36 No. 3 Seid mir gegrüsst · held · check grace-dangling; check hairpin-open
+- lieder · Johannes Brahms: 8 Lieder und Gesänge, Op.58 No. 6 In der Gasse · held · check hairpin-open
+- lieder · Johanna Kinkel: 6 Lieder, Op.6 No. 2 Wasser und Wein · imported · `classical-kinkel-op6-2` (curated)
+- lieder · Corona Schröter: 25 Lieder No. 3 An Laura · rejected · only 4 bars, too short to be a piece
+- lieder · Johannes Brahms: Marienlieder, Op.22 No. 1 Der englische Gruss · imported · `classical-brahms-marienlieder-op22-1-englische-gruss` (curated)
+- lieder · Augusta Holmès: Mélodies pour piano et chant No. 6 Réponse d’Éros · imported · `classical-holmes-melodies-piano-chant-6` (curated)
+- lieder · Corona Schröter: 25 Lieder No. 24 Die Wachtel · imported · `classical-schroeter-lieder-24-die-wachtel` (curated)
+- lieder · Augusta Holmès: Les Sérénades No. 1 Sérénade printanière · imported · `classical-holmes-les-serenades-1-serenade-printaniere` (curated)
+- lieder · Marie Jaëll: 4 Mélodies No. 2 Éternel amour · imported · `classical-jaell-eternel-amour-melodies-2` (curated)
+- lieder · Johanna Kinkel: 6 Lieder, Op.15 No. 3 Wiegenlied · held · dropped: al Fine text; requires a separate Fine mark
+- lieder · Johanna Kinkel: 6 Lieder, Op.7 No. 2 Wunsch · held · approximated: cue note retained as an ordinary note; check slur-open
+- lieder · Josephine Lang: 6 Lieder, Op.13 No. 3 Aus der Ferne · imported · `classical-lang-op13-3` (curated)
+- lieder · Liza Lehmann: 5 Little Love Songs No. 5 Clasp mine closer, little dear white hand · held · approximated: cue note retained as an ordinary note; check hairpin-open; check slur-open
+- lieder · Corona Schröter: 25 Lieder No. 15 Der Wassermann · imported · `classical-schroter-lieder-15` (curated)
+- lieder · Robert Franz: 12 Gesänge, Op.1 No. 8 Für Einen · imported · `classical-franz-op1-8-fur-einen` (curated)
+- lieder · Augusta Holmès: Mélodies pour piano et chant No. 9 Journée fleurie · held · check out-of-range
+- lieder · Johanna Kinkel: 3 Duetten, Op.11 No. 3 Der Seejungfern Gesang · imported · `classical-kinkel-seejungfern-gesang-op11-3` (curated)
+- lieder · Josephine Lang: 3 Lieder, Op.8 No. 1 Schmetterling · held · approximated: cue note retained as an ordinary note; approximated: event timing rounded or clipped to notation grid; approximated: unsupported or inco
+- lieder · Josephine Lang: 3 Lieder, Op.8 No. 3 Ewige Nähe · held · approximated: placeholder note without a notehead silenced; its
+- lieder · Liza Lehmann: Bird Songs No. 3 The Yellowhammer · imported · `classical-lehmann-bird-songs-3-yellowhammer` (curated)
+- lieder · Peter Warlock: Songs No. 2 There is a lady sweet and kind · imported · `classical-warlock-there-is-a-lady-sweet-and-kind` (curated)
+- lieder · Robert Franz: 12 Gesänge, Op.1 No. 11 Vöglein, wohin so schnell · imported · `classical-franz-op1-11-voglein-wohin-so-schnell` (curated)
+- lieder · Josephine Lang: 6 Lieder, Op.26 No. 3 Du denkst an mich so selten · imported · `classical-lang-op26-3` (curated)
+- lieder · Johannes Brahms: 8 Lieder und Gesänge, Op.58 No. 5 Schwermut · held · approximated: duration without a supported type quantized; approximated: unsupported note type breve converted from duratio
+- lieder · Peter Cornelius: 6 Lieder, Op.5 No. 1 Botschaft · imported · `classical-cornelius-op5-1-botschaft` (curated)
+- lieder · Johanna Kinkel: 6 Gedichte, Op.8 No. 5 Trennung · held · approximated: cue note retained as an ordinary note
+- lieder · Emilie Mayer: 2 Gesänge No. 2 Das Schlüsselloch im Herzen · held · approximated: placeholder note without a notehead silenced; its
+- lieder · Peter Cornelius: 6 Lieder, Op.5 No. 3 Auf eine Unbekannte · held · approximated: cue note retained as an ordinary note; check hairpin-open; dropped: other-direction
+- lieder · Augusta Holmès: Mélodies pour piano et chant No. 15 Le retour du paladin · held · approximated: cue note retained as an ordinary note
+- lieder · Marie Jaëll: La mer No. 4 Baisers perdus · held · approximated: placeholder note without a notehead silenced; its
+- lieder · Marie Jaëll: Les Orientales No. 5 Malédiction · imported · `classical-jaell-les-orientales-5` (curated)
+- lieder · Marie Jaëll: Les Orientales No. 6 Vœu · held · approximated: conflicting timeSig; first part's value used; approximated: event timing rounded or clipped to notation grid; dropped: event with no dur
+- lieder · Peter Warlock: Songs No. 10 As ever I saw · imported · `classical-warlock-as-ever-i-saw` (curated)
+- lieder · Peter Cornelius: 6 Lieder, Op.5 No. 5 Zum Ossa sprach der Pelion (Unerhört) · imported · `classical-cornelius-op5-5-zum-ossa-sprach-der-pelion` (curated)
+- lieder · Peter Cornelius: Liebeslieder, Op.4 No. 3 Möcht’ im Walde mit dir geh’n · imported · `classical-cornelius-liebeslieder-op4-3` (curated)
+- lieder · Augusta Holmès: Mélodies pour piano et chant No. 17 Tireli! · imported · `classical-holmes-melodies-17-tireli` (curated)
+- lieder · Robert Franz: 12 Gesänge, Op.1 No. 7 Sonntag · imported · `classical-franz-sonntag-op1-7` (curated)
+- lieder · Augusta Holmès: Contes divins No. 6 Les moutons des anges · imported · `classical-holmes-moutons-des-anges-contes-divins-6` (curated)
+- lieder · Augusta Holmès: Paysages d’amour No. 4 Parmi les meules · imported · `classical-holmes-paysages-d-amour-4` (curated)
+- lieder · Marie Jaëll: La mer No. 1 Quatre heures du matin · imported · `classical-jaell-la-mer-1` (curated)
+- lieder · Marie Jaëll: Les Orientales No. 4 Les tronçons du serpent · held · approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounded or clipped to notation grid; approximated: overfu
+- lieder · Josephine Lang: 6 Lieder, Op.10 No. 1 Gedenkst du mein · held · approximated: cue note retained as an ordinary note
+- lieder · Josephine Lang: 6 Lieder, Op.12 No. 6 Die wandernde Wolke · held · approximated: event timing rounded or clipped to notation grid; approximated: overlapping events in one voice moved after the pr; approximated: unsupp
+- lieder · Corona Schröter: 25 Lieder No. 14 Die Liebe · imported · `classical-schroter-25-lieder-14-die-liebe` (curated)
+- lieder · Peter Warlock: Saudades No. 1 Along the Stream · held · approximated: overfull measure lengthened to # ticks to keep its
+- lieder · Peter Warlock: Songs No. 3 The Countryman · imported · `classical-warlock-the-countryman` (curated)
+- lieder · Peter Cornelius: 6 Lieder, Op.5 No. 2 Auf ein schlummerndes Kind · held · check hairpin-open
+- lieder · Marie Jaëll: 4 Mélodies No. 4 Le bonheur s’effeuille et passe · held · check slur-open
+- lieder · Johanna Kinkel: 6 Lieder, Op.19 No. 1 Die Mandoline · held · approximated: placeholder note without a notehead silenced; its ; check hairpin-open
+- lieder · Corona Schröter: 25 Lieder No. 9 Manchen langen Tag · imported · `classical-schroter-25-lieder-9-manchen-langen-tag` (curated)
+- lieder · Johannes Brahms: 6 Songs, Op.7 No. 3 Anklänge · imported · `classical-brahms-anklange-op7-3` (curated)
+- lieder · Peter Cornelius: Liebeslieder, Op.4 No. 1 In Lust und Schmerzen · held · check slur-open
+- lieder · Liza Lehmann: 5 Little Love Songs No. 3 Just a multitude of curls · held · approximated: cue note retained as an ordinary note; approximated: placeholder note without a notehead silenced; its ; dropped: lyric on a rest or gra
+- lieder · Peter Warlock: Songs No. 13 Lullaby · held · approximated: cue note retained as an ordinary note; check hairpin-open; check slur-open
+- lieder · Peter Cornelius: 6 Lieder, Op.5 No. 6 Auftrag · imported · `classical-cornelius-op5-6-auftrag` (curated)
+- lieder · Peter Cornelius: An Bertha, Op.15 No. 1 Sei mein! · imported · `classical-cornelius-an-bertha-op15-1` (curated)
+- lieder · Augusta Holmès: Mélodies pour piano et chant No. 2 Le clairon fleuri · imported · `classical-holmes-melodies-2-le-clairon-fleuri` (curated)
+- lieder · Augusta Holmès: Mélodies pour piano et chant No. 11 Erôtylon · imported · `classical-holmes-erotylon` (curated)
+- lieder · Marie Jaëll: 4 Mélodies No. 3 Les petits oiseaux · held · approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounded or clipped to notation grid; approximated: overfu
+- lieder · Augusta Holmès: Contes divins No. 2 Les lys bleus · held · check hairpin-open; check out-of-range; dropped: other-notation
+- lieder · Augusta Holmès: Paysages d’amour No. 1 Dans les boutons d’or · held · dropped: other-notation
+- lieder · Marie Jaëll: 4 Mélodies No. 1 À toi · imported · `classical-jaell-melodies-1-a-toi` (curated)
+- lieder · Josephine Lang: 3 Lieder, Op.23 No. 1 In Welschland · held · approximated: placeholder note without a notehead silenced; its ; approximated: simultaneous hairpin marks; last used; check grace-dangling; check slu
+- lieder · Peter Warlock: Songs No. 8 Walking the woods · imported · `classical-warlock-walking-the-woods` (curated)
+- lieder · Robert Franz: 6 Gesänge, Op.6 No. 5 Der Schnee ist zergangen · imported · `classical-franz-op6-5` (curated)
+- lieder · Josephine Lang: 6 Lieder, Op.26 No. 4 Frühes Sterben · held · check hairpin-open
+- lieder · Emilie Zumsteeg: 6 Lieder, Op.4 No. 6 Lied in der Ferne · held · check hairpin-open
+- lieder · Peter Cornelius: 6 Lieder, Op.5 No. 4 Ode · imported · `classical-cornelius-op5-4-ode` (curated)
+- lieder · Robert Franz: 6 Gesänge, Op.6 No. 3 Auf dem Meere · imported · `classical-franz-auf-dem-meere-op6-3` (curated)
+- lieder · Augusta Holmès: Mélodies pour piano et chant No. 8 Souvenir · imported · `classical-holmes-souvenir-melodies-pour-piano-et-chant-8` (curated)
+- lieder · Johanna Kinkel: 6 Lieder, Op.15 No. 5 Rette Vater, dein geliebtes Kind! · imported · `classical-kinkel-op15-5` (curated)
+- lieder · Johanna Kinkel: 6 Lieder, Op.7 No. 1 Nachtlied · imported · `classical-kinkel-lieder-op7-1` (curated)
+- lieder · Josephine Lang: Lieder des Leids, Op.29 No. 3 Gib dich dahin in Gottes Sinn · held · approximated: cue note retained as an ordinary note; approximated: placeholder note without a notehead silenced; its ; check slur-open
+- lieder · Robert Franz: 6 Gesänge, Op.6 No. 2 Wie des Mondes Abbild · imported · `classical-franz-op6-2-wie-des-mondes-abbild` (curated)
+- lieder · Corona Schröter: 25 Lieder No. 21 Der Winter · imported · `classical-schroter-der-winter-lieder-21` (curated)
+- lieder · George Butterworth: 6 Songs from A Shropshire Lad No. 3 Look not in my eyes · imported · `classical-butterworth-shropshire-lad-3-look-not-in-my-eyes` (curated)
+- lieder · Peter Cornelius: An Bertha, Op.15 No. 3 In der Ferne · imported · `classical-cornelius-an-bertha-3-in-der-ferne` (curated)
+- lieder · Johanna Kinkel: 6 Lieder, Op.10 No. 6 Der Müllerinn Nachbar · imported · `classical-kinkel-op10-6-der-mullerinn-nachbar` (curated)
+- lieder · Josephine Lang: 6 Lieder, Op.26 No. 2 Bei Nacht und Nebel · held · check hairpin-open
+- lieder · Charles Villiers Stanford: 3 Songs of Robert Bridges, Op.43 No. 3 Say, o say! saith the music · imported · `classical-stanford-bridges-op43-3` (curated)
+- lieder · Augusta Holmès: Mélodies pour piano et chant No. 10 Kypris berceuse · imported · `classical-holmes-melodies-10-kypris` (curated)
+- lieder · Corona Schröter: 25 Lieder No. 16 Amor und Bachus · imported · `classical-schroter-lieder-16` (curated)
+- lieder · Charles Villiers Stanford: 3 Songs of Robert Bridges, Op.43 No. 1 Since thou, o fondest and truest · imported · `classical-stanford-op43-1-since-thou-o-fondest` (curated)
+- lieder · Johanna Kinkel: 6 Lieder, Op.10 No. 1 Nachgefühl · held · check hairpin-open; dropped: second lyric of a verse
+- lieder · Johanna Kinkel: 6 Lieder, Op.19 No. 5 Abschied · imported · `classical-kinkel-op19-5` (curated)
+- lieder · Johanna Kinkel: 6 Gedichte, Op.8 No. 2 Rheinsage · held · approximated: cue note retained as an ordinary note; approximated: placeholder note without a notehead silenced; its
+- lieder · Johanna Kinkel: 6 Lieder, Op.6 No. 4 An Luna · held · approximated: placeholder note without a notehead silenced; its
+- lieder · Emilie Zumsteeg: 6 Lieder, Op.4 No. 1 Die Kapelle · imported · `classical-zumsteeg-op4-1-die-kapelle` (curated)
+- lieder · Emilie Zumsteeg: 6 Lieder, Op.4 No. 3 Religion · held · approximated: conflicting key; first part's value used
+- lieder · Johanna Kinkel: 6 Gedichte, Op.8 No. 3 Gondellied · held · check hairpin-open
+- lieder · Johanna Kinkel: 6 Lieder, Op.19 No. 2 Durch Carthago’s Trümmerhallen · imported · `classical-kinkel-durch-carthagos-trummerhallen-op19-2` (curated)
+- lieder · Johanna Kinkel: 6 Lieder, Op.6 No. 1 Sehnsucht nach Griechenland · held · check grace-dangling; dropped: lyric on a rest or grace note
+- lieder · Emilie Zumsteeg: 5 Lieder No. 3 In das Stambuch einer Freundin · rejected · voice and guitar, not piano
+- lieder · Harriett Abrams: Crazy Jane · imported · `classical-abrams-crazy-jane` (curated)
+- lieder · Harriett Abrams: The Orphan’s Prayer · held · approximated: placeholder note without a notehead silenced; its
+- lieder · Thomas Arne: A Favorite Glee (To Soften Care) · imported · `classical-arne-favorite-glee` (curated)
+- lieder · Thomas Arne: Blow, Blow, Thou Winter Wind · held · approximated: cue note retained as an ordinary note
+- lieder · Thomas Arne: By Dimpled Brook · imported · `classical-arne-by-dimpled-brook` (curated)
+- lieder · Thomas Arne: Celia’s Complaint · held · check grace-dangling
+- lieder · Thomas Arne: Hush to Peace · rejected · three voices only, no piano; not voice and piano
+- lieder · Thomas Arne: Love Relaps’d · rejected · parts include a flute besides voice and piano (brief rule: voice(s) and piano/keyboard only)
+- lieder · Thomas Arne: The Miller of Mansfield · rejected · parts include a flute besides voice and harpsichord, outside the lieder rule of voice(s) and keyboard
+- lieder · Thomas Arne: The Weeders · rejected · voice staff only, no piano or keyboard part
+- lieder · Thomas Arne: Thou Soft Flowing Avon · imported · `classical-arne-thou-soft-flowing-avon` (curated)
+- lieder · Charlotte Alington Barnard: Farewell to Erin · held · approximated: cue note retained as an ordinary note; dropped: other-notation
+- lieder · Charlotte Alington Barnard: Five o’clock in the morning · held · approximated: cue note retained as an ordinary note
+- lieder · Charlotte Alington Barnard: Milly’s Faith · held · approximated: cue note retained as an ordinary note
+- lieder · Charlotte Alington Barnard: Strangers Yet · imported · `classical-barnard-strangers-yet` (curated)
+- lieder · Charlotte Alington Barnard: The Brook · rejected · id or name already taken: classical-barnard-the-brook / The Brook (Tennyson)
+- lieder · Joseph Barnby: The Beggar Maid · imported · `classical-barnby-the-beggar-maid` (curated)
+- lieder · Ludwig van Beethoven: 8 Lieder, Op.52 No. 1 Urians Reise um die Welt · imported · `classical-beethoven-op52-1-urians-reise` (curated)
+- lieder · Ludwig van Beethoven: 8 Lieder, Op.52 No. 2 Feuerfarb · imported · `classical-beethoven-op52-2` (curated)
+- lieder · Ludwig van Beethoven: 8 Lieder, Op.52 No. 3 Das Liedchen von der Ruhe · imported · `classical-beethoven-op52-3-liedchen-von-der-ruhe` (curated)
+- lieder · Ludwig van Beethoven: 8 Lieder, Op.52 No. 4 Mailied · imported · `classical-beethoven-mailied-op52-4` (curated)
+- lieder · Ludwig van Beethoven: 8 Lieder, Op.52 No. 5 Mollys Abschied · imported · `classical-beethoven-mollys-abschied-op52-5` (curated)
+- lieder · Ludwig van Beethoven: 8 Lieder, Op.52 No. 6 Lied · imported · `classical-beethoven-op52-6-lied` (curated)
+- lieder · Ludwig van Beethoven: 8 Lieder, Op.52 No. 7 Marmotte · imported · `classical-beethoven-lieder-op52-7` (curated)
+- lieder · Ludwig van Beethoven: 8 Lieder, Op.52 No. 8 Das Blümchen Wunderhold · imported · `classical-beethoven-op52-8-blumchen-wunderhold` (curated)
+- lieder · Hector Berlioz: Les nuits d’été, Op.7 No. 1 Villanelle · rejected · voice staff is a Clarinet in C on a clarinet sound, not a voice part
+- lieder · Hector Berlioz: Les nuits d’été, Op.7 No. 2 Le spectre de la rose · held · approximated: placeholder note without a notehead silenced; its ; check out-of-range; dropped: lyric on a rest or grace note; dropped: two-note tremol
+- lieder · Hector Berlioz: Les nuits d’été, Op.7 No. 4 Absence · held · approximated: cue note retained as an ordinary note; check hairpin-open; check slur-open
+- lieder · Jane Bianchi: Helen · imported · `classical-bianchi-helen` (curated)
+- lieder · Henry Bishop: Sappho at her Loom · held · approximated: event timing rounded or clipped to notation grid; approximated: unsupported or incomplete tuplet flattened to nota; check grace-dangling
+- lieder · Georges Bizet: 20 Mélodies, Op.21 No. 1 Chanson d’avril · imported · `classical-bizet-chanson-d-avril-op21-1` (curated)
+- lieder · Georges Bizet: 20 Mélodies, Op.21 No. 2 Le matin · held · check grace-dangling
+- lieder · Georges Bizet: 20 Mélodies, Op.21 No. 3 Vieille chanson · held · approximated: cue note retained as an ordinary note; check grace-dangling; check hairpin-open
+- lieder · Georges Bizet: 20 Mélodies, Op.21 No. 4 Adieux de l’hôtesse arabe · held · approximated: cue note retained as an ordinary note; check grace-dangling
+- lieder · Georges Bizet: 20 Mélodies, Op.21 No. 5 Rêve de la bien-aimée · imported · `classical-bizet-op21-5-reve-de-la-bien-aimee` (curated)
+- lieder · Georges Bizet: 20 Mélodies, Op.21 No. 6 J’aime l’amour · held · check grace-dangling
+- lieder · Georges Bizet: 20 Mélodies, Op.21 No. 7 Vous ne priez pas · imported · `classical-bizet-op21-7` (curated)
+- lieder · Georges Bizet: 20 Mélodies, Op.21 No. 8 Ma vie a son secret · imported · `classical-bizet-op21-8-ma-vie-a-son-secret` (curated)
+- lieder · Georges Bizet: 20 Mélodies, Op.21 No. 9 Pastorale · imported · `classical-bizet-op21-9` (curated)
+- lieder · Georges Bizet: 20 Mélodies, Op.21 No. 10 Sérénade · imported · `classical-bizet-op21-10-serenade` (curated)
+- lieder · Georges Bizet: 20 Mélodies, Op.21 No. 11 Berceuse · held · check unknown-chord
+- lieder · Georges Bizet: 20 Mélodies, Op.21 No. 12 La chanson du fou · imported · `classical-bizet-op21-12-chanson-du-fou` (curated)
+- lieder · Georges Bizet: 20 Mélodies, Op.21 No. 14 Douce mer · imported · `classical-bizet-op21-14` (curated)
+- lieder · Georges Bizet: 20 Mélodies, Op.21 No. 15 Après l’hiver · imported · `classical-bizet-op21-15-apres-lhiver` (curated)
+- lieder · Georges Bizet: 20 Mélodies, Op.21 No. 16 La coccinelle · held · approximated: event timing rounded or clipped to notation grid; approximated: overlapping events in one voice moved after the pr; approximated: unsupp
+- lieder · Georges Bizet: 20 Mélodies, Op.21 No. 17 Chant d’amour! · held · approximated: conflicting timeSig; first part's value used; approximated: duration # ticks disagrees with written value #; w; approximated: event timi
+- lieder · Georges Bizet: 20 Mélodies, Op.21 No. 18 Je n’en dirai rien! · imported · `classical-bizet-je-n-en-dirai-rien-op21-18` (curated)
+- lieder · Georges Bizet: 20 Mélodies, Op.21 No. 19 L’esprit saint · held · check grace-dangling
+- lieder · Georges Bizet: 20 Mélodies, Op.21 No. 20 Tarentelle · held · approximated: cue note retained as an ordinary note; approximated: trill wavy line past its note's end drawn over the; check grace-dangling
+- lieder · Georges Bizet: Feuilles d’album No. 6 Le grillon · held · approximated: conflicting key; first part's value used; approximated: cue note retained as an ordinary note; approximated: trill wavy line past its no
+- lieder · Lili Boulanger: Clairières dans le ciel No. 11 Par ce que j’ai souffert · held · approximated: cue note retained as an ordinary note
+- lieder · Lili Boulanger: Clairières dans le ciel No. 13 Demain fera un an · held · approximated: colliding ottava; last mark used; check grace-dangling; check slur-open; dropped: accidental words without an ornament; dropped: other-n
+- lieder · Johannes Brahms: 4 Serious Songs, Op.121 No. 2 Ich wandte mich und sahe · held · check hairpin-open; check out-of-range
+- lieder · Johannes Brahms: 4 Serious Songs, Op.121 No. 3 O Tod, wie bitter bist du! · imported · `classical-brahms-ernste-gesaenge-op121-3` (curated)
+- lieder · Johannes Brahms: 4 Serious Songs, Op.121 No. 4 Wenn ich mit Menschen- und mit Engelzungen redete · held · approximated: placeholder note without a notehead silenced; its ; check out-of-range
+- lieder · Johannes Brahms: 5 Lieder, Op.47 No. 3 Sonntag · imported · `classical-brahms-op47-3-sonntag` (curated)
+- lieder · Johannes Brahms: 5 Lieder, Op.47 No. 5 Die Liebende schreibt · held · check hairpin-open
+- lieder · Johannes Brahms: 7 Lieder, Op.48 No. 5 Trost in Tränen · imported · `classical-brahms-lieder-op48-5` (curated)
+- lieder · Johannes Brahms: 8 Lieder and Romances, Op.14 No. 7 Ständchen · imported · `classical-brahms-op14-7-standchen` (curated)
+- lieder · Johannes Brahms: 8 Lieder und Gesänge, Op.57 No. 7 Die Schnur, die Perl an Perle · rejected · voice staff on a clarinet sound, not a voice
+- lieder · Johannes Brahms: Marienlieder, Op.22 No. 4 Der Jäger · imported · `classical-brahms-op22-4-der-jager` (curated)
+- lieder · Johannes Brahms: Marienlieder, Op.22 No. 5 Ruf zur Maria · rejected · four-voice a cappella choral piece (SATB), not voice and piano
+- lieder · Augusta Browne: Forever Thine · held · approximated: cue note retained as an ordinary note; approximated: overfull measure lengthened to # ticks to keep its
+- lieder · Augusta Browne: The Reply of the Messenger Bird · held · check hairpin-open; dropped: expression words beyond # at one note
+- lieder · Augusta Browne: The Song of the Skylark · held · check grace-dangling
+- lieder · George Butterworth: 6 Songs from A Shropshire Lad No. 1 Loveliest of trees, the Cherry now · held · check slur-open
+- lieder · George Butterworth: Love blows as the wind blows · held · approximated: cue note retained as an ordinary note
+- lieder · Alfred Cellier: Oh! Woman, Sweet Woman · held · check hairpin-open
+- lieder · Frédéric Chopin: Op.74 No. 1 Życzenie · rejected · the voice staff is labelled Oboe and plays on a clarinet sound, not a voice
+- lieder · Frédéric Chopin: Op.74 No. 2 Wiosna · held · approximated: placeholder note without a notehead silenced; its
+- lieder · Samuel Coleridge-Taylor: 6 Sorrow Songs, Op.57 No. 5 Unmindful of the Roses · held · check slur-open
+- lieder · Samuel Coleridge-Taylor: Oh, the Summer · held · dropped: other-direction
+- lieder · Peter Cornelius: Weihnachtslieder, Op.8 No. 1 Christbaum · imported · `classical-cornelius-weihnachtslieder-op8-1` (curated)
+- lieder · Peter Cornelius: Weihnachtslieder, Op.8 No. 4 Simeon · imported · `classical-cornelius-weihnachtslieder-4-simeon` (curated)
+- lieder · Peter Cornelius: Weihnachtslieder, Op.8 No. 5 Christus der Kinderfreund · imported · `classical-cornelius-weihnachtslieder-5` (curated)
+- lieder · Peter Cornelius: Weihnachtslieder, Op.8 No. 6 Christkind · held · approximated: placeholder note without a notehead silenced; its
+- lieder · Claude Debussy: 2 Romances No. 1 L’âme évaporée · held · approximated: cue note retained as an ordinary note
+- lieder · Claude Debussy: 2 Romances No. 2 Les cloches · imported · `classical-debussy-romances-2-les-cloches` (curated)
+- lieder · Claude Debussy: 3 Chansons de France No. 1 Rondel Le temps a laissé son manteau · imported · `classical-debussy-chansons-de-france-1-rondel` (curated)
+- lieder · Claude Debussy: 3 Chansons de France No. 2 La Grotte Auprès de cette grotte sombre · imported · `classical-debussy-chansons-de-france-2` (curated)
+- lieder · Claude Debussy: 3 Chansons de France No. 3 Rondel Pour ce que Plaisance est morte · imported · `classical-debussy-chansons-de-france-3-plaisance` (curated)
+- lieder · Claude Debussy: Ariettes oubliées No. 1 C’est l’extase langoureuse · imported · `classical-debussy-ariettes-oubliees-1-extase-langoureuse` (curated)
+- lieder · Claude Debussy: Ariettes oubliées No. 3 L’ombre des arbres · imported · `classical-debussy-ariettes-oubliees-3` (curated)
+- lieder · Claude Debussy: Ariettes oubliées No. 4 Paysages belges. Chevaux de bois · imported · `classical-debussy-ariettes-oubliees-4` (curated)
+- lieder · Claude Debussy: Ariettes oubliées No. 5 Aquarelles I. Green · held · approximated: colliding ottava; last mark used
+- lieder · Claude Debussy: Ariettes oubliées No. 6 Aquarelles II. Spleen · held · check grace-dangling
+- lieder · Ellen Dickson: Destiny · imported · `classical-dickson-destiny` (curated)
+- lieder · Ellen Dickson: Drifting · held · check hairpin-open
+- lieder · Ellen Dickson: The Brook · imported · `classical-dickson-the-brook` (curated)
+- lieder · Ellen Dickson: The Land of Long Ago · imported · `classical-dickson-land-of-long-ago` (curated)
+- lieder · Stefano Donaudy: 36 Arie di Stile Antico No. 10 Spirate pur, spirate · held · dropped: slide
+- lieder · Pauline Duchambge: Guitare · held · check slur-open
+- lieder · Pauline Duchambge: Le matelot · imported · `classical-duchambge-le-matelot` (curated)
+- lieder · Pauline Duchambge: Prière des laboureurs · imported · `classical-duchambge-priere-des-laboureurs` (curated)
+- lieder · Pauline Duchambge: Ronde des pauvres · imported · `classical-duchambge-ronde-des-pauvres` (curated)
+- lieder · Gabriel Fauré: 3 Songs, Op.7 No. 2 Hymne · held · check slur-open
+- lieder · Gabriel Fauré: 3 Songs, Op.7 No. 3 Barcarolle · imported · `classical-faure-barcarolle-op7-3` (curated)
+- lieder · Gabriel Fauré: 4 Songs, Op.51 No. 4 La rose · held · approximated: placeholder note without a notehead silenced; its ; check slur-open
+- lieder · Gabriel Fauré: Op.27 No. 1 Chanson d’amour · imported · `classical-faure-chanson-d-amour-op27-1` (curated)
+- lieder · Gabriel Fauré: Op.4 No. 2 Lydia · rejected · voice staff named 'Flute' maps to a flute preset instead of voice; remap and re-run
+- lieder · Gabriel Fauré: Op.83 No. 1 Prison · rejected · the voice part is written on a viola; the parts are not voice and piano
+- lieder · Gabriel Fauré: Poème d’un jour, Op.21 No. 1 Rencontre · held · approximated: placeholder note without a notehead silenced; its
+- lieder · Gabriel Fauré: Poème d’un jour, Op.21 No. 2 Toujours · held · approximated: event timing rounded or clipped to notation grid; approximated: unsupported or incomplete tuplet flattened to nota; check hairpin-open;
+- lieder · Gabriel Fauré: Poème d’un jour, Op.21 No. 3 Adieu · imported · `classical-faure-poeme-d-un-jour-3-adieu` (curated)
+- lieder · Gabriel Fauré: Vocalise-étude · held · check hairpin-open; check out-of-range
+- lieder · Gabrielle Ferrari: Le Sommeil · held · check hairpin-open; dropped: other-direction
+- lieder · Gabrielle Ferrari: Lontan dagli occhi, lontan dal cuore, Op.17 · held · dropped: other-notation
+- lieder · Ange Flégier: Le cor · held · approximated: cue note retained as an ordinary note
+- lieder · Robert Franz: 6 Gesänge, Op.10 No. 1 Für Musik · imported · `classical-franz-op10-1` (curated)
+- lieder · Robert Franz: 6 Gesänge, Op.10 No. 2 Stille Sicherheit · held · dropped: soft-accent
+- lieder · Robert Franz: 6 Gesänge, Op.10 No. 3 Mutter, o sing’ mich zur Ruh’! · imported · `classical-franz-op10-3-mutter-o-sing-mich-zur-ruh` (curated)
+- lieder · Robert Franz: 6 Gesänge, Op.10 No. 4 Der vielschönen Fraue · imported · `classical-franz-der-vielschonen-fraue-op10-4` (curated)
+- lieder · Robert Franz: 6 Gesänge, Op.10 No. 5 Und die Rosen, die prangen · imported · `classical-franz-und-die-rosen-op10-5` (curated)
+- lieder · Robert Franz: 6 Gesänge, Op.10 No. 6 Umsonst · imported · `classical-franz-op10-6-umsonst` (curated)
+- lieder · Robert Franz: 6 Gesänge, Op.16 No. 2 Im Sommer · imported · `classical-franz-gesange-op16-2` (curated)
+- lieder · Robert Franz: 6 Gesänge, Op.16 No. 3 Der Fichtenbaum · held · approximated: placeholder note without a notehead silenced; its
+- lieder · Robert Franz: 6 Gesänge, Op.16 No. 4 Abends · imported · `classical-franz-op16-4-abends` (curated)
+- lieder · Robert Franz: 6 Gesänge, Op.16 No. 5 Weisst du noch · held · approximated: placeholder note without a notehead silenced; its ; check hairpin-open; dropped: soft-accent
+- lieder · Robert Franz: 6 Gesänge, Op.16 No. 6 Um Mitternacht · imported · `classical-franz-um-mitternacht-op16-6` (curated)
+- lieder · Robert Franz: 6 Gesänge, Op.26 No. 1 Wenn ich’s nur wüsste! · imported · `classical-franz-op26-1-wenn-ich-nur-wusste` (curated)
+- lieder · Robert Franz: 6 Gesänge, Op.26 No. 3 Vergiss mein nicht! · imported · `classical-franz-vergiss-mein-nicht-op26-3` (curated)
+- lieder · Robert Franz: 6 Gesänge, Op.26 No. 4 Des Müden Abendlied · imported · `classical-franz-op26-4-des-muden-abendlied` (curated)
+- lieder · Robert Franz: 6 Gesänge, Op.26 No. 5 Vom Auge zum Herzen · held · check slur-open
+- lieder · Robert Franz: 6 Gesänge, Op.26 No. 6 An den Wind · held · check hairpin-open
+- lieder · Robert Franz: 6 Lieder, Op.25 No. 1 Die Lotosblume · imported · `classical-franz-op25-1` (curated)
+- lieder · Robert Franz: 6 Lieder, Op.25 No. 2 O lüge nicht · imported · `classical-franz-op25-2-o-luge-nicht` (curated)
+- lieder · Robert Franz: 6 Lieder, Op.25 No. 3 Ich hab’ im Traum geweinet · held · approximated: cue note retained as an ordinary note
+- lieder · Robert Franz: 6 Lieder, Op.25 No. 4 Kommt fein’s Liebchen heut’ · imported · `classical-franz-op25-4` (curated)
+- lieder · Robert Franz: 6 Lieder, Op.25 No. 5 Im wunderschönen Monat Mai · imported · `classical-franz-op25-5-im-wunderschoenen-monat-mai` (curated)
+- lieder · Robert Franz: 6 Lieder, Op.25 No. 6 Auf dem Meere · held · dropped: soft-accent
+- lieder · Virginia Gabriel: Alone · held · dropped: soft-accent
+- lieder · Virginia Gabriel: Only · held · approximated: cue note retained as an ordinary note; check hairpin-open; dropped: lyric on a rest or grace note
+- lieder · Virginia Gabriel: Sacred Vows · held · dropped: soft-accent
+- lieder · Virginia Gabriel: The Skipper and his Boy · imported · `classical-gabriel-skipper-and-his-boy` (curated)
+- lieder · Sophie Gail: Le serment · imported · `classical-gail-le-serment` (curated)
+- lieder · Sophie Gail: Les langueurs · imported · `classical-gail-les-langueurs` (curated)
+- lieder · Elisabetta de Gambarini: Behold, Behold and Listen · imported · `classical-gambarini-behold-behold-and-listen` (curated)
+- lieder · Charles Gounod: Le soir, CG 441 · imported · `classical-gounod-le-soir-cg441` (curated)
+- lieder · Clémence de Grandval: 6 Nouvelles mélodies No. 1 Les clochettes · held · approximated: conflicting ending; first part's value used; approximated: duration # ticks disagrees with written value #; w; approximated: overfull me
+- lieder · Clémence de Grandval: 6 Nouvelles mélodies No. 2 Si tu m’aimais! · imported · `classical-grandval-nouvelles-melodies-2` (curated)
+- lieder · Clémence de Grandval: 6 Nouvelles mélodies No. 3 Chanson · imported · `classical-grandval-nouvelles-melodies-3` (curated)
+- lieder · Clémence de Grandval: 6 Nouvelles mélodies No. 4 Mignonne · held · check hairpin-open
+- lieder · Clémence de Grandval: 6 Nouvelles mélodies No. 5 Rappelle-toi! · held · approximated: placeholder note without a notehead silenced; its ; dropped: other-direction
+- lieder · Clémence de Grandval: 6 Nouvelles mélodies No. 6 Chrysa · held · check grace-dangling; check hairpin-open
+- lieder · Clémence de Grandval: Chanson de Barberine · imported · `classical-grandval-chanson-de-barberine` (curated)
+- lieder · Clémence de Grandval: La délaissée · imported · `classical-grandval-la-delaissee` (curated)
+- lieder · Clémence de Grandval: Les lucioles · held · check grace-dangling
+- lieder · Clémence de Grandval: L’absence · held · check grace-dangling
+- lieder · Clémence de Grandval: Villanelle · held · approximated: trill wavy line past its note's end drawn over the; check grace-dangling; check slur-open
+- lieder · Jane Mary Guest: Marion, or Will ye gang to the burn side · held · check hairpin-open
+- lieder · Jane Mary Guest: The Bonnie Wee Wife · imported · `classical-guest-the-bonnie-wee-wife` (curated)
+- lieder · Joseph Haydn: 10 Canzonets No. 1 Despair, Hob.XXVIa28 · held · approximated: placeholder note without a notehead silenced; its
+- lieder · Joseph Haydn: 10 Canzonets No. 2 Fidelity, Hob.XXVIa30 · held · approximated: placeholder note without a notehead silenced; its
+- lieder · Joseph Haydn: 10 Canzonets No. 3 The Spirit’s Song, Hob.XXVIa41 · imported · `classical-haydn-canzonet-3-the-spirits-song` (curated)
+- lieder · Joseph Haydn: 10 Canzonets No. 4 Sailor’s Song, Hob.XXVIa31 · imported · `classical-haydn-sailors-song-hob-xxvia-31` (curated)
+- lieder · Joseph Haydn: 10 Canzonets No. 5 Sympathy, Hob.XXVIa33 · imported · `classical-haydn-sympathy-xxvia33` (curated)
+- lieder · Joseph Haydn: 10 Canzonets No. 6 A Pastoral Song, Hob.XXVIa27 · held · approximated: placeholder note without a notehead silenced; its
+- lieder · Joseph Haydn: 10 Canzonets No. 7 The Mermaid’s Song, Hob.XXVIa25 · imported · `classical-haydn-mermaids-song-hob-xxvia-25` (curated)
+- lieder · Joseph Haydn: 10 Canzonets No. 8 O tuneful Voice, Hob.XXVIa42 · imported · `classical-haydn-canzonet-o-tuneful-voice-hobxxvia42` (curated)
+- lieder · Joseph Haydn: 10 Canzonets No. 9 She never told her love, Hob.XXVIa34 · held · dropped: other-direction
+- lieder · Joseph Haydn: 10 Canzonets No. 10 Recollection, Hob.XXVIa26 · held · approximated: cue note retained as an ordinary note; check grace-dangling
+- lieder · Fanny Mendelssohn: 3 Lieder No. 1 Sehnsucht · imported · `classical-fanny-mendelssohn-3-lieder-1-sehnsucht` (curated)
+- lieder · Fanny Mendelssohn: 3 Lieder No. 2 Verlust · held · dropped: soft-accent
+- lieder · Fanny Mendelssohn: 3 Lieder No. 3 Die Nonne · imported · `classical-fanny-mendelssohn-3-lieder-3-nonne` (curated)
+- lieder · Fanny Mendelssohn: 3 Songs No. 1 Das Heimweh · imported · `classical-fanny-mendelssohn-3-songs-1` (curated)
+- lieder · Fanny Mendelssohn: 3 Songs No. 2 Italien · imported · `classical-fanny-mendelssohn-italien` (curated)
+- lieder · Fanny Mendelssohn: 3 Songs No. 3 Suleika und Hatem · imported · `classical-fanny-mendelssohn-suleika-und-hatem-3` (curated)
+- lieder · Fanny Mendelssohn: 6 Lieder, Op.7 No. 1 Nachtwanderer · held · check hairpin-open
+- lieder · Fanny Mendelssohn: 6 Lieder, Op.7 No. 4 Du bist die Ruh · imported · `classical-fanny-mendelssohn-du-bist-die-ruh-op7-4` (curated)
+- lieder · Fanny Mendelssohn: 6 Lieder, Op.7 No. 5 Bitte · imported · `classical-fanny-mendelssohn-op7-5` (curated)
+- lieder · Fanny Mendelssohn: 6 Lieder, Op.7 No. 6 Dein ist mein Herz · imported · `classical-hensel-lieder-op7-6` (curated)
+- lieder · Faustina Hasse Hodges: Dreams · held · approximated: overfull measure lengthened to # ticks to keep its
+- lieder · Augusta Holmès: 20 Mélodies No. 11 La guerrière, ballade héroïque · held · dropped: other-notation
+- lieder · Augusta Holmès: 20 Mélodies No. 14 Les lavandières, chanson populaire · imported · `classical-holmes-20-melodies-14-les-lavandieres` (curated)
+- lieder · Augusta Holmès: 20 Mélodies No. 18 Toujours elle! · imported · `classical-holmes-20-melodies-18` (curated)
+- lieder · Augusta Holmès: Contes divins No. 5 La légende de Saint Amour · held · approximated: cue note retained as an ordinary note
+- lieder · Augusta Holmès: Les Heures No. 1 L’Heure Rose · held · check slur-open
+- lieder · Augusta Holmès: Les Heures No. 2 L’Heure d’Or · held · check slur-open
+- lieder · Augusta Holmès: Les Heures No. 3 L’Heure de Pourpre · held · dropped: other-notation
+- lieder · Augusta Holmès: Les Sept Ivresses No. 1 L’Amour · held · approximated: event timing rounded or clipped to notation grid; approximated: unsupported or incomplete tuplet flattened to nota
+- lieder · Augusta Holmès: Les Sept Ivresses No. 2 Le Vin · held · check grace-dangling; check slur-open
+- lieder · Augusta Holmès: Les Sept Ivresses No. 3 La Gloire · imported · `classical-holmes-sept-ivresses-3-la-gloire` (curated)
+- lieder · Augusta Holmès: Les Sept Ivresses No. 4 La Haine · held · approximated: cue note retained as an ordinary note
+- lieder · Augusta Holmès: Les Sept Ivresses No. 5 Le Rêve · imported · `classical-holmes-sept-ivresses-5-le-reve` (curated)
+- lieder · Augusta Holmès: Les Sept Ivresses No. 6 Le Désir · imported · `classical-holmes-sept-ivresses-6-le-desir` (curated)
+- lieder · Augusta Holmès: Les Sérénades No. 2 Sérénade d’été · held · check hairpin-open; check param-range
+- lieder · Augusta Holmès: Les Sérénades No. 3 Sérénade d’automne · imported · `classical-holmes-serenades-3` (curated)
+- lieder · Augusta Holmès: Les Sérénades No. 4 Sérénade d’hiver · imported · `classical-holmes-serenades-4-serenade-d-hiver` (curated)
+- lieder · Augusta Holmès: Les Sérénades No. 5 Sérénade de toujours · imported · `classical-holmes-serenade-de-toujours` (curated)
+- lieder · Augusta Holmès: Mélodies pour piano et chant No. 3 Les griffes d’or · held · check grace-dangling
+- lieder · Augusta Holmès: Mélodies pour piano et chant No. 4 Chanson des gars d’Irlande · held · check out-of-range
+- lieder · Augusta Holmès: Mélodies pour piano et chant No. 5 Hymne à Éros · imported · `classical-holmes-hymne-a-eros-5` (curated)
+- lieder · Augusta Holmès: Mélodies pour piano et chant No. 7 Chanson catalane · held · check slur-open; dropped: lyric extend stop
+- lieder · Augusta Holmès: Mélodies pour piano et chant No. 12 Thrînôdia · imported · `classical-holmes-melodies-12-thrinodia` (curated)
+- lieder · Augusta Holmès: Mélodies pour piano et chant No. 13 Le brick l’Espérance · held · dropped: other-direction
+- lieder · Augusta Holmès: Mélodies pour piano et chant No. 14 Chanson du chamelier · imported · `classical-holmes-melodies-piano-chant-14` (curated)
+- lieder · Augusta Holmès: Mélodies pour piano et chant No. 16 L’opprimée · imported · `classical-holmes-melodies-16-lopprimee` (curated)
+- lieder · Augusta Holmès: Mélodies pour piano et chant No. 18 Marche gauloise · held · check out-of-range
+- lieder · Augusta Holmès: Mélodies pour piano et chant No. 19 Un rêve, à 2 voix · held · approximated: conflicting timeSig; first part's value used; approximated: duration # ticks disagrees with written value #; w
+- lieder · Augusta Holmès: Mélodies pour piano et chant No. 20 Dans les bois, à 2 ou 4 voix · held · dropped: other-direction
+- lieder · Augusta Holmès: Paysages d’amour No. 2 Sous les orangers · held · check grace-dangling; check slur-open
+- lieder · Augusta Holmès: Ton nom · imported · `classical-holmes-ton-nom` (curated)
+- lieder · Amy Elsie Horrocks: Cottage Cradle Song · imported · `classical-horrocks-cottage-cradle-song` (curated)
+- lieder · Amy Elsie Horrocks: The Bird and the Rose · held · approximated: cue note retained as an ordinary note; check grace-dangling
+- lieder · Amy Elsie Horrocks: The Blackbird · imported · `classical-horrocks-the-blackbird` (curated)
+- lieder · Amy Elsie Horrocks: The Cuckoo · imported · `classical-horrocks-the-cuckoo` (curated)
+- lieder · Marie Jaëll: La mer No. 2 Causeries de vagues · held · approximated: conflicting timeSig; first part's value used; approximated: duration # ticks disagrees with written value #; w; approximated: event timi
+- lieder · Marie Jaëll: La mer No. 3 Les papillons · held · check slur-open
+- lieder · Marie Jaëll: La mer No. 5 En ramant · imported · `classical-jaell-la-mer-5-en-ramant` (curated)
+- lieder · Marie Jaëll: La mer No. 6 Larmes · imported · `classical-jaell-la-mer-6-larmes` (curated)
+- lieder · Marie Jaëll: Les Orientales No. 1 Rêverie · held · approximated: event timing rounded or clipped to notation grid; approximated: overlapping events in one voice moved after the pr; approximated: unsupp
+- lieder · Marie Jaëll: Les Orientales No. 7 Le voile · held · check grace-dangling; check out-of-range; dropped: sound instrument-change
+- lieder · Johanna Kinkel: 3 Duetten, Op.11 No. 1 Das Lied der Nachtigall · held · approximated: overfull measure lengthened to # ticks to keep its
+- lieder · Johanna Kinkel: 6 Gedichte, Op.8 No. 4 Abendfeier · held · approximated: cue note retained as an ordinary note; dropped: lyric without text
+- lieder · Johanna Kinkel: 6 Lieder, Op.10 No. 2 Der Kuss · imported · `classical-kinkel-op10-2-der-kuss` (curated)
+- lieder · Johanna Kinkel: 6 Lieder, Op.10 No. 3 So wahr die Sonne scheinet · held · check grace-dangling
+- lieder · Johanna Kinkel: 6 Lieder, Op.10 No. 4 Wiegenlied · imported · `classical-kinkel-wiegenlied-op10-4` (curated)
+- lieder · Johanna Kinkel: 6 Lieder, Op.10 No. 5 Traumdeutung · imported · `classical-kinkel-op10-5-traumdeutung` (curated)
+- lieder · Johanna Kinkel: 6 Lieder, Op.15 No. 2 Du nah’st! · held · approximated: cue note retained as an ordinary note; approximated: placeholder note without a notehead silenced; its
+- lieder · Johanna Kinkel: 6 Lieder, Op.16 No. 1 Die Gefangenen · imported · `classical-kinkel-op16-1` (curated)
+- lieder · Johanna Kinkel: 6 Lieder, Op.16 No. 2 Nächtliche Fahrt · imported · `classical-kinkel-op16-2-nachtliche-fahrt` (curated)
+- lieder · Johanna Kinkel: 6 Lieder, Op.16 No. 3 Abschied von Italien · imported · `classical-kinkel-op16-3` (curated)
+- lieder · Johanna Kinkel: 6 Lieder, Op.16 No. 4 Gegenwart · imported · `classical-kinkel-gegenwart-op16-4` (curated)
+- lieder · Johanna Kinkel: 6 Lieder, Op.16 No. 5 Rheinfahrt · imported · `classical-kinkel-op16-5-rheinfahrt` (curated)
+- lieder · Johanna Kinkel: 6 Lieder, Op.16 No. 6 Klage · imported · `classical-kinkel-op16-6` (curated)
+- lieder · Johanna Kinkel: 6 Lieder, Op.7 No. 4 Die Lorelei · held · approximated: cue note retained as an ordinary note; approximated: placeholder note without a notehead silenced; its
+- lieder · Johanna Kinkel: 6 Lieder, Op.7 No. 5 An den Mond · imported · `classical-kinkel-op7-5-an-den-mond` (curated)
+- lieder · Johanna Kinkel: 6 Lieder, Op.7 No. 6 Die Zigeuner · imported · `classical-kinkel-die-zigeuner-op7-6` (curated)
+- lieder · Josephine Lang: 2 Lieder, Op.28 No. 2 Herz, mein Herz, so schweig auch du! · held · approximated: placeholder note without a notehead silenced; its
+- lieder · Josephine Lang: 3 Lieder, Op.23 No. 2 Wenn du wärst mein eigen · imported · `classical-lang-wenn-du-waerst-mein-eigen-op23-2` (curated)
+- lieder · Josephine Lang: 3 Lieder, Op.23 No. 3 Der Himmel mit all’ seinen Sonnen wär’ mein · held · approximated: placeholder note without a notehead silenced; its
+- lieder · Josephine Lang: 3 Lieder, Op.36 No. 1 Es sang vor langen Jahren wohl auch die Nachtigall · held · check grace-dangling; check slur-open
+- lieder · Josephine Lang: 6 Deutsche Lieder, Op.11 No. 1 Antwort · imported · `classical-lang-op11-1` (curated)
+- lieder · Josephine Lang: 6 Deutsche Lieder, Op.11 No. 2 Ruhethal · imported · `classical-lang-lieder-op11-2` (curated)
+- lieder · Josephine Lang: 6 Deutsche Lieder, Op.11 No. 3 Frühlings-Ahnung · imported · `classical-lang-op11-3-fruhlings-ahnung` (curated)
+- lieder · Josephine Lang: 6 Deutsche Lieder, Op.11 No. 4 Abschied · held · dropped: soft-accent
+- lieder · Josephine Lang: 6 Deutsche Lieder, Op.11 No. 5 Sängers Trost · held · check hairpin-open
+- lieder · Josephine Lang: 6 Deutsche Lieder, Op.11 No. 6 Im Herbst · held · check grace-dangling
+- lieder · Josephine Lang: 6 Lieder, Op.10 No. 3 Die Schwalben · imported · `classical-lang-die-schwalben-op10-3` (curated)
+- lieder · Josephine Lang: 6 Lieder, Op.12 No. 1 Am Wasserfall · imported · `classical-lang-op12-1-am-wasserfall` (curated)
+- lieder · Josephine Lang: 6 Lieder, Op.12 No. 3 Abermals am See · held · approximated: cue note retained as an ordinary note; approximated: placeholder note without a notehead silenced; its ; check slur-open
+- lieder · Josephine Lang: 6 Lieder, Op.12 No. 4 O wärst du da · held · check hairpin-open
+- lieder · Josephine Lang: 6 Lieder, Op.12 No. 5 Der Herbst · imported · `classical-lang-der-herbst-op12-5` (curated)
+- lieder · Josephine Lang: 6 Lieder, Op.13 No. 2 Der Wanderer an die Quellen · held · check hairpin-open
+- lieder · Josephine Lang: 6 Lieder, Op.13 No. 6 Namenlos · held · approximated: event timing rounded or clipped to notation grid; approximated: unsupported or incomplete tuplet flattened to nota; check hairpin-open;
+- lieder · Josephine Lang: 6 Lieder, Op.26 No. 5 Zusammen · imported · `classical-lang-op26-5-zusammen` (curated)
+- lieder · Josephine Lang: Lieder des Leids, Op.29 No. 1 Leb’ wohl, leb’ wohl du schöne Welt · imported · `classical-lang-op29-1` (curated)
+- lieder · Josephine Lang: Lieder des Leids, Op.29 No. 2 Der Pfad den Du so oft gezogen · imported · `classical-lang-op29-2-der-pfad` (curated)
+- lieder · Luise Adolpha Le Beau: 5 Lieder, Op.7 No. 1 Gruss an die Nacht · imported · `classical-le-beau-op7-1` (curated)
+- lieder · Luise Adolpha Le Beau: 5 Lieder, Op.7 No. 2 Ein Gebet · imported · `classical-le-beau-ein-gebet-op7-2` (curated)
+- lieder · Luise Adolpha Le Beau: 5 Lieder, Op.7 No. 3 Juchhe · held · check slur-open
+- lieder · Luise Adolpha Le Beau: 5 Lieder, Op.7 No. 4 Die Alpenrose · imported · `classical-le-beau-op7-4-alpenrose` (curated)
+- lieder · Luise Adolpha Le Beau: 5 Lieder, Op.7 No. 5 Wiegenlied · imported · `classical-le-beau-op7-5` (curated)
+- lieder · Amelia Lehmann: Bouton de Rose · held · approximated: cue note retained as an ordinary note
+- lieder · Amelia Lehmann: How Delicious is the Winning · imported · `classical-lehmann-how-delicious-is-the-winning` (curated)
+- lieder · Amelia Lehmann: The Highland Plaid · imported · `classical-lehmann-the-highland-plaid` (curated)
+- lieder · Amelia Lehmann: When Love is Kind · imported · `classical-lehmann-when-love-is-kind` (curated)
+- lieder · Amelia Lehmann: Wisdom and Love · held · approximated: cue note retained as an ordinary note; check grace-dangling
+- lieder · Liza Lehmann: 2 Seal Songs No. 1 The Mother Seal’s Lullaby · held · approximated: cue note retained as an ordinary note; check grace-dangling
+- lieder · Liza Lehmann: 2 Seal Songs No. 2 You mustn’t swim till you’re six weeks old · held · approximated: cue note retained as an ordinary note; check grace-dangling
+- lieder · Liza Lehmann: 5 Little Love Songs No. 1 There’s a bird beneath your window · held · approximated: cue note retained as an ordinary note
+- lieder · Liza Lehmann: 5 Little Love Songs No. 2 Along the sunny lane · held · approximated: cue note retained as an ordinary note; check hairpin-open; check slur-open
+- lieder · Liza Lehmann: 5 Little Love Songs No. 4 If I were a bird, I would sing all day · held · approximated: cue note retained as an ordinary note; check slur-open
+- lieder · Liza Lehmann: Bird Songs No. 1 The Woodpigeon · held · approximated: cue note retained as an ordinary note; check grace-dangling
+- lieder · Liza Lehmann: Bird Songs No. 2 The Starling · held · approximated: cue note retained as an ordinary note; check slur-open
+- lieder · Liza Lehmann: Bird Songs No. 4 The Wren · held · approximated: cue note retained as an ordinary note; approximated: overfull measure lengthened to # ticks to keep its; check grace-dangling; check slu
+- lieder · Liza Lehmann: Bird Songs No. 5 The Owl · held · check slur-open
+- lieder · Liza Lehmann: Songs of Love and Spring No. 1 Sir Spring · held · approximated: cue note retained as an ordinary note; check out-of-range; check slur-open
+- lieder · Liza Lehmann: Songs of Love and Spring No. 2 When Young Love Comes Knocking · held · check out-of-range; check slur-open
+- lieder · Liza Lehmann: Songs of Love and Spring No. 3 In April Mood · held · check grace-dangling; check slur-open; dropped: accidental words without an ornament
+- lieder · Liza Lehmann: Songs of Love and Spring No. 4 Dawning Love · held · check out-of-range; check slur-open; dropped: accidental words without an ornament
+- lieder · Liza Lehmann: Songs of Love and Spring No. 5 Disturb It Not · imported · `classical-lehmann-songs-of-love-and-spring-5` (curated)
+- lieder · Liza Lehmann: Songs of Love and Spring 06a Golden Bridges · held · approximated: colliding ottava; last mark used; check out-of-range
+- lieder · Liza Lehmann: Songs of Love and Spring 06b A Dream of Violets · held · check hairpin-open; check out-of-range; check slur-open
+- lieder · Liza Lehmann: Songs of Love and Spring No. 7 Star Fancies · held · check slur-open
+- lieder · Liza Lehmann: Songs of Love and Spring No. 8 Love’s Emblems · held · approximated: cue note retained as an ordinary note; check hairpin-open; check out-of-range
+- lieder · Liza Lehmann: Songs of Love and Spring No. 9 My Secret · held · approximated: duration without a supported type quantized; approximated: event timing rounded or clipped to notation grid; approximated: overlapping e
+- lieder · Liza Lehmann: Songs of Love and Spring No. 10 The Sapphire · held · check grace-dangling
+- lieder · Liza Lehmann: Songs of Love and Spring No. 11 Love Enthroned · held · approximated: cue note retained as an ordinary note; approximated: placeholder note without a notehead silenced; its ; check hairpin-open; check slur-
+- lieder · Liza Lehmann: Songs of a “Flapper” No. 1 In the garden · held · approximated: cue note retained as an ordinary note; approximated: trill wavy line past its note's end drawn over the; check slur-open
+- lieder · Liza Lehmann: Songs of a “Flapper” No. 2 This beautiful world · held · check slur-open
+- lieder · Liza Lehmann: Songs of a “Flapper” No. 3 My sister Nell · held · approximated: cue note retained as an ordinary note; check hairpin-open; check slur-open; dropped: other-notation
+- lieder · Liza Lehmann: Songs of a “Flapper” No. 4 The ball · held · approximated: cue note retained as an ordinary note; approximated: placeholder note without a notehead silenced; its ; check grace-dangling; check slu
+- lieder · Liza Lehmann: Songs of a “Flapper” No. 5 Good-night little stars · held · approximated: cue note retained as an ordinary note; check hairpin-open
+- lieder · Maria Lindsay: Far Away · imported · `classical-lindsay-far-away` (curated)
+- lieder · Maria Lindsay: Good night, good night beloved · imported · `classical-lindsay-good-night-beloved` (curated)
+- lieder · Franz Liszt: 3 sonetti di Petrarca, S.270b No. 2 Pace non trovo · held · approximated: overfull measure lengthened to # ticks to keep its; approximated: placeholder note without a notehead silenced; its ; approximated: unsu
+- lieder · Gustav Mahler: Des Knaben Wunderhorn No. 7 Rheinlegendchen · imported · `classical-mahler-wunderhorn-7-rheinlegendchen` (curated)
+- lieder · Gustav Mahler: Kindertotenlieder No. 1 Nun will die Sonn’ so hell aufgeh’n · held · approximated: cue note retained as an ordinary note; check slur-open
+- lieder · Florence Ashton Marshall: Ask Me No More · imported · `classical-marshall-ask-me-no-more` (curated)
+- lieder · Florence Ashton Marshall: Behold the Sun in gold descending · held · approximated: cue note retained as an ordinary note
+- lieder · Jules Massenet: Poème pastoral No. 1 Chœur des Pastorale, DO.287 · imported · `classical-massenet-poeme-pastoral-1-choeur-des-pastorale` (curated)
+- lieder · Emilie Mayer: 2 Gesänge No. 1 Abendglocken · imported · `classical-mayer-gesange-1-abendglocken` (curated)
+- lieder · Emilie Mayer: 3 Lieder, Op.7 No. 2 O lass mich dein gedenken · held · check slur-open; dropped: other-notation
+- lieder · Emilie Mayer: Der Erlkönig · held · check hairpin-open; dropped: two-note tremolo without its second note
+- lieder · Felix Mendelssohn: 6 Duets, Op.63 No. 1 Ich wollt’, meine Lieb’ ergösse sich, MWV J 5 · imported · `classical-mendelssohn-duet-op63-1` (curated)
+- lieder · Felix Mendelssohn: 6 Duets, Op.63 No. 2 Abschiedslied der Zugvögel, MWV J 9 · held · check hairpin-open
+- lieder · Felix Mendelssohn: 6 Duets, Op.63 No. 3 Gruss, MWV J 8 · held · check hairpin-open
+- lieder · Felix Mendelssohn: 6 Duets, Op.63 No. 4 Herbstlied, MWV J 11 · imported · `classical-mendelssohn-duets-op63-4-herbstlied` (curated)
+- lieder · Felix Mendelssohn: 6 Duets, Op.63 No. 5 Volkslied, MWV J 10 · imported · `classical-mendelssohn-duets-op63-5` (curated)
+- lieder · Felix Mendelssohn: 6 Duets, Op.63 No. 6 Maiglöckchen und die Blümelein, MWV J 7 · imported · `classical-mendelssohn-duets-op63-6` (curated)
+- lieder · Felix Mendelssohn: 6 Gesänge, Op.86 No. 1 Das Fenster, MWV K 29 · held · approximated: placeholder note without a notehead silenced; its
+- lieder · Felix Mendelssohn: 6 Gesänge, Op.86 No. 2 Morgenlied, MWV K 123 · imported · `classical-mendelssohn-op86-2-morgenlied` (curated)
+- lieder · Felix Mendelssohn: 6 Gesänge, Op.86 No. 3 Die Liebende schreibt, MWV K 66 · held · approximated: placeholder note without a notehead silenced; its ; dropped: soft-accent
+- lieder · Felix Mendelssohn: 6 Gesänge, Op.86 No. 4 Allnächtlich im Traume seh’ ich dich, MWV K 78 · held · check hairpin-open; check slur-open
+- lieder · Felix Mendelssohn: 6 Gesänge, Op.86 No. 5 Der Mond, MWV K 122 · imported · `classical-mendelssohn-op86-5` (curated)
+- lieder · Ann Mounsey: Songs of Remembrance No. 1 If love be life, I long to die · held · check hairpin-open
+- lieder · Ann Mounsey: Songs of Remembrance No. 2 The Will o’ the Wisp · imported · `classical-mounsey-remembrance-2-will-o-the-wisp` (curated)
+- lieder · Ann Mounsey: Songs of Remembrance No. 3 I can bid thee now, Farewell! · held · approximated: placeholder note without a notehead silenced; its ; check slur-open
+- lieder · Ann Mounsey: Songs of Remembrance No. 4 The Warrior Boy · held · approximated: placeholder note without a notehead silenced; its
+- lieder · Ann Mounsey: Songs of Remembrance No. 5 O the merry, merry Spring! · imported · `classical-mounsey-o-the-merry-merry-spring-songs-of-remembrance-5` (curated)
+- lieder · Ann Mounsey: Songs of Remembrance 6a Song of the Summer Winds · held · check hairpin-open
+- lieder · Helena Munktell: 10 Songs No. 1 Sérénade · held · approximated: cue note retained as an ordinary note; check hairpin-open
+- lieder · Helena Munktell: 10 Songs No. 2 Dans le lointain des bois · held · check hairpin-open
+- lieder · Helena Munktell: 10 Songs No. 3 Ce qu’entendent les nuits · imported · `classical-munktell-ce-quentendent-les-nuits-3` (curated)
+- lieder · Helena Munktell: 10 Songs No. 4 D’un berceau · held · approximated: placeholder note without a notehead silenced; its ; check hairpin-open
+- lieder · Helena Munktell: 10 Songs No. 5 Cantilène · held · approximated: cue note retained as an ordinary note; approximated: placeholder note without a notehead silenced; its
+- lieder · Helena Munktell: 10 Songs No. 6 Fascination · held · approximated: cue note retained as an ordinary note; approximated: event timing rounded or clipped to notation grid; approximated: overlapping events
+- lieder · Helena Munktell: 10 Songs No. 7 La dernière berceuse · held · dropped: soft-accent
+- lieder · Helena Munktell: 10 Songs No. 8 Exil d’Amour · held · approximated: cue note retained as an ordinary note
+- lieder · Helena Munktell: 10 Songs No. 9 Si tu le voulais · held · approximated: cue note retained as an ordinary note
+- lieder · Helena Munktell: 10 Songs No. 10 Fidélité · held · dropped: soft-accent
+- lieder · Helena Munktell: Fjerran på enslig stig · held · check hairpin-open
+- lieder · Helena Munktell: Österns natt · imported · `classical-munktell-osterns-natt` (curated)
+- lieder · Laura Netzel: 3 Lieder, Op.44 No. 1 Lied · imported · `classical-netzel-lieder-op44-1` (curated)
+- lieder · Laura Netzel: 3 Lieder, Op.44 No. 2 Wunsch · imported · `classical-netzel-op44-2-wunsch` (curated)
+- lieder · Laura Netzel: 3 Lieder, Op.44 No. 3 Gruss · held · approximated: cue note retained as an ordinary note; check hairpin-open
+- lieder · Laura Netzel: 4 Songs, Op.46 No. 1 Rappelle-toi · imported · `classical-netzel-rappelle-toi-op46-1` (curated)
+- lieder · Laura Netzel: 4 Songs, Op.46 No. 2 Malgré-moi! · imported · `classical-netzel-op46-2-malgre-moi` (curated)
+- lieder · Laura Netzel: 4 Songs, Op.46 No. 3 Rêve encore! · held · check slur-open
+- lieder · Laura Netzel: 4 Songs, Op.46 No. 4 Je pense à toi! · held · check slur-open
+- lieder · Émile Paladilhe: Les roses d’Ispahan · held · approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounded or clipped to notation grid; approximated: overfu
+- lieder · Émile Paladilhe: Psyché · held · approximated: cue note retained as an ordinary note; check hairpin-open; check out-of-range
+- lieder · Maria Theresia Paradis: 12 Lieder, 1786 No. 1 An das Klavier · imported · `classical-paradis-an-das-klavier-12-lieder-1` (curated)
+- lieder · Maria Theresia Paradis: 12 Lieder, 1786 No. 2 Sophia an Siegwart · imported · `classical-paradis-12-lieder-2-sophia-an-siegwart` (curated)
+- lieder · Maria Theresia Paradis: 12 Lieder, 1786 No. 3 Aus dem Siegwart (Wohl und immer wohl dem Mann) · imported · `classical-paradis-12-lieder-3` (curated)
+- lieder · Maria Theresia Paradis: 12 Lieder, 1786 No. 4 Das Gärtnerliedchen aus dem Siegwart (Es war einmal ein Gärtner) · imported · `classical-paradis-12-lieder-4-gartnerliedchen` (curated)
+- lieder · Maria Theresia Paradis: 12 Lieder, 1786 No. 5 Die Tanne (Sieh Doris, wie vom Mond bestrahlt ) · imported · `classical-paradis-lieder-5-die-tanne` (curated)
+- lieder · Maria Theresia Paradis: 12 Lieder, 1786 No. 6 Erinnerung ans Schicksal · rejected · the parts include violin and cello as well as voice and keyboard, not voice and piano only
+- lieder · Maria Theresia Paradis: 12 Lieder, 1786 No. 7 Der Auferstehungsmorgen · imported · `classical-paradis-12-lieder-7-auferstehungsmorgen` (curated)
+- lieder · Maria Theresia Paradis: 12 Lieder, 1786 No. 8 Morgenlied eines armen Mannes · imported · `classical-paradis-12-lieder-8` (curated)
+- lieder · Maria Theresia Paradis: 12 Lieder, 1786 No. 9 Vaterlandslied · held · dropped: al Fine text; requires a separate Fine mark
+- lieder · Maria Theresia Paradis: 12 Lieder, 1786 No. 10 Da eben seinen Lauf verbracht · held · dropped: accidental words without an ornament
+- lieder · Maria Theresia Paradis: 12 Lieder, 1786 No. 11 Wenn ich der Kaiser wäre · imported · `classical-paradis-lieder-11-wenn-ich-der-kaiser-waere` (curated)
+- lieder · Maria Theresia Paradis: 12 Lieder, 1786 No. 12 An meine entfernte Lieben · imported · `classical-paradis-an-meine-entfernte-lieben-lieder-12` (curated)
+- lieder · Walter Parratt: Choral Songs in Honour of Her Majesty Queen Victoria No. 1 With wisdom, goodness, grace · held · dropped: sound play
+- lieder · Walter Parratt: Choral Songs in Honour of Her Majesty Queen Victoria No. 2 Out in the windy West · held · check slur-open
+- lieder · Walter Parratt: Choral Songs in Honour of Her Majesty Queen Victoria No. 3 Hark! The world is full of thy praise · held · approximated: duration without a supported type quantized; approximated: unsupported note type breve converted from duratio
+- lieder · Walter Parratt: Choral Songs in Honour of Her Majesty Queen Victoria No. 4 For all the wonder of thy regal day · rejected · part-song for unaccompanied choir; the piano is a rehearsal reduction only
+- lieder · Walter Parratt: Choral Songs in Honour of Her Majesty Queen Victoria No. 5 The seaboards are her mantle’s hem · rejected · four-part choral song; the piano is for practice only, not an art song with accompaniment
+- lieder · Walter Parratt: Choral Songs in Honour of Her Majesty Queen Victoria No. 6 Who can dwell with greatness · held · check hairpin-open
+- lieder · Walter Parratt: Choral Songs in Honour of Her Majesty Queen Victoria No. 7 Lady on the Silver Throne · held · check out-of-range
+- lieder · Walter Parratt: Choral Songs in Honour of Her Majesty Queen Victoria No. 8 A Century’s Penultimate · imported · `classical-parratt-century-penultimate-8` (curated)
+- lieder · Walter Parratt: Choral Songs in Honour of Her Majesty Queen Victoria No. 9 With still increasing blessings · held · approximated: duration without a supported type quantized; approximated: unsupported note type breve converted from duratio
+- lieder · Walter Parratt: Choral Songs in Honour of Her Majesty Queen Victoria No. 10 To her beneath whose stedfast star · held · dropped: lyric extend stop; dropped: lyric without text; dropped: other-direction
+- lieder · Walter Parratt: Choral Songs in Honour of Her Majesty Queen Victoria No. 11 A thousand years, by sea and land · rejected · choral song for four unaccompanied voices; the piano is "for practice only", not part of the work
+- lieder · Walter Parratt: Choral Songs in Honour of Her Majesty Queen Victoria No. 12 Flora’s Queen · rejected · unaccompanied choral part-song; the piano is marked for practice only, not the composer's accompaniment
+- lieder · Walter Parratt: Choral Songs in Honour of Her Majesty Queen Victoria No. 13 The Triumph of Victoria · imported · `classical-parratt-choral-songs-queen-victoria-13-triumph-of-victoria` (curated)
+- lieder · Hubert Parry: 3 Songs, Op.12 No. 1 The Poet‘s Song · held · approximated: overfull measure lengthened to # ticks to keep its; check slur-open
+- lieder · Hubert Parry: 3 Songs, Op.12 No. 2 More Fond than Cushat Dove · held · approximated: cue note retained as an ordinary note
+- lieder · Hubert Parry: English Lyrics (1st Set) No. 1 My true love hath my heart · imported · `classical-parry-english-lyrics-1-1-my-true-love-hath-my-heart` (curated)
+- lieder · Hubert Parry: English Lyrics (1st Set) No. 2 Good night · held · check hairpin-open
+- lieder · Hubert Parry: English Lyrics (1st Set) No. 3 Where shall the lover rest · held · approximated: cue note retained as an ordinary note
+- lieder · Hubert Parry: English Lyrics (1st Set) No. 4 Willow song · held · check hairpin-open
+- lieder · Hubert Parry: A Hymn for Aviators · imported · `classical-parry-hymn-for-aviators` (curated)
+- lieder · Hubert Parry: There rolls the deep · rejected · SATB part-song with a rehearsal-only piano, not voice and piano as written
+- lieder · Elizabeth Philp: Bye-and-Bye · imported · `classical-philp-bye-and-bye` (curated)
+- lieder · Elizabeth Philp: Forgiven · imported · `classical-philp-forgiven` (curated)
+- lieder · Loïsa Puget: Adieu, cousine · held · check grace-dangling
+- lieder · Loïsa Puget: La dot d’Auvergne · held · check grace-dangling
+- lieder · Loïsa Puget: Le bon curé patience · imported · `classical-puget-le-bon-cure-patience` (curated)
+- lieder · Louise Reichardt: 12 Deutsche und Italiänische Romantische Gesänge No. 2 Wenn ich ihn nur habe · held · approximated: duration # ticks disagrees with written value #; w
+- lieder · Louise Reichardt: 12 Deutsche und Italiänische Romantische Gesänge No. 3 Durch die bunten Rosenhecken · imported · `classical-reichardt-romantische-gesange-3-rosenhecken` (curated)
+- lieder · Louise Reichardt: 12 Gesänge No. 1 Erinnrung zum Bach · rejected · parts are flute and piano, no voice part: not a voice and piano song
+- lieder · Louise Reichardt: 12 Gesänge No. 3 Nach Sevilla · imported · `classical-reichardt-gesaenge-3-nach-sevilla` (curated)
+- lieder · Louise Reichardt: 12 Gesänge No. 12 Aus Novalis Hymnen an die Nacht · held · approximated: event timing rounded or clipped to notation grid; approximated: nested tuplets flattened to notation grid; approximated: overlapping eve
+- lieder · Gioachino Rossini: Soirées musicales No. 5 L’invito · rejected · voice line is labelled Oboe and sounds as a clarinet, not a voice
+- lieder · Erik Satie: 4 Petites mélodies No. 1 Elégie · imported · `classical-satie-elegie-petites-melodies-1` (curated)
+- lieder · Erik Satie: 4 Petites mélodies No. 2 Danseuse · held · check hairpin-open
+- lieder · Erik Satie: 4 Petites mélodies No. 3 Chanson · imported · `classical-satie-petites-melodies-3-chanson` (curated)
+- lieder · Erik Satie: 4 Petites mélodies No. 4 Adieu · held · check hairpin-open
+- lieder · Erik Satie: Ludions No. 1 Air du rat · imported · `classical-satie-ludions-1` (curated)
+- lieder · Erik Satie: Ludions No. 2 Spleen · imported · `classical-satie-ludions-2-spleen` (curated)
+- lieder · Erik Satie: Ludions No. 3 La grenouille américaine · imported · `classical-satie-ludions-3-grenouille-americaine` (curated)
+- lieder · Erik Satie: Ludions No. 4 Air du poète · imported · `classical-satie-ludions-4-air-du-poete` (curated)
+- lieder · Erik Satie: Ludions No. 5 Chanson du chat · imported · `classical-satie-ludions-5-chanson-du-chat` (curated)
+- lieder · Erik Satie: Socrate No. 1 Portrait de Socrate · held · dropped: sound instrument-change
+- lieder · Erik Satie: Socrate No. 2 Bords de l’Ilissus · held · dropped: other-direction; dropped: sound instrument-change
+- lieder · Erik Satie: Chez le docteur · imported · `classical-satie-chez-le-docteur` (curated)
+- lieder · Erik Satie: L’omnibus automobile · held · dropped: al Fine text; requires a separate Fine mark
+- lieder · Erik Satie: Tendrement · held · approximated: cue note retained as an ordinary note; approximated: event timing rounded or clipped to notation grid; approximated: overlapping events
+- lieder · Corona Schröter: 25 Lieder No. 4 An den Mond · imported · `classical-schroter-25-lieder-4` (curated)
+- lieder · Corona Schröter: 25 Lieder No. 5 Der Brautschmuck · imported · `classical-schroter-25-lieder-5-der-brautschmuck` (curated)
+- lieder · Corona Schröter: 25 Lieder No. 6 Der kurze Frühling · imported · `classical-schroter-lieder-6` (curated)
+- lieder · Corona Schröter: 25 Lieder No. 8 Der Eistanz · imported · `classical-schroter-25-lieder-8-der-eistanz` (curated)
+- lieder · Corona Schröter: 25 Lieder No. 10 Die drei Fragen · imported · `classical-schroter-25-lieder-10-drei-fragen` (curated)
+- lieder · Corona Schröter: 25 Lieder No. 11 Das Mädchen am Ufer · imported · `classical-schroter-25-lieder-11` (curated)
+- lieder · Corona Schröter: 25 Lieder No. 12 Die Silberquelle · imported · `classical-schroeter-lieder-12-die-silberquelle` (curated)
+- lieder · Corona Schröter: 25 Lieder No. 17 Der Erlkönig · imported · `classical-schroter-der-erlkonig-25-lieder-17` (curated)
+- lieder · Corona Schröter: 25 Lieder No. 18 Amor im Tanz · imported · `classical-schroeter-amor-im-tanz-25-lieder-18` (curated)
+- lieder · Corona Schröter: 25 Lieder No. 19 An einer Freundin Geburtstag · imported · `classical-schroeter-25-lieder-19` (curated)
+- lieder · Corona Schröter: 25 Lieder No. 20 Liedchen der Sehnsucht · imported · `classical-schroter-lieder-20` (curated)
+- lieder · Corona Schröter: 25 Lieder No. 23 Das Mädchen am Ufer · imported · `classical-schroter-25-lieder-23-das-madchen-am-ufer` (curated)
+- lieder · Corona Schröter: 25 Lieder No. 25 Jugendlied · imported · `classical-schroter-jugendlied-lieder-25` (curated)
+- lieder · Franz Schubert: 4 Lieder, Op.96 No. 1 Die Sterne, D.939 · imported · `classical-schubert-op96-1-die-sterne-d939` (curated)
+- lieder · Franz Schubert: 4 Lieder, Op.96 No. 2 Jägers Liebeslied, D.909 · held · dropped: sound play
+- lieder · Franz Schubert: 4 Lieder, Op.96 No. 4 Fischerweise, D.881 · imported · `classical-schubert-fischerweise-d881` (curated)
+- lieder · Franz Schubert: Op.22 No. 2 Wehmut, D.772 · imported · `classical-schubert-wehmut-d772` (curated)
+- lieder · Franz Schubert: Op.3 No. 2 Meeres Stille, D.215a · imported · `classical-schubert-meeres-stille-op3-2` (curated)
+- lieder · Franz Schubert: Op.52 No. 2 Ellens Gesang II, D.838 · imported · `classical-schubert-ellens-gesang-2-d838` (curated)
+- lieder · Franz Schubert: Op.52 No. 3 Bootgesang, D.835 · imported · `classical-schubert-bootgesang-d835` (curated)
+- lieder · Franz Schubert: Op.52 No. 4 Coronach, D.836 · held · check hairpin-open
+- lieder · Franz Schubert: Op.52 No. 5 Normans Gesang, D.846 · held · check hairpin-open
+- lieder · Franz Schubert: Op.59 No. 1 Du liebst mich nicht · imported · `classical-schubert-du-liebst-mich-nicht-d756` (curated)
+- lieder · Franz Schubert: Op.59 No. 2 Dass sie hier gewesen · held · dropped: other-direction
+- lieder · Franz Schubert: Op.59 No. 3 Du bist die Ruh · imported · `classical-schubert-du-bist-die-ruh-d776` (curated)
+- lieder · Franz Schubert: Op.59 No. 4 Lachen und Weinen · imported · `classical-schubert-lachen-und-weinen-d777` (curated)
+- lieder · Franz Schubert: Himmelsfunken, D.651 · held · dropped: expression words beyond # at one note
+- lieder · Franz Schubert: Liebesrausch, D.179 · held · check hairpin-open
+- lieder · Franz Schubert: Auflösung, D.807 · imported · `classical-schubert-aufloesung-d807` (curated)
+- lieder · Franz Schubert: Im Gegenwärtigen Vergangenes, D.710 · imported · `classical-schubert-im-gegenwartigen-vergangenes-d710` (curated)
+- lieder · Robert Schumann: 5 Lieder und Gesänge, Op.127 No. 1 Sängers Trost · held · approximated: cue note retained as an ordinary note; check slur-open
+- lieder · Robert Schumann: 5 Lieder und Gesänge, Op.127 No. 2 Dein Angesicht · imported · `classical-schumann-dein-angesicht-op127-2` (curated)
+- lieder · Robert Schumann: 5 Lieder und Gesänge, Op.127 No. 3 Es leuchtet meine Liebe · held · check grace-dangling
+- lieder · Robert Schumann: 5 Lieder und Gesänge, Op.127 No. 4 Mein altes Ross · held · dropped: soft-accent
+- lieder · Robert Schumann: 5 Lieder und Gesänge, Op.127 No. 5 Schlusslied des Narren · held · approximated: cue note retained as an ordinary note
+- lieder · Robert Schumann: Lieder und Gesänge, Vol.IV, Op.96 No. 1 Nachtlied · held · dropped: soft-accent
+- lieder · Robert Schumann: Lieder und Gesänge, Vol.IV, Op.96 No. 2 Schneeglöckchen · held · approximated: backup before measure start clamped; approximated: cue note retained as an ordinary note; approximated: duration # ticks disagrees with
+- lieder · Robert Schumann: Lieder und Gesänge, Vol.IV, Op.96 No. 3 Ihre Stimme · held · check slur-open
+- lieder · Robert Schumann: Lieder und Gesänge, Vol.IV, Op.96 No. 4 Gesungen · imported · `classical-schumann-op96-4-gesungen` (curated)
+- lieder · Robert Schumann: Lieder und Gesänge, Vol.IV, Op.96 No. 5 Himmel und Erde · held · check hairpin-open; dropped: soft-accent
+- lieder · Robert Schumann: Myrthen, Op.25 No. 3 Der Nussbaum · held · check slur-open
+- lieder · Robert Schumann: Myrthen, Op.25 No. 4 Jemand · imported · `classical-schumann-myrthen-op25-4` (curated)
+- lieder · Robert Schumann: Myrthen, Op.25 No. 5 Sitz’ ich allein · imported · `classical-schumann-myrthen-5-sitz-ich-allein` (curated)
+- lieder · Robert Schumann: Myrthen, Op.25 No. 6 Setze mir nicht · imported · `classical-schumann-myrthen-6-setze-mir-nicht` (curated)
+- lieder · Robert Schumann: Myrthen, Op.25 No. 7 Die Lotosblume · imported · `classical-schumann-myrthen-7-die-lotosblume` (curated)
+- lieder · Robert Schumann: Myrthen, Op.25 No. 8 Talismane · held · approximated: cue note retained as an ordinary note
+- lieder · Robert Schumann: Myrthen, Op.25 No. 9 Lied der Suleika · held · approximated: placeholder note without a notehead silenced; its ; check grace-dangling; check slur-open
+- lieder · Robert Schumann: Myrthen, Op.25 No. 10 Die Hochländer-Witwe · held · approximated: unsupported meter rounded to supported time signat; check hairpin-open
+- lieder · Robert Schumann: Myrthen, Op.25 No. 11 Lieder der Braut I (Mutter! Mutter!) · held · check grace-dangling; check param-range
+- lieder · Robert Schumann: Myrthen, Op.25 No. 12 Lieder der Braut II (Lass mich ihm am Busen hangen) · imported · `classical-schumann-myrthen-12-lieder-der-braut-2` (curated)
+- lieder · Robert Schumann: Myrthen, Op.25 No. 13 Hochländers Abschied · held · approximated: placeholder note without a notehead silenced; its
+- lieder · Robert Schumann: Myrthen, Op.25 No. 14 Hochländisches Wiegenlied · held · approximated: placeholder note without a notehead silenced; its ; check slur-open
+- lieder · Robert Schumann: Myrthen, Op.25 No. 15 Aus den hebräischen Gesängen (Mein Herz ist schwer) · held · approximated: placeholder note without a notehead silenced; its ; check param-range
+- lieder · Robert Schumann: Myrthen, Op.25 No. 16 Rätsel · imported · `classical-schumann-myrthen-16-ratsel` (curated)
+- lieder · Robert Schumann: Myrthen, Op.25 No. 17 Zwei venetianische Lieder I (Leis’ rudern hin) · held · check slur-open
+- lieder · Robert Schumann: Myrthen, Op.25 No. 18 Zwei venetianische Lieder II (Wenn durch die Piazza) · imported · `classical-schumann-myrthen-op25-18` (curated)
+- lieder · Robert Schumann: Myrthen, Op.25 No. 19 Hauptmanns Weib · imported · `classical-schumann-myrthen-19-hauptmanns-weib` (curated)
+- lieder · Robert Schumann: Myrthen, Op.25 No. 20 Weit, weit · held · approximated: placeholder note without a notehead silenced; its ; check param-range
+- lieder · Robert Schumann: Myrthen, Op.25 No. 21 Was will die einsame Träne · imported · `classical-schumann-myrthen-21` (curated)
+- lieder · Robert Schumann: Myrthen, Op.25 No. 22 Niemand · imported · `classical-schumann-myrthen-22-niemand` (curated)
+- lieder · Robert Schumann: Myrthen, Op.25 No. 23 Im Westen · imported · `classical-schumann-myrthen-23-im-westen` (curated)
+- lieder · Robert Schumann: Myrthen, Op.25 No. 25 Aus den östlichen Rosen · held · check slur-open
+- lieder · Robert Schumann: Myrthen, Op.25 No. 26 Zum Schluss · imported · `classical-schumann-myrthen-26` (curated)
+- lieder · William Shield: The Maid of Lodi · imported · `classical-shield-maid-of-lodi` (curated)
+- lieder · Charles Villiers Stanford: 3 Songs of Robert Bridges, Op.43 No. 2 I praise the tender flower · imported · `classical-stanford-i-praise-the-tender-flower-op43-2` (curated)
+- lieder · Charles Villiers Stanford: A Cycle of Songs, Op.68 No. 1 As thro’ the land · imported · `classical-stanford-cycle-of-songs-op68-1` (curated)
+- lieder · Charles Villiers Stanford: A Cycle of Songs, Op.68 No. 2 Sweet and low · held · check hairpin-open; check slur-open
+- lieder · Charles Villiers Stanford: A Cycle of Songs, Op.68 No. 3 The splendour falls · imported · `classical-stanford-cycle-of-songs-op68-3` (curated)
+- lieder · Charles Villiers Stanford: A Cycle of Songs, Op.68 No. 4 Tears, idle tears · held · check hairpin-open; check slur-open
+- lieder · Charles Villiers Stanford: A Cycle of Songs, Op.68 No. 5 O swallow, swallow · held · check hairpin-open; check slur-open
+- lieder · Charles Villiers Stanford: A Cycle of Songs, Op.68 No. 6 Thy voice is heard · imported · `classical-stanford-cycle-of-songs-op68-6` (curated)
+- lieder · Charles Villiers Stanford: A Cycle of Songs, Op.68 No. 7 Home they brought her warrior dead · imported · `classical-stanford-op68-7-home-they-brought-her-warrior-dead` (curated)
+- lieder · Charles Villiers Stanford: A Cycle of Songs, Op.68 No. 8 Our enemies have fall’n · imported · `classical-stanford-cycle-of-songs-op68-8` (curated)
+- lieder · Charles Villiers Stanford: A Cycle of Songs, Op.68 No. 9 Ask me no more · held · dropped: other-notation
+- lieder · Charles Villiers Stanford: Songs of a Roving Celt, Op.157 No. 1 The Pibroch · held · check slur-open
+- lieder · Charles Villiers Stanford: Songs of a Roving Celt, Op.157 No. 2 Assynt of the Shadows · held · check slur-open
+- lieder · Charles Villiers Stanford: Songs of a Roving Celt, Op.157 No. 3 The Sobbing of the Spey · held · approximated: cue note retained as an ordinary note
+- lieder · Charles Villiers Stanford: Songs of a Roving Celt, Op.157 No. 4 No More · held · check hairpin-open; check slur-open
+- lieder · Charles Villiers Stanford: Songs of a Roving Celt, Op.157 No. 5 The Call · held · check slur-open
+- lieder · Charles Villiers Stanford: Songs of the Fleet (Piano), Op.117 No. 1 Sailing at Dawn · rejected · the solo voice is on a viola sound with chorus and piano: a piano version of a work for baritone, chorus and orchestra
+- lieder · Charles Villiers Stanford: Songs of the Fleet (Piano), Op.117 No. 2 The Song of The Sou’wester · held · check hairpin-open; check slur-open
+- lieder · Charles Villiers Stanford: Songs of the Fleet (Piano), Op.117 No. 5 Fare Well · held · check slur-open
+- lieder · Pauline-Marie-Elisa Thys: Petit nègre · held · approximated: cue note retained as an ordinary note
+- lieder · Francesco Paolo Tosti: Ideale · held · check slur-open
+- lieder · Giuseppe Verdi: 6 Romanze No. 3 In solitaria stanza · held · check slur-open
+- lieder · Pauline Viardot: 6 Mélodies, VWV 1133-11371176 No. 3 Ici-bas tous les lilas meurent, VWV 1176 · imported · `classical-viardot-six-melodies-3-ici-bas-tous-les-lilas-meurent` (curated)
+- lieder · Pauline Viardot: 6 Mélodies, VWV 1133-11371176 No. 5 Madrid, VWV 1136 · held · check slur-open
+- lieder · Pauline Viardot: 6 Mélodies et une havanaise No. 1 La main · held · check slur-open
+- lieder · Pauline Viardot: 6 Mélodies et une havanaise No. 2 Dernier aveu · held · check hairpin-open; check slur-open
+- lieder · Pauline Viardot: 6 Mélodies et une havanaise 3b J’en mourrai · held · approximated: cue note retained as an ordinary note
+- lieder · Pauline Viardot: 6 Mélodies et une havanaise No. 4 Hai Luli ! · held · approximated: placeholder note without a notehead silenced; its ; check slur-open; dropped: other-direction; dropped: second lyric of a verse
+- lieder · Pauline Viardot: 6 Mélodies et une havanaise No. 5 Gentilles hirondelles · held · approximated: cue note retained as an ordinary note; approximated: placeholder note without a notehead silenced; its ; dropped: lyric on a rest or gra
+- lieder · Pauline Viardot: 6 Mélodies et une havanaise 6b Chanson mélancolique · imported · `classical-viardot-chanson-melancolique` (curated)
+- lieder · Pauline Viardot: 6 Mélodies et une havanaise 7c Havanaise · held · approximated: cue note retained as an ordinary note
+- lieder · Pauline Viardot: Bonjour mon cœur!, VWV 1072 · held · check slur-open
+- lieder · Pauline Viardot: Désespoir, VWV 1138 · held · check slur-open
+- lieder · Pauline Viardot: Lamento, VWV 1139 · imported · `classical-viardot-lamento-vwv1139` (curated)
+- lieder · Pauline Viardot: Le chêne et le roseau, VWV 1036 · held · check slur-open
+- lieder · Pauline Viardot: Le rêve de Jésus, VWV 1074 · held · approximated: colliding ottava; last mark used; check slur-open; dropped: accidental words without an ornament; dropped: two-note tremolo without its
+- lieder · Pauline Viardot: Les Attraits, VWV 1852 · held · approximated: overfull measure lengthened to # ticks to keep its; check slur-open
+- lieder · Pauline Viardot: Rossignol, rossignolet, VWV 1071 · held · check slur-open
+- lieder · Pauline Viardot: Scène d’Hermione, VWV 1007 · imported · `classical-viardot-scene-d-hermione-vwv1007` (curated)
+- lieder · Peter Warlock: Peterisms, Set 1 No. 1 Chopcherry · imported · `classical-warlock-peterisms-1-1` (curated)
+- lieder · Peter Warlock: Peterisms, Set 1 No. 2 A Sad Song · imported · `classical-warlock-peterisms-1-2-a-sad-song` (curated)
+- lieder · Peter Warlock: Peterisms, Set 1 No. 3 Rutterkin · held · approximated: cue note retained as an ordinary note
+- lieder · Peter Warlock: Peterisms, Set 2 No. 1 Roister Doister · held · approximated: cue note retained as an ordinary note; approximated: duration # ticks disagrees with written value #; w; approximated: event timing roun
+- lieder · Peter Warlock: Peterisms, Set 2 No. 2 Spring · imported · `classical-warlock-peterisms-2-2-spring` (curated)
+- lieder · Peter Warlock: Peterisms, Set 2 No. 3 Lusty Juventus · imported · `classical-warlock-peterisms-2-3` (curated)
+- lieder · Peter Warlock: Saudades No. 2 Take, o take those lips away · held · approximated: cue note retained as an ordinary note; check hairpin-open
+- lieder · Peter Warlock: Saudades No. 3 Heracleitus · held · approximated: overfull measure lengthened to # ticks to keep its; dropped: soft-accent
+- lieder · Peter Warlock: Songs No. 1 Whenas the rye reaches to the chin · imported · `classical-warlock-whenas-the-rye` (curated)
+- lieder · Peter Warlock: Songs No. 4 Take, o take those lips away · rejected · collection title only ('Songs'); composer died 1930 and publication before 1930 is not certain
+- lieder · Peter Warlock: Songs No. 5 The Jolly Shepherd · held · approximated: cue note retained as an ordinary note
+- lieder · Peter Warlock: Songs No. 6 The bayly berith the bell away · held · approximated: cue note retained as an ordinary note; check hairpin-open
+- lieder · Peter Warlock: Songs No. 7 Two Short Songs · rejected · two songs in one file (Two Short Songs)
+- lieder · Peter Warlock: Songs No. 12 Sweet Content · imported · `classical-warlock-sweet-content` (curated)
+- lieder · Hugo Wolf: Eichendorff-Lieder No. 10 Der Glücksritter · held · check grace-dangling
+- lieder · Hugo Wolf: Eichendorff-Lieder No. 18 Erwartung · imported · `classical-wolf-eichendorff-lieder-18` (curated)
+- lieder · Hugo Wolf: Mörike-Lieder No. 12 Verborgenheit · rejected · voice staff encoded as Flute, so the parts are not voice and piano
+- lieder · Hugo Wolf: Mörike-Lieder No. 15 Auf einer Wanderung · held · check grace-dangling
+- lieder · Hugo Wolf: Mörike-Lieder No. 5 Der Tambour · held · check out-of-range
+- lieder · Charles Wood: Ethiopia Saluting the Colours · imported · `classical-wood-ethiopia-saluting-the-colours` (curated)
+- lieder · Emilie Zumsteeg: 5 Lieder No. 4 Romanze · rejected · parts are voice and guitar, not voice(s) and piano/keyboard (brief rule)
+- lieder · Emilie Zumsteeg: 5 Lieder No. 5 Sehnsucht der Liebe · held · approximated: cue note retained as an ordinary note
+- lieder · Emilie Zumsteeg: 6 Lieder, Op.4 No. 4 An meine Zither · held · check hairpin-open; dropped: second ornament inverted-mordent
+- quartets · Elfrida Andrée: String Quartet in A major, movement 1 · rejected · first publication of this quartet is after 1930 or unclear; not safely public domain
+- quartets · Elfrida Andrée: String Quartet in A major, movement 2 · imported · `classical-andree-quartet-a-major-2` (curated)
+- quartets · Elfrida Andrée: String Quartet in A major, movement 3 · imported · `classical-andree-quartet-a-major-3` (curated)
+- quartets · Elfrida Andrée: String Quartet in A major, movement 4 · imported · `classical-andree-quartet-a-major-4` (curated)
+- quartets · Juan Crisóstomo de Arriaga: String Quartet No.1 in D minor, movement 1 · imported · `classical-arriaga-quartet-1-1` (curated)
+- quartets · Juan Crisóstomo de Arriaga: String Quartet No.1 in D minor, movement 2 · held · approximated: duration # ticks disagrees with written value #; w
+- quartets · Juan Crisóstomo de Arriaga: String Quartet No.1 in D minor, movement 3 · held · dropped: al Fine text; requires a separate Fine mark
+- quartets · Juan Crisóstomo de Arriaga: String Quartet No.1 in D minor, movement 4 · held · dropped: open-string
+- quartets · Juan Crisóstomo de Arriaga: String Quartet No.2 in A major, movement 1 · held · dropped: other-articulation
+- quartets · Juan Crisóstomo de Arriaga: String Quartet No.2 in A major, movement 2 · held · dropped: harmonic; dropped: other-articulation
+- quartets · Juan Crisóstomo de Arriaga: String Quartet No.2 in A major, movement 3 · held · approximated: conflicting key; first part's value used; approximated: conflicting timeSig; first part's value used; dropped: other-articulation
+- quartets · Juan Crisóstomo de Arriaga: String Quartet No.2 in A major, movement 4 · held · dropped: other-articulation
+- quartets · Juan Crisóstomo de Arriaga: String Quartet No.3 in E-flat Major, movement 1 · imported · `classical-arriaga-quartet-3-1` (curated)
+- quartets · Juan Crisóstomo de Arriaga: String Quartet No.3 in E-flat Major, movement 2 · held · dropped: harmonic
+- quartets · Juan Crisóstomo de Arriaga: String Quartet No.3 in E-flat Major, movement 3 · held · dropped: al Fine text; requires a separate Fine mark; dropped: harmonic
+- quartets · Juan Crisóstomo de Arriaga: String Quartet No.3 in E-flat Major, movement 4 · held · check grace-dangling
+- quartets · Ludwig van Beethoven: String Quartet No.1, Op.18 No.1, movement 1 · held · check grace-dangling
+- quartets · Ludwig van Beethoven: String Quartet No.1, Op.18 No.1, movement 2 · held · approximated: duration without a supported type quantized; approximated: event timing rounded or clipped to notation grid; approximated: overlapping e
+- quartets · Ludwig van Beethoven: String Quartet No.1, Op.18 No.1, movement 3 · held · check grace-dangling
+- quartets · Ludwig van Beethoven: String Quartet No.1, Op.18 No.1, movement 4 · imported · `classical-beethoven-quartet-op18-1-4` (curated)
+- quartets · Ludwig van Beethoven: String Quartet No.12, Op.127, movement 1 · held · check grace-dangling
+- quartets · Ludwig van Beethoven: String Quartet No.12, Op.127, movement 2 · held · check grace-dangling; dropped: soft-accent
+- quartets · Ludwig van Beethoven: String Quartet No.12, Op.127, movement 3 · held · check grace-dangling
+- quartets · Ludwig van Beethoven: String Quartet No.12, Op.127, movement 4 · imported · `classical-beethoven-quartet-op127-4` (curated)
+- quartets · Ludwig van Beethoven: String Quartet No.13 in B♭ major, Op.130, movement 1 · imported · `classical-beethoven-quartet-op130-1` (curated)
+- quartets · Ludwig van Beethoven: String Quartet No.13 in B♭ major, Op.130, movement 2 · imported · `classical-beethoven-quartet-op130-2` (curated)
+- quartets · Ludwig van Beethoven: String Quartet No.13 in B♭ major, Op.130, movement 3 · held · approximated: duration # ticks disagrees with written value #; w; approximated: overfull measure lengthened to # ticks to keep its; check grace-dangli
+- quartets · Ludwig van Beethoven: String Quartet No.13 in B♭ major, Op.130, movement 4 · imported · `classical-beethoven-quartet-op130-4` (curated)
+- quartets · Ludwig van Beethoven: String Quartet No.13 in B♭ major, Op.130, movement 5 · imported · `classical-beethoven-quartet-op130-5` (curated)
+- quartets · Ludwig van Beethoven: String Quartet No.13 in B♭ major, Op.130, movement 6 · held · check grace-dangling
+- quartets · Ludwig van Beethoven: String Quartet No.16 in F major, Op.135, movement 1 · held · dropped: soft-accent
+- quartets · Ludwig van Beethoven: String Quartet No.16 in F major, Op.135, movement 2 · imported · `classical-beethoven-quartet-op135-2` (curated)
+- quartets · Ludwig van Beethoven: String Quartet No.16 in F major, Op.135, movement 3 · imported · `classical-beethoven-quartet-op135-3` (curated)
+- quartets · Ludwig van Beethoven: String Quartet No.16 in F major, Op.135, movement 4 · held · check grace-dangling; dropped: other-articulation
+- quartets · Ludwig van Beethoven: String Quartet No.2, Op.18 No.2, movement 1 · held · check grace-dangling
+- quartets · Ludwig van Beethoven: String Quartet No.2, Op.18 No.2, movement 2 · held · check grace-dangling; dropped: soft-accent
+- quartets · Ludwig van Beethoven: String Quartet No.2, Op.18 No.2, movement 3 · held · check grace-dangling
+- quartets · Ludwig van Beethoven: String Quartet No.2, Op.18 No.2, movement 4 · held · check grace-dangling
+- quartets · Ludwig van Beethoven: String Quartet No.3, Op.18 No.3, movement 1 · imported · `classical-beethoven-quartet-op18-3-1` (curated)
+- quartets · Ludwig van Beethoven: String Quartet No.3, Op.18 No.3, movement 2 · imported · `classical-beethoven-quartet-op18-3-2` (curated)
+- quartets · Ludwig van Beethoven: String Quartet No.3, Op.18 No.3, movement 3 · imported · `classical-beethoven-quartet-op18-3-3` (curated)
+- quartets · Ludwig van Beethoven: String Quartet No.3, Op.18 No.3, movement 4 · held · check grace-dangling
+- quartets · Ludwig van Beethoven: String Quartet No.4, Op.18 No.4, movement 1 · held · check grace-dangling
+- quartets · Ludwig van Beethoven: String Quartet No.4, Op.18 No.4, movement 2 · held · check grace-dangling
+- quartets · Ludwig van Beethoven: String Quartet No.4, Op.18 No.4, movement 3 · held · check grace-dangling
+- quartets · Ludwig van Beethoven: String Quartet No.4, Op.18 No.4, movement 4 · imported · `classical-beethoven-quartet-op18-4-4` (curated)
+- quartets · Ludwig van Beethoven: String Quartet No.5, Op.18 No.5, movement 1 · imported · `classical-beethoven-quartet-op18-5-1` (curated)
+- quartets · Ludwig van Beethoven: String Quartet No.5, Op.18 No.5, movement 2 · imported · `classical-beethoven-quartet-op18-5-2` (curated)
+- quartets · Ludwig van Beethoven: String Quartet No.5, Op.18 No.5, movement 3 · held · approximated: trill wavy line past its note's end drawn over the; check grace-dangling
+- quartets · Ludwig van Beethoven: String Quartet No.5, Op.18 No.5, movement 4 · imported · `classical-beethoven-quartet-op18-5-4` (curated)
+- quartets · Ludwig van Beethoven: String Quartet No.6, Op.18 No.6, movement 1 · held · check grace-dangling
+- quartets · Ludwig van Beethoven: String Quartet No.6, Op.18 No.6, movement 2 · imported · `classical-beethoven-quartet-op18-6-2` (curated)
+- quartets · Ludwig van Beethoven: String Quartet No.6, Op.18 No.6, movement 3 · imported · `classical-beethoven-quartet-op18-6-3` (curated)
+- quartets · Ludwig van Beethoven: String Quartet No.6, Op.18 No.6, movement 4 · rejected · not a whole movement: the Adagio "La Malinconia" is only the first part of the finale, split from its Allegretto
+- quartets · Ludwig van Beethoven: String Quartet No.6, Op.18 No.6, movement 5 · rejected · not a movement: the Allegretto quasi Allegro is the second section of the finale 'La Malinconia'
+- quartets · Luigi Boccherini: String Quartet in A major, G.213 (Op.39), movement 1 · imported · `classical-boccherini-quartet-g213-1` (curated)
+- quartets · Luigi Boccherini: String Quartet in A major, G.213 (Op.39), movement 2 · held · dropped: al Fine text; requires a separate Fine mark
+- quartets · Luigi Boccherini: String Quartet in A major, G.213 (Op.39), movement 3 · imported · `classical-boccherini-quartet-g213-3` (curated)
+- quartets · Luigi Boccherini: String Quartet in A major, G.213 (Op.39), movement 4 · held · check grace-dangling
+- quartets · Johannes Brahms: String Quartet No.1, Op.51 No.1, movement 1 · held · dropped: detached-legato; dropped: soft-accent
+- quartets · Johannes Brahms: String Quartet No.1, Op.51 No.1, movement 2 · imported · `classical-brahms-quartet-op51-1-2` (curated)
+- quartets · Johannes Brahms: String Quartet No.1, Op.51 No.1, movement 3 · held · dropped: detached-legato; dropped: soft-accent
+- quartets · Johannes Brahms: String Quartet No.2, Op.51 No.2, movement 1 · held · approximated: cue note retained as an ordinary note; approximated: duration # ticks disagrees with written value #; w; approximated: unsupported writt
+- quartets · Johannes Brahms: String Quartet No.2, Op.51 No.2, movement 2 · held · check hairpin-open; dropped: soft-accent
+- quartets · Johannes Brahms: String Quartet No.2, Op.51 No.2, movement 3 · held · check grace-dangling
+- quartets · Johannes Brahms: String Quartet No.2, Op.51 No.2, movement 4 · held · dropped: harmonic
+- quartets · Johannes Brahms: String Quartet No.3, Op.67, movement 1 · held · approximated: duration # ticks disagrees with written value #; w; dropped: soft-accent
+- quartets · Johannes Brahms: String Quartet No.3, Op.67, movement 2 · held · check grace-dangling
+- quartets · Johannes Brahms: String Quartet No.3, Op.67, movement 3 · imported · `classical-brahms-quartet-op67-3` (curated)
+- quartets · Johannes Brahms: String Quartet No.3, Op.67, movement 4 · imported · `classical-brahms-quartet-op67-4` (curated)
+- quartets · Ferruccio Busoni: String Quartet No.1, Op.19, BV 208, movement 1 · held · dropped: detached-legato; dropped: soft-accent
+- quartets · Ferruccio Busoni: String Quartet No.1, Op.19, BV 208, movement 2 · held · dropped: detached-legato
+- quartets · Ferruccio Busoni: String Quartet No.1, Op.19, BV 208, movement 3 · imported · `classical-busoni-quartet-op19-3` (curated)
+- quartets · Ferruccio Busoni: String Quartet No.1, Op.19, BV 208, movement 4 · imported · `classical-busoni-quartet-op19-4` (curated)
+- quartets · Ferruccio Busoni: String Quartet No.2, Op.26, BV 225, movement 1 · held · check grace-dangling; dropped: open
+- quartets · Ferruccio Busoni: String Quartet No.2, Op.26, BV 225, movement 2 · held · check grace-dangling; check hairpin-open; dropped: detached-legato
+- quartets · Ferruccio Busoni: String Quartet No.2, Op.26, BV 225, movement 3 · held · check param-range; dropped: symbol
+- quartets · Ferruccio Busoni: String Quartet No.2, Op.26, BV 225, movement 4 · held · check grace-dangling; check param-range; dropped: other-articulation
+- quartets · Luigi Cherubini: String Quartet No.1, movement 1 · imported · `classical-cherubini-quartet-1-1` (curated)
+- quartets · Luigi Cherubini: String Quartet No.1, movement 2 · held · check grace-dangling
+- quartets · Luigi Cherubini: String Quartet No.1, movement 3 · held · dropped: al Fine text; requires a separate Fine mark
+- quartets · Luigi Cherubini: String Quartet No.1, movement 4 · held · check param-range
+- quartets · Claude Debussy: String Quartet in G minor, Op.10, movement 1 · held · approximated: cue note retained as an ordinary note; approximated: trill wavy line past its note's end drawn over the
+- quartets · Claude Debussy: String Quartet in G minor, Op.10, movement 2 · held · check grace-dangling
+- quartets · Claude Debussy: String Quartet in G minor, Op.10, movement 3 · imported · `classical-debussy-quartet-op10-3` (curated)
+- quartets · Claude Debussy: String Quartet in G minor, Op.10, movement 4 · held · approximated: cue note retained as an ordinary note; approximated: duration # ticks disagrees with written value #; w; approximated: event timing roun
+- quartets · Karl Ditters von Dittersdorf: String Quartet in B-flat major, Kr.192, movement 1 · imported · `classical-dittersdorf-quartet-kr192-1` (curated)
+- quartets · Karl Ditters von Dittersdorf: String Quartet in B-flat major, Kr.192, movement 2 · imported · `classical-dittersdorf-quartet-bflat-kr192-2` (curated)
+- quartets · Karl Ditters von Dittersdorf: String Quartet in B-flat major, Kr.192, movement 3 · imported · `classical-dittersdorf-quartet-bflat-kr192-3` (curated)
+- quartets · Karl Ditters von Dittersdorf: String Quartet in D major, Kr.191, movement 1 · imported · `classical-dittersdorf-quartet-kr191-1` (curated)
+- quartets · Karl Ditters von Dittersdorf: String Quartet in D major, Kr.191, movement 2 · imported · `classical-dittersdorf-quartet-kr191-2` (curated)
+- quartets · Karl Ditters von Dittersdorf: String Quartet in D major, Kr.191, movement 3 · imported · `classical-dittersdorf-quartet-kr191-3` (curated)
+- quartets · Karl Ditters von Dittersdorf: String Quartet in G major, Kr.193, movement 1 · imported · `classical-dittersdorf-quartet-kr193-1` (curated)
+- quartets · Karl Ditters von Dittersdorf: String Quartet in G major, Kr.193, movement 2 · held · dropped: al Fine text; requires a separate Fine mark
+- quartets · Karl Ditters von Dittersdorf: String Quartet in G major, Kr.193, movement 3 · imported · `classical-dittersdorf-quartet-kr193-3` (curated)
+- quartets · Antonín Dvořák: String Quartet No.10, Op.51, movement 1 · imported · `classical-dvorak-quartet-op51-1` (curated)
+- quartets · Antonín Dvořák: String Quartet No.10, Op.51, movement 2 · imported · `classical-dvorak-quartet-op51-2` (curated)
+- quartets · Antonín Dvořák: String Quartet No.10, Op.51, movement 3 · imported · `classical-dvorak-quartet-op51-3` (curated)
+- quartets · Antonín Dvořák: String Quartet No.10, Op.51, movement 4 · imported · `classical-dvorak-quartet-op51-4` (curated)
+- quartets · Antonín Dvořák: String Quartet No.11, Op.61, movement 1 · held · approximated: technique mark moved to nearest following voice ev; check grace-dangling
+- quartets · Antonín Dvořák: String Quartet No.11, Op.61, movement 2 · held · approximated: technique mark moved to nearest following voice ev; dropped: harmonic
+- quartets · Antonín Dvořák: String Quartet No.11, Op.61, movement 3 · held · approximated: technique mark moved to nearest following voice ev; check slur-open; dropped: al Fine text; requires a separate Fine mark; dropped: harm
+- quartets · Antonín Dvořák: String Quartet No.14, Op.105, movement 1 · held · dropped: second ornament trill-mark
+- quartets · Antonín Dvořák: String Quartet No.14, Op.105, movement 2 · imported · `classical-dvorak-quartet-op105-2` (curated)
+- quartets · Antonín Dvořák: String Quartet No.14, Op.105, movement 3 · held · check grace-dangling; check slur-open; dropped: other-articulation
+- quartets · Antonín Dvořák: String Quartet No.14, Op.105, movement 4 · held · approximated: trill wavy line past its note's end drawn over the
+- quartets · Antonín Dvořák: String Quartet No.8, Op.80, movement 1 · held · check grace-dangling; dropped: harmonic
+- quartets · Antonín Dvořák: String Quartet No.8, Op.80, movement 2 · held · check grace-dangling; dropped: harmonic
+- quartets · Antonín Dvořák: String Quartet No.8, Op.80, movement 3 · held · check grace-dangling; check hairpin-open; dropped: al Fine text; requires a separate Fine mark; dropped: harmonic
+- quartets · Antonín Dvořák: String Quartet No.9, Op.34, movement 1 · held · approximated: technique mark moved to nearest following voice ev
+- quartets · Antonín Dvořák: String Quartet No.9, Op.34, movement 2 · held · dropped: al Fine text; requires a separate Fine mark
+- quartets · Antonín Dvořák: String Quartet No.9, Op.34, movement 3 · held · approximated: technique mark moved to nearest following voice ev; check hairpin-open
+- quartets · Antonín Dvořák: String Quartet No.9, Op.34, movement 4 · imported · `classical-dvorak-quartet-op34-4` (curated)
+- quartets · Gabriel Fauré: String Quartet, Op.121, movement 1 · imported · `classical-faure-quartet-op121-1` (curated)
+- quartets · Gabriel Fauré: String Quartet, Op.121, movement 2 · imported · `classical-faure-quartet-op121-2` (curated)
+- quartets · Gabriel Fauré: String Quartet, Op.121, movement 3 · imported · `classical-faure-quartet-op121-3` (curated)
+- quartets · François-Joseph Gossec: String Quartet in C minor, RH 189, movement 1 · held · check grace-dangling
+- quartets · François-Joseph Gossec: String Quartet in C minor, RH 189, movement 2 · held · check grace-dangling; dropped: al Fine text; requires a separate Fine mark; dropped: open
+- quartets · Charles Gounod: String Quartet No.3 in A minor, movement 1 · imported · `classical-gounod-quartet-3-1` (curated)
+- quartets · Charles Gounod: String Quartet No.3 in A minor, movement 2 · held · approximated: cue note retained as an ordinary note; check grace-dangling
+- quartets · Charles Gounod: String Quartet No.3 in A minor, movement 3 · imported · `classical-gounod-quartet-3-3` (curated)
+- quartets · Charles Gounod: String Quartet No.3 in A minor, movement 4 · imported · `classical-gounod-quartet-3-4` (curated)
+- quartets · Louis Théodore Gouvy: String Quartet, Op.16 No.1, movement 1 · imported · `classical-gouvy-quartet-op16-1-1` (curated)
+- quartets · Louis Théodore Gouvy: String Quartet, Op.16 No.1, movement 2 · imported · `classical-gouvy-quartet-op16-1-2` (curated)
+- quartets · Louis Théodore Gouvy: String Quartet, Op.16 No.1, movement 3 · imported · `classical-gouvy-quartet-op16-1-3` (curated)
+- quartets · Louis Théodore Gouvy: String Quartet, Op.16 No.1, movement 4 · imported · `classical-gouvy-quartet-op16-1-4` (curated)
+- quartets · Joseph Haydn: Die Worte des Erlösers am Kreuze, Hob.III:50–56, Op.51, movement 1 · rejected · already in the library
+- quartets · Joseph Haydn: Die Worte des Erlösers am Kreuze, Hob.III:50–56, Op.51, movement 2 · imported · `classical-haydn-seven-last-words-op51-2` (curated)
+- quartets · Joseph Haydn: Die Worte des Erlösers am Kreuze, Hob.III:50–56, Op.51, movement 3 · imported · `classical-haydn-seven-last-words-sonata-ii-3` (curated)
+- quartets · Joseph Haydn: Die Worte des Erlösers am Kreuze, Hob.III:50–56, Op.51, movement 4 · imported · `classical-haydn-seven-last-words-sonata-3-4` (curated)
+- quartets · Joseph Haydn: Die Worte des Erlösers am Kreuze, Hob.III:50–56, Op.51, movement 5 · imported · `classical-haydn-seven-last-words-quartet-5` (curated)
+- quartets · Joseph Haydn: Die Worte des Erlösers am Kreuze, Hob.III:50–56, Op.51, movement 6 · imported · `classical-haydn-seven-last-words-quartet-6` (curated)
+- quartets · Joseph Haydn: Die Worte des Erlösers am Kreuze, Hob.III:50–56, Op.51, movement 7 · held · approximated: duration without a supported type quantized; approximated: overfull measure lengthened to # ticks to keep its; approximated: unsupported
+- quartets · Joseph Haydn: Die Worte des Erlösers am Kreuze, Hob.III:50–56, Op.51, movement 8 · held · approximated: placeholder note without a notehead silenced; its
+- quartets · Joseph Haydn: Die Worte des Erlösers am Kreuze, Hob.III:50–56, Op.51, movement 9 · imported · `classical-haydn-seven-last-words-quartet-op51-9` (curated)
+- quartets · Joseph Haydn: String Quartet in A major, Hob.III:24, Op.9 No.6, movement 1 · imported · `classical-haydn-quartet-op9-6-1` (curated)
+- quartets · Joseph Haydn: String Quartet in A major, Hob.III:24, Op.9 No.6, movement 2 · held · dropped: al Fine text; requires a separate Fine mark
+- quartets · Joseph Haydn: String Quartet in A major, Hob.III:24, Op.9 No.6, movement 3 · imported · `classical-haydn-quartet-op9-6-3` (curated)
+- quartets · Joseph Haydn: String Quartet in A major, Hob.III:24, Op.9 No.6, movement 4 · imported · `classical-haydn-quartet-op9-6-4` (curated)
+- quartets · Joseph Haydn: String Quartet in A major, Hob.III:36, Op.20 No.6, movement 1 · imported · `classical-haydn-quartet-op20-6-1` (curated)
+- quartets · Joseph Haydn: String Quartet in A major, Hob.III:36, Op.20 No.6, movement 2 · held · approximated: overfull measure lengthened to # ticks to keep its; check grace-dangling
+- quartets · Joseph Haydn: String Quartet in A major, Hob.III:36, Op.20 No.6, movement 3 · held · check grace-dangling
+- quartets · Joseph Haydn: String Quartet in A major, Hob.III:36, Op.20 No.6, movement 4 · held · check grace-dangling
+- quartets · Joseph Haydn: String Quartet in A major, Hob.III:7, Op.2 No.1, movement 1 · imported · `classical-haydn-quartet-op2-1-1` (curated)
+- quartets · Joseph Haydn: String Quartet in A major, Hob.III:7, Op.2 No.1, movement 2 · held · dropped: sound swing
+- quartets · Joseph Haydn: String Quartet in A major, Hob.III:7, Op.2 No.1, movement 3 · imported · `classical-haydn-quartet-op2-1-3` (curated)
+- quartets · Joseph Haydn: String Quartet in A major, Hob.III:7, Op.2 No.1, movement 4 · held · dropped: sound swing
+- quartets · Joseph Haydn: String Quartet in A major, Hob.III:7, Op.2 No.1, movement 5 · imported · `classical-haydn-quartet-op2-1-5` (curated)
+- quartets · Joseph Haydn: String Quartet in B-flat major, Hob.III:12, Op.2 No.6, movement 1 · held · dropped: other-articulation
+- quartets · Joseph Haydn: String Quartet in B-flat major, Hob.III:12, Op.2 No.6, movement 2 · held · dropped: al Fine text; requires a separate Fine mark
+- quartets · Joseph Haydn: String Quartet in B-flat major, Hob.III:12, Op.2 No.6, movement 3 · held · dropped: al Fine text; requires a separate Fine mark
+- quartets · Joseph Haydn: String Quartet in B-flat major, Hob.III:12, Op.2 No.6, movement 4 · held · dropped: al Fine text; requires a separate Fine mark
+- quartets · Joseph Haydn: String Quartet in B-flat major, Hob.III:12, Op.2 No.6, movement 5 · imported · `classical-haydn-quartet-hob3-12-5` (curated)
+- quartets · Joseph Haydn: String Quartet in B-flat major, Hob.III:23, Op.9 No.5, movement 1 · imported · `classical-haydn-quartet-hob3-23-1` (curated)
+- quartets · Joseph Haydn: String Quartet in B-flat major, Hob.III:23, Op.9 No.5, movement 2 · held · approximated: conflicting timeSig; first part's value used; approximated: event timing rounded or clipped to notation grid; dropped: al Fine text; req
+- quartets · Joseph Haydn: String Quartet in B-flat major, Hob.III:23, Op.9 No.5, movement 3 · held · approximated: conflicting key; first part's value used
+- quartets · Joseph Haydn: String Quartet in B-flat major, Hob.III:23, Op.9 No.5, movement 4 · held · approximated: conflicting key; first part's value used; approximated: conflicting timeSig; first part's value used
+- quartets · Joseph Haydn: String Quartet in B-flat major, Hob.III:5, Op.1 No.5, movement 1 · imported · `classical-haydn-quartet-hob-iii-5-1` (curated)
+- quartets · Joseph Haydn: String Quartet in B-flat major, Hob.III:5, Op.1 No.5, movement 2 · imported · `classical-haydn-quartet-op1-5-2` (curated)
+- quartets · Joseph Haydn: String Quartet in B-flat major, Hob.III:5, Op.1 No.5, movement 3 · imported · `classical-haydn-quartet-op1-5-3` (curated)
+- quartets · Joseph Haydn: String Quartet in B-flat major, Hob.III:67, Op.64 No.3, movement 1 · imported · `classical-haydn-quartet-op64-3-1` (curated)
+- quartets · Joseph Haydn: String Quartet in B-flat major, Hob.III:67, Op.64 No.3, movement 2 · imported · `classical-haydn-quartet-op64-3-2` (curated)
+- quartets · Joseph Haydn: String Quartet in B-flat major, Hob.III:67, Op.64 No.3, movement 3 · imported · `classical-haydn-quartet-op64-3-3` (curated)
+- quartets · Joseph Haydn: String Quartet in B-flat major, Hob.III:67, Op.64 No.3, movement 4 · held · approximated: cue note retained as an ordinary note
+- quartets · Joseph Haydn: String Quartet in B-flat major, Hob.III:78, Op.76 No.4, movement 1 · held · check grace-dangling
+- quartets · Joseph Haydn: String Quartet in B-flat major, Hob.III:78, Op.76 No.4, movement 2 · held · check grace-dangling; check slur-open; dropped: soft-accent
+- quartets · Joseph Haydn: String Quartet in B-flat major, Hob.III:78, Op.76 No.4, movement 3 · held · dropped: al Fine text; requires a separate Fine mark
+- quartets · Joseph Haydn: String Quartet in B-flat major, Hob.III:78, Op.76 No.4, movement 4 · held · check grace-dangling
+- quartets · Joseph Haydn: String Quartet in B-flat major (“La Chasse”), Hob. III:1, Op.1 No.1, movement 1 · imported · `classical-haydn-quartet-op1-1-1` (curated)
+- quartets · Joseph Haydn: String Quartet in B-flat major (“La Chasse”), Hob. III:1, Op.1 No.1, movement 2 · imported · `classical-haydn-quartet-op1-1-2` (curated)
+- quartets · Joseph Haydn: String Quartet in B-flat major (“La Chasse”), Hob. III:1, Op.1 No.1, movement 3 · imported · `classical-haydn-quartet-op1-1-3` (curated)
+- quartets · Joseph Haydn: String Quartet in B-flat major (“La Chasse”), Hob. III:1, Op.1 No.1, movement 4 · imported · `classical-haydn-quartet-op1-1-4` (curated)
+- quartets · Joseph Haydn: String Quartet in B minor, Hob.III:68, Op.64 No.2, movement 1 · imported · `classical-haydn-quartet-op64-2-1` (curated)
+- quartets · Joseph Haydn: String Quartet in B minor, Hob.III:68, Op.64 No.2, movement 2 · held · check grace-dangling
+- quartets · Joseph Haydn: String Quartet in B minor, Hob.III:68, Op.64 No.2, movement 3 · imported · `classical-haydn-quartet-op64-2-3` (curated)
+- quartets · Joseph Haydn: String Quartet in B minor, Hob.III:68, Op.64 No.2, movement 4 · imported · `classical-haydn-quartet-op64-2-4` (curated)
+- quartets · Joseph Haydn: String Quartet in C major, Hob.III:19, Op.9 No.1, movement 1 · imported · `classical-haydn-quartet-op9-1-1` (curated)
+- quartets · Joseph Haydn: String Quartet in C major, Hob.III:19, Op.9 No.1, movement 2 · imported · `classical-haydn-quartet-hob3-19-2` (curated)
+- quartets · Joseph Haydn: String Quartet in C major, Hob.III:19, Op.9 No.1, movement 3 · imported · `classical-haydn-quartet-hob3-19-3` (curated)
+- quartets · Joseph Haydn: String Quartet in C major, Hob.III:19, Op.9 No.1, movement 4 · held · approximated: conflicting key; first part's value used; approximated: conflicting timeSig; first part's value used
+- quartets · Joseph Haydn: String Quartet in C major, Hob.III:32, Op.20 No.2, movement 1 · imported · `classical-haydn-quartet-hob-iii-32-1` (curated)
+- quartets · Joseph Haydn: String Quartet in C major, Hob.III:32, Op.20 No.2, movement 2 · imported · `classical-haydn-quartet-op20-2-2` (curated)
+- quartets · Joseph Haydn: String Quartet in C major, Hob.III:32, Op.20 No.2, movement 3 · imported · `classical-haydn-quartet-op20-2-fuga-3` (curated)
+- quartets · Joseph Haydn: String Quartet in C major, Hob.III:6, Op.1 No.6, movement 1 · imported · `classical-haydn-quartet-op1-6-1` (curated)
+- quartets · Joseph Haydn: String Quartet in C major, Hob.III:6, Op.1 No.6, movement 2 · held · dropped: al Fine text; requires a separate Fine mark
+- quartets · Joseph Haydn: String Quartet in C major, Hob.III:6, Op.1 No.6, movement 3 · imported · `classical-haydn-quartet-op1-6-3` (curated)
+- quartets · Joseph Haydn: String Quartet in C major, Hob.III:6, Op.1 No.6, movement 4 · held · dropped: al Fine text; requires a separate Fine mark
+- quartets · Joseph Haydn: String Quartet in C major, Hob.III:6, Op.1 No.6, movement 5 · imported · `classical-haydn-quartet-op1-6-5` (curated)
+- quartets · Joseph Haydn: String Quartet in C major, Hob.III:65, Op.64 No.1, movement 1 · imported · `classical-haydn-quartet-op64-1-1` (curated)
+- quartets · Joseph Haydn: String Quartet in C major, Hob.III:65, Op.64 No.1, movement 2 · held · check grace-dangling
+- quartets · Joseph Haydn: String Quartet in C major, Hob.III:65, Op.64 No.1, movement 3 · imported · `classical-haydn-quartet-op64-1-3` (curated)
+- quartets · Joseph Haydn: String Quartet in C major, Hob.III:65, Op.64 No.1, movement 4 · imported · `classical-haydn-quartet-op64-1-4` (curated)
+- quartets · Joseph Haydn: String Quartet in C major, Hob.III:72, Op.74 No.1, movement 1 · held · check grace-dangling
+- quartets · Joseph Haydn: String Quartet in C major, Hob.III:72, Op.74 No.1, movement 2 · imported · `classical-haydn-quartet-op74-1-2` (curated)
+- quartets · Joseph Haydn: String Quartet in C major, Hob.III:72, Op.74 No.1, movement 3 · held · dropped: al Fine text; requires a separate Fine mark
+- quartets · Joseph Haydn: String Quartet in C major, Hob.III:77, Op.76 No.3, movement 1 · held · approximated: placeholder note without a notehead silenced; its
+- quartets · Joseph Haydn: String Quartet in C major, Hob.III:77, Op.76 No.3, movement 2 · held · approximated: placeholder note without a notehead silenced; its ; check hairpin-open
+- quartets · Joseph Haydn: String Quartet in C major, Hob.III:77, Op.76 No.3, movement 3 · imported · `classical-haydn-quartet-op76-3-3` (curated)
+- quartets · Joseph Haydn: String Quartet in C major, Hob.III:77, Op.76 No.3, movement 4 · held · approximated: placeholder note without a notehead silenced; its ; dropped: accidental words without an ornament
+- quartets · Joseph Haydn: String Quartet in D major, Hob.III:3, Op.1 No.3, movement 1 · imported · `classical-haydn-quartet-op1-3-1` (curated)
+- quartets · Joseph Haydn: String Quartet in D major, Hob.III:3, Op.1 No.3, movement 2 · held · dropped: al Fine text; requires a separate Fine mark
+- quartets · Joseph Haydn: String Quartet in D major, Hob.III:3, Op.1 No.3, movement 3 · held · dropped: al Fine text; requires a separate Fine mark
+- quartets · Joseph Haydn: String Quartet in D major, Hob.III:3, Op.1 No.3, movement 4 · held · dropped: al Fine text; requires a separate Fine mark
+- quartets · Joseph Haydn: String Quartet in D major, Hob.III:3, Op.1 No.3, movement 5 · imported · `classical-haydn-quartet-op1-3-5` (curated)
+- quartets · Joseph Haydn: String Quartet in D major, Hob.III:34, Op.20 No.4, movement 1 · imported · `classical-haydn-quartet-op20-4-1` (curated)
+- quartets · Joseph Haydn: String Quartet in D major, Hob.III:34, Op.20 No.4, movement 2 · imported · `classical-haydn-quartet-hob3-34-2` (curated)
+- quartets · Joseph Haydn: String Quartet in D major, Hob.III:34, Op.20 No.4, movement 3 · imported · `classical-haydn-quartet-hob3-34-3` (curated)
+- quartets · Joseph Haydn: String Quartet in D major, Hob.III:34, Op.20 No.4, movement 4 · imported · `classical-haydn-quartet-hob-iii-34-4` (curated)
+- quartets · Joseph Haydn: String Quartet in D major, Hob.III:63, Op.64 No.5, movement 1 · imported · `classical-haydn-lark-quartet-op64-5-1` (curated)
+- quartets · Joseph Haydn: String Quartet in D major, Hob.III:63, Op.64 No.5, movement 2 · imported · `classical-haydn-quartet-op64-5-2` (curated)
+- quartets · Joseph Haydn: String Quartet in D major, Hob.III:63, Op.64 No.5, movement 3 · held · check grace-dangling
+- quartets · Joseph Haydn: String Quartet in D major, Hob.III:63, Op.64 No.5, movement 4 · imported · `classical-haydn-lark-quartet-op64-5-4` (curated)
+- quartets · Joseph Haydn: String Quartet in D major, Hob.III:79, Op.76 No.5, movement 1 · rejected · Op. 76 No. 5, I Allegretto, already in the library
+- quartets · Joseph Haydn: String Quartet in D major, Hob.III:79, Op.76 No.5, movement 2 · held · dropped: other-articulation
+- quartets · Joseph Haydn: String Quartet in D major, Hob.III:79, Op.76 No.5, movement 3 · held · check grace-dangling
+- quartets · Joseph Haydn: String Quartet in D major, Hob.III:79, Op.76 No.5, movement 4 · rejected · already in the library
+- quartets · Joseph Haydn: String Quartet in D minor, Hob.III:22, Op.9 No.4, movement 1 · held · check grace-dangling
+- quartets · Joseph Haydn: String Quartet in D minor, Hob.III:22, Op.9 No.4, movement 2 · held · dropped: al Fine text; requires a separate Fine mark
+- quartets · Joseph Haydn: String Quartet in D minor, Hob.III:22, Op.9 No.4, movement 3 · imported · `classical-haydn-quartet-op9-4-3` (curated)
+- quartets · Joseph Haydn: String Quartet in D minor, Hob.III:22, Op.9 No.4, movement 4 · imported · `classical-haydn-quartet-op9-4-4` (curated)
+- quartets · Joseph Haydn: String Quartet in D minor, Hob.III:76, Op.76 No.2, movement 1 · imported · `classical-haydn-quartet-op76-2-1` (curated)
+- quartets · Joseph Haydn: String Quartet in D minor, Hob.III:76, Op.76 No.2, movement 2 · held · approximated: duration # ticks disagrees with written value #; w; approximated: overfull measure lengthened to # ticks to keep its
+- quartets · Joseph Haydn: String Quartet in D minor, Hob.III:76, Op.76 No.2, movement 3 · imported · `classical-haydn-quartet-op76-2-3` (curated)
+- quartets · Joseph Haydn: String Quartet in D minor, Hob.III:76, Op.76 No.2, movement 4 · imported · `classical-haydn-quartet-op76-2-4` (curated)
+- quartets · Joseph Haydn: String Quartet in E-flat major, Hob.III:2, Op.1 No.2, movement 1 · imported · `classical-haydn-quartet-op1-2-1` (curated)
+- quartets · Joseph Haydn: String Quartet in E-flat major, Hob.III:2, Op.1 No.2, movement 2 · held · dropped: al Fine text; requires a separate Fine mark
+- quartets · Joseph Haydn: String Quartet in E-flat major, Hob.III:2, Op.1 No.2, movement 3 · imported · `classical-haydn-quartet-op1-2-3` (curated)
+- quartets · Joseph Haydn: String Quartet in E-flat major, Hob.III:2, Op.1 No.2, movement 4 · held · dropped: al Fine text; requires a separate Fine mark
+- quartets · Joseph Haydn: String Quartet in E-flat major, Hob.III:2, Op.1 No.2, movement 5 · rejected · already in the library
+- quartets · Joseph Haydn: String Quartet in E-flat major, Hob.III:20, Op.9 No.2, movement 1 · held · check grace-dangling
+- quartets · Joseph Haydn: String Quartet in E-flat major, Hob.III:20, Op.9 No.2, movement 2 · held · dropped: al Fine text; requires a separate Fine mark
+- quartets · Joseph Haydn: String Quartet in E-flat major, Hob.III:20, Op.9 No.2, movement 3 · held · check grace-dangling
+- quartets · Joseph Haydn: String Quartet in E-flat major, Hob.III:20, Op.9 No.2, movement 4 · held · check grace-dangling
+- quartets · Joseph Haydn: String Quartet in E-flat major, Hob.III:31, Op.20 No.1, movement 1 · imported · `classical-haydn-quartet-hob3-31-1` (curated)
+- quartets · Joseph Haydn: String Quartet in E-flat major, Hob.III:31, Op.20 No.1, movement 2 · imported · `classical-haydn-quartet-hob3-31-2` (curated)
+- quartets · Joseph Haydn: String Quartet in E-flat major, Hob.III:31, Op.20 No.1, movement 3 · imported · `classical-haydn-quartet-hob-iii-31-3` (curated)
+- quartets · Joseph Haydn: String Quartet in E-flat major, Hob.III:31, Op.20 No.1, movement 4 · imported · `classical-haydn-quartet-op20-1-4` (curated)
+- quartets · Joseph Haydn: String Quartet in E-flat major, Hob.III:64, Op.64 No.6, movement 1 · imported · `classical-haydn-quartet-op64-6-1` (curated)
+- quartets · Joseph Haydn: String Quartet in E-flat major, Hob.III:64, Op.64 No.6, movement 2 · imported · `classical-haydn-quartet-op64-6-2` (curated)
+- quartets · Joseph Haydn: String Quartet in E-flat major, Hob.III:64, Op.64 No.6, movement 3 · held · approximated: cue note retained as an ordinary note
+- quartets · Joseph Haydn: String Quartet in E-flat major, Hob.III:64, Op.64 No.6, movement 4 · imported · `classical-haydn-quartet-op64-6-4` (curated)
+- quartets · Joseph Haydn: String Quartet in E-flat major, Hob.III:80, Op.76 No.6, movement 1 · held · approximated: placeholder note without a notehead silenced; its
+- quartets · Joseph Haydn: String Quartet in E-flat major, Hob.III:80, Op.76 No.6, movement 2 · held · approximated: placeholder note without a notehead silenced; its
+- quartets · Joseph Haydn: String Quartet in E-flat major, Hob.III:80, Op.76 No.6, movement 3 · held · check grace-dangling; dropped: al Fine text; requires a separate Fine mark
+- quartets · Joseph Haydn: String Quartet in E-flat major, Hob.III:80, Op.76 No.6, movement 4 · imported · `classical-haydn-quartet-op76-6-4` (curated)
+- quartets · Joseph Haydn: String Quartet in E-flat major, Hob.III:9, Op.2 No.3, movement 1 · imported · `classical-haydn-quartet-op2-3-1` (curated)
+- quartets · Joseph Haydn: String Quartet in E-flat major, Hob.III:9, Op.2 No.3, movement 2 · held · dropped: al Fine text; requires a separate Fine mark
+- quartets · Joseph Haydn: String Quartet in E-flat major, Hob.III:9, Op.2 No.3, movement 3 · held · approximated: technique mark moved to nearest following voice ev; dropped: sound play
+- quartets · Joseph Haydn: String Quartet in E-flat major, Hob.III:9, Op.2 No.3, movement 4 · held · check grace-dangling; dropped: al Fine text; requires a separate Fine mark
+- quartets · Joseph Haydn: String Quartet in E-flat major, Hob.III:9, Op.2 No.3, movement 5 · imported · `classical-haydn-quartet-op2-3-5` (curated)
+- quartets · Joseph Haydn: String Quartet in E major, Hob.III:8, Op.2 No.2, movement 1 · imported · `classical-haydn-quartet-op2-2-1` (curated)
+- quartets · Joseph Haydn: String Quartet in E major, Hob.III:8, Op.2 No.2, movement 2 · imported · `classical-haydn-quartet-op2-2-2` (curated)
+- quartets · Joseph Haydn: String Quartet in E major, Hob.III:8, Op.2 No.2, movement 3 · imported · `classical-haydn-quartet-op2-2-3` (curated)
+- quartets · Joseph Haydn: String Quartet in E major, Hob.III:8, Op.2 No.2, movement 4 · imported · `classical-haydn-quartet-op2-2-4` (curated)
+- quartets · Joseph Haydn: String Quartet in E major, Hob.III:8, Op.2 No.2, movement 5 · imported · `classical-haydn-quartet-op2-2-5` (curated)
+- quartets · Joseph Haydn: String Quartet in F major, Hob.III:73, Op.74 No.2, movement 1 · imported · `classical-haydn-quartet-op74-2-1` (curated)
+- quartets · Joseph Haydn: String Quartet in F major, Hob.III:73, Op.74 No.2, movement 2 · held · approximated: duration # ticks disagrees with written value #; w; approximated: unsupported written duration rounded to the notati
+- quartets · Joseph Haydn: String Quartet in F major, Hob.III:73, Op.74 No.2, movement 3 · held · dropped: al Fine text; requires a separate Fine mark
+- quartets · Joseph Haydn: String Quartet in F major, Hob.III:73, Op.74 No.2, movement 4 · imported · `classical-haydn-quartet-hob3-73-4` (curated)
+- quartets · Joseph Haydn: String Quartet in F minor, Hob.III:35, Op.20 No.5, movement 1 · held · check grace-dangling
+- quartets · Joseph Haydn: String Quartet in F minor, Hob.III:35, Op.20 No.5, movement 2 · held · dropped: al Fine text; requires a separate Fine mark
+- quartets · Joseph Haydn: String Quartet in F minor, Hob.III:35, Op.20 No.5, movement 3 · imported · `classical-haydn-quartet-hob3-35-3` (curated)
+- quartets · Joseph Haydn: String Quartet in F minor, Hob.III:35, Op.20 No.5, movement 4 · held · check grace-dangling
+- quartets · Joseph Haydn: String Quartet in G major, Hob.III:21, Op.9 No.3, movement 1 · imported · `classical-haydn-quartet-hob-iii-21-1` (curated)
+- quartets · Joseph Haydn: String Quartet in G major, Hob.III:21, Op.9 No.3, movement 2 · held · dropped: al Fine text; requires a separate Fine mark
+- quartets · Joseph Haydn: String Quartet in G major, Hob.III:21, Op.9 No.3, movement 3 · imported · `classical-haydn-quartet-op9-3-3` (curated)
+- quartets · Joseph Haydn: String Quartet in G major, Hob.III:21, Op.9 No.3, movement 4 · imported · `classical-haydn-quartet-op9-3-4` (curated)
+- quartets · Joseph Haydn: String Quartet in G major, Hob.III:4, Op.1 No.4, movement 1 · held · check grace-dangling
+- quartets · Joseph Haydn: String Quartet in G major, Hob.III:4, Op.1 No.4, movement 2 · held · dropped: al Fine text; requires a separate Fine mark
+- quartets · Joseph Haydn: String Quartet in G major, Hob.III:4, Op.1 No.4, movement 3 · imported · `classical-haydn-quartet-op1-4-3` (curated)
+- quartets · Joseph Haydn: String Quartet in G major, Hob.III:4, Op.1 No.4, movement 4 · held · dropped: al Fine text; requires a separate Fine mark
+- quartets · Joseph Haydn: String Quartet in G major, Hob.III:4, Op.1 No.4, movement 5 · held · dropped: al Fine text; requires a separate Fine mark
+- quartets · Joseph Haydn: String Quartet in G major, Hob.III:66, Op.64, No.4, movement 1 · imported · `classical-haydn-quartet-op64-4-1` (curated)
+- quartets · Joseph Haydn: String Quartet in G major, Hob.III:66, Op.64, No.4, movement 2 · imported · `classical-haydn-quartet-op64-4-2` (curated)
+- quartets · Joseph Haydn: String Quartet in G major, Hob.III:66, Op.64, No.4, movement 3 · imported · `classical-haydn-quartet-op64-4-3` (curated)
+- quartets · Joseph Haydn: String Quartet in G major, Hob.III:66, Op.64, No.4, movement 4 · imported · `classical-haydn-quartet-op64-4-4` (curated)
+- quartets · Joseph Haydn: String Quartet in G minor, Hob.III:33, Op.20 No.3, movement 1 · imported · `classical-haydn-quartet-op20-3-1` (curated)
+- quartets · Joseph Haydn: String Quartet in G minor, Hob.III:33, Op.20 No.3, movement 2 · imported · `classical-haydn-quartet-op20-3-2` (curated)
+- quartets · Joseph Haydn: String Quartet in G minor, Hob.III:33, Op.20 No.3, movement 3 · imported · `classical-haydn-quartet-op20-3-3` (curated)
+- quartets · Joseph Haydn: String Quartet in G minor, Hob.III:33, Op.20 No.3, movement 4 · imported · `classical-haydn-quartet-op20-3-4` (curated)
+- quartets · Joseph Haydn: String Quartet in G minor, Hob.III:74, Op.74 No.3 (The Horseman), movement 1 · imported · `classical-haydn-rider-quartet-op74-3-1` (curated)
+- quartets · Joseph Haydn: String Quartet in G minor, Hob.III:74, Op.74 No.3 (The Horseman), movement 2 · imported · `classical-haydn-quartet-op74-3-2` (curated)
+- quartets · Joseph Haydn: String Quartet in G minor, Hob.III:74, Op.74 No.3 (The Horseman), movement 3 · held · dropped: al Fine text; requires a separate Fine mark
+- quartets · Joseph Haydn: String Quartet in G minor, Hob.III:74, Op.74 No.3 (The Horseman), movement 4 · imported · `classical-haydn-quartet-hob3-74-4` (curated)
+- quartets · Fanny Mendelssohn: String Quartet in E-flat major, Op. 277, movement 1 · rejected · first published in 1988 (US rule: first published after 1930)
+- quartets · Fanny Mendelssohn: String Quartet in E-flat major, Op. 277, movement 2 · rejected · first published in 1988 (US rule: first published after 1930)
+- quartets · Fanny Mendelssohn: String Quartet in E-flat major, Op. 277, movement 3 · held · check hairpin-open
+- quartets · Fanny Mendelssohn: String Quartet in E-flat major, Op. 277, movement 4 · held · approximated: unsupported meter rounded to supported time signat
+- quartets · Franz Anton Hoffmeister: String Quartet No.9 in D major, movement 1 · held · dropped: open-string
+- quartets · Franz Anton Hoffmeister: String Quartet No.9 in D major, movement 2 · held · dropped: al Fine text; requires a separate Fine mark
+- quartets · Jan Václav Kalivoda: String Quartet No.3, Op.90, movement 1 · held · check grace-dangling; dropped: harmonic
+- quartets · Jan Václav Kalivoda: String Quartet No.3, Op.90, movement 2 · held · check grace-dangling
+- quartets · Jan Václav Kalivoda: String Quartet No.3, Op.90, movement 3 · held · approximated: two-note tremolo without a #:# time modification d; check grace-dangling; check hairpin-open
+- quartets · Jan Václav Kalivoda: String Quartet No.3, Op.90, movement 4 · held · check grace-dangling; dropped: harmonic
+- quartets · Edouard Lalo: String Quartet, Op.19, movement 1 · held · check grace-dangling; dropped: harmonic; dropped: open
+- quartets · Edouard Lalo: String Quartet, Op.19, movement 2 · held · check grace-dangling; dropped: open
+- quartets · Edouard Lalo: String Quartet, Op.19, movement 3 · held · dropped: harmonic; dropped: other-articulation
+- quartets · Edouard Lalo: String Quartet, Op.19, movement 4 · held · check grace-dangling; dropped: open
+- quartets · Amanda Röntgen-Maier: String Quartet in A major, movement 1 · rejected · not a movement: incomplete manuscript, the first movement found is the II Andante and the numbering is unclear
+- quartets · Amanda Röntgen-Maier: String Quartet in A major, movement 2 · held · check grace-dangling
+- quartets · Emilie Mayer: String Quartet in A Major, movement 1 · held · approximated: cue note retained as an ordinary note; check grace-dangling
+- quartets · Emilie Mayer: String Quartet in A Major, movement 2 · held · check grace-dangling
+- quartets · Emilie Mayer: String Quartet in A Major, movement 3 · held · check grace-dangling
+- quartets · Emilie Mayer: String Quartet in A Major, movement 4 · imported · `classical-mayer-quartet-a-major-4` (curated)
+- quartets · Emilie Mayer: String Quartet in D Major, movement 1 · held · check grace-dangling; dropped: expression words beyond # at one note
+- quartets · Emilie Mayer: String Quartet in D Major, movement 2 · imported · `classical-mayer-quartet-d-major-2` (curated)
+- quartets · Emilie Mayer: String Quartet in D Major, movement 3 · held · check grace-dangling
+- quartets · Emilie Mayer: String Quartet in D Major, movement 4 · held · approximated: trill wavy line past its note's end drawn over the; check grace-dangling
+- quartets · Emilie Mayer: String Quartet in D Minor, movement 1 · held · approximated: placeholder note without a notehead silenced; its ; check grace-dangling
+- quartets · Emilie Mayer: String Quartet in D Minor, movement 2 · held · approximated: placeholder note without a notehead silenced; its ; check grace-dangling
+- quartets · Emilie Mayer: String Quartet in D Minor, movement 3 · imported · `classical-mayer-quartet-d-minor-3` (curated)
+- quartets · Emilie Mayer: String Quartet in D Minor, movement 4 · held · check grace-dangling
+- quartets · Emilie Mayer: String Quartet in E minor, movement 1 · held · check grace-dangling
+- quartets · Emilie Mayer: String Quartet in E minor, movement 2 · imported · `classical-mayer-quartet-e-minor-2` (curated)
+- quartets · Emilie Mayer: String Quartet in E minor, movement 3 · held · check grace-dangling
+- quartets · Emilie Mayer: String Quartet in E minor, movement 4 · held · approximated: conflicting timeSig; first part's value used
+- quartets · Emilie Mayer: String Quartet in F Major, movement 1 · held · approximated: trill wavy line past its note's end drawn over the; check grace-dangling
+- quartets · Emilie Mayer: String Quartet in F Major, movement 2 · held · approximated: conflicting ending; first part's value used; approximated: placeholder note without a notehead silenced; its ; approximated: unsupported
+- quartets · Emilie Mayer: String Quartet in F Major, movement 3 · held · check grace-dangling
+- quartets · Felix Mendelssohn: String Quartet No.1, Op.12, movement 1 · held · dropped: soft-accent
+- quartets · Felix Mendelssohn: String Quartet No.1, Op.12, movement 2 · imported · `classical-mendelssohn-quartet-op12-2` (curated)
+- quartets · Felix Mendelssohn: String Quartet No.1, Op.12, movement 3 · held · check grace-dangling; check hairpin-open
+- quartets · Felix Mendelssohn: String Quartet No.1, Op.12, movement 4 · held · check grace-dangling; dropped: soft-accent
+- quartets · Felix Mendelssohn: String Quartet No.2, Op.13, movement 1 · held · check grace-dangling; dropped: harmonic; dropped: soft-accent
+- quartets · Felix Mendelssohn: String Quartet No.2, Op.13, movement 2 · held · dropped: soft-accent
+- quartets · Felix Mendelssohn: String Quartet No.2, Op.13, movement 3 · held · dropped: soft-accent
+- quartets · Felix Mendelssohn: String Quartet No.2, Op.13, movement 4 · held · approximated: cue note retained as an ordinary note; dropped: soft-accent
+- quartets · Felix Mendelssohn: String Quartet No.4 in E minor, Op.44 No.2, movement 1 · held · approximated: cue note retained as an ordinary note; approximated: duration # ticks disagrees with written value #; w; approximated: unsupported writt
+- quartets · Felix Mendelssohn: String Quartet No.4 in E minor, Op.44 No.2, movement 2 · imported · `classical-mendelssohn-quartet-op44-2-2` (curated)
+- quartets · Felix Mendelssohn: String Quartet No.4 in E minor, Op.44 No.2, movement 3 · imported · `classical-mendelssohn-quartet-op44-2-3` (curated)
+- quartets · Felix Mendelssohn: String Quartet No.4 in E minor, Op.44 No.2, movement 4 · imported · `classical-mendelssohn-quartet-op44-2-4` (curated)
+- quartets · Wolfgang Amadeus Mozart: String Quartet in C major, K.170, movement 1 · held · dropped: al Fine text; requires a separate Fine mark
+- quartets · Wolfgang Amadeus Mozart: String Quartet in C major, K.170, movement 2 · imported · `classical-mozart-quartet-k170-2` (curated)
+- quartets · Wolfgang Amadeus Mozart: String Quartet in C major, K.170, movement 3 · imported · `classical-mozart-quartet-k170-3` (curated)
+- quartets · Wolfgang Amadeus Mozart: String Quartet in C major, K.170, movement 4 · imported · `classical-mozart-quartet-k170-4` (curated)
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.20 in D major, K.499, movement 1 · held · check grace-dangling
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.20 in D major, K.499, movement 2 · imported · `classical-mozart-quartet-k499-2` (curated)
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.20 in D major, K.499, movement 3 · held · approximated: placeholder note without a notehead silenced; its ; check grace-dangling
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.20 in D major, K.499, movement 4 · imported · `classical-mozart-quartet-k499-4` (curated)
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.22 in B-flat major, K.589, movement 1 · imported · `classical-mozart-quartet-k589-1` (curated)
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.22 in B-flat major, K.589, movement 2 · imported · `classical-mozart-quartet-k589-2` (curated)
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.22 in B-flat major, K.589, movement 3 · imported · `classical-mozart-quartet-k589-3` (curated)
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.22 in B-flat major, K.589, movement 4 · imported · `classical-mozart-quartet-k589-4` (curated)
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.2 in D major, K.155/134a, movement 1 · imported · `classical-mozart-quartet-k155-1` (curated)
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.2 in D major, K.155/134a, movement 2 · imported · `classical-mozart-quartet-k155-2` (curated)
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.2 in D major, K.155/134a, movement 3 · imported · `classical-mozart-quartet-k155-3` (curated)
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.5 in F major, K.158, movement 1 · imported · `classical-mozart-quartet-k158-1` (curated)
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.5 in F major, K.158, movement 2 · imported · `classical-mozart-quartet-k158-2` (curated)
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.5 in F major, K.158, movement 3 · imported · `classical-mozart-quartet-k158-3` (curated)
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.6 in B-flat major, K.159, movement 1 · imported · `classical-mozart-quartet-k159-1` (curated)
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.6 in B-flat major, K.159, movement 2 · imported · `classical-mozart-quartet-k159-2` (curated)
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.6 in B-flat major, K.159, movement 3 · imported · `classical-mozart-quartet-k159-3` (curated)
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.7 in E-flat major, K.160/159a, movement 1 · held · dropped: other-articulation
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.7 in E-flat major, K.160/159a, movement 2 · imported · `classical-mozart-quartet-k160-2` (curated)
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.7 in E-flat major, K.160/159a, movement 3 · imported · `classical-mozart-quartet-k160-3` (curated)
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.9 in A major, K.169, movement 1 · imported · `classical-mozart-quartet-k169-1` (curated)
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.9 in A major, K.169, movement 2 · imported · `classical-mozart-quartet-k169-2` (curated)
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.9 in A major, K.169, movement 3 · imported · `classical-mozart-quartet-k169-3` (curated)
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.9 in A major, K.169, movement 4 · imported · `classical-mozart-quartet-k169-4` (curated)
+- quartets · George Onslow: String Quartet No.28 in E-flat major, Op.54, movement 1 · imported · `classical-onslow-quartet-op54-1` (curated)
+- quartets · George Onslow: String Quartet No.28 in E-flat major, Op.54, movement 2 · held · check grace-dangling
+- quartets · George Onslow: String Quartet No.28 in E-flat major, Op.54, movement 3 · imported · `classical-onslow-quartet-op54-3` (curated)
+- quartets · George Onslow: String Quartet No.28 in E-flat major, Op.54, movement 4 · imported · `classical-onslow-quartet-op54-4` (curated)
+- quartets · Max Reger: String Quartet No.1, Op.54 No.1, movement 1 · held · approximated: cue note retained as an ordinary note; approximated: duration # ticks disagrees with written value #; w; approximated: unsupported writt
+- quartets · Max Reger: String Quartet No.1, Op.54 No.1, movement 2 · held · check grace-dangling; dropped: harmonic
+- quartets · Max Reger: String Quartet No.1, Op.54 No.1, movement 3 · held · approximated: duration # ticks disagrees with written value #; w; approximated: unsupported written duration rounded to the notati; check grace-dangli
+- quartets · Max Reger: String Quartet No.1, Op.54 No.1, movement 4 · held · check grace-dangling; check param-range
+- quartets · Max Reger: String Quartet No.2, Op.54 No.2, movement 1 · held · approximated: placeholder note without a notehead silenced; its ; check grace-dangling; dropped: accidental words without an ornament
+- quartets · Max Reger: String Quartet No.2, Op.54 No.2, movement 2 · held · check grace-dangling; check param-range; check slur-open; dropped: accidental words without an ornament; dropped: soft-accent
+- quartets · Max Reger: String Quartet No.2, Op.54 No.2, movement 3 · held · approximated: duration # ticks disagrees with written value #; w; approximated: duration without a supported type quantized; approximated: event timin
+- quartets · Max Reger: String Quartet No.3, Op.74, movement 1 · held · check grace-dangling; dropped: harmonic
+- quartets · Max Reger: String Quartet No.3, Op.74, movement 2 · held · approximated: technique mark moved to nearest following voice ev; dropped: harmonic
+- quartets · Max Reger: String Quartet No.3, Op.74, movement 3 · held · approximated: placeholder note without a notehead silenced; its ; approximated: technique mark moved to nearest following voice ev; check grace-dangli
+- quartets · Max Reger: String Quartet No.3, Op.74, movement 4 · held · approximated: technique mark moved to nearest following voice ev; check grace-dangling; dropped: harmonic
+- quartets · Max Reger: String Quartet No.4, Op.109, movement 1 · held · approximated: trill wavy line past its note's end drawn over the; check grace-dangling; dropped: harmonic; dropped: soft-accent; dropped: sound play
+- quartets · Max Reger: String Quartet No.4, Op.109, movement 2 · held · dropped: sound play
+- quartets · Max Reger: String Quartet No.4, Op.109, movement 3 · held · approximated: technique mark moved to nearest following voice ev; check grace-dangling
+- quartets · Max Reger: String Quartet No.4, Op.109, movement 4 · held · approximated: technique mark moved to nearest following voice ev; check grace-dangling; dropped: harmonic
+- quartets · Max Reger: String Quartet No.5, Op.121, movement 1 · held · approximated: technique mark moved to nearest following voice ev; check grace-dangling; dropped: harmonic
+- quartets · Max Reger: String Quartet No.5, Op.121, movement 2 · held · approximated: technique mark moved to nearest following voice ev; dropped: harmonic
+- quartets · Max Reger: String Quartet No.5, Op.121, movement 3 · held · check grace-dangling; check param-range; dropped: harmonic; dropped: soft-accent
+- quartets · Max Reger: String Quartet No.5, Op.121, movement 4 · held · approximated: technique mark moved to nearest following voice ev; check grace-dangling; check hairpin-open; dropped: harmonic
+- quartets · Chevalier de Saint-Georges: String Quartet in C major, Op.1 No.1, movement 1 · imported · `classical-saint-georges-quartet-op1-1-1` (curated)
+- quartets · Chevalier de Saint-Georges: String Quartet in C major, Op.1 No.1, movement 2 · imported · `classical-saint-georges-quartet-op1-1-2` (curated)
+- quartets · Chevalier de Saint-Georges: String Quartet in C minor, Op.1 No.4, movement 1 · imported · `classical-saint-georges-quartet-op1-4-1` (curated)
+- quartets · Chevalier de Saint-Georges: String Quartet in C minor, Op.1 No.4, movement 2 · imported · `classical-saint-georges-quartet-op1-4-2` (curated)
+- quartets · Chevalier de Saint-Georges: String Quartet in D major, Op.1 No.6, movement 1 · imported · `classical-saint-georges-quartet-op1-6-1` (curated)
+- quartets · Chevalier de Saint-Georges: String Quartet in D major, Op.1 No.6, movement 2 · held · dropped: al Fine text; requires a separate Fine mark
+- quartets · Chevalier de Saint-Georges: String Quartet in E-flat major, Op.1 No.2, movement 1 · held · check grace-dangling
+- quartets · Chevalier de Saint-Georges: String Quartet in E-flat major, Op.1 No.2, movement 2 · held · dropped: al Fine text; requires a separate Fine mark
+- quartets · Chevalier de Saint-Georges: String Quartet in G minor, Op.1 No.3, movement 1 · imported · `classical-saint-georges-quartet-op1-3-1` (curated)
+- quartets · Chevalier de Saint-Georges: String Quartet in G minor, Op.1 No.3, movement 2 · held · dropped: al Fine text; requires a separate Fine mark
+- quartets · Chevalier de Saint-Georges: String Quartet in G minor, Op.1 No.5, movement 1 · imported · `classical-saint-georges-quartet-op1-5-1` (curated)
+- quartets · Chevalier de Saint-Georges: String Quartet in G minor, Op.1 No.5, movement 2 · imported · `classical-saint-georges-quartet-op1-5-2` (curated)
+- quartets · Franz Schubert: String Quartet in A minor, D.804, No.13, movement 1 · held · check grace-dangling
+- quartets · Franz Schubert: String Quartet in A minor, D.804, No.13, movement 2 · held · approximated: placeholder note without a notehead silenced; its ; check grace-dangling; check hairpin-open
+- quartets · Franz Schubert: String Quartet in A minor, D.804, No.13, movement 3 · imported · `classical-schubert-quartet-d804-3` (curated)
+- quartets · Franz Schubert: String Quartet in A minor, D.804, No.13, movement 4 · held · approximated: technique mark moved to nearest following voice ev
+- quartets · Franz Schubert: String Quartet in B-flat major, D.36, No.3, movement 1 · imported · `classical-schubert-quartet-d36-1` (curated)
+- quartets · Franz Schubert: String Quartet in B-flat major, D.36, No.3, movement 2 · imported · `classical-schubert-quartet-d36-2` (curated)
+- quartets · Franz Schubert: String Quartet in B-flat major, D.36, No.3, movement 3 · held · dropped: al Fine text; requires a separate Fine mark
+- quartets · Franz Schubert: String Quartet in B-flat major, D.36, No.3, movement 4 · held · approximated: placeholder note without a notehead silenced; its
+- quartets · Franz Schubert: String Quartet in G major, D.887, No.15, movement 1 · imported · `classical-schubert-quartet-d887-1` (curated)
+- quartets · Franz Schubert: String Quartet in G major, D.887, No.15, movement 2 · imported · `classical-schubert-quartet-d887-2` (curated)
+- quartets · Franz Schubert: String Quartet in G major, D.887, No.15, movement 3 · held · check grace-dangling; dropped: other-articulation
+- quartets · Robert Schumann: String Quartet No.1, Op.41 No.1, movement 1 · held · check grace-dangling
+- quartets · Robert Schumann: String Quartet No.1, Op.41 No.1, movement 2 · imported · `classical-schumann-quartet-op41-1-2` (curated)
+- quartets · Robert Schumann: String Quartet No.1, Op.41 No.1, movement 3 · held · approximated: duration # ticks disagrees with written value #; w; approximated: trill wavy line past its note's end drawn over the; approximated: unsu
+- quartets · Robert Schumann: String Quartet No.1, Op.41 No.1, movement 4 · held · check grace-dangling; check param-range; dropped: harmonic
+- quartets · Robert Schumann: String Quartet No.2, Op.41 No.2, movement 1 · imported · `classical-schumann-quartet-op41-2-1` (curated)
+- quartets · Robert Schumann: String Quartet No.2, Op.41 No.2, movement 2 · held · dropped: soft-accent
+- quartets · Robert Schumann: String Quartet No.2, Op.41 No.2, movement 3 · imported · `classical-schumann-quartet-op41-2-3` (curated)
+- quartets · Robert Schumann: String Quartet No.2, Op.41 No.2, movement 4 · held · check grace-dangling
+- quartets · Louis Spohr: String Quartet No.1, Op.4 No.1, movement 1 · held · approximated: placeholder note without a notehead silenced; its ; check grace-dangling; dropped: harmonic; dropped: open
+- quartets · Louis Spohr: String Quartet No.1, Op.4 No.1, movement 2 · held · check grace-dangling; dropped: al Fine text; requires a separate Fine mark
+- quartets · Louis Spohr: String Quartet No.1, Op.4 No.1, movement 3 · held · approximated: placeholder note without a notehead silenced; its ; approximated: trill wavy line past its note's end drawn over the; check grace-dangli
+- quartets · Louis Spohr: String Quartet No.1, Op.4 No.1, movement 4 · held · approximated: ornament accidental moved to nearest following voi; approximated: placeholder note without a notehead silenced; its ; check grace-dangli
+- quartets · Charles Villiers Stanford: String Quartet No.1, Op.44, movement 1 · held · check grace-dangling
+- quartets · Charles Villiers Stanford: String Quartet No.1, Op.44, movement 2 · held · approximated: colliding tech; last mark used; check grace-dangling
+- quartets · Charles Villiers Stanford: String Quartet No.1, Op.44, movement 3 · held · check grace-dangling; check hairpin-open
+- quartets · Charles Villiers Stanford: String Quartet No.1, Op.44, movement 4 · held · check grace-dangling
+- quartets · Wilhelm Stenhammar: String Quartet No.1, Op.2, movement 1 · held · check slur-open
+- quartets · Wilhelm Stenhammar: String Quartet No.1, Op.2, movement 2 · held · check hairpin-open
+- quartets · Wilhelm Stenhammar: String Quartet No.1, Op.2, movement 3 · imported · `classical-stenhammar-quartet-1-op2-3` (curated)
+- quartets · Wilhelm Stenhammar: String Quartet No.1, Op.2, movement 4 · held · approximated: conflicting timeSig; first part's value used; approximated: overfull measure lengthened to # ticks to keep its; check slur-open
+- quartets · Pyotr Ilyich Tchaikovsky: String Quartet No.1, Op.11, movement 1 · held · dropped: harmonic; dropped: open; dropped: sound play
+- quartets · Pyotr Ilyich Tchaikovsky: String Quartet No.1, Op.11, movement 2 · held · approximated: technique mark moved to nearest following voice ev; check hairpin-open; dropped: sound play
+- quartets · Pyotr Ilyich Tchaikovsky: String Quartet No.1, Op.11, movement 3 · held · dropped: al Fine text; requires a separate Fine mark
+- quartets · Pyotr Ilyich Tchaikovsky: String Quartet No.1, Op.11, movement 4 · held · dropped: harmonic; dropped: open
+- quartets · Henri Vieuxtemps: String Quartet No.1, Op.44, movement 1 · held · dropped: soft-accent
+- quartets · Henri Vieuxtemps: String Quartet No.1, Op.44, movement 2 · held · check grace-dangling; dropped: open
+- quartets · Henri Vieuxtemps: String Quartet No.1, Op.44, movement 3 · held · check grace-dangling; dropped: harmonic
+- quartets · Henri Vieuxtemps: String Quartet No.1, Op.44, movement 4 · held · approximated: ornament accidental moved to nearest following voi; approximated: placeholder note without a notehead silenced; its ; check grace-dangli
+- quartets · Giovanni Battista Viotti: String Quartet in E minor, W 2a.2, movement 1 · held · approximated: placeholder note without a notehead silenced; its
+- quartets · Giovanni Battista Viotti: String Quartet in E minor, W 2a.2, movement 2 · imported · `classical-viotti-quartet-e-minor-w2a2-2` (curated)
+- quartets · Giovanni Battista Viotti: String Quartet in E minor, W 2a.2, movement 3 · held · approximated: placeholder note without a notehead silenced; its ; dropped: open
+- quartets · Giovanni Battista Viotti: String Quartet in G minor, W 2a.1, movement 1 · held · check grace-dangling
+- quartets · Giovanni Battista Viotti: String Quartet in G minor, W 2a.1, movement 2 · held · approximated: overfull measure lengthened to # ticks to keep its
+- quartets · Giovanni Battista Viotti: String Quartet in G minor, W 2a.1, movement 3 · held · check grace-dangling
+
+## bulk8
+
+Source · piece · status · id or reason.
+
+- pdmx-single · Wolfgang Amadeus Mozart: Mozart - Concerto in B-flat for Bassoon K. 191 I. Allegro · held · check out-of-range
+- pdmx-multi · Wolfgang Amadeus Mozart: Mozart - Mozarts Military Waltz. CJF.007 · held · approximated: overfull measure lengthened to # ticks to keep its
+- pdmx-single · Vincenzo Bellini: Vincenzo Bellini -- Sonata per organo · rejected · title names no key or number, so the work and movement cannot be identified
+- pdmx-single · Richard Wagner: Polka in G Major - R. Wagner WWV 84 · imported · `classical-wagner-polka-g-wwv84` (single-source)
+- pdmx-single · Gustav Mahler: Des Antonius von Padua Fischpredigt from Des Knaben Wunderhorn - Gustav Mahler · held · approximated: conflicting key; first part's value used; check grace-dangling; check out-of-range; check slur-open
+- pdmx-single · Louis Spohr: Sangen - Ret som ørnen stiger · rejected · unidentified two-voice part-song (T and B only), not a definite Spohr work
+- pdmx-single · Francisco Tárrega: Francisco Tárrega - Preludio No. 1 · held · check hairpin-open; check out-of-range; dropped: slide
+- pdmx-multi · Carl Czerny: Czerny: 160 Kurze Übungen op. 821 no. 1 · imported · `classical-czerny-op821-1` (single-source)
+- pdmx-single · Ferdinando Carulli: Duet · rejected · title is only "Duet", no work or number can be identified; 16 bars
+- pdmx-single · Claude Debussy: Rêveire (C.Debussy) · rejected · already in the library (Rêverie, L. 68)
+- pdmx-multi · Jacques-Nicolas Lemmens: Ave Maria I - Jacques-Nicolas Lemmens · rejected · voice part on a flute sound over organ; arrangement of a sacred song, and two settings share the title
+- pdmx-single · César Franck: Cesar Franck piece V · rejected · unidentifiable piece; a single clarinet staff, no definite work
+- pdmx-single · Heinrich Wilhelm Ernst: Polyphonic Étude No. 3 - H. W. Ernst · held · dropped: stopped
+- pdmx-single · Isaac Albéniz: Barcarola. Isaac Albeniz · rejected · voice part on a clarinet sound
+- pdmx-single · Mily Alexeyevich Balakirev: Mili Balakiriv: Tarantella · rejected · which Balakirev Tarantella cannot be told (no key or catalogue number, key signature unlike the known one); not identifiable
+- pdmx-single · Johann Sebastian Bach: Aria 19(32) (transposed to G) Original in F · held · check out-of-range
+- pdmx-single · Johannes Brahms: Da unten im Tale · rejected · SATB fragment of 9 bars without a catalogue number; harmonisation of unknown origin
+- pdmx-single · Heinrich Wilhelm Ernst: Polyphonic Étude No. 1 - H. W. Ernst · held · check grace-dangling
+- pdmx-single · Jean-Philippe Rameau: Rameau Jean-Philippe Premier Livre de Pièces de Clavecin - 6. Sarabande 1 et 2 · imported · `classical-rameau-premier-livre-sarabande` (single-source)
+- pdmx-multi · Turlough O'Carolan: Planxty Drury · rejected · single piano staff: a harp tune as melody only, arrangement of unknown origin
+- pdmx-single · George Frederick Root: Hallelujah! Hallelujah! Hallelujah sing today - G. F. Root · rejected · hymn or song in a piano setting; harmonisation of unknown origin, no definite work
+- pdmx-multi · John Wilbye: John Wilbye (1574-1638) Sweet honey-sucking bees · held · check out-of-range
+- pdmx-single · Johannes Brahms: Brahms - Intermezzo in Bb · held · check hairpin-open; check slur-open
+- pdmx-single · Wolfgang Amadeus Mozart: Nicht labt mich merh als Wein - Mozart KANON · rejected · voices on steel guitar sounds (a canon for voices)
+- pdmx-single · Henry Purcell: Ye Gentle Spirits of the Air - Purcell · held · dropped: al Fine text; requires a separate Fine mark
+- pdmx-single · Gioachino Rossini: Canzonetta Spagnuola (En medio a mis colores) · imported · `classical-rossini-canzonetta-spagnuola` (single-source)
+- pdmx-single · Modest Petrovich Mussorgsky: Tableaux d'une Exposition · held · approximated: conflicting key; first part's value used; approximated: none key mode as major; check out-of-range
+- pdmx-single · Pyotr Ilyich Tchaikovsky: string orch. fast · rejected · 'string orch. fast' is an untitled sketch, not an identifiable Tchaikovsky work
+- pdmx-single · Henry Purcell: He that drinks is immortal (Purcell) Kanon · imported · `classical-purcell-he-that-drinks-is-immortal` (single-source)
+- pdmx-single · Teodoro Cottrau: Sankta Lucia SAB · held · check unknown-chord
+- pdmx-multi · Johann Sebastian Bach: Bach-bwv230 · held · approximated: duration without a supported type quantized; approximated: unsupported note type breve converted from duratio; dropped: lyric extend sto
+- pdmx-single · Camille Saint-Saëns: Danse Bacchanale-VC · rejected · single cello staff of an orchestral ballet number from Samson et Dalila (part only)
+- pdmx-multi · Heinrich Schütz: Herr nun lässest du deinen Diener SWV 432 - Heinrich Schütz · held · approximated: duration without a supported type quantized; approximated: mid-bar tempo moved to next bar start; approximated: overfull measure lengthe
+- pdmx-single · Isaac Albéniz: Lavapies from Iberia by Albéniz · held · approximated: cue note retained as an ordinary note; approximated: duration # ticks disagrees with written value #; w; approximated: event timing roun
+- pdmx-single · Richard Wagner: Wagner - Pianoforte Sonate im Bb Dur. WWV 21. {Professional production score.} Unfinished. · rejected · multi-movement piano sonata in one file (561 bars), marked unfinished
+- pdmx-single · Isaac Albéniz: 6 - Triana · held · approximated: event timing rounded or clipped to notation grid; approximated: nested tuplets flattened to notation grid; approximated: overlapping eve
+- pdmx-single · Georg Friedrich Händel: Handel - Fugue No 1 in G minor HMV 605 · imported · `classical-handel-fugue-hwv605` (single-source)
+- pdmx-single · Ludwig van Beethoven: Ludwig van Beethoven: Zwei kleine Klavierstücke Lustig. Traurig. WoO 54 · rejected · two pieces (Lustig and Traurig) in one file
+- pdmx-single · Mauro Giuliani: Mauro Giuliani Allegrettto Op. 30 N.5 · imported · `classical-giuliani-allegretto-op30-5` (single-source)
+- pdmx-single · Barbara Strozzi: Spesso per entro al petto - Barbara Strozzi · rejected · voice part on a flute sound
+- pdmx-single · Fernando Sor: Fernando Sor - Opus 31.09 - Allegretto · imported · `classical-sor-lesson-op31-9` (single-source)
+- pdmx-single · Giuseppe Verdi: Coro di Matadori Di Madride from La Traviata Act 3 - Giuseppe Verdi · held · check grace-dangling
+- pdmx-single · Giovanni Battista Pergolesi: 3. Duetto O quam tristis et afflicta · held · approximated: conflicting key; first part's value used
+- pdmx-single · John Stainer: The first Nowell · rejected · MS3 target stainer-first-nowell: not imported, listed for the coordinator
+- pdmx-single · Johann Sebastian Bach: Minuet_in_C_Minor · rejected · title "Minuet in C minor" cannot be tied to one definite work
+- pdmx-single · Wolfgang Amadeus Mozart: W. A. Mozart Allegro in C Major K1b. · imported · `classical-mozart-allegro-k1b` (single-source)
+- pdmx-single · Modest Petrovich Mussorgsky: Con Mortuis in Lingua Mortua · rejected · three piano staves, not the original two-staff piano score; fragment of a larger suite
+- pdmx-single · Kārlis Baumanis: Dievs svÄtÄ Latviju! · imported · `classical-baumanis-dievs-sveti-latviju` (single-source)
+- pdmx-single · Wolfgang Amadeus Mozart: minuetto Mozart · rejected · two ney tracks: not the original instrumentation, and the minuet cannot be identified
+- pdmx-single · Henry Purcell: Come come let us drink · imported · `classical-purcell-come-come-let-us-drink` (single-source)
+- pdmx-single · Wilhelm Friedemann Bach: La Primavera Wilhelm Friedemann BACH (Weimar 1710 - Berlín 1784) · rejected · flute with two piano staves is an arrangement and no 'La Primavera' by W. F. Bach can be identified
+- pdmx-single · Lowell Mason: Glory to God on High · rejected · hymn tune in a piano setting, harmonisation of unknown origin; title is not a definite tune
+- pdmx-single · Claudio Monteverdi: Adoramus te Christe - Claudio Monteverdi · held · approximated: duration without a supported type quantized; approximated: mid-bar tempo moved to next bar start; approximated: overfull measure lengthe
+- pdmx-single · Felix Mendelssohn: Hark! The Herald Angel Sings · rejected · MS3 target mendelssohn-hark-herald: not imported, listed for the coordinator
+- pdmx-single · Robert Schumann: Étude after Paganini's 16th Caprice - R. Schumann Op. 3 No. 6 · imported · `classical-schumann-paganini-etude-op3-6` (single-source)
+- pdmx-single · Robert Schumann: Concert Étude after Paganini's 12th Caprice - R. Schumann Op. 10 No. 1 · imported · `classical-schumann-concert-study-paganini-op10-1` (single-source)
+- pdmx-multi · Turlough O'Carolan: Carolan - Squire Parsons · rejected · harp tune as a bare melody on piano sound; not the original instrumentation
+- pdmx-single · Francisco Tárrega: Francisco Tárrega - Estudio sobre J'ai du bon tabac · held · dropped: al Fine text; requires a separate Fine mark; dropped: slide
+- pdmx-single · Georg Philipp Telemann: Befiehl du deine Wege · rejected · hymn harmonisation on one piano staff; no definite work
+- pdmx-multi · Felix Mendelssohn: Magnificat Op. 69 No. 3 - Felix Mendelssohn · rejected · a cappella motet with an organ and a piano accompaniment staff added to the choir; not the original scoring
+- pdmx-single · Johann Sebastian Bach: Ach Gott vom Himmel sieh darein · rejected · piano reduction of a four-part vocal chorale; BWV not identifiable
+- pdmx-single · Joseph Haydn: Franz Joseph Haydn - Scherzo · rejected · cannot identify which sonata or which movement; no catalogue number
+- pdmx-single · Georg Friedrich Händel: The King shall rejoice (Coronation Anthem No. 2) - George Frideric Handel · held · approximated: conflicting key; first part's value used; dropped: expression words beyond # at one note
+- pdmx-single · Wolfgang Amadeus Mozart: I-nuh Kl-hi-nuh Notmuzeek Alto-clefied v1.0! · rejected · junk title ("Notmuzeek Alto-clefied"), viola line only; work not identifiable
+- pdmx-single · Francesca Caccini: Non sò se quel sorriso - Francesca Caccini · held · dropped: accidental words without an ornament
+- pdmx-single · Henry Purcell: We merry minstrels · rejected · 4-bar fragment of a catch, not a complete piece
+- pdmx-single · Anton Arensky: Anton Arensky Sergei Rachmaninoff Alexander Glazunov Sergei Taneyev: 4 Improvisations · rejected · collection of several pieces by four composers in one file, not one work
+- pdmx-single · Richard Wagner: Wagner - Gotterdamerung Vorspiel to Akt 3. WWV 86D. {Professional production full score.} · held · approximated: conflicting key; first part's value used; approximated: conflicting timeSig; first part's value used; approximated: duration # ticks dis
+- pdmx-single · Carl Philipp Emanuel Bach: Solo per il cembalo BWV Anhang 129 · imported · `classical-cpe-bach-solo-per-il-cembalo-anh129` (single-source)
+- pdmx-multi · Heinrich Schütz: Der Herr ist mein Hirt (Psalm 23) SWV 33 - Heinrich Schütz · held · approximated: duration without a supported type quantized; approximated: overfull measure lengthened to # ticks to keep its; approximated: unsupported
+- pdmx-multi · Thomas Arne: Air By Mr.Arne(Melody). BC.51a · rejected · title is a generic 'Air by Mr. Arne' that cannot be tied to a definite work; melody/harmony variants only
+- pdmx-single · Johann Sebastian Bach: BWV 934 Praeludium c-moll · held · dropped: detached-legato
+- pdmx-single · Johann Strauss jr.: Wer uns getraut? · rejected · operetta ensemble as soloists, chorus and piano reduction, not a self-standing original
+- pdmx-multi · Marin Marais: Marin Marais - Masters In This Hall · rejected · one-staff piano arrangement of a carol tune from viol repertoire; not the original instrumentation
+- pdmx-multi · Carl Czerny: Czerny: 160 Kurze Übungen op. 821 no. 4 · rejected · fragment: an 8-bar exercise lasting about 5 seconds
+- pdmx-single · Camille Saint-Saëns: Le pas d'armes du roi Jean - Camille Saint-Saëns · imported · `classical-saint-saens-pas-darmes-roi-jean` (single-source)
+- pdmx-single · Arthur Sullivan: It came upon the midnight clear - Arthur Sullivan · held · check out-of-range
+- pdmx-single · Giuseppe Verdi: Sì la stanchezza (from Il trovatore) · held · check out-of-range
+- pdmx-single · Erik Satie: Caresse - Erik Satie · rejected · Satie piece with no clear publication before 1930; cannot confirm it is public domain
+- pdmx-single · George Butterworth: George Butterworth Loveliest of trees A shropshire Lad · rejected · voice part on an instrument sound
+- pdmx-single · Giovanni Battista Martini: Requiem aeternam · rejected · three voice staves and only 9 bars: a fragment, not a whole piece
+- pdmx-single · Carl Stamitz: KLARINETTEN KONZERT NR.3 · held · check out-of-range; dropped: detached-legato
+- pdmx-single · Antonio Vivaldi: VII Domine Fili Unigenite BASS · held · approximated: event timing rounded or clipped to notation grid; approximated: overlapping events in one voice moved after the pr; check out-of-range;
+- pdmx-single · Francesca Caccini: La pastorella - Francesca Caccini · rejected · title cannot be tied to a definite work; voice and continuo on piano staves
+- pdmx-single · Antonín Dvořák: Weihnachtsstern · held · approximated: conflicting key; first part's value used
+- pdmx-single · Franz Schubert: Deutsche Messe - 1. Zum Eingang · held · check out-of-range
+- pdmx-single · Ambroise Thomas: Galoppierenden Pferd · held · approximated: unsupported meter rounded to supported time signat
+- pdmx-single · Edvard Grieg: Grieg Edvard Solvejgs Song · rejected · MS3 target grieg-solveig: not imported, listed for the coordinator
+- pdmx-single · Richard Wagner: Wagner - Siegfried Vorspiel to Akt 3. WWV 86C. {Professional production full score.} Unfinished. · held · approximated: conflicting key; first part's value used; approximated: none key mode as major; check grace-dangling; check out-of-range
+- pdmx-single · Henri Wieniawski: Dudziarz/Le Ménétrier · held · dropped: stopped
+- pdmx-single · Francisco Tárrega: Francisco Tárrega - Estudio de Velocita · held · dropped: slide
+- pdmx-single · Francisco Tárrega: Francisco Tárrega - Preludio No. 3 · held · dropped: slide
+- pdmx-single · Edvard Grieg: Du grønne glitrende tre god dag · rejected · 14-bar choral setting of a children's song; original form (voice and piano) and catalogue number unverified
+- pdmx-multi · Henry Purcell: Henry Purcell - Juice of Barley · rejected · single staff: melody only of a song with accompaniment
+- pdmx-single · Carl Maria von Weber: Weber - The Hunter's Chorus · rejected · a chorus from an opera reduced to one piano staff (melody/reduction, not the original instrumentation)
+- pdmx-single · Johann Pachelbel: Jeesus sulle elää tahdon · rejected · hymn title in Finnish on string pads; not an identifiable Pachelbel work, harmonisation unknown
+- pdmx-single · Robert Schumann: Étude after Paganini's 19th Caprice - R. Schumann Op. 3 No. 5 · imported · `classical-schumann-paganini-study-op3-5` (single-source)
+- pdmx-single · Domenico Scarlatti: New York 1:12 · rejected · "New York 1:12" is a manuscript-source label, not a definite Scarlatti sonata (no K. number); four harpsichord tracks
+- pdmx-single · Giuseppe Verdi: Rigoletto Tutte le feste al tempio · held · approximated: conflicting key; first part's value used; approximated: key signature clamped to seven accidentals; check out-of-range
+- pdmx-multi · Heinrich Schütz: In te Domine speravi SWV 259 - Heinrich Schütz · held · approximated: duration without a supported type quantized; approximated: overfull measure lengthened to # ticks to keep its; approximated: unsupported
+- pdmx-single · André Modeste Grétry: Vi ere en nasjon vi med · rejected · not Grétry's work: a Norwegian song ("Vi ere en nasjon vi med") under a wrong composer; melody only
+- pdmx-single · Giuseppe Verdi: Sanctus (from Verdi's Messa da Requiem) · held · check out-of-range
+- pdmx-single · Felix Mendelssohn: O for the wings of a dove! · rejected · arrangement for flute and clarinets; the original is for solo voice, chorus and organ or orchestra
+- pdmx-single · Niccolò Paganini: Paganini 24 Fugue · rejected · not a definite Paganini work: a fugue on Caprice 24 for quartet, an arrangement of unknown origin
+- pdmx-multi · Turlough O'Carolan: Planxty Reilly · imported · `classical-carolan-planxty-reilly` (single-source)
+- pdmx-single · Charles Villiers Stanford: The Blue Bird - Charles Villiers Stanford · rejected · four-part part-song with the voices on piano sounds (Midi_1/piano x4)
+- pdmx-single · Hector Berlioz: L'adieu des bergers from L'Enfance du Christ Op. 25 - Hector Berlioz · held · approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounded or clipped to notation grid; approximated: overfu
+- pdmx-single · Felix Mendelssohn: FELIX (Mendelssohn 51171) - Felix Mendelssohn-Bartholdy · rejected · title is only a name and a number; 8 bars, no identifiable work
+- pdmx-single · Samuel Scheidt: Jesus Christus unser Heiland (Psalmus sub communione) SSWV 156 (UPDATED SOUND!) · held · approximated: duration without a supported type quantized; approximated: unsupported note type breve converted from duratio; check out-of-range
+- pdmx-multi · John Wilbye: Weep weep mine eyes - John Wilbye · held · check out-of-range
+- pdmx-single · Joe Hill: The Rebel Girl · rejected · labour song reduced to piano with no voice part; not the work in its original form
+- pdmx-single · Georges Bizet: Au fond du temple saint for bass and tenor · held · check out-of-range
+- pdmx-single · Domenico Scarlatti: D. Scarlatti - Sonata A Major K. 323 · imported · `classical-scarlatti-sonata-k323` (single-source)
+- pdmx-single · Johannes Brahms: Begräbnisgesang (Funeral song) Opus 13 - Johannes Brahms · held · approximated: conflicting key; first part's value used; approximated: event timing rounded or clipped to notation grid; approximated: unsupported or i
+- pdmx-single · André Campra: Andre Campra - Messe de Requiem. [I. Introit.] {Professional production full score.} · imported · `classical-campra-requiem-introit` (single-source)
+- pdmx-single · Frédéric Chopin: Chopin - Prélude opus 18 No 15 · held · approximated: duration # ticks disagrees with written value #; w
+- pdmx-single · Johann Sebastian Bach: Befiehl du deine Wege BWV 272 · held · check out-of-range
+- pdmx-single · Gabriel Fauré: Fauré - Dolly Suite No. 5: Tendresse · held · dropped: detached-legato
+- pdmx-single · Adriano Banchieri: Capricciata · held · approximated: overfull measure lengthened to # ticks to keep its
+- pdmx-single · Johann Sebastian Bach: Bach bwv_1066_06 MinuettoI-II · held · check out-of-range
+- pdmx-multi · Johannes Brahms: es geht ein wehen brahms · rejected · voices written on piano sounds (S, A, T, B on piano); the work is an a cappella choral piece
+- pdmx-single · Friedrich Burgmüller: le courant limpide (the crystal clear stream) · held · dropped: al Fine text; requires a separate Fine mark
+- pdmx-single · Engelbert Humperdinck: Heidenröslein · rejected · four-part choral setting of a folk tune whose harmonisation is of unknown origin
+- pdmx-single · Felix Mendelssohn: Herbstlied Op. 48 No. 6 - Felix Mendelssohn · imported · `classical-mendelssohn-herbstlied-op48-6` (single-source)
+- pdmx-single · Dietrich Buxtehude: Buxtehude - Var.XXXII: La Capricciosa. BuxWV 250. {Professional prodcution full score.} · imported · `classical-buxtehude-capricciosa-var-32` (single-source)
+- pdmx-single · Henry Purcell: Say good Master Bacchus (Purcell) KANON · imported · `classical-purcell-catch-say-good-master-bacchus` (single-source)
+- pdmx-single · Max Reger: Nachtlied Op. 138 No. 3 - Max Reger · held · check grace-dangling; dropped: tempo change after the bar end
+- pdmx-single · Gaetano Donizetti: L'aurora - Gaetano Donizetti · held · approximated: conflicting key; first part's value used; approximated: conflicting timeSig; first part's value used; approximated: event timing rounded
+- pdmx-single · Johann Jakob Froberger: J.J.Froberger - Lamento Ferdinand III. FbWV 633. {Professional production score.} · imported · `classical-froberger-lamento-ferdinand-iii-fbwv633` (single-source)
+- pdmx-single · Antonín Dvořák: Intermezzo by Dvorak · rejected · cannot identify a definite work ("Intermezzo by Dvorak")
+- pdmx-single · Henry Purcell: Your hay it is mowed from King Arthur - Henry Purcell · held · approximated: conflicting key; first part's value used; check out-of-range
+- pdmx-single · Napoléon Coste: Coste - Op. 38 - Etude 22 · imported · `classical-coste-etude-op38-22` (single-source)
+- pdmx-single · Gioachino Rossini: Gioacchino Rossini - the Green Hills of Tyrol · rejected · piano arrangement of an opera tune, not the composer's original
+- pdmx-single · Modest Petrovich Mussorgsky: Catacombae · held · approximated: conflicting key; first part's value used; check out-of-range
+- pdmx-single · Robert Schumann: Concert Étude after Paganini's 10th Caprice - R. Schumann Op. 10 No. 3 · imported · `classical-schumann-paganini-concert-study-op10-3` (single-source)
+- pdmx-multi · George Sand: Sand Dance · rejected · George Sand was a novelist, not the composer; the dance cannot be identified
+- pdmx-single · George Butterworth: 2 - When I was One-and-Twenty A shropshire Lad George Butterworth · rejected · voice part on a clarinet sound (Voice/clarinet), not a voice
+- pdmx-single · Arcangelo Corelli: Corelli Pastorale aus dem 'Weihnachtskonzert' · held · approximated: conflicting key; first part's value used; check out-of-range
+- pdmx-single · Joseph Haydn: Kyrie uit Missa brevis Joannis de Deo (Kleine Orgelmesse) (Haydn) · held · approximated: conflicting key; first part's value used; check out-of-range
+- pdmx-single · Sergei Ivanovich Taneyev: Taneyev Op. 1: John of Damascus 3. Fugue. Allegro choir · rejected · cantata for chorus and orchestra shown as chorus and piano: a reduction
+- pdmx-single · Johann Sebastian Bach: Bach-Fuga in Do maggiore BWV953 · held · check out-of-range
+- pdmx-single · Alexis Piron: Sister Kate · rejected · wrong composer: a 1920s jazz tune, resolved to an 18th-century dramatist; piano version
+- pdmx-single · Alexandre Guilmant: Alexandre GUILMANT Concert Piece Op. 88 · held · approximated: overfull measure lengthened to # ticks to keep its; check grace-dangling
+- pdmx-single · Louis Spohr: Sehnsucht (Louis Spohr) · held · check slur-open
+- pdmx-single · Claudio Monteverdi: Amici è giunta l'ora - Claudio Monteverdi · rejected · voices (Monteverdi) on string-section sounds; vocal work not in original instrumentation
+- pdmx-single · John Newton: Cudowna BoÅ¼a Åaska · held · approximated: overfull measure lengthened to # ticks to keep its
+- pdmx-single · Leopold Mozart: Leopold Mozart - Bagpipe Dance · rejected · title names no definite work; three organ staves of unknown origin
+- pdmx-single · Georg Philipp Telemann: Gavota · rejected · a nine-bar fragment titled only "Gavota"; no work can be identified
+- pdmx-single · Pyotr Ilyich Tchaikovsky: ÐÐµÑÑÐ²ÐÐ¼ÑÐºÐÑ ÐÐµÑÐ½Ñ â 1 (Kheruvimskaya pyesn or Cherubic Hymn no. 1 The 1st of 9 Sacred Pieces and 1 among several setti · held · approximated: conflicting key; first part's value used; dropped: lyric without text
+- pdmx-single · Frédéric Chopin: Frédéric Chopin: Prelude in B-flat major Op.28 No.21 · held · check grace-dangling; check hairpin-open
+- pdmx-single · Frédéric Chopin: Frédéric Chopin: Prelude in F-sharp minor Op.28 No.8 · imported · `classical-chopin-prelude-op28-8` (single-source)
+- pdmx-single · Georg Friedrich Händel: xerxe's crude furie · imported · `classical-handel-serse-crude-furie` (single-source)
+- pdmx-single · Friedrich Silcher: Der Lindenbaum SATB · rejected · voices on piano sound; choral arrangement of a song tune
+- pdmx-multi · Heinrich Schütz: Ich hebe meine Augen auf (Psalm 121) SWV 31 - Heinrich Schütz · held · approximated: duration without a supported type quantized; approximated: overfull measure lengthened to # ticks to keep its; approximated: unsupported
+- pdmx-multi · Turlough O'Carolan: Caitlin Triall · imported · `classical-carolan-caitlin-triall` (single-source)
+- pdmx-single · Johann Christian Bach: 1. Movimento do Concerto para Viola e Cordas em Ut Menor · held · dropped: detached-legato
+- pdmx-multi · Robert Burns: Burns' Farewell · rejected · Burns is the poet, not the composer; single-staff air with no collection named
+- pdmx-single · Fanny Mendelssohn: Wenn ich mir in stiller Seele · rejected · voice part on a piano sound
+- pdmx-single · Scott Joplin: Joplination (A Scott Joplin music compilation) · rejected · compilation/medley of several Joplin rags (602 bars), not one piece
+- pdmx-single · Vincas Kudirka: Tautiška giesmÄ SATB · rejected · national anthem in an SATB setting of unknown harmonisation; title garbled
+- pdmx-multi · Turlough O'Carolan: Carolan's Cup · rejected · bare melody without a named source collection; the tune cannot be tied to a definite edition
+- pdmx-multi · Henry Purcell: Gloria Patri Z 105 - Henry Purcell · held · approximated: duration without a supported type quantized; approximated: mid-bar tempo moved to next bar start; approximated: overfull measure lengthe
+- pdmx-multi · Heinrich Schütz: Ich danke dem Herrn von ganzem Herzen SWV 284 - Heinrich Schütz · held · approximated: duration without a supported type quantized; approximated: overfull measure lengthened to # ticks to keep its; approximated: unsupported
+- pdmx-single · Wolfgang Amadeus Mozart: Sancta Maria mater Dei K273 - Wolfgang Amadeus Mozart · held · check out-of-range
+- pdmx-single · Max Reger: Wiegenlied Max Reger · held · check hairpin-open
+- pdmx-single · Arthur Sullivan: I am the monarch of the sea - TMZSATB Sullivan · imported · `classical-sullivan-monarch-of-the-sea-pinafore` (single-source)
+- pdmx-single · Joseph Haydn: Missa brevis Sancti 01 Kyrie J. Haydn · imported · `classical-haydn-little-organ-mass-kyrie` (single-source)
+- pdmx-single · Henry Purcell: DA2017 22 The Dance of the Furies · imported · `classical-purcell-dido-dance-of-furies` (single-source)
+- pdmx-single · John Eccles: My man John (a catch) · imported · `classical-eccles-my-man-john` (single-source)
+- pdmx-single · Henry Purcell: DA2017 7 Duet Chorus - Fear no danger · imported · `classical-purcell-dido-fear-no-danger` (single-source)
+- pdmx-single · Henry Purcell: Close thine eyes and sleep secure - Henry Purcell · held · check out-of-range
+- pdmx-single · Christoph Willibald von Gluck: Che faro senza Euridice-acc · rejected · piano accompaniment-only reduction of an opera aria
+- pdmx-single · Henry Purcell: Next winter comes slowly - Henry Purcell · held · check out-of-range
+- pdmx-single · Johann Sebastian Bach: Bach Cello Suite in G 5th Movement · imported · `classical-bach-cello-suite-1-menuet` (single-source)
+- pdmx-single · Johann Sebastian Bach: Anh 115: Menuet G minor (A = 415 Hz) · rejected · already in the library (Minuet in G minor, BWV Anh. 115, by Petzold)
+- pdmx-single · Johann Sebastian Bach: Bach - Partita I: Gigue · imported · `classical-bach-partita-1-gigue` (single-source)
+- pdmx-single · Sergei Rachmaninov: Études-tableaux Op.33 - Sergei Rachmaninoff · held · approximated: cue note retained as an ordinary note; check grace-dangling
+- pdmx-single · Ludwig van Beethoven: Ha welch ein Augenblick · rejected · arrangement for violin, piano and guitars of an opera aria
+- pdmx-single · Alexander Scriabin: Alexander Scriabin - Prelude Opus 16 No. 4 in Eâ Minor · imported · `classical-scriabin-prelude-op16-4` (single-source)
+- pdmx-single · Johann Sebastian Bach: Sonata III BWV527 · held · check out-of-range; dropped: schleifer
+- pdmx-multi · Turlough O'Carolan: Carolan - Henry MacDermott Roe (1st Air) · rejected · bare single-staff harp tune; printed collection not named, and the usable file is the second of two airs
+- pdmx-single · Samuel Coleridge-Taylor: Summer is gone - Samuel Coleridge-Taylor · rejected · voice parts on piano sounds
+- pdmx-single · Niccolò Paganini: Paganini Caprice 1 · rejected · already in the library
+- pdmx-multi · Heinrich Schütz: Cantate Domino SWV 81 - Heinrich Schütz · held · approximated: duration without a supported type quantized; approximated: overfull measure lengthened to # ticks to keep its; approximated: unsupported
+- pdmx-single · Henry Purcell: Didos' Lament · rejected · already in the library
+- pdmx-single · Francisco Tárrega: Francisco Tárrega - Estudio sobre un tema de Richard Wagner · rejected · a study on a theme of Wagner; cannot confirm it is Tárrega's own composition rather than a transcription
+- pdmx-single · Georg Friedrich Händel: Arie -Dignare o Domine- GF Haendel · rejected · a vocal aria on three organ tracks: reduction of a vocal work, not the original instrumentation
+- pdmx-single · Samuel Scheidt: FUGA SSWV 129 · held · approximated: duration without a supported type quantized; approximated: unsupported note type breve converted from duratio
+- pdmx-single · Franz Schubert: Schäfers Klagelied D 121 (1814) · rejected · voice part on a clarinet sound (Voice/clarinet), not a voice
+- pdmx-single · Juan Bautista Alberdi: Figarillo · held · dropped: detached-legato
+- pdmx-single · Isaac Albéniz: La Lontananza. Isaac Albeniz · held · approximated: overfull measure lengthened to # ticks to keep its
+- pdmx-single · Friedrich Silcher: Der alte Barbarossa - Friedrich Silcher · held · approximated: conflicting key; first part's value used; approximated: overfull measure lengthened to # ticks to keep its
+- pdmx-single · Heinrich Schütz: Vater unser der du bist im Himmel SWV 411 - Heinrich Schütz · held · approximated: conflicting key; first part's value used; approximated: conflicting timeSig; first part's value used; approximated: duration without a s
+- pdmx-single · Ludwig van Beethoven: Pesem deÄkov z bisagami (Lied des Marmottenbuben) - SI / Slovenian / slovensko · rejected · Slovenian-translation edition of a Beethoven song; the text is a translator's, not the composer's
+- pdmx-single · Richard Wagner: Wagner - Die Meistersinger von Nürnberg Overture to Akt 2. WWV 96. {Professional production full score.} · held · approximated: conflicting key; first part's value used; approximated: none key mode as major; check grace-dangling; check out-of-range
+- pdmx-single · Adam Michna z Otradovic: VánoÄní RosiÄka (JiÅ¾ jest spadla RosiÄka tolikrát Å¾ádaná) · held · check out-of-range; dropped: lyric verse above #
+- pdmx-single · Carl Michael Bellman: Fjäril vingad syns på haga · rejected · song arranged for two clarinets; the original is for voice
+- pdmx-multi · Giuseppe Tartini: Tartini variaciones en un tema de Corelli · rejected · fragment: one 10-bar variation on a single violin staff, melody only
+- pdmx-single · Henry Purcell: DA2017 20 Duet - But ere we this perform · rejected · continuo-only production edition (DA2017 20) of an opera duet; strings missing
+- pdmx-single · Wolfgang Amadeus Mozart: Sonate in C KV 330-1.Allegro moderato · imported · `classical-mozart-k330-1` (single-source)
+- pdmx-single · Joseph Haydn: Flonzaley String Ensemble Serenade by Haydn-Pochon · rejected · arrangement for string ensemble by Pochon (died 1959)
+- pdmx-single · Johannes Brahms: Wenn ich ein Vöglein wär · held · dropped: al Fine text; requires a separate Fine mark
+- pdmx-single · Michael Haydn: Domine Deus (Haydn) · rejected · only 8 bars and no catalogue number: a fragment whose work cannot be identified
+- pdmx-single · Peter Cornelius: Grablied ('Pilger auf Erden') - Peter Cornelius · rejected · voices on piano sound
+- pdmx-single · Philipp Heinrich Erlebach: 2. Aria · rejected · brass trio (2 trumpets, trombone) arrangement of an unidentified piece; no definite work
+- pdmx-single · Erik Satie: air du rat Erik Satie · rejected · voice part on a clarinet sound
+- pdmx-multi · Heinrich Schütz: Das ist je gewißlich wahr SWV 388 - Heinrich Schütz · held · approximated: overfull measure lengthened to # ticks to keep its; check out-of-range
+- pdmx-single · Wolfgang Amadeus Mozart: Wolfgang Amadeus Mozart - Polonaise · rejected · piano arrangement of a movement for three basset horns
+- pdmx-multi · Carl Czerny: Czerny: 160 Kurze Übungen op. 821 no. 3 · imported · `classical-czerny-op821-3` (single-source)
+- pdmx-single · Franz Schubert: Franz Schubert - German Dance 1 in Aâ Major · rejected · cannot confirm which dance of the set this is (number and key do not match a known entry with certainty)
+- pdmx-single · Georg Friedrich Händel: Handel - Organ Concerto Op. 7 N4 HWV 309 (Adagio) · rejected · not the original instrumentation: orchestral organ concerto reduced to cellos, bass and organs
+- pdmx-single · Henry Purcell: Wine in a morning - kanon Purcell · imported · `classical-purcell-wine-in-a-morning` (single-source)
+- pdmx-single · Felix Mendelssohn: Periti autem · imported · `classical-mendelssohn-periti-autem` (single-source)
+- pdmx-single · Frédéric Chopin: Homage to Chopin · rejected · an homage piece of 235 bars, not a work by Chopin
+- pdmx-single · Fernando Sor: Fernando Sor - Opus 29.05 - Allegro Moderato · imported · `classical-sor-study-op29-5` (single-source)
+- pdmx-single · Luigi Cherubini: Segenslied · rejected · voices written on violin, cello and double bass sounds; not original instrumentation
+- pdmx-single · Felix Mendelssohn: Es kennt der Herr die Seinen · rejected · arrangement of a choral piece for glockenspiel, violin and cello
+- pdmx-single · Edvard Grieg: Grieg - Sonata in E minor Movement 2 · held · check slur-open
+- pdmx-single · Johann Sebastian Bach: Johann Sebastian Bach - Aria di Postiglione · held · approximated: overfull measure lengthened to # ticks to keep its
+- pdmx-single · Fanny Mendelssohn: Abendlich schon rauscht der Wald Op. 3 No. 5 - Fanny Hensel · rejected · voices written on piano sounds (S, A, T, B on piano); the work is an a cappella part-song
+- pdmx-single · Henry Purcell: Henry Purcell - Nymphs and Shepherds Come Away · rejected · single piano staff of a vocal piece (melody only)
+- pdmx-single · Erik Satie: Valses Distinguees (No. 2 Son Binocle) - Satie · imported · `classical-satie-valses-distinguees-2` (single-source)
+- pdmx-single · Johann Strauss jr.: RADETZKY MARSCH 2 org · held · dropped: glissando
+- pdmx-single · Franz Schubert: Wandrers Nachtlied II D 768 (1822) · rejected · voice part on a clarinet sound
+- pdmx-single · Henry Purcell: Purcell-Dido-and-Aeneas-Mvmt-12 To the hills and the vales OPERAKOR · rejected · id or name already taken: classical-purcell-dido-to-the-hills-and-the-vales / To the Hills and the Vales — Dido and Aeneas, Z. 626
+- pdmx-single · Jacques Offenbach: Gendarme Galop · rejected · piano arrangement by W. M. Dressler of an operetta number
+- pdmx-single · Alexander Scriabin: A. Scriabin: Fugue a5 WoO 20 · rejected · catalogue number and key of the fugue cannot be verified
+- pdmx-single · Wolfgang Amadeus Mozart: Zu Hülfe! zu Hülfe! · rejected · operatic ensemble from The Magic Flute reduced to piano with voices (vocal-score reduction, not the original instrumentation)
+- pdmx-single · Christoph Willibald von Gluck: De profundis clamavi - Christoph Willibald Gluck · held · check out-of-range
+- pdmx-single · Johann Sebastian Bach: Se Tu mi accogli · rejected · voice parts on flute, viola, cello and bass sounds; the work cannot be identified as the composer's
+- pdmx-single · Georg Philipp Telemann: Georg Philipp Telemann - Fantaisie 8 - Vite - TWV 33 · imported · `classical-telemann-fantasia-8-vite-twv33-8` (single-source)
+- pdmx-single · François Couperin: L'Auguste François Couperin · imported · `classical-couperin-lauguste-allemande` (single-source)
+- pdmx-single · Halfdan Kjerulf: Serenade (Kjerulf) TTBB+solo · held · check hairpin-open
+- pdmx-single · Franz Schubert: Die Nacht Op. 17 No. 4 - Franz Schubert · rejected · four male voices on piano sounds (Tenor I/piano ...), not a voice or piano original
+- pdmx-single · Henry Purcell: Hear my prayer O Lord · imported · `classical-purcell-hear-my-prayer-z15` (single-source)
+- pdmx-single · Robert Lucas de Pearsall: Light of my Soul · imported · `classical-pearsall-light-of-my-soul` (single-source)
+- pdmx-single · Wolfgang Amadeus Mozart: KV 524 An Chloe / Klangtest · held · check out-of-range
+- pdmx-single · Jacques Offenbach: Il eÌtait une fois aÌ la cour d'Eisenach (Kleinzach Aria from Les contes d'Hoffmann) · held · check out-of-range
+- pdmx-single · Edvard Grieg: Holberg-kantate · rejected · whole multi-section cantata (about 13 minutes) in one file, not a single piece
+- pdmx-single · Francisco Tárrega: Francisco Tárrega - Preludio Scherzando · held · dropped: al Fine text; requires a separate Fine mark; dropped: slide
+- pdmx-multi · Carl Czerny: Czerny: 160 Kurze Übungen op. 821 no. 10 · imported · `classical-czerny-op821-10` (single-source)
+- pdmx-single · Gottfried Finger: Finger - A Division on a Ground by Mr. Finger · held · approximated: overfull measure lengthened to # ticks to keep its; check out-of-range
+- pdmx-single · Ludwig van Beethoven: Six valses (N1/6) - Beethoven · held · check hairpin-open
+- pdmx-multi · Wolfgang Amadeus Mozart: Mozart - Waltz. CJF.196 · rejected · dubious Mozart attribution (a popular waltz of unknown origin), not a catalogued Mozart work
+- pdmx-multi · Turlough O'Carolan: Carolan - Charles O Connor · rejected · bare melody of unknown source (no named collection)
+- pdmx-multi · Carl Czerny: Czerny: 160 Kurze Übungen op. 821 no. 11 · imported · `classical-czerny-op821-11` (single-source)
+- pdmx-single · Carl Philipp Emanuel Bach: C.P.E. Bach - Duet for two Clarinets in C Major Wq. 142 · rejected · two movements (Adagio and Allegro) in one file
+- pdmx-single · Johannes Brahms: Der Abend Op. 64 No. 2 - Johannes Brahms · rejected · choral parts on a piano sound
+- pdmx-single · Charles Gounod: There is a green hill far away · rejected · hymn setting with voice on a cello sound
+- pdmx-single · Felix Mendelssohn: Hymn of Praise: 5 - I waited for the Lord - Felix Mendelssohn · held · approximated: conflicting key; first part's value used; approximated: conflicting timeSig; first part's value used; approximated: overfull measure len
+- pdmx-single · Arthur Sullivan: Brightly dawns our wedding day - SATB Sullivan · rejected · operetta number as a piano-reduced SATB version: arrangement
+- pdmx-single · Claudio Monteverdi: Eri gia tutta mia - Monteverdi · rejected · voice with a piano realisation of the continuo by an unnamed editor, not the original instrumentation
+- pdmx-single · Robert Schumann: Étude after Paganini's 11th Caprice - R. Schumann Op. 3 No. 3 · held · check grace-dangling; check slur-open
+- pdmx-single · Henry Purcell: Canary in Bb · rejected · cannot be identified: "in Bb" points to a transposed arrangement, two identical piano staves
+- pdmx-single · Ludwig van Beethoven: Oda a la alegria · rejected · melody only on violin: an arrangement of the Ode to Joy theme
+- pdmx-single · Pyotr Ilyich Tchaikovsky: Romance Opus 16 - No. 1 · imported · `classical-tchaikovsky-romance-op16-1` (single-source)
+- pdmx-single · Antonio Vivaldi: Laetatus Sum RV 607 - Antonio Vivaldi · held · check out-of-range
+- pdmx-single · Dietrich Buxtehude: Glorie daÈi lui Dumnezeu! · rejected · Romanian-text adaptation with added flute and piano parts, not the original Buxtehude scoring
+- pdmx-single · Johann Sebastian Bach: Bach corais 325 e 334 · rejected · two chorales (325 and 334) in one file, as a piano arrangement
+- pdmx-multi · Charles Villiers Stanford: Double chant in E flat major - Charles Villiers Stanford · held · check out-of-range
+- pdmx-single · Frédéric Chopin: Frédéric Chopin: Prelude in F major Op.28 No.23 · held · check param-range
+- pdmx-single · Lowell Mason: Pray for the peace of Jerusalem - Lowell Mason · held · check hairpin-open; check out-of-range
+- pdmx-single · Erik Satie: chanson du chat Erik Satie · rejected · voice part on a clarinet sound; song cannot be identified with a definite Satie work
+- pdmx-single · Henry Purcell: Fie nay prithee John · rejected · already in the library
+- pdmx-single · Johann Strauss jr.: ASF/VOFO Wer uns getraut · rejected · choir arrangement of an operetta number (ASF/VOFO), not the original scoring
+- pdmx-single · Antonín Dvořák: Silent and lone the woods A. Dvorak · rejected · voice written on a clarinet sound, not a voice part
+- pdmx-single · Marc-Antoine Charpentier: In Nativitatem Domini Nostri Jesu Christi Canticum · rejected · title does not fix one catalogue work; tenor voice on a double-bass sound
+- pdmx-single · Antonio Caldara: Stabat Mater - Antonio Caldara · held · check out-of-range; dropped: lyric without text
+- pdmx-single · Robert Burns: Robert Burns - A Man's a Man For a' That · rejected · Burns is the poet, not the composer; a song as a single melody staff
+- pdmx-single · George Sand: Greatest Change of the Lanayru Sand Sea · held · check out-of-range
+- pdmx-single · Anton Bruckner: Ave Maria TTBBTTBB Bruckner · held · check hairpin-open
+- pdmx-single · George Bridgetower: Bridgetower George - Henry a Ballad · held · approximated: cue note retained as an ordinary note
+- pdmx-single · Heinrich Schütz: Verleih uns Frieden genädiglich SWV 372 - Heinrich Schütz · held · check out-of-range
+- pdmx-single · Arcangelo Corelli: Sarabande in D Minor · held · approximated: trill wavy line past its note's end drawn over the; check hairpin-open; check out-of-range
+- pdmx-single · Georg Friedrich Händel: Their bodies are buried in peace - George Frideric Handel · rejected · choir with an organ reduction of the orchestral accompaniment
+- pdmx-single · Arthur Sullivan: When Britain really rul'd the waves · rejected · operetta number in a vocal-score piano reduction
+- pdmx-single · Ludwig van Beethoven: Ludwig van Beethoven - Stille natt · held · approximated: conflicting harmony; first part used; approximated: off-beat harmony rounded to nearest whole beat
+- pdmx-multi · Giacomo Antonio Perti: Adoramus te Christe - Giacomo Antonio Perti · held · check out-of-range
+- pdmx-multi · Gottfried August Homilius: 10.Chor-Sop · held · check out-of-range
+- pdmx-single · Marco Enrico Bossi: Cantate Domino - Marco Enrico Bossi · rejected · five-voice score with no accompaniment parts; opus not identifiable, original may have organ or orchestra
+- pdmx-single · Claudio Monteverdi: Lauda Jerusalem Dominum - Claudio Monteverdi · held · approximated: duration without a supported type quantized; approximated: unsupported note type breve converted from duratio
+- pdmx-single · Carl Czerny: Carl Czerny Op. 139 No. 1 · imported · `classical-czerny-op139-1` (single-source)
+- pdmx-single · Stephen Foster: Old Black Joe - Stephen Collins Foster · rejected · a song reduced to piano only (12 bars): melody/harmony reduction, not the original voice-and-piano form
+- pdmx-single · Johann Sebastian Bach: Prelude in A Minor · rejected · cannot identify the prelude (8 bars, two piano staves); no definite work
+- pdmx-single · Stephen Foster: Old Folks At Home - Stephen Collins Foster · held · check out-of-range; dropped: lyric without text
+- pdmx-single · Claude Debussy: Ballade de Villon à s'amye C. Debussy · held · dropped: detached-legato
+- pdmx-single · Edvard Grieg: W Grocie Króla Gór · rejected · Hall of the Mountain King, already in the library
+- pdmx-single · Hubert Parry: I Was Glad When They Said Unto Me - Charles Hubert Hastings Parry · held · approximated: conflicting key; first part's value used; check grace-dangling; check out-of-range; check param-range
+- pdmx-single · Wolfgang Amadeus Mozart: Wolfgang Amadeus Mozart - Menuett & Trio · rejected · no definite K. number ("Menuett & Trio", K. 1 family); the K. 1d, 1e and 1f minuets are already in the library
+- pdmx-single · Giovanni Battista Martini: Un dolce canto (Martini) SATB · rejected · SATB choral setting under an uploader's title; no definite work and movement
+- pdmx-single · Baldassare Galuppi: Mass in C - Kyrie · rejected · Kyrie of an orchestral mass given as four bare choir staves: a reduction
+- pdmx-single · Christoph Willibald von Gluck: Gluck/Wagner - Ouvertüre zu Iphigenia in Aulis. {Professional production full score.} Unfinished. · held · check out-of-range
+- pdmx-single · Georg Friedrich Händel: Psalm 1: That man hath perfect blessedness : Handel · held · dropped: expression words beyond # at one note
+- pdmx-single · Giuseppe Verdi: La dona e mobile orijino · rejected · aria arranged for clarinet and piano (voice on a clarinet sound); garbled title
+- pdmx-single · Francisco Tárrega: Francisco Tárrega - Andantino · rejected · cannot be identified: no such Tarrega Andantino in A is catalogued, likely a mislabelled Sor or Carcassi study
+- pdmx-multi · Turlough O'Carolan: Frank Palmer · rejected · bare melody on piano sound with no named source collection
+- pdmx-single · Franz Liszt: Salve Regina (Liszt) · rejected · Liszt wrote several Salve Regina settings; the title cannot be tied to one catalogued work
+- pdmx-single · Thomas Ravenscroft: Come drinke to me (Ravenscroft) Kanon · rejected · Jacobean round of unclear authorship (Pammelia), outside the library's period styles; fragment
+- pdmx-single · Ludwig van Beethoven: Hallelujah - Ludwig van Beethoven · held · approximated: duration # ticks disagrees with written value #; w; check out-of-range
+- pdmx-single · Robert Schumann: Sechs Stücke in Kanonischer Form Op.56 · rejected · whole set of six canonic pieces in one file, given for oboe, cello and piano instead of the original pedal piano
+- pdmx-single · Johann Sebastian Bach: Nr. 1 CHOR Herr unser Herrscher · rejected · single staff, voice on a piano sound; a chorus reduced to its top line
+- pdmx-single · Alexander Scriabin: Alexander Scriabin - Prelude Opus 16 No. 5 in F Major · imported · `classical-scriabin-prelude-op16-5` (single-source)
+- pdmx-single · Claude Debussy: C. Debussy Pour remercier la pluie au matin 6 épigraphes antiques 6 · held · approximated: cue note retained as an ordinary note; dropped: detached-legato
+- pdmx-single · Christoph Willibald von Gluck: Che faro senza Euridice-2-1 · rejected · opera aria reduced to piano only (no voice)
+- pdmx-single · Erik Satie: Satie Socrate 3 - Mort de Socrate · held · dropped: detached-legato
+- pdmx-single · Claudio Monteverdi: Ab aeterno ordinata sum - Claudio Monteverdi · held · approximated: duration without a supported type quantized; approximated: overfull measure lengthened to # ticks to keep its; approximated: unsupported
+- pdmx-single · Michael Haydn: Heiligste Nacht - Johann Michael Haydn · held · check out-of-range
+- pdmx-single · Johannes Brahms: Der Fiedler (Es wohnet ein Fiedler zu Frankfurt) WoO 35/4 - Johannes Brahms · rejected · voice parts on piano sounds; SATB version of a solo-voice folk-song setting
+- pdmx-single · Mykola Leontovych: Carol of the Bells/Greensleeves · rejected · arrangement/mash-up for four guitars and bass of two tunes, not the composer's original
+- pdmx-single · Philip Bliss: It Is Well With My Soul SATB · rejected · parts are TTBB with organ, not the SATB of the title; hymn arrangement of unknown harmonisation
+- pdmx-single · Wolfgang Amadeus Mozart: Menuett F-Dur (Komponiert 1762) · held · check hairpin-open
+- pdmx-single · Francisco Tárrega: Francisco Tárrega - Estudio de Escalas · rejected · teaching exercise; cannot be identified as a definite work
+- pdmx-single · Johann Sebastian Bach: Bach bwv_1066_03 Gavotta I-II · held · check out-of-range
+- pdmx-single · Napoléon Coste: Les Soirees D'Auteuil - Napoleon Coste · held · dropped: slide
+- pdmx-single · Robert Schumann: Melody Schumann · rejected · arrangement of a piano piece for two flutes; the Melody of Album for the Young is already in the library
+- pdmx-single · Ludwig van Beethoven: Charlie is my darling · imported · `classical-beethoven-charlie-is-my-darling` (single-source)
+- pdmx-multi · Johann Sebastian Bach: Sonata in Bb · held · approximated: event timing rounded or clipped to notation grid; dropped: event with no duration remaining in the bar
+- pdmx-single · Joseph Haydn: Missa brevis Sancti Joannis J. Haydn 03 Credo · imported · `classical-haydn-little-organ-mass-credo` (single-source)
+- pdmx-multi · Carl Czerny: Czerny: 160 Kurze Übungen op. 821 no. 8 · imported · `classical-czerny-op821-8` (single-source)
+- pdmx-single · Frédéric Chopin: Frédéric Chopin: Prelude in F minor Op.28 No.18 · held · approximated: duration # ticks disagrees with written value #; w; approximated: mid-bar tempo rounded to a whole tick
+- pdmx-single · John Wilbye: Adieu Sweet Amaryllis - John Wilbye · rejected · voice parts on piano sound; composer died 1638 (Renaissance madrigal)
+- pdmx-single · Johann Sebastian Bach: Bach - Prelude in A Minor. BWV 569. {Professional production score.} · held · dropped: second ornament inverted-mordent; dropped: second ornament trill-mark
+- pdmx-single · Heinrich Ignaz Franz Biber: von Biber Sonata Violino Solo representativa · rejected · sonata of many movements; the title names no single movement
+- pdmx-single · Carl Maria von Weber: Ich sah ein Röschen am Wege stehn. · imported · `classical-weber-ich-sah-ein-roschen` (single-source)
+- pdmx-single · Giovanni Battista Pergolesi: O sacrum convivium - Giovanni Battista Pergolesi · rejected · voices on piano sound; attribution doubtful
+- pdmx-single · Robert de Visée: 6. Livre de Guittarre dédié au Roy - Passacaille · held · dropped: expression words beyond # at one note
+- pdmx-multi · Carl Czerny: Czerny: 160 Kurze Übungen op. 821 no. 2 · imported · `classical-czerny-op821-2` (single-source)
+- pdmx-single · Joseph Haydn: Haydn Kyrie Marriener · held · approximated: conflicting key; first part's value used
+- pdmx-single · Franz Schubert: A part of: Schubert - Impromptu in Eâ major · rejected · 9-bar fragment of an impromptu
+- pdmx-single · Giovanni Battista Martini: In monte Oliveti - Giovanni Battista Martini · held · check out-of-range
+- pdmx-single · Augusta Holmès: Holmès Augusta 20 mélodies Nº9 Garci Perez · rejected · voice part on a clarinet sound
+- pdmx-single · Marin Marais: Chacone Marin Marais · held · check out-of-range
+- pdmx-single · Henry Purcell: DA2017 39 Chorus - With drooping wings · rejected · already in the library
+- pdmx-single · Robert Burns: Mary Morison · rejected · "composer" is a poet; melody only on bandoneon
+- pdmx-single · Jean-Baptiste Lully: L'air des trembleurs (Lully Isis) · rejected · operatic chorus from Isis reduced to four voices without the orchestra: reduction/arrangement
+- pdmx-single · Joseph Haydn: Franz Joseph Haydn - Allegro Scherzando · rejected · cannot identify a definite work and movement; 46-bar piano piece titled only by tempo
+- pdmx-single · Johann Sebastian Bach: Consecutive perfect fifths and octaves in WTC 1 2. · rejected · a theory example about parallel fifths, not a piece
+- pdmx-single · Erik Satie: La grenouille américaine Erik Satie · held · dropped: detached-legato
+- pdmx-single · Johann Sebastian Bach: Gedenke doch mein Geist zurücke (Aria) BWV 509 · imported · `classical-bach-gedenke-doch-mein-geist-bwv509` (single-source)
+- pdmx-single · Jacob van Eyck: Jacob van Eyck - 2. Courant of Harte diefje waerom zoo stil · rejected · solo recorder original on a piano sound (P1/piano); melody only
+- pdmx-single · Henry Purcell: New Minuet in d · rejected · arrangement for flute, B-flat clarinet and cello of a keyboard minuet
+- pdmx-single · Francisco Tárrega: Francisco Tárrega - Preludio No. 14 · imported · `classical-tarrega-prelude-14` (single-source)
+- pdmx-single · Felix Mendelssohn: Weihnachten MWV B 42 (Op. 79 No. 1) - Felix Mendelssohn · rejected · voice parts on piano sound (eight vocal staves)
+- pdmx-single · Georg Friedrich Händel: bourrée Wassermusik · rejected · reduced chamber arrangement of an orchestral suite movement (oboe and strings tracks)
+- pdmx-single · Henry Purcell: Henry Purcell - Rondeau from Abdelazer · rejected · MS3 target purcell-rondeau: not imported, listed for the coordinator
+- pdmx-single · Henry Purcell: DA2017 3 Aria-Ritornello Ah! Belinda · imported · `classical-purcell-dido-ah-belinda` (single-source)
+- pdmx-single · Johann Mattheson: Sonate I - Johann Mattheson · held · check out-of-range
+- pdmx-single · Turlough O'Carolan: The Isle of Skye · held · approximated: conflicting harmony; first part used; approximated: off-beat harmony rounded to nearest whole beat
+- pdmx-single · Dietrich Buxtehude: Buxtehude - Prelude in C Major. BuxWV 137. {Professional production score.} · held · dropped: second ornament mordent
+- pdmx-single · Henry Purcell: DA2017 2 Song and Chorus Shake the cloud - Banish sorrow · imported · `classical-purcell-dido-shake-the-cloud` (single-source)
+- pdmx-single · Edvard Grieg: Til Ole Bull TTBB Grieg · rejected · choral arrangement; work not definitely identified
+- pdmx-single · Mily Alexeyevich Balakirev: Song of the Volga · held · check out-of-range
+- pdmx-single · Richard Wagner: Wagner - Tristan und Isolde Einleitung zu Akt 2. WWV 90. {Professional production full score.} · held · approximated: conflicting key; first part's value used; approximated: none key mode as major; check hairpin-open; check out-of-range; dropped: stopped
+- pdmx-single · Gabriel Fauré: Maria Mater gratiae - Gabriel Fauré · rejected · voice parts on a piano sound
+- pdmx-single · Carl Philipp Emanuel Bach: Carl Philipp Emanuel Bach Arioso con six Variazoni · imported · `classical-cpe-bach-arioso-con-variazioni` (single-source)
+- pdmx-single · Franz Schubert: Liebe Op. 17 No. 2 - Franz Schubert · rejected · voice parts (TTBB) on piano sounds; not the work's sound
+- pdmx-single · Paul Gerhardt: Ich steh an Deiner Krippen hier · held · approximated: off-beat harmony rounded to nearest whole beat; check unknown-chord
+- pdmx-single · Robert Schumann: Ich wandelte unter den Baümen Robert Schumann · rejected · voice staff on a clarinet sound
+- pdmx-single · Henry Purcell: DA2017 1 Overture · imported · `classical-purcell-dido-overture` (single-source)
+- pdmx-multi · Gioachino Rossini: Rossini - GREEN HILLS OF TYROL · rejected · English adaptation of a William Tell tune under a new title, melody only on one staff
+- pdmx-single · Johann Sebastian Bach: Bach Christus der ist mein Leben · rejected · SATB chorale reduced to two piano staves; an arrangement
+- pdmx-single · Frédéric Chopin: Frédéric Chopin: Prelude in G major Op.28 No.3 · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: unsupported written
+- pdmx-single · Franz Schubert: Salve Regina F. Schubert (T.T.B.B) · imported · `classical-schubert-salve-regina-ttbb` (single-source)
+- pdmx-single · Salamone Rossi: Barechu - Salamone Rossi · rejected · Renaissance-era composer (died 1630), no period style in the library; voice set looks incomplete
+- pdmx-single · Ferdinando Carulli: Vals - Carulli · held · dropped: al Fine text; requires a separate Fine mark
+- pdmx-single · Antonio Lotti: Vere languores nostros - Antonio Lotti · held · check out-of-range
+- pdmx-single · Jacques Offenbach: Blessed Saviour meek and lowly - I. Offenbach · held · approximated: unsupported meter rounded to supported time signat
+- pdmx-single · Ludwig van Beethoven: Oda do radoÅci · rejected · melody-only arrangement of the Ode to Joy theme on one piano staff, not Beethoven's own piano work
+- pdmx-single · Domenico Scarlatti: Scarlaltti 36 · rejected · title 'Scarlaltti 36' does not identify a definite sonata (K. or L. number unclear)
+- pdmx-single · Antonio Vivaldi: Violin Concerto In G Major · rejected · concerto cannot be identified (no RV number, many in G major)
+- pdmx-multi · Carl Maria von Weber: WEBER'S LAST WALTZ · rejected · misattributed: 'Weber's Last Waltz' is by Reissiger; single staff
+- pdmx-single · Pyotr Ilyich Tchaikovsky: Tchaikovsky Symphony No. 3 Mvt. V for Two Cellos and Piano · held · approximated: two-note tremolo without a #:# time modification d; check param-range
+- pdmx-single · Henry Purcell: from Amphitryon by Henry Purcell - THE SCOTCH MEASURE · held · approximated: conflicting harmony; first part used; approximated: off-beat harmony rounded to nearest whole beat
+- pdmx-single · Carl Czerny: Carl Czerny - Waltz Op. 32 No. 2 · imported · `classical-czerny-waltz-op32-2` (single-source)
+- pdmx-single · Joseph Haydn: Insanae et vanae curae - Joseph Haydn · held · approximated: conflicting key; first part's value used; check out-of-range
+- pdmx-single · Johann Sebastian Bach: BWV 1060R adapted to electirc gutars. · held · check out-of-range
+- pdmx-single · Arthur Sullivan: Arthur Sullivan: Iolanthe-Overture · held · approximated: conflicting key; first part's value used; check grace-dangling; check out-of-range
+- pdmx-single · Georg Friedrich Händel: Chandos Anthem No. 4: No. 6 - O worship the Lord in the beauty of holiness - George Frideric Handel · rejected · voices on instrument sounds and a piano reduction of an orchestral work
+- pdmx-single · Samuel Sebastian Wesley: Christ is our cornerstone - Samuel Sebastian Wesley · imported · `classical-wesley-harewood` (single-source)
+- pdmx-single · Stanisław Moniuszko: Trzech BudrysoÌw Moniuszko Fortepiano track · rejected · piano part only of a song (voice missing)
+- pdmx-single · Johann Jakob Froberger: J. J. Froberger Ricercar I (FbWV 401) · held · approximated: duration without a supported type quantized; approximated: overfull measure lengthened to # ticks to keep its; approximated: unsupported
+- pdmx-multi · Carl Czerny: Czerny: 160 Kurze Übungen op. 821 no. 7 · imported · `classical-czerny-op821-7` (single-source)
+- pdmx-single · Edvard Grieg: Dona Nobis pacem - Grieg · held · check hairpin-open; check out-of-range
+- pdmx-single · Dietrich Buxtehude: Dietrich Buxtehude - Chacona en Do menor · rejected · already in the library
+- pdmx-single · Wolfgang Amadeus Mozart: Dona Nobis Pachem · rejected · single voice part, melody only; the canon is not identifiable as a complete piece
+- pdmx-single · Georg Friedrich Händel: Allegro (Fuga à 4) from Suite No 3 HWV 428 · imported · `classical-handel-suite-hwv428-allegro-fugue` (single-source)
+- pdmx-single · Benjamin Godard: Berceuse de Jocelyn · rejected · arrangement of an opera berceuse for flute and two clarinets
+- pdmx-single · Franz Liszt: Variation Über Einen Walzer Von Diabelli - Franz Liszt · imported · `classical-liszt-diabelli-variation-s147` (single-source)
+- pdmx-single · Wolfgang Amadeus Mozart: Sonate in C KV 330-2 Andante · imported · `classical-mozart-sonata-10-k330-ii` (single-source)
+- pdmx-multi · Frederick II of Prussia: King of Prussia's Tamborine. JJo8.059 · rejected · country-dance tune from a collection, not by this composer; melody only on one staff
+- pdmx-single · Michael Haydn: Tenebrae factae sunt - Johann Michael Haydn · held · check out-of-range
+- pdmx-single · Henry Purcell: DA2017 34 Witches' Dance · imported · `classical-purcell-dido-witches-dance` (single-source)
+- pdmx-single · Heinrich Schütz: Habe deine Lust an dem Herren SWV 311 - Heinrich Schütz · rejected · voice parts on flute sounds (Soprano I and II as flute)
+- pdmx-single · Joseph Haydn: Haydn - Die Harmonie in der Ehe · rejected · voices written on piano sounds (S, A, T, B on piano)
+- pdmx-single · Jean-Philippe Rameau: Renaissance Suite - II Rigaudon {Rameau} - Leopold Godowsky · held · check grace-dangling; check slur-open; dropped: al Fine text; requires a separate Fine mark
+- pdmx-single · Charles Villiers Stanford: Beati quorum via Op. 38 No. 3 - Charles Villiers Stanford · rejected · voices on piano sound
+- pdmx-single · Stephen Foster: Way down upon the Swanee river - Stephen Collins Foster · held · dropped: second lyric of a verse
+- pdmx-single · Modest Petrovich Mussorgsky: Mussorgsky monologue of Boris Godunov · held · approximated: trill wavy line past its note's end drawn over the
+- pdmx-single · Wolfgang Amadeus Mozart: Sonata KV 31 · rejected · violin sonata (K. 31) given as two piano staves, not the original instrumentation; movements not separated
+- pdmx-single · Gregorio Allegri: Incipit lamentatio Jeremiae prophetae - Gregorio Allegri · held · approximated: duration without a supported type quantized; approximated: overfull measure lengthened to # ticks to keep its; approximated: unsupported
+- pdmx-single · Claude Debussy: Dieu! qu'il la fait bon regarder! - Claude Debussy · rejected · voices on piano sound
+- pdmx-single · Gioachino Rossini: En proie à la Tristesse (from 'Le Comte Ory') - Gioachino Rossini · held · approximated: mid-bar tempo moved to next bar start; approximated: overfull measure lengthened to # ticks to keep its
+- pdmx-single · Henry Purcell: The glass was just timed · imported · `classical-purcell-catch-the-glass-was-just-timed` (single-source)
+- pdmx-single · Henry Purcell: A Divine Hymn Lord what is man? Lost man? - Henry Purcell · held · check out-of-range
+- pdmx-single · Alexander Scriabin: Alexander Scriabin - Prelude Opus 16 No. 3 in Gâ Major · imported · `classical-scriabin-prelude-op16-3` (single-source)
+- pdmx-single · Max Reger: Wir glauben an einen Gott Op. 138 No. 8 - Max Reger · rejected · voice parts on piano sounds
+- pdmx-single · Bedřich Smetana: Má hvezda · rejected · fragment (12 bars) for three women's voices; original voicing and work not verifiable
+- pdmx-single · Max Bruch: Wiegenlied der Hirten · held · approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounded or clipped to notation grid; dropped: event with
+- pdmx-single · Marc-Antoine Charpentier: Regina caeli H 32 - Antienne à la Vierge - Marc-Antoine Charpentier · rejected · voice and continuo parts on piano sounds
+- pdmx-single · Jean-Philippe Rameau: Rameau Jean-Philippe Premier Livre de Pièces de Clavecin - 7. Vénitienne · imported · `classical-rameau-premier-livre-venitienne` (single-source)
+- pdmx-single · Gioachino Rossini: Petite Messe Solennelle - Kyrie · held · approximated: duration without a supported type quantized; approximated: unsupported note type breve converted from duratio
+- pdmx-single · Turlough O'Carolan: Planxty Browne · imported · `classical-carolan-planxty-browne` (single-source)
+- pdmx-single · Thomas Arne: The soldier tir'd of war's alarms (from Artaxerxes) · held · approximated: duration # ticks disagrees with written value #; w; check out-of-range
+- pdmx-single · Joseph Haydn: Haydn - the HEAVENS ARE TELLING · held · approximated: overfull measure lengthened to # ticks to keep its
+- pdmx-single · Felix Mendelssohn: O rest in the Lord wait patiently for him (Mendelssohn) - Felix Mendelssohn · rejected · arrangement for accordion and piano of an alto aria from Elijah
+- pdmx-single · E. T. A. Hoffmann: SEVERITA de La bicicleta de los Huanca · rejected · not Hoffmann's work: a tune for violin, piano and percussion under an uploader's title
+- pdmx-single · Jean-Philippe Rameau: J.P. Rameau Suite en Sol Les Triolets · imported · `classical-rameau-les-triolets` (single-source)
+- pdmx-single · Cornelius Gurlitt: Nordische Klänge · held · check hairpin-open
+- pdmx-single · Heinrich Schütz: Ich liege und schlafe SWV 310 - Heinrich Schütz · held · check out-of-range
+- pdmx-multi · Robert Burns: Felix Burns - Bugle Call Two-Step · rejected · composer is the poet Robert Burns; the tune is by another man (Felix Burns)
+- pdmx-single · Christoph Willibald von Gluck: De profundis (Gluck) · rejected · orchestral psalm setting reduced to organ accompaniment, not the original scoring
+- pdmx-single · George Job Elvey: Rejoice in the Lord O ye righteous - George J. Elvey · held · check out-of-range
+- pdmx-single · Johann Sebastian Bach: Bach - Partita I: Menuets 1-2 · held · approximated: cue note retained as an ordinary note; dropped: schleifer
+- pdmx-single · Franz Schubert: Minnelied (Schubert) · imported · `classical-schubert-minnelied-d429` (single-source)
+- pdmx-single · Johann Sebastian Bach: Chorale Prelude: Herr Jesu Christ dich zu uns wend' - J.S. Bach · rejected · title cannot be tied to one work (several chorale preludes on this tune, no BWV number)
+- pdmx-single · Antonio Vivaldi: VII Domine Fili Unigenite TENOR · held · approximated: event timing rounded or clipped to notation grid; approximated: overlapping events in one voice moved after the pr; check out-of-range;
+- pdmx-multi · Carl Czerny: Czerny: 160 Kurze Übungen op. 821 no. 5 · imported · `classical-czerny-op821-5` (single-source)
+- pdmx-single · Georg Friedrich Händel: ååèäºåååï¼åä¼åï¼ · held · check out-of-range
+- pdmx-single · Heinrich Schütz: Selig sind die Toten SWV 391 - Heinrich Schütz · held · check out-of-range
+- pdmx-single · Johann Sebastian Bach: Bach - Partita I: Praeludium · held · approximated: cue note retained as an ordinary note
+- pdmx-single · Gabriel Fauré: Cantique de Jean Racine Op. 11 - Gabriel Fauré · held · dropped: expression words beyond # at one note
+- pdmx-single · Jean-Philippe Rameau: Renaissance Suite - III Menuet {Rameau} - Leopold Godowsky · held · approximated: duration # ticks disagrees with written value #; w; approximated: overfull measure lengthened to # ticks to keep its; check grace-dangli
+- pdmx-single · Élisabeth Jacquet de La Guerre: Elisabeth Jacquet de la Guerre Allemande · rejected · title does not say which suite; the dance cannot be identified
+- pdmx-multi · Turlough O'Carolan: Young Terence McDonough · imported · `classical-carolan-young-terence-mcdonough` (single-source)
+- pdmx-single · Henry Purcell: Henry Purcell - THE DUKE OF GLOUCESTER'S MARCH · held · approximated: conflicting harmony; first part used; approximated: off-beat harmony rounded to nearest whole beat; approximated: overfull measure lengt
+- pdmx-single · Joseph Haydn: Franz Joseph Haydn - Gypsy Dance · rejected · 16-bar piece, no catalogue number; cannot be identified with a definite Haydn work
+- pdmx-single · Giovanni Battista Pergolesi: Stabat Mater Dolorosa Bb · rejected · arrangement for flute and clarinets
+- pdmx-single · Heinrich Schütz: Musikalische Exequien (op. 7) published Dresden 1636 - Heinrich Schütz · held · approximated: duration without a supported type quantized; approximated: overfull measure lengthened to # ticks to keep its; approximated: unsupported
+- pdmx-single · Erik Satie: Santi 09 2 · rejected · title ("Santi 09 2") is not a definite Satie work
+- pdmx-single · Antonio Vivaldi: La Caza · held · dropped: detached-legato
+- pdmx-single · Jean-Philippe Rameau: Rameau Jean-Philippe Premier Livre de Pièces de Clavecin - 4. Courante · imported · `classical-rameau-premier-livre-courante` (single-source)
+- pdmx-single · Henry Purcell: DA2017 12 Chorus - To the hills and the vales · imported · `classical-purcell-dido-to-the-hills-and-the-vales` (single-source)
+- pdmx-single · Pietro Raimondi: 2 Fughe dissimili in una by Pietro Raimondi (Revised and analysed) · rejected · two fugues in one file, an edited and analysed edition with duplicated parts
+- pdmx-single · Peter Cornelius: Seele vergiss sie nicht Peter Cornelius · rejected · SSATBB with piano under a title that cannot be tied to a definite original setting; likely a choral arrangement
+- pdmx-single · Carl Maria von Weber: Carl Maria von Weber - Hunters Chorus to Der Friechuzt TS.212 · rejected · single piano staff: a reduction of an opera chorus
+- pdmx-single · Claude Debussy: Le son du cor s'afflige vers les bois Claude Debussy · held · approximated: conflicting timeSig; first part's value used; approximated: duration # ticks disagrees with written value #; w; approximated: event timi
+- pdmx-single · Johann Sebastian Bach: Bach - Partita I: Sarabande · held · approximated: cue note retained as an ordinary note
+- pdmx-single · Francisco Tárrega: Francisco Tárrega - Preludio No. 8 · imported · `classical-tarrega-prelude-8` (single-source)
+- pdmx-single · Wolfgang Amadeus Mozart: EASTER SONG (Mozart) - Wolfgang Amadeus Mozart · rejected · a hymn-style tune under a famous name, 9 bars on two piano staves; not Mozart's work
+- pdmx-single · Wolfgang Amadeus Mozart: W.A. Mozart - Andantino in C K. 15b · imported · `classical-mozart-andantino-k15b` (single-source)
+- pdmx-multi · Carl Czerny: Czerny: 160 Kurze Übungen op. 821 no. 9 · imported · `classical-czerny-op821-9` (single-source)
+- pdmx-single · Nikolai Rimsky-Korsakov: Rimsky-Korsakov Harmonic Exercises The Pedal. · held · approximated: event timing rounded or clipped to notation grid; approximated: mid-bar tempo moved to next bar start; approximated: off-beat harmony ro
+- pdmx-single · Modest Petrovich Mussorgsky: Without The Sun by Mussorgsky · rejected · arrangement: the song's voice part is on oboe
+- pdmx-single · Joseph Haydn: Sanctus uit: Missa brevis Joannis de Deo (Kleine Orgelmesse) · held · approximated: conflicting key; first part's value used
+- pdmx-single · Dietrich Buxtehude: Buxtehude - Prelude in F Major. BuxWV 144. {Professional production score.} · imported · `classical-buxtehude-prelude-buxwv144` (single-source)
+- pdmx-single · Ludwig van Beethoven: Come Fil Fil My Good Fellow · held · approximated: conflicting key; first part's value used
+- pdmx-single · Johann Sebastian Bach: Break Forth O Beauteous Heavenly Light- ver2 · rejected · arrangement of a chorale for brass sounds
+- pdmx-single · Gioachino Rossini: Gioachino Rossini - CINDERELLA WALTZ · rejected · unidentified waltz under Rossini's name; piano arrangement, no definite work
+- pdmx-single · Johannes Brahms: Zu Rauch · held · check out-of-range
+- pdmx-single · Francisco Tárrega: Francisco Tárrega - Preludio Pentatonica · held · dropped: slide
+- pdmx-single · Joseph Haydn: Benedictus uit Missa brevis Joannis de Deo (Kleine Orgelmesse) (Haydn) · held · approximated: conflicting key; first part's value used
+- pdmx-single · Hubert Parry: Lord let me know mine end - Charles Hubert Hastings Parry · held · approximated: conflicting timeSig; first part's value used; approximated: duration # ticks disagrees with written value #; w; approximated: event timi
+- pdmx-single · Carl Maria von Weber: Choeur des chasseurs du Freischuetz - C.M. von Weber · rejected · two voice parts on piano sounds; incomplete chorus excerpt
+- pdmx-single · Pyotr Ilyich Tchaikovsky: Tchaikovsky - Adagio in C major · held · approximated: conflicting key; first part's value used
+- pdmx-single · Robert Burns: Auld Lang Crime Bass · held · check out-of-range
+- pdmx-single · Johann Sebastian Bach: Bwv0035.4_Gott hat alles wohl gemacht · rejected · cantata aria reduced to alto and piano; the original has obbligato organ and strings
+- pdmx-single · Edvard Grieg: No ser er atter slike fjell og dalar - Tine solistkurs · held · check unknown-chord
+- pdmx-single · Johann Sebastian Bach: Aus Meines Herzens Grunde no lines · rejected · chorale harmonisation for four voices played as a piano arrangement, not the original instrumentation
+- pdmx-single · Gioachino Rossini: Si ritrovarla io giuro · rejected · piano reduction of an opera aria (432 bars), not the original scoring
+- pdmx-single · Johan Svendsen: Aftonröster · rejected · work and catalogue number cannot be identified (obscure male-voice piece)
+- pdmx-single · Johann Sebastian Bach: Aus meines Herzen Grunde · rejected · a chorale harmonisation with no BWV number; cannot be tied to a definite work
+- pdmx-single · Franz Schubert: Les Flors del Moliner F. Schubert (Viena 1797-1828) · rejected · arrangement with flute added to a piano accompaniment; not Schubert's original scoring
+- pdmx-single · Giovanni Battista Martini: La risata · rejected · work cannot be confirmed: three bare voice staves with no named source
+- pdmx-multi · Robert Burns: Felix Burns - the Household Brigade · rejected · composer field is the poet, not the composer of the tune
+- pdmx-single · Georg Friedrich Händel: Mr Handel's Gigue · held · approximated: overfull measure lengthened to # ticks to keep its
+- pdmx-single · Henry Purcell: by Purcell - The Scotch Measure · rejected · melody only on one piano staff of a dance tune, source unknown
+- pdmx-single · Georg Friedrich Händel: Handel G.F. O Sing unto the Lord a New Song · held · approximated: colliding ottava; last mark used; approximated: conflicting key; first part's value used; check out-of-range; dropped: slide
+- pdmx-single · Francisco Tárrega: Estudio sobre un tema de Giuseppe Verdi · held · dropped: slide
+- pdmx-single · Franz Schubert: Heilig · held · check out-of-range
+- pdmx-single · Johann Sebastian Bach: MINUETTO IN G MINOR · rejected · already in the library: Minuet in G minor (BWV 842 / Anh. 115 are both held)
+- pdmx-single · Heinrich Schütz: O Jesu nomen dulce SWV 308 - Heinrich Schütz · held · check out-of-range
+- pdmx-single · Wolfgang Amadeus Mozart: A Wee Nachtmusik · rejected · a shortened string arrangement under an invented title ("A Wee Nachtmusik"), not the original work
+- pdmx-single · Claude Debussy: Pour un tombeau sans nom Claude Debussy · held · dropped: detached-legato
+- pdmx-single · Johann Georg Albrechtsberger: Johann Georg Albrechtsberger (1736-1809): Kurze Regeln des reinsten Satzes · held · approximated: duration without a supported type quantized; approximated: overfull measure lengthened to # ticks to keep its; approximated: unsupported
+- pdmx-single · Giuseppe Verdi: Duet Rigoletto and Sparafucile from Rigoletto · held · check out-of-range
+- pdmx-single · Henry Purcell: Once twice thrice I Julia try'd · imported · `classical-purcell-once-twice-thrice-julia-catch` (single-source)
+- pdmx-single · Henry Purcell: DA2017 26 Aenas Dido Behold upon my bending spear · imported · `classical-purcell-dido-behold-upon-my-bending-spear` (single-source)
+- pdmx-single · Erik Satie: Troisième Gymnopèdie · rejected · already in the library
+- pdmx-single · Claude Debussy: Yver vous n'estes qu'un villain - Claude Debussy · rejected · voice parts on a piano sound
+- pdmx-single · Giuseppe Verdi: Cupo è il sepolcro e mutolo - Giuseppe Verdi · held · approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounded or clipped to notation grid; check grace-dangling
+- pdmx-single · Camille Saint-Saëns: Fugue en Fa Mineur (Saint-Saëns 1877) · held · check grace-dangling
+- pdmx-single · Wolfgang Amadeus Mozart: Write Like Mozart: Final Project - Ryan DeLaney · rejected · a student's own composition, not Mozart
+- pdmx-single · Johann Sebastian Bach: Bach - Partita I: Allemande · rejected · already in the library
+- pdmx-single · Wolfgang Amadeus Mozart: Vive le vin · rejected · "Vive le vin" is not a definite catalogued Mozart canon; title cannot be identified with a work
+- pdmx-single · Ludwig van Beethoven: beethoven ouverture egmont 84 · held · check out-of-range
+- pdmx-single · Hans Christian Lumbye: Britta Polka · rejected · orchestral dance as a piano arrangement; the original version is unknown
+- pdmx-single · Johann Sebastian Bach: BWVã1010 · held · dropped: accidental words without an ornament
+- pdmx-single · Mykola Leontovych: Carol of the Bells Alto and Horn Quartet · held · dropped: glissando
+- pdmx-multi · Turlough O'Carolan: Carolan - Lady Dillon · rejected · two piano staves added to a bare melody: an arrangement of unknown origin
+- pdmx-single · Johann Sebastian Bach: Jesus unser Trost und Leben - Johann Sebastian Bach · rejected · four-part vocal chorale on four piano tracks, no BWV number; not the original instrumentation
+- pdmx-single · Henry Purcell: A catch in the Play of the Knight of Malta · imported · `classical-purcell-catch-knight-of-malta` (single-source)
+- pdmx-single · Charles Gounod: Regina Coeli CG 106 - Charles Gounod · rejected · voice parts on flute sounds
+- pdmx-single · Joseph Haydn: Das Ochsenmenuett euph · held · check out-of-range
+- pdmx-single · Carl Philipp Emanuel Bach: Menuet con 5 Variazoni C.P.E. Bach · imported · `classical-cpe-bach-menuet-5-variations` (single-source)
+- pdmx-single · Ludwig van Beethoven: Minuet in F Major Beethoven · held · dropped: al Fine text; requires a separate Fine mark
+- pdmx-single · Felix Mendelssohn: Auf ihrem Grab · rejected · voice parts on piano sound
+- pdmx-single · Carl Maria von Weber: Jägerchor - Carl Maria von Weber · rejected · voice parts on piano sounds (Tenor and Bass tracks as piano)
+- pdmx-single · Matteo Carcassi: Allegretto (M. Carcassi) · rejected · title is only "Allegretto"; no opus or number to identify the Carcassi piece
+- pdmx-single · Carl Philipp Emanuel Bach: 03- Marche in Gmajor C.P.E. Bach · imported · `classical-cpe-bach-march-g-anh124` (single-source)
+- pdmx-single · Wolfgang Amadeus Mozart: W.A. Mozart - Contredanse in A K. 15l · held · dropped: al Fine text; requires a separate Fine mark
+- pdmx-single · Richard Wagner: Chor der Norwegischen Matrosen - Richard Wagner · rejected · voices on piano sound; arrangement of an opera chorus
+- pdmx-multi · George Sand: Dick Sand's hornpipe · rejected · George Sand is the novelist, not the composer; folk hornpipe
+- pdmx-single · Fanny Crosby: The midnight cry - Fanny J. Crosby · held · dropped: second lyric of a verse
+- pdmx-single · Niccolò Paganini: Paganini Caprice 2 · rejected · already in the library
+- pdmx-multi · Turlough O'Carolan: Si Beag Si Mhor · imported · `classical-carolan-si-beag-si-mhor` (single-source)
+- pdmx-single · Frédéric Chopin: 12 ÉTUDES NO 10 OP 5 · rejected · title contradicts itself ("No 10 Op 5": no Chopin étude set has Op. 5; Op. 10 No. 10 vs Op. 10 No. 5 unclear), cannot identify the étude
+- pdmx-single · Johann Sebastian Bach: Orchestral Suite In B Minor III. Sarabande · held · dropped: detached-legato; dropped: second ornament inverted-mordent
+- pdmx-single · Georg Philipp Telemann: Telemann's Enharmonic Modulation · held · approximated: unsupported meter rounded to supported time signat; check unknown-chord
+- pdmx-single · Henry Purcell: DA2017 9 Chorus - Cupid only throws the dart · imported · `classical-purcell-dido-cupid-only-throws-the-dart` (single-source)
+- pdmx-single · Franz Schubert: Wanderers Nachtlied II (Über allen Höhen) · rejected · voice staff on a clarinet sound, not a voice
+- pdmx-single · Athanasius Kircher: Pro Instrumentis Automatis · rejected · cannot be identified with a definite work or movement; instrumentation (automatic instruments) cannot be checked
+- pdmx-single · Richard Wagner: Tannhäuser - Ouverture (extrait) · held · approximated: duration # ticks disagrees with written value #; w; approximated: ffffff as ffff; check out-of-range
+- pdmx-single · Charles Gounod: Messe brève nº 7 Aux chapelles - Charles Gounod · rejected · voices on piano sounds (Soprano/piano ...) and a four-part mass setting
+- pdmx-single · Franz Schubert: Chor der Engel (D. 440) - Franz Schubert · rejected · voice parts on piano sounds
+- pdmx-single · Johann Sebastian Bach: Schwabisch · rejected · unidentified tune; not a catalogued Bach work
+- pdmx-single · Antonio Vivaldi: VII Domine Fili Unigenite ALTO · held · approximated: event timing rounded or clipped to notation grid; approximated: overlapping events in one voice moved after the pr; dropped: event with
+- pdmx-single · Erik Satie: II. Danseuse Erik Satie · held · check hairpin-open; dropped: detached-legato
+- pdmx-single · Jean-Philippe Rameau: Rameau's Enharmonic Modulation · held · approximated: off-beat harmony rounded to nearest whole beat; check unknown-chord
+- pdmx-single · Dmytro Bortnianskyi: Åpen korøvelse - Tebe poem · rejected · already in the library
+- pdmx-single · Gioachino Rossini: 5. Dandini's Aria · held · approximated: conflicting key; first part's value used; approximated: duration # ticks disagrees with written value #; w; check out-of-range
+- pdmx-single · Carl Czerny: Carl Czerny - Waltz Op. 32 No. 1 · imported · `classical-czerny-waltz-op32-1` (single-source)
+- pdmx-single · Francisco Tárrega: Francisco Tárrega - Preludio No. 4 Patetico · held · dropped: slide
+- pdmx-single · Jean-Philippe Rameau: J.P. Rameau Suite en Sol L'Indifférente · rejected · suite and catalogue number of the Rameau piece cannot be confirmed from the title
+- pdmx-single · Johann Abraham Peter Schulz: O Dear Little Children - Ihr Kinderlein Kommet Johann Abraham Peter Schulz (1840) · held · dropped: second lyric of a verse
+- pdmx-single · Giovanni Battista Martini: O salutaris hostia - Giovanni Battista Martini · held · check out-of-range
+- pdmx-single · Robert Burns: Rattlin Roarin Wullie · held · check out-of-range
+- pdmx-single · Jean-Philippe Rameau: J.P. Rameau Suite en Sol Menuet I et II · imported · `classical-rameau-suite-g-rct6-menuets` (single-source)
+- pdmx-single · Antonio Caldara: Occhi neri - Antonio Caldara · held · check out-of-range
+- pdmx-multi · Heinrich Schütz: Wohl dem der den Herren fürchtet (Psalm 128) SWV 44 - Heinrich Schütz · held · approximated: duration without a supported type quantized; approximated: overfull measure lengthened to # ticks to keep its; approximated: unsupported
+- pdmx-single · Giuseppe Verdi: La Traviata-Preludio per ensemble di Flauti e Corni · held · check hairpin-open
+- pdmx-single · Barbara Strozzi: Non c'è piu fede - Barbara Strozzi · imported · `classical-strozzi-non-ce-piu-fede` (single-source)
+- pdmx-single · Franz Schubert: Beguine No 1 · held · approximated: conflicting key; first part's value used
+- pdmx-single · Johann Sebastian Bach: rondo-woodwind-trio-bass · held · check out-of-range
+- pdmx-single · Erik Satie: Puri 09 2 MSC · rejected · title 'Puri 09 2 MSC' cannot be identified with a work
+- pdmx-single · Lowell Mason: The Pledge (SATB) · rejected · SATB setting of unknown harmonisation; no identifiable tune or work
+- pdmx-single · Wolfgang Amadeus Mozart: W.A. Mozart - Minore in A minor K. 15k · imported · `classical-mozart-minore-k15k` (single-source)
+- pdmx-single · Francisco Tárrega: Francisco Tárrega - Preludio No. 12 · held · dropped: slide
+- pdmx-single · Wolfgang Amadeus Mozart: Wolfgang Amadeus Mozart - Minuet · held · approximated: overfull measure lengthened to # ticks to keep its
+- pdmx-single · Niels Gade: Morgensang · rejected · no catalogue number; the part-song cannot be identified with a definite work
+- pdmx-single · Modest Petrovich Mussorgsky: The Seamstress by Mussorgsky · rejected · identity and original form not verifiable (song or piano piece); no definite catalogue entry
+- pdmx-single · Tor Aulin: Humoresk · held · check out-of-range; dropped: harmonic; dropped: open-string
+- pdmx-single · Cecil Frances Alexander: Once in Royal David's City - Cecil Frances Alexander · rejected · composer is the hymn's poet; piano setting of unknown harmonisation
+- pdmx-single · Henry Purcell: DA2017 24b Chorus - Thanks to these lonesome vales · rejected · chorus of the same number already in the library
+- pdmx-single · Johann Sebastian Bach: Messe i h-moll 4. Gloria 5. Et in terra pax · held · check out-of-range; dropped: second ornament inverted-mordent
+- pdmx-single · Gaspar Sanz Celma: Fuga al Ayre Español - Gaspar Sanz · held · approximated: overfull measure lengthened to # ticks to keep its; check out-of-range
+- pdmx-single · Hector Berlioz: Chant des chemins de fer · rejected · chorus parts only: the tenor solo and the orchestra of the cantata are missing
+- pdmx-single · Girolamo Frescobaldi: Girolamo Frescobaldi - Ricercare con obligo del Basso come appare · imported · `classical-frescobaldi-ricercare-obligo-del-basso` (single-source)
+- pdmx-single · Henry Purcell: DA2017 32 Aria Sorceress - Our next motion · imported · `classical-purcell-dido-our-next-motion` (single-source)
+- pdmx-single · Franz Liszt: Liszt Love Dreams No 3 · held · approximated: duration # ticks disagrees with written value #; w; approximated: duration without a supported type quantized; approximated: event timin
+- pdmx-single · Georg Friedrich Händel: Did you not hear my lady · rejected · song arranged for flute and clarinets; attribution to Handel doubtful
+- pdmx-single · Henry Purcell: Tom the Taylor · imported · `classical-purcell-tom-the-taylor` (single-source)
+- pdmx-single · Robert Burns: Auld Lang Crime Alto · held · check out-of-range
+- pdmx-single · Ludwig van Beethoven: moaaaawana · held · approximated: conflicting key; first part's value used
+- pdmx-single · Franz Schubert: 27. Wees welkom schone mei (Canon a 3) · rejected · single voice of a three-voice canon; the Schubert work is not identified
+- pdmx-single · Charles Gounod: Philemon et Baucis air de Vulcain · held · check out-of-range
+- pdmx-single · Sergei Lyapunov: Chant d'automne. (S.Liapounow Op.26.) · held · approximated: cue note retained as an ordinary note; approximated: event timing rounded or clipped to notation grid; approximated: mid-bar tempo moved
+- pdmx-single · Giovanni Paisiello: Paisiello - Nel cor pi non mi sento · rejected · operatic aria reduced to voice and piano; not the original scoring
+- pdmx-single · Dietrich Buxtehude: Buxtehude - Toccata in F Major. BuxWV 156. {Professional production score.} · imported · `classical-buxtehude-toccata-f-buxwv156` (single-source)
+- pdmx-single · Charles Villiers Stanford: My Love's an Arbutus - Charles Villiers Stanford · rejected · voice parts on piano sound; arrangement of an Irish song
+- pdmx-single · Charles Gounod: Sub Tuum praesidium - Charles Gounod · held · check out-of-range
+- pdmx-single · Gioachino Rossini: Rossini - UNA VOCE. · held · approximated: overfull measure lengthened to # ticks to keep its
+- pdmx-single · Johann Sebastian Bach: Magnificat - Johann Sebastian Bach · rejected · choir only: one unidentified movement of the Magnificat without its orchestra
+- pdmx-single · Johannes Brahms: Da unten im Tale WoO 355 - Johannes Brahms · rejected · voice parts on a piano sound
+- pdmx-single · Henry Purcell: The Nut Brown Lass · imported · `classical-purcell-catch-nut-brown-lass` (single-source)
+- pdmx-single · Niccolò Paganini: Paganini Caprice 6 · imported · `classical-paganini-caprice-6` (single-source)
+- pdmx-single · Felix Mendelssohn: Heilig - Felix Mendelssohn · rejected · eight voice parts on piano sounds (choral work as piano sound)
+- pdmx-multi · Turlough O'Carolan: Planxty Denis O'Conor · rejected · single piano staff: a harp tune as melody only, arrangement of unknown origin
+- pdmx-single · Edvard Grieg: Hilsen (Gruss) Edward Grieg · rejected · voice staff on a clarinet sound, not a voice
+- pdmx-single · Johannes Brahms: Der Gang zum Liebchen Op. 31 No. 3 - Johannes Brahms · rejected · voice parts of a vocal quartet on piano sounds
+- pdmx-single · Charles Gounod: The King of love my Shepherd is - Gounod · rejected · hymn in a two-staff piano setting; harmonisation of unknown origin
+- pdmx-single · Gioachino Rossini: Bel Raggio Lusinghier (from 'Semiramide') - Gioachino Rossini · held · approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounded or clipped to notation grid; approximated: unsupp
+- pdmx-single · Heinrich Schütz: Fili mi Absalom · held · approximated: duration without a supported type quantized; approximated: unsupported meter rounded to supported time signat; approximated: unsupported
+- pdmx-single · Joseph Haydn: Haydn String Quartet No.2 Op.1-2 Mvt.3 · imported · `classical-haydn-quartet-op1-2-iii` (single-source)
+- pdmx-single · Ludwig van Beethoven: Klage - Lied from L. V. Beethoven · imported · `classical-beethoven-klage-woo113` (single-source)
+- pdmx-single · Antonio Vivaldi: Concerto in Re minore per archi RV 128 · rejected · whole multi-movement concerto in one file
+- pdmx-single · Francesco Durante: Francesco Durante - Danza danza fanciulla gentile · held · approximated: overfull measure lengthened to # ticks to keep its
+- pdmx-single · Arthur Sullivan: Comes a train of little ladies · rejected · operetta chorus reduced to two voices and piano, not the original scoring
+- pdmx-single · Arthur Sullivan: Strange adventure! SATB Sullivan · rejected · operetta ensemble reduced to a vocal score with piano; not the original scoring
+- pdmx-single · Georg Friedrich Händel: Wash me throughly - George Frideric Handel · held · approximated: overfull measure lengthened to # ticks to keep its; check out-of-range
+- pdmx-single · Johann Sebastian Bach: Kimer I klokker! - for ConVita · rejected · voices on piano sound; choral arrangement with Norwegian text
+- pdmx-single · Franz Schubert: Sakura · rejected · not a Schubert work: a Japanese folk song (Sakura) played by strings
+- pdmx-multi · Turlough O'Carolan: Planxty Madam Maxwell · rejected · bare melody on a piano sound; no named collection
+- pdmx-single · Mauro Giuliani: Giuliani - Op 78 - n5 Allegretto · imported · `classical-giuliani-divertimento-op78-5` (single-source)
+- pdmx-single · Frédéric Chopin: Frédéric Chopin: Prelude in B major Op.28 No.11 · rejected · only 27 bars; the B major prelude has 34, so the file looks cut
+- pdmx-single · Carl Czerny: Carl Czerny Op. 139 No. 2 · imported · `classical-czerny-op139-2` (single-source)
+- pdmx-single · Claudio Monteverdi: Cantate Domino - Claudio Monteverdi · held · approximated: duration without a supported type quantized; approximated: unsupported meter rounded to supported time signat; approximated: unsupported
+- pdmx-single · Camille Saint-Saëns: Panis angelicus - Camille Saint-Saëns · rejected · voice parts on piano sounds plus organ; not the work's sound
+- pdmx-single · Dwight Lyman Moody: my immortal in F voice & piano · held · approximated: off-beat harmony rounded to nearest whole beat; check unknown-chord
+- pdmx-single · Charles Villiers Stanford: Magnificat and Nunc dimittis in G Op. 81 - Charles Villiers Stanford · held · approximated: conflicting key; first part's value used; approximated: event timing rounded or clipped to notation grid; approximated: overfull measure
+- pdmx-single · Wolfgang Amadeus Mozart: BassoonSolo-BassoonConcertoinB-flatmajorK191186e Mozart · held · check out-of-range
+- pdmx-single · Johann Sebastian Bach: Sleepers Awake 3 · rejected · arrangement for guitar of a Bach chorale (not the original scoring)
+- pdmx-single · Felix Mendelssohn: O Love Divine (Mendelssohn) · rejected · hymn arrangement for organ of unknown origin, not a Mendelssohn work
+- pdmx-single · Mauro Giuliani: Giuliani - Op 78 n1 Grazioso · held · dropped: harmony fingering frame
+- pdmx-single · Arthur Sullivan: Ring forth ye Bells - SATB Sullivan · imported · `classical-sullivan-ring-forth-ye-bells` (single-source)
+- pdmx-single · Philip Bliss: I gave My life for thee (Bliss) - P. P. Bliss · held · dropped: second lyric of a verse
+- pdmx-single · Fanny Mendelssohn: Wandl' ich in dem Wald des Abends - Fanny Hensel · rejected · women's trio on piano sounds (Sopran/piano, Alt/piano), not a voice original
+- pdmx-single · Erik Satie: Gymnpédie No. 1 duet · held · approximated: conflicting key; first part's value used
+- pdmx-single · Nikolai Rimsky-Korsakov: Rimsky-Korsakov Harmonic Exercises Sequences · held · approximated: unsupported meter rounded to supported time signat; check out-of-range; check param-range; check unknown-chord
+- pdmx-single · Dietrich Buxtehude: Buxtehude - Praeludium in E Minor. BuxWV 143. {Professional production score.} · imported · `classical-buxtehude-praeludium-buxwv143` (single-source)
+- pdmx-single · Modest Petrovich Mussorgsky: Modest Mussorgsky - Youthful Years V: The Prayer (Molitva) · imported · `classical-mussorgsky-youthful-years-5-prayer` (single-source)
+- pdmx-single · Johannes Brahms: Ich wandte mich - Johannes Brahms · held · approximated: event timing rounded or clipped to notation grid; approximated: overlapping events in one voice moved after the pr; check hairpin-open;
+- pdmx-single · Robert Schumann: Heidenröslein Op. 67 No. 3 - Robert Schumann · rejected · voice parts on piano sound (SATB)
+- pdmx-single · Franz Schubert: HOLY IS THE LORD (Schubert) - Franz Schubert · rejected · choral hymn reduced to piano, not the original scoring
+- pdmx-single · Gustav Mahler: Symphnie No.1 mahler · held · dropped: doit; dropped: falloff; dropped: slide
+- pdmx-single · Mauro Giuliani: Mauro Giuliani - Opus 98.01 - Andantino · imported · `classical-giuliani-andantino-op98-1` (single-source)
+- pdmx-single · Henri Wieniawski: Mazurka op. 23 5 · rejected · title cannot be identified (no known Wieniawski mazurka Op. 23 No. 5)
+- pdmx-single · Charles Villiers Stanford: Engelberg - Charles Villiers Stanford · imported · `classical-stanford-engelberg` (single-source)
+- pdmx-single · Dietrich Buxtehude: Buxtehude - Praeludium in C major. BuxWV 136. {Professional production score.} · imported · `classical-buxtehude-praeludium-buxwv136` (single-source)
+- pdmx-single · Dietrich Buxtehude: Buxtehude - Prelude in G Major. BuxWV 147. {Professional production score.} · imported · `classical-buxtehude-prelude-buxwv147` (single-source)
+- pdmx-single · Charles Wesley: Come Thou long expected Jesus - Charles Wesley · held · dropped: second lyric of a verse
+- pdmx-single · Edvard Grieg: Mandssang - Jeg lagde mig sa sildig - Grieg · held · check out-of-range
+- pdmx-single · Henry Purcell: Full bags a brisk bottle · imported · `classical-purcell-catch-full-bags-brisk-bottle` (single-source)
+- pdmx-multi · Turlough O'Carolan: Madame Maxwell's Waltz · rejected · "Waltz" title is not Carolan's own; modern arrangement of a melody only
+- pdmx-single · César Franck: O salutaris hostia - César Franck · held · approximated: overfull measure lengthened to # ticks to keep its
+- pdmx-single · Enrico Toselli: Toselli Serenata · rejected · single staff of a song/violin piece with accompaniment (melody only)
+- pdmx-single · Antonio Vivaldi: Vivaldi's Rain cl and p · rejected · arrangement for clarinet and piano of a Vivaldi concerto movement
+- pdmx-single · Georg Friedrich Händel: ååèäºååå · rejected · title unreadable (damaged text); work cannot be identified
+- pdmx-single · Edvard Grieg: Aftenstemning_(Grieg) · imported · `classical-grieg-aftenstemning` (single-source)
+- pdmx-single · Henry Purcell: N36 - Thus The Ever Gratefull Spring. · rejected · voice with a piano realisation from an unnamed modern edition (N36) of an opera song; not the original scoring
+- pdmx-single · Henry Purcell: N 35 Hail Great Parent The Fairy Queen Henry Purcell · rejected · chorus and piano reduction of a semi-opera number
+- pdmx-single · Johannes Brahms: Ach arme Welt Op. 110 No. 2 [Thou poor vain world] - Johannes Brahms · held · check hairpin-open
+- pdmx-single · Johann Sebastian Bach: Anh 132: Menuet D minor (A = 415 Hz) · rejected · BWV Anh. 132 is a doubtful entry; authorship by Bach not secure
+- pdmx-single · Nikolai Rimsky-Korsakov: Rimsky-Korsakov Harmonic Exercises Ninth chord · held · approximated: unsupported meter rounded to supported time signat; check out-of-range; check unknown-chord
+- pdmx-single · Johann Sebastian Bach: Klein-Zschocher müsse so zart und süße BWV 212/14 · held · dropped: al Fine text; requires a separate Fine mark
+- pdmx-single · Modest Petrovich Mussorgsky: Memories of childhood · rejected · cannot be identified: file is "Kids Games" from Memories of Childhood, a part of a set, publication date not verifiable
+- pdmx-single · Johann Sebastian Bach: Bach-230 Lobet den Herrn · held · approximated: duration without a supported type quantized; approximated: unsupported note type breve converted from duratio
+- pdmx-single · Engelbert Humperdinck: Wiegenlied - Cradle Song - Engelbert Humperdinck · held · approximated: overfull measure lengthened to # ticks to keep its; dropped: expression words beyond # at one note
+- pdmx-single · Frédéric Chopin: Nocturne 4 in F major · held · approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounded or clipped to notation grid; approximated: nested
+- pdmx-single · Arthur Sullivan: Christmas bells at sea - Arthur Sullivan · rejected · vocal line of a song on a flute sound (Midi_74/flute)
+- pdmx-single · Wolfgang Amadeus Mozart: I dessa tempelsalar (In diesen heilgen Hallen) · rejected · Swedish-text arrangement of an opera aria reduced to voice and piano; not the original scoring
+- pdmx-single · Johann Sebastian Bach: bluegrass concerto · rejected · arrangement (violin, banjo and bass version of a concerto)
+- pdmx-single · Nikolai Rimsky-Korsakov: Rimsky-Korsakov Harmonic Exercises Passing Tones · held · check unknown-chord
+- pdmx-single · Felix Mendelssohn: Neujahrslied · held · check out-of-range
+- pdmx-single · Johann Sebastian Bach: O sacred head - Johann Sebastian Bach on a tune by Hans Leo Hassler · rejected · chorale in a piano reduction (soprano-alto and tenor-bass on two piano staves), not the original choir parts
+- pdmx-single · Claudio Monteverdi: Magnificat secondo - Claudio Monteverdi · held · approximated: duration without a supported type quantized; approximated: unsupported note type breve converted from duratio; check out-of-range
+- pdmx-single · Henry Purcell: DA2017 21 Chorus - In a deep vaulted cell · rejected · movement not tied to a definite work or catalogue number
+- pdmx-single · Georg Friedrich Händel: Chandos Anthem No. 7: No. 2 - My song shall be alway - George Frideric Handel · held · approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounded or clipped to notation grid; dropped: event with
+- pdmx-single · Thomas Ravenscroft: A round of three country dances in one - Thomas Ravenscroft · rejected · voice parts on a piano sound; composer died 1635, Renaissance round
+- pdmx-single · Claudio Monteverdi: Nisi Dominus (a 6 vv) - Claudio Monteverdi · held · approximated: lyric text cut to # characters
+- pdmx-single · Hubert Parry: My soul there is a country - Charles Hubert Hastings Parry · held · approximated: conflicting timeSig; first part's value used; check hairpin-open; check out-of-range
+- pdmx-single · Frédéric Chopin: Happy Birthday · held · approximated: colliding ottava; last mark used; approximated: mid-bar tempo rounded to a whole tick; approximated: overfull measure lengthened to # ti
+- pdmx-single · Robert Burns: The Hills of Glen Orchy The Campbells are Coming · held · check out-of-range
+- pdmx-single · Erik Satie: Choral hypocrite · held · dropped: detached-legato
+- pdmx-single · Charles Villiers Stanford: Drake's Drum - Charles Villiers Stanford · held · approximated: conflicting key; first part's value used; approximated: event timing rounded or clipped to notation grid; approximated: overlapping even
+- pdmx-single · Erik Satie: Spleen Erik Satie · held · dropped: detached-legato
+- pdmx-single · Gregorio Allegri: Veni sancte Spiritus - Gregorio Allegri · held · approximated: duration without a supported type quantized; approximated: overfull measure lengthened to # ticks to keep its; approximated: unsupported
+- pdmx-single · Felix Mendelssohn: Beati Mortui - Welzalig de doden · rejected · Dutch-text choral edition (for men's voices, parts labelled SATB); original voicing unclear
+- pdmx-single · Georg Friedrich Händel: Thine be the Glory Chorus · rejected · arrangement for piano, tuba and clarinet
+- pdmx-multi · Turlough O'Carolan: Carolan - Patrick Kelly · rejected · bare harp-tune melody, no named collection verifiable; title not definitely identified
+- pdmx-multi · Turlough O'Carolan: Planxty Lady Athenry · rejected · single piano staff: a harp tune as melody only, arrangement of unknown origin
+- pdmx-multi · George Alexander Macfarren: Single chant in C major - George Alexander Macfarren · held · check out-of-range
+- pdmx-multi · John Blow: Cantate Domino in A - John Blow · held · approximated: conflicting key; first part's value used; approximated: duration without a supported type quantized; approximated: mid-bar tempo moved t
+- pdmx-single · Charles Wesley: Jesus Lover of My Soul - Charles Wesley · held · dropped: second lyric of a verse
+- pdmx-single · Franz Schubert: impromptu after Schubert · rejected · "impromptu after Schubert" is a derivative piece, not Schubert's work
+- pdmx-multi · François Devienne: Duo en si b\'emol majeur · held · approximated: overfull measure lengthened to # ticks to keep its; check grace-dangling
+- pdmx-multi · Heinrich Schütz: Danket dem Herren denn er ist freundlich (Psalm 136) SWV 45 - Heinrich Schütz · held · approximated: duration without a supported type quantized; approximated: overfull measure lengthened to # ticks to keep its; approximated: unsupported
+- pdmx-single · Wolfgang Amadeus Mozart: W.A. Mozart - Andante in G minor K. 15r · imported · `classical-mozart-andante-g-minor-k15r` (single-source)
+- pdmx-single · Johann Sebastian Bach: Bach - Partita I: Corrente · held · approximated: event timing rounded or clipped to notation grid; approximated: nested tuplets flattened to notation grid; approximated: overlapping eve
+- pdmx-multi · Heinrich Schütz: Litania I SWV 428 - Heinrich Schütz · held · check out-of-range
+- pdmx-single · Henry Purcell: Lord how long wilt thou be angry - Henry Purcell · held · check out-of-range
+- pdmx-single · Johannes Brahms: Auf dem Meere LMK (under arbeid) · rejected · unfinished 'under arbeid' male-quartet file, title does not identify a definite Brahms work
+- pdmx-single · Claude Debussy: Printemps Paraphrase (C.Debussy - L.Roques) · held · approximated: mid-bar tempo rounded to a whole tick; approximated: overfull measure lengthened to # ticks to keep its; dropped: detached-legato
+- pdmx-multi · Turlough O'Carolan: Isabella Burke · rejected · melody only on one piano staff; no named collection
+- pdmx-multi · Pedro I of Brazil: Lemmy Brazil's No 2 · rejected · title cannot be identified with a definite work; melody only on one staff
+- pdmx-multi · Turlough O'Carolan: Planxty Corcoran · held · approximated: duration # ticks disagrees with written value #; w
+- pdmx-single · Franz Schubert: Glory glory to God in the highest - Franz Schubert · rejected · two-piano arrangement of a chorus under an unclear title; not identifiable as a Schubert work
+- pdmx-single · Ludwig van Beethoven: La Marmotta · imported · `classical-beethoven-marmotte-op52-7` (single-source)
+- pdmx-single · Erik Satie: air du poète Erik Satie · held · dropped: detached-legato
+- pdmx-single · Henry Purcell: DA2017 33 Chorus - Destruction's our delight · imported · `classical-purcell-dido-destructions-our-delight` (single-source)
+- pdmx-single · Anatoly Lyadov: Anatoliy Lyadov - Prelude Op. 40 No 3 · imported · `classical-lyadov-prelude-op40-3` (single-source)
+- pdmx-single · Joe Hill: James Hill - The Champion Hornpipe · rejected · wrong composer: James Hill, a fiddler, not Joe Hill; fiddle tune as bare melody on piano sound
+- pdmx-single · Georg Friedrich Händel: CHRISTMAS (Handel) - George Frideric Handel · rejected · hymn tune in an arrangement of unknown harmonisation
+- pdmx-single · Wolfgang Amadeus Mozart: W.A. Mozart - Andante in D K. 15o · imported · `classical-mozart-andante-k15o` (single-source)
+- pdmx-single · Edvard Grieg: Ved Rundarne · rejected · women's-chorus version of a voice-and-piano song; arrangement origin not verified
+- pdmx-single · Robert Schumann: Schumann Carnival op.9 Pause · held · check param-range
+- pdmx-single · Ludwig van Beethoven: 43. Metronoomcanon (Canon a 4) · rejected · single voice of a four-part canon; authenticity doubtful
+- pdmx-single · Wolfgang Amadeus Mozart: SALVATION (Mozart) - Wolfgang Amadeus Mozart · rejected · unidentifiable piece ("Salvation", a hymn-like arrangement under a Mozart name), piano arrangement
+- pdmx-single · Georg Philipp Telemann: Philipp's Progressions · rejected · not an identifiable Telemann work; title is an exercise name
+- pdmx-single · Johann Sebastian Bach: O Jesulein süß - Johann Sebastian Bach · held · check out-of-range
+- pdmx-single · Claude Debussy: C. Debussy - Pour que la nuit soit propice · held · approximated: duration # ticks disagrees with written value #; w
+- pdmx-single · Franz Schubert: Nighthawks · rejected · title "Nighthawks" does not match any Schubert work; wrong attribution
+- pdmx-single · Georg Philipp Telemann: Georg Philipp Telemann: Fantasia 10 - Allegro / TWV 33 · imported · `classical-telemann-fantasia-10-allegro-twv33-10` (single-source)
+- pdmx-single · François Couperin: F. Couperin: Les Tambourins · held · dropped: al Fine text; requires a separate Fine mark
+- pdmx-single · Henry Purcell: DA2017 28 Duet Spirit Aeneas - Stay Prince and hear · imported · `classical-purcell-dido-stay-prince-and-hear` (single-source)
+- pdmx-single · Joachim Andersen: Joachim Andersen Étude op. 30 no 1 · imported · `classical-andersen-etude-op30-1` (single-source)
+- pdmx-single · Pyotr Ilyich Tchaikovsky: Morning Prayer · rejected · brass-ensemble arrangement of a piano piece
+- pdmx-multi · Heinrich Schütz: Es ist fürwahr ein köstlich Ding SWV 190 - Heinrich Schütz · held · approximated: overfull measure lengthened to # ticks to keep its; dropped: expression words beyond # at one note
+- pdmx-multi · Heinrich Schütz: In dich hab ich gehoffet Herr SWV 128 - Heinrich Schütz · held · dropped: expression words beyond # at one note
+- pdmx-multi · Johann Ernst Bach: Meine Seele erhebet den Herren 1-Coro J-E-Bach · rejected · voice parts on piano sound (Magnificat chorus)
+- pdmx-multi · Turlough O'Carolan: Carolan - Fanny Dillon · rejected · two-staff harmonisation of a harp tune by an uploader; no named source
+- pdmx-single · Joachim Andersen: Joachim Andersen : Etude op. 21 no 10 · held · dropped: accidental words without an ornament
+- pdmx-single · Franz Schubert: An die Sonne D.439 - Franz Schubert · rejected · voices written on piano sounds (S, A, T, B on piano)
+- pdmx-single · Joseph Haydn: Ave Maria - Joseph Haydn · rejected · voice staves on piano sound; work unidentified and attribution doubtful
+- pdmx-single · Turlough O'Carolan: Carolan's Air (Am) · held · approximated: off-beat harmony rounded to nearest whole beat
+- pdmx-single · Turlough O'Carolan: Turlough Carolan - Miss MacDermott or The Princess Royal · rejected · harp tune as a bare melody on piano sound; not the original instrumentation
+- pdmx-single · Ludwig van Beethoven: Ludwig van Beethoven - \'Ecossaise · held · dropped: al Fine text; requires a separate Fine mark
+- pdmx-single · Turlough O'Carolan: Miss MacDermott · rejected · bare melody on a piano sound; no named collection
+- pdmx-single · Johann Sebastian Bach: O Sacred Head Now Wounded · rejected · arrangement for flute and two clarinets of a chorale harmonisation
+- pdmx-single · Robert Burns: Traditional music - Afton Water · rejected · Burns is the poet; traditional tune arranged for piano
+- pdmx-single · Robert Burns: Robert Burns - Corn Rigs Are Bonnie · rejected · "composer" is a poet; melody only
+- pdmx-multi · Joe Hill: James Hill - the Hawk · rejected · not classical: composer wrong (James Hill's hornpipe under "Joe Hill"), single melody staff
+- pdmx-single · Wolfgang Amadeus Mozart: Musikalisches Würfelspiel · rejected · a dice-game assembly, not a definite movement; doubtful attribution
+- pdmx-single · Georges Bizet: Bizet Op.21: Rêve de la bien aimée · imported · `classical-bizet-reve-de-la-bien-aimee-op21` (single-source)
+- pdmx-single · André Campra: l'Air de l'Allemande · rejected · cannot be identified (which stage work and dance?); a single staff melody of a dance
+- pdmx-single · Carl Maria von Weber: Huntsman's Chorus in Dr. Freyschutz. GS.088 · held · approximated: overfull measure lengthened to # ticks to keep its
+- pdmx-single · Henry Purcell: DA2017 31 Trio - See the flags and streamers curling · imported · `classical-purcell-dido-see-the-flags-and-streamers` (single-source)
+- pdmx-single · Gustav Mahler: Die zwei blaue Augen from Lieder eines fahrenden Gesellen - Gustav Mahler · held · approximated: conflicting timeSig; first part's value used; approximated: event timing rounded or clipped to notation grid; approximated: overfull mea
+- pdmx-single · Wolfgang Amadeus Mozart: W.A. Mozart - Contredanse in G K. 15e · imported · `classical-mozart-contredanse-k15e` (single-source)
+- pdmx-single · Felix Mendelssohn: Jagdlied - Felix Mendelssohn · rejected · voice parts on piano sounds
+- pdmx-single · Felix Mendelssohn: Abendständchen · held · check out-of-range
+- pdmx-single · Anton Bruckner: Vexilla Regis WAB 51 - Anton Bruckner · held · check hairpin-open; check out-of-range
+- pdmx-single · Georg Friedrich Händel: PORTSMOUTH (Handel) - George Frideric Handel · rejected · hymn tune on piano staves with a harmonisation of unknown origin
+- pdmx-single · Wolfgang Amadeus Mozart: W.A. Mozart - Movement to a Piano Sonata in B-flat K. 15aa · rejected · fragment of a sketchbook sonata; the title names no definite movement
+- pdmx-multi · François Devienne: Duo en sol majeur · rejected · duo for other instruments rendered as two piano staves; title cannot identify the work
+- pdmx-single · Georg Friedrich Händel: La Réjouissance · rejected · MS3 target handel-royal-fireworks: not imported, listed for the coordinator
+- pdmx-single · Ludwig van Beethoven: Giura il nocchier (Vertonung in B-dur) · imported · `classical-beethoven-giura-il-nocchier-b-flat` (single-source)
+- pdmx-single · Felix Mendelssohn: Jauchzet dem Herrn (Psalm 100) - Felix Mendelssohn · rejected · voices on piano sound
+- pdmx-single · Felix Mendelssohn: Der 43. Psalm: Richte mich Gott MWV B46 (Op. 78 No. 2) - Felix Mendelssohn · held · check out-of-range
+- pdmx-single · Matteo Carcassi: Andante_Religioso · rejected · 9-bar fragment on steel-guitar sound; unidentified piece
+- pdmx-single · Maria Theresia Paradis: Sicilienne · held · approximated: event timing rounded or clipped to notation grid; approximated: overlapping events in one voice moved after the pr; check grace-dangling
+- pdmx-single · Felix Mendelssohn: Mailied Op. 41 No. 5 - Felix Mendelssohn · held · approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounded or clipped to notation grid
+- pdmx-single · Mauro Giuliani: Giuliani - Op 78 - n4 Andantino · held · dropped: harmony fingering frame
+- pdmx-single · Mauro Giuliani: Giuliani - Op 78 - n3 - Allegro · imported · `classical-giuliani-divertimento-op78-3` (single-source)
+- pdmx-single · Hugo Wolf: Aufblick · imported · `classical-wolf-aufblick` (single-source)
+- pdmx-single · Wolfgang Amadeus Mozart: W.A. Mozart - Contredanse in F K. 15h · held · dropped: al Fine text; requires a separate Fine mark
+- pdmx-single · Johannes Brahms: Nachtwache II Op. 104 No. 2 - Johannes Brahms · rejected · six voice parts on piano sounds (a cappella part-song as piano sound)
+- pdmx-single · Robert Burns: The Star o' Robbie Burns · rejected · composer is the poet Robert Burns; not a classical work
+- pdmx-single · Henry Purcell: DA2017 36 Chorus - Great minds against themselves conspire · imported · `classical-purcell-dido-great-minds-against-themselves` (single-source)
+- pdmx-single · Robert de Visée: Menuet R. de Visée · rejected · "Menuet" by de Visée cannot be tied to a definite work (many minuets); four guitar tracks
+- pdmx-single · Ludwig van Beethoven: Quartetto D Archi No 14 in Do Diesis Minore · rejected · same movement as the library's Op. 131 VI Adagio (29 bars)
+- pdmx-single · Felix Mendelssohn: Lauda Sion Op. 73 - Felix Mendelssohn · held · approximated: event timing rounded or clipped to notation grid; approximated: overlapping events in one voice moved after the pr; approximated: unsupp
+- pdmx-single · Joachim Andersen: Joachim Andersen Étude op. 21 no 5 · imported · `classical-andersen-etude-op21-5` (single-source)
+- pdmx-single · Joseph Haydn: Serenade de Haydn - El bosque de los violines · rejected · ensemble arrangement of a quartet movement for five violins and cello, not the original parts
+- pdmx-single · Johannes Brahms: Brahms - the Little Dustman · rejected · single piano staff of a song with accompaniment (melody only); arrangement title
+- pdmx-single · Johann Sebastian Bach: Johann Sebastian Bach - Ach Gott erh\or' mein Seufzen · imported · `classical-bach-ach-gott-erhor-mein-seufzen-bwv254` (single-source)
+- pdmx-single · Richard Wagner: Mignonne Richard Wagner · rejected · voice written on a clarinet sound, not a voice part
+- pdmx-single · Ludwig van Beethoven: Beethoven's Seizure No.69 · rejected · not a work by Beethoven
+- pdmx-single · Joseph Haydn: Te Deum - Joseph Haydn · held · approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounded or clipped to notation grid; check out-of-range;
+- pdmx-single · Giovanni Battista Martini: Tristis est anima mea - Giovanni Battista Martini · held · check out-of-range
+- pdmx-single · Johann Sebastian Bach: Partita Study for Elementry_Oud · rejected · arrangement of a Bach partita study for oud
+- pdmx-single · Cornelius Gurlitt: Sonatina · rejected · title 'Sonatina' cannot be identified with a definite work
+- pdmx-single · Joseph Haydn: Long life shall Israel's king behold (Psalm 61) - Joseph Haydn · held · check out-of-range
+- pdmx-single · Ludwig van Beethoven: Alles Gute alles Schöne! · held · approximated: overfull measure lengthened to # ticks to keep its
+- pdmx-single · Georg Friedrich Händel: Let thy hand be strengthened - George Frideric Handel · held · approximated: conflicting key; first part's value used; approximated: conflicting timeSig; first part's value used; approximated: duration without a s
+- pdmx-single · Jan Dismas Zelenka: Sepulto Domino ZWV 55:27 - Jan Dismas Zelenka · held · check out-of-range
+- pdmx-single · Georg Philipp Telemann: Seltenes Glück - Georg Philipp Telemann · rejected · voice line on a piano sound (song with continuo)
+- pdmx-single · Georg Friedrich Händel: Chandos Anthem No. 7: No. 8 - Thou art the glory of their strength - George Frideric Handel · rejected · voices and orchestral parts all on piano sounds
+- pdmx-single · Johann Sebastian Bach: NICHT SO TRAURIG (Bach) - Johann Sebastian Bach · rejected · chorale harmonisation for four voices played as a piano arrangement (BWV chorale), not the original instrumentation
+- pdmx-single · Johannes Brahms: Abschiedslied - Johannes Brahms · rejected · SATB voices on piano sounds
+- pdmx-single · Joseph Haydn: Missa brevis Sancti 05 Benedictus · imported · `classical-haydn-little-organ-mass-benedictus` (single-source)
+- pdmx-single · Joseph Haydn: O let me in th'accepted hour - Joseph Haydn · held · check out-of-range
+- pdmx-single · Wolfgang Amadeus Mozart: Mozart - The MANLY HEART · rejected · tune under a famous name: an English song attributed to Mozart, not an identifiable Mozart work
+- pdmx-single · Johannes Brahms: So wünsch ich ihr ein' gute Nacht · imported · `classical-brahms-so-wunsch-ich-ihr-ein-gute-nacht-woo33` (single-source)
+- pdmx-single · Edvard Grieg: Sang til juletræet (The Christmas Tree) - Edvard Grieg · imported · `classical-grieg-sang-til-juletraeet` (single-source)
+- pdmx-single · Johann Sebastian Bach: Invention in A minor for two guitars Part 1 · rejected · arrangement for guitar of a keyboard invention; first part only
+- pdmx-single · Henry Purcell: DA2017 27 Aria and chorus - Haste haste to town · imported · `classical-purcell-dido-haste-haste-to-town` (single-source)
+- pdmx-single · Johann Sebastian Bach: Kyrie I Misa en si menor Bach · held · approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounded or clipped to notation grid; approximated: mid-ba
+- pdmx-single · Edvard Grieg: Danmark · rejected · title 'Danmark' does not identify a definite Grieg work
+- pdmx-single · Franz Benda: Tempo di Menuetto- Benda · held · check grace-dangling
+- pdmx-single · Johann Nepomuk Hummel: Johann Nepomuk Hummel - Playful dialogue · rejected · untitled-style "Playful dialogue", no catalogue or known work; 16 bars
+- pdmx-single · Johann Sebastian Bach: USSR National Anthem Bach Chorale · rejected · anthem harmonisation, not Bach's work
+- pdmx-single · Élisabeth Jacquet de La Guerre: Élisabeth Jacquet de la Guerre: Sarabande en la Suite en la menor · imported · `classical-jacquet-de-la-guerre-suite-a-minor-sarabande` (single-source)
+- pdmx-single · Johann Sebastian Bach: O Happy Day When First Was Poured - Das Walt' Gott VaterMelody by D. Vetter c. 1713 Adapted and harmonized by J. S. Bach · held · dropped: second lyric of a verse
+- pdmx-single · Johann Sebastian Bach: Prélude n1 · rejected · already in the library (C-major WTC prelude; 71 bars points to BWV 870, BWV 846 is also there)
+- pdmx-single · Johannes Brahms: Fest- und Gedenksprüche - 1. Unsere Väter hofften auf dich - Johannes Brahms · rejected · eight voice parts on a piano sound
+- pdmx-single · Wolfgang Amadeus Mozart: Rondo Alla Christmas · rejected · not Mozart's work (James Kwan)
+- pdmx-single · Georges Bizet: noel de la Marche des rois--DP-TB · rejected · carol harmonisation of unknown origin, not by the composer
+- pdmx-multi · Thomas Moore: Thomas Moore - Avenging and Bright · held · check out-of-range
+- pdmx-multi · Turlough O'Carolan: Carolan - Plangsty Bourk · rejected · bare harp-tune melody, no named collection verifiable; two encodings are an uploader's additions
+- pdmx-multi · Turlough O'Carolan: Turlough Carolan - Conor O'Reilly · rejected · single piano staff: a harp tune as melody only, arrangement of unknown origin
+- pdmx-single · Mykola Leontovych: Clopotel de craciun · rejected · arrangement for piano of a choral carol (Shchedryk), not the original instrumentation
+- pdmx-single · Antonio Vivaldi: Sonata No. 5 · rejected · horn solo: an arrangement of a cello sonata
+- pdmx-single · Franz Liszt: Ave maris stella S. 34 (ver. 1 for SATB ver. 2 for TTBB) - Franz Liszt · rejected · SATB on piano sounds with organ; voices not on voice sounds
+- pdmx-single · Johann Sebastian Bach: Johann Sebastian Bach - Schaff's mit mir Gott · imported · `classical-bach-schaffs-mit-mir-gott-bwv514` (single-source)
+- pdmx-single · Jean-Baptiste Lully: Bois épais (Gloomy Woods) · rejected · operatic air as voice and piano reduction with a continuo realisation of unknown origin
+- pdmx-single · Henry Purcell: DA2017 15 Chorus - Harm's our delight · imported · `classical-purcell-dido-harms-our-delight` (single-source)
+- pdmx-single · Joseph Mohr: Silent Night Holy Night - Joseph Mohr · rejected · already in the library: Silent Night; the named composer is the lyricist
+- pdmx-single · Henry Purcell: DA2017 5 Chorus - When monarchs unite · imported · `classical-purcell-dido-when-monarchs-unite` (single-source)
+- pdmx-single · Johann Hieronymus Kapsberger: Figlio dormi - Giovanni Girolamo Kapsperger · imported · `classical-kapsberger-figlio-dormi` (single-source)
+- pdmx-single · Georg Philipp Telemann: Georg Philipp Telemann: Fantaisie 9 - Flateusement - TWV 33 · imported · `classical-telemann-fantasia-9-twv33-9-flatteusement` (single-source)
+- pdmx-single · Wolfgang Amadeus Mozart: W.A. Mozart - Minuet in F K. 15m · imported · `classical-mozart-minuet-k15m` (single-source)
+- pdmx-single · Georg Friedrich Händel: Handel - Handel with Care · rejected · not a work of Handel: a pun-titled piano piece
+- pdmx-single · Richard Wagner: GLORY TO GOD (Wagner) - Richard Wagner · held · approximated: lyric text cut to # characters; dropped: second lyric of a verse
+- pdmx-single · Georg Friedrich Händel: He Shall Feed His Flock · held · approximated: mid-bar tempo moved to next bar start; check out-of-range; dropped: tempo change after final bar
+- pdmx-single · Felix Mendelssohn: Christus_X_Choral · rejected · 13-bar chorale fragment from an unfinished oratorio
+- pdmx-single · Johann Sebastian Bach: J.S Bach Fantasia_in_A_Minor A=415 Hz · imported · `classical-bach-fantasia-bwv904` (single-source)
+- pdmx-single · Edvard Grieg: Guds Søn har gjor mig fri UNDER ARBEID · held · approximated: conflicting key; first part's value used
+- pdmx-single · Ira D. Sankey: Come Holy Spirit · held · dropped: second lyric of a verse
+- pdmx-single · Henry Purcell: DA2017 6 Recitative Dido-Belinda-2.w-Whence could so much virtue · imported · `classical-purcell-dido-whence-could-so-much-virtue` (single-source)
+- pdmx-single · Felix Mendelssohn: At the Evening Blessing (Zum Abendsegen) op. post. - Felix Mendelssohn · rejected · voice parts on piano sounds
+- pdmx-single · Ludwig van Beethoven: Bundeslied · held · check out-of-range
+- pdmx-single · Antonio Vivaldi: Antonio Vivaldi - Concerto Op. 10 no. 1 · rejected · orchestral concerto reduced to five piano tracks, not the original instrumentation
+- pdmx-single · Franz Schubert: Sehnsucht · rejected · several Schubert songs are titled Sehnsucht; the male-voice quartet cannot be tied to one D. number
+- pdmx-single · Turlough O'Carolan: Lament for the death of Owen Roe o'Neill · rejected · harp melody on a single piano staff; no named collection form
+- pdmx-single · Claude Debussy: Quant j'ai ouy le tabourin - Claude Debussy · held · approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounded or clipped to notation grid; dropped: event with
+- pdmx-single · Johann Sebastian Bach: Minueto en Mim - Bach · rejected · classical-guitar transcription of a keyboard minuet; attribution to Bach is doubtful
+- pdmx-single · Niccolò Paganini: Paganini Caprice 7 · held · check out-of-range
+- pdmx-single · Ludwig van Beethoven: Drei Equale · held · approximated: overfull measure lengthened to # ticks to keep its
+- pdmx-single · Élisabeth Jacquet de La Guerre: Jacquet de la Guerre: Menuet en sol m · imported · `classical-jacquet-de-la-guerre-menuet-g-minor` (single-source)
+- pdmx-single · Franz Schubert: Salve Regina D. 811 (Op. 149) one of several settings - Franz Schubert · held · dropped: expression words beyond # at one note
+- pdmx-single · Joseph Haydn: Joseph Haydn - Deutscher Tanz · rejected · three piano staves of an unidentified dance; no catalogue number, probably an arrangement
+- pdmx-single · Felix Mendelssohn: Entflieh mit mir · rejected · voice parts on piano sounds (Sopran, Alt, Tenor, Bass as piano)
+- pdmx-single · Modest Petrovich Mussorgsky: Passionate impromptu Mussorgsky · imported · `classical-mussorgsky-impromptu-passionne` (single-source)
+- pdmx-single · Wolfgang Amadeus Mozart: Lieber Freistaedtler lieber Gaulimauli - Wolfgang Amadeus Mozart · rejected · single MIDI staff of a four-voice canon, not the voices
+- pdmx-single · Gioachino Rossini: Rossini - NON PIU MESTA · rejected · an opera rondo for mezzo-soprano and orchestra reduced to one piano melody staff
+- pdmx-single · Robert Schumann: Intermezzo op 46 no 4 Schumann Faschingsschwank · imported · `classical-schumann-faschingsschwank-op26-4` (single-source)
+- pdmx-single · Gioachino Rossini: Preghiera - Tu che ci cerde il prato · held · check out-of-range
+- pdmx-single · Franz Schubert: An den Frühling · rejected · male-voice quartet of unknown origin under a song title with no catalogue number; not the solo song
+- pdmx-single · Robert Schumann: Zum Schluss Robert Schumann · rejected · voice part on a clarinet sound
+- pdmx-single · Max Reger: Der Mensch lebt und bestehet nur eine kleine Zeit Op. 138 No. 1 - Max Reger · held · check grace-dangling
+- pdmx-single · Georg Friedrich Händel: Chandos Anthem No. 7: No. 6 - Blessed is the people O Lord - George Frideric Handel · rejected · mixed set: oboe on clarinet sound, strings as a section and a piano reduction; not the original scoring
+- pdmx-single · Wolfgang Amadeus Mozart: W.A. Mozart - Minuet in A K. 15i · imported · `classical-mozart-minuet-k15i` (single-source)
+- pdmx-single · Wolfgang Amadeus Mozart: Rondo Alla Chinese · rejected · cannot identify the work: "Rondo Alla Chinese" matches no known Mozart movement
+- pdmx-multi · William Batchelder Bradbury: There is a land of pleasure · rejected · hymn or song in a piano setting; harmonisation of unknown origin, no definite work
+- pdmx-multi · Turlough O'Carolan: Carolan - Mc Dermot Roe · imported · `classical-carolan-mc-dermot-roe` (single-source)
+- pdmx-single · Stephen Foster: Massa's In De Cold Cold Ground · held · approximated: overfull measure lengthened to # ticks to keep its
+- pdmx-multi · Joe Hill: James Hill - The Flying Dutchman · rejected · 'composer' is not the author: a Scottish dance tune named after James Hill
+- pdmx-single · Lowell Mason: Lowell Mason Handel - Joy to the World · rejected · already in the library
+- pdmx-single · Georg Friedrich Händel: Samson HWV 57 - George Frideric Handel · held · check out-of-range
+- pdmx-single · Johann Pachelbel: Christmas melody · rejected · title cannot be identified with a Pachelbel work
+- pdmx-single · Giacomo Carissimi: Historia di Jephte - Giacomo Carissimi · held · approximated: duration without a supported type quantized; approximated: overfull measure lengthened to # ticks to keep its; approximated: unsupported
+- pdmx-single · Niccolò Paganini: Paganini Hornpipe. JNu.04 · rejected · not identifiable as Paganini's work; single staff
+- pdmx-single · Joseph Haydn: Arieta (with intro) · held · approximated: conflicting key; first part's value used
+- pdmx-single · Joseph Haydn: Jesu redemptor omnium (Rex gloriose martyrum) MH 329 - Johann Michael Haydn · held · approximated: duration without a supported type quantized; approximated: overfull measure lengthened to # ticks to keep its; approximated: unsupported
+- pdmx-single · Heinrich Schütz: Erbarm dich mein o Herre Gott SWV 148 - Heinrich Schütz · held · approximated: overfull measure lengthened to # ticks to keep its; dropped: expression words beyond # at one note
+- pdmx-single · Richard Wagner: Tristan et Ysolde (Act I - Biginning) · held · check out-of-range
+- pdmx-single · Ludwig van Beethoven: Elegischer Gesang Op. 118 · imported · `classical-beethoven-elegischer-gesang-op118` (single-source)
+- pdmx-single · Franz Schubert: Lob der Tranen · rejected · voice part on a clarinet sound
+- pdmx-single · Ludwig van Beethoven: Route 29 · rejected · not Beethoven: a guitar piece titled Route 29
+- pdmx-single · Robert Schumann: hummingsong120 · rejected · flute added to a piano solo (Album for the Young): arrangement
+- pdmx-single · Johann Sebastian Bach: Fughetta: Christum wir sollen loben schon oder Was fürcht'st du Feind Herodes sehr. BWV 696 · held · check out-of-range
+- pdmx-single · Ludwig van Beethoven: Dona nobis pacem - Ludwig van Beethoven · held · check out-of-range
+- pdmx-multi · Turlough O'Carolan: John O'Reilly the Active · held · approximated: overfull measure lengthened to # ticks to keep its
+- pdmx-single · Franz Xaver Wolfgang Mozart: Seufzer (Franz Xaver Mozart) · held · approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounded or clipped to notation grid; approximated: nested
+- pdmx-multi · George Sand: Traditional music - BourrÃe Aurore Sand · rejected · "composer" is a writer; traditional tune
+- pdmx-single · Georg Friedrich Händel: Jephtha HWV 70 - George Frideric Handel · held · check out-of-range
+- pdmx-single · Antonio Vivaldi: Violin Sonata In B Minor · rejected · multi-movement sonata in one file (140 bars), no RV number; movement and work not identifiable
+- pdmx-single · Claudio Monteverdi: Perché se m'odiavi - Claudio Monteverdi · rejected · voice parts on piano sounds
+- pdmx-multi · Turlough O'Carolan: Carolan - David Poer Esqr · rejected · two piano staves added to a bare melody: an arrangement of unknown origin
+- pdmx-single · Benedetto Marcello: Canon triplex: In omnem terram exivit sonus eorum - Benedetto Marcello · rejected · voice parts on piano sounds
+- pdmx-single · Heinrich Schütz: Bringt her dem Herren SWV 283 - Heinrich Schütz · held · approximated: duration without a supported type quantized; approximated: overfull measure lengthened to # ticks to keep its; approximated: unsupported
+- pdmx-single · Franz Schubert: Moments Musicaux Opus 94 No. 3 in F minor - Franz Schubert · held · check hairpin-open
+- pdmx-single · Arthur Sullivan: Welcome happy morning! - Arthur Sullivan · rejected · hymn or anthem reduced to two organ staves from a MIDI import
+- pdmx-single · Christoph Willibald von Gluck: Gluck - The celebrated March in Alceste · rejected · piano arrangement of an orchestral opera march
+- pdmx-single · Georg Friedrich Händel: March in Rinaldo. BC.34 · rejected · melody-only dance-collection version, not the orchestral march
+- pdmx-single · Johannes Brahms: Barcarole op. 44 3 - Johannes Brahms · held · check out-of-range
+- pdmx-single · Joseph Haydn: Missa brevis Sancti 04 Sanctus · imported · `classical-haydn-little-organ-mass-sanctus` (single-source)
+- pdmx-single · Joseph Haydn: Maker of all! Be thou my guard - Joseph Haydn · held · check out-of-range
+- pdmx-single · Wolfgang Amadeus Mozart: Rondo Alla Soviet · rejected · not a Mozart work; 'Rondo Alla Soviet' is an uploader arrangement
+- pdmx-single · Gioachino Rossini: Barbero de sevilla · rejected · a single violin staff from an overture (300 bars): one instrument part, not the work
+- pdmx-single · Camille Saint-Saëns: Ave verum in E-flat major - Camille Saint-Saëns · held · check out-of-range
+- pdmx-single · Robert Schumann: Es treibt mich hin Robert Schumann · held · dropped: tempo change after the bar end
+- pdmx-single · Georg Friedrich Händel: For Unto Us A Child is Born · held · check out-of-range
+- pdmx-single · Claude Debussy: The little shepherd · held · check out-of-range
+- pdmx-single · Frédéric Chopin: Prélude e-moll · rejected · already in the library (Prelude in E minor, Op. 28 No. 4)
+- pdmx-single · Niccolò Paganini: Paganini Caprice 3 · rejected · already in the library
+- pdmx-single · Johann Sebastian Bach: Preludium Nr.5 · imported · `classical-bach-prelude-bwv557` (single-source)
+- pdmx-single · Antonio Caldara: Miserere mei Domine - Antonio Caldara · held · check out-of-range
+- pdmx-single · Felix Mendelssohn: Auf dem See Op. 41 No. 6 - Felix Mendelssohn · rejected · a cappella part-song with the voices on a piano sound
+- pdmx-single · Johannes Brahms: Brahms - Theme and Variations - Sonata op.18b - 2nd movement · held · approximated: duration # ticks disagrees with written value #; w; approximated: duration without a supported type quantized; approximated: event timin
+- pdmx-multi · Johann Sebastian Bach: Johann Sebastian Bach - Pr\aludium und Fuge · rejected · prelude and fugue in one file
+- pdmx-single · Niccolò Paganini: Paganini Caprice 4 · rejected · already in the library
+- pdmx-single · Georg Friedrich Händel: Vivaces 24 Händel · rejected · unidentifiable ("Vivaces 24") and a string-ensemble arrangement
+- pdmx-single · Edvard Grieg: Siehst du das Meer - Edvard Grieg · rejected · cannot identify the work; SATB with piano reduction
+- pdmx-single · Henry Purcell: DA2017 23 Ritornelle · rejected · a short instrumental link (ritornello) of an opera, not a standalone movement
+- pdmx-single · Johannes Brahms: Klage · rejected · two Brahms songs are titled Klage (Op. 69 and Op. 105); cannot tell which
+- pdmx-single · Johannes Brahms: O süßer Mai! Op. 93a No. 3 - Johannes Brahms · rejected · SATB mixed choir with voices on piano sounds (Soprano/piano ...)
+- pdmx-single · Ludwig van Beethoven: The wandering Minstrel · rejected · no identifiable Beethoven work: an English-text setting for mixed forces under an uploader's title
+- pdmx-single · Wolfgang Amadeus Mozart: The MAY FLOWER · rejected · unidentified tune, melody only on one staff, composer unverified
+- pdmx-single · George Frederick Root: Narrow and Strait - George F. Root · held · dropped: second lyric of a verse
+- pdmx-single · Felix Mendelssohn: O rest in the Lord · rejected · arrangement of an Elijah aria for flute and two clarinets
+- pdmx-single · Johannes Brahms: Der Abend NEO CHOIR · rejected · voice parts on piano sounds (Soprano to Bass as piano)
+- pdmx-single · Johann Sebastian Bach: Messe in h-Moll - Johann Sebastian Bach · held · approximated: duration without a supported type quantized; approximated: overfull measure lengthened to # ticks to keep its; approximated: unsupported
+- pdmx-single · Samuel Sebastian Wesley: Blessed be the God and Father - Samuel Sebastian Wesley · held · check out-of-range
+- pdmx-single · Franz Schubert: SchubertTrioop100Andante · rejected · already in the library
+- pdmx-single · Wolfgang Amadeus Mozart: Mozart - Vesperae solennes - 1 Dixit · rejected · choir and orchestra reduced to piano
+- pdmx-single · Antonio Lotti: Ecce panis - Antonio Lotti · held · check out-of-range
+- pdmx-single · Stephen Foster: Camp Town Races · rejected · a song with voice and piano given as piano only; the piano arrangement is not the original
+- pdmx-single · Johann Strauss jr.: Strauss - Waltz · rejected · title 'Waltz' cannot be identified with a definite work
+- pdmx-single · Henry Purcell: from The Gordian Knot Untyed by Henry Purcell - SHORT AND SWEET · held · approximated: conflicting harmony; first part used; approximated: off-beat harmony rounded to nearest whole beat
+- pdmx-single · Robert Burns: Traditional music - Ye Banks and Braes of Bonnie Doon · rejected · Robert Burns is the poet, not a composer; traditional tune melody only
+- pdmx-single · Georg Friedrich Händel: VI.menuett haendel · rejected · transcription for oboe, violin and cello
+- pdmx-single · Edvard Grieg: Ase's Tod · rejected · already in the library (Peer Gynt Suite No. 1, Aase's Death; this file is the piano version)
+- pdmx-single · Felix Mendelssohn: Der frohe Wandersmann · imported · `classical-mendelssohn-frohe-wandersmann` (single-source)
+- pdmx-single · Phoebe Knapp: Sarajevo · held · check out-of-range; dropped: glissando
+- pdmx-single · Robert Schumann: Primera Romanza de Schumann · rejected · cannot identify which Romanze: title gives only "first"
+- pdmx-single · Georg Friedrich Händel: Dixit Dominus Tenor · rejected · a single tenor part of a choral work on piano, not the piece
+- pdmx-multi · Turlough O'Carolan: Carolan - John Nugent · imported · `classical-carolan-john-nugent` (single-source)
+- pdmx-multi · John Goss: Single chant in D minor - John Goss · held · check out-of-range
+- pdmx-multi · Heinrich Schütz: Ich ruf zu dir mein Herr und Gott SWV 225 - Heinrich Schütz · held · check out-of-range; dropped: expression words beyond # at one note
+- pdmx-multi · Turlough O'Carolan: Carolan - J. Daly · rejected · harp tune; piano arrangement or single melody, not the original instrument and no named collection
+- pdmx-single · Turlough O'Carolan: Carolan - O Rouke's Feast · rejected · Carolan harp tune as two piano staves; no named collection; uploader's setting
+- pdmx-multi · Turlough O'Carolan: Sheebag Sheemore · imported · `classical-ocarolan-sheebeg-and-sheemore` (single-source)
+- pdmx-single · Giuseppe Verdi: Burrasca · held · approximated: duration # ticks disagrees with written value #; w; approximated: unsupported written duration rounded to the notati
+- pdmx-single · Anton Bruckner: Dir Herr dir will ich mich ergeben WAB 12 - Anton Bruckner · rejected · voice parts on piano sound (SATB)
+- pdmx-single · Franz Liszt: Prélude Omnitonique · rejected · one bar only; a fragment
+- pdmx-single · Johannes Brahms: Am Donaustrande Op. 52 No. 9 - Johannes Brahms · imported · `classical-brahms-liebeslieder-op52-9` (single-source)
+- pdmx-single · Modest Petrovich Mussorgsky: 10. La Porte des Bohatyrs de Kiew · held · approximated: colliding ottava; last mark used
+- pdmx-single · Robert Schumann: Schumann - Allegro grazioso · rejected · fragment (4 bars), work unidentified
+- pdmx-single · Arthur Sullivan: All this night bright angels sing - Arthur Sullivan · held · check hairpin-open
+- pdmx-single · Franz Schubert: All the beauty out of doors - Franz Schubert · held · approximated: lyric text cut to # characters; dropped: second lyric of a verse
+- pdmx-single · Henry Purcell: I gave her cakes and I gave her ale · held · approximated: event timing rounded or clipped to notation grid; approximated: overfull measure lengthened to # ticks to keep its; dropped: event with
+- pdmx-single · François Couperin: Victoria Christe resurgenti - François Couperin · held · check out-of-range
+- pdmx-single · Georg Friedrich Händel: Glory to God - George Frideric Handel · held · approximated: conflicting key; first part's value used; approximated: duration # ticks disagrees with written value #; w; approximated: event timing r
+- pdmx-single · Joseph Haydn: 09 Il terremoto · rejected · string-quartet and orchestral work reduced to piano; not the original instrumentation
+- pdmx-single · Franz Schubert: Fivefold Amen (Schubert) - Franz Schubert · held · dropped: second lyric of a verse
+- pdmx-single · Franz Schubert: Kyrie in B flat major - Franz Schubert · held · check out-of-range
+- pdmx-single · Gabriel Fauré: Ecce Fidelis Servus Op. 54 - Gabriel Fauré · rejected · voices on piano sound
+- pdmx-single · Felix Mendelssohn: Es fiel ein Reif · rejected · a cappella part-song with the voices on a piano sound
+- pdmx-single · Heinrich Schütz: Herr auf dich traue ich SWV 377 - Heinrich Schütz · held · check out-of-range
+- pdmx-multi · Johanna Kinkel: When storms around are sweeping - Joanna Kinkel · rejected · song reduced to piano only; one file is an arrangement by G. F. Root
+- pdmx-single · Charles Wesley: Let saints on earth in concert sing · held · approximated: conflicting key; first part's value used; check out-of-range
+- pdmx-single · Vincenzo Bellini: Bellini - ALL MY LIFE IS JOY AND PLEASURE · held · approximated: overfull measure lengthened to # ticks to keep its; dropped: al Fine text; requires a separate Fine mark
+- pdmx-single · Giuseppe Verdi: Carol so merrily carol so cheerfully - Giuseppe Verdi · rejected · title cannot be identified with a definite work; piano parts only
+- pdmx-single · Richard Wagner: Choeur des pélerins - Wagner · rejected · two voice parts on piano sounds; a chorus from an opera reduced
+- pdmx-single · Johann Sebastian Bach: NajdroÅ¼szy Jezu w czymÅ¼e Twoja wina... · held · dropped: expression words beyond # at one note
+- pdmx-single · Pyotr Ilyich Tchaikovsky: La dame de pique acte 1 scene 5 · held · approximated: duration # ticks disagrees with written value #; w; check out-of-range
+- pdmx-single · Edvard Grieg: Jesus Kristus er opfaren UNDER ARBEID · rejected · unfinished work in progress (title says UNDER ARBEID); hymn harmonisation of unknown origin
+- pdmx-multi · Wolfgang Amadeus Mozart: Waltz Mozart4. TLY.047 · rejected · not identifiable as Mozart's work: uploader's own numbered series (TLY), single staff
+- pdmx-single · Joseph Haydn: Haydn - MY MOTHER BIDS ME BIND MY HAIR · rejected · melody only: a single staff of a canzonet that has a piano accompaniment
+- pdmx-single · Henry Purcell: Henry Purcell - Song tune · rejected · generic 'Song tune' title; no definite work
+- pdmx-single · Antonio Vivaldi: CompleteScore-BassoonConcertoinGminorRV496 Vivaldi · held · approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounded or clipped to notation grid; check out-of-range
+- pdmx-single · Pyotr Ilyich Tchaikovsky: NYO_Excerpt_No._4__Tchaikovsky_Symphony_No.6_Mvt.3 · held · check hairpin-open; dropped: detached-legato
+- pdmx-single · Robert Burns: Robert Burns - Parcel of Rogues · rejected · Robert Burns was a poet, not the composer; a traditional air on one staff
+- pdmx-single · Felix Mendelssohn: Deines Kinds Gebet erhöre Op. 96 No. 2 - Felix Mendelssohn · rejected · voice and organ parts on piano sounds
+- pdmx-single · Johann Crüger: Nun komm der Heiden Heiland - Johann Crüger · held · approximated: conflicting key; first part's value used; approximated: overfull measure lengthened to # ticks to keep its
+- pdmx-single · Wolfgang Amadeus Mozart: JUBILEE (Mozart) - Wolfgang Amadeus Mozart · held · dropped: second lyric of a verse
+- pdmx-single · Felix Mendelssohn: Liebe und Wein · imported · `classical-mendelssohn-liebe-und-wein-op50-5` (single-source)
+- pdmx-single · Johannes Brahms: Fest- und Gedenksprüche - 3. Wo ist ein so herrlich Volk - Johannes Brahms · rejected · voice parts on piano sounds (eight choir voices as piano)
+- pdmx-single · Isaac Watts: O God Our Help in Ages Past - Isaac Watts · rejected · composer is the hymn writer Isaac Watts; piano setting of a hymn with unknown harmonisation
+- pdmx-single · Ludwig van Beethoven: 15. Ich bitt' dich. · rejected · obscure canon without catalogue number, cannot be identified
+- pdmx-single · Johann Strauss jr.: Strauss - BEAUTIFUL DANUBE -- Waltz 4 · rejected · orchestral waltz reduced to one piano melody staff; arrangement, and the Blue Danube is an MS3 target as a whole
+- pdmx-single · Franz Schubert: Franz Schubert - Waltz · rejected · title 'Waltz' cannot be identified with a definite work
+- pdmx-single · William Boyce: Te Deum and Jubilate in C - William Boyce · held · approximated: duration without a supported type quantized; approximated: overfull measure lengthened to # ticks to keep its; approximated: unsupported
+- pdmx-single · Georg Friedrich Händel: Cecilia volgi un sguardo HWV 89 - George Frideric Handel · rejected · voice part on a piano sound
+- pdmx-single · Henry Purcell: DA2017 8 Recitative Dido-Belinda-Aeneas See see your royal guest · rejected · 13-bar recitative, too short to stand alone
+- pdmx-single · Robert Burns: Heaven's Chords · rejected · "composer" is a poet; not a musical work
+- pdmx-single · Johannes Brahms: Vögelein durchrauscht die Luft Op. 52 No. 13 - Johannes Brahms · imported · `classical-brahms-liebeslieder-op52-13` (single-source)
+- pdmx-multi · John Blow: Jubilate Deo in G - John Blow · held · approximated: duration without a supported type quantized; approximated: mid-bar tempo moved to next bar start; approximated: overfull measure lengthe
+- pdmx-single · Turlough O'Carolan: Carolan - Princess Royal. JaW.303 · rejected · single piano staff: a harp tune as melody only, arrangement of unknown origin
+- pdmx-multi · Georg Friedrich Händel: Impertinence · rejected · Impertinence, already in the library
+- pdmx-single · Robert Burns: Burns Set - A MAN'S A MAN FOR A' THAT · rejected · composer is the poet Robert Burns; a folk tune, melody only
+- pdmx-single · Antonio Vivaldi: Vivaldi_ConzLyaMinor1ch · rejected · two cello staves under an uploader file name; a reduction or arrangement of an unidentified concerto
+- pdmx-single · Georg Friedrich Händel: 775 Joy To The World Multi · held · approximated: conflicting key; first part's value used
+- pdmx-single · Ludwig van Beethoven: Jesu dulcis memoria - Ludwig van Beethoven · held · check out-of-range
+- pdmx-single · Johann Sebastian Bach: Jesu meiner Seelen Wonne - Johann Sebastian Bach · rejected · chorale in a MIDI-import piano reduction, no BWV number
+- pdmx-single · Joseph Haydn: 07 Es ist vollbracht · rejected · piano reduction of the choral version of the Seven Last Words
+- pdmx-single · Ludwig van Beethoven: 22. Vreugde in 't level (Canon a 2) · rejected · single alto staff of a canon, 8 bars
+- pdmx-single · Johann Sebastian Bach: Gib dich zufrieden und sei stille - Johann Sebastian Bach · rejected · MIDI-converted tracks (Midi_1 x4); chorale setting not identified (BWV 315 or 510)
+- pdmx-multi · Turlough O'Carolan: Carolan - Madam Maxwell · held · approximated: overfull measure lengthened to # ticks to keep its
+- pdmx-single · Johann Sebastian Bach: Kleines Harmonisches Labyrinth J.S. Bach · held · approximated: overfull measure lengthened to # ticks to keep its; check grace-dangling
+- pdmx-multi · Turlough O'Carolan: One Bottle More · held · approximated: overfull measure lengthened to # ticks to keep its
+- pdmx-single · Josef Rheinberger: Praludien Op. 14 No. 1 J. Rheinberger · imported · `classical-rheinberger-prelude-op14-1` (single-source)
+- pdmx-single · Johannes Brahms: Ach lieber Herre Jesu Christ - Johannes Brahms · held · check hairpin-open
+- pdmx-multi · Georg Friedrich Händel: 2. Minuet · rejected · which Handel minuet cannot be determined (no key or HWV number, conflicting titles)
+- pdmx-single · Thomas Tomkins: See see the shepherds' Queen - Thomas Tomkins · held · check out-of-range
+- pdmx-single · Charles Crozat Converse: I am kneeling at the threshold (Converse) - Charles C. Converse · held · dropped: second lyric of a verse
+- pdmx-single · Joseph Haydn: Joseph Haydn - Gypsy Dance · rejected · cannot identify a definite work; 16-bar piano piece, arrangement of unknown origin
+- pdmx-single · Ludwig van Beethoven: Inno alla gioai · rejected · piano arrangement of the Ode to Joy theme, not the original instrumentation
+- pdmx-single · Johann Sebastian Bach: Menuett aus Orchestersuite Nr. 4 BWV 1069 · rejected · orchestral suite movement reduced to piano; not the original instrumentation
+- pdmx-multi · Henry Lawes: Psalm 47 - Henry Lawes · rejected · two different psalm settings in one file, from a MIDI import on organ sounds
+- pdmx-single · Franz Schubert: Grab und Mond - Franz Schubert · rejected · voice parts on piano sounds
+- pdmx-single · Dmytro Bortnianskyi: It is Truly Meet (F major) - Dmitri Bortniansky · imported · `classical-bortniansky-it-is-truly-meet-f` (single-source)
+- pdmx-single · Ludwig van Beethoven: Das Göttliche · imported · `classical-beethoven-das-gottliche-woo185` (single-source)
+- pdmx-single · Pyotr Ilyich Tchaikovsky: Fuv 1 karácsony · rejected · single flute part of an unidentified arrangement
+- pdmx-single · Joseph Haydn: O Worship the King · rejected · hymn arrangement for guitar, piano and four voices; not a Haydn original
+- pdmx-single · Franz Schubert: An der Frühling D338 - Franz Schubert · held · check out-of-range
+- pdmx-single · William Batchelder Bradbury: I love to think of the heavenly land - William. B. Bradbury · rejected · hymn in a piano setting of unknown harmonisation
+- pdmx-single · Felix Mendelssohn: Neujahrslied Op. 88 No. 1 - Felix Mendelssohn · rejected · voice parts on piano sound (soprano, alto, tenor, bass as piano tracks)
+- pdmx-single · Johannes Brahms: Von edler Art 26 Deutsche Volkslieder No. 1 - Johannes Brahms · rejected · voices on piano sound
+- pdmx-single · Felix Mendelssohn: Im Grünen Op. 59 No. 1 - Felix Mendelssohn · rejected · a cappella part-song with the voices on a piano sound
+- pdmx-single · Johann Sebastian Bach: Bumpin in g minor(but better) · held · check out-of-range
+- pdmx-single · Heinrich Schütz: Der Engel sprach zu den Hirten SWV 395 - Heinrich Schütz · held · approximated: duration without a supported type quantized; approximated: unsupported note type breve converted from duratio; check out-of-range
+- pdmx-single · Felix Mendelssohn: Hymn of Praise: 1 - All men all things - Felix Mendelssohn · held · approximated: conflicting key; first part's value used; check out-of-range; check slur-open
+- pdmx-single · Joseph Haydn: How oft instinct with warmth divine - Joseph Haydn · held · check out-of-range
+- pdmx-single · Heinrich Schütz: Das Wort ward Fleisch SWV 385 - Heinrich Schütz · held · check out-of-range
+- pdmx-single · William Henry Monk: The strife is o'er - William Henry Monk · held · dropped: expression words beyond # at one note
+- pdmx-single · Johannes Brahms: Abendständchen Op. 42 No. 1 - Johannes Brahms · held · approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounded or clipped to notation grid
+- pdmx-single · Felix Mendelssohn: Frühlingsfeier Op. 48 No. 3 - Felix Mendelssohn · rejected · voice parts on piano sounds
+- pdmx-single · Jacques Offenbach: Couplets des Rois - Offenbach · rejected · piano reduction of an operetta number
+- pdmx-single · Arcangelo Corelli: Corelli - Minuet · rejected · single melody staff of an unidentified "Minuet" (16 bars), not a definite Corelli work
+- pdmx-single · Eduard Strauss: Strauss - DOCTRINEN WALTZ · held · approximated: overfull measure lengthened to # ticks to keep its
+- pdmx-single · Franz Schubert: Salve Regina D. 386 (one of several settings) - Franz Schubert · held · check out-of-range
+- pdmx-single · Wolfgang Amadeus Mozart: Mozart Rquiem Communio · held · approximated: overfull measure lengthened to # ticks to keep its; check out-of-range
+- pdmx-single · Robert Schumann: Zigeunerleben Op. 29 No. 3 - Robert Schumann · rejected · voice parts on piano sounds
+- pdmx-single · Georg Friedrich Händel: III. La Paix · held · check out-of-range
+- pdmx-single · Johann Sebastian Bach: Menuett G dur BWV .Anh. 144 · rejected · Minuet in G (Petzold, BWV Anh. 114), already in the library; wrongly credited to Bach
+- pdmx-single · Johann Sebastian Bach: Ich Steh An Deiner Krippen - Johann Sebastian Bach · rejected · chorale of unknown form and BWV number, on piano sounds; not a definite work
+- pdmx-single · Robert Schumann: Gute Nacht Op. 59 No. 4 - Robert Schumann · rejected · four-part choir setting with the voices on piano sounds (MusicXML Part/piano x4)
+- pdmx-single · Joseph Haydn: Franz Joseph Haydn - Country dance · rejected · three piano staves of an unidentified country dance; no Hob. number
+- pdmx-single · Wolfgang Amadeus Mozart: ST. SYLVESTER (Mozart) - Wolfgang Amadeus Mozart · rejected · hymn tune of unknown origin attributed to Mozart
+- pdmx-single · Johann Sebastian Bach: Herr Jesu Christ du höchstes Gut BWV 1114 · imported · `classical-bach-bwv1114-herr-jesu-christ` (single-source)
+- pdmx-single · Robert Schumann: Wiegenlied am Lager eines kranken Kindes Op. 78 No. 3 - Robert Schumann · held · approximated: overfull measure lengthened to # ticks to keep its
+- pdmx-single · William Herschel: William Herschel - 32 Voluntaries praeludium no. 7 · imported · `classical-herschel-voluntaries-praeludium-7` (single-source)
+- pdmx-single · Fredrik Pacius: Suomen laulu · held · check out-of-range
+- pdmx-single · Johann Sebastian Bach: Als Jesus Christus in der Nacht - Johann Sebastian Bach · rejected · four-part chorale on four piano tracks (voices on piano sounds) with no catalogue number given
+- pdmx-multi · Joseph Haydn: Air by Haydn · rejected · unidentified 'Air by Haydn', single staff
+- pdmx-single · Frederick II of Prussia: Queen Of Prussia's Waltz. JMT080 · rejected · dance tune as one piano staff; attribution to the king is doubtful and the setting is a melody only
+- pdmx-single · Felix Mendelssohn: How lovely are those dwellings - Felix Mendelssohn-Bartholdy · rejected · piano reduction of a choral work
+- pdmx-single · Giacomo Puccini: Eccolo la! Fonetisk tekst · rejected · opera chorus excerpt with no definite work; phonetic-text rehearsal file
+- pdmx-single · Oskar Rieding: Concerto_in_B_Menor · held · check hairpin-open
+- pdmx-single · Edvard Grieg: Ave maris stella - Edward Elgar · held · check hairpin-open; check out-of-range
+- pdmx-single · Wolfgang Amadeus Mozart: Zum Schluß der Freimaurerloge Ihr unsre neuen Leiter K 484 - Wolfgang Amadeus Mozart · imported · `classical-mozart-ihr-unsre-neuen-leiter-k484` (single-source)
+- pdmx-single · Johann Sebastian Bach: Ich Ruf Zu Dir · rejected · cannot tell the organ chorale prelude from a piano transcription of it
+- pdmx-single · Frédéric Chopin: Etude Op. 25 No. 4 · imported · `classical-chopin-etude-op25-4` (single-source)
+- pdmx-single · Wolfgang Amadeus Mozart: Mozart - Grand Menuetto EHo.124 · rejected · single staff; catalogue "EHo.124" is not a Mozart catalogue, work cannot be identified
+- pdmx-single · Giovanni Battista Martini: Adoramus te Christe - Giovanni Battista Martini · rejected · vocal motet given as three piano tracks: voices on piano sounds
+- pdmx-single · Ludwig van Beethoven: An Mälzel · imported · `classical-beethoven-malzel-canon-woo162` (single-source)
+- pdmx-single · Gioachino Rossini: 9. Whisper to me softly softly · held · approximated: conflicting key; first part's value used; approximated: duration # ticks disagrees with written value #; w; approximated: duration witho
+- pdmx-single · Johann Sebastian Bach: Messe i h-moll 3. Kyrie eleison · held · approximated: duration without a supported type quantized; approximated: unsupported note type breve converted from duratio; check out-of-range
+- pdmx-single · Josef Rheinberger: Mass in Eb (Cantus Missæ) (1878) - Josef Rheinberger · held · approximated: duration without a supported type quantized; approximated: unsupported note type breve converted from duratio
+- pdmx-single · Robert Burns: Robert Burns - Ca the Yowes to the Knowes · rejected · 'composer' is the poet Robert Burns; folk melody only
+- pdmx-single · Franz Schubert: LUNGO RIVI QUETI OMBROSI - Franz Schubert · held · approximated: conflicting harmony; first part used; approximated: off-beat harmony rounded to nearest whole beat; check unknown-chord
+- pdmx-single · Franz Schubert: Sehnsucht D.656 - Franz Schubert · held · check hairpin-open
+- pdmx-single · Ludwig van Beethoven: Krieger-Chor · rejected · 13-bar unaccompanied male-voice fragment; the work cannot be identified
+- pdmx-single · Felix Mendelssohn: Christus_VII_Choral · rejected · organ reduction of an oratorio chorale (vocal score), not the original parts
+- pdmx-single · Johann Sebastian Bach: Unser Leben ist ein Schatten - Johann Bach · rejected · voice parts on piano sound; motet is by an earlier Bach, not J. S. Bach
+- pdmx-single · Franz Schubert: Der Tanz - Franz Schubert · rejected · voice parts on piano sounds (Soprano to Bass as piano)
+- pdmx-single · Stephen Foster: Stephen Foster - Hard Times · rejected · single staff melody of a song with accompaniment; Foster is a songwriter, not a classical composer
+- pdmx-single · Henry Purcell: Purcell - Wells Humour · rejected · single staff, work unidentified
+- pdmx-single · Franz Schubert: Lebenslust - Franz Schubert · rejected · voice parts on piano sound (soprano, alto, tenor, bass as piano tracks)
+- pdmx-single · Joachim Andersen: Joachim Andersen Etude op. 21 no 17 · imported · `classical-andersen-etude-op21-17` (single-source)
+- pdmx-single · Johann Sebastian Bach: Round me falls the night Seelenbräutigam BWV 409 (tune also known as THURINGIA) - Johann Sebastian Bach · held · check out-of-range
+- pdmx-single · Johann Sebastian Bach: Minueto en G Anh.144 · rejected · not securely Bach: the Notebook minuet in G is by Petzold, and the Anh. number does not match
+- pdmx-single · Johannes Brahms: Am Wildbach die Weiden · held · dropped: soft-accent
+- pdmx-single · Wolfgang Amadeus Mozart: Good Man of Cambridge · rejected · new song text to the Rondo alla turca tune: arrangement under another title
+- pdmx-single · Felix Mendelssohn: Die Nachtigall Op. 59 No. 4 - Felix Mendelssohn · rejected · voice parts on piano sounds
+- pdmx-single · Georg Friedrich Händel: The people will tell - George Frideric Handel · held · approximated: duration without a supported type quantized; approximated: overfull measure lengthened to # ticks to keep its; approximated: unsupported
+- pdmx-single · Edvard Grieg: Halling · rejected · male-choir arrangement with solo; Grieg original and catalogue entry not verifiable
+- pdmx-single · Joseph Haydn: Missa brevis Sancti 06 Agnus Dei · held · approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounded or clipped to notation grid; check out-of-range;
+- pdmx-single · Franz Schubert: AkkordeSchubertTrioop100Andante · imported · `classical-schubert-piano-trio-2-op100-ii` (single-source)
+- pdmx-multi · Turlough O'Carolan: Carolan - Counsellor Dillon · rejected · bare melody without a named source collection; the tune cannot be tied to a definite edition
+- pdmx-single · John Stanley: Gavot by Mr Stanley. BC.09 · rejected · a gavotte from a manuscript collection (BC.09) that cannot be tied to a definite work; single staff
+- pdmx-single · Franz Liszt: Sancta Caecilia S. 343 (otherwise unrelated to Sainte Cécile légende S. 5) - Franz Liszt · held · approximated: duration without a supported type quantized; approximated: unsupported note type breve converted from duratio
+- pdmx-single · Georg Friedrich Händel: Chandos Anthem 7: 1 - Sonata - George Frideric Handel · rejected · reduced scoring (viola missing, odd presets, piano realisation); not the original Chandos Anthem sonata
+- pdmx-single · Felix Mendelssohn: St. Paul Op. 36 (Paulus) · held · approximated: conflicting key; first part's value used; check out-of-range
+- pdmx-single · Ludwig van Beethoven: Lobkowitz-Cantate · imported · `classical-beethoven-lobkowitz-cantata` (single-source)
+- pdmx-single · Georg Friedrich Händel: THEODORA (Handel) - George Frederic Handel · held · dropped: second lyric of a verse
+- pdmx-single · Georg Friedrich Händel: Chaconne in F-Dur · held · check out-of-range
+- pdmx-single · Franz Schubert: Franz Schubert - Eccosaise · imported · `classical-schubert-ecossaise-d529` (single-source)
+- pdmx-single · Wolfgang Amadeus Mozart: Rondo Alla Yeehaw · rejected · a joke rewrite on a Mozart rondo (Yeehaw), not Mozart's piece
+- pdmx-single · Georg Friedrich Händel: Chandos Anthem No. 7: No. 4 - The Heavens are thine - George Frideric Handel · held · check out-of-range
+- pdmx-single · Friedrich Burgmüller: L'arabesque · rejected · already in the library: Arabesque, Op. 100 No. 2
+- pdmx-single · Wolfgang Amadeus Mozart: Mozart - Vesperae solennes - 3 Beatus vir · held · approximated: conflicting key; first part's value used; approximated: event timing rounded or clipped to notation grid; approximated: mid-bar tempo mo
+- pdmx-single · Felix Mendelssohn: Am Karfreitag MWV B 52 (Op. 79 No. 6) - Felix Mendelssohn · rejected · voices written on piano sounds (eight voices on piano); the work is an a cappella choral piece
+- pdmx-single · Robert Schumann: Dextera Domini - Robert Schumann · held · approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounded or clipped to notation grid; approximated: overfu
+- pdmx-single · Johannes Brahms: Erlaube mir - Johannes Brahms · rejected · voices on piano sound
+- pdmx-single · Felix Mendelssohn: Lass' o Herr mich Hülfe finden Op. 96 No. 1 - Felix Mendelssohn · held · approximated: conflicting key; first part's value used; check out-of-range
+- pdmx-multi · George Frederick Root: O we are volunteers in the army of the Lord - George F. Root · rejected · song or hymn given as a piano setting of unknown origin; not the composer's own harmony
+- pdmx-multi · Heinrich Schütz: Hütet euch dass eure Herzen SWV 351 - Heinrich Schütz · held · approximated: duration without a supported type quantized; approximated: overfull measure lengthened to # ticks to keep its; approximated: unsupported
+- pdmx-multi · Robert Burns: Burns' Farewell to Ayrshire · rejected · Burns is the poet, not a composer; melody on a piano sound
+- pdmx-multi · Philip Bliss: Sing my soul from bondage free - P. P. Bliss · rejected · unidentified gospel song as a piano staff pair; no voice or text
+- pdmx-multi · Turlough O'Carolan: Brian Maguire · rejected · bare single-staff harp tune; printed collection not named
+- pdmx-multi · Turlough O'Carolan: Turlough Carolan - Mrs. Power · imported · `classical-carolan-mrs-power` (single-source)
+- pdmx-single · Wolfgang Amadeus Mozart: Mozart - March (Mozart) · rejected · single staff, 9 bars: fragment, unidentified march
+- pdmx-single · Joseph Haydn: Tristis est anima mea - all · rejected · misattributed: the motet Tristis est anima mea is not by Joseph Haydn
+- pdmx-single · Ludwig van Beethoven: 4. Das Reden · rejected · no catalogue number; cannot be identified as a definite Beethoven work
+- pdmx-single · John Stafford Smith: National Anthem 3-part · rejected · a three-part arrangement of an anthem of unknown origin
+- pdmx-single · Giuseppe Verdi: I Lombardi Preludio ed Introduzione (coro: Oh nobile esempio!) · held · approximated: cue note retained as an ordinary note; dropped: expression words beyond # at one note; dropped: second lyric of a verse
+- pdmx-single · Robert Schumann: Klosterfräulein op. 69 3 - Robert Schumann · held · check out-of-range
+- pdmx-single · Frédéric Chopin: Prélude N4 in F minor · rejected · no Chopin prelude is numbered 4 in F minor (Op. 28 No. 4 is in E minor); title cannot be identified
+- pdmx-single · Rouget de Lisle: Claude Joseph Rouget de Lisle - MARSEILLES HYMN · rejected · piano arrangement of an anthem with a harmonisation of unknown origin
+- pdmx-single · Johannes Brahms: Adoramus te Op. 37 No. 2 - Johannes Brahms · held · approximated: duration without a supported type quantized; approximated: unsupported note type breve converted from duratio
+- pdmx-single · Johannes Brahms: Die Nachtigall WoO 32 No. 2 - Johannes Brahms · held · approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounded or clipped to notation grid; approximated: overfu
+- pdmx-single · Georg Friedrich Händel: Brockes Passion - George Frideric Handel · held · approximated: overfull measure lengthened to # ticks to keep its; check out-of-range
+- pdmx-single · Ludwig van Beethoven: Germania - Sangstemmer · held · check out-of-range
+- pdmx-single · Johannes Brahms: Abendlied Op. 92 No. 3 - Johannes Brahms · rejected · voice parts on piano sounds
+- pdmx-single · Ludwig van Beethoven: Glück zum neuen Jahr · imported · `classical-beethoven-gluck-zum-neuen-jahr-woo165` (single-source)
+- pdmx-single · Wolfgang Amadeus Mozart: Mozart - Vesperae solennes - 2 Confitebor · held · approximated: conflicting key; first part's value used
+- pdmx-single · Arthur Sullivan: Draw nigh and take the body of the Lord - Arthur Sullivan · held · dropped: expression words beyond # at one note
+- pdmx-single · Gioachino Rossini: Rossini - DI TANTI PALPITA. CJF.046 · held · check param-range
+- pdmx-multi · Turlough O'Carolan: My Dermot · rejected · bare melody on piano sound with no named source collection
+- pdmx-single · Johannes Brahms: Vineta · rejected · single piano staff of a six-voice a cappella choral work: a reduction
+- pdmx-single · George Alexander Macfarren: Come away death - George Alexander Macfarren · held · check hairpin-open; check out-of-range
+- pdmx-single · Joseph Haydn: Blest be the name of Jacob's God - Joseph Haydn · held · check out-of-range
+- pdmx-single · Pyotr Ilyich Tchaikovsky: Air de Pauline · held · approximated: duration # ticks disagrees with written value #; w
+- pdmx-single · Felix Mendelssohn: Da Jesus geboren ward - Wo ist der neugeboren Op. 97 more generally known as Christus Op. 97 - Felix Mendelssohn · held · check hairpin-open
+- pdmx-single · Ludwig van Beethoven: EMMANUEL (Beethoven) - Ludwig van Beethoven · rejected · hymn tune adapted from a Beethoven theme, harmonisation of unknown origin
+- pdmx-single · Georg Friedrich Händel: Handel Nel dolce dell'oblio II parte · held · approximated: event timing rounded or clipped to notation grid; approximated: overlapping events in one voice moved after the pr; dropped: event with
+- pdmx-single · Johann Sebastian Bach: Messe i h-moll 7. Gratias agimus tibi · held · approximated: duration without a supported type quantized; approximated: unsupported note type breve converted from duratio; check out-of-range
+- pdmx-single · Ludwig van Beethoven: O Tobias! · rejected · title cannot be identified with a definite catalogued work
+- pdmx-single · Hector Berlioz: Berlioz: Le roi de Thule · rejected · song melody on a piano sound; no voice or orchestral accompaniment
+- pdmx-single · Johann Sebastian Bach: Johann Sebastian Bach - Pr\aludium und Fughetta · rejected · prelude and fughetta in one file
+- pdmx-single · Joseph Haydn: 08 Vater in deine Hände befehle ich meinen Geist · rejected · piano reduction of a movement of the Seven Last Words (orchestral/choral original)
+- pdmx-single · Georg Philipp Telemann: Telemann - Alice · rejected · title "Alice" cannot be identified with a Telemann work; melody only
+- pdmx-single · Turlough O'Carolan: Hugh O'Donnell · rejected · bare harp-tune melody, no named collection verifiable; title not definitely identified
+- pdmx-single · Johannes Brahms: Nachtigall sie singt so schön Op. 52 No. 15 - Johannes Brahms · held · approximated: colliding ottava; last mark used; check hairpin-open
+- pdmx-single · Johann Sebastian Bach: BachGmViolinPartita.1.Presto.in.Dm.for.TrebleViol · rejected · transposed arrangement of a violin work for treble viol, on a choir sound
+- pdmx-single · Johann Sebastian Bach: Johann Sebastian Bach - Allemande · rejected · which allemande is unknown; three piano tracks, no catalogue number
+- pdmx-single · Johann Sebastian Bach: sei gegrusset jesu gutig · rejected · fragment of 3 bars; chorale of unknown origin
+- pdmx-single · Lowell Mason: Now unto him - Lowell Mason · held · check out-of-range
+- pdmx-single · Robert Burns: Robert Burns - My Tocher's the Jewel · rejected · 'composer' is the poet Robert Burns; folk melody only
+- pdmx-single · Johann Sebastian Bach: Bach BWV 944 · held · approximated: overfull measure lengthened to # ticks to keep its
+- pdmx-single · Georg Friedrich Händel: Bacchus ever fair and young / Bacchus' blessings are a treasure - George Frideric Handel · held · approximated: conflicting key; first part's value used; check out-of-range
+- pdmx-single · Johannes Brahms: Fest- und Gedenksprüche - 2. Wenn ein starker Gewappneter - Johannes Brahms · rejected · voice parts on piano sounds
+- pdmx-single · Franz Liszt: Andantino · rejected · title 'Andantino' cannot be identified with a definite work
+- pdmx-single · Robert Burns: Robert Burns - The Bonnie Banks of Ayr · rejected · composer is the poet Robert Burns; the tune is not by him
+- pdmx-single · Franz Schubert: Counterpoint assignment 1 · rejected · school counterpoint assignment, not a definite Schubert work
+- pdmx-single · Franz Schubert: Jünglingswonne Op. 17 No. 1 - Franz Schubert · held · check hairpin-open
+- pdmx-single · Robert Burns: Walk In The Forest · rejected · Robert Burns was a poet, not the composer of this piano piece
+- pdmx-single · Wolfgang Amadeus Mozart: The Blacksmith. · rejected · unidentified tune under Mozart's name, single staff
+- pdmx-single · Joe Hill: James Hill - Redesdale Hornpipe · rejected · wrong composer: James Hill, a fiddler, not Joe Hill; fiddle tune as bare melody on piano sound
+- pdmx-single · Robert Burns: Burns Set - My Love She's But A Lassie Yet · rejected · Burns is the poet, not a composer; melody on a piano sound
+- pdmx-single · Giuseppe Verdi: Verdi - Over the Summer Sea. · rejected · single melody staff of an opera tune under an English title; arrangement
+- pdmx-single · Ludwig van Beethoven: Die Güte Gottes preisen - Ludwig van Beethoven 1770-1827 · rejected · piano-sound reduction of a short vocal piece, work not identifiable
+- pdmx-single · Georg Friedrich Händel: HANDEL'S CELEBRATED PASTORAL SYMPHONY · held · approximated: overfull measure lengthened to # ticks to keep its
+- pdmx-single · Robert Burns: Robert Burns - The Lea Rig BMW Setting Bob Smith Borthwick & Dist P.B. · held · approximated: overfull measure lengthened to # ticks to keep its
+- pdmx-single · Wolfgang Amadeus Mozart: Mozart - FIN CH'AN DAL VINO · held · approximated: overfull measure lengthened to # ticks to keep its
+- pdmx-single · Joe Hill: James Hill - Navvy on the Line · rejected · composer misidentified (a tune by the fiddler James Hill, not Joe Hill); melody only
+- pdmx-single · Turlough O'Carolan: Young Bridget · rejected · bare harp-tune melody, no named collection verifiable; title not definitely identified
+- pdmx-single · Georg Friedrich Händel: Caro Cara · rejected · voice parts on flute sounds; cannot identify the work
+- pdmx-single · Ludwig van Beethoven: Have you heard the whisper of the breeze? - L. Van Beethoven · rejected · hymn or song in a piano setting; harmonisation of unknown origin, no definite work
+- pdmx-single · Ludwig van Beethoven: Gott ist mein Lied - L. van Beethoven 1770-1827 · held · dropped: second lyric of a verse
+- pdmx-single · Joseph Haydn: The Lord th'Almighty monarch spake - Joseph Haydn · held · check out-of-range
+- pdmx-single · Joseph Haydn: 02 Vater vergib ihnen · rejected · piano version of The Seven Last Words (orchestral or quartet original) by an unnamed arranger
+- pdmx-single · Georg Friedrich Händel: Gavotte · imported · `classical-handel-gavotte-hwv491` (single-source)
+- pdmx-single · Johann Sebastian Bach: Johann Sebastian Bach - Pr\aludium · held · approximated: duration without a supported type quantized; approximated: overfull measure lengthened to # ticks to keep its; approximated: unsupported
+- pdmx-single · Antonio Vivaldi: Antonio Vivaldi - Magnificat · rejected · 14-bar fragment of a whole Magnificat, with stray piano staves
+- pdmx-single · Joseph Haydn: Franz Joseph Haydn - Arietta · held · approximated: event timing rounded or clipped to notation grid; approximated: overfull measure lengthened to # ticks to keep its; dropped: event with
+- pdmx-multi · Turlough O'Carolan: Denis O'Conor (1st Setting) · imported · `classical-ocarolan-denis-oconor-1` (single-source)
+- pdmx-multi · George Sand: Sand Riffle · rejected · George Sand is the novelist, not the composer of this tune
+- pdmx-multi · Turlough O'Carolan: Carolan - Mrs Trench · rejected · two-staff harmonisation of a harp tune by an uploader; no named source
+- pdmx-multi · Turlough O'Carolan: Planxty Mrs. O'Conor · rejected · single-staff melody of a harp tune; arranger and source edition unknown
+- pdmx-multi · Joe Hill: James Hill - The Cage · rejected · wrong composer (James Hill the fiddler, not Joe Hill); single staff
+- pdmx-single · George Sand: Bourrée Aurore Sand · rejected · George Sand is a writer, not the composer; a folk bourrée as a bare melody on piano
+- pdmx-single · Stephen Foster: Beautiful brown eyes · held · approximated: off-beat harmony rounded to nearest whole beat; approximated: overfull measure lengthened to # ticks to keep its
+- pdmx-single · Robert Schumann: Freue dich o meine Seele · rejected · 4-bar fragment; work not identified
+- pdmx-single · Felix Mendelssohn: SEASONS (Mendelssohn) - Felix Mendelssohn-Bartholdy · rejected · no definite work (title only 'Seasons'); piano arrangement
+- pdmx-single · Felix Mendelssohn: Es fiel ein Reif Op. 41 No. 3 - Felix Mendelssohn · rejected · voice parts on piano sounds
+- pdmx-single · Wolfgang Amadeus Mozart: Grazie a gl'inganni tuoi K. 532 - Wolfgang Amadeus Mozart · rejected · voice parts on piano sounds
+- pdmx-single · Georg Friedrich Händel: Nr. 3 Denn die Herrlichkeit Gottes des Herrn-Bass · held · check out-of-range
+- pdmx-single · Johannes Brahms: Zum Schluß Op. 65 No. 15 - Johannes Brahms · held · approximated: duration without a supported type quantized; approximated: unsupported note type breve converted from duratio; check hairpin-open; check
+- pdmx-single · Joseph Haydn: Tod und Schlaf Hob XXVIIb:21 - Joseph Haydn · held · approximated: conflicting key; first part's value used; approximated: conflicting timeSig; first part's value used
+- pdmx-single · Edvard Grieg: Dejligste blandt Kvinder · rejected · male-choir arrangement; Grieg original and catalogue entry not verifiable
+- pdmx-single · Felix Mendelssohn: I'm very glad the spring has come (Mendelssohn) - Felix Mendelssohn-Bartholdy · rejected · fragment of 10 bars; English-text song of unknown arrangement
+- pdmx-single · Felix Mendelssohn: Cast thy burden upon the Lord / Wirf dein Anliegen auf den Herrn - Felix Mendelssohn · held · check out-of-range
+- pdmx-single · Henry Purcell: Transported · rejected · single staff of a song with accompaniment; work cannot be identified
+- pdmx-single · John Wesley: Hark! The Herald Angels Sing [Gw] · rejected · composer is the hymn text writer; the tune is by another composer; ms3 holds the Mendelssohn hymn
+- pdmx-single · Giuseppe Verdi: Rabszolgakórus · held · approximated: off-beat harmony rounded to nearest whole beat
+- pdmx-single · Wolfgang Amadeus Mozart: Sicut in holocaustis - Wolfgang Amadeus Mozart · held · approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounded or clipped to notation grid; approximated: overfu
+- pdmx-single · Felix Mendelssohn: Hymn of Praise: 10 - Ye nations offer to the Lord - Felix Mendelssohn · held · approximated: conflicting key; first part's value used; check out-of-range
+- pdmx-single · Wolfgang Amadeus Mozart: Mozart's Upside-down Canon · rejected · single staff of an unidentified canon; no definite work
+- pdmx-single · Ludwig van Beethoven: Hofmann und kein Hofmann · rejected · two bare voice staves; the work cannot be identified
+- pdmx-single · Felix Mendelssohn: Entflieh' mit mir Op. 41 No. 2 - Felix Mendelssohn · rejected · voice parts on piano sounds
+- pdmx-single · Robert Schumann: Ich bin geliebt SCHUMANN · held · check out-of-range
+- pdmx-single · Joseph Haydn: Wider den Übermut Hob. XXVc:7 - Joseph Haydn · held · dropped: glissando
+- pdmx-single · Felix Mendelssohn: Oh Wert Thou in the Cauld Blast · rejected · song reduced to two piano staves (voice line on piano), not the original scoring
+- pdmx-single · Wolfgang Amadeus Mozart: Mozart - German Cotillion. EHo.091 · rejected · dubious Mozart attribution (a German cotillion of unknown origin), not a catalogued work
+- pdmx-single · Robert Burns: Robert Burns - Bonnie Lesley · held · approximated: overfull measure lengthened to # ticks to keep its
+- pdmx-single · Johann Sebastian Bach: Johann Sebastian Bach - Fuge · imported · `classical-bach-fugue-bwv952` (single-source)
+- pdmx-single · Pyotr Ilyich Tchaikovsky: Oche nash - Pyotr Ilyich Tchaikovsky · held · approximated: lyric text cut to # characters; approximated: overfull measure lengthened to # ticks to keep its
+- pdmx-single · Johann Sebastian Bach: Die Sonn hat sich - Johann Sebastian Bach · rejected · four voice parts on piano sound; the chorale is not identified by a catalogue number
+- pdmx-single · Johannes Brahms: Am Wildbach die Weiden Op. 44 No. 9 - Johannes Brahms · rejected · voices on piano sound
+- pdmx-single · Jean-Baptiste Lully: Minuet · rejected · unidentified minuet under Lully's name; no definite work
+- pdmx-single · Johannes Brahms: Mir lächelt kein Frühling (canon for 4 voices) - Johannes Brahms · rejected · voice parts on piano sounds
+- pdmx-single · Felix Mendelssohn: Im Advent MWV B 54 (Op. 79 No. 5) - Felix Mendelssohn · rejected · voice parts on piano sounds
+- pdmx-single · Stephen Foster: Stephen Foster - Buffalo Gals · rejected · not Foster's work (Buffalo Gals is by Hodges); single melody staff
+- pdmx-multi · George Job Elvey: Single chant in B major - George J. Elvey · held · check out-of-range
+- pdmx-single · Felix Mendelssohn: Mass for Double Choir - Felix Mendelssohn · held · check out-of-range
+- pdmx-single · Edvard Grieg: Inga Litamor · held · dropped: second lyric of a verse
+- pdmx-single · Georg Friedrich Händel: Spande ancor a mio dispetto - George Frideric Handel · held · approximated: conflicting key; first part's value used; dropped: al Fine text; requires a separate Fine mark
+- pdmx-single · Georg Friedrich Händel: Nr. 3 Denn die Herrlichkeit Gottes des Herrn-Sop. · held · check out-of-range
+- pdmx-single · Wolfgang Amadeus Mozart: Mozart - AIR · rejected · cannot identify a definite work; 14-bar single staff
+- pdmx-single · Johannes Brahms: Rosmarin Op. 62 No. 1 [Rosemary] - Johannes Brahms · rejected · a cappella part-song: voices on piano sounds plus a piano reduction
+- pdmx-single · Georg Friedrich Händel: Nr. 11 Uns ist zum Heil ein Kind geboren-Sop · held · check out-of-range
+- pdmx-single · Felix Mendelssohn: Kyrie - Felix Mendelssohn · rejected · eight voice parts on organ sounds
+- pdmx-single · Franz Schubert: An die Laute · rejected · song with accompaniment reduced to a single guitar staff on a piano sound; melody only
+- pdmx-single · Robert Burns: Felix Burns - Mrs Kenny's Barn Dance · rejected · Burns was a poet; a barn-dance tune by another composer
+- pdmx-single · Stephen Foster: Stephen Foster - OLD FOLKS · rejected · song reduced to a single staff (melody only)
+- pdmx-single · Jean-Jacques Rousseau: Hail hail the risen Son - William W. Rousseau · held · dropped: second lyric of a verse
+- pdmx-multi · Turlough O'Carolan: Planxty Maguire · rejected · bare melody only (single piano staff) of a harp tune with no named collection
+- pdmx-multi · George Sand: BourrÃe d'Aurore Sand · rejected · composer is the writer George Sand; a folk bourrée melody on one staff
+- pdmx-multi · Robert Burns: The Day returns my bosom burns · rejected · Robert Burns was a poet, not a composer; a melody-only staff of a song
+- pdmx-multi · Turlough O'Carolan: Planxty Miss Burke · rejected · bare melody of unknown source (no named collection)
+- pdmx-single · Franz Schubert: Majestätsche Sonnenrosse - Franz Schubert · rejected · voice parts on piano sounds
+- pdmx-single · Joseph Haydn: Franz Joseph Haydn - Die Nachtigall · rejected · three voice parts on piano sounds (a canon as piano sound)
+- pdmx-single · Johannes Brahms: Sieh' wie ist die Welle klar Op. 52 No. 14 - Johannes Brahms · imported · `classical-brahms-liebeslieder-op52-14` (single-source)
+- pdmx-single · Franz Schubert: NotennamenSchubertTrioop100Andante · rejected · Piano Trio No. 2, Andante con moto, already in the library
+- pdmx-single · Joseph Haydn: 05 Mein Gott mein Gott warum hast du mich verlassen · rejected · piano version of The Seven Last Words (orchestral or quartet original) by an unnamed arranger
+- pdmx-single · Joseph Haydn: Menuett · held · approximated: conflicting key; first part's value used; check out-of-range
+- pdmx-single · Georg Friedrich Händel: Viva la face - George Frideric Handel · rejected · four-part vocal piece whose title cannot be tied to a definite Handel work
+- pdmx-single · Johannes Brahms: All meine Herzgedanken Op. 62 No. 5 [Wher eer I go] - Johannes Brahms · rejected · voice parts on piano sounds
+- pdmx-single · Fanny Crosby: Ku Berbahagia - Fanny Crosby · held · approximated: lyric text cut to # characters; dropped: second lyric of a verse
+- pdmx-single · Henry Purcell: I was within a mile of Edenburgh town. JJo.014 · held · approximated: overfull measure lengthened to # ticks to keep its
+- pdmx-single · Johann Wolfgang von Goethe: Heidenr\oslein · rejected · composer field is the poet (Goethe); setting not identified; Heidenroeslein is already represented
+- pdmx-single · Ludwig van Beethoven: Beethoven - the TRENT WALTZ · rejected · not a Beethoven work: a dance tune under his name, single staff
+- pdmx-single · Georg Friedrich Händel: Handel's Water Piece. JNu.28 · rejected · two-bar fragment; country-dance tune of doubtful attribution
+- pdmx-single · Robert Burns: BURNS' IRISH -- HORNPIPE · rejected · Robert Burns was a poet, not the composer of this tune
+- pdmx-single · Ludwig van Beethoven: BUTLER (Beethoven) - Beethoven · rejected · hymn tune adapted from a Beethoven theme, harmonisation of unknown origin
+- pdmx-single · Georg Friedrich Händel: Nr. 3 Denn die Herrlichkeit Gottes des Herrn-Alto · held · check out-of-range
+- pdmx-single · Felix Mendelssohn: Auf ihrem Grab Op. 41 No. 4 - Felix Mendelssohn · held · approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounded or clipped to notation grid
+- pdmx-single · Johannes Brahms: Die Berge sind spitz Op. 44 No. 8 - Johannes Brahms · held · check hairpin-open
+- pdmx-single · Edvard Grieg: Den norske Sjømand (Under arbeid) · rejected · work in progress ("Under arbeid"), no catalogue number; the work cannot be identified
+- pdmx-single · Johann Sebastian Bach: Prelude from the first Cello Suite · held · approximated: off-beat harmony rounded to nearest whole beat
+- pdmx-single · Georg Friedrich Händel: Nr. 11 Uns ist zum Heil ein Kind geboren-Bass · held · check out-of-range
+- pdmx-single · Felix Mendelssohn: Justitiae Domini - Felix Mendelssohn · held · check hairpin-open; check out-of-range
+- pdmx-single · Felix Mendelssohn: Frühlingsahnung Op. 48 No. 1 - Felix Mendelssohn · rejected · voices on piano sound
+- pdmx-single · Felix Mendelssohn: Glory To God In The Highest - Mendelssohn (421) and Rev. R. F. Smith (629) · rejected · hymnal arrangement with a named editor (Rev. R. F. Smith) of unknown dates
+- pdmx-single · Gioachino Rossini: 2. But then the Prince you say · held · approximated: conflicting key; first part's value used
+- pdmx-single · Richard Wagner: Wagner Doch unsre Liebe · rejected · single piano staff of an opera duet excerpt
+- pdmx-single · Felix Mendelssohn: Shine forth shine forth O children of the Light - F. Mendelssohn · rejected · piano version of a choral piece: arrangement
+- pdmx-multi · Turlough O'Carolan: Miss Noble · rejected · bare harp-tune melody, no named collection verifiable; title not definitely identified
+- pdmx-single · Ludwig van Beethoven: Ludwig van Beethoven - The Lobelia Lawn · rejected · not a Beethoven work (nonsense title, single staff)
+- pdmx-multi · Turlough O'Carolan: Mrs. Maxwell (1st Setting) · rejected · bare melody without a named source collection; two settings, no definite edition
+- pdmx-single · Wolfgang Amadeus Mozart: Mozart - SLOW AIR · rejected · a tune under a famous name; no identifiable Mozart work
+- pdmx-single · Ludwig van Beethoven: Ludwig van Beethoven - Robinia · rejected · title 'Robinia' is not a known Beethoven work
+- pdmx-multi · Turlough O'Carolan: Carolan - Lord Louth · rejected · Carolan harp tune on piano staves; no named collection; one encoding adds a second staff
+- pdmx-single · Arthur Sullivan: Constance - Arthur Sullivan · rejected · hymn tune from a MIDI import (parts named Midi_20); harmonisation unverified
+- pdmx-single · Henry Purcell: Single chant in G major - Thomas Purcell · held · check out-of-range
+- pdmx-single · Turlough O'Carolan: Carolan - Mrs Waller · rejected · two piano staves of unknown origin (arrangement of a bare harp tune); no named collection
+- pdmx-single · Johann Sebastian Bach: Wie schön leuchtet der Morgenstern · held · approximated: duration without a supported type quantized; approximated: overfull measure lengthened to # ticks to keep its; approximated: unsupported
+- pdmx-single · Johannes Brahms: O schöne Nacht Op. 92 No. 1 - Johannes Brahms · held · approximated: overfull measure lengthened to # ticks to keep its; check hairpin-open; check slur-open
+- pdmx-single · Robert Schumann: Der traurige Jäger Op. 75 No. 3 - Robert Schumann · held · check hairpin-open
+- pdmx-single · Jean-Jacques Rousseau: Colin revient a sa Bergere - Jean-Jacques Rousseau · held · check unknown-chord
+- pdmx-single · Georg Friedrich Händel: REVELATION (Handel) - George Frideric Handel · held · dropped: second lyric of a verse
+- pdmx-single · Wolfgang Amadeus Mozart: D'Bäurin hat d'Katz verlor'n - Wolfgang Amadeus Mozart · held · check hairpin-open; dropped: detached-legato
+- pdmx-single · Georg Friedrich Händel: Masculinidad · rejected · title 'Masculinidad' does not identify a definite Handel work
+- pdmx-single · Carl Maria von Weber: Weber - INVITATION WALTZ · rejected · MS3 target weber-invitation: not imported, listed for the coordinator
+- pdmx-single · Heinrich Schütz: Es spricht der Unweisen Mund wohl SWV 110 - Heinrich Schütz · held · dropped: expression words beyond # at one note
+- pdmx-single · Johann Sebastian Bach: Johann Sebastian Bach - Ach Gott und Herr · held · approximated: overfull measure lengthened to # ticks to keep its
+- pdmx-single · Felix Mendelssohn: Almighty Father - Felix Mendelssohn-Bartholdy · held · dropped: second lyric of a verse
+- pdmx-single · Johannes Brahms: Ich aber bin elend Op. 110 No. 1 [But I am poor] - Johannes Brahms · rejected · voices on piano sound
+- pdmx-single · Felix Mendelssohn: Hymn of Praise: 7 - The Night is departing - Felix Mendelssohn · held · approximated: conflicting key; first part's value used; check out-of-range
+- pdmx-single · Georg Friedrich Händel: Handel - Handel's Water Piece. RH.165 · rejected · keyboard arrangement of Water Music on one staff; not the original instrumentation
+- pdmx-single · Turlough O'Carolan: Carolan - Dr Delany · rejected · Carolan tune in a piano arrangement; no named collection
+- pdmx-single · Richard Wagner: Coro Concierto · rejected · unidentified 542-bar piano reduction of a chorus; no definite work
+- pdmx-single · Felix Mendelssohn: Wake! Pussy willow and violet blue - Mendelssohn · held · approximated: unsupported meter rounded to supported time signat; dropped: second lyric of a verse
+- pdmx-single · Ludwig van Beethoven: Ewig dein WoO 161 - Ludwig van Beethoven · rejected · vocal canon with its three parts on flute sounds
+- pdmx-single · Wolfgang Amadeus Mozart: Mozart - The STORM WALTZ · rejected · title cannot be identified with a Mozart work
+- pdmx-single · Johann Sebastian Bach: Tudelsack · rejected · unidentified title ("Tudelsack") for three guitars: an arrangement, not a Bach work
+- pdmx-single · Ludwig van Beethoven: Softly fades the twilight ray - L. van Beethoven · rejected · hymn adaptation of a Beethoven tune, harmonisation of unknown origin
+- pdmx-single · Johann Sebastian Bach: Wer Weiss Wie Nahe Mir Mein Ende (51566) · rejected · chorale harmonisation reduced to two piano staves, no catalogue number; voices on piano
+- pdmx-single · Arthur Sullivan: They laid Him in the tomb - Arthur Sullivan · held · dropped: second lyric of a verse
+- pdmx-single · Georg Friedrich Händel: Handel - The Conquering Hero. WHG.001 · held · check grace-dangling
+- pdmx-single · Johannes Brahms: Spätherbst Op. 92 No. 2 - Johannes Brahms · held · check hairpin-open
+- pdmx-single · Johannes Brahms: Märznacht Op. 44 No. 12 - Johannes Brahms · rejected · voice parts of a part-song on piano sounds
+- pdmx-single · Johann Sebastian Bach: Wach auf mein Herz und singe - Johann Sebastian Bach · held · check out-of-range
+- pdmx-single · Felix Mendelssohn: Am Neujahrstage MWV B 44 (Op. 79 No. 2) - Felix Mendelssohn · held · check out-of-range
+- pdmx-single · Jean-Jacques Rousseau: ROUSSEAU (W. Rousseau) - William W. Rousseau · rejected · wrong composer: William W. Rousseau, not Jean-Jacques Rousseau
+- pdmx-single · Johann Sebastian Bach: Hai Umat Nyanyilah · held · check out-of-range
+- pdmx-multi · George Sand: Sand Worms · rejected · not a work of George Sand, who was a novelist
+- pdmx-multi · Turlough O'Carolan: Planxty Mary O'Neill · imported · `classical-ocarolan-planxty-mary-oneill` (single-source)
+- pdmx-multi · Turlough O'Carolan: Grace Nugent · rejected · bare melody only (single piano staff) of a harp tune with no named collection
+- pdmx-multi · Turlough O'Carolan: Planxty O'Rourke · rejected · bare melody on piano sound with no named source collection
+- pdmx-multi · Turlough O'Carolan: Planxty Scott · rejected · single-staff melody of a harp tune; arranger and source edition unknown
+- pdmx-single · Henry Purcell: Epsom Wells · held · approximated: off-beat harmony rounded to nearest whole beat; approximated: overfull measure lengthened to # ticks to keep its
+- pdmx-single · Joe Hill: James Hill - The Underhand hornpipe · rejected · wrong composer (James Hill the fiddler, not Joe Hill); single staff
+- pdmx-single · Frederick II of Prussia: King of Prussia's Hornpipe · rejected · dance tune as one piano staff; attribution to the king is doubtful and the setting is a melody only
+- pdmx-single · Georg Friedrich Händel: A Double Duet · rejected · title 'A Double Duet' cannot be identified; single piano staff
+- pdmx-single · William Boyce: Portsea - William Boyce · rejected · MIDI-derived organ hymn harmonisation of unknown origin
+- pdmx-single · Henry Purcell: Within a Furlong of Edenborrow Town. HA.164 · rejected · single staff of a song with bass
+- pdmx-single · Joe Hill: James Hill - THE CAGE HORNPIPE · rejected · composer misidentified (a tune by the fiddler James Hill, not Joe Hill); melody only
+- pdmx-single · Gioachino Rossini: Cantemus - Gioachino Rossini · rejected · ten voice and organ parts on piano sounds (choral work as piano sound)
+- pdmx-single · Wolfgang Amadeus Mozart: Trio from Menuette · rejected · fragment: a 9-bar trio without its minuet; work not identified
+- pdmx-single · Edvard Grieg: Free - Edward H. Grieg · rejected · hymn setting; not a Grieg work (credited to "Edward H. Grieg")
+- pdmx-single · Wolfgang Amadeus Mozart: Alleluia Round · rejected · 4-bar fragment of a round; not an identifiable Mozart work
+- pdmx-single · Johannes Brahms: Die Braut Op. 44 No. 11 - Johannes Brahms · rejected · women's voices on piano sounds (Soprano I/piano ...), not a voice original
+- pdmx-single · Robert Schumann: Zahnweh Op. 55 No. 2 · rejected · voice parts on piano sounds
+- pdmx-single · Johannes Brahms: Nun stehn die Rosen Op. 44 No. 7 - Johannes Brahms · held · check hairpin-open
+- pdmx-single · Giuseppe Verdi: Are you trusting in the Lord today? - G. Verdi · rejected · gospel hymn, not by Verdi (wrong composer)
+- pdmx-single · Felix Mendelssohn: Daughters of Zion - Felix Mendelssohn · held · check grace-dangling; check hairpin-open; check out-of-range
+- pdmx-single · Felix Mendelssohn: Hymn of Praise: 8 - Let all men praise the Lord - Felix Mendelssohn · held · approximated: conflicting key; first part's value used; check hairpin-open; check out-of-range
+- pdmx-single · Johann Sebastian Bach: Meine Seel' erhebt den Herren · rejected · voice parts on piano sound (four staves)
+- pdmx-single · Franz Schubert: Franz Schubert - Unendliche Freude · rejected · voice parts on piano sounds (T I, T II, B as piano)
+- pdmx-single · Johann Sebastian Bach: Johann Sebastian Bach - War Gott nicht mit uns diese Zeit · rejected · four-part chorale on four piano tracks (voices on piano sounds) with no reliable catalogue number
+- pdmx-single · Gioachino Rossini: Rossini - Sir Alexander Don · rejected · unidentified work with doubtful attribution, single staff
+- pdmx-single · Johann Sebastian Bach: from /home/sam/Dropbox/Code/Java/ABCParser/src/data/bach-invention-02.mid · rejected · already in the library
+- pdmx-single · Carl Maria von Weber: Weber - MARCH OF THE CONSCRIPT · rejected · march not identified with a definite work; single piano staff
+- pdmx-single · Johann Sebastian Bach: Stride Stately · rejected · not a work of Bach: a stride-style piano piece
+- pdmx-single · Johann Sebastian Bach: Zum Frieden - Johann Sebastian Bach · rejected · hymn tune of unknown origin set for piano and choir pad
+- pdmx-single · Johannes Brahms: Warum Op. 92 No. 4 - Johannes Brahms · rejected · voice parts on piano sounds
+- pdmx-single · Robert Burns: The Dancing Dustman · held · approximated: off-beat harmony rounded to nearest whole beat
+- pdmx-single · Georg Friedrich Händel: Mr. Handel's Rigaudon · rejected · single melody staff of a keyboard piece with an unidentified title
+- pdmx-single · Robert Burns: Robbie Burns - Green Grow The Rushes O! · rejected · composer is the poet Robert Burns; single staff tune
+- pdmx-single · Felix Mendelssohn: In der Passionszeit MWV B 50 (Op. 79 No. 4) - Felix Mendelssohn · held · check hairpin-open
+- pdmx-single · Johann Sebastian Bach: Mein Jesu Dem Die Seraphinen · held · dropped: second lyric of a verse
+- pdmx-single · Joseph Haydn: Kind Shepherd from Thy throne above - Joseph Haydn · rejected · hymn or song in a piano setting; harmonisation of unknown origin, no definite work
+- pdmx-single · Wolfgang Amadeus Mozart: Mozart - LIFE LET US CHERISH · rejected · tune is Nägeli's "Freut euch des Lebens", not by Mozart
+- pdmx-single · Georg Friedrich Händel: Händel (13556) - George Frideric Handel · rejected · title is an edition number; no definite work
+- pdmx-single · Felix Mendelssohn: WILSON (Mendelssohn) - Felix Mendelssohn-Bartholdy · held · dropped: second lyric of a verse
+- pdmx-single · Pyotr Ilyich Tchaikovsky: Tchaikovsky - Four Corners · rejected · 11-bar piece with no identifiable Tchaikovsky work
+- pdmx-single · Robert Burns: Up in the Morning Early Dix.23 · held · approximated: overfull measure lengthened to # ticks to keep its
+- pdmx-single · Joseph Haydn: Lord Cathcart's Favorite. G&D_1811.19 · rejected · country-dance tune from a collection, not by Haydn; melody only on one staff
+- pdmx-single · Arthur Sullivan: O Father Thou who hast created all - Arthur Sullivan · rejected · hymn setting imported from MIDI (Midi_20 organ tracks), harmonisation of unknown origin
+- pdmx-single · Heinrich Schütz: Mein Sohn warum hast du uns das getan SWV 401 - Heinrich Schütz · held · approximated: conflicting timeSig; first part's value used; approximated: duration without a supported type quantized; approximated: overfull measure
+- pdmx-single · Wolfgang Amadeus Mozart: barchukCadenza mozart 3 allegro 1 · held · check grace-dangling
+- pdmx-single · Wolfgang Amadeus Mozart: FOLSOM (Mozart) - Wolfgang Amadeus Mozart · rejected · hymn tune FOLSOM: an adaptation, harmonisation of unknown origin
+- pdmx-single · Johannes Brahms: Vergangen ist mir Glück und Heil Op. 62 No. 7 [Of evry joy I am bereft] - Johannes Brahms · held · approximated: overfull measure lengthened to # ticks to keep its
+- pdmx-single · Felix Mendelssohn: Ruhethal (Op. 59 No. 5) - Felix Mendelssohn · rejected · voices on piano sound (original is a cappella)
+- pdmx-multi · Turlough O'Carolan: Charles O'Conor · rejected · harp tune as a bare melody on piano sound; not the original instrumentation
+- pdmx-multi · Turlough O'Carolan: Planxty O'Carolan · rejected · Carolan tune on one piano staff; title not a definite tune
+- pdmx-single · Johannes Brahms: Beherzigung Op. 93a No. 6 - Johannes Brahms · rejected · a cappella part-song with the voices on a piano sound
+- pdmx-single · Johann Sebastian Bach: ticaem_a2_VictorHugoAyresdeFreitas_minueto_v · held · check hairpin-open
+- pdmx-single · Hector Berlioz: L'Impériale · held · dropped: second lyric of a verse
+- pdmx-single · Georg Friedrich Händel: Birksted - George Frideric Handel · rejected · 7-bar hymn tune fragment
+- pdmx-single · Ludwig van Beethoven: Ludwig van Beethoven - The Hen Run · rejected · misattributed fiddle tune; melody only
+- pdmx-single · Georg Friedrich Händel: Kristus ir cÄlies - George Frideric Handel · rejected · hymn arrangement ("Kristus ir cēlies") of unknown harmonisation, garbled title
+- pdmx-single · Wolfgang Amadeus Mozart: Mozart On The Rampage · rejected · not an identifiable work; single staff
+- pdmx-single · Robert Burns: Robbie Burns - A Man's A Man · held · approximated: off-beat harmony rounded to nearest whole beat
+- pdmx-single · Felix Mendelssohn: As the hart · rejected · piano reduction of a work for soloist, chorus and orchestra, not the original instrumentation
+- pdmx-single · Felix Mendelssohn: Die Primel Op. 48 No. 2 - Felix Mendelssohn · rejected · voice parts of a part-song on piano sounds
+- pdmx-single · Johann Sebastian Bach: Allt y Caethiwed bach · held · check param-range
+- pdmx-single · Robert Burns: Burns Set - Corn Riggs are Bonnie · rejected · 'composer' is the poet Robert Burns; folk melody only
+- pdmx-single · Joe Hill: James Hill - HawkThe. JMT.054 · rejected · not by Joe Hill, the labour songwriter; a modern fiddle tune
+- pdmx-single · Johannes Brahms: Magdalena Op. 22 No. 6 - Johannes Brahms · rejected · voice parts on piano sounds and only 8 bars (fragment)
+- pdmx-single · Felix Mendelssohn: Am Himmelfahrtstage MWV B 55 (Op. 79 No. 3) - Felix Mendelssohn · imported · `classical-mendelssohn-am-himmelfahrtstage-op79-3` (single-source)
+- pdmx-single · Giuseppe Verdi: Silent a garden resteth in shadow - Giuseppe Verdi · held · approximated: lyric text cut to # characters; dropped: second lyric of a verse
+- pdmx-single · Joseph Haydn: 06 Jesus rufet · rejected · title '06 Jesus rufet' does not identify a definite Haydn work
+- pdmx-single · Gioachino Rossini: aaddbfc43c7d5639f78dd6be4621290a3aca6d49 2 · held · approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounded or clipped to notation grid; approximated: overfu
+- pdmx-single · Georg Friedrich Händel: BEDE (Handel) - George Frideric Handel · rejected · a hymn-tune harmonisation under a wrong composer title ("BEDE"); no definite Handel work
+- pdmx-single · Johannes Brahms: Wahre wahre deinen Sohn Op. 65 No. 5 - Johannes Brahms · rejected · voices on piano sound and incomplete (alto only of a vocal quartet with piano duet)
+- pdmx-single · Felix Mendelssohn: Hymn of Praise: 4 - All ye that cried unto the Lord - Felix Mendelssohn · held · approximated: conflicting key; first part's value used; check hairpin-open; check out-of-range
+- pdmx-single · Frederick II of Prussia: King of Prussia's Minuet. BC.42 · rejected · dance tune as one piano staff; attribution to the king is doubtful and the setting is a melody only
+- pdmx-single · Turlough O'Carolan: Planxty Nancy Vernon · rejected · bare melody on a piano sound; no named collection
+- pdmx-single · Johann Sebastian Bach: Dovetail · rejected · hymn-style melody on one staff under a made-up title (Minuet tune)
+- pdmx-single · Frederick II of Prussia: KING OF PRUSSIA'S MARCH · held · approximated: conflicting key; first part's value used
+- pdmx-single · Johannes Brahms: Marias Kirchgang Op. 22 No. 2 - Johannes Brahms · rejected · voice parts on piano sounds
+- pdmx-single · Robert Burns: As On A Hill Top Gained At Last - James D. Burns 1823-1864 · held · dropped: second lyric of a verse
+- pdmx-single · Giuseppe Verdi: Sing of the cross the wondrous cross - G. Verdi · held · dropped: second lyric of a verse
+- pdmx-single · Giuseppe Verdi: Lo the Shepherd calls His flock - G. Verdi · rejected · hymn arrangement of unknown harmonisation; not a definite Verdi work
+- pdmx-single · Gioachino Rossini: Rossini - MARCH FROM LA DONNA DEL LAGO. · rejected · piano arrangement of an opera march (16 bars), not the original
+- pdmx-multi · Robert Burns: Tom Burns' Polka · rejected · Robert Burns is a poet, not the composer; "Tom Burns' Polka" is a dance tune
+- pdmx-single · Joseph Haydn: Melodies · rejected · unidentified 'Melodies' under Haydn's name, single staff
+- pdmx-single · Johann Sebastian Bach: Johann Sebastian Bach - Vergi\ss mein nicht · rejected · sacred song for voice and continuo given as two piano staves (melody and bass), without a voice or a realisation
+- pdmx-single · Joseph Haydn: Zions King Shall Reign Victorious - Austria by Franz J. Haydn · held · dropped: second lyric of a verse
+- pdmx-single · Giuseppe Verdi: Sing we the Saviour's pow'r - G. Verdi · rejected · hymn adaptation, not a definite Verdi work
+- pdmx-multi · George Sand: Sand's Hornpipe · rejected · George Sand is the novelist, not the composer; folk hornpipe
+- pdmx-single · Robert Louis Stevenson: Depth of mercy can there be? (Stevenson) - John A. Stevenson · held · dropped: second lyric of a verse
+- pdmx-single · Gioachino Rossini: Forth we go on a bright Sabbath morn - Rossini · rejected · English hymn text on a Rossini tune: arrangement
+- pdmx-single · Frederick II of Prussia: Queen of Prussia's Waltz. CJF.111 · rejected · attribution doubtful (a waltz under an 18th-century king); melody only
+- pdmx-single · Arthur Sullivan: Lacrymae - Arthur Sullivan · rejected · hymn tune from MIDI import ("Midi_20"), unidentified work
+- pdmx-single · Georg Friedrich Händel: Handel - The Welsh March · rejected · cannot identify a definite Handel work; 16-bar single staff arrangement
+- pdmx-single · Joseph Haydn: Haydn - ARIA · rejected · no catalogue number; single staff, cannot be identified as a definite Haydn work
+- pdmx-single · Arthur Sullivan: Brightly gleams our banner (Sullivan) - Arthur S. Sullivan · imported · `classical-sullivan-brightly-gleams-our-banner` (single-source)
+- pdmx-single · Franz Schubert: Zum Rundetanz Op. 17 No. 3 - Franz Schubert · rejected · male quartet with voices on piano sounds (Tenor I/piano ...)
+- pdmx-single · Robert Louis Stevenson: There is a way a narrow way - Wm. Stevenson · rejected · Stevenson was a writer; the tune is by another composer
+- pdmx-single · Edvard Grieg: Good Day You Green And Glittering Tree - Edvard Grieg · rejected · hymn or song on a single organ staff (melody only); work not identified
+- pdmx-single · Johann Sebastian Bach: Meinhold - Johann Sebastian Bach · held · dropped: second lyric of a verse
+- pdmx-single · Gioachino Rossini: Gioacchino Rossini - L\a Tua Danza S\i Leggier\a · rejected · melody only on one piano staff of a song with accompaniment; title unclear
+- pdmx-single · Felix Mendelssohn: TRUST (Mendelssohn-Bartholdy) - Felix Mendelssohn-Bartholdy · rejected · hymn tune TRUST: an adaptation, harmonisation of unknown origin
+- pdmx-single · Richard Wagner: All praise to him who came to save - Georg Gottfried Wagner · held · check out-of-range
+- pdmx-multi · Robert Burns: Rabbie Burns · rejected · Robert Burns is a poet, not the composer of this tune
+- pdmx-single · Johann Sebastian Bach: Christ lag in Todesbanden · rejected · arrangement for strings, not the original scoring
+- pdmx-single · Joe Hill: James Hill - Spotted BitchThe. JMT.026 · rejected · wrong composer: James Hill, a fiddler, not Joe Hill; vulgar title and a fiddle tune on piano
+- pdmx-single · Arthur Sullivan: Mount Zion - Arthur Sullivan · rejected · hymn tune with no named text; harmonisation not confirmed
+- pdmx-single · William Boyce: Chapel Royal - William Boyce · rejected · MIDI-derived organ hymn harmonisation of unknown origin
+- pdmx-single · Gioachino Rossini: Rossini - ARIA · rejected · single staff; the aria cannot be identified
+- pdmx-single · Ludwig van Beethoven: Step by step and day by day - Beethoven · rejected · title cannot be identified with a definite work
+- pdmx-single · Robert Burns: The Household Brigade · rejected · not classical: composer wrong (Burns is a poet), single melody staff
+- pdmx-single · Pyotr Ilyich Tchaikovsky: Danse Arabe - Tchaikovsky · rejected · MS3 target tchaikovsky-arabian-dance: not imported, listed for the coordinator
+- pdmx-single · Johannes Brahms: Marias Lob Op. 22 No. 7 - Johannes Brahms · rejected · a cappella part-song: voices on piano sounds plus a piano reduction
+- pdmx-single · Joseph Haydn: ComeGentleSpring split 3 3 19 · rejected · voice parts on trumpet and trombone sounds: an arrangement of a Seasons chorus
+- pdmx-single · Robert Burns: The GRAVE OF BURNS · rejected · 'composer' is the poet Robert Burns; folk melody only
+- pdmx-single · Turlough O'Carolan: Winnifred · rejected · Carolan tune as one melody staff; no named collection
+- pdmx-single · Georg Friedrich Händel: Nr. 11 Uns ist zum Heil ein Kind geboren-Alto · held · check out-of-range
+- pdmx-single · Robert Burns: words Robert Burns - Auld Lang Syne · rejected · composer field is the poet; folk tune as a melody only
+- pdmx-single · Franz Schubert: Franz Schubert - \'Ecossaise · rejected · cannot be identified: Schubert wrote dozens of Ecossaises; "Op. 18 no. 4" sits in a 38-dance set; 15 seconds
+- pdmx-single · John Donne: Donne leggiadre - Cornelio Antonelli · held · check out-of-range
+- pdmx-single · Georg Friedrich Händel: Apollo and Daphne. WCD3/1.169 · rejected · country-dance melody on one staff; Walsh collection arrangement of doubtful attribution
+- pdmx-single · Georg Friedrich Händel: Quick March by Mr. Handel · rejected · single-staff march under an anonymous "Mr. Handel" title; no definite work
+- pdmx-single · John Donne: Le donne belle - Cornelio Antonelli · held · check out-of-range
+- pdmx-single · John Donne: Donne i begli occhi - Bernardino Mosto · held · approximated: duration without a supported type quantized; approximated: unsupported note type breve converted from duratio
+- pdmx-single · Wolfgang Amadeus Mozart: Spring Allegro · rejected · unidentified piece under Mozart's name, single staff
+- pdmx-single · Wolfgang Amadeus Mozart: Mozart - Marcia Clemenza di Titto EHo.058 · rejected · opera march reduced to one piano staff; arrangement, not the original instrumentation
+- pdmx-single · Johann Sebastian Bach: Christus der uns selig macht (Urfassung) BWV 620a - Johann Sebastian Bach · held · check out-of-range
+- pdmx-single · Johann Sebastian Bach: Johann Sebastian Bach - Ach lieben Christen seid getrost · rejected · four-part chorale on four piano tracks; voices on piano sound
+- pdmx-single · Johann Sebastian Bach: Neidod Twm Bach · rejected · not a work of Bach: a Welsh folk tune on one piano staff
+- pdmx-single · Robert Burns: Words by Burns - Song of DeathThe. Dix.26 · held · approximated: overfull measure lengthened to # ticks to keep its
+- pdmx-single · Joe Hill: James Hill - When the Tide Comes In · rejected · wrong composer (labour songwriter, tune by James Hill); bare melody
+- pdmx-single · Joseph Haydn: HAYDN'S CELEBRATED MOVEMENT · rejected · single-staff arrangement of a quartet movement
+- pdmx-single · Joe Hill: STONY STEPS HORNPIPE · rejected · not classical: composer wrong ("Joe Hill"), single melody staff of a hornpipe
+- pdmx-single · George Sand: The Sand In The Whistle · rejected · composer is the writer George Sand; not a classical work
+- pdmx-single · Georg Friedrich Händel: Nr. 3 Denn die Herrlichkeit Gottes des Herrn-Tenor · held · check out-of-range
+- pdmx-single · John Donne: Traditional music - Mon père m'a donné un mari · rejected · composer is a poet (John Donne); traditional melody only
+- pdmx-single · Gioachino Rossini: Rossini - MARCH FROM PIETRO L'EREMITA. · rejected · a single-staff march melody under Rossini's name; cannot be identified as a Rossini work
+- pdmx-single · Johannes Brahms: Marias Wallfahrt Op. 22 No. 3 - Johannes Brahms · held · check hairpin-open
+- pdmx-single · George Sand: Bourrée dite Aurore Sand · rejected · 'composer' is the novelist George Sand; a folk dance named after her granddaughter
+- pdmx-single · Georg Friedrich Händel: Nr. 11 Uns ist zum Heil ein Kind geboren-Ten · held · check out-of-range
+- pdmx-single · Ludwig van Beethoven: Bundesleid by Beethoven - St. Andrews Assembly · rejected · single melody staff of a dance-group arrangement, not Beethoven's setting
+- pdmx-single · Johann Sebastian Bach: Sample tune - abcm2ps (voices.abc) - Praeludium II (WT II) · rejected · two-bar sample file of a converter, not a piece
+- pdmx-single · Robert Schumann: Schumann - Sample tune - abcm2ps (voices.abc) - Allegro grazioso · rejected · test file for an abc converter, 4 bars
+- pdmx-single · Ludwig van Beethoven: BEETHOVEN'S CELEBRATED MILITARY WALTZ · held · check hairpin-open
+- pdmx-single · George Sand: The rock and the sand - Henry R. Trickett · rejected · composer resolved to George Sand; the piece is a hymn by Henry R. Trickett
+- pdmx-single · Joseph Haydn: 04 Mutter Jesu die du trostlos · rejected · single piano staff (128 bars) of a choral or oratorio piece; title cannot identify the work
+- pdmx-single · Robert Burns: Traditional music - Mary Morison · held · approximated: conflicting harmony; first part used; approximated: off-beat harmony rounded to nearest whole beat; approximated: overfull measure lengt
+- pdmx-single · Wolfgang Amadeus Mozart: MOZART'S CELEBRATED MILITARY WALTZ · held · check hairpin-open
+- pdmx-single · Robert Burns: Traditional music - I Love my Jean · rejected · Robert Burns is a poet, not a composer
+- pdmx-single · John Donne: Donne che di bellezz' e honestade · rejected · not by John Donne: "donne" is the Italian word for ladies in a Renaissance madrigal; voices on piano sound
+- pdmx-single · Ludwig van Beethoven: Ludwig van Beethoven - Chanson Russ\'e · rejected · title cannot be identified with a definite work
+- pdmx-single · Wolfgang Amadeus Mozart: Waltz by Mozart. Roose.0848 · held · approximated: overfull measure lengthened to # ticks to keep its
+- pdmx-single · Frederick II of Prussia: King of Prussia's Maggot. JJo2.122 · rejected · English country-dance tune attributed to the king; melody only
+- pdmx-single · John Donne: Lord Donne's · rejected · not classical: composer wrong ("John Donne"), single melody staff
+- pdmx-single · Robert Burns: Felix Burns - Maggie And Jock · rejected · composer is the poet Robert Burns; single staff tune
+- pdmx-single · Jean-Jacques Rousseau: ROUSSEAU'S DREAM · rejected · single staff of a tune of uncertain origin credited to a philosopher
+- pdmx-single · Joseph Haydn: Joseph Haydn - Deutcher Tanz · held · check hairpin-open
+- pdmx-single · Robert Burns: a Strathspey - Duncan Davidson. 2voices. Dix.12 · rejected · composer is the poet Robert Burns; a collected strathspey dance tune
+- pdmx-single · Ludwig van Beethoven: tetete · rejected · title 'tetete' identifies no work
+- pdmx-single · Joseph Haydn: Hun Haydn · rejected · no identifiable Haydn work
+- pdmx-single · John Donne: Seigneur Donne Nous Ton Esprit--DP-S-PUNIV · rejected · composer field is the poet; five-bar fragment
+- pdmx-single · Robert Louis Stevenson: Stevenson - GB/7e/10 Coming Down to Manchester · rejected · composer is the writer Robert Louis Stevenson; the tune is not his
+- pdmx-single · Robert Burns: Burns and his Highland Mary · rejected · composer resolved to the poet Robert Burns; melody only on one staff
+- pdmx-single · Robert Louis Stevenson: Precious tidings we hear - Wm. Stevenson · rejected · composer is the author Robert Louis Stevenson; a hymn with unknown harmonisation
+- pdmx-single · Wolfgang Amadeus Mozart: Mozart - Non pa Andri EHo.060 · rejected · melody-only reduction of an opera aria
+- pdmx-single · Joseph Haydn: Haydn - Gender Bender · rejected · not a Haydn work; the title cannot be identified
+- pdmx-single · Joseph Haydn: Haydn - To Fly like Birds from Grove to Grove · rejected · song melody on one piano staff
+- pdmx-single · Johann Sebastian Bach: marwnad yr heliwr bach · held · check param-range
+- pdmx-single · George Sand: Bourr\'ee d'Aurore Sand · rejected · George Sand is the novelist, not the composer; folk piece
+- pdmx-single · Robert Louis Stevenson: Glad tidings!glad tidings! the message for thee - Wm. Stevenson · rejected · wrong composer (Wm. Stevenson, not the writer); piano-only hymn
+- pdmx-single · Johann Sebastian Bach: Efddygan y crwthwr du bach · rejected · Welsh tune misattributed to Bach; melody only
+- pdmx-single · Robert Burns: Traditional music - Burns' Hornpipe · rejected · not classical: composer wrong (Burns), traditional hornpipe, single melody staff
+- pdmx-single · George Sand: NEGRO SAND DANCE · rejected · composer is the writer George Sand; offensive title; not a classical work
+- pdmx-single · Wolfgang Amadeus Mozart: Pretty Birdlings · rejected · single staff, cannot be identified as a definite Mozart work
+- pdmx-single · Johann Sebastian Bach: Round · rejected · an untitled "Round" under Bach's name; cannot be identified; single staff
+- pdmx-single · Johann Sebastian Bach: goelcerth bach y · held · approximated: overfull measure lengthened to # ticks to keep its
+- pdmx-single · Robert Burns: Traditional music - Miss Burns's Reel · held · approximated: conflicting harmony; first part used; approximated: off-beat harmony rounded to nearest whole beat
+- pdmx-single · Johann Sebastian Bach: naid drosd y llanerch bach · held · check param-range
+- pdmx-single · Johann Sebastian Bach: triban margam a llangynwyd bach · rejected · Welsh folk tune credited to Bach in error
+- pdmx-single · Franz Schubert: Franz Schubert - L\andler · rejected · which of Schubert's many Laendler this is cannot be identified (no catalogue number)
+- pdmx-single · Georg Friedrich Händel: by Nathaniel Gow - Handel's Water Piece. RH.165 · rejected · arrangement by Nathaniel Gow, not Handel's original
+- pdmx-single · Robert Louis Stevenson: Blessed Sabbath source of pleasure - Wm. Stevenson · rejected · composer resolved to R. L. Stevenson; the piece is a hymn by Wm. Stevenson
+- pdmx-single · Niccolò Paganini: Paganini Hornpipe · rejected · single-staff hornpipe falsely credited to Paganini; not his work
+- pdmx-single · George Sand: Negro Sand Jig I · rejected · George Sand is a writer, not a composer
+- pdmx-single · Johann Sebastian Bach: Bach's Frolics · rejected · not a definite Bach work; the title cannot be identified
+- pdmx-single · Robert Burns: BURNS'S HORNPIPE · rejected · Burns is the poet, not a composer; melody on a piano sound
+- pdmx-single · Joseph Haydn: Haydn - Lord Cathcarts Favourite · rejected · folk dance tune on one piano staff under Haydn's name; melody only
+- pdmx-single · Frederick II of Prussia: Queen of Prussia's Waltz. WHL.[015] · rejected · folk dance tune misattributed to Frederick II; single staff
+- pdmx-single · Joseph Haydn: Duncan McIntyre - Doctor Haydn · rejected · fiddle tune named for Haydn, not his work; melody only
+- pdmx-single · Johann Sebastian Bach: Traditional music - Neidod Twm Bach - Little Tom's Leap · rejected · not Bach: a Welsh traditional tune, single melody staff
+- pdmx-single · Robert Burns: Staten Island or Burns Hornpipe · rejected · composer is the poet Robert Burns; single staff tune
+- pdmx-single · Gioachino Rossini: Gioacchino Rossini - Green Hills. WHL.[186] · rejected · unidentified work from a collection (WHL), single staff
+- pdmx-single · George Sand: untitled in MS - Sand's Reelaka TS.220 · rejected · George Sand was a novelist, not the composer; a reel tune
+- pdmx-single · Robert Burns: Burns's Dream · rejected · 'composer' is the poet Robert Burns; folk melody only
+- pdmx-single · George Sand: SAND JIG · rejected · not a work of George Sand, who was a novelist; a modern jig
+- pdmx-single · Antonio Vivaldi: The Designing Woman · held · approximated: duration # ticks disagrees with written value #; w; approximated: overfull measure lengthened to # ticks to keep its; approximated: unsu
+- pdmx-single · Ludwig van Beethoven: Round · rejected · a "Round" under Beethoven's name that cannot be identified; single staff
+- pdmx-single · Georg Friedrich Händel: Handel's Water Piece. Roose.0490 · rejected · keyboard arrangement from an 18th-century collection (Roose catalogue), not Handel's original scoring
+- pdmx-single · Ludwig van Beethoven: WALTZ BY BEETHOVEN · held · check hairpin-open
+- pdmx-single · Wolfgang Amadeus Mozart: Mozart's Waltz. TWC.239 · rejected · no identifiable Mozart work; single-staff waltz from a tune collection
+- pdmx-single · John Donne: Donne che di bellezza - Gasparo Pratoneri · held · approximated: duration without a supported type quantized; approximated: unsupported note type breve converted from duratio
+- pdmx-single · Johann Sebastian Bach: Etude No.3 · rejected · title cannot be identified; Bach wrote no 'Etude No. 3'
+- pdmx-single · Johann Sebastian Bach: tom edwards bach · rejected · unidentified: no work or composer given beyond a user name
+- pdmx-single · Georg Friedrich Händel: Playing (in) the Field · rejected · country-dance melody on one staff of doubtful attribution
+- pdmx-single · Wolfgang Amadeus Mozart: Mozart's Favourite Waltz. CJF.220 · rejected · dubious Mozart attribution (a popular waltz of unknown origin), not a catalogued work
+- pdmx-single · George Sand: Keep Your Feet Out of the Sand · held · approximated: overfull measure lengthened to # ticks to keep its
+- pdmx-single · Georg Friedrich Händel: Handel - Great King Street · held · check grace-dangling
+- pdmx-single · Robert Louis Stevenson: Miss Stevenson's Whom · rejected · composer is the writer Robert Louis Stevenson; the tune is not his
+- pdmx-single · Wolfgang Amadeus Mozart: Mozart's Waltz. JBut.963 · rejected · waltz melody on one staff (JBut.963) of doubtful attribution
+- pdmx-single · Wolfgang Amadeus Mozart: Mozart's Grand Waltz. JNu.17 · rejected · dubious Mozart attribution (a nine-bar waltz of unknown origin), not a catalogued work
+- pdmx-single · Robert Louis Stevenson: Robert Louis Stevenson - Time to Rise · rejected · Robert Louis Stevenson is a poet, not a composer
+- pdmx-single · Robert Louis Stevenson: Sweet Flowers Are Blooming In God's Sight - M. B. Stevenson · held · dropped: second lyric of a verse
+- pdmx-single · Joseph Haydn: Haydn - FORGIVE ME. · rejected · not a definite Haydn work; the title cannot be identified
+- pdmx-single · Robert Burns: Burns' Smoking Club · rejected · Burns is the poet, not a composer; melody on a piano sound
+- pdmx-single · Robert Burns: Miss Burns · rejected · Robert Burns is the poet, not a composer; folk piece
+- pdmx-single · Frederick II of Prussia: King of Prussia's Reel (sic) · rejected · folk dance tune misattributed to Frederick II; single staff
+- pdmx-single · Robert Burns: The Craig of Burns [sic] · rejected · "composer" is a poet; melody only
+- pdmx-single · Robert Louis Stevenson: Trusting in Jesus how blest to abide - Wm. Stevenson · held · approximated: unsupported meter rounded to supported time signat
+- pdmx-single · George Sand: The Sand Pit · rejected · junk title ("The Sand Pit"), composer is a novelist; single melody staff
+- pdmx-single · Georg Friedrich Händel: Handel's March Country Dance · rejected · cannot identify a definite Handel work; single staff arrangement
+- pdmx-single · Johann Sebastian Bach: TEST: Bass · held · check out-of-range
+- pdmx-single · Robert Louis Stevenson: There's a land above - Wm. Stevenson · rejected · hymn credited to a writer (R. L. Stevenson) in a piano setting; not a definite work
+- pdmx-single · Frederick II of Prussia: The Queen of Prussia's delight. JJo.116 · rejected · country-dance tune named for the queen of Prussia, not a work by Frederick II; single staff
+- pdmx-single · Joe Hill: PRINCE ALBERT'S HORNPIPE · rejected · 'composer' is the labour activist Joe Hill; a dance tune named after Prince Albert
+- pdmx-single · Robert Burns: Words by Burns - The Song of Death. Dix.26 · held · approximated: overfull measure lengthened to # ticks to keep its
+- pdmx-single · Johann Sebastian Bach: Car Huw Bach · rejected · a Welsh tune on a single staff, not a Bach work
+- pdmx-single · Robert Burns: BURNS' FAREWEL TO AYRSHIRE · rejected · composer is a poet (Robert Burns); single-staff melody
+- pdmx-single · Johann Sebastian Bach: Pethau Da Bach Ar Dan · rejected · not by Bach: a Welsh song title ("bach" is Welsh for dear); single staff
+- pdmx-single · Ludwig van Beethoven: BEETHOVEN'S FAVORITE WALTZ · rejected · title attributes a folk waltz to Beethoven; no definite Beethoven work
+- pdmx-single · Georg Friedrich Händel: Birthday Jubilee · held · approximated: overfull measure lengthened to # ticks to keep its
+- pdmx-single · Johann Sebastian Bach: ymdaith bach · rejected · Welsh folk tune credited to Bach in error
+- pdmx-single · Wolfgang Amadeus Mozart: Mozart's Rome Waltz. JaW.338 · rejected · dance-collection tune, not by Mozart; melody only on one staff
+- pdmx-single · Robert Louis Stevenson: Stevenson - GB/7e/9 John Reilly · rejected · composer is the writer Robert Louis Stevenson; the tune is not his
+- pdmx-single · Georg Friedrich Händel: HANDEL'S CLARIONET · rejected · three piano tracks for a small-ensemble piece; arrangement, title not a definite Handel work
+- pdmx-single · Frederick II of Prussia: Queen of Prussia's delightThe. JJo.116 · rejected · dubious attribution to Frederick II (a single-staff dance tune from a popular collection)
+
+## bulk9
+
+Source · piece · status · id or reason.
+
+- mutopia · Ludwig van Beethoven: Marsch - WoO 29 (Mutopia 991) · held · approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounded or clipped to notation grid; approximated: missin
+- mutopia · Johann Sebastian Bach: Ermuntre dich, mein schwacher Geist (Mutopia 2106) · held · approximated: overfull measure lengthened to # ticks to keep its; approximated: two backward repeats on one bar; one is lost; approximated: two forwar
+- mutopia · Johann Sebastian Bach: Menuet (Mutopia 77) · held · approximated: backup before measure start clamped
+- mutopia · Johann Sebastian Bach: Fantasia et Fuga in g (Mutopia 984) · held · not converted: convert: no notes
+- mutopia · Johannes Brahms: Sapphische Ode (Mutopia 580) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: overfull measure le
+- mutopia · Charlotte Alington Barnard: I Cannot Sing the Old Songs (Mutopia 431) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounde
+- mutopia · Jean-Philippe Rameau: Les Tendres Plaintes (Mutopia 414) · held · not converted: convert: IndexError: pop from empty list
+- mutopia · Ludwig van Beethoven: Sonata No. 27 (1st Movement: Mit Lebhaftigkeit) (Mutopia 906) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounde
+- mutopia · Friedrich Silcher: The Loreley (Mutopia 438) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounde
+- mutopia · George Frederick Root: There's Music in the Air (Mutopia 427) · held · approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounded or clipped to notation grid; approximated: microt
+- mutopia · George Frederick Root: There's Music in the Air (Mutopia 428) · held · approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounded or clipped to notation grid; approximated: microt
+- mutopia · Felice Giardini: Italian Hymn (hymntune) (Mutopia 1253) · held · approximated: event timing rounded or clipped to notation grid; approximated: overlapping events in one voice moved after the pr; dropped: event with
+- mutopia · Johann Anton André: Sonatine (Mutopia 207) · held · not converted: convert: no notes
+- mutopia · Nicola Vaccai: Lesson I, The Diatonic Scale (Mutopia 2245) · held · approximated: missing measure filled with rests; dropped: chord member with incompatible duration or missing; python-ly conversion differs from LilyPo
+- mutopia · Friedrich Burgmüller: EL PERDÓN DE PLOËRMEL (Mutopia 972) · held · not converted: convert: no notes
+- mutopia · Johann Sebastian Bach: Polonaise in D minor (Mutopia 1615) · held · approximated: backup before measure start clamped; approximated: overfull measure lengthened to # ticks to keep its; approximated: two backward repeat
+- mutopia · George Frederick Root: The Vacant Chair (Mutopia 426) · held · not converted: convert: AttributeError: 'CreateMusicXML' object has no attribute 'direction'. Did you mean: 'duration'?
+- mutopia · William Croft: St. Anne (hymntune) (Mutopia 1290) · held · python-ly conversion differs from LilyPond's MIDI (50% of notes agree)
+- mutopia · Antonín Dvořák: Symphony Nr. 7 (Mutopia 1901) · held · not converted: convert: no notes
+- mutopia · Robert Franz: Gute Nacht! (Mutopia 585) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: missing measure fil
+- mutopia · Carl Philipp Emanuel Bach: Rondo in E-flat Major (Mutopia 177) · held · not converted: convert: no notes
+- mutopia · Edvard Grieg: Lualåt (The Mountaineer's Song) (Mutopia 1628) · held · not converted: convert: no notes
+- mutopia · Ludwig van Beethoven: Sonata No. 25 (1st Movement: Presto alla tedesca) (Mutopia 955) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: overfull measure le
+- mutopia · Ludwig van Beethoven: Sonata No. 25 (2nd Movement: Andante) (Mutopia 956) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounde
+- mutopia · Ludwig van Beethoven: Sonata No. 25 (3rd Movement: Vivace) (Mutopia 957) · held · approximated: backup before measure start clamped; approximated: event timing rounded or clipped to notation grid; approximated: overfull measure leng
+- mutopia · Wolfgang Amadeus Mozart: Abendruhe (Mutopia 1685) · held · approximated: backup before measure start clamped; approximated: overfull measure lengthened to # ticks to keep its; python-ly conversion differs from
+- mutopia · Wolfgang Amadeus Mozart: Menuett N°2 fûr das Pianoforte Kôch Verz N°2 (Mutopia 1770) · held · approximated: backup before measure start clamped; approximated: two backward repeats on one bar; one is lost; approximated: two forward repeats on on
+- mutopia · Georg Friedrich Händel: Entrée (Mutopia 150) · held · approximated: duration # ticks disagrees with written value #; w; approximated: overfull measure lengthened to # ticks to keep its; dropped: chord mem
+- mutopia · William Howard Doane: Near the Cross (Mutopia 495) · held · not converted: convert: no notes
+- mutopia · Wolfgang Amadeus Mozart: Fugue fragment Anh. 41 (375g) (Mutopia 447) · held · not converted: convert: no notes
+- mutopia · John Goss: Lauda Anima (hymntune) (Mutopia 1254) · held · python-ly conversion differs from LilyPond's MIDI (50% of notes agree)
+- mutopia · Johann Sebastian Bach: 28. Nun komm, der Heiden Heiland. (Mutopia 982) · held · python-ly conversion differs from LilyPond's MIDI (53% of notes agree)
+- mutopia · Johann Crüger: Jesus, meine Zuversicht (hymntune) (Mutopia 1219) · held · python-ly conversion differs from LilyPond's MIDI (49% of notes agree)
+- mutopia · Ludwig van Beethoven: Sonata No. 19 (1st Movement: Andante) (Mutopia 912) · held · approximated: backup before measure start clamped; approximated: overfull measure lengthened to # ticks to keep its; approximated: two backward repeat
+- mutopia · Ludwig van Beethoven: Sonata No. 19 (2nd Movement: Rondo-Allegro) (Mutopia 913) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: overfull measure le
+- mutopia · Friedrich Silcher: Anke van Tharaw (Mutopia 262) · held · not converted: convert: no notes
+- mutopia · Ludwig van Beethoven: Violin Sonata No. 7 in C Minor, 1st Movement: Allegro con brio (Mutopia 945) · held · approximated: backup before measure start clamped; approximated: event timing rounded or clipped to notation grid; approximated: overfull measure leng
+- mutopia · Ludwig van Beethoven: Violin Sonata No. 7 in C Minor, 4th Movement: Finale: Allegro (Mutopia 946) · held · approximated: backup before measure start clamped; approximated: event timing rounded or clipped to notation grid; approximated: missing measure fille
+- mutopia · Antonín Dvořák: String Quartet No.12 (Mutopia 2211) · held · not converted: 24 MIDI files (several scores in one source)
+- mutopia · James Ramsey Murray: Mueller (hymntune) (Mutopia 1264) · held · python-ly conversion differs from LilyPond's MIDI (50% of notes agree)
+- mutopia · Henry Wellington Greatorex: Gloria Patri (Greatorex) (hymntune) (Mutopia 1246) · held · python-ly conversion differs from LilyPond's MIDI (50% of notes agree)
+- mutopia · Wolfgang Amadeus Mozart: Trio in E-flat Major KV. 498 (Mutopia 250) · held · not converted: 15 MIDI files (several scores in one source)
+- mutopia · Johannes Brahms: Brahms Horn Trio (Mutopia 833) · held · not converted: convert: IndexError: list index out of range
+- mutopia · Wolfgang Amadeus Mozart: Horn Concerto No. 3 (Mutopia 25) · held · not converted: convert: ValueError: invalid literal for int() with base 10: <scheme.Word 'stroke-style' at 625>
+- mutopia · Johann Sebastian Bach: English Suite II: Bourree I (Mutopia 82) · held · approximated: event timing rounded or clipped to notation grid; approximated: overfull measure lengthened to # ticks to keep its; approximated: overla
+- mutopia · Johann Sebastian Bach: English Suite II: Bourree I (Mutopia 83) · held · approximated: event timing rounded or clipped to notation grid; approximated: overlapping events in one voice moved after the pr; dropped: event with
+- mutopia · Johann Sebastian Bach: English Suite II: Bourree I (Mutopia 84) · held · approximated: backup before measure start clamped; approximated: microtonal or out-of-range pitch rounded to MIDI #; approximated: overfull measure le
+- mutopia · Philip Bliss: Ville de Havre (hymntune) (Mutopia 1301) · held · approximated: overfull measure lengthened to # ticks to keep its; python-ly conversion differs from LilyPond's MIDI (0% of notes agree)
+- mutopia · John Stainer: Love Divine (Mutopia 193) · held · not converted: convert: no notes
+- mutopia · Johann Sebastian Bach: Menuet (Mutopia 76) · held · approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounded or clipped to notation grid; approximated: overla
+- mutopia · Ludwig van Beethoven: Piano Trio Opus 11 (1st Movement) (Mutopia 1197) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounde
+- mutopia · Ludwig van Beethoven: Piano Trio Opus 11 (3rd Movement) (Mutopia 1198) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounde
+- mutopia · Johann Sebastian Bach: English Suite I: Bourree I (Mutopia 85) · held · approximated: event timing rounded or clipped to notation grid; approximated: overlapping events in one voice moved after the pr; dropped: event with
+- mutopia · Johann Sebastian Bach: English Suite I: Bourree I (Mutopia 86) · held · approximated: event timing rounded or clipped to notation grid; approximated: overfull measure lengthened to # ticks to keep its; approximated: overla
+- mutopia · Wolfgang Amadeus Mozart: 12 Duets (No. 1: Allegro) (Mutopia 390) · held · approximated: overfull measure lengthened to # ticks to keep its; python-ly conversion differs from LilyPond's MIDI (19% of notes agree)
+- mutopia · Wolfgang Amadeus Mozart: 12 Duets (No. 1: Allegro) (Mutopia 397) · held · approximated: overfull measure lengthened to # ticks to keep its; python-ly conversion differs from LilyPond's MIDI (20% of notes agree)
+- mutopia · Wolfgang Amadeus Mozart: 12 Duets (No. 1: Allegro) (Mutopia 401) · held · approximated: missing measure filled with rests; approximated: overfull measure lengthened to # ticks to keep its; check grace-dangling; python-ly con
+- mutopia · Wolfgang Amadeus Mozart: 12 Duets (No. 2: Menuetto) (Mutopia 391) · held · approximated: missing measure filled with rests; python-ly conversion differs from LilyPond's MIDI (21% of notes agree)
+- mutopia · Wolfgang Amadeus Mozart: 12 Duets (No. 2: Menuetto) (Mutopia 395) · held · approximated: event timing rounded or clipped to notation grid; approximated: missing measure filled with rests; approximated: overfull measure length
+- mutopia · Wolfgang Amadeus Mozart: 12 Duets (No. 2: Menuetto) (Mutopia 398) · held · python-ly conversion differs from LilyPond's MIDI (18% of notes agree)
+- mutopia · Wolfgang Amadeus Mozart: 12 Duets (No. 2: Menuetto) (Mutopia 400) · held · approximated: backup before measure start clamped; approximated: mid-bar key moved to next bar start; approximated: missing measure filled with rests;
+- mutopia · William Batchelder Bradbury: Woodworth (hymntune) (Mutopia 1305) · held · approximated: overfull measure lengthened to # ticks to keep its; python-ly conversion differs from LilyPond's MIDI (51% of notes agree)
+- mutopia · Frédéric Chopin: Trois Nouvelles Etudes, No. 1 F Minor (Mutopia 1895) · held · not converted: convert: IndexError: pop from empty list
+- mutopia · Wolfgang Amadeus Mozart: Marche funebre KV 453a (Mutopia 446) · held · importer error: Error: MusicXML: tempo must be between 1 and 1000 BPM
+- mutopia · Joseph Haydn: Lyons (hymntune) (Mutopia 1257) · held · approximated: backup before measure start clamped; approximated: overfull measure lengthened to # ticks to keep its; python-ly conversion differs from
+- mutopia · W. H. Jude: Galilee (hymntune) (Mutopia 1245) · held · python-ly conversion differs from LilyPond's MIDI (50% of notes agree)
+- mutopia · Henry Purcell: What power art thou (King Arthur) (Mutopia 2243) · held · approximated: missing measure filled with rests; approximated: overfull measure lengthened to # ticks to keep its; python-ly conversion differs from L
+- mutopia · Wolfgang Amadeus Mozart: 12 Duets (No. 3: Andante) (Mutopia 392) · held · approximated: overfull measure lengthened to # ticks to keep its; python-ly conversion differs from LilyPond's MIDI (6% of notes agree)
+- mutopia · Wolfgang Amadeus Mozart: 12 Duets (No. 3: Andante) (Mutopia 399) · held · approximated: missing measure filled with rests; python-ly conversion differs from LilyPond's MIDI (33% of notes agree)
+- mutopia · Johann Sebastian Bach: Alle Menschen müssen sterben (Mutopia 710) · held · not converted: convert: no notes
+- mutopia · Joseph Haydn: String Quartet in B-flat major (Mutopia 386) · held · not converted: convert: no notes
+- mutopia · Johann Sebastian Bach: Chorale prelude “Wer nur den lieben Gott läßt walten” (Mutopia 1616) · held · not converted: convert: ValueError: invalid literal for int() with base 10: <scheme.Float '-0.2' at 3499>
+- mutopia · Johann Sebastian Bach: Lobt Gott, ihr Christen allzugleich (Mutopia 953) · held · approximated: duration # ticks disagrees with written value #; w; approximated: mid-bar timeSig moved to next bar start; python-ly conversion differs
+- mutopia · Johann Sebastian Bach: Lobt Gott, ihr Christen allzugleich (Mutopia 705) · held · not converted: convert: no notes
+- mutopia · Wolfgang Amadeus Mozart: Die Zufriedenheit (Mutopia 311) · held · approximated: missing measure filled with rests; python-ly conversion differs from LilyPond's MIDI (2% of notes agree)
+- mutopia · Wolfgang Amadeus Mozart: Die Zufriedenheit (Mutopia 313) · held · not converted: convert: no notes
+- mutopia · Johann Sebastian Bach: Gelobet seist Du, Jesu Christ (Mutopia 772) · held · not converted: convert: no notes
+- mutopia · Johann Sebastian Bach: Der Tag der ist so freudenreich (Mutopia 773) · held · not converted: convert: no notes
+- mutopia · Johann Sebastian Bach: Jesu, meine Freude (Mutopia 706) · held · not converted: convert: no notes
+- mutopia · Ludwig van Beethoven: Fuge - Opus 137 (Mutopia 930) · held · approximated: overfull measure lengthened to # ticks to keep its; dropped: chord member with incompatible duration or missing; python-ly conversion di
+- mutopia · Joseph Haydn: String Quartet in G major (Mutopia 383) · held · not converted: convert: no notes
+- mutopia · Alexander Scriabin: Prelude (Mutopia 445) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounde
+- mutopia · E. Barbella: Sonata a Due Mandolini (Gimo 12) (Mutopia 317) · held · not converted: convert: no notes
+- mutopia · E. Barbella: Sonata a Due Mandolini (Gimo 12) (Mutopia 318) · held · not converted: convert: no notes
+- mutopia · E. Barbella: Sonata a Due Mandolini (Gimo 12) (Mutopia 319) · held · not converted: convert: no notes
+- mutopia · E. Barbella: Sonata a Due Mandolini (Gimo 12) (Mutopia 320) · held · not converted: convert: no notes
+- mutopia · Ludwig van Beethoven: Quartet No. 4 in C Minor: 1. Allegro ma non tanto (Mutopia 790) · held · not converted: convert: no notes
+- mutopia · Ludwig van Beethoven: Quartet No. 4 in C Minor: 1. Allegro ma non tanto (Mutopia 793) · held · not converted: convert: no notes
+- mutopia · Ludwig van Beethoven: Cello Sonata No. 3 in A Major, Op. 69 (Mutopia 683) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounde
+- mutopia · Ludwig van Beethoven: Cello Sonata No. 3 in A Major, Op. 69 (Mutopia 684) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: overfull measure le
+- mutopia · Ludwig van Beethoven: Cello Sonata No. 3 in A Major, Op. 69 (Mutopia 685) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounde
+- mutopia · E. Cavallini: Thirty Caprices: No. 1 (Mutopia 1463) · imported · `classical-cavallini-caprice-1` (single-source)
+- mutopia · E. Cavallini: Thirty Caprices: No. 1 (Mutopia 1464) · held · python-ly conversion differs from LilyPond's MIDI (67% of notes agree)
+- mutopia · E. Cavallini: Thirty Caprices: No. 1 (Mutopia 1478) · imported · `classical-cavallini-caprice-4` (single-source)
+- mutopia · E. Cavallini: Thirty Caprices: No. 1 (Mutopia 1479) · imported · `classical-cavallini-caprice-7` (single-source)
+- mutopia · E. Cavallini: Thirty Caprices: No. 1 (Mutopia 1465) · held · approximated: overfull measure lengthened to # ticks to keep its
+- mutopia · G. B. Gervasio: Sonata Per Camera di Mandolino e Basso (Gimo 141) (Mutopia 326) · held · not converted: 3 MIDI files (several scores in one source)
+- mutopia · G. B. Gervasio: Sonata Per Camera di Mandolino e Basso (Gimo 141) (Mutopia 327) · held · not converted: 3 MIDI files (several scores in one source)
+- mutopia · G. B. Gervasio: Sonata Per Camera di Mandolino e Basso (Gimo 141) (Mutopia 328) · held · not converted: 3 MIDI files (several scores in one source)
+- mutopia · G. B. Gervasio: Sonata Per Camera di Mandolino e Basso (Gimo 141) (Mutopia 331) · held · not converted: 3 MIDI files (several scores in one source)
+- mutopia · Georg Friedrich Händel: Menuet I (Mutopia 157) · held · approximated: duration # ticks disagrees with written value #; w; dropped: chord member with incompatible duration or missing; python-ly conversion di
+- mutopia · Georg Friedrich Händel: Menuet I (Mutopia 161) · held · approximated: backup before measure start clamped; approximated: overfull measure lengthened to # ticks to keep its; dropped: chord member with incomp
+- mutopia · Georg Friedrich Händel: Menuet I (Mutopia 163) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: overfull measure le
+- mutopia · F. Horetzky: Nº. 11. German Air. (Mutopia 1101) · held · approximated: backup before measure start clamped; approximated: event timing rounded or clipped to notation grid; approximated: overfull measure leng
+- mutopia · F. Horetzky: Nº. 11. German Air. (Mutopia 1122) · held · approximated: duration # ticks disagrees with written value #; w; approximated: overfull measure lengthened to # ticks to keep its; approximated: two
+- mutopia · F. Horetzky: Nº. 11. German Air. (Mutopia 1150) · held · approximated: backup before measure start clamped; approximated: overfull measure lengthened to # ticks to keep its; check out-of-range; dropped: chor
+- mutopia · F. Horetzky: Nº. 15. Danish Air. (Mutopia 1105) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: overfull measure le
+- mutopia · F. Horetzky: Nº. 15. Danish Air. (Mutopia 1126) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: overfull measure le
+- mutopia · F. Horetzky: Nº. 15. Danish Air. (Mutopia 1140) · held · approximated: backup before measure start clamped; approximated: overfull measure lengthened to # ticks to keep its; approximated: two backward repeat
+- mutopia · F. Horetzky: Nº. 27. Scotch Air. (Mutopia 1117) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: overfull measure le
+- mutopia · F. Horetzky: Nº. 27. Scotch Air. (Mutopia 1138) · held · approximated: backup before measure start clamped; approximated: event timing rounded or clipped to notation grid; approximated: overfull measure leng
+- mutopia · F. Horetzky: Nº. 27. Scotch Air. (Mutopia 1144) · held · approximated: duration # ticks disagrees with written value #; w; approximated: overfull measure lengthened to # ticks to keep its; dropped: chord mem
+- mutopia · F. Knjze: Six Progressive Studies: No. I (Mutopia 1058) · held · approximated: backup before measure start clamped; approximated: event timing rounded or clipped to notation grid; approximated: overfull measure leng
+- mutopia · F. Knjze: Six Progressive Studies: No. I (Mutopia 1059) · held · approximated: duration # ticks disagrees with written value #; w; approximated: microtonal or out-of-range pitch rounded to MIDI #; approximated: mid-
+- mutopia · F. Knjze: Six Progressive Studies: No. I (Mutopia 1061) · held · approximated: duration # ticks disagrees with written value #; w; approximated: microtonal or out-of-range pitch rounded to MIDI #; approximated: over
+- mutopia · F. Knjze: Six Progressive Studies: No. I (Mutopia 1062) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounde
+- mutopia · F. Knjze: Six Progressive Studies: No. I (Mutopia 1063) · held · approximated: conflicting timeSig; first part's value used; approximated: duration # ticks disagrees with written value #; w; approximated: event timi
+- mutopia · F. Knjze: Twelve Monferrine: No. 1 (Mutopia 1064) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: overfull measure le
+- mutopia · F. Knjze: Twelve Monferrine: No. 1 (Mutopia 1065) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: overfull measure le
+- mutopia · F. Knjze: Twelve Monferrine: No. 1 (Mutopia 1066) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: microtonal or out-o
+- mutopia · F. Knjze: Twelve Monferrine: No. 1 (Mutopia 1067) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: overfull measure le
+- mutopia · F. Knjze: Twelve Monferrine: No. 1 (Mutopia 1068) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: microtonal or out-o
+- mutopia · F. Knjze: Twelve Monferrine: No. 1 (Mutopia 1069) · held · approximated: duration # ticks disagrees with written value #; w; approximated: microtonal or out-of-range pitch rounded to MIDI #; approximated: over
+- mutopia · F. Knjze: Twelve Monferrine: No. 1 (Mutopia 1070) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: overfull measure le
+- mutopia · F. Knjze: Twelve Monferrine: No. 1 (Mutopia 1071) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounde
+- mutopia · F. Knjze: Twelve Monferrine: No. 1 (Mutopia 1072) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: overfull measure le
+- mutopia · F. Knjze: Twelve Monferrine: No. 1 (Mutopia 1073) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounde
+- mutopia · F. Knjze: Twelve Monferrine: No. 1 (Mutopia 1074) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: overfull measure le
+- mutopia · F. Knjze: Twelve Monferrine: No. 1 (Mutopia 1075) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: microtonal or out-o
+- mutopia · Felix Mendelssohn: Praeludium und Fuge c-Moll (Mutopia 1042) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounde
+- mutopia · Felix Mendelssohn: Praeludium und Fuge c-Moll (Mutopia 1043) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounde
+- mutopia · Felix Mendelssohn: Praeludium und Fuge c-Moll (Mutopia 1044) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounde
+- mutopia · J. Titelouze: Ave Maris Stella (1er verset) (Mutopia 552) · held · not converted: convert: no notes
+- mutopia · J. Titelouze: Ave Maris Stella (1er verset) (Mutopia 599) · held · not converted: convert: no notes
+- mutopia · J. Titelouze: Ave Maris Stella (1er verset) (Mutopia 565) · held · not converted: convert: no notes
+- mutopia · J. Titelouze: Ave Maris Stella (1er verset) (Mutopia 480) · held · approximated: duration # ticks disagrees with written value #; w; approximated: duration without a supported type quantized; approximated: event timin
+- mutopia · Johann Sebastian Bach: Fugue in C major (Mutopia 254) · held · python-ly conversion differs from LilyPond's MIDI (66% of notes agree)
+- mutopia · Georg Philipp Telemann: Duett - (TWV 40:107) (Mutopia 1692) · held · not converted: 4 MIDI files (several scores in one source)
+- mutopia · Johann Sebastian Bach: Praeludium 10 (Mutopia 63) · held · approximated: backup before measure start clamped; approximated: event timing rounded or clipped to notation grid; approximated: overfull measure leng
+- mutopia · Wolfgang Amadeus Mozart: 12 Duets (No. 5: Larghetto) (Mutopia 394) · held · approximated: missing measure filled with rests; python-ly conversion differs from LilyPond's MIDI (40% of notes agree)
+- mutopia · Wolfgang Amadeus Mozart: 12 Duets (No. 7: Adagio) (Mutopia 396) · held · approximated: missing measure filled with rests; python-ly conversion differs from LilyPond's MIDI (30% of notes agree)
+- mutopia · Johann Sebastian Bach: Trio Sonata IV in e minor (Mutopia 780) · held · not converted: 3 MIDI files (several scores in one source)
+- mutopia · Johann Sebastian Bach: Trio Sonata V in C major BWV 529 (Mutopia 703) · held · not converted: 5 MIDI files (several scores in one source)
+- mutopia · Johann Sebastian Bach: Gott durch deine Güte (Mutopia 769) · held · not converted: convert: no notes
+- mutopia · Johann Sebastian Bach: Lob sey dem allmächtigen Gott (Mutopia 771) · held · not converted: convert: no notes
+- mutopia · Johann Sebastian Bach: O Lamm Gottes, unschuldig (Mutopia 723) · held · not converted: convert: IndexError: pop from empty list
+- mutopia · Johann Sebastian Bach: Christe, du Lamm Gottes (Mutopia 697) · held · not converted: convert: no notes
+- mutopia · Johann Sebastian Bach: O Mensch, bewein dein' Sünde gross (Mutopia 1000) · held · not converted: convert: IndexError: pop from empty list
+- mutopia · Johann Sebastian Bach: Vater unser im Himmelreich (Mutopia 714) · held · not converted: convert: no notes
+- mutopia · Johann Sebastian Bach: Fantasia super: Komm Heiliger Geist, Herre Gott (Mutopia 633) · held · not converted: convert: no notes
+- mutopia · Johann Sebastian Bach: An Wasserflüssen Babylon (Mutopia 747) · held · not converted: convert: no notes
+- mutopia · Johann Sebastian Bach: Schmücke dich, o liebe Seele (Mutopia 753) · held · not converted: convert: no notes
+- mutopia · Johann Sebastian Bach: Nun danket alle Gott (Mutopia 754) · held · not converted: convert: no notes
+- mutopia · Johann Sebastian Bach: Aus tiefer Noth schrei' ich zu dir. (Mutopia 694) · held · not converted: convert: no notes
+- mutopia · Johann Sebastian Bach: Duetto II (from the Clavierübung Part III) (Mutopia 360) · held · approximated: backup before measure start clamped; approximated: overfull measure lengthened to # ticks to keep its; python-ly conversion differs from
+- mutopia · Johann Sebastian Bach: Duetto IV (Mutopia 1598) · held · not converted: convert: no notes
+- mutopia · Joseph Haydn: String Quartet in D minor (Mutopia 384) · held · not converted: convert: no notes
+- mutopia · Joseph Haydn: String Quartet in E-flat major (Mutopia 388) · held · not converted: convert: no notes
+- mutopia · Domenico Scarlatti: Sonata XI from the Essercizi per Gravicembalo (Mutopia 141) · held · not converted: convert: no notes
+- mutopia · John Philip Sousa: King Cotton (Mutopia 634) · held · not converted: convert: IndexError: pop from empty list
+- mutopia · Johann Sebastian Bach: Valet will ich dir geben (Mutopia 724) · held · not converted: convert: no notes
+- mutopia · Wolfgang Amadeus Mozart: Piano Sonata in C Minor - KV. 457 (1st Movement) (Mutopia 356) · held · not converted: convert: IndexError: pop from empty list
+- mutopia · Wolfgang Amadeus Mozart: Piano Sonata in C Minor - KV. 457 (2nd Movement) (Mutopia 357) · held · not converted: convert: IndexError: pop from empty list
+- mutopia · Wolfgang Amadeus Mozart: Piano Sonata in C Minor - KV. 457 (3rd Movement) (Mutopia 358) · held · not converted: convert: IndexError: pop from empty list
+- mutopia · Johann Sebastian Bach: Chromatic Fantasy and Fugue, BWV 903 (Fantasy) (Mutopia 1603) · held · not converted: convert: ValueError: invalid literal for int() with base 10: <scheme.Float '1.5' at 410>
+- mutopia · Johann Sebastian Bach: Chromatic Fantasy and Fugue, BWV 903 (Fantasy) (Mutopia 1604) · held · not converted: convert: ValueError: invalid literal for int() with base 10: <scheme.Float '1.5' at 410>
+- mutopia · Ludwig van Beethoven: Quartet No. 4 in C Minor: 2. Andante scherzoso quasi allegretto (Mutopia 791) · held · not converted: convert: no notes
+- mutopia · Ludwig van Beethoven: Quartet No. 4 in C Minor: 3. Menuetto. Allegretto (Mutopia 792) · held · not converted: convert: no notes
+- mutopia · F. Horetzky: Nº. 1. March by Rossini. (Mutopia 1090) · held · not converted: convert: ValueError: invalid literal for int() with base 10: <scheme.Float '0.7' at 759>
+- mutopia · F. Horetzky: Nº. 1. March by Rossini. (Mutopia 1146) · held · approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounded or clipped to notation grid; approximated: overfu
+- mutopia · F. Horetzky: Nº. 2. Russian Air. (Mutopia 1091) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounde
+- mutopia · F. Horetzky: Nº. 2. Russian Air. (Mutopia 1097) · held · approximated: overfull measure lengthened to # ticks to keep its; approximated: two forward repeats on one bar; one is lost; dropped: chord member wit
+- mutopia · F. Horetzky: Nº. 40. Polish Air . Krakoviak. (Mutopia 1130) · held · approximated: backup before measure start clamped; approximated: overfull measure lengthened to # ticks to keep its; approximated: two backward repeat
+- mutopia · F. Horetzky: Nº. 40. Polish Air . Krakoviak. (Mutopia 1149) · held · approximated: overfull measure lengthened to # ticks to keep its; check out-of-range; python-ly conversion differs from LilyPond's MIDI (19% of notes
+- mutopia · Alessandro Rolla: 6 Duetti a Due Viole: No. 1 (Mutopia 1880) · held · not converted: 6 MIDI files (several scores in one source)
+- mutopia · Alessandro Rolla: 6 Duetti a Due Viole: No. 1 (Mutopia 1881) · held · not converted: 6 MIDI files (several scores in one source)
+- mutopia · Alessandro Rolla: Sei Duetti a Due Viole (Mutopia 1861) · held · not converted: 6 MIDI files (several scores in one source)
+- mutopia · Alessandro Rolla: Sei Duetti a Due Viole (Mutopia 1862) · held · not converted: 6 MIDI files (several scores in one source)
+- mutopia · F. Abt: Vocalise № 1 (Mutopia 2247) · held · approximated: duration # ticks disagrees with written value #; w; approximated: missing measure filled with rests; approximated: overfull measure leng
+- mutopia · F. Abt: When the Swallows Homeward Fly (Agathe) (Mutopia 439) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounde
+- mutopia · Alexander Alyabyev: Cherubic Hymn (Mutopia 1361) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: overfull measure le
+- mutopia · Jean-Baptiste Arban: Method for the Cornet. First Studies (Mutopia 1842) · held · not converted: 50 MIDI files (several scores in one source)
+- mutopia · A. Archangelsky: To the Mother of God Let Us Earnestly Hasten (Mutopia 1368) · held · approximated: backup before measure start clamped; approximated: event timing rounded or clipped to notation grid; approximated: overfull measure leng
+- mutopia · Thomas Arne: Hymn of Eve (Uxbridge) (Mutopia 97) · held · not converted: convert: no notes
+- mutopia · J. Ascher: Alice, Where Art Thou? (Mutopia 433) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounde
+- mutopia · Johann Sebastian Bach: Polonaise in F major (Mutopia 1013) · held · approximated: backup before measure start clamped; approximated: overfull measure lengthened to # ticks to keep its; approximated: two forward repeats
+- mutopia · Johann Sebastian Bach: Aus meines Herzens Grunde (Chorale 1) (Mutopia 378) · held · not converted: convert: no notes
+- mutopia · Johann Sebastian Bach: Gott, wie gross ist deine Güte (Mutopia 2009) · held · approximated: overfull measure lengthened to # ticks to keep its; approximated: two backward repeats on one bar; one is lost; approximated: two forwar
+- mutopia · Johann Sebastian Bach: Aria Bist Du Bei Mir (Mutopia 257) · held · python-ly conversion differs from LilyPond's MIDI (22% of notes agree)
+- mutopia · Johann Sebastian Bach: Chorale setting "Gib dich zufrieden und sei stille" in F major (Mutopia 1006) · held · approximated: event timing rounded or clipped to notation grid; approximated: overlapping events in one voice moved after the pr; check out-of-range;
+- mutopia · Johann Sebastian Bach: Chorale setting "Gib dich zufrieden und sei stille" in D minor (Mutopia 1009) · held · approximated: backup before measure start clamped; approximated: overfull measure lengthened to # ticks to keep its; approximated: two backward repeat
+- mutopia · Johann Sebastian Bach: Aria (Mutopia 78) · held · approximated: overfull measure lengthened to # ticks to keep its; python-ly conversion differs from LilyPond's MIDI (7% of notes agree)
+- mutopia · Johann Sebastian Bach: Wo soll ich fliehen hin ? (Mutopia 925) · held · not converted: convert: IndexError: pop from empty list
+- mutopia · Johann Sebastian Bach: Wer nur den lieben Gott lässt walten (Mutopia 728) · held · not converted: convert: no notes
+- mutopia · Johann Sebastian Bach: Meine Seele erhebt den Herren (Mutopia 742) · held · not converted: convert: no notes
+- mutopia · Johann Sebastian Bach: Kommst du nun, Jesu, vom Himmel herunter (Mutopia 726) · held · not converted: convert: ValueError: invalid literal for int() with base 10: <scheme.Float '-0.5' at 3511>
+- mutopia · Johann Sebastian Bach: Ein' feste Burg ist unser Gott (Mutopia 716) · held · not converted: convert: no notes
+- mutopia · Johann Sebastian Bach: Gottes Sohn ist kommen (Mutopia 701) · held · not converted: convert: no notes
+- mutopia · Johann Sebastian Bach: Herzlich thut mich verlangen (Mutopia 715) · held · not converted: convert: no notes
+- mutopia · Johann Sebastian Bach: In Dulci Jubilo (Mutopia 884) · held · not converted: convert: no notes
+- mutopia · Johann Sebastian Bach: Toccata in f sharp minor (Mutopia 1814) · held · not converted: convert: no notes
+- mutopia · Johann Sebastian Bach: Applicatio (Mutopia 66) · held · approximated: overfull measure lengthened to # ticks to keep its; approximated: two backward repeats on one bar; one is lost; approximated: two forwar
+- mutopia · Johann Sebastian Bach: Concerto in G minor (Mutopia 2116) · held · not converted: 6 MIDI files (several scores in one source)
+- mutopia · Johann Sebastian Bach: Matthäus Passion, Choral 'O Haupt voll Blut und Wunde' (Mutopia 107) · held · not converted: convert: no notes
+- mutopia · Adriano Banchieri: SUONATA PRIMA, FVGA PLAGALE From Primo Registro of the Organo Suonarino (Mutopia 31) · held · not converted: convert: no notes
+- mutopia · Adriano Banchieri: SUONATA SECONDA, FVGA TRIPLICATA From Primo Registro of the Organo Suonarino (Mutopia 32) · held · approximated: duration without a supported type quantized; approximated: overfull measure lengthened to # ticks to keep its; approximated: unsupported
+- mutopia · Adriano Banchieri: SUONATA TERZA, FVGA GRAVE From Primo Registro of the Organo Suonarino (Mutopia 33) · held · approximated: duration without a supported type quantized; approximated: overfull measure lengthened to # ticks to keep its; approximated: unsupported
+- mutopia · Adriano Banchieri: SUONATA QUARTA, FVGA CROMATICA From Primo Registro of the Organo Suonarino (Mutopia 34) · held · approximated: duration without a supported type quantized; approximated: overfull measure lengthened to # ticks to keep its; approximated: unsupported
+- mutopia · Adriano Banchieri: SUONATA SESTA, FVGA TRIPLICATA From Primo Registro of the Organo Suonarino (Mutopia 36) · held · approximated: duration without a supported type quantized; approximated: overfull measure lengthened to # ticks to keep its; approximated: unsupported
+- mutopia · J. Banister: 19. A Division upon a Ground (Mutopia 94) · held · approximated: overfull measure lengthened to # ticks to keep its; python-ly conversion differs from LilyPond's MIDI (4% of notes agree)
+- mutopia · E. Barbella: Sonata a Due Mandolini e Basso (Gimo 18) (Mutopia 321) · held · not converted: 12 MIDI files (several scores in one source)
+- mutopia · Ludwig van Beethoven: Romanze - Opus 40 (Mutopia 944) · held · not converted: convert: no notes
+- mutopia · Ludwig van Beethoven: Romanze (Mutopia 911) · held · not converted: convert: no notes
+- mutopia · Ludwig van Beethoven: Ouverture Coriolan (Mutopia 57) · held · not converted: 12 MIDI files (several scores in one source)
+- mutopia · Ludwig van Beethoven: Variations - Opus 66 (Mutopia 1008) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounde
+- mutopia · Ludwig van Beethoven: Six Variations (Mutopia 934) · held · approximated: backup before measure start clamped; approximated: event timing rounded or clipped to notation grid; approximated: mid-bar timeSig moved
+- mutopia · Ludwig van Beethoven: Prelude Op. WoO 55 (Mutopia 939) · held · not converted: convert: no notes
+- mutopia · Ludwig van Beethoven: Seven Variations - Opus WoO 78 (Mutopia 1024) · held · not converted: convert: no notes
+- mutopia · Ludwig van Beethoven: Menuett Op. WoO 82 (Mutopia 904) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: mid-bar key moved t
+- mutopia · F. Behr: In May (Mutopia 2155) · imported · `classical-behr-in-may` (single-source)
+- mutopia · Franz Benda: 3. Satz aus der Sonate in G-Dur (Mutopia 45) · held · not converted: convert: IndexError: pop from empty list
+- mutopia · J. Blumenthal: Les Deux Anges (Mutopia 611) · held · importer error: Error: MusicXML: invalid duration: 4/3
+- mutopia · D. Bortniansky: Kontakion of Christmas (Mutopia 1323) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounde
+- mutopia · William Batchelder Bradbury: He Leadeth Me (hymntune) (Mutopia 1249) · held · approximated: backup before measure start clamped; approximated: overfull measure lengthened to # ticks to keep its; python-ly conversion differs from
+- mutopia · Johannes Brahms: Vals no. 3 (Mutopia 264) · held · approximated: duration # ticks disagrees with written value #; w; approximated: overfull measure lengthened to # ticks to keep its; dropped: chord mem
+- mutopia · Johannes Brahms: Vals no. 9 (Mutopia 265) · held · approximated: duration # ticks disagrees with written value #; w; approximated: overfull measure lengthened to # ticks to keep its; dropped: chord mem
+- mutopia · Dietrich Buxtehude: Erhalt uns, Herr, bei deinem Wort (Mutopia 1745) · held · not converted: convert: no notes
+- mutopia · Dietrich Buxtehude: Nun bitten wir den heiligen Geist (Mutopia 1683) · held · approximated: backup before measure start clamped; approximated: missing measure filled with rests; approximated: overfull measure lengthened to # tic
+- mutopia · Dietrich Buxtehude: Toccata (Mutopia 2075) · held · not converted: convert: IndexError: list index out of range
+- mutopia · C. Cecere: Concerto di Mandolino con Violini, e Basso (Gimo 60) (Mutopia 323) · held · not converted: 15 MIDI files (several scores in one source)
+- mutopia · Frédéric Chopin: Etüde a-moll (Mutopia 508) · held · not converted: convert: no notes
+- mutopia · Frédéric Chopin: Etüde f-moll (Mutopia 484) · held · not converted: convert: no notes
+- mutopia · Muzio Clementi: Sonatina (Mutopia 804) · held · not converted: 3 MIDI files (several scores in one source)
+- mutopia · G. Cocchi: Sinfonia a due mandolini e Basso (Gimo 76) (Mutopia 324) · held · not converted: convert: no notes
+- mutopia · Peter Cornelius: Ein Ton (Mutopia 583) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: overfull measure le
+- mutopia · Carl Czerny: 50 Melodische Übungsstücke, No. 1 (Mutopia 2146) · held · not converted: unpack: no main .ly
+- mutopia · Carl Czerny: 50 Melodische Übungsstücke, No. 2 (Mutopia 2147) · held · not converted: unpack: no main .ly
+- mutopia · Carl Czerny: 50 Melodische Übungsstücke, No. 3 (Mutopia 2148) · held · not converted: unpack: no main .ly
+- mutopia · Carl Czerny: 50 Melodische Übungsstücke, No. 4 (Mutopia 2149) · held · not converted: unpack: no main .ly
+- mutopia · Carl Czerny: 50 Melodische Übungsstücke, No. 5 (Mutopia 2150) · held · not converted: unpack: no main .ly
+- mutopia · Carl Czerny: 50 Melodische Übungsstücke, No. 6 (Mutopia 2151) · held · not converted: unpack: no main .ly
+- mutopia · Carl Czerny: 50 Melodische Übungsstücke, No. 7 (Mutopia 2152) · held · not converted: unpack: no main .ly
+- mutopia · Carl Czerny: 50 Melodische Übungsstücke, No. 8 (Mutopia 2153) · held · not converted: unpack: no main .ly
+- mutopia · Carl Czerny: 50 Melodische Übungsstücke, No. 9 (Mutopia 2154) · held · not converted: unpack: no main .ly
+- mutopia · Carl Czerny: 50 Melodische Übungsstücke, No. 10 (Mutopia 2177) · held · not converted: unpack: no main .ly
+- mutopia · Carl Czerny: 160 Eight-Measure Exercises, No. 6 (Mutopia 2067) · held · not converted: convert: IndexError: pop from empty list
+- mutopia · Carl Czerny: 160 Eight-Measure Exercises, No. 12 (Mutopia 2077) · held · approximated: overfull measure lengthened to # ticks to keep its; dropped: chord member with incompatible duration or missing; python-ly conversion di
+- mutopia · Carl Czerny: 160 Eight-Measure Exercises, No. 13 (Mutopia 2078) · held · approximated: backup before measure start clamped; approximated: overfull measure lengthened to # ticks to keep its; dropped: chord member with incomp
+- mutopia · Carl Czerny: 160 Eight-Measure Exercises, No. 14 (Mutopia 2079) · held · not converted: convert: ValueError: invalid literal for int() with base 10: <scheme.Keyword 'down' at 2239>
+- mutopia · Carl Czerny: 160 Eight-Measure Exercises, No. 15 (Mutopia 2081) · held · dropped: chord member with incompatible duration or missing; python-ly conversion differs from LilyPond's MIDI (84% of notes agree)
+- mutopia · Carl Czerny: 160 Eight-Measure Exercises, No. 16 (Mutopia 2082) · held · not converted: convert: ValueError: invalid literal for int() with base 10: <scheme.Word 'stencil' at 1459>
+- mutopia · Carl Czerny: 160 Eight-Measure Exercises, No. 17 (Mutopia 2083) · held · approximated: backup before measure start clamped; approximated: overfull measure lengthened to # ticks to keep its; dropped: chord member with incomp
+- mutopia · Carl Czerny: 160 Eight-Measure Exercises, No. 18 (Mutopia 2084) · held · not converted: convert: IndexError: pop from empty list
+- mutopia · Carl Czerny: 160 Eight-Measure Exercises, No. 19 (Mutopia 2085) · held · not converted: convert: ValueError: invalid literal for int() with base 10: <scheme.Word 'make-dynamic-script' at 2099>
+- mutopia · Jean-François Dandrieu: Fugue sur l'hymne de la Vierge, Ave Maris Stella (Mutopia 566) · held · not converted: convert: no notes
+- mutopia · P. Delmet: Envoi de Fleurs (Mutopia 943) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounde
+- mutopia · François Devienne: Oboe Sonata No. 2 in F (Rondeau) (Mutopia 1991) · held · approximated: backup before measure start clamped; approximated: overfull measure lengthened to # ticks to keep its; check grace-dangling; python-ly c
+- mutopia · François Devienne: Oboe Sonata No. 5 in D minor (Mutopia 2228) · held · importer error: Error: MusicXML: invalid duration: 32/3
+- mutopia · William Howard Doane: I Am Thine (hymntune) (Mutopia 1250) · held · approximated: overfull measure lengthened to # ticks to keep its; python-ly conversion differs from LilyPond's MIDI (0% of notes agree)
+- mutopia · William Howard Doane: More Love to Thee (hymntune) (Mutopia 1263) · held · python-ly conversion differs from LilyPond's MIDI (50% of notes agree)
+- mutopia · Gaetano Donizetti: String Quartet nr. 18 in E minor (Mutopia 342) · held · not converted: convert: IndexError: pop from empty list
+- mutopia · Antonín Dvořák: 4 Romantic Pieces, Op. 4 (Mutopia 1948) · held · not converted: 12 MIDI files (several scores in one source)
+- mutopia · Antonín Dvořák: Als die alte Mutter (Mutopia 584) · held · not converted: convert: ValueError: invalid literal for int() with base 10: <scheme.Bool '#t' at 4304>
+- mutopia · J. B. Dykes: Melita (hymntune) (Mutopia 1260) · held · approximated: backup before measure start clamped; approximated: overfull measure lengthened to # ticks to keep its; python-ly conversion differs from
+- mutopia · J. B. Dykes: Nicaea (hymntune) (Mutopia 1284) · held · python-ly conversion differs from LilyPond's MIDI (51% of notes agree)
+- mutopia · J. B. Dykes: St. Agnes (hymntune) (Mutopia 1289) · held · python-ly conversion differs from LilyPond's MIDI (49% of notes agree)
+- mutopia · J. Ellor: Diadem (Mutopia 188) · held · not converted: convert: no notes
+- mutopia · M. Farinel: 5. Faronell's Division on a Ground (Mutopia 1633) · held · not converted: 2 MIDI files (several scores in one source)
+- mutopia · Gabriel Fauré: Les matelots (Mutopia 648) · held · not converted: convert: IndexError: pop from empty list
+- mutopia · Gabriel Fauré: Les Djinns (Mutopia 669) · held · not converted: convert: IndexError: pop from empty list
+- mutopia · Gabriel Fauré: Aurore (Mutopia 1829) · held · not converted: convert: AttributeError: 'list' object has no attribute 'inject_voice'
+- mutopia · Gabriel Fauré: Fleur jetée (Mutopia 1830) · held · not converted: convert: AttributeError: 'list' object has no attribute 'inject_voice'
+- mutopia · Gabriel Fauré: Le pays des rêves (Mutopia 1831) · held · not converted: convert: AttributeError: 'list' object has no attribute 'pickup'
+- mutopia · Gabriel Fauré: Berceuse (Mutopia 1536) · held · python-ly conversion differs from LilyPond's MIDI (8% of notes agree)
+- mutopia · Johann Caspar Ferdinand Fischer: Erato Allemande (Mutopia 129) · held · approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounded or clipped to notation grid; approximated: overfu
+- mutopia · Johann Caspar Ferdinand Fischer: Erato Praeludium (Mutopia 128) · held · approximated: overfull measure lengthened to # ticks to keep its; check out-of-range; dropped: chord member with incompatible duration or missing; pyt
+- mutopia · Stephen Foster: Slumber My Darling (Mutopia 370) · held · not converted: convert: AttributeError: 'list' object has no attribute 'pickup'
+- mutopia · César Franck: Ave Maria (Mutopia 1694) · held · not converted: convert: IndexError: pop from empty list
+- mutopia · Robert Franz: Es hat die Rose sich beklagt (Mutopia 1367) · held · approximated: backup before measure start clamped; approximated: event timing rounded or clipped to notation grid; approximated: overfull measure leng
+- mutopia · Johann Jakob Froberger: Suite VII in E minor (Mutopia 353) · held · not converted: convert: IndexError: pop from empty list
+- mutopia · G. Gabellone: Concerto di mandolino con Violini e Basso obligati (Gimo 88) (Mutopia 325) · held · not converted: 3 MIDI files (several scores in one source)
+- mutopia · H. J. Gauntlett: Irby (hymntune) (Mutopia 1252) · held · approximated: event timing rounded or clipped to notation grid; approximated: overlapping events in one voice moved after the pr; dropped: event with
+- mutopia · G. B. Gervasio: Sonata per Mandolino e Basso (Gimo 145) (Mutopia 329) · held · not converted: 3 MIDI files (several scores in one source)
+- mutopia · G. B. Gervasio: Duetto à Due Mandolini (Gimo 147) (Mutopia 330) · held · not converted: convert: no notes
+- mutopia · G. B. Gervasio: Trio a Due Mandolini e Basso (Gimo 150) (Mutopia 190) · held · not converted: 3 MIDI files (several scores in one source)
+- mutopia · C. G. Glaser: Azmon (hymntune) (Mutopia 1224) · held · approximated: backup before measure start clamped; approximated: overfull measure lengthened to # ticks to keep its; python-ly conversion differs from
+- mutopia · François-Joseph Gossec: Symphonie n°2 (Mutopia 1320) · held · not converted: 3 MIDI files (several scores in one source)
+- mutopia · François-Joseph Gossec: Symphonie n°1 (Mutopia 1266) · held · not converted: 3 MIDI files (several scores in one source)
+- mutopia · Louis Moreau Gottschalk: The Dying Swan (Mutopia 942) · held · not converted: convert: IndexError: pop from empty list
+- mutopia · Edvard Grieg: Ich liebe dich (Mutopia 586) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: overfull measure le
+- mutopia · Edvard Grieg: Ases Tod (Mutopia 246) · held · not converted: convert: no notes
+- mutopia · Edvard Grieg: Troldtog (March of the Dwarfs) (Mutopia 2014) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: mid-bar key moved t
+- mutopia · Nicolas de Grigny: Fugue à 5 (Mutopia 539) · held · approximated: duration # ticks disagrees with written value #; w; approximated: overfull measure lengthened to # ticks to keep its; python-ly conversi
+- mutopia · Robert Browne Hall: Tenth Regiment March (Mutopia 2157) · held · not converted: convert: ValueError: invalid literal for int() with base 10: <scheme.Function 'define-music-function' at 19274>
+- mutopia · Georg Friedrich Händel: Ouvertüre (Mutopia 149) · held · not converted: convert: no notes
+- mutopia · Georg Friedrich Händel: Toccata (Mutopia 152) · held · approximated: duration # ticks disagrees with written value #; w; approximated: overfull measure lengthened to # ticks to keep its; dropped: chord mem
+- mutopia · Georg Friedrich Händel: Fuga (Mutopia 153) · held · approximated: backup before measure start clamped; approximated: event timing rounded or clipped to notation grid; approximated: overfull measure leng
+- mutopia · Georg Friedrich Händel: Concerto (Mutopia 155) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounde
+- mutopia · Georg Friedrich Händel: Preludio (Mutopia 156) · held · approximated: backup before measure start clamped; approximated: event timing rounded or clipped to notation grid; approximated: overfull measure leng
+- mutopia · Georg Friedrich Händel: Allegro (Mutopia 160) · held · approximated: duration # ticks disagrees with written value #; w; approximated: overfull measure lengthened to # ticks to keep its; dropped: chord mem
+- mutopia · Georg Friedrich Händel: Allemande (Mutopia 166) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: overfull measure le
+- mutopia · Georg Friedrich Händel: Passepied (et Menuet) (Mutopia 167) · held · approximated: backup before measure start clamped; approximated: overfull measure lengthened to # ticks to keep its; python-ly conversion differs from
+- mutopia · Georg Friedrich Händel: Sonatina in B-flat Major (Mutopia 98) · held · dropped: chord member with incompatible duration or missing
+- mutopia · Georg Friedrich Händel: Antioch (hymntune) (Mutopia 1223) · held · approximated: overfull measure lengthened to # ticks to keep its; python-ly conversion differs from LilyPond's MIDI (40% of notes agree)
+- mutopia · T. Hastings: Toplady (Mutopia 196) · held · not converted: convert: no notes
+- mutopia · Joseph Haydn: Sonate I, I - Allegro con brio (Mutopia 185) · held · not converted: convert: no notes
+- mutopia · Joseph Haydn: Sonate I, II - Menuetto (Mutopia 186) · held · approximated: backup before measure start clamped; approximated: event timing rounded or clipped to notation grid; approximated: mid-bar key moved to
+- mutopia · Joseph Haydn: Sonate I, III - Presto (Mutopia 187) · held · approximated: overfull measure lengthened to # ticks to keep its; check slur-open; dropped: chord member with incompatible duration or missing; python
+- mutopia · Joseph Haydn: Sonate II, I - Allegro moderato (Mutopia 210) · held · not converted: convert: no notes
+- mutopia · Joseph Haydn: Sonate II, II - Menuetto (Mutopia 211) · held · not converted: convert: no notes
+- mutopia · Joseph Haydn: Sonate II, III - Presto (Mutopia 212) · held · not converted: convert: no notes
+- mutopia · Joseph Haydn: Tantum Ergo Sacramentum (Mutopia 1322) · held · python-ly conversion differs from LilyPond's MIDI (50% of notes agree)
+- mutopia · E. Hildach: Im Volkston (Mutopia 886) · held · not converted: convert: ValueError: invalid literal for int() with base 10: <scheme.Bool '#t' at 2363>
+- mutopia · F. Horetzky: Nº. 3. Andante by Beethoven. (Mutopia 1092) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounde
+- mutopia · F. Horetzky: Nº. 4. The Last Rose of Summer. (Mutopia 1093) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounde
+- mutopia · F. Horetzky: Nº. 5. French Air. (Mutopia 1094) · held · approximated: overfull measure lengthened to # ticks to keep its; approximated: two backward repeats on one bar; one is lost; approximated: two forwar
+- mutopia · F. Horetzky: Nº. 6. Un Noel. (Mutopia 1095) · held · approximated: overfull measure lengthened to # ticks to keep its; dropped: chord member with incompatible duration or missing; python-ly conversion di
+- mutopia · F. Horetzky: Nº. 7. Le Petit Tambour. (Mutopia 1096) · held · approximated: event timing rounded or clipped to notation grid; approximated: overfull measure lengthened to # ticks to keep its; approximated: overla
+- mutopia · F. Horetzky: Nº. 9. Polish National Air. (Mutopia 1098) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: overfull measure le
+- mutopia · F. Horetzky: Nº. 10. Untitled. (Mutopia 1099) · held · approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounded or clipped to notation grid; approximated: overfu
+- mutopia · F. Horetzky: Nº. 12. Russian Hymn. (Mutopia 1102) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounde
+- mutopia · F. Horetzky: Nº. 13. John Anderson, My Jo. (Mutopia 1103) · held · approximated: backup before measure start clamped; approximated: overfull measure lengthened to # ticks to keep its; check out-of-range; dropped: chor
+- mutopia · F. Horetzky: Nº. 14. Tyrolian Air. (Mutopia 1104) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounde
+- mutopia · F. Horetzky: Nº. 16. Cherubini's Air. (Mutopia 1106) · held · approximated: duration # ticks disagrees with written value #; w; dropped: chord member with incompatible duration or missing; python-ly conversion di
+- mutopia · F. Horetzky: Nº. 17. Polish Hymn. (Mutopia 1107) · held · approximated: duration # ticks disagrees with written value #; w; approximated: overfull measure lengthened to # ticks to keep its; approximated: two
+- mutopia · F. Horetzky: Nº. 18. Kelvin Grove. (Mutopia 1108) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: overfull measure le
+- mutopia · F. Horetzky: Nº. 19. Podolian Air. (Mutopia 1109) · held · approximated: backup before measure start clamped; approximated: overfull measure lengthened to # ticks to keep its; approximated: two forward repeats
+- mutopia · F. Horetzky: Nº. 20. Fra Tante Angoscie. (Mutopia 1110) · held · approximated: backup before measure start clamped; approximated: overfull measure lengthened to # ticks to keep its; dropped: chord member with incomp
+- mutopia · F. Horetzky: Nº. 21. Au Clair De la Lune. (Mutopia 1111) · held · approximated: overfull measure lengthened to # ticks to keep its; dropped: chord member with incompatible duration or missing; python-ly conversion di
+- mutopia · F. Horetzky: Nº. 22. Dutch Air. (Mutopia 1112) · held · approximated: duration # ticks disagrees with written value #; w; approximated: overfull measure lengthened to # ticks to keep its; dropped: chord mem
+- mutopia · F. Horetzky: Nº. 23. Portuguese Hymn. (Mutopia 1113) · held · approximated: duration # ticks disagrees with written value #; w; approximated: overfull measure lengthened to # ticks to keep its; dropped: chord mem
+- mutopia · F. Horetzky: Nº. 24. Air by Gelinek. (Mutopia 1114) · held · approximated: backup before measure start clamped; approximated: overfull measure lengthened to # ticks to keep its; dropped: chord member with incomp
+- mutopia · F. Horetzky: Nº. 25. Pyrenese Melody. (Mutopia 1115) · held · approximated: backup before measure start clamped; approximated: event timing rounded or clipped to notation grid; approximated: overfull measure leng
+- mutopia · F. Horetzky: Nº. 26. Polish Air. (Mutopia 1116) · held · approximated: overfull measure lengthened to # ticks to keep its; approximated: two backward repeats on one bar; one is lost; approximated: two forwar
+- mutopia · F. Horetzky: Nº. 28. Pleyel's Hymn. (Mutopia 1118) · held · approximated: duration # ticks disagrees with written value #; w; approximated: overfull measure lengthened to # ticks to keep its; dropped: chord mem
+- mutopia · F. Horetzky: Nº. 29. Scotch Air. “Donald.” (Mutopia 1119) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounde
+- mutopia · F. Horetzky: Nº. 30. Sicilian Mariner's Hymn (Mutopia 1120) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: overfull measure le
+- mutopia · F. Horetzky: Nº. 31. Auld Lang Syne. (Mutopia 1121) · held · approximated: duration # ticks disagrees with written value #; w; approximated: overfull measure lengthened to # ticks to keep its; approximated: two
+- mutopia · F. Horetzky: Nº. 33. Scots Wha Hae Wi' Wallace Bled. (Mutopia 1123) · held · approximated: overfull measure lengthened to # ticks to keep its; approximated: two backward repeats on one bar; one is lost; approximated: two forwar
+- mutopia · F. Horetzky: Nº. 34. Vive Henri Quatre. (Mutopia 1124) · held · approximated: duration # ticks disagrees with written value #; w; approximated: overfull measure lengthened to # ticks to keep its; dropped: chord mem
+- mutopia · F. Horetzky: Nº. 35. Air from the Ballet of Nina. (Mutopia 1125) · held · approximated: backup before measure start clamped; approximated: microtonal or out-of-range pitch rounded to MIDI #; approximated: overfull measure le
+- mutopia · F. Horetzky: Nº. 38. Old German Air. (Mutopia 1128) · held · approximated: duration # ticks disagrees with written value #; w; approximated: overfull measure lengthened to # ticks to keep its; dropped: chord mem
+- mutopia · F. Horetzky: Nº. 39. Air. (Mutopia 1129) · held · approximated: backup before measure start clamped; approximated: overfull measure lengthened to # ticks to keep its; approximated: two forward repeats
+- mutopia · F. Horetzky: Nº. 42. Swedish Air. (Mutopia 1139) · held · approximated: duration # ticks disagrees with written value #; w; approximated: overfull measure lengthened to # ticks to keep its; dropped: chord mem
+- mutopia · F. Horetzky: Nº. 44. Il Pleut, Il Pleut, Bergère. (Mutopia 1141) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: overfull measure le
+- mutopia · F. Horetzky: Nº. 45. Rule Britannia. (Mutopia 1142) · held · approximated: duration # ticks disagrees with written value #; w; approximated: overfull measure lengthened to # ticks to keep its; dropped: chord mem
+- mutopia · F. Horetzky: Nº. 46. “C'est L'Amour” a French Air. (Mutopia 1143) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: overfull measure le
+- mutopia · F. Horetzky: Nº. 48. An Alexis. (Mutopia 1145) · held · approximated: backup before measure start clamped; approximated: microtonal or out-of-range pitch rounded to MIDI #; approximated: overfull measure le
+- mutopia · F. Horetzky: Nº. 50. Je Suis Lindor. (Mutopia 1147) · held · approximated: backup before measure start clamped; approximated: event timing rounded or clipped to notation grid; approximated: overfull measure leng
+- mutopia · F. Horetzky: Nº. 51. Scotch Air. Kelso. (Mutopia 1148) · held · approximated: overfull measure lengthened to # ticks to keep its; dropped: chord member with incompatible duration or missing; python-ly conversion di
+- mutopia · F. Horetzky: Nº. 54. March by Gallenberg. (Mutopia 1151) · held · approximated: overfull measure lengthened to # ticks to keep its; dropped: chord member with incompatible duration or missing; python-ly conversion di
+- mutopia · F. Horetzky: Nº. 55. Rousseau's Dream. (Mutopia 1152) · held · approximated: backup before measure start clamped; approximated: two forward repeats on one bar; one is lost; dropped: chord member with incompatible
+- mutopia · F. Horetzky: Nº. 56. Chanson Des Marseillois. (Mutopia 1153) · held · not converted: convert: ValueError: invalid literal for int() with base 10: <scheme.Word 'left' at 2387>
+- mutopia · F. Horetzky: Nº. 57. Old Saxon Air. (Mutopia 1154) · held · approximated: backup before measure start clamped; approximated: overfull measure lengthened to # ticks to keep its; approximated: two backward repeat
+- mutopia · F. Horetzky: Nº. 58. Sul Margine D'un Rio. (Mutopia 1155) · held · approximated: overfull measure lengthened to # ticks to keep its; approximated: two forward repeats on one bar; one is lost; dropped: chord member wit
+- mutopia · F. Horetzky: Nº. 59. Venetian Air. “La Biondina”. (Mutopia 1156) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: microtonal or out-o
+- mutopia · F. Horetzky: Nº. 60. Care Pupille By Blangini. (Mutopia 1157) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: microtonal or out-o
+- mutopia · C. E. Horsley: All My Heart This Night Rejoices (Mutopia 1366) · held · approximated: duration # ticks disagrees with written value #; w; approximated: duration without a supported type quantized; approximated: event timin
+- mutopia · J. Hullah: The Three Fishers (Mutopia 429) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; dropped: chord member with incomp
+- mutopia · J. Hullah: The Storm (Mutopia 607) · held · not converted: convert: IndexError: pop from empty list
+- mutopia · J. Inalls: Fillmore (hymntune) (Mutopia 1242) · held · python-ly conversion differs from LilyPond's MIDI (53% of notes agree)
+- mutopia · Scott Joplin: Something Doing (Mutopia 1541) · held · not converted: convert: no notes
+- mutopia · G. F. Kiallmark: The Old Oaken Bucket (Mutopia 436) · held · not converted: convert: IndexError: pop from empty list
+- mutopia · P. P. Knapp: Blessed Assurance (hymntune) (Mutopia 1225) · held · approximated: backup before measure start clamped; approximated: overfull measure lengthened to # ticks to keep its; python-ly conversion differs from
+- mutopia · F. Knjze: Six Progressive Studies: No. III (Mutopia 1060) · held · approximated: overfull measure lengthened to # ticks to keep its; approximated: two backward repeats on one bar; one is lost; approximated: two forwar
+- mutopia · C. Kocher: Dix (hymntune) (Mutopia 1235) · held · python-ly conversion differs from LilyPond's MIDI (51% of notes agree)
+- mutopia · A. Kopylov: Gladsome Light (Mutopia 1324) · held · approximated: overfull measure lengthened to # ticks to keep its; python-ly conversion differs from LilyPond's MIDI (19% of notes agree)
+- mutopia · Friedrich Kuhlau: Sonatine I - Allegro (Mutopia 232) · held · not converted: convert: no notes
+- mutopia · Friedrich Kuhlau: Sonatine I - Andante (Mutopia 233) · held · not converted: convert: no notes
+- mutopia · Friedrich Kuhlau: Sonatine I - Rondo (Mutopia 234) · held · not converted: convert: no notes
+- mutopia · Edouard Lalo: L'Esclave (Mutopia 587) · held · not converted: convert: ValueError: invalid literal for int() with base 10: <scheme.Float '2.0' at 830>
+- mutopia · Ferdinand Laub: Romanze für Violine und Klavier (Mutopia 1949) · held · not converted: convert: IndexError: list index out of range
+- mutopia · Franz Liszt: Second Ballade (Mutopia 236) · held · not converted: convert: IndexError: list index out of range
+- mutopia · Antonio Lotti: Crucifixus a 10 voce (Mutopia 1835) · held · approximated: overfull measure lengthened to # ticks to keep its; python-ly conversion differs from LilyPond's MIDI (13% of notes agree)
+- mutopia · R. Lowry: Hanson Place (hymntune) (Mutopia 1248) · held · python-ly conversion differs from LilyPond's MIDI (51% of notes agree)
+- mutopia · Jean-Baptiste Lully: Acte II, Scene III from Armide (Mutopia 532) · held · not converted: convert: AttributeError: 'list' object has no attribute 'pickup'
+- mutopia · W. T. Matiegka: Nº. 2. Rondo (Mutopia 1077) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounde
+- mutopia · W. T. Matiegka: Nº. 3. Andante (Mutopia 1082) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounde
+- mutopia · W. T. Matiegka: Nº. 4. Menuetto. (Mutopia 1085) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: microtonal or out-o
+- mutopia · W. T. Matiegka: Nº. 5. Siciliano. (Mutopia 1087) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounde
+- mutopia · Étienne Nicolas Méhul: Symphonie en sol mineur (Mutopia 1644) · held · not converted: convert: ValueError: invalid literal for int() with base 10: <scheme.Word '+10.0' at 953>
+- mutopia · Felix Mendelssohn: Scherzo in E minor (Mutopia 1653) · held · approximated: duration # ticks disagrees with written value #; w; approximated: overfull measure lengthened to # ticks to keep its; dropped: chord mem
+- mutopia · Felix Mendelssohn: Inquiétude (Mutopia 989) · held · not converted: convert: IndexError: pop from empty list
+- mutopia · Felix Mendelssohn: Aus tiefer Not schrei’ ich zu dir (Mutopia 2121) · held · not converted: convert: AttributeError: 'CreateMusicXML' object has no attribute 'current_notation'
+- mutopia · Felix Mendelssohn: Lieder ohne Worte: Venetianisches Gondellied, Op.30 No.6 (Mutopia 1741) · held · approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounded or clipped to notation grid; approximated: mid-ba
+- mutopia · Felix Mendelssohn: Allein Gott in der Höh sei Ehr (Mutopia 490) · held · not converted: convert: no notes
+- mutopia · Felix Mendelssohn: Dir, Herr, dir will ich mich ergeben (Mutopia 491) · held · not converted: convert: no notes
+- mutopia · Felix Mendelssohn: Ein Sommernachtstraum - No.5 (Mutopia 80) · held · not converted: convert: IndexError: pop from empty list
+- mutopia · Felix Mendelssohn: Final de la sixième sonate (Mutopia 1383) · held · not converted: convert: IndexError: pop from empty list
+- mutopia · Felix Mendelssohn: Herr, nun lässest du deinen Diener in Frieden fahren (Mutopia 2139) · held · not converted: convert: AttributeError: 'CreateMusicXML' object has no attribute 'current_notation'
+- mutopia · Felix Mendelssohn: Lieder ohne Worte, Op.85 No.1 (Mutopia 1744) · held · importer error: Error: MusicXML: invalid divisions: 37948932453117201167464152845553817169554316
+- mutopia · Saverio Mercadante: Nel seggio placido (Mutopia 915) · held · not converted: convert: IndexError: pop from empty list
+- mutopia · A. H. Messiter: Marion (hymntune) (Mutopia 1258) · held · approximated: event timing rounded or clipped to notation grid; approximated: overfull measure lengthened to # ticks to keep its; approximated: overla
+- mutopia · Claudio Monteverdi: O tu ch'innanzi morte (L'Orfeo) (Mutopia 2246) · held · approximated: backup before measure start clamped; approximated: overfull measure lengthened to # ticks to keep its; approximated: unsupported meter r
+- mutopia · Thomas Moore: The Last Rose of Summer (Martha) (Mutopia 434) · held · approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounded or clipped to notation grid; approximated: microt
+- mutopia · Wolfgang Amadeus Mozart: Symphony nr. 18 in F major K. 130 (Mutopia 346) · held · not converted: convert: no notes
+- mutopia · Wolfgang Amadeus Mozart: Fugue in E-flat Major KV 153/375f (Mutopia 424) · held · not converted: convert: no notes
+- mutopia · Wolfgang Amadeus Mozart: Fugue in G Minor KV 154/385k (Mutopia 425) · held · not converted: convert: no notes
+- mutopia · Wolfgang Amadeus Mozart: Serenade in D (Mutopia 1952) · held · not converted: 103 MIDI files (several scores in one source)
+- mutopia · Wolfgang Amadeus Mozart: Piano Sonata in C Major - KV 309 (1st Part) (Mutopia 1379) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounde
+- mutopia · Wolfgang Amadeus Mozart: Fugue in G Minor KV 401/375e (Mutopia 423) · held · not converted: convert: no notes
+- mutopia · Wolfgang Amadeus Mozart: Die Alte (Mutopia 343) · held · approximated: backup before measure start clamped; approximated: event timing rounded or clipped to notation grid; approximated: missing measure fille
+- mutopia · Wolfgang Amadeus Mozart: Die Verschweigung (Mutopia 641) · held · approximated: event timing rounded or clipped to notation grid; approximated: overfull measure lengthened to # ticks to keep its; approximated: overla
+- mutopia · Wolfgang Amadeus Mozart: Das Lied der Trennung (Mutopia 642) · held · approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounded or clipped to notation grid; approximated: overfu
+- mutopia · Wolfgang Amadeus Mozart: Als Luise die Briefe ihres ungetreuen Liebhabers verbrannte (Mutopia 500) · held · approximated: backup before measure start clamped; approximated: event timing rounded or clipped to notation grid; approximated: missing measure fille
+- mutopia · Wolfgang Amadeus Mozart: O du eselhafter Martin (Jakob) (Mutopia 240) · held · not converted: convert: AttributeError: 'list' object has no attribute 'pickup'
+- mutopia · Wilhelm Müller: Siciliano (Mutopia 208) · held · not converted: convert: no notes
+- mutopia · Georg Muffat: Toccata prima (Mutopia 303) · held · dropped: chord member with incompatible duration or missing; python-ly conversion differs from LilyPond's MIDI (18% of notes agree)
+- mutopia · Georg Neumark: Bremen (hymntune) (Mutopia 1229) · held · python-ly conversion differs from LilyPond's MIDI (49% of notes agree)
+- mutopia · Niccolò Paganini: Sonata No. 10 in A (Mutopia 1950) · held · not converted: convert: ValueError: invalid literal for int() with base 10: <scheme.Function 'ly:make-moment' at 629>
+- mutopia · A. H. Pease: Amaryllis (Mutopia 606) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounde
+- mutopia · D. Pejacsevich: Gondellied (Mutopia 1057) · held · approximated: backup before measure start clamped; dropped: chord member with incompatible duration or missing; python-ly conversion differs from Lily
+- mutopia · J. Pezelius: Sonata 21 (Mutopia 1649) · held · not converted: convert: no notes
+- mutopia · J. Pezelius: Sonata 24 (Mutopia 1648) · held · not converted: convert: no notes
+- mutopia · Ignaz Pleyel: Rondo (Mutopia 191) · held · not converted: convert: no notes
+- mutopia · Jean-Philippe Rameau: Tambourin (Mutopia 487) · held · not converted: convert: IndexError: pop from empty list
+- mutopia · L. H. Redner: St. Louis (hymntune) (Mutopia 1292) · held · approximated: overfull measure lengthened to # ticks to keep its; python-ly conversion differs from LilyPond's MIDI (51% of notes agree)
+- mutopia · Max Reger: Großer Gott, wir loben dich (Mutopia 1686) · held · approximated: overfull measure lengthened to # ticks to keep its; python-ly conversion differs from LilyPond's MIDI (27% of notes agree)
+- mutopia · Ferdinand Ries: Wiegenlied (Mutopia 887) · held · not converted: convert: ValueError: invalid literal for int() with base 10: <scheme.Float '0.5' at 7244>
+- mutopia · Nikolai Rimsky-Korsakov: Fugue sur le nom de Bach (Mutopia 1271) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: duration without a
+- mutopia · Gioachino Rossini: Eduardo e Cristina, ouverture (Mutopia 1634) · held · not converted: convert: ValueError: invalid literal for int() with base 10: <scheme.Word '+10.0' at 821>
+- mutopia · Rouget de Lisle: Chant de guerre pour l'Armée du Rhin (Mutopia 1891) · held · approximated: overfull measure lengthened to # ticks to keep its; python-ly conversion differs from LilyPond's MIDI (18% of notes agree)
+- mutopia · Domenico Scarlatti: Sonata in C major (Mutopia 139) · held · not converted: convert: no notes
+- mutopia · Johann Schop: Ermuntre Dich (hymntune) (Mutopia 1239) · held · approximated: backup before measure start clamped; approximated: overfull measure lengthened to # ticks to keep its; python-ly conversion differs from
+- mutopia · Franz Schubert: Trost in Thränen (Mutopia 1578) · held · not converted: convert: IndexError: pop from empty list
+- mutopia · Franz Schubert: Nähe des Geliebten (Mutopia 1050) · held · not converted: convert: IndexError: pop from empty list
+- mutopia · Franz Schubert: Sängers Morgenlied (Mutopia 1051) · held · not converted: convert: IndexError: pop from empty list
+- mutopia · Franz Schubert: Die Liebe (Mutopia 1579) · held · not converted: convert: IndexError: pop from empty list
+- mutopia · Franz Schubert: An den Mond (Mutopia 1580) · held · not converted: convert: IndexError: pop from empty list
+- mutopia · Franz Schubert: Der Wanderer (Mutopia 1556) · held · not converted: convert: IndexError: list index out of range
+- mutopia · Franz Schubert: Frühlingsglaube (Mutopia 1582) · held · not converted: convert: IndexError: pop from empty list
+- mutopia · Franz Schubert: Die Vögel (Mutopia 1557) · held · not converted: convert: IndexError: pop from empty list
+- mutopia · Franz Schubert: Suleika 2 (Mutopia 1583) · held · not converted: convert: IndexError: pop from empty list
+- mutopia · Franz Schubert: Suleika 1 (Mutopia 1584) · held · not converted: convert: IndexError: list index out of range
+- mutopia · Franz Schubert: Selige Welt (Mutopia 1585) · held · not converted: convert: IndexError: pop from empty list
+- mutopia · Franz Schubert: Schwanengesang (Mutopia 1586) · held · not converted: convert: IndexError: pop from empty list
+- mutopia · Franz Schubert: Die Liebe hat gelogen (Mutopia 1587) · held · not converted: convert: IndexError: pop from empty list
+- mutopia · Franz Schubert: Der Musensohn (Mutopia 1558) · held · not converted: convert: IndexError: pop from empty list
+- mutopia · Franz Schubert: Ungarische Melodie (Mutopia 758) · held · approximated: backup before measure start clamped; approximated: event timing rounded or clipped to notation grid; approximated: microtonal or out-of-
+- mutopia · Franz Schubert: Die junge Nonne (Mutopia 1549) · held · not converted: convert: IndexError: pop from empty list
+- mutopia · Franz Schubert: Fischerweise (Mutopia 1589) · held · not converted: convert: IndexError: pop from empty list
+- mutopia · Franz Schubert: Im Frühling (Mutopia 1550) · held · not converted: convert: IndexError: pop from empty list
+- mutopia · Franz Schubert: An Sylvia (Who is Sylvia) (Mutopia 28) · held · not converted: convert: AttributeError: 'list' object has no attribute 'pickup'
+- mutopia · Franz Schubert: Tantum ergo (Mutopia 1553) · held · not converted: convert: IndexError: pop from empty list
+- mutopia · Franz Schubert: Der Hirt auf dem Felsen (Mutopia 1554) · held · not converted: convert: IndexError: pop from empty list
+- mutopia · Franz Schubert: Liebe (Mutopia 1559) · held · not converted: convert: IndexError: pop from empty list
+- mutopia · Franz Schubert: Zum Rundetanz (Mutopia 1560) · held · not converted: convert: IndexError: pop from empty list
+- mutopia · Franz Schubert: Die Nacht (Mutopia 1561) · held · not converted: convert: IndexError: pop from empty list
+- mutopia · Franz Schubert: Jünglingswonne (Mutopia 1562) · held · not converted: convert: IndexError: pop from empty list
+- mutopia · Robert Schumann: Freisinn (Mutopia 2046) · held · not converted: convert: UnboundLocalError: cannot access local variable 'val' where it is not associated with a value
+- mutopia · Robert Schumann: Du bist wie eine Blume (Mutopia 1813) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounde
+- mutopia · Robert Schumann: Romanzen (Mutopia 314) · held · not converted: convert: IndexError: pop from empty list
+- mutopia · William Fiske Sherwin: Bread of Life (hymntune) (Mutopia 1228) · held · python-ly conversion differs from LilyPond's MIDI (0% of notes agree)
+- mutopia · W. Smallwood: The Harebell (Mutopia 2156) · held · approximated: duration # ticks disagrees with written value #; w; approximated: overfull measure lengthened to # ticks to keep its; dropped: chord mem
+- mutopia · Christopher Smart: Regent Square (hymntune) (Mutopia 1288) · held · python-ly conversion differs from LilyPond's MIDI (49% of notes agree)
+- mutopia · D. Speer: Sonata in a for 2 cornets and 3 sackbuts and basso continuo (Mutopia 1640) · held · python-ly conversion differs from LilyPond's MIDI (3% of notes agree)
+- mutopia · Pyotr Ilyich Tchaikovsky: Doumka (Mutopia 341) · held · not converted: convert: no notes
+- mutopia · Georg Philipp Telemann: Première sonate en duo (Mutopia 1618) · held · not converted: 6 MIDI files (several scores in one source)
+- mutopia · Georg Philipp Telemann: Seconde sonate en duo (Mutopia 1623) · held · not converted: 6 MIDI files (several scores in one source)
+- mutopia · M. Teschner: St. Theodulph (hymntune) (Mutopia 1294) · held · approximated: overfull measure lengthened to # ticks to keep its; python-ly conversion differs from LilyPond's MIDI (48% of notes agree)
+- mutopia · M. Tiddeman: Ibstone (hymntune) (Mutopia 1251) · held · python-ly conversion differs from LilyPond's MIDI (51% of notes agree)
+- mutopia · J. Titelouze: Pange Lingua (2e verset) (Mutopia 567) · held · not converted: convert: no notes
+- mutopia · J. Titelouze: Veni Creator (1er verset) (Mutopia 534) · held · approximated: duration # ticks disagrees with written value #; w; python-ly conversion differs from LilyPond's MIDI (0% of notes agree)
+- mutopia · J. Titelouze: Ad Cœnam (2e verset) (Mutopia 2015) · held · approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounded or clipped to notation grid; approximated: overfu
+- mutopia · L. E. Tourjee: Wellesley (hymntune) (Mutopia 1303) · held · python-ly conversion differs from LilyPond's MIDI (1% of notes agree)
+- mutopia · T. Turpin: The St. Louis Rag (Mutopia 369) · held · not converted: convert: no notes
+- mutopia · T. Turpin: The Harlem Rag (Mutopia 443) · held · approximated: backup before measure start clamped; approximated: colliding ottava; last mark used; approximated: duration # ticks disagrees with writt
+- mutopia · Antonio Vivaldi: L'estro Armonico, Op. 3 (Mutopia 2048) · held · not converted: unpack: no main .ly
+- mutopia · Antonio Vivaldi: Concerto in D Minor for Viola d'amore and Lute (Mutopia 310) · held · not converted: 3 MIDI files (several scores in one source)
+- mutopia · J. Wanhal: Rondo (Mutopia 192) · held · not converted: convert: no notes
+- mutopia · Matthias Weckmann: Praeambulum A. 5. Vocum (Mutopia 304) · held · not converted: convert: no notes
+- mutopia · Matthias Weckmann: Praeambulum Primi toni a 5 (Mutopia 305) · held · approximated: overfull measure lengthened to # ticks to keep its; python-ly conversion differs from LilyPond's MIDI (7% of notes agree)
+- mutopia · H. Worrall: Spanish Fandango (Mutopia 2036) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounde
+- mutopia · J. Wyeth: Netteton (hymntune) (Mutopia 1282) · held · approximated: backup before measure start clamped; approximated: overfull measure lengthened to # ticks to keep its; python-ly conversion differs from
+- mutopia · Yaniewicz: Les Lanciers (Mutopia 681) · held · approximated: backup before measure start clamped; approximated: overfull measure lengthened to # ticks to keep its; approximated: two backward repeat
