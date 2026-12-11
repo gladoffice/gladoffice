@@ -64,10 +64,10 @@ export function tagItems(meta: SoundTags, kind: Kind): Items {
   return items
 }
 
-export const utf8 = (s: string): Uint8Array => new TextEncoder().encode(s)
+const utf8 = (s: string): Uint8Array => new TextEncoder().encode(s)
 export const ascii = (b: Uint8Array, at: number, n = 4): string =>
   String.fromCharCode(...b.subarray(at, at + n))
-export const le32 = (n: number): Uint8Array => {
+const le32 = (n: number): Uint8Array => {
   const b = new Uint8Array(4)
   new DataView(b.buffer).setUint32(0, n, true)
   return b
@@ -93,7 +93,7 @@ export function concat(parts: Uint8Array[]): Uint8Array {
 }
 
 /** a LIST INFO item: the id, the size, the text with its NUL, and a pad byte to an even size */
-export function infoItem(id: string, value: string): Uint8Array {
+function infoItem(id: string, value: string): Uint8Array {
   const text = utf8(value)
   const size = text.length + 1
   const item = new Uint8Array(8 + size + (size % 2))
@@ -113,7 +113,7 @@ function wavTags(wav: Uint8Array, tags: SoundTags): Uint8Array {
 }
 
 /** a Vorbis comment item, its length first */
-export const commentItem = (id: string, value: string): Uint8Array => {
+const commentItem = (id: string, value: string): Uint8Array => {
   const text = utf8(`${id}=${value}`)
   return concat([le32(text.length), text])
 }
@@ -131,9 +131,9 @@ function vorbisComments(tags: SoundTags): Uint8Array {
 }
 
 /** the most a FLAC metadata block holds: its length has 24 bits (RFC 9639, 8.1) */
-export const FLAC_BLOCK_MAX = 0xffffff
+const FLAC_BLOCK_MAX = 0xffffff
 
-/** the PADDING a FLAC export gets after its comments, so later Info fits without moving audio */
+/** the PADDING a FLAC export gets after its comments, so another tagger need not move audio */
 const FLAC_PADDING = 8192
 
 /**

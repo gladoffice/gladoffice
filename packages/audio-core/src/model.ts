@@ -203,7 +203,7 @@ export class AudioDoc {
    */
   infoLocked?: string
   /**
-   * why new Info cannot be written into the sound file in place (`infoFault`), or undefined:
+   * why new Info cannot be saved into the sound file (`infoFault`), or undefined:
    * setDocumentInfo is refused with it, so a save never writes less than was asked
    */
   infoCheck?: (meta: ProjectMeta) => string | undefined
