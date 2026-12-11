@@ -573,14 +573,6 @@ export function floatingObjectDragPlugin(): Plugin {
             if (!imgBody) imgBody = findFloatImageAt(event.clientX, event.clientY)
           }
           if (!handle && !body && !imgBody) return false
-          // a behind-text run picture: select it (run pictures are display-only, no drag)
-          const runPos = imgBody ? runPicturePos(view, imgBody) : -1
-          if (runPos !== -1) {
-            event.preventDefault()
-            view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, runPos)))
-            view.focus()
-            return true
-          }
           const wrapper = (handle ?? body ?? imgBody)!.closest(
             '.doc-protected',
           ) as HTMLElement | null

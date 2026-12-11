@@ -40,7 +40,7 @@ export function tableHasNewImages(table: TableModel): boolean {
 }
 
 /** a table's replaced run pictures: their drawings as written, and the new bytes */
-export function retargetedPictures(table: TableModel): { xml: string; image: NewImage }[] {
+function retargetedPictures(table: TableModel): { xml: string; image: NewImage }[] {
   return table.rows.flatMap((row) =>
     row.flatMap((cell) => [
       ...(cell.richParas ?? []).flatMap((paragraph) =>
@@ -53,6 +53,12 @@ export function retargetedPictures(table: TableModel): { xml: string; image: New
       ...(cell.nestedTables ?? []).flatMap(retargetedPictures),
     ]),
   )
+}
+
+/** a table save block's `retarget`, when the table has replaced run pictures */
+export function retargetOf(table: TableModel) {
+  const retarget = retargetedPictures(table)
+  return retarget.length ? { retarget } : {}
 }
 
 /** rebuild a pasted image copy from its preview bytes; null when not materializable */

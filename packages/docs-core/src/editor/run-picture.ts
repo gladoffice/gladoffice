@@ -134,6 +134,31 @@ function rewrap(xml: string, was: ImageWrap | null, wrap: ImageWrap | null): str
   return out
 }
 
+export interface PictureAxis {
+  relativeFrom: string
+  offsetEmu: number
+}
+
+/** a floating picture's position bases, as its drawing names them */
+export function runPictureBases(xml: string): { h?: string; v?: string } {
+  const of = (tag: string) => new RegExp(`<${tag}\\b[^>]*relativeFrom="([^"]+)"`).exec(xml)?.[1]
+  return { h: of('wp:positionH'), v: of('wp:positionV') }
+}
+
+/** the run picture at a new place: only its wp:positionH and wp:positionV change */
+export function runPictureMoved(attrs: Attrs, h: PictureAxis, v: PictureAxis): Attrs {
+  let xml = String(attrs.xml)
+  for (const [tag, axis] of [
+    ['wp:positionH', h],
+    ['wp:positionV', v],
+  ] as const)
+    xml = xml.replace(
+      new RegExp(`<${tag}\\b[\\s\\S]*?</${tag}>`),
+      `<${tag} relativeFrom="${axis.relativeFrom}"><wp:posOffset>${Math.round(axis.offsetEmu)}</wp:posOffset></${tag}>`,
+    )
+  return { ...attrs, ...DISPLAY_FIELDS, ...drawingRunImage(xml, String(attrs.dataUrl)), xml }
+}
+
 /** the editable run pictures inside a top-level block at `blockPos`, in document order */
 export function runPicturesIn(block: PmNode, blockPos: number): { pos: number; node: PmNode }[] {
   const out: { pos: number; node: PmNode }[] = []

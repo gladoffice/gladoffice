@@ -42,7 +42,7 @@ import {
 } from './pm-table-model'
 import {
   tableHasNewImages,
-  retargetedPictures,
+  retargetOf,
   imageFromProtectedAttrs,
   stripAnchorMarkers,
   chartPatchOf,
@@ -494,13 +494,7 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
             : null
         if (patched !== null && !unpatched) {
           changedCount++
-          const retarget = retargetedPictures(model)
-          pushBlock({
-            kind: 'xml',
-            xml: patched,
-            docxIndex: idx!,
-            ...(retarget.length ? { retarget } : {}),
-          })
+          pushBlock({ kind: 'xml', xml: patched, docxIndex: idx!, ...retargetOf(model) })
         } else if (
           tableTexts === null &&
           structurallyUnchanged &&
@@ -511,14 +505,13 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
           changedCount++
           // rows the edit left keep their bytes (docs-source-roundtrip.md, Writer hygiene)
           const keepRows = original.originalXml ? unchangedTableRows(node) : null
-          const retarget = retargetedPictures(model)
           pushBlock({
             kind: 'xml',
             xml: generateTableModelXml(
               keepRows ? { ...model, keepRows } : model,
               original.originalXml ?? undefined,
             ),
-            ...(retarget.length ? { retarget } : {}),
+            ...retargetOf(model),
           })
         }
       } else {

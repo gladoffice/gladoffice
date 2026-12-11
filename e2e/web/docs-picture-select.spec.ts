@@ -5,7 +5,9 @@
 import { expect, test, type FrameLocator, type Locator, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { dropFile, editor, fallbackFileApis, repoRoot } from './helpers'
+import { dropFile, editor, fallbackFileApis, repoRoot, saveDownload } from './helpers'
+
+const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 
 async function open(page: Page, fixture: string): Promise<FrameLocator> {
   await fallbackFileApis(page)
@@ -180,6 +182,49 @@ test('Docs a run picture resizes with its handles and takes the Image Format tab
   await expect
     .poll(async () => Math.round((await square.boundingBox())!.width))
     .toBe(Math.round(before.width))
+})
+
+test('Docs a floating picture drags to a new place that saves and reopens there, and undo puts it back', async ({
+  page,
+}, testInfo) => {
+  const root = await open(page, '07-images-floating.docx')
+  const paper = async () => (await root.locator('.page-wrap').first().boundingBox())!
+  // the picture's place on the paper
+  const placeOf = async (picture: Locator) => {
+    const [box, sheet] = [(await picture.boundingBox())!, await paper()]
+    return { x: box.x - sheet.x, y: box.y - sheet.y }
+  }
+  const square = root.locator('img.doc-inline-img--wrap-square-right')
+  const at = await centre(square)
+  await page.mouse.click(at.x, at.y)
+  const start = await placeOf(square)
+  await page.mouse.move(at.x, at.y)
+  await page.mouse.down()
+  await page.mouse.move(at.x - 120, at.y + 30, { steps: 6 })
+  await page.mouse.up()
+  const picture = root.locator('img[data-inline-image][src]').first()
+  await expect
+    .poll(async () => Math.round((await placeOf(picture)).x))
+    .toBe(Math.round(start.x - 120))
+  const moved = await placeOf(picture)
+  expect(Math.abs(moved.y - (start.y + 30))).toBeLessThan(3)
+  // Alt+arrow: one pixel
+  await page.keyboard.press('Alt+ArrowRight')
+  await expect
+    .poll(async () => Math.round((await placeOf(picture)).x))
+    .toBe(Math.round(moved.x + 1))
+  const { bytes } = await saveDownload(page, testInfo, 'Moved.docx', 'docx')
+  await page.keyboard.press('ControlOrMeta+z')
+  await page.keyboard.press('ControlOrMeta+z')
+  await expect.poll(async () => Math.round((await placeOf(picture)).x)).toBe(Math.round(start.x))
+  await dropFile(page, 'Moved.docx', bytes, DOCX)
+  const reopened = await editor(page, 'docs')
+  const again = reopened.locator('img[data-inline-image][src]').first()
+  await again.scrollIntoViewIfNeeded()
+  const sheet = (await reopened.locator('.page-wrap').first().boundingBox())!
+  const box = (await again.boundingBox())!
+  expect(Math.abs(box.x - sheet.x - (moved.x + 1))).toBeLessThan(2)
+  expect(Math.abs(box.y - sheet.y - moved.y)).toBeLessThan(3)
 })
 
 test('a top-and-bottom picture at the start of a paragraph sits where Word puts it', async ({

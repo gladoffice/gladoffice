@@ -13,7 +13,7 @@ import { NodeSelection } from '@tiptap/pm/state'
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '../src/editor/convert'
 import { editorExtensions } from '../src/editor/extensions'
 import { executeOps } from '../src/ai/ops'
-import { runPictureAttrs } from '../src/editor/run-picture'
+import { runPictureAttrs, runPictureMoved } from '../src/editor/run-picture'
 
 const fixture = (name: string) => readFileSync(join(__dirname, '../../../fixtures/docs', name))
 
@@ -162,6 +162,36 @@ it('run pictures of the Word fixtures and the office corpus save unchanged until
   }
   expect(checked).toBeGreaterThanOrEqual(2)
 }, 600_000)
+
+it('a moved run picture changes only the position elements of its drawing', async () => {
+  const doc = await open(fixture('07-images-floating.docx'))
+  const [square, , , behind] = doc.pictures
+  const unplaced = (xml: string) =>
+    xml.replace(/<wp:position([HV])\b[\s\S]*?<\/wp:position\1>/g, '')
+  const before = [String(square.attrs.xml), String(behind.attrs.xml)]
+  Object.assign(
+    square.attrs,
+    runPictureMoved(
+      square.attrs,
+      { relativeFrom: 'margin', offsetEmu: 1000000 },
+      { relativeFrom: 'paragraph', offsetEmu: 95250 },
+    ),
+  )
+  Object.assign(
+    behind.attrs,
+    runPictureMoved(
+      behind.attrs,
+      { relativeFrom: 'page', offsetEmu: 2000000 },
+      { relativeFrom: 'page', offsetEmu: 3000000 },
+    ),
+  )
+  expect(unplaced(String(square.attrs.xml))).toBe(unplaced(before[0]))
+  expect(unplaced(String(behind.attrs.xml))).toBe(unplaced(before[1]))
+  expect(square.attrs).toMatchObject({ offsetXEmu: 1000000, offsetYEmu: 95250 })
+  const again = await open((await saved(doc)).bytes)
+  expect(again.pictures[0].attrs).toMatchObject({ offsetXEmu: 1000000, offsetYEmu: 95250 })
+  expect(again.pictures[3].attrs).toMatchObject({ offsetXEmu: 2000000, offsetYEmu: 3000000 })
+})
 
 it('a wrap choice on a floating run picture takes effect and keeps its wrap distances', async () => {
   const [square] = (await open(fixture('07-images-floating.docx'))).pictures
