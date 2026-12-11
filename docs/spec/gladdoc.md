@@ -22,7 +22,11 @@ reference for readers and writers is [docs/format/gladdoc.md](../format/gladdoc.
   list definition, raw fragment and medium (`media/<sha256-16>.<ext>`, the `.glad` rule).
 - No document-global counters and no timestamps of the save are stored: `numId`,
   `abstractNumId`, comment and note ids, relationship ids, `docPr` ids, revision and bookmark
-  ids and picture names are regenerated on export; `docProps` modified time, last modified by,
+  ids and picture names are regenerated on export, except a comment's integer id: agents name
+  a comment by it (`replyComment`, `resolveComment`), so a comment keeps it (`xid`) when no
+  other comment has the same one, and only the others are numbered anew (trial, 2026-12-11;
+  `a round trip keeps comment ids that are unique`, `comments sharing an id get new ones`,
+  `packages/gladdoc/tests/comment-ids.test.ts`); `docProps` modified time, last modified by,
   revision and statistics, `rsid*`, `w14:textId` and `proofErr` are dropped (the declared
   normalisations, format page).
 - XML is read as every XML reader reads it (`@gladoffice/gladformat`): a literal CR LF or

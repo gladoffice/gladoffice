@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
+import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
 import { hostCapability } from '../../host'
 import type { AgentToolCall } from '../../shared/ipc'
 import { t } from '../../i18n/locale'
@@ -131,6 +132,27 @@ async function pictureBytes(
   return { base64: fetched.base64, mime, natural }
 }
 
+type Picture = Extract<Awaited<ReturnType<typeof pictureBytes>>, { base64: string }>
+
+/**
+ * The picture drawn again at twice its displayed size when it is larger than that
+ * (docs/spec/architecture.md, Office compatibility on save, pictures); null to keep it.
+ */
+async function fittedPicture(
+  picture: Picture,
+  shown: { width: number; height: number },
+): Promise<Picture | null> {
+  const { browserConvertPicture, pictureFit } = await import('@gladoffice/ooxml-repair')
+  const fit = pictureFit(picture.natural, shown)
+  const out =
+    fit && (await browserConvertPicture()?.(fromBase64(picture.base64), picture.mime, 'scan', fit))
+  if (!out) return null
+  const mime = out[0] === 0xff ? 'image/jpeg' : 'image/png'
+  const base64 = toBase64(out)
+  const natural = await imageSizeOf(`data:${mime};base64,${base64}`).catch(() => null)
+  return natural ? { base64, mime, natural } : null
+}
+
 /** set_header_footer's `image` URL read into the `picture` the call then adds (hf-access.ts) */
 export async function headerFooterPicture(
   editor: Editor,
@@ -168,20 +190,31 @@ async function insertPicture(
   if ('error' in at) return fail(summary, at.error)
   const fetched = await pictureBytes(editor, url, signal, 'the picture was not inserted')
   if ('error' in fetched) return fail(summary, fetched.error)
-  const { mime, natural } = fetched
-  const built = pictureNode({
-    base64: fetched.base64,
-    mime,
-    naturalWidth: natural.width,
-    naturalHeight: natural.height,
-    width: call.input.width,
-    height: call.input.height,
-    float,
-    ...(typeof call.input.altText === 'string' ? { altText: call.input.altText } : {}),
-    // an SVG library asset's own SVG, set by the host from the library (never the model's)
-    ...(typeof call.input.svg === 'string' ? { svg: call.input.svg } : {}),
-  })
+  const build = (picture: typeof fetched, sized?: { width: string; height: string }) =>
+    pictureNode({
+      base64: picture.base64,
+      mime: picture.mime,
+      naturalWidth: picture.natural.width,
+      naturalHeight: picture.natural.height,
+      width: call.input.width,
+      height: call.input.height,
+      float,
+      ...(typeof call.input.altText === 'string' ? { altText: call.input.altText } : {}),
+      // an SVG library asset's own SVG, set by the host from the library (never the model's)
+      ...(typeof call.input.svg === 'string' ? { svg: call.input.svg } : {}),
+      ...sized,
+    })
+  let built = build(fetched)
   if ('error' in built) return fail(summary, built.error)
+  // an SVG asset's fallback stays as drawn; a GIF may move
+  if (typeof call.input.svg !== 'string' && fetched.mime !== 'image/gif') {
+    const fitted = await fittedPicture(fetched, { width: built.widthPx, height: built.heightPx })
+    if (signal?.aborted) return fail(summary, 'stopped by the user; the picture was not inserted')
+    if (fitted) {
+      built = build(fitted, { width: `${built.widthPx}px`, height: `${built.heightPx}px` })
+      if ('error' in built) return fail(summary, built.error)
+    }
+  }
   if (editedExternally(editor)) return fail(summary, STALE_DOC_ERROR)
   const pos = insertPosition(editor, call.input.afterBlockIndex)
   if ('error' in pos) return fail(summary, pos.error)

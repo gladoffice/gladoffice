@@ -106,3 +106,20 @@ it('finds the 3D model ops of a design by "3D model"', async () => {
     expect(matches, query).toContainEqual(expect.objectContaining({ op: 'addModel3d' }))
   }
 }, 300_000)
+
+it('track changes finds how to make tracked changes, not only how to accept them', async () => {
+  const { matches } = await search('track changes')
+  expect(matches[0]).toMatchObject({
+    domain: 'docs',
+    op: null,
+    guide: 'guide("docs", "track-changes")',
+  })
+  expect(matches[0].summary).toContain('--track --author')
+  const topic = await run(['guide', 'docs', 'track-changes'])
+  expect(topic.stdout).toContain('"track": true')
+  expect(topic.stdout).toContain('acceptChanges')
+  const docs = await run(['guide', 'docs'])
+  // the docs guide says how to make tracked changes and that headings can be numbered
+  expect(docs.stdout).toContain('--track --author')
+  expect(docs.stdout).toContain('"headings":true')
+})

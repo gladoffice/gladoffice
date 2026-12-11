@@ -191,6 +191,19 @@ repeatHeaderRows?}`, `splitTable {row}` and `setTableCellFormat`'s `textDirectio
     given one's format one indent step deeper. The target paragraphs become items of the
     new list: list items keep their level, paragraphs start at level 0, headings stay
     headings (as `setList`).
+  - `defineList {headings: true, levels}` (no target; trial 2026-12-11): heading
+    numbering (1, 1.1, 1.1.1), as Word's Define New Multilevel List with "Link level to
+    style": level n of the new definition is linked to the style of heading level n + 1
+    (`w:lvl/w:pStyle`, for the given levels only) and that style gets the list
+    (`w:numPr`, through `defineStyle`'s store), so every heading in that style is numbered,
+    later ones too. A definition a style links to is saved even when no list item uses it.
+    There is one such list per set of heading styles: when a list is already linked to the
+    Heading 1 style (the file's own heading numbering, or an earlier `defineList headings`),
+    its levels are rewritten instead of a second list being made.
+    Acceptance (`packages/cli/tests/docx-heading-numbering.test.ts`):
+    `defineList headings numbers Heading 1-3 through a multilevel list linked to the styles`,
+    `defineList headings twice, in one batch or on a file already numbered, keeps one list`,
+    `defineList refuses headings with a target`.
   - `editListLevel {target, level?, format?, text?, start?, indentLeft?, hanging?}`: Adjust
     List Indents and Define on an existing list: one level (default: the first targeted
     item's) of the first targeted item's list definition is rewritten, so every list

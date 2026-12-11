@@ -17,7 +17,7 @@ export function paraIdOf(xml: string): string | undefined {
 }
 
 /**
- * A function that gives a regenerated paragraph (`<w:p>…`) the w14:paraId of the original
+ * A function that gives a regenerated paragraph (`<w:p>…`) or table the w14:paraId of the original
  * element `docxIndex`; ids of the paragraphs kept as they are, and ids given once, are not
  * given again.
  */
@@ -36,11 +36,14 @@ export function paraIdKeeper(
       for (const m of slice(fb.docxIndex).matchAll(/\sw14:paraId="([0-9A-Fa-f]{8})"/g))
         used.add(m[1]!.toUpperCase())
   return (xml, docxIndex) => {
-    if (docxIndex === undefined || !/^<w:p[\s>]/.test(xml) || PARA_ID.test(xml)) return xml
+    // a table is named by its first paragraph, so a regenerated table keeps that one's id
+    const at = xml.search(/<w:p[\s>/]/)
+    if (docxIndex === undefined || at < 0 || !/^<w:(p|tbl)[\s>]/.test(xml)) return xml
+    if (PARA_ID.test(xml.slice(at))) return xml
     const id = paraIdOf(slice(docxIndex))?.toUpperCase()
     if (!id || used.has(id)) return xml
     used.add(id)
-    return `<w:p w14:paraId="${id}"` + xml.slice(4)
+    return `${xml.slice(0, at)}<w:p w14:paraId="${id}"${xml.slice(at + 4)}`
   }
 }
 
@@ -59,7 +62,8 @@ function declareW14(xml: string): string {
 }
 
 /**
- * Gives every paragraph of the main document part that has no w14:paraId one: 8 upper-case hex
+ * Gives every paragraph of the main document part that has no w14:paraId, or one an earlier
+ * paragraph already has, a new one: 8 upper-case hex
  * digits, above 0 and below 0x80000000, unique among the part's ids and `reserved` (the
  * comments'). Each is derived from the paragraph's place and XML, so a save is repeatable.
  */
@@ -73,12 +77,20 @@ export async function assignParaIds(
     used.add(m[1]!.toUpperCase())
   let n = 0
   let missing = 0
+  const kept = new Set<string>()
   // comments, CDATA and processing instructions are left as they are
   const out = documentXml.replace(MARKUP, (tag) => {
     if (!tag.startsWith('<w:p')) return tag
     n++
-    if (/\sw14:paraId=/.test(tag)) return tag
-    missing++
+    const own = /\sw14:paraId="([0-9A-Fa-f]{8})"/.exec(tag)
+    // a second paragraph with an id already given (copied from the file or a raw block) gets
+    // a new one: an id names one block
+    if (own && !kept.has(own[1]!.toUpperCase())) {
+      kept.add(own[1]!.toUpperCase())
+      return tag
+    }
+    if (own) tag = tag.replace(own[0], '')
+    else missing++
     let seed = `${n}|${tag}`
     let id: string
     do {

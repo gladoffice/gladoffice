@@ -588,16 +588,29 @@ read is read by fflate`.
     picture is converted as it comes in, with the same decoder: Docs Insert image, paste
     and drop (`insertImageFromDataUrl`), the Code editor's Word export of Markdown, and the
     CLI's picture sources for Word, Excel and slide specs (`readImageSource`, `addImage`,
-    Markdown images). PDF exports already embed only JPEG page pictures and decoded
+    Markdown images). A picture the Docs agent inserts (`insert_picture` and
+    `insert_image`: the in-app agent, CLI `docs apply`, MCP `docs_apply`) that is wider or
+    taller than twice its displayed size in pixels (96 per inch) is drawn at twice that
+    size, as a PNG when a pixel is transparent and otherwise as a JPEG of quality 0.85
+    (trial 2026-12-11: library WebP pictures went into the Word file 3 to 4 times larger
+    and at full size); a smaller one keeps its bytes, and so do a GIF (it may move) and a
+    picture no decoder can draw. An opaque PNG stays a PNG unless the JPEG is at most half
+    its size (line art and screenshots blur as JPEG). A JPEG with an Exif orientation is
+    drawn upright (the turn baked in, since not every reader of the Word file applies it),
+    sized by its turned sides.
+    PDF exports already embed only JPEG page pictures and decoded
     bitmaps (Docs, Design, Sheets, the PDF editor's Insert image); exported websites
     keep WebP, which every browser shows. Acceptance
     (`packages/ooxml-repair/tests/pictures.test.ts`): `a WebP picture saves as PNG or
 JPEG with its relationships and content types`, `an opaque lossy WebP becomes a JPEG
 and a lossless or transparent one a PNG`, `a package without WebP keeps its bytes`,
-    `a picture the decoder cannot read stays as it was`; CLI
+    `a picture the decoder cannot read stays as it was`, `a picture is fitted only when it is
+more than twice its displayed size`; CLI
     (`packages/cli/tests/picture-convert.test.ts`): `a pptx with a WebP library picture
 saves it as PNG or JPEG`, `a WebP picture goes into a Word file and a workbook as PNG
-or JPEG`; Docs (`apps/docs/tests/insert-image-session.test.ts`): `a WebP picture goes
+or JPEG`, `docs insertPicture draws a large picture at twice its displayed size, a JPEG when
+opaque and a PNG when transparent`, `docs insertPicture keeps a picture no larger than twice
+its displayed size`, `docs insertPicture turns an Exif-rotated JPEG upright and keeps its shape`; Docs (`apps/docs/tests/insert-image-session.test.ts`): `a WebP picture goes
 into the document as a JPEG or PNG, ready for the Word file`.
 - **Not repaired** (no real file needed it yet): attribute values and enums, required
   attributes, charts and themes.

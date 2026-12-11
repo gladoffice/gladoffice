@@ -97,7 +97,8 @@ export function checkDocument(doc: OpenDocument): IssueDraft[] {
       message: `${revisions.length} tracked change(s) pending (${[...kinds].map(([k, n]) => `${k} ${n}`).join(', ')}); \`gladoffice docs read --revisions\` lists them`,
     })
   }
-  const open = listComments(doc).filter((c) => !c.done)
+  // a reply belongs to its thread, which is resolved or not as a whole
+  const open = listComments(doc).filter((c) => !c.done && !c.parentId)
   if (open.length) {
     const first = open.find((c) => c.blockIndex !== undefined)
     issues.push({

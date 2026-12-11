@@ -183,10 +183,21 @@ function insertPictureSchema(tool: JsonSchema, key: 'url' | 'local' | 'image' = 
 /** The in-app tool schemas describe the cursor default; headless, an omitted position appends. */
 function cliToolSchema(schema: JsonSchema): JsonSchema {
   const copy = JSON.parse(JSON.stringify(schema)) as JsonSchema
-  const after = copy.properties?.afterBlockIndex
-  if (after) after.description = AFTER_BLOCK_INDEX
+  const props = copy.properties
+  if (props?.afterBlockIndex) {
+    props.afterBlockIndex.description = AFTER_BLOCK_INDEX
+    props.afterBlockId = { type: 'string', description: BLOCK_ID('afterBlockIndex') }
+  }
+  // a block index moves when blocks are added before it; the id from docs read does not
+  if (props?.blockIndex) {
+    props.blockId = { type: 'string', description: BLOCK_ID('blockIndex') }
+    if (copy.required) copy.required = copy.required.filter((key) => key !== 'blockIndex')
+  }
   return copy
 }
+
+const BLOCK_ID = (index: string) =>
+  `the block's id from docs read (8 hex digits), instead of ${index}; it does not move when blocks are added or removed`
 
 /** reply_comment headless takes the reply's author (the in-app reply is always the assistant's). */
 function withReplyAuthor(schema: JsonSchema): JsonSchema {

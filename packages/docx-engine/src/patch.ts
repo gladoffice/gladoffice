@@ -1700,9 +1700,12 @@ export async function saveDocx(
       )
     } else if (fb.kind === 'table') {
       fbDocxIndex = fb.docxIndex
-      xml = generateTableModelXml(embedTablePictures(fb.table), fb.originalXml)
+      xml = keepParaId(
+        generateTableModelXml(embedTablePictures(fb.table), fb.originalXml),
+        fb.docxIndex,
+      )
     } else if (fb.kind === 'xml') {
-      xml = fb.xml
+      xml = keepParaId(fb.xml, fb.docxIndex)
       fbDocxIndex = fb.docxIndex
       if (fb.replaceImage) {
         const { svg, rId, ...raster } = fb.replaceImage
@@ -1847,11 +1850,12 @@ export async function saveDocx(
     newDocumentXml = applyPageColor(newDocumentXml, options.pageColor)
   }
 
-  // every body paragraph has an id once the body is written, as after Word's first save
-  newDocumentXml = await assignParaIds(
-    newDocumentXml,
-    (options.comments ?? parsed.comments).flatMap((c) => (c.paraId ? [c.paraId] : [])),
-  )
+  // every body paragraph has an id once the body is written, as after Word's first save; the
+  // ids of paragraphs this save removed are not given again (an agent may still hold them)
+  newDocumentXml = await assignParaIds(newDocumentXml, [
+    ...(options.comments ?? parsed.comments).flatMap((c) => (c.paraId ? [c.paraId] : [])),
+    ...[...documentXml.matchAll(/\sw14:paraId="([0-9A-Fa-f]{8})"/g)].map((m) => m[1]!),
+  ])
 
   // note ids follow the references (LibreOffice pairs by id rank), and a part whose notes
   // did not change keeps its bytes (docs/spec/docs-source-roundtrip.md, Writer hygiene)

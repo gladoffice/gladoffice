@@ -4,6 +4,7 @@
 // replaced by a stable symbol on the way in and allocated again on the way out, so two
 // branches that both add "number 7" never collide. Noise (rsid*, w14:textId, proofErr, ...)
 // is dropped.
+import { XID_HINT } from './gdt'
 import { hexId, randomHexId, resolveTarget, type Rel } from './opc'
 import { attr, delAttr, kidsEl, setAttr, textOf, walk, type XEl } from './xml'
 
@@ -359,14 +360,30 @@ export function buildOutCtx(parts: Map<string, XEl>, main: string): OutCtx {
     let i = start
     for (const f of localEls(r, tag))
       if (attr(f, 'w:type')) i = Math.max(i, Number(attr(f, 'w:id')) + 1 || i)
+    // a comment keeps the integer it had when no other comment wants it
+    const hints = localEls(r, tag).flatMap((f) => {
+      const hint = attr(f, XID_HINT)
+      delAttr(f, XID_HINT)
+      return hint && /^\d{1,9}$/.test(hint) ? [[attr(f, 'w:id') ?? '', hint] as const] : []
+    })
+    const taken = new Set<string>()
+    for (const [id, hint] of hints)
+      if (hints.filter(([, h]) => h === hint).length === 1 && !map.has(id)) {
+        map.set(id, hint)
+        taken.add(hint)
+      }
+    const next = () => {
+      while (taken.has(String(i))) i++
+      return String(i++)
+    }
     if (doc)
       walk(doc, (e) => {
         const id = e.name === refTag ? attr(e, 'w:id') : undefined
-        if (id !== undefined && !map.has(id)) map.set(id, String(i++))
+        if (id !== undefined && !map.has(id)) map.set(id, next())
       })
     for (const f of localEls(r, tag)) {
       const id = attr(f, 'w:id') ?? ''
-      if (!attr(f, 'w:type') && !map.has(id)) map.set(id, String(i++))
+      if (!attr(f, 'w:type') && !map.has(id)) map.set(id, next())
     }
   }
   alloc('word/comments.xml', 'w:comment', 'w:commentRangeStart', out.cm, 0)

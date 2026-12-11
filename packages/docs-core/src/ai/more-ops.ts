@@ -29,7 +29,7 @@ const LEVEL_SIGNATURE =
 export const MORE_OP_SIGNATURES: Record<string, string> = {
   setListLevel:
     '{ op: "setListLevel", target, level: n(0-8; 0 = top level, as docs read shows) }  // Change List Level: list items of the target move to that level; other blocks are left alone',
-  defineList: `{ op: "defineList", target, levels: [{ ${LEVEL_SIGNATURE} }] (1-9, level 0 first) }  // Define New Multilevel List / Number Format: a new list definition; the target paragraphs become its items (list items keep their level, paragraphs start at 0, headings are skipped); levels not given continue the last one's format one indent step deeper`,
+  defineList: `{ op: "defineList", target | headings: true, levels: [{ ${LEVEL_SIGNATURE} }] (1-9, level 0 first) }  // Define New Multilevel List / Number Format: a new list definition; the target paragraphs become its items (list items keep their level, paragraphs start at 0, headings are skipped); levels not given continue the last one's format one indent step deeper. headings: true (no target) numbers the headings instead (1, 1.1, 1.1.1): level n is linked to the heading n+1 style, so every heading of those levels is numbered, later ones too (Word's "Link level to style")`,
   editListLevel: `{ op: "editListLevel", target, level?: n(level 0-8), ${LEVEL_SIGNATURE} }  // Adjust List Indents / Define on an existing list: rewrites one level (default: the first targeted item's) of the first targeted list item's definition; every list sharing that definition changes, as in Word`,
   setNumberingValue:
     '{ op: "setNumberingValue", target, mode: "restart"|"continue", value?: n(count ≥0) }  // at the first targeted list item: restart = a new list from there starting at value (default 1); continue = join the list before it, a value then skips the count to it; later items of the same list follow',
@@ -49,6 +49,7 @@ export const MORE_OP_SIGNATURES: Record<string, string> = {
 /** the ops guide's recipes, after the setList one */
 export const MORE_OP_RECIPES = [
   '- "Number blocks 4 to 6 as I. / A. / 1. with 5 and 6 under 4" → ops: [{"op":"defineList","target":{"blockIndexes":[4,5,6]},"levels":[{"format":"upperRoman"},{"format":"upperLetter"},{"format":"decimal"}]},{"op":"setListLevel","target":{"blockIndexes":[5,6]},"level":1}] — levels are 0-based (0 = top level); setListLevel alone changes the level of existing items',
+  '- "Number the headings 1, 1.1, 1.1.1" → ops: [{"op":"defineList","headings":true,"levels":[{"format":"decimal","text":"%1"},{"format":"decimal","text":"%1.%2"},{"format":"decimal","text":"%1.%2.%3"}]}] — Heading 1-3 are numbered through their styles; never type numbers into the heading text',
   '- "Start this list at 5" → setNumberingValue {"mode":"restart","value":5} on its first item; "continue the numbering of the list above" → {"mode":"continue"}; a different number style, level text or indent for a level of an existing list → editListLevel (every list sharing that definition changes)',
   '- "A right tab with dot leaders at 15 cm" (contents lines, forms) → ops: [{"op":"setTabStops","target":{"blockIndexes":[8]},"set":[{"position":"15cm","alignment":"right","leader":"dot"}]}]',
   '- "Make the header row of the table 1 cm tall" → ops: [{"op":"setTableRowHeight","target":{"nodeType":"table","blockIndexes":[3]},"rows":{"from":0,"to":0},"height":"1cm"}]',

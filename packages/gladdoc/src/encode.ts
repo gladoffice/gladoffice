@@ -229,6 +229,8 @@ function encodeWithStats(
         cx.part = n + '|' + id
         const attrs: [string, AttrV][] = []
         if (!hex) attrs.push(['xid', idv])
+        else if (kind === 'comment' && loaded.commentXids.has(id))
+          attrs.push(['xid', loaded.commentXids.get(id)!])
         for (const [k, v] of e.attrs)
           if (k !== 'w:id') attrs.push([k.startsWith('w:') ? k.slice(2) : k, v])
         if (kind === 'comment') {

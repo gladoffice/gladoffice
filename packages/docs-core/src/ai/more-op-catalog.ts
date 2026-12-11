@@ -29,8 +29,9 @@ export const MORE_OP_INFO = {
   },
   defineList: {
     name: 'defineList',
-    keys: ['levels'],
-    target: 'required',
+    keys: ['levels', 'headings'],
+    // headings: true numbers the heading styles and takes no target
+    target: 'optional',
   },
   editListLevel: {
     name: 'editListLevel',

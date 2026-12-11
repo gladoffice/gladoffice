@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import { clipText } from '../preview'
 import { formulaLatexOf } from './formula-latex'
+import { decodeEntities } from './epub'
 import type { Editor } from '@tiptap/core'
 import { chartPartPatches } from '@gladoffice/docs-core/chart-part-patches'
 import { refreshDataBindings, writeDataBindings } from '@gladoffice/docs-core/docx-data-binding'
@@ -343,6 +344,39 @@ interface BlockSummary {
   model3d?: string
   /** pictures in the block's text: crop_picture / replace_picture take pictureIndex 0 to n-1 */
   pictures?: number
+  /** a picture block: its size in px, how text wraps it (insertPicture's names) and its alt text */
+  picture?: { widthPx: number; heightPx: number; wrap: string; alt?: string }
+}
+
+/** the Picture tab's stored wrap values by insertPicture's float.wrap names */
+const WRAP_NAMES: Record<string, string> = {
+  square: 'square',
+  tight: 'tight',
+  through: 'tight',
+  topBottom: 'topAndBottom',
+  behind: 'behind',
+  front: 'inFront',
+}
+
+function pictureOf(doc: OpenDocument, node: DocNode): Pick<BlockSummary, 'picture'> {
+  const a = node.attrs
+  if (node.type.name !== 'docProtected' || a.blockType !== 'image') return {}
+  const xml =
+    typeof a.docxIndex === 'number'
+      ? doc.parsed.blocks.find((b) => b.docxIndex === a.docxIndex)?.originalXml
+      : undefined
+  const descr = xml && /<wp:docPr\b[^>]*?\sdescr="([^"]*)"/.exec(xml)?.[1]
+  const alt =
+    (a.genImage as { altText?: string } | null)?.altText ?? (descr && decodeEntities(descr))
+  const wrap = typeof a.imageWrap === 'string' ? a.imageWrap.split('-')[0]! : ''
+  return {
+    picture: {
+      widthPx: Number(a.imageWidthPx),
+      heightPx: Number(a.imageHeightPx),
+      wrap: WRAP_NAMES[wrap] ?? 'inline',
+      ...(alt ? { alt } : {}),
+    },
+  }
 }
 
 const picturesOf = (doc: OpenDocument, node: DocNode) => {
@@ -429,6 +463,7 @@ export function describeDocument(
       ...(node.type.name === 'docTable' ? { table: doc.mods.tableOps.describeTable(node) } : {}),
       ...(node.attrs.model3d ? { model3d: model3dSummary(node.attrs) } : {}),
       ...picturesOf(doc, node),
+      ...pictureOf(doc, node),
       text,
       ...(truncated ? { truncated } : {}),
     })

@@ -661,8 +661,23 @@ paragraph id (`w14:paraId`), and the docs ops take it as a target.
   with `w14` in `mc:Ignorable`) when it did not. An edited paragraph keeps its id
   ([gladdoc.md](gladdoc.md#engine)); a new block gets a new one on that save, so the next
   `docs read` lists it.
+- **Ids kept and never reused** (trial 2026-12-11). A regenerated table keeps the id of
+  its first paragraph, so a table op leaves the table's id as it was. A save never gives a
+  new paragraph the id of a paragraph the opened file had (one the save removed, such as
+  the blocks a cover page replaced): an agent may still hold it. An id two paragraphs
+  share (from the file, or a copied raw block) stays with the first; a save gives every
+  later copy a new one.
+- **Ids where an index is taken.** In `docs apply` (CLI and MCP) every op field
+  `blockIndex` also comes as `blockId` and every `afterBlockIndex` as `afterBlockId`
+  (`addComment`, `insertFootnote`, `insertChart`, `insertPicture` and the rest), resolved
+  to the index the block has when the op runs; an unknown id is `target_not_found`.
+- **Read.** A picture block in `docs read` carries `picture: {widthPx, heightPx, wrap,
+alt?}` (`wrap` in insertPicture's names, `inline` when it is in line with the text).
 - **Guide.** `guide docs` and the `docs_apply` description name the `id` target and say
-  to prefer it to an index across reads.
+  to prefer it to an index across reads. `guide docs` also says how to make tracked
+  changes (`--track --author`, MCP `track` and `author`) and that headings are numbered
+  with `defineList headings`; `guide docs track-changes` covers making, accepting and
+  rejecting tracked changes and comments, and `guide search "track changes"` finds it first.
 
 Acceptance:
 
@@ -676,6 +691,29 @@ Acceptance:
   (`packages/docx-engine/tests/para-id.test.ts`)
 - `matches a target by id through OpContext.paraIdOf`, `an id target without paraIdOf is refused`
   (`packages/docs-core/tests/ops-block-ids.test.ts`)
+- `a table keeps its id through table ops in separate batches`,
+  `setCoverPage gives the cover fresh ids, never those of the blocks it replaced`,
+  `addComment, insertFootnote, insertChart and insertPicture take a block id`
+  (`packages/cli/tests/docx-block-ids.test.ts`)
+- `a regenerated table keeps the id of its first paragraph`,
+  `a new paragraph never gets the id of a paragraph the save removed`,
+  `a save gives every copy of a duplicated id after the first a new one`
+  (`packages/docx-engine/tests/para-id.test.ts`)
+- `track changes finds how to make tracked changes, not only how to accept them`
+  (`packages/cli/tests/guide-search.test.ts`)
+
+Docs answers (trial 2026-12-11):
+
+- A rejected op's message names its own index in the batch, never the in-app executor's
+  `op #0`; an unknown op name gets the closest op, a shortened name (`setHeading`) the op
+  it starts (`setHeadingLevel`) (`errors.test.ts`, `reports docs op failures the same way`).
+- `setCoverPage` answers which blocks the cover is and how far the blocks after it moved.
+- `info` counts a chart as `chart`, not as the engine's `passthrough`; `docs check` counts
+  unresolved comment threads, not their replies.
+- A chart `insertChart` makes has its data labels off, written out as Word writes them
+  (`c:dLbls` with every `show*` 0), so no reader shows them
+  (`a new chart has its data labels off, as Word writes them`,
+  `packages/docx-engine/tests/chart-insert.test.ts`).
 
 ## Op batches (every `*_apply`)
 
