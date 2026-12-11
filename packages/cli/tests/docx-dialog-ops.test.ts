@@ -159,6 +159,45 @@ describe('docs apply dialog fields', () => {
   )
 
   it(
+    'insertBookmark on a caption saves a bookmark around its label and number, and check finds it',
+    async () => {
+      const dir = tempDir()
+      const docx = await docxFrom(dir, 'See table .\n\nTable . Five-year cost.\n')
+      const r = await apply(dir, docx, [
+        {
+          op: 'insertField',
+          target: { blockIndexes: [1] },
+          type: 'SEQ',
+          args: 'Table \\* ARABIC',
+          afterText: 'Table ',
+        },
+        { op: 'insertBookmark', target: { blockIndexes: [1] }, name: 'tbl_costs' },
+        {
+          op: 'insertField',
+          target: { blockIndexes: [0] },
+          type: 'REF',
+          args: 'tbl_costs \\h',
+          afterText: 'See table ',
+        },
+      ])
+      expect(r.code, r.stdout).toBe(0)
+      const xml = documentXml(docx)
+      const id = /<w:bookmarkStart w:id="(\d+)" w:name="tbl_costs"\/>/.exec(xml)?.[1]
+      const inside = xml.slice(
+        xml.indexOf('w:name="tbl_costs"'),
+        xml.indexOf(`<w:bookmarkEnd w:id="${id}"/>`),
+      )
+      const text = [...inside.matchAll(/<w:t\b[^>]*>([^<]*)<\/w:t>/g)].map((m) => m[1]).join('')
+      expect(text).toBe('Table 1')
+      expect(xml).toMatch(/REF tbl_costs[\s\S]*?<w:t[^>]*>Table 1<\/w:t>/)
+      const check = await run(['docs', 'check', docx, '--json'])
+      const codes = (check.json().detail.issues as { code: string }[]).map((i) => i.code)
+      expect(codes).not.toContain('broken_ref')
+    },
+    T,
+  )
+
+  it(
     'docs apply setCoverPage writes a gallery cover and removes it',
     async () => {
       const dir = tempDir()

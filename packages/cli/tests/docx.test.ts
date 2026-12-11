@@ -830,6 +830,33 @@ describe('gladoffice docs: comments, revisions, header/footer, images, charts', 
     ])
   })
 
+  it('check counts a resolved thread with a reply as resolved', async () => {
+    const dir = tempDir()
+    const path = await reviewFixture(dir)
+    const opsFile = join(dir, 'ops.json')
+    writeFileSync(
+      opsFile,
+      JSON.stringify([
+        { op: 'resolve_comment', id: '2' },
+        { op: 'reply_comment', parentId: '2', text: 'Added.', author: 'Bea' },
+      ]),
+    )
+    expect((await run(['docs', 'apply', path, '--ops', opsFile, '--json'])).code).toBe(0)
+    const issues = (await run(['docs', 'check', path, '--json'])).json().detail.issues as {
+      code: string
+      message: string
+    }[]
+    expect(issues.find((i) => i.code === 'unresolved_comments')?.message).toMatch(
+      /^1 comment thread\(s\) unresolved/,
+    )
+  })
+
+  it('docs read marks deleted and inserted text instead of running them together', async () => {
+    const path = await reviewFixture(tempDir())
+    const items = (await run(['docs', 'read', path, '--json'])).json().detail.items
+    expect(items[2].text).toBe('kept [+added words+][-gone words-]')
+  })
+
   it('rejects a misspelt op field with the closest allowed one instead of dropping it', async () => {
     const dir = tempDir()
     const path = await reviewFixture(dir)

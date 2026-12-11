@@ -2364,11 +2364,25 @@ export function generateParagraphXml(block: GeneratedBlock, ctx: GenerateContext
         `<w:r><w:commentReference w:id="${escapeXmlAttr(id)}"/></w:r>`,
     )
     .join('')
+  // Word's REF returns the text a bookmark encloses: the paragraph, or a caption's label
+  // and number (up to the end of its first SEQ field), as Word's own caption bookmarks
+  const names = [...(block.hiddenBookmarks ?? []), ...(block.bookmarks ?? [])]
+  const ids = names.map((name) => ctx.allocateBookmarkId?.(name) ?? ++standaloneBookmarkSeq)
+  const seq = block.runs.findIndex((r) => /^\s*SEQ\b/i.test(r.instrField ?? ''))
+  let cut = block.runs.length
+  if (seq >= 0) {
+    cut = seq + 1
+    while (cut < block.runs.length && block.runs[cut]!.instrField === block.runs[seq]!.instrField)
+      cut++
+  }
   const content =
-    bookmarksXml(ctx, block.hiddenBookmarks) +
-    bookmarksXml(ctx, block.bookmarks) +
+    names
+      .map((name, i) => `<w:bookmarkStart w:id="${ids[i]}" w:name="${escapeXmlAttr(name)}"/>`)
+      .join('') +
     crossStarts +
-    generateRunsXml(block.runs, ctx) +
+    generateRunsXml(block.runs.slice(0, cut), ctx) +
+    ids.map((id) => `<w:bookmarkEnd w:id="${id}"/>`).join('') +
+    generateRunsXml(block.runs.slice(cut), ctx) +
     crossEnds
   if (block.rawPPr !== undefined) return `<w:p>${block.rawPPr}${content}</w:p>`
 
@@ -2413,16 +2427,6 @@ export function generateParagraphXml(block: GeneratedBlock, ctx: GenerateContext
  * cross-reference lands on the wrong target.
  */
 let standaloneBookmarkSeq = 0
-
-function bookmarksXml(ctx: GenerateContext, names: string[] | undefined): string {
-  if (!names?.length) return ''
-  return names
-    .map((name) => {
-      const id = ctx.allocateBookmarkId?.(name) ?? ++standaloneBookmarkSeq
-      return `<w:bookmarkStart w:id="${id}" w:name="${escapeXmlAttr(name)}"/><w:bookmarkEnd w:id="${id}"/>`
-    })
-    .join('')
-}
 
 export interface TableGenOptions {
   /**

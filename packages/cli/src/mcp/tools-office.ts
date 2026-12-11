@@ -44,7 +44,11 @@ export const OFFICE_TOOLS: ToolSpec[] = [
         description: 'csv→xlsx',
       },
       { key: 'decimal', choices: ['auto', 'point', 'comma'], description: 'csv→xlsx' },
-      { key: 'markup', choices: ['all', 'none'], description: 'docx→pdf: none, final text (all)' },
+      {
+        key: 'markup',
+        choices: ['all', 'none'],
+        description: 'docx→pdf: all shows comments and changes (default); none, the final text',
+      },
       // a design's or deck's exports (docs/spec/conversions.md, Headless exports)
       { key: 'scale', description: '1-3 (2)' },
       {

@@ -420,7 +420,16 @@ function readableText(node: DocNode): string {
   }
   if (!node.isTextblock) return node.textContent
   let text = ''
+  // tracked changes read as [-deleted-] and [+inserted+], not run together
+  let open = ''
   node.forEach((child) => {
+    const names = child.marks.map((m) => m.type.name)
+    const rev = names.includes('del') ? '-' : names.includes('ins') ? '+' : ''
+    if (rev !== open) {
+      if (open) text += `${open}]`
+      if (rev) text += `[${rev}`
+      open = rev
+    }
     if (child.isText) text += child.text ?? ''
     else if (child.type.name === 'hardBreak') text += '\n'
     else if (child.type.name === 'docInlineMath') {
@@ -428,7 +437,7 @@ function readableText(node: DocNode): string {
       if (latex) text += `$${latex}$`
     } else text += child.textContent
   })
-  return text
+  return open ? `${text}${open}]` : text
 }
 
 export const PREVIEW_CHARS = 200
