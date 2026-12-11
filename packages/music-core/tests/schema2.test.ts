@@ -445,6 +445,69 @@ describe('music schema 2 arrange', () => {
     expect(melody(doc)).toHaveLength(20)
   })
 
+  it('music arrange unfolds nested repeats', () => {
+    const order = (extra: Partial<Bar>[]) =>
+      playOrder(extra.map((e) => ({ notes: {}, ...e }) as Bar)).map((p) => p.index + 1)
+    const S = { repeatStart: true } as const
+    // |: 1 |: 2 :| 3 :|
+    expect(order([S, { ...S, repeatEnd: 2 }, { repeatEnd: 2 }])).toEqual([1, 2, 2, 3, 1, 2, 2, 3])
+    // the inner repeat three times on each of the outer's two passes, then 4
+    expect(order([S, { ...S, repeatEnd: 3 }, { repeatEnd: 2 }, {}])).toEqual([
+      1, 2, 2, 2, 3, 1, 2, 2, 2, 3, 4,
+    ])
+    // |: 1 |: 2 [3 e1 :|] [4 e2] 5 :| 6: the voltas bind to the inner repeat
+    const voltas = [S, S, { ending: [1], repeatEnd: 2 }, { ending: [2] }, { repeatEnd: 2 }, {}]
+    expect(order(voltas)).toEqual([1, 2, 3, 2, 4, 5, 1, 2, 3, 2, 4, 5, 6])
+    expect(playOrder(voltas.map((e) => ({ notes: {}, ...e }) as Bar)).map((p) => p.pass)).toEqual([
+      1, 1, 1, 2, 2, 1, 2, 1, 1, 2, 2, 2, 1,
+    ])
+    // |: 1 |: 2 :| [3 e1 :|] [4 e2]: after the inner repeat, the volta is the outer one's
+    expect(
+      order([S, { ...S, repeatEnd: 2 }, { ending: [1], repeatEnd: 2 }, { ending: [2] }]),
+    ).toEqual([1, 2, 2, 3, 1, 2, 2, 4])
+    // |: 1 |: 2 [3 e1 :|] [4 e2] [5 e1 :|] [6 e2]: two volta groups back to back
+    expect(
+      order([
+        S,
+        S,
+        { ending: [1], repeatEnd: 2 },
+        { ending: [2] },
+        { ending: [1], repeatEnd: 2 },
+        { ending: [2] },
+      ]),
+    ).toEqual([1, 2, 3, 2, 4, 5, 1, 2, 3, 2, 4, 6])
+    // |: 1 [2 e1 :|] [3 e2] 4 [5 e1 :|] [6 e2]: the second repeat, with no start, goes
+    // back to the bar after the first one's voltas; the pass is 1 again after them
+    const second = [
+      S,
+      { ending: [1], repeatEnd: 2 },
+      { ending: [2] },
+      {},
+      { ending: [1], repeatEnd: 2 },
+      { ending: [2] },
+    ]
+    expect(playOrder(second.map((e) => ({ notes: {}, ...e }) as Bar))).toEqual(
+      [
+        [1, 1],
+        [2, 1],
+        [1, 2],
+        [3, 2],
+        [4, 1],
+        [5, 1],
+        [4, 2],
+        [6, 2],
+      ].map(([bar, pass]) => ({ index: bar! - 1, pass })),
+    )
+    // |: 1 |: 2 [3 e1 :|] [4 e2 :|] 5 D.C.: after the jump no repeat is taken, inner or outer
+    expect(
+      order([S, S, { ending: [1], repeatEnd: 2 }, { ending: [2], repeatEnd: 2 }, { jump: 'dc' }]),
+    ).toEqual([1, 2, 3, 2, 4, 1, 2, 3, 2, 4, 5, 1, 2, 4, 5])
+    // |: 1 |: 2 :| 3 :| 4 D.C.
+    expect(order([S, { ...S, repeatEnd: 2 }, { repeatEnd: 2 }, { jump: 'dc' }])).toEqual([
+      1, 2, 2, 3, 1, 2, 2, 3, 4, 1, 2, 3, 4,
+    ])
+  })
+
   it('music arrange follows D.C. al Fine and D.S. al Coda', () => {
     const order = (extra: Partial<Bar>[]) =>
       playOrder(extra.map((e) => ({ notes: {}, ...e }) as Bar)).map((p) => p.index + 1)

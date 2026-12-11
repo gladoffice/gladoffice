@@ -501,9 +501,11 @@ ornament moved to the sounding note`. A voice other than 1 that held such a
   from its chord's first note goes into `chordVel`. Plain rit./accel. with one following
   bar-start tempo becomes a ramp; ambiguous text/positions are reported.
 - Repeats, ending spans, navigation, pedal, wedges and articulations retain their
-  schema 2 meaning. Repeats do not nest: a forward repeat while another is open (before its
-  backward repeat, per part) is reported as `nested forward repeat; the outer repeat is lost`
-  (2026-12-11; `music MusicXML reports a nested forward repeat`), never explained by rule.
+  schema 2 meaning. Nested repeats import as they are (score-model.md, Repeats; owner,
+  2026-12-11; `music MusicXML imports nested repeats`). The shapes the model still
+  cannot hold are reported: a second forward repeat on a bar that already starts one
+  (`two forward repeats on one bar; one is lost`) and a second backward repeat on a bar
+  that already ends one (`two backward repeats on one bar; one is lost`).
   Harmony rounds to whole beats of the local meter (reported).
   Unsupported harmony details and other semantic elements are reported.
 - Slurs keep their numbers (`slur`). Ornaments: trill-mark, turn, delayed-turn,

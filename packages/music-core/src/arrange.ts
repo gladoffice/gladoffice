@@ -93,14 +93,18 @@ export const STEP_BEATS = 0.25
 
 /**
  * The bars of a section in play order, repeats, voltas and D.C./D.S. written out
- * (docs/spec/music.md, Schema 2): the written index and the repeat pass, from 1.
+ * (docs/spec/music/score-model.md, Repeats): the written index and the pass of the
+ * innermost repeat, from 1.
  */
 export function playOrder(bars: Bar[]): { index: number; pass: number }[] {
   const out: { index: number; pass: number }[] = []
   const lastEnding = Math.max(0, ...bars.flatMap((b) => b.ending ?? []))
-  let start = 0
-  let pass = 1
-  let done = false
+  /** innermost last */
+  const open: { start: number; pass: number }[] = []
+  /** where a repeat end with no open start goes back to */
+  let floor = 0
+  /** the last pass of a repeat closed at a skipped volta: its later voltas keep it */
+  let closed: number | undefined
   let jumped = false
   /** after the D.C. or D.S.: repeats are not taken, voltas play their last ending */
   let navigated = false
@@ -118,29 +122,36 @@ export function playOrder(bars: Bar[]): { index: number; pass: number }[] {
       continue
     }
     if (bar.repeatStart && !jumped) {
-      start = i
-      pass = 1
-      done = false
+      open.push({ start: i, pass: 1 })
+      closed = undefined
     }
     jumped = false
+    if (closed !== undefined && (!bar.ending || bar.ending.includes(1))) {
+      closed = undefined
+      if (!open.length) floor = i
+    }
+    const pass = closed ?? open.at(-1)?.pass ?? 1
     if (bar.ending && !bar.ending.includes(pass)) {
+      if (closed === undefined && open.length && pass >= (bar.repeatEnd ?? Infinity)) {
+        open.pop()
+        closed = pass
+      }
       i++
       continue
     }
-    if (done && !bar.ending) {
-      pass = 1
-      done = false
-    }
     out.push({ index: i, pass })
     if (bar.repeatEnd !== undefined) {
-      if (pass < bar.repeatEnd) {
-        pass++
-        i = start
+      closed = undefined
+      if (!open.length) open.push({ start: floor, pass: 1 })
+      const repeat = open.at(-1)!
+      if (repeat.pass < bar.repeatEnd) {
+        repeat.pass++
+        i = repeat.start
         jumped = true
         continue
       }
-      done = true
-      start = i + 1
+      open.pop()
+      if (!open.length) floor = i + 1
     }
     if (bar.jump) {
       navigated = true

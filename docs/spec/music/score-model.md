@@ -207,16 +207,33 @@ format), so a group's name says nothing about how a score is written.
   pedal is down (strictly after it went down) sounds until the pedal lifts; a pedal
   never lifted lifts at the end.
 - **Repeats** inside a section: `repeatStart` on a bar, `repeatEnd: times` on the bar
-  that ends the passage (a repeat end with no start goes back to the section's first
-  bar, or to the bar after the previous repeat end), and `ending: [passes]` on the bars
-  of a volta (a bar is skipped on passes it does not list). The arranger writes them
-  out: `|: 1 2 [3 e1 :|] [4 e2]` plays 1 2 3 1 2 4. Repeats do not nest. After the
-  last pass of a repeat, the pass count stays until a bar with no `ending` is played.
+  that ends the passage, and `ending: [passes]` on the bars of a volta (a bar is skipped
+  on passes it does not list). The arranger writes them out (`playOrder`, the one unfold
+  every player, export and view uses): `|: 1 2 [3 e1 :|] [4 e2]` plays 1 2 3 1 2 4.
+  Repeats nest (owner, 2026-12-11), with the same fields: a `repeatStart` opens a repeat,
+  a `repeatEnd` closes the innermost open one, so `|: 1 |: 2 :| 3 :|` plays 1 2 2 3 1 2
+  2 3. Each pass of an outer repeat takes its inner repeats again, from their first
+  pass. A repeat end with no open start goes back to the section's first bar, or to the
+  bar after the previous outermost repeat end and its voltas. A bar's pass is that of
+  the innermost open repeat (1 outside every repeat), and so are its voltas. A repeat
+  ends when its
+  end bar is played on its last pass, or when its end bar is a volta skipped on its last
+  pass (`|: 1 [2 e1 :|] [3 e2]`); only in that second case do the volta bars that follow
+  keep its last pass, until a bar with no `ending` or one whose `ending` lists pass 1
+  (the next volta group). So an outer volta right after a closed inner repeat
+  (`|: 1 |: 2 :| [3 e1 :|] [4 e2]` plays 1 2 2 3 1 2 2 4) follows the outer repeat.
+  One bar holds one start and one end, so two repeats cannot start (or end) on the
+  same bar.
 - **D.C., D.S., Fine and Coda** inside a section: `jump: 'dc' | 'ds'` on a bar goes, at
   its end and once (after the bar's own repeat), back to the section's first bar or to
-  the bar with `segno`. From there repeats are not taken and voltas play only their
-  last ending; play stops after a bar with `fine`, or goes on at the next bar with
-  `coda` after a bar with `toCoda`.
+  the bar with `segno`. From there no repeat is taken, outer or inner (common practice:
+  repeats are not played again after a D.C. or D.S. unless marked, and the model has no
+  such mark), and voltas play only their last ending; play stops after a bar with
+  `fine`, or goes on at the next bar with `coda` after a bar with `toCoda`.
+- Tests:
+  - `music arrange expands repeats and voltas`
+  - `music arrange follows D.C. al Fine and D.S. al Coda`
+  - `music arrange unfolds nested repeats`
 
 ### Schema 3: performance marks
 

@@ -19,7 +19,8 @@ const HASHES: Record<string, string> = {
   'classical-beethoven-symphony-6-1':
     'f8134696f15fed0bb2b0726169e6d3042f9e694b177b05b89de7d9d77160b47d',
   'classical-chopin-scherzo-2': '15c244f6986b0c6f1b51b10925e9b3dc104a811ad20ba1312a2b592834c98565',
-  'classical-smetana-comedians': '6911deb239da877264cb2d24a55662ce6ecc44baa5257c8f84b2926e5091f80f',
+  // repeatPass is 1 again after a volta (nested repeats, 2026-12-11); the notes are unchanged
+  'classical-smetana-comedians': '30a0bbb0d1148140317511a3006d8dd358e6d84893e692843bbf50f1c0291068',
   'classical-bizet-carmen-habanera':
     '7ebe30c764ab1d38200a1453109431fd3572b27bac8ab51c5e271ba271e27aa6',
 }
