@@ -244,7 +244,8 @@ interface MapRoute {
   little thinner on the whole map, a little thicker zoomed in, never the full zoom.
 - **Vehicles along a route.** A route's `vehicle` is a library icon (Lucide's `plane`,
   `rocket`, `car`, `ship`; an image part with `generated.kind` `icon`, in the route's colour)
-  named `Vehicle: <from> → <to>`, 5 route widths wide, centred on the route's start, with a
+  named `Vehicle: <from> → <to>`, 5 route widths wide (under a camera, times the square
+  root of its largest scale, the route's width zoomed in), centred on the route's start, with a
   `path` step along the route synced to the route's `route-draw`, with its duration and its
   easing, so it rides the head; the plane and the rocket turn with the path (`orient`,
   `facing` -45°, the way their drawings point), the car and the ship stay upright. The

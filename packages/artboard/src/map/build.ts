@@ -434,7 +434,8 @@ export function rebuildMap(
       anchors.set(parts.at(-1)!, tri[0]!)
     }
     if (r.vehicle) {
-      const size = Math.max(24, width * 5)
+      // under a camera, sized to the route as it is drawn zoomed in (it keeps its size)
+      const size = Math.max(24, width * 5) * thin
       const [sx, sy] = lines[0]![0]!
       const d = lines
         .map((line) =>

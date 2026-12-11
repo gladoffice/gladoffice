@@ -142,6 +142,8 @@ describe('the full map', () => {
     // strokes cannot follow: the route's width is divided by the zoom's square root
     const route = part(map, 'Route: Paris → Rome') as ShapeElement
     expect(route.strokeWidth).toBeCloseTo(4 / Math.sqrt(most), 1)
+    // the vehicle, which keeps its size, matches the route as drawn zoomed in
+    expect(part(map, 'Vehicle: Paris → Rome').width).toBeCloseTo(24 * Math.sqrt(most), 0)
     // a rebuild makes the steps again, never twice
     rebuildMap({}, map, GEO)
     expect(part(map, 'Marker: Rome').animations).toHaveLength(1)
