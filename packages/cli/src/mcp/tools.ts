@@ -257,9 +257,10 @@ export const PATH_KEYS = new Set([
 export const takesPath = (p: ResolvedParam): boolean =>
   p.kind === 'string' && PATH_KEYS.has(p.option) && !p.key.endsWith('_dir')
 
-const REMOTE_PATH_NOTE =
-  '; or an http(s) URL, such as the one PUT /files/<name> returned for an upload'
-const REMOTE_OUT_NOTE = '; omit it and the file comes back in the result as a download URL'
+// short: the HTTP server's instructions explain uploads and downloads once, and these
+// repeat on every path parameter (about 110 of them)
+const REMOTE_PATH_NOTE = '; or an http(s) URL (an upload)'
+const REMOTE_OUT_NOTE = '; omitted: a download URL in the result'
 
 /**
  * `typed` carries the op schemas to advertise; without it (compact mode) inline JSON stays
