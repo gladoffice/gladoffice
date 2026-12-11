@@ -167,6 +167,8 @@ export interface FakeApp {
   openChecks: string[]
   /** The tabs that have `path` open; undefined leaves the check unanswered. */
   openTabs: (path: string) => OpenTab[] | undefined
+  /** How long `open_check` waits before it answers (a slow app), ms. */
+  openDelay: number
   /** Sends bye to every connected client (the tab was closed). */
   closeTab(): void
   close(): Promise<void>
@@ -253,6 +255,7 @@ export async function startFakeApp(home = shortHome()): Promise<FakeApp> {
     loading: 0,
     openChecks: [],
     openTabs: () => [],
+    openDelay: 0,
     closeTab() {
       for (const socket of sockets)
         socket.write(encodeLine(message({ type: 'bye', reason: 'page-closed' })))
@@ -317,7 +320,11 @@ export async function startFakeApp(home = shortHome()): Promise<FakeApp> {
         case 'open_check': {
           app.openChecks.push(msg.path)
           const open = app.openTabs(msg.path)
-          if (open) send(message({ type: 'open_status', id: msg.id, open }))
+          const reply = () => {
+            if (!socket.destroyed) send(message({ type: 'open_status', id: msg.id, open: open! }))
+          }
+          if (open && app.openDelay) setTimeout(reply, app.openDelay)
+          else if (open) reply()
           break
         }
         case 'call': {

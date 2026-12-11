@@ -110,22 +110,35 @@ describe('open files', () => {
     expect(await askOpen(env, path)).toEqual({ open: [], unanswered: [] })
   })
 
-  it('an endpoint that does not answer in time counts as closed with a warning', async () => {
+  it('a silent endpoint gives no warning; a late one that has the file open does', async () => {
     app = await startFakeApp()
     const path = notes(app.env.GLADOFFICE_HOME!)
     app.openTabs = () => undefined
-    const r = await applyText(path, app.env)
-    expect(r.code).toBe(0)
+    const silent = await applyText(path, app.env)
+    expect(silent.code).toBe(0)
     expect(readFileSync(path, 'utf8')).toContain('two')
-    expect(r.json().warnings).toContainEqual(
+    expect(silent.json().warnings).toBeUndefined()
+    // a new endpoint each time: one that did not answer is not asked again for five minutes
+    const slowApp = async (tabs: ReturnType<typeof tab>[]) => {
+      await app?.close()
+      app = await startFakeApp()
+      app.openDelay = 1500
+      app.openTabs = () => tabs
+      return applyText(notes(app.env.GLADOFFICE_HOME!), app.env)
+    }
+    expect((await slowApp([])).json().warnings).toBeUndefined()
+    const late = await slowApp([tab('t1')])
+    expect(late.code).toBe(0)
+    expect(late.json().warnings).toContainEqual(
       expect.objectContaining({ code: 'open_check_unanswered' }),
     )
   })
 
-  it('an endpoint that does not answer warns once and is not asked again for five minutes', async () => {
+  it('an endpoint that answers late warns once and is not asked again for five minutes', async () => {
     app = await startFakeApp()
     const path = notes(app.env.GLADOFFICE_HOME!)
-    app.openTabs = () => undefined
+    app.openDelay = 1500
+    app.openTabs = () => [tab('t1')]
     const ctx = createContext({ cwd: app.env.GLADOFFICE_HOME!, env: app.env, log: () => {} })
     const server = await createMcpServer(ctx)
     const [clientSide, serverSide] = InMemoryTransport.createLinkedPair()

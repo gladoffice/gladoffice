@@ -28,6 +28,18 @@ export interface McpContext {
   progress?: (unit: string, done: number, total: number) => void
 }
 
+type Progress = NonNullable<McpContext['progress']>
+
+/** A call's progress at most once a second, its last step always (docs/spec/agent-connector.md, Progress). */
+export function throttled(progress: Progress, every = 1000, now = Date.now): Progress {
+  let last = -Infinity
+  return (unit, done, total) => {
+    if (done < total && now() - last < every) return
+    last = now()
+    progress(unit, done, total)
+  }
+}
+
 export type Outcome = { ok: JsonOk; error?: undefined } | { ok?: undefined; error: JsonError }
 
 export function createContext(base: {

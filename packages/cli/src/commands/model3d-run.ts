@@ -30,6 +30,7 @@ import { rejectedBatch, runApplyBatch } from '../batch'
 import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult, unavailable } from '../result'
+import { MODEL_LIBRARY_HINT } from '../resources'
 
 const VERBS = ['read', 'apply', 'check', 'create', 'search']
 
@@ -205,6 +206,7 @@ async function searchLibrary(args: ParsedArgs): Promise<CommandResult> {
     throw unavailable(LIBRARY_NOT_INSTALLED, 'library:models', {
       suggestion:
         'add an object as a recipe instead (`gladoffice guide 3d gallery`, `gladoffice guide 3d recipe`)',
+      install_hint: MODEL_LIBRARY_HINT,
     })
   const category = flagString(args, 'category')
   const limit = intFlag(args, 'limit')

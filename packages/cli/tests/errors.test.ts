@@ -256,6 +256,18 @@ describe('did-you-mean for ops', () => {
     )
     expect(el.did_you_mean).toBe('e_2')
   })
+
+  it('unknown_op suggests an op of the same verb and ending', () => {
+    const supported =
+      'Supported ops: [addBlankSlide, addSlideWithLayout, deleteSlide, duplicateSlide, setText].'
+    const guess = (op: string) =>
+      classifyOpError(0, op, `unknown op "${op}". ${supported}`).did_you_mean
+    expect(guess('addSlide')).toBe('addBlankSlide')
+    expect(guess('removeSlide')).toBe('deleteSlide')
+    expect(guess('copySlide')).toBe('duplicateSlide')
+    expect(guess('updateText')).toBe('setText')
+    expect(guess('frobnicate')).toBeUndefined()
+  })
 })
 
 describe('a bundle replaced under a running process', () => {

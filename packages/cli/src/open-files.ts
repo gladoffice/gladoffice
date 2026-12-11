@@ -20,6 +20,8 @@ import { CliError, EXIT, type Warning } from './result'
 
 /** How long an endpoint may take to answer `open_check`. */
 const OPEN_CHECK_TIMEOUT_MS = 1000
+/** How much longer a late answer is listened for, only to warn when it has the file open. */
+const LATE_MS = 3000
 /** How long an endpoint that did not answer is left out of the checks. */
 const UNANSWERED_DROP_MS = 5 * 60_000
 
@@ -40,8 +42,8 @@ interface OpenHit extends OpenTab {
 
 interface OpenAnswer {
   open: OpenHit[]
-  /** Endpoints that did not answer in time; they count as not having the file open. */
-  unanswered: Endpoint[]
+  /** Endpoints that did not answer in time, counted as not having the file open, and their late answers. */
+  unanswered: { endpoint: Endpoint; late: Promise<OpenTab[] | undefined> }[]
 }
 
 /** The tab `live save` writes for: it may write the path it has open itself. */
@@ -57,6 +59,8 @@ interface OpenScope {
   warn(warning: Warning): void
   /** The real paths the command read (`resolveInput`), checked for unsaved changes after it ran. */
   inputs: Set<string>
+  /** the late answers the command waits for before it ends */
+  pending: Promise<void>[]
 }
 
 const scope = new AsyncLocalStorage<OpenScope>()
@@ -67,10 +71,11 @@ export function withOpenScope<T>(
   warn: (warning: Warning) => void,
   run: () => Promise<T>,
 ): Promise<T> {
-  const current: OpenScope = { env, warn, inputs: new Set() }
+  const current: OpenScope = { env, warn, inputs: new Set(), pending: [] }
   return scope.run(current, async () => {
     const result = await run()
     await warnUnsavedInputs(current)
+    await Promise.all(current.pending)
     return result
   })
 }
@@ -80,20 +85,35 @@ export function noteInput(real: string): void {
   scope.getStore()?.inputs.add(real)
 }
 
-/** Ask one endpoint; undefined when it did not answer in time. */
-function askEndpoint(endpoint: Endpoint, path: string, ms: number): Promise<OpenTab[] | undefined> {
+/**
+ * Ask one endpoint: its answer (a connection closed or refused without one: nothing open),
+ * or, when it did not answer in `ms`, `late`, its answer within LATE_MS more (undefined
+ * when none comes).
+ */
+function askEndpoint(
+  endpoint: Endpoint,
+  path: string,
+  ms: number,
+): Promise<{ open: OpenTab[] } | { late: Promise<OpenTab[] | undefined> }> {
   return new Promise((resolve) => {
     const socket = createConnection(endpoint.address)
     const id = 'open-check'
-    let settled = false
+    let phase: 'asking' | 'late' | 'done' = 'asking'
+    let late: (open: OpenTab[] | undefined) => void = () => undefined
     const done = (open: OpenTab[] | undefined) => {
-      if (settled) return
-      settled = true
+      if (phase === 'done') return
+      const was = phase
+      phase = 'done'
       clearTimeout(timer)
       socket.destroy()
-      resolve(open)
+      if (was === 'asking') resolve({ open: open ?? [] })
+      else late(open)
     }
-    const timer = setTimeout(() => done(undefined), ms)
+    let timer = setTimeout(() => {
+      phase = 'late'
+      resolve({ late: new Promise((r) => (late = r)) })
+      timer = setTimeout(() => done(undefined), LATE_MS)
+    }, ms)
     const decoder = createLineDecoder((result) => {
       if (result.ok && result.message.type === 'open_status' && result.message.id === id)
         done(result.message.open)
@@ -102,8 +122,8 @@ function askEndpoint(endpoint: Endpoint, path: string, ms: number): Promise<Open
       socket.write(encodeLine(message<OpenCheckMessage>({ type: 'open_check', id, path }))),
     )
     socket.on('data', (data: Buffer) => decoder.push(data))
-    // a refused connection is a stale endpoint: it has nothing open
-    socket.on('error', () => done([]))
+    // a refused or closed connection is a stale endpoint: it has nothing open
+    socket.on('error', () => done(undefined))
     socket.on('close', () => done(undefined))
   })
 }
@@ -122,32 +142,41 @@ export async function askOpen(
   })
   const answers = await Promise.all(endpoints.map((e) => askEndpoint(e, path, ms)))
   const answer: OpenAnswer = { open: [], unanswered: [] }
-  answers.forEach((open, i) => {
+  answers.forEach((reply, i) => {
     const endpoint = endpoints[i]!
     const key = endpointKey(endpoint)
-    if (!open) {
-      answer.unanswered.push(endpoint)
+    if ('late' in reply) {
+      answer.unanswered.push({ endpoint, late: reply.late })
       quiet.set(key, { since: Date.now(), warned: quiet.get(key)?.warned ?? false })
     } else {
       quiet.delete(key)
-      for (const tab of open) answer.open.push({ ...tab, app: endpoint.kind, pid: endpoint.pid })
+      for (const tab of reply.open)
+        answer.open.push({ ...tab, app: endpoint.kind, pid: endpoint.pid })
     }
   })
   return answer
 }
 
-/** Warn about the endpoints that did not answer, each once in this process. */
-function warnUnanswered(current: OpenScope | undefined, unanswered: Endpoint[]): void {
-  for (const endpoint of unanswered) {
-    const q = quiet.get(endpointKey(endpoint))
-    if (!current || !q || q.warned) continue
-    q.warned = true
-    current.warn({
-      code: 'open_check_unanswered',
-      message: `${endpoint.label} (${endpoint.kind} ${endpoint.pid}) did not say in time whether it has the file open; it is not asked again for five minutes`,
-      suggestion: 'if the file is open in GladOffice, edit it there with the live tools',
-    })
-  }
+/**
+ * Warn about an endpoint that answered too late that it has the file open, each once in
+ * this process; one that never answers has nothing open. The command waits for the late
+ * answers at its end (withOpenScope).
+ */
+function warnUnanswered(current: OpenScope | undefined, unanswered: OpenAnswer['unanswered']) {
+  if (!current) return
+  for (const { endpoint, late } of unanswered)
+    current.pending.push(
+      late.then((open) => {
+        const q = quiet.get(endpointKey(endpoint))
+        if (!open?.length || !q || q.warned) return
+        q.warned = true
+        current.warn({
+          code: 'open_check_unanswered',
+          message: `${endpoint.label} (${endpoint.kind} ${endpoint.pid}) answered too late that it has the file open (${open[0]!.title}), after the command went on; it is not asked again for five minutes`,
+          suggestion: `check the open document with live_tab_inspect on tab "${open[0]!.tabId}" (live_connect with app "${endpoint.kind}" and page_id "${open[0]!.pageId}")`,
+        })
+      }),
+    )
 }
 
 /** The environment of the command being run (its GLADOFFICE_ALLOWED_ROOTS), else the process's. */

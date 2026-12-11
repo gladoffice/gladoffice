@@ -265,6 +265,13 @@
 
 ### Changed
 
+- MCP: a call whose arguments do not fit the tool's schema (a required parameter missing, a value of the wrong type) answers with the error envelope, `invalid_argument` naming each parameter (`unknown_parameter` when a parameter is misnamed), on every tool; `design_write` and `design_apply_template` answered with the SDK's plain `-32602` text.
+- MCP errors leave text in backticks as written: a quoted command keeps its `--flags`; a flag outside backticks is still the parameter's name.
+- MCP export progress: the page is asked for its count four times a second and the server sends at most one `notifications/progress` a second, the last count always.
+- `unknown_op` suggests an op of the same verb (or its synonym: remove → delete, copy → duplicate, new/insert/create → add, change/update → set) and the same ending where spelling distance finds none (`addSlide` → `addBlankSlide`).
+- `design apply`: `setSceneLength {clip}` takes the length of a clip added earlier in the same batch.
+- `open_check_unanswered` is given only when an app answers too late that it has the file open; an app that never answers, or closes the connection, has nothing open and gives no warning.
+- The model library is found through `GLADOFFICE_MODEL_LIBRARY` outside a checkout, and the `library:models` error's `install_hint` names it; the MCP instructions name `GLADOFFICE_MUSIC_LIBRARY` when the music library is missing.
 - Pictures saved with transparency set the colour of every fully transparent pixel to 0, so a cut-out no longer keeps the colours it hid (docs/spec/image-editor.md); a design without motion exported `--to webp` is a still WebP.
 - `design write --dry-run` says "would write" (and `design apply-template --dry-run` "would apply"); `design write`'s hint names pages for anything but a deck. The guide no longer reads a word after a range as inches (`setWordArt.style` is `n(0..11)`).
 - PDF: `pdf apply --author <name>` (MCP `author`) names the author of new notes and markup (else "AI"); `pdf_fields_set` on a form with calculation or validation scripts warns `form_scripts_not_run`, naming the fields (scripts run only in the app); a callout (`pdf_textbox_add` with `pointTo`) is a clear box whose line reaches the point; `pdf read --with notes` gives `subtype` as the PDF names it (`Highlight`, `Text`); a batch that only extracts one PDF writes it to `--out` exactly; `convert` of a PDF warns in `warnings` what it drops (`annotations_dropped`, `form_fields_flattened`, `conversion_note`, and `no_text_layer` for a scan to text); `guide pdf ocr` gives the OCR route.

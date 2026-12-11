@@ -6,7 +6,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { defaultRegistry } from '../src/cli'
-import { createContext, disposeContext, type McpContext } from '../src/mcp/run'
+import { createContext, disposeContext, throttled, type McpContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'
 import { buildArgv, resolveTools } from '../src/mcp/tools'
 import { commandHelp } from '../src/registry'
@@ -116,6 +116,48 @@ describe('mcp tool parameters', () => {
   it('merge says what an unresolved placeholder does with on_missing', () => {
     expect(prop('merge', 'on_missing')?.enum).toEqual(['keep', 'error'])
     expect(prop('merge', 'strict')).toBeUndefined()
+  })
+
+  it('a missing required parameter is the invalid_argument envelope', async () => {
+    const call = async (name: string, args: Record<string, unknown>) => {
+      const r = await client.callTool({ name, arguments: args })
+      expect(r.isError, name).toBe(true)
+      const text = (r.content as { text: string }[])[0]!.text
+      expect(text).not.toContain('-32602')
+      return { json: JSON.parse(text), structured: r.structuredContent }
+    }
+    const missing = await call('design_write', { file: 'x.glad' })
+    expect(missing.json).toMatchObject({
+      status: 'error',
+      tool: 'design_write',
+      code: 'invalid_argument',
+    })
+    expect(missing.json.message).toContain('`pages`')
+    expect(missing.structured).toEqual(missing.json)
+    const wrong = await call('design_apply_template', { file: 'x.glad', template: 3 })
+    expect(wrong.json).toMatchObject({ code: 'invalid_argument', tool: 'design_apply_template' })
+    expect(wrong.json.message).toContain('`template`')
+    // a misnamed parameter is still unknown_parameter, as for convert
+    const typo = await call('design_apply_template', { file: 'x.glad', template_id: 'a' })
+    expect(typo.json).toMatchObject({
+      code: 'unknown_parameter',
+      detail: { unknown: ['template_id'] },
+    })
+  })
+
+  it('mcp progress is throttled to one notification a second, the last one always', () => {
+    let clock = 0
+    const sent: number[] = []
+    const progress = throttled(
+      (_unit, done) => sent.push(done),
+      1000,
+      () => clock,
+    )
+    for (let done = 1; done <= 40; done++) {
+      clock = done * 100
+      progress('frame', done, 40)
+    }
+    expect(sent).toEqual([1, 11, 21, 31, 40])
   })
 
   it('every apply describes its mode', () => {

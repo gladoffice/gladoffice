@@ -60,6 +60,26 @@ describe('gladoffice design: clips from outside', () => {
     expect(el.src).toMatch(/^data:video\/mp4;base64,/)
   })
 
+  it('setSceneLength takes the length of a clip the same batch adds', async () => {
+    const dir = tempDir()
+    const file = join(dir, 'cut.glad')
+    const made = await run(['design', 'create', '--kind', 'video', '--out', file, '--json'])
+    expect(made.code, made.stdout).toBe(0)
+    copyFileSync(CLIP, join(dir, 'shot.mp4'))
+    const r = await apply(file, [
+      {
+        op: 'addElement',
+        page: 0,
+        element: { type: 'image', id: 'shot', src: join(dir, 'shot.mp4'), x: 0, y: 0 },
+      },
+      { op: 'setSceneLength', page: 0, clip: 'shot' },
+    ])
+    expect(r.code, r.stdout).toBe(0)
+    const doc = await readGladFile(file)
+    expect(doc.pages[0].advanceAfter).toBe(1000)
+    expect(doc.pages[0].elements[0]).toMatchObject({ id: 'shot', duration: 1000 })
+  })
+
   it('design check reports each clip and that its frames are not checked', async () => {
     const file = await heroVideo(tempDir())
     const r = await run(['design', 'check', file, '--json'])
