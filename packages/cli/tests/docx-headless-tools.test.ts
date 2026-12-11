@@ -3,8 +3,9 @@
 // ops (docs/spec/agent-editors.md, Headless parity): the in-app tools' own code.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { strFromU8, unzipSync } from 'fflate'
+import { strFromU8, unzipSync, zlibSync } from 'fflate'
 import { PNG } from 'pngjs'
+import { concat, pngChunk } from '@gladoffice/platform/png'
 import { describe, expect, it } from 'vitest'
 import { findBrowser } from '../src/formats/diagrams'
 import { pictureBrowser } from '../src/formats/image-browser'
@@ -143,22 +144,58 @@ describe('docs apply runs the assistant tools headless', () => {
   )
 
   it(
-    "cropPicture keeps a PNG's gamma",
+    "cropPicture keeps a PNG's colour space: gAMA, cHRM, sRGB and iCCP",
     async () => {
-      const dir = tempDir()
-      const docx = await docxFrom(dir, 'Intro.\n')
-      // pngjs reads and writes gAMA as `gamma`, which its typings leave out
-      const png: PNG & { gamma?: number } = new PNG({ width: 4, height: 2 })
-      png.data.fill(128)
-      png.gamma = 1
-      const url = `data:image/png;base64,${PNG.sync.write(png).toString('base64')}`
-      expect((await apply(dir, docx, [{ op: 'insertPicture', url, width: '200px' }])).code).toBe(0)
-      const r = await apply(dir, docx, [{ op: 'cropPicture', blockIndex: 1, right: 0.5 }])
-      expect(r.code, r.stdout).toBe(0)
-      const files = unzipSync(new Uint8Array(readFileSync(docx)))
-      const media = Object.keys(files).filter((name) => /^word\/media\/./.test(name))
-      const kept: PNG & { gamma?: number } = PNG.sync.read(Buffer.from(files[media[0]!]!))
-      expect([kept.width, kept.gamma]).toEqual([2, 1])
+      // an ICC profile's 128-byte header: its colour space at byte 16 (ICC.1, 7.2.6)
+      const profile = (space: 'RGB ' | 'GRAY') => {
+        const header = new Uint8Array(128)
+        header.set(Buffer.from(space), 16)
+        return [...Buffer.from('Profile'), 0, 0, ...zlibSync(header)]
+      }
+      const pictures = [
+        // a Display P3 screenshot: macOS writes iCCP, others cHRM and gAMA
+        {
+          colorType: 6,
+          colour: [
+            pngChunk('gAMA', [0, 0, 0xb1, 0x8f]),
+            pngChunk('cHRM', new Uint8Array(32).fill(7)),
+            pngChunk('iCCP', profile('RGB ')),
+          ],
+        },
+        // a grey scan: a grey profile describes grey samples only, so the crop stays grey
+        { colorType: 0, colour: [pngChunk('iCCP', profile('GRAY'))] },
+        { colorType: 0, colour: [pngChunk('sRGB', [0])] },
+      ]
+      for (const { colorType, colour } of pictures) {
+        const dir = tempDir()
+        const docx = await docxFrom(dir, 'Intro.\n')
+        const png = new PNG({ width: 4, height: 2 })
+        png.data.fill(128)
+        const plain = new Uint8Array(PNG.sync.write(png, { colorType: colorType as 0 | 6 }))
+        // right after IHDR (signature 8 bytes, IHDR 25), where PNG wants them
+        const source = concat([plain.subarray(0, 33), ...colour, plain.subarray(33)])
+        const url = `data:image/png;base64,${Buffer.from(source).toString('base64')}`
+        expect((await apply(dir, docx, [{ op: 'insertPicture', url, width: '200px' }])).code).toBe(
+          0,
+        )
+        const r = await apply(dir, docx, [{ op: 'cropPicture', blockIndex: 1, right: 0.5 }])
+        expect(r.code, r.stdout).toBe(0)
+        const files = unzipSync(new Uint8Array(readFileSync(docx)))
+        const media = Object.keys(files).filter((name) => /^word\/media\/./.test(name))
+        const kept = Buffer.from(files[media[0]!]!)
+        expect(PNG.sync.read(kept).width).toBe(2)
+        // grey stays grey (with alpha, for the canvas's transparent edge), colour stays colour
+        expect(kept[25]! & 2).toBe(colorType & 2)
+        for (const chunk of colour)
+          expect(kept.indexOf(chunk), Buffer.from(chunk.subarray(4, 8)).toString()).toBeGreaterThan(
+            0,
+          )
+        // one of each: the source's, not an encoder's own as well
+        for (const chunk of colour)
+          expect(
+            kept.toString('latin1').split(Buffer.from(chunk.subarray(4, 8)).toString()).length,
+          ).toBe(2)
+      }
     },
     T,
   )

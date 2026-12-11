@@ -6,6 +6,7 @@
 
 ### Breaking
 
+- `sheet read --json` and MCP `sheet_read`: `detail.features.dataValidations` lists each rule as a string in the editor's `read_sheet_features` words (`A2:A4: list North,South; input "Region": "Pick one"; alert warning "Unknown": "Not a region"`); it was the number of rules (now its `length`).
 - `image apply` on a picture over 4096 px (opened scaled down) needs `--out`: without it the command refuses (`invalid_argument`, exit 1) and the input keeps its size; it used to write the smaller picture over the input.
 - `create --type xlsx --from x.csv --decimal` takes `convert`'s `auto|point|comma` (was `,` or `.`), and the engine reads the numbers as `convert` does.
 - `sheet apply`, `sheet write`, `create` and `convert` to xlsx never write a formula result the local engine computed: a batch that changes values, formulas, rows, columns, sheets, names, tables, pivots, filters or links leaves every formula of the workbook without its stored result and sets `fullCalcOnLoad`; a batch of styles or metadata only keeps every stored result (`cached_values` is then true). The warnings `stored_value_kept` and `stale_kept_value` are no longer given (their codes stay listed until API 2), writes no longer give `array_formulas_not_recomputed` (reads still do), and the new warnings are `manual_calculation` and `formula_values_kept` (a part the writer could not read).

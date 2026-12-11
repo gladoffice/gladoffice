@@ -128,8 +128,10 @@ repeatHeaderRows?}`, `splitTable {row}` and `setTableCellFormat`'s `textDirectio
   cuts the same whole pixels (`cropBox`, `editor/image-actions.ts`), keeps a JPEG a
   JPEG at quality 92 and writes the rest as PNG, as the canvas does; PNG and GIF are cut
   in plain JavaScript, a JPEG through the local Chrome, Chromium or Edge `image apply`
-  also uses (without one, only that op is rejected). A PNG keeps its `gAMA` gamma, so a
-  colour-managed viewer shows the kept pixels as before. The whole picture is decoded, so
+  also uses (without one, only that op is rejected). A PNG keeps its colour chunks (`gAMA`,
+  `cHRM`, `sRGB` and `iCCP`, byte for byte after IHDR; `withPngChunks`), so a
+  colour-managed viewer shows the kept pixels as before (a Display P3 screenshot stays P3); a
+  grey PNG is written grey with alpha, as a grey ICC profile describes grey samples only. The whole picture is decoded, so
   one over 64 megapixels (256 MB of pixels, a 16,000 px scan is 977 MB) is refused from its
   header before decoding, and the editor's Crop dialog crops it. Acceptance
   (`packages/cli/tests/docx-headless-tools.test.ts`):
@@ -137,7 +139,7 @@ repeatHeaderRows?}`, `splitTable {row}` and `setTableCellFormat`'s `textDirectio
   `insertBreak and setDesign write a page break, the page color and the theme`,
   `replacePicture swaps the bytes of a picture and keeps its width`,
   `cropPicture cuts the picture as the Crop dialog does and keeps its width`,
-  `cropPicture keeps a PNG's gamma`,
+  `cropPicture keeps a PNG's colour space: gAMA, cHRM, sRGB and iCCP`,
   `cropPicture refuses a picture over 64 megapixels before decoding it`,
   `cropPicture cuts a GIF's first frame into a PNG`,
   `cropPicture cuts a JPEG through the browser and keeps it a JPEG`.

@@ -39,6 +39,28 @@ describe('toUniverDvRule', () => {
     })
   })
 
+  it('reopens the checkbox the save wrote as the list "1,0", with its input message', () => {
+    const rule = toUniverDvRule(
+      {
+        ...listRule,
+        formulas: ['"1,0"'],
+        showInputMessage: true,
+        promptTitle: 'Done',
+        prompt: 'Tick when done',
+      },
+      'file-dv-sheet-1-0',
+    )
+    expect(rule).toMatchObject({
+      type: 'checkbox',
+      showInputMessage: true,
+      promptTitle: 'Done',
+      prompt: 'Tick when done',
+    })
+    expect(rule).not.toHaveProperty('formula1')
+    expect(rule).not.toHaveProperty('showDropDown')
+    expect(rule).not.toHaveProperty('renderMode')
+  })
+
   it('preserves an OOXML request to suppress the dropdown', () => {
     expect(
       toUniverDvRule({ ...listRule, suppressDropdown: true }, 'file-dv-sheet-1-0'),
@@ -435,7 +457,23 @@ describe('active-cell data-validation chrome', () => {
 describe('Stop alert title', () => {
   function harness(rule: Record<string, unknown> | undefined) {
     const shown: unknown[] = []
-    const dialog = { open: (options: unknown) => (shown.push(options), { dispose() {} }) }
+    const service: Record<PropertyKey, unknown> = {
+      open: (options: unknown) => (shown.push(options), { dispose() {} }),
+    }
+    // what the injector gives for a lazy service (IDialogService is one): redi's proxy, which
+    // caches each method it returns on its own target and sets past that cache on the service
+    const dialog = new Proxy(Object.create(null) as { open: (options: unknown) => unknown }, {
+      get(target, key) {
+        if (key in target) return target[key as 'open']
+        const property = service[key]
+        if (typeof property !== 'function') return property
+        return (target[key as 'open'] = property.bind(service))
+      },
+      set(_target, key, value) {
+        service[key] = value
+        return true
+      },
+    })
     const services = new Map<unknown, unknown>([
       [IDialogService, dialog],
       [

@@ -8,7 +8,8 @@ declare module 'pngjs' {
     data: Buffer
     static sync: {
       read(buffer: Buffer): PNG
-      write(png: PNG): Buffer
+      /** colorType: 0 grey, 2 colour, 4 grey and alpha, 6 colour and alpha (the default) */
+      write(png: PNG, options?: { colorType?: 0 | 2 | 4 | 6 }): Buffer
     }
   }
 }

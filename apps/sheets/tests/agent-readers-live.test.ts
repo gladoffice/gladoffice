@@ -14,7 +14,8 @@ import { UniverDataValidationPlugin } from '@univerjs/data-validation'
 import { UniverSheetsDataValidationPlugin } from '@univerjs/sheets-data-validation'
 import '@univerjs/sheets-data-validation/facade'
 import { UniverSheetsNotePlugin } from '@univerjs/preset-sheets-note'
-import { dvMessages, readFormats, readSheetFeatures } from '../src/renderer/ai/workbook-readers'
+import { dvRuleSummary } from '@gladoffice/sheets-core/data-validation'
+import { readFormats, readSheetFeatures } from '../src/renderer/ai/workbook-readers'
 import { ribbonOpsFixture, settle } from './ribbon-ops-harness'
 
 const fixtures: ReturnType<typeof ribbonOpsFixture>[] = []
@@ -175,10 +176,14 @@ it('read_sheet_features reports live filters protection rules with their message
 
 it('read_sheet_features is silent on a plain Stop rule and on an alert switched off', () => {
   // the op's rule: alert on, Stop, no texts
-  expect(dvMessages({ showErrorMessage: true, errorStyle: 1 })).toEqual([])
+  expect(dvRuleSummary({ type: 'any', showErrorMessage: true, errorStyle: 1 })).toBe('any')
   // a file rule with "Show error alert" unticked keeps its texts and style (toUniverDvRule)
-  expect(dvMessages({ errorStyle: 2, errorTitle: 'Unknown', error: 'Not a region' })).toEqual([])
-  expect(dvMessages({ showErrorMessage: true, errorStyle: 0 })).toEqual(['alert information'])
+  expect(
+    dvRuleSummary({ type: 'any', errorStyle: 2, errorTitle: 'Unknown', error: 'Not a region' }),
+  ).toBe('any')
+  expect(dvRuleSummary({ type: 'any', showErrorMessage: true, errorStyle: 0 })).toBe(
+    'any; alert information',
+  )
 })
 
 it('read_sheet_features reports the live table name range and columns', async () => {

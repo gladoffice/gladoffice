@@ -1,6 +1,25 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { dvRuleModel } from '../src/data-validation'
+import { dvRuleModel, dvRuleSummary, fileDvRuleModel } from '../src/data-validation'
+
+describe('fileDvRuleModel', () => {
+  it('reads a literal list "1,0" as the dropdown the file holds, with its messages', () => {
+    const rule = {
+      ranges: [{ startRow: 0, endRow: 4, startColumn: 0, endColumn: 0 }],
+      ruleType: 'list',
+      formulas: ['"1,0"'],
+      allowBlank: true,
+      suppressDropdown: false,
+      showInputMessage: true,
+      showErrorMessage: true,
+      promptTitle: 'Done',
+      prompt: '1 or 0',
+    }
+    const model = fileDvRuleModel(rule)!
+    expect(model).toMatchObject({ type: 'list', formula1: '1,0', showDropDown: true })
+    expect(dvRuleSummary(model)).toBe('list 1,0; input "Done": "1 or 0"')
+  })
+})
 
 describe('dvRuleModel', () => {
   it('maps every kind of the Data Validation dialog to the Univer rule the save writes', () => {
