@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-okano-haru-ogawa",
+  "name": "Haru no Ogawa (The Spring Brook)",
+  "popularity": 35,
+  "verification": "single-source",
+  "aiTranscribedFrom": "Jinjō shōgaku shōka, 4th year (Tokyo: Monbushō, 1912), p. 2; scan: Hiroshima University Library Digital Archive 4080",
+  "work": "Haru no ogawa 春の小川 (original 1912 version)",
+  "composer": "Teiichi Okano",
+  "description": "A choir sings this unison school song in C major with its first verse in Japanese. Bright and flowing, it suits a children's slideshow or a gentle spring scene.",
+  "sourceNote": "Haru no ogawa 春の小川, unison voice with the first verse in the print's katakana; the complete original song. From the public-domain print Jinjō shōgaku shōka, 4th year (Monbushō, Tokyo), p. 2, Hiroshima University Library Digital Archive; transcribed by AI from public-domain prints, two readings that agree in every bar; single print, not cross-checked.",
+  "style": "folk-traditional",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "lyrics": ["ja"],
+  "from": "duet-ms3/okano-haru-ogawa.gladmusic"
+}

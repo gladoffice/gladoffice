@@ -187,6 +187,16 @@ describe('cross-checked bulk import', () => {
     expect(titledMinorKey('Prelude in F-sharp minor', sharps)).toBe('F# minor')
   })
 
+  it('a score file matches its piece whatever MusicXML elements either keeps', async () => {
+    const plain = await doc(score([melody, bass]))
+    const kept = structuredClone(plain)
+    const first = Object.values(kept.sections[0]!.bars[0]!.notes)[0]![0]!
+    first.extra = [{ xml: '<notehead>diamond</notehead>' }]
+    expect(sameNotes(plain, kept)).toBe(true)
+    first.pitch = first.pitch! + 1
+    expect(sameNotes(plain, kept)).toBe(false)
+  })
+
   it('every classical score file imports to the notes of its library piece', async () => {
     const scores = join(PACKAGE, 'library', 'scores')
     const index = JSON.parse(readFileSync(join(PACKAGE, 'classical', 'scores.json'), 'utf8'))

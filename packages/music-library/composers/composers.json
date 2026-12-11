@@ -186,6 +186,13 @@
       "died": "1918-10-18"
     },
     {
+      "id": "cottrau",
+      "name": "Teodoro Cottrau",
+      "short": "Cottrau",
+      "born": "1827-12-07",
+      "died": "1879-03-30"
+    },
+    {
       "id": "czerny",
       "name": "Carl Czerny",
       "short": "Czerny",
@@ -272,6 +279,13 @@
       "short": "Field",
       "born": "1782-07-26",
       "died": "1837-01-23"
+    },
+    {
+      "id": "foster",
+      "name": "Stephen Foster",
+      "short": "Foster",
+      "born": "1826-07-04",
+      "died": "1864-01-13"
     },
     {
       "id": "frescobaldi",
@@ -362,6 +376,13 @@
       "short": "Hunter",
       "born": "1876-05-16",
       "died": "1906-01-23"
+    },
+    {
+      "id": "james-scott",
+      "name": "James Scott",
+      "short": "Scott",
+      "born": "1885-02-12",
+      "died": "1938-08-30"
     },
     {
       "id": "johnson",
@@ -609,7 +630,9 @@
       "id": "rimsky-korsakov",
       "name": "Nikolai Rimsky-Korsakov",
       "short": "Rimsky-Korsakov",
-      "aliases": ["Nikolay Rimsky-Korsakov"],
+      "aliases": [
+        "Nikolay Rimsky-Korsakov"
+      ],
       "born": "1844-03-18",
       "died": "1908-06-21"
     },
@@ -698,6 +721,13 @@
       "name": "John Philip Sousa",
       "short": "Sousa",
       "died": "1932-03-06"
+    },
+    {
+      "id": "stainer",
+      "name": "John Stainer",
+      "short": "Stainer",
+      "born": "1840-06-06",
+      "died": "1901-03-31"
     },
     {
       "id": "stanley",
@@ -814,6 +844,13 @@
       "short": "Willis",
       "born": "1819-02-10",
       "died": "1900-05-10"
+    },
+    {
+      "id": "work",
+      "name": "Henry Clay Work",
+      "short": "Work",
+      "born": "1832-10-01",
+      "died": "1884-06-08"
     },
     {
       "id": "zemlinsky",

@@ -1,0 +1,225 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "date": "2026-12-11",
+  "note": "Repair record of the GladOffice library piece classical-okano-haru-ogawa: transcribed by AI from public-domain prints (Duet, MS3 round 1, delivered 2026-12-10); single print, not cross-checked.",
+  "ownerDecision": {
+    "date": "2026-12-11",
+    "what": "Duet's MS3 tiers (docs/spec/music/interchange.md, Duet transcriptions from prints): one print, both readings agree, no uncertain bar, no second print of our own: imported as single-source and listed for the owner to listen to."
+  },
+  "aiTranscription": {
+    "print": "Jinjō shōgaku shōka, 4th year (Tokyo: Monbushō, 1912), p. 2; scan: Hiroshima University Library Digital Archive 4080",
+    "tier": 2
+  },
+  "verification": {
+    "value": "single-source",
+    "tier": 2,
+    "label": "single print, not cross-checked",
+    "readings": "two independent readers (Claude subagents, effort medium), A and B; no check print existed, so no check-print comparison. A and B agree on every bar, pitches, rhythms and lyrics.",
+    "readingsAgree": true,
+    "uncertainBars": [],
+    "secondPrint": "none: our downloads for this piece (tmp/ms3-sources/dl/okano-haru-ogawa) hold the same Hiroshima University scan, so no independent second print",
+    "coordinatorCheck": "2026-12-11: all 16 bars read again from the delivered page image (pitches, rhythms, rests, verse-1 syllables); they agree with the delivered score. This is a third reading of the same print, not a cross-check."
+  },
+  "work": "Haru no ogawa 春の小川 (original 1912 version, Jinjō shōgaku shōka 4th year)",
+  "composer": "Okano Teiichi (music, attributed); words Takano Tatsuyuki (attributed)",
+  "composerDied": "1941-12-29",
+  "composerDiedEvidence": "targets.json ourRow (death_date 1941-12-29, composer_death_verified true, reference https://imslp.org/wiki/Category:Okano,_Teiichi); SOURCES.json editors entry 'composer Okano Teiichi', died 1941. Not re-checked online (no network in this wave). The 1912 print itself names no composer or lyricist (Monbusho songs were published anonymously); the attribution to Okano Teiichi (music) and Takano Tatsuyuki (words, died 1947) is the standard later attribution.",
+  "firstPublicationYear": 1912,
+  "firstPublicationEvidence": "Hiroshima University Library Digital Archive record https://dc.lib.hiroshima-u.ac.jp/da/4080 (per SOURCES.json): Jinjō shōgaku shōka, dai-yongakunen-yō, Monbusho, printed 1912 (Taisho 1); contents page (spread 3) lists no.1 Haru no ogawa on p.2.",
+  "selection": "Complete song: unison melody, 16 bars, with the first verse as printed under the notes (original 1912 text, pre-1942 revision)",
+  "scoring": "unison voice (melody only, no accompaniment printed)",
+  "pd": {
+    "rule": "docs/spec/music/interchange.md, Classical and public-domain imports: composer dead at least 70 years, first published 1930 or earlier",
+    "composerDeathPass": true,
+    "publicationPass": true,
+    "attribution": "The 1912 print names no composer or lyricist (Monbusho school songs were published anonymously); the music is attributed to Teiichi Okano (died 1941) and the words to Tatsuyuki Takano (died 1947). Both died more than 70 years ago, so the rule passes whichever attribution is right.",
+    "words": "The original 1912 text of verse 1 as printed (in historical katakana), not the 1942 revision.",
+    "licence": "Hiroshima University Library Digital Archive record 4080: Public Domain"
+  },
+  "source": [
+    {
+      "role": "main",
+      "kind": "scan",
+      "url": "https://dc.lib.hiroshima-u.ac.jp/da/4080",
+      "file": "Hiroshima4080 text40950 image 4 (spread pp.2-3)",
+      "title": "Jinjō shōgaku shōka, dai-yongakunen-yō (尋常小學唱歌 第四學年用), no.1 Haru no ogawa, Monbusho / Kokutei Kyokasho Kyodo Hanbaijo, Tokyo",
+      "printYear": 1912,
+      "editors": [
+        {
+          "name": "Monbusho songbook compilation committee (no editor named in the print); music attributed to Okano Teiichi",
+          "died": 1941
+        },
+        {
+          "name": "Takano Tatsuyuki (lyricist, attributed; not named in the print)",
+          "died": 1947
+        }
+      ],
+      "pages": "printed p.2 (music with lyrics); p.3 has the three verses as text",
+      "licence": "public-domain",
+      "licenceEvidence": {
+        "url": "https://dc.lib.hiroshima-u.ac.jp/da/4080",
+        "text": "Public Domain (record statement as recorded in SOURCES.json; licence URI https://dc.lib.hiroshima-u.ac.jp/da/page/license1)",
+        "checked": "2026-12-11 (from the owner team's SOURCES.json; not re-fetched, no network)"
+      },
+      "files": [
+        {
+          "path": "sources/Hiroshima4080-spread4-p2.jpg",
+          "url": "https://dc.lib.hiroshima-u.ac.jp/da/images/text40950/4.tif/full/full/0/default.jpg",
+          "pages": "spread 4, left page (printed p.2), cropped from the full IIIF image and converted to grayscale",
+          "downloaded": "2026-12-11",
+          "sha256": "d1bfc283b41a0f5d7fa96bba483d18482751d83059eb7fd851560280bcc57434"
+        }
+      ]
+    }
+  ],
+  "transcription": {
+    "method": "transcribed by AI from public-domain prints: package IIIF image cropped to the music page and re-saved as grayscale JPEG without metadata (Pillow); one crop per half system; readings in the MS3 reading format built with the kit's build_xml.py; A/B compared with the kit's compare.py; slurs, breath marks and metronome added by a post-processing script",
+    "duetChanges": [
+      {
+        "what": "No check print; single-print transcription.",
+        "why": "Only one print of the original 1912 version is in the package; owner 2026-12-10: where no second print exists, no cross-check."
+      },
+      {
+        "what": "Lyrics: verse 1 only (first katakana row under each system, historical kana as printed, e.g. ヲガハハ); verses 2 and 3 not encoded.",
+        "why": "README 2.5: first verse is enough."
+      },
+      {
+        "what": "Tempo 'quarter = 104' encoded as a metronome mark; slurs over notes 1-2 of bars 1, 5, 9, 13 (with lyric extensions) and the breath marks (V) at the end of bars 2, 6, 10, 14 added to the built MusicXML by a small post-processing script.",
+        "why": "As printed; the kit's reading format has no slur or breath-mark field, both readers noted them in their bar notes."
+      }
+    ],
+    "duetNotes": "Only one print was used, no cross-check (owner rule 2026-12-10). Status is 'needs owner review' although uncertain.json is []: single print, and the composer/lyricist dates were taken from the package and targets.json, not re-checked online in this wave. The 1912 print names no composer or lyricist (Monbusho school songs were anonymous); Okano Teiichi (d. 1941) and Takano Tatsuyuki (d. 1947) are the standard attributions; both died before 1956, so the dates rule passes either way. This is the original 1912 text (春の小川は さらさら流る), not the 1942 revision. The licence statement 'Public Domain' is as recorded in the owner team's SOURCES.json from the Hiroshima record page; not re-fetched.",
+    "evidence": [
+      {
+        "bar": 1,
+        "part": "Voice",
+        "page": 2,
+        "system": 1,
+        "printBar": 1,
+        "agree": true
+      },
+      {
+        "bar": 2,
+        "part": "Voice",
+        "page": 2,
+        "system": 1,
+        "printBar": 2,
+        "agree": true
+      },
+      {
+        "bar": 3,
+        "part": "Voice",
+        "page": 2,
+        "system": 1,
+        "printBar": 3,
+        "agree": true
+      },
+      {
+        "bar": 4,
+        "part": "Voice",
+        "page": 2,
+        "system": 1,
+        "printBar": 4,
+        "agree": true
+      },
+      {
+        "bar": 5,
+        "part": "Voice",
+        "page": 2,
+        "system": 2,
+        "printBar": 1,
+        "agree": true
+      },
+      {
+        "bar": 6,
+        "part": "Voice",
+        "page": 2,
+        "system": 2,
+        "printBar": 2,
+        "agree": true
+      },
+      {
+        "bar": 7,
+        "part": "Voice",
+        "page": 2,
+        "system": 2,
+        "printBar": 3,
+        "agree": true
+      },
+      {
+        "bar": 8,
+        "part": "Voice",
+        "page": 2,
+        "system": 2,
+        "printBar": 4,
+        "agree": true
+      },
+      {
+        "bar": 9,
+        "part": "Voice",
+        "page": 2,
+        "system": 3,
+        "printBar": 1,
+        "agree": true
+      },
+      {
+        "bar": 10,
+        "part": "Voice",
+        "page": 2,
+        "system": 3,
+        "printBar": 2,
+        "agree": true
+      },
+      {
+        "bar": 11,
+        "part": "Voice",
+        "page": 2,
+        "system": 3,
+        "printBar": 3,
+        "agree": true
+      },
+      {
+        "bar": 12,
+        "part": "Voice",
+        "page": 2,
+        "system": 3,
+        "printBar": 4,
+        "agree": true
+      },
+      {
+        "bar": 13,
+        "part": "Voice",
+        "page": 2,
+        "system": 4,
+        "printBar": 1,
+        "agree": true
+      },
+      {
+        "bar": 14,
+        "part": "Voice",
+        "page": 2,
+        "system": 4,
+        "printBar": 2,
+        "agree": true
+      },
+      {
+        "bar": 15,
+        "part": "Voice",
+        "page": 2,
+        "system": 4,
+        "printBar": 3,
+        "agree": true
+      },
+      {
+        "bar": 16,
+        "part": "Voice",
+        "page": 2,
+        "system": 4,
+        "printBar": 4,
+        "agree": true
+      }
+    ]
+  },
+  "repairs": [],
+  "presentation": []
+}

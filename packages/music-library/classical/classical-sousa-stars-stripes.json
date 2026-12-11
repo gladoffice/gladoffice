@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-sousa-stars-stripes",
+  "name": "The Stars and Stripes Forever",
+  "popularity": 88,
+  "verification": "single-source",
+  "work": "The Stars and Stripes Forever, march (piano version)",
+  "composer": "John Philip Sousa",
+  "description": "Sousa's most famous march in a piano version: a bold first strain, a broad trio tune and a rousing final return. Suits parades, national holidays and celebratory openings.",
+  "sourceNote": "The Stars and Stripes Forever, march (piano version). Piano. From PDMX v9 / MuseScore 1014656; Stars and Stripes Forever; archive mxl/5/39/QmfQRgKvJD1HzBT8fe3sYsqEiDVk6wKysDxDokriTrhfVS.mxl (public domain).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk6/sousa-stars-stripes.gladmusic"
+}

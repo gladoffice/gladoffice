@@ -104,7 +104,9 @@ describe('classical pieces', () => {
   })
 
   it('the two ready encoding batches ship 231 scores with work, period and source credits', () => {
-    const metas = classicalMetas().filter((meta) => meta.work && !/^bulk\d/.test(meta.from))
+    const metas = classicalMetas().filter(
+      (meta) => meta.work && !/^bulk\d/.test(meta.from) && !meta.aiTranscribedFrom,
+    )
     expect(metas).toHaveLength(231)
     const batches = { top200: 0, top500: 0 }
     for (const meta of metas) {

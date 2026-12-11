@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-stainer-god-rest",
+  "name": "God Rest You Merry, Gentlemen",
+  "popularity": 74,
+  "verification": "single-source",
+  "work": "God Rest You Merry, Gentlemen, traditional carol harmonised by John Stainer (Christmas Carols New and Old, 1871)",
+  "composer": "John Stainer",
+  "description": "The minor-key English carol in Stainer's four-part harmony, sturdy and a little wistful. Suits Christmas scenes, winter markets and seasonal greetings.",
+  "sourceNote": "God Rest You Merry, Gentlemen, traditional carol harmonised by John Stainer (Christmas Carols New and Old, 1871). SATB. From PDMX v9 / MuseScore 5887140; God Rest Ye Merry Gentlemen; archive mxl/14/44/QmWtLRpjGHh6F9kMHDkehLFDx1HppjVRu4Zgb4ZDk82uW7.mxl (CC0).",
+  "style": "folk-traditional",
+  "key": "E minor",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk6/stainer-god-rest.gladmusic"
+}
