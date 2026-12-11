@@ -5,7 +5,7 @@ import type { BlockBox, PageSlice, SectionGeom, SliceOutputs } from '../paginati
 import { balanceEqual, balanceUnequal, type ColEntry, type Region } from './balance'
 import { BAND_KEEP_MIN_H, type SliceResume } from './sectioned'
 import { floatLeadHeight, _placeTable } from './place-table'
-import { type ParaView, _placeParaBlock, _hardCutLines } from './place-para'
+import { type ParaView, _placeParaBlock, _hardCutLines, noteBandHeights } from './place-para'
 
 /**
  * F2: line-level page splitting + Word pagination constraint solving (incl. column flow).
@@ -831,7 +831,15 @@ export function computeSectionedSlicesF2(
         } else if (aLines?.length) {
           const need = anchorBlock.widowControl !== false ? Math.min(2, aLines.length) : 1
           anchorNeedH = anchorBlock.spaceBeforePx ?? 0
-          for (let li = 0; li < need; li++) anchorNeedH += aLines[li].height
+          // the notes those lines reference come along: without them the anchor fitted
+          // here, then turned the page for its note and left the heading alone at the foot
+          const bands = noteBandHeights(anchorBlock, aLines)
+          let notesH = 0
+          for (let li = 0; li < need; li++) {
+            anchorNeedH += aLines[li].height
+            notesH += bands?.[li] ?? 0
+          }
+          if (notesH > 0) anchorNeedH += notesH + (pageNoteSepPx ? 0 : sepOf(curSection))
         } else {
           // Single-line anchors have no line cuts. Their space after can spill.
           anchorNeedH = anchorBlock.height - (anchorBlock.spaceAfterPx ?? 0)

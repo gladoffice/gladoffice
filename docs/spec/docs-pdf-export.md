@@ -426,7 +426,8 @@ headings`).
 A PDF shows the markup the editor shows: Print and File › Export PDF follow Review's markup
 view, as Word prints its view. Review › No Markup prints the final text: deletions left
 out, insertions as plain text, and no comment balloons or markup strip (until 2026-12-11 No
-Markup still printed the comments).
+Markup still printed the comments), nor the shading of commented text (`No Markup shows no
+comment highlight`, `apps/docs/tests/track-changes-views-css.test.ts`).
 
 - `exportAs('pdf', { settings: { markup } })` (`ExportSettings.markup`,
   `@gladoffice/platform/export-settings`) asks for a view for one export: `all` (All Markup:
