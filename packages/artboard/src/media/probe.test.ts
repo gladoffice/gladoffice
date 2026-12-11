@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // What a clip's container says, read without decoding (docs/spec/video.md, 11, Clips from
-// outside; docs/spec/desktop.md, Linux media).
+// outside).
 import { describe, expect, it, vi } from 'vitest'
 import { probeCodecs, probeMedia, probeSound } from './probe'
 

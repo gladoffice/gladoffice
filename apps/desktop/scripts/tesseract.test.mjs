@@ -14,7 +14,7 @@ import {
   libraryName,
 } from './tesseract.mjs'
 
-const read = (name) => JSON.parse(readFileSync(new URL(`../src-tauri/${name}`, import.meta.url)))
+import { LIBRARIES } from './package.mjs'
 
 test('Tesseract and Leptonica come from pinned source tarballs', () => {
   for (const source of [LEPTONICA, TESSERACT]) {
@@ -103,14 +103,8 @@ test('a download whose hash differs is refused', async () => {
 })
 
 test('the bundles ship the built folder where the app looks for it', () => {
-  const linux = read('tauri.linux.conf.json').bundle.linux
-  for (const format of ['deb', 'appimage'])
-    assert.equal(linux[format].files['/usr/lib/gladoffice/tesseract'], './target/tesseract')
-  assert.equal(
-    read('tauri.macos.conf.json').bundle.macOS.files['Resources/tesseract'],
-    './target/tesseract',
-  )
-  assert.equal(read('tauri.windows.conf.json').bundle.resources['target/tesseract/'], 'tesseract/')
+  // scripts/package.mjs copies it into the app's resources, where host::resource_folders looks
+  assert.ok(LIBRARIES.includes('tesseract'))
   const workflow = readFileSync(
     new URL('../../../.github/workflows/desktop-release.yml', import.meta.url),
     'utf8',

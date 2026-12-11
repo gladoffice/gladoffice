@@ -39,19 +39,6 @@ export default {
   settingsCategory_ai: 'Nastavení asistenta AI',
   settingsCategory_offline: 'Práce offline a výchozí editor pro jednotlivé formáty',
   settingsCategory_updates: 'Aktualizace',
-  // OpenH264 from Cisco (English until translated)
-  settingsVideoExport: 'Export videa',
-  settingsOpenH264Hint:
-    'Umožní aplikaci GladOffice exportovat na tomto počítači MP4 (H.264), i když v systému není kodér H.264. Zapnutím stáhnete kodek od společnosti Cisco (asi 0.6 MB), vypnutím ho odstraníte. Licence společnosti Cisco pokrývá osobní použití a použití, z něhož neplynou příjmy.',
-  settingsOpenH264Licence: 'Licence',
-  settingsOpenH264Downloading: 'Stahování od společnosti Cisco…',
-  settingsOpenH264Ready: 'Připraveno · verze {version}',
-  settingsOpenH264Failed: 'Stažení nebo načtení se nezdařilo: {reason}',
-  settingsOpenH264Retry: 'Zkusit znovu',
-  settingsOpenH264ConfirmTitle: 'Stáhnout OpenH264 od společnosti Cisco?',
-  settingsOpenH264ConfirmText:
-    'GladOffice se připojí k ciscobinary.openh264.org a stáhne kodér H.264 od společnosti Cisco (asi 0.6 MB) pro export MP4. Odešle pouze název a verzi aplikace.',
-  settingsOpenH264Download: 'Stáhnout',
   settingsRegion: 'Oblast',
   settingsDefaultPaper: 'Výchozí formát papíru (Dokument)',
   settingsDefaultPaperRegion: 'Výchozí pro danou oblast',

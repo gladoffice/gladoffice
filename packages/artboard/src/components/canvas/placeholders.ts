@@ -118,7 +118,7 @@ export async function fillPlaceholder(id: string, file: File): Promise<boolean> 
     return true
   } catch (error) {
     // a clip that cannot be played says so, with the Linux desktop app's install advice
-    if (error instanceof UnplayableVideoError) void refuseMedia(file, true)
+    if (error instanceof UnplayableVideoError) refuseMedia(file, true)
     else errorToast(t('Could not import {name}', { name: file.name }), error)
     return false
   }

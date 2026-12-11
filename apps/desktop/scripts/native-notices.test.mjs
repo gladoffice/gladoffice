@@ -185,23 +185,6 @@ test('native generation leaves the web notice inventory unchanged', (t) => {
   assert.equal(readFileSync(web, 'utf8'), 'Unchanged browser notice bytes\r\n')
 })
 
-test('Linux bundling generates a separate native payload without changing the web hook', () => {
-  const base = JSON.parse(readFileSync(new URL('../src-tauri/tauri.conf.json', import.meta.url)))
-  const linux = JSON.parse(
-    readFileSync(new URL('../src-tauri/tauri.linux.conf.json', import.meta.url)),
-  )
-  assert.equal(base.build.beforeBuildCommand, 'node scripts/app-web.mjs --desktop')
-  assert.equal(linux.build.beforeBundleCommand, 'node scripts/native-notices.mjs')
-  assert.equal(
-    linux.bundle.linux.deb.files['/usr/share/doc/gladoffice/native-licenses'],
-    './target/native-notices',
-  )
-  assert.equal(
-    base.bundle.linux.deb.files['/usr/share/doc/gladoffice/licenses'],
-    '../../../dist/licenses',
-  )
-})
-
 test('native payload validation rejects stale locks incomplete pairs and unrelated files', (t) => {
   const { root, options } = fixture(t)
   const { inventory, text } = collectNativeInventory(options)

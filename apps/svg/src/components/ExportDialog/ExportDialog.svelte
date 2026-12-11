@@ -38,7 +38,6 @@
     type SvgTextMode,
   } from '../../io/svg-text-export'
   import { msg, type TranslationMessage } from '../../i18n'
-  import { OPENH264_CREDIT } from '@gladoffice/platform/desktop-openh264'
   import type { Project } from '../../model/types'
   import { getEditor } from '../../store/editor.svelte'
   import { format as formatString } from '@gladoffice/i18n'
@@ -476,13 +475,7 @@
         mimeType: file.mimeType,
       })
       status = written ? t('export.saved', { name }) : ''
-      // {credit}: Cisco's text, never translated (the OpenH264 notice)
-      if (written && notice)
-        editor.showToast(
-          notice === 'export.video.openh264'
-            ? msg(notice, { credit: OPENH264_CREDIT })
-            : msg(notice),
-        )
+      if (written && notice) editor.showToast(msg(notice))
       // an SVG export keeps the opened file's script (svg-editor.md, Import safety)
       if (written && file.extension === 'svg' && hasOwnScript(project))
         editor.showToast(msg('io.svg.scriptSaved'))

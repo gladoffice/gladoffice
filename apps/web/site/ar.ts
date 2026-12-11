@@ -188,11 +188,4 @@ export default {
   questionsText:
     'نرحب بالاقتراحات والأسئلة في صورة مسائل ومناقشات على GitHub ({github}) أو عبر البريد الإلكتروني إلى {email}.',
   updated: 'آخر تحديث: {date}',
-  // OpenH264 from Cisco (English until translated; {credit} is never translated)
-  openH264Heading: 'OpenH264 (تطبيق سطح المكتب على Linux)',
-  openH264Text:
-    'يمكن لتطبيق سطح المكتب على Linux استخدام «{credit}» لتصدير MP4 إذا لم يتوفر في النظام مُرمِّز H.264. لا يأتي المُرمِّز ضمن تنزيلات GladOffice. لا ينزّله التطبيق إلا بعد تفعيله في الإعدادات › تصدير الفيديو، وعندها ينزّله مباشرة من Cisco. توفره Cisco بموجب ترخيصها الخاص، الذي يشمل ترخيص براءات الاختراع لـ AVC/H.264 للاستخدام الشخصي والاستخدامات التي لا تدرّ دخلًا: {license}.',
-  openH264LicenseLink: 'ترخيص الملف الثنائي لـ OpenH264',
-  desktopOpenH264:
-    'على Linux، إذا فعّلت OpenH264 في الإعدادات › تصدير الفيديو، ينزّل تطبيق سطح المكتب برنامج ترميز الفيديو هذا من Cisco (ciscobinary.openh264.org) ولا يرسل سوى رقم الإصدار. لا يُنزَّل شيء ما دام معطّلًا، ويؤدي تعطيله إلى حذف برنامج الترميز.',
 } satisfies SiteStrings

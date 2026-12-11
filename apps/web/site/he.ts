@@ -186,11 +186,4 @@ export default {
   questionsText:
     'נשמח לקבל הצעות ושאלות כפניות וכדיונים באתר GitHub ({github}) או בדואר אלקטרוני לכתובת {email}.',
   updated: 'עדכון אחרון: {date}',
-  // OpenH264 from Cisco (English until translated; {credit} is never translated)
-  openH264Heading: 'OpenH264 (יישום שולחן העבודה ב-Linux)',
-  openH264Text:
-    'ב-Linux, יישום שולחן העבודה יכול להשתמש ב״{credit}״ לייצוא MP4 אם למערכת אין מקודד H.264. המקודד אינו נכלל בהורדה של GladOffice. היישום מוריד אותו ישירות מ-Cisco רק לאחר הפעלתו בהגדרות › ייצוא וידאו. Cisco מספקת אותו ברישיון משלה, הכולל רישיון לפטנטים של AVC/H.264 לשימוש אישי ולשימושים שאינם מניבים הכנסות: {license}.',
-  openH264LicenseLink: 'רישיון הקובץ הבינארי של OpenH264',
-  desktopOpenH264:
-    'ב-Linux, לאחר הפעלת OpenH264 בהגדרות › ייצוא וידאו, יישום שולחן העבודה מוריד את מקודד הווידאו מ-Cisco (ciscobinary.openh264.org) ושולח רק את מספר הגרסה שלו. כשהאפשרות כבויה דבר לא יורד; כיבויה מוחק את המקודד.',
 } satisfies SiteStrings

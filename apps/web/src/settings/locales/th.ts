@@ -39,19 +39,6 @@ export default {
   settingsCategory_ai: 'การตั้งค่าผู้ช่วย AI',
   settingsCategory_offline: 'การใช้งานออฟไลน์และเครื่องมือที่ใช้เปิดไฟล์แต่ละรูปแบบ',
   settingsCategory_updates: 'การอัปเดต',
-  // OpenH264 from Cisco (English until translated)
-  settingsVideoExport: 'ส่งออกวิดีโอ',
-  settingsOpenH264Hint:
-    'ทำให้ GladOffice ส่งออก MP4 (H.264) บนเครื่องนี้ได้เมื่อระบบไม่มีตัวเข้ารหัส H.264 การเปิดใช้งานจะดาวน์โหลดตัวแปลงสัญญาณจาก Cisco (ประมาณ 0.6 MB) และการปิดใช้งานจะลบออก สิทธิ์การใช้งานของ Cisco ครอบคลุมการใช้ส่วนตัวและการใช้ที่ไม่ก่อรายได้',
-  settingsOpenH264Licence: 'สิทธิ์การใช้งาน',
-  settingsOpenH264Downloading: 'กำลังดาวน์โหลดจาก Cisco…',
-  settingsOpenH264Ready: 'พร้อมใช้งาน · เวอร์ชัน {version}',
-  settingsOpenH264Failed: 'ดาวน์โหลดหรือโหลดไม่ได้: {reason}',
-  settingsOpenH264Retry: 'ลองอีกครั้ง',
-  settingsOpenH264ConfirmTitle: 'ดาวน์โหลด OpenH264 จาก Cisco หรือไม่',
-  settingsOpenH264ConfirmText:
-    'GladOffice จะเชื่อมต่อกับ ciscobinary.openh264.org และดาวน์โหลดตัวเข้ารหัส H.264 ของ Cisco (ประมาณ 0.6 MB) เพื่อส่งออก MP4 โดยส่งเฉพาะชื่อและเวอร์ชันของแอป',
-  settingsOpenH264Download: 'ดาวน์โหลด',
   settingsRegion: 'ภูมิภาค',
   settingsDefaultPaper: 'ขนาดกระดาษเริ่มต้น (เอกสาร)',
   settingsDefaultPaperRegion: 'ค่าเริ่มต้นของภูมิภาค',

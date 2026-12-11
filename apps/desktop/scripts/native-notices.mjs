@@ -243,12 +243,8 @@ function generateNativeNotices({ root = defaultRoot, target, output, manifest } 
   root = resolve(root)
   const cargo = process.env.CARGO || 'cargo'
   const rustc = process.env.RUSTC || 'rustc'
-  target ||=
-    process.env.TAURI_ENV_TARGET_TRIPLE ||
-    process.env.CARGO_BUILD_TARGET ||
-    run(rustc, ['-vV'], root).match(/^host: (.+)$/m)?.[1]
-  // the Tauri app's until step 9 deletes it; the Electron packages name the addon's
-  manifest = resolve(manifest || join(root, 'apps/desktop/src-tauri/Cargo.toml'))
+  target ||= process.env.CARGO_BUILD_TARGET || run(rustc, ['-vV'], root).match(/^host: (.+)$/m)?.[1]
+  manifest = resolve(manifest || join(root, 'apps/desktop/native/node/Cargo.toml'))
   const metadata = JSON.parse(
     run(
       cargo,
@@ -274,7 +270,7 @@ function generateNativeNotices({ root = defaultRoot, target, output, manifest } 
     supplementalRoot: join(here, 'native-notices'),
     additionalComponents: [standardLibrary(root, rustc)],
   })
-  output = resolve(output || join(root, 'apps/desktop/src-tauri/target/native-notices'))
+  output = resolve(output || join(root, 'apps/desktop/native/target/native-notices'))
   if (existsSync(output)) {
     if (!lstatSync(output).isDirectory())
       throw new Error('Native output must be a regular directory')

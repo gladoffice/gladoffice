@@ -179,11 +179,4 @@ export default {
   questionsText:
     '欢迎在GitHub（{github}）上提交议题或参与讨论，提出建议和问题，也可以发送邮件至{email}。',
   updated: '最后更新：{date}',
-  // OpenH264 from Cisco (English until translated; {credit} is never translated)
-  openH264Heading: 'OpenH264（Linux桌面版）',
-  openH264Text:
-    '在Linux上，如果系统没有H.264编码器，桌面版可使用“{credit}”导出MP4。GladOffice安装包不含此编码器。只有在“设置›视频导出”中启用后，应用才会直接从Cisco下载。Cisco按其自己的许可证提供此编码器，其中的AVC/H.264专利许可涵盖个人使用和不产生收入的用途：{license}。',
-  openH264LicenseLink: 'OpenH264二进制文件许可证',
-  desktopOpenH264:
-    '在Linux上，如果你在“设置›视频导出”中启用OpenH264，桌面版会从Cisco（ciscobinary.openh264.org）下载该视频编解码器，只发送版本号。未启用时不会下载，关闭后会删除已下载的编解码器。',
 } satisfies SiteStrings

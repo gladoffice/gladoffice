@@ -65,9 +65,10 @@ The Tauri crate splits in two; the files move with `git mv` so their history and
 The command names stay as they are (`read_file`, `native_onnx_run`, …), so the page's calls,
 `build.rs`'s list and the acceptance names stay one list.
 
-Until step 9 deletes it, the Tauri crate builds on the core and keeps what only Tauri needs:
-`close_guard.rs`, `fonts.rs`, `documents.rs`, `openh264/`, the rfd confirmation
-(`confirm_dialog.rs`) and thin `commands.rs` / `native_commands.rs` wrappers. In the core:
+Step 9 deleted the Tauri desktop crate (`apps/desktop/src-tauri`) with what only it needed:
+`close_guard.rs`, `fonts.rs`, `openh264/`, the rfd confirmation (`confirm_dialog.rs`) and
+its thin `commands.rs` / `native_commands.rs` wrappers. What the mobile app needs moved to
+`apps/mobile/src-tauri` (Mobile, below). In the core:
 
 - `Host` also answers `documents_dir`, `home_dir` (dialog start folders), `asset(path)` and
   `asset_paths()` (OCR's language data from the web build) and `confirm(text)`: the agents'
@@ -213,37 +214,37 @@ Acceptance (Vitest, `electron/compute.test.ts`, fakes for the process and the po
 ## Page transport
 
 `packages/platform/src/desktop.ts` (step 3) holds the page's one way to the app, Electron's
-`gladofficeDesktop` or, until step 9, Tauri's IPC, chosen at run time by which one the page's
-window or its top window has (`desktop-window.ts`, also read by the content frame and the
-connect policy). The page-facing API keeps its behaviour for every editor:
+`gladofficeDesktop` or, in the mobile app only, Tauri's IPC (it counts only with the mobile
+app's `__GLADOFFICE_MOBILE__` flag), chosen at run time by which one the page's window or its
+top window has (`desktop-window.ts`, also read by the content frame and the connect policy). The page-facing API keeps its behaviour for every editor:
 
 - `invoke(command, args?, body?)`: `body` is raw bytes, never JSON (`write_file`,
   `fetch_send`, `bridge_send`, `git_changes`, `git_commit`). Electron passes it beside the
-  arguments; Tauri sends it as the request body with each argument in a header, URI-encoded,
-  an object as JSON, as before. Both reject with the app's own text (IPC calls, Answers), so
+  arguments; the mobile app's Tauri sends it as the request body with each argument in a
+  header, URI-encoded, an object as JSON. Both reject with the app's own text (IPC calls, Answers), so
   callers compare it unchanged.
 - `listen(event, listener)` hands the listener the payload (`close-requested`,
-  `update-status`, `bridge-mail`, `open-files`, `window-maximized`).
-- Native calls on Electron go through one function in `native-compute.ts` (`onPort`), so a
+  `update-status`, `bridge-mail`, `open-files`, `window-maximized`); the mobile app sends no
+  events.
+- Native calls go through one function in `native-compute.ts` (`onPort`), so a
   later path for large bytes changes only it. The page asks for its port on the first native
   call with a request string of its own and takes the window message
   `{ gladofficeComputePort: request }` (from the top window in an editor frame); it never
   transfers a buffer. A port that closes (the compute process ended) rejects the calls in
   flight, and the next call asks for a new port.
 - Window buttons: `windowCommand('minimize' | 'toggle_maximize' | 'close' | 'is_maximized')`
-  calls `window_<name>` on Electron. The page knows it runs in the desktop app
+  calls `window_<name>`. The page knows it runs in the desktop app
   (`platform.app === 'desktop'`), so it registers no service worker and draws its own window
   buttons on Windows and Linux; on macOS the window keeps the system's traffic lights
   (`titleBarStyle: 'hidden'`) over the bar. The bar drags the window through
   `app-region: drag` under `data-window-frame`, its controls `no-drag`, as the installed web
   app's title bar does.
-- Agents: on Electron every agent's messages come as the `agent-message` event
+- Agents: every agent's messages come as the `agent-message` event
   `{ agent, index, message }`; the page keeps those of the agent `agent_start` named (holding
   any that came before its answer), in `index` order, and stops listening at its
   `agent_exit`.
-- Tauri-only commands (`font_file`, `linux_distro`, `openh264_*`) are asked for only in the
-  Tauri desktop app (`isTauriDesktop`); on Electron those features are absent until step 9
-  deletes them.
+- The Tauri desktop's own commands (`font_file`, `linux_distro`, `openh264_*`) and
+  `isTauriDesktop` were deleted in step 9 with the features they served.
 - Renames: `tauri.ts` → `desktop.ts`, `tauri-agent-host.ts` → `desktop-agent-host.ts`,
   `tauri-git.ts` → `desktop-git.ts`, `tauri-folder.ts` → `desktop-folder.ts`; `isTauri` →
   `isDesktopApp`, `isTauriFrame` → `isDesktopFrame`, `tauriPickers` → `desktopPickers`,
@@ -489,8 +490,9 @@ encodes H.264 on Linux (its built-in OpenH264, or a hardware encoder) is measure
 (`VideoEncoder.isConfigSupported` for `avc1`, `AudioEncoder` for `mp4a`, on all three
 systems):
 
-- it can: **OpenH264 from Cisco is deleted** (the switch, its download, `src-tauri/src/openh264`,
-  `apps/desktop/openh264/`, its Licences section and strings), in step 9;
+- it can (it does, step 1 probe): **OpenH264 from Cisco is deleted** (the switch, its
+  download, the Tauri crate's `openh264/`, `apps/desktop/openh264/`, its Licences section
+  and strings), done in step 9;
 - it cannot: the Cisco opt-in moves to the addon unchanged, Linux only, as specced in
   desktop.md (OpenH264 from Cisco).
 
@@ -682,7 +684,7 @@ unavailable, and the app's AI features fall back to the WASM engine, as on the w
 decision, 2026-12-11).
 
 - **One configuration.** `electron-builder.json` holds what Tauri's configuration held
-  (identifier, names, copyright, icons from `src-tauri/icons` until step 9 moves them,
+  (identifier, names, copyright, icons from `apps/desktop/icons`,
   descriptions, the association list with its `contentTypes`, the exported types as
   `mac.extendInfo`) plus the fuses, `electronLanguages` (the 21 languages, in Chromium's
   names) and the asset names. `package.mjs` adds the paths and the version and turns the
@@ -781,19 +783,43 @@ script measures Electron, the addon and engine, and each package against its bud
 
 ## What gets deleted
 
-- `apps/desktop/src-tauri/` as a Tauri project: `tauri*.conf.json` (desktop ones),
-  `capabilities/default.json`, `permissions/`, `gen/schemas/`, `build.rs`'s Tauri parts,
-  `Cargo.toml`'s `tauri*`, `rfd`, `webkit2gtk`, `webview2-com` dependencies, `@tauri-apps/cli`.
+Done in step 9 (2026-12-11):
+
+- `apps/desktop/src-tauri/` as a desktop Tauri project: `tauri*.conf.json`,
+  `capabilities/default.json`, the desktop commands' `permissions/`, `build.rs`'s desktop
+  list, `Cargo.toml`'s desktop `tauri-plugin-*`, `rfd`, `webkit2gtk`, `webview2-com`,
+  `reqwest` and `sha2`, `Info.plist`, `gladoffice.desktop`, `windows/` and `locales/` (the
+  Electron package has its own), the Tauri preflight (`scripts/preflight.mjs`) and the
+  `tauri-driver` smoke test (`scripts/smoke.mjs`). `@tauri-apps/cli` stays: the mobile app
+  builds with it and `scripts/icons.mjs` derives the icons with `tauri icon`. The icons and
+  the shared-MIME definition moved to `apps/desktop/icons/` and
+  `apps/desktop/resources/gladoffice.xml`; the staged native libraries default to
+  `.cache/desktop-libraries/`, as in CI.
 - `linux_webview.rs` (`JSC_useSharedArrayBuffer`, the DMA-buffer sink switch, `linux_distro`),
-  `usercontent.rs`, `fonts.rs`, `utf8_relaunch`, `close_guard.rs` (moved to TypeScript).
+  `usercontent.rs`, `fonts.rs`, `utf8_relaunch`, `close_guard.rs` (moved to TypeScript),
+  `storage.rs`, `updates.rs` and the Tauri `lib.rs` glue.
 - WebKitGTK workarounds on the page: the Linux media notices and their install command, the
-  `sharedMemory`-without-isolation path for the app, the WebM-instead-of-MP4 notice in the
-  app, the "no service worker because of the custom scheme" reasoning (the desktop still
-  registers none for now), `appimage-gst.mjs` and the AppImage's GStreamer plugins.
-- `packages/platform/src/tauri.ts` becomes `desktop.ts` with the same exports renamed
-  (`isTauri` → `isDesktopApp`, `tauriPickers` → `desktopPickers`, …); `tauri-agent-host.ts`
-  and `tauri-git.ts` likewise. `__TAURI_INTERNALS__` disappears from the page.
-- OpenH264 from Cisco, if step 1 finds that Electron encodes H.264 on Linux (Video codecs).
+  converter's `sharedMemory`-without-isolation path, the WebM-instead-of-MP4 advice in the
+  app, `appimage-gst.mjs` and the AppImage's GStreamer plugins, and the core's WebKitGTK
+  and WebView2 cache folders. The "no service worker because of the custom scheme"
+  reasoning is gone with it (the desktop still registers none for now).
+- `packages/platform/src/tauri.ts` became `desktop.ts` (step 3); `__TAURI_INTERNALS__` is
+  the mobile app's only: the page counts it only with the mobile flag, and the desktop's
+  events, window commands, agent channel and native compute go through Electron alone. The
+  page's installed-font reader (`desktopFontReader`, `setNativeFontReader`) went with
+  `fonts.rs`.
+- OpenH264 from Cisco (Video codecs): the Settings › Video export switch, its download, the
+  Licences section and privacy paragraph, the export notices and every string of them.
+
+Kept for the mobile app, moved to `apps/mobile/src-tauri` (Mobile): `Cargo.toml` and
+`Cargo.lock` (Tauri on the shared core), `build.rs` with the eight mobile commands, a
+mobile-only `lib.rs`, `mobile.rs`, `documents.rs`, `capabilities/mobile.json`, those
+commands' `permissions/`, one `tauri.conf.json` (the old Android and iOS overlays folded in)
+and `gen/android`. The mobile app loses the Tauri content origin with `usercontent.rs`
+(mobile.md, Remaining).
+
+Left for later: the native OCR pages' PNG route (Owner decisions, 9) and the top bar's
+`data-tauri-drag-region` marks, which nothing reads now (the bar drags by `app-region`).
 
 ## Mobile
 
@@ -940,13 +966,13 @@ of `int/b38z`:
 
 What it decides:
 
-- **OpenH264 from Cisco goes** in step 9: Chromium in Electron encodes H.264 on Linux itself
-  (its software encoder), so the opt-in download has nothing left to do (Video codecs). The
-  AGENTS.md OpenH264 clause changes then, with the owner's approval of the text.
+- **OpenH264 from Cisco goes** (done in step 9): Chromium in Electron encodes H.264 on Linux
+  itself (its software encoder), so the opt-in download has nothing left to do (Video
+  codecs). The AGENTS.md OpenH264 clause went in step 11.
 - **AAC export keeps the bundled fdk-aac-free path** on Linux, as decided: Chromium has no
   AAC encoder there.
-- **`fonts.rs` goes**: Local Font Access answers in the app once the permission handler
-  allows `local-fonts`.
+- **`fonts.rs` goes** (done in step 9): Local Font Access answers in the app once the
+  permission handler allows `local-fonts`.
 - Until step 3 told the page it runs in the desktop app, it tried to register its service
   worker, which `app://` refuses with a notice, and drew no window buttons on the frameless
   window (Page transport).

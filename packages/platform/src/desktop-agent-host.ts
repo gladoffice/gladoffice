@@ -11,7 +11,7 @@ import type {
   AgentHostMcp,
   AgentHostSettings,
 } from './types'
-import { electron, invoke, tauri } from './desktop'
+import { electron, invoke } from './desktop'
 
 interface Numbered {
   agent?: unknown
@@ -21,8 +21,6 @@ interface Numbered {
 }
 
 interface AgentChannel {
-  /** Tauri's channel argument for `agent_start` */
-  arg?: string
   /** the agent `agent_start` named: its messages from now on, and any that came before */
   bind(agent: string): void
   close(): void
@@ -30,8 +28,7 @@ interface AgentChannel {
 
 /**
  * An agent's messages, numbered by the app as they may arrive out of order; `onMessage`
- * answers true for the agent's last. Tauri: an IPC channel without `@tauri-apps/api`, which
- * says itself where it ends. Electron: every agent's `agent-message` event
+ * answers true for the agent's last. Every agent's `agent-message` event
  * (docs/spec/desktop-electron.md, Page transport), heard until the agent's last message.
  */
 function agentChannel(onMessage: (message: unknown) => boolean): AgentChannel {
@@ -49,30 +46,21 @@ function agentChannel(onMessage: (message: unknown) => boolean): AgentChannel {
     }
     return next === end
   }
-  const app = electron()
-  if (app) {
-    let agent: string | undefined
-    const early: Numbered[] = []
-    const heard = (event: Numbered) => {
-      if (event.agent === agent && (take(event) || last)) close()
-    }
-    const close = app.on('agent-message', (payload) =>
-      agent === undefined ? early.push(payload as Numbered) : heard(payload as Numbered),
-    )
-    return {
-      bind(id) {
-        agent = id
-        early.splice(0).forEach(heard)
-      },
-      close,
-    }
+  let agent: string | undefined
+  const early: Numbered[] = []
+  const heard = (event: Numbered) => {
+    if (event.agent === agent && (take(event) || last)) close()
   }
-  const ipc = tauri()!
-  const close = () => ipc.unregisterCallback?.(id)
-  const id = ipc.transformCallback((value) => {
-    if (take(value as Numbered)) close()
-  })
-  return { arg: `__CHANNEL__:${id}`, bind() {}, close }
+  const close = electron()!.on('agent-message', (payload) =>
+    agent === undefined ? early.push(payload as Numbered) : heard(payload as Numbered),
+  )
+  return {
+    bind(id) {
+      agent = id
+      early.splice(0).forEach(heard)
+    },
+    close,
+  }
 }
 
 /**
@@ -110,10 +98,7 @@ export const desktopAgentHost: AgentHost = {
     })
     let started: { agent: string; cwd: string; mcp: AgentHostMcp | null }
     try {
-      started = await invoke(
-        'agent_start',
-        channel.arg ? { entry, channel: channel.arg } : { entry },
-      )
+      started = await invoke('agent_start', { entry })
     } catch (error) {
       channel.close()
       const reason = error === 'not-found' || error === 'refused' ? error : 'failed'

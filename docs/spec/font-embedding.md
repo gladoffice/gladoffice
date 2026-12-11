@@ -403,8 +403,8 @@ project exports (HyperFrames, Remotion) carry Used slices with no choice.
 - **The desktop app** is Chromium (Electron) and takes the same Local Font Access path on
   every system; its permission handler allows `local-fonts` for the app's own origin only
   ([desktop-electron.md](desktop-electron.md#commands)). The Tauri app's `font_file`
-  command, which scanned the font folders because WebKitGTK has no Local Font Access, and
-  `desktopFontReader` go in step 9 of that page's Migration.
+  command, which scanned the font folders because WebKitGTK has no Local Font Access, went
+  with the page's native font reader in step 9 of that page's Migration.
 - **Firefox and Safari**: device fonts stay names (`no-browser-access`).
 
 ## 9. Budgets

@@ -32,8 +32,4 @@ export default {
   // English until translated
   opusSound:
     'このブラウザーではAACでエンコードできないため、音声はOpus形式です。一部のプレーヤーやアプリでは再生できない場合があります',
-  installAdvice:
-    'MP4（H.264とAAC）に対応させるには、端末で{command}を実行し、GladOfficeを再起動してください。',
-  installAdviceGeneric:
-    'MP4（H.264とAAC）に対応させるには、お使いのディストリビューションが提供するGStreamer Badプラグインをインストールし、GladOfficeを再起動してください。',
 } satisfies Record<keyof typeof en, string>

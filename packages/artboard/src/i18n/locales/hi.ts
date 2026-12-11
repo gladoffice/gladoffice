@@ -2171,14 +2171,6 @@ export default {
   'An animated {format} has no sound.': 'एनिमेटेड {format} में ध्वनि नहीं होती।',
   'An animated picture from another app is shown still in the video.':
     'दूसरे ऐप की एनिमेटेड इमेज वीडियो में स्थिर दिखाई जाती है।',
-  // OpenH264 from Cisco (English until translated; {credit} is never translated)
-  'Encoded with {credit}': '{credit} से एनकोड किया गया',
-  'Turn on “{credit}” in Settings › Video export to write MP4.':
-    'Turn on “{credit}” in Settings › Video export to write MP4.',
-  'Or turn on “{credit}” in Settings › Video export to write MP4.':
-    'या MP4 सहेजने के लिए सेटिंग्स › वीडियो एक्सपोर्ट में “{credit}” चालू करें।',
-  'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
-    'Cisco का OpenH264 डाउनलोड या लोड नहीं हो सका, इसलिए इसका उपयोग नहीं किया गया। सेटिंग्स › वीडियो एक्सपोर्ट देखें।',
   'Some sounds could not be read and are left out: {names}':
     'कुछ ध्वनियाँ पढ़ी नहीं जा सकीं और छोड़ दी गईं: {names}',
   'Some motion is simplified in video: {effects}': 'वीडियो में कुछ गति सरल कर दी गई है: {effects}',
@@ -3356,26 +3348,11 @@ export default {
   'Cross-hatch': 'क्रॉस हैचिंग',
   Roughness: 'रेखा की अनियमितता',
   'Hand-drawn, two passes': 'हाथ से खींची, दो बार',
-  // ── missing codecs (English until translated)
+  // ── missing codecs: the Opus notice and the size fallback
   'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it.':
     'इस ब्राउज़र में AAC एन्कोड नहीं हो सकता, इसलिए ऑडियो Opus में है। कुछ प्लेयर और ऐप शायद इसे न चला पाएँ।',
   'This browser cannot write {format} at this size and frame rate, so the video was saved as {other}; a lower resolution or frame rate may give {format}.':
     'यह ब्राउज़र इस आकार और फ़्रेम दर पर {format} में वीडियो नहीं लिख सकता, इसलिए वीडियो {other} में सहेजा गया। रिज़ॉल्यूशन या फ़्रेम दर घटाने पर शायद {format} में सहेजा जा सके।',
-  'GladOffice cannot write {format} on this computer yet, so the video was saved as {other}.':
-    'इस कंप्यूटर पर GladOffice अभी {format} में वीडियो नहीं लिख सकता, इसलिए वीडियो {other} में सहेजा गया।',
-  'To add MP4 (H.264 and AAC), run {command} in a terminal, then restart GladOffice.':
-    'MP4 (H.264 और AAC) का समर्थन जोड़ने के लिए टर्मिनल में {command} चलाएँ, फिर GladOffice दोबारा शुरू करें।',
-  'To add MP4 (H.264 and AAC), install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
-    'MP4 (H.264 और AAC) का समर्थन जोड़ने के लिए अपने वितरण के GStreamer “Bad” प्लगइन इंस्टॉल करें, फिर GladOffice दोबारा शुरू करें।',
-  'To add H.264 video, run {command} in a terminal, then restart GladOffice.':
-    'H.264 वीडियो का समर्थन जोड़ने के लिए टर्मिनल में {command} चलाएँ, फिर GladOffice दोबारा शुरू करें।',
-  'To add H.264 video, install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
-    'H.264 वीडियो का समर्थन जोड़ने के लिए अपने वितरण के GStreamer “Bad” प्लगइन इंस्टॉल करें, फिर GladOffice दोबारा शुरू करें।',
-  'Copy command': 'कमांड कॉपी करें',
   'Could not add {name}: this browser cannot play its video.':
     '{name} को नहीं जोड़ सके: यह ब्राउज़र इसका वीडियो नहीं चला सकता।',
-  'Could not add {name}: GladOffice cannot play its video on this computer yet.':
-    '{name} को नहीं जोड़ सके: GladOffice इस कंप्यूटर पर अभी इसका वीडियो नहीं चला सकता।',
-  'Could not add {name}: GladOffice cannot play its video on this computer.':
-    '{name} को नहीं जोड़ सके: GladOffice इस कंप्यूटर पर इसका वीडियो नहीं चला सकता।',
 } satisfies Record<keyof typeof en, string>

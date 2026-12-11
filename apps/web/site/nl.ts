@@ -191,11 +191,4 @@ export default {
   questionsText:
     'Suggesties en vragen zijn welkom als issues en discussies op GitHub ({github}) of per e-mail aan {email}.',
   updated: 'Laatst bijgewerkt: {date}',
-  // OpenH264 from Cisco (English until translated; {credit} is never translated)
-  openH264Heading: 'OpenH264 (desktopapp voor Linux)',
-  openH264Text:
-    'Op Linux kan de desktopapp met ‘{credit}’ naar MP4 exporteren als het systeem geen H.264-encoder heeft. De codec is nooit inbegrepen bij een download van GladOffice: pas als je hem inschakelt via Instellingen › Video-export, downloadt de app hem rechtstreeks bij Cisco. Cisco biedt de codec onder een eigen licentie aan, inclusief de AVC/H.264-octrooilicentie voor persoonlijk gebruik en gebruik waarmee je geen geld verdient: {license}.',
-  openH264LicenseLink: 'Licentie voor de binaire versie van OpenH264',
-  desktopOpenH264:
-    'Als je op Linux OpenH264 inschakelt via Instellingen › Video-export, downloadt de desktopapp de videocodec bij Cisco (ciscobinary.openh264.org). Daarbij wordt alleen het versienummer verzonden. Zolang de optie is uitgeschakeld, wordt niets gedownload. Schakel je de optie uit, dan wordt de codec verwijderd.',
 } satisfies SiteStrings

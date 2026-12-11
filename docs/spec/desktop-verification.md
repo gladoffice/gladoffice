@@ -18,14 +18,11 @@ the Cargo test (`cargo test -p gladoffice-desktop-core launch_files`). These tes
 explicitly narrower than the complete app test/build and OS association acceptance. The full
 Cargo test of `apps/desktop/native` remains an independent gate.
 
-The desktop preflight is read-only. It checks advertised format routing, the Linux
-payload mappings, required source/icons, Node/Rust versions, installed CLI and
-Linux native prerequisites. Until step 9 of
-[desktop-electron.md](desktop-electron.md) re-points it, it reads the Linux payload mappings
-from the Tauri configuration; the deb inspector checks what a build actually produced. Missing build output and
-missing toolchain/system dependencies are reported separately. It never installs
-packages, downloads a toolchain, starts a server, runs a build or changes settings.
-Probes have bounded execution time and preserve command errors in the report.
+The Tauri app's read-only preflight (`scripts/preflight.mjs`) was deleted with the Tauri
+project in step 9 of [desktop-electron.md](desktop-electron.md). Its routing check, that the
+shell opens every extension the packages associate, is a test of `electron-builder.json`
+(`scripts/electron-builder.test.mjs`); the payload mappings are checked there and by the deb
+inspector, on what a build actually produced.
 
 The deb inspector extracts a requested build into its own temporary directory
 without installing it or executing any packaged code. It validates package name,
@@ -34,7 +31,7 @@ resolved template values and the executable ELF. It also checks these Linux-only
 payload requirements, which `scripts/package.mjs` hands electron-builder as the `.deb`'s
 `fpm` file mappings (the `.rpm` gets the same in Beta):
 
-- `src-tauri/resources/gladoffice.xml` is installed at `/usr/share/mime/packages/gladoffice.xml`.
+- `apps/desktop/resources/gladoffice.xml` is installed at `/usr/share/mime/packages/gladoffice.xml`.
   This package-owned shared-MIME definition binds `*.glad` case-insensitively to
   `application/vnd.gladoffice.design+zip`, with `application/zip` as its superclass and a
   magic rule for the stored `mimetype` entry a `.glad` package starts with (a ZIP local
@@ -108,8 +105,7 @@ CI, signing/notarization and installed OS integration remain distinct gates.
 Run from the repository root after dependency setup:
 
 ```sh
-node --test apps/desktop/scripts/preflight.test.mjs apps/desktop/scripts/verify-deb.test.mjs
-node apps/desktop/scripts/preflight.mjs
+node --test apps/desktop/scripts/verify-deb.test.mjs apps/desktop/scripts/launch-check.test.mjs
 rustc --edition=2021 --test apps/desktop/native/core/src/granted_paths.rs -o /tmp/gladoffice-granted-paths-tests
 /tmp/gladoffice-granted-paths-tests
 cargo test --locked --manifest-path apps/desktop/native/Cargo.toml --workspace
@@ -117,10 +113,8 @@ node apps/desktop/scripts/package.mjs --out /absolute/path/to/out --linux deb,Ap
 node apps/desktop/scripts/verify-deb.mjs /absolute/path/to/gladoffice.deb
 ```
 
-The preflight's nonzero exit reports dependency/configuration gaps; passing it
-does not mean a build passed. Its native prerequisite gate currently
-covers Linux; macOS/Windows remain pending their platform checks. The `.deb`
-inspector exits nonzero on missing/wrong metadata, architecture, launcher or ELF.
+`package.mjs` runs the launch check on the unpacked Linux app (desktop-electron.md, Launch
+check). The `.deb` inspector exits nonzero on missing/wrong metadata, architecture, launcher or ELF.
 Run it from the exact source/build checkout used for the artifact; an unrelated
 `dist/licenses` directory cannot establish provenance. Its tests create small synthetic packages with the host's existing `true` binary;
 they verify the inspector, not a GladOffice release artifact. The package is never

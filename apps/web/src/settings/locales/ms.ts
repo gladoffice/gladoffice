@@ -39,19 +39,6 @@ export default {
   settingsCategory_ai: 'Keutamaan pembantu AI',
   settingsCategory_offline: 'Penggunaan luar talian dan editor yang membuka setiap format',
   settingsCategory_updates: 'Kemas kini',
-  // OpenH264 from Cisco (English until translated)
-  settingsVideoExport: 'Eksport video',
-  settingsOpenH264Hint:
-    'Membolehkan GladOffice mengeksport MP4 (H.264) pada komputer ini jika sistem tiada pengekod H.264. Apabila diaktifkan, codec dimuat turun daripada Cisco (kira-kira 0.6 MB). Apabila dinyahaktifkan, codec dipadam. Lesen Cisco meliputi kegunaan peribadi dan kegunaan yang tidak menjana pendapatan.',
-  settingsOpenH264Licence: 'Lesen',
-  settingsOpenH264Downloading: 'Memuat turun daripada Cisco…',
-  settingsOpenH264Ready: 'Sedia · versi {version}',
-  settingsOpenH264Failed: 'Tidak dapat memuat turun atau memuatkannya: {reason}',
-  settingsOpenH264Retry: 'Cuba lagi',
-  settingsOpenH264ConfirmTitle: 'Muat turun OpenH264 daripada Cisco?',
-  settingsOpenH264ConfirmText:
-    'GladOffice akan menyambung ke ciscobinary.openh264.org dan memuat turun pengekod H.264 Cisco (kira-kira 0.6 MB) untuk mengeksport MP4. Hanya nama dan versi aplikasi dihantar.',
-  settingsOpenH264Download: 'Muat turun',
   settingsRegion: 'Rantau',
   settingsDefaultPaper: 'Saiz kertas lalai (Dokumen)',
   settingsDefaultPaperRegion: 'Lalai mengikut rantau',

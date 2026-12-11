@@ -25,7 +25,7 @@ import { debianVersion } from './deb-version.mjs'
 
 export const APT_FOLDER = fileURLToPath(new URL('../apt/', import.meta.url))
 /** The control files added, with their modes. */
-export const MAINTAINER_FILES = { templates: 0o644, config: 0o755, postinst: 0o755, postrm: 0o755 }
+const MAINTAINER_FILES = { templates: 0o644, config: 0o755, postinst: 0o755, postrm: 0o755 }
 
 function run(command, args) {
   const result = spawnSync(command, args, { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 })

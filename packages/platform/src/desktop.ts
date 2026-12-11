@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // The desktop app gives the same file API real paths: its pickers return handles that read
 // and write through native commands, so the shared File System Access code path saves in
-// place. The app is Electron (its preload's `gladofficeDesktop`) or, until step 9 of
-// docs/spec/desktop-electron.md deletes it, Tauri (the webview's own IPC entry point); no
-// package of either is imported, and a browser never loads this.
-// The mobile app (docs/spec/mobile.md) is the same Tauri app on a phone: it keeps the
-// keychain and fetch and opens files as a browser does; on Android it saves through the
-// system's document picker, with handles that write through native commands.
+// place. The desktop app is Electron (its preload's `gladofficeDesktop`); no package of it
+// is imported, and a browser never loads this.
+// The mobile app (docs/spec/mobile.md) is a Tauri app with the same page, reached through
+// Tauri's IPC: it keeps the keychain and fetch and opens files as a browser does; on Android
+// it saves through the system's document picker, with handles that write through native
+// commands.
 import { mimeTypeForName } from './browser'
 import { appIpc } from './desktop-window'
 import { PlatformError, UnsupportedCapabilityError } from './errors'
@@ -38,8 +38,6 @@ interface TauriInternals {
     args?: unknown,
     options?: { headers?: Record<string, string> },
   ): Promise<T>
-  transformCallback(callback: (event: unknown) => void, once?: boolean): number
-  unregisterCallback?(id: number): void
 }
 
 /** The Electron preload's object (apps/desktop/electron/preload.ts). */
@@ -51,7 +49,8 @@ export interface ElectronDesktop {
 }
 
 export const electron = () => appIpc()?.window.gladofficeDesktop as ElectronDesktop | undefined
-export const tauri = () => appIpc()?.window.__TAURI_INTERNALS__ as TauriInternals | undefined
+/** the mobile app's IPC */
+const tauri = () => appIpc()?.window.__TAURI_INTERNALS__ as TauriInternals | undefined
 
 /** The desktop app's main frame (the shell). */
 export const isDesktopApp = (): boolean => appIpc()?.own === true
@@ -70,13 +69,11 @@ export function isTauriMobile(): boolean {
   return tauriMobileSystem() !== undefined
 }
 
-/** The Tauri desktop app, whose font, Linux media and OpenH264 commands Electron has not. */
-export const isTauriDesktop = (): boolean => appIpc()?.shell === 'tauri' && !isTauriMobile()
-
 /**
  * An app command (docs/spec/desktop-electron.md, IPC calls). `body` goes as raw bytes, never
- * JSON: Electron passes it beside the arguments, Tauri as the request body with each argument
- * in a header. Both reject with the app's own text ('cancelled', 'not-found').
+ * JSON: Electron passes it beside the arguments, the mobile app's Tauri as the request body
+ * with each argument in a header. Both reject with the app's own text ('cancelled',
+ * 'not-found').
  */
 export function invoke<T>(
   command: string,
@@ -97,12 +94,11 @@ export function invoke<T>(
   return tauri()!.invoke<T>(command, body, headers && { headers })
 }
 
-/** Hears an app event: the listener gets its payload. */
-export async function listen(event: string, listener: (payload: unknown) => void): Promise<void> {
+/** Hears a desktop app event: the listener gets its payload. The mobile app sends none. */
+async function listen(event: string, listener: (payload: unknown) => void): Promise<void> {
   const app = electron()
-  if (app) return void app.on(event, listener)
-  const handler = tauri()!.transformCallback((e) => listener((e as { payload: unknown }).payload))
-  await invoke('plugin:event|listen', { event, target: { kind: 'Any' }, handler })
+  if (!app) throw new UnsupportedCapabilityError('App events')
+  app.on(event, listener)
 }
 
 /** The window commands the shell's own window buttons use (docs/spec/desktop.md, Window frame). */
@@ -110,7 +106,7 @@ export type WindowCommand = 'minimize' | 'toggle_maximize' | 'close' | 'is_maxim
 
 /** Runs a window command on the desktop app's own window. */
 export function windowCommand<T = void>(command: WindowCommand): Promise<T> {
-  return invoke<T>(electron() ? `window_${command}` : `plugin:window|${command}`, {})
+  return invoke<T>(`window_${command}`, {})
 }
 
 /** How long the window's close waits for the page at most (the app's own fallback is longer). */
@@ -130,7 +126,7 @@ export async function onWindowCloseRequested(
   // listening first: a close held once the guard is armed is always heard
   await listen('close-requested', () => {
     // the page is alive: the app's fallback stops, and a later close is sent again
-    if (electron()) void invoke('close_guard_answered').catch(() => undefined)
+    void invoke('close_guard_answered').catch(() => undefined)
     if (asking) return
     asking = true
     void ask()

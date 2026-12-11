@@ -292,7 +292,7 @@
   "linux": {
     "target": ["deb", "AppImage"],
     "category": "Office",
-    "icon": "src-tauri/icons/icon.png",
+    "icon": "icons/icon.png",
     "synopsis": "Free office suite: documents, spreadsheets, presentations, PDF and design",
     "description": "GladOffice is a free, open-source office suite that works on your own files with no account and no tracking. AI is optional: your own provider key, or your own AI subscription through MCP or the command line.",
     "maintainer": "Tom Chen & GladOffice contributors <packages@gladoffice.com>",
@@ -328,7 +328,7 @@
         "arch": ["x64"]
       }
     ],
-    "icon": "src-tauri/icons/icon.ico"
+    "icon": "icons/icon.ico"
   },
   "nsis": {
     "artifactName": "GladOffice-windows-x64-setup.exe",
@@ -348,7 +348,7 @@
         "arch": ["arm64", "x64"]
       }
     ],
-    "icon": "src-tauri/icons/icon.icns",
+    "icon": "icons/icon.icns",
     "category": "public.app-category.productivity",
     "minimumSystemVersion": "12.0",
     "hardenedRuntime": true,

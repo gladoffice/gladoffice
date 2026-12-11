@@ -193,11 +193,4 @@ export default {
   questionsText:
     'Sugestões e perguntas são bem-vindas como questões e discussões no GitHub ({github}) ou por e-mail para {email}.',
   updated: 'Última atualização: {date}',
-  // OpenH264 from Cisco (English until translated; {credit} is never translated)
-  openH264Heading: 'OpenH264 (aplicativo para computador no Linux)',
-  openH264Text:
-    'No Linux, o aplicativo para computador pode usar “{credit}” para exportar em MP4 se o sistema não tiver um codificador H.264. O OpenH264 não é incluído em nenhum download do GladOffice. O aplicativo só baixa o codificador diretamente da Cisco depois que você o ativa em Configurações › Exportação de vídeo. A Cisco o distribui sob licença própria, que inclui a licença de patentes AVC/H.264 para uso pessoal e usos que não gerem receita: {license}.',
-  openH264LicenseLink: 'Licença do binário OpenH264',
-  desktopOpenH264:
-    'No Linux, se você ativar o OpenH264 em Configurações › Exportação de vídeo, o aplicativo para computador baixará o codec de vídeo da Cisco (ciscobinary.openh264.org), enviando apenas seu número de versão. Nada é baixado enquanto a opção estiver desativada. Desativá-la exclui o codec.',
 } satisfies SiteStrings

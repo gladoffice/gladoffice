@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The page's transport to the desktop app (docs/spec/desktop-electron.md, Page transport): a
-// fake Electron preload (`gladofficeDesktop`) and a fake Tauri IPC.
+// fake Electron preload (`gladofficeDesktop`) and the mobile app's fake Tauri IPC.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AgentHostEvent } from '../src/types'
 
@@ -58,7 +58,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  for (const key of ['gladofficeDesktop', '__TAURI_INTERNALS__', 'top'])
+  for (const key of ['gladofficeDesktop', '__TAURI_INTERNALS__', '__GLADOFFICE_MOBILE__', 'top'])
     delete (globalThis as Record<string, unknown>)[key]
   vi.unstubAllGlobals()
   calls.length = 0
@@ -213,18 +213,20 @@ describe('desktop transport (docs/spec/desktop-electron.md, Page transport)', ()
     expect(listeners.get('agent-message')?.size).toBe(0)
   })
 
-  it('Tauri: a raw body sends each argument in a header', async () => {
+  it('the mobile app’s Tauri: a raw body sends each argument in a header', async () => {
     const tauriCalls: unknown[][] = []
     ;(globalThis as Record<string, unknown>).__TAURI_INTERNALS__ = {
       invoke: async (...args: unknown[]) => void tauriCalls.push(args),
-      transformCallback: () => 1,
     }
     const { invoke, isDesktopApp } = await import('../src/desktop')
+    // Tauri's IPC is the mobile app's only
+    expect(isDesktopApp()).toBe(false)
+    ;(globalThis as Record<string, unknown>).__GLADOFFICE_MOBILE__ = 'android'
     expect(isDesktopApp()).toBe(true)
     const body = new Uint8Array([7])
     await invoke('fetch_send', { request: { id: 'r', url: 'https://a.example/é' } }, body)
-    await invoke('bridge_send', undefined, body)
-    await invoke('git_log', { path: '/f' })
+    await invoke('write_document', undefined, body)
+    await invoke('keychain_get', { name: 'n' })
     expect(tauriCalls).toEqual([
       [
         'fetch_send',
@@ -235,8 +237,8 @@ describe('desktop transport (docs/spec/desktop-electron.md, Page transport)', ()
           },
         },
       ],
-      ['bridge_send', body, undefined],
-      ['git_log', { path: '/f' }],
+      ['write_document', body, undefined],
+      ['keychain_get', { name: 'n' }],
     ])
   })
 })

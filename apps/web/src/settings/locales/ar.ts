@@ -39,19 +39,6 @@ export default {
   settingsCategory_ai: 'تفضيلات مساعد الذكاء الاصطناعي',
   settingsCategory_offline: 'الاستخدام دون اتصال والمحرر الذي يفتح كل تنسيق',
   settingsCategory_updates: 'التحديثات',
-  // OpenH264 from Cisco (English until translated)
-  settingsVideoExport: 'تصدير الفيديو',
-  settingsOpenH264Hint:
-    'يتيح لـ GladOffice تصدير MP4 (H.264) على هذا الجهاز إذا لم يتوفر في النظام مُرمِّز H.264. يؤدي تفعيله إلى تنزيل برنامج الترميز من Cisco (نحو 0.6 MB)، ويؤدي تعطيله إلى حذفه. يغطي ترخيص Cisco الاستخدام الشخصي والاستخدامات التي لا تدرّ دخلًا.',
-  settingsOpenH264Licence: 'الترخيص',
-  settingsOpenH264Downloading: 'جارٍ التنزيل من Cisco…',
-  settingsOpenH264Ready: 'جاهز · الإصدار {version}',
-  settingsOpenH264Failed: 'تعذّر التنزيل أو التحميل: {reason}',
-  settingsOpenH264Retry: 'المحاولة مجددًا',
-  settingsOpenH264ConfirmTitle: 'هل تريد تنزيل OpenH264 من Cisco؟',
-  settingsOpenH264ConfirmText:
-    'سيتصل GladOffice بالموقع ciscobinary.openh264.org لتنزيل مُرمِّز H.264 من Cisco (نحو 0.6 MB) لتصدير MP4. لن يُرسل سوى اسم التطبيق وإصداره.',
-  settingsOpenH264Download: 'تنزيل',
   settingsRegion: 'المنطقة',
   settingsDefaultPaper: 'حجم الورق الافتراضي (مستند)',
   settingsDefaultPaperRegion: 'الإعداد الافتراضي للمنطقة',

@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
-// Which window holds the desktop app's IPC (docs/spec/desktop-electron.md, Page transport).
-// Electron's preload and Tauri both give it to the main frame only: an editor frame of the
-// same origin reaches it through the top window, as it could anyway; a frame of another
-// origin cannot. No imports, so the content frame and the connect policy read it without
-// the platform's main chunk.
+// Which window holds the app's IPC (docs/spec/desktop-electron.md, Page transport): the
+// Electron desktop app's preload, or the mobile app's Tauri IPC (docs/spec/mobile.md). Both
+// give it to the main frame only: an editor frame of the same origin reaches it through the
+// top window, as it could anyway; a frame of another origin cannot. No imports, so the
+// content frame and the connect policy read it without the platform's main chunk.
 
 export interface AppWindow {
   /** Electron's preload (apps/desktop/electron/preload.ts) */
   gladofficeDesktop?: unknown
-  /** Tauri's IPC, until step 9 deletes the Tauri app; the mobile app keeps it */
+  /** Tauri's IPC, in the mobile app only */
   __TAURI_INTERNALS__?: unknown
-  /** Set by the mobile app before the page runs (apps/desktop/src-tauri/src/mobile.rs). */
+  /** Set by the mobile app before the page runs (apps/mobile/src-tauri/src/mobile.rs). */
   __GLADOFFICE_MOBILE__?: unknown
 }
 
@@ -18,13 +18,15 @@ export interface AppIpc {
   window: AppWindow
   /** the page is the app's main frame (the shell), not an editor frame */
   own: boolean
-  shell: 'electron' | 'tauri'
 }
+
+const MOBILE_SYSTEMS: unknown[] = ['android', 'ios']
 
 function ipcOf(value: unknown, own: boolean): AppIpc | undefined {
   const window = value as AppWindow | null | undefined
-  if (window?.gladofficeDesktop) return { window, own, shell: 'electron' }
-  if (window?.__TAURI_INTERNALS__) return { window, own, shell: 'tauri' }
+  if (window?.gladofficeDesktop) return { window, own }
+  if (window?.__TAURI_INTERNALS__ && MOBILE_SYSTEMS.includes(window.__GLADOFFICE_MOBILE__))
+    return { window, own }
   return undefined
 }
 

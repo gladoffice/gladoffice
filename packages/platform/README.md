@@ -155,9 +155,7 @@ the mobile app, Tauri's IPC. `invoke(command, args?, body?)` sends raw bytes as 
 (`native-compute.ts`). `isDesktopApp`, `desktopPickers`, `desktopKeychain`,
 `desktopPlatformOptions`, `desktopFrameOptions`, `desktopAgentHost`
 (`./desktop-agent-host`) and `desktopGitFolder` (`desktop-git.ts`) build on it;
-`./desktop-window` says which transport the window has. The Tauri desktop's own modules,
-`./desktop-media` (the Linux GStreamer install advice) and `./desktop-openh264` (OpenH264
-from Cisco), are deleted in step 9 of the migration.
+`./desktop-window` says which transport the window has.
 
 `./agent-attachment` is the one copy every editor's agent uses for a file the user
 attached to a message (docs/spec/workspace-agent-host.md, Run attachments):

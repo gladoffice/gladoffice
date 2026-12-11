@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-// The desktop app's keychain, its own fetch and the bridge channel, over a fake
-// `__TAURI_INTERNALS__` (docs/spec/ai.md, Desktop; docs/spec/desktop-network.md;
-// docs/spec/browser-bridge.md, Desktop endpoint).
+// The desktop app's keychain, its own fetch and the bridge channel, over a fake Electron
+// preload, and the mobile app over a fake Tauri IPC (docs/spec/ai.md, Desktop;
+// docs/spec/desktop-network.md; docs/spec/browser-bridge.md, Desktop endpoint;
+// docs/spec/mobile.md).
 import { afterEach, describe, expect, it } from 'vitest'
 import { createPlatform } from '../src/platform'
 import {
@@ -18,40 +19,50 @@ import {
   tauriMobileSystem,
 } from '../src/desktop'
 import type { PlatformStorage, StorageMutation, StoreName } from '../src/types'
+import { fakeElectron, removeFakeElectron, type FakeElectron } from './fake-electron'
 
 type Handler = (command: string, args: unknown, headers?: Record<string, string>) => unknown
-const calls: { command: string; args: unknown; headers?: Record<string, string> }[] = []
-let callbacks: ((event: unknown) => void)[] = []
+const calls: {
+  command: string
+  args: unknown
+  body?: Uint8Array
+  headers?: Record<string, string>
+}[] = []
+let app: FakeElectron | undefined
 
+function fakeDesktop(handle: Handler, target: object = globalThis) {
+  app = fakeElectron((command, args, body) => {
+    calls.push({ command, args, ...(body ? { body } : {}) })
+    return handle(command, args)
+  }, target)
+}
+/**
+ * The mobile app's Tauri IPC (docs/spec/mobile.md): it answers `handle`; a raw body comes as
+ * `args`, with each argument in a header.
+ */
 function fakeInternals(handle: Handler) {
   return {
     async invoke(command: string, args: unknown, options?: { headers?: Record<string, string> }) {
       calls.push({ command, args, ...(options?.headers ? { headers: options.headers } : {}) })
       return handle(command, args, options?.headers)
     },
-    transformCallback(callback: (event: unknown) => void) {
-      callbacks.push(callback)
-      return callbacks.length
-    },
   }
 }
-function fakeDesktop(handle: Handler) {
+function fakeMobile(system: 'android' | 'ios', handle: Handler) {
   ;(globalThis as Record<string, unknown>).__TAURI_INTERNALS__ = fakeInternals(handle)
+  ;(globalThis as Record<string, unknown>).__GLADOFFICE_MOBILE__ = system
 }
-/** The fetch request a `fetch_send` call described (its JSON header). */
-const described = (call: { headers?: Record<string, string> }) =>
-  JSON.parse(decodeURIComponent(call.headers!.request!)) as {
-    id: string
-    url: string
-    headers: string[][]
-  }
+/** The fetch request a `fetch_send` call described. */
+const described = (call: { args: unknown }) =>
+  (call.args as { request: { id: string; url: string; headers: string[][] } }).request
 
 afterEach(() => {
+  removeFakeElectron()
   delete (globalThis as Record<string, unknown>).__TAURI_INTERNALS__
   delete (globalThis as Record<string, unknown>).__GLADOFFICE_MOBILE__
   delete (globalThis as Record<string, unknown>).top
   calls.length = 0
-  callbacks = []
+  app = undefined
 })
 
 const bytes = (text: string) => new TextEncoder().encode(text).buffer
@@ -118,7 +129,7 @@ describe('desktop fetch', () => {
       ['authorization', 'Bearer k'],
       ['content-type', 'application/json'],
     ])
-    expect(new TextDecoder().decode(calls[0]!.args as Uint8Array)).toBe('{"stream":true}')
+    expect(new TextDecoder().decode(calls[0]!.body)).toBe('{"stream":true}')
     expect(calls.filter((call) => call.command === 'fetch_read')).toHaveLength(3)
     for (const call of calls.slice(1)) expect((call.args as { id: string }).id).toBe(sent.id)
   })
@@ -186,7 +197,7 @@ describe('desktop fetch', () => {
       body: der.buffer,
     })
     expect(response.ok).toBe(true)
-    expect([...(calls[0]!.args as Uint8Array)]).toEqual([...der])
+    expect([...calls[0]!.body!]).toEqual([...der])
   })
 
   it('refuses a Request object rather than send it without its method, headers or body', async () => {
@@ -213,7 +224,7 @@ describe('desktop fetch', () => {
     expect(response.ok).toBe(true)
     const sent = described(calls[0]!) as ReturnType<typeof described> & { method?: string }
     expect(sent.method).toBe('GET')
-    expect((calls[0]!.args as Uint8Array).byteLength).toBe(0)
+    expect(calls[0]!.body!.byteLength).toBe(0)
     await expect(
       desktopFetch('https://llm.example.com/v1/models', { method: 'GET', body: 'x' }),
     ).rejects.toThrow(TypeError)
@@ -248,7 +259,6 @@ describe('desktop bridge channel', () => {
   it('takes waiting mail when it starts listening and again on each notification, in order', async () => {
     const outbox = ['{"v":1,"type":"hello"}\n', '', '{"v":1,"type":"call"}\n']
     fakeDesktop((command) => {
-      if (command === 'plugin:event|listen') return 1
       if (command === 'bridge_receive') return bytes(outbox.shift() ?? '')
       if (command === 'bridge_send') return undefined
       throw new Error(command)
@@ -256,22 +266,18 @@ describe('desktop bridge channel', () => {
     const received: string[] = []
     const channel = desktopBridgeChannel()
     await channel.listen((mail) => received.push(new TextDecoder().decode(mail)))
-    expect(calls[0]).toMatchObject({
-      command: 'plugin:event|listen',
-      args: { event: 'bridge-mail', handler: 1 },
-    })
+    expect(app!.listening('bridge-mail')).toBe(1)
+    expect(calls[0]).toMatchObject({ command: 'bridge_receive' })
     expect(received).toEqual(['{"v":1,"type":"hello"}\n'])
     // two notifications at once: the second take waits for the first
-    callbacks[0]!({})
-    callbacks[0]!({})
+    app!.emit('bridge-mail', null)
+    app!.emit('bridge-mail', null)
     await new Promise((resolve) => setTimeout(resolve, 0))
     expect(received).toEqual(['{"v":1,"type":"hello"}\n', '{"v":1,"type":"call"}\n'])
     await channel.send('{"v":1,"type":"welcome","session":"d1"}\n')
     const sent = calls.at(-1)!
     expect(sent.command).toBe('bridge_send')
-    expect(new TextDecoder().decode(sent.args as Uint8Array)).toBe(
-      '{"v":1,"type":"welcome","session":"d1"}\n',
-    )
+    expect(new TextDecoder().decode(sent.body)).toBe('{"v":1,"type":"welcome","session":"d1"}\n')
   })
 })
 
@@ -279,9 +285,9 @@ describe('editor frames in the desktop app', () => {
   it("an editor frame uses the app through its top window's IPC, a browser frame does not", async () => {
     expect(isDesktopApp()).toBe(false)
     expect(isDesktopFrame()).toBe(false)
-    ;(globalThis as Record<string, unknown>).top = {
-      __TAURI_INTERNALS__: fakeInternals((command) => (command === 'keychain_get' ? 'v' : null)),
-    }
+    const top = {}
+    ;(globalThis as Record<string, unknown>).top = top
+    fakeDesktop((command) => (command === 'keychain_get' ? 'v' : null), top)
     expect(isDesktopApp()).toBe(false)
     expect(isDesktopFrame()).toBe(true)
     expect(await desktopKeychain.get('ai-configuration')).toBe('v')
@@ -304,7 +310,12 @@ describe('the mobile app', () => {
     expect(desktop.pickers).toBeDefined()
     expect(isTauriMobile()).toBe(false)
     expect(tauriMobileSystem()).toBeUndefined()
+    removeFakeElectron()
+    ;(globalThis as Record<string, unknown>).__TAURI_INTERNALS__ = fakeInternals(() => null)
+    // Tauri's IPC alone is no app: only the mobile app has it
+    expect(isDesktopApp()).toBe(false)
     ;(globalThis as Record<string, unknown>).__GLADOFFICE_MOBILE__ = 'android'
+    expect(isDesktopApp()).toBe(true)
     expect(isTauriMobile()).toBe(true)
     expect(tauriMobileSystem()).toBe('android')
     const mobile = desktopPlatformOptions()
@@ -423,8 +434,7 @@ describe('the mobile app', () => {
   })
 
   it('the iOS app and editor frames save as a browser does', async () => {
-    fakeDesktop(() => null)
-    ;(globalThis as Record<string, unknown>).__GLADOFFICE_MOBILE__ = 'ios'
+    fakeMobile('ios', () => null)
     const ios = desktopPlatformOptions()
     expect(ios).toEqual({ keychain: desktopKeychain, fetch: desktopFetch, app: 'mobile' })
     const downloads: string[] = []
@@ -487,7 +497,7 @@ function fakeAndroid(
   written: Record<string, string>,
   pick: () => { uri: string; name: string } | null,
 ) {
-  fakeDesktop((command, args, headers) => {
+  fakeMobile('android', (command, args, headers) => {
     if (command === 'pick_save_document') return pick()
     if (command === 'write_document') {
       written[decodeURIComponent(headers!.uri!)] = new TextDecoder().decode(args as Uint8Array)
@@ -495,5 +505,4 @@ function fakeAndroid(
     }
     throw new Error(`unexpected ${command}`)
   })
-  ;(globalThis as Record<string, unknown>).__GLADOFFICE_MOBILE__ = 'android'
 }

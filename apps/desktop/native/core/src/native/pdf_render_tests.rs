@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Needs the staged library (`node scripts/pdfium.mjs stage <target>`, into target/pdfium);
+// Needs the staged library (`node scripts/pdfium.mjs stage <target>`, into .cache/desktop-libraries/pdfium);
 // without it the tests that draw say so and pass, as the app then has no native renderer.
 use super::*;
 

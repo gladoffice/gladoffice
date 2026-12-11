@@ -16,9 +16,9 @@ Exports `.`, `./device`, `./urls`, `./fallback`, `./metric-compatible`, `./width
 - `fontFileUrl(slug, file)` (`./urls`): the one place a hosted file becomes a URL.
 - `sfntBytes(family, weight, text)`: subset sfnt bytes for PDF export; also `FONT_CATALOG`,
   `searchFonts`, `fallbackFamilies`, `metricCompatible`.
-- `setNativeFontReader(reader | null)`, `hasNativeFontReader()` (`./device-faces`, loaded with the code that embeds; `./device` stays light for first opens): the desktop
-  app's reader of installed font files, used where Local Font Access is missing or not granted;
-  `deviceFaceFile(family, bold, italic)` reads a face through either, never prompting.
+- `deviceFaceFile(family, bold, italic)` (`./device-faces`, loaded with the code that embeds;
+  `./device` stays light for first opens) reads an installed face through Local Font Access
+  once granted, never prompting.
 - `./embed` (font embedding on save; loaded on use, not re-exported from `.`): `familyStatus`,
   `fontEmbedRows`, `chosenFamilies`, `embedFaces` and the slice merger `mergeSlices`, with the
   shared types of `@gladoffice/platform/font-embed`.

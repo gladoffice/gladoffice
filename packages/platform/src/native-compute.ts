@@ -2,15 +2,7 @@
 // Native compute in the desktop app (docs/spec/native-compute.md): native code where it is
 // faster, the WASM path on any native failure. A browser and the mobile app never get here.
 import { readLocalPref } from './local-pref'
-import {
-  electron,
-  invoke,
-  isDesktopApp,
-  isDesktopFrame,
-  isTauriMobile,
-  listen,
-  type ElectronDesktop,
-} from './desktop'
+import { electron, type ElectronDesktop } from './desktop'
 import { appIpc } from './desktop-window'
 
 /** What `native_caps` answers (apps/desktop/native/core/src/native/mod.rs). */
@@ -34,8 +26,6 @@ export interface NativeCaps {
 
 /** Set to "1", every feature runs its WASM path (native-compute.md, Opt-out). */
 export const NATIVE_OFF_KEY = 'gladoffice.native.off'
-
-const META_HEADER = 'x-native-meta'
 
 let probe: Promise<NativeCaps | null> | undefined
 
@@ -102,12 +92,10 @@ async function onPort(
 
 async function askApp(): Promise<NativeCaps | null> {
   if (readLocalPref(NATIVE_OFF_KEY) === '1') return null
-  if (!(isDesktopApp() || isDesktopFrame()) || isTauriMobile()) return null
+  const app = electron()
+  if (!app) return null
   try {
-    const app = electron()
-    const caps = (
-      app ? await onPort(app, 'native_caps', null) : await invoke('native_caps')
-    ) as NativeCaps | null
+    const caps = (await onPort(app, 'native_caps', null)) as NativeCaps | null
     // a later, incompatible shape counts as none
     return caps?.version === 1 ? caps : null
   } catch {
@@ -120,24 +108,17 @@ export function nativeCaps(): Promise<NativeCaps | null> {
   return (probe ??= askApp())
 }
 
-/** A native command with a raw body; on Tauri the metadata travels as JSON in a header. */
+/** A native command with its bytes and metadata, on the compute port. */
 export async function invokeNative(
   command: string,
   bytes: Uint8Array,
   meta?: unknown,
 ): Promise<Uint8Array> {
   const app = electron()
+  if (!app) throw new Error('Native compute runs only in the desktop app.')
   // every native command answers bytes; an editor frame's ArrayBuffer comes from the top
   // window's realm, so no `instanceof` here
-  return new Uint8Array(
-    (app
-      ? await onPort(app, command, meta ?? null, bytes)
-      : await invoke(
-          command,
-          meta === undefined ? undefined : { [META_HEADER]: JSON.stringify(meta) },
-          bytes,
-        )) as ArrayBuffer,
-  )
+  return new Uint8Array((await onPort(app, command, meta ?? null, bytes)) as ArrayBuffer)
 }
 
 /** Listens to an event a native command emits while it runs (a page's progress). */
@@ -146,7 +127,7 @@ export async function onNativeEvent(
   listener: (payload: unknown) => void,
 ): Promise<void> {
   const app = electron()
-  if (!app) return listen(event, listener)
+  if (!app) throw new Error('Native compute runs only in the desktop app.')
   if (!progress.has(event)) progress.set(event, new Set())
   progress.get(event)!.add(listener)
   await computePort(app)

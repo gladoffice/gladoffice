@@ -19,7 +19,7 @@ import { addAptSource } from './deb-apt-source.mjs'
 
 const desktop = fileURLToPath(new URL('..', import.meta.url))
 const repo = resolve(desktop, '../..')
-const LIBRARIES = ['onnxruntime', 'tesseract', 'pdfium']
+export const LIBRARIES = ['onnxruntime', 'tesseract', 'pdfium']
 /** What cargo names the addon on each system (a `.node` is that library renamed). */
 const CDYLIB = {
   linux: 'libgladoffice_desktop_node.so',
@@ -66,7 +66,7 @@ export function builderConfig(base, { stage, output, dist, content, version }) {
   config.win.fileAssociations = fileAssociations.map(plain)
   config.linux.mimeTypes = [...new Set(fileAssociations.map((a) => a.mimeType))]
   config.deb.fpm = [
-    `${join(desktop, 'src-tauri/resources/gladoffice.xml')}=/usr/share/mime/packages/gladoffice.xml`,
+    `${join(desktop, 'resources/gladoffice.xml')}=/usr/share/mime/packages/gladoffice.xml`,
     `${join(desktop, 'apt/gladoffice.gpg')}=/usr/share/gladoffice/gladoffice.gpg`,
     `${join(dist, 'licenses')}/=/usr/share/doc/gladoffice/licenses`,
     `${join(stage, 'resources/licenses')}/=/usr/share/doc/gladoffice/native-licenses`,
@@ -180,7 +180,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         type: 'string',
         default: process.env.CARGO_TARGET_DIR ?? join(desktop, 'native/target'),
       },
-      libraries: { type: 'string', default: join(desktop, 'src-tauri/target') },
+      libraries: { type: 'string', default: join(repo, '.cache/desktop-libraries') },
       'without-libraries': { type: 'boolean' },
       arch: { type: 'string' },
     },

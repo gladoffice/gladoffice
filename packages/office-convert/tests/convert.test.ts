@@ -8,7 +8,6 @@ import {
   ConverterUnavailableError,
   moduleFor,
   resetConverter,
-  sharedMemory,
   isOpenOnly,
   type Runner,
 } from '../src'
@@ -66,15 +65,6 @@ describe('office format conversion', () => {
       },
     ).catch((e) => e)
     expect(error.reason).toBe('not-isolated')
-  })
-
-  it('runs where shared memory exists without cross-origin isolation, as in the Linux desktop app', async () => {
-    // WebKitGTK serves the desktop app under a custom scheme that is never cross-origin
-    // isolated; the app turns SharedArrayBuffer on instead (docs/spec/desktop.md)
-    expect(sharedMemory({ crossOriginIsolated: true })).toBe(true)
-    expect(sharedMemory({ crossOriginIsolated: false, SharedArrayBuffer })).toBe(true)
-    expect(sharedMemory({ crossOriginIsolated: false })).toBe(false)
-    expect(sharedMemory({})).toBe(false)
   })
 
   it('runs the module with the target format filter', async () => {

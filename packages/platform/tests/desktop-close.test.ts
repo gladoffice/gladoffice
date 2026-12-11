@@ -1,29 +1,22 @@
 // SPDX-License-Identifier: Apache-2.0
 // The desktop window's close waits for what the page still has to finish (docs/spec/
-// git-folder.md, Saving; docs/spec/desktop.md, Window frame), over a fake
-// `__TAURI_INTERNALS__`.
+// git-folder.md, Saving; docs/spec/desktop.md, Window frame), over a fake Electron preload.
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { onWindowCloseRequested } from '../src/desktop'
+import { fakeElectron, removeFakeElectron, type FakeElectron } from './fake-electron'
 
 const calls: { command: string; args: unknown }[] = []
-let callbacks: ((event: unknown) => void)[] = []
+let app: FakeElectron
 
 function fakeDesktop() {
-  ;(globalThis as Record<string, unknown>).__TAURI_INTERNALS__ = {
-    async invoke(command: string, args: unknown) {
-      calls.push({ command, args })
-    },
-    transformCallback(callback: (event: unknown) => void) {
-      callbacks.push(callback)
-      return callbacks.length
-    },
-  }
+  app = fakeElectron((command, args) => void calls.push({ command, args }))
 }
 
+const closeRequested = () => app.emit('close-requested', null)
+
 afterEach(() => {
-  delete (globalThis as Record<string, unknown>).__TAURI_INTERNALS__
+  removeFakeElectron()
   calls.length = 0
-  callbacks = []
   vi.useRealTimers()
 })
 
@@ -35,10 +28,12 @@ describe('desktop window close', () => {
     let finish = () => {}
     const pending = new Promise<void>((resolve) => (finish = resolve))
     await onWindowCloseRequested(() => pending)
-    expect(commands()).toEqual(['plugin:event|listen', 'close_guard_arm'])
-    expect(calls[0]!.args).toMatchObject({ event: 'close-requested', handler: 1 })
-    callbacks[0]!({ payload: null })
+    expect(commands()).toEqual(['close_guard_arm'])
+    expect(app.listening('close-requested')).toBe(1)
+    closeRequested()
     await Promise.resolve()
+    // the page answers at once, so the app's own fallback stops
+    expect(commands()).toEqual(['close_guard_arm', 'close_guard_answered'])
     expect(commands()).not.toContain('close_window_now')
     finish()
     await vi.waitFor(() => expect(commands()).toContain('close_window_now'))
@@ -48,7 +43,7 @@ describe('desktop window close', () => {
     vi.useFakeTimers()
     fakeDesktop()
     await onWindowCloseRequested(() => new Promise(() => {}))
-    callbacks[0]!({ payload: null })
+    closeRequested()
     await vi.advanceTimersByTimeAsync(9_999)
     expect(commands()).not.toContain('close_window_now')
     await vi.advanceTimersByTimeAsync(1)
@@ -63,11 +58,11 @@ describe('desktop window close', () => {
       async () => undefined,
       async () => answers[asked++]!,
     )
-    callbacks[0]!({ payload: null })
+    closeRequested()
     await vi.waitFor(() => expect(asked).toBe(1))
     await new Promise((resolve) => setTimeout(resolve, 0))
     expect(commands()).not.toContain('close_window_now')
-    callbacks[0]!({ payload: null })
+    closeRequested()
     await vi.waitFor(() => expect(commands()).toContain('close_window_now'))
     expect(asked).toBe(2)
   })
@@ -83,8 +78,8 @@ describe('desktop window close', () => {
         return new Promise<boolean>((resolve) => (answer = resolve))
       },
     )
-    callbacks[0]!({ payload: null })
-    callbacks[0]!({ payload: null })
+    closeRequested()
+    closeRequested()
     expect(asked).toBe(1)
     answer(true)
     await vi.waitFor(() => expect(commands()).toContain('close_window_now'))
@@ -97,7 +92,7 @@ describe('desktop window close', () => {
       async () => undefined,
       () => Promise.reject(new Error('the chunk did not load')),
     )
-    callbacks[0]!({ payload: null })
+    closeRequested()
     await vi.waitFor(() => expect(commands()).toContain('close_window_now'))
     expect(logged).toHaveBeenCalled()
     logged.mockRestore()
@@ -106,7 +101,7 @@ describe('desktop window close', () => {
   it('closes when the wait fails', async () => {
     fakeDesktop()
     await onWindowCloseRequested(() => Promise.reject(new Error('no git')))
-    callbacks[0]!({ payload: null })
+    closeRequested()
     await vi.waitFor(() => expect(commands()).toContain('close_window_now'))
   })
 })

@@ -70,9 +70,9 @@ describe('web app manifest', () => {
 
 it('desktop music associations register each notation MIME type', () => {
   const config = JSON.parse(
-    readFileSync(new URL('../../desktop/src-tauri/tauri.conf.json', import.meta.url), 'utf8'),
+    readFileSync(new URL('../../desktop/electron-builder.json', import.meta.url), 'utf8'),
   )
-  const associations = config.bundle.fileAssociations as { ext: string[]; mimeType: string }[]
+  const associations = config.fileAssociations as { ext: string[]; mimeType: string }[]
   for (const [ext, mime] of [
     ['musicxml', 'application/vnd.recordare.musicxml+xml'],
     ['mxl', 'application/vnd.recordare.musicxml'],

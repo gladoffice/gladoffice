@@ -7,6 +7,7 @@ import { createPlatform } from '../src/platform'
 import { onDesktopOpen, pathHandleStorage, desktopPickers } from '../src/desktop'
 import type { PlatformStorage, StorageMutation, StoreName, StoredHandle } from '../src/types'
 import './doc-format'
+import { fakeElectron, removeFakeElectron } from './fake-electron'
 
 class MemoryStorage implements PlatformStorage {
   stores = new Map<StoreName, Map<string, unknown>>()
@@ -37,8 +38,9 @@ function fakeDesktop(
   dialog: { open?: string[]; save?: string | null; folder?: string | null },
   calls: { command: string; args: unknown }[] = [],
 ) {
-  ;(globalThis as Record<string, unknown>).__TAURI_INTERNALS__ = {
-    async invoke(command: string, args: unknown, options?: { headers?: Record<string, string> }) {
+  return {
+    calls,
+    app: fakeElectron((command, args, body) => {
       calls.push({ command, args })
       // Only the app's native commands record the user's choice; the plugin is not allowed.
       if (command === 'pick_open_files') return dialog.open ?? []
@@ -77,34 +79,26 @@ function fakeDesktop(
         return bytes.slice(offset, offset + length).buffer
       }
       if (command === 'write_file') {
-        const path = decodeURIComponent(options!.headers!.path!)
-        files[path] = new TextDecoder().decode(args as Uint8Array)
+        files[path] = new TextDecoder().decode(body)
         return undefined
       }
       throw new Error(`unexpected ${command}`)
-    },
-    transformCallback: () => 1,
+    }),
   }
-  return calls
 }
 
-afterEach(() => {
-  delete (globalThis as Record<string, unknown>).__TAURI_INTERNALS__
-})
+afterEach(() => removeFakeElectron())
 
 describe('desktop files', () => {
   it('a save whose file permissions cannot be kept is refused with its own code, the file unchanged', async () => {
     const files = { '/home/me/notes.md': '# Hello' }
-    fakeDesktop(files, { open: ['/home/me/notes.md'] })
-    type Invoke = (command: string, args?: unknown, options?: unknown) => Promise<unknown>
-    const internals = (globalThis as unknown as { __TAURI_INTERNALS__: { invoke: Invoke } })
-      .__TAURI_INTERNALS__
-    const invoke = internals.invoke
+    const { app } = fakeDesktop(files, { open: ['/home/me/notes.md'] })
+    const answer = app.answer
     // the native refusal (native/core/src/atomic_save.rs, Windows): a stable token, then the text
-    internals.invoke = async (command, args, options) => {
+    app.answer = (command, args, body) => {
       if (command === 'write_file')
         throw "permissions-not-kept: This file's permissions can't be kept — save under another name. (Access is denied.)"
-      return invoke(command, args, options)
+      return answer(command, args, body)
     }
     const platform = createPlatform({
       pickers: () => desktopPickers,
@@ -119,15 +113,12 @@ describe('desktop files', () => {
 
   it('a save refused because another program holds the file has its own code', async () => {
     const files = { '/home/me/notes.md': '# Hello' }
-    fakeDesktop(files, { open: ['/home/me/notes.md'] })
-    type Invoke = (command: string, args?: unknown, options?: unknown) => Promise<unknown>
-    const internals = (globalThis as unknown as { __TAURI_INTERNALS__: { invoke: Invoke } })
-      .__TAURI_INTERNALS__
-    const invoke = internals.invoke
-    internals.invoke = async (command, args, options) => {
+    const { app } = fakeDesktop(files, { open: ['/home/me/notes.md'] })
+    const answer = app.answer
+    app.answer = (command, args, body) => {
       if (command === 'write_file')
         throw 'file-in-use: The file is in use by another program — try again. (sharing violation)'
-      return invoke(command, args, options)
+      return answer(command, args, body)
     }
     const platform = createPlatform({
       pickers: () => desktopPickers,
@@ -310,25 +301,15 @@ describe('opening from the system (docs/spec/desktop.md, Opening a file from the
       ),
     ))
       files[`/home/me/Report.gladdoc/${name}`] = new TextDecoder().decode(bytes)
-    fakeDesktop(files, {})
-    type Invoke = (command: string, args?: unknown, options?: unknown) => Promise<unknown>
-    type Callback = (event: unknown) => void
-    const internals = (
-      globalThis as unknown as {
-        __TAURI_INTERNALS__: { invoke: Invoke; transformCallback: (callback: Callback) => number }
-      }
-    ).__TAURI_INTERNALS__
-    const fileInvoke = internals.invoke
-    let onEvent: Callback | undefined
-    internals.transformCallback = (callback) => ((onEvent = callback), 1)
-    internals.invoke = async (command, args, options) => {
-      if (command === 'plugin:event|listen') return 1
+    const { app } = fakeDesktop(files, {})
+    const fileAnswer = app.answer
+    app.answer = (command, args, body) => {
       if (command === 'get_launch_files')
         return [
           { path: '/home/me/notes.md', folder: false },
           { path: '/home/me/Report.gladdoc', folder: true },
         ]
-      return fileInvoke(command, args, options)
+      return fileAnswer(command, args, body)
     }
     const received: Parameters<Parameters<typeof onDesktopOpen>[0]>[0][] = []
     await onDesktopOpen((handles) => received.push(handles))
@@ -348,12 +329,10 @@ describe('opening from the system (docs/spec/desktop.md, Opening a file from the
     expect(new TextDecoder().decode(opened[0]!.bytes)).toBe('# Hello')
     expect([...unpackPackage(opened[1]!.bytes).keys()]).toEqual(['mimetype', 'body.gdt'])
     // while running: a second launch's event
-    onEvent!({
-      payload: [
-        { path: '/home/me/Report.gladdoc', folder: true },
-        { path: '/home/me/notes.md', folder: false },
-      ],
-    })
+    app.emit('open-files', [
+      { path: '/home/me/Report.gladdoc', folder: true },
+      { path: '/home/me/notes.md', folder: false },
+    ])
     await vi.waitFor(() => expect(received).toHaveLength(2))
     expect(
       received[1]!.map((handle) => [handle.name, isDirectoryHandle(handle) ? 'directory' : 'file']),
@@ -368,7 +347,7 @@ describe('desktop package folders (docs/spec/gladdoc.md, Folder form)', () => {
   it('a .gladdoc folder saves through the folder dialog and opens again from its stored path', async () => {
     const { packPackage, unpackPackage } = await import('../src/package-folder')
     const files: Record<string, string> = { '/home/me/Docs/notes.txt': 'mine' }
-    const calls = fakeDesktop(files, { folder: '/home/me/Docs' })
+    const { calls } = fakeDesktop(files, { folder: '/home/me/Docs' })
     const storage = new MemoryStorage()
     const platform = createPlatform({
       pickers: () => desktopPickers,

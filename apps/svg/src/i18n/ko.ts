@@ -361,7 +361,6 @@ export default {
     '이 브라우저는 비디오 내보내기를 지원하지 않습니다. 최신 버전의 Chrome, Edge, Firefox 또는 Safari를 사용하세요.',
   'export.video.fallbackWebm': '이 브라우저에서는 MP4를 쓸 수 없어 비디오를 WebM으로 저장했습니다.',
   'export.video.fallbackMp4': '이 브라우저에서는 WebM을 쓸 수 없어 비디오를 MP4로 저장했습니다.',
-  'export.video.openh264': '{credit}(으)로 인코딩',
   'export.text': '텍스트',
   'export.text.embed': '글꼴 포함',
   'export.text.embedHint': '텍스트는 텍스트로 유지되며 어디서나 올바르게 표시됩니다.',

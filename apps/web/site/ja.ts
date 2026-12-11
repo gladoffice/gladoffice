@@ -192,11 +192,4 @@ export default {
   questionsText:
     'ご提案やご質問は、GitHub（{github}）のIssueやディスカッション、または{email}へのメールでお寄せください。',
   updated: '最終更新：{date}',
-  // OpenH264 from Cisco (English until translated; {credit} is never translated)
-  openH264Heading: 'OpenH264（Linux版デスクトップアプリ）',
-  openH264Text:
-    'LinuxでシステムにH.264エンコーダーがない場合、デスクトップアプリでは「{credit}」を使ってMP4を書き出せます。GladOfficeの配布物には含まれません。「設定」›「動画の書き出し」で有効にしたときにだけ、アプリがCiscoから直接ダウンロードします。Cisco独自のライセンスで提供され、個人利用および収益を伴わない利用を対象とする同社のAVC/H.264特許ライセンスが含まれます：{license}。',
-  openH264LicenseLink: 'OpenH264バイナリライセンス',
-  desktopOpenH264:
-    'Linuxで「設定」›「動画の書き出し」からOpenH264を有効にすると、デスクトップアプリはCisco（ciscobinary.openh264.org）から動画コーデックをダウンロードします。送信するのはバージョン番号だけです。無効の間は何もダウンロードせず、無効に切り替えるとコーデックを削除します。',
 } satisfies SiteStrings

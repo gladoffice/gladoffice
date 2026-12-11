@@ -996,25 +996,6 @@ describe('site pages', () => {
     expect(files['zh/about.html']).toContain('href="../"')
   })
 
-  it("the Licences page links Cisco's licence text", () => {
-    // the section Settings › Video export links to, with Cisco's credit untranslated
-    for (const [file, prefix] of [
-      ['licenses.html', ''],
-      ['zh/licenses.html', '../'],
-    ] as const) {
-      const html = files[file]!
-      expect(html, file).toContain('<h2 id="openh264">')
-      expect(html, file).toContain('OpenH264 Video Codec provided by Cisco Systems, Inc.')
-      expect(html, file).toContain(`href="${prefix}licenses/OPENH264-BINARY-LICENSE.txt"`)
-    }
-    // the text it links is Cisco's licence, verbatim, copied there by licenses-output.ts
-    const text = readFileSync(resolve('../desktop/openh264/BINARY_LICENSE.txt'), 'utf8')
-    expect(text).toContain('About The Cisco-Provided Binary of OpenH264 Video Codec')
-    expect(readFileSync(resolve('config/licenses-output.ts'), 'utf8')).toContain(
-      "'OPENH264-BINARY-LICENSE.txt'",
-    )
-  })
-
   it('the Licences page links named projects, licences and organisations to their official sites in every page language', () => {
     for (const lang of siteLangs()) {
       const file = `${sitePagePath('licenses', lang, siteLangs())}.html`
@@ -1490,9 +1471,9 @@ describe('site pages', () => {
       return main.slice(main.lastIndexOf('<p'))
     }
     expect(last(files['privacy.html']!)).toContain(
-      `<time datetime="${PRIVACY_UPDATED}">December 2, 2026</time>`,
+      `<time datetime="${PRIVACY_UPDATED}">December 11, 2026</time>`,
     )
-    expect(last(files['zh/privacy.html']!)).toContain('2026年12月2日')
+    expect(last(files['zh/privacy.html']!)).toContain('2026年12月11日')
     for (const lang of LANGS) {
       const date = new Intl.DateTimeFormat(htmlLang(lang), {
         dateStyle: 'long',

@@ -38,7 +38,7 @@ fn library_path() -> Option<PathBuf> {
     }
     // where scripts/pdfium.mjs stages it for the tests
     #[cfg(test)]
-    let staged = [PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/../../src-tauri/target"))];
+    let staged = [PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../../.cache/desktop-libraries"))];
     #[cfg(not(test))]
     let staged: [PathBuf; 0] = [];
     staged

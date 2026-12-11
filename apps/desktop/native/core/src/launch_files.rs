@@ -6,7 +6,7 @@ use serde::Serialize;
 use std::ffi::OsStr;
 use std::path::{Component, Path, PathBuf};
 
-/// The folder forms of the package formats (gladdoc.md, Folder form; `src-tauri/Info.plist`).
+/// The folder forms of the package formats (gladdoc.md, Folder form; `electron-builder.json`, `mac.extendInfo`).
 pub const DOCUMENT_FOLDER_EXTENSIONS: [&str; 4] = ["glad", "gladdoc", "gladsheet", "gladaudio"];
 
 /// One file or document folder to open, as the page receives it.

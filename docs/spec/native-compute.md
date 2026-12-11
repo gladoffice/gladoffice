@@ -156,8 +156,7 @@ unoptimized, so a release build is no slower). 2026-12-10, load average 23.7 on 
 The frame costs one copy of the payload, about 10 ms per 16 MB on a loaded machine. The
 webview's own IPC copy is the number still to measure: in the app's developer console,
 `await invokeNative('native_echo', new Uint8Array(16 << 20))` (from
-`@gladoffice/platform/native-compute`) timed three times per size, or the same through
-`__TAURI_INTERNALS__.invoke('native_echo', bytes)`.
+`@gladoffice/platform/native-compute`) timed three times per size.
 
 #### On Electron (the compute process's port)
 
