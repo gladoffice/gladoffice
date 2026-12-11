@@ -340,6 +340,8 @@ export interface Track {
   mix: TrackMix
   /** schema 4, notes tracks: the clef the staff shows; none = chosen (docs/spec/music.md, Tracks › Clef) */
   clef?: TrackClef
+  /** 2.1: the part this track is a staff of; neighbours sharing it are a grand staff (docs/format/gladmusic.md, Tracks) */
+  part?: string
   extensions?: Extensions
 }
 /** The clefs a notes track can be given (docs/spec/music.md, Tracks › Clef). */

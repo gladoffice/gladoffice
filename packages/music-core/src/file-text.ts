@@ -718,6 +718,7 @@ function trackValue(t: Track): Record<string, unknown> {
       solo: t.mix.solo,
     },
     ...(t.clef ? { clef: t.clef } : {}),
+    ...(t.part ? { part: t.part } : {}),
     ...verbatim(t.extensions),
   }
 }
@@ -729,7 +730,10 @@ function envelope(doc: MusicDoc): Record<string, unknown> {
     format: 'gladmusic',
     schema: FILE_SCHEMA,
     // the lowest version that holds the song: 2.1 for kept sounds, else 2.0 (format-ops.md, Versions)
-    ...(doc.lyrics || doc.reference || doc.tracks.some((t) => t.instrument.voice) || keepsXml(doc)
+    ...(doc.lyrics ||
+    doc.reference ||
+    doc.tracks.some((t) => t.instrument.voice || t.part) ||
+    keepsXml(doc)
       ? { minor: VOICE_MINOR }
       : {}),
     synth: doc.synth ?? SYNTH_VERSION,

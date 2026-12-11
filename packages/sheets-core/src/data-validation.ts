@@ -6,6 +6,7 @@
  * A file's rule comes back as the same model, and the editor's and the CLI's readers describe
  * it in the same words.
  */
+import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { DvRule } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 
 /** Univer's DataValidationErrorStyle: INFO 0, STOP 1, WARNING 2 */
@@ -117,8 +118,8 @@ const FILE_TYPES = new Set([
 /**
  * A file's rule as the Univer rule a reopened file installs; the inverse of the save's
  * mapping (xlsx-dv.ts): none is any, a literal list `"a,b"` is `a,b`, a reference or custom
- * formula gains a leading `=`. `listSource` rewrites a list's reference (the editor resolves
- * table columns). Null for a type Univer has not.
+ * formula gains a leading `=`. `listSource` rewrites a list's reference (both readers resolve
+ * table columns with `resolveDvListSource`). Null for a type Univer has not.
  */
 export function fileDvRuleModel(
   rule: FileDvRule,
@@ -170,6 +171,55 @@ export function fileDvRuleModel(
     ...(rule.promptTitle === undefined ? {} : { promptTitle: rule.promptTitle }),
     ...(rule.prompt === undefined ? {} : { prompt: rule.prompt }),
   }
+}
+
+export interface DvListSourceContext {
+  definedNames: { name: string; formula: string }[]
+  sheets: {
+    name: string
+    tables: {
+      range: { startRow: number; endRow: number; startColumn: number }
+      headerRowCount: number
+      totalsRowCount?: number | undefined
+      name?: string | undefined
+      columns?: string[] | undefined
+    }[]
+  }[]
+}
+
+/**
+ * A list source that is a structured reference (`tblStaff[NAME]`) or a defined name aliasing
+ * one, as the column's data rows on its sheet: Univer's engine and the headless reader have
+ * neither. Anything else stays verbatim.
+ */
+export function resolveDvListSource(source: string, file?: DvListSourceContext): string {
+  if (!file) return source
+  let target = source.trim()
+  if (/^[A-Za-z_\\][\w.\\]*$/.test(target)) {
+    const defined = file.definedNames.find(
+      (candidate) => candidate.name.toLowerCase() === target.toLowerCase(),
+    )
+    if (!defined) return source
+    target = defined.formula.trim()
+  }
+  const match = /^([A-Za-z_][\w.]*)\[\[?([^\]]+?)\]?\]$/.exec(target)
+  if (!match) return source
+  const tableName = match[1] ?? ''
+  const columnName = match[2] ?? ''
+  for (const sheet of file.sheets) {
+    for (const table of sheet.tables) {
+      if (table.name?.toLowerCase() !== tableName.toLowerCase()) continue
+      const column =
+        table.columns?.findIndex((name) => name.toLowerCase() === columnName.toLowerCase()) ?? -1
+      const firstRow = table.range.startRow + table.headerRowCount
+      const lastRow = table.range.endRow - (table.totalsRowCount ?? 0)
+      if (column < 0 || firstRow > lastRow) return source
+      const letter = columnLabel(table.range.startColumn + column)
+      const sheetName = sheet.name.replaceAll("'", "''")
+      return `'${sheetName}'!$${letter}$${firstRow + 1}:$${letter}$${lastRow + 1}`
+    }
+  }
+  return source
 }
 
 /**

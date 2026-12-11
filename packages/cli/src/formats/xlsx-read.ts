@@ -18,7 +18,11 @@ import {
   parseStylesheetFormats,
   type StylesheetFormats,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-style-read'
-import { dvRuleSummary, fileDvRuleModel } from '@gladoffice/sheets-core/data-validation'
+import {
+  dvRuleSummary,
+  fileDvRuleModel,
+  resolveDvListSource,
+} from '@gladoffice/sheets-core/data-validation'
 import { readFile } from 'node:fs/promises'
 import { CliError, EXIT, type Warning } from '../result'
 import type { ReadWhere } from '../commands/sheet'
@@ -602,6 +606,10 @@ function areaLabel(a: CellArea): string {
 
 /** Structure the values alone do not show: panes, filter, visuals and rules for the sheet; merges and links for the range. */
 function sheetFeatures(wb: OpenedWorkbook, meta: SheetMeta, result: RangeResult): SheetFeatures {
+  const dvFile = {
+    definedNames: wb.definedNames ?? [],
+    sheets: wb.sheets.map((sheet) => ({ name: sheet.name, tables: sheet.tables ?? [] })),
+  }
   return {
     frozen: meta.freeze
       ? { rows: meta.freeze.frozenRows, columns: meta.freeze.frozenColumns }
@@ -631,7 +639,7 @@ function sheetFeatures(wb: OpenedWorkbook, meta: SheetMeta, result: RangeResult)
     conditionalFormats: result.conditionalRules?.length ?? 0,
     dataValidations: (result.dataValidations ?? []).map((rule) => {
       const ranges = rule.ranges.map(rangeLabel).join(',')
-      const model = fileDvRuleModel(rule)
+      const model = fileDvRuleModel(rule, (source) => resolveDvListSource(source, dvFile))
       return `${ranges}: ${model ? dvRuleSummary(model) : rule.ruleType}`
     }),
     hyperlinks: result.hyperlinks?.length ?? 0,

@@ -416,6 +416,11 @@
           "clef": {
             "enum": ["treble", "bass", "alto", "tenor"]
           },
+          "part": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
           "extensions": {
             "type": "object",
             "description": "another program's data, kept verbatim and never interpreted"

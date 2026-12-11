@@ -17,7 +17,8 @@ import {
   installStopAlertTitle,
   stripInvalidDataMarker,
 } from '../src/renderer/data-validation-marker'
-import { resolveDvListSource, toUniverDvRule } from '../src/renderer/univer-sync'
+import { resolveDvListSource } from '@gladoffice/sheets-core/data-validation'
+import { toUniverDvRule } from '../src/renderer/univer-sync'
 
 const listRule = {
   ranges: [{ startRow: 1, startColumn: 4, endRow: 100, endColumn: 4 }],

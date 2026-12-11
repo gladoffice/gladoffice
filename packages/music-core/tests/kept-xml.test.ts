@@ -12,6 +12,7 @@ import { exportMusicXml, importMusicXml as importWithMix } from '../src/intercha
 import { explainHarmless } from '../src/interchange/report'
 import { parseMusicFile, serialize, serializeText } from '../src/file'
 import { newScore, type MusicDoc } from '../src/model'
+import { withoutParts } from './helpers'
 
 const importMusicXml = (text: string) => importWithMix(text, { defaultMix: false })
 const pitch = (step: string, octave: number) =>
@@ -161,7 +162,7 @@ describe('music kept MusicXML', () => {
       expect(exported.text).toContain(xml)
     const again = await importMusicXml(exported.text)
     expect(again.report.filter((r) => r.kind === 'dropped')).toEqual([])
-    expect(again.doc).toEqual(doc)
+    expect(again.doc).toEqual(withoutParts(doc))
     // and through the file
     const text = serializeText(doc)
     expect(text).toContain('"minor": 1')
@@ -180,7 +181,7 @@ describe('music kept MusicXML', () => {
     expect(doc.sections[0]!.bars[0]!.extra!.map((x) => x.xml)).toContain(
       '<direction><direction-type><other-direction>l&#39;istesso &amp; più</other-direction></direction-type></direction>',
     )
-    expect((await importMusicXml(exportMusicXml(doc).text)).doc).toEqual(doc)
+    expect((await importMusicXml(exportMusicXml(doc).text)).doc).toEqual(withoutParts(doc))
   })
 
   it('music kept MusicXML: a score without kept elements writes as before', async () => {
@@ -196,7 +197,8 @@ describe('music kept MusicXML', () => {
         .replace('<fifths>1</fifths>', '<fifths>0</fifths>'),
     )
     expect(plain.report.filter((r) => r.kind === 'kept')).toEqual([])
-    const text = serializeText(plain.doc)
+    // its piano's two staves name their part, 2.1 of its own (format-ops.md, Versions)
+    const text = serializeText(withoutParts(plain.doc))
     expect(text).not.toContain('xml')
     expect(text).not.toContain('"minor"')
     expect(JSON.stringify(plain.doc)).not.toContain('extra')

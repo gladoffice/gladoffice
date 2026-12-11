@@ -344,6 +344,25 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
     ])
   })
 
+  it("sheet read lists a list rule naming a table column as the column's cells", async () => {
+    const out = await book(tempDir())
+    expect((await apply(out, [{ op: 'addTable', range: 'A1:C4', name: 'tblStaff' }])).code).toBe(0)
+    const zip = await JSZip.loadAsync(readFileSync(out))
+    const path = 'xl/worksheets/sheet1.xml'
+    const sheet = await zip.file(path)!.async('string')
+    const rule =
+      '<dataValidations count="1"><dataValidation type="list" allowBlank="1" sqref="E2:E4">' +
+      '<formula1>tblStaff[region]</formula1></dataValidation></dataValidations>'
+    zip.file(
+      path,
+      sheet.replace(/(<\/sheetData>(?:<mergeCells\b[\s\S]*?<\/mergeCells>)?)/, `$1${rule}`),
+    )
+    writeFileSync(out, await zip.generateAsync({ type: 'nodebuffer' }))
+    const read = await run(['sheet', 'read', out, '--json'])
+    expect(read.code, read.stdout).toBe(0)
+    expect(read.json().detail.features.dataValidations).toEqual(["E2:E4: list ='sales'!$A$2:$A$4"])
+  })
+
   it("writes a data-validation date in a 1904-dated workbook's own system", async () => {
     const out = await book(tempDir())
     const zip = await JSZip.loadAsync(readFileSync(out))

@@ -518,8 +518,8 @@ older kinds stay valid.
   `toUniverDvRule` wraps). The save writes a checkbox as the list `"1,0"`, and the file has
   no other mark, so `sheet read` reads such a list as the dropdown Excel shows, while the
   editor reopens it as a checkbox that keeps the rule's messages. A table column a list
-  names (`tblStaff[NAME]`) reads as written headless; the editor reads it as its cells
-  (TODO). Left (TODO): the panel's dates in a 1904-dated
+  names (`tblStaff[NAME]`, or a defined name aliasing one) reads as the column's data rows
+  in both readers, from one resolver in sheets-core (`resolveDvListSource`). Left (TODO): the panel's dates in a 1904-dated
   workbook and `showDropdown: false` in the grid.
 
 Acceptance (test names):
@@ -539,7 +539,8 @@ message`, `Stop alert title › titles Univer's rejection dialog with the rule's
 - `apps/sheets/tests/agent-readers-live.test.ts › read_sheet_features reports live filters
 protection rules with their messages notes names and freeze on the requested sheet`.
 - `packages/cli/tests/xlsx-gateway-ops.test.ts › sheet read lists each data-validation rule
-with its input message and error alert`.
+with its input message and error alert`, `sheet read lists a list rule naming a table column
+as the column's cells`.
 - `e2e/web/sheets-data-validation.spec.ts › a refused entry's Stop dialog carries the rule's
 error title` (Univer's `reject-input-dialog` id, the editor's location and the lazy dialog
   service, which the unit test stubs).

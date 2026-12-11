@@ -91,6 +91,20 @@ describe('patchImageParagraphXml', () => {
     expect(out).not.toContain('flipH')
   })
 
+  it("rotating a picture keeps Word's asymmetric effect padding per side", () => {
+    const xml =
+      '<w:p><w:r><w:drawing><wp:inline><wp:extent cx="914400" cy="457200"/>' +
+      '<wp:effectExtent l="0" t="0" r="19050" b="28575"/>' +
+      '<a:graphic><pic:pic><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="914400" cy="457200"/></a:xfrm></pic:spPr></pic:pic></a:graphic>' +
+      '</wp:inline></w:drawing></w:r></w:p>'
+    const turned = patchImageParagraphXml(xml, { rotDeg: 90 })
+    expect(turned).toContain('<wp:effectExtent l="0" t="228600" r="19050" b="257175"/>')
+    const back = patchImageParagraphXml(turned, { rotDeg: 0 })
+    expect(back).toContain('<wp:effectExtent l="0" t="0" r="19050" b="28575"/>')
+    const resized = patchImageParagraphXml(turned, { widthPx: 192, heightPx: 48 })
+    expect(resized).toContain('<wp:effectExtent l="0" t="685800" r="19050" b="714375"/>')
+  })
+
   it('ignores non-finite dimensions, rotation, and offsets instead of writing them verbatim', () => {
     const xml =
       '<w:p><w:r><w:drawing><wp:inline><wp:extent cx="914400" cy="457200"/>' +

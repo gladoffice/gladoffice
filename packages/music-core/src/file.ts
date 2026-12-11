@@ -347,6 +347,7 @@ const trackSchema = z.strictObject({
     solo: z.boolean(),
   }),
   clef: z.enum(TRACK_CLEFS).optional(),
+  part: z.string().min(1).max(64).optional(),
   extensions: extensionsSchema,
 })
 
@@ -485,6 +486,12 @@ export function readMusicFile(input: Uint8Array | string): {
             `${field} needs "minor": ${VOICE_MINOR} (version 2.${VOICE_MINOR})`,
             field,
           )
+      const parted = doc.tracks.findIndex((t) => t.part !== undefined)
+      if (minor < VOICE_MINOR && parted >= 0)
+        throw new MusicFileError(
+          `a track's part needs "minor": ${VOICE_MINOR} (version 2.${VOICE_MINOR})`,
+          `tracks[${parted}].part`,
+        )
       if (minor < VOICE_MINOR && keepsXml(doc))
         throw new MusicFileError(
           `a kept MusicXML element needs "minor": ${VOICE_MINOR} (version 2.${VOICE_MINOR})`,

@@ -19,6 +19,7 @@ import { musicXmlText, readXml } from '../src/interchange/musicxml-xml'
 import { playOrder } from '../src/arrange'
 import { checkScore } from '../src/check'
 import { MAX_BARS, MAX_TRACKS, parseMusicFile } from '../src/file'
+import { withoutParts } from './helpers'
 import {
   eventPitches,
   newScore,
@@ -53,8 +54,9 @@ async function roundTrip(doc: MusicDoc, first: { kind: string; what: string }[] 
   const again = await importMusicXml(exported.text)
   const before = new Set(first.map((r) => `${r.kind} ${r.what}`))
   expect(again.report.filter((r) => !before.has(`${r.kind} ${r.what}`))).toEqual([])
-  expect(again.doc).toEqual(doc)
-  expect((await importMusicXml(exportMusicXml(again.doc).text)).doc).toEqual(doc)
+  const unparted = withoutParts(doc)
+  expect(again.doc).toEqual(unparted)
+  expect((await importMusicXml(exportMusicXml(again.doc).text)).doc).toEqual(unparted)
 }
 const full = (doc: MusicDoc) =>
   expect(checkScore(doc).filter((i) => i.code.startsWith('bar-'))).toEqual([])
@@ -178,6 +180,11 @@ describe('MusicXML', () => {
     )
     const read = await importMusicXml(twoStaves)
     expect(read.doc.tracks.map((t) => t.clef)).toEqual(['alto', undefined])
+    // musicxml gives each staff of a part of several staves the part's id
+    expect(read.doc.tracks.map((t) => t.part)).toEqual(['P1', 'P1'])
+    expect((await importMusicXml(text)).doc.tracks.map((t) => t.part)).toEqual(
+      doc.tracks.map(() => undefined),
+    )
     // a clef a track cannot have (G 1) is left to be chosen
     const french = score(
       `<measure number="1"><attributes><divisions>12</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>1</line></clef></attributes>${note()}${note()}${note()}${note()}</measure>`,

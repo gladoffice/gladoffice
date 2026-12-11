@@ -104,6 +104,7 @@ export function gladmusicSchema(id_?: string): Record<string, unknown> {
         solo: { type: 'boolean' },
       }),
       clef: { enum: [...TRACK_CLEFS] },
+      part: { type: 'string', minLength: 1, maxLength: 64 },
       extensions,
     },
     ['id', 'name', 'kind', 'instrument', 'mix'],

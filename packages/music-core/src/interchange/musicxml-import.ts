@@ -174,6 +174,7 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
       }),
     )
     return {
+      id,
       name: value(definition, 'part-name').replace(/\s+/g, ' ').trim() || id,
       preset: presetForPart(definition),
       measures,
@@ -230,6 +231,8 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
           kind: 'notes',
           instrument: { preset, params: defaultParams(preset) },
           mix: defaultMix(),
+          // the staves of one part are one grand staff (editor.md, cross-staff slurs)
+          ...(part.staves.length > 1 && lane === staff ? { part: part.id.slice(0, 64) } : {}),
         }
         part.tracks.set(lane, track)
         doc.tracks.push(track)

@@ -190,24 +190,36 @@ export function patchImageParagraphXml(xml: string, patch: ImagePatch): string {
   // wp:effectExtent: a 90°/270° turn of a non-square picture needs the extra
   // bounding-box space recorded there or Word crops / misplaces it. Recompute
   // only when rotation changes, or the size changes while a rotation is in
-  // effect — flips leave the bounding box alone, and untouched drawings keep
-  // their original effectExtent (possibly Word-authored shadow/glow padding).
+  // effect — flips leave the bounding box alone. Word's own shadow/glow
+  // padding is often one-sided: each side keeps what is left after the old
+  // turn's room comes off, plus the new turn's room (docs-picture-tab-ui.md).
   {
-    const rotM = /<pic:spPr[^>]*>[\s\S]*?<a:xfrm[^>]*?\brot="(-?\d+)"/.exec(out)
-    const extM = /<wp:extent[^>]*?\bcx="(\d+)"[^>]*?\bcy="(\d+)"/.exec(out)
-    const touchRot = patch.rotDeg !== undefined
-    const touchSize = !!(patch.widthPx && patch.heightPx)
-    if (extM && (touchRot || (touchSize && rotM))) {
+    const turnRoom = (xml: string): [number, number] | null => {
+      const rotM = /<pic:spPr[^>]*>[\s\S]*?<a:xfrm[^>]*?\brot="(-?\d+)"/.exec(xml)
+      const extM = /<wp:extent[^>]*?\bcx="(\d+)"[^>]*?\bcy="(\d+)"/.exec(xml)
+      if (!extM) return null
       const rad = (((rotM ? Number(rotM[1]) : 0) / 60000) * Math.PI) / 180
       const cx = Number(extM[1])
       const cy = Number(extM[2])
       const bw = Math.abs(cx * Math.cos(rad)) + Math.abs(cy * Math.sin(rad))
       const bh = Math.abs(cx * Math.sin(rad)) + Math.abs(cy * Math.cos(rad))
-      const dx = Math.max(0, Math.round((bw - cx) / 2))
-      const dy = Math.max(0, Math.round((bh - cy) / 2))
-      const ee = `<wp:effectExtent l="${dx}" t="${dy}" r="${dx}" b="${dy}"/>`
-      if (/<wp:effectExtent\b[^>]*\/>/.test(out))
-        out = out.replace(/<wp:effectExtent\b[^>]*\/>/, ee)
+      return [Math.max(0, Math.round((bw - cx) / 2)), Math.max(0, Math.round((bh - cy) / 2))]
+    }
+    const rotated = /<pic:spPr[^>]*>[\s\S]*?<a:xfrm[^>]*?\brot="/.test(out)
+    const touchRot = patch.rotDeg !== undefined
+    const touchSize = !!(patch.widthPx && patch.heightPx)
+    const room = turnRoom(out)
+    if (room && (touchRot || (touchSize && rotated))) {
+      const [oldX, oldY] = turnRoom(xml) ?? [0, 0]
+      const eeM = /<wp:effectExtent\b([^>]*)\/>/.exec(out)
+      const side = (name: string, old: number, now: number) => {
+        const v = eeM && new RegExp(`\\b${name}="(-?\\d+)"`).exec(eeM[1])
+        return Math.max(0, (v ? Number(v[1]) : 0) - old) + now
+      }
+      const ee =
+        `<wp:effectExtent l="${side('l', oldX, room[0])}" t="${side('t', oldY, room[1])}"` +
+        ` r="${side('r', oldX, room[0])}" b="${side('b', oldY, room[1])}"/>`
+      if (eeM) out = out.replace(eeM[0], ee)
       else out = out.replace(/(<wp:extent\b[^>]*\/?>)/, `$1${ee}`)
     }
   }
