@@ -68,7 +68,7 @@ import { infoEntry, sanitizeInfo } from './glad-info'
 import { nestApp, resetsOf, type GladReadNotes } from './glad-files'
 import { unknownNestedKeys } from './glad-nested'
 import { formatGladJson } from './glad-json'
-import { sanitizeMediaFrame } from '../video/media-frame'
+import { sanitizeMediaFrame } from '../media/frame'
 
 /** a built-in sound's id, one this version does not know (kept: a name), or an imported sound */
 const keptSound = (v: unknown) => isEffectSound(v) || isCatalogName(v)

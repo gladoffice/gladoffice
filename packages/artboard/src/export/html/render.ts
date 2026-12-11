@@ -15,7 +15,7 @@ import { isResult } from '../../calc/model'
 import { calcModule } from '../../calc/load'
 import { sanitizeField } from '../../lightfield/params'
 import type { FlyThroughShot } from '../../fly-through/shot'
-import { mediaFrameCss } from '../../video/media-frame'
+import { mediaFrameCss } from '../../media/frame'
 
 /** the element's layer name, or a readable stand-in */
 function layerName(el: CanvasElement): string {

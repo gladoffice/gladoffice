@@ -4,7 +4,7 @@
 // compositor draws from a layer's picture and which the player must show frame by frame.
 // Pure: the model, the timeline and the planned click times (layers.ts renders them).
 import type { CanvasElement, MediaElement, Page } from '../../types'
-import { mediaCrop } from '../../video/media-frame'
+import { mediaCrop } from '../../media/frame'
 
 /** a clip's crop and filters for the frame loop (docs/spec/video.md, 11, Framing a clip) */
 function mediaFrame(el: MediaElement): Pick<LayerMeta, 'frame'> {

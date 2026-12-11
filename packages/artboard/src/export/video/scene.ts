@@ -98,7 +98,7 @@ export interface LayerMeta {
   media?: string
   /** the clip covers its box, cut at its edges (`MediaElement.fit`); else contained */
   cover?: true
-  /** a video clip's crop and filters (`video/media-frame.ts`), when it has any */
+  /** a video clip's crop and filters (`media/frame.ts`), when it has any */
   frame?: { scale: number; x: number; y: number; filters?: ImageFilters }
   /** a 3D clip (docs/spec/video.md, 12) or an artwork: ms into the page its clock starts */
   clock?: number

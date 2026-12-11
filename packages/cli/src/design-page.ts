@@ -34,7 +34,7 @@ import { clipSettings, elementShown, isVideo } from '@gladoffice/artboard/video/
 import { forEachElement } from '@gladoffice/artboard/utils/pages'
 import { clipReader } from '@gladoffice/artboard/export/video/run'
 import { clipState } from '@gladoffice/artboard/export/video/scene'
-import { mediaFrameCss } from '@gladoffice/artboard/video/media-frame'
+import { mediaFrameCss } from '@gladoffice/artboard/media/frame'
 import { stageLightFields } from '@gladoffice/artboard/video/stage-lightfield'
 import { blobOf } from '@gladoffice/platform/base64'
 import type { Timeline } from '@gladoffice/artboard/animation/timeline'
