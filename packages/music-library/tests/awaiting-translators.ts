@@ -8,6 +8,7 @@ export const AWAITING_TRANSLATORS = {
   /** piece ids without names and descriptions in zh, fr, es, ja and ko */
   pieces: [
     'classical-a-scarlatti-exultate-deo',
+    'classical-albeniz-asturias',
     'classical-alkan-prelude-op31-24',
     'classical-andersen-etude-op30-5',
     'classical-araujo-salve-regina',
@@ -391,6 +392,7 @@ export const AWAITING_TRANSLATORS = {
     'classical-schumann-carnaval-chopin',
     'classical-schumann-paganini-study-op3-2',
     'classical-schumann-paganini-study-op3-4',
+    'classical-schumann-soldiers-march',
     'classical-schumann-toccata-op7',
     'classical-scriabin-etude-op2-1',
     'classical-scriabin-etude-op8-12',
@@ -418,6 +420,7 @@ export const AWAITING_TRANSLATORS = {
   ],
   /** composer ids (composers/composers.json) without names in the 19 translated languages */
   composers: [
+    'albeniz',
     'alessandro-scarlatti',
     'alkan',
     'andersen',

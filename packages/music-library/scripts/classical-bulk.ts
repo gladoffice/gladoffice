@@ -190,7 +190,7 @@ export async function importBulk(
     const classical: ClassicalMeta & { license: string } = {
       license: CLASSICAL_LICENSE,
       ...meta,
-      moods: derivedMoods(doc),
+      moods: derivedMoods(doc, job.key),
       uses: ['background', 'study'],
       loopable: false,
       from,
@@ -205,12 +205,18 @@ export async function importBulk(
       publication,
       ...(restore ? { restore } : {}),
       // a part the source names only by its id ("P1") is shown by its part (Track names)
-      presentation: Object.entries(job.trackNames ?? {}).map(([track, to]) => ({
-        track,
-        from: doc.tracks.find((t) => t.id === track)?.name ?? null,
-        to,
-        why: 'the source names the part only by its id',
-      })),
+      presentation: [
+        ...Object.entries(job.trackNames ?? {}).map(([track, to]) => ({
+          track,
+          from: doc.tracks.find((t) => t.id === track)?.name ?? null,
+          to,
+          why: 'the source names the part only by its id',
+        })),
+        // a signature without its mode names its major key (Classical pieces, Key)
+        ...(job.key
+          ? [{ field: 'key', from: doc.global.key, to: job.key, why: 'the source names no mode' }]
+          : []),
+      ],
       batch: `${batch} (owner decisions 2026-12-11)`,
       verification: job.verification,
       source: primary,

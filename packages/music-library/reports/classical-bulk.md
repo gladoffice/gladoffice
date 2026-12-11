@@ -19,6 +19,7 @@ re-import comparison and their class A adoption first (Re-import with the curren
 - bulk3: 662 rows; 82 imported (82 single-source), 328 held, 252 rejected
 - bulk4: 696 rows; 48 imported (1 cross-checked, 47 single-source), 360 held, 288 rejected
 - bulk5: 158 rows; 57 imported (1 cross-checked, 56 single-source), 0 held, 101 rejected
+- bulk6: three former Duet MS3 targets with a passing single-source PDMX encoding (coordinator, 2026-12-11): 2 imported (`classical-albeniz-asturias`, `classical-schumann-soldiers-march`), 1 rejected (12th Street Rag: the upload says "Key of C", a transposition, and names a performer)
 
 ## bulk1
 

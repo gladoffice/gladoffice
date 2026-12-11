@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-albeniz-asturias",
+  "name": "Asturias (Leyenda) — Suite española, Op. 47 No. 5",
+  "popularity": 75,
+  "verification": "single-source",
+  "work": "Suite española, Op. 47 No. 5, Asturias (Leyenda)",
+  "composer": "Isaac Albéniz",
+  "description": "A driving piano piece in G minor, its rapid repeated-note figure building to thunderous chords around a hushed, songlike middle section. Suits dramatic or Spanish-flavoured scenes.",
+  "sourceNote": "Suite española, Op. 47 No. 5, Asturias (Leyenda). Piano. From PDMX v9 / MuseScore 6098445; Asturias; archive mxl/1/4/Qmb5NuVgSQPhVrei5UwHRAY8DQPHTuWETkqoN9WDyooPyi.mxl (CC0).",
+  "style": "romantic",
+  "key": "G minor",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk6/albeniz-asturias.gladmusic"
+}
