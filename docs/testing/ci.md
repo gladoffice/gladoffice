@@ -434,7 +434,7 @@ How dependencies and tools reach CI and dev machines (audit of 2026-12-11; owner
   checked against the package's `checksums.json`, once on a dev machine and as a step in the
   desktop jobs (apps/desktop/README.md); `require('electron')` also downloads it when it is
   missing. The native addon is built by `bun run --filter @gladoffice/desktop
-  electron:addon`, never on install. The root package's own `postinstall` (zh-TW
+electron:addon`, never on install. The root package's own `postinstall` (zh-TW
   generation, the packs hint) is ours and still runs. A dependency that truly needs its
   script goes into the list with the reason in this section.
 - **New dependencies.** `bun run check:new-deps` (`tools/check-new-deps.mjs`, in `ci.yml` ›
