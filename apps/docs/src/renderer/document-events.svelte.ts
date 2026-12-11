@@ -61,7 +61,7 @@ export function createDocumentEvents(
   const { editor } = ed
   const { commitHfAt, setHfLink, setHfDistance, hfLinkedAt } = hf
   const { exportHtml } = actions
-  let spelling: typeof import('./desktop-spelling') | undefined
+  let spellTarget: (typeof import('./desktop-spelling'))['spellTargetFrom'] | undefined
   const jumpToAnchor = $derived.by(() => {
     void [st.doc]
     return (anchor: string, tocTitle = '') => {
@@ -133,7 +133,7 @@ export function createDocumentEvents(
       const fromKeyboard = e.button === -1 || (e.clientX === 0 && e.clientY === 0)
       // the desktop app's spelling also serves a header, footer or text box being edited
       const spell = st.spellcheckActive
-        ? (spelling?.spellTargetFrom(fromKeyboard ? null : { x: e.clientX, y: e.clientY }) ?? null)
+        ? (spellTarget?.(fromKeyboard ? null : { x: e.clientX, y: e.clientY }) ?? null)
         : null
       const inBody = !!(e.target as HTMLElement).closest('.doc-page')
       if (!inBody && !spell) return
@@ -245,9 +245,9 @@ export function createDocumentEvents(
     if (!page) return
     let stop: (() => void) | undefined
     let ended = false
-    void import('./desktop-spelling').then((module) => {
-      spelling = module
-      if (!ended) stop = module.startSpellMarks(page)
+    void import('./desktop-spelling').then(({ spellTargetFrom, startSpellMarks }) => {
+      spellTarget = spellTargetFrom
+      if (!ended) stop = startSpellMarks(page)
     })
     return () => {
       ended = true
