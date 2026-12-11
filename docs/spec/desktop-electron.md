@@ -780,6 +780,12 @@ Sizes table updated):
   - `the page has no ipcRenderer, require or process`
   - `a native call, GPU included, gives the WASM path's result`
   - `a native call survives a crashed compute process by running the WASM path`
+  - `a hosted font loads in the app page from the font site` (`hosted-fonts.spec.ts`: the
+    main process answers `font0.gladoffice.com` from the build's `dist-font/` with the
+    deployed site's headers, so the page's CSP, its isolation and the request guard are
+    checked with no network). Until the font sites are deployed, the app shows fallback fonts
+    for GladOffice fonts, as the `--desktop` build loads them from there (desktop.md, What the
+    app carries; seen 2026-12-11 with Bangers, whose site does not resolve yet)
   - `an MP4 export is H.264` (and AAC where the system encodes it)
   - `the updater installs a signed AppImage from a local latest.json and refuses a bad signature`
   - the existing web specs tagged `@desktop` (open, save, Save As start folder, git folder,
