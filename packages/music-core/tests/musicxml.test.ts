@@ -19,6 +19,7 @@ import { musicXmlText, readXml } from '../src/interchange/musicxml-xml'
 import { playOrder } from '../src/arrange'
 import { checkScore } from '../src/check'
 import { MAX_BARS, MAX_TRACKS, parseMusicFile } from '../src/file'
+import { trackClef } from '../src/tracks'
 import {
   eventPitches,
   newScore,
@@ -53,8 +54,14 @@ async function roundTrip(doc: MusicDoc, first: { kind: string; what: string }[] 
   const again = await importMusicXml(exported.text)
   const before = new Set(first.map((r) => `${r.kind} ${r.what}`))
   expect(again.report.filter((r) => !before.has(`${r.kind} ${r.what}`))).toEqual([])
-  expect(again.doc).toEqual(doc)
-  expect((await importMusicXml(exportMusicXml(again.doc).text)).doc).toEqual(doc)
+  // MusicXML cannot tell a chosen clef from a set one: a chosen bass clef comes back set
+  const set = structuredClone(doc)
+  for (const t of set.tracks) {
+    const chosen = t.kind === 'notes' && trackClef(doc, t.id)
+    if (!t.clef && chosen && chosen !== 'treble' && chosen !== 'percussion') t.clef = chosen
+  }
+  expect(again.doc).toEqual(set)
+  expect((await importMusicXml(exportMusicXml(again.doc).text)).doc).toEqual(set)
 }
 const full = (doc: MusicDoc) =>
   expect(checkScore(doc).filter((i) => i.code.startsWith('bar-'))).toEqual([])
@@ -167,7 +174,12 @@ describe('MusicXML', () => {
     // read back: the tenor clef is kept, as the notes alone would give the bass clef
     const again = await importMusicXml(text)
     expect(again.doc.tracks[0]!.clef).toBe('tenor')
-    // a source's clefs per staff: alto kept; a bass clef the notes give anyway is not stored
+    // an explicit bass clef comes back, though the notes would give it anyway
+    doc.tracks[0]!.clef = 'bass'
+    doc.sections[0]!.bars[0]!.notes[doc.tracks[0]!.id] = [{ pitch: 43, dur: { base: 1 } }]
+    const bass = await importMusicXml(exportMusicXml(doc).text)
+    expect(bass.doc.tracks[0]!.clef).toBe('bass')
+    // a source's clefs per staff: alto and bass kept; a treble clef the notes give is not stored
     const twoStaves = score(
       `<measure number="1"><attributes><divisions>12</divisions><key><fifths>0</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><staves>2</staves><clef number="1"><sign>C</sign><line>3</line></clef><clef number="2"><sign>F</sign><line>4</line></clef></attributes>` +
         `<note><pitch><step>C</step><octave>4</octave></pitch><duration>48</duration><type>whole</type><staff>1</staff></note>` +
@@ -177,7 +189,7 @@ describe('MusicXML', () => {
         `</measure>`,
     )
     const read = await importMusicXml(twoStaves)
-    expect(read.doc.tracks.map((t) => t.clef)).toEqual(['alto', undefined])
+    expect(read.doc.tracks.map((t) => t.clef)).toEqual(['alto', 'bass'])
     // a clef a track cannot have (G 1) is left to be chosen
     const french = score(
       `<measure number="1"><attributes><divisions>12</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>1</line></clef></attributes>${note()}${note()}${note()}${note()}</measure>`,

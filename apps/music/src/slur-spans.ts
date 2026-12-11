@@ -18,14 +18,14 @@ export interface SlurSpan {
 }
 type Loose = SlurEnd & { n: number }
 
-const HANDS = /^(.*?)\s*(right|left) hand$/i
+const HANDS = /^(.*?)\s*\b(r|l)(?:ight hand|eft hand|h)$/i
 const STAVES = /^(.*) ([12])$/
 const CROSS_BARS = 4
 
 /**
  * Each staff's part for cross-staff slurs: the model has no part, so a grand staff is two
  * neighbouring tracks of one preset named as one instrument's hands ("Right hand", "Primo
- * left hand", the library's names) or, for a keyboard, its two staves ("Piano 1", "Piano
+ * left hand", the library's names; "Piano RH") or, for a keyboard, its two staves ("Piano 1", "Piano
  * 2", as a MusicXML import names them). Every other staff is a part of its own.
  */
 export function grandStaffParts(
@@ -46,7 +46,7 @@ export function grandStaffParts(
       return a[1] === first && b[1] === second && a[0] === b[0]
     }
     const keys = presetGroup(low.instrument.preset) === 'keys'
-    if (pair(HANDS, 'right', 'left') || (keys && pair(STAVES, '1', '2'))) parts[k] = parts[k - 1]
+    if (pair(HANDS, 'r', 'l') || (keys && pair(STAVES, '1', '2'))) parts[k] = parts[k - 1]
   })
   return parts
 }

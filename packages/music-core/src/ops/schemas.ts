@@ -417,7 +417,9 @@ export const OP_SCHEMAS = {
       ramp: rampSchema
         .nullable()
         .optional()
-        .describe('rit. or accel.: reach bpm over this many bars'),
+        .describe(
+          'rit. or accel.: reach bpm over this many bars; the score prints "rit." or "accel." with a dashed line by itself, so add no words for it',
+        ),
       repeatStart: z.boolean().optional(),
       repeatEnd: z
         .number()

@@ -329,6 +329,23 @@ describe('gladmusic compact text', () => {
     expect(writeMusicText(doc)).toContain(`"${melody}": "Bb4/1",`)
   })
 
+  it('a minor key spells its raised sixth and seventh with the scale letter raised', () => {
+    const name = (pitch: number, key: string) => writeEvents([{ pitch, dur: { base: 4 } }], key)
+    expect(name(73, 'D minor')).toBe('C#5/4')
+    expect(name(71, 'D minor')).toBe('B4/4')
+    expect(name(66, 'G minor')).toBe('F#4/4')
+    expect(name(64, 'G minor')).toBe('E4/4')
+    expect(name(67, 'G# minor')).toBe('F##4/4')
+    expect(name(65, 'G# minor')).toBe('E#4/4')
+    expect(name(68, 'A minor')).toBe('G#4/4')
+    // the other notes of a flat minor key keep the flat side
+    expect(name(63, 'D minor')).toBe('Eb4/4')
+    expect(name(68, 'G minor')).toBe('Ab4/4')
+    // setBarNotes reads C#5 and keeps it C#5
+    const { doc, melody } = score(readEvents('D5/4 C#5/4 D5/4 E5/4'), { key: 'D minor' })
+    expect(writeMusicText(doc)).toContain(`"${melody}": "D5/4 C#5/4 D5/4 E5/4",`)
+  })
+
   it('a JSON score of the old layout is refused', () => {
     const old = { ...newScore(), schema: 1 }
     expect(() => parseMusicFile(JSON.stringify(old))).toThrow(/schema is not 2/)

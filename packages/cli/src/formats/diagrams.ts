@@ -392,24 +392,27 @@ export function diagramSession(
 }
 
 /**
- * A finished SVG (the music score export) as a PNG at twice its viewBox width, drawn in
- * the same headless browser page as the diagrams; the reason when there is none.
+ * Finished SVGs (the music score's pages) as PNGs at twice their viewBox width, drawn in
+ * one headless browser page, the diagrams' page; the reason when there is none.
  */
-export async function rasterizeSvg(
-  svg: string,
+export async function rasterizeSvgs(
+  svgs: string[],
   find: () => string | null = () => findBrowser(),
-): Promise<{ bytes: Uint8Array } | { reason: string }> {
+): Promise<{ bytes: Uint8Array[] } | { reason: string }> {
   const executable = find()
   if (!executable) return { reason: 'needs Chrome, Chromium or Edge, and none was found' }
-  const width = Number(/<svg\b[^>]*\bwidth="([\d.]+)"/.exec(svg)?.[1])
-  if (!(width > 0)) return { reason: 'needs an SVG with a width' }
+  const widths = svgs.map((svg) => Number(/<svg\b[^>]*\bwidth="([\d.]+)"/.exec(svg)?.[1]))
+  if (!widths.every((width) => width > 0)) return { reason: 'needs an SVG with a width' }
   let browser: DiagramBrowser | undefined
   try {
     browser = await DiagramBrowser.launch(executable)
-    const png = await browser.raster(svg, width)
-    return png
-      ? { bytes: Buffer.from(png, 'base64') }
-      : { reason: 'could not be drawn by the browser' }
+    const bytes: Uint8Array[] = []
+    for (const [i, svg] of svgs.entries()) {
+      const png = await browser.raster(svg, widths[i]!)
+      if (!png) return { reason: 'could not be drawn by the browser' }
+      bytes.push(Buffer.from(png, 'base64'))
+    }
+    return { bytes }
   } catch (error) {
     return {
       reason: `could not be drawn: the browser did not start (${error instanceof Error ? error.message : String(error)})`,

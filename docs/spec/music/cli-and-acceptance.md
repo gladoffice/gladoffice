@@ -40,10 +40,18 @@ anywhere. The loop is the other domains' loop: read → guide → apply → chec
   and words with the Times metrics (Score PDF and image, Command line and MCP), the Bravura bytes are read from
   `dist/bravura.woff2` or the checkout, and the PDF's words are in the standard Times
   faces (not embedded; characters outside WinAnsi are left out), since the CLI does not
-  ship the GladOffice fonts. PNG is that SVG drawn at 2× in a local Chrome, Chromium or
-  Edge (the diagram renderer's headless page); without one it answers `unsupported`
-  with the reason and points to SVG or PDF. The format comes from `--format`, else from
-  the output's extension.
+  ship the GladOffice fonts. PNG is the PDF's pages (2026-12-11 trial: one tall image came
+  out as a 611 × 4,096 strip): each page laid out as the PDF lays it out (paper, margins,
+  title, page number) as an SVG, then drawn at 2× in a local Chrome, Chromium or Edge (the
+  diagram renderer's headless page), 1,190 × 1,682 px on A4 and 1,224 × 1,584 px on
+  Letter. A score of one page writes `--out`; a longer one writes `<stem>-1.png`,
+  `<stem>-2.png`, … beside it, and `--page n` writes page n alone to `--out`. `detail`
+  has `pages` (the score's) and `files`. Without a browser it answers `unsupported` with
+  the reason and points to SVG or PDF. The format comes from `--format`, else from the
+  output's extension. The summary counts "1 page", "2 pages".
+- **Library search, human mode.** Without `--json`, `music search` prints the pieces as a
+  table (id, title, key, BPM, length), the title cut at 40 characters; the description
+  and facets are in `--json`'s `detail.pieces` only.
 - **Data files.** The synthesizer's data files (`packages/music-core/models/`) are read
   from the checkout, or from `dist/music-models/` beside the npm bundle, which
   `build.mjs` copies with `rusty_mp3.wasm`. The library (57 MB) is not in the npm
@@ -81,12 +89,14 @@ Acceptance (`packages/cli/tests/music.test.ts` unless named):
 - `music render writes M4A (AAC-LC) with the bundled encoder, without a browser`
 - `music render refuses ogg with the reason`
 - `music render writes FLAC, a PDF score and an SVG score`
-- `music render draws a PNG score in a local browser or says it needs one`
 - `convert turns gladmusic into MusicXML and MIDI and back`
 - `convert takes ABC notation both ways`
 - `music create builds a song from ABC notation`
 - `music harmonize suggests chords with alternatives and writes nothing`
 - `music search finds library pieces by words and facets`
+- `music search prints a table in human mode`
+- `music render writes one PNG per page of the PDF, or the page asked for` (or says it needs
+  a local browser)
 - `music open copies a library piece into a new file`
 - `guide music lists the op groups and one group's fields`
 - `mcp music tools: create, apply, check, render and convert over the protocol`

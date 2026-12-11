@@ -514,10 +514,76 @@ async function drawShapes(page: PDFPage, placed: Placed): Promise<void> {
   page.pushOperators(...list)
 }
 
+/** Where the score's parts go on its pages, in points with y down from a page's top. */
+export interface PageLayout {
+  size: readonly [number, number]
+  /** system px to points */
+  scale: number
+  /** the systems' left edge, after the margin and the staff names */
+  x: number
+  title?: number
+  composer?: number
+  /** the page number's baseline */
+  number: number
+  margin: number
+  systems: { page: number; system: PrintedSystem; y: number }[]
+  pages: number
+}
+
 /**
  * The systems on pages: page 1 opens with the title and the composer, systems never
- * split, each page has its number at the foot.
+ * split, each page has its number at the foot. The PDF and the command line's page
+ * images share it.
  */
+export function layOutPages(
+  systems: PrintedSystem[],
+  meta: ScoreMeta,
+  width: number,
+  paper: Paper,
+): PageLayout {
+  const size = PAPERS[paper]
+  const [pageWidth, pageHeight] = size
+  const left = systems[0]?.left ?? 0
+  const scale = (pageWidth - 2 * MARGIN_PT) / (width + left)
+  const bottom = MARGIN_PT + FOOTER_PT
+  let y = MARGIN_PT
+  let title: number | undefined
+  let composer: number | undefined
+  if (meta.title) {
+    title = y += 18
+    y += 8
+  }
+  if (meta.composer) {
+    composer = y += 11
+    y += 6
+  }
+  const placed: PageLayout['systems'] = []
+  let page = 0
+  let onPage = 0
+  for (const system of systems) {
+    const height = system.height * scale
+    if (onPage && y + height > pageHeight - bottom) {
+      page++
+      y = MARGIN_PT
+      onPage = 0
+    }
+    placed.push({ page, system, y })
+    y += height
+    onPage++
+  }
+  return {
+    size,
+    scale,
+    x: MARGIN_PT + left * scale,
+    ...(title !== undefined ? { title } : {}),
+    ...(composer !== undefined ? { composer } : {}),
+    number: pageHeight - MARGIN_PT / 2 - 6,
+    margin: MARGIN_PT,
+    systems: placed,
+    pages: page + 1,
+  }
+}
+
 export async function scorePdf(
   systems: PrintedSystem[],
   meta: ScoreMeta,
@@ -533,70 +599,49 @@ export async function scorePdf(
   if (meta.author) pdf.setAuthor(meta.author)
   pdf.setCreator('GladOffice Music')
   pdf.setProducer('GladOffice')
-  const [pageWidth, pageHeight] = PAPERS[paper]
-  const scale = (pageWidth - 2 * MARGIN_PT) / width
-  const bottom = MARGIN_PT + FOOTER_PT
+  const layout = layOutPages(systems, meta, width, paper)
+  const [pageWidth, pageHeight] = layout.size
+  const { scale } = layout
   const words: { page: number; words: Words }[] = []
-  let page = 0
-  // y down from the page's top, in points
-  let y = MARGIN_PT
   const regular: TextStyle = { weight: 400, italic: false }
-  if (meta.title) {
-    y += 18
+  if (layout.title !== undefined)
     words.push({
-      page,
+      page: 0,
       words: {
         text: meta.title,
         x: pageWidth / 2,
-        y: pageHeight - y,
+        y: pageHeight - layout.title,
         size: 18,
         style: { weight: 700, italic: false },
         anchor: 'middle',
       },
     })
-    y += 8
-  }
-  if (meta.composer) {
-    y += 11
+  if (layout.composer !== undefined)
     words.push({
-      page,
+      page: 0,
       words: {
         text: meta.composer,
         x: pageWidth - MARGIN_PT,
-        y: pageHeight - y,
+        y: pageHeight - layout.composer,
         size: 10.5,
         style: regular,
         anchor: 'end',
       },
     })
-    y += 6
-  }
-  const placed: Placed[] = []
-  let onPage = 0
-  for (const system of systems) {
-    const height = system.height * scale
-    if (onPage && y + height > pageHeight - bottom) {
-      page++
-      y = MARGIN_PT
-      onPage = 0
-    }
-    // system x, y (y down) to points (y up)
-    placed.push({
-      page,
-      system,
-      matrix: [scale, 0, 0, -scale, MARGIN_PT, pageHeight - y + system.top * scale],
-    })
-    y += height
-    onPage++
-  }
-  const count = page + 1
+  // system x, y (y down) to points (y up)
+  const placed: Placed[] = layout.systems.map(({ page, system, y }) => ({
+    page,
+    system,
+    matrix: [scale, 0, 0, -scale, layout.x, pageHeight - y + system.top * scale],
+  }))
+  const count = layout.pages
   for (let at = 0; at < count; at++)
     words.push({
       page: at,
       words: {
         text: String(at + 1),
         x: pageWidth / 2,
-        y: MARGIN_PT / 2 + 6,
+        y: pageHeight - layout.number,
         size: 9,
         style: regular,
         anchor: 'middle',

@@ -12,7 +12,7 @@ import {
 } from '../model'
 import { overwrite, startOf } from '../voice-edit'
 import { suggestChords } from '../harmonize'
-import { keyName, parseKey, transposeChord, transposeKey } from '../theory'
+import { keyName, parseKey, transposeChord, transposeKey, type KeyInfo } from '../theory'
 import type { MusicOp } from './schemas'
 import { rejected } from './catalog'
 import {
@@ -233,8 +233,33 @@ export function applyEditOp(
         }
       }
       const global = parseKey(doc.global.key)
-      if (global) doc.global.key = keyName(transposeKey(global, by))
+      if (global) {
+        const next = transposeKey(global, by)
+        doc.meta.title = retitle(doc.meta.title, global, next)
+        doc.global.key = keyName(next)
+      }
       return `${moved} notes moved ${by} semitones, now in ${doc.global.key}`
     }
   }
+}
+
+// a bare tonic only before the end or punctuation: "Dancing in A Dream" names no key
+const KEY_IN_TITLE =
+  /\bin ([A-G])(♭|♯|b|#|-flat|-sharp)?( major| minor)?(?=$|[,.;:!?)\]]|(?<=major|minor)\s)/g
+const ACCIDENTAL_STYLES: Record<string, [string, string]> = {
+  '♭': ['♭', '♯'],
+  '♯': ['♭', '♯'],
+  '-flat': ['-flat', '-sharp'],
+  '-sharp': ['-flat', '-sharp'],
+}
+
+/** A title naming the old key ("Minuet in G minor") names the new one, in its own style. */
+function retitle(title: string, from: KeyInfo, to: KeyInfo): string {
+  return title.replace(KEY_IN_TITLE, (whole, letter: string, sign = '', mode = '') => {
+    const alt = /♭|b|flat/.test(sign) ? 'b' : sign ? '#' : ''
+    if (letter + alt !== from.tonic || (mode && mode.trim() !== from.mode)) return whole
+    const [flat, sharp] = ACCIDENTAL_STYLES[sign] ?? ['b', '#']
+    const tonic = to.tonic[0]! + to.tonic.slice(1).replace(/b/g, flat).replace(/#/g, sharp)
+    return `in ${tonic}${mode && ` ${to.mode}`}`
+  })
 }
