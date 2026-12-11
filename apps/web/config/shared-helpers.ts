@@ -115,9 +115,10 @@ export function editorControlChunk(path: string): string | undefined {
     return 'AiMark'
   // The right-click menu opens formatting dialogs against the captured selection. A run
   // picture's resize handles and move join it: out of Docs' first open (build b40: 971,094 B
-  // of 947 KiB), fetched with the menu while idle (kind-build-rules.ts, docsLikely).
+  // of 947 KiB), fetched with the menu while idle (kind-build-rules.ts, docsLikely). The
+  // desktop app's spelling joins it too: the menu imports it, and the web never needs it.
   if (
-    /\/(?:apps\/docs\/src\/(?:web-svelte\/ContextMenu(?:Panel)?\.svelte(?:\?|$)|renderer\/format-dialog-session\.svelte\.ts$)|packages\/docs-core\/src\/editor\/extensions\/run-picture-(?:handles|move)\.ts$)/.test(
+    /\/(?:apps\/docs\/src\/(?:web-svelte\/ContextMenu(?:Panel)?\.svelte(?:\?|$)|renderer\/(?:format-dialog-session\.svelte|desktop-spelling)\.ts$)|packages\/docs-core\/src\/editor\/extensions\/run-picture-(?:handles|move)\.ts$)/.test(
       path,
     )
   )

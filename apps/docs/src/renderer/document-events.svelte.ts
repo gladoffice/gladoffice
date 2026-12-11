@@ -18,7 +18,7 @@ import { hfHasPageField, hfWithoutPageMarks } from '@gladoffice/docs-core/editor
 import { rasterPictureAttrs, svgPictureAttrsFor } from '@gladoffice/docs-core/editor/image-actions'
 import { svgTextOf } from '@gladoffice/docs-core/editor/svg-picture'
 import { focusDocumentNow } from './ribbon-focus'
-import { spellTargetFrom, startSpellMarks } from './desktop-spelling'
+import { appIpc } from '@gladoffice/platform/desktop-window'
 import { untrack } from 'svelte'
 import { installSelectionBar } from '@gladoffice/docs-core/editor/selection-bar'
 import type { DocumentState } from './document-state.svelte'
@@ -61,6 +61,7 @@ export function createDocumentEvents(
   const { editor } = ed
   const { commitHfAt, setHfLink, setHfDistance, hfLinkedAt } = hf
   const { exportHtml } = actions
+  let spelling: typeof import('./desktop-spelling') | undefined
   const jumpToAnchor = $derived.by(() => {
     void [st.doc]
     return (anchor: string, tocTitle = '') => {
@@ -132,7 +133,7 @@ export function createDocumentEvents(
       const fromKeyboard = e.button === -1 || (e.clientX === 0 && e.clientY === 0)
       // the desktop app's spelling also serves a header, footer or text box being edited
       const spell = st.spellcheckActive
-        ? spellTargetFrom(fromKeyboard ? null : { x: e.clientX, y: e.clientY })
+        ? (spelling?.spellTargetFrom(fromKeyboard ? null : { x: e.clientX, y: e.clientY }) ?? null)
         : null
       const inBody = !!(e.target as HTMLElement).closest('.doc-page')
       if (!inBody && !spell) return
@@ -236,10 +237,22 @@ export function createDocumentEvents(
     }
   })
 
+  // only the desktop app has its own spelling; the web keeps the browser's, so the module
+  // stays out of Docs' first open there (desktop-spelling.ts)
   $effect(() => {
-    if (!st.spellcheckActive || !st.doc) return
+    if (!st.spellcheckActive || !st.doc || !appIpc()) return
     const page = untrack(() => options.root()?.querySelector<HTMLElement>('.page-wrap'))
-    return page ? startSpellMarks(page) : undefined
+    if (!page) return
+    let stop: (() => void) | undefined
+    let ended = false
+    void import('./desktop-spelling').then((module) => {
+      spelling = module
+      if (!ended) stop = module.startSpellMarks(page)
+    })
+    return () => {
+      ended = true
+      stop?.()
+    }
   })
 
   const startGapHfEdit = (el: HTMLElement) => {
