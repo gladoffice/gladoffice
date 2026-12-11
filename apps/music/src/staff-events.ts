@@ -106,15 +106,6 @@ export const timeOrder = (events: StaffEvent[]) =>
     .flatMap((voice) => timeStaff(events, voice).map((t) => ({ ...t, voice })))
     .sort((a, b) => a.start - b.start || a.voice - b.voice)
 
-/** The slurs still open after one event: its ends are taken before its starts. */
-export function slurStep(open: number[], e: StaffEvent): number[] {
-  if (!e.slur) return open
-  const ends = e.slur.end ?? [],
-    starts = e.slur.start ?? []
-  // A number started again while open restarts there.
-  return [...open.filter((n) => !ends.includes(n) && !starts.includes(n)), ...starts]
-}
-
 /** Drawn octave shift of each ottava line: notes under 8va are written an octave lower. */
 export const OTTAVA_SHIFT = { '8va': -12, '15ma': -24, '8vb': 12, '15mb': 24 } as const
 export type OttavaLine = keyof typeof OTTAVA_SHIFT
