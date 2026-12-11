@@ -1241,6 +1241,15 @@ reading order as one hive, in one undo step`, `Honeycomb takes two elements`;
     CLI as in the app", "each layout op is one undo step"). The prompt of a website or an
     app says to adjust a laid-out page with these ops, not with `move`, `resize` or
     `fixPositions`, which work against the layout (guide layout).
+    Boxes on a laid-out page are reported as its layout places them (`relaidOut`, the pass
+    apply runs and the export draws), not as stored, which an older save can leave stale;
+    a batch lays such pages out before its first op, so a position taken from `design_read`
+    (the CLI, MCP and the in-app agent alike) lands where it was read, and `addFormControl`
+    with `x` or `y` and no `parent` there stays where it was put (`layout.absolute`) (trial
+    2026-12-11: stored boxes 640 px below the layout put a form below its section; CLI
+    `design-read-layout.test.ts`: "a form control placed at a y inside the section design
+    read reports lands in that section", "an element placed at a y inside the section design
+    read reports lands in that section").
 
   - **Page structures** (Alpha borrow round, owner-approved 2026-12-02): `guide layout`
     ends with the bones of common pages, independent of the page's style (colour, type and

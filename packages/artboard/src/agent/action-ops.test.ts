@@ -467,10 +467,15 @@ describe('ops leave the design as the editor would', () => {
     expect(elements.map((e) => e.id)).toEqual(['hero', 'body', 'footer'])
     const art = (elements[1] as GroupElement).children.find((c) => c.id === r.records[0]!.created)
     expect([art?.x, art?.y, art?.layout?.absolute]).toEqual([900, 50, true])
-    // a table too; side by side columns: the one around it in both directions
+    // a table too; side by side columns: the one around it in both directions (a batch lays
+    // the page out first, so the columns sit side by side in a wrapping row)
+    const fixed = (g: GroupElement) => ({ ...g, layout: { ...g.layout, width: 'fixed' as const } })
     const side = { ...section('side', 600, 500), width: 400 }
     const main = { ...section('main', 600, 500), x: 400, width: 1040 }
-    d.pages[0]!.elements = [section('hero', 0, 600), side, main, section('footer', 1100, 300)]
+    d.pages[0]!.elements = [section('hero', 0, 600), side, main, section('footer', 1100, 300)].map(
+      fixed,
+    )
+    d.pages[0]!.autoLayout = { ...column, direction: 'row', wrap: true }
     const t = run([{ op: 'addTable', page: 0, rows: 2, cols: 2, x: 900, y: 650, width: 300 }], d)
     const [, sideAfter, mainAfter] = t.pages[0]!.elements as GroupElement[]
     expect(t.pages[0]!.elements).toHaveLength(4)

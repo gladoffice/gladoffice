@@ -14,6 +14,7 @@ import {
 import { listedSteps } from '../animation/timeline'
 import { soundSummary } from '../sound/sounds'
 import { sectionRanges } from '../sections/sections'
+import { relaidOut } from '../store/relaid-out'
 import type {
   ArtboardDocument,
   CanvasElement,
@@ -62,6 +63,7 @@ import {
   pageIndex,
   pageRef,
   paragraphs,
+  relayIn,
   type OpContext,
   type OpRecord,
 } from './op-common'
@@ -172,6 +174,9 @@ interface DesignSummary {
 }
 
 export function describeDesign(doc: ArtboardDocument, only?: number): DesignSummary {
+  // boxes as the layout pass of apply and export places them: stored ones on a laid-out page
+  // can be stale, and a position read from them lands elsewhere (agent-editors.md, Layout ops)
+  doc = doc.pages.reduce((d, p, i) => (p.autoLayout ? relaidOut(d, i) : d), doc)
   let elementCount = 0
   const count = (els: CanvasElement[]) => {
     for (const el of els) {
@@ -803,8 +808,7 @@ function applyOne(doc: ArtboardDocument, op: Op, context: OpContext): DesignOpRe
     default:
       if (op.op in ARRANGE_OP_SCHEMAS) return applyArrangeOp(doc, op as never) as DesignOpRecord
       if (op.op in MODEL3D_OP_SCHEMAS) return applyModel3dOp(doc, op as never) as DesignOpRecord
-      if (op.op in MAP_OP_SCHEMAS)
-        return applyMapOp(doc, op as never, context) as DesignOpRecord
+      if (op.op in MAP_OP_SCHEMAS) return applyMapOp(doc, op as never, context) as DesignOpRecord
       if (op.op in TABLE_OP_SCHEMAS) return applyTableOp(doc, op as never) as DesignOpRecord
       if (op.op in more.MORE_OP_SCHEMAS)
         return more.applyMoreOp(doc, op as never, context) as DesignOpRecord
@@ -860,6 +864,8 @@ export function applyDesignOpsInPlace(
 ): { records: DesignOpRecord[]; sectioned: Sectioned[] } | { failure: OpFailure } {
   const records: DesignOpRecord[] = []
   const placing: Placing = new Map()
+  // the boxes `describeDesign` reported, so a position read there lands in the same section
+  for (const page of doc.pages) if (page.autoLayout) relayIn(doc, page)
   for (let index = 0; index < rawOps.length; index++) {
     const raw = rawOps[index]
     const name = String((raw as { op?: unknown } | null)?.op ?? '?')
