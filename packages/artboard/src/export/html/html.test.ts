@@ -139,6 +139,8 @@ describe('pageSlugs', () => {
     home.elements = [
       createText({ text: 'Menu', link: { page: menu.id } }),
       createText({ text: 'Visit us', link: { page: visit.id } }),
+      // a label with no ASCII slug gives way to the role
+      createText({ text: '关于我们', link: { page: about.id } }),
     ]
     // a later, longer link to the same page does not rename it
     visit.elements = [createText({ text: 'See the whole menu', link: { page: menu.id } })]

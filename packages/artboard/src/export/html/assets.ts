@@ -169,8 +169,11 @@ export function pageSlugs(
   return doc.pages.map((page, i) => {
     if (i === 0 && firstIsIndex) return uniqueSlug('index', used)
     if (site && page.generated) return page.generated === '404' ? '404' : `${page.generated}/index`
+    // each slugified in turn: a CJK or Arabic name or label has no ASCII slug, its role does
     const base =
-      slugify(page.name || (labels ??= linkLabels(doc.pages)).get(page.id) || page.role || '') ||
+      slugify(page.name ?? '') ||
+      slugify((labels ??= linkLabels(doc.pages)).get(page.id) ?? '') ||
+      slugify(page.role ?? '') ||
       `page-${i + 1}`
     if (site) {
       if (page.role === 'article' && page.post)

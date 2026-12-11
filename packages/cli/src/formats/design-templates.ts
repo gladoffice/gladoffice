@@ -29,7 +29,11 @@ import type { TemplateCatalog } from '@gladoffice/artboard/model'
 import type { ArtboardDocument, AudioClip } from '@gladoffice/artboard/types'
 import { templateMusicFor } from '@gladoffice/artboard/utils/template-sound'
 import { categoryOfKind, docKindFor, kindFamily } from '@gladoffice/artboard/utils/pages'
-import { holdsContent, takeTemplate } from '@gladoffice/artboard/utils/take-template'
+import {
+  holdsContent,
+  restyleRefusal,
+  takeTemplate,
+} from '@gladoffice/artboard/utils/take-template'
 import { CATEGORY_SYNONYMS } from '@gladoffice/templates/category-synonyms'
 import { decodeSummary, type Columns } from '@gladoffice/templates/summary-core'
 import { templatesDir } from '../resources'
@@ -109,7 +113,7 @@ const hasContent = (doc: ArtboardDocument) => doc.pages.some((p) => holdsContent
 
 /**
  * `design apply-template`: an empty design, a video (docs/spec/video.md, 1), or `sample`,
- * takes the template whole; a document with content is refused.
+ * takes the template whole; a document with content is refused (`restyleRefusal`).
  */
 export function applyTemplateTo(
   doc: ArtboardDocument,
@@ -132,21 +136,19 @@ export function applyTemplateTo(
     step.apply(next)
     return { doc: next, detail: step.report }
   }
-  if (sample || !hasContent(doc) || resolveKind(doc) === 'video') {
-    const next = structuredClone(doc)
-    // a video's library music from the template, still to be rendered (docs/spec/video.md, 1)
-    const music = templateMusicFor(next, template)
-    takeTemplate(next, t)
-    return { doc: next, detail: { keptContent: false, pages: next.pages.length }, music }
-  }
-  // the Alpha trial of 2026-12-11: keeping content left the first template's pictures over
-  // the new layout and squeezed its cards (docs/spec/agent-editors.md, apply-template)
-  throw new CliError(
-    EXIT.usage,
-    'the file already has content: apply-template does not restyle it. Change its colours and fonts with `design apply` and recolorDesign, lay its content out on another template with `design write --template <id>`, or replace it with the template and its sample content with --sample-content',
-    undefined,
-    { reason: 'invalid_argument' },
-  )
+  const refused = !sample && restyleRefusal(doc, CLI_WAYS)
+  if (refused) throw new CliError(EXIT.usage, refused, undefined, { reason: 'invalid_argument' })
+  const next = structuredClone(doc)
+  // a video's library music from the template, still to be rendered (docs/spec/video.md, 1)
+  const music = templateMusicFor(next, template)
+  takeTemplate(next, t)
+  return { doc: next, detail: { keptContent: false, pages: next.pages.length }, music }
+}
+
+const CLI_WAYS = {
+  recolor: '`design apply` and recolorDesign',
+  write: '`design write --template <id>`',
+  sample: '--sample-content',
 }
 
 /**

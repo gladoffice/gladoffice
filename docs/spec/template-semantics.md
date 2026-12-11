@@ -2035,9 +2035,9 @@ English fails and is never cached, so a later try loads French`
     (`packages/artboard/src/gallery/templateCache.test.ts`).
 
 - **The template's style** (owner decision, 2026-10-25): applying to every page (or
-  slide) keeping content makes the template the document's design, the same way as the
-  AI tool `apply_template` and the CLI's `design apply-template` ([ai.md](ai.md),
-  apply_template): the document records the template (`template`) and drops the design
+  slide) keeping content makes the template the document's design (the AI tool
+  `apply_template` and the CLI's `design apply-template` refuse a document with content
+  since the Alpha trial of 2026-12-11: [ai.md](ai.md), apply_template): the document records the template (`template`) and drops the design
   items chosen for its old design (`design`, and in a deck the theme they wrote), so
   every page shows the template's fills, fonts and colours. All of them, and "Back to
   the template's design", go through one function (`keepInTemplate`,

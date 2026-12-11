@@ -6,6 +6,7 @@
 
 ### Breaking
 
+- `design apply-template` and MCP `design_apply_template` refuse a document that already holds content (`invalid_argument`, exit 1) and leave it unchanged; they used to keep its content in the new template, which left the old template's pictures over the new layout. Restyle its colours and fonts with `design apply` and the `recolorDesign` op, lay its content out on another template with `design write --template <id>`, or replace it with the template and its sample content with `--sample-content`. An empty design, a video and `--template-page` work as before.
 - `sheet read --json` and MCP `sheet_read`: `detail.features.dataValidations` lists each rule as a string in the editor's `read_sheet_features` words (`A2:A4: list North,South; input "Region": "Pick one"; alert warning "Unknown": "Not a region"`); it was the number of rules (now its `length`).
 - `image apply` on a picture over 4096 px (opened scaled down) needs `--out`: without it the command refuses (`invalid_argument`, exit 1) and the input keeps its size; it used to write the smaller picture over the input.
 - `create --type xlsx --from x.csv --decimal` takes `convert`'s `auto|point|comma` (was `,` or `.`), and the engine reads the numbers as `convert` does.

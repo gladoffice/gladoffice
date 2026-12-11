@@ -440,17 +440,6 @@ describe('the fit after an AI change of the whole document or its size', () => {
     handle.dispose()
   })
 
-  it('apply_template keeping the content comes up with the fit', async () => {
-    const handle = await mount('deck', 1920, 1080)
-    editor.loadDoc(docOf('deck', 1920, 1080, 2))
-    flushSync()
-    const call = await agentRun()
-    zoomByHand()
-    expect(await call('apply_template', { id: 'sunrise' })).toMatchObject({ keptContent: true })
-    expect(editor.zoom).toBeCloseTo(whole(1920, 1080))
-    handle.dispose()
-  })
-
   it('write_design comes up with the fit, at a preview width too', async () => {
     const handle = await mount('site', 1440, 3000)
     preview.set(390)

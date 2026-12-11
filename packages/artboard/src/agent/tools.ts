@@ -248,7 +248,7 @@ export function artboardTools(): ArtboardTools {
     {
       tool: tool(
         'apply_template',
-        'Apply a template from template_search. A document with content keeps it when the template is of its kind: every page takes its design and style, its text in the template slots of its role (no slot: to the notes in a deck, else to a new page). sampleContent: true, an empty document or a video takes it whole with its sample text. templatePage (from 1): adds it after page (default: current; replaces an empty page), or with layout lays page out with it. One undo step.',
+        'Apply a template from template_search. sampleContent: true, an empty document or a video takes it whole with its sample text; a document with content is refused (restyle_design changes its colours and fonts, write_content with a template lays its content out again). templatePage (from 1): adds it after page (default: current; replaces an empty page), or with layout lays page out with it. One undo step.',
         {
           type: 'object',
           properties: {
