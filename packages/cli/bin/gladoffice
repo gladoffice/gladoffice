@@ -80,7 +80,13 @@ if (existsSync(join(root, 'build.mjs'))) {
       process.stderr.write(
         `gladoffice: dist/ is older than the sources and was not rebuilt (${r.error.message}); rebuild it with: flock ${lock} node ${build[1]}\n`,
       )
-    else if (r.status !== 0) process.exit(r.status ?? 3)
+    else if (r.status !== 0) {
+      process.stderr.write(
+        'gladoffice: the build of dist/ failed (the error above names the missing input). ' +
+          'A fresh checkout needs `bun install`, `bun run assets:fetch` and `bun run build:wasm` at the repository root.\n',
+      )
+      process.exit(r.status ?? 3)
+    }
   }
 }
 
