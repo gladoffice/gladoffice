@@ -6562,7 +6562,9 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
 
 .ProseMirror-focused
   .doc-protected[data-doc-protected='image'].ProseMirror-selectednode
-  .doc-img-wrap {
+  .doc-img-wrap,
+.ProseMirror-focused img.doc-inline-img.ProseMirror-selectednode,
+.ProseMirror-focused .doc-inline-img-anchor.ProseMirror-selectednode > img.doc-inline-img {
   outline: 2px solid var(--word-blue);
 }
 

@@ -7,7 +7,7 @@ import { flushSync } from 'svelte'
 import { strFromU8, unzipSync } from 'fflate'
 import { Editor } from '@tiptap/core'
 import { closeHistory } from '@tiptap/pm/history'
-import { TextSelection } from '@tiptap/pm/state'
+import { NodeSelection, TextSelection } from '@tiptap/pm/state'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { setModuleLang } from '@gladoffice/docs-core/i18n/locale'
 import EditorContextMenu from '../src/web-svelte/ContextMenu.svelte'
@@ -325,6 +325,34 @@ describe('EditorContextMenu picture items', () => {
     byLabel('Save Image As…').click()
     expect(onViewImage).toHaveBeenCalledWith(src)
     expect(onSaveImageAs).toHaveBeenCalledWith(src)
+    unmount()
+  })
+
+  it('offers no picture editors for a selected picture in a line of text', () => {
+    const src = 'data:image/png;base64,AAAA'
+    const editor = new Editor({
+      element: document.createElement('div'),
+      extensions: editorExtensions,
+      content: {
+        type: 'doc',
+        content: [
+          {
+            type: 'docParagraph',
+            attrs: { docxIndex: 0 },
+            content: [
+              { type: 'text', text: 'Logo ' },
+              { type: 'docInlineImage', attrs: { dataUrl: src, widthPx: 20, heightPx: 20 } },
+            ],
+          },
+        ],
+      },
+    })
+    editor.view.dispatch(editor.state.tr.setSelection(NodeSelection.create(editor.state.doc, 6)))
+    const { container, unmount } = render(EditorContextMenu, {
+      ...menuProps(editor, { menu: { x: 10, y: 10, imageSrc: src } }),
+      lang: 'en',
+    })
+    expect(labels(container).slice(0, 3)).toEqual(['View Image', 'Save Image As…', 'Cut'])
     unmount()
   })
 })

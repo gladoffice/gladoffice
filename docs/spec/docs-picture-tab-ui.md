@@ -38,6 +38,19 @@ A picture that text wraps around (square, tight or through) paints above the
 paragraphs beside it, which are positioned for the leading shift, so a click on the
 picture selects it after reopening as before.
 
+A picture inside a line of text and a floating picture anchored in a paragraph with text
+(a run picture; `07-images-floating.docx`) shows the same blue selection frame when a click
+selects it. Run pictures are display-only: they have no resize handles, no Image Format
+tab and no picture-editing menu items, since their drawing is saved as read. A press on a
+behind-text picture where no glyph is hit selects the picture, as in Word. A right click on
+a picture that is not selected first selects it (block, run and behind-text pictures), so
+the context menu opens with its items active; a right click inside a text selection keeps
+the text selection.
+
+- `Docs run pictures show a selection frame and a behind-text picture selects where no text is hit`
+- `Docs right click on an unselected picture selects it and opens an active menu`
+- `Docs right click inside a text selection keeps it`
+
 The tab uses shared wrap choices, the existing Svelte dropdown and LengthInput,
 current theme tokens and original ribbon glyphs. All labels use existing translation
 keys and update live in all 21 languages while focused drafts remain intact. Mouse

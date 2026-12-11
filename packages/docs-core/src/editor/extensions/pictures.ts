@@ -471,8 +471,24 @@ export function findFloatImageAt(x: number, y: number): HTMLElement | null {
       ? el
       : (el.closest('.doc-img-wrap') as HTMLElement | null)
     if (wrap && wrap.closest('.doc-img-float')) return wrap
+    if (el.matches('img.doc-inline-img--behind')) return el
   }
   return null
+}
+
+/** the position of the run picture (docInlineImage) drawn by `el`, or -1 */
+export function runPicturePos(view: EditorView, el: Element): number {
+  if (!el.matches('img.doc-inline-img')) return -1
+  let found = -1
+  view.state.doc.descendants((node, pos) => {
+    if (found !== -1) return false
+    if (node.type.name === 'docInlineImage') {
+      const dom = view.nodeDOM(pos)
+      if (dom === el || (dom instanceof HTMLElement && dom.contains(el))) found = pos
+    }
+    return found === -1
+  })
+  return found
 }
 
 interface ImageParagraphAnchor {
@@ -547,6 +563,14 @@ export function floatingObjectDragPlugin(): Plugin {
             if (!imgBody) imgBody = findFloatImageAt(event.clientX, event.clientY)
           }
           if (!handle && !body && !imgBody) return false
+          // a behind-text run picture: select it (run pictures are display-only, no drag)
+          const runPos = imgBody ? runPicturePos(view, imgBody) : -1
+          if (runPos !== -1) {
+            event.preventDefault()
+            view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, runPos)))
+            view.focus()
+            return true
+          }
           const wrapper = (handle ?? body ?? imgBody)!.closest(
             '.doc-protected',
           ) as HTMLElement | null

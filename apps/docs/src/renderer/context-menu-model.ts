@@ -102,6 +102,12 @@ function selectedSvgPicture(editor: Editor): boolean {
     !!selection.node.attrs.imageSvg
   )
 }
+// a picture in a line of text keeps its drawing as read, so the picture editors cannot
+// change it (docs-picture-tab-ui.md)
+function selectedRunPicture(editor: Editor): boolean {
+  const { selection } = editor.state
+  return selection instanceof NodeSelection && selection.node.type.name === 'docInlineImage'
+}
 export function contextMenuItems(
   props: EditorContextMenuProps,
   lang: Lang,
@@ -132,14 +138,22 @@ export function contextMenuItems(
     items.push(
       item('viewImage', 'appViewImage', { run: () => props.onViewImage(menu.imageSrc!) }),
       item('saveImage', 'appSaveImageAs', { run: () => props.onSaveImageAs(menu.imageSrc!) }),
-      edit('removeBackground', 'ribbonRemoveBg', { run: props.onRemoveBackground }),
-      edit('editPicture', 'ribbonEditPicture', { run: props.onEditPicture }),
-      ...(props.onEditPictureInTab
-        ? [edit('editPictureInTab', 'ribbonEditPictureInTab', { run: props.onEditPictureInTab })]
-        : []),
-      ...(props.onEditSvgInTab && selectedSvgPicture(editor)
-        ? [edit('editSvgInTab', 'ribbonEditInSvgVector', { run: props.onEditSvgInTab })]
-        : []),
+      ...(selectedRunPicture(editor)
+        ? []
+        : [
+            edit('removeBackground', 'ribbonRemoveBg', { run: props.onRemoveBackground }),
+            edit('editPicture', 'ribbonEditPicture', { run: props.onEditPicture }),
+            ...(props.onEditPictureInTab
+              ? [
+                  edit('editPictureInTab', 'ribbonEditPictureInTab', {
+                    run: props.onEditPictureInTab,
+                  }),
+                ]
+              : []),
+            ...(props.onEditSvgInTab && selectedSvgPicture(editor)
+              ? [edit('editSvgInTab', 'ribbonEditInSvgVector', { run: props.onEditSvgInTab })]
+              : []),
+          ]),
       separator('image'),
     )
   const { from, to } = editor.state.selection

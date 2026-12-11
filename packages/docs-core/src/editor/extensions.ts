@@ -156,6 +156,7 @@ export {
   pictureFilterCss,
   ImageCopyExtension,
   findFloatImageAt,
+  runPicturePos,
 } from './extensions/pictures'
 export { DocProtected, textboxBandBottom, textboxBandTop } from './extensions/protected-node'
 export {
