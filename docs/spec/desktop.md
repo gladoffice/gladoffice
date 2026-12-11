@@ -658,7 +658,7 @@ web build carries, which also reads Pages, Numbers, Keynote, Visio and Publisher
 so packing the same folder again gives the same hash. A tag is built only after the release gate (`release-gate.yml`: the commit passed the
 push tier and the full suite) and is smoke-tested before it is attached: the tag matches the
 app's version, the web build in the packages opens Home and a file of each family, the
-installed `.deb` passes `scripts/smoke.mjs` under Xvfb, and the update feeds are checked
+installed `.deb` passes `scripts/launch-check.mjs`, and the update feeds are checked
 (`docs/testing/ci.md` › Release gate). The release suites (`release-suite.yml`, started by hand) build every
 desktop package as a check, without the converter (`GLADOFFICE_CONVERT_DIR` empty); on
 Windows that includes the MSIX, whose layout is also registered in developer mode and removed.

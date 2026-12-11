@@ -105,8 +105,7 @@ CI, signing/notarization and installed OS integration remain distinct gates.
 Run from the repository root after dependency setup:
 
 ```sh
-node --test apps/desktop/scripts/preflight.test.mjs apps/desktop/scripts/verify-deb.test.mjs
-node apps/desktop/scripts/preflight.mjs
+node --test apps/desktop/scripts/verify-deb.test.mjs apps/desktop/scripts/launch-check.test.mjs
 rustc --edition=2021 --test apps/desktop/native/core/src/granted_paths.rs -o /tmp/gladoffice-granted-paths-tests
 /tmp/gladoffice-granted-paths-tests
 cargo test --locked --manifest-path apps/desktop/native/Cargo.toml --workspace
@@ -114,10 +113,8 @@ node apps/desktop/scripts/package.mjs --out /absolute/path/to/out --linux deb,Ap
 node apps/desktop/scripts/verify-deb.mjs /absolute/path/to/gladoffice.deb
 ```
 
-The preflight's nonzero exit reports dependency/configuration gaps; passing it
-does not mean a build passed. Its native prerequisite gate currently
-covers Linux; macOS/Windows remain pending their platform checks. The `.deb`
-inspector exits nonzero on missing/wrong metadata, architecture, launcher or ELF.
+`package.mjs` runs the launch check on the unpacked Linux app (desktop-electron.md, Launch
+check). The `.deb` inspector exits nonzero on missing/wrong metadata, architecture, launcher or ELF.
 Run it from the exact source/build checkout used for the artifact; an unrelated
 `dist/licenses` directory cannot establish provenance. Its tests create small synthetic packages with the host's existing `true` binary;
 they verify the inspector, not a GladOffice release artifact. The package is never

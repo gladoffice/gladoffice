@@ -37,7 +37,8 @@ same core crate (docs/spec/mobile.md).
 - `scripts/release-assets.mjs`, `apt-repo.mjs`, `deb-apt-source.mjs`, `deb-version.mjs`,
   `verify-deb.mjs`, `launch-check.mjs`, `sizes.mjs`: release, apt repository and checks;
   `onnxruntime.mjs`, `tesseract.mjs`, `pdfium.mjs`: the native libraries staged beside the
-  app (by default into `.cache/desktop-libraries/`, where `package.mjs` looks).
+  app, into `.cache/desktop-libraries/`, where `package.mjs` looks (`onnxruntime.mjs` and
+  `pdfium.mjs` by default; `tesseract.mjs build <target> <folder>` names its folder).
 - `scripts/native-notices.mjs` and `scripts/native-notices/`: the Cargo licence inventory.
 - `scripts/msix.mjs`: the Microsoft Store package's layout and manifest from the unpacked
   Windows app, packed with the Windows SDK's makeappx (docs/spec/desktop.md, Microsoft Store

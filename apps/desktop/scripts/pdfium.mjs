@@ -9,7 +9,7 @@ import { createHash } from 'node:crypto'
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { pathToFileURL } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 export const BUILD = '8179'
 const RELEASE = `https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F${BUILD}/`
@@ -110,7 +110,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   // the folder defaults to where scripts/package.mjs looks (its --libraries)
   const target = args[0]
   const folder =
-    args[1] ?? new URL('../../../.cache/desktop-libraries/pdfium', import.meta.url).pathname
+    args[1] ?? fileURLToPath(new URL('../../../.cache/desktop-libraries/pdfium', import.meta.url))
   if (command === 'stage' && target) {
     stage(target, folder)
       .then((files) => console.log(`staged PDFium in ${folder}:\n${files.join('\n')}`))
