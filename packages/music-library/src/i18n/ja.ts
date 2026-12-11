@@ -58,7 +58,8 @@ export default {
   loopBadge: 'ループ',
   loopTitle: 'シームレスにループ再生',
   aiTranscribedBadge: 'AI transcription',
-  aiTranscribedTitle: 'Transcribed by AI from a public-domain print: {print}',
+  aiTranscribedTitle:
+    'AI transcription — two independent readings agree; public-domain print: {print}',
   noResults: '一致する曲がありません。検索語やフィルターを減らしてください。',
   loading: '音楽ライブラリを読み込み中…',
   loadFailed: '音楽ライブラリを読み込めませんでした：{error}',

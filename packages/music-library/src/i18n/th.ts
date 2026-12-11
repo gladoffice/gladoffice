@@ -58,7 +58,8 @@ export default {
   loopBadge: 'ลูป',
   loopTitle: 'วนซ้ำได้อย่างต่อเนื่อง',
   aiTranscribedBadge: 'AI transcription',
-  aiTranscribedTitle: 'Transcribed by AI from a public-domain print: {print}',
+  aiTranscribedTitle:
+    'AI transcription — two independent readings agree; public-domain print: {print}',
   noResults: 'ไม่พบเพลงที่ตรงกัน ลองลดคำค้นหาหรือตัวกรอง',
   loading: 'กำลังโหลดคลังเพลง…',
   loadFailed: 'ไม่สามารถโหลดคลังเพลงได้: {error}',

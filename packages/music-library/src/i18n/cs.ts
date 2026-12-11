@@ -58,7 +58,8 @@ export default {
   loopBadge: 'Smyčka',
   loopTitle: 'Opakuje se bez přerušení',
   aiTranscribedBadge: 'AI transcription',
-  aiTranscribedTitle: 'Transcribed by AI from a public-domain print: {print}',
+  aiTranscribedTitle:
+    'AI transcription — two independent readings agree; public-domain print: {print}',
   noResults: 'Žádná hudba neodpovídá hledání. Zkuste méně slov nebo filtrů.',
   loading: 'Načítání hudební knihovny…',
   loadFailed: 'Hudební knihovnu se nepodařilo načíst: {error}',

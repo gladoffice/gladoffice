@@ -58,7 +58,8 @@ export default {
   loopBadge: '循环',
   loopTitle: '可无缝循环',
   aiTranscribedBadge: 'AI transcription',
-  aiTranscribedTitle: 'Transcribed by AI from a public-domain print: {print}',
+  aiTranscribedTitle:
+    'AI transcription — two independent readings agree; public-domain print: {print}',
   noResults: '没有匹配的音乐。请减少搜索词或筛选条件。',
   loading: '正在加载音乐库…',
   loadFailed: '音乐库加载失败：{error}',

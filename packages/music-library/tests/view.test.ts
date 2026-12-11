@@ -823,7 +823,7 @@ describe('library links (docs/spec/music-library.md, Links)', () => {
     const badge = row()!.querySelector('.ml-ai')!
     expect(badge.textContent).toBe('AI transcription')
     expect(badge.getAttribute('title')).toBe(
-      `Transcribed by AI from a public-domain print: ${print}`,
+      `AI transcription — two independent readings agree; public-domain print: ${print}`,
     )
   })
 })

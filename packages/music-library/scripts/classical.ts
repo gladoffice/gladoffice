@@ -72,7 +72,8 @@ export interface ClassicalMeta extends PieceMeta {
   aiTranscribedFrom?: string
 }
 
-export const AI_TRANSCRIBED = 'Transcribed by AI from a public-domain print'
+export const AI_TRANSCRIBED =
+  'AI transcription — two independent readings agree; public-domain print'
 
 /**
  * The print of an AI-transcribed piece, or none; throws unless the meta and its repair record

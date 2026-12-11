@@ -58,7 +58,8 @@ export default {
   loopBadge: 'Loop',
   loopTitle: 'Nahtlos wiederholbar',
   aiTranscribedBadge: 'AI transcription',
-  aiTranscribedTitle: 'Transcribed by AI from a public-domain print: {print}',
+  aiTranscribedTitle:
+    'AI transcription — two independent readings agree; public-domain print: {print}',
   noResults: 'Keine passende Musik. Versuche es mit weniger Suchbegriffen oder Filtern.',
   loading: 'Musikbibliothek wird geladen…',
   loadFailed: 'Die Musikbibliothek konnte nicht geladen werden: {error}',

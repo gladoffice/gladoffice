@@ -58,7 +58,8 @@ export default {
   loopBadge: '루프',
   loopTitle: '끊김 없이 반복 재생',
   aiTranscribedBadge: 'AI transcription',
-  aiTranscribedTitle: 'Transcribed by AI from a public-domain print: {print}',
+  aiTranscribedTitle:
+    'AI transcription — two independent readings agree; public-domain print: {print}',
   noResults: '일치하는 음악이 없습니다. 검색어나 필터를 줄여 보세요.',
   loading: '음악 라이브러리 불러오는 중…',
   loadFailed: '음악 라이브러리를 불러올 수 없습니다: {error}',

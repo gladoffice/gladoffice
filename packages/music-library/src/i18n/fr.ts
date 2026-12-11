@@ -58,7 +58,8 @@ export default {
   loopBadge: 'Boucle',
   loopTitle: 'Lecture en boucle sans coupure',
   aiTranscribedBadge: 'AI transcription',
-  aiTranscribedTitle: 'Transcribed by AI from a public-domain print: {print}',
+  aiTranscribedTitle:
+    'AI transcription — two independent readings agree; public-domain print: {print}',
   noResults: 'Aucun morceau ne correspond. Essayez moins de mots ou de filtres.',
   loading: 'Chargement de la bibliothèque musicale…',
   loadFailed: 'Impossible de charger la bibliothèque musicale : {error}',

@@ -58,7 +58,8 @@ export default {
   loopBadge: 'Loop',
   loopTitle: 'Berulang tanpa jeda',
   aiTranscribedBadge: 'AI transcription',
-  aiTranscribedTitle: 'Transcribed by AI from a public-domain print: {print}',
+  aiTranscribedTitle:
+    'AI transcription — two independent readings agree; public-domain print: {print}',
   noResults: 'Tidak ada musik yang cocok. Coba kurangi kata atau filter.',
   loading: 'Memuat pustaka musik…',
   loadFailed: 'Pustaka musik gagal dimuat: {error}',

@@ -668,20 +668,23 @@ same kind) gets an extra check and a clear label.
   bar: the print crop, our bar, a play button for our bar, Same / Different and a note, and an
   Export button that downloads the answers as JSON; the page is static and makes no outside
   request. Nothing is changed by this check.
-- **Alpha rule.** Only tier 1 and tier 2 pieces are imported (music/interchange.md, Duet
-  transcriptions from prints); a tier 3 piece, and any piece with a bar the owner finds
-  different, stays out and is listed for the owner.
+- **Alpha rule** (owner decision, 2026-12-11, after the owner found 7 of 14 bars the Sonnet
+  pass called same different from the print). Only class B is imported: a piece whose two
+  independent readings leave no uncertain note or rhythm, not one the owner rejected and not one
+  imported from a digital encoding instead. Every other AI-read piece (Sonnet-judged, or more
+  than 20 items) stays staged with its bar list; the Sonnet verdicts decide nothing.
 - **Label.** The meta (`classical/<id>.json`) names the print in `aiTranscribedFrom` (edition,
   year, pages and scan), and the repair record holds `aiTranscription: {print, tier}` with the
   same print and tier 1 or 2; its `verification` is `cross-checked` or `single-source`.
   `classical.ts` refuses a piece where they disagree, and writes the label everywhere the piece
   goes: the catalogue entry's `aiTranscribedFrom`, the library file's `meta.description`
-  ("Transcribed by AI from a public-domain print: <print>."), and the MusicXML score file's
+  ("AI transcription — two independent readings agree; public-domain print: <print>."), and the
+  MusicXML score file's
   `encoding-description`, which begins with the same sentence (MusicXML pack). Every
   AI-transcribed piece has a score file (`writePack` refuses otherwise), so its MusicXML download
   is never the browser's export, which has no label. The library row shows the badge **AI
-  transcription** (`ml-ai`) beside the name, its tooltip "Transcribed by AI from a public-domain
-  print: <print>" (keys `aiTranscribedBadge`, `aiTranscribedTitle`; English until the
+  transcription** (`ml-ai`) beside the name, its tooltip "AI transcription — two independent
+  readings agree; public-domain print: <print>" (keys `aiTranscribedBadge`, `aiTranscribedTitle`; English until the
   translators return them).
 
 Acceptance: (`tests/plausibility.test.ts`) `a plain score has no flagged bar`, `flags a bar whose

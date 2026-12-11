@@ -58,7 +58,8 @@ export default {
   loopBadge: 'Loop',
   loopTitle: 'Ripetizione continua senza interruzioni',
   aiTranscribedBadge: 'AI transcription',
-  aiTranscribedTitle: 'Transcribed by AI from a public-domain print: {print}',
+  aiTranscribedTitle:
+    'AI transcription — two independent readings agree; public-domain print: {print}',
   noResults: 'Nessun brano trovato. Prova con meno parole o filtri.',
   loading: 'Caricamento della libreria musicale…',
   loadFailed: 'Impossibile caricare la libreria musicale: {error}',
