@@ -29,7 +29,4 @@ export default {
   scaledDown: '此浏览器无法以此视频尺寸编码{format}：已保存为{width} × {height}',
   // English until translated
   opusSound: '此浏览器无法编码AAC，因此音频采用Opus。部分播放器和应用可能无法播放',
-  installAdvice: '要添加MP4（H.264和AAC）支持，请在终端运行{command}，然后重启GladOffice。',
-  installAdviceGeneric:
-    '要添加MP4（H.264和AAC）支持，请安装发行版提供的GStreamer Bad插件组，然后重启GladOffice。',
 } satisfies Record<keyof typeof en, string>

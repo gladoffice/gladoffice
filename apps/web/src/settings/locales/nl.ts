@@ -39,19 +39,6 @@ export default {
   settingsCategory_ai: 'Voorkeuren voor de AI-assistent',
   settingsCategory_offline: 'Offlinegebruik en de editor waarin elk formaat wordt geopend',
   settingsCategory_updates: 'Updates',
-  // OpenH264 from Cisco (English until translated)
-  settingsVideoExport: 'Video-export',
-  settingsOpenH264Hint:
-    'Hiermee kan GladOffice op deze computer naar MP4 (H.264) exporteren als het systeem geen H.264-encoder heeft. Bij inschakelen wordt de codec bij Cisco gedownload (ongeveer 0.6 MB); bij uitschakelen wordt hij verwijderd. De licentie van Cisco geldt voor persoonlijk gebruik en gebruik waarmee je geen geld verdient.',
-  settingsOpenH264Licence: 'Licentie',
-  settingsOpenH264Downloading: 'Bezig met downloaden bij Cisco…',
-  settingsOpenH264Ready: 'Gereed · versie {version}',
-  settingsOpenH264Failed: 'Downloaden of laden is mislukt: {reason}',
-  settingsOpenH264Retry: 'Opnieuw proberen',
-  settingsOpenH264ConfirmTitle: 'OpenH264 downloaden bij Cisco?',
-  settingsOpenH264ConfirmText:
-    'GladOffice maakt verbinding met ciscobinary.openh264.org en downloadt de H.264-encoder van Cisco (ongeveer 0.6 MB) om naar MP4 te exporteren. Alleen de naam en versie van de app worden verzonden.',
-  settingsOpenH264Download: 'Downloaden',
   settingsRegion: 'Regio',
   settingsDefaultPaper: 'Standaardpapierformaat (Document)',
   settingsDefaultPaperRegion: 'Standaard voor deze regio',

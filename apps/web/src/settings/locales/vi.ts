@@ -39,19 +39,6 @@ export default {
   settingsCategory_ai: 'Tùy chọn trợ lý AI',
   settingsCategory_offline: 'Dùng ngoại tuyến và chọn trình chỉnh sửa cho từng định dạng',
   settingsCategory_updates: 'Cập nhật',
-  // OpenH264 from Cisco (English until translated)
-  settingsVideoExport: 'Xuất video',
-  settingsOpenH264Hint:
-    'Cho phép GladOffice xuất MP4 (H.264) trên máy này khi hệ thống không có bộ mã hóa H.264. Khi bạn bật tùy chọn, ứng dụng tải bộ mã hóa từ Cisco (khoảng 0.6 MB); khi bạn tắt, ứng dụng xóa bộ mã hóa. Giấy phép của Cisco áp dụng cho mục đích cá nhân và các mục đích không tạo ra thu nhập.',
-  settingsOpenH264Licence: 'Giấy phép',
-  settingsOpenH264Downloading: 'Đang tải từ Cisco…',
-  settingsOpenH264Ready: 'Đã sẵn sàng · phiên bản {version}',
-  settingsOpenH264Failed: 'Không thể tải xuống hoặc nạp bộ mã hóa: {reason}',
-  settingsOpenH264Retry: 'Thử lại',
-  settingsOpenH264ConfirmTitle: 'Tải OpenH264 từ Cisco?',
-  settingsOpenH264ConfirmText:
-    'GladOffice sẽ kết nối với ciscobinary.openh264.org và tải bộ mã hóa H.264 của Cisco (khoảng 0.6 MB) để xuất MP4. Ứng dụng chỉ gửi tên và phiên bản của ứng dụng.',
-  settingsOpenH264Download: 'Tải xuống',
   settingsRegion: 'Khu vực',
   settingsDefaultPaper: 'Khổ giấy mặc định (Tài liệu)',
   settingsDefaultPaperRegion: 'Mặc định theo khu vực',

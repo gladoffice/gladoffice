@@ -173,8 +173,6 @@ export const ARTBOARD_LAYERS = {
     './thumbnail',
     './PageRenderer.svelte',
     './video-encoder',
-    // the desktop app's OpenH264 for a video export on the page (desktop.md, OpenH264 from Cisco)
-    './video-openh264',
     './export-fonts',
     // the Keyboard shortcuts list for Help's keyboard pages (editors.md, Keyboard shortcuts button)
     './shortcut-list',

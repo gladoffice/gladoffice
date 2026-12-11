@@ -361,7 +361,6 @@ export default {
     'لا يدعم هذا المتصفح تصدير الفيديو. استخدم إصدارًا حديثًا من Chrome أو Edge أو Firefox أو Safari.',
   'export.video.fallbackWebm': 'لا يستطيع هذا المتصفح كتابة MP4، لذلك حُفظ الفيديو بصيغة WebM.',
   'export.video.fallbackMp4': 'لا يستطيع هذا المتصفح كتابة WebM، لذلك حُفظ الفيديو بصيغة MP4.',
-  'export.video.openh264': 'تم الترميز باستخدام {credit}',
   'export.text': 'النص',
   'export.text.embed': 'تضمين الخطوط',
   'export.text.embedHint': 'يبقى النص نصًا ويظهر بشكل صحيح في كل مكان.',

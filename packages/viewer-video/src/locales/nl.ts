@@ -33,8 +33,4 @@ export default {
   // English until translated
   opusSound:
     'Het geluid is in Opus omdat deze browser niet in AAC kan coderen. Sommige spelers en apps kunnen het mogelijk niet afspelen',
-  installAdvice:
-    'Voer {command} uit in een terminal en start GladOffice opnieuw om ondersteuning voor MP4 (H.264 en AAC) toe te voegen.',
-  installAdviceGeneric:
-    'Installeer de ‘bad’-plug-ins voor GStreamer van je distributie en start GladOffice opnieuw om ondersteuning voor MP4 (H.264 en AAC) toe te voegen.',
 } satisfies Record<keyof typeof en, string>

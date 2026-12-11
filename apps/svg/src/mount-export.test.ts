@@ -2,7 +2,6 @@
 // The Export dialog's Lottie, dotLottie, video and GIF through `exportAs`, with no dialog
 // (docs/spec/conversions.md 10.7). The encoder module is faked: its codec choice is tested in
 // the artboard package; here only what reaches it and what comes back are checked.
-import { readFileSync } from 'node:fs'
 import { strFromU8, unzipSync } from 'fflate'
 import { flushSync } from 'svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -16,19 +15,7 @@ const encoder = vi.hoisted(() => ({
   /** what each export asked of the encoder: size and frame rate */
   probes: [] as { width: number; height: number; fps: number }[],
   sinks: [] as { kind: string; fps: number; frames: number }[],
-  /** the desktop app's OpenH264 encoding: what it writes (a real MP4), null when it is not there */
-  mp4: null as Uint8Array | null,
 }))
-
-/** an MP4's top-level boxes when their sizes add up to the whole file, else null */
-function topBoxes(bytes: Uint8Array): string[] | null {
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
-  const names: string[] = []
-  let at = 0
-  for (; at + 8 <= bytes.length && view.getUint32(at) >= 8; at += view.getUint32(at))
-    names.push(String.fromCharCode(...bytes.subarray(at + 4, at + 8)))
-  return at === bytes.length ? names : null
-}
 
 /** the Text modes the Optimized SVG asked for (the fonts themselves are fetched in the browser) */
 const textModes = vi.hoisted(() => [] as string[])
@@ -40,15 +27,8 @@ vi.mock('./io/svg-text-export', async (original) => ({
   },
 }))
 
-/** the desktop app's OpenH264 switch (docs/spec/desktop.md, OpenH264 from Cisco) */
-const openH264 = vi.hoisted(() => ({ on: false }))
-vi.mock('@gladoffice/platform/desktop-openh264', async (original) => ({
-  ...(await original<typeof import('@gladoffice/platform/desktop-openh264')>()),
-  openH264On: async () => openH264.on,
-}))
-
 vi.mock('@gladoffice/artboard/video-encoder', () => {
-  const sink = (kind: string, fps: number, ext: string, type: string, bytes?: Uint8Array) => {
+  const sink = (kind: string, fps: number, ext: string, type: string) => {
     const record = { kind, fps, frames: 0 }
     encoder.sinks.push(record)
     return {
@@ -56,14 +36,14 @@ vi.mock('@gladoffice/artboard/video-encoder', () => {
         record.frames++
       },
       finish: async () => ({
-        blob: new Blob([(bytes ?? new Uint8Array([7, 7, 7])) as BlobPart], { type }),
+        blob: new Blob([new Uint8Array([7, 7, 7])], { type }),
         ext,
       }),
       cancel: async () => undefined,
     }
   }
   return {
-    chooseEncoder: async (want: string, env: { openh264?: unknown }) =>
+    chooseEncoder: async (want: string) =>
       want === 'gif'
         ? { kind: 'gif' }
         : {
@@ -71,35 +51,19 @@ vi.mock('@gladoffice/artboard/video-encoder', () => {
             container: want,
             codec: want === 'mp4' ? 'avc' : 'vp9',
             fallback: false,
-            ...(env.openh264 ? { openh264: true } : {}),
           },
     browserEncoders: async (width: number, height: number, fps: number) => {
       encoder.probes.push({ width, height, fps })
       return {}
     },
-    webCodecsSink: async (
-      _canvas: unknown,
-      choice: { container: string; openh264?: true },
-      fps: number,
-    ) =>
-      sink(
-        choice.openh264 ? 'openh264' : 'webcodecs',
-        fps,
-        choice.container,
-        `video/${choice.container}`,
-        choice.openh264 ? encoder.mp4! : undefined,
-      ),
+    webCodecsSink: async (_canvas: unknown, choice: { container: string }, fps: number) =>
+      sink('webcodecs', fps, choice.container, `video/${choice.container}`),
     recorderSink: () => {
       throw new Error('not used')
     },
     gifSink: (_canvas: unknown, fps: number) => sink('gif', fps, 'gif', 'image/gif'),
   }
 })
-// the desktop app's OpenH264: offered only while a test sets what it writes
-vi.mock('@gladoffice/artboard/video-openh264', () => ({
-  nativeH264: () => (encoder.mp4 ? { ready: async () => true, state: () => 'ready' } : undefined),
-  useOpenH264: async () => () => undefined,
-}))
 
 function animatedProject(): Project {
   const rect = createRect({ id: 'box', name: 'Box', width: 40, height: 40 })
@@ -270,22 +234,6 @@ describe('SVG editor exportAs', () => {
     // GIF needs no video encoder
     await expect(handle.exportAs!('gif')).resolves.toMatchObject({ mimeType: 'image/gif' })
     expect(encoder.probes).toHaveLength(1)
-    // the Linux desktop app with OpenH264 on: an MP4 is written without one, WebM is not
-    openH264.on = true
-    // a real, playable MP4 (3 s of H.264), as OpenH264 and Mediabunny write it
-    // (from the package folder, where the tests run; jsdom's import.meta.url is no file URL)
-    encoder.mp4 = new Uint8Array(readFileSync('../../e2e/web/fixtures/motion/clip.mp4'))
-    try {
-      const mp4 = await handle.exportAs!('mp4')
-      expect(mp4).toMatchObject({ name: expect.stringMatching(/\.mp4$/), mimeType: 'video/mp4' })
-      expect(encoder.sinks.at(-1)!.kind).toBe('openh264')
-      expect(mp4.bytes).toEqual(encoder.mp4)
-      expect(topBoxes(mp4.bytes)).toEqual(['ftyp', 'moov', 'free', 'mdat'])
-      await expect(handle.exportAs!('webm')).rejects.toThrow('This browser cannot export video')
-    } finally {
-      openH264.on = false
-      encoder.mp4 = null
-    }
     handle.dispose()
   })
 })

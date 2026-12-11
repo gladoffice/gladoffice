@@ -39,19 +39,6 @@ export default {
   settingsCategory_ai: 'העדפות עוזר ה-AI',
   settingsCategory_offline: 'שימוש לא מקוון והעורך שבו נפתח כל פורמט קובץ',
   settingsCategory_updates: 'עדכונים',
-  // OpenH264 from Cisco (English until translated)
-  settingsVideoExport: 'ייצוא וידאו',
-  settingsOpenH264Hint:
-    'מאפשר ל-GladOffice לייצא MP4 (H.264) במחשב זה אם למערכת אין מקודד H.264. הפעלת האפשרות מורידה את המקודד מ-Cisco (כ-0.6 MB), וכיבויה מוחק אותו. הרישיון של Cisco מכסה שימוש אישי ושימושים שאינם מניבים הכנסות.',
-  settingsOpenH264Licence: 'רישיון',
-  settingsOpenH264Downloading: 'מתבצעת הורדה מ-Cisco…',
-  settingsOpenH264Ready: 'מוכן · גרסה {version}',
-  settingsOpenH264Failed: 'לא ניתן היה להוריד או לטעון את המקודד: {reason}',
-  settingsOpenH264Retry: 'לנסות שוב',
-  settingsOpenH264ConfirmTitle: 'להוריד את OpenH264 מ-Cisco?',
-  settingsOpenH264ConfirmText:
-    'GladOffice יתחבר לאתר ciscobinary.openh264.org ויוריד את מקודד H.264 של Cisco (כ-0.6 MB) כדי לייצא MP4. רק שם היישום ומספר הגרסה שלו יישלחו.',
-  settingsOpenH264Download: 'הורדה',
   settingsRegion: 'אזור',
   settingsDefaultPaper: 'גודל נייר כברירת מחדל (מסמך)',
   settingsDefaultPaperRegion: 'ברירת המחדל של האזור',

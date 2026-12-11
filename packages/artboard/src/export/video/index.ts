@@ -25,7 +25,6 @@ import {
   type FrameSink,
 } from './encoder'
 import { openPage, type CapturedPage, type PageSession } from './layers'
-import { nativeH264, openH264Note, runsOnPage, useOpenH264 } from './openh264'
 import { simplifiedEffects, stillArtwork } from './split'
 import { outputSize, pageFrames, placementIn, planVideo, type VideoPlan } from './plan'
 import { makeCanvas, runFrames, type PageSource, type VideoJob } from './run'
@@ -67,14 +66,11 @@ interface VideoExportOptions {
  * (recorded in real time), `morph` (played as a fade), `poster` (a clip showed its poster),
  * `no-sound` (the browser could not write the sound), `gif-no-sound` (a GIF of a document
  * with sound), `image-no-sound` (an APNG or animated WebP of a document with sound), `sound-skipped` (sounds that could not be read, listed in `skipped`),
- * `opus-sound` (an MP4 whose sound is Opus: the browser encodes no AAC), `no-h264` (WebCodecs
- * has no H.264 encoder, so an MP4 became WebM; says nothing itself, it tells `fallback`'s cause),
+ * `opus-sound` (an MP4 whose sound is Opus: the browser encodes no AAC),
  * `mp4-size` (its H.264 encoder refuses only this size or frame rate; tells `fallback`'s cause),
  * `simplified` (effects and transitions turning in 3-D, drawn flat, listed in `simplified`),
  * `artwork-still` (an animated picture from another app is drawn still), `living-still` (a
- * living picture is drawn still: no WebGL in the worker or on the page), `openh264` (written
- * by the desktop app's OpenH264: Cisco's credit), `openh264-offer` and `openh264-unavailable`
- * (MP4 fell back to WebM with the switch off, or on but failed; openh264.ts).
+ * living picture is drawn still: no WebGL in the worker or on the page).
  */
 type VideoNote =
   | 'fallback'
@@ -86,14 +82,10 @@ type VideoNote =
   | 'image-no-sound'
   | 'sound-skipped'
   | 'opus-sound'
-  | 'no-h264'
   | 'mp4-size'
   | 'simplified'
   | 'artwork-still'
   | 'living-still'
-  | 'openh264'
-  | 'openh264-offer'
-  | 'openh264-unavailable'
 
 interface VideoExportResult {
   blob: Blob
@@ -192,13 +184,7 @@ export async function exportVideo(
   const plan = planVideo(doc, { pages: opts.pages, perPage: opts.perPage })
   if (!plan.pages.length) throw new Error('There are no pages to export')
   const size = outputSize(doc.width, doc.height, opts.resolution)
-  // the Linux desktop app's OpenH264 from Cisco, for an MP4 WebCodecs cannot write (desktop.md)
-  // (only for a size it can encode; a Cancel stops waiting for its download)
-  const openh264 = nativeH264(size.width, size.height, hooks.signal)
-  const env = {
-    ...(await browserEncoders(size.width, size.height, opts.fps)),
-    ...(openh264 ? { openh264 } : {}),
-  }
+  const env = await browserEncoders(size.width, size.height, opts.fps)
   // an APNG or animated WebP: the browser writes each frame, our writer the file
   const choice: ExportChoice | null =
     opts.format === 'apng' || opts.format === 'webp'
@@ -210,19 +196,13 @@ export async function exportVideo(
   const notes = new Set<VideoNote>(plan.notes as VideoNote[])
   if ((choice.kind === 'webcodecs' || choice.kind === 'recorder') && choice.fallback)
     notes.add('fallback')
-  // an MP4 written as WebM: no H.264 encoder even at 720p30 (what the Linux desktop app's
-  // advice fixes), or one that refuses only this size or frame rate
+  // an MP4 written as WebM by an H.264 encoder that refuses only this size or frame rate
   const why =
     opts.format === 'mp4' && choice.kind !== 'image'
       ? await mp4FallbackNote(opts.format, choice, env)
       : null
   if (why) notes.add(why)
   if (choice.kind === 'recorder') notes.add('recorder')
-  const native = choice.kind === 'webcodecs' && !!choice.openh264
-  if (choice.kind !== 'image') {
-    const note = openH264Note(opts.format, choice, openh264?.state() ?? 'unknown')
-    if (note) notes.add(note)
-  }
   const simplified = simplifiedEffects(plan)
   if (simplified.length) notes.add('simplified')
   // an animated SVG without the SVG editor's metadata is drawn still (svg-editor.md)
@@ -347,23 +327,16 @@ export async function exportVideo(
 
   // a Cancel during the awaits above (the caption font) came before the frames listen for it
   if (hooks.signal?.aborted) throw abortError()
-  // OpenH264 and MediaRecorder run on the page: a worker has no IPC to the app
-  let release: (() => void) | null = null
+  // MediaRecorder runs on the page
   try {
-    if (
-      choice.kind !== 'recorder' &&
-      !(choice.kind !== 'image' && runsOnPage(choice)) &&
-      workerCanRun()
-    ) {
+    if (choice.kind !== 'recorder' && workerCanRun()) {
       const fromWorker = await inWorker(job, choice, source, hooks, (n) =>
         notes.add(n as VideoNote),
       )
       if (fromWorker) return done(fromWorker)
     }
-    if (native) release = await useOpenH264()
     return done(await onPage(job, choice, source, hooks, (n) => notes.add(n as VideoNote)))
   } finally {
-    release?.()
     closeAll()
   }
 }

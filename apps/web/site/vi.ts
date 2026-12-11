@@ -195,11 +195,4 @@ export default {
   questionsText:
     'Chúng tôi hoan nghênh các đề xuất và câu hỏi trong các mục vấn đề và thảo luận trên GitHub ({github}) hoặc qua email gửi đến {email}.',
   updated: 'Cập nhật lần cuối: {date}',
-  // OpenH264 from Cisco (English until translated; {credit} is never translated)
-  openH264Heading: 'OpenH264 (ứng dụng máy tính trên Linux)',
-  openH264Text:
-    'Trên Linux, ứng dụng máy tính có thể dùng “{credit}” để xuất MP4 nếu hệ thống không có bộ mã hóa H.264. Bộ mã hóa này không có sẵn trong bất kỳ bản tải xuống nào của GladOffice. Chỉ khi bạn bật nó trong Cài đặt › Xuất video, ứng dụng mới tải trực tiếp từ Cisco. Cisco cung cấp bộ mã hóa theo giấy phép riêng, bao gồm quyền sử dụng bằng sáng chế AVC/H.264 cho mục đích cá nhân và các mục đích không tạo ra thu nhập: {license}.',
-  openH264LicenseLink: 'Giấy phép bản nhị phân OpenH264',
-  desktopOpenH264:
-    'Trên Linux, nếu bạn bật OpenH264 trong Cài đặt › Xuất video, ứng dụng máy tính sẽ tải bộ mã hóa video này từ Cisco (ciscobinary.openh264.org) và chỉ gửi số phiên bản. Khi tùy chọn chưa bật, ứng dụng không tải gì cả; nếu tắt tùy chọn, ứng dụng sẽ xóa bộ mã hóa.',
 } satisfies SiteStrings

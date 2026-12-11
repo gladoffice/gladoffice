@@ -39,19 +39,6 @@ export default {
   settingsCategory_ai: 'AI助手偏好设置',
   settingsCategory_offline: '离线使用和各格式的默认编辑器',
   settingsCategory_updates: '更新',
-  // OpenH264 from Cisco (English until translated)
-  settingsVideoExport: '视频导出',
-  settingsOpenH264Hint:
-    '当系统没有H.264编码器时，GladOffice可借此在本机导出MP4（H.264）。启用后将从Cisco下载编解码器（约0.6 MB），关闭后会将其删除。Cisco的许可涵盖个人使用和不产生收入的用途。',
-  settingsOpenH264Licence: '许可证',
-  settingsOpenH264Downloading: '正在从Cisco下载…',
-  settingsOpenH264Ready: '已就绪 · 版本{version}',
-  settingsOpenH264Failed: '无法下载或加载：{reason}',
-  settingsOpenH264Retry: '重试',
-  settingsOpenH264ConfirmTitle: '要从Cisco下载OpenH264吗？',
-  settingsOpenH264ConfirmText:
-    'GladOffice将连接到ciscobinary.openh264.org，下载Cisco的H.264编码器（约0.6 MB）以导出MP4。除了应用名称和版本，不会发送其他信息。',
-  settingsOpenH264Download: '下载',
   settingsRegion: '地区',
   settingsDefaultPaper: '默认纸张大小（文档）',
   settingsDefaultPaperRegion: '使用地区默认值',

@@ -39,19 +39,6 @@ export default {
   settingsCategory_ai: 'AIアシスタントの設定',
   settingsCategory_offline: 'オフライン利用と形式ごとの既定のエディター',
   settingsCategory_updates: '更新',
-  // OpenH264 from Cisco (English until translated)
-  settingsVideoExport: '動画の書き出し',
-  settingsOpenH264Hint:
-    'システムにH.264エンコーダーがない場合でも、このコンピューターのGladOfficeでMP4（H.264）を書き出せます。有効にするとCiscoからコーデック（約0.6 MB）をダウンロードし、無効にすると削除します。Ciscoのライセンスは個人利用および収益を伴わない利用を対象とします。',
-  settingsOpenH264Licence: 'ライセンス',
-  settingsOpenH264Downloading: 'Ciscoからダウンロード中…',
-  settingsOpenH264Ready: '使用可能・バージョン{version}',
-  settingsOpenH264Failed: 'ダウンロードまたは読み込みに失敗しました：{reason}',
-  settingsOpenH264Retry: '再試行',
-  settingsOpenH264ConfirmTitle: 'CiscoからOpenH264をダウンロードしますか？',
-  settingsOpenH264ConfirmText:
-    'GladOfficeはMP4を書き出すために、ciscobinary.openh264.orgに接続してCiscoのH.264エンコーダー（約0.6 MB）をダウンロードします。送信するのはアプリ名とバージョンだけです。',
-  settingsOpenH264Download: 'ダウンロード',
   settingsRegion: '地域',
   settingsDefaultPaper: '既定の用紙サイズ（ドキュメント）',
   settingsDefaultPaperRegion: '地域の既定値',

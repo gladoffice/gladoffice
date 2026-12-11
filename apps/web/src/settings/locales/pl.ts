@@ -39,19 +39,6 @@ export default {
   settingsCategory_ai: 'Ustawienia asystenta AI',
   settingsCategory_offline: 'Praca offline i domyślny edytor dla każdego formatu',
   settingsCategory_updates: 'Aktualizacje',
-  // OpenH264 from Cisco (English until translated)
-  settingsVideoExport: 'Eksport wideo',
-  settingsOpenH264Hint:
-    'Pozwala eksportować MP4 (H.264) w GladOffice na tym komputerze, gdy w systemie nie ma kodera H.264. Włączenie pobiera kodek od Cisco (około 0.6 MB), a wyłączenie go usuwa. Licencja Cisco obejmuje użytek osobisty i zastosowania nieprzynoszące dochodu.',
-  settingsOpenH264Licence: 'Licencja',
-  settingsOpenH264Downloading: 'Pobieranie od Cisco…',
-  settingsOpenH264Ready: 'Gotowe · wersja {version}',
-  settingsOpenH264Failed: 'Nie udało się pobrać lub wczytać kodeka: {reason}',
-  settingsOpenH264Retry: 'Spróbuj ponownie',
-  settingsOpenH264ConfirmTitle: 'Pobrać OpenH264 od Cisco?',
-  settingsOpenH264ConfirmText:
-    'GladOffice połączy się z ciscobinary.openh264.org i pobierze koder H.264 od Cisco (około 0.6 MB), aby eksportować MP4. Przesłane zostaną tylko nazwa i wersja aplikacji.',
-  settingsOpenH264Download: 'Pobierz',
   settingsRegion: 'Region',
   settingsDefaultPaper: 'Domyślny format papieru (Dokument)',
   settingsDefaultPaperRegion: 'Domyślny dla regionu',

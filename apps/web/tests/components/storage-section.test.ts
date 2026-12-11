@@ -78,7 +78,7 @@ it('Clear all data says what it could not clear instead of failing silently', as
       store: {
         ...store({ used: 1 * MB, downloads: 0, parts: undefined }),
         clearAll: async () => {
-          throw 'libopenh264-2.7.0-linux64.8.so could not be deleted: Permission denied'
+          throw 'agent-work could not be deleted: Permission denied'
         },
       },
     },
@@ -91,7 +91,7 @@ it('Clear all data says what it could not clear instead of failing silently', as
   const error = document.getElementById('install-clear-all-error')
   expect(error?.getAttribute('role')).toBe('alert')
   expect(error?.textContent).toBe(
-    'Some data could not be cleared: libopenh264-2.7.0-linux64.8.so could not be deleted: Permission denied',
+    'Some data could not be cleared: agent-work could not be deleted: Permission denied',
   )
 })
 

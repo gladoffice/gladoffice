@@ -2166,14 +2166,6 @@ export default {
   'An animated {format} has no sound.': '{format} động không có âm thanh.',
   'An animated picture from another app is shown still in the video.':
     'Hình ảnh động từ ứng dụng khác được hiển thị dưới dạng hình tĩnh trong video.',
-  // OpenH264 from Cisco (English until translated; {credit} is never translated)
-  'Encoded with {credit}': 'Được mã hóa bằng {credit}',
-  'Turn on “{credit}” in Settings › Video export to write MP4.':
-    'Turn on “{credit}” in Settings › Video export to write MP4.',
-  'Or turn on “{credit}” in Settings › Video export to write MP4.':
-    'Hoặc bật “{credit}” trong Cài đặt › Xuất video để lưu dưới dạng MP4.',
-  'OpenH264 from Cisco could not be downloaded or loaded, so it was not used; see Settings › Video export.':
-    'Không tải xuống hoặc nạp được OpenH264 của Cisco nên bộ mã hóa này không được dùng. Xem Cài đặt › Xuất video.',
   'Some sounds could not be read and are left out: {names}':
     'Một số âm thanh không đọc được và đã bị bỏ qua: {names}',
   'Some motion is simplified in video: {effects}':
@@ -3350,26 +3342,11 @@ export default {
   'Cross-hatch': 'Gạch đan chéo',
   Roughness: 'Độ rung nét',
   'Hand-drawn, two passes': 'Vẽ tay, hai lượt',
-  // ── missing codecs (English until translated)
+  // ── missing codecs: the Opus notice and the size fallback
   'The sound is Opus because this browser cannot encode AAC; some players and apps may not play it.':
     'Âm thanh dùng Opus vì trình duyệt này không mã hóa được AAC. Một số trình phát và ứng dụng có thể không phát được âm thanh này.',
   'This browser cannot write {format} at this size and frame rate, so the video was saved as {other}; a lower resolution or frame rate may give {format}.':
     'Trình duyệt này không thể ghi video ở định dạng {format} với kích thước và tốc độ khung hình này nên video đã được lưu ở định dạng {other}. Hãy thử giảm độ phân giải hoặc tốc độ khung hình để lưu ở định dạng {format}.',
-  'GladOffice cannot write {format} on this computer yet, so the video was saved as {other}.':
-    'GladOffice chưa ghi được định dạng {format} trên máy tính này nên video đã được lưu ở định dạng {other}.',
-  'To add MP4 (H.264 and AAC), run {command} in a terminal, then restart GladOffice.':
-    'Để thêm hỗ trợ MP4 (H.264 và AAC), hãy chạy {command} trong cửa sổ dòng lệnh rồi khởi động lại GladOffice.',
-  'To add MP4 (H.264 and AAC), install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
-    'Để thêm hỗ trợ MP4 (H.264 và AAC), hãy cài nhóm phần bổ trợ “bad” của GStreamer từ bản phân phối Linux đang dùng rồi khởi động lại GladOffice.',
-  'To add H.264 video, run {command} in a terminal, then restart GladOffice.':
-    'Để thêm hỗ trợ video H.264, hãy chạy {command} trong cửa sổ dòng lệnh rồi khởi động lại GladOffice.',
-  'To add H.264 video, install your distribution’s GStreamer “bad” plugins, then restart GladOffice.':
-    'Để thêm hỗ trợ video H.264, hãy cài nhóm phần bổ trợ “bad” của GStreamer từ bản phân phối Linux đang dùng rồi khởi động lại GladOffice.',
-  'Copy command': 'Sao chép lệnh',
   'Could not add {name}: this browser cannot play its video.':
     'Không thêm được {name}: trình duyệt này không phát được video của tệp.',
-  'Could not add {name}: GladOffice cannot play its video on this computer yet.':
-    'Không thêm được {name}: GladOffice chưa phát được video của tệp trên máy tính này.',
-  'Could not add {name}: GladOffice cannot play its video on this computer.':
-    'Không thêm được {name}: GladOffice không phát được video của tệp trên máy tính này.',
 } satisfies Record<keyof typeof en, string>

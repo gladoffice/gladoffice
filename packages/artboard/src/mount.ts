@@ -898,11 +898,11 @@ export async function mountEditor(
           onProgress,
           pages,
         ))
-        // the dialog's notice (a fallback, Opus sound, sounds left out…), with the Linux
-        // desktop app's install advice where it helps (docs/spec/desktop.md, Linux media)
+        // the dialog's notice (a fallback, Opus sound, sounds left out…)
         if (told.notes.length) {
-          const { exportNotice } = await import('./components/dialogs/export-formats')
-          const { text } = await exportNotice(told, format === 'mp4' ? 'mp4' : 'webm')
+          const { videoNotice } = await import('./components/dialogs/export-formats')
+          const { notes, simplified, skipped, ext } = told
+          const text = videoNotice(notes, simplified, skipped, ext, format === 'mp4' ? 'mp4' : 'webm')
           if (text !== t('Exported')) motionNotice = text
         }
       } else if (format === 'hyperframes' && playsAsVideo(kind)) {

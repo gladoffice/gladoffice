@@ -191,11 +191,4 @@ export default {
   questionsText:
     'Cadangan dan soalan dialu-alukan sebagai isu dan perbincangan di GitHub ({github}) atau melalui e-mel kepada {email}.',
   updated: 'Kemas kini terakhir: {date}',
-  // OpenH264 from Cisco (English until translated; {credit} is never translated)
-  openH264Heading: 'OpenH264 (aplikasi desktop pada Linux)',
-  openH264Text:
-    'Pada Linux, aplikasi desktop boleh menggunakan “{credit}” untuk mengeksport MP4 jika sistem tiada pengekod H.264. Pengekod itu tidak disertakan dalam muat turun GladOffice. Aplikasi hanya memuat turunnya terus daripada Cisco selepas anda mengaktifkannya dalam Tetapan › Eksport video. Cisco membekalkannya di bawah lesen sendiri yang termasuk lesen paten AVC/H.264 untuk kegunaan peribadi dan kegunaan yang tidak menjana pendapatan: {license}.',
-  openH264LicenseLink: 'Lesen fail binari OpenH264',
-  desktopOpenH264:
-    'Pada Linux, jika OpenH264 diaktifkan dalam Tetapan › Eksport video, aplikasi desktop memuat turun codec video tersebut daripada Cisco (ciscobinary.openh264.org) dan hanya menghantar nombor versinya. Tiada apa-apa dimuat turun semasa pilihan ini tidak aktif. Menyahaktifkannya akan memadam codec itu.',
 } satisfies SiteStrings

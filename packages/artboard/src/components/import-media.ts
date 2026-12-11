@@ -1,22 +1,22 @@
 // SPDX-License-Identifier: Apache-2.0
 // A video or audio file added by the user (Uploads, Elements, a drop, a paste, an empty
-// frame), with its refusal told (docs/spec/video.md, 11, Clips from outside; desktop.md,
-// Linux media).
+// frame), with its refusal told (docs/spec/video.md, 11, Clips from outside).
 import { t } from '../i18n'
 import { mediaFromFile, mediaTypeOf } from '../media/import'
 import type { MediaElement } from '../types'
 import { errorToast, toast } from './overlays.svelte'
 
 /**
- * A media file the browser could not read: a video that cannot be played says so, in the
- * Linux desktop app with the install advice and Copy command where the advice helps. A
- * refusal, not an error: a plain toast. The advice and the codec probe load only here.
+ * A media file the browser could not read: a video says that it cannot be played here,
+ * anything else "Could not import". A refusal, not an error: a plain toast.
  */
-export async function refuseMedia(file: File, video: boolean): Promise<void> {
-  const { codecHelpAction, mediaRefusal } = await import('../media/codec-help')
-  const { text, help } = await mediaRefusal(file, video)
-  const action = codecHelpAction(help)
-  toast(text, { ...(help ? { duration: 15000 } : {}), ...(action ? { action } : {}) })
+export function refuseMedia(file: File, video: boolean): void {
+  const name = file.name
+  toast(
+    video
+      ? t('Could not add {name}: this browser cannot play its video.', { name })
+      : t('Could not import {name}', { name }),
+  )
 }
 
 /**
@@ -32,6 +32,6 @@ export async function importMedia(file: File, pageWidth: number): Promise<MediaE
     errorToast(t('Could not import {name}', { name: file.name }), error)
     return null
   }
-  if (!media) void refuseMedia(file, mediaTypeOf(file)?.kind === 'video')
+  if (!media) refuseMedia(file, mediaTypeOf(file)?.kind === 'video')
   return media
 }

@@ -3,23 +3,7 @@
 // told even when the recording ends with the video, when Chromium's `ended` has already
 // taken the captured tracks away (jsdom plays nothing: the video and recorder are stand-ins).
 import { afterEach, expect, test, vi } from 'vitest'
-import { advised, encodeRange } from '../src/encode'
-
-test('Save As MP4 with Opus sound names the install advice, and a failed lookup keeps the file', async () => {
-  const opus = [{ key: 'opusSound' as const, params: {} }]
-  const apt = { command: 'sudo apt install gstreamer1.0-plugins-bad', aac: true }
-  expect(await advised(opus, async () => apt)).toEqual([
-    ...opus,
-    { key: 'installAdvice', params: { command: apt.command } },
-  ])
-  // a chunk that cannot load (offline, a new deploy) leaves the notices as they were
-  expect(await advised(opus, () => Promise.reject(new Error('offline')))).toEqual(opus)
-  // a browser (jsdom here): no desktop app, no advice
-  expect(await advised(opus)).toEqual(opus)
-  const ask = vi.fn(async () => apt)
-  expect(await advised([], ask)).toEqual([])
-  expect(ask).not.toHaveBeenCalled()
-})
+import { encodeRange } from '../src/encode'
 
 afterEach(() => {
   vi.restoreAllMocks()

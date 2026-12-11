@@ -371,7 +371,6 @@ export default {
     'Dieser Browser kann kein MP4 schreiben, daher wurde das Video als WebM gespeichert.',
   'export.video.fallbackMp4':
     'Dieser Browser kann kein WebM schreiben, daher wurde das Video als MP4 gespeichert.',
-  'export.video.openh264': 'Kodiert mit {credit}',
   'export.text': 'Text',
   'export.text.embed': 'Schriften einbetten',
   'export.text.embedHint': 'Text bleibt Text und sieht überall richtig aus.',
