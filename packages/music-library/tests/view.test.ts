@@ -8,26 +8,26 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { composersText, freeLicenseOf, parseMusicFile } from '@gladoffice/music-core'
 import { modelOf } from '@gladoffice/platform/author-model'
 import MusicLibrary from '../src/MusicLibrary.svelte'
-import type { LibraryCatalog, LibrarySearchData } from '../src/catalog'
+import type { LibraryCatalog } from '../src/catalog'
 import { LibraryFiles } from '../src/files'
 import { lengthBand, tempoBand } from '../src/facets'
 import { sortPieces } from '../src/sort'
 import { FakePlayer } from './fake-player.svelte'
+import {
+  LIBRARY as root,
+  diskFiles as files,
+  servedCatalog,
+  servedNames,
+  servedSearch,
+} from './served'
 
-/** the package's own files, as the view would fetch them */
-const root = join(import.meta.dirname, '..', 'library')
-const files = () =>
-  new LibraryFiles(
-    async (url) =>
-      new Response(readFileSync(join(root, decodeURIComponent(url.split('/library/')[1]!)))),
-  )
-const catalog = JSON.parse(readFileSync(join(root, 'catalog.json'), 'utf8')) as LibraryCatalog
+const catalog = servedCatalog()
 /** the title's total counts the shards' pieces too (Collections, Video scores) */
 const total = (
   catalog.pieces.length + (catalog.shards ?? []).reduce((n, shard) => n + shard.pieces, 0)
 ).toLocaleString('en')
 /** the pieces' own tags, which search.json holds (Served files) */
-const { tags } = JSON.parse(readFileSync(join(root, 'search.json'), 'utf8')) as LibrarySearchData
+const { tags } = servedSearch()
 const tagged = (tag: string) => catalog.pieces.filter((p) => tags?.[p.id]?.includes(tag)).length
 const popular = sortPieces(catalog, catalog.pieces, 'popularity', 'en')
 
@@ -87,8 +87,10 @@ describe('library view', () => {
     await waitFor(() => expect(rows().length).toBe(60))
     expect(rows()[0]!.querySelector('.ml-name-text')!.textContent).toBe(catalog.pieces[0]!.name)
     const background = catalog.pieces.find((piece) => !piece.collection)!
-    for (let i = 0; i < 3; i++) await fireEvent.click(button('Show more'))
     const position = catalog.pieces.findIndex((piece) => piece.id === background.id)
+    // the classical pieces come first: show pages of 60 until the first original is in view
+    for (let i = 0; i < Math.ceil((position + 1) / 60) - 1; i++)
+      await fireEvent.click(button('Show more'))
     expect(rows()[position]!.querySelector('.ml-name-text')!.textContent).toBe(background.name)
     expect(rows()[position]!.querySelector('.ml-col-style')!.textContent).toBe('Ambient')
   })
@@ -99,7 +101,10 @@ describe('library view', () => {
       target: { value: 'Chopin' },
     })
     await fireEvent.click(button('Classical masterpieces'))
-    const pieces = catalog.pieces.filter((p) => catalog.authors[p.author] === 'Frédéric Chopin')
+    // Chopin's pieces and Schumann's "Chopin" from Carnaval
+    const pieces = catalog.pieces.filter(
+      (p) => catalog.authors[p.author] === 'Frédéric Chopin' || p.name.includes('Chopin'),
+    )
     for (const [name, sort] of [
       ['Length', 'length'],
       ['Tempo', 'tempo'],
@@ -140,7 +145,7 @@ describe('library view', () => {
     const pieces = catalog.pieces.filter((p) => p.style === 'lofi')
     const english = rows().map((r) => r.querySelector('.ml-name-text')!.textContent)
     await view.rerender({ lang: 'fr' })
-    const names = JSON.parse(readFileSync(join(root, 'i18n/fr.json'), 'utf8')).pieces
+    const names = servedNames('fr').pieces
     const expected = sortPieces(catalog, pieces, 'name', 'fr', names).map(
       (p) => names[p.id]?.[0] ?? p.name,
     )
@@ -414,7 +419,8 @@ describe('library view', () => {
     const search = document.querySelector<HTMLInputElement>('input[type="search"]')!
     await fireEvent.input(search, { target: { value: 'Pachelbel' } })
     await fireEvent.click(button('Medium'))
-    await waitFor(() => expect(rows()).toHaveLength(1))
+    // the Canon and a Magnificat fugue
+    await waitFor(() => expect(rows()).toHaveLength(2))
     await fireEvent.input(search, { target: { value: 'Irish' } })
     await waitFor(() => expect(rows()).toHaveLength(0))
     await fireEvent.click(document.querySelector('[aria-label="Remove filter: Not AI"]')!)
@@ -470,6 +476,102 @@ describe('library view', () => {
     expect(given.id).toBe(piece.id)
     expect(given.name).toBe(piece.name)
     expect(composersText(parseMusicFile(given.text).meta)).toBe(catalog.authors[piece.author])
+  })
+
+  /** the package's files with Für Elise's score in the MusicXML pack (MusicXML pack) */
+  function scored(withScore = true) {
+    const fetched: string[] = []
+    const served = new LibraryFiles(async (url) => {
+      const path = decodeURIComponent(url.split('/library/')[1]!)
+      fetched.push(path)
+      if (path === 'scores/classical-beethoven-fur-elise.mxl')
+        return new Response(new Uint8Array([80, 75, 3, 4]))
+      if (path !== 'classical/catalog.json') return new Response(readFileSync(join(root, path)))
+      // only Für Elise has a score (or none, before the pack is published)
+      const shard = JSON.parse(readFileSync(join(root, path), 'utf8')) as LibraryCatalog
+      for (const piece of shard.pieces) delete piece.score
+      for (const piece of shard.pieces)
+        if (withScore && piece.id === 'classical-beethoven-fur-elise') piece.score = 1
+      return new Response(JSON.stringify(shard))
+    })
+    return { served, fetched }
+  }
+  async function mountScored(withScore = true) {
+    const { served, fetched } = scored(withScore)
+    const onDownload = vi.fn()
+    render(MusicLibrary, {
+      props: {
+        lang: 'en',
+        files: served,
+        player: new FakePlayer(),
+        onOpen: vi.fn(),
+        onDownload,
+        onClose: vi.fn(),
+      },
+    })
+    await waitFor(() => expect(rows().length).toBeGreaterThan(0))
+    return { onDownload, fetched }
+  }
+  const menuRows = () =>
+    [...document.querySelectorAll<HTMLButtonElement>('.gladoffice-menu [role="menuitem"]')].map(
+      (row) => row.textContent?.trim(),
+    )
+
+  it("a piece downloads as .gladmusic or as its MusicXML score from the row's menu", async () => {
+    const { onDownload, fetched } = await mountScored()
+    const elise = rows()[0]!
+    expect(elise.querySelector('.ml-name-text')!.textContent).toBe('Für Elise, WoO 59')
+    const menu = elise.querySelector<HTMLButtonElement>('.ml-download')!
+    expect(menu.textContent).toContain('Download')
+    expect(menu.title).toBe('Download Für Elise, WoO 59')
+    await fireEvent.click(menu)
+    expect(menuRows()).toEqual(['GladOffice music (.gladmusic)', 'MusicXML (.mxl)'])
+    await fireEvent.click(document.querySelectorAll<HTMLElement>('[role="menuitem"]')[1]!)
+    await waitFor(() => expect(onDownload).toHaveBeenCalledOnce())
+    expect(fetched).toContain('scores/classical-beethoven-fur-elise.mxl')
+    const score = onDownload.mock.calls[0]![0] as { name: string; bytes: Uint8Array }
+    expect(score.name).toBe('Für Elise, WoO 59.mxl')
+    expect([...score.bytes]).toEqual([80, 75, 3, 4])
+    // the library file, as Open gives it
+    await fireEvent.click(menu)
+    await fireEvent.click(document.querySelectorAll<HTMLElement>('[role="menuitem"]')[0]!)
+    await waitFor(() => expect(onDownload).toHaveBeenCalledTimes(2))
+    const own = onDownload.mock.calls[1]![0] as { name: string; bytes: Uint8Array }
+    expect(own.name).toBe('Für Elise, WoO 59.gladmusic')
+    expect(parseMusicFile(new TextDecoder().decode(own.bytes)).meta.title).toBe('Für Elise, WoO 59')
+    // a piece without a score in the pack offers its library file only
+    await fireEvent.click(rows()[1]!.querySelector<HTMLButtonElement>('.ml-download')!)
+    expect(menuRows()).toEqual(['GladOffice music (.gladmusic)'])
+    // a failed download says so in the library
+    onDownload.mockRejectedValueOnce(new Error('disk full'))
+    await fireEvent.click(document.querySelectorAll<HTMLElement>('[role="menuitem"]')[0]!)
+    await waitFor(() =>
+      expect(document.querySelector('.ml-message')!.textContent).toMatch(
+        /could not download: disk full$/,
+      ),
+    )
+  })
+
+  it('Classical masterpieces links the whole MusicXML pack', async () => {
+    await mountScored()
+    const pack = () => document.querySelector<HTMLAnchorElement>('.ml-pack a')
+    expect(pack()).toBeNull()
+    await fireEvent.click(button('Classical masterpieces'))
+    await waitFor(() => expect(pack()).not.toBeNull())
+    expect(pack()!.textContent).toBe('All classical scores (MusicXML, .zip)')
+    expect(pack()!.href).toMatch(/\/library\/scores\/gladoffice-classical-musicxml\.zip$/)
+    expect(pack()!.hasAttribute('download')).toBe(true)
+    // and each of its periods
+    await fireEvent.click(button(/^Classical era/))
+    expect(pack()).not.toBeNull()
+    await fireEvent.click(button('All music'))
+    await waitFor(() => expect(pack()).toBeNull())
+    cleanup()
+    // before the pack is published no piece has a score, and there is no link
+    await mountScored(false)
+    await fireEvent.click(button('Classical masterpieces'))
+    await waitFor(() => expect(rows()[0]!.querySelector('.ml-name-text')!.textContent).toMatch(/./))
+    expect(pack()).toBeNull()
   })
 
   it('a library that could not load says so, and Try again loads it', async () => {

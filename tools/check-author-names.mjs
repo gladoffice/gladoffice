@@ -48,6 +48,7 @@ export function readAuthors(root = repoRoot) {
   // a catalogue's authors list holds names, not pieces: each piece is checked by its id
   for (const rel of [
     'packages/music-library/library/catalog.json',
+    'packages/music-library/library/classical/catalog.json',
     'packages/music-library/library/video/catalog.json',
   ]) {
     if (!existsSync(join(root, rel))) continue

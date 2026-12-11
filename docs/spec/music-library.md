@@ -641,16 +641,20 @@ export of the `.gladmusic`:
   naming the source (archive path or file) and what changed. Nothing else in the file
   changes. `scripts/classical-scores.ts` writes `scores/<id>.mxl` and the whole pack
   `scores/gladoffice-classical-musicxml.zip` (the `.mxl` files and a `README.txt` with the
-  licence and the list of pieces and sources) under `packages/music-library/`.
+  licence and the list of pieces and sources) under `packages/music-library/library/`, and
+  their list, `classical/scores.json` (per piece id its bytes, SHA-256 and route), in git.
 - **Same notes.** Importing a piece's `.mxl` gives exactly the notes of its library piece:
   every bar of every track, note for note (`every classical score file imports to the notes of
 its library piece`, `tests/classical-scores.test.ts`).
 - **Outside git.** The `.mxl` files and the zip are a packed group, `music-scores`
-  (architecture.md, Large files outside git), optional until its pack is published: fetched by
-  `bun run assets:fetch`, copied by the build into the library's `scores/` folder (beside
-  `pieces/`, so on the template site or the library's own origin; never a third-party URL) and
-  checked there by `check-web-build`. The catalogue marks a piece that has one with
-  `score: 1`.
+  (`packages/music-library/library/scores/`; architecture.md, Large files outside git),
+  optional until its pack is published: fetched by `bun run assets:fetch` and copied by the
+  build with the rest of the library, so they are served from the library's `scores/` folder
+  (beside `pieces/`, on the template site or the library's own origin, an R2 bucket; never a
+  third-party URL), and `check-web-build` checks the copies against their pins. The catalogue
+  marks a piece that has one with `score: 1` (`writeIndex` reads `classical/scores.json`), so
+  nothing asks for a file the pack does not have. Unit tests and the CLI read the package's
+  own `library/scores/`.
 - **Existing pieces** (after the re-import comparison of 2026-12-11): a piece imported from
   MusicXML (PDMX or OpenScore) uses that source, cut to its recorded measures, with its
   repair record's corrections applied. A piece converted from LilyPond or MIDI (Mutopia,
@@ -661,18 +665,26 @@ its library piece`, `tests/classical-scores.test.ts`).
   MusicXML of its OMR or transcription stage with its corrections applied, else the same
   export. `reports/classical-scores.md` counts each route and lists the exported ones.
 
-**Download** (owner decision, 2026-12-11). Every piece's row has a **Download** button
-(`ml-download`) that opens a menu of exactly two formats: **GladOffice music (.gladmusic)**, the
-library file, and **MusicXML (.mxl)**: the pack's file where the catalogue marks one, else the
-music editor's MusicXML export of the piece. The menu is the shared dropdown menu of
-`@gladoffice/ui`, works with the keyboard (Enter, Space and the arrow keys; Escape closes it and
-returns focus) and its items show the pointer cursor. The downloaded file is named after the
-piece's name. The Classical masterpieces category shows one more link, **All classical scores
-(MusicXML, .zip)**, to the whole pack. The CLI writes either format: `music open <id> --out
-<file>` writes `.gladmusic`, or with an `.mxl` or `.musicxml` path the MusicXML as the menu
-does; MCP `music_library_open` the same. Acceptance (`tests/view.test.ts`): `a piece downloads
+**Download** (owner decision, 2026-12-11; the MusicXML row only for a piece with a pack file,
+coordinator, 2026-12-11). Every piece's row has a **Download** button (`ml-download`) that
+opens a menu of at most two formats: **GladOffice music (.gladmusic)**, the library file (with
+the interface language's words, as Open), and **MusicXML (.mxl)**, the pack's file, only where
+the catalogue marks one (`score: 1`); no MusicXML is generated in the browser. The menu is the
+shared menu button of `@gladoffice/ui` (`svelte/MenuButton.svelte`, the `.gladoffice-menu`
+rows): Enter, Space or ↓ opens it with its first row focused, ↑ and ↓ (Home, End) move, Escape
+closes it and returns the focus to the button without closing the library, a press outside
+or Tab closes it; its rows show the pointer cursor. The file is handed to the host
+(`onDownload`), which saves it as every export (a save picker where the browser has one, else
+a download); its name is the piece's shown name. The Classical masterpieces category (and each
+of its periods) shows one more link, **All classical scores (MusicXML, .zip)**, to the whole
+pack, `scores/gladoffice-classical-musicxml.zip`, once a piece has a score. The CLI writes
+either format: `music open <id> --out <file>` writes `.gladmusic`, or with an `.mxl` path the
+pack's file (a piece without one is a usage error, `no_score`, that suggests `.gladmusic`);
+MCP `music_library_open` the same. Acceptance (`tests/view.test.ts`): `a piece downloads
 as .gladmusic or as its MusicXML score from the row's menu`, `Classical masterpieces links the
-whole MusicXML pack`; (`packages/cli/tests/music-library.test.ts`) `music open writes the
+whole MusicXML pack`; (`tests/catalog.test.ts`) `a piece's MusicXML score is read from the
+library's scores folder`; (`packages/ui/tests/menu-button.test.ts`) `the menu button opens
+with the keyboard, moves through its rows and gives the focus back on Escape`; (`packages/cli/tests/music-library.test.ts`) `music open writes the
 library piece as .gladmusic or MusicXML`.
 
 ### Composer names

@@ -29,6 +29,7 @@
     "@gladoffice/i18n": "*",
     "@gladoffice/music-core": "*",
     "@gladoffice/platform": "*",
+    "@gladoffice/ui": "*",
     "svelte": "^5.57.2"
   },
   "devDependencies": {

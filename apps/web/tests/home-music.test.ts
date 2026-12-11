@@ -3,14 +3,21 @@
 import { readFile } from 'node:fs/promises'
 import { expect, it } from 'vitest'
 import type { LibraryCatalog } from '@gladoffice/music-library'
+import { LibraryFiles } from '@gladoffice/music-library/files'
 import { HOME_MUSIC_COUNT, homeMusicItems, pickHomeMusic, seededRandom } from '../src/home-music'
 
-const catalog = JSON.parse(
-  await readFile(
-    new URL('../../../packages/music-library/library/catalog.json', import.meta.url),
-    'utf8',
-  ),
-) as LibraryCatalog
+/** the package's files as Home reads them, the classical shard joined in */
+const catalog: LibraryCatalog = await new LibraryFiles(
+  async (url) =>
+    new Response(
+      await readFile(
+        new URL(
+          `../../../packages/music-library/library/${url.split('/library/')[1]}`,
+          import.meta.url,
+        ),
+      ),
+    ),
+).catalog()
 const classical = catalog.pieces.filter((piece) => piece.collection === 'classical')
 
 it('the Home music draw is weighted by popularity with Für Elise the likeliest first pick', () => {

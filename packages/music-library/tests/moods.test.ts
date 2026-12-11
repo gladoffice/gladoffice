@@ -40,7 +40,8 @@ describe('moods', () => {
     for (const piece of library.pieces) expect(piece.moods.length).toBeGreaterThan(0)
     const classical = new URL('../classical/', import.meta.url)
     for (const name of readdirSync(classical)) {
-      if (!name.endsWith('.json') || name.endsWith('.repairs.json')) continue
+      if (!name.endsWith('.json') || name.endsWith('.repairs.json') || name === 'scores.json')
+        continue
       const meta = JSON.parse(readFileSync(new URL(name, classical), 'utf8')) as {
         moods: string[]
       }

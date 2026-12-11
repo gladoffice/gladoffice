@@ -5,7 +5,7 @@
  *   bun scripts/classical-scores.ts
  *
  * A piece's score file is its source MusicXML with the identification rewritten (the
- * piece's name, composer, rights and what changed); `scores/` holds one `.mxl` per piece and
+ * piece's name, composer, rights and what changed); `library/scores/` holds one `.mxl` per piece and
  * the whole pack as a zip, and `classical/scores.json` lists them for the catalogue.
  */
 import { createHash } from 'node:crypto'
@@ -80,12 +80,13 @@ export interface ScoreIndex {
   scores: Record<string, { bytes: number; sha256: string; route: 'source' | 'cluster' | 'export' }>
 }
 
-/** Writes the whole pack and `classical/scores.json` from the `.mxl` files in `scores/`. */
+/** Writes the whole pack and `classical/scores.json` from the `.mxl` files in `library/scores/`. */
 export function writePack(
   root = PACKAGE,
   routes: Record<string, ScoreIndex['scores'][string]['route']> = {},
 ): ScoreIndex {
-  const folder = join(root, 'scores')
+  // served with the library, a packed group outside git (MusicXML pack, Outside git)
+  const folder = join(root, 'library', 'scores')
   const ids = existsSync(folder)
     ? readdirSync(folder)
         .filter((f) => f.endsWith('.mxl'))

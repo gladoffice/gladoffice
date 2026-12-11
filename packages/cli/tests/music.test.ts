@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The music domain of the CLI (docs/spec/music.md, Command line and MCP).
-import { existsSync, linkSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, linkSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { ALL_FORMATS, BufferSource, Input } from 'mediabunny'
 import { describe, expect, it } from 'vitest'
@@ -789,6 +789,50 @@ describe('music command', () => {
     expect(again.json().code).toBe('output_exists')
     const unknown = await cli(['music', 'open', 'no-such-piece', '--out', 'n.gladmusic'], dir)
     expect(unknown.json().code).toBe('target_not_found')
+  })
+
+  it('music open writes the library piece as .gladmusic or MusicXML', async () => {
+    // a library of two pieces, one with its score in the MusicXML pack (music-library.md)
+    const library = tempDir()
+    const real = join(import.meta.dirname, '..', '..', 'music-library', 'library')
+    const main = JSON.parse(readFileSync(join(real, 'catalog.json'), 'utf8'))
+    const source = JSON.parse(readFileSync(join(real, 'classical', 'catalog.json'), 'utf8'))
+    const [scored, plain] = source.pieces.slice(0, 2)
+    const { shards: _, ...rest } = main
+    writeFileSync(
+      join(library, 'catalog.json'),
+      JSON.stringify({
+        ...rest,
+        authors: source.authors,
+        pieces: [{ ...scored, score: 1 }, plain],
+      }),
+    )
+    writeFileSync(join(library, 'search.json'), JSON.stringify({ license: '', descriptions: {} }))
+    mkdirSync(join(library, 'pieces'))
+    mkdirSync(join(library, 'scores'))
+    for (const { id } of [scored, plain])
+      writeFileSync(
+        join(library, 'pieces', `${id}.gladmusic`),
+        readFileSync(join(real, 'pieces', `${id}.gladmusic`)),
+      )
+    const mxl = new Uint8Array([80, 75, 3, 4, 1, 2])
+    writeFileSync(join(library, 'scores', `${scored.id}.mxl`), mxl)
+    const withLibrary = { ...env, GLADOFFICE_MUSIC_LIBRARY: library }
+    const open = (argv: string[], dir: string) =>
+      run(['music', 'open', ...argv, '--json'], { cwd: dir, env: withLibrary })
+    const dir = tempDir()
+    const r = await open([scored.id, '--out', 'score.mxl'], dir)
+    expect(r.code, r.stdout).toBe(0)
+    expect(new Uint8Array(readFileSync(join(dir, 'score.mxl')))).toEqual(mxl)
+    expect(r.json().summary).toContain('MusicXML')
+    const own = await open([scored.id, '--out', 'piece.gladmusic'], dir)
+    expect(own.code, own.stdout).toBe(0)
+    expect(parseMusicFile(readFileSync(join(dir, 'piece.gladmusic'))).meta.title).toBe(scored.name)
+    // a piece the pack has no score of
+    const none = await open([plain.id, '--out', 'none.mxl'], dir)
+    expect(none.json().code).toBe('no_score')
+    expect(none.json().suggestion).toContain('.gladmusic')
+    expect(existsSync(join(dir, 'none.mxl'))).toBe(false)
   })
 
   it('guide music says how to bring in a song from a local music model', async () => {

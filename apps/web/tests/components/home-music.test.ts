@@ -8,6 +8,7 @@ import type { LibraryCatalog, LibraryPiece } from '@gladoffice/music-library'
 import { workspace } from './fake-shell.svelte'
 import { FakePlayer } from './fake-player.svelte'
 import { composerName, loadComposerNames } from '@gladoffice/music-library/composers'
+import { LibraryFiles } from '@gladoffice/music-library/files'
 
 vi.mock('../../src/lib/workspace.svelte', async () => {
   const { workspace } = await import('./fake-shell.svelte')
@@ -30,12 +31,15 @@ import HomeMusic from '../../src/components/HomeMusic.svelte'
 import { seededRandom } from '../../src/home-music'
 import { setLanguage } from '../../src/i18n/runtime.svelte'
 
-const catalog = JSON.parse(
-  await readFile('../../packages/music-library/library/catalog.json', 'utf8'),
-) as LibraryCatalog
-const zhNames = JSON.parse(
-  await readFile('../../packages/music-library/library/i18n/zh.json', 'utf8'),
-) as { pieces: Record<string, [string, string]> }
+/** the package's files as Home reads them, the classical shard joined in */
+const disk = new LibraryFiles(
+  async (url) =>
+    new Response(
+      await readFile(`../../packages/music-library/library/${url.split('/library/')[1]}`),
+    ),
+)
+const catalog: LibraryCatalog = await disk.catalog()
+const zhNames = (await disk.names('zh', catalog.nameLangs))!
 let component: ReturnType<typeof mount> | undefined
 
 beforeEach(() => {

@@ -6,20 +6,27 @@ import { join } from 'node:path'
 import { brotliCompressSync, constants } from 'node:zlib'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { composersText, parseMusicFile } from '@gladoffice/music-core'
-import type { LibraryCatalog, LibrarySearchData } from '../src/catalog'
+import { SCORES_ZIP, type LibraryCatalog, type LibrarySearchData } from '../src/catalog'
+import { scoreIds } from '../scripts/library-files'
 import { LIBRARY_BUDGETS, libraryBudget } from '../scripts/budgets.mjs'
 import { LibraryFiles, musicLibraryUrl } from '../src/files'
 import { filterPieces } from '../src/facets'
 import { queryLibrary } from '../src/query'
+import { servedCatalog } from './served'
 
 const root = join(import.meta.dirname, '..', 'library')
 const at = (path: string) => join(root, path)
-const catalog = JSON.parse(readFileSync(at('catalog.json'), 'utf8')) as LibraryCatalog
-/** the shards' catalogues (Served files, `video/`), each with its folder */
-const shards = (catalog.shards ?? []).map((shard) => ({
+/** `catalog.json` as served, naming every shard */
+const served = JSON.parse(readFileSync(at('catalog.json'), 'utf8')) as LibraryCatalog
+/** the main catalogue as the view takes it, the listed shard joined in (Classical shard) */
+const catalog = servedCatalog()
+/** every shard's catalogue, each with its folder (Served files) */
+const folders = (served.shards ?? []).map((shard) => ({
   path: shard.path,
   catalog: JSON.parse(readFileSync(at(`${shard.path}catalog.json`), 'utf8')) as LibraryCatalog,
 }))
+/** the shards listed under their own entry (`video/`) */
+const shards = folders.filter(({ path }) => catalog.shards?.some((shard) => shard.path === path))
 
 afterEach(() => vi.unstubAllEnvs())
 
@@ -179,6 +186,63 @@ describe('library files', () => {
     expect(catalog.pieces.some((piece) => piece.collection === 'video-score')).toBe(false)
   })
 
+  it('the classical pieces are served from their own shard and listed first as before', async () => {
+    const own = folders.find(({ path }) => path === 'classical/')!.catalog
+    expect(served.shards![0]).toEqual({
+      collection: 'classical',
+      path: 'classical/',
+      pieces: own.pieces.length,
+    })
+    expect(own.pieces.length).toBeGreaterThan(200)
+    expect(own.pieces.every((piece) => piece.collection === 'classical')).toBe(true)
+    expect(own.styles).toEqual([])
+    expect(served.pieces.some((piece) => piece.collection === 'classical')).toBe(false)
+    expect(served.styles.some((style) => style.id === 'classical:baroque')).toBe(true)
+    for (const lang of own.nameLangs)
+      expect(existsSync(at(`classical/i18n/${lang}.json`)), lang).toBe(true)
+    // the view's main catalogue: the shard loads with it, its pieces first, and names no
+    // shard but the one under its own entry
+    const fetched: string[] = []
+    const files = new LibraryFiles(async (url) => {
+      const path = url.split('/library/')[1]!
+      fetched.push(path)
+      return new Response(readFileSync(at(path)))
+    })
+    const main = await files.catalog()
+    expect(fetched.sort()).toEqual(['catalog.json', 'classical/catalog.json'])
+    expect(main.pieces.slice(0, own.pieces.length).map((piece) => piece.id)).toEqual(
+      own.pieces.map((piece) => piece.id),
+    )
+    expect(main.pieces).toHaveLength(served.pieces.length + own.pieces.length)
+    expect(main.shards?.map((shard) => shard.collection)).toEqual(['video-score'])
+    const name = (id: string) => main.authors[main.pieces.find((p) => p.id === id)!.author]
+    expect(name('classical-pachelbel-canon')).toBe('Johann Pachelbel')
+    expect((await files.find('classical-pachelbel-canon'))?.piece.id).toBe(
+      'classical-pachelbel-canon',
+    )
+    expect(fetched.some((path) => path.startsWith('video/'))).toBe(false)
+    const names = await files.names('fr', main.nameLangs)
+    expect(names?.pieces['classical-pachelbel-canon']?.[0]).toBeTruthy()
+  })
+
+  it("a piece's MusicXML score is read from the library's scores folder", async () => {
+    const asked: string[] = []
+    const files = new LibraryFiles(async (url) => {
+      asked.push(url)
+      return url.endsWith('/scores/classical-bach-air.mxl')
+        ? new Response(new Uint8Array([80, 75]))
+        : new Response('', { status: 404 })
+    })
+    expect([...(await files.score('classical-bach-air'))]).toEqual([80, 75])
+    expect(asked).toEqual([musicLibraryUrl('scores/classical-bach-air.mxl')])
+    await expect(files.score('classical-none')).rejects.toThrow('classical-none: HTTP 404')
+    expect(musicLibraryUrl(SCORES_ZIP)).toMatch(/\/scores\/gladoffice-classical-musicxml\.zip$/)
+    // the catalogue marks exactly the pieces classical/scores.json lists
+    const listed = scoreIds()
+    const marked = catalog.pieces.filter((piece) => piece.score === 1).map((piece) => piece.id)
+    expect(marked.sort()).toEqual([...listed].sort())
+  })
+
   it('library files stay within their Brotli budgets', () => {
     const files = [
       'catalog.json',
@@ -186,7 +250,7 @@ describe('library files', () => {
       ...catalog.nameLangs.map((l) => `i18n/${l}.json`),
       'terms/en.json',
       'terms/zh.json',
-      ...shards.flatMap(({ path, catalog: shard }) => [
+      ...folders.flatMap(({ path, catalog: shard }) => [
         `${path}catalog.json`,
         `${path}search.json`,
         ...shard.nameLangs.map((l) => `${path}i18n/${l}.json`),
@@ -212,7 +276,7 @@ describe('library files', () => {
     for (const piece of pieces) expect(piece.tags, piece.id).toBeUndefined()
     const ids = new Set(pieces.map((piece) => piece.id))
     // the main search data and the shards': the agent search reads both
-    const tagged = ['', ...shards.map((shard) => shard.path)].flatMap((path) =>
+    const tagged = ['', ...folders.map((shard) => shard.path)].flatMap((path) =>
       Object.entries(read(`${path}search.json`).tags ?? {}),
     )
     expect(tagged.length).toBeGreaterThan(pieces.length / 2)

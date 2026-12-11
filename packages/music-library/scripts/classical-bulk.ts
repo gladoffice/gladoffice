@@ -9,7 +9,7 @@
  * adds the pieces to the library: one command after an importer change.
  *
  * Each job names a decided piece: its meta, its primary encoding and the encodings that
- * verify it. A piece that passes is written as its MusicXML pack file (`scores/<id>.mxl`),
+ * verify it. A piece that passes is written as its MusicXML pack file (`library/scores/<id>.mxl`),
  * the `.gladmusic` made from that file (`<source>/<batch>/`), and `classical/<id>.json` and
  * `.repairs.json`; one that does not is listed as held with the reason. Then
  * `classical.ts --only <ids>` adds the taken pieces to the library.
@@ -184,7 +184,7 @@ export async function importBulk(
       mkdirSync(dirname(path), { recursive: true })
       writeFileSync(path, bytes)
     }
-    write(join(root, 'scores', `${job.id}.mxl`), pack)
+    write(join(root, 'library', 'scores', `${job.id}.mxl`), pack)
     write(join(source, from), serialize(doc))
     const { primary, checks, composerDied, published, publication, restore, ...meta } = job
     const classical: ClassicalMeta & { license: string } = {

@@ -167,7 +167,7 @@ describe('cross-checked bulk import', () => {
   })
 
   it('every bulk piece holds the notes of its MusicXML pack file', async () => {
-    const scores = join(PACKAGE, 'scores')
+    const scores = join(PACKAGE, 'library', 'scores')
     const records = readdirSync(join(PACKAGE, 'classical')).filter((f) =>
       f.endsWith('.repairs.json'),
     )

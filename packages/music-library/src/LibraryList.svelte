@@ -3,6 +3,7 @@
   // The music library's list of pieces: a row per piece with ▶, its facts and Open
   // (MusicLibrary.svelte).
   import type { Params } from '@gladoffice/i18n'
+  import MenuButton from '@gladoffice/ui/svelte/MenuButton.svelte'
   import { modelOf } from '@gladoffice/platform/author-model'
   import type { LibraryCatalog, LibraryPiece, LibraryStyle } from './catalog'
   import { formatLength, type Facet } from './facets'
@@ -34,6 +35,7 @@
     prepare,
     preview,
     open,
+    download,
   }: {
     t: (key: LibraryKey, params?: Params) => string
     number: Intl.NumberFormat
@@ -57,6 +59,8 @@
     prepare: (piece: LibraryPiece) => void
     preview: (piece: LibraryPiece) => void
     open: (piece: LibraryPiece) => Promise<void>
+    /** the Download menu's formats (Download); absent, no menu */
+    download?: (piece: LibraryPiece, format: 'gladmusic' | 'mxl') => Promise<void>
   } = $props()
 </script>
 
@@ -83,7 +87,7 @@
       >{t('columnLength')}</span
     ><span class="ml-col-num">{t('columnTempo')}</span><span class="ml-col-author"
       >{t('columnAuthor')}</span
-    ><span></span>
+    ><span></span><span></span>
   </div>
   {#if !shown.length}
     <p class="ml-state">{t('noResults')}</p>
@@ -173,6 +177,29 @@
             disabled={opening === piece.id}
             onclick={() => void open(piece)}>{t('open')}</button
           >
+          {#if download}
+            <MenuButton
+              label={t('download')}
+              title={t('downloadTitle', { name })}
+              className="ml-download"
+              items={[
+                {
+                  label: t('downloadGladmusic'),
+                  command: 'music-library.download.gladmusic',
+                  run: () => void download(piece, 'gladmusic'),
+                },
+                ...(piece.score
+                  ? [
+                      {
+                        label: t('downloadMusicXml'),
+                        command: 'music-library.download.mxl',
+                        run: () => void download(piece, 'mxl'),
+                      },
+                    ]
+                  : []),
+              ]}
+            />
+          {/if}
         </li>
       {/each}
     </ul>
@@ -219,7 +246,7 @@
   }
   .ml-list {
     --ml-columns: 36px minmax(130px, 2fr) minmax(100px, 1.3fr) minmax(60px, 1.6fr) 52px 48px 130px
-      64px;
+      64px 120px;
     flex: 1;
     min-width: 0;
     overflow-y: auto;
@@ -372,6 +399,20 @@
     border-color: var(--kind-music-accent);
     background: var(--hover);
   }
+  /* the button is the shared menu button's (Download) */
+  .ml-row :global(.ml-download) {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+  }
+  .ml-row :global(.ml-download:hover) {
+    border-color: var(--kind-music-accent);
+    background: var(--hover);
+  }
   .ml-phone-meta {
     display: none;
   }
@@ -383,7 +424,7 @@
 
   @media (max-width: 1040px) {
     .ml-list {
-      --ml-columns: 36px minmax(140px, 2fr) minmax(110px, 1.3fr) 52px 48px 64px;
+      --ml-columns: 36px minmax(140px, 2fr) minmax(110px, 1.3fr) 52px 48px 64px 120px;
     }
     .ml-col-moods,
     .ml-col-author {
@@ -395,10 +436,10 @@
       display: none;
     }
     .ml-row {
-      grid-template-columns: 36px minmax(0, 1fr) auto;
+      grid-template-columns: 36px minmax(0, 1fr) auto auto;
       grid-template-areas:
-        'play name open'
-        'play meta open';
+        'play name open download'
+        'play meta open download';
       row-gap: 2px;
       padding: 8px 16px;
     }
@@ -410,6 +451,9 @@
     }
     .ml-open {
       grid-area: open;
+    }
+    .ml-row > :global(.gladoffice-menu-button) {
+      grid-area: download;
     }
     .ml-phone-meta {
       grid-area: meta;

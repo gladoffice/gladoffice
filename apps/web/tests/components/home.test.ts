@@ -67,7 +67,13 @@ import { ui } from '../../src/lib/ui.svelte'
 import { libraries } from '../../src/lib/libraries.svelte'
 
 const catalogue = await readFile('../../packages/music-library/library/catalog.json', 'utf8')
-const pieceCount = JSON.parse(catalogue).pieces.length as number
+// the classical pieces' shard loads with the main catalogue (music-library.md, Classical shard)
+const classicalCatalogue = await readFile(
+  '../../packages/music-library/library/classical/catalog.json',
+  'utf8',
+)
+const pieceCount = (JSON.parse(catalogue).pieces.length +
+  JSON.parse(classicalCatalogue).pieces.length) as number
 const pictureCount = Object.keys(
   JSON.parse(await readFile('../../packages/templates/assets/library.json', 'utf8')).pictures,
 ).length
@@ -209,6 +215,9 @@ it('Home lazily shows the catalogue piece count, switches its language and opens
   expect(badge()?.textContent).toBe('Music library')
 
   respond(new Response(catalogue))
+  await vi.waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2))
+  expect(fetcher.mock.calls[1]?.[0]).toMatch(/\/library\/classical\/catalog\.json$/)
+  respond(new Response(classicalCatalogue))
   await vi.waitFor(() =>
     expect(badge()?.textContent).toBe(
       `${new Intl.NumberFormat('en-US').format(pieceCount)} pieces`,
@@ -220,7 +229,7 @@ it('Home lazily shows the catalogue piece count, switches its language and opens
   await setLanguage('zh-TW')
   flushSync()
   expect(badge()?.textContent).toBe(`${new Intl.NumberFormat('zh-TW').format(pieceCount)}首樂曲`)
-  expect(fetcher).toHaveBeenCalledTimes(1)
+  expect(fetcher).toHaveBeenCalledTimes(2)
 
   const button = within(target).getByRole('link', { name: badge()!.textContent! })
   expect(button.getAttribute('href')).toBe('#/music-lib')
