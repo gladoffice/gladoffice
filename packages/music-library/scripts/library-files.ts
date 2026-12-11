@@ -166,7 +166,9 @@ export function writeIndex(
     piece.collection ? COLLECTIONS.indexOf(piece.collection) : COLLECTIONS.length
   const pieces = catalog.pieces
     .map(withTags)
-    .map(({ score: _, ...piece }): LibraryPiece => (scores.has(piece.id) ? { ...piece, score: 1 } : piece))
+    .map(({ score: _, ...piece }): LibraryPiece =>
+      scores.has(piece.id) ? { ...piece, score: 1 } : piece,
+    )
     .sort(
       (a, b) =>
         category(a) - category(b) ||
