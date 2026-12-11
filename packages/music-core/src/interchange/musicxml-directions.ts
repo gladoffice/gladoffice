@@ -198,13 +198,22 @@ export function mergeMark<T>(key: string, before: T | undefined, next: T): T | u
   return undefined
 }
 
+/** The words one event can hold (the file's limit, eight), the rest reported dropped. */
+export function keptWords(words: string[], report: Report): string[] {
+  if (words.length <= MAX_WORDS) return words
+  report('dropped', `expression words beyond ${MAX_WORDS} at one note`)
+  return words.slice(0, MAX_WORDS)
+}
+const MAX_WORDS = 8
+
 export function readDirection(node: Xml, at: number, report: Report): DirectionResult {
   const result: DirectionResult = { marks: [], fields: {}, staff: value(node, 'staff') || '1' }
   const marks: DirectionMark['marks'] = {}
   const set = <K extends keyof typeof marks>(key: K, v: NonNullable<(typeof marks)[K]>) => {
     const merged = mergeMark(key, marks[key], v)
     if (merged === undefined) report('approximated', `simultaneous ${key} marks; last used`)
-    marks[key] = merged ?? v
+    marks[key] =
+      key === 'words' ? (keptWords((merged ?? v) as string[], report) as typeof v) : (merged ?? v)
   }
   const types = children(node, 'direction-type').flatMap((t) => t.children)
   const dashesStart = types.some((m) => m.name === 'dashes' && m.attrs.type === 'start')

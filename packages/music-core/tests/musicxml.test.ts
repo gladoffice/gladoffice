@@ -97,6 +97,29 @@ describe('MusicXML', () => {
     expect((await importMusicXml(two(0))).report.map((n) => n.what)).toContain(conflict)
   })
 
+  it('music MusicXML drops what the file cannot hold instead of failing its own schema', async () => {
+    const half = (step: string, extra = '') =>
+      `<note><pitch><step>${step}</step><octave>4</octave></pitch><duration>24</duration><type>half</type>${extra}</note>`
+    // a two-note tremolo whose second note is missing from its voice and bar
+    const trem = await importMusicXml(
+      score(
+        `<measure number="1">${attrs}${half('C')}${half('E', '<notations><ornaments><tremolo type="start">3</tremolo></ornaments></notations>')}</measure>`,
+      ),
+    )
+    expect(trem.report.map((n) => n.what)).toContain('two-note tremolo without its second note')
+    expect(trem.doc.sections[0]!.bars[0]!.notes.track1!.some((e) => e.trem)).toBe(false)
+    // nine expression words at one note: eight are kept
+    const words = Array.from(
+      { length: 9 },
+      (_, i) => `<direction><direction-type><words>w${i}</words></direction-type></direction>`,
+    ).join('')
+    const many = await importMusicXml(
+      score(`<measure number="1">${attrs}${words}${note()}</measure>`),
+    )
+    expect(many.report.map((n) => n.what)).toContain('expression words beyond 8 at one note')
+    expect(many.doc.sections[0]!.bars[0]!.notes.track1![0]!.words).toHaveLength(8)
+  })
+
   it('music MusicXML imports nested repeats', async () => {
     const bar = (n: number, barline = '') =>
       `<measure number="${n}">${n === 1 ? attrs : ''}${barline}<note><pitch><step>C</step><octave>4</octave></pitch><duration>48</duration><type>whole</type></note></measure>`

@@ -530,7 +530,12 @@ concert key`). Nested repeats import as they are (score-model.md, Repeats; owner
   2026-12-11; `music MusicXML imports nested repeats`). The shapes the model still
   cannot hold are reported: a second forward repeat on a bar that already starts one
   (`two forward repeats on one bar; one is lost`) and a second backward repeat on a bar
-  that already ends one (`two backward repeats on one bar; one is lost`).
+  that already ends one (`two backward repeats on one bar; one is lost`). What the file
+  cannot hold is dropped and reported, never written out to fail the file's own check: a
+  two-note tremolo without its second note in its voice and bar (`two-note tremolo without its
+second note`) and expression words past eight at one note (`expression words beyond 8 at one
+note`; 2026-12-11, `music MusicXML drops what the file cannot hold instead of failing its own
+schema`).
   Harmony rounds to whole beats of the local meter (reported).
   Unsupported harmony details and other semantic elements are reported.
 - Slurs keep their numbers (`slur`). Ornaments: trill-mark, turn, delayed-turn,

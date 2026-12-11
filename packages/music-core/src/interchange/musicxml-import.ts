@@ -39,6 +39,7 @@ import {
 } from './musicxml-notes'
 import {
   concertShift,
+  keptWords,
   mergeMark,
   readDirection,
   readHarmony,
@@ -865,6 +866,7 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
           if (merged === undefined)
             direction.report('approximated', `colliding ${key}; last mark used`)
           Object.assign(next.event, { [key]: merged ?? v })
+          if (key === 'words') next.event.words = keptWords(next.event.words!, direction.report)
         }
         return
       }
@@ -929,6 +931,19 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
     }),
   )
   for (const bar of bars) bar.chords?.sort((a, b) => a.beat - b.beat)
+  // a two-note tremolo whose second note is not in its voice and bar plays as written
+  for (const bar of bars)
+    for (const events of Object.values(bar.notes))
+      for (const voice of voicesIn(events)) {
+        const own = voiceEvents(events, voice)
+        own.forEach((event, i) => {
+          if (!event.trem?.pair) return
+          const next = own.slice(i + 1).find((n) => !n.grace)
+          if (next && next.pitch !== null && !next.trem?.pair) return
+          delete event.trem
+          report.push({ kind: 'dropped', what: 'two-note tremolo without its second note' })
+        })
+      }
   // a staff's clef is kept where the clef chosen from the notes would differ (Tracks › Clef)
   for (const part of parts)
     for (const [staff, clef] of part.clefs) {
