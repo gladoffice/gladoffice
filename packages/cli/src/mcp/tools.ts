@@ -322,7 +322,11 @@ function kindSchema({ kind, min = 0, max }: ResolvedParam): z.ZodTypeAny {
 function inlineJsonSchema(schema: JsonSchema): z.ZodTypeAny {
   if (schema.type === 'array') return z.array(z.unknown()).meta(schema)
   if (schema.type === 'object') return z.record(z.string(), z.unknown()).meta(schema)
-  return z.union([z.array(z.unknown()), z.record(z.string(), z.unknown())]).meta(schema)
+  // merge's records may also be a CSV file's path
+  const path = (schema.anyOf as JsonSchema[] | undefined)?.some((s) => s.type === 'string')
+  return z
+    .union([z.array(z.unknown()), z.record(z.string(), z.unknown()), ...(path ? [z.string()] : [])])
+    .meta(schema)
 }
 
 const INLINE_EXT = { 'inline-md': '.md', 'inline-html': '.html', 'inline-abc': '.abc' } as const
@@ -361,7 +365,8 @@ export function buildArgv(tool: ResolvedTool, args: Record<string, unknown>): Bu
       if (v === true) argv.push(`--${p.option}`)
       continue
     }
-    if (p.kind === 'inline-json') {
+    // a string is a file's path (merge's CSV records), passed on as one
+    if (p.kind === 'inline-json' && typeof v !== 'string') {
       inline.push({
         option: p.option,
         ext: '.json',

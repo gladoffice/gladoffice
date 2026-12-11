@@ -5,12 +5,20 @@ import { ConvertError } from './error'
 
 type Records = Record<string, unknown>[] | unknown[][]
 
-/** Text as records keyed by the header row; numbers, true, false and empty cells typed. */
-export function csvToValue(text: string, delimiter: ',' | '\t'): Record<string, unknown>[] {
+/**
+ * Text as records keyed by the header row; numbers, true, false and empty cells typed, or
+ * with `typed` false every cell as its text (a mail merge's records, docs/spec/cli-merge.md).
+ */
+export function csvToValue(
+  text: string,
+  delimiter: ',' | '\t',
+  typed = true,
+): Record<string, unknown>[] {
   const rows = parseRows(text.replace(/^\ufeff/, ''), delimiter)
   const header = rows.shift() ?? []
+  const cell = typed ? typedCell : (text: string) => text
   return rows.map((row) =>
-    Object.fromEntries(header.map((key, index) => [key, typedCell(row[index] ?? '')])),
+    Object.fromEntries(header.map((key, index) => [key, cell(row[index] ?? '')])),
   )
 }
 
@@ -23,9 +31,9 @@ function typedCell(cell: string): unknown {
   if (cell === '') return null
   if (cell === 'true') return true
   if (cell === 'false') return false
-  // leading zeros (codes, postcodes) stay text
-  if (/^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(cell)) return Number(cell)
-  return cell
+  // only a number that writes back as the same text: 007, 980.00 and 1e3 stay as written
+  const number = Number(cell)
+  return /^-?\d/.test(cell) && String(number) === cell ? number : cell
 }
 
 function parseRows(text: string, delimiter: string): string[][] {

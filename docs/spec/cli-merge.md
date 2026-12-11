@@ -50,6 +50,11 @@ picker in Docs is not part of it) and no feature switch.
   records), `detail.outputs` (with `--split`), `used_keys` (any record), `unused_keys` (unused
   by every record) and `unresolved_placeholders`, each with `record` (1-based) first in its
   location. `--on-missing error` checks every record before anything is written.
+- **CSV** (trial, 2026-12-11): `--data` may name a `.csv` or `.tsv` file. Its header row names
+  the fields and each row is a record, as in a JSON array. Every value stays the text the file
+  holds (`980.00`, `01067` and `1e3` are written as they are): a placeholder has no number
+  format, so nothing is converted. Inline data and stdin stay JSON. `guide search "mail merge"`
+  finds the command (the guide search indexes every command's summary and options).
 - **MCP:** `merge`'s `data` takes an object or an array of records, and `split` is a boolean;
   the tool text stays within the tool-list budget.
 
@@ -61,6 +66,7 @@ an array field repeats once per entry`, `records merge into one file for docx on
 records sharing a bookmark name are refused`, `two records sharing a bookmark id are refused`,
 `a bookmark in a text box and in its fallback copy is read once`, `bookmarks written with
 single quotes are read by their names and ids`, `each record keeps its own _GoBack, written
-as before`; the
+as before`, `a CSV file is read as records, every value as text`; `guide search finds a
+command by its summary` (`packages/cli/tests/guide-search.test.ts`); the
 single-record tests in `packages/cli/tests/merge.test.ts` keep passing. No E2E: there is no
 app part.

@@ -30,6 +30,7 @@ import type { OpenedPptx } from '@gladoffice/pptx-engine'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult } from '../result'
 import { escapeMarkup } from '@gladoffice/platform/escape'
+import { csvToValue } from '@gladoffice/code/convert'
 import {
   arrayField,
   expandRows,
@@ -260,10 +261,16 @@ function readData(
       : /^[[{]/.test(trimmed)
         ? [trimmed, '--data']
         : [readFileSync(resolveInput(spec, ctx), 'utf-8'), spec]
+  const csv = source === spec ? /\.(csv|tsv)$/i.exec(spec)?.[1]?.toLowerCase() : undefined
   let parsed: unknown
   try {
-    parsed = JSON.parse(text)
+    // every CSV value stays its text: a placeholder has no number format to convert for
+    parsed = csv ? csvToValue(text, csv === 'tsv' ? '\t' : ',', false) : JSON.parse(text)
   } catch (err) {
+    if (csv)
+      throw new CliError(EXIT.usage, `${source}: ${(err as Error).message}`, undefined, {
+        reason: 'invalid_file',
+      })
     throw new CliError(
       EXIT.usage,
       `${source}: not valid JSON (${(err as Error).message})`,

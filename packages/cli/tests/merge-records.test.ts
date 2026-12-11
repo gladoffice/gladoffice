@@ -72,6 +72,22 @@ describe('gladoffice merge with records', () => {
     expect(existsSync(strict)).toBe(false)
   })
 
+  it('a CSV file is read as records, every value as text', async () => {
+    const dir = tempDir()
+    const docx = await template(dir, '# {{name}} {{postcode}}\n\nFee: {{fee}}\n')
+    const csv = join(dir, 'records.csv')
+    writeFileSync(csv, 'name,postcode,fee\nA,01067,980.00\n"B, Jr",00501,1e3\n')
+    const out = join(dir, 'letters.docx')
+    const r = await run(['merge', docx, '--data', csv, '--out', out, '--json'])
+    expect(r.code, r.stdout).toBe(0)
+    expect(r.json().detail).toMatchObject({ records: 2, filled: 6 })
+    const text = (await documentXml(out)).replace(/<[^>]+>/g, '')
+    expect(text).toContain('A 01067')
+    expect(text).toContain('Fee: 980.00')
+    expect(text).toContain('B, Jr 00501')
+    expect(text).toContain('Fee: 1e3')
+  })
+
   it('--split writes one file per record named by {n} or a field', async () => {
     const dir = tempDir()
     const docx = await template(dir, LETTER)

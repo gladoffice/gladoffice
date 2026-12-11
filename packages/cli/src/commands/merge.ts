@@ -7,13 +7,13 @@ export const mergeCommand: CommandDef = {
   summary:
     'Fill {{key}} placeholders in a .docx, .pptx or .xlsx template with values from a JSON object, or mail-merge an array of records.',
   usage:
-    'merge <template.docx|pptx|xlsx> --data <json-file|inline-json|-> --out <path> [--split] [--force] [--on-missing keep|error]',
+    'merge <template.docx|pptx|xlsx> --data <json-file|csv-file|inline-json|-> --out <path> [--split] [--force] [--on-missing keep|error]',
   options: [
     {
       name: 'data',
       value: 'json',
       description:
-        'a JSON object of values, or an array of them (one record each): a file path, inline JSON, or "-" for stdin; nested objects flatten to dotted keys (a.b); a docx table row naming an array field ({{items.name}}) repeats once per entry',
+        'a JSON object of values, or an array of them (one record each): a file path, inline JSON, or "-" for stdin; a .csv or .tsv file is one record per row, every value as written; nested objects flatten to dotted keys (a.b); a docx table row naming an array field ({{items.name}}) repeats once per entry',
     },
     {
       name: 'out',
