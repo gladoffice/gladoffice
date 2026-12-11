@@ -22,6 +22,9 @@ export async function loadShellComponents(): Promise<ShellComponents> {
   const server = await createServer({
     configFile: false,
     root,
+    // any other Vite server on this root (the dev server's open pages) would 504 if this one
+    // re-optimised their shared deps cache
+    cacheDir: resolve(root, 'node_modules/.vite-shell-components'),
     plugins: [svelte({ configFile: false, compilerOptions: { dev: false } })],
     server: { middlewareMode: true, watch: null, ws: false },
     appType: 'custom',

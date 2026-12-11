@@ -53,6 +53,16 @@ const MODULES = {
 }
 
 const browser = await chromium.launch()
+// an empty page on the server's origin: a site page such as /licenses starts a second Vite
+// server on its first request (apps/web/config/topbar-renderer.ts), whose deps work could
+// make later imports answer 504 Outdated Optimize Dep
+const blank = new URL('/__measure-page', url).href
+const openBlank = async (into) => {
+  await into.route(blank, (route) =>
+    route.fulfill({ body: '<!doctype html><title>measure</title>', contentType: 'text/html' }),
+  )
+  await into.goto(blank, { waitUntil: 'load' })
+}
 let page
 // every module once, untimed: the development server may optimise new dependencies on the
 // first import and reload, which fails the imports of that page (a 504 "Outdated Optimize
@@ -61,7 +71,7 @@ let page
 for (let attempt = 1; ; attempt++) {
   const context = await browser.newContext()
   page = await context.newPage()
-  await page.goto(new URL('/licenses', url).href, { waitUntil: 'load' })
+  await openBlank(page)
   const failed = await page.evaluate(async (M) => {
     for (const path of Object.values(M))
       try {
@@ -83,7 +93,7 @@ await page.route('**/__measure/*', (route) => {
   if (!path) return route.fulfill({ status: 404 })
   return route.fulfill({ body: readFileSync(path), contentType: 'application/octet-stream' })
 })
-await page.goto(new URL('/licenses', url).href, { waitUntil: 'load' })
+await page.goto(blank, { waitUntil: 'load' })
 await page.waitForTimeout(3000)
 
 // the page's helpers: the long-task observer and the file fetch
