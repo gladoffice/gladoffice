@@ -66,6 +66,14 @@ test('the .deb keeps its debconf question, the apt install and the signed apt re
   assert.doesNotMatch(read('../electron-builder.json'), /PRIVATE|untrusted comment/)
 })
 
+test('a release publishes SHA256SUMS over its final assets, after the signing', () => {
+  // supply-chain audit, 2026-12-11: the packages, and the feeds and signatures when signed
+  assert.match(updates, /sha256sum GladOffice-\* > SHA256SUMS/)
+  assert.match(updates, /sha256sum GladOffice-\* latest\*\.yml \*\.minisig > SHA256SUMS/)
+  assert.match(updates, /gh release upload "\$GITHUB_REF_NAME" SHA256SUMS --clobber/)
+  before(updates, 'release-assets/latest*.yml --clobber', 'sha256sum GladOffice-*')
+})
+
 test('a release signs each package its feeds name with minisign before the feeds go up', () => {
   // the packages go up from each system's job without the feeds: an app that saw a feed
   // before its package's signature would refuse the update

@@ -242,6 +242,22 @@ jobs:
           node tools/ci/release-check.mjs "$GITHUB_REF_NAME" --feeds release-assets
           gh release upload "$GITHUB_REF_NAME" release-assets/*.minisig --clobber
           gh release upload "$GITHUB_REF_NAME" release-assets/latest*.yml --clobber
+      # one checksum file over the release's final assets (supply-chain audit, 2026-12-11):
+      # the packages, and the feeds and signatures the step above published when it signed
+      - name: Checksums
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SIGNED: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY != '' }}
+        run: |
+          set -euo pipefail
+          cd release-assets
+          if [ "$SIGNED" = "true" ]; then
+            sha256sum GladOffice-* latest*.yml *.minisig > SHA256SUMS
+          else
+            sha256sum GladOffice-* > SHA256SUMS
+          fi
+          gh release upload "$GITHUB_REF_NAME" SHA256SUMS --clobber
       - name: Apt repository
         shell: bash
         env:
