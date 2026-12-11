@@ -122,6 +122,21 @@ export function findDefects(src: Pixels, options: DefectOptions): Uint8Array {
   const cols = Math.ceil(w / crowd) + 2
   const cell = (x: number, y: number) =>
     (Math.floor(y / crowd) + 1) * cols + Math.floor(x / crowd) + 1
+  // the share of a speck's circle inside the photo, on a 16 × 16 grid: by an edge part of the
+  // circle is outside, so a star there has fewer neighbours, and needs as many fewer
+  const inFrame = (x: number, y: number) => {
+    if (x >= crowd && y >= crowd && x <= w - crowd && y <= h - crowd) return 1
+    let inside = 0
+    let all = 0
+    for (let i = 0; i < 16; i++)
+      for (let j = 0; j < 16; j++) {
+        const [dx, dy] = [((i + 0.5) / 8 - 1) * crowd, ((j + 0.5) / 8 - 1) * crowd]
+        if (dx * dx + dy * dy > crowd * crowd) continue
+        all++
+        if (x + dx >= 0 && x + dx < w && y + dy >= 0 && y + dy < h) inside++
+      }
+    return inside / all
+  }
   const mask = new Uint8Array(n)
   const mark = (parts: Part[]) => {
     const cells = new Map<number, Part[]>()
@@ -133,11 +148,13 @@ export function findDefects(src: Pixels, options: DefectOptions): Uint8Array {
       else cells.set(key, [p])
     }
     const sparse = (s: Part) => {
+      // at least 2 even in a corner: one other speck near it is still sparse dust
+      const need = Math.max(2, Math.ceil(6 * inFrame(s.x, s.y)))
       let near = 0
       for (let dy = -crowd; dy <= crowd; dy += crowd)
         for (let dx = -crowd; dx <= crowd; dx += crowd)
           for (const o of cells.get(cell(s.x + dx, s.y + dy)) ?? [])
-            if (o !== s && Math.hypot(o.x - s.x, o.y - s.y) <= crowd && ++near >= 6) return false
+            if (o !== s && Math.hypot(o.x - s.x, o.y - s.y) <= crowd && ++near >= need) return false
       return true
     }
     for (const p of parts) {
