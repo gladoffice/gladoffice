@@ -97,7 +97,9 @@ interface MapSpec {
   (an open path, no fill), and for each place `Marker: <name>` (a circle) and `Label:
 <name>` (a text box right of the marker). Shapes are `path` shapes (the 0–100 box
   stretched over the part), clipped to the map's box, simplified to half a pixel of the
-  map's width, with two decimals.
+  map's width, with two decimals. The world's land is about 110,000 characters of path, so a
+  `.glad` file keeps a shape's path up to 500,000 (it was 20,000; the reader dropped the
+  land and drew its box).
 - **Box.** A new map is 80 % of the page's width or height, centred, at the region's
   aspect; a region change keeps the width and the centre and takes the new aspect. A
   country region is the box of its rings near its largest one (within that ring's span, at
@@ -266,7 +268,8 @@ duration?, easing? }` appends a move (a map without a camera starts from its who
 Acceptance (`packages/artboard/src/map/build-full.test.ts`): `a camera puts the parts in a
 clipped View group that zooms to its stops`, `a vehicle rides its route with a synced path
 step`, `a route keeps its own colour, width, dashes, arrow and timing`, `values fill the
-countries on the theme's scale with a legend`, `a full map survives save and reopen`;
+countries on the theme's scale with a legend`, `a full map survives save and reopen`, `a world map's land keeps its long path through save
+and reopen`;
 (`packages/artboard/src/agent/map-ops.test.ts`): `camera, route style and value ops change
 the spec`; (`packages/cli/tests/design-map.test.ts`): `the CLI flies the camera and renders
 a vehicle`.

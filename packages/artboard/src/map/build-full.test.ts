@@ -173,4 +173,15 @@ describe('the full map', () => {
     const back = parseGladOfficeFile(serializeDoc(doc))
     expect(back.pages[0]!.elements[0]).toEqual(doc.pages[0]!.elements[0])
   })
+
+  it("a world map's land keeps its long path through save and reopen", () => {
+    const doc = createDocument({ width: 1200, height: 700 })
+    const map = trip()
+    const land = part(map, 'Land') as ShapeElement
+    // the real data's world land is ~110,000 characters
+    land.path = 'M0 0' + 'L12.34 56.78'.repeat(10000) + 'Z'
+    doc.pages[0]!.elements = [map]
+    const back = parseGladOfficeFile(serializeDoc(doc)).pages[0]!.elements[0] as GroupElement
+    expect((part(back, 'Land') as ShapeElement).path).toBe(land.path)
+  })
 })

@@ -287,7 +287,7 @@ export const TYPE_VALUES: Record<string, Fields> = {
   },
   shape: {
     shapeId: str,
-    path: pattern(/^[MmLlHhVvCcSsQqTtAaZz0-9eE.,+\-\s]{1,20000}$/),
+    path: { ...pattern(/^[MmLlHhVvCcSsQqTtAaZz0-9eE.,+\-\s]+$/), maxLength: 500000 },
     fillRule: { const: 'evenodd' },
     ink: yes,
     adjust: { ...object, additionalProperties: finite },
