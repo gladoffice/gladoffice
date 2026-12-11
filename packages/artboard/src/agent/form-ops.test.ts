@@ -244,21 +244,30 @@ describe('form control ops', () => {
 
   it('addFormControl placed with x and y on a laid-out page stays where it was put', () => {
     const doc = site()
-    doc.pages[0]!.autoLayout = {
+    const page = doc.pages[0]!
+    page.autoLayout = {
       direction: 'column',
       gap: 0,
       padding: { t: 0, r: 0, b: 0, l: 0 },
       align: 'start',
       justify: 'start',
     }
+    // a band above, so the form's section starts at y 300: page and section coordinates differ
+    const band = { ...(find(doc, 'sec') as GroupElement), id: 'band', height: 300, children: [] }
+    const sec = find(doc, 'sec') as GroupElement
+    sec.y = 300
+    page.elements.unshift(band)
     // trial 2026-12-11: controls at x 840 inside the signup band drew at x 0 after the footer
     const { doc: out } = run(doc, [
-      { op: 'addFormControl', page: 0, control: 'text', id: 'q', x: 840, y: 100, width: 440 },
+      { op: 'addFormControl', page: 0, control: 'text', id: 'q', x: 840, y: 400, width: 440 },
     ])
     const back = parseGladOfficeFile(serializeDoc(out))
-    expect((find(back, 'sec') as GroupElement).children.map((c) => c.id)).toEqual(['h', 'q'])
+    const home = find(back, 'sec') as GroupElement
+    expect(home.y).toBe(300)
+    expect(home.children.map((c) => c.id)).toEqual(['h', 'q'])
     const q = form(back, 'q')
-    expect([q.x, q.y, q.width]).toEqual([840, 100, 440])
+    // x and y are the page's; inside its section the control keeps the same place
+    expect([home.x + q.x, home.y + q.y, q.width]).toEqual([840, 400, 440])
     expect(q.layout?.absolute).toBe(true)
   })
 

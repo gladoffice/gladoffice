@@ -52,19 +52,6 @@ export function createPage(background: Page['background'] = '#ffffff'): Page {
   return { id: uid(), background, elements: [] }
 }
 
-/**
- * Library templates were made with their number as a texture's seed (g33686), past the
- * 0–9999 a .glad file keeps, so the reader dropped the texture: the seed is folded into range.
- */
-function foldTextureSeeds(node: unknown): void {
-  if (!node || typeof node !== 'object') return
-  if (Array.isArray(node)) return node.forEach(foldTextureSeeds)
-  const texture = (node as { texture?: { seed?: unknown } }).texture
-  if (texture && typeof texture === 'object' && Number.isInteger(texture.seed))
-    texture.seed = (texture.seed as number) % 10000
-  for (const value of Object.values(node)) foldTextureSeeds(value)
-}
-
 /** Build a fresh, editable document from a template: pages are deep-cloned with
  * new ids so edits never mutate the shared (module-cached) template data. */
 export function docFromTemplate(t: Template): ArtboardDocument {
@@ -85,7 +72,6 @@ export function docFromTemplate(t: Template): ArtboardDocument {
     elementIds.set(p.id, ids)
     p.id = id
     reId(p.elements, ids)
-    foldTextureSeeds(p)
     remapCtaBar(p, ids)
     remapSync(p.elements, ids)
     return p

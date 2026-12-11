@@ -887,9 +887,9 @@ another program's (the worked example uses `"com.example.planner"`).
   the design checks GladOffice's own templates are held to (an unknown field is one of its
   errors) and warns about every value the reader reset (`value_reset`; an override that
   holds nothing, such as `"responsive": {"tablet": {}}`, is dropped without one; a document
-  made from a library template reads back with none, its texture seeds past 9999, the
-  templates' numbers, folded into 0–9999 by `docFromTemplate`: `a website template reads
-  back with no value_reset`), every key inside a
+  made from a library template reads back with none: a texture's `seed` is any integer
+  0–4294967295, as a fly-through's, because Shuffle draws 0–9999 but a library template's
+  seed is its number: `a website template reads back with no value_reset`), every key inside a
   field the format does not define (`unknown_field`, Unknown keys inside a field), every
   entry that is not part of the package (`unknown_entry`: a file someone put in the folder,
   a media file nothing uses; a save leaves it out) and about a newer minor (`newer_minor`).

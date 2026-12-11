@@ -1,11 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { ArtboardDocument, CanvasElement, Page } from '../types'
 
-/**
- * A website page's dead ends (docs/spec/editors/website-app.md, Form submission and Dead
- * ends), which `design check` and the HTML export both name: form controls while the site
- * has no form address, and a button (role cta) that goes nowhere.
- */
 interface DeadEnd {
   code: 'form_unsent' | 'cta_no_target'
   ids: string[]
@@ -18,6 +13,11 @@ const linked = (el: CanvasElement): boolean =>
   (el.type === 'text' && !!el.paragraphs?.some((p) => p.runs.some((r) => r.href))) ||
   (el.type === 'group' && el.children.some(linked))
 
+/**
+ * A website page's dead ends (docs/spec/editors/website-app.md, Form submission and Dead
+ * ends), which `design check` and the HTML export both name: form controls while the site
+ * has no form address, and a button (role cta) that goes nowhere.
+ */
 export function pageDeadEnds(doc: ArtboardDocument, page: Page): DeadEnd[] {
   if ((doc.kind ?? 'design') !== 'site') return []
   const forms: string[] = []
