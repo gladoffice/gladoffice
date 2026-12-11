@@ -5,7 +5,6 @@
   "executableName": "gladoffice",
   "copyright": "© 2026 Tom Chen & GladOffice contributors",
   "asar": true,
-  "asarUnpack": ["native/*.node"],
   "electronLanguages": [
     "en-US",
     "fr",

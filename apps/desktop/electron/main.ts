@@ -342,24 +342,40 @@ if (!app.requestSingleInstanceLock()) {
     compute.stop()
     addon?.shutdown()
   })
-  void app.whenReady().then(() => {
-    protocol.handle('app', (request) => serveApp(folders.app, CSP, request))
-    protocol.handle('gladoffice-content', (request) => serveContent(folders.content, request))
-    protect()
-    // the page has its own menus and shortcuts: Electron's default menu would add Reload and
-    // DevTools (kept in a development run). macOS keeps the app and Edit menus, which its
-    // copy and paste shortcuts need.
-    if (app.isPackaged)
-      Menu.setApplicationMenu(
-        process.platform === 'darwin'
-          ? Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }])
-          : null,
-      )
-    addon = startAddon()
-    serveCommands(addon)
-    // queued until the page asks (get_launch_files)
-    addon.launchArgs(launchArgv(process.argv, !app.isPackaged), process.cwd())
-    if (earlyFiles.length) addon.launchFiles(earlyFiles.splice(0))
-    createWindow()
-  })
+  void app
+    .whenReady()
+    .then(() => {
+      protocol.handle('app', (request) => serveApp(folders.app, CSP, request))
+      protocol.handle('gladoffice-content', (request) => serveContent(folders.content, request))
+      protect()
+      // the page has its own menus and shortcuts: Electron's default menu would add Reload and
+      // DevTools (kept in a development run). macOS keeps the app and Edit menus, which its
+      // copy and paste shortcuts need.
+      if (app.isPackaged)
+        Menu.setApplicationMenu(
+          process.platform === 'darwin'
+            ? Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }])
+            : null,
+        )
+      addon = startAddon()
+      serveCommands(addon)
+      // queued until the page asks (get_launch_files)
+      addon.launchArgs(launchArgv(process.argv, !app.isPackaged), process.cwd())
+      if (earlyFiles.length) addon.launchFiles(earlyFiles.splice(0))
+      createWindow()
+    })
+    .catch(failedStart)
+}
+
+/**
+ * A start that fails before the window exists says why and quits: otherwise the process
+ * stays with no window and no message, as a package with its addon in the wrong place did.
+ */
+function failedStart(error: unknown): void {
+  console.error('GladOffice could not start', error)
+  dialog.showErrorBox(
+    'GladOffice could not start',
+    `${error instanceof Error ? error.message : String(error)}\n\nPlease reinstall GladOffice. If this keeps happening, report it with this message.`,
+  )
+  app.exit(1)
 }

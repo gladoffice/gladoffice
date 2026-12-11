@@ -4,7 +4,8 @@ import assert from 'node:assert/strict'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { measure } from './sizes.mjs'
+import { createPackage } from '@electron/asar'
+import { measure, strayFiles } from './sizes.mjs'
 
 const MiB = 1024 * 1024
 
@@ -42,4 +43,28 @@ test('the sizes script measures Electron, the addon and engine, and each package
     rows.map(({ budget }) => budget),
     [110e6, 30e6, 290 * MiB, 300 * MiB],
   )
+})
+
+test('the packed asar holds only the bundles in out/ and no file over 60 MB', async (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'gladoffice-asar-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const file = (path, bytes) => {
+    mkdirSync(join(root, 'app', path, '..'), { recursive: true })
+    writeFileSync(join(root, 'app', path), Buffer.alloc(bytes))
+  }
+  for (const bundle of ['main', 'preload', 'compute']) file(`out/${bundle}.cjs`, 10)
+  file('dist/index.html', 10)
+  file('dist/convert/soffice.wasm', 1000)
+  const packed = join(root, 'linux-unpacked/resources/app.asar')
+  await createPackage(join(root, 'app'), packed)
+  assert.deepEqual(strayFiles(root, 500), ['/dist/convert/soffice.wasm: 1,000 B, over 500 B'])
+  // a development run's addon and engine left in out/ (another output folder: the asar
+  // module caches each archive's header by its path)
+  file('out/gladoffice-desktop-node.node', 10)
+  file('out/gladoffice-engine', 10)
+  await createPackage(join(root, 'app'), join(root, 'second/linux-unpacked/resources/app.asar'))
+  assert.deepEqual(strayFiles(join(root, 'second'), 2000), [
+    '/out/gladoffice-desktop-node.node: not one of the bundles',
+    '/out/gladoffice-engine: not one of the bundles',
+  ])
 })
