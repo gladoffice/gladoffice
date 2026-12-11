@@ -70,7 +70,7 @@
   const disabled = (item: ContextMenuItem) =>
     disposed ||
     closed ||
-    !valid ||
+    (!valid && !item.spelling) ||
     busy ||
     !!item.disabled ||
     (!!item.requiresAi && props.aiAvailable === false) ||
@@ -194,7 +194,7 @@
     }
   }
   async function invoke(item: ContextMenuItem) {
-    if (disabled(item) || !targetValid(!!item.edit)) return
+    if (disabled(item) || (!item.spelling && !targetValid(!!item.edit))) return
     if (item.paste) {
       busy = true
       try {
@@ -216,7 +216,11 @@
       }
       return
     }
-    close(true, true)
+    // a header, footer or text box closes when the body takes the focus: give it back to the
+    // editor that holds the misspelled word
+    const holder = item.spelling ? props.menu.spell?.editor : undefined
+    close(!holder, true)
+    if (holder && !holder.isDestroyed) holder.view.focus()
     if (item.requiresAi && props.aiAvailable === false) return
     if (item.edit) source.view.dispatch(closeHistory(source.state.tr))
     try {

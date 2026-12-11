@@ -27,6 +27,7 @@ import { answer, makeGate, type Caller } from './gate'
 import { debuggingSwitch, launchArgv } from './launch'
 import { APP_HOST, desktopCsp, serveApp, serveContent } from './serve'
 import { ExternalLinks, isAppUrl, mayLeave, ownOrigins, permissionAllowed } from './policy'
+import { spellCommands } from './spell'
 import { placeOn, readWindowState, writeWindowState } from './window-state'
 
 /** the apps' CSP with our own sites, made at build time (electron/build.mjs) */
@@ -270,6 +271,7 @@ function deliver(opened: unknown): void {
 function serveCommands(native: Addon): void {
   const electron = {
     ...dialogCommands(dialog, native, mainWindow),
+    ...spellCommands(session.defaultSession, process.platform),
     close_guard_arm: () => guard.arm(),
     close_window_now: () => mainWindow().destroy(),
     window_minimize: () => mainWindow().minimize(),

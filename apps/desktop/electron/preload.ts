@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The page's one way to the main process (docs/spec/desktop-electron.md, Preload): functions
 // only, so no ipcRenderer, event or Node object ever reaches the page.
-import { type IpcRendererEvent, contextBridge, ipcRenderer, webUtils } from 'electron'
+import { type IpcRendererEvent, contextBridge, ipcRenderer, webFrame, webUtils } from 'electron'
 
 const COMPUTE_PORT = 'gladoffice:compute-port'
 
@@ -22,6 +22,11 @@ contextBridge.exposeInMainWorld(
       ipcRenderer.on('gladoffice:event', forward)
       return () => void ipcRenderer.off('gladoffice:event', forward)
     },
+    // null for a word the checker accepts, else its suggestions (Spelling in the documents editor)
+    spelling: (word: string): string[] | null =>
+      word.length <= 100 && webFrame.isWordMisspelled(word)
+        ? webFrame.getWordSuggestions(word)
+        : null,
     // a dropped File's path, granted first; '' for a File the page built itself
     pathOf(file: File): string {
       const path = webUtils.getPathForFile(file)

@@ -323,8 +323,8 @@ same-origin`, `Referrer-Policy: no-referrer` and the web's `Permissions-Policy`.
   checker (no download). On Linux Chromium fetches Hunspell dictionaries, from Google by
   default and even with the window's `spellcheck: false` (seen 2026-12-10): the download URL
   points at our own font site (`https://font0.gladoffice.com/dict/`) and no language is set,
-  so nothing is fetched. **Open item, owner to decide:** spelling on Linux from our own hosted
-  dictionaries. No crash reporter upload; no remote debugging port in a release. The only
+  so nothing is fetched until our own dictionaries are hosted (Spelling in the documents
+  editor, below). No crash reporter upload; no remote debugging port in a release. The only
   outgoing requests stay those of [desktop-network.md](desktop-network.md) and AGENTS.md.
 - **The guard behind them.** A session `webRequest` filter cancels, and logs once per host,
   any http(s) or WebSocket request to a site that is not our own (the https origins the CSP
@@ -418,6 +418,51 @@ where no bytes are taken and required where they are`, `the commands are the add
 exports and Electron's own`, `every close request waits for the page's pending version`,
 `a remembered position is used only on a visible display`, `a launch's arguments only name
 files`, `a packaged app refuses debugging switches`.
+
+## Spelling in the documents editor
+
+Owner decision 8 (step 12): the desktop Docs editor gets back upstream's spelling, checked
+by Electron's spellchecker; the web app keeps the browser's own (Shift+right-click shows its
+menu; there is no page API for more).
+
+- **Checker.** The preload's `spelling(word)` answers synchronously through `webFrame`: `null`
+  for a word the checker accepts (or a word over 100 characters), else Chromium's
+  suggestions, an empty list when it has none. Windows and macOS use the system's checker. On
+  Linux no language is set until our own dictionaries are hosted, so every word is accepted,
+  nothing is marked and nothing is fetched.
+- **Commands** (`electron/spell.ts`, served by the main process; an editor frame may call
+  them): `spell_languages` answers `{ active, available }`, both empty on Linux;
+  `spell_set_languages { languages }` (at most 32 codes) keeps only available ones, sets them
+  when any is left and answers like `spell_languages`, and sets nothing on Linux;
+  `spell_add_word { word }` adds the trimmed word (1 to 100 characters) to the session's
+  dictionary.
+- **Red lines.** The page draws its own wavy underline (`docs-spelling`, the CSS Custom
+  Highlight API: no DOM, saved file or layout change) under misspelled words in the page's
+  text: the body, headers, footers and text boxes. Only text within a screen of the visible
+  part is read; words come from `Intl.Segmenter`; each distinct word is asked once, until a
+  word is added or the languages change; the word at the caret is left alone while it is
+  typed; at most 2,000 words are marked. The lines follow Review › Spelling and the
+  large-document switch, and redraw 120 ms after an edit, a scroll, a resize or a caret move.
+  UI labels (`[spellcheck="false"]`, `[aria-hidden="true"]`) are skipped.
+- **Menu.** Right-clicking a marked word that an open editor holds (the body, a header or
+  footer being edited, a text box), or the menu key with the caret in one, puts at the top
+  of the context menu up to five suggestions (bold), "No Suggestions" (greyed) when there are
+  none, Add to Dictionary, and Spelling Language with the available languages (the active
+  ones ticked; shown only when there are any). A suggestion replaces the word in that editor
+  as one undoable edit, only while the word is still there. These entries check their own
+  editor, so they also work in a header, footer or text box.
+- **Linux dictionaries (open).** `setSpellCheckerDictionaryDownloadURL` already points at
+  `https://font0.gladoffice.com/dict/`; hosting the `.bdic` files of Chromium's
+  `hunspell_dictionaries` there, with each language's licence in NOTICE and on the Licences &
+  credits page, then setting the user's language on Linux, is a TODO line.
+
+Acceptance: `electron/spell.test.ts` (`Linux offers no spelling language and sets none`,
+`only available spelling languages are set`, `Add to Dictionary adds the trimmed word`),
+`apps/docs/tests/desktop-spelling.test.ts` (`misspelled words in body, header and text box
+text get the spelling highlight`, `the word at the caret is not marked while it is typed`,
+`no spelling marks without the desktop checker`, `a suggestion replaces the word as one
+undoable edit`, `the spelling entries lead the context menu with Add to Dictionary and the
+languages`).
 
 ## Loading code under the app scheme
 

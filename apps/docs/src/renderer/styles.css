@@ -8611,6 +8611,12 @@ ruby.doc-ruby rt {
   box-shadow: var(--docs-shadow-ctx);
 }
 
+/* the desktop app's own spelling lines (desktop-electron.md, Spelling in the documents editor) */
+::highlight(docs-spelling) {
+  text-decoration: underline wavy var(--danger);
+  text-decoration-skip-ink: none;
+}
+
 .ctx-item-strong .ctx-label {
   font-weight: 600;
 }

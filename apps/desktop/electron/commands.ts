@@ -159,6 +159,10 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
   clear_web_cache: { electron: true },
   clear_app_data: { ...shell, electron: true },
   system_region: {},
+  // spelling in the documents editor (desktop-electron.md, Spelling in the documents editor)
+  spell_languages: { electron: true },
+  spell_set_languages: { electron: true, args: { languages: list(text(35), 32) } },
+  spell_add_word: { electron: true, args: { word: text(100) } },
   // bridge server
   bridge_receive: { ...shell },
   bridge_send: { ...shell, body: true },

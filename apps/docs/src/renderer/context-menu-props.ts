@@ -4,6 +4,7 @@ import type { Editor } from '@tiptap/core'
 import type { EditorState } from '@tiptap/pm/state'
 import type { FieldRange } from '@gladoffice/docs-core/editor/field-codes'
 import type { TableDialogKind } from './table-dialog-values'
+import type { SpellTarget } from './desktop-spelling'
 
 export interface ContextMenuState {
   x: number
@@ -21,6 +22,8 @@ export interface ContextMenuState {
    * the document and selection are still these (the state at its mount without it)
    */
   state?: EditorState
+  /** the misspelled word under the click, in the desktop app (desktop-spelling.ts) */
+  spell?: SpellTarget | null
 }
 
 export interface EditorContextMenuProps {
