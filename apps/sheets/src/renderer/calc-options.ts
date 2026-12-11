@@ -111,6 +111,22 @@ export function calculateNow(runtime: UniverRuntime): void {
   runtime.univerAPI.getFormula().executeCalculation()
 }
 
+/** Whether a cell of the open workbook holds a formula (stops at the first). */
+export function hasFormulas(runtime: UniverRuntime): boolean {
+  const sheets = runtime.univerAPI.getActiveWorkbook()?.getSheets() ?? []
+  return sheets.some((sheet) => {
+    let found = false
+    sheet
+      .getSheet()
+      .getCellMatrix()
+      .forValue((_row, _column, cell) => {
+        found = Boolean(cell?.f || cell?.si)
+        return !found
+      })
+    return found
+  })
+}
+
 /// F9's little sibling: recalc only the active sheet. dirtyNameMap marks
 /// every formula on the sheet dirty (Shift+F9 semantics — formulas whose
 /// precedents live on other sheets recalc too); dirtyRanges additionally

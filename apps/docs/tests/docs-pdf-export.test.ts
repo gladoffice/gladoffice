@@ -31,7 +31,7 @@ import {
   sheetNodes,
   sheetPoints,
 } from '../src/web/pdf-export/sheets'
-import { documentRules, pageCss, pagePictures, selectorKeys } from '../src/web/pdf-export/page-svg'
+import { documentRules, pageCss, pagePictures, selectorKeys } from '@gladoffice/pdf-text/page-svg'
 import { isStrutFace, pictureFace, pictureFaces } from '../src/web/pdf-export/picture-fonts'
 import { ommlToMathML } from '@gladoffice/docx-engine'
 import { HIDDEN_TEXT } from '@gladoffice/pdf-text'
