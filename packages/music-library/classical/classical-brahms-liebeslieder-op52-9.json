@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-liebeslieder-op52-9",
+  "name": "Am Donaustrande — Liebeslieder-Walzer, Op. 52 No. 9",
+  "popularity": 22,
+  "verification": "single-source",
+  "work": "Liebeslieder-Walzer, Op. 52, No. 9 Am Donaustrande",
+  "composer": "Johannes Brahms",
+  "description": "",
+  "sourceNote": "Liebeslieder-Walzer, Op. 52, No. 9 Am Donaustrande. Sopran, Alt, Tenor, Baß, Piano 1 1, Piano 1 2, Piano 2 1, Piano 2 2. From PDMX v9 / MuseScore 5755138; Am Donaustrande Op. 52 No. 9 - Johannes Brahms; archive mxl/17/4/QmZ5ibB2C9FCkt2ZrYwGtVmGbhGSniESDmguhsXm1ecd2o.mxl (public-domain).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/brahms-liebeslieder-op52-9.gladmusic"
+}

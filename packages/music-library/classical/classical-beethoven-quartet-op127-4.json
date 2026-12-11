@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-beethoven-quartet-op127-4",
+  "name": "String Quartet No. 12 in E-flat major, Op. 127, IV Finale",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "String Quartet No. 12 in E-flat major, Op. 127, IV Finale",
+  "composer": "Ludwig van Beethoven",
+  "description": "The buoyant finale of a string quartet for two violins, viola and cello, light on its feet and warm in tone. Suits cheerful, flowing scenes.",
+  "sourceNote": "String Quartet No. 12 in E-flat major, Op. 127, IV Finale. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Beethoven,_Ludwig_van/String_Quartet_No.12,_Op.127/sq10527526.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/beethoven-quartet-op127-4.gladmusic"
+}

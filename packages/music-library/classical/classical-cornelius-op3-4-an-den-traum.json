@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-cornelius-op3-4-an-den-traum",
+  "name": "Trauer und Trost, Op. 3, No. 4 An den Traum",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "Trauer und Trost, Op. 3, No. 4 An den Traum",
+  "composer": "Peter Cornelius",
+  "description": "A German art song for voice and piano, to words by the composer, from a set of songs. Good for song study or quiet listening.",
+  "sourceNote": "Trauer und Trost, Op. 3, No. 4 An den Traum. Gesang. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Cornelius,_Peter/Trauer_und_Trost,_Op.3/4_An_den_Traum/lc5043569.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/cornelius-op3-4-an-den-traum.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-cornelius-an-bertha-op15-2",
+  "name": "An Bertha, Op. 15, No. 2 Wie lieb ich dich hab",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "An Bertha, Op. 15, No. 2 Wie lieb ich dich hab",
+  "composer": "Peter Cornelius",
+  "description": "A tender Lied for voice and piano, words and music by Peter Cornelius, with the German text kept. Suits song recitals and voice study.",
+  "sourceNote": "An Bertha, Op. 15, No. 2 Wie lieb ich dich hab. Gesang Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Cornelius,_Peter/An_Bertha,_Op.15/2_Wie_lieb_ich_dich_hab/lc5062158.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/cornelius-an-bertha-op15-2.gladmusic"
+}

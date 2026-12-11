@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-grandval-chanson-de-barberine",
+  "name": "Chanson de Barberine",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "Chanson de Barberine",
+  "composer": "Clémence de Grandval",
+  "description": "A French song for voice and piano on a poem by Alfred de Musset. Suits song study or focused listening.",
+  "sourceNote": "Chanson de Barberine. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Grandval,_Clémence_de/_/Chanson_de_Barberine/lc6625925.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/grandval-chanson-de-barberine.gladmusic"
+}

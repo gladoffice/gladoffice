@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-fanny-mendelssohn-op10-2-vorwurf",
+  "name": "Fünf Lieder, Op. 10, No. 2 Vorwurf",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "Vorwurf, Op. 10 No. 2",
+  "composer": "Fanny Mendelssohn",
+  "description": "A song for voice and piano setting a poem by Nikolaus Lenau in German. Suits recitals and voice study.",
+  "sourceNote": "Vorwurf, Op. 10 No. 2. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Hensel,_Fanny/5_Lieder,_Op.10/2_Vorwurf/lc5000464.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/fanny-mendelssohn-op10-2-vorwurf.gladmusic"
+}

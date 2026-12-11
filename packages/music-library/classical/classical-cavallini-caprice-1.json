@@ -1,0 +1,19 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-cavallini-caprice-1",
+  "name": "Thirty Caprices for Clarinet, No. 1",
+  "popularity": 24,
+  "verification": "single-source",
+  "work": "Caprice No. 1 from the Thirty Caprices for solo clarinet",
+  "composer": "Ernesto Cavallini",
+  "description": "",
+  "sourceNote": "Caprice No. 1 from the Thirty Caprices for solo clarinet. P1. From Mutopia 1463; Thirty Caprices: No. 1; Carl Fisher, 1909; LilyPond source https://www.mutopiaproject.org/ftp/CavalliniE/CavalliniNo1/CavalliniNo1.ly, converted to MusicXML with python-ly 0.9.10 (public-domain).",
+  "style": "romantic",
+  "trackNames": {
+    "track1": "Clarinet"
+  },
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk9/cavallini-caprice-1.gladmusic"
+}

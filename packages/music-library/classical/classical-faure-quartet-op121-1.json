@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-faure-quartet-op121-1",
+  "name": "String Quartet in E minor, Op. 121, I Allegro moderato",
+  "popularity": 18,
+  "verification": "curated",
+  "work": "String Quartet in E minor, Op. 121, I Allegro moderato",
+  "composer": "Gabriel Fauré",
+  "description": "The first movement of a three-movement string quartet, marked Allegro moderato. Flowing and reflective; suits focused listening.",
+  "sourceNote": "String Quartet in E minor, Op. 121, I Allegro moderato. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Fauré,_Gabriel/String_Quartet,_Op.121/sq7358708.mxl (CC0).",
+  "style": "early-20th-century",
+  "key": "E minor",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/faure-quartet-op121-1.gladmusic"
+}

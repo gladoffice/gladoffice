@@ -123,6 +123,16 @@ describe('MusicXML', () => {
     )
     expect(many.report.map((n) => n.what)).toContain('expression words beyond 8 at one note')
     expect(many.doc.sections[0]!.bars[0]!.notes.track1![0]!.words).toHaveLength(8)
+    // a tempo restated after a pickup's last note lies past the pickup's end
+    const metronome =
+      '<direction><direction-type><words>Langsam</words></direction-type><sound tempo="60"/></direction>'
+    const pickup = await importMusicXml(
+      score(
+        `<measure number="0" implicit="yes">${attrs}${metronome}${note()}${metronome}</measure><measure number="1">${note()}${note()}${note()}${note()}</measure>`,
+      ),
+    )
+    expect(pickup.report.map((n) => n.what)).toContain('tempo change after the bar end')
+    expect(pickup.doc.sections[0]!.bars[0]!.tempoAt).toBeUndefined()
   })
 
   it('music MusicXML imports nested repeats', async () => {
@@ -422,6 +432,15 @@ describe('MusicXML', () => {
     // our export names the preset, so it reads back the same
     const back = await importMusicXml(exportMusicXml(doc).text)
     expect(back.doc.tracks.map((t) => t.instrument.preset)).toEqual(['piano', 'piano', 'violin'])
+  })
+  it('musicxml plays a sung part on the choir whatever its MIDI program', async () => {
+    // MuseScore 4's solo voice: the voice sound id with an oboe's General MIDI program
+    const xml = score(`<measure number="1">${attrs}${note()}</measure>`).replace(
+      '<part-name>Piano</part-name>',
+      '<part-name>Singstimme</part-name><score-instrument id="P1-I1"><instrument-name>Voice</instrument-name><instrument-sound>voice.vocals</instrument-sound></score-instrument><midi-instrument id="P1-I1"><midi-program>69</midi-program></midi-instrument>',
+    )
+    const { doc } = await importMusicXml(xml)
+    expect(doc.tracks[0]!.instrument.preset).toBe('choir')
   })
   it('musicxml refuses malformed XML and forged zip bombs', async () => {
     for (const xml of [

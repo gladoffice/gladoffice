@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-canzonet-o-tuneful-voice-hobxxvia42",
+  "name": "10 Canzonets, No. 8 O tuneful Voice, Hob. XXVIa:42",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "10 Canzonets, No. 8 O tuneful Voice, Hob. XXVIa:42",
+  "composer": "Joseph Haydn",
+  "description": "An English canzonet for voice and piano setting Anne Hunter's poem, with the sung text kept. Suits song recitals and voice study.",
+  "sourceNote": "10 Canzonets, No. 8 O tuneful Voice, Hob. XXVIa:42. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Haydn,_Joseph/10_Canzonets/08_O_tuneful_Voice,_Hob.XXVIa42/lc6474359.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/haydn-canzonet-o-tuneful-voice-hobxxvia42.gladmusic"
+}

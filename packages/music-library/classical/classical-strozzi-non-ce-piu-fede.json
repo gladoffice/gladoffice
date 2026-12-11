@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-strozzi-non-ce-piu-fede",
+  "name": "Non c'è più fede",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "Non c'è più fede, for soprano and continuo",
+  "composer": "Barbara Strozzi",
+  "description": "",
+  "sourceNote": "Non c'è più fede, for soprano and continuo. Soprano, BC 1, BC 2. From PDMX v9 / MuseScore 5752657; Non c'è piu fede - Barbara Strozzi; archive mxl/14/53/QmWXmivJDDTaCN6yUGEva2umBD78UvC2VuTxo76kbxgP6A.mxl (public-domain).",
+  "style": "baroque",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/strozzi-non-ce-piu-fede.gladmusic"
+}

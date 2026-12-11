@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-cornelius-trauer-und-trost-op3-1",
+  "name": "Trauer und Trost, Op. 3, No. 1 Trauer",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "Trauer und Trost, Op. 3, No. 1 Trauer",
+  "composer": "Peter Cornelius",
+  "description": "A German song for voice and piano on the composer's own poem, the first of a pair on grief and consolation. Suits song study or quiet listening.",
+  "sourceNote": "Trauer und Trost, Op. 3, No. 1 Trauer. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Cornelius,_Peter/Trauer_und_Trost,_Op.3/1_Trauer/lc5043594.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/cornelius-trauer-und-trost-op3-1.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-anklange-op7-3",
+  "name": "Anklänge, Op. 7 No. 3",
+  "popularity": 16,
+  "verification": "curated",
+  "work": "Anklänge, Op. 7 No. 3",
+  "composer": "Johannes Brahms",
+  "description": "A song for voice and piano in German, setting a traditional text. Lyrical and warm; suits recital study or quiet listening.",
+  "sourceNote": "Anklänge, Op. 7 No. 3. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Brahms,_Johannes/6_Songs,_Op.7/3_Anklänge/lc5652250.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/brahms-anklange-op7-3.gladmusic"
+}

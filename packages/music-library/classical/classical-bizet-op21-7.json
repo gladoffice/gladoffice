@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bizet-op21-7",
+  "name": "20 Mélodies, Op. 21, No. 7 Vous ne priez pas",
+  "popularity": 4,
+  "verification": "curated",
+  "work": "20 Mélodies, Op. 21, No. 7 Vous ne priez pas",
+  "composer": "Georges Bizet",
+  "description": "A French song for voice and piano on a poem by Casimir Delavigne. Lyrical and expressive, suited to recital-style listening.",
+  "sourceNote": "20 Mélodies, Op. 21, No. 7 Vous ne priez pas. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Bizet,_Georges/20_Mélodies,_Op.21/07_Vous_ne_priez_pas/lc6895220.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/bizet-op21-7.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-quartet-k589-4",
+  "name": "String Quartet No. 22 in B-flat major, K. 589, IV Allegro assai",
+  "popularity": 22,
+  "verification": "curated",
+  "work": "String Quartet No. 22 in B-flat major, K. 589, IV Allegro assai",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "A quick, bustling finale for string quartet in B-flat major with a prominent cello part. Good for lively listening.",
+  "sourceNote": "String Quartet No. 22 in B-flat major, K. 589, IV Allegro assai. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Mozart,_Wolfgang_Amadeus/String_Quartet_No.22_in_B-flat_major,_K.589/sq15730717.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/mozart-quartet-k589-4.gladmusic"
+}

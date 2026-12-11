@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-czerny-op139-1",
+  "name": "100 Progressive Studies, Op. 139 No. 1",
+  "popularity": 28,
+  "verification": "single-source",
+  "work": "100 Progressive Studies, Op. 139, No. 1",
+  "composer": "Carl Czerny",
+  "description": "",
+  "sourceNote": "100 Progressive Studies, Op. 139, No. 1. Piano 1, Piano 2. From PDMX v9 / MuseScore 5655842; Carl Czerny Op. 139 No. 1; archive mxl/3/6/Qmd7dSAZr6bPX6f5YZR9CNXwoynEjNwNwkoYe4b3AqoEgs.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/czerny-op139-1.gladmusic"
+}

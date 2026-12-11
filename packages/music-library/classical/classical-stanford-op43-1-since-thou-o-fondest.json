@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-stanford-op43-1-since-thou-o-fondest",
+  "name": "3 Songs of Robert Bridges, Op. 43, No. 1 Since thou, O fondest and truest",
+  "popularity": 4,
+  "verification": "curated",
+  "work": "3 Songs of Robert Bridges, Op. 43, No. 1 Since thou, O fondest and truest",
+  "composer": "Charles Villiers Stanford",
+  "description": "A song for voice and piano in English to words by Robert Bridges, warm and lyrical. Good for listening or recital study.",
+  "sourceNote": "3 Songs of Robert Bridges, Op. 43, No. 1 Since thou, O fondest and truest. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Stanford,_Charles_Villiers/3_Songs_of_Robert_Bridges,_Op.43/1_Since_thou,_o_fondest_and_truest/lc6205639.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/stanford-op43-1-since-thou-o-fondest.gladmusic"
+}

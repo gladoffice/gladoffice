@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-beethoven-quartet-op130-4",
+  "name": "String Quartet No. 13 in B-flat major, Op. 130, IV Alla danza tedesca: Allegro assai",
+  "popularity": 38,
+  "verification": "curated",
+  "work": "String Quartet No. 13 in B-flat major, Op. 130, IV Alla danza tedesca: Allegro assai",
+  "composer": "Ludwig van Beethoven",
+  "description": "A dance-like movement of a string quartet for two violins, viola and cello, marked Alla danza tedesca, Allegro assai. Suits chamber study and listening.",
+  "sourceNote": "String Quartet No. 13 in B-flat major, Op. 130, IV Alla danza tedesca: Allegro assai. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Beethoven,_Ludwig_van/String_Quartet_No.13_in_B♭_major,_Op.130/sq11539384.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/beethoven-quartet-op130-4.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-purcell-once-twice-thrice-julia-catch",
+  "name": "Once, Twice, Thrice I Julia Tried",
+  "popularity": 6,
+  "verification": "single-source",
+  "work": "Once, twice, thrice I Julia try'd, catch for three voices",
+  "composer": "Henry Purcell",
+  "description": "",
+  "sourceNote": "Once, twice, thrice I Julia try'd, catch for three voices. I, II, III. From PDMX v9 / MuseScore 5040811; Once twice thrice I Julia try'd; archive mxl/13/1/QmV2a6EhBsLi74a4Dsy7wyv47sXAawMsPTinBsntez6hRH.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/purcell-once-twice-thrice-julia-catch.gladmusic"
+}

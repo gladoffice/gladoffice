@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-quartet-k464-3",
+  "name": "String Quartet No. 18 in A major, K. 464, III Andante",
+  "popularity": 30,
+  "verification": "curated",
+  "work": "String Quartet No. 18 in A major, K. 464, III Andante",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "An Andante movement for string quartet (two violins, viola, cello), calm and flowing. Suits study or quiet listening.",
+  "sourceNote": "String Quartet No. 18 in A major, K. 464, III Andante. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Mozart,_Wolfgang_Amadeus/String_Quartet_No.18_in_A_major,_K.464_(Op._10,_No._5)/sq7093885.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/mozart-quartet-k464-3.gladmusic"
+}

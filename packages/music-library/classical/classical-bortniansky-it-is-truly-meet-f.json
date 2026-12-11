@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bortniansky-it-is-truly-meet-f",
+  "name": "It Is Truly Meet, in F major",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "It Is Truly Meet, choral setting in F major",
+  "composer": "Dmitry Bortniansky",
+  "description": "",
+  "sourceNote": "It Is Truly Meet, choral setting in F major. Soprano, Alto, Tenor, Bass. From PDMX v9 / MuseScore 5746274; It is Truly Meet (F major) - Dmitri Bortniansky; archive mxl/4/9/QmeaWEqGdnTcTFRdd1rqJ2LVj1kDXuR5efUM7onotE28Kd.mxl (public-domain).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/bortniansky-it-is-truly-meet-f.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-holmes-melodies-10",
+  "name": "20 Mélodies, No. 10 Hymne à Vénus",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "20 Mélodies, No. 10 Hymne à Vénus",
+  "composer": "Augusta Holmès",
+  "description": "A French art song for voice and piano, sung in French and hymn-like in character. Good for song study or quiet listening.",
+  "sourceNote": "20 Mélodies, No. 10 Hymne à Vénus. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Holmès,_Augusta_Mary_Anne/20_Mélodies/10_Hymne_à_Vénus/lc5873379.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/holmes-melodies-10.gladmusic"
+}

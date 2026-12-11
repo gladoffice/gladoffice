@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-quartet-op64-5-2",
+  "name": "Lark Quartet — String Quartet in D major, Op. 64 No. 5, II Adagio cantabile",
+  "popularity": 28,
+  "verification": "curated",
+  "work": "Lark Quartet, String Quartet in D major, Op. 64 No. 5, II Adagio cantabile",
+  "composer": "Joseph Haydn",
+  "description": "A slow, songful movement for string quartet, a long singing line over a soft accompaniment, marked Adagio cantabile. Good for calm listening.",
+  "sourceNote": "Lark Quartet, String Quartet in D major, Op. 64 No. 5, II Adagio cantabile. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Haydn,_Joseph/String_Quartet_in_D_major,_Hob.III63,_Op.64_No.5/sq7284122.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/haydn-quartet-op64-5-2.gladmusic"
+}

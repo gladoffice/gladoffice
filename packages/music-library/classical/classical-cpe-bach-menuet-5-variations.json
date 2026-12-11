@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-cpe-bach-menuet-5-variations",
+  "name": "Menuet with Five Variations",
+  "popularity": 5,
+  "verification": "single-source",
+  "work": "Menuet con 5 variazioni",
+  "composer": "Carl Philipp Emanuel Bach",
+  "description": "",
+  "sourceNote": "Menuet con 5 variazioni. Piano 1, Piano 2. From PDMX v9 / MuseScore 5842065; Menuet con 5 Variazoni C.P.E. Bach; archive mxl/11/45/QmTToiaowMMkivCJJDQbvxaK2HChMByGwzHMSerQ8AMjmH.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/cpe-bach-menuet-5-variations.gladmusic"
+}

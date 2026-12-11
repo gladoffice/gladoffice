@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-reichardt-romantische-gesange-6",
+  "name": "12 Deutsche und Italiänische Romantische Gesänge, No. 6 Notturno",
+  "popularity": 4,
+  "verification": "curated",
+  "work": "12 Deutsche und Italiänische Romantische Gesänge, No. 6 Notturno",
+  "composer": "Louise Reichardt",
+  "description": "A romantic song for voice and piano setting Metastasio's Italian text, with the words kept. Suits song recitals and voice study.",
+  "sourceNote": "12 Deutsche und Italiänische Romantische Gesänge, No. 6 Notturno. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Reichardt,_Louise/12_Deutsche_und_Italiänische_Romantische_Gesänge/06_Notturno/lc5100188.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/reichardt-romantische-gesange-6.gladmusic"
+}

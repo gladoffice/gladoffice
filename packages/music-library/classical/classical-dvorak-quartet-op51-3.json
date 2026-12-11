@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-dvorak-quartet-op51-3",
+  "name": "String Quartet No. 10 in E-flat major, Op. 51, III Romanze: Andante con moto",
+  "popularity": 22,
+  "verification": "curated",
+  "work": "String Quartet No. 10 in E-flat major, Op. 51, III Romanze: Andante con moto",
+  "composer": "Antonín Dvořák",
+  "description": "A warm, songlike slow movement for string quartet with a lyrical melody over rich inner parts. Good for relaxed listening.",
+  "sourceNote": "String Quartet No. 10 in E-flat major, Op. 51, III Romanze: Andante con moto. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Dvořák,_Antonín/String_Quartet_No.10,_Op.51/sq9137469.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/dvorak-quartet-op51-3.gladmusic"
+}

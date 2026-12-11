@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-duchambge-le-matelot",
+  "name": "Le matelot",
+  "popularity": 4,
+  "verification": "curated",
+  "work": "Le matelot (romance for voice and piano)",
+  "composer": "Pauline Duchambge",
+  "description": "A French romance for voice and piano, text anonymous. Suited to recital listening or voice study.",
+  "sourceNote": "Le matelot (romance for voice and piano). Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Duchambge,_Pauline/_/Le_matelot/lc6592662.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/duchambge-le-matelot.gladmusic"
+}

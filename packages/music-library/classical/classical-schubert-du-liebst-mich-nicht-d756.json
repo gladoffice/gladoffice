@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-du-liebst-mich-nicht-d756",
+  "name": "Du liebst mich nicht, D. 756",
+  "popularity": 18,
+  "verification": "curated",
+  "work": "Du liebst mich nicht, D. 756, Op. 59 No. 1",
+  "composer": "Franz Schubert",
+  "description": "A passionate German song for voice and piano with a restless piano part, a lover's reproach. Words by August von Platen.",
+  "sourceNote": "Du liebst mich nicht, D. 756, Op. 59 No. 1. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Schubert,_Franz/Op.59/1_Du_liebst_mich_nicht/lc5103323.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schubert-du-liebst-mich-nicht-d756.gladmusic"
+}

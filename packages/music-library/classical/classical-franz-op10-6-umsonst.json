@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-franz-op10-6-umsonst",
+  "name": "6 Gesänge, Op. 10, No. 6 Umsonst",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "Umsonst, 6 Gesänge, Op. 10, No. 6",
+  "composer": "Robert Franz",
+  "description": "A German art song for voice and piano, setting a poem by Wilhelm Osterwald. For recital listening or voice study.",
+  "sourceNote": "Umsonst, 6 Gesänge, Op. 10, No. 6. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Franz,_Robert/6_Gesänge,_Op.10/6_Umsonst/lc6829065.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/franz-op10-6-umsonst.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-minuet-k15i",
+  "name": "Minuet in A major, K. 15i",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "Minuet in A major, K. 15i",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "A short minuet in A major for solo piano, a stately dance in triple time. Good for study, light listening or a calm background.",
+  "sourceNote": "Minuet in A major, K. 15i. Piano 1, Piano 2. From PDMX v9 / MuseScore 6219330; W.A. Mozart - Minuet in A K. 15i; archive mxl/8/14/QmQCV6CoLgAqSkdJRzw8Hmi3zMPfbauopWrD5vK7FuZkiN.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/mozart-minuet-k15i.gladmusic"
+}

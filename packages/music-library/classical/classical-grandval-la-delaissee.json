@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-grandval-la-delaissee",
+  "name": "La délaissée",
+  "popularity": 4,
+  "verification": "curated",
+  "work": "La délaissée (voice and piano)",
+  "composer": "Clémence de Grandval",
+  "description": "A French song for voice and piano. Suits recital listening and song study.",
+  "sourceNote": "La délaissée (voice and piano). Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Grandval,_Clémence_de/_/La_délaissée/lc6625953.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/grandval-la-delaissee.gladmusic"
+}

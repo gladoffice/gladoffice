@@ -1,0 +1,19 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-carolan-planxty-reilly",
+  "name": "Planxty Reilly",
+  "popularity": 8,
+  "verification": "single-source",
+  "work": "Planxty Reilly",
+  "composer": "Turlough O'Carolan",
+  "description": "",
+  "sourceNote": "Planxty Reilly. P1. From PDMX v9 / MuseScore 4565731; Planxty Reilly; archive mxl/2/47/QmcUi5whR7pPeTP4wAQDRt2D5MXYmFwBVTFoGkT6Jro2xr.mxl (public-domain).",
+  "style": "baroque",
+  "trackNames": {
+    "track1": "Piano"
+  },
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/carolan-planxty-reilly.gladmusic"
+}

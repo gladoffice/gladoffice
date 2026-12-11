@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-hensel-lieder-op7-6",
+  "name": "6 Lieder, Op. 7, No. 6 Dein ist mein Herz",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "6 Lieder, Op. 7, No. 6 Dein ist mein Herz",
+  "composer": "Fanny Hensel",
+  "description": "A heartfelt song for voice and piano on a poem by Nikolaus Lenau, sung in German. Good for listening or song study.",
+  "sourceNote": "6 Lieder, Op. 7, No. 6 Dein ist mein Herz. Gesang Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Hensel,_Fanny/6_Lieder,_Op.7/6_Dein_ist_mein_Herz/lc5987993.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/hensel-lieder-op7-6.gladmusic"
+}

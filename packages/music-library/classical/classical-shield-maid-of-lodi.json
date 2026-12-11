@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-shield-maid-of-lodi",
+  "name": "The Maid of Lodi",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "The Maid of Lodi",
+  "composer": "William Shield",
+  "description": "An English ballad-style song for voice and piano, simple and tuneful. Suited to song study and light listening.",
+  "sourceNote": "The Maid of Lodi. Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Shield,_William/_/The_Maid_of_Lodi/lc6445119.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/shield-maid-of-lodi.gladmusic"
+}

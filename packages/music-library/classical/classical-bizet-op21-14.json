@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bizet-op21-14",
+  "name": "20 Mélodies, Op. 21, No. 14 Douce mer",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "20 Mélodies, Op. 21, No. 14 Douce mer",
+  "composer": "Georges Bizet",
+  "description": "A flowing French mélodie for solo voice and piano on a poem by Alphonse de Lamartine, a calm sea. Suits quiet, lyrical listening.",
+  "sourceNote": "20 Mélodies, Op. 21, No. 14 Douce mer. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Bizet,_Georges/20_Mélodies,_Op.21/14_Douce_mer/lc6902355.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/bizet-op21-14.gladmusic"
+}

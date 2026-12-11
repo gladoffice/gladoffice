@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-joplin-please-say-you-will",
+  "name": "Please Say You Will",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "Please Say You Will, song for voice and piano",
+  "composer": "Scott Joplin",
+  "description": "A song for voice and piano, sung in English, with a lyrical vocal line over a simple piano accompaniment. Suits quiet listening or a gentle background.",
+  "sourceNote": "Please Say You Will, song for voice and piano. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Joplin,_Scott/_/Please_Say_You_Will/lc6304288.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/joplin-please-say-you-will.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-satie-chez-le-docteur",
+  "name": "Chez le docteur",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "Chez le docteur",
+  "composer": "Erik Satie",
+  "description": "A short French song for voice and piano, to words by Vincent Hyspa. Good for song study or light listening.",
+  "sourceNote": "Chez le docteur. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Satie,_Erik/_/Chez_le_docteur/lc6986065.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/satie-chez-le-docteur.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-wehmut-d772",
+  "name": "Wehmut, Op. 22 No. 2, D. 772",
+  "popularity": 18,
+  "verification": "curated",
+  "work": "Wehmut, Op. 22 No. 2, D. 772",
+  "composer": "Franz Schubert",
+  "description": "A German art song for voice and piano, to a poem by Matthäus von Collin. Good for song study or quiet, reflective listening.",
+  "sourceNote": "Wehmut, Op. 22 No. 2, D. 772. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Schubert,_Franz/Op.22/2_Wehmut,_D.772/lc6834474.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schubert-wehmut-d772.gladmusic"
+}

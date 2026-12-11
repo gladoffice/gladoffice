@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-faure-quartet-op121-2",
+  "name": "String Quartet in E minor, Op. 121, II Andante",
+  "popularity": 25,
+  "verification": "curated",
+  "work": "String Quartet in E minor, Op. 121, II Andante",
+  "composer": "Gabriel Fauré",
+  "description": "The Andante second movement of a string quartet in E minor for two violins, viola and cello. Good for calm, reflective listening.",
+  "sourceNote": "String Quartet in E minor, Op. 121, II Andante. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Fauré,_Gabriel/String_Quartet,_Op.121/sq7358708.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/faure-quartet-op121-2.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-reichardt-op3-7-die-wiese",
+  "name": "12 Gesänge, Op. 3, No. 7 Die Wiese",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "12 Gesänge, Op. 3, No. 7 Die Wiese",
+  "composer": "Louise Reichardt",
+  "description": "A short German song for voice and piano whose title means the meadow. Suits song study or quiet listening.",
+  "sourceNote": "12 Gesänge, Op. 3, No. 7 Die Wiese. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Reichardt,_Louise/12_Gesänge,_Op.3/07_Die_Wiese/lc5046362.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/reichardt-op3-7-die-wiese.gladmusic"
+}

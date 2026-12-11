@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schumann-myrthen-5-sitz-ich-allein",
+  "name": "Myrthen, Op. 25, No. 5 Sitz’ ich allein",
+  "popularity": 15,
+  "verification": "curated",
+  "work": "Myrthen, Op. 25, No. 5 Sitz’ ich allein",
+  "composer": "Robert Schumann",
+  "description": "A German song for voice and piano on a poem by Johann Wolfgang von Goethe. Suits song study or focused listening.",
+  "sourceNote": "Myrthen, Op. 25, No. 5 Sitz’ ich allein. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Schumann,_Robert/Myrthen,_Op.25/05_Sitz’_ich_allein/lc6909543.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schumann-myrthen-5-sitz-ich-allein.gladmusic"
+}

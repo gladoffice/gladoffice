@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-mass-b-minor-benedictus",
+  "name": "Benedictus — Mass in B minor, BWV 232",
+  "popularity": 38,
+  "verification": "curated",
+  "work": "Mass in B minor, BWV 232, Benedictus",
+  "composer": "Johann Sebastian Bach",
+  "description": "A tenor aria with solo violin and continuo from the Mass in B minor, a gentle, flowing setting of the Benedictus text. Suits quiet listening and study.",
+  "sourceNote": "Mass in B minor, BWV 232, Benedictus. Violin solo, Tenor, Continuo. From OpenScore Orchestra / Hauptstimme; Bach_BWV.232_20.mxl; CC0 score layer only, textual annotation layers excluded (CC0).",
+  "style": "baroque",
+  "key": "B minor",
+  "moods": ["calm", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/bach-mass-b-minor-benedictus.gladmusic"
+}

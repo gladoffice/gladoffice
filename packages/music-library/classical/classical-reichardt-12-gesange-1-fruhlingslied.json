@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-reichardt-12-gesange-1-fruhlingslied",
+  "name": "12 Deutsche und Italiänische Romantische Gesänge, No. 1 Frühlingslied",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "Frühlingslied, No. 1 of 12 Deutsche und Italiänische Romantische Gesänge",
+  "composer": "Louise Reichardt",
+  "description": "A spring song for voice and piano setting a poem by Novalis in German. Suits recitals and voice study.",
+  "sourceNote": "Frühlingslied, No. 1 of 12 Deutsche und Italiänische Romantische Gesänge. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Reichardt,_Louise/12_Deutsche_und_Italiänische_Romantische_Gesänge/01_Frühlingslied/lc5067312.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/reichardt-12-gesange-1-fruhlingslied.gladmusic"
+}

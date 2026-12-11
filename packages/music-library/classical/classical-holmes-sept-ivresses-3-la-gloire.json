@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-holmes-sept-ivresses-3-la-gloire",
+  "name": "Les Sept Ivresses, No. 3 La Gloire",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "Les Sept Ivresses, No. 3 La Gloire",
+  "composer": "Augusta Holmès",
+  "description": "A French song for voice and piano with words by the composer herself. Suited to recital listening or voice study.",
+  "sourceNote": "Les Sept Ivresses, No. 3 La Gloire. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Holmès,_Augusta_Mary_Anne/Les_Sept_Ivresses/3_La_Gloire/lc5674506.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/holmes-sept-ivresses-3-la-gloire.gladmusic"
+}

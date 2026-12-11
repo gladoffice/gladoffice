@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-mass-b-minor-christe-eleison",
+  "name": "Christe eleison — Mass in B minor, BWV 232, No. 2",
+  "popularity": 28,
+  "verification": "curated",
+  "work": "Christe eleison, Mass in B minor, BWV 232, No. 2",
+  "composer": "Johann Sebastian Bach",
+  "description": "A duet for two solo sopranos with a unison violin line and continuo, from a Latin Mass. Suited to concert listening or choral study.",
+  "sourceNote": "Christe eleison, Mass in B minor, BWV 232, No. 2. Violin, Soprano 1 solo, Soprano 2 solo, Continuo. From OpenScore Orchestra / Hauptstimme; Bach_BWV.232_02.mxl; CC0 score layer only, textual annotation layers excluded (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/bach-mass-b-minor-christe-eleison.gladmusic"
+}

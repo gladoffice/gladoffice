@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-franz-liebesfruhling-op14-5",
+  "name": "Liebesfrühling — 6 Gesänge, Op. 14 No. 5",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "Liebesfrühling, 6 Gesänge, Op. 14 No. 5",
+  "composer": "Robert Franz",
+  "description": "A German art song for voice and piano on a poem by Nikolaus Lenau, titled 'Spring of Love'. Suited to song study and recital listening.",
+  "sourceNote": "Liebesfrühling, 6 Gesänge, Op. 14 No. 5. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Franz,_Robert/6_Gesänge,_Op.14/5_Liebesfrühling/lc4976682.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/franz-liebesfruhling-op14-5.gladmusic"
+}

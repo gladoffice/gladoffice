@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-lang-op10-6-abschied",
+  "name": "Sechs Lieder, Op. 10, No. 6 Abschied",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "Sechs Lieder, Op. 10, No. 6 Abschied",
+  "composer": "Josephine Lang",
+  "description": "A German song for voice and piano to words by Ernst Schulze. Suited to recital listening or voice study.",
+  "sourceNote": "Sechs Lieder, Op. 10, No. 6 Abschied. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Lang,_Josephine/6_Lieder,_Op.10/6_Abschied/lc6073491.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/lang-op10-6-abschied.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-warlock-whenas-the-rye",
+  "name": "Whenas the Rye Reaches to the Chin",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "Whenas the Rye Reaches to the Chin",
+  "composer": "Peter Warlock",
+  "description": "A lively English song for voice and piano setting George Peele's verse about the rye; rhythmic and tuneful. Suited to song study and light listening.",
+  "sourceNote": "Whenas the Rye Reaches to the Chin. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Warlock,_Peter/Songs/01_Whenas_the_rye_reaches_to_the_chin/lc6195130.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/warlock-whenas-the-rye.gladmusic"
+}

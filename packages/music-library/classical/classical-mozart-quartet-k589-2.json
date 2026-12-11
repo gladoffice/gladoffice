@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-quartet-k589-2",
+  "name": "String Quartet No. 22 in B-flat major, K. 589, II Larghetto",
+  "popularity": 22,
+  "verification": "curated",
+  "work": "String Quartet No. 22 in B-flat major, K. 589, II Larghetto",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "The slow movement of a string quartet for two violins, viola and cello, marked Larghetto. A song-like movement for quiet listening.",
+  "sourceNote": "String Quartet No. 22 in B-flat major, K. 589, II Larghetto. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Mozart,_Wolfgang_Amadeus/String_Quartet_No.22_in_B-flat_major,_K.589/sq15730717.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/mozart-quartet-k589-2.gladmusic"
+}

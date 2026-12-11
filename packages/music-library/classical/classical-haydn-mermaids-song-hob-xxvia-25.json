@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-mermaids-song-hob-xxvia-25",
+  "name": "The Mermaid's Song, Hob. XXVIa:25",
+  "popularity": 25,
+  "verification": "curated",
+  "work": "The Mermaid's Song, Hob. XXVIa:25",
+  "composer": "Joseph Haydn",
+  "description": "An English canzonetta for voice and piano setting a poem by Anne Hunter. Suits recitals and voice study.",
+  "sourceNote": "The Mermaid's Song, Hob. XXVIa:25. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Haydn,_Joseph/10_Canzonets/07_The_Mermaid’s_Song,_Hob.XXVIa25/lc6472842.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/haydn-mermaids-song-hob-xxvia-25.gladmusic"
+}

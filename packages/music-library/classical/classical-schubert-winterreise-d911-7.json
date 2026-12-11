@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-winterreise-d911-7",
+  "name": "Winterreise, D. 911, No. 7 Auf dem Flusse",
+  "popularity": 35,
+  "verification": "curated",
+  "work": "Winterreise, D. 911, No. 7 Auf dem Flusse",
+  "composer": "Franz Schubert",
+  "description": "A slow, sombre song for voice and piano on a poem by Wilhelm Müller, sung in German, with a steady piano pulse beneath the voice. Good for listening or song study.",
+  "sourceNote": "Winterreise, D. 911, No. 7 Auf dem Flusse. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Schubert,_Franz/Winterreise,_D.911/07_Auf_dem_Flusse/lc5015410.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schubert-winterreise-d911-7.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-rameau-les-triolets",
+  "name": "Les Triolets — Nouvelles suites de pièces de clavecin, Suite in G",
+  "popularity": 18,
+  "verification": "single-source",
+  "work": "Les Triolets, Suite in G, Nouvelles suites de pièces de clavecin",
+  "composer": "Jean-Philippe Rameau",
+  "description": "",
+  "sourceNote": "Les Triolets, Suite in G, Nouvelles suites de pièces de clavecin. Piano 1, Piano 2. From PDMX v9 / MuseScore 5969016; J.P. Rameau Suite en Sol Les Triolets; archive mxl/1/49/QmbVcaYBEhXq7njRcBJPykScPgCWxKwt2WVxZhpvmaEK85.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/rameau-les-triolets.gladmusic"
+}

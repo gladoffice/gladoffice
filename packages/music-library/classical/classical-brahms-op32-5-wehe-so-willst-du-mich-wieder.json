@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-op32-5-wehe-so-willst-du-mich-wieder",
+  "name": "Lieder und Gesänge, Op. 32, No. 5 Wehe, so willst du mich wieder",
+  "popularity": 28,
+  "verification": "curated",
+  "work": "Wehe, so willst du mich wieder, Op. 32 No. 5",
+  "composer": "Johannes Brahms",
+  "description": "A song for voice and piano setting a poem by August von Platen in German. Suits recitals and voice study.",
+  "sourceNote": "Wehe, so willst du mich wieder, Op. 32 No. 5. Singstimme Voice, Voice (Verse 2 cutaway), Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Brahms,_Johannes/9_Lieder_und_Gesänge,_Op.32/5_Wehe,_so_willst_du_mich_wieder/lc5846139.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/brahms-op32-5-wehe-so-willst-du-mich-wieder.gladmusic"
+}

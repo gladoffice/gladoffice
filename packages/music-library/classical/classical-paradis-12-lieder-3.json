@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-paradis-12-lieder-3",
+  "name": "12 Lieder, No. 3 Aus dem Siegwart (Wohl und immer wohl dem Mann)",
+  "popularity": 3,
+  "verification": "curated",
+  "work": "12 Lieder, No. 3 Aus dem Siegwart (Wohl und immer wohl dem Mann)",
+  "composer": "Maria Theresia von Paradis",
+  "description": "A short German song for voice and keyboard from a set of twelve, a setting of a poem from Siegwart. Simple and gentle.",
+  "sourceNote": "12 Lieder, No. 3 Aus dem Siegwart (Wohl und immer wohl dem Mann). Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Paradis,_Maria_Theresia_von/12_Lieder,_1786/03_Aus_dem_Siegwart_(Wohl_und_immer_wohl_dem_Mann)/lc5900749.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/paradis-12-lieder-3.gladmusic"
+}

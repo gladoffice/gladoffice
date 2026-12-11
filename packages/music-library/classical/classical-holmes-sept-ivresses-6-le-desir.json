@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-holmes-sept-ivresses-6-le-desir",
+  "name": "Les Sept Ivresses, No. 6 Le Désir",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "Les Sept Ivresses, No. 6 Le Désir",
+  "composer": "Augusta Holmès",
+  "description": "A French art song for voice and piano, to words by the composer, from a set of songs. Good for song study or quiet listening.",
+  "sourceNote": "Les Sept Ivresses, No. 6 Le Désir. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Holmès,_Augusta_Mary_Anne/Les_Sept_Ivresses/6_Le_Désir/lc5661740.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/holmes-sept-ivresses-6-le-desir.gladmusic"
+}

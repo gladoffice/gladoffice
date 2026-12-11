@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-fanny-mendelssohn-gartenlieder-6",
+  "name": "Gartenlieder, Op. 3, No. 6 Im Wald",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "Gartenlieder, Op. 3, No. 6 Im Wald",
+  "composer": "Fanny Mendelssohn",
+  "description": "A part-song for four voices without accompaniment setting Emanuel Geibel's German poem, a woodland garden song. Suits choirs and study.",
+  "sourceNote": "Gartenlieder, Op. 3, No. 6 Im Wald. Soprano, Alto, Tenor, Bass. From OpenScore Lieder; scores/Hensel,_Fanny/Gartenlieder,_Op.3/6_Im_Wald/lc6034767.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/fanny-mendelssohn-gartenlieder-6.gladmusic"
+}

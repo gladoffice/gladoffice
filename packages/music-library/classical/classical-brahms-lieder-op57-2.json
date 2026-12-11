@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-lieder-op57-2",
+  "name": "8 Lieder und Gesänge, Op. 57, No. 2 Wenn du nur zuweilen lächelst",
+  "popularity": 15,
+  "verification": "curated",
+  "work": "8 Lieder und Gesänge, Op. 57, No. 2 Wenn du nur zuweilen lächelst",
+  "composer": "Johannes Brahms",
+  "description": "A short, tender song for voice and piano on a poem by Georg Friedrich Daumer, sung in German. Good for listening or song study.",
+  "sourceNote": "8 Lieder und Gesänge, Op. 57, No. 2 Wenn du nur zuweilen lächelst. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Brahms,_Johannes/8_Lieder_und_Gesänge,_Op.57/2_Wenn_du_nur_zuweilen_lächelst/lc5107106.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/brahms-lieder-op57-2.gladmusic"
+}

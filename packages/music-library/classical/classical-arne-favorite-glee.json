@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-arne-favorite-glee",
+  "name": "A Favorite Glee (To Soften Care)",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "A Favorite Glee (To Soften Care)",
+  "composer": "Thomas Arne",
+  "description": "A glee for four unaccompanied voices (soprano, alto, tenor, bass) sung in English, in plain, tuneful harmony. Good for choral study or light listening.",
+  "sourceNote": "A Favorite Glee (To Soften Care). Soprano, Alto, Tenor, Bass. From OpenScore Lieder; scores/Arne,_Thomas/_/A_Favorite_Glee_(To_Soften_Care)/lc29161331.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/arne-favorite-glee.gladmusic"
+}

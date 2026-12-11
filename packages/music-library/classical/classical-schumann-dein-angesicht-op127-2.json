@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schumann-dein-angesicht-op127-2",
+  "name": "Dein Angesicht, Op. 127 No. 2",
+  "popularity": 35,
+  "verification": "curated",
+  "work": "Dein Angesicht, Op. 127 No. 2",
+  "composer": "Robert Schumann",
+  "description": "A German art song for voice and piano on a poem by Heinrich Heine, from a set of five songs. Suits recitals and voice study.",
+  "sourceNote": "Dein Angesicht, Op. 127 No. 2. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Schumann,_Robert/5_Lieder_und_Gesänge,_Op.127/2_Dein_Angesicht/lc6834542.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schumann-dein-angesicht-op127-2.gladmusic"
+}

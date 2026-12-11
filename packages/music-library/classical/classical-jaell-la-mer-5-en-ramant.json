@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-jaell-la-mer-5-en-ramant",
+  "name": "La mer, No. 5 En ramant",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "La mer, No. 5 En ramant",
+  "composer": "Marie Jaëll",
+  "description": "A French song for voice and piano on a poem by Jean Richepin, whose title means rowing. Suits song study or focused listening.",
+  "sourceNote": "La mer, No. 5 En ramant. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Jaëll,_Marie/La_mer/5_En_ramant/lc6157272.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/jaell-la-mer-5-en-ramant.gladmusic"
+}

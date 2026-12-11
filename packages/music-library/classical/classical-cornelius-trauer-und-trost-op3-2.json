@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-cornelius-trauer-und-trost-op3-2",
+  "name": "Trauer und Trost, Op. 3, No. 2 Angedenken",
+  "popularity": 4,
+  "verification": "curated",
+  "work": "Trauer und Trost, Op. 3, No. 2 Angedenken",
+  "composer": "Peter Cornelius",
+  "description": "A short, lyrical German song for voice and piano from the cycle Trauer und Trost, in a gentle, remembering mood. Text by the composer.",
+  "sourceNote": "Trauer und Trost, Op. 3, No. 2 Angedenken. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Cornelius,_Peter/Trauer_und_Trost,_Op.3/2_Angedenken/lc5043586.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/cornelius-trauer-und-trost-op3-2.gladmusic"
+}

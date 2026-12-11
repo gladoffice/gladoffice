@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mussorgsky-youthful-years-5-prayer",
+  "name": "The Prayer (Molitva) — Youthful Years, No. 5",
+  "popularity": 4,
+  "verification": "single-source",
+  "work": "Youthful Years, No. 5 The Prayer (Molitva)",
+  "composer": "Modest Mussorgsky",
+  "description": "",
+  "sourceNote": "Youthful Years, No. 5 The Prayer (Molitva). Soprano, Piano 1, Piano 2. From PDMX v9 / MuseScore 5658637; Modest Mussorgsky - Youthful Years V: The Prayer (Molitva); archive mxl/8/7/QmQ8N4aJxbgDcCL8aCwt78vDGW1xqejkfpg56rjqZ1kWoT.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/mussorgsky-youthful-years-5-prayer.gladmusic"
+}

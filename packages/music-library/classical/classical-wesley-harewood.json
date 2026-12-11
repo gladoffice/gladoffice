@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-wesley-harewood",
+  "name": "Christ Is Our Cornerstone (HAREWOOD)",
+  "popularity": 18,
+  "verification": "single-source",
+  "work": "Christ is our corner-stone, hymn tune HAREWOOD",
+  "composer": "Samuel Sebastian Wesley",
+  "description": "",
+  "sourceNote": "Christ is our corner-stone, hymn tune HAREWOOD. MusicXML Part. From PDMX v9 / MuseScore 5743530; Christ is our cornerstone - Samuel Sebastian Wesley; archive mxl/12/1/QmU2TFzM1LjEkRnTwczDcUhLoCPhYQBVCPfGSRjEBFi88G.mxl (public-domain).",
+  "style": "folk-traditional",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/wesley-harewood.gladmusic"
+}

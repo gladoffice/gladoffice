@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-quartet-d87-3",
+  "name": "String Quartet No. 10 in E-flat major, D. 87, III Adagio",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "String Quartet No. 10 in E-flat major, D. 87, III Adagio",
+  "composer": "Franz Schubert",
+  "description": "The slow third movement of an early string quartet, an Adagio for two violins, viola and cello. Quiet and songlike; suits study or calm listening.",
+  "sourceNote": "String Quartet No. 10 in E-flat major, D. 87, III Adagio. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Schubert,_Franz/String_Quartet_in_E-flat_major,_D.87,_No.10/sq26745994.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schubert-quartet-d87-3.gladmusic"
+}

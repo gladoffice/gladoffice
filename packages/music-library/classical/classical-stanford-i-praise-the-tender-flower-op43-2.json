@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-stanford-i-praise-the-tender-flower-op43-2",
+  "name": "I praise the tender flower — 3 Songs of Robert Bridges, Op. 43 No. 2",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "I praise the tender flower, 3 Songs of Robert Bridges, Op. 43 No. 2",
+  "composer": "Charles Villiers Stanford",
+  "description": "An English art song for voice and piano on a poem by Robert Bridges. Suited to song study and recital listening.",
+  "sourceNote": "I praise the tender flower, 3 Songs of Robert Bridges, Op. 43 No. 2. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Stanford,_Charles_Villiers/3_Songs_of_Robert_Bridges,_Op.43/2_I_praise_the_tender_flower/lc6205693.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/stanford-i-praise-the-tender-flower-op43-2.gladmusic"
+}

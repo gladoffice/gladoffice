@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-holmes-melodies-17-tireli",
+  "name": "Mélodies pour piano et chant, No. 17 Tireli!",
+  "popularity": 4,
+  "verification": "curated",
+  "work": "Mélodies pour piano et chant, No. 17 Tireli!",
+  "composer": "Augusta Holmès",
+  "description": "A longer, lively song for voice and piano setting the composer's own French text. Suited to song study.",
+  "sourceNote": "Mélodies pour piano et chant, No. 17 Tireli!. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Holmès,_Augusta_Mary_Anne/Mélodies_pour_piano_et_chant/17_Tireli!/lc6011018.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/holmes-melodies-17-tireli.gladmusic"
+}

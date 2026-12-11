@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-quartet-op64-1-4",
+  "name": "String Quartet in C major, Op. 64 No. 1, IV Finale: Presto",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "String Quartet in C major, Op. 64 No. 1, IV Finale: Presto",
+  "composer": "Joseph Haydn",
+  "description": "A fast Presto finale in C major for two violins, viola and cello. Light and quick, suited to lively listening.",
+  "sourceNote": "String Quartet in C major, Op. 64 No. 1, IV Finale: Presto. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Haydn,_Joseph/String_Quartet_in_C_major,_Hob.III65,_Op.64_No.1/sq7127785.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/haydn-quartet-op64-1-4.gladmusic"
+}

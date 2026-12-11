@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-satie-ludions-2-spleen",
+  "name": "Ludions, No. 2 Spleen",
+  "popularity": 14,
+  "verification": "curated",
+  "work": "Ludions, No. 2 Spleen",
+  "composer": "Erik Satie",
+  "description": "A very short French song for voice and piano on a poem by Léon-Paul Fargue. Suits song study or a quiet listen.",
+  "sourceNote": "Ludions, No. 2 Spleen. Chant, Piano 1, Piano 2. From OpenScore Lieder; scores/Satie,_Erik/Ludions/2_Spleen/lc6994136.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/satie-ludions-2-spleen.gladmusic"
+}

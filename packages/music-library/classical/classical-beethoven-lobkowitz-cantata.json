@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-beethoven-lobkowitz-cantata",
+  "name": "Lobkowitz Cantata",
+  "popularity": 5,
+  "verification": "single-source",
+  "work": "Cantata on the Birthday of Prince Lobkowitz",
+  "composer": "Ludwig van Beethoven",
+  "description": "",
+  "sourceNote": "Cantata on the Birthday of Prince Lobkowitz. Solo, Soprano, Alto, Tenor, Bass, Piano 1, Piano 2. From PDMX v9 / MuseScore 6075599; Lobkowitz-Cantate; archive mxl/0/28/QmaktYi6WzVpRr8TVAjCNNfKzDLjUFhH4HkjzxEyBKpKzF.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/beethoven-lobkowitz-cantata.gladmusic"
+}

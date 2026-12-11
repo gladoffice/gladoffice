@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-arriaga-quartet-1-1",
+  "name": "String Quartet No. 1 in D minor, I Allegro",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "String Quartet No. 1 in D minor, I Allegro",
+  "composer": "Juan Crisóstomo de Arriaga",
+  "description": "A dramatic opening Allegro in D minor for two violins, viola and cello. Suits study or focused listening.",
+  "sourceNote": "String Quartet No. 1 in D minor, I Allegro. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Arriaga,_Juan_Crisóstomo_de/String_Quartet_No.1_in_D_minor/sq13744399.mxl (CC0).",
+  "style": "classical-era",
+  "key": "D minor",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/arriaga-quartet-1-1.gladmusic"
+}

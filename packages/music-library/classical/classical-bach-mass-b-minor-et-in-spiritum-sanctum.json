@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-mass-b-minor-et-in-spiritum-sanctum",
+  "name": "Et in Spiritum Sanctum — Mass in B minor, BWV 232",
+  "popularity": 22,
+  "verification": "curated",
+  "work": "Mass in B minor, BWV 232, Et in Spiritum Sanctum (bass aria with two oboes d'amore)",
+  "composer": "Johann Sebastian Bach",
+  "description": "A bass solo with two oboes d'amore and continuo, an aria from the Credo of the Mass in B minor. Warm in colour and unhurried; for listening or study.",
+  "sourceNote": "Mass in B minor, BWV 232, Et in Spiritum Sanctum (bass aria with two oboes d'amore). Oboe d’amore 1, Oboe d’amore 2, Bass, Continuo. From OpenScore Orchestra / Hauptstimme; Bach_BWV.232_16.mxl; CC0 score layer only, textual annotation layers excluded (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/bach-mass-b-minor-et-in-spiritum-sanctum.gladmusic"
+}

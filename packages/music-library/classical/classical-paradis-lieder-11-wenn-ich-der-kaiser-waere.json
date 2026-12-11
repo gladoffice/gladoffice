@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-paradis-lieder-11-wenn-ich-der-kaiser-waere",
+  "name": "12 Lieder, No. 11 Wenn ich der Kaiser wäre",
+  "popularity": 4,
+  "verification": "curated",
+  "work": "12 Lieder, No. 11 Wenn ich der Kaiser wäre",
+  "composer": "Maria Theresia von Paradis",
+  "description": "A short, playful song for voice and piano on a German text imagining what one would do as emperor. Suited to song study and light listening.",
+  "sourceNote": "12 Lieder, No. 11 Wenn ich der Kaiser wäre. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Paradis,_Maria_Theresia_von/12_Lieder,_1786/11_Wenn_ich_der_Kaiser_wäre/lc5995576.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/paradis-lieder-11-wenn-ich-der-kaiser-waere.gladmusic"
+}

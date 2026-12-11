@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-cornelius-liebeslieder-op4-2",
+  "name": "Liebeslieder, Op. 4, No. 2 Komm, wir wandeln zusammen",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "Komm, wir wandeln zusammen, Liebeslieder, Op. 4, No. 2",
+  "composer": "Peter Cornelius",
+  "description": "A German art song for voice and piano, setting a poem by Peter Cornelius. For recital listening or voice study.",
+  "sourceNote": "Komm, wir wandeln zusammen, Liebeslieder, Op. 4, No. 2. Gesang Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Cornelius,_Peter/Liebeslieder,_Op.4/2_Komm,_wir_wandeln_zusammen/lc5062139.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/cornelius-liebeslieder-op4-2.gladmusic"
+}

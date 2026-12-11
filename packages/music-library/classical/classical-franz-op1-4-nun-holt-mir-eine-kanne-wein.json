@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-franz-op1-4-nun-holt-mir-eine-kanne-wein",
+  "name": "12 Gesänge, Op. 1, No. 4 Nun holt mir eine Kanne Wein",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "12 Gesänge, Op. 1, No. 4 Nun holt mir eine Kanne Wein",
+  "composer": "Robert Franz",
+  "description": "A German song for voice and piano on a German translation of a poem by Robert Burns. Suits song study or focused listening.",
+  "sourceNote": "12 Gesänge, Op. 1, No. 4 Nun holt mir eine Kanne Wein. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Franz,_Robert/12_Gesänge,_Op.1/04_Nun_holt_mir_eine_Kanne_Wein/lc5798936.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/franz-op1-4-nun-holt-mir-eine-kanne-wein.gladmusic"
+}

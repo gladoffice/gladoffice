@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-op63-1-fruehlingstrost",
+  "name": "9 Lieder und Gesänge, Op. 63, No. 1 Frühlingstrost",
+  "popularity": 20,
+  "verification": "curated",
+  "work": "9 Lieder und Gesänge, Op. 63, No. 1 Frühlingstrost",
+  "composer": "Johannes Brahms",
+  "description": "A song for voice and piano setting Max von Schenkendorf's poem in German, with a hopeful, spring-like mood suggested by the title. Suited to song study.",
+  "sourceNote": "9 Lieder und Gesänge, Op. 63, No. 1 Frühlingstrost. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Brahms,_Johannes/9_Lieder_und_Gesänge,_Op.63/1_Frühlingstrost/lc5098659.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/brahms-op63-1-fruehlingstrost.gladmusic"
+}

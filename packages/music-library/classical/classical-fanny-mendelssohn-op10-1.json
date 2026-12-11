@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-fanny-mendelssohn-op10-1",
+  "name": "5 Lieder, Op. 10, No. 1 Nach Süden",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "Nach Süden, 5 Lieder, Op. 10, No. 1",
+  "composer": "Fanny Mendelssohn",
+  "description": "A German art song for voice and piano. For recital listening or voice study.",
+  "sourceNote": "Nach Süden, 5 Lieder, Op. 10, No. 1. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Hensel,_Fanny/5_Lieder,_Op.10/1_Nach_Süden/lc5000467.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/fanny-mendelssohn-op10-1.gladmusic"
+}

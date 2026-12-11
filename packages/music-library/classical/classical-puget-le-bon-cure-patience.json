@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-puget-le-bon-cure-patience",
+  "name": "Le bon curé Patience",
+  "popularity": 2,
+  "verification": "curated",
+  "work": "Le bon curé Patience (romance for voice and piano)",
+  "composer": "Loïsa Puget",
+  "description": "A light French romance for voice and piano about a good-natured priest called Patience. Words by Gustave Lemoine.",
+  "sourceNote": "Le bon curé Patience (romance for voice and piano). Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Puget,_Loïsa/_/Le_bon_curé_patience/lc6669339.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/puget-le-bon-cure-patience.gladmusic"
+}

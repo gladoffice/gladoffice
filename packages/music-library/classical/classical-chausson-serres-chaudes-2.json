@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-chausson-serres-chaudes-2",
+  "name": "Serres chaudes, Op. 24, No. 2 Serre d'ennui",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "Serres chaudes, Op. 24, No. 2 Serre d'ennui",
+  "composer": "Ernest Chausson",
+  "description": "A languid French mélodie for solo voice and piano on a poem by Maurice Maeterlinck, dreamy and weary. Suits quiet, hazy recital-style listening.",
+  "sourceNote": "Serres chaudes, Op. 24, No. 2 Serre d'ennui. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Chausson,_Ernest/Serres_chaudes,_Op.24/2_Serre_d’ennui/lc5057844.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/chausson-serres-chaudes-2.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-pearsall-light-of-my-soul",
+  "name": "Light of My Soul (six-part madrigal)",
+  "popularity": 14,
+  "verification": "single-source",
+  "work": "Light of my soul, madrigal for six voices",
+  "composer": "Robert Lucas de Pearsall",
+  "description": "",
+  "sourceNote": "Light of my soul, madrigal for six voices. S1, S2, A, T, B1, B2. From PDMX v9 / MuseScore 6056794; Light of my Soul; archive mxl/0/39/QmaQjxiPNcpAbpxz854KZAhELmnWcwjuK77dfkzRiCPnMT.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/pearsall-light-of-my-soul.gladmusic"
+}

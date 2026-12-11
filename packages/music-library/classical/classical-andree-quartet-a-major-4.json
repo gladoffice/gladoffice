@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-andree-quartet-a-major-4",
+  "name": "String Quartet in A major, IV Allegro agitato",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "String Quartet in A major, IV Allegro agitato",
+  "composer": "Elfrida Andrée",
+  "description": "The Allegro agitato finale of a string quartet in A major for two violins, viola and cello. Suits chamber concerts and study.",
+  "sourceNote": "String Quartet in A major, IV Allegro agitato. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Andrée,_Elfrida/String_Quartet_in_A_major/sq7313978.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/andree-quartet-a-major-4.gladmusic"
+}

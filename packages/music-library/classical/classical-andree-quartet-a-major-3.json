@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-andree-quartet-a-major-3",
+  "name": "String Quartet in A major, III Intermezzo",
+  "popularity": 4,
+  "verification": "curated",
+  "work": "String Quartet in A major, III Intermezzo",
+  "composer": "Elfrida Andrée",
+  "description": "An Intermezzo in a string quartet in A major for two violins, viola and cello. Lyrical and unhurried, suited to quiet listening.",
+  "sourceNote": "String Quartet in A major, III Intermezzo. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Andrée,_Elfrida/String_Quartet_in_A_major/sq7313978.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/andree-quartet-a-major-3.gladmusic"
+}

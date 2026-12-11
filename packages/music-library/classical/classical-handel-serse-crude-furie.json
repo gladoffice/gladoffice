@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-handel-serse-crude-furie",
+  "name": "Crude furie degli orridi abissi — Serse, HWV 40",
+  "popularity": 32,
+  "verification": "single-source",
+  "work": "Serse, HWV 40, Crude furie degli orridi abissi",
+  "composer": "George Frideric Handel",
+  "description": "A stormy rage aria for solo voice with violins, viola and double bass, full of fast, tumbling figures. Suits dramatic, tense or intense scenes.",
+  "sourceNote": "Serse, HWV 40, Crude furie degli orridi abissi. Violin, Viola, Xerxe, Contrabass. From PDMX v9 / MuseScore 5731809; xerxe's crude furie; archive mxl/9/20/QmRFkLreSqrYTXve8tCaCWYMfNxWBBzWfVhmWTYu1dAWd8.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/handel-serse-crude-furie.gladmusic"
+}

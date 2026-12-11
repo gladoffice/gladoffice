@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-warlock-there-is-a-lady-sweet-and-kind",
+  "name": "There Is a Lady Sweet and Kind",
+  "popularity": 14,
+  "verification": "curated",
+  "work": "There is a lady sweet and kind",
+  "composer": "Peter Warlock",
+  "description": "A song for voice and piano to a text by Thomas Ford, sung in English. Gentle and graceful; suits recital study or quiet listening.",
+  "sourceNote": "There is a lady sweet and kind. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Warlock,_Peter/Songs/02_There_is_a_lady_sweet_and_kind/lc6196720.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/warlock-there-is-a-lady-sweet-and-kind.gladmusic"
+}

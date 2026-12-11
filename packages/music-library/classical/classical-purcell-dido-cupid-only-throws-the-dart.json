@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-purcell-dido-cupid-only-throws-the-dart",
+  "name": "Cupid Only Throws the Dart — Dido and Aeneas, Z. 626",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "Dido and Aeneas, Z. 626 — chorus \"Cupid only throws the dart\"",
+  "composer": "Henry Purcell",
+  "description": "",
+  "sourceNote": "Dido and Aeneas, Z. 626 — chorus \"Cupid only throws the dart\". Vl 1, Vl 2, Bratsj, S, A, T, B, Vlc, Cembalo, Harpsichord, Cembalo,. From PDMX v9 / MuseScore 4308001; DA2017 9 Chorus - Cupid only throws the dart; archive mxl/0/22/QmaGcDEesUsXrXspHhNK3JBwJDQ3t3HjyJFunYisPikgUs.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/purcell-dido-cupid-only-throws-the-dart.gladmusic"
+}

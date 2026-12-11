@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-purcell-catch-nut-brown-lass",
+  "name": "The Nut Brown Lass",
+  "popularity": 10,
+  "verification": "single-source",
+  "work": "The Nut Brown Lass (A Health to the Nut-Brown Lass), catch for four voices",
+  "composer": "Henry Purcell",
+  "description": "",
+  "sourceNote": "The Nut Brown Lass (A Health to the Nut-Brown Lass), catch for four voices. I, II, III, IV. From PDMX v9 / MuseScore 4230991; The Nut Brown Lass; archive mxl/5/20/QmfFJRtPhRinjUN9PrSZim5Ya6YDBYzKbmpc9TtUFpbzfq.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/purcell-catch-nut-brown-lass.gladmusic"
+}

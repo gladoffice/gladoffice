@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-faure-chanson-d-amour-op27-1",
+  "name": "Chanson d'amour, Op. 27 No. 1",
+  "popularity": 28,
+  "verification": "curated",
+  "work": "Chanson d'amour, Op. 27 No. 1",
+  "composer": "Gabriel Fauré",
+  "description": "A song for voice and piano setting a poem by Armand Silvestre in French. A love song for recitals and voice study.",
+  "sourceNote": "Chanson d'amour, Op. 27 No. 1. Oboe, Piano 1, Piano 2. From OpenScore Lieder; scores/Fauré,_Gabriel/Op.27/1_Chanson_d’amour/lc29589143.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/faure-chanson-d-amour-op27-1.gladmusic"
+}

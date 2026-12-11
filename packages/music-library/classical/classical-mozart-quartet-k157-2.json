@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-quartet-k157-2",
+  "name": "String Quartet No. 4 in C major, K. 157, II Andante",
+  "popularity": 18,
+  "verification": "curated",
+  "work": "String Quartet No. 4 in C major, K. 157, II Andante",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "An Andante slow movement for two violins, viola and cello, from an early string quartet. Good for chamber-music study or calm background listening.",
+  "sourceNote": "String Quartet No. 4 in C major, K. 157, II Andante. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Mozart,_Wolfgang_Amadeus/String_Quartet_No.4_in_C_major,_K.157/sq9199617.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/mozart-quartet-k157-2.gladmusic"
+}

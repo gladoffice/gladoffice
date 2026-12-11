@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mendelssohn-duets-op63-6",
+  "name": "Maiglöckchen und die Blümelein, Op. 63 No. 6",
+  "popularity": 22,
+  "verification": "curated",
+  "work": "6 Duets, Op. 63, No. 6 Maiglöckchen und die Blümelein, MWV J 7",
+  "composer": "Felix Mendelssohn",
+  "description": "A duet for two sopranos and piano about lily-of-the-valley and the little flowers, gentle and playful. Words by Hoffmann von Fallersleben.",
+  "sourceNote": "6 Duets, Op. 63, No. 6 Maiglöckchen und die Blümelein, MWV J 7. Soprano I., Soprano II., Piano 1, Piano 2. From OpenScore Lieder; scores/Mendelssohn,_Felix/6_Duets,_Op.63/6_Maiglöckchen_und_die_Blümelein,_MWV_J_7/lc7380386.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/mendelssohn-duets-op63-6.gladmusic"
+}

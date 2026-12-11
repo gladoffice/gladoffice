@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-barnby-the-beggar-maid",
+  "name": "The Beggar Maid",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "The Beggar Maid (song for voice and piano)",
+  "composer": "Joseph Barnby",
+  "description": "A Victorian English song for voice and piano on Tennyson's poem of a king and a poor girl, simple and melodious.",
+  "sourceNote": "The Beggar Maid (song for voice and piano). Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Barnby,_Joseph/_/The_Beggar_Maid/lc6478624.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/barnby-the-beggar-maid.gladmusic"
+}

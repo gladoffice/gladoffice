@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-eine-gute-nacht-op59-6",
+  "name": "Eine gute, gute Nacht — 8 Lieder und Gesänge, Op. 59 No. 6",
+  "popularity": 22,
+  "verification": "curated",
+  "work": "Eine gute, gute Nacht, 8 Lieder und Gesänge, Op. 59 No. 6",
+  "composer": "Johannes Brahms",
+  "description": "A German art song for voice and piano on a poem by Georg Friedrich Daumer, a goodnight song. Suited to song study and recital listening.",
+  "sourceNote": "Eine gute, gute Nacht, 8 Lieder und Gesänge, Op. 59 No. 6. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Brahms,_Johannes/8_Lieder_und_Gesänge,_Op.59/6_Eine_gute,_gute_Nacht/lc4926375.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/brahms-eine-gute-nacht-op59-6.gladmusic"
+}

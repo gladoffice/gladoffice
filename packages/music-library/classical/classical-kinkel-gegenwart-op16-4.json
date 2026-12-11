@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-kinkel-gegenwart-op16-4",
+  "name": "Gegenwart, Op. 16 No. 4",
+  "popularity": 3,
+  "verification": "curated",
+  "work": "6 Lieder, Op. 16, No. 4 Gegenwart",
+  "composer": "Johanna Kinkel",
+  "description": "A short German song for voice and piano setting Goethe's poem of love in the present moment, light and warm.",
+  "sourceNote": "6 Lieder, Op. 16, No. 4 Gegenwart. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Kinkel,_Johanna/6_Lieder,_Op.16/4_Gegenwart/lc6572423.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/kinkel-gegenwart-op16-4.gladmusic"
+}

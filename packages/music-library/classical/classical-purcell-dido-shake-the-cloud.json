@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-purcell-dido-shake-the-cloud",
+  "name": "Shake the Cloud from off Your Brow — Dido and Aeneas, Z. 626",
+  "popularity": 22,
+  "verification": "single-source",
+  "work": "Dido and Aeneas, Z. 626, Act I: Shake the cloud from off your brow (song and chorus: Banish sorrow)",
+  "composer": "Henry Purcell",
+  "description": "",
+  "sourceNote": "Dido and Aeneas, Z. 626, Act I: Shake the cloud from off your brow (song and chorus: Banish sorrow). Fioliner, Violin I, Fioliner, Violin II, Fioliner, Viola, Belinda, S, A, T, B, Vcl, Cembalo, Harpsichord, Cembalo,. From PDMX v9 / MuseScore 4305711; DA2017 2 Song and Chorus Shake the cloud - Banish sorrow; archive mxl/1/28/Qmbk9qL87kmK4j6EC9vUX6LaHez1h9bf8Mipu4ZeXxprKo.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/purcell-dido-shake-the-cloud.gladmusic"
+}

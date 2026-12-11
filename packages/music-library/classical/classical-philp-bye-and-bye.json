@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-philp-bye-and-bye",
+  "name": "Bye-and-Bye",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "Bye-and-Bye",
+  "composer": "Elizabeth Philp",
+  "description": "A short English song for voice and piano setting a poem by Edward Litt Laman Blanchard. Suits recitals and voice study.",
+  "sourceNote": "Bye-and-Bye. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Philp,_Elizabeth/_/Bye-and-Bye/lc6605890.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/philp-bye-and-bye.gladmusic"
+}

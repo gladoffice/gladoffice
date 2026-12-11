@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mendelssohn-op86-2-morgenlied",
+  "name": "6 Gesänge, Op. 86, No. 2 Morgenlied, MWV K 123",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "6 Gesänge, Op. 86, No. 2 Morgenlied, MWV K 123",
+  "composer": "Felix Mendelssohn",
+  "description": "A bright morning song for voice and piano in German to words by Johann Heinrich Voss. Good for listening or recital study.",
+  "sourceNote": "6 Gesänge, Op. 86, No. 2 Morgenlied, MWV K 123. Soprano, Piano 1, Piano 2. From OpenScore Lieder; scores/Mendelssohn,_Felix/6_Gesänge,_Op.86/2_Morgenlied,_MWV_K_123/lc6989204.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/mendelssohn-op86-2-morgenlied.gladmusic"
+}

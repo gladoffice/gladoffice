@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-cornelius-op1-1-untreu",
+  "name": "Sechs Lieder, Op. 1, No. 1 Untreu",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "Sechs Lieder, Op. 1, No. 1 Untreu",
+  "composer": "Peter Cornelius",
+  "description": "A short German song for voice and piano, with words by the composer himself. Suited to recital listening or voice study.",
+  "sourceNote": "Sechs Lieder, Op. 1, No. 1 Untreu. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Cornelius,_Peter/6_Lieder,_Op.1/1_Untreu/lc5054931.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/cornelius-op1-1-untreu.gladmusic"
+}

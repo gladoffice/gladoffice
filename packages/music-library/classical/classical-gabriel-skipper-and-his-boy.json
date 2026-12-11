@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-gabriel-skipper-and-his-boy",
+  "name": "The Skipper and His Boy",
+  "popularity": 3,
+  "verification": "curated",
+  "work": "The Skipper and His Boy, song for voice and piano",
+  "composer": "Virginia Gabriel",
+  "description": "A tuneful song for voice and piano in English about a skipper and his boy. Good for listening or recital study.",
+  "sourceNote": "The Skipper and His Boy, song for voice and piano. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Gabriel,_Virginia/_/The_Skipper_and_his_Boy/lc6604146.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/gabriel-skipper-and-his-boy.gladmusic"
+}

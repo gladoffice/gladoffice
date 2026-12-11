@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-quartet-hob3-34-2",
+  "name": "String Quartet in D major, Hob. III:34, Op. 20 No. 4, II Un poco adagio affettuoso",
+  "popularity": 14,
+  "verification": "curated",
+  "work": "String Quartet in D major, Hob. III:34, Op. 20 No. 4, II Un poco adagio affettuoso",
+  "composer": "Joseph Haydn",
+  "description": "A slow, expressive movement for string quartet marked Un poco adagio affettuoso; warm and songlike. Suited to quiet listening and study.",
+  "sourceNote": "String Quartet in D major, Hob. III:34, Op. 20 No. 4, II Un poco adagio affettuoso. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Haydn,_Joseph/String_Quartet_in_D_major,_Hob.III34,_Op.20_No.4/sq8509238.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/haydn-quartet-hob3-34-2.gladmusic"
+}

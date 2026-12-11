@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-beethoven-charlie-is-my-darling",
+  "name": "Charlie Is My Darling",
+  "popularity": 10,
+  "verification": "single-source",
+  "work": "Charlie is my darling (Scottish folk song setting for voices, violin, cello and piano)",
+  "composer": "Ludwig van Beethoven",
+  "description": "A Scottish folk-song setting for solo voices and chorus with violin, cello and piano. Lively and tuneful; suits a song recital or a light listen.",
+  "sourceNote": "Charlie is my darling (Scottish folk song setting for voices, violin, cello and piano). Fiolin, Cello, Sopran 1, Sopran 2, Tenor, Bass, Piano 1, Piano 2. From PDMX v9 / MuseScore 6187668; Charlie is my darling; archive mxl/15/4/QmX56atKaLyeJtrpfnRarBsYR11Hi931VXhoW9osTtKEfn.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/beethoven-charlie-is-my-darling.gladmusic"
+}

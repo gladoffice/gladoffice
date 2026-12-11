@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-horrocks-the-blackbird",
+  "name": "The Blackbird",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "The Blackbird",
+  "composer": "Amy Elsie Horrocks",
+  "description": "A English art song for two voices and piano, setting a poem by May Byron. For recital listening or voice study.",
+  "sourceNote": "The Blackbird. Voice 1, Voice 2, Piano 1, Piano 2. From OpenScore Lieder; scores/Horrocks,_Amy_Elsie/_/The_Blackbird/lc6637145.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/horrocks-the-blackbird.gladmusic"
+}

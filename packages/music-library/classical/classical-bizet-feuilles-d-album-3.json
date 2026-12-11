@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bizet-feuilles-d-album-3",
+  "name": "Feuilles d’album, No. 3 Sonnet",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "Feuilles d’album, No. 3 Sonnet",
+  "composer": "Georges Bizet",
+  "description": "A French song for voice and piano on a sonnet by Pierre de Ronsard. Tender and lyrical, suited to quiet listening.",
+  "sourceNote": "Feuilles d’album, No. 3 Sonnet. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Bizet,_Georges/Feuilles_d’album/3_Sonnet/lc5079512.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/bizet-feuilles-d-album-3.gladmusic"
+}

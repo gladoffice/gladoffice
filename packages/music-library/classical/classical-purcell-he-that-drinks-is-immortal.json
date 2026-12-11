@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-purcell-he-that-drinks-is-immortal",
+  "name": "He That Drinks Is Immortal (three-part canon)",
+  "popularity": 6,
+  "verification": "single-source",
+  "work": "He that drinks is immortal, canon for three voices",
+  "composer": "Henry Purcell",
+  "description": "",
+  "sourceNote": "He that drinks is immortal, canon for three voices. I, II, III. From PDMX v9 / MuseScore 2083576; He that drinks is immortal (Purcell) Kanon; archive mxl/0/37/QmaPeAebdGQF75dvYDxS1R8tGQjKWSe6egTH5zdsybAbRr.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/purcell-he-that-drinks-is-immortal.gladmusic"
+}

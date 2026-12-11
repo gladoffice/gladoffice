@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schumann-dichterliebe-11",
+  "name": "Dichterliebe, Op. 48, No. 11 Ein Jüngling liebt ein Mädchen",
+  "popularity": 36,
+  "verification": "curated",
+  "work": "Ein Jüngling liebt ein Mädchen, Dichterliebe, Op. 48, No. 11",
+  "composer": "Robert Schumann",
+  "description": "A German art song for voice and piano on a Heinrich Heine poem about a young man who loves a girl, from a song cycle. Suited to recital listening and song study.",
+  "sourceNote": "Ein Jüngling liebt ein Mädchen, Dichterliebe, Op. 48, No. 11. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Schumann,_Robert/Dichterliebe,_Op.48/11_Ein_Jüngling_liebt_ein_Mädchen/lc4978393.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schumann-dichterliebe-11.gladmusic"
+}

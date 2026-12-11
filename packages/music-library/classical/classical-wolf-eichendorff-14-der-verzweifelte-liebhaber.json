@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-wolf-eichendorff-14-der-verzweifelte-liebhaber",
+  "name": "Eichendorff-Lieder, No. 14 Der verzweifelte Liebhaber",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "Der verzweifelte Liebhaber, Eichendorff-Lieder, No. 14",
+  "composer": "Hugo Wolf",
+  "description": "A German art song for voice and piano on a poem by Joseph von Eichendorff, titled 'The Desperate Lover'. Suited to song study and recital listening.",
+  "sourceNote": "Der verzweifelte Liebhaber, Eichendorff-Lieder, No. 14. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Wolf,_Hugo/Eichendorff-Lieder/14_Der_verzweifelte_Liebhaber/lc5052714.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/wolf-eichendorff-14-der-verzweifelte-liebhaber.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bizet-op21-10-serenade",
+  "name": "20 Mélodies, Op. 21, No. 10 Sérénade",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "20 Mélodies, Op. 21, No. 10 Sérénade",
+  "composer": "Georges Bizet",
+  "description": "A French song for voice and piano in the style of a serenade, lilting and graceful. Words by Michel Carré.",
+  "sourceNote": "20 Mélodies, Op. 21, No. 10 Sérénade. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Bizet,_Georges/20_Mélodies,_Op.21/10_Sérénade/lc6898141.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/bizet-op21-10-serenade.gladmusic"
+}

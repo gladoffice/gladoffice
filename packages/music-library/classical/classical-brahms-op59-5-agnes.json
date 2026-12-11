@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-op59-5-agnes",
+  "name": "8 Lieder und Gesänge, Op. 59, No. 5 Agnes",
+  "popularity": 24,
+  "verification": "curated",
+  "work": "8 Lieder und Gesänge, Op. 59, No. 5 Agnes",
+  "composer": "Johannes Brahms",
+  "description": "A song for voice and piano in German to words by Eduard Mörike, intimate and flowing. Good for listening or recital study.",
+  "sourceNote": "8 Lieder und Gesänge, Op. 59, No. 5 Agnes. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Brahms,_Johannes/8_Lieder_und_Gesänge,_Op.59/5_Agnes/lc5087729.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/brahms-op59-5-agnes.gladmusic"
+}

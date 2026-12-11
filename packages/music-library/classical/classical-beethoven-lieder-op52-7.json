@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-beethoven-lieder-op52-7",
+  "name": "8 Lieder, Op. 52, No. 7 Marmotte",
+  "popularity": 22,
+  "verification": "curated",
+  "work": "8 Lieder, Op. 52, No. 7 Marmotte",
+  "composer": "Ludwig van Beethoven",
+  "description": "A lively, simple song for voice and piano on a poem by Johann Wolfgang von Goethe, sung in German. Good for song study or light listening.",
+  "sourceNote": "8 Lieder, Op. 52, No. 7 Marmotte. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Beethoven,_Ludwig_van/8_Lieder,_Op.52/7_Marmotte/lc6491461.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/beethoven-lieder-op52-7.gladmusic"
+}

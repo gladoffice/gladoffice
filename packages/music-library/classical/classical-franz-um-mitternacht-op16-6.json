@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-franz-um-mitternacht-op16-6",
+  "name": "Sechs Gesänge, Op. 16, No. 6 Um Mitternacht",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "Sechs Gesänge, Op. 16, No. 6 Um Mitternacht",
+  "composer": "Robert Franz",
+  "description": "A German song for voice and piano on a poem by Wilhelm Osterwald, the last of six. Suits recital listening and song study.",
+  "sourceNote": "Sechs Gesänge, Op. 16, No. 6 Um Mitternacht. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Franz,_Robert/6_Gesänge,_Op.16/6_Um_Mitternacht/lc6801790.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/franz-um-mitternacht-op16-6.gladmusic"
+}

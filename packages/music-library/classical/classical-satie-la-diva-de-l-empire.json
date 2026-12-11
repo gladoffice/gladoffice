@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-satie-la-diva-de-l-empire",
+  "name": "La diva de l'Empire",
+  "popularity": 30,
+  "verification": "curated",
+  "work": "La diva de l'Empire, song for voice and piano",
+  "composer": "Erik Satie",
+  "description": "A French cabaret song for solo voice and piano with a light, swaying music-hall step. Suits playful, nostalgic or period scenes.",
+  "sourceNote": "La diva de l'Empire, song for voice and piano. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Satie,_Erik/_/La_diva_de_“L’Empire”/lc6987705.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/satie-la-diva-de-l-empire.gladmusic"
+}

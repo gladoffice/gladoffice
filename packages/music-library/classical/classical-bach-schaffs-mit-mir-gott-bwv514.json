@@ -1,0 +1,20 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-schaffs-mit-mir-gott-bwv514",
+  "name": "Schaff's mit mir, Gott, BWV 514",
+  "popularity": 18,
+  "verification": "single-source",
+  "work": "Schaff's mit mir, Gott, BWV 514",
+  "composer": "Johann Sebastian Bach",
+  "description": "A short devotional song in two staves, melody and bass, for keyboard. Plain and sincere; good for study or quiet background.",
+  "sourceNote": "Schaff's mit mir, Gott, BWV 514. P1, P2. From PDMX v9 / MuseScore 4587535; Johann Sebastian Bach - Schaff's mit mir Gott; archive mxl/12/10/QmUAQv7PsWCJFAFSk1Ksz1UzaPFJe46s2PBqqNzZCyBhz2.mxl (public-domain).",
+  "style": "baroque",
+  "trackNames": {
+    "track1": "Right hand",
+    "track2": "Left hand"
+  },
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/bach-schaffs-mit-mir-gott-bwv514.gladmusic"
+}

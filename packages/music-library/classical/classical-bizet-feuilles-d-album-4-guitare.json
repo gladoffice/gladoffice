@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bizet-feuilles-d-album-4-guitare",
+  "name": "Feuilles d’album, No. 4 Guitare",
+  "popularity": 15,
+  "verification": "curated",
+  "work": "Feuilles d’album, No. 4 Guitare",
+  "composer": "Georges Bizet",
+  "description": "A French art song for voice and piano, to a poem by Victor Hugo, part of a set of album leaves. Good for song study or light listening.",
+  "sourceNote": "Feuilles d’album, No. 4 Guitare. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Bizet,_Georges/Feuilles_d’album/4_Guitare/lc5079521.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/bizet-feuilles-d-album-4-guitare.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-op6-1-spanisches-lied",
+  "name": "6 Gesänge, Op. 6, No. 1 Spanisches Lied",
+  "popularity": 14,
+  "verification": "curated",
+  "work": "6 Gesänge, Op. 6, No. 1 Spanisches Lied",
+  "composer": "Johannes Brahms",
+  "description": "A song for voice and piano setting a text by Paul Heyse in German, with a Spanish-style title and flavour. Suited to song study.",
+  "sourceNote": "6 Gesänge, Op. 6, No. 1 Spanisches Lied. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Brahms,_Johannes/6_Songs,_Op.6/1_Spanisches_Lied/lc5636215.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/brahms-op6-1-spanisches-lied.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-quartet-d887-2",
+  "name": "String Quartet No. 15 in G major, D. 887, II Andante un poco moto",
+  "popularity": 28,
+  "verification": "curated",
+  "work": "String Quartet No. 15 in G major, D. 887, II Andante un poco moto",
+  "composer": "Franz Schubert",
+  "description": "A long, brooding slow movement for string quartet in G major, alternating a song-like theme with stormy episodes. For focused listening.",
+  "sourceNote": "String Quartet No. 15 in G major, D. 887, II Andante un poco moto. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Schubert,_Franz/String_Quartet_in_G_major,_D.887,_No.15/sq17329942.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schubert-quartet-d887-2.gladmusic"
+}

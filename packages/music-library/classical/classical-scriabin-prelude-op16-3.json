@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-scriabin-prelude-op16-3",
+  "name": "Prelude in G-flat major, Op. 16 No. 3",
+  "popularity": 20,
+  "verification": "single-source",
+  "work": "Prelude in G-flat major, Op. 16 No. 3",
+  "composer": "Alexander Scriabin",
+  "description": "",
+  "sourceNote": "Prelude in G-flat major, Op. 16 No. 3. Piano 1, Piano 2. From PDMX v9 / MuseScore 6404724; Alexander Scriabin - Prelude Opus 16 No. 3 in Gâ Major; archive mxl/2/16/QmcDjQjrg1tFYcDQGB8ZysNffHXaZWtwzf2TmUPe2Zc5YC.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/scriabin-prelude-op16-3.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-beethoven-quartet-op18-6-3",
+  "name": "String Quartet No. 6 in B-flat major, Op. 18 No. 6, III Scherzo: Allegro",
+  "popularity": 20,
+  "verification": "curated",
+  "work": "String Quartet No. 6 in B-flat major, Op. 18 No. 6, III Scherzo: Allegro",
+  "composer": "Ludwig van Beethoven",
+  "description": "A quick, playful scherzo with syncopated, off-beat accents for string quartet (two violins, viola, cello). Good for listening or study.",
+  "sourceNote": "String Quartet No. 6 in B-flat major, Op. 18 No. 6, III Scherzo: Allegro. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Beethoven,_Ludwig_van/String_Quartet_No.6,_Op.18_No.6/sq9719026.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/beethoven-quartet-op18-6-3.gladmusic"
+}

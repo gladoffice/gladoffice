@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-quartet-k169-2",
+  "name": "String Quartet No. 9 in A major, K. 169, II Andante",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "String Quartet No. 9 in A major, K. 169, II Andante",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "The Andante slow movement of a string quartet in A major for two violins, viola and cello. Suited to quartet study and quiet listening.",
+  "sourceNote": "String Quartet No. 9 in A major, K. 169, II Andante. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Mozart,_Wolfgang_Amadeus/String_Quartet_No.9_in_A_major,_K.169/sq26846629.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/mozart-quartet-k169-2.gladmusic"
+}

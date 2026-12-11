@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-reichardt-op4-6-novalis-klostergarten",
+  "name": "Sechs Lieder von Novalis, Op. 4, No. 6 Er besucht den Klostergarten und den Kirchhof",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "Er besucht den Klostergarten und den Kirchhof, Op. 4 No. 6",
+  "composer": "Louise Reichardt",
+  "description": "A song for voice and piano setting a poem by Novalis in German, about a visit to a monastery garden and churchyard. Suits recitals and study.",
+  "sourceNote": "Er besucht den Klostergarten und den Kirchhof, Op. 4 No. 6. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Reichardt,_Louise/6_Lieder_von_Novalis,_Op.4/6_Er_besucht_den_Klostergarten_und_den_Kirchoff,_über_den_letztern_findet_sich_folgendes_Gedicht/lc5002078.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/reichardt-op4-6-novalis-klostergarten.gladmusic"
+}

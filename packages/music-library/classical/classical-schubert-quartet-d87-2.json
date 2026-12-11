@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-quartet-d87-2",
+  "name": "String Quartet No. 10 in E-flat major, D. 87, II Scherzo: Prestissimo",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "String Quartet No. 10 in E-flat major, D. 87, II Scherzo: Prestissimo",
+  "composer": "Franz Schubert",
+  "description": "A fast scherzo movement for string quartet, marked Prestissimo. Light and brisk; good for focused listening or a lively background.",
+  "sourceNote": "String Quartet No. 10 in E-flat major, D. 87, II Scherzo: Prestissimo. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Schubert,_Franz/String_Quartet_in_E-flat_major,_D.87,_No.10/sq26745994.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schubert-quartet-d87-2.gladmusic"
+}

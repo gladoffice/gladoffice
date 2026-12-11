@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-quartet-op9-4-3",
+  "name": "String Quartet in D minor, Op. 9 No. 4, III Adagio cantabile",
+  "popularity": 18,
+  "verification": "curated",
+  "work": "String Quartet in D minor, Op. 9 No. 4, III Adagio cantabile",
+  "composer": "Joseph Haydn",
+  "description": "The slow third movement of a minor-key string quartet, an Adagio cantabile with a sustained singing line.",
+  "sourceNote": "String Quartet in D minor, Op. 9 No. 4, III Adagio cantabile. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Haydn,_Joseph/String_Quartet_in_D_minor,_Hob.III22,_Op.9_No.4/sq10414906.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/haydn-quartet-op9-4-3.gladmusic"
+}

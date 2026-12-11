@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-chausson-serres-chaudes-op24-5",
+  "name": "Serres chaudes, Op. 24, No. 5 Oraison",
+  "popularity": 14,
+  "verification": "curated",
+  "work": "Oraison, Serres chaudes, Op. 24, No. 5",
+  "composer": "Ernest Chausson",
+  "description": "A French art song for voice and piano, setting a poem by Maurice Maeterlinck. For recital listening or voice study.",
+  "sourceNote": "Oraison, Serres chaudes, Op. 24, No. 5. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Chausson,_Ernest/Serres_chaudes,_Op.24/5_Oraison/lc5057849.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/chausson-serres-chaudes-op24-5.gladmusic"
+}

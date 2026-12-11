@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-salve-regina-ttbb",
+  "name": "Salve Regina for male voices (TTBB)",
+  "popularity": 14,
+  "verification": "single-source",
+  "work": "Salve Regina for four male voices (TTBB)",
+  "composer": "Franz Schubert",
+  "description": "An unaccompanied Latin Marian prayer for four male voices, two tenors and two basses. Good for choral study or reverent listening.",
+  "sourceNote": "Salve Regina for four male voices (TTBB). TENORE I, TENORE II, BASSO I, BASSO II. From PDMX v9 / MuseScore 5746755; Salve Regina F. Schubert (T.T.B.B); archive mxl/11/24/QmTHTVoJEPsY4FvEHng22HWvsqE9uNvDiRc8rr3snthgdd.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/schubert-salve-regina-ttbb.gladmusic"
+}

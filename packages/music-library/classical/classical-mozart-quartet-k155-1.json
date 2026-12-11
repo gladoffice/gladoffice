@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-quartet-k155-1",
+  "name": "String Quartet No. 2 in D major, K. 155, I Allegro",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "String Quartet No. 2 in D major, K. 155, I Allegro",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "An opening Allegro for string quartet (two violins, viola, cello). Suits chamber-music listening or study.",
+  "sourceNote": "String Quartet No. 2 in D major, K. 155, I Allegro. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Mozart,_Wolfgang_Amadeus/String_Quartet_No.2_in_D_major,_K.155134a/sq12113164.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/mozart-quartet-k155-1.gladmusic"
+}

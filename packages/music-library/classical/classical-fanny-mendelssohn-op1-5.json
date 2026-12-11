@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-fanny-mendelssohn-op1-5",
+  "name": "6 Lieder, Op. 1, No. 5 Morgenständchen",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "6 Lieder, Op. 1, No. 5 Morgenständchen",
+  "composer": "Fanny Mendelssohn",
+  "description": "A German art song for solo voice and piano on a poem by Joseph von Eichendorff, a morning serenade. Suits quiet, recital-style listening.",
+  "sourceNote": "6 Lieder, Op. 1, No. 5 Morgenständchen. Gesang Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Hensel,_Fanny/6_Lieder,_Op.1/5_Morgenständchen/lc5004650.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/fanny-mendelssohn-op1-5.gladmusic"
+}

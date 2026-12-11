@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-gounod-melodies-6-venise",
+  "name": "6 Mélodies, No. 6 Venise",
+  "popularity": 18,
+  "verification": "curated",
+  "work": "6 Mélodies, No. 6 Venise",
+  "composer": "Charles Gounod",
+  "description": "A French song (mélodie) for voice and piano on a poem by Alfred de Musset, named for the city of Venice. Suits song study or focused listening.",
+  "sourceNote": "6 Mélodies, No. 6 Venise. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Gounod,_Charles/6_Mélodies/6_Venise/lc5079394.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/gounod-melodies-6-venise.gladmusic"
+}

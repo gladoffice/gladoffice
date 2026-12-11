@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-cpe-bach-arioso-con-variazioni",
+  "name": "Arioso con sei variazioni",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "Arioso con sei variazioni",
+  "composer": "Carl Philipp Emanuel Bach",
+  "description": "",
+  "sourceNote": "Arioso con sei variazioni. Piano 1, Piano 2. From PDMX v9 / MuseScore 6086639; Carl Philipp Emanuel Bach Arioso con six Variazoni; archive mxl/7/55/QmPYBxs1JKSFAYipzpMasH1EwoXbJkCo7F2ANNXD3vtjez.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/cpe-bach-arioso-con-variazioni.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-liebeslieder-op52-13",
+  "name": "Vögelein durchrauscht die Luft — Liebeslieder-Walzer, Op. 52 No. 13",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "Liebeslieder-Walzer, Op. 52, No. 13 Vögelein durchrauscht die Luft",
+  "composer": "Johannes Brahms",
+  "description": "",
+  "sourceNote": "Liebeslieder-Walzer, Op. 52, No. 13 Vögelein durchrauscht die Luft. Sopran, Alt, Piano 1 1, Piano 1 2, Piano 2 1, Piano 2 2. From PDMX v9 / MuseScore 5750347; Vögelein durchrauscht die Luft Op. 52 No. 13 - Johannes Brahms; archive mxl/0/16/QmaDpvP3edwDM2KzjysWtr4tqqfEx3Veg7hwKB4jrmEMPq.mxl (public-domain).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/brahms-liebeslieder-op52-13.gladmusic"
+}

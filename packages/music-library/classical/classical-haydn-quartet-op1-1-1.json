@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-quartet-op1-1-1",
+  "name": "La Chasse — String Quartet in B-flat major, Op. 1 No. 1, I Presto",
+  "popularity": 14,
+  "verification": "curated",
+  "work": "String Quartet in B-flat major, Op. 1 No. 1, I Presto",
+  "composer": "Joseph Haydn",
+  "description": "The opening Presto of an early string quartet for two violins, viola and cello; fast and light, with hunting-horn character.",
+  "sourceNote": "String Quartet in B-flat major, Op. 1 No. 1, I Presto. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Haydn,_Joseph/String_Quartet_in_B-flat_major_(“La_Chasse”),_Hob._III1,_Op.1_No.1/sq8461409.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/haydn-quartet-op1-1-1.gladmusic"
+}

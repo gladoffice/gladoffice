@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schumann-frauenliebe-op42-1",
+  "name": "Frauenliebe und Leben, Op. 42, No. 1 Seit ich ihn gesehen",
+  "popularity": 50,
+  "verification": "curated",
+  "work": "Frauenliebe und Leben, Op. 42, No. 1 Seit ich ihn gesehen",
+  "composer": "Robert Schumann",
+  "description": "A German art song for voice and piano on a poem by Adelbert von Chamisso, the opening song of a cycle about a woman's life and love. Suits recitals and voice study.",
+  "sourceNote": "Frauenliebe und Leben, Op. 42, No. 1 Seit ich ihn gesehen. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Schumann,_Robert/Frauenliebe_und_Leben,_Op.42/1_Seit_ich_ihn_gesehen/lc4978468.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schumann-frauenliebe-op42-1.gladmusic"
+}

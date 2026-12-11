@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-lang-am-bache-op20",
+  "name": "Am Bache, Op. 20",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "Am Bache, Op. 20",
+  "composer": "Josephine Lang",
+  "description": "A short German art song for voice and piano. Suits voice study and small recitals.",
+  "sourceNote": "Am Bache, Op. 20. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Lang,_Josephine/_/Am_Bache,_Op.20/lc6093956.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/lang-am-bache-op20.gladmusic"
+}

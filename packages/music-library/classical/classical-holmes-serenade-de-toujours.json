@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-holmes-serenade-de-toujours",
+  "name": "Les Sérénades, No. 5 Sérénade de toujours",
+  "popularity": 4,
+  "verification": "curated",
+  "work": "Les Sérénades, No. 5 Sérénade de toujours",
+  "composer": "Augusta Holmès",
+  "description": "A French mélodie for voice and piano, words and music by Augusta Holmès, with the sung text kept. Suits song recitals and voice study.",
+  "sourceNote": "Les Sérénades, No. 5 Sérénade de toujours. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Holmès,_Augusta_Mary_Anne/Les_Sérénades/5_Sérénade_de_toujours/lc5669865.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/holmes-serenade-de-toujours.gladmusic"
+}

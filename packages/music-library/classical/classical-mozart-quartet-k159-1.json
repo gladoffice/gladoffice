@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-quartet-k159-1",
+  "name": "String Quartet No. 6 in B-flat major, K. 159, I Andante",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "String Quartet No. 6 in B-flat major, K. 159, I Andante",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "The Andante opening a string quartet in B-flat major for two violins, viola and cello. A gentle, early quartet movement for chamber study.",
+  "sourceNote": "String Quartet No. 6 in B-flat major, K. 159, I Andante. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Mozart,_Wolfgang_Amadeus/String_Quartet_No.6_in_B-flat_major,_K.159/sq23655934.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/mozart-quartet-k159-1.gladmusic"
+}

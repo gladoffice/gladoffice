@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-saint-saens-pas-darmes-roi-jean",
+  "name": "Le Pas d'armes du roi Jean",
+  "popularity": 8,
+  "verification": "single-source",
+  "work": "Le Pas d'armes du roi Jean (mélodie for bass voice and piano)",
+  "composer": "Camille Saint-Saëns",
+  "description": "",
+  "sourceNote": "Le Pas d'armes du roi Jean (mélodie for bass voice and piano). Basse, Piano 1, Piano 2. From PDMX v9 / MuseScore 5560566; Le pas d'armes du roi Jean - Camille Saint-Saëns; archive mxl/4/47/QmeUoFkgb4iYfGr9x6ZTp2KiD5HHWvKxE635CU46h7rP6o.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/saint-saens-pas-darmes-roi-jean.gladmusic"
+}

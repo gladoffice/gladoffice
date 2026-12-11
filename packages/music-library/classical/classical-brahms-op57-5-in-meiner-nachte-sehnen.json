@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-op57-5-in-meiner-nachte-sehnen",
+  "name": "8 Lieder und Gesänge, Op. 57, No. 5 In meiner Nächte Sehnen",
+  "popularity": 18,
+  "verification": "curated",
+  "work": "8 Lieder und Gesänge, Op. 57, No. 5 In meiner Nächte Sehnen",
+  "composer": "Johannes Brahms",
+  "description": "A song for voice and piano in German to words by Georg Friedrich Daumer, full of longing. Good for listening or recital study.",
+  "sourceNote": "8 Lieder und Gesänge, Op. 57, No. 5 In meiner Nächte Sehnen. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Brahms,_Johannes/8_Lieder_und_Gesänge,_Op.57/5_In_meiner_Nächte_Sehnen/lc5071689.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/brahms-op57-5-in-meiner-nachte-sehnen.gladmusic"
+}

@@ -1,0 +1,20 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-handel-gavotte-hwv491",
+  "name": "Gavotte, HWV 491",
+  "popularity": 14,
+  "verification": "single-source",
+  "work": "Gavotte, HWV 491",
+  "composer": "George Frideric Handel",
+  "description": "",
+  "sourceNote": "Gavotte, HWV 491. P1, P2. From PDMX v9 / MuseScore 4708642; Gavotte; archive mxl/11/55/QmTYN4oA4ao4nLeZwBkmMNgKzosX5hN8NbeTFWgT8BroBb.mxl (public-domain).",
+  "style": "baroque",
+  "trackNames": {
+    "track1": "Right hand",
+    "track2": "Left hand"
+  },
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/handel-gavotte-hwv491.gladmusic"
+}

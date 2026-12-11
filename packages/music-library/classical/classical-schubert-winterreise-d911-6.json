@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-winterreise-d911-6",
+  "name": "Winterreise, D. 911, No. 6 Wasserflut",
+  "popularity": 30,
+  "verification": "curated",
+  "work": "Wasserflut, Winterreise, D. 911, No. 6",
+  "composer": "Franz Schubert",
+  "description": "A German art song for voice and piano, setting a poem by Wilhelm Müller. For recital listening or voice study.",
+  "sourceNote": "Wasserflut, Winterreise, D. 911, No. 6. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Schubert,_Franz/Winterreise,_D.911/06_Wasserfluth/lc5016512.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schubert-winterreise-d911-6.gladmusic"
+}

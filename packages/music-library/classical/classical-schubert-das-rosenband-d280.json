@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-das-rosenband-d280",
+  "name": "Das Rosenband, D. 280",
+  "popularity": 22,
+  "verification": "curated",
+  "work": "Das Rosenband, D. 280",
+  "composer": "Franz Schubert",
+  "description": "A German art song for voice and piano on a poem by Friedrich Gottlieb Klopstock. Suited to song study and recital listening.",
+  "sourceNote": "Das Rosenband, D. 280. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Schubert,_Franz/_/Das_Rosenband,_D.280/lc5946872.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schubert-das-rosenband-d280.gladmusic"
+}

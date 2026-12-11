@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-lang-scheideblick-op10-5",
+  "name": "Scheideblick, Op. 10 No. 5",
+  "popularity": 4,
+  "verification": "curated",
+  "work": "Six Lieder, Op. 10, No. 5 Scheideblick",
+  "composer": "Josephine Lang",
+  "description": "A short romantic song for voice and piano on a farewell glance, with a flowing piano part. Words by Nikolaus Lenau.",
+  "sourceNote": "Six Lieder, Op. 10, No. 5 Scheideblick. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Lang,_Josephine/6_Lieder,_Op.10/5_Scheideblick/lc5002160.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/lang-scheideblick-op10-5.gladmusic"
+}

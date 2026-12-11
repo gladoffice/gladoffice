@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-quartet-hob-iii-34-4",
+  "name": "String Quartet in D major, Hob. III:34, Op. 20 No. 4, IV Presto scherzando",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "String Quartet in D major, Hob. III:34, Op. 20 No. 4, IV Presto scherzando",
+  "composer": "Joseph Haydn",
+  "description": "The finale of a string quartet for two violins, viola and cello, marked Presto scherzando. A quick, playful movement for chamber study or listening.",
+  "sourceNote": "String Quartet in D major, Hob. III:34, Op. 20 No. 4, IV Presto scherzando. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Haydn,_Joseph/String_Quartet_in_D_major,_Hob.III34,_Op.20_No.4/sq8509238.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/haydn-quartet-hob-iii-34-4.gladmusic"
+}

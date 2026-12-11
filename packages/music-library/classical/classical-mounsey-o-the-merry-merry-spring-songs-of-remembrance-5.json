@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mounsey-o-the-merry-merry-spring-songs-of-remembrance-5",
+  "name": "O the merry, merry Spring! — Songs of Remembrance, No. 5",
+  "popularity": 3,
+  "verification": "curated",
+  "work": "O the merry, merry Spring!, Songs of Remembrance, No. 5",
+  "composer": "Ann Mounsey",
+  "description": "An English-language song for voice and piano on a poem by Charles Mackay about spring. Suited to song study and parlour-song listening.",
+  "sourceNote": "O the merry, merry Spring!, Songs of Remembrance, No. 5. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Mounsey_Bartholomew,_Ann/Songs_of_Remembrance/5_O_the_merry,_merry_Spring!/lc6649005.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/mounsey-o-the-merry-merry-spring-songs-of-remembrance-5.gladmusic"
+}

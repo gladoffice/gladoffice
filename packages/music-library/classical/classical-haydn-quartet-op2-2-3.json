@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-quartet-op2-2-3",
+  "name": "String Quartet in E major, Op. 2 No. 2, Hob. III:8, III Adagio",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "String Quartet in E major, Op. 2 No. 2, Hob. III:8, III Adagio",
+  "composer": "Joseph Haydn",
+  "description": "A slow, songful adagio for two violins, viola and cello, from an early quartet in E major. Suits study or quiet listening.",
+  "sourceNote": "String Quartet in E major, Op. 2 No. 2, Hob. III:8, III Adagio. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Haydn,_Joseph/String_Quartet_in_E_major,_Hob.III8,_Op.2_No.2/sq26380840.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/haydn-quartet-op2-2-3.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-arriaga-quartet-3-1",
+  "name": "String Quartet No. 3 in E-flat major, I Allegro",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "String Quartet No. 3 in E-flat major, I Allegro",
+  "composer": "Juan Crisóstomo de Arriaga",
+  "description": "The opening Allegro of a classical string quartet in E-flat major, lively and graceful. Suits chamber music listening.",
+  "sourceNote": "String Quartet No. 3 in E-flat major, I Allegro. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Arriaga,_Juan_Crisóstomo_de/String_Quartet_No.3_in_E-flat_Major/sq7383977.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/arriaga-quartet-3-1.gladmusic"
+}

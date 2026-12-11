@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-quartettsatz-d703-1",
+  "name": "Quartettsatz — String Quartet No. 12 in C minor, D. 703, I Allegro assai",
+  "popularity": 55,
+  "verification": "curated",
+  "work": "Quartettsatz — String Quartet No. 12 in C minor, D. 703, Allegro assai",
+  "composer": "Franz Schubert",
+  "description": "A single-movement string quartet in C minor for two violins, viola and cello, marked Allegro assai. Dramatic and driving, for chamber concerts and study.",
+  "sourceNote": "Quartettsatz — String Quartet No. 12 in C minor, D. 703, Allegro assai. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Schubert,_Franz/String_Quartet_in_C_minor,_D.703,_No.12/sq7648382.mxl (CC0).",
+  "style": "romantic",
+  "key": "C minor",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schubert-quartettsatz-d703-1.gladmusic"
+}

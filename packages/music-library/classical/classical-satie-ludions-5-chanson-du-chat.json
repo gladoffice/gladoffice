@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-satie-ludions-5-chanson-du-chat",
+  "name": "Ludions, No. 5 Chanson du chat",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "Chanson du chat — Ludions, No. 5",
+  "composer": "Erik Satie",
+  "description": "A short French song for voice and piano from the Ludions set, to a poem by Léon-Paul Fargue. Dry and playful.",
+  "sourceNote": "Chanson du chat — Ludions, No. 5. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Satie,_Erik/Ludions/5_Chanson_du_chat/lc6994190.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/satie-ludions-5-chanson-du-chat.gladmusic"
+}

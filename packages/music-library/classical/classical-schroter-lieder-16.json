@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schroter-lieder-16",
+  "name": "25 Lieder, No. 16 Amor und Bachus",
+  "popularity": 4,
+  "verification": "curated",
+  "work": "25 Lieder, No. 16 Amor und Bachus",
+  "composer": "Corona Schröter",
+  "description": "A short, playful Lied for voice and piano setting Johann Martin Miller's German text, with the words kept. Suits song recitals and voice study.",
+  "sourceNote": "25 Lieder, No. 16 Amor und Bachus. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Schröter,_Corona/25_Lieder/16_Amor_und_Bachus/lc6050218.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schroter-lieder-16.gladmusic"
+}

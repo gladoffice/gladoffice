@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-ach-gott-erhor-mein-seufzen-bwv254",
+  "name": "Ach Gott, erhör mein Seufzen, BWV 254",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "Chorale harmonisation: Ach Gott, erhör mein Seufzen, BWV 254",
+  "composer": "Johann Sebastian Bach",
+  "description": "",
+  "sourceNote": "Chorale harmonisation: Ach Gott, erhör mein Seufzen, BWV 254. P1, P2, P3, P4. From PDMX v9 / MuseScore 4594883; Johann Sebastian Bach - Ach Gott erh\\or' mein Seufzen; archive mxl/4/23/QmehmSArt7tu733aKJzdWA82U8G8vmXMnnyWJZWoFs2ac4.mxl (public-domain).",
+  "style": "baroque",
+  "trackNames": {
+    "track1": "Piano I",
+    "track2": "Piano II",
+    "track3": "Piano III",
+    "track4": "Piano IV"
+  },
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/bach-ach-gott-erhor-mein-seufzen-bwv254.gladmusic"
+}

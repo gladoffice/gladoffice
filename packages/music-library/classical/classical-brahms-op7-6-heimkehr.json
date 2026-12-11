@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-op7-6-heimkehr",
+  "name": "Sechs Gesänge, Op. 7, No. 6 Heimkehr",
+  "popularity": 14,
+  "verification": "curated",
+  "work": "Sechs Gesänge, Op. 7, No. 6 Heimkehr",
+  "composer": "Johannes Brahms",
+  "description": "A short German art song for voice and piano, to a poem by Ludwig Uhland, from a set of six. Good for song study or quiet listening.",
+  "sourceNote": "Sechs Gesänge, Op. 7, No. 6 Heimkehr. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Brahms,_Johannes/6_Songs,_Op.7/6_Heimkehr/lc5653497.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/brahms-op7-6-heimkehr.gladmusic"
+}

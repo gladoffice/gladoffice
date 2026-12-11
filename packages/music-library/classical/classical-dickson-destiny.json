@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-dickson-destiny",
+  "name": "Destiny — song for voice and piano",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "Destiny, song for voice and piano",
+  "composer": "Ellen Dickson",
+  "description": "A parlour-style song for voice and piano, sung in English. Good for song study or quiet listening.",
+  "sourceNote": "Destiny, song for voice and piano. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Dickson,_Ellen/_/Destiny/lc6601006.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/dickson-destiny.gladmusic"
+}

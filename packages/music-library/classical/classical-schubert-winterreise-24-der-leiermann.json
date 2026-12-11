@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-winterreise-24-der-leiermann",
+  "name": "Winterreise, D. 911, No. 24 Der Leiermann",
+  "popularity": 48,
+  "verification": "curated",
+  "work": "Der Leiermann, Winterreise, D. 911, No. 24 (later version)",
+  "composer": "Franz Schubert",
+  "description": "The last song of a winter-journey cycle for voice and piano, on a Wilhelm Müller poem about a street hurdy-gurdy player. Suited to recital listening and song study.",
+  "sourceNote": "Der Leiermann, Winterreise, D. 911, No. 24 (later version). Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Schubert,_Franz/Winterreise,_D.911/24_Der_Leiermann_(Spätere_Fassung)/lc5014023.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schubert-winterreise-24-der-leiermann.gladmusic"
+}

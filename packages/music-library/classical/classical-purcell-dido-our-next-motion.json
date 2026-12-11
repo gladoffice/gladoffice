@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-purcell-dido-our-next-motion",
+  "name": "Our Next Motion — Dido and Aeneas, Z. 626",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "Dido and Aeneas, Z. 626, Sorceress: Our next motion",
+  "composer": "Henry Purcell",
+  "description": "",
+  "sourceNote": "Dido and Aeneas, Z. 626, Sorceress: Our next motion. Sorceress, Vcl, Cembalo, Harpsichord, Cembalo,. From PDMX v9 / MuseScore 4320571; DA2017 32 Aria Sorceress - Our next motion; archive mxl/1/41/QmbRKgGxrBL73ZPxxFv6RqYftn5eKPP7TznF6WfnZbLKpZ.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/purcell-dido-our-next-motion.gladmusic"
+}

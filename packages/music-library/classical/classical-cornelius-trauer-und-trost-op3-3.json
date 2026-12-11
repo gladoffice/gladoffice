@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-cornelius-trauer-und-trost-op3-3",
+  "name": "Trauer und Trost, Op. 3, No. 3 Ein Ton",
+  "popularity": 20,
+  "verification": "curated",
+  "work": "Trauer und Trost, Op. 3, No. 3 Ein Ton",
+  "composer": "Peter Cornelius",
+  "description": "A German song for voice and piano on the composer’s own poem, in which the voice stays on a single repeated note. Quiet and distinctive, for attentive listening.",
+  "sourceNote": "Trauer und Trost, Op. 3, No. 3 Ein Ton. Gesang. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Cornelius,_Peter/Trauer_und_Trost,_Op.3/3_Ein_Ton/lc5045654.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/cornelius-trauer-und-trost-op3-3.gladmusic"
+}

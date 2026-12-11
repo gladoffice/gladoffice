@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schroter-25-lieder-4",
+  "name": "25 Lieder, No. 4 An den Mond",
+  "popularity": 3,
+  "verification": "curated",
+  "work": "25 Lieder, No. 4 An den Mond",
+  "composer": "Corona Schröter",
+  "description": "A very short German song for voice and keyboard on a poem to the moon by Friedrich Hildebrand von Einsiedel. Quiet and simple.",
+  "sourceNote": "25 Lieder, No. 4 An den Mond. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Schröter,_Corona/25_Lieder/04_An_den_Mond/lc6019093.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schroter-25-lieder-4.gladmusic"
+}

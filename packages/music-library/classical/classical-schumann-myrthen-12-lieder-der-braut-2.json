@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schumann-myrthen-12-lieder-der-braut-2",
+  "name": "Myrthen, Op. 25, No. 12 Lieder der Braut II (Lass mich ihm am Busen hangen)",
+  "popularity": 16,
+  "verification": "curated",
+  "work": "Lieder der Braut II (Lass mich ihm am Busen hangen) — Myrthen, Op. 25, No. 12",
+  "composer": "Robert Schumann",
+  "description": "A song for voice and piano from Myrthen, to a poem by Friedrich Rückert, sung in German. Tender and ardent; suits recital study.",
+  "sourceNote": "Lieder der Braut II (Lass mich ihm am Busen hangen) — Myrthen, Op. 25, No. 12. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Schumann,_Robert/Myrthen,_Op.25/12_Lieder_der_Braut_II_(Lass_mich_ihm_am_Busen_hangen)/lc6915753.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schumann-myrthen-12-lieder-der-braut-2.gladmusic"
+}

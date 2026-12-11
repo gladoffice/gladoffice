@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-boulanger-clairieres-8-vous-m-avez-regarde",
+  "name": "Clairières dans le ciel, No. 8 Vous m'avez regardé avec toute votre âme",
+  "popularity": 20,
+  "verification": "curated",
+  "work": "Vous m'avez regardé avec toute votre âme — Clairières dans le ciel, No. 8",
+  "composer": "Lili Boulanger",
+  "description": "A song for voice and piano from a cycle of settings of poems by Francis Jammes, sung in French. Intimate and expressive.",
+  "sourceNote": "Vous m'avez regardé avec toute votre âme — Clairières dans le ciel, No. 8. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Boulanger,_Lili/Clairières_dans_le_ciel/08_Vous_m’avez_regardé_avec_toute_votre_âme/lc5864837.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/boulanger-clairieres-8-vous-m-avez-regarde.gladmusic"
+}

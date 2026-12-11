@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-quartet-op64-2-1",
+  "name": "String Quartet in B minor, Op. 64 No. 2, Hob. III:68, I Allegro spiritoso",
+  "popularity": 14,
+  "verification": "curated",
+  "work": "String Quartet in B minor, Op. 64 No. 2, Hob. III:68, I Allegro spiritoso",
+  "composer": "Joseph Haydn",
+  "description": "A spirited opening movement in B minor for two violins, viola and cello. Suits study or focused listening.",
+  "sourceNote": "String Quartet in B minor, Op. 64 No. 2, Hob. III:68, I Allegro spiritoso. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Haydn,_Joseph/String_Quartet_in_B_minor,_Hob.III68,_Op.64_No.2/sq7114183.mxl (CC0).",
+  "style": "classical-era",
+  "key": "B minor",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/haydn-quartet-op64-2-1.gladmusic"
+}

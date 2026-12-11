@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-beethoven-gottes-macht-op48-5",
+  "name": "Gottes Macht und Vorsehung, Op. 48 No. 5",
+  "popularity": 18,
+  "verification": "curated",
+  "work": "Gottes Macht und Vorsehung, Op. 48 No. 5",
+  "composer": "Ludwig van Beethoven",
+  "description": "A German song for voice and piano on a poem by Christian Fürchtegott Gellert, a devotional text. Suits recitals and voice study.",
+  "sourceNote": "Gottes Macht und Vorsehung, Op. 48 No. 5. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Beethoven,_Ludwig_van/6_Lieder,_Op.48/5_Gottes_Macht_und_Vorsehung/lc5121692.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/beethoven-gottes-macht-op48-5.gladmusic"
+}

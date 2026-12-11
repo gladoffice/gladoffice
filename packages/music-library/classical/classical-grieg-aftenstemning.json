@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-grieg-aftenstemning",
+  "name": "Aftenstemning (Evening Mood)",
+  "popularity": 6,
+  "verification": "single-source",
+  "work": "Aftenstemning (for male voices)",
+  "composer": "Edvard Grieg",
+  "description": "",
+  "sourceNote": "Aftenstemning (for male voices). Tenor 1, Tenor 2, Baryton, Bass. From PDMX v9 / MuseScore 6036695; Aftenstemning_(Grieg); archive mxl/0/30/QmaLvz5xmorpYMfHGoRrLayMnGQ8B8WB9cy3P9Wvgo7Swh.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/grieg-aftenstemning.gladmusic"
+}

@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-dvorak-quartet-op34-4",
+  "name": "String Quartet No. 9 in D minor, Op. 34, IV Finale: Poco allegro",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "String Quartet No. 9 in D minor, Op. 34, IV Finale: Poco allegro",
+  "composer": "Antonín Dvořák",
+  "description": "A finale for string quartet, marked Poco allegro, with a driving, lively pulse. Good for focused listening or study.",
+  "sourceNote": "String Quartet No. 9 in D minor, Op. 34, IV Finale: Poco allegro. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Dvořák,_Antonín/String_Quartet_No.9,_Op.34/sq28001095.mxl (CC0).",
+  "style": "romantic",
+  "key": "D minor",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/dvorak-quartet-op34-4.gladmusic"
+}

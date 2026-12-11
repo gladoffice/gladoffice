@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-schwanengesang-07-abschied",
+  "name": "Schwanengesang, D. 957, No. 7 Abschied",
+  "popularity": 36,
+  "verification": "curated",
+  "work": "Abschied, Schwanengesang, D. 957, No. 7",
+  "composer": "Franz Schubert",
+  "description": "A German art song for voice and piano on a poem by Ludwig Rellstab, a farewell song from a collection of songs. Suited to recital listening and song study.",
+  "sourceNote": "Abschied, Schwanengesang, D. 957, No. 7. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Schubert,_Franz/Schwanengesang,_D.957/07_Abschied/lc4978506.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schubert-schwanengesang-07-abschied.gladmusic"
+}

@@ -431,7 +431,10 @@ references (`&#39;`, `&#x41;`) are read as their characters (2026-12-11: an expo
   reported). A voice that moves between staves (cross-staff notes) is a voice of each
   staff it writes on.
   A part's preset is its `instrument-name` when that is one of ours (our export writes
-  it), else its `midi-program` through `gm.ts`, else a preset its instrument or part name
+  it), else the choir when its `instrument-sound` is a voice (`voice.*`; MuseScore 4 writes
+  an oboe's program for a sung part, 2026-12-11, `musicxml plays a sung part on the choir
+whatever its MIDI program`), else its `midi-program` through `gm.ts`, else a preset its
+  instrument or part name
   names as a word ("Piano", "Violin I"), else General MIDI's default program, the acoustic
   piano (2026-11-19: a two-staff "Piano" part without a MIDI program came in as an electric
   piano). A grand staff stays the model's form: one track per staff, both with the part's
@@ -571,7 +574,8 @@ concert key`). Nested repeats import as they are (score-model.md, Repeats; owner
   two-note tremolo without its second note in its voice and bar (`two-note tremolo without its
 second note`) and expression words past eight at one note (`expression words beyond 8 at one
 note`; 2026-12-11, `music MusicXML drops what the file cannot hold instead of failing its own
-schema`).
+schema`), and a tempo after a pickup bar's last note, past the pickup's end (`tempo change
+after the bar end`).
   Harmony rounds to whole beats of the local meter (reported).
   Unsupported harmony details and other semantic elements are reported.
 - Slurs keep their numbers (`slur`). Ornaments: trill-mark, turn, delayed-turn,

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-op32-3",
+  "name": "9 Lieder und Gesänge, Op. 32, No. 3 Ich schleich umher betrübt",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "9 Lieder und Gesänge, Op. 32, No. 3 Ich schleich umher betrübt",
+  "composer": "Johannes Brahms",
+  "description": "A brooding Lied for voice and piano setting August von Platen's German poem, with the sung text kept. Suits song recitals and voice study.",
+  "sourceNote": "9 Lieder und Gesänge, Op. 32, No. 3 Ich schleich umher betrübt. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Brahms,_Johannes/9_Lieder_und_Gesänge,_Op.32/3_Ich_schleich_umher_betrübt/lc5069066.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/brahms-op32-3.gladmusic"
+}

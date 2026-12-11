@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-wagner-polka-g-wwv84",
+  "name": "Polka in G major, WWV 84",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "Polka in G major, WWV 84",
+  "composer": "Richard Wagner",
+  "description": "A short, lively polka for solo piano in G major, built on a steady dance rhythm. Light and cheerful, easy to enjoy as background music.",
+  "sourceNote": "Polka in G major, WWV 84. Piano 1, Piano 2. From PDMX v9 / MuseScore 5383810; Polka in G Major - R. Wagner WWV 84; archive mxl/0/4/Qma5evjK6x3NhXdDDLVz4rCe4xEo18JzxKL2ZvhFZLQWPk.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/wagner-polka-g-wwv84.gladmusic"
+}

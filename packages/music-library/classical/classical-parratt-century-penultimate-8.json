@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-parratt-century-penultimate-8",
+  "name": "Choral Songs in Honour of Her Majesty Queen Victoria, No. 8 A Century’s Penultimate",
+  "popularity": 4,
+  "verification": "curated",
+  "work": "Choral Songs in Honour of Her Majesty Queen Victoria, No. 8 A Century’s Penultimate",
+  "composer": "Walter Parratt",
+  "description": "A choral song for six voice parts (two sopranos, alto, tenor, two basses) sung in English, with a piano line for rehearsal. Good for choral study.",
+  "sourceNote": "Choral Songs in Honour of Her Majesty Queen Victoria, No. 8 A Century’s Penultimate. Soprano I, Soprano II, Alto, Tenor, Bass I, Bass II, Piano for practice only 1, Piano for practice only 2. From OpenScore Lieder; scores/Parratt,_Walter/Choral_Songs_in_Honour_of_Her_Majesty_Queen_Victoria/08_A_Century’s_Penultimate/lc6550942.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/parratt-century-penultimate-8.gladmusic"
+}

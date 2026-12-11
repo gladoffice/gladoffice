@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-holmes-serenades-4-serenade-d-hiver",
+  "name": "Les Sérénades, No. 4 Sérénade d'hiver",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "Sérénade d'hiver, Les Sérénades No. 4",
+  "composer": "Augusta Holmès",
+  "description": "A winter serenade for voice and piano setting the composer's own French poem. Suits recitals and voice study.",
+  "sourceNote": "Sérénade d'hiver, Les Sérénades No. 4. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Holmès,_Augusta_Mary_Anne/Les_Sérénades/4_Sérénade_d’hiver/lc5669861.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/holmes-serenades-4-serenade-d-hiver.gladmusic"
+}

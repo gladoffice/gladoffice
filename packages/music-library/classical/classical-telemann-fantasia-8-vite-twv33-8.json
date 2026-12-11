@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-telemann-fantasia-8-vite-twv33-8",
+  "name": "Fantasia No. 8, TWV 33:8, Vite",
+  "popularity": 8,
+  "verification": "single-source",
+  "work": "Fantasia No. 8 for keyboard, TWV 33:8, Vite",
+  "composer": "Georg Philipp Telemann",
+  "description": "",
+  "sourceNote": "Fantasia No. 8 for keyboard, TWV 33:8, Vite. Klavier 1, Klavier 2. From PDMX v9 / MuseScore 6281176; Georg Philipp Telemann - Fantaisie 8 - Vite - TWV 33; archive mxl/4/11/QmebmeRa6ax8PT3qGiwFfDEttNe1nP8qgCaWTDZTABBCA2.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/telemann-fantasia-8-vite-twv33-8.gladmusic"
+}

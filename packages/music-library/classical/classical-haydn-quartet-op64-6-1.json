@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-quartet-op64-6-1",
+  "name": "String Quartet in E-flat major, Op. 64 No. 6, I Allegretto",
+  "popularity": 14,
+  "verification": "curated",
+  "work": "String Quartet in E-flat major, Op. 64 No. 6, I Allegretto",
+  "composer": "Joseph Haydn",
+  "description": "An easygoing opening movement for string quartet in E-flat major, a gently moving Allegretto. Good for light listening or study.",
+  "sourceNote": "String Quartet in E-flat major, Op. 64 No. 6, I Allegretto. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Haydn,_Joseph/String_Quartet_in_E-flat_major,_Hob.III64,_Op.64_No.6/sq7300376.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/haydn-quartet-op64-6-1.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-stanford-cycle-of-songs-op68-6",
+  "name": "A Cycle of Songs, Op. 68, No. 6 Thy voice is heard",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "A Cycle of Songs, Op. 68, No. 6 Thy voice is heard",
+  "composer": "Charles Villiers Stanford",
+  "description": "A song for four voices with piano, sung in English on a poem by Alfred Tennyson. Good for choral study or quiet listening.",
+  "sourceNote": "A Cycle of Songs, Op. 68, No. 6 Thy voice is heard. Soprano, Alto, Tenor, Bass, Piano 1, Piano 2. From OpenScore Lieder; scores/Stanford,_Charles_Villiers/A_Cycle_of_Songs,_Op.68/6_Thy_voice_is_heard/lc6789677.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/stanford-cycle-of-songs-op68-6.gladmusic"
+}

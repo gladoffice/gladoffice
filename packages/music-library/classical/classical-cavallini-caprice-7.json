@@ -1,0 +1,19 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-cavallini-caprice-7",
+  "name": "Thirty Caprices for Clarinet, No. 7",
+  "popularity": 16,
+  "verification": "single-source",
+  "work": "Caprice No. 7 from the Thirty Caprices for solo clarinet",
+  "composer": "Ernesto Cavallini",
+  "description": "",
+  "sourceNote": "Caprice No. 7 from the Thirty Caprices for solo clarinet. P1. From Mutopia 1479; Thirty Caprices: No. 7; Carl Fisher, 1909; LilyPond source https://www.mutopiaproject.org/ftp/CavalliniE/CavalliniNo7/CavalliniNo7.ly, converted to MusicXML with python-ly 0.9.10 (public-domain).",
+  "style": "romantic",
+  "trackNames": {
+    "track1": "Clarinet"
+  },
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk9/cavallini-caprice-7.gladmusic"
+}

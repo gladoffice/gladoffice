@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-reichardt-novalis-op4-2",
+  "name": "6 Lieder von Novalis, Op. 4, No. 2 Frühlingslied",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "Frühlingslied, 6 Lieder von Novalis, Op. 4, No. 2",
+  "composer": "Louise Reichardt",
+  "description": "A German art song for voice and piano, setting a poem by Friedrich von Hardenberg. For recital listening or voice study.",
+  "sourceNote": "Frühlingslied, 6 Lieder von Novalis, Op. 4, No. 2. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Reichardt,_Louise/6_Lieder_von_Novalis,_Op.4/2_Frühlingslied/lc5002052.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/reichardt-novalis-op4-2.gladmusic"
+}

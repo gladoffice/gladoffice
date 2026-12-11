@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-quartet-op76-1-3",
+  "name": "String Quartet in G major, Op. 76 No. 1, III Menuetto: Presto",
+  "popularity": 15,
+  "verification": "curated",
+  "work": "String Quartet in G major, Op. 76 No. 1, III Menuetto: Presto",
+  "composer": "Joseph Haydn",
+  "description": "A fast, vigorous minuet-scherzo for string quartet (two violins, viola and cello), brisk and playful. Suits lively, energetic scenes.",
+  "sourceNote": "String Quartet in G major, Op. 76 No. 1, III Menuetto: Presto. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Haydn,_Joseph/String_Quartet_in_G_major,_Hob.III75,_Op.76_No.1/sq15049456.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/haydn-quartet-op76-1-3.gladmusic"
+}

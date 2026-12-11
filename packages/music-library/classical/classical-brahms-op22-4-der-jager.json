@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-op22-4-der-jager",
+  "name": "Marienlieder, Op. 22, No. 4 Der Jäger",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "Marienlieder, Op. 22, No. 4 Der Jäger (for mixed voices)",
+  "composer": "Johannes Brahms",
+  "description": "A German part-song for four mixed voices, text anonymous or traditional. Suited to choral listening.",
+  "sourceNote": "Marienlieder, Op. 22, No. 4 Der Jäger (for mixed voices). Soprano, Alto, Tenor, Bass. From OpenScore Lieder; scores/Brahms,_Johannes/Marienlieder,_Op.22/4_Der_Jäger/lc8712405.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/brahms-op22-4-der-jager.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-beethoven-elegischer-gesang-op118",
+  "name": "Elegischer Gesang, Op. 118",
+  "popularity": 16,
+  "verification": "single-source",
+  "work": "Elegischer Gesang, Op. 118, for four voices and string quartet",
+  "composer": "Ludwig van Beethoven",
+  "description": "",
+  "sourceNote": "Elegischer Gesang, Op. 118, for four voices and string quartet. Fiolin 1, Fiolin 2, Bratsj, Soprano, Alto, Tenor, Bass, Cello. From PDMX v9 / MuseScore 6071561; Elegischer Gesang Op. 118; archive mxl/8/25/QmQikGWUfirD79wYjEzxsi4xcDA191QrvE4mzgCtYvWJVw.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/beethoven-elegischer-gesang-op118.gladmusic"
+}

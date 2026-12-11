@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-minnelied-d429",
+  "name": "Minnelied, D. 429",
+  "popularity": 10,
+  "verification": "single-source",
+  "work": "Minnelied, D. 429",
+  "composer": "Franz Schubert",
+  "description": "A gentle German love song for voice and piano in a simple strophic style. Suits quiet listening or song study.",
+  "sourceNote": "Minnelied, D. 429. Stem, Piano. From PDMX v9 / MuseScore 1932996; Minnelied (Schubert); archive mxl/5/55/QmfY9bjppVUqF22eLFxFBuc45uYvvqUwWADxVDG2S9H2Gx.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/schubert-minnelied-d429.gladmusic"
+}

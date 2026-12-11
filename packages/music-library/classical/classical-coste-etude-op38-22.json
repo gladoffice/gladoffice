@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-coste-etude-op38-22",
+  "name": "Étude No. 22 — 25 Études de genre, Op. 38",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "25 Études de genre, Op. 38, Étude No. 22",
+  "composer": "Napoléon Coste",
+  "description": "",
+  "sourceNote": "25 Études de genre, Op. 38, Étude No. 22. Classical Guitar. From PDMX v9 / MuseScore 5643108; Coste - Op. 38 - Etude 22; archive mxl/7/15/QmPdfB75bHLWRAXj5SWBtAsqtnVZ6Gq2qYAPwd4h9wWNJG.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/coste-etude-op38-22.gladmusic"
+}

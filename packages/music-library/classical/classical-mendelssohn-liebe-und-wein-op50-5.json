@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mendelssohn-liebe-und-wein-op50-5",
+  "name": "Liebe und Wein, Op. 50 No. 5",
+  "popularity": 18,
+  "verification": "single-source",
+  "work": "Liebe und Wein, Op. 50 No. 5, MWV G 26",
+  "composer": "Felix Mendelssohn",
+  "description": "",
+  "sourceNote": "Liebe und Wein, Op. 50 No. 5, MWV G 26. Baryton, T1, T2, B1, B2. From PDMX v9 / MuseScore 6210599; Liebe und Wein; archive mxl/7/38/QmPqwj6x4LmcuGYsrS5PL2i8qvVRBWs3XDAyS2DJ5TqBQT.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/mendelssohn-liebe-und-wein-op50-5.gladmusic"
+}

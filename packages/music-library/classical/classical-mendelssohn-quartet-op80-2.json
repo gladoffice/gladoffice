@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mendelssohn-quartet-op80-2",
+  "name": "String Quartet No. 6 in F minor, Op. 80, II Allegro assai",
+  "popularity": 30,
+  "verification": "curated",
+  "work": "String Quartet No. 6 in F minor, Op. 80, II Allegro assai",
+  "composer": "Felix Mendelssohn",
+  "description": "A fast, agitated quartet movement for two violins, viola and cello, marked Allegro assai. Intense and driving, suited to chamber-music listening and study.",
+  "sourceNote": "String Quartet No. 6 in F minor, Op. 80, II Allegro assai. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Mendelssohn,_Felix/String_Quartet_No.6_in_F_Minor,_Op.80/sq8561633.mxl (CC0).",
+  "style": "romantic",
+  "key": "F minor",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/mendelssohn-quartet-op80-2.gladmusic"
+}

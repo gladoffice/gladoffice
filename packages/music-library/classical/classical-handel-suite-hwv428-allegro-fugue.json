@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-handel-suite-hwv428-allegro-fugue",
+  "name": "Allegro (Fugue) — Keyboard Suite in D minor, HWV 428",
+  "popularity": 20,
+  "verification": "single-source",
+  "work": "Keyboard Suite No. 3 in D minor, HWV 428, II Allegro (Fuga à 4)",
+  "composer": "George Frideric Handel",
+  "description": "",
+  "sourceNote": "Keyboard Suite No. 3 in D minor, HWV 428, II Allegro (Fuga à 4). Piano 1, Piano 2. From PDMX v9 / MuseScore 5702677; Allegro (Fuga à 4) from Suite No 3 HWV 428; archive mxl/9/5/QmR6m8eWCnRfnAisegGX7h41nEa8rN9De3s3Sn1hoZ5o5B.mxl (CC0).",
+  "style": "baroque",
+  "key": "D minor",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/handel-suite-hwv428-allegro-fugue.gladmusic"
+}

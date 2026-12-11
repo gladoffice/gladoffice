@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bianchi-helen",
+  "name": "Helen",
+  "popularity": 3,
+  "verification": "curated",
+  "work": "Helen (song for voice and piano)",
+  "composer": "Jane Bianchi",
+  "description": "An English song for voice and piano to words by Peter Pindar. Suited to recital listening or voice study.",
+  "sourceNote": "Helen (song for voice and piano). Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Bianchi_Lacy,_Jane/_/Helen/lc6592481.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/bianchi-helen.gladmusic"
+}

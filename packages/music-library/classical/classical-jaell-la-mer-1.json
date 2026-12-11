@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-jaell-la-mer-1",
+  "name": "La mer, No. 1 Quatre heures du matin",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "La mer, No. 1 Quatre heures du matin",
+  "composer": "Marie Jaëll",
+  "description": "A French art song for voice and piano on a poem by Jean Richepin, sung in French. Good for song study or quiet listening.",
+  "sourceNote": "La mer, No. 1 Quatre heures du matin. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Jaëll,_Marie/La_mer/1_Quatre_heures_du_matin/lc6153748.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/jaell-la-mer-1.gladmusic"
+}

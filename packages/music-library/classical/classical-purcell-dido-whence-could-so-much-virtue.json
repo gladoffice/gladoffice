@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-purcell-dido-whence-could-so-much-virtue",
+  "name": "Whence Could So Much Virtue Spring — Dido and Aeneas, Z. 626",
+  "popularity": 14,
+  "verification": "single-source",
+  "work": "Dido and Aeneas, Z. 626, Recitative: Whence could so much virtue spring",
+  "composer": "Henry Purcell",
+  "description": "",
+  "sourceNote": "Dido and Aeneas, Z. 626, Recitative: Whence could so much virtue spring. Dido, Belinda, 2.Woman, Vcl, Cembalo, Harpsichord, Cembalo,. From PDMX v9 / MuseScore 4305896; DA2017 6 Recitative Dido-Belinda-2.w-Whence could so much virtue; archive mxl/10/31/QmSmeQArWiTRNSNvFE6kjgFfVAMy1hQ3nNLFE5mPt4WCC6.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/purcell-dido-whence-could-so-much-virtue.gladmusic"
+}

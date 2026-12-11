@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-quartet-d353-1",
+  "name": "String Quartet No. 11 in E major, D. 353, I Allegro con fuoco",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "String Quartet No. 11 in E major, D. 353, I Allegro con fuoco",
+  "composer": "Franz Schubert",
+  "description": "The opening movement of a string quartet for two violins, viola and cello, marked Allegro con fuoco. A fiery, fast movement for chamber study or listening.",
+  "sourceNote": "String Quartet No. 11 in E major, D. 353, I Allegro con fuoco. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Schubert,_Franz/String_Quartet_in_E_major,_D.353,_No.11/sq27306670.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schubert-quartet-d353-1.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schroter-25-lieder-5-der-brautschmuck",
+  "name": "25 Lieder, No. 5 Der Brautschmuck",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "Der Brautschmuck, No. 5 of 25 Lieder",
+  "composer": "Corona Schröter",
+  "description": "A song for voice and piano setting a poem by Herder in German, about the bride's adornment. Suits recitals and voice study.",
+  "sourceNote": "Der Brautschmuck, No. 5 of 25 Lieder. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Schröter,_Corona/25_Lieder/05_Der_Brautschmuck/lc6019300.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schroter-25-lieder-5-der-brautschmuck.gladmusic"
+}

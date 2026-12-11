@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-cornelius-schmetterling-op1-4",
+  "name": "Schmetterling — 6 Lieder, Op. 1 No. 4",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "Schmetterling, 6 Lieder, Op. 1 No. 4",
+  "composer": "Peter Cornelius",
+  "description": "A German art song for voice and piano with a text by the composer, titled 'Butterfly'. Suited to song study and recital listening.",
+  "sourceNote": "Schmetterling, 6 Lieder, Op. 1 No. 4. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Cornelius,_Peter/6_Lieder,_Op.1/4_Schmetterling/lc5054953.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/cornelius-schmetterling-op1-4.gladmusic"
+}

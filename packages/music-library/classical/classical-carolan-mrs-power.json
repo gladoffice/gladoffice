@@ -1,0 +1,19 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-carolan-mrs-power",
+  "name": "Mrs. Power",
+  "popularity": 16,
+  "verification": "single-source",
+  "work": "Mrs. Power (harp air, melody)",
+  "composer": "Turlough O'Carolan",
+  "description": "",
+  "sourceNote": "Mrs. Power (harp air, melody). P1. From PDMX v9 / MuseScore 5030998; Turlough Carolan - Mrs. Power; archive mxl/12/56/QmUzbfxaPnhj6DJBsNH1fCvWZvRcg8VbhQqKtDTDZjJbdJ.mxl (public-domain).",
+  "style": "baroque",
+  "trackNames": {
+    "track1": "Piano"
+  },
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/carolan-mrs-power.gladmusic"
+}

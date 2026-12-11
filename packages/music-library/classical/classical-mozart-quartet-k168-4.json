@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-quartet-k168-4",
+  "name": "String Quartet No. 8 in F major, K. 168, IV Allegro",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "String Quartet No. 8 in F major, K. 168, IV Allegro",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "A quick Allegro finale in F major for two violins, viola and cello, its four lines closely interwoven. Energetic, good for focused listening.",
+  "sourceNote": "String Quartet No. 8 in F major, K. 168, IV Allegro. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Mozart,_Wolfgang_Amadeus/String_Quartet_No.8_in_F_major,_K.168/sq31275512.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/mozart-quartet-k168-4.gladmusic"
+}

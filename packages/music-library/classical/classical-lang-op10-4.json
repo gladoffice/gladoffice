@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-lang-op10-4",
+  "name": "6 Lieder, Op. 10, No. 4 Im Frühling",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "6 Lieder, Op. 10, No. 4 Im Frühling",
+  "composer": "Josephine Lang",
+  "description": "A German art song for solo voice and piano on a poem by Wilhelm Wackernagel, a spring song. Suits light, seasonal or recital-style listening.",
+  "sourceNote": "6 Lieder, Op. 10, No. 4 Im Frühling. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Lang,_Josephine/6_Lieder,_Op.10/4_Im_Frühling/lc6071196.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/lang-op10-4.gladmusic"
+}

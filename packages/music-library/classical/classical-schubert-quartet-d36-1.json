@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-quartet-d36-1",
+  "name": "String Quartet No. 3 in B-flat major, D. 36, I Allegro",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "String Quartet No. 3 in B-flat major, D. 36, I Allegro",
+  "composer": "Franz Schubert",
+  "description": "An opening Allegro for string quartet, lively and cheerful. Suited to chamber-music study and listening.",
+  "sourceNote": "String Quartet No. 3 in B-flat major, D. 36, I Allegro. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Schubert,_Franz/String_Quartet_in_B-flat_major,_D.36,_No.3/sq30897104.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schubert-quartet-d36-1.gladmusic"
+}

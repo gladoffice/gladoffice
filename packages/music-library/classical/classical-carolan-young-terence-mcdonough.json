@@ -1,0 +1,19 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-carolan-young-terence-mcdonough",
+  "name": "Young Terence McDonough",
+  "popularity": 6,
+  "verification": "single-source",
+  "work": "Young Terence McDonough, harp tune",
+  "composer": "Turlough O'Carolan",
+  "description": "",
+  "sourceNote": "Young Terence McDonough, harp tune. P1. From PDMX v9 / MuseScore 4942867; Young Terence McDonough; archive mxl/7/22/QmPG7MKqqPP2nn5cab7EfyW2nbxGoQHNHX2Aib3DcCnEvw.mxl (public-domain).",
+  "style": "baroque",
+  "trackNames": {
+    "track1": "Piano"
+  },
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/carolan-young-terence-mcdonough.gladmusic"
+}

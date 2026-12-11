@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schroter-25-lieder-14-die-liebe",
+  "name": "25 Lieder, No. 14 Die Liebe",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "25 Lieder, No. 14 Die Liebe",
+  "composer": "Corona Schröter",
+  "description": "A short German song for voice and piano on a poem by Ludwig Hölty, about love. Suits song study or quiet listening.",
+  "sourceNote": "25 Lieder, No. 14 Die Liebe. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Schröter,_Corona/25_Lieder/14_Die_Liebe/lc6047364.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schroter-25-lieder-14-die-liebe.gladmusic"
+}

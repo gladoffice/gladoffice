@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-beethoven-quartet-op130-5",
+  "name": "String Quartet No. 13 in B-flat major, Op. 130, V Cavatina: Adagio molto espressivo",
+  "popularity": 52,
+  "verification": "curated",
+  "work": "String Quartet No. 13 in B-flat major, Op. 130, V Cavatina: Adagio molto espressivo",
+  "composer": "Ludwig van Beethoven",
+  "description": "A slow, song-like cavatina for string quartet, marked Adagio molto espressivo. Intimate and deeply expressive, for focused listening.",
+  "sourceNote": "String Quartet No. 13 in B-flat major, Op. 130, V Cavatina: Adagio molto espressivo. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Beethoven,_Ludwig_van/String_Quartet_No.13_in_B♭_major,_Op.130/sq11539384.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/beethoven-quartet-op130-5.gladmusic"
+}

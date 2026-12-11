@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-holmes-souvenir-melodies-pour-piano-et-chant-8",
+  "name": "Souvenir, Mélodies pour piano et chant No. 8",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "Souvenir, Mélodies pour piano et chant No. 8",
+  "composer": "Augusta Holmès",
+  "description": "A French art song for voice and piano on a text by the composer, from a set of songs for voice and piano.",
+  "sourceNote": "Souvenir, Mélodies pour piano et chant No. 8. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Holmès,_Augusta_Mary_Anne/Mélodies_pour_piano_et_chant/08_Souvenir/lc6001349.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/holmes-souvenir-melodies-pour-piano-et-chant-8.gladmusic"
+}

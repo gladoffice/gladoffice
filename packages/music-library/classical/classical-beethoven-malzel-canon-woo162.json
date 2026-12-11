@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-beethoven-malzel-canon-woo162",
+  "name": "Ta ta ta, lieber Mälzel — Canon, WoO 162",
+  "popularity": 22,
+  "verification": "single-source",
+  "work": "Canon \"Ta ta ta, lieber Mälzel\", WoO 162",
+  "composer": "Ludwig van Beethoven",
+  "description": "",
+  "sourceNote": "Canon \"Ta ta ta, lieber Mälzel\", WoO 162. Stimme 1, Stimme 2, Stimme 3, Stimme 4. From PDMX v9 / MuseScore 6079422; An Mälzel; archive mxl/3/4/Qmd5He2L8mFdb9JeekoKwZzCfKAFz3rzUtSVjC9fySdk5c.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/beethoven-malzel-canon-woo162.gladmusic"
+}

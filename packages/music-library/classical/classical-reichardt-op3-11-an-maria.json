@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-reichardt-op3-11-an-maria",
+  "name": "12 Gesänge, Op. 3, No. 11 An Maria",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "12 Gesänge, Op. 3, No. 11 An Maria (aus Novalis geistlichen Liedern)",
+  "composer": "Louise Reichardt",
+  "description": "A short, hymn-like song for voice and piano in German, a prayer to Mary from the sacred songs of Novalis. Good for quiet listening.",
+  "sourceNote": "12 Gesänge, Op. 3, No. 11 An Maria (aus Novalis geistlichen Liedern). Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Reichardt,_Louise/12_Gesänge,_Op.3/11_An_Maria_(aus_Novalis_geistlichen_Liedern)/lc5002026.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/reichardt-op3-11-an-maria.gladmusic"
+}

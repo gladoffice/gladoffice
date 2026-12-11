@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-stanford-op68-7-home-they-brought-her-warrior-dead",
+  "name": "A Cycle of Songs, Op. 68, No. 7 Home they brought her warrior dead",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "A Cycle of Songs, Op. 68, No. 7 Home they brought her warrior dead",
+  "composer": "Charles Villiers Stanford",
+  "description": "An English song for four voices and piano on a poem by Alfred Tennyson. Suits choral study or focused listening.",
+  "sourceNote": "A Cycle of Songs, Op. 68, No. 7 Home they brought her warrior dead. Soprano, Alto, Tenor, Bass, Piano 1, Piano 2. From OpenScore Lieder; scores/Stanford,_Charles_Villiers/A_Cycle_of_Songs,_Op.68/7_Home_they_brought_her_warrior_dead/lc6793692.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/stanford-op68-7-home-they-brought-her-warrior-dead.gladmusic"
+}

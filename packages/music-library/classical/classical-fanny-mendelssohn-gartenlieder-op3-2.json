@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-fanny-mendelssohn-gartenlieder-op3-2",
+  "name": "Gartenlieder, Op. 3, No. 2 Schöne Fremde",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "Gartenlieder, Op. 3, No. 2 Schöne Fremde",
+  "composer": "Fanny Mendelssohn",
+  "description": "An unaccompanied part-song for four mixed voices, a dreamy song of a beautiful distant land. Words by Joseph von Eichendorff.",
+  "sourceNote": "Gartenlieder, Op. 3, No. 2 Schöne Fremde. Soprano, Alto, Tenor, Bass. From OpenScore Lieder; scores/Hensel,_Fanny/Gartenlieder,_Op.3/2_Schöne_Fremde/lc6023075.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/fanny-mendelssohn-gartenlieder-op3-2.gladmusic"
+}

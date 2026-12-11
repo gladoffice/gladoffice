@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mendelssohn-herbstlied-op48-6",
+  "name": "Herbstlied, Op. 48 No. 6",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "Herbstlied, Op. 48 No. 6, part-song for mixed choir",
+  "composer": "Felix Mendelssohn",
+  "description": "An autumn part-song for four-part mixed choir (soprano, alto, tenor, bass) in warm romantic harmony. Suits reflective, seasonal or choral settings.",
+  "sourceNote": "Herbstlied, Op. 48 No. 6, part-song for mixed choir. Soprano, Alto, Tenor, Bass. From PDMX v9 / MuseScore 5743928; Herbstlied Op. 48 No. 6 - Felix Mendelssohn; archive mxl/11/56/QmTzDYzM97Zr5QqBK9VqxEs64nbTbUCATaymQujJa66NDS.mxl (public-domain).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/mendelssohn-herbstlied-op48-6.gladmusic"
+}

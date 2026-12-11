@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-clara-schumann-op23-3",
+  "name": "6 Lieder, Op. 23, No. 3 Geheimes Flüstern hier und dort",
+  "popularity": 16,
+  "verification": "curated",
+  "work": "Geheimes Flüstern hier und dort, 6 Lieder, Op. 23, No. 3",
+  "composer": "Clara Schumann",
+  "description": "A German art song for voice and piano, setting a poem by Hermann Rollett. For recital listening or voice study.",
+  "sourceNote": "Geheimes Flüstern hier und dort, 6 Lieder, Op. 23, No. 3. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Schumann,_Clara/6_Lieder,_Op.23/3_Geheimes_Flüstern_hier_und_dort/lc5134987.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/clara-schumann-op23-3.gladmusic"
+}

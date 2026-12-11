@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-munktell-osterns-natt",
+  "name": "Österns natt",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "Österns natt",
+  "composer": "Helena Munktell",
+  "description": "A Swedish art song for soprano, alto and piano, setting a poem by Henrika Widmark. For recital listening or voice study.",
+  "sourceNote": "Österns natt. Soprano, Alto, Piano 1, Piano 2. From OpenScore Lieder; scores/Munktell,_Helena/_/Österns_natt/lc6652787.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/munktell-osterns-natt.gladmusic"
+}

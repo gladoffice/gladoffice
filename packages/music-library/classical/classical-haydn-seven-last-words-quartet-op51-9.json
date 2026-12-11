@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-seven-last-words-quartet-op51-9",
+  "name": "The Seven Last Words of Our Saviour on the Cross, Op. 51, IX Il terremoto",
+  "popularity": 20,
+  "verification": "curated",
+  "work": "The Seven Last Words of Our Saviour on the Cross, Op. 51 (string quartet version), IX Il terremoto",
+  "composer": "Joseph Haydn",
+  "description": "The closing Presto of a nine-movement work for string quartet, marked 'with all the force'. Fast, dramatic and forceful.",
+  "sourceNote": "The Seven Last Words of Our Saviour on the Cross, Op. 51 (string quartet version), IX Il terremoto. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Haydn,_Joseph/Die_Worte_des_Erlösers_am_Kreuze,_Hob.III50–56,_Op.51/sq19815031.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/haydn-seven-last-words-quartet-op51-9.gladmusic"
+}

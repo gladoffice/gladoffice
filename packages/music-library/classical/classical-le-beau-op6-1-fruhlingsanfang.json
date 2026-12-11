@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-le-beau-op6-1-fruhlingsanfang",
+  "name": "2 Duette, Op. 6, No. 1 Frühlingsanfang",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "2 Duette, Op. 6, No. 1 Frühlingsanfang",
+  "composer": "Luise Adolpha Le Beau",
+  "description": "A German duet for two sopranos and piano on a poem by Friedrich Oser, about the start of spring. Suits song study or quiet listening.",
+  "sourceNote": "2 Duette, Op. 6, No. 1 Frühlingsanfang. Soprano 1, Soprano 2, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Le_Beau,_Luise_Adolpha/2_Duette,_Op.6/1_Frühlingsanfang/lc5883528.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/le-beau-op6-1-fruhlingsanfang.gladmusic"
+}

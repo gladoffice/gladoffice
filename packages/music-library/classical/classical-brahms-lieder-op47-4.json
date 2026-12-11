@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-lieder-op47-4",
+  "name": "5 Lieder, Op. 47, No. 4 O liebliche Wangen",
+  "popularity": 18,
+  "verification": "curated",
+  "work": "5 Lieder, Op. 47, No. 4 O liebliche Wangen",
+  "composer": "Johannes Brahms",
+  "description": "A warm, ardent song for voice and piano on a poem by Paul Fleming, sung in German. Good for listening or song study.",
+  "sourceNote": "5 Lieder, Op. 47, No. 4 O liebliche Wangen. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Brahms,_Johannes/5_Lieder,_Op.47/4_O_liebliche_Wangen/lc5659823.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/brahms-lieder-op47-4.gladmusic"
+}

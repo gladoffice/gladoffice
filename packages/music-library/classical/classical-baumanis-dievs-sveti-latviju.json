@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-baumanis-dievs-sveti-latviju",
+  "name": "Dievs, svētī Latviju! (National Anthem of Latvia)",
+  "popularity": 30,
+  "verification": "single-source",
+  "work": "Dievs, svētī Latviju!, national anthem of Latvia, choral setting",
+  "composer": "Kārlis Baumanis",
+  "description": "",
+  "sourceNote": "Dievs, svētī Latviju!, national anthem of Latvia, choral setting. S A, T B. From PDMX v9 / MuseScore 5656946; Dievs svÄtÄ Latviju!; archive mxl/0/13/QmacabBfUmiU8rpG1nCn5QAaMvhQWo6ugc9rf8XuxfM5sk.mxl (CC0).",
+  "style": "folk-traditional",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/baumanis-dievs-sveti-latviju.gladmusic"
+}

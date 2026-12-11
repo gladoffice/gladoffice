@@ -1,0 +1,19 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-ecossaise-d529",
+  "name": "Ecossaise, D. 529",
+  "popularity": 10,
+  "verification": "single-source",
+  "work": "Ecossaise, D. 529",
+  "composer": "Franz Schubert",
+  "description": "",
+  "sourceNote": "Ecossaise, D. 529. P1. From PDMX v9 / MuseScore 4659816; Franz Schubert - Eccosaise; archive mxl/14/38/QmWqyXugKach3qcyC6YfU6ViQSYWR7Pe75L2Ec3u8ayvsh.mxl (public-domain).",
+  "style": "romantic",
+  "trackNames": {
+    "track1": "Piano"
+  },
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/schubert-ecossaise-d529.gladmusic"
+}

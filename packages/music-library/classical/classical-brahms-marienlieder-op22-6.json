@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-marienlieder-op22-6",
+  "name": "Marienlieder, Op. 22, No. 6 Magdalena",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "Marienlieder, Op. 22, No. 6 Magdalena",
+  "composer": "Johannes Brahms",
+  "description": "A short folk-style part-song for four mixed voices without accompaniment, sung in German. Plain and devotional; good for choral study or quiet listening.",
+  "sourceNote": "Marienlieder, Op. 22, No. 6 Magdalena. Soprano, Alto, Tenor, Bass. From OpenScore Lieder; scores/Brahms,_Johannes/Marienlieder,_Op.22/6_Magdalena/lc8702982.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/brahms-marienlieder-op22-6.gladmusic"
+}

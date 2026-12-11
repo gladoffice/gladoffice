@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-lehmann-bird-songs-3-yellowhammer",
+  "name": "Bird Songs, No. 3 The Yellowhammer",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "Bird Songs, No. 3 The Yellowhammer",
+  "composer": "Liza Lehmann",
+  "description": "An English song for voice and piano about a bird, from a set of bird songs. Suited to recital listening or voice study.",
+  "sourceNote": "Bird Songs, No. 3 The Yellowhammer. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Lehmann,_Liza/Bird_Songs/3_The_Yellowhammer/lc6421659.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/lehmann-bird-songs-3-yellowhammer.gladmusic"
+}

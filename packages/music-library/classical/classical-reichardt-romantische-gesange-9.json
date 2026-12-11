@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-reichardt-romantische-gesange-9",
+  "name": "12 Deutsche und Italiänische Romantische Gesänge, No. 9 Aus Ariels Offenbarungen",
+  "popularity": 4,
+  "verification": "curated",
+  "work": "12 Deutsche und Italiänische Romantische Gesänge, No. 9 Aus Ariels Offenbarungen",
+  "composer": "Louise Reichardt",
+  "description": "A German song for voice and piano on a poem by Achim von Arnim, the ninth of a set of twelve German and Italian songs. Suits song study and quiet listening.",
+  "sourceNote": "12 Deutsche und Italiänische Romantische Gesänge, No. 9 Aus Ariels Offenbarungen. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Reichardt,_Louise/12_Deutsche_und_Italiänische_Romantische_Gesänge/09_Aus_Ariels_Offenbarungen/lc5002100.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/reichardt-romantische-gesange-9.gladmusic"
+}

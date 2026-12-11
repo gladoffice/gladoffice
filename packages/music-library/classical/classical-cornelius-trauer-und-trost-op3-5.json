@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-cornelius-trauer-und-trost-op3-5",
+  "name": "Trauer und Trost, Op. 3, No. 5 Treue",
+  "popularity": 4,
+  "verification": "curated",
+  "work": "Trauer und Trost, Op. 3, No. 5 Treue",
+  "composer": "Peter Cornelius",
+  "description": "A German song for voice and piano from the cycle Trauer und Trost, warm and steady in character. Text by the composer.",
+  "sourceNote": "Trauer und Trost, Op. 3, No. 5 Treue. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Cornelius,_Peter/Trauer_und_Trost,_Op.3/5_Treue/lc5043613.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/cornelius-trauer-und-trost-op3-5.gladmusic"
+}

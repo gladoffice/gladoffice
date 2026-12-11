@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-warlock-as-ever-i-saw",
+  "name": "As ever I saw",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "Songs, No. 10 As ever I saw",
+  "composer": "Peter Warlock",
+  "description": "An English song for voice and piano on an old anonymous text, light and tuneful.",
+  "sourceNote": "Songs, No. 10 As ever I saw. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Warlock,_Peter/Songs/10_As_ever_I_saw/lc6198837.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/warlock-as-ever-i-saw.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-franz-op6-1",
+  "name": "6 Gesänge, Op. 6, No. 1 Wasserfahrt",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "6 Gesänge, Op. 6, No. 1 Wasserfahrt",
+  "composer": "Robert Franz",
+  "description": "A romantic Lied for voice and piano setting Hoffmann von Fallersleben's German poem about a boat trip, with the text kept. Suits recitals and voice study.",
+  "sourceNote": "6 Gesänge, Op. 6, No. 1 Wasserfahrt. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Franz,_Robert/6_Gesänge,_Op.6/1_Wasserfahrt/lc5644083.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/franz-op6-1.gladmusic"
+}

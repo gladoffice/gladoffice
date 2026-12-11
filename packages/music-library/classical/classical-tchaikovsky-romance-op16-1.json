@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-tchaikovsky-romance-op16-1",
+  "name": "Romance, Op. 16 No. 1",
+  "popularity": 14,
+  "verification": "single-source",
+  "work": "Six Romances, Op. 16, No. 1 (voice and piano)",
+  "composer": "Pyotr Ilyich Tchaikovsky",
+  "description": "A romance for solo voice and piano, with a lyrical vocal line over a flowing accompaniment. Good for quiet listening or voice study.",
+  "sourceNote": "Six Romances, Op. 16, No. 1 (voice and piano). Soprano, Piano 1, Piano 2. From PDMX v9 / MuseScore 5377856; Romance Opus 16 - No. 1; archive mxl/6/48/QmNv2MRwoYGr4CnDoAJW2Bna46fZGNFBa5UuqYk1f6zJET.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/tchaikovsky-romance-op16-1.gladmusic"
+}

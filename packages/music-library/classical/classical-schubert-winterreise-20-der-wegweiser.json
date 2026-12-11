@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-winterreise-20-der-wegweiser",
+  "name": "Winterreise, D. 911, No. 20 Der Wegweiser",
+  "popularity": 38,
+  "verification": "curated",
+  "work": "Winterreise, D. 911, No. 20 Der Wegweiser",
+  "composer": "Franz Schubert",
+  "description": "A song for voice and piano from the Winterreise cycle, built around the image of a signpost on a bleak winter road. Slow, weary and austere. Words by Wilhelm Müller.",
+  "sourceNote": "Winterreise, D. 911, No. 20 Der Wegweiser. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Schubert,_Franz/Winterreise,_D.911/20_Der_Wegweiser/lc5009900.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schubert-winterreise-20-der-wegweiser.gladmusic"
+}

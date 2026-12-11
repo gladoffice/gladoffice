@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-allegro-k1b",
+  "name": "Allegro in C major, K. 1b",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "Allegro in C major, K. 1b",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "",
+  "sourceNote": "Allegro in C major, K. 1b. Piano 1, Piano 2. From PDMX v9 / MuseScore 5847357; W. A. Mozart Allegro in C Major K1b.; archive mxl/8/14/QmQCiAkXJAdetmkVPsNTgr8EdKKtJYJagMNGiYqwcUCs7E.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/mozart-allegro-k1b.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-holmes-heures-4-heure-d-azur",
+  "name": "Les Heures, No. 4 L'Heure d'azur",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "Les Heures, No. 4 L'Heure d'azur",
+  "composer": "Augusta Holmès",
+  "description": "A song for voice and piano in French, soft and floating in mood. Good for listening or recital study.",
+  "sourceNote": "Les Heures, No. 4 L'Heure d'azur. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Holmès,_Augusta_Mary_Anne/Les_Heures/4_L’Heure_d’Azur/lc5001674.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/holmes-heures-4-heure-d-azur.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-quartet-d353-4",
+  "name": "String Quartet No. 11 in E major, D. 353, IV Rondo: Allegro vivace",
+  "popularity": 22,
+  "verification": "curated",
+  "work": "String Quartet No. 11 in E major, D. 353, IV Rondo: Allegro vivace",
+  "composer": "Franz Schubert",
+  "description": "A lively rondo finale for string quartet in E major, its main theme returning between contrasting episodes. For concert listening or quartet study.",
+  "sourceNote": "String Quartet No. 11 in E major, D. 353, IV Rondo: Allegro vivace. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Schubert,_Franz/String_Quartet_in_E_major,_D.353,_No.11/sq27306670.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schubert-quartet-d353-4.gladmusic"
+}

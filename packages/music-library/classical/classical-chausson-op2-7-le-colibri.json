@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-chausson-op2-7-le-colibri",
+  "name": "7 Mélodies, Op. 2, No. 7 Le colibri",
+  "popularity": 26,
+  "verification": "curated",
+  "work": "7 Mélodies, Op. 2, No. 7 Le colibri",
+  "composer": "Ernest Chausson",
+  "description": "A French mélodie for voice and piano about a hummingbird, delicate and light-footed. Words by Leconte de Lisle.",
+  "sourceNote": "7 Mélodies, Op. 2, No. 7 Le colibri. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Chausson,_Ernest/7_Mélodies,_Op.2/7_Le_Colibri/lc5077780.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/chausson-op2-7-le-colibri.gladmusic"
+}

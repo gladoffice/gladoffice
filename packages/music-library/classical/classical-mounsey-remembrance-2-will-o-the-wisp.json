@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mounsey-remembrance-2-will-o-the-wisp",
+  "name": "Songs of Remembrance, No. 2 The Will o’ the Wisp",
+  "popularity": 3,
+  "verification": "curated",
+  "work": "Songs of Remembrance, No. 2 The Will o’ the Wisp",
+  "composer": "Ann Mounsey",
+  "description": "A song for voice and piano setting Charles Mackay's poem in English about a wandering light over the marsh. Suited to song study.",
+  "sourceNote": "Songs of Remembrance, No. 2 The Will o’ the Wisp. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Mounsey_Bartholomew,_Ann/Songs_of_Remembrance/2_The_Will_o’_the_Wisp/lc6648208.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/mounsey-remembrance-2-will-o-the-wisp.gladmusic"
+}

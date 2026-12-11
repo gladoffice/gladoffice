@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-liebesklage-des-maedchens-op48-3",
+  "name": "Liebesklage des Mädchens, Op. 48 No. 3",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "Seven Songs, Op. 48, No. 3 Liebesklage des Mädchens",
+  "composer": "Johannes Brahms",
+  "description": "A folk-style German song for voice and piano in which a girl laments a lost love. Plain and tender. Text from the folk collection Des Knaben Wunderhorn.",
+  "sourceNote": "Seven Songs, Op. 48, No. 3 Liebesklage des Mädchens. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Brahms,_Johannes/7_Lieder,_Op.48/3_Liebesklage_des_Mädchens/lc4946239.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/brahms-liebesklage-des-maedchens-op48-3.gladmusic"
+}

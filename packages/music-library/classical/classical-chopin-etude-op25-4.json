@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-chopin-etude-op25-4",
+  "name": "Étude in A minor, Op. 25 No. 4",
+  "popularity": 42,
+  "verification": "single-source",
+  "work": "Étude in A minor, Op. 25 No. 4",
+  "composer": "Frédéric Chopin",
+  "description": "A brisk piano étude in A minor with a restless, syncopated texture and wide leaps in both hands. Good for technical study or agitated scenes.",
+  "sourceNote": "Étude in A minor, Op. 25 No. 4. Piano 1, Piano 2. From PDMX v9 / MuseScore 5678534; Etude Op. 25 No. 4; archive mxl/13/22/QmVGb4n5v8NcEAG8MN6kPgwWobvrWk4hAYevVgoWh4j7Jz.mxl (CC0).",
+  "style": "romantic",
+  "key": "A minor",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/chopin-etude-op25-4.gladmusic"
+}

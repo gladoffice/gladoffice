@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-beethoven-das-gottliche-woo185",
+  "name": "Das Göttliche — Six-Voice Canon, WoO 185",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "Edel sei der Mensch (Das Göttliche), canon for six voices, WoO 185",
+  "composer": "Ludwig van Beethoven",
+  "description": "",
+  "sourceNote": "Edel sei der Mensch (Das Göttliche), canon for six voices, WoO 185. Voice. From PDMX v9 / MuseScore 6084032; Das Göttliche; archive mxl/0/45/QmaT9jJHGYNk2F2WaY7HCkPDyJvWJxZF5iGAiYTDg3QfZr.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/beethoven-das-gottliche-woo185.gladmusic"
+}

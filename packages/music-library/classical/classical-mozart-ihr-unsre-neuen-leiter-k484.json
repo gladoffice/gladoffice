@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-ihr-unsre-neuen-leiter-k484",
+  "name": "Ihr unsre neuen Leiter, K. 484",
+  "popularity": 10,
+  "verification": "single-source",
+  "work": "Zum Schluß der Freimaurerloge: Ihr unsre neuen Leiter, K. 484",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "",
+  "sourceNote": "Zum Schluß der Freimaurerloge: Ihr unsre neuen Leiter, K. 484. Tenor solo, Tenor, Baritone, Bass, MusicXML Part 1, MusicXML Part 2. From PDMX v9 / MuseScore 5765380; Zum Schluß der Freimaurerloge Ihr unsre neuen Leiter K 484 - Wolfgang Amadeus Mozart; archive mxl/11/37/QmTPhRXBreRU5ntnvSDJUuZchxtJFHZinUnit4EzBEbAAz.mxl (public-domain).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/mozart-ihr-unsre-neuen-leiter-k484.gladmusic"
+}

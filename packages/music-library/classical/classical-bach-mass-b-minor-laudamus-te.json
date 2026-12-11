@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-mass-b-minor-laudamus-te",
+  "name": "Laudamus te — Mass in B minor, BWV 232",
+  "popularity": 38,
+  "verification": "curated",
+  "work": "Mass in B minor, BWV 232, Laudamus te",
+  "composer": "Johann Sebastian Bach",
+  "description": "A florid soprano aria with solo violin, strings and continuo, from a Latin Mass. A graceful, ornamented piece for concert listening or study.",
+  "sourceNote": "Mass in B minor, BWV 232, Laudamus te. Violin solo, Violin 1, Violin 2, Viola, Soprano 2 solo (sic), Continuo. From OpenScore Orchestra / Hauptstimme; Bach_BWV.232_05.mxl; CC0 score layer only, textual annotation layers excluded (CC0).",
+  "style": "baroque",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/bach-mass-b-minor-laudamus-te.gladmusic"
+}

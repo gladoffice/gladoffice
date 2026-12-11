@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-sullivan-brightly-gleams-our-banner",
+  "name": "Brightly Gleams Our Banner",
+  "popularity": 8,
+  "verification": "single-source",
+  "work": "Brightly Gleams Our Banner (hymn tune with its harmony)",
+  "composer": "Arthur Sullivan",
+  "description": "",
+  "sourceNote": "Brightly Gleams Our Banner (hymn tune with its harmony). Grand Piano 1, Grand Piano 2. From PDMX v9 / MuseScore 5789545; Brightly gleams our banner (Sullivan) - Arthur S. Sullivan; archive mxl/6/45/QmNTPNcErSW6WcDRPaMuf8XdXPCgxwL1Ar6sFnrBcVKwgx.mxl (public-domain).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/sullivan-brightly-gleams-our-banner.gladmusic"
+}

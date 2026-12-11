@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-cornelius-op5-6-auftrag",
+  "name": "6 Lieder, Op. 5, No. 6 Auftrag",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "6 Lieder, Op. 5, No. 6 Auftrag",
+  "composer": "Peter Cornelius",
+  "description": "A German art song for voice and piano, to a poem by Ludwig Christoph Heinrich Hölty, from a set of six. Good for song study.",
+  "sourceNote": "6 Lieder, Op. 5, No. 6 Auftrag. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Cornelius,_Peter/6_Lieder,_Op.5/6_Auftrag/lc5051359.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/cornelius-op5-6-auftrag.gladmusic"
+}

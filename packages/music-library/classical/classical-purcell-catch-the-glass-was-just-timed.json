@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-purcell-catch-the-glass-was-just-timed",
+  "name": "The Glass Was Just Timed",
+  "popularity": 8,
+  "verification": "single-source",
+  "work": "The Glass Was Just Timed, catch for three voices",
+  "composer": "Henry Purcell",
+  "description": "",
+  "sourceNote": "The Glass Was Just Timed, catch for three voices. I, II, III. From PDMX v9 / MuseScore 2094176; The glass was just timed; archive mxl/0/36/Qmap9poypPAEvmFGQBzdBzEXd4KpsC1voYupUbJwFhVWhN.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/purcell-catch-the-glass-was-just-timed.gladmusic"
+}

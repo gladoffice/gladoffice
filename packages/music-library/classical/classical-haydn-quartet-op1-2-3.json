@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-quartet-op1-2-3",
+  "name": "String Quartet in E-flat major, Op. 1 No. 2, III Adagio",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "String Quartet in E-flat major, Hob. III:2, Op. 1 No. 2, III Adagio",
+  "composer": "Joseph Haydn",
+  "description": "A short, slow movement for string quartet (two violins, viola, cello), calm and simple. Good for quiet listening or study.",
+  "sourceNote": "String Quartet in E-flat major, Hob. III:2, Op. 1 No. 2, III Adagio. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Haydn,_Joseph/String_Quartet_in_E-flat_major,_Hob.III2,_Op.1_No.2/sq8806881.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/haydn-quartet-op1-2-3.gladmusic"
+}

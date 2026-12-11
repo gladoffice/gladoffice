@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-purcell-dido-see-the-flags-and-streamers",
+  "name": "See, See the Flags and Streamers Curling — Dido and Aeneas, Z. 626",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "Dido and Aeneas, Z. 626 — See, see the flags and streamers curling (Sorceress and two Witches)",
+  "composer": "Henry Purcell",
+  "description": "",
+  "sourceNote": "Dido and Aeneas, Z. 626 — See, see the flags and streamers curling (Sorceress and two Witches). Sorceress, 1st Witch, 2nd Witch, Vcl, Cembalo, Harpsichord, Cembalo,. From PDMX v9 / MuseScore 4320566; DA2017 31 Trio - See the flags and streamers curling; archive mxl/14/56/QmWzVo3vtTqukQ5naPvP9zdTXXRufTnHaB4GQJWKS5EpKm.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk8/purcell-dido-see-the-flags-and-streamers.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-mass-b-minor-agnus-dei",
+  "name": "Agnus Dei — Mass in B minor, BWV 232",
+  "popularity": 40,
+  "verification": "curated",
+  "work": "Mass in B minor, BWV 232, Agnus Dei",
+  "composer": "Johann Sebastian Bach",
+  "description": "The Agnus Dei of the Mass in B minor, set for alto voice, violin and continuo. A sombre sacred aria for solo-voice study or reflective listening.",
+  "sourceNote": "Mass in B minor, BWV 232, Agnus Dei. Violin, Alto, Continuo. From OpenScore Orchestra / Hauptstimme; Bach_BWV.232_22.mxl; CC0 score layer only, textual annotation layers excluded (CC0).",
+  "style": "baroque",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/bach-mass-b-minor-agnus-dei.gladmusic"
+}

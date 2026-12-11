@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-warlock-peterisms-1-2-a-sad-song",
+  "name": "Peterisms, Set 1, No. 2 A Sad Song",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "Peterisms, Set 1, No. 2 A Sad Song",
+  "composer": "Peter Warlock",
+  "description": "An English song for voice and piano with a slow, mournful mood, setting a text by John Fletcher.",
+  "sourceNote": "Peterisms, Set 1, No. 2 A Sad Song. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Warlock,_Peter/Peterisms,_Set_1/2_A_Sad_Song/lc6447342.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/warlock-peterisms-1-2-a-sad-song.gladmusic"
+}

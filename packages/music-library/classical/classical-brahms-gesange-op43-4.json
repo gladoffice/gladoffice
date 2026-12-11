@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-gesange-op43-4",
+  "name": "4 Gesänge, Op. 43, No. 4 Das Lied vom Herrn von Falkenstein",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "4 Gesänge, Op. 43, No. 4 Das Lied vom Herrn von Falkenstein",
+  "composer": "Johannes Brahms",
+  "description": "A long narrative song for voice and piano, sung in German, drawn from the Des Knaben Wunderhorn folk-poem collection. Good for song study or attentive listening.",
+  "sourceNote": "4 Gesänge, Op. 43, No. 4 Das Lied vom Herrn von Falkenstein. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Brahms,_Johannes/4_Songs,_Op.43/4_Das_Lied_vom_Herrn_von_Falkenstein/lc5067672.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/brahms-gesange-op43-4.gladmusic"
+}
