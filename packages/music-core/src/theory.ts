@@ -81,11 +81,21 @@ function fromParts(letter: number, alt: number, midi: number): Spelled {
   return { letter, alt, octave: Math.floor((midi - NATURAL[letter]! - alt) / 12) - 1 }
 }
 
-/** A MIDI pitch as the key spells it: a scale note by its scale name, others by the key's side. */
+/**
+ * A MIDI pitch as the key spells it: a scale note by its scale name; in a minor key the
+ * raised sixth and seventh as their scale letter raised (D minor's C#, G# minor's F##);
+ * others by the key's side (docs/spec/music/format-ops.md, pitch spelling).
+ */
 export function spell(midi: number, key: KeyInfo): Spelled {
   const chroma = ((midi % 12) + 12) % 12
   const inScale = key.scale.find((n) => getNote(n).chroma === chroma)
-  const name = inScale ?? (key.alteration < 0 ? FLATS : SHARPS)[chroma]!
+  if (inScale) return fromParts(letterIndex(inScale), altOf(inScale), midi)
+  if (key.mode === 'minor')
+    for (const degree of key.scale.slice(5)) {
+      if ((getNote(degree).chroma + 1) % 12 === chroma)
+        return fromParts(letterIndex(degree), altOf(degree) + 1, midi)
+    }
+  const name = (key.alteration < 0 ? FLATS : SHARPS)[chroma]!
   return fromParts(letterIndex(name), altOf(name), midi)
 }
 

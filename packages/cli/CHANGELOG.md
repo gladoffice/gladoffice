@@ -6,6 +6,7 @@
 
 ### Breaking
 
+- `music render --out x.png` writes the PDF's pages, one PNG a page at 2× the paper in points (1190 × 1682 px on A4, 1224 × 1584 px on Letter), instead of one tall image: a score of one page writes `x.png`, a longer one `x-1.png`, `x-2.png`, … beside it, `output_path` names `x-1.png`, and `detail.files` lists every file written (`detail.pages` the score's pages). Files of an earlier, longer render are not removed.
 - `sheet read --json` and MCP `sheet_read`: `detail.features.dataValidations` lists each rule as a string in the editor's `read_sheet_features` words (`A2:A4: list North,South; input "Region": "Pick one"; alert warning "Unknown": "Not a region"`); it was the number of rules (now its `length`).
 - `image apply` on a picture over 4096 px (opened scaled down) needs `--out`: without it the command refuses (`invalid_argument`, exit 1) and the input keeps its size; it used to write the smaller picture over the input.
 - `create --type xlsx --from x.csv --decimal` takes `convert`'s `auto|point|comma` (was `,` or `.`), and the engine reads the numbers as `convert` does.
@@ -42,6 +43,8 @@
 - `convert` to pptx names each element it left out by slide and kind (`elements_skipped`, `detail.lost`) and counts only those; animation effects PowerPoint plays otherwise are the new warning `animations_changed`.
 
 - Music `setExpression` takes `soundLevel`, a heard level that is not printed, and `paste` keeps a note's `soundLevel` and its `extra` (MusicXML elements the model does not hold, kept as written); `setBar`'s `ramp` takes `at`, so a rit. or accel. can start mid-bar (docs/spec/music/interchange.md, MusicXML).
+- `music render --page n` (MCP `music_render.page`): page n of the score alone, as a PNG to `--out`; with another format it is refused (`invalid_argument`).
+- `music search` without `--json` prints the pieces as a table (id, title cut at 40 characters, key, BPM, length) and no longer prints `detail`; `--json` is unchanged.
 - `music search --author <model>` (MCP `music_library_search.author`) finds a model's library pieces at every effort, as the Music library's Author filter does (docs/spec/music-library.md, Author).
 - Docs pictures in a line of text and floating pictures anchored in a text paragraph take the picture ops: `setImageProperties` with `nodeType: "image"` reaches them, `cropPicture` and `replacePicture` take `pictureIndex` (from 0) for a picture in the text block at `blockIndex`, and `docs read` gives such a block's `pictures` count. Only the edited attributes of the picture's drawing change (docs/spec/docs-picture-tab-ui.md).
 - Image `autoTone`, `autoColor` and `autoEnhance` (`image apply`, MCP `image_apply`): the Auto Tone, Auto Color and Auto Enhance adjustments; `autoEnhance` with `analyse` reports the findings and planned values without changing the picture (docs/spec/image-editor.md, Auto adjustments).

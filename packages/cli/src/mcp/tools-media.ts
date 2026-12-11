@@ -186,6 +186,12 @@ export const MEDIA_TOOLS: ToolSpec[] = [
         description: 'pdf, svg, png: the notes tracks only',
       },
       {
+        key: 'page',
+        kind: 'integer',
+        description:
+          'png: this page alone, to out; without it a score of several pages writes <stem>-1.png, <stem>-2.png, … (detail.files)',
+      },
+      {
         key: 'allow_missing_fonts',
         option: 'allow-missing-fonts',
         kind: 'boolean',

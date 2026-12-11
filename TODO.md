@@ -1112,6 +1112,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 
 ### Not started
 
+- [ ] Music: spell the other chromatic notes from their context (a chromatic passing note, a lowered degree in a sharp key), not only the key's side; minor keys' raised sixth and seventh are done (2026-12-11) — spec: docs/spec/music/format-ops.md, pitch spelling
 - [ ] Music: general tuplets in the model and renderer, and transposing parts displayed in their written key (importer already stores concert key; owner moved both to Beta, 2026-12-11).
 - [ ] visual-diff harness: generated filter ids (`url(#recolor-cNNN)`, a running counter) count as a computed-style difference; compare them by position instead (2026-12-09: the only two differences in the b38r against b38s compare).
 - [ ] Word round trip: a per-part revision model (owner, 2026-12-09; moved from the Alpha line "Office round-trip harness"; docs/spec/docs-source-roundtrip.md, Fields and comment ranges stay): several tracked changes on a HYPERLINK field's parts (`tdf124472`, 3 insertions with different dates become 1), or one on a comment-reference run alone (`Comment025`), keep their own dates and authors instead of merging into one revision. Also the cell patch's owner lookup (`generate.ts`, `owner`), quadratic in one cell's paragraph count: a small cost (a cell rarely holds more than a few dozen paragraphs), linear when touched next.

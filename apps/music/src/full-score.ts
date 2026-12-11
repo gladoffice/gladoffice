@@ -305,17 +305,19 @@ export function layoutScore(
       }
     })
   })
-  const specs: StaffSpec[] = staves.map((s) => ({
+  const parts = grandStaffParts(
+    staves.map((s) => (s.kind === 'notes' ? doc.tracks.find((t) => t.id === s.track) : undefined)),
+  )
+  const specs: StaffSpec[] = staves.map((s, k) => ({
     track: s.track,
     clef: s.clef,
     tieIn: false,
     ...(s.id !== s.track || s.kind === 'drums' ? { staff: s.id } : {}),
     ...(s.label === null ? { label: false } : {}),
-    ...(s.id.endsWith(':low') ? { grandLower: true } : {}),
+    ...(s.id.endsWith(':low') || (k > 0 && parts[k] !== undefined && parts[k] === parts[k - 1])
+      ? { grandLower: true }
+      : {}),
     ...(s.kind !== 'notes' ? { light: true } : {}),
   }))
-  const parts = grandStaffParts(
-    staves.map((s) => (s.kind === 'notes' ? doc.tracks.find((t) => t.id === s.track) : undefined)),
-  )
   return flowSystems(flow, specs, width, fillLast, parts)
 }

@@ -136,6 +136,7 @@ const EXAMPLES: Partial<Record<MusicOpName, string[]>> = {
   setBar: [
     '{"op":"setBar","section":"a","bar":1,"timeSig":[3,4],"tempo":72}',
     '{"op":"setBar","section":"a","bar":4,"repeatEnd":2}',
+    '{"op":"setBar","section":"a","bar":7,"ramp":{"bpm":60,"bars":2}}',
   ],
   setChord: ['{"op":"setChord","section":"a","bar":3,"beat":3,"symbol":"Em7"}'],
   setTrackPattern: ['{"op":"setTrackPattern","track":"kick","section":"a","pattern":null}'],

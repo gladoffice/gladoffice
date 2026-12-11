@@ -48,6 +48,22 @@ describe('music ops transposePiece', () => {
     expect(key('A minor', 12)).toBe('A minor')
   })
 
+  it('music ops transposePiece renames the key in a title that states it', () => {
+    const title = (from: string, text: string, semitones = 2) =>
+      undoable(newScore(), [
+        { op: 'setGlobal', key: from },
+        { op: 'setMeta', title: text },
+        { op: 'transposePiece', semitones },
+      ]).meta.title
+    expect(title('G minor', 'Minuet in G minor, BWV 842')).toBe('Minuet in A minor, BWV 842')
+    expect(title('Eb major', 'Sonata in E♭ major', 2)).toBe('Sonata in F major')
+    expect(title('C major', 'Waltz in C', 1)).toBe('Waltz in Db')
+    expect(title('F major', 'Sonata in F♯ minor')).toBe('Sonata in F♯ minor')
+    expect(title('G minor', 'Minuet', 2)).toBe('Minuet')
+    expect(title('G minor', 'Song in Gmajor time')).toBe('Song in Gmajor time')
+    expect(title('A major', 'Dancing in A Dream')).toBe('Dancing in A Dream')
+  })
+
   it('music ops transposePiece leaves drum-voice notes tracks and rejects pitches out of range', () => {
     const doc = undoable(newScore(), [
       { op: 'addTrack', kind: 'notes', preset: 'kick', id: 'kit' },

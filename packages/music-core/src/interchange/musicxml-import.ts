@@ -976,12 +976,14 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
           report.push({ kind: 'dropped', what: 'two-note tremolo without its second note' })
         })
       }
-  // a staff's clef is kept where the clef chosen from the notes would differ (Tracks › Clef)
+  // a staff's bass, alto or tenor clef is kept, a treble clef where the clef chosen from the
+  // notes would differ (Tracks › Clef)
   for (const part of parts)
     for (const [staff, clef] of part.clefs) {
       const track = part.tracks.get(staff)
       const chosen = track && trackClef(doc, track.id)
-      if (track && chosen !== 'percussion' && chosen !== clef) track.clef = clef
+      if (track && chosen !== 'percussion' && (clef !== 'treble' || chosen !== clef))
+        track.clef = clef
     }
   // the mix only: notes and instruments are already final (Default import mix)
   const mix =
