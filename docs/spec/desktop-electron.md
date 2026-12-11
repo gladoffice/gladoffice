@@ -331,8 +331,8 @@ same-origin`, `Referrer-Policy: no-referrer` and the web's `Permissions-Policy`.
   names), from Chromium itself, the app page or its workers. Only a frame of another origin
   may reach its own site: an embed the user added, which the page frames only after Preview
   (CSP `frame-src https:`), and what that frame loads. The in-app AI's requests go through the
-  addon, not Chromium; electron-updater uses Chromium's network, so step 7 adds GitHub's
-  release hosts to the guard's list. Acceptance (`e2e/desktop/no-third-party.spec.ts`): `the app
+  addon, not Chromium; electron-updater uses Chromium's network in a session of its own,
+  guarded as Updates says. Acceptance (`e2e/desktop/no-third-party.spec.ts`): `the app
 idle on Home for 15 s makes no request to a third party` (from Chromium's net log, refused
   requests included), `a request to a third party from the main process is refused`.
 - **Fuses** (`@electron/fuses`, set at packaging): `RunAsNode` off,
@@ -375,10 +375,11 @@ agree:
   characters; every text, list and number bounded per argument); `body` is there exactly
   when the command takes bytes. Paths are not resolved here: the addon checks each against
   the grants, as the Tauri commands did. `updates_check`, `updates_install` and
-  `updates_open_download` join `COMMANDS` with step 7; `native_*` go over the compute port
+  `updates_open_download` are the main process's, `updates_skip` the addon's (step 7); `native_*` go over the compute port
   (step 5), never through the gate.
 - **The app's folders.** `config` and `data` are Electron's `userData`; `cache` is
-  `<userData>/native-cache` (downloaded updates); Chromium's HTTP cache is
+  `<userData>/native-cache`; electron-updater keeps a download in its own cache folder
+  (`~/.cache/gladoffice-updater` on Linux); Chromium's HTTP cache is
   `<userData>/Cache`. The addon protects `userData` from every grant, so no command reaches
   the app's own files.
 - **Dialogs** are modal to the main window. `pick_open_files` and `pick_save_file` start
@@ -490,22 +491,47 @@ domain" for this request, and AGENTS.md says so.
   and Updates & storage says who updates them, as today. A `.deb` without our apt source and an
   `.rpm` get a notice with **Download** (the release page in the browser).
 - **Download and install: electron-updater** with its GitHub provider, in the main process
-  (a runtime dependency; owner OK, 2026-12-10). `autoDownload` follows the setting and
-  `autoInstallOnAppQuit` is off, so nothing installs without the check below.
+  (a runtime dependency; owner OK, 2026-12-10), run by `electron/updates.ts`. The download
+  follows the setting: the main process starts it when the policy says Install (Check and
+  install automatically, on an AppImage or NSIS install) or on **Update now**, never for a
+  package the app does not install itself, so electron-updater's own `autoDownload` stays
+  off, as does `autoInstallOnAppQuit`: nothing installs without the check below.
 - **Our own signature check.** Every update package carries a minisign signature made with
-  the updater key (a `.minisig` asset beside it, written by the release workflow, the key a
-  GitHub secret as today). After electron-updater's `update-downloaded`, the addon checks the
-  downloaded file against the public key compiled into it (`minisign-verify`, already in the
-  lock); only a valid signature leads to `quitAndInstall`. A missing or bad signature deletes
-  the download, logs it, shows the failure in the dialog and never installs. electron-updater's
-  own SHA-512 check stays as a second check.
+  the updater key (a `.minisig` asset beside it, written by `scripts/release-assets.mjs`
+  with the key from the secrets `TAURI_SIGNING_PRIVATE_KEY` and
+  `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`, as today; prehashed, as minisign signs by
+  default). After electron-updater's download, the main process fetches
+  `<package URL>.minisig` and the addon checks the downloaded file against the public key
+  compiled into it (`updatesVerify`, `minisign-verify`); only a valid signature leads to an
+  install. A missing or bad signature deletes the download and its signature, logs it, shows
+  the failure in the dialog and never installs. electron-updater's own SHA-512 check stays
+  as a second check. A development run (not packaged) takes another public key from
+  `GLADOFFICE_UPDATE_PUBLIC_KEY`, for the end-to-end test; a packaged app never does.
+- **When it installs.** Check and install automatically: the verified update waits (status
+  Ready) and installs when the app quits normally. **Update now**: the app quits at once,
+  through the close guard (unsaved changes are asked about), installs and starts the new
+  version; a quit the user cancels installs nothing until the app does quit.
 - **Policy kept in Rust.** `updates.rs`'s setting file, which package does what, semver and
   the daily cadence (ten seconds after start when a day has passed, then hourly looking
-  whether one has) stay; `tauri-plugin-updater` goes. `GLADOFFICE_UPDATE_URL` names a local
-  feed for tests (electron-updater's generic provider), with the same signature check.
+  whether one has) stay; `tauri-plugin-updater` goes. The main process asks the addon
+  `updatesDue` before its own check, tells it what a check found (`updatesFound`, which
+  answers the status the page gets) and each later status (`updatesStatus`), and opens
+  `updatesDownloadUrl` in the browser for `updates_open_download`. `GLADOFFICE_UPDATE_URL`
+  names a local feed for tests (electron-updater's generic provider), with the same
+  signature check.
+- **Which package this is.** An AppImage is known by the `APPIMAGE` variable its runtime
+  sets; a packaged Windows app is the NSIS install (the core tells a Store install from its
+  app package); a packaged Linux app whose electron-builder `package-type` file says `deb` is
+  the `.deb`; anything else, a development run included, is `other` and never checks by
+  itself.
 - **No request before an answer.** Until the user has answered the first-run question, the
   app makes no update request, automatic or otherwise; **Check for updates** in Updates &
   storage counts as the user's own request and works at any time.
+- **The request guard.** electron-updater uses a session of its own (`electron-updater`);
+  the main process guards it too and lets it reach only `github.com` and the host GitHub
+  redirects release downloads to (`release-assets.githubusercontent.com`, checked
+  2026-12-11), or the `GLADOFFICE_UPDATE_URL` feed's origin, and only while a check or
+  download the policy allows is running. Every other request on it is refused.
 
 ### First run
 

@@ -22,10 +22,14 @@ export interface Launched {
  * GLADOFFICE_E2E_DISPLAY names one to use (an Xvfb's): a test never opens a window on the
  * desktop of the person at the machine.
  */
-export async function launchApp(extraSwitches: string[] = []): Promise<Launched> {
+export async function launchApp(
+  extraSwitches: string[] = [],
+  extraEnv: Record<string, string> = {},
+): Promise<Launched> {
   const userData = await mkdtemp(join(tmpdir(), 'gladoffice-electron-'))
   const env: Record<string, string> = { ...(process.env as Record<string, string>) }
   env.GLADOFFICE_USER_DATA = userData
+  Object.assign(env, extraEnv)
   const switches = [...extraSwitches]
   if (process.platform === 'linux') {
     delete env.WAYLAND_DISPLAY

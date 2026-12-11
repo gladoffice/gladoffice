@@ -4,7 +4,14 @@ import assert from 'node:assert/strict'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { RELEASE_ASSETS, releaseCopies } from './release-assets.mjs'
+import {
+  RELEASE_ASSETS,
+  minisign,
+  publicKeyOf,
+  readSecretKey,
+  releaseCopies,
+  signUpdates,
+} from './release-assets.mjs'
 
 function bundles(t, files) {
   const root = mkdtempSync(join(tmpdir(), 'gladoffice-bundles-'))
@@ -25,10 +32,9 @@ test('release asset names carry no version so the latest download links stay the
   for (const name of Object.values(RELEASE_ASSETS)) assert.doesNotMatch(name, /\d+\.\d+\.\d+/)
 })
 
-test('a build copies its packages, their signatures and the update feeds', (t) => {
+test('a build copies its packages and the update feeds', (t) => {
   const root = bundles(t, [
     'GladOffice-linux-x86_64.AppImage',
-    'GladOffice-linux-x86_64.AppImage.minisig',
     'GladOffice-linux-amd64.deb',
     'linux-unpacked/gladoffice',
     'builder-debug.yml',
@@ -39,13 +45,42 @@ test('a build copies its packages, their signatures and the update feeds', (t) =
   )
   assert.deepEqual(releaseCopies(root, '/out'), [
     [join(root, 'GladOffice-linux-x86_64.AppImage'), '/out/GladOffice-linux-x86_64.AppImage'],
-    [
-      join(root, 'GladOffice-linux-x86_64.AppImage.minisig'),
-      '/out/GladOffice-linux-x86_64.AppImage.minisig',
-    ],
     [join(root, 'GladOffice-linux-amd64.deb'), '/out/GladOffice-linux-amd64.deb'],
     [join(root, 'latest-linux.yml'), '/out/latest-linux.yml'],
   ])
+})
+
+// made by the minisign crate (an encrypted key, as Tauri's signer made the updater key);
+// native/core/src/updates.rs checks the signature below with its public half
+const TEST_KEY = [
+  'untrusted comment: rsign encrypted secret key',
+  'RWRTY0Iyzaf0yXFI/ofLeRM+6osdGeRcVYifGoqM+SsUoTu/so8AABAAAAAAAAAAAAIAAAAARrPPX4sV2xnmrC9tgWBlF4NVdrxjh5WpOQFhgkyIs5lH4j8EWLKTo+BFnWBJpOAqIFQXesN6W2wU7TR2Zt1D3Ls1mBDP5vbGctzHKcQCFEKHi+8igFVu7iU04iNCb2tETaPus12CpZQ=',
+  '',
+].join('\n')
+const TEST_PUBLIC_KEY = 'RWTJzzdV8yY/J6eK3BI9mLvOhkrtrhvbc7+LVhw99lB6IEjp10R1CVYj'
+
+test('the update packages are signed with the updater key as minisign signs', (t) => {
+  // the secret as Tauri's signer printed it: the key file in base64
+  const key = readSecretKey(Buffer.from(TEST_KEY).toString('base64'), 'test-password')
+  assert.equal(publicKeyOf(key), TEST_PUBLIC_KEY)
+  assert.throws(() => readSecretKey(TEST_KEY, 'wrong'), /password is wrong/)
+  assert.equal(
+    minisign(Buffer.from('GladOffice update'), 'update.bin', key, new Date(1_800_000_000_000)),
+    [
+      'untrusted comment: signature from the GladOffice updater key',
+      'RUTJzzdV8yY/J5cmIktbwQgxogsClLRZ7msvziDmVfnFM1FBUBwq2sONIQK1SSP1GhfXmdCzRp1P9/c3klaUTZf6QlBarWpURQc=',
+      'trusted comment: timestamp:1800000000\tfile:update.bin\thashed',
+      'gYedl+EgidGgEHi3Aq5sEARSg6BD5JD5F5XvPHMuwa1YPKu5tb2Zfxcsy/qXqU2wn+SLrtj1Z/bBrlpFhcb1CA==',
+      '',
+    ].join('\n'),
+  )
+  // only the packages the app installs itself: the .deb is apt's or a download
+  const root = bundles(t, ['GladOffice-linux-x86_64.AppImage', 'GladOffice-linux-amd64.deb'])
+  assert.deepEqual(signUpdates(root, key), ['GladOffice-linux-x86_64.AppImage.minisig'])
+  assert.match(
+    readFileSync(join(root, 'GladOffice-linux-x86_64.AppImage.minisig'), 'utf8'),
+    /^untrusted comment: .*\nRUTJzzdV8yY\/J[^\n]+\ntrusted comment: timestamp:\d+\tfile:GladOffice-linux-x86_64\.AppImage\thashed\n/,
+  )
 })
 
 test('a feed naming another file, or no package at all, fails', (t) => {

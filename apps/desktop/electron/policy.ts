@@ -79,3 +79,24 @@ export function mayLeave(own: ReadonlySet<string>, request: Outgoing): boolean {
   if (request.resourceType === 'subFrame' && request.frameOrigin) return true
   return !!request.frameOrigin && request.frameOrigin !== APP_ORIGIN
 }
+
+/** GitHub's release pages and the host its downloads redirect to (checked 2026-12-11). */
+const RELEASE_ORIGINS = new Set([
+  'https://github.com',
+  'https://release-assets.githubusercontent.com',
+])
+
+/**
+ * Whether electron-updater's own session may send a request (desktop-electron.md, Updates):
+ * only while a check or download the update policy allows runs, and only to GitHub's
+ * releases or the test feed (`GLADOFFICE_UPDATE_URL`) it was given.
+ */
+export function updaterMayReach(url: string, running: boolean, feed?: string): boolean {
+  if (!running) return false
+  try {
+    const { origin } = new URL(url)
+    return RELEASE_ORIGINS.has(origin) || (!!feed && origin === new URL(feed).origin)
+  } catch {
+    return false
+  }
+}
