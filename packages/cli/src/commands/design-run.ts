@@ -811,7 +811,7 @@ async function applyTemplate(
   return dryRun(
     {
       status: outcome.status,
-      summary: `applied the template ${template.id ?? template.name} to ${basename(output)}${result.detail.keptContent ? ', keeping its content' : ''}${outcome.note}`,
+      summary: `${dry ? 'would apply' : 'applied'} the template ${template.id ?? template.name} to ${basename(output)}${result.detail.keptContent ? ', keeping its content' : ''}${outcome.note}`,
       outputPath: output,
       detail: { template: template.id, ...result.detail, check },
     },
@@ -845,12 +845,12 @@ async function write(
   return dryRun(
     {
       status: outcome.status,
-      summary: `wrote ${String(count)} ${deck ? 'slide' : 'page'}(s) to ${basename(output)}${outcome.note}`,
+      summary: `${dry ? 'would write' : 'wrote'} ${String(count)} ${deck ? 'slide' : 'page'}(s) to ${basename(output)}${outcome.note}`,
       outputPath: output,
       detail: {
         ...result.detail,
         check,
-        hint: 'run `gladoffice design read` to see the slides; text that did not fit is in the notes',
+        hint: `run \`gladoffice design read\` to see the ${deck ? 'slides' : 'pages'}; text that did not fit is in the notes`,
       },
     },
     dry,

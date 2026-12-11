@@ -22,7 +22,7 @@ let pictures = new Map<string, Promise<Picture>>()
  * (docs/spec/motion.md, 9.14).
  */
 export async function toPptx(doc: ArtboardDocument) {
-  const [{ exportPptx }, { withShaderStills }] = await Promise.all([
+  const [{ exportPptx, exportLosses }, { withShaderStills }] = await Promise.all([
     pptx(),
     import('../animation/shader-still'),
   ])
@@ -42,7 +42,14 @@ export async function toPptx(doc: ArtboardDocument) {
       return picture
     },
   })
-  return { bytes: await officeRepaired(bytes), skipped: notice.length, flyThroughLosses }
+  const { lost, effects } = exportLosses(notice)
+  return {
+    bytes: await officeRepaired(bytes),
+    skipped: lost.length,
+    lost,
+    effects,
+    flyThroughLosses,
+  }
 }
 
 /** Animated SVG pictures' still PNGs of earlier saves, by their still SVG. */

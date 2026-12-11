@@ -93,13 +93,14 @@ function aliased(change, next) {
 
 // The snapshot reads a unit from description words, so an enum's unit is a word that named
 // something else ("chart-grow (bars rise)"); an enum's values bind a caller, not that word.
-function enumUnit(change, prev) {
+// So was "in" on a whole number ("0-11 in PowerPoint's order"): no field counts whole inches.
+function wordUnit(change, prev) {
   if (!change.path.endsWith('.unit')) return false
   const field = change.path
     .split('.')
     .slice(0, -1)
     .reduce((node, key) => node?.[key], prev)
-  return Array.isArray(field?.enum)
+  return Array.isArray(field?.enum) || (field?.type === 'integer' && field.unit === 'in')
 }
 
 /** an input's bounds: dropping one loosens the input (additive), adding one tightens it (breaking) */
@@ -122,7 +123,7 @@ export function classify(prev, next) {
       kind =
         leaf === 'required' || leaf === 'needs' || BOUNDS.has(leaf)
           ? 'additive'
-          : aliased(change, next) || enumUnit(change, prev)
+          : aliased(change, next) || wordUnit(change, prev)
             ? 'neutral'
             : 'breaking'
     else if (change.kind === 'added') {

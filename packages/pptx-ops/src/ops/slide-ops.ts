@@ -488,10 +488,20 @@ register({
           : `op "setTransition": unknown kind ${JSON.stringify(op.kind)}; one of [${TRANSITION_KINDS.join(', ')}].`,
       )
     }
+    if (op.duration !== undefined && !(typeof op.duration === 'number' && op.duration >= 0))
+      throw new GuidedError('op "setTransition": "duration" is milliseconds, 0 or more.')
   },
   apply(op, ctx): OpRecord {
     const { slide } = resolveSlide(ctx, op)
     setSlideTransition(slide, op.kind as SlideTransitionKind)
+    // the engine writes no speed: PowerPoint's three, nearest to the duration (as the
+    // pptx-artboard export writes them)
+    const ms = op.duration as number | undefined
+    if (ms !== undefined && op.kind !== 'none')
+      slide.bodySuffix = slide.bodySuffix.replace(
+        /<p:transition\b(?![^>]*\bspd=)/g,
+        `<p:transition spd="${ms <= 600 ? 'fast' : ms <= 875 ? 'med' : 'slow'}"`,
+      )
     return { op, after: op.kind }
   },
 })

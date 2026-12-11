@@ -162,19 +162,11 @@ async function pptx({ input, ctx }: ExportCall): Promise<Produced> {
         suggestion: `export it with --to ${kind === 'video' ? 'mp4' : 'html'}, or its pages with --to pdf or --to png`,
       },
     )
-  const { bytes, made, fonts } = await headlessExport<{
-    bytes: number
-    slides: number
-    skipped: number
-    flyThroughLosses?: string[]
-  }>(input, ctx, 'gladofficeExportPptx', {})
+  const { bytes, made, fonts } = await headlessExport<
+    PptxLosses & { bytes: number; slides: number; skipped: number; flyThroughLosses?: string[] }
+  >(input, ctx, 'gladofficeExportPptx', {})
   warnFonts(ctx, fonts)
-  if (made.skipped)
-    ctx.warn({
-      code: 'elements_skipped',
-      message: `${made.skipped} element(s) could not be exported to PowerPoint and were left out`,
-      suggestion: 'export the pages as pictures (--to png) or as a PDF to keep them',
-    })
+  for (const warning of pptxLossWarnings(made)) ctx.warn(warning)
   // the fly-through's moves PowerPoint does not play (docs/spec/fly-through.md, 5)
   if (made.flyThroughLosses?.length)
     ctx.warn({
@@ -182,7 +174,41 @@ async function pptx({ input, ctx }: ExportCall): Promise<Produced> {
       message: `PowerPoint leaves out: ${made.flyThroughLosses.join(', ')}`,
       suggestion: 'export to HTML (--to html) or a video (--to mp4) to keep the fly-through moving',
     })
-  return { bytes, detail: { format: 'pptx', slides: made.slides, skipped: made.skipped, fonts } }
+  return {
+    bytes,
+    detail: {
+      format: 'pptx',
+      slides: made.slides,
+      skipped: made.lost.length,
+      lost: made.lost,
+      fonts,
+    },
+  }
+}
+
+interface PptxLosses {
+  lost: { slide: number; kind: string }[]
+  effects: string[]
+}
+
+/** The PowerPoint export's notice as warnings, each loss named (pptx-mapping.md, Lossy on export). */
+export function pptxLossWarnings({ lost, effects }: PptxLosses) {
+  const warnings = []
+  if (lost.length)
+    warnings.push({
+      code: 'elements_skipped',
+      message: `${lost.length} element(s) could not be exported to PowerPoint and were left out: ${lost
+        .map((l) => `slide ${l.slide} ${l.kind}`)
+        .join(', ')}`,
+      suggestion: 'export the pages as pictures (--to png) or as a PDF to keep them',
+    })
+  if (effects.length)
+    warnings.push({
+      code: 'animations_changed',
+      message: `PowerPoint plays these animation effects as others or leaves them out: ${effects.join(', ')}`,
+      suggestion: 'export to HTML (--to html) or a video (--to mp4) to keep them as they are',
+    })
+  return warnings
 }
 
 /** the dialog's HTML: a website or app as its folder in a zip, the rest as one file */
@@ -439,6 +465,7 @@ function warnFonts(ctx: CommandContext, fonts: FontReport): void {
 
 /** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
 export const DESIGN_EXPORTS_WARNING_CODES = [
+  'animations_changed',
   'elements_skipped',
   'fonts_in_picture',
   'fonts_not_embedded',

@@ -33,8 +33,13 @@
 - The docs content ops are named in camelCase like the block ops (`insertContent`, `defineStyle`, `addComment`, …); answers and the guide use these names. The snake_case names stay accepted.
 - Music `setMeta` takes the common metadata (docs/format/README.md, Common metadata): `description`, `keywords`, `authors` (`{name, role?}`), `license`, `licenseText`, `source` and `language`, checked as `setDocumentInfo` checks them (`""` or `[]` removes a field). Its `composer` is gone: a composer is an author with role `composer`. `music read` gives the song's metadata (`authors` and the other set fields) where it gave `composer`; `render` writes the title, the artist tag (the artists, else every author) and the description into the WAV, FLAC and MP3 tags (docs/spec/music/interchange.md, Song metadata).
 - Every domain refuses an op field it does not take with the failure code `unknown_field`, `field` and `did_you_mean` (text dropped such fields; sheets, slides, svg, image, audio, music, pdf and model3d answered `op_rejected`). The message reads `unknown field "colour" (did you mean "color"?); fields: …` in every domain.
+- Slides `addChart` `kind: "bar"` draws horizontal bars, as PowerPoint and the design chart name them (it drew columns); `kind: "column"` or `barDir: "col"` draws columns. The page spec's `bar` stays columns.
 
 ### Added
+
+- Slides and design take each other's field names: slides `setTransition.effect`, `addChart.type`, `addMedia.src` and `addMedia.path`; design `setTransition.kind`, `addChart.kind`, `addElement.element.bytes` and `updateElement.set.bytes`. Slides `setTransition` takes `duration` (ms), written as PowerPoint's speed.
+- `slides read --full` gives a chart's data (`chart: {kind, barDir?, categories, series}`); a picture that is a clip or a 3D model says `media: "video" | "audio" | "model3d"`.
+- `convert` to pptx names each element it left out by slide and kind (`elements_skipped`, `detail.lost`) and counts only those; animation effects PowerPoint plays otherwise are the new warning `animations_changed`.
 
 - Music `setExpression` takes `soundLevel`, a heard level that is not printed, and `paste` keeps a note's `soundLevel` and its `extra` (MusicXML elements the model does not hold, kept as written); `setBar`'s `ramp` takes `at`, so a rit. or accel. can start mid-bar (docs/spec/music/interchange.md, MusicXML).
 - `music search --author <model>` (MCP `music_library_search.author`) finds a model's library pieces at every effort, as the Music library's Author filter does (docs/spec/music-library.md, Author).
@@ -225,6 +230,7 @@
 
 ### Changed
 
+- `design write --dry-run` says "would write" (and `design apply-template --dry-run` "would apply"); `design write`'s hint names pages for anything but a deck. The guide no longer reads a word after a range as inches (`setWordArt.style` is `n(0..11)`).
 - A `.csv` or `.tsv` is read as a workbook only when it starts with a ZIP header: a text such as `PKG,Qty` is a CSV again. A `sep=` line ended by a lone CR names the delimiter.
 - JSON, YAML, CSV and TSV convert to TSV (and CSV and TSV into each other), as Code & Text's Save As now offers. CSV ↔ TSV changes only the delimiter: every cell stays as its text (duplicate headers, big integers, a header-only file).
 - `convert --to zip` and `export` say per source what the ZIP holds: a `.glad`'s HyperFrames composition, a `.pptx`'s slide pictures, a `.pdf`'s page pictures, an `.svg`'s frames, an archive's files.

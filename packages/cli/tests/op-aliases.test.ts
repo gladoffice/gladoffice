@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // The first op and field aliases through the CLI (docs/spec/agent-editors.md, Op aliases and
 // unknown fields); the per-domain casing and unknown-field cases are in batch-domains.test.ts.
-import { writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 import { loadCatalog } from '../src/commands/guide-run'
 import { signatureFromSchema } from '../src/op-catalog'
@@ -162,6 +163,64 @@ describe('slides and design', () => {
       'removePage',
     ])
   })
+
+  it("slides and design accept each other's transition, chart and video field names", async () => {
+    const dir = tempDir()
+    const deck = join(dir, 'deck.pptx')
+    const box = { x: 0, y: 0, cx: 914400, cy: 914400 }
+    const slidesOps = [
+      { op: 'addBlankSlide', target: { slide: 0 } },
+      { op: 'setTransition', target: { slide: 0 }, effect: 'fade', duration: 1000 },
+      {
+        op: 'addChart',
+        target: { slide: 0 },
+        type: 'column',
+        categories: ['A', 'B'],
+        series: [{ name: 's', values: [1, 2] }],
+        offset: box,
+      },
+    ]
+    const created = await cli(
+      ['create', '--type', 'pptx', '--ops', opsFile(dir, slidesOps), '--out', deck],
+      dir,
+    )
+    expect(created.code, created.stdout).toBe(0)
+    const page = (await cli(['slides', 'read', deck, '--full'], dir)).json().detail.pages[0]
+    expect(page.transition).toBe('fade')
+    expect(page.elements.find((e: { type: string }) => e.type === 'chart').chart.barDir).toBe('col')
+    const zip = await JSZip.loadAsync(readFileSync(deck))
+    expect(await zip.file('ppt/slides/slide1.xml')!.async('string')).toMatch(
+      /<p:transition\b[^>]*\bspd="slow"/,
+    )
+
+    const design = await made(['design', 'create', '--blank', '400x300'], dir, 'd.glad')
+    const picture = join(import.meta.dirname, '../../../e2e/fixtures/conversion-matrix/pic.png')
+    const r = await cli(
+      [
+        'design',
+        'apply',
+        design,
+        '--ops',
+        opsFile(dir, [
+          { op: 'setTransition', page: 0, kind: 'fade' },
+          {
+            op: 'addChart',
+            page: 0,
+            kind: 'bar',
+            categories: ['A', 'B'],
+            series: [{ name: 's', values: [1, 2] }],
+          },
+          { op: 'addElement', page: 0, element: { type: 'image', id: 'p', bytes: picture } },
+        ]),
+      ],
+      dir,
+    )
+    expect(r.code, r.stdout).toBe(0)
+    const read = (await cli(['design', 'read', design], dir)).json().detail.pages[0]
+    expect(read.transition.effect).toBe('fade')
+    expect(read.elements.find((e: { type: string }) => e.type === 'chart').chart.type).toBe('bar')
+    expect(read.elements.find((e: { id: string }) => e.id === 'p').type).toBe('image')
+  })
 })
 
 describe('pdf', () => {
@@ -201,5 +260,12 @@ describe('units', () => {
     // a unit right after a number still reads: "0.5in"
     const margin = { type: 'number', description: '0.5in by default' }
     expect(signatureFromSchema({ properties: { margin } })).toBe('{margin?: n(in)}')
+    const style = {
+      type: 'integer',
+      minimum: 0,
+      maximum: 11,
+      description: "WordArt styles gallery, 0-11 in PowerPoint's order",
+    }
+    expect(signatureFromSchema({ properties: { style } })).toBe('{style?: n(0..11)}')
   })
 })

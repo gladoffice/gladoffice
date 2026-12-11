@@ -25,6 +25,22 @@ export interface ExportNotice {
   element: string
 }
 
+/**
+ * What an export notice says (docs/spec/pptx-mapping.md, Lossy on export): each element, or
+ * element's picture, the file leaves out, by 1-based slide and kind, and apart the animation
+ * effects played as another or left out, whose elements are in the file.
+ */
+export function exportLosses(notice: readonly ExportNotice[]): {
+  lost: { slide: number; kind: string }[]
+  effects: string[]
+} {
+  const lost = notice
+    .filter((n) => n.kind !== 'animation-effect')
+    .map((n) => ({ slide: n.page + 1, kind: n.kind === 'image-source' ? 'picture' : n.kind }))
+  const effects = notice.filter((n) => n.kind === 'animation-effect').map((n) => n.element)
+  return { lost, effects: [...new Set(effects)] }
+}
+
 export const EXTENSIONS = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'tiff'])
 
 /** `data:` URLs decode here; the host supplies everything else (no network by default). */
