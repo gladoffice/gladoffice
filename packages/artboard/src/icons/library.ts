@@ -15,7 +15,7 @@ import type {
 import { refreshGenerated } from '../utils/generated'
 import { forEachDocumentElement } from '../utils/pages'
 import { LUCIDE_STROKE } from './lucide-stroke'
-import { escapeMarkup } from '@gladoffice/platform/escape'
+import { lucideMarkup } from './lucide-markup'
 
 export interface IconGeometry {
   markup: string
@@ -69,16 +69,7 @@ export function loadLucide(): Promise<LucideIcons> {
   return lucide
 }
 
-/** SVG markup of a Lucide icon's inner elements */
-export const lucideMarkup = (node: IconNode) =>
-  node
-    .map(
-      ([tag, attrs]) =>
-        `<${tag} ${Object.entries(attrs)
-          .map(([k, v]) => `${k}="${escapeMarkup(v ?? '')}"`)
-          .join(' ')}/>`,
-    )
-    .join('')
+export { lucideMarkup }
 
 /** Lucide's names and aliases folded (lower case, no separators) → PascalCase key */
 let lucideIndex: Map<string, string> | null = null

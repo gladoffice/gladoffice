@@ -1,27 +1,66 @@
 // SPDX-License-Identifier: Apache-2.0
 // A map's spec in the published JSON Schema of a `.glad` file, as map/glad.ts keeps it
-// (docs/spec/map-element.md, 3).
-import { MAP_COLOR_KEYS, MAP_PROJECTIONS } from '../types-map'
+// (docs/spec/map-element.md, 3 and 7).
+import { MAP_COLOR_KEYS, MAP_PROJECTIONS, MAP_VEHICLES } from '../types-map'
+import { EASING_IDS } from '../animation/easing'
 import { color, list, obj, oneOf, pattern, range, str, yes } from '../export/glad-schema-values'
 
 const id = pattern(/^[A-Z0-9]{3}$/)
 const lon = range(-180, 180)
+const region = {
+  anyOf: [
+    { const: 'world' },
+    obj({ country: id }, ['country'], true),
+    obj({ bbox: list(range(-180, 180), { minItems: 4, maxItems: 4 }) }, ['bbox'], true),
+  ],
+}
 
 export const mapSpec = obj(
   {
-    region: {
-      anyOf: [
-        { const: 'world' },
-        obj({ country: id }, ['country'], true),
-        obj({ bbox: list(range(-180, 180), { minItems: 4, maxItems: 4 }) }, ['bbox'], true),
-      ],
-    },
+    region,
     projection: oneOf(MAP_PROJECTIONS),
     places: list(obj({ name: str, lat: range(-90, 90), lon }, ['name', 'lat', 'lon'])),
-    routes: list(obj({ from: str, to: str, path: { const: 'straight' } }, ['from', 'to'])),
+    routes: list(
+      obj(
+        {
+          from: str,
+          to: str,
+          path: { const: 'straight' },
+          color,
+          width: range(0.5, 40),
+          dash: oneOf(['dashed', 'dotted']),
+          arrow: yes,
+          duration: range(300, 20000),
+          delay: range(0, 20000),
+          vehicle: oneOf(MAP_VEHICLES),
+        },
+        ['from', 'to'],
+      ),
+    ),
     highlights: list(id),
     states: yes,
     colors: obj(Object.fromEntries(MAP_COLOR_KEYS.map((k) => [k, color]))),
+    camera: list(
+      obj(
+        {
+          view: {
+            anyOf: [
+              ...region.anyOf,
+              obj({ lat: range(-85, 85), lon, zoom: range(1, 1000) }, ['lat', 'lon', 'zoom'], true),
+            ],
+          },
+          at: range(0, 600000),
+          duration: range(100, 60000),
+          easing: oneOf(EASING_IDS),
+        },
+        ['view'],
+      ),
+    ),
+    values: {
+      type: 'object',
+      propertyNames: id,
+      additionalProperties: range(-1e15, 1e15),
+    },
   },
   ['region'],
 )

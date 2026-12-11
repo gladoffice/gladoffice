@@ -69,6 +69,44 @@ describe('map ops', () => {
     expect(mapIn(r).map!.highlights).toEqual(['ITA'])
   })
 
+  it('camera, route style and value ops change the spec', () => {
+    const r = ok(
+      run([
+        { op: 'addMap', page: 0, id: 'm' },
+        { op: 'addMapRoute', id: 'm', from: 'Paris', to: 'Rome', vehicle: 'plane', arrow: true },
+        { op: 'setMapRoute', id: 'm', from: 'Paris', to: 'Rome', color: '#ff0000', arrow: null },
+        { op: 'addMapCameraMove', id: 'm', view: 'France', duration: 1500 },
+        { op: 'addMapCameraMove', id: 'm', view: 'Rome', zoom: 12, easing: 'linear' },
+        { op: 'setMapValues', id: 'm', values: { France: 3, ITA: 5, Brazil: 1 } },
+        { op: 'setMapValues', id: 'm', values: { Brazil: null } },
+      ]),
+    )
+    const spec = mapIn(r).map!
+    expect(spec.routes).toEqual([{ from: 'Paris', to: 'Rome', vehicle: 'plane', color: '#ff0000' }])
+    expect(spec.camera).toEqual([
+      { view: 'world' },
+      { view: { country: 'FRA' }, duration: 1500 },
+      { view: { lat: 41.9, lon: 12.5, zoom: 12 }, easing: 'linear' },
+    ])
+    expect(spec.values).toEqual({ FRA: 3, ITA: 5 })
+    const set = ok(run([{ op: 'setMapCamera', id: 'm', view: [0, 40, 20, 50] }], r.doc))
+    expect(mapIn(set).map!.camera![0]).toEqual({ view: { bbox: [0, 40, 20, 50] } })
+    const off = ok(
+      run(
+        [
+          { op: 'setMapCamera', id: 'm', view: null },
+          { op: 'setMapValues', id: 'm', values: null },
+        ],
+        set.doc,
+      ),
+    )
+    expect(mapIn(off).map!.camera).toBeUndefined()
+    expect(mapIn(off).map!.values).toBeUndefined()
+    expect(mapIn(off).children.some((c) => c.name === 'View')).toBe(false)
+    const bad = run([{ op: 'setMapRoute', id: 'm', from: 'Paris', to: 'Oslo', width: 2 }], r.doc)
+    expect(JSON.stringify(bad)).toContain('no route from')
+  })
+
   it('a map op without the data is refused with the reason', () => {
     const r = applyDesignOps(doc(), [{ op: 'addMap', page: 0 }], {})
     expect(JSON.stringify(r)).toContain('The map data could not be loaded')

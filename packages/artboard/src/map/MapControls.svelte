@@ -11,6 +11,7 @@
   import Popover from '../components/ui/Popover.svelte'
   import Switch from '../components/ui/Switch.svelte'
   import type { GroupElement, MapColorKey, MapSpec } from '../types'
+  import type { MapVehicle } from '../types-map'
   import { OpError } from '@gladoffice/platform/op-catalog'
   import { applyMapOp, type MapOp } from '../agent/map-ops'
   import { fetchGeo, loadGeo } from '../agent/map-context'
@@ -78,6 +79,14 @@
     ['route', t('Routes')],
   ]
   const countryName = (id: string) => geo?.countries.find((c) => c.id === id)?.name ?? id
+  const vehicleOptions = [
+    { value: 'none', label: t('None') },
+    { value: 'plane', label: t('Plane|map vehicle') },
+    { value: 'rocket', label: t('Rocket|map vehicle') },
+    { value: 'car', label: t('Car|map vehicle') },
+    { value: 'ship', label: t('Ship|map vehicle') },
+  ]
+  let zoomTo = $state('')
 </script>
 
 <Popover align="start" width={300}>
@@ -167,6 +176,49 @@
             ><Icon icon={X} size={12} /></button
           >
         </div>
+        <div class="row route-style" data-map-route-style>
+          <ColorDropdown
+            label={t('Color')}
+            value={r.color ?? colors.route}
+            live={false}
+            onPick={(hex) =>
+              void run({ op: 'setMapRoute', from: r.from, to: r.to, color: hex ?? null })}
+          />
+          <Select
+            label={t('Line')}
+            value={r.dash ?? 'solid'}
+            options={[
+              { value: 'solid', label: t('Solid') },
+              { value: 'dashed', label: t('Dashed') },
+              { value: 'dotted', label: t('Dotted') },
+            ]}
+            onchange={(e) => {
+              const v = e.currentTarget.value
+              const dash = v === 'solid' ? null : (v as 'dashed' | 'dotted')
+              void run({ op: 'setMapRoute', from: r.from, to: r.to, dash })
+            }}
+          />
+          <Select
+            label={t('Vehicle|map route')}
+            value={r.vehicle ?? 'none'}
+            options={vehicleOptions}
+            data-map-vehicle
+            onchange={(e) => {
+              const v = e.currentTarget.value as MapVehicle | 'none'
+              void run({
+                op: 'setMapRoute',
+                from: r.from,
+                to: r.to,
+                vehicle: v === 'none' ? null : v,
+              })
+            }}
+          />
+          <Switch
+            label={t('Arrow')}
+            on={!!r.arrow}
+            onChange={(on) => void run({ op: 'setMapRoute', from: r.from, to: r.to, arrow: on })}
+          />
+        </div>
       {/each}
       {#if places.length > 1}
         <div class="add">
@@ -220,6 +272,32 @@
           data-map-highlight-input
         />
         <button type="submit" class="add-btn" disabled={busy}>{t('Add')}</button>
+      </form>
+
+      <div class="head">{t('Camera')}</div>
+      <form
+        class="add"
+        onsubmit={async (e) => {
+          e.preventDefault()
+          if (zoomTo.trim() && (await run({ op: 'addMapCameraMove', view: zoomTo.trim() })))
+            zoomTo = ''
+        }}
+      >
+        <input
+          type="text"
+          bind:value={zoomTo}
+          placeholder={t('Zoom to a country or place')}
+          aria-label={t('Zoom to a country or place')}
+          data-map-camera-input
+        />
+        <button type="submit" class="add-btn" disabled={busy}>{t('Add')}</button>
+        {#if spec.camera}
+          <button
+            type="button"
+            class="add-btn"
+            onclick={() => void run({ op: 'setMapCamera', view: null })}>{t('Clear')}</button
+          >
+        {/if}
       </form>
 
       <Switch
@@ -305,6 +383,11 @@
   .remove {
     border: 0;
     padding: 0.125rem;
+  }
+
+  .route-style {
+    flex-wrap: wrap;
+    padding-left: 0.75rem;
   }
 
   .colors {

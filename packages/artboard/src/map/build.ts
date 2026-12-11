@@ -22,10 +22,22 @@ import type {
   MapSpec,
   ShapeElement,
 } from '../types'
-import { createShape, createText } from '../utils/factory'
+import type { MapCameraStop, MapVehicle } from '../types-map'
+import { createImage, createShape, createText } from '../utils/factory'
 import { themeOf } from '../utils/theme'
 import { mixColors } from '../utils/color'
 import { uid } from '../utils/id'
+import { iconSrc } from '../utils/generated-icon'
+import { lucideMarkup } from '../icons/lucide-markup'
+import { cameraStep, type Rect } from './camera'
+import { Car, Plane, Rocket, Ship, type IconNode } from 'lucide'
+
+const VEHICLE_ICONS: Record<MapVehicle, IconNode> = {
+  plane: Plane,
+  rocket: Rocket,
+  car: Car,
+  ship: Ship,
+}
 
 /** what a map op or the panel needs of the geo pack (`mapContext`) */
 export interface GeoData {
@@ -85,7 +97,27 @@ function mainland(rings: LonLat[][]): LonLat[][] {
 
 export function viewOf(spec: MapSpec, countries: GeoCountry[]): View {
   const projection = projectionOf(spec)
-  const region = spec.region
+  const { points, lon0, pad } = regionPoints(spec.region, projection, countries)
+  const xy = points.map(([lon, lat]) => project(projection, lon, lat, lon0))
+  let x0 = Math.min(...xy.map((p) => p[0]))
+  let x1 = Math.max(...xy.map((p) => p[0]))
+  let y0 = Math.min(...xy.map((p) => p[1]))
+  let y1 = Math.max(...xy.map((p) => p[1]))
+  const px = Math.max(x1 - x0, 1e-3) * pad
+  const py = Math.max(y1 - y0, 1e-3) * pad
+  x0 -= px
+  x1 += px
+  y0 -= py
+  y1 += py
+  return { projection, lon0, x0, y0, x1, y1 }
+}
+
+/** the points a region's frame holds, the middle meridian and the margin round them */
+export function regionPoints(
+  region: MapSpec['region'],
+  projection: MapProjection,
+  countries: GeoCountry[],
+): { points: LonLat[]; lon0: number; pad: number } {
   let points: LonLat[]
   let lon0 = 0
   let pad = 0.08
@@ -113,18 +145,7 @@ export function viewOf(spec: MapSpec, countries: GeoCountry[]): View {
       points.push([lon, s], [lon, n])
     }
   }
-  const xy = points.map(([lon, lat]) => project(projection, lon, lat, lon0))
-  let x0 = Math.min(...xy.map((p) => p[0]))
-  let x1 = Math.max(...xy.map((p) => p[0]))
-  let y0 = Math.min(...xy.map((p) => p[1]))
-  let y1 = Math.max(...xy.map((p) => p[1]))
-  const px = Math.max(x1 - x0, 1e-3) * pad
-  const py = Math.max(y1 - y0, 1e-3) * pad
-  x0 -= px
-  x1 += px
-  y0 -= py
-  y1 += py
-  return { projection, lon0, x0, y0, x1, y1 }
+  return { points, lon0, pad }
 }
 
 export const aspectOf = (v: View) => (v.x1 - v.x0) / (v.y1 - v.y0)
@@ -328,6 +349,21 @@ export function rebuildMap(
     ),
     { fill: colors.land, stroke: colors.border, strokeWidth: hair, fillRule: 'evenodd' },
   )
+  const scale = valueScale(spec, geo.countries, colors)
+  scale.forEach((bin, i) => {
+    const lines = polygons(
+      f,
+      bin.countries.flatMap((c) => c.rings),
+    )
+    if (!lines.length) return
+    const box = boxOf(lines)
+    shape(`Values ${i + 1}`, box, pathIn(lines, box, true), {
+      fill: bin.color,
+      stroke: colors.border,
+      strokeWidth: hair,
+      fillRule: 'evenodd',
+    })
+  })
   if (spec.states && geo.regions) {
     const region = spec.region
     const shown = (c: string) =>
@@ -359,18 +395,61 @@ export function rebuildMap(
       fillRule: 'evenodd',
     })
   }
-  const routeWidth = Math.max(2, Math.round(w / 260))
+  const vehicles: CanvasElement[] = []
   for (const r of spec.routes ?? []) {
     const lines = routeLines(f, spec, r)
     if (!lines.length) continue
     const box = boxOf(lines)
+    const color = r.color ?? colors.route
+    const width = r.width ?? Math.max(2, Math.round(w / 260))
     shape(routeName(r), box, pathIn(lines, box, false), {
       fill: 'transparent',
-      stroke: colors.route,
-      strokeWidth: routeWidth,
+      stroke: color,
+      strokeWidth: width,
       strokeCap: 'round',
       strokeJoin: 'round',
+      ...(r.dash ? { strokeStyle: r.dash } : {}),
     })
+    const last = lines.at(-1)!
+    const [ax, ay] = last.at(-1)!
+    const [bx, by] = last.at(-2) ?? last[0]!
+    const len = Math.hypot(ax - bx, ay - by) || 1
+    const [ux, uy] = [(ax - bx) / len, (ay - by) / len]
+    if (r.arrow) {
+      const s = width * 3 + 4
+      const tri: Pt[] = [
+        [ax + ux * s * 0.4, ay + uy * s * 0.4],
+        [ax - ux * s * 0.6 - uy * s * 0.55, ay - uy * s * 0.6 + ux * s * 0.55],
+        [ax - ux * s * 0.6 + uy * s * 0.55, ay - uy * s * 0.6 - ux * s * 0.55],
+      ]
+      const at = boxOf([tri])
+      shape(`Arrow: ${r.from} → ${r.to}`, at, pathIn([tri], at, true), { fill: color })
+    }
+    if (r.vehicle) {
+      const size = Math.max(24, width * 5)
+      const [sx, sy] = lines[0]![0]!
+      const d = lines
+        .map((line) =>
+          line.map(([x, y], i) => `${i ? 'L' : 'M'}${n2(x - sx)} ${n2(y - sy)}`).join(''),
+        )
+        .join('')
+      const icon = {
+        kind: 'icon' as const,
+        name: r.vehicle,
+        markup: lucideMarkup(VEHICLE_ICONS[r.vehicle]),
+        color,
+        strokeWidth: 2,
+      }
+      const vehicle = createImage({
+        name: vehicleName(r),
+        ...round({ x: sx - size / 2, y: sy - size / 2, width: size, height: size }),
+        naturalAspect: 1,
+        src: iconSrc(icon),
+        generated: icon,
+      })
+      vehicle.animation = step('path', 0, { path: d })
+      vehicles.push(vehicle)
+    }
   }
   const radius = Math.max(5, Math.round(w / 130))
   const fontSize = Math.max(12, Math.round(w / 48))
@@ -407,15 +486,162 @@ export function rebuildMap(
       }),
     )
   }
-  keepAndAnimate(group, parts, spec)
+  parts.push(...vehicles)
+  if (scale.length) parts.push(legendOf(scale, fontSize, font, colors, h))
+  const old = [...group.children, ...group.children.flatMap(viewChildren)]
+  keepAndAnimate(old, parts, spec)
+  const extra = group.children.filter((c) => !c.name || !NAMED.test(c.name))
+  if (!spec.camera?.length) {
+    delete group.clipShape
+    group.children = [...parts, ...extra]
+    return
+  }
+  const before = old.find((c) => c.name === 'View')
+  const orders = parts.flatMap((p) =>
+    [p.animation, ...(p.animations ?? [])].map((a) => a?.order ?? 1),
+  )
+  const view: GroupElement = {
+    id: before?.id ?? uid(),
+    type: 'group',
+    ...whole,
+    rotation: 0,
+    opacity: 1,
+    name: 'View',
+    children: parts.filter((p) => p.name !== 'Legend'),
+    animation: {
+      ...cameraStep(spec.camera, (v) => cameraFrame(f, v, geo.countries), w, h),
+      order: Math.max(0, Math.min(...orders) - 1),
+    },
+  }
+  group.clipShape = { inset: [0, 0, 0, 0] }
+  group.children = [view, ...parts.filter((p) => p.name === 'Legend'), ...extra]
 }
 
-const NAMED = /^(Water|Land|States|Highlight: |Route: |Marker: |Label: )/
+const viewChildren = (c: CanvasElement) =>
+  c.type === 'group' && c.name === 'View' ? c.children : []
+
+/** a camera stop's frame in the map's px (docs/spec/map-element.md, 7) */
+function cameraFrame(f: Frame, v: MapCameraStop['view'], countries: GeoCountry[]): Rect {
+  if (v === 'world') return [0, 0, f.w, f.h]
+  if ('zoom' in v) {
+    const [cx, cy] = f.px([v.lon, v.lat])
+    const [dx, dy] = [f.w / v.zoom / 2, f.h / v.zoom / 2]
+    return [cx - dx, cy - dy, cx + dx, cy + dy]
+  }
+  const { points, pad } = regionPoints(v, f.view.projection, countries)
+  const b = boxOf([points.map(f.px)])
+  const [dx, dy] = [b.width * pad, b.height * pad]
+  return [b.x - dx, b.y - dy, b.x + b.width + dx, b.y + b.height + dy]
+}
+
+/** the value scale's steps: equal intervals, from light to the highlight colour */
+function valueScale(
+  spec: MapSpec,
+  countries: GeoCountry[],
+  colors: Record<MapColorKey, string>,
+): { lo: number; hi: number; color: string; countries: GeoCountry[] }[] {
+  const entries = Object.entries(spec.values ?? {})
+  if (!entries.length) return []
+  const nums = entries.map((e) => e[1])
+  const [lo, hi] = [Math.min(...nums), Math.max(...nums)]
+  const k = Math.min(5, new Set(nums).size)
+  const span = (hi - lo) / k
+  const bins = Array.from({ length: k }, (_, i) => ({
+    lo: lo + span * i,
+    hi: i === k - 1 ? hi : lo + span * (i + 1),
+    color:
+      k === 1
+        ? colors.highlight
+        : mixColors(colors.highlight, colors.land, 0.8 * (1 - i / (k - 1))),
+    countries: [] as GeoCountry[],
+  }))
+  for (const [id, v] of entries) {
+    const country = countries.find((c) => c.id === id)
+    if (country)
+      bins[k === 1 ? 0 : Math.min(k - 1, Math.floor((v - lo) / span))]!.countries.push(country)
+  }
+  return bins
+}
+
+const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumSignificantDigits: 3 })
+
+/** the scale's legend at the map's bottom left: a swatch and a range per step */
+function legendOf(
+  scale: ReturnType<typeof valueScale>,
+  fontSize: number,
+  font: string,
+  colors: Record<MapColorKey, string>,
+  h: number,
+): GroupElement {
+  const size = Math.round(fontSize * 0.8)
+  const row = Math.round(size * 1.5)
+  const pad = Math.round(size * 0.6)
+  const width = Math.round(size * 9)
+  const height = row * scale.length + pad * 2 - (row - size)
+  const children: CanvasElement[] = [
+    createShape({
+      x: 0,
+      y: 0,
+      width,
+      height,
+      shapeId: 'rect',
+      fill: colors.land,
+      opacity: 0.85,
+      strokeWidth: 0,
+    }),
+  ]
+  scale.forEach((bin, i) => {
+    const y = pad + row * (scale.length - 1 - i)
+    children.push(
+      createShape({
+        x: pad,
+        y,
+        width: size,
+        height: size,
+        shapeId: 'rect',
+        fill: bin.color,
+        strokeWidth: 0,
+      }),
+      createText({
+        x: pad + size * 1.5,
+        y: y - size * 0.15,
+        width: width - pad * 2 - size * 1.5,
+        height: Math.round(size * 1.3),
+        text:
+          bin.lo === bin.hi
+            ? compact.format(bin.lo)
+            : `${compact.format(bin.lo)} – ${compact.format(bin.hi)}`,
+        fontFamily: font,
+        fontSize: size,
+        color: colors.label,
+      }),
+    )
+  })
+  return {
+    id: uid(),
+    type: 'group',
+    x: pad,
+    y: h - height - pad,
+    width,
+    height,
+    rotation: 0,
+    opacity: 1,
+    name: 'Legend',
+    children,
+  }
+}
+
+export const vehicleName = (r: { from: string; to: string }) => `Vehicle: ${r.from} → ${r.to}`
+
+const NAMED =
+  /^(Water|Land|States|View|Legend|Values \d|(Highlight|Route|Arrow|Vehicle|Marker|Label): )/
 
 /** the old parts' ids, animations and times kept; new parts' default steps appended */
-function keepAndAnimate(group: GroupElement, parts: CanvasElement[], spec: MapSpec) {
-  const old = new Map(group.children.filter((c) => c.name).map((c) => [c.name!, c]))
+function keepAndAnimate(children: CanvasElement[], parts: CanvasElement[], spec: MapSpec) {
+  const old = new Map(children.filter((c) => c.name).map((c) => [c.name!, c]))
   const fresh = new Set<CanvasElement>()
+  // a vehicle's path follows its route: it is built again, only its order kept
+  const built = new Map(parts.map((p) => [p, p.animation]))
   for (const part of parts) {
     const before = old.get(part.name!)
     if (!before) {
@@ -429,11 +655,9 @@ function keepAndAnimate(group: GroupElement, parts: CanvasElement[], spec: MapSp
   const byName = new Map(parts.map((p) => [p.name!, p]))
   let order = Math.max(
     0,
-    ...group.children.flatMap((c) =>
-      [c.animation, ...(c.animations ?? [])].map((a) => a?.order ?? 0),
-    ),
+    ...children.flatMap((c) => [c.animation, ...(c.animations ?? [])].map((a) => a?.order ?? 0)),
   )
-  let first = !group.children.some((c) => c.animation)
+  let first = !children.some((c) => c.animation && c.name !== 'View')
   // ms the route drawn last still runs: the next step of its own waits for it
   let drawing = 0
   const animate = (name: string, a: ElementAnimation, gap: number) => {
@@ -453,6 +677,9 @@ function keepAndAnimate(group: GroupElement, parts: CanvasElement[], spec: MapSp
     animate(`Label: ${name}`, step('fade', 300, { sync: marker?.id, delay: 150 }), 150)
   }
   for (const part of parts)
+    if (/^Values \d/.test(part.name!)) animate(part.name!, step('fade', 600), 150)
+  animate('Legend', step('fade', 400), 150)
+  for (const part of parts)
     if (part.name!.startsWith('Highlight: ')) animate(part.name!, step('fade', 600), 150)
   const onRoute = new Set((spec.routes ?? []).flatMap((r) => [r.from, r.to]))
   for (const p of spec.places ?? []) if (!onRoute.has(p.name)) place(p.name)
@@ -461,13 +688,37 @@ function keepAndAnimate(group: GroupElement, parts: CanvasElement[], spec: MapSp
     const route = byName.get(routeName(r))
     if (!route) continue
     const length = route.type === 'shape' ? Math.hypot(route.width, route.height) : 0
-    const duration = Math.round(Math.min(2600, Math.max(1200, length / 0.6)))
+    const duration = r.duration ?? Math.round(Math.min(2600, Math.max(1200, length / 0.6)))
     animate(routeName(r), step('route-draw', duration), 300)
-    if (fresh.has(route)) drawing = duration
+    if (route.animation?.effect === 'route-draw') {
+      const a = {
+        ...route.animation,
+        ...(r.duration !== undefined ? { duration: r.duration } : {}),
+        ...(r.delay !== undefined ? { delay: r.delay } : {}),
+      }
+      const params = { ...a.params }
+      delete params.follower
+      if (r.vehicle) params.follower = 'none'
+      if (Object.keys(params).length) a.params = params
+      else delete a.params
+      route.animation = a
+    }
+    if (fresh.has(route)) drawing = route.animation?.duration ?? duration
     place(r.to, route.id)
+    animate(`Arrow: ${r.from} → ${r.to}`, step('scale-in', 300, { sync: route.id }), 0)
+    const vehicle = byName.get(vehicleName(r))
+    const path = vehicle && built.get(vehicle)?.path
+    if (vehicle && path) {
+      const turns = r.vehicle === 'plane' || r.vehicle === 'rocket'
+      vehicle.animation = step('path', route.animation?.duration ?? duration, {
+        path,
+        sync: route.id,
+        easing: route.animation?.easing ?? 'glide',
+        order: vehicle.animation?.order ?? ++order,
+        ...(turns ? { params: { orient: true, facing: -45 } } : {}),
+      })
+    }
   }
-  const extra = group.children.filter((c) => !c.name || !NAMED.test(c.name))
-  group.children = [...parts, ...extra]
 }
 
 /** a new map group, its parts built (Insert › Map, addMap) */
