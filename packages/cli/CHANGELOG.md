@@ -52,6 +52,7 @@
 - `slides read --full` gives a chart's data (`chart: {kind, barDir?, categories, series}`); a picture that is a clip or a 3D model says `media: "video" | "audio" | "model3d"`.
 - `convert` to pptx names each element it left out by slide and kind (`elements_skipped`, `detail.lost`) and counts only those; animation effects PowerPoint plays otherwise are the new warning `animations_changed`.
 
+- `convert x.docx --to pdf --markup all|none` (MCP `convert.markup`): `none` writes the final text, with deletions left out and no comment pane; `all`, the default, keeps the comments in the margin and the revisions marked (docs/spec/docs-pdf-export.md, Markup). Word to PDF now lays its text out in the metric-compatible faces the PDF draws: table fills, borders and revision marks no longer sit above their text.
 - Music `setExpression` takes `soundLevel`, a heard level that is not printed, and `paste` keeps a note's `soundLevel` and its `extra` (MusicXML elements the model does not hold, kept as written); `setBar`'s `ramp` takes `at`, so a rit. or accel. can start mid-bar (docs/spec/music/interchange.md, MusicXML).
 - `music render --page n` (MCP `music_render.page`): page n of the score alone, as a PNG to `--out`; with another format it is refused (`invalid_argument`).
 - `music search` without `--json` prints the pieces as a table (id, title cut at 40 characters, key, BPM, length) and no longer prints `detail`; `--json` is unchanged.
