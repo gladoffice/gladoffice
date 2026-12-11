@@ -36,7 +36,7 @@
 | `packages/markdown-docx`   | Markdown ↔ HTML ↔ Word through a headless Tiptap editor; used by the CLI and Code & Text                                                                                                                                                     | Apache-2.0       |
 | Engines                    | `docx-engine`, `pptx-engine`, `pptx-render`, `pptx-ops`, `xlsx-gateway`, `xlsx-wasm`, `pdf2docx`, `html2docx`, `file-parse`, `font-metrics`, `zip-gate`. Upstream code, kept as is                                                           | Apache-2.0       |
 | `apps/styles-site`         | The style site gladoffice.com/styles: Astro, static, a page per style in 21 languages ([styles-site.md](styles-site.md))                                                                                                                     | Apache-2.0       |
-| `apps/desktop`             | Tauri 2 shell around the static build (phase 10)                                                                                                                                                                                             | Apache-2.0       |
+| `apps/desktop`             | Electron shell around the static build, its Rust through a napi-rs addon (phase 10; [desktop-electron.md](desktop-electron.md)); the mobile app's Tauri crate                                                                                | Apache-2.0       |
 
 Removed:
 
@@ -1125,18 +1125,17 @@ does not reload`, `a chunk that stays missing reloads once, then shows the notic
     (`apps/web/src/zod-jitless.ts`;
     `apps/web/tests/zod-jitless.test.ts`: `zod parses without making code from strings`,
     `the shell and editor frame disable zod JIT before loading the app`). It is a header
-    only: the desktop app loads the same `dist/` under its own CSP, and a second policy
-    in a `<meta>` tag would also apply there and block its IPC.
+    only: the desktop app serves the same `dist/` with its own desktop variant of the
+    headers ([desktop-electron.md](desktop-electron.md#security-model)), which a second
+    policy in a `<meta>` tag would narrow.
     `frame-src` allows `https:` for embeds the user added and previews
     ([editors/design-objects.md](editors/design-objects.md#embeds-design-website--app-slides-owner-decision-2026-11-03)):
     besides the user's AI provider these are the only third-party requests, and only
     after the user presses Preview; nothing in the editor loads them by default.
-    One more, in the Linux desktop app only (owner-approved exception, 2026-12-02): after
-    the user turns on Settings › Video export › "OpenH264 Video Codec provided by Cisco
-    Systems, Inc.", the app's Rust code downloads Cisco's pinned OpenH264 binary from
-    `https://ciscobinary.openh264.org/` (Cisco's patent licence requires that Cisco's own
-    file reach the user's device directly), and nothing else from there
-    ([desktop.md](desktop.md#openh264-from-cisco)).
+    One more, in the desktop app only (owner-approved exception, 2026-12-10): the update
+    check and download from the project's GitHub releases, as the user's update setting
+    allows, and none before the first run's question is answered
+    ([desktop-electron.md](desktop-electron.md#updates)).
   - **Outside content** (owner decision, 2026-11-23; audit of opened files,
     `../tmp/sec-open-files/`). Rule: never insert outside HTML or SVG markup into an app
     page: either parse it into our own model and render from data, or sanitise it with an
@@ -1199,9 +1198,9 @@ own and load nothing; only an embed reaches other sites`, `a page takes content 
 app that framed it`, `a local content server is framed by its app at the address it was
 reached by`, `the build writes the pages and host headers that say the same`;
         `the app serves no frame of outside content: those are on the content origin`
-        (`apps/web/tests/static-headers.test.ts`); the desktop scheme's `only the pages are
-served and nothing outside them` (`apps/desktop/src-tauri/src/usercontent.rs`, run by the
-        release suite's `cargo test`) and `the apps frame no data: page, set no base address and
+        (`apps/web/tests/static-headers.test.ts`); the desktop scheme's `serves only the
+listed pages, each with its own headers` and `a page may be framed by the app only`
+        (`apps/desktop/electron/serve.test.ts`) and `the apps frame no data: page, set no base address and
 submit no form` (`apps/desktop/scripts/app-web.test.mjs`); Chromium and Firefox
         `e2e/web/outside-content.spec.ts`.
     - An embed's iframe of the app's own pages is refused (editors/design-objects.md,
@@ -1255,8 +1254,8 @@ submit no form` (`apps/desktop/scripts/app-web.test.mjs`); Chromium and Firefox
       a reload, which the field says in one line. A custom AI endpoint whose host the page
       does not allow is answered in the dialog, on Save and on Test connection, with "add
       the host, then reload", not left to fail as an unreachable provider.
-    - Not inserted: in the desktop and mobile apps (Tauri: their own CSP, and a meta
-      policy would block their IPC; requests go through the app) and on the dev server
+    - Not inserted: in the desktop app (its own header CSP; requests go through the app),
+      in the mobile app (Tauri: its own CSP, and a meta policy would block its IPC) and on the dev server
       (Vite's own connections).
     - Limits, stated plainly: the meta covers documents only. A same-origin worker or the
       service worker fetches under the policy of its own response, the broad header (none
@@ -1297,8 +1296,8 @@ page does not allow says to add it and reload`), Chromium `e2e/web/connect-meta.
       own plan: the style site still writes today's stylesheet with `document.write`,
       styles-site.md) detach it with `! Content-Security-Policy-Report-Only`;
       `check-web-build` asks the merged `/styles/*` rule for that line. The desktop app
-      gets nothing in this step: Tauri writes its CSP as a `<meta>` tag, which cannot carry
-      a Report-Only policy; it takes the enforced directive in step 4, after the web.
+      gets nothing in this step: its `app://` headers carry the enforced CSP only; it takes
+      the enforced directive in step 4, after the web.
       Acceptance: `reports Trusted Types violations for the named policies without
 enforcing them yet` (`apps/web/tests/static-headers.test.ts`).
     - _Collector (step 2)._ `vite preview` applies `_headers`, so E2E consoles show the
@@ -2455,8 +2454,9 @@ Stores and installers that accept only numeric versions use a mapping: Alpha is
 `0.1.x`, Beta `0.9.x`, Stable `1.0.0`. This covers the browser extension
 (`apps/extension/package.json`, which writes the Chrome and Firefox manifests), the
 standalone connector's installers ([agent-connector.md](agent-connector.md#standalone-connector)), the
-Tauri apps (`apps/desktop/package.json`, `src-tauri/tauri.conf.json` and `Cargo.toml`)
-and Android's `versionName` and `versionCode`, which Tauri derives from that version.
+desktop app (`apps/desktop/package.json`, which electron-builder reads, and
+`native/Cargo.toml`), the mobile app (`src-tauri/tauri.conf.json` and `Cargo.toml`) and
+Android's `versionName` and `versionCode`, which Tauri derives from that version.
 All of them are `0.1.0` for the Alpha release.
 
 Releases tagged `assets-YYYYMMDD` are not app releases: they carry the packs of the
@@ -2473,19 +2473,24 @@ release versions and keep their own numbers.
 
 ## Desktop (phase 10)
 
-- `apps/desktop` is a Tauri 2 shell that loads the same static build, made with our
-  template, picture and font sites and with the office converter
-  ([desktop.md](desktop.md)).
-- Native open and save go through `@gladoffice/platform`; the Tauri implementation of the
-  file API sits behind the same interface. Sharing, persistent storage and background
-  work, for the phone shells, are `@gladoffice/platform/mobile`
+- `apps/desktop` is an Electron shell (owner decision, 2026-12-10;
+  [desktop-electron.md](desktop-electron.md)) that serves the same static build under
+  `app://gladoffice`, made with our template, picture and font sites and with the office
+  converter ([desktop.md](desktop.md)). The Rust code (`apps/desktop/native/core`) is
+  called through the napi-rs addon `gladoffice-desktop-node`; native compute runs in a
+  utility process. Alpha ships the web app only; the desktop comes as an Alpha update.
+- Native open and save go through `@gladoffice/platform`; the desktop implementation of
+  the file API (`desktop.ts`) sits behind the same interface. Sharing, persistent storage
+  and background work, for the phone shells, are `@gladoffice/platform/mobile`
   ([mobile.md](mobile.md#mobile-platform-layer)).
-- Bundles (owner decision 2026-11-10): Alpha ships Linux AppImage and `deb` and Windows
-  `nsis`, without code signing; macOS `dmg` (arm64 and x64) is Beta. rpm is not built.
+- Packages (owner decisions 2026-12-10 and 2026-12-11), built with electron-builder: Linux
+  `.deb` and AppImage, Windows NSIS (unsigned at first) and MSIX for the Store, macOS
+  `.dmg` (arm64 and x64) once signing is set up. The `.rpm` and a Flatpak are Beta.
 - File associations: every format the shell opens ([desktop.md](desktop.md#native-integration)).
-- Updates (owner decision 2026-11-10): Tauri's updater from the GitHub release's signed
-  `latest.json` for the AppImage and the Windows installer; the `.deb` through our apt
-  repository at `apt.gladoffice.com` ([desktop.md](desktop.md#updates)).
+- Updates (owner decision 2026-12-10): electron-updater from the GitHub releases, with our
+  own minisign check, for the AppImage, the Windows installer and the signed macOS app;
+  the `.deb` through our apt repository at `apt.gladoffice.com`, the Store package through
+  the Store ([desktop-electron.md](desktop-electron.md#updates)).
 - **Apt site** (`apt.gladoffice.com`): the release workflow's artifact
   `gladoffice-apt-repository` is the static folder `dist-apt` (Release, InRelease,
   Packages, the public key, `_redirects` for the package itself, which stays on GitHub

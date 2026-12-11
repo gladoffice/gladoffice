@@ -2,8 +2,8 @@
 
 # Desktop verification and packaging preflight
 
-The native shell must accept every file extension it advertises through Tauri
-file associations, provided that extension already has a shell editor route.
+The desktop app must accept every file extension it advertises through its file
+associations (`fileAssociations` in `apps/desktop/electron-builder.json`), provided that extension already has a shell editor route.
 This includes the existing Sheets routes for xlsx, xlsm, xls, xlsb, ods, csv and
 tsv; this work does not modify their converters. Native launch routing preserves
 argument order and ignores command options/missing paths/directories. The shell
@@ -12,16 +12,17 @@ bytes. The same pure production function accepts existing files for initial
 launch, single-instance file-open events and operating-system open events.
 
 The grant checks (`granted_paths.rs`) are dependency-free, so their real filesystem tests
-also run under `rustc --test` when GTK/WebKit/Cargo dependency resolution is unavailable.
+also run under `rustc --test` when Cargo dependency resolution is unavailable.
 The launch routing (`launch_files.rs`) serializes with `serde`, so its tests run only in
-the Cargo test (`cargo test --lib launch_files`). These tests are explicitly narrower than
-the complete Tauri app test/build and OS association acceptance. The full Cargo test
-remains an independent gate.
+the Cargo test (`cargo test -p gladoffice-desktop-core launch_files`). These tests are
+explicitly narrower than the complete app test/build and OS association acceptance. The full
+Cargo test of `apps/desktop/native` remains an independent gate.
 
 The desktop preflight is read-only. It checks advertised format routing, the Linux
 payload mappings, required source/icons, Node/Rust versions, installed CLI and
-Linux native prerequisites. It does not compare `tauri.conf.json` with copies of
-its own values; the deb inspector checks what a build actually produced. Missing build output and
+Linux native prerequisites. Until step 9 of
+[desktop-electron.md](desktop-electron.md) re-points it, it reads the Linux payload mappings
+from the Tauri configuration; the deb inspector checks what a build actually produced. Missing build output and
 missing toolchain/system dependencies are reported separately. It never installs
 packages, downloads a toolchain, starts a server, runs a build or changes settings.
 Probes have bounded execution time and preserve command errors in the report.
@@ -30,9 +31,10 @@ The deb inspector extracts a requested build into its own temporary directory
 without installing it or executing any packaged code. It validates package name,
 version/architecture, launcher identity, exact `Exec=gladoffice %F`, MIME associations,
 resolved template values and the executable ELF. It also checks these Linux-only
-payload requirements through Tauri's supported `bundle.linux.deb.files` mapping:
+payload requirements, which `scripts/package.mjs` hands electron-builder as the `.deb`'s
+`fpm` file mappings (the `.rpm` gets the same in Beta):
 
-- `resources/gladoffice.xml` is installed at `/usr/share/mime/packages/gladoffice.xml`.
+- `src-tauri/resources/gladoffice.xml` is installed at `/usr/share/mime/packages/gladoffice.xml`.
   This package-owned shared-MIME definition binds `*.glad` case-insensitively to
   `application/vnd.gladoffice.design+zip`, with `application/zip` as its superclass and a
   magic rule for the stored `mimetype` entry a `.glad` package starts with (a ZIP local
@@ -57,8 +59,15 @@ payload requirements through Tauri's supported `bundle.linux.deb.files` mapping:
 
 The actual built artifact is
 required; inspecting the template alone cannot satisfy this gate. A successful
-inspection does not prove installation, double-click delivery, webview startup or
+inspection does not prove installation, double-click delivery, app startup or
 save-in-place. Those remain explicit owner/platform checks.
+
+The packaged app's Electron fuses (`electronFuses` in `electron-builder.json`) turn off
+running as Node, `NODE_OPTIONS` and the inspect arguments, and load the app only from its
+integrity-checked asar; `apps/desktop/scripts/electron-builder.test.mjs` checks them (`the
+fuses turn off running as Node and load the app only from its checked asar`). Chromium's OS
+sandbox shows only in a packaged run, never under Playwright's launcher
+([desktop-electron.md](desktop-electron.md), Step 1 probe).
 
 Acceptance criteria (`<case>` names one test per listed case):
 
@@ -87,10 +96,11 @@ Acceptance criteria (`<case>` names one test per listed case):
   missing root license, empty notices)
 
 Run one scheduled heavy build at a time. The reproducible Linux sequence is the
-supported toolchain setup, `bun install --frozen-lockfile`, generated WASM, full Tauri Cargo tests,
-`cd apps/desktop && bunx tauri build --bundles deb`, then the deb inspector. The
-Tauri beforeBuildCommand already invokes the web build. Do not start a second web
-build in parallel or claim a stale dist verifies the current source. macOS/Windows
+supported toolchain setup, `bun install --frozen-lockfile`, generated WASM, the full Cargo
+tests of `apps/desktop/native`, the app's web build (`scripts/app-web.mjs --desktop`),
+`node apps/desktop/scripts/package.mjs --out <dir> --linux deb,AppImage`, then the deb
+inspector ([desktop-electron.md](desktop-electron.md), Building the packages). Do not start a
+second web build in parallel or claim a stale dist verifies the current source. macOS/Windows
 CI, signing/notarization and installed OS integration remain distinct gates.
 
 ## Commands and remaining integration hooks
@@ -100,10 +110,10 @@ Run from the repository root after dependency setup:
 ```sh
 node --test apps/desktop/scripts/preflight.test.mjs apps/desktop/scripts/verify-deb.test.mjs
 node apps/desktop/scripts/preflight.mjs
-rustc --edition=2021 --test apps/desktop/src-tauri/src/granted_paths.rs -o /tmp/gladoffice-granted-paths-tests
+rustc --edition=2021 --test apps/desktop/native/core/src/granted_paths.rs -o /tmp/gladoffice-granted-paths-tests
 /tmp/gladoffice-granted-paths-tests
-cargo test --locked --manifest-path apps/desktop/src-tauri/Cargo.toml --lib
-(cd apps/desktop && bunx tauri build --bundles deb)
+cargo test --locked --manifest-path apps/desktop/native/Cargo.toml --workspace
+node apps/desktop/scripts/package.mjs --out /absolute/path/to/out --linux deb,AppImage
 node apps/desktop/scripts/verify-deb.mjs /absolute/path/to/gladoffice.deb
 ```
 
@@ -124,8 +134,7 @@ installed-platform checks separate from these Linux results.
 
 ## Linux metadata references
 
-The [Tauri Debian guide](https://v2.tauri.app/distribute/debian/) documents the
-absolute destination-to-source `files` mapping. The
+The
 [shared-MIME specification](https://specifications.freedesktop.org/shared-mime-info/latest/ar01s02.html)
 defines package XML, subclassing and case-insensitive glob matching. Source tests
 use `update-mime-database` only against an isolated temporary directory when that
