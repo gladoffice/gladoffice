@@ -180,8 +180,8 @@ export function assign(
   /**
    * An entry's next text (docs/spec/ai.md, An entry stays together): a free slot in its
    * mates' card, else the nearest free slot of its chain, best role first and not a role
-   * the entry already took while another is free; with a card that has no slot for it,
-   * it joins the entry's first text as a new paragraph.
+   * the entry already took while another is free; a body whose card has no slot for it
+   * joins the entry's first text as a new paragraph, any other text has no slot.
    */
   function placeWithMates(item: ContentText, mates: Assignment['pairs']): boolean {
     const chain = chainOf(item)
@@ -213,7 +213,9 @@ export function assign(
       pairs.push([item, best, rank(best)])
       return true
     }
-    const first = home ? mates.find(([, s]) => s.el.type === 'text') : undefined
+    // only a description joins: a price or figure never runs into the name
+    const first =
+      home && item.role === 'body' ? mates.find(([, s]) => s.el.type === 'text') : undefined
     if (!first) return false
     const lead = first[0] as ContentText
     pairs[pairs.indexOf(first)] = [
@@ -317,6 +319,8 @@ interface FillReport {
   fit: string[]
   /** template sections that held text and are left on the page with none */
   empty: { section: string; box: [number, number, number, number] }[]
+  /** buttons given new text and no target, still on the template's page link */
+  buttons: TextElement[]
 }
 
 const textOf = (el: CanvasElement): string | undefined =>
@@ -708,6 +712,10 @@ function fillLevel(
   for (const [item, slot] of pairs) {
     if (item.kind === 'text' && slot.el.type === 'text') {
       fillText(slot.el, item)
+      // a button's text that brought no target keeps the template's page link for now: the
+      // caller checks it still fits the page it goes to
+      if (item.role === 'cta' && !item.link && slot.el.link && 'page' in slot.el.link)
+        ctx.report.buttons.push(slot.el)
       ctx.filled.set(slot.el, item)
       takeMotion(slot.el, item.motion)
       texts.push({ el: slot.el, list: slot.list })
@@ -845,7 +853,7 @@ export function fillPage(
   copies?: Map<TextElement, TextElement>,
   reflow = false,
 ): FillReport {
-  const report: FillReport = { notes: [], placed: [], fit: [], empty: [] }
+  const report: FillReport = { notes: [], placed: [], fit: [], empty: [], buttons: [] }
   const sections = sectionTexts(page.elements)
   const height = page.height ?? size.height
   const ctx: Context = {

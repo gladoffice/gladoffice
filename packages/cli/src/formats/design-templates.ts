@@ -187,7 +187,10 @@ export function writeContentTo(
       EXIT.usage,
       `the content is not pages: ${parsed.errors[0]}`,
       { errors: parsed.errors },
-      { reason: 'invalid_argument', suggestion: 'run `gladoffice guide design` for the format' },
+      {
+        reason: 'invalid_argument',
+        suggestion: 'run `gladoffice guide design write-content` for the format',
+      },
     )
   if (!template && !hasContent(doc))
     throw new CliError(
@@ -228,6 +231,8 @@ export function writeContentTo(
       moved: result.moved,
       ...(result.split ? { split: result.split } : {}),
       ...(result.emptySections.length ? { emptySections: result.emptySections } : {}),
+      ...(parsed.ignored.length ? { ignored: parsed.ignored } : {}),
+      ...(result.droppedLinks.length ? { droppedLinks: result.droppedLinks } : {}),
       ...(result.fonts.length ? { fonts: result.fonts } : {}),
       ...(result.unplaced.length ? { unplaced: unplacedReport(result), hint: UNPLACED_HINT } : {}),
     },

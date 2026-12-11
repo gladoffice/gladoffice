@@ -194,6 +194,56 @@ describe('written entries on a template page', () => {
       )
   })
 
+  it('write_content fills a card grid with small gaps row by row', () => {
+    // a 2 × 2 grid of 200 px cards and a 3 × 2 pricing grid, 24 px apart: the rows stay rows
+    const card = (x: number, y: number, w: number) =>
+      group(
+        x,
+        y,
+        w,
+        200,
+        [
+          text('heading', 0, 0, w, 50, 32),
+          text('price', 0, 60, w, 50),
+          text('body', 0, 120, w, 60),
+        ],
+        'item',
+      )
+    const grid = (id: string, cols: number, w: number): Page => ({
+      id,
+      background: '#ffffff',
+      role: id === 'grid' ? 'agenda' : 'comparison',
+      elements: [
+        text('title', 100, 80, 1600, 100, 64),
+        ...[0, 1].flatMap((r) =>
+          Array.from({ length: cols }, (_, c) => card(100 + c * (w + 24), 300 + r * 224, w)),
+        ),
+      ],
+    })
+    const entries = (n: number, price?: boolean) =>
+      Array.from({ length: n }, (_, i) => ({
+        heading: `Card ${i + 1}`,
+        body: `About ${i + 1}`,
+        ...(price ? { price: `$${i + 1}` } : {}),
+      }))
+    const pages: ContentSlide[] = [
+      { role: 'title', title: 'Grids' },
+      { role: 'agenda', title: 'Four', items: entries(4) },
+      { role: 'comparison', title: 'Plans', items: entries(6, true) },
+    ]
+    const result = write(pages, deck(grid('grid', 2, 200), grid('plans', 3, 300)))
+    for (const [page, n] of [
+      [1, 4],
+      [2, 6],
+    ] as const) {
+      const cards = placed(result.pages[page]!)
+        .filter((p) => p.text.startsWith('Card '))
+        .sort((a, b) => a.y - b.y || a.x - b.x)
+        .map((p) => p.text)
+      expect(cards).toEqual(Array.from({ length: n }, (_, i) => `Card ${i + 1}`))
+    }
+  })
+
   it("write_content keeps a menu item's name, description and price on one row", () => {
     const row = (y: number) =>
       group(0, y, 800, 34, [text('heading', 0, 0, 600, 34), text('price', 620, 0, 180, 34)])
@@ -296,23 +346,132 @@ describe('written entries on a template page', () => {
       { page: 1, section: 'Sample heading', box: [0, 1720, 1440, 600] },
     ])
   })
+
+  it('write_content never runs a price into a name: with no price slot it has no slot', () => {
+    const row = (y: number) => group(0, y, 800, 34, [text('heading', 0, 0, 600, 34)])
+    const services: Page = {
+      id: 'menu',
+      background: '#ffffff',
+      role: 'services',
+      elements: [text('title', 116, 100, 860, 80, 60), row(300), row(360), row(420)],
+    }
+    const home: Page = {
+      id: 'home',
+      background: '#ffffff',
+      role: 'home',
+      elements: [text('title', 120, 300, 1200, 100, 80)],
+    }
+    const items = [
+      { heading: 'Dark rye', price: '£6.00' },
+      { heading: 'Cardamom bun', price: '£3.20' },
+    ]
+    const result = write(
+      [
+        { role: 'home', title: 'Slow bread' },
+        { role: 'services', title: 'Menu', items },
+      ],
+      { width: 1440, height: 900, pages: [home, services] },
+      'site',
+    )
+    const texts = placed(result.pages[1]!).map((p) => p.text)
+    expect(texts).toEqual(expect.arrayContaining(['Dark rye', 'Cardamom bun']))
+    expect(result.unplaced.flatMap((u) => u.texts)).toEqual(['£6.00', '£3.20'])
+  })
 })
 
 describe('the content format', () => {
-  it('write_content refuses an unknown field and names the right one', () => {
+  it('write_content ignores an unknown field and names the right one', () => {
     const r = parseContent({
       pages: [
         { role: 'team', title: 'Team', people: [{ name: 'Ana Ruiz', role: 'CEO' }] },
-        { title: 'Roadmap', items: [{ title: 'Q1 2027', description: 'Valve v2' }] },
-        { title: 'Hello', subheading: 'x' },
+        { title: 'Roadmap', items: [{ title: 'Q1 2027', description: 'Valve v2', body: 'x' }] },
+        { title: 'Hello', subtitel: 'x', id: 7 },
       ],
     })
-    expect(r.ok).toBe(false)
-    expect(!r.ok && r.errors).toEqual([
-      'page 0: people[0].role is not a field; use title (people take name, title, body)',
-      'page 1: items[0].title is not a field; use heading (items take heading, body, price)',
-      'page 1: items[0].description is not a field; use body (items take heading, body, price)',
-      'page 2: subheading is not a field; use subtitle',
+    expect(r.ok).toBe(true)
+    expect(r.ok && r.ignored.map(({ field, did_you_mean }) => [field, did_you_mean])).toEqual([
+      ['pages[0].people[0].role', 'title'],
+      ['pages[1].items[0].title', 'heading'],
+      ['pages[1].items[0].description', 'body'],
+      ['pages[2].subtitel', 'subtitle'],
+      ['pages[2].id', undefined],
     ])
+    expect(r.ok && r.ignored[0]!.message).toBe(
+      'unknown field "pages[0].people[0].role" (did you mean "title"?); fields: name, title, body; ignored',
+    )
+  })
+})
+
+describe('buttons', () => {
+  // the website-export review of 2026-12-11: a contact page's "Send order" kept the
+  // template button's link to the menu page
+  const button = (y: number) =>
+    createText({
+      role: 'cta',
+      text: 'Order a loaf',
+      x: 120,
+      y,
+      width: 300,
+      height: 40,
+      fontSize: 24,
+      link: { page: 't-menu' },
+    })
+  const template = {
+    width: 1440,
+    height: 900,
+    pages: [
+      {
+        id: 't-home',
+        background: '#fff',
+        role: 'home',
+        elements: [text('title', 120, 200, 1000, 100, 72), button(400)],
+      },
+      {
+        id: 't-menu',
+        background: '#fff',
+        role: 'services',
+        elements: [text('title', 120, 200, 1000, 100, 72)],
+      },
+      {
+        id: 't-contact',
+        background: '#fff',
+        role: 'contact',
+        elements: [
+          text('title', 120, 200, 1000, 100, 72),
+          text('body', 120, 320, 800, 60),
+          button(500),
+        ],
+      },
+    ] as Page[],
+  }
+  const linkOf = (page: Page) => {
+    const cta = placed(page).find((p) => /menu|order|write/i.test(p.text) && p.y >= 400)
+    const el = page.elements.find((e) => e.type === 'text' && e.text === cta?.text)
+    return el?.link
+  }
+
+  it('write_content keeps a button link that names its page, drops one that does not, and takes ctaLink', () => {
+    const pages: ContentSlide[] = [
+      { role: 'home', title: 'Slow bread', cta: 'See the menu' },
+      { role: 'services', title: 'Menu' },
+      { role: 'contact', title: 'Order or visit', body: '12 Morrow Street', cta: 'Send order' },
+    ]
+    const result = write(pages, template, 'site')
+    expect(linkOf(result.pages[0]!)).toEqual({ page: result.pages[1]!.id })
+    expect(linkOf(result.pages[2]!)).toBeUndefined()
+    expect(result.droppedLinks).toEqual([{ page: 2, text: 'Send order', to: 'Menu' }])
+    const given = write(
+      [
+        pages[0]!,
+        pages[1]!,
+        { ...pages[2]!, cta: 'Write to us', ctaLink: 'mailto:hello@morrow.example' },
+      ],
+      template,
+      'site',
+    )
+    expect(linkOf(given.pages[2]!)).toEqual({ url: 'mailto:hello@morrow.example' })
+    expect(given.droppedLinks).toEqual([])
+    const parsed = parseContent([{ title: 'x', ctaLink: 'page:5' }])
+    expect(!parsed.ok && parsed.errors[0]).toMatch(/ctaLink must be/)
   })
 })

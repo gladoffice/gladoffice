@@ -57,6 +57,8 @@ export interface KeepResult {
   unplaced: { page: number; source: number; to: 'notes' | number; texts: string[] }[]
   /** template sections left on a page (its index in `pages`) without text, by their sample text */
   emptySections: { page: number; section: string; box: [number, number, number, number] }[]
+  /** buttons whose new text no longer fits the template page they linked to: the link went */
+  droppedLinks: { page: number; text: string; to: string }[]
 }
 
 interface Candidate extends PageRoles {
@@ -120,7 +122,9 @@ export function keepContent(doc: Pages, template: Pages, opts: KeepOptions = {})
     chosen: [],
     unplaced: [],
     emptySections: [],
+    droppedLinks: [],
   }
+  const buttons: { page: number; el: TextElement }[] = []
   let previous = -1
   for (const i of indices) {
     const source = doc.pages[i]!
@@ -172,6 +176,7 @@ export function keepContent(doc: Pages, template: Pages, opts: KeepOptions = {})
         texts: report.notes,
       })
     for (const e of report.empty) result.emptySections.push({ page: result.pages.length, ...e })
+    for (const el of report.buttons) buttons.push({ page: result.pages.length, el })
     result.pages.push(redesigned(source, page, spilt ? [] : report.notes, content))
     if (spilt) {
       const more = spillPage(best, report.notes, size, opts.measurer ?? estimateMeasurer)
@@ -205,8 +210,38 @@ export function keepContent(doc: Pages, template: Pages, opts: KeepOptions = {})
       )
         delete el.link.element
     })
+  // a button's new text keeps the template's page link only while it names that page
+  // ("See the menu" → Menu); "Send order" on a contact page does not go to Menu
+  for (const { page, el } of buttons) {
+    const to = el.link && 'page' in el.link ? el.link.page : undefined
+    const target = to ? doc.pages.find((p) => p.id === to) : undefined
+    const names = target && pageNames(target)
+    if (
+      !names?.length ||
+      words(el.text).some((w) => names.some((n) => n.startsWith(w) || w.startsWith(n)))
+    )
+      continue
+    delete el.link
+    result.droppedLinks.push({ page, text: el.text, to: pageTitle(target!) ?? target!.role ?? '' })
+  }
   return result
 }
+
+// words of four letters or more: "the", "our" and "see" name no page
+const words = (text: string) => text.toLowerCase().match(/\p{L}{4,}/gu) ?? []
+
+/** a written page's title, the first text with the title role */
+function pageTitle(page: Page): string | undefined {
+  let title: string | undefined
+  forEachElement(page, (el) => {
+    if (!title && el.type === 'text' && el.role === 'title') title = el.text
+  })
+  return title
+}
+
+/** the words a link to the page may name it by: its title, name and role */
+const pageNames = (page: Page) =>
+  [pageTitle(page), page.name, page.role].flatMap((t) => (t ? words(t) : []))
 
 /** the style text with no slot takes: the template page's first body text, else its first text */
 function spillStyle(cand: Candidate): Partial<TextElement> {

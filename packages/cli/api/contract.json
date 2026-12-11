@@ -32073,6 +32073,9 @@
               "cta": {
                 "type": "string"
               },
+              "ctaLink": {
+                "type": "string"
+              },
               "date": {
                 "type": "string"
               },
@@ -33895,6 +33898,7 @@
     "info_dropped",
     "info_not_kept",
     "lengthened",
+    "link_dropped",
     "lottie_export",
     "macros_removed",
     "manual_calculation",

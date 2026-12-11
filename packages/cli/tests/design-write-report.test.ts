@@ -89,18 +89,23 @@ describe('design write', () => {
     if (j.detail.emptySections) expect(j.summary).toContain('left without text')
   })
 
-  it('design write refuses an unknown field and names the right one', async () => {
+  it('design write ignores an unknown field with a warning that names the right one', async () => {
     const team = {
       pages: [
-        { role: 'title', title: 'Tidewell' },
+        { role: 'home', title: 'Tidewell', id: 'p1' },
         { title: 'Team', people: [{ name: 'Ana Ruiz', role: 'CEO' }] },
       ],
     }
     const { r } = await site(tempDir(), team)
-    expect(r.code).not.toBe(0)
+    expect(r.code, r.stdout).toBe(0)
     const j = r.json()
-    expect(j.code).toBe('invalid_argument')
-    expect(j.message).toContain('people[0].role is not a field; use title')
+    expect(j.detail.ignored).toEqual([
+      expect.objectContaining({ field: 'pages[0].id' }),
+      expect.objectContaining({ field: 'pages[1].people[0].role', did_you_mean: 'title' }),
+    ])
+    expect(j.warnings).toContainEqual(
+      expect.objectContaining({ code: 'unknown_field', suggestion: 'use "title"' }),
+    )
   })
 
   it('the --content format is in the help and found by guide search', async () => {
@@ -117,6 +122,6 @@ describe('design write', () => {
       guide: 'guide("design", "write-content")',
     })
     const guide = await run(['guide', 'design', 'write-content'])
-    expect(guide.stdout).toContain('people: array of {name (required), title, body}')
+    expect(guide.stdout).toContain('people: array of {name (required), title (job title), body}')
   })
 })

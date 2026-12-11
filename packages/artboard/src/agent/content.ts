@@ -3,6 +3,7 @@
 // deck's, design's, website's or app's content by role, never its layout; the pages are
 // laid out with a template by Keeping content. Pure: the CLI and the in-app agent share it.
 import type { ChoiceQuestion } from '@gladoffice/ai-web/decide'
+import { didYouMean } from '@gladoffice/platform/op-catalog'
 import { keepContent, type KeepResult } from '../keep/apply'
 import type { LineMeasurer } from '../keep/fit'
 import {
@@ -35,6 +36,8 @@ export interface ContentSlide {
   body?: string
   bullets?: string[]
   cta?: string
+  /** where the cta goes: a URL (https:, mailto:, tel:) or `page:N`, the N-th page given (from 0) */
+  ctaLink?: string
   price?: string
   quote?: string
   attribution?: string
@@ -73,6 +76,10 @@ const CONTENT_SLIDE_SCHEMA = {
     body: { ...str, description: 'a paragraph (or a few, separated by \\n)' },
     bullets: { type: 'array', items: str, description: 'one entry per bullet' },
     cta: { ...str, description: 'a button’s text' },
+    ctaLink: {
+      ...str,
+      description: 'its target: an https:, mailto: or tel: URL, or page:N (0-based)',
+    },
     price: str,
     quote: str,
     attribution: { ...str, description: 'who said the quote' },
@@ -85,13 +92,12 @@ const CONTENT_SLIDE_SCHEMA = {
     },
     items: {
       type: 'array',
-      description:
-        'cards, features, steps (a roadmap step’s date is its heading), agenda entries, menu dishes or pricing tiers',
+      description: 'cards, features, steps, agenda entries, menu dishes or pricing tiers',
       items: { type: 'object', properties: { heading: str, body: str, price: str } },
     },
     people: {
       type: 'array',
-      description: 'team members; title is the job title ("CEO, ex-Veolia")',
+      description: 'team members',
       items: {
         type: 'object',
         properties: { name: str, title: { ...str, description: 'job title' }, body: str },
@@ -115,10 +121,19 @@ export const WRITE_CONTENT_INPUT = {
 /** the content format as `guide design write-content` prints it, from the schema the input is checked against */
 export function contentGuide(): string {
   const field = ([name, p]: [string, Record<string, unknown>]) => {
-    const entry = (p.items as { properties?: object; required?: string[] } | undefined) ?? {}
+    const entry =
+      (p.items as
+        | { properties?: Record<string, { description?: string }>; required?: string[] }
+        | undefined) ?? {}
     const sub = entry.properties
-      ? ` of {${Object.keys(entry.properties)
-          .map((k) => (entry.required?.includes(k) ? `${k} (required)` : k))
+      ? ` of {${Object.entries(entry.properties)
+          .map(([k, s]) =>
+            entry.required?.includes(k)
+              ? `${k} (required)`
+              : s.description
+                ? `${k} (${s.description})`
+                : k,
+          )
           .join(', ')}}`
       : ''
     const kind = p.type === 'array' ? `array${sub || ' of strings'}` : 'text'
@@ -148,7 +163,9 @@ export function contentGuide(): string {
       field(e as [string, Record<string, unknown>]),
     ),
     '',
-    `At most ${MAX_SLIDES} pages and ${MAX_ENTRIES} entries per list. A field not named here is refused with the one meant: people[].role → title, items[].title → heading, items[].description → body.`,
+    "A roadmap step is an item whose heading is its date. A button (cta) goes to its ctaLink; without one it keeps the template's link only while its text names the page that link goes to (See the menu → Menu), else the link is dropped and the result warns link_dropped (detail.droppedLinks).",
+    '',
+    `At most ${MAX_SLIDES} pages and ${MAX_ENTRIES} entries per list. A field not named here is ignored with an unknown_field warning that names the one likely meant (did_you_mean: people[].role → title, items[].title → heading, items[].description → body); extra keys such as id or image do not stop the write.`,
     '',
     'The result lists what did not fit: detail.unplaced (text in the speaker notes or on an added page), detail.emptySections (template sections left without text), detail.requested and detail.added (pages added for entries that did not fit).',
     '',
@@ -166,6 +183,7 @@ const TEXT_FIELDS = [
   'location',
   'body',
   'cta',
+  'ctaLink',
   'price',
   'quote',
   'attribution',
@@ -190,51 +208,33 @@ const PAGE_FIELDS: readonly string[] = [
   ...STRING_LISTS,
   ...Object.keys(LISTS),
 ]
-// the names other formats give these fields (trial 2026-12-11: people[].role, items[].title)
-const MEANT: Record<string, string> = {
-  role: 'title',
-  job: 'title',
-  jobTitle: 'title',
-  position: 'title',
-  title: 'heading',
-  name: 'heading',
-  description: 'body',
-  desc: 'body',
-  text: 'body',
-  details: 'body',
-  number: 'value',
-  figure: 'value',
-  caption: 'label',
-  subheading: 'subtitle',
-  heading: 'title',
-  points: 'bullets',
-  list: 'bullets',
-  links: 'nav',
-  button: 'cta',
-  speakerNotes: 'notes',
+/** a field the content format does not take: ignored, and said with the field likely meant */
+export interface IgnoredField {
+  field: string
+  did_you_mean?: string
+  message: string
 }
 
-/** the field a misnamed one most likely meant, of the allowed ones */
-function meant(field: string, allowed: readonly string[]): string | undefined {
-  const known = MEANT[field]
-  if (known && allowed.includes(known)) return known
-  const lower = field.toLowerCase()
-  return allowed.find((f) => f.toLowerCase() === lower || lower.startsWith(f.toLowerCase()))
-}
+// names the trial of 2026-12-11 used that no spelling distance finds: people[].role,
+// items[].title and items[].description
+const ALIASES: Record<string, string> = { role: 'title', title: 'heading', description: 'body' }
 
-function unknownFields(
+function ignoredFields(
   raw: Record<string, unknown>,
   allowed: readonly string[],
-  where: string,
-  list?: string,
-) {
+  path: string,
+): IgnoredField[] {
   return Object.keys(raw)
     .filter((k) => !allowed.includes(k))
     .map((k) => {
-      const use = meant(k, allowed)
-      const fields = list ? ` (${list} take ${allowed.join(', ')})` : ''
-      const help = use ? `; use ${use}` : list ? '' : ' (guide design write-content lists them)'
-      return `${where}${k} is not a field${help}${fields}`
+      const alias = ALIASES[k]
+      const guess = alias && allowed.includes(alias) ? alias : didYouMean(k, allowed)
+      const field = `${path}${k}`
+      return {
+        field,
+        ...(guess ? { did_you_mean: guess } : {}),
+        message: `unknown field "${field}"${guess ? ` (did you mean "${guess}"?)` : ''}; fields: ${allowed.join(', ')}; ignored`,
+      }
     })
 }
 
@@ -246,13 +246,14 @@ function unknownFields(
 export function parseContent(
   input: unknown,
   kind: DocKind = 'deck',
-): { ok: true; slides: ContentSlide[] } | { ok: false; errors: string[] } {
+): { ok: true; slides: ContentSlide[]; ignored: IgnoredField[] } | { ok: false; errors: string[] } {
   const pages = Array.isArray(input) ? input : plainObject(input) ? input.pages : undefined
   if (!Array.isArray(pages) || !pages.length)
     return { ok: false, errors: ['pages must be a non-empty array of pages'] }
   if (pages.length > MAX_SLIDES)
     return { ok: false, errors: [`a document has at most ${MAX_SLIDES} pages`] }
   const errors: string[] = []
+  const ignored: IgnoredField[] = []
   const slides = pages.map((raw, i): ContentSlide => {
     const where = `page ${i}`
     if (!plainObject(raw)) {
@@ -260,7 +261,7 @@ export function parseContent(
       return {}
     }
     const slide: ContentSlide = {}
-    errors.push(...unknownFields(raw, PAGE_FIELDS, `${where}: `))
+    ignored.push(...ignoredFields(raw, PAGE_FIELDS, `pages[${i}].`))
     if ((KIND_PAGE_ROLES[kind] as readonly unknown[]).includes(raw.role))
       slide.role = raw.role as PageRole
     for (const field of TEXT_FIELDS) {
@@ -269,6 +270,12 @@ export function parseContent(
       if (typeof value !== 'string') errors.push(`${where}: ${field} must be a string`)
       else if (text(value)) slide[field] = text(value)
     }
+    const to = slide.ctaLink
+    const target = to && /^page:(\d+)$/.exec(to)
+    if (to && !(target ? Number(target[1]) < pages.length : /^(https?:|mailto:|tel:)/.test(to)))
+      errors.push(
+        `${where}: ctaLink must be an https:, mailto: or tel: address, or page:N (0 to ${pages.length - 1})`,
+      )
     for (const list of STRING_LISTS) {
       const value = raw[list]
       if (value === undefined) continue
@@ -295,7 +302,7 @@ export function parseContent(
           return []
         }
         const out: Record<string, string> = {}
-        errors.push(...unknownFields(entry, Object.keys(fields), `${where}: ${list}[${k}].`, list))
+        ignored.push(...ignoredFields(entry, Object.keys(fields), `pages[${i}].${list}[${k}].`))
         for (const [field, required] of Object.entries(fields)) {
           const v = entry[field]
           if (typeof v === 'string' && text(v)) out[field] = text(v)
@@ -311,7 +318,7 @@ export function parseContent(
       errors.push(`${where}: has no content`)
     return slide
   })
-  return errors.length ? { ok: false, errors: errors.slice(0, 20) } : { ok: true, slides }
+  return errors.length ? { ok: false, errors: errors.slice(0, 20) } : { ok: true, slides, ignored }
 }
 
 /** The page role the rules give a page (docs/spec/ai.md, Decisions); none in a design. */
@@ -621,7 +628,9 @@ export function contentDeck(
     add('location', slide.location)
     add('body', slide.body)
     if (slide.bullets) add('list', slide.bullets.join('\n'), { listStyle: 'bullet' })
-    add('cta', slide.cta)
+    // a page:N target becomes the written page's id once every page has one (below)
+    const to = slide.ctaLink
+    add('cta', slide.cta, to ? { link: to.startsWith('page:') ? { page: to } : { url: to } } : {})
     add('price', slide.price)
     add('quote', slide.quote)
     add('attribution', slide.attribution)
@@ -648,6 +657,10 @@ export function contentDeck(
     if (kind === 'site' && y - gap + margin > size.height) page.height = Math.ceil(y - gap + margin)
     return page
   })
+  for (const el of pages.flatMap((p) => p.elements)) {
+    const n = el.link && 'page' in el.link ? /^page:(\d+)$/.exec(el.link.page)?.[1] : undefined
+    if (n !== undefined) el.link = { page: pages[Number(n)]!.id }
+  }
   return { width: size.width, height: size.height, pages }
 }
 
@@ -720,7 +733,12 @@ function splitSlides(
     outRoles.push(roles[i])
     from.push(i)
   })
-  return split && out.length <= MAX_SLIDES ? { slides: out, roles: outRoles, from, split } : null
+  // a page:N target follows its page to its new place
+  const moved = out.map((s) => {
+    const n = s.ctaLink && /^page:(\d+)$/.exec(s.ctaLink)?.[1]
+    return n ? { ...s, ctaLink: `page:${from.indexOf(Number(n))}` } : s
+  })
+  return split && out.length <= MAX_SLIDES ? { slides: moved, roles: outRoles, from, split } : null
 }
 
 /**

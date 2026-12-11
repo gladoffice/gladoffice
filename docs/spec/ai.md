@@ -1422,12 +1422,14 @@ websites and apps since 2026-10-15.
   (a button's text), price, quote, attribution, contact, footer, stats (`{value,
 label}`), items (`{heading, body, price}`: cards, features, steps, pricing tiers),
   people (`{name, title, body}`) and notes (speaker notes, decks only); never
-  coordinates, fonts or colours. A field or entry field not named here is refused, never
-  dropped: the error names the field and the one meant (`people[0].role` → `title`,
-  `items[0].title` → `heading`, `items[0].description` → `body`; trial 2026-12-11), and
-  the format is `guide design write-content` (first for `guide search "design write
+  coordinates, fonts or colours. A field or entry field not named here is ignored, never
+  silently: the result lists it in `ignored` (`field` with its path, `did_you_mean`,
+  `message`) and the CLI warns `unknown_field` with the field meant (`didYouMean`, plus
+  three aliases from the trial of 2026-12-11: `people[0].role` → `title`, `items[0].title`
+  → `heading`, `items[0].description` → `body`), so scripts that send extra keys (`id`,
+  `image`) keep working (review 2026-12-11). The format is `guide design write-content` (first for `guide search "design write
 content"`) and the `--content` help
-  (`write_content refuses an unknown field and names the right one`). Page roles are the document kind's (Roles in
+  (`write_content ignores an unknown field and names the right one`). Page roles are the document kind's (Roles in
   template-semantics.md): a deck's slide roles, a website's page roles, an app's screen
   roles; a design's pages have none (a role given there is dropped). GladOffice lays it out with a template (Keeping
   content): the slide takes the template page with its role, each text the slot of its
@@ -1485,17 +1487,30 @@ content"`) and the `--content` help
     slot, the entry's other texts take a free slot of the same card; with no card, the
     nearest free slot of their role chain (best role first), never a second slot of the
     role one of its texts already took while another role of the chain is free, so a
-    figure keeps its own label. An entry text whose card has no slot for it joins the
+    figure keeps its own label. An entry's body whose card has no slot for it joins the
     entry's first text as a new paragraph (a menu row with a name and a price takes the
-    description under the name) instead of moving to another section
+    description under the name) instead of moving to another section; any other text
+    (a price, a figure) never joins another role's text and has no slot
     (`write_content keeps each figure's label with its figure`, `write_content keeps a
-menu item's name, description and price on one row`).
-  - **Reading order.** The slots of one role are taken in reading order: boxes (a card's
-    slots by the card's box) that overlap vertically, one after the other, or come
-    within a quarter of their height, are one row; rows go top to bottom, each left to
-    right by its columns (boxes that overlap horizontally, top to bottom). Staggered figures and a rising roadmap
-    fill left to right (`write_content fills staggered figures and roadmap steps in
-reading order`).
+menu item's name, description and price on one row`, `write_content never runs a price
+into a name: with no price slot it has no slot`).
+  - **Button links** (website-export review 2026-12-11). A page's `cta` goes where its
+    `ctaLink` says: an `https:`, `mailto:` or `tel:` URL, or `page:N`, the N-th page given
+    (from 0; it follows the page when pages are split); anything else is refused. Without
+    one, the template button's link to one of its pages stays only while the new text
+    names the page it now goes to (a word of four letters or more shared with that
+    page's title, name or role: "See the menu" → Menu); otherwise it is dropped and the
+    result lists it in `droppedLinks` (`{ page, text, to }`), the CLI warning
+    `link_dropped` (`write_content keeps a button link that names its page, drops one
+that does not, and takes ctaLink`).
+  - **Reading order.** The slots of one role are taken in reading order: a box (a
+    card's slots by the card's box) that starts before the row above it ends, or within
+    a quarter of its own height of that, joins the row unless it sits under one of the
+    row's boxes (a grid's next row); rows go top to bottom, each left to right.
+    Staggered figures and a rising roadmap fill left to right, and a card grid with
+    small gaps fills row by row (`write_content fills staggered figures and roadmap
+steps in reading order`, `write_content fills a card grid with small gaps row by
+row`).
   - **Nothing moves silently.** The result lists what still had no slot: `unplaced`, one
     entry per page with the page index, where the text went (`notes`, or the index of the
     page added for it outside a deck) and the texts (each cut to 80 characters), plus a

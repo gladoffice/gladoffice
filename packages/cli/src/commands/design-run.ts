@@ -29,6 +29,7 @@ import {
 } from '../formats/design'
 import { applyTemplateTo, searchTemplates, writeContentTo } from '../formats/design-templates'
 import { templateQuery } from '@gladoffice/artboard/agent/templates'
+import type { IgnoredField } from '@gladoffice/artboard/agent/content'
 import { describeMasters, hasMasters } from '@gladoffice/artboard/agent/master-ops'
 import { critiqueDesign } from '@gladoffice/artboard/agent/critic'
 import { cliLayouter } from '../formats/font-layouter'
@@ -852,6 +853,23 @@ async function write(
     )
   }
   const result = writeContentTo(doc, input, templateFlag(args, ctx))
+  // a field the format does not take is ignored, not refused: scripts send extra keys
+  for (const f of (result.detail.ignored ?? []) as IgnoredField[])
+    ctx.warn({
+      code: 'unknown_field',
+      message: f.message,
+      ...(f.did_you_mean ? { suggestion: `use "${f.did_you_mean}"` } : {}),
+    })
+  for (const d of (result.detail.droppedLinks ?? []) as {
+    page: number
+    text: string
+    to: string
+  }[])
+    ctx.warn({
+      code: 'link_dropped',
+      message: `page ${d.page}: the button "${d.text}" no longer linked to the template's page "${d.to}"`,
+      suggestion: 'give the page a ctaLink (a URL or page:N)',
+    })
   const { output, dry } = await save(path, notes, result.doc, args, ctx)
   // the findings `design check` gives the written file, read back, so the two agree
   const fresh = newNotes()
@@ -900,4 +918,9 @@ function withFontHint(suggestion: string, messages: readonly string[]): string {
 }
 
 /** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
-export const DESIGN_RUN_CODES = ['images_missing', 'music_missing', 'parse'] as const
+export const DESIGN_RUN_CODES = [
+  'images_missing',
+  'link_dropped',
+  'music_missing',
+  'parse',
+] as const

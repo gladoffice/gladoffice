@@ -79,45 +79,27 @@ function slotOrder(a: { box: Box; item?: Box }, b: { box: Box; item?: Box }): nu
   return readingOrder(a.box, b.box)
 }
 
-/** runs of boxes along one axis: a box that starts before the run so far ends (plus `slack`) joins it */
-function runs<T>(
-  list: T[],
-  start: (t: T) => number,
-  end: (t: T) => number,
-  slack: (t: T) => number,
-) {
-  const out: { end: number; members: T[] }[] = []
-  for (const t of [...list].sort((a, b) => start(a) - start(b))) {
-    const run = out.at(-1)
-    if (run && start(t) < run.end + slack(t)) {
-      run.members.push(t)
-      run.end = Math.max(run.end, end(t))
-    } else out.push({ end: end(t), members: [t] })
-  }
-  return out.map((r) => r.members)
-}
-
 /**
- * Boxes in reading order (docs/spec/ai.md, Writing it out, Reading order): boxes that
- * overlap vertically one after the other (or nearly: a quarter of their height) are a
- * row; rows top to bottom, each left to right by its columns, so staggered figures and a
- * rising roadmap read left to right.
+ * Boxes in reading order (docs/spec/ai.md, Writing it out, Reading order): a box that
+ * starts before the row so far ends (or within a quarter of its own height) joins it,
+ * unless it sits under one of the row's boxes (a grid's next row); rows top to bottom,
+ * each left to right, so staggered figures and a rising roadmap read left to right.
  */
 function inRows<T>(list: T[], boxOf: (t: T) => Box): T[] {
-  const rows = runs(
-    list,
-    (t) => boxOf(t).y,
-    (t) => bottom(boxOf(t)),
-    (t) => boxOf(t).height / 4,
-  )
-  return rows.flatMap((row) =>
-    runs(
-      row,
-      (t) => boxOf(t).x,
-      (t) => right(boxOf(t)),
-      () => -1,
-    ).flatMap((column) => column.sort((a, b) => boxOf(a).y - boxOf(b).y)),
-  )
+  const rows: { end: number; members: T[] }[] = []
+  for (const t of [...list].sort((a, b) => boxOf(a).y - boxOf(b).y)) {
+    const b = boxOf(t)
+    const row = rows.at(-1)
+    if (
+      row &&
+      b.y < row.end + b.height / 4 &&
+      row.members.every((m) => overlapX(boxOf(m), b) <= 1)
+    ) {
+      row.members.push(t)
+      row.end = Math.max(row.end, bottom(b))
+    } else rows.push({ end: bottom(b), members: [t] })
+  }
+  return rows.flatMap((r) => r.members.sort((p, q) => boxOf(p).x - boxOf(q).x))
 }
 
 /** the slots of each role in rows, each role keeping its places among the others */
