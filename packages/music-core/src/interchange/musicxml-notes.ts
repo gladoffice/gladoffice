@@ -523,6 +523,10 @@ function tupletGroup(
   let end = i
   let last: RawNote | undefined
   let groupStart = raw[i]!.begin ? raw[i]!.start : undefined
+  // A group begun at a marked start runs to the end of its span: a `stop` or `start`
+  // marked before then is a slip of the source (Cádiz: a triplet marked start, stop, start).
+  const begun = groupStart
+  const open = (at: number) => begun !== undefined && at < begun + span - 1e-6
   while (end < raw.length) {
     const c = raw[end]!
     if (c.event.grace) {
@@ -531,12 +535,16 @@ function tupletGroup(
       continue
     }
     if (!c.ratio || c.ratio.n !== t.n || c.ratio.m !== t.m || c.nested) break
-    if (last && (c.begin || c.start < last.start + last.ticks - 1e-6)) break
+    if (
+      last &&
+      ((c.begin && !open(last.start + last.ticks)) || c.start < last.start + last.ticks - 1e-6)
+    )
+      break
     if (groupStart !== undefined && c.start + c.ticks > groupStart + span + 1e-6) break
     members.push(c)
     last = c
     end++
-    if (c.stop) break
+    if (c.stop && !open(c.start + c.ticks)) break
   }
   if (!last) return undefined
   // graces after the group's last note belong to the next group

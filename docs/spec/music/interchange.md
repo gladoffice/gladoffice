@@ -408,7 +408,9 @@ piano, on two staves`. One section `score`, form
   completed with rests of the group in each staff, so its notes keep their exact times:
   the group's span starts at the note marked `<tuplet type="start">`, else ends at the
   note marked `stop`, else starts at its first note (the rests are reported as
-  `voice gap filled with rests`). Nested groups and groups that still cannot close
+  `voice gap filled with rests`). A group that starts at a marked note runs to the end
+  of its span: a `stop` or `start` marked on a note before then does not cut it (a
+  triplet marked start, stop, start keeps its third note). Nested groups and groups that still cannot close
   flatten with a report. Unwritable timing rounds to the
   nearest 3-tick writable boundary outside supported tuplets; ties split durations,
   gaps become rests and overlaps are reported. Tuplets retain fractional internal
