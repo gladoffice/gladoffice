@@ -1,0 +1,254 @@
+[
+  {
+    "template": "website-translation-day-izmir-g33686",
+    "page": 0,
+    "layout": "event-site",
+    "size": [1440, 900],
+    "slots": {
+      "nav": [
+        { "id": "nav-link-home-home", "box": [495, 108, 150, 19] },
+        { "id": "nav-link-programme-home", "box": [653, 108, 134, 19] },
+        { "id": "nav-link-join-home", "box": [795, 108, 150, 19] },
+        { "id": "footer-link-home-home", "box": [900, 3562, 130, 19] },
+        { "id": "footer-link-programme-home", "box": [1050, 3562, 130, 19] },
+        { "id": "footer-link-join-home", "box": [1200, 3562, 130, 19] }
+      ],
+      "heading": [
+        { "id": "home-intro-title", "box": [80, 1010, 600, 106] },
+        { "id": "home-contents-title", "box": [80, 2210, 600, 53] },
+        { "id": "home-row-title-1", "box": [80, 2360, 1280, 34] },
+        { "id": "home-row-title-2", "box": [80, 2450, 1280, 34] },
+        { "id": "home-row-title-3", "box": [80, 2540, 1280, 34] },
+        { "id": "home-row-title-4", "box": [80, 2630, 1280, 34] },
+        { "id": "home-row-title-5", "box": [80, 2720, 1280, 34] },
+        { "id": "home-cta-title", "box": [80, 3030, 700, 101] }
+      ],
+      "body": [
+        { "id": "home-lead", "box": [420, 572, 600, 60] },
+        { "id": "home-intro-p1", "box": [760, 1020, 520, 120] },
+        { "id": "home-intro-p2", "box": [760, 1205, 520, 60] },
+        { "id": "home-contents-lead", "box": [760, 2230, 520, 54] },
+        { "id": "home-row-meta-1", "box": [80, 2360, 1280, 34] },
+        { "id": "home-row-meta-2", "box": [80, 2450, 1280, 34] },
+        { "id": "home-row-meta-3", "box": [80, 2540, 1280, 34] },
+        { "id": "home-row-meta-4", "box": [80, 2630, 1280, 34] },
+        { "id": "home-row-meta-5", "box": [80, 2720, 1280, 34] },
+        { "id": "home-cta-body", "box": [80, 3202, 560, 60] }
+      ],
+      "cta": [
+        { "id": "home-hero-cta", "box": [478, 680, 220, 54] },
+        { "id": "home-hero-cta2", "box": [722, 680, 240, 54] },
+        { "id": "home-contents-cta", "box": [80, 2853, 280, 19] },
+        { "id": "home-cta-join", "box": [80, 3317, 220, 19] }
+      ],
+      "time": [
+        { "id": "home-row-time-1", "box": [80, 2360, 1280, 34] },
+        { "id": "home-row-time-2", "box": [80, 2450, 1280, 34] },
+        { "id": "home-row-time-3", "box": [80, 2540, 1280, 34] },
+        { "id": "home-row-time-4", "box": [80, 2630, 1280, 34] },
+        { "id": "home-row-time-5", "box": [80, 2720, 1280, 34] }
+      ],
+      "stat": [
+        { "id": "home-stat-1", "box": [80, 1350, 400, 141] },
+        { "id": "home-stat-2", "box": [520, 1350, 400, 141] },
+        { "id": "home-stat-3", "box": [960, 1350, 400, 141] }
+      ],
+      "footer": [
+        { "id": "footer-note-home", "box": [80, 3612, 520, 48] },
+        { "id": "footer-fine-home", "box": [80, 3740, 900, 21] },
+        { "id": "footer-credit", "box": [80, 3777, 1280, 21] }
+      ]
+    },
+    "order": {
+      "nav": [
+        "nav-link-home-home",
+        "nav-link-programme-home",
+        "nav-link-join-home",
+        "footer-link-home-home",
+        "footer-link-programme-home",
+        "footer-link-join-home"
+      ],
+      "heading": [
+        "home-intro-title",
+        "home-contents-title",
+        "home-row-title-1",
+        "home-row-title-2",
+        "home-row-title-3",
+        "home-row-title-4",
+        "home-row-title-5",
+        "home-cta-title"
+      ],
+      "body": [
+        "home-lead",
+        "home-intro-p1",
+        "home-intro-p2",
+        "home-contents-lead",
+        "home-row-meta-1",
+        "home-row-meta-2",
+        "home-row-meta-3",
+        "home-row-meta-4",
+        "home-row-meta-5",
+        "home-cta-body"
+      ],
+      "cta": ["home-hero-cta", "home-hero-cta2", "home-contents-cta", "home-cta-join"],
+      "time": [
+        "home-row-time-1",
+        "home-row-time-2",
+        "home-row-time-3",
+        "home-row-time-4",
+        "home-row-time-5"
+      ],
+      "stat": ["home-stat-1", "home-stat-2", "home-stat-3"],
+      "footer": ["footer-note-home", "footer-fine-home", "footer-credit"]
+    }
+  },
+  {
+    "template": "website-alexandria-living-shore-g33823",
+    "page": 2,
+    "layout": "zigzag-sections",
+    "size": [1440, 900],
+    "slots": {
+      "nav": [
+        { "id": "nav-link-home", "box": [110, 34, 110, 21] },
+        { "id": "nav-link-programme", "box": [240, 34, 140, 21] },
+        { "id": "nav-link-plates", "box": [1050, 34, 140, 21] },
+        { "id": "nav-link-pledge", "box": [1210, 34, 120, 21] }
+      ],
+      "heading": [
+        { "id": "plate1-name", "box": [600, 585, 700, 53] },
+        { "id": "plate2-name", "box": [96, 1025, 700, 53] },
+        { "id": "plate3-name", "box": [600, 1465, 700, 53] },
+        { "id": "plate4-name", "box": [96, 1905, 700, 53] },
+        { "id": "cta-title", "box": [96, 2331, 760, 57] }
+      ],
+      "body": [
+        { "id": "pl-sub", "box": [96, 331, 700, 60] },
+        { "id": "plate1-body", "box": [600, 697, 640, 54] },
+        { "id": "plate2-body", "box": [96, 1137, 640, 54] },
+        { "id": "plate3-body", "box": [600, 1577, 640, 54] },
+        { "id": "plate4-body", "box": [96, 2017, 640, 54] },
+        { "id": "cta-body", "box": [96, 2471, 620, 28] }
+      ],
+      "picture": [
+        { "id": "plate1-art", "box": [199, 591, 193, 255] },
+        { "id": "plate2-art", "box": [956, 1002, 179, 311] },
+        { "id": "plate3-art", "box": [160, 1476, 273, 239] },
+        { "id": "plate4-art", "box": [894, 1913, 300, 251] }
+      ],
+      "caption": [
+        { "id": "plate1-latin", "box": [600, 651, 500, 23] },
+        { "id": "plate2-latin", "box": [96, 1091, 500, 23] },
+        { "id": "plate3-latin", "box": [600, 1531, 500, 23] },
+        { "id": "plate4-latin", "box": [96, 1971, 500, 23] }
+      ],
+      "label": [
+        { "id": "plate1-no", "box": [600, 551, 300, 17] },
+        { "id": "plate1-facts", "box": [600, 831, 700, 22] },
+        { "id": "plate2-no", "box": [96, 991, 300, 17] },
+        { "id": "plate2-facts", "box": [96, 1271, 700, 22] },
+        { "id": "plate3-no", "box": [600, 1431, 300, 17] },
+        { "id": "plate3-facts", "box": [600, 1711, 700, 22] },
+        { "id": "plate4-no", "box": [96, 1871, 300, 17] },
+        { "id": "plate4-facts", "box": [96, 2151, 700, 22] },
+        { "id": "footer-contact-head", "box": [720, 2637, 260, 17] },
+        { "id": "footer-links-head", "box": [1120, 2637, 224, 17] }
+      ],
+      "footer": [
+        { "id": "footer-note", "box": [96, 2689, 520, 45] },
+        { "id": "footer-link-home", "box": [1120, 2669, 200, 20] },
+        { "id": "footer-link-programme", "box": [1120, 2693, 200, 20] },
+        { "id": "footer-link-plates", "box": [1120, 2719, 200, 20] },
+        { "id": "footer-link-pledge", "box": [1120, 2745, 200, 20] },
+        { "id": "footer-credit", "box": [96, 2780, 1248, 17] }
+      ]
+    },
+    "order": {
+      "nav": ["nav-link-home", "nav-link-programme", "nav-link-plates", "nav-link-pledge"],
+      "heading": ["plate1-name", "plate2-name", "plate3-name", "plate4-name", "cta-title"],
+      "body": ["pl-sub", "plate1-body", "plate2-body", "plate3-body", "plate4-body", "cta-body"],
+      "picture": ["plate1-art", "plate2-art", "plate3-art", "plate4-art"],
+      "caption": ["plate1-latin", "plate2-latin", "plate3-latin", "plate4-latin"],
+      "label": [
+        "plate1-no",
+        "plate1-facts",
+        "plate2-no",
+        "plate2-facts",
+        "plate3-no",
+        "plate3-facts",
+        "plate4-no",
+        "plate4-facts",
+        "footer-contact-head",
+        "footer-links-head"
+      ],
+      "footer": [
+        "footer-note",
+        "footer-link-home",
+        "footer-link-programme",
+        "footer-link-plates",
+        "footer-link-pledge",
+        "footer-credit"
+      ]
+    }
+  },
+  {
+    "template": "website-harbour-in-bloom-g32136",
+    "page": 0,
+    "layout": "card-row",
+    "size": [1440, 900],
+    "slots": {
+      "heading": [
+        { "id": "home-activities-title", "box": [72, 965, 1240, 54] },
+        { "id": "activity-heading-0", "box": [104, 1120, 352, 45] },
+        { "id": "activity-heading-1", "box": [544, 1120, 352, 45] },
+        { "id": "activity-heading-2", "box": [984, 1120, 352, 45] },
+        { "id": "home-story-title", "box": [72, 2168, 680, 132] }
+      ],
+      "body": [
+        { "id": "home-lead", "box": [444, 518, 590, 60] },
+        { "id": "activity-body-0", "box": [104, 1218, 352, 54] },
+        { "id": "activity-body-1", "box": [544, 1218, 352, 54] },
+        { "id": "activity-body-2", "box": [984, 1218, 352, 54] },
+        { "id": "home-story-body", "box": [814, 2180, 540, 86] },
+        { "id": "home-story-body2", "box": [814, 2354, 540, 86] }
+      ],
+      "label": [
+        { "id": "home-entry", "box": [444, 736, 680, 24] },
+        { "id": "activity-foot-0", "box": [104, 1343, 352, 23] },
+        { "id": "activity-foot-1", "box": [544, 1343, 352, 23] },
+        { "id": "activity-foot-2", "box": [984, 1343, 352, 23] }
+      ],
+      "footer": [
+        { "id": "footer-date", "box": [72, 2729, 500, 45] },
+        { "id": "footer-home", "box": [920, 2682, 120, 24] },
+        { "id": "footer-programme", "box": [1060, 2682, 120, 24] },
+        { "id": "footer-visit", "box": [1200, 2682, 120, 24] },
+        { "id": "footer-credit", "box": [72, 2790, 1248, 23] }
+      ],
+      "nav": [
+        { "id": "nav-home", "box": [918, 29, 125, 24] },
+        { "id": "nav-programme", "box": [1058, 29, 125, 24] },
+        { "id": "nav-visit", "box": [1198, 29, 125, 24] }
+      ]
+    },
+    "order": {
+      "heading": [
+        "home-activities-title",
+        "activity-heading-0",
+        "activity-heading-1",
+        "activity-heading-2",
+        "home-story-title"
+      ],
+      "body": [
+        "home-lead",
+        "activity-body-0",
+        "activity-body-1",
+        "activity-body-2",
+        "home-story-body",
+        "home-story-body2"
+      ],
+      "label": ["home-entry", "activity-foot-0", "activity-foot-1", "activity-foot-2"],
+      "footer": ["footer-date", "footer-home", "footer-programme", "footer-visit", "footer-credit"],
+      "nav": ["nav-home", "nav-programme", "nav-visit"]
+    }
+  }
+]

@@ -80,34 +80,52 @@ function slotOrder(a: { box: Box; item?: Box }, b: { box: Box; item?: Box }): nu
 }
 
 /**
- * Boxes in reading order (docs/spec/ai.md, Writing it out, Reading order): a box whose
- * vertical span overlaps the row's joins it (half the smaller height would split a
- * rising roadmap's steps, which overlap by 40 %); rows top to bottom, each left to right.
+ * An element order that goes back up a column is not a reading path: section headings
+ * written before their items, pictures stacked in paint order.
  */
-function inRows<T>(list: T[], boxOf: (t: T) => Box): T[] {
-  const rows: { end: number; members: T[] }[] = []
-  for (const t of [...list].sort((a, b) => boxOf(a).y - boxOf(b).y)) {
-    const b = boxOf(t)
-    const row = rows.at(-1)
-    if (row && b.y < row.end - 1) {
-      row.members.push(t)
-      row.end = Math.max(row.end, bottom(b))
-    } else rows.push({ end: bottom(b), members: [t] })
-  }
-  return rows.flatMap((r) =>
-    r.members.sort((p, q) => boxOf(p).x - boxOf(q).x || boxOf(p).y - boxOf(q).y),
-  )
+function stepsBack(boxes: Box[]): boolean {
+  return boxes.some((b, i) => {
+    const a = boxes[i - 1]
+    return !!a && bottom(b) <= a.y && overlapX(a, b) > Math.min(a.width, b.width) / 2
+  })
 }
 
-/** the slots of each role in rows, each role keeping its places among the others */
-function rowsByRole<T extends { role: ElementRole; box: Box; item?: Box }>(slots: T[]): T[] {
+/** the widest gap first: it beat rows-first cuts on the labelled pages */
+function xyCut<T>(list: T[], boxOf: (t: T) => Box): T[] {
+  if (list.length < 2) return list
+  const widest = (lo: (b: Box) => number, hi: (b: Box) => number) => {
+    let end = -Infinity
+    let best: { at: number; size: number } | undefined
+    for (const b of list.map(boxOf).sort((p, q) => lo(p) - lo(q))) {
+      if (end > -Infinity && lo(b) - end > (best?.size ?? 0))
+        best = { at: lo(b), size: lo(b) - end }
+      end = Math.max(end, hi(b))
+    }
+    return best
+  }
+  const y = widest((b) => b.y, bottom)
+  const x = widest((b) => b.x, right)
+  const [start, cut] = y && (!x || y.size >= x.size) ? [(b: Box) => b.y, y] : [(b: Box) => b.x, x]
+  if (!cut) return [...list].sort((p, q) => readingOrder(boxOf(p), boxOf(q)))
+  const first = list.filter((t) => start(boxOf(t)) < cut.at)
+  const rest = list.filter((t) => !first.includes(t))
+  return [...xyCut(first, boxOf), ...xyCut(rest, boxOf)]
+}
+
+/**
+ * The slots of each role in reading order (docs/spec/ai.md, Writing it out, Reading
+ * order), each role keeping its places among the others: the template's own element
+ * order, unless it steps back up a column, then by the gaps between the boxes.
+ */
+function readingQueues<T extends { role: ElementRole; box: Box; item?: Box }>(
+  slots: T[],
+  inElementOrder: T[],
+): T[] {
   const queues = new Map<ElementRole, T[]>()
-  for (const s of slots) queues.set(s.role, [...(queues.get(s.role) ?? []), s])
+  for (const s of inElementOrder) queues.set(s.role, [...(queues.get(s.role) ?? []), s])
+  const boxOf = (s: T) => s.item ?? s.box
   for (const [role, list] of queues)
-    queues.set(
-      role,
-      inRows(list, (s) => s.item ?? s.box),
-    )
+    if (stepsBack(list.map(boxOf))) queues.set(role, xyCut(list, boxOf))
   return slots.map((s) => queues.get(s.role)!.shift()!)
 }
 
@@ -310,16 +328,17 @@ function slotsOf(
   find(els, origin, side, own, page, found, copies)
   // text without a role: all of it on a page without roles, the user's own on one with them
   textRoles(found, top ? page : origin, top)
-  return rowsByRole(
-    found.filter((f): f is Found & { role: ElementRole } => !!f.role).sort(slotOrder),
-  ).map(({ el, role, box, list, items, item }) => ({
-    el,
-    role,
-    box,
-    list,
-    ...(items ? { items } : {}),
-    ...(item ? { card: item } : {}),
-  }))
+  const roled = found.filter((f): f is Found & { role: ElementRole } => !!f.role)
+  return readingQueues([...roled].sort(slotOrder), roled).map(
+    ({ el, role, box, list, items, item }) => ({
+      el,
+      role,
+      box,
+      list,
+      ...(items ? { items } : {}),
+      ...(item ? { card: item } : {}),
+    }),
+  )
 }
 
 /** the slots of a collection item (group child coordinates, offset to the page) */

@@ -1,0 +1,403 @@
+[
+  {
+    "template": "presentation-uzor-kits-seed-pitch-g31497",
+    "page": 3,
+    "layout": "staggered-stats",
+    "size": [1920, 1080],
+    "slots": {
+      "stat": [
+        { "id": "s-num0", "box": [120, 360, 420, 130] },
+        { "id": "s-num1", "box": [560, 480, 420, 130] },
+        { "id": "s-num2", "box": [1000, 400, 420, 130] },
+        { "id": "s-num3", "box": [1440, 520, 420, 130] }
+      ],
+      "stat-label": [
+        { "id": "s-lab0", "box": [120, 500, 360, 82] },
+        { "id": "s-lab1", "box": [560, 620, 360, 82] },
+        { "id": "s-lab2", "box": [1000, 540, 360, 82] },
+        { "id": "s-lab3", "box": [1440, 660, 360, 82] }
+      ]
+    },
+    "order": {
+      "stat": ["s-num0", "s-num1", "s-num2", "s-num3"],
+      "stat-label": ["s-lab0", "s-lab1", "s-lab2", "s-lab3"]
+    }
+  },
+  {
+    "template": "presentation-void-deck-room-g32432",
+    "page": 1,
+    "layout": "stats",
+    "size": [1920, 1080],
+    "slots": {
+      "stat": [
+        { "id": "sample-count", "box": [145, 410, 470, 273] },
+        { "id": "priority-0-priority-value", "box": [785, 357, 1015, 136] },
+        { "id": "priority-1-priority-value", "box": [785, 540, 1015, 136] },
+        { "id": "priority-2-priority-value", "box": [785, 723, 1015, 136] }
+      ]
+    },
+    "order": {
+      "stat": [
+        "sample-count",
+        "priority-0-priority-value",
+        "priority-1-priority-value",
+        "priority-2-priority-value"
+      ]
+    }
+  },
+  {
+    "template": "presentation-local1000-elbtor-hafen-quartalsbericht-g20649",
+    "page": 1,
+    "layout": "stats",
+    "size": [1920, 1080],
+    "slots": {
+      "stat": [
+        { "id": "p2-kpi-val-1", "box": [148, 812, 464, 58] },
+        { "id": "p2-kpi-code-1", "box": [500, 878, 112, 20] },
+        { "id": "p2-kpi-val-2", "box": [698, 812, 464, 58] },
+        { "id": "p2-kpi-code-2", "box": [1050, 878, 112, 20] },
+        { "id": "p2-kpi-val-3", "box": [1248, 812, 464, 58] },
+        { "id": "p2-kpi-code-3", "box": [1600, 878, 112, 20] }
+      ],
+      "stat-label": [
+        { "id": "p2-kpi-lab-1", "box": [148, 878, 340, 20] },
+        { "id": "p2-kpi-lab-2", "box": [698, 878, 340, 20] },
+        { "id": "p2-kpi-lab-3", "box": [1248, 878, 340, 20] }
+      ]
+    },
+    "order": {
+      "stat": [
+        "p2-kpi-val-1",
+        "p2-kpi-code-1",
+        "p2-kpi-val-2",
+        "p2-kpi-code-2",
+        "p2-kpi-val-3",
+        "p2-kpi-code-3"
+      ],
+      "stat-label": ["p2-kpi-lab-1", "p2-kpi-lab-2", "p2-kpi-lab-3"]
+    }
+  },
+  {
+    "template": "presentation-bubbles-lemonade-kiosk-g30619",
+    "page": 6,
+    "layout": "staggered-cards",
+    "size": [1920, 1080],
+    "slots": {
+      "date": [
+        { "id": "season-month-0", "box": [132, 385, 221, 78] },
+        { "id": "season-month-1", "box": [417, 500, 221, 78] },
+        { "id": "season-month-2", "box": [702, 385, 221, 78] },
+        { "id": "season-month-3", "box": [987, 500, 221, 78] },
+        { "id": "season-month-4", "box": [1272, 385, 221, 78] },
+        { "id": "season-month-5", "box": [1557, 500, 221, 78] }
+      ],
+      "heading": [
+        { "id": "season-head-0", "box": [132, 475, 221, 59] },
+        { "id": "season-head-1", "box": [417, 590, 221, 59] },
+        { "id": "season-head-2", "box": [702, 475, 221, 59] },
+        { "id": "season-head-3", "box": [987, 590, 221, 59] },
+        { "id": "season-head-4", "box": [1272, 475, 221, 59] },
+        { "id": "season-head-5", "box": [1557, 590, 221, 59] }
+      ],
+      "body": [
+        { "id": "season-note", "box": [110, 225, 1700, 41] },
+        { "id": "season-copy-0", "box": [132, 562, 221, 38] },
+        { "id": "season-copy-1", "box": [417, 677, 221, 38] },
+        { "id": "season-copy-2", "box": [702, 562, 221, 38] },
+        { "id": "season-copy-3", "box": [987, 677, 221, 38] },
+        { "id": "season-copy-4", "box": [1272, 562, 221, 38] },
+        { "id": "season-copy-5", "box": [1557, 677, 221, 38] }
+      ]
+    },
+    "order": {
+      "date": [
+        "season-month-0",
+        "season-month-1",
+        "season-month-2",
+        "season-month-3",
+        "season-month-4",
+        "season-month-5"
+      ],
+      "heading": [
+        "season-head-0",
+        "season-head-1",
+        "season-head-2",
+        "season-head-3",
+        "season-head-4",
+        "season-head-5"
+      ],
+      "body": [
+        "season-note",
+        "season-copy-0",
+        "season-copy-1",
+        "season-copy-2",
+        "season-copy-3",
+        "season-copy-4",
+        "season-copy-5"
+      ]
+    }
+  },
+  {
+    "template": "presentation-little-reset-club-g32596",
+    "page": 5,
+    "layout": "staggered-cards",
+    "size": [1920, 1080],
+    "slots": {
+      "label": [
+        { "id": "week-0", "box": [158, 344, 165, 28] },
+        { "id": "week-1", "box": [729, 402, 165, 28] },
+        { "id": "week-2", "box": [1300, 344, 165, 28] }
+      ],
+      "date": [
+        { "id": "date-0", "box": [146, 413, 445, 38] },
+        { "id": "date-1", "box": [717, 471, 445, 38] },
+        { "id": "date-2", "box": [1288, 413, 475, 38] }
+      ],
+      "heading": [
+        { "id": "pilot-h-0", "box": [146, 478, 445, 54] },
+        { "id": "pilot-h-1", "box": [717, 536, 445, 54] },
+        { "id": "pilot-h-2", "box": [1288, 478, 475, 54] }
+      ],
+      "body": [
+        { "id": "lead", "box": [115, 220, 1630, 45] },
+        { "id": "pilot-b-0", "box": [146, 597, 445, 76] },
+        { "id": "pilot-b-1", "box": [717, 655, 445, 76] },
+        { "id": "pilot-b-2", "box": [1288, 597, 475, 76] },
+        { "id": "review", "box": [115, 902, 1660, 41] }
+      ]
+    },
+    "order": {
+      "label": ["week-0", "week-1", "week-2"],
+      "date": ["date-0", "date-1", "date-2"],
+      "heading": ["pilot-h-0", "pilot-h-1", "pilot-h-2"],
+      "body": ["lead", "pilot-b-0", "pilot-b-1", "pilot-b-2", "review"]
+    }
+  },
+  {
+    "template": "presentation-between-takes-g31421",
+    "page": 1,
+    "layout": "staggered-cards",
+    "size": [1920, 1080],
+    "slots": {
+      "stat": [
+        { "id": "text-296", "box": [300, 410, 110, 90] },
+        { "id": "text-301", "box": [905, 350, 110, 90] },
+        { "id": "text-306", "box": [1510, 410, 110, 90] }
+      ],
+      "heading": [
+        { "id": "text-297", "box": [165, 560, 380, 59] },
+        { "id": "text-302", "box": [770, 500, 380, 59] },
+        { "id": "text-307", "box": [1375, 560, 380, 59] }
+      ],
+      "body": [
+        { "id": "text-298", "box": [165, 665, 380, 74] },
+        { "id": "text-303", "box": [770, 605, 380, 74] },
+        { "id": "text-308", "box": [1375, 665, 380, 74] }
+      ]
+    },
+    "order": {
+      "stat": ["text-296", "text-301", "text-306"],
+      "heading": ["text-297", "text-302", "text-307"],
+      "body": ["text-298", "text-303", "text-308"]
+    }
+  },
+  {
+    "template": "website-chiang-mai-lantern-reel-family-evening-g6077",
+    "page": 1,
+    "layout": "staggered-cards",
+    "size": [1440, 900],
+    "slots": {
+      "nav": [
+        { "id": "nav1", "box": [754, 43, 190, 20] },
+        { "id": "nav2", "box": [966, 43, 190, 20] },
+        { "id": "nav3", "box": [1178, 40, 190, 20] }
+      ],
+      "heading": [
+        { "id": "section1", "box": [100, 1170, 1240, 63] },
+        { "id": "section2", "box": [80, 1730, 1280, 63] },
+        { "id": "a", "box": [90, 1980, 340, 40] },
+        { "id": "b", "box": [550, 2040, 340, 40] },
+        { "id": "c", "box": [1010, 1980, 340, 40] },
+        { "id": "section3", "box": [100, 2670, 1240, 62] }
+      ],
+      "body": [
+        { "id": "body1", "box": [170, 1350, 1100, 70] },
+        { "id": "ab", "box": [90, 2185, 340, 44] },
+        { "id": "bb", "box": [550, 2245, 340, 44] },
+        { "id": "cb", "box": [1010, 2185, 340, 22] },
+        { "id": "body3", "box": [180, 2850, 1080, 46] }
+      ]
+    },
+    "order": {
+      "nav": ["nav1", "nav2", "nav3"],
+      "heading": ["section1", "section2", "a", "b", "c", "section3"],
+      "body": ["body1", "ab", "bb", "cb", "body3"]
+    }
+  },
+  {
+    "template": "presentation-local1000-education-lecture-botanical-illustrative-g20512",
+    "page": 1,
+    "layout": "staggered-cards",
+    "size": [1920, 1080],
+    "slots": {
+      "label": [
+        { "id": "p2-section", "box": [1300, 30, 500, 60] },
+        { "id": "p2-r1n", "box": [120, 485, 135, 85] },
+        { "id": "p2-r2n", "box": [560, 575, 135, 85] },
+        { "id": "p2-r3n", "box": [1000, 485, 135, 85] },
+        { "id": "p2-r4n", "box": [1440, 575, 135, 85] }
+      ],
+      "heading": [
+        { "id": "p2-r1t", "box": [120, 630, 380, 155] },
+        { "id": "p2-r2t", "box": [560, 720, 380, 155] },
+        { "id": "p2-r3t", "box": [1000, 630, 380, 155] },
+        { "id": "p2-r4t", "box": [1440, 720, 380, 155] }
+      ],
+      "body": [
+        { "id": "p2-r1d", "box": [120, 790, 380, 100] },
+        { "id": "p2-r2d", "box": [560, 880, 380, 100] },
+        { "id": "p2-r3d", "box": [1000, 790, 380, 100] },
+        { "id": "p2-r4d", "box": [1440, 880, 380, 100] }
+      ]
+    },
+    "order": {
+      "label": ["p2-section", "p2-r1n", "p2-r2n", "p2-r3n", "p2-r4n"],
+      "heading": ["p2-r1t", "p2-r2t", "p2-r3t", "p2-r4t"],
+      "body": ["p2-r1d", "p2-r2d", "p2-r3d", "p2-r4d"]
+    }
+  },
+  {
+    "template": "website-australia-script-lab-g8613",
+    "page": 0,
+    "layout": "staggered-cards",
+    "size": [1440, 900],
+    "slots": {
+      "heading": [
+        { "id": "g8613-home-section-one-title", "box": [95, 1020, 1250, 79] },
+        { "id": "g8613-home-feature-heading-0", "box": [110, 1665, 350, 47] },
+        { "id": "g8613-home-feature-heading-1", "box": [545, 1730, 350, 47] },
+        { "id": "g8613-home-feature-heading-2", "box": [980, 1665, 350, 47] },
+        { "id": "g8613-home-section-two-title", "box": [95, 2475, 560, 76] },
+        { "id": "g8613-home-question-0", "box": [95, 2970, 580, 176] },
+        { "id": "g8613-home-question-1", "box": [755, 2970, 580, 176] },
+        { "id": "g8613-home-closing-title", "box": [499, 3325, 840, 67] }
+      ],
+      "body": [
+        { "id": "g8613-home-intro", "box": [100, 510, 980, 48] },
+        { "id": "g8613-home-section-one-body", "box": [440, 1230, 900, 72] },
+        { "id": "g8613-home-feature-body-0", "box": [110, 1985, 350, 65] },
+        { "id": "g8613-home-feature-body-1", "box": [545, 2050, 350, 43] },
+        { "id": "g8613-home-feature-body-2", "box": [980, 1985, 350, 65] },
+        { "id": "g8613-home-section-two-body", "box": [95, 2640, 560, 86] },
+        { "id": "g8613-home-answer-0", "box": [95, 2970, 580, 176] },
+        { "id": "g8613-home-answer-1", "box": [755, 2970, 580, 176] },
+        { "id": "g8613-home-closing-body", "box": [499, 3440, 840, 43] }
+      ],
+      "time": [
+        { "id": "g8613-home-feature-detail-0", "box": [110, 1884, 350, 20] },
+        { "id": "g8613-home-feature-detail-1", "box": [545, 1949, 350, 20] },
+        { "id": "g8613-home-feature-detail-2", "box": [980, 1884, 350, 20] }
+      ],
+      "nav": [
+        { "id": "g8613-home-nav-0", "box": [870, 56, 152, 19] },
+        { "id": "g8613-home-nav-1", "box": [1030, 56, 152, 19] },
+        { "id": "g8613-home-nav-2", "box": [1190, 56, 155, 19] },
+        { "id": "g8613-home-footer-nav-0", "box": [900, 3835, 137, 17] },
+        { "id": "g8613-home-footer-nav-1", "box": [1045, 3835, 137, 17] },
+        { "id": "g8613-home-footer-nav-2", "box": [1190, 3835, 140, 17] }
+      ],
+      "label": [
+        { "id": "g8613-home-fact-label-0", "box": [790, 2485, 540, 18] },
+        { "id": "g8613-home-fact-value-0", "box": [790, 2522, 540, 36] },
+        { "id": "g8613-home-fact-label-1", "box": [790, 2595, 540, 18] },
+        { "id": "g8613-home-fact-label-2", "box": [790, 2705, 540, 18] },
+        { "id": "g8613-home-fact-value-2", "box": [790, 2742, 540, 36] }
+      ]
+    },
+    "order": {
+      "heading": [
+        "g8613-home-section-one-title",
+        "g8613-home-feature-heading-0",
+        "g8613-home-feature-heading-1",
+        "g8613-home-feature-heading-2",
+        "g8613-home-section-two-title",
+        "g8613-home-question-0",
+        "g8613-home-question-1",
+        "g8613-home-closing-title"
+      ],
+      "body": [
+        "g8613-home-intro",
+        "g8613-home-section-one-body",
+        "g8613-home-feature-body-0",
+        "g8613-home-feature-body-1",
+        "g8613-home-feature-body-2",
+        "g8613-home-section-two-body",
+        "g8613-home-answer-0",
+        "g8613-home-answer-1",
+        "g8613-home-closing-body"
+      ],
+      "time": [
+        "g8613-home-feature-detail-0",
+        "g8613-home-feature-detail-1",
+        "g8613-home-feature-detail-2"
+      ],
+      "nav": [
+        "g8613-home-nav-0",
+        "g8613-home-nav-1",
+        "g8613-home-nav-2",
+        "g8613-home-footer-nav-0",
+        "g8613-home-footer-nav-1",
+        "g8613-home-footer-nav-2"
+      ],
+      "label": [
+        "g8613-home-fact-label-0",
+        "g8613-home-fact-value-0",
+        "g8613-home-fact-label-1",
+        "g8613-home-fact-label-2",
+        "g8613-home-fact-value-2"
+      ]
+    }
+  },
+  {
+    "template": "website-luanda-city-seams-g4027",
+    "page": 0,
+    "layout": "staggered-cards",
+    "size": [1440, 900],
+    "slots": {
+      "heading": [
+        { "id": "section1", "box": [80, 1141, 1180, 149] },
+        { "id": "section2", "box": [80, 2191, 1280, 67] },
+        { "id": "a", "box": [95, 2416, 355, 43] },
+        { "id": "b", "box": [555, 2451, 355, 43] },
+        { "id": "c", "box": [1015, 2416, 355, 43] },
+        { "id": "section3", "box": [80, 2821, 600, 105] }
+      ],
+      "body": [
+        { "id": "body", "box": [85, 461, 1180, 166] },
+        { "id": "body1", "box": [85, 1401, 660, 162] },
+        { "id": "ab", "box": [95, 2591, 355, 44] },
+        { "id": "bb", "box": [555, 2626, 355, 66] },
+        { "id": "cb", "box": [1015, 2591, 355, 44] },
+        { "id": "body3", "box": [790, 2826, 570, 66] }
+      ],
+      "nav": [
+        { "id": "nav1", "box": [800, 45, 175, 20] },
+        { "id": "nav2", "box": [990, 45, 175, 20] },
+        { "id": "nav3", "box": [1180, 45, 175, 20] },
+        { "id": "footer-nav1", "box": [90, 3392, 220, 17] },
+        { "id": "footer-nav2", "box": [320, 3392, 220, 17] },
+        { "id": "footer-nav3", "box": [550, 3392, 220, 17] }
+      ],
+      "picture": [
+        { "id": "art-7", "box": [0, 111, 1440, 960] },
+        { "id": "art-12", "box": [810, 1511, 630, 420] }
+      ]
+    },
+    "order": {
+      "heading": ["section1", "section2", "a", "b", "c", "section3"],
+      "body": ["body", "body1", "ab", "bb", "cb", "body3"],
+      "nav": ["nav1", "nav2", "nav3", "footer-nav1", "footer-nav2", "footer-nav3"],
+      "picture": ["art-7", "art-12"]
+    }
+  }
+]

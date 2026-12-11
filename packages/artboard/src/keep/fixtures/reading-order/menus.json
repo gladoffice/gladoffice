@@ -1,0 +1,269 @@
+[
+  {
+    "template": "menu-sunday-golden-hour-o076",
+    "page": 0,
+    "layout": "menu-sections",
+    "size": [794, 1123],
+    "slots": {
+      "heading": [
+        { "id": "cuts-heading", "box": [52, 453, 320, 42] },
+        { "id": "colour-heading", "box": [422, 453, 320, 42] },
+        { "id": "treatments-heading", "box": [52, 747, 320, 42] },
+        { "id": "nails-heading", "box": [422, 747, 320, 42] }
+      ],
+      "label": [
+        { "id": "cut1-name", "box": [52, 513, 235, 21] },
+        { "id": "cut2-name", "box": [52, 578, 235, 21] },
+        { "id": "cut3-name", "box": [52, 643, 235, 21] },
+        { "id": "colour1-name", "box": [422, 513, 235, 21] },
+        { "id": "colour2-name", "box": [422, 578, 235, 21] },
+        { "id": "colour3-name", "box": [422, 643, 235, 21] },
+        { "id": "treat1-name", "box": [52, 807, 235, 21] },
+        { "id": "treat2-name", "box": [52, 872, 235, 21] },
+        { "id": "nail1-name", "box": [422, 807, 235, 21] },
+        { "id": "nail2-name", "box": [422, 872, 235, 21] }
+      ],
+      "price": [
+        { "id": "cut1-price", "box": [298, 513, 74, 21] },
+        { "id": "cut2-price", "box": [298, 578, 74, 21] },
+        { "id": "cut3-price", "box": [298, 643, 74, 21] },
+        { "id": "colour1-price", "box": [668, 513, 74, 21] },
+        { "id": "colour2-price", "box": [668, 578, 74, 21] },
+        { "id": "colour3-price", "box": [668, 643, 74, 21] },
+        { "id": "treat1-price", "box": [298, 807, 74, 21] },
+        { "id": "treat2-price", "box": [298, 872, 74, 21] },
+        { "id": "nail1-price", "box": [668, 807, 74, 21] },
+        { "id": "nail2-price", "box": [668, 872, 74, 21] }
+      ],
+      "time": [
+        { "id": "cut1-time", "box": [52, 543, 300, 17] },
+        { "id": "cut2-time", "box": [52, 608, 300, 17] },
+        { "id": "cut3-time", "box": [52, 673, 300, 17] },
+        { "id": "colour1-time", "box": [422, 543, 300, 17] },
+        { "id": "colour2-time", "box": [422, 608, 300, 17] },
+        { "id": "colour3-time", "box": [422, 673, 300, 17] },
+        { "id": "treat1-time", "box": [52, 837, 300, 17] },
+        { "id": "treat2-time", "box": [52, 902, 300, 17] },
+        { "id": "nail1-time", "box": [422, 837, 300, 17] },
+        { "id": "nail2-time", "box": [422, 902, 300, 17] }
+      ]
+    },
+    "order": {
+      "heading": ["cuts-heading", "colour-heading", "treatments-heading", "nails-heading"],
+      "label": [
+        "cut1-name",
+        "cut2-name",
+        "cut3-name",
+        "colour1-name",
+        "colour2-name",
+        "colour3-name",
+        "treat1-name",
+        "treat2-name",
+        "nail1-name",
+        "nail2-name"
+      ],
+      "price": [
+        "cut1-price",
+        "cut2-price",
+        "cut3-price",
+        "colour1-price",
+        "colour2-price",
+        "colour3-price",
+        "treat1-price",
+        "treat2-price",
+        "nail1-price",
+        "nail2-price"
+      ],
+      "time": [
+        "cut1-time",
+        "cut2-time",
+        "cut3-time",
+        "colour1-time",
+        "colour2-time",
+        "colour3-time",
+        "treat1-time",
+        "treat2-time",
+        "nail1-time",
+        "nail2-time"
+      ]
+    }
+  },
+  {
+    "template": "menu-knot-lobby-refuel-g33046",
+    "page": 0,
+    "layout": "menu-sections",
+    "size": [794, 1123],
+    "slots": {
+      "heading": [
+        { "id": "drinks-heading", "box": [44, 317, 419, 37] },
+        { "id": "foods-heading", "box": [44, 617, 419, 37] },
+        { "id": "cloud-save-name", "box": [44, 381, 320, 26] },
+        { "id": "strawberry-name", "box": [44, 458, 320, 26] },
+        { "id": "cocoa-name", "box": [44, 535, 320, 26] },
+        { "id": "banh-mi-name", "box": [44, 681, 320, 26] },
+        { "id": "cheese-name", "box": [44, 758, 320, 26] },
+        { "id": "potato-name", "box": [44, 835, 320, 26] },
+        { "id": "snack-title", "box": [532, 783, 195, 31] },
+        { "id": "bundle-title", "box": [64, 959, 500, 33] }
+      ],
+      "picture": [
+        { "id": "woven-coffee", "box": [503, 323, 242, 161] },
+        { "id": "woven-hideaway", "box": [503, 535, 242, 161] },
+        { "id": "knotted-controller", "box": [533, 86, 211, 183] }
+      ],
+      "caption": [
+        { "id": "controller-caption", "box": [514, 275, 232, 16] },
+        { "id": "still-caption", "box": [505, 495, 238, 15] },
+        { "id": "scene-caption", "box": [508, 708, 235, 16] }
+      ],
+      "price": [
+        { "id": "cloud-save-price", "box": [370, 382, 90, 23] },
+        { "id": "strawberry-price", "box": [370, 459, 90, 23] },
+        { "id": "cocoa-price", "box": [370, 536, 90, 23] },
+        { "id": "banh-mi-price", "box": [370, 682, 90, 23] },
+        { "id": "cheese-price", "box": [370, 759, 90, 23] },
+        { "id": "potato-price", "box": [370, 836, 90, 23] },
+        { "id": "snack-price", "box": [532, 820, 195, 23] },
+        { "id": "bundle-price", "box": [585, 960, 144, 32] }
+      ],
+      "body": [
+        { "id": "cloud-save-desc", "box": [44, 413, 416, 39] },
+        { "id": "strawberry-desc", "box": [44, 490, 416, 39] },
+        { "id": "cocoa-desc", "box": [44, 567, 416, 39] },
+        { "id": "banh-mi-desc", "box": [44, 713, 416, 39] },
+        { "id": "cheese-desc", "box": [44, 790, 416, 39] },
+        { "id": "potato-desc", "box": [44, 867, 416, 39] },
+        { "id": "snack-desc", "box": [532, 854, 195, 41] },
+        { "id": "bundle-desc", "box": [65, 1000, 490, 20] }
+      ]
+    },
+    "order": {
+      "heading": [
+        "drinks-heading",
+        "cloud-save-name",
+        "strawberry-name",
+        "cocoa-name",
+        "foods-heading",
+        "banh-mi-name",
+        "cheese-name",
+        "potato-name",
+        "snack-title",
+        "bundle-title"
+      ],
+      "picture": ["knotted-controller", "woven-coffee", "woven-hideaway"],
+      "caption": ["controller-caption", "still-caption", "scene-caption"],
+      "price": [
+        "cloud-save-price",
+        "strawberry-price",
+        "cocoa-price",
+        "banh-mi-price",
+        "cheese-price",
+        "potato-price",
+        "snack-price",
+        "bundle-price"
+      ],
+      "body": [
+        "cloud-save-desc",
+        "strawberry-desc",
+        "cocoa-desc",
+        "banh-mi-desc",
+        "cheese-desc",
+        "potato-desc",
+        "snack-desc",
+        "bundle-desc"
+      ]
+    }
+  },
+  {
+    "template": "menu-team-table-lunch-n246",
+    "page": 0,
+    "layout": "menu-sections",
+    "size": [794, 1123],
+    "slots": {
+      "heading": [
+        { "id": "group-0", "box": [52, 634, 326, 31] },
+        { "id": "group-1", "box": [414, 634, 326, 31] }
+      ],
+      "label": [
+        { "id": "item-0-0", "box": [52, 689, 255, 23] },
+        { "id": "item-0-1", "box": [52, 778, 255, 23] },
+        { "id": "item-0-2", "box": [52, 867, 255, 23] },
+        { "id": "item-1-0", "box": [414, 689, 255, 23] },
+        { "id": "item-1-1", "box": [414, 778, 255, 23] },
+        { "id": "item-1-2", "box": [414, 867, 255, 23] }
+      ],
+      "price": [
+        { "id": "price-0-0", "box": [319, 689, 59, 23] },
+        { "id": "price-0-1", "box": [319, 778, 59, 23] },
+        { "id": "price-0-2", "box": [319, 867, 59, 23] },
+        { "id": "price-1-0", "box": [681, 689, 59, 23] },
+        { "id": "price-1-1", "box": [681, 778, 59, 23] },
+        { "id": "price-1-2", "box": [681, 867, 59, 23] }
+      ],
+      "body": [
+        { "id": "desc-0-0", "box": [52, 723, 310, 20] },
+        { "id": "desc-0-1", "box": [52, 812, 310, 20] },
+        { "id": "desc-0-2", "box": [52, 901, 310, 20] },
+        { "id": "desc-1-0", "box": [414, 723, 310, 20] },
+        { "id": "desc-1-1", "box": [414, 812, 310, 20] },
+        { "id": "desc-1-2", "box": [414, 901, 310, 20] },
+        { "id": "order-note", "box": [52, 994, 690, 41] }
+      ]
+    },
+    "order": {
+      "heading": ["group-0", "group-1"],
+      "label": ["item-0-0", "item-0-1", "item-0-2", "item-1-0", "item-1-1", "item-1-2"],
+      "price": ["price-0-0", "price-0-1", "price-0-2", "price-1-0", "price-1-1", "price-1-2"],
+      "body": ["desc-0-0", "desc-0-1", "desc-0-2", "desc-1-0", "desc-1-1", "desc-1-2", "order-note"]
+    }
+  },
+  {
+    "template": "menu-raw-woven-cellar-g13016",
+    "page": 0,
+    "layout": "menu-sections",
+    "size": [794, 1123],
+    "miss": true,
+    "slots": {
+      "heading": [
+        { "id": "e79", "box": [146, 331, 485, 38] },
+        { "id": "e80", "box": [148, 383, 370, 37] },
+        { "id": "e84", "box": [148, 487, 370, 37] },
+        { "id": "e92", "box": [148, 695, 370, 37] },
+        { "id": "e96", "box": [148, 803, 460, 38] }
+      ],
+      "label": [
+        { "id": "e81", "box": [148, 420, 390, 27] },
+        { "id": "e82", "box": [544, 383, 105, 33] },
+        { "id": "e85", "box": [148, 524, 390, 27] },
+        { "id": "e86", "box": [544, 487, 105, 33] },
+        { "id": "e90", "box": [544, 591, 105, 33] },
+        { "id": "e93", "box": [148, 732, 390, 27] },
+        { "id": "e94", "box": [544, 695, 105, 33] },
+        { "id": "e97", "box": [148, 849, 390, 28] },
+        { "id": "e98", "box": [593, 849, 55, 28] },
+        { "id": "e99", "box": [148, 890, 390, 28] },
+        { "id": "e100", "box": [593, 890, 55, 28] },
+        { "id": "e101", "box": [148, 931, 390, 28] },
+        { "id": "e102", "box": [593, 931, 55, 28] }
+      ]
+    },
+    "order": {
+      "heading": ["e79", "e80", "e84", "e92", "e96"],
+      "label": [
+        "e82",
+        "e81",
+        "e86",
+        "e85",
+        "e90",
+        "e94",
+        "e93",
+        "e97",
+        "e98",
+        "e99",
+        "e100",
+        "e101",
+        "e102"
+      ]
+    }
+  }
+]
