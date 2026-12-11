@@ -277,7 +277,13 @@ const commentFound = (b: Uint8Array, items: Span[]): Found =>
  * once, no block past the file or of type 127, at most one VORBIS_COMMENT
  */
 function flacFound(b: Uint8Array): Found {
-  let comment: { at: number; end: number } | undefined
+  const comment = flacBlocks(b).find((block) => block.type === 4)
+  return comment ? commentFound(b, commentList(b, comment.at, comment.end, false).items) : []
+}
+
+/** the metadata blocks of a FLAC whose tags read (flacFound), each body's span */
+function flacBlocks(b: Uint8Array): { type: number; at: number; end: number }[] {
+  const blocks: { type: number; at: number; end: number }[] = []
   let at = 4
   for (let last = false, first = true; !last; first = false) {
     if (at + 4 > b.length) fail('its metadata blocks run past the file')
@@ -288,14 +294,16 @@ function flacFound(b: Uint8Array): Found {
     if (type === 127) fail('a metadata block has the invalid type 127')
     if (first !== (type === 0) || (type === 0 && size !== 34))
       fail('its STREAMINFO block is missing, repeated or of the wrong size')
-    if (type === 4) {
-      if (comment) fail('it has two VORBIS_COMMENT blocks')
-      comment = { at: at + 4, end: at + 4 + size }
-    }
+    if (type === 4 && blocks.some((block) => block.type === 4))
+      fail('it has two VORBIS_COMMENT blocks')
+    blocks.push({ type, at: at + 4, end: at + 4 + size })
     at += 4 + size
   }
-  return comment ? commentFound(b, commentList(b, comment.at, comment.end, false).items) : []
+  return blocks
 }
+
+/** FLAC blocks an encode from the sound does not write again (RFC 9639, 8.1) */
+const FLAC_UNCARRIED: Record<number, string> = { 2: 'application', 5: 'cue sheet', 6: 'picture' }
 
 // ── Ogg ────────────────────────────────────────────────────────────────
 
@@ -550,8 +558,19 @@ export function soundInfo(given: Uint8Array): SoundInfo {
       meta: {},
       locked: `this sound file's tags could not be read with certainty (${read.unreadable}), so its Info is not edited: an edit would write over them. Export it as WAV or FLAC, or save it as a .gladaudio project, and edit the Info there`,
     }
-  const head = ascii(plainBytes(given), 0)
+  const bytes = plainBytes(given)
+  const head = ascii(bytes, 0)
   if (head !== 'RIFF' && head !== 'fLaC')
     return { meta: read.meta, locked: `its tags are shown as read, not checked. ${INFO_REFUSED}` }
+  // the Info goes in with the sound encoded again, which would drop these without a word
+  const uncarried =
+    head === 'fLaC'
+      ? [...new Set(flacBlocks(bytes).flatMap((block) => FLAC_UNCARRIED[block.type] ?? []))]
+      : []
+  if (uncarried.length)
+    return {
+      meta: read.meta,
+      locked: `this FLAC holds metadata that saving new Info would drop (its ${uncarried.join(', ')} block), so its Info is not edited. Edit it in a tagging program that keeps it`,
+    }
   return { meta: read.meta }
 }

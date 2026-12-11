@@ -449,6 +449,34 @@ describe('audio meta in the CLI', () => {
     expect(Buffer.compare(readFileSync(f64), wav64)).toBe(0)
   })
 
+  it('an Info edit into a µ-law WAV is refused as unsupported before its sound is decoded', async () => {
+    // review r1 on fix/sound-tags-export-only-r: no reader here decodes µ-law, so the sound
+    // went to a local Chrome only for the save to be refused afterwards
+    const dir = tempDir()
+    const ulaw = Buffer.alloc(48)
+    ulaw.write('RIFF', 0, 'latin1')
+    ulaw.writeUInt32LE(40, 4)
+    ulaw.write('WAVEfmt ', 8, 'latin1')
+    ulaw.writeUInt32LE(16, 16)
+    ulaw.writeUInt16LE(7, 20)
+    ulaw.writeUInt16LE(1, 22)
+    ulaw.writeUInt32LE(8000, 24)
+    ulaw.writeUInt32LE(8000, 28)
+    ulaw.writeUInt16LE(1, 32)
+    ulaw.writeUInt16LE(8, 34)
+    ulaw.write('data', 36, 'latin1')
+    ulaw.writeUInt32LE(4, 40)
+    ulaw.set([0xff, 0x80, 0x00, 0x7f], 44)
+    const path = join(dir, 'ulaw.wav')
+    writeFileSync(path, ulaw)
+    const titled = ops(dir, [{ op: 'setDocumentInfo', title: 'T' }])
+    const r = await cli(['audio', 'apply', path, '--ops', titled], dir)
+    expect(r.code).not.toBe(0)
+    expect(JSON.parse(r.stdout)).toMatchObject({ code: 'unsupported' })
+    expect(r.stdout).toContain('is not written here')
+    expect(Buffer.compare(readFileSync(path), ulaw)).toBe(0)
+  })
+
   it('review r11: an Info-only write of an 8-bit WAV is refused, never another encoding; one canonical destination for every render', async () => {
     const dir = tempDir()
     // an 8-bit WAV copied with a title: its Info is written only with the whole file, and no

@@ -461,6 +461,20 @@ describe("a sound file's own tags", () => {
     expect(meta(foreign)).toMatch(/UTF-8/)
   })
 
+  it('a FLAC with a picture, cue sheet or application block keeps its tags but locks its Info: an encode would drop them', () => {
+    // review r1 on fix/sound-tags-export-only-r: an Info-only save encoded the cover art away
+    const titled = comments('v', enc('TITLE=Song'))
+    const picture = flacWith([4, titled], [6, new Uint8Array(32)])
+    expect(soundInfo(picture).meta).toEqual({ title: 'Song' })
+    expect(soundInfo(picture).locked).toMatch(/picture/)
+    expect(soundInfo(flacWith([4, titled], [5, new Uint8Array(396)])).locked).toMatch(/cue sheet/)
+    expect(soundInfo(flacWith([2, enc('abcd')], [4, titled])).locked).toMatch(/application/)
+    // padding and a seek table are the encoder's own: still editable
+    expect(
+      soundInfo(flacWith([3, new Uint8Array(18)], [4, titled], [1, new Uint8Array(8)])),
+    ).toEqual({ meta: { title: 'Song' } })
+  })
+
   it('writeSoundInfo leaves out and names what the format cannot hold, and writes the whole Info it holds', () => {
     // review r8: keywords edited away and back, then Save As FLAC: the FLAC held no keyword
     // and nothing said so; now it is named, never silently lost and never a refusal

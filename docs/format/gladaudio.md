@@ -311,7 +311,10 @@ editor, the CLI and MCP). Info reaches a sound file only when the whole file is 
 encode, a save, Save As or an export; tags are never rewritten in an existing file (owner
 decision, 2026-12-07). An Info edit of a WAV or a FLAC is saved by encoding its sound again
 with its own encoding's writer (lossless), so the edit is refused at once when that encoding
-has no writer here (an 8-bit WAV, a 32-bit FLAC) or a field does not fit (`infoFault`). Tags
+has no writer here (an 8-bit WAV, a 32-bit FLAC) or a field does not fit (`infoFault`). A FLAC
+with a picture, cue sheet or application block is locked for Info editing, as a WAV with a
+chunk the reader does not know is: the encode would not carry those blocks, so an Info edit
+would drop the cover art or cue points without a word. Tags
 read but not editable stay the document's `meta`: they are carried into every save and export
 (never replaced by none) and only locked for editing; the `meta` is empty only when the tags are
 unreadable (an Ogg's, MP3's or M4A's are "shown as read, not checked"), `infoLocked` says why, and

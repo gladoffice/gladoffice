@@ -217,7 +217,8 @@ tag for, or an encoding without a writer`, `readSoundTags reports more
 ambiguous tags as unreadable (review r6)`, `readSoundTags reads an ID3v2.3 comment whose
 empty description is UTF-16 with a BOM`, `neither reading nor tagging changes a Node Buffer
 the caller holds`, `a WAV is read only in the allowed layout: any other chunk locks its
-Info`, `a FLAC is read only when every comment is UTF-8`, `writeSoundInfo leaves out and
+Info`, `a FLAC is read only when every comment is UTF-8`, `a FLAC with a picture, cue sheet
+or application block keeps its tags but locks its Info: an encode would drop them`, `writeSoundInfo leaves out and
 names what the format cannot hold, and writes the whole Info it holds`, `only a WAV's and a FLAC's tags are read with certainty: any other file's are shown
 as read and locked`; `packages/audio-core/tests/encode.test.ts`: `encodeAudio writes the
 same WAV, FLAC and MP3 bytes as before`;
@@ -266,7 +267,8 @@ sample kept`, `an Info-only apply encodes a FLAC again, every sample as it was`,
 file whose tags cannot be read refuses an Info edit and stays as it was`,
   `an apply into the source writes all the Info or nothing; another file leaves out what its
 format cannot hold and names it`, `an Info-only apply to a same-format --out encodes the copy
-and leaves the source as it was`, `review r9: a write into the source takes every
+and leaves the source as it was`, `an Info edit into a µ-law WAV is refused as unsupported
+before its sound is decoded`, `review r9: a write into the source takes every
 field asked, checked before writing, whatever the options and however the path is spelt`,
   `review r10: every audio write goes through one destination: a render over its source, a file
 symlink, a 64-bit float WAV refused`, `review r11: an Info-only write of an 8-bit WAV is
@@ -851,7 +853,9 @@ peakDb }` in seconds and dBFS (`rmsDb` null when digital silence), with `clicks:
   and `copy`: `NON_SOUND_OPS`) and no Info change, written in the source's actual encoding
   without `--bits`, writes the source's own bytes. An Info change of a WAV or a FLAC encodes
   it again with its own encoding's writer (tags are never rewritten in place, owner decision
-  2026-12-07), refused with `unsupported` when that encoding has no writer (an 8-bit WAV) or,
+  2026-12-07), refused with `unsupported` when that encoding has no writer (an 8-bit or µ-law
+  WAV; into the source itself this is checked before the sound is decoded, so a WAV our reader
+  does not know never needs a local Chrome only to be refused) or,
   into the source itself (no `--out`, or the same file by its device and inode, a symlink or
   another spelling included, and any path inside a folder-form project), when a field its
   tags cannot hold is asked: checked before anything is written, with a sound edit too;

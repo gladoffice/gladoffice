@@ -105,9 +105,19 @@ export const run: CommandDef['run'] = async (args, ctx) => {
   }
 }
 
+/** a write the source's encoding or format cannot take (One save rule) */
+const unsupported = (path: string, why: string) =>
+  new CliError(EXIT.conversion, `${basename(path)}: ${why}`, undefined, {
+    reason: 'unsupported',
+    suggestion:
+      'give --out x.gladaudio to keep the Info in a project, or --out a .wav, .flac or .mp3 file to write the sound in that format',
+  })
+
 async function load(
   file: string | undefined,
   ctx: CommandContext,
+  /** looks at a sound file's bytes before its sound is decoded, and may refuse it */
+  before?: (bytes: Uint8Array, path: string) => Promise<void>,
 ): Promise<{ path: string } & OpenedAudio> {
   const path = resolveInput(file, ctx)
   // a .gladaudio file or folder opens with its tracks (docs/format/gladaudio.md, Interop)
@@ -117,7 +127,21 @@ async function load(
     const project = await openProject(path, form, ctx.env)
     return { path, doc: project.doc, format: 'gladaudio', bits: project.info.bits, project }
   }
-  return { path, ...(await openAudio(readInput(path), path, ctx.env)) }
+  const bytes = readInput(path)
+  await before?.(bytes, path)
+  return { path, ...(await openAudio(bytes, path, ctx.env)) }
+}
+
+/**
+ * An Info edit into the source WAV or FLAC itself is saved only by encoding it again in its
+ * own encoding; with no writer here for it (a µ-law or 8-bit WAV) it is refused before the
+ * sound is decoded, which for a WAV our reader does not know would need a local Chrome.
+ */
+async function infoIntoSource(bytes: Uint8Array, path: string): Promise<void> {
+  const sw = await import('@gladoffice/audio-core/sound-write')
+  const kind = sw.soundKind(bytes)
+  const why = kind === 'wav' || kind === 'flac' ? sw.infoFault(bytes, {}) : undefined
+  if (why) throw unsupported(path, why)
 }
 
 /** The app's New audio (48 kHz stereo, one empty track) for a sound file not written yet. */
@@ -218,7 +242,14 @@ async function apply(
   const creating = createsFile(file, ctx, ops, 'setLength')
   const { path, doc, format, bits, project, bytes } = creating
     ? newSound(file, ctx)
-    : await load(file, ctx)
+    : await load(
+        file,
+        ctx,
+        out === undefined &&
+          ops.some((op) => (op as { op?: unknown } | null)?.op === 'setDocumentInfo')
+          ? infoIntoSource
+          : undefined,
+      )
   const tracks = doc.tracks.map((t) => t.id)
   // the Info as opened: unchanged, a kept file's bytes are written as they were
   const openedInfo = JSON.stringify(doc.meta)
@@ -422,12 +453,7 @@ async function apply(
     explicit: explicit !== undefined,
     destination,
   })
-  const refuse = (why: string) =>
-    new CliError(EXIT.conversion, `${basename(path)}: ${why}`, undefined, {
-      reason: 'unsupported',
-      suggestion:
-        'give --out x.gladaudio to keep the Info in a project, or --out a .wav, .flac or .mp3 file to write the sound in that format',
-    })
+  const refuse = (why: string) => unsupported(path, why)
   if (plan.route === 'refuse') throw refuse(plan.why)
   const target = plan.route === 'encode' ? plan.writer.format : undefined
   if (target !== undefined && target !== 'wav' && target !== 'flac' && target !== 'mp3')
