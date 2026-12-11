@@ -413,6 +413,7 @@ Decided by the owner, not built yet:
 - `musicxml keeps a measure that ends early in every part short`
 - `musicxml completes cross-staff tuplets with rests`
 - `musicxml keeps a triplet whose third note is marked as a new start`
+- `musicxml closes adjacent quarter-and-eighth triplets written without a normal type`
 - `musicxml keeps arpeggios, staccatissimo, marcato and chord-member velocities`
 - `musicxml applies the pedal to every staff at its exact time and merges stop-start into change`
 - `musicxml keeps the level when a level and an accent dynamic meet`

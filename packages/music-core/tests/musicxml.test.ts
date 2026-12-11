@@ -907,6 +907,29 @@ describe('MusicXML import fidelity (schema 4)', () => {
     full(doc)
   })
 
+  it('musicxml closes adjacent quarter-and-eighth triplets written without a normal type', async () => {
+    const n = (step: string, d: number, type: string, mark: string) =>
+      `<note><pitch><step>${step}</step><octave>4</octave></pitch><duration>${d}</duration><voice>1</voice><type>${type}</type><time-modification><actual-notes>3</actual-notes><normal-notes>2</normal-notes></time-modification><notations><tuplet type="${mark}"/></notations></note>`
+    const xml = score(
+      `<measure number="1"><attributes><divisions>12</divisions><time><beats>2</beats><beat-type>4</beat-type></time></attributes>` +
+        n('C', 8, 'quarter', 'start') +
+        n('D', 4, 'eighth', 'stop') +
+        n('E', 8, 'quarter', 'start') +
+        n('F', 4, 'eighth', 'stop') +
+        '</measure>',
+    )
+    const { doc, report } = await importMusicXml(xml)
+    expect(report.filter((r) => /tuplet|dropped|gap|overlap/.test(r.what))).toEqual([])
+    const events = track(doc, 0)
+    expect(events.map((e) => [e.pitch, e.tuplet?.n])).toEqual([
+      [60, 3],
+      [62, undefined],
+      [64, 3],
+      [65, undefined],
+    ])
+    full(doc)
+  })
+
   it('musicxml keeps arpeggios, staccatissimo, marcato and chord-member velocities', async () => {
     const arp = '<notations><arpeggiate/></notations>'
     const xml = score(

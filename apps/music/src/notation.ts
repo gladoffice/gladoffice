@@ -54,6 +54,7 @@ import {
   staveNotes,
   type Placed,
   near,
+  keepRestLines,
   settleVoices,
   reserveLyricRooms,
   timeX,
@@ -338,6 +339,7 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
           // Setting a stem direction detaches its beam; keep the generated beam groups.
           for (const beam of v.beams)
             for (const note of beam.getNotes()) (note as StaveNote).setBeam(beam)
+          keepRestLines(v.placed)
         }
     parts.forEach((part, s) => {
       const light = spec.staves[s]!.light

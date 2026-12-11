@@ -276,13 +276,12 @@ describe('schema 2 notation', () => {
       const head = e.heads[0]!
       const up = e.stem!.top < head
       const dot = dots[i]!
-      // stem up: the dot below the head, stem down above it
       expect(up ? dot > head : dot < head).toBe(true)
       // C5, A4 and B4: in the staff, in the first space the head leaves free (a space from a
       // head in a space, a space and a half from one on a line); G4's is under the staff.
       // The stubbed text metrics put a glyph's baseline 3 px under its centre.
       if (i === 0) return
-      expect(Math.abs(dot - 3 - head) / space).toBe(i === 3 ? 1.5 : 1)
+      expect(Math.abs(dot - 3 - head) / space).toBeCloseTo(i === 3 ? 1.5 : 1, 5)
       expect(dot).toBeGreaterThan(staff.top)
       expect(dot).toBeLessThan(staff.bottom)
     })
