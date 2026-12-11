@@ -247,16 +247,18 @@ test('Docs Align Left and Center place a floating run picture in its paragraph, 
         centre: box.left + box.width / 2 - para.left - para.width / 2,
       }
     })
+  // the wrap side follows the picture's place, so the wrap class changes as it moves
+  const picture = root.locator('img[data-inline-image][src]').first()
   await button('left').click()
-  await expect.poll(async () => Math.round((await inset(square)).left)).toBe(0)
+  await expect.poll(async () => Math.round((await inset(picture)).left)).toBe(0)
   await expect(button('left')).toHaveAttribute('aria-pressed', 'true')
   await button('center').click()
-  await expect.poll(async () => Math.round((await inset(square)).centre)).toBe(0)
+  await expect.poll(async () => Math.round((await inset(picture)).centre)).toBe(0)
   await expect(button('center')).toHaveAttribute('aria-pressed', 'true')
   const { bytes } = await saveDownload(page, testInfo, 'Aligned.docx', 'docx')
   await dropFile(page, 'Aligned.docx', bytes, DOCX)
   const reopened = await editor(page, 'docs')
-  const again = reopened.locator('img.doc-inline-img--wrap-square-right')
+  const again = reopened.locator('img[data-inline-image][src]').first()
   await again.scrollIntoViewIfNeeded()
   expect(Math.abs((await inset(again)).centre)).toBeLessThan(2)
 })
