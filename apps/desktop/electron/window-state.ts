@@ -3,14 +3,14 @@
 // IPC calls, Window state); never its decorations.
 import { readFileSync, writeFileSync } from 'node:fs'
 
-export interface Rect {
+interface Rect {
   x: number
   y: number
   width: number
   height: number
 }
 
-export interface WindowState {
+interface WindowState {
   x?: number
   y?: number
   width: number

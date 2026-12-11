@@ -33,6 +33,12 @@ test.beforeAll(async () => {
   })
   await launched.page.reload()
   await expect(launched.page.locator('.create-card.image')).toBeVisible()
+  // the first run's update question shows after Home; closing it leaves it unanswered
+  const question = launched.page.locator('#update-setting-prompt[open]')
+  await question
+    .waitFor({ timeout: 10_000 })
+    .then(() => question.locator('[data-close]').click())
+    .catch(() => undefined)
   results.userAgent = await launched.page.evaluate(() => navigator.userAgent)
 })
 

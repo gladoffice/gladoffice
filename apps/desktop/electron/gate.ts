@@ -16,14 +16,14 @@ export interface Caller {
 
 type Serve = (...args: unknown[]) => unknown
 
-export interface GateOptions {
+interface GateOptions {
   origin: string
   addon: Record<string, unknown>
   // the arguments are checked against COMMANDS before a handler sees them
   electron: Record<string, (...args: never[]) => unknown>
 }
 
-export type Answer = { ok: unknown } | { error: string }
+type Answer = { ok: unknown } | { error: string }
 
 export function makeGate({ origin, addon, electron }: GateOptions) {
   return async (caller: Caller, command: unknown, args: unknown, body: unknown) => {

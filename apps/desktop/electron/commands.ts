@@ -82,7 +82,7 @@ const path = text(PATH)
 const id = text(128)
 const filters = list(record({ name: text(256), extensions: list(text(64), 256) }), 64)
 
-export interface Command {
+interface Command {
   /** the named arguments, in the order the addon's function takes them */
   readonly args?: Record<string, Check>
   /** takes bytes as the call's body, the addon's last argument */

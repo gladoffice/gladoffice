@@ -593,18 +593,21 @@ Built with electron-builder, at build time only (owner decision, 2026-12-10). Th
 `fileAssociations` list and the descriptions move from `tauri.conf.json` to
 `apps/desktop/electron-builder.json` unchanged.
 
-| System  | Packages                                          | Signing                                                                                                                                |
-| ------- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Linux   | `.deb`, `.rpm`, AppImage (x64; arm64 later)       | update packages minisign-signed (`.minisig` assets); `.deb` through our signed apt repository, as today (debconf post-processing kept) |
-| Windows | NSIS per-user installer (x64); MSIX for the Store | as decided: unsigned NSIS for the first release, then SignPath; MSIX signed by the Store; `msix.mjs` re-pointed at the Electron build  |
-| macOS   | `.dmg` (arm64, x64)                               | pending the Apple Developer account: Developer ID signing, hardened runtime with the JIT entitlement, notarization in CI               |
+| System  | Packages                                                   | Signing                                                                                                                                |
+| ------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Linux   | `.deb`, AppImage (x64; arm64 later); Beta: `.rpm`, Flatpak | update packages minisign-signed (`.minisig` assets); `.deb` through our signed apt repository, as today (debconf post-processing kept) |
+| Windows | NSIS per-user installer (x64); MSIX for the Store          | as decided: unsigned NSIS for the first release, then SignPath; MSIX signed by the Store; `msix.mjs` re-pointed at the Electron build  |
+| macOS   | `.dmg` (arm64, x64)                                        | pending the Apple Developer account: Developer ID signing, hardened runtime with the JIT entitlement, notarization in CI               |
 
 - File associations keep their two groups. On Windows the NSIS hook
   (`windows/file-associations.nsh`) is ported to electron-builder's `customInstall` /
   `customUnInstall` macros with the same "Alternate, never steal the default" behaviour and
   its existing tests. Linux: the desktop file lists every MIME type and the `.deb`/`.rpm`
   install `gladoffice.xml`. macOS: `Info.plist`'s exported types move to `extendInfo`.
-- An `.rpm` is new (dnf repository later; the `.rpm` updates by download until then).
+- **Linux in the Alpha update: `.deb` and AppImage only** (owner decision, 2026-12-11). The
+  `.rpm` and a Flatpak go to Beta. The `.rpm` is new (dnf repository later; it updates by
+  download until then). The Flatpak comes first as a self-hosted bundle and repository on our
+  own site, with a Flathub submission prepared alongside it.
 - Licence notices: Electron's `LICENSE` and `LICENSES.chromium.html` ship in every package
   and the Licences page links them; `native-notices.mjs` covers the addon's crates on all
   three systems (closing the Windows gap in TODO).
