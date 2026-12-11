@@ -38,6 +38,7 @@ import {
   type Report,
 } from './musicxml-notes'
 import {
+  concertShift,
   mergeMark,
   readDirection,
   readHarmony,
@@ -407,8 +408,15 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
             divisions = number(node, 'divisions')
             if (!(divisions > 0)) throw new Error('MusicXML: divisions must be positive')
           }
+          // the transpose comes after the key in the element, but the key it writes is a written one
+          const trans = child(node, 'transpose')
+          if (trans) {
+            transpose = number(trans, 'chromatic') + 12 * number(trans, 'octave-change')
+            r('approximated', 'transposing instrument converted to sounding MIDI pitches')
+          }
           for (const key of children(node, 'key')) {
-            addChange('key', readKey(key, r))
+            // the score's key is the concert key: a transposing part's written key moves with it
+            addChange('key', readKey(key, r, concertShift(transpose)))
             fifths = Math.max(-7, Math.min(7, Math.round(number(key, 'fifths'))))
           }
           for (const time of children(node, 'time')) {
@@ -416,11 +424,6 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
             if (cursor > 1e-6) nextMeter = newMeter
             else meter = newMeter
             addChange('timeSig', newMeter)
-          }
-          const trans = child(node, 'transpose')
-          if (trans) {
-            transpose = number(trans, 'chromatic') + 12 * number(trans, 'octave-change')
-            r('approximated', 'transposing instrument converted to sounding MIDI pitches')
           }
           for (const style of children(node, 'measure-style'))
             for (const mark of style.children)

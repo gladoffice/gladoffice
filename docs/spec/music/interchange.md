@@ -501,7 +501,11 @@ ornament moved to the sounding note`. A voice other than 1 that held such a
   from its chord's first note goes into `chordVel`. Plain rit./accel. with one following
   bar-start tempo becomes a ramp; ambiguous text/positions are reported.
 - Repeats, ending spans, navigation, pedal, wedges and articulations retain their
-  schema 2 meaning. Repeats do not nest: a forward repeat while another is open (before its
+  schema 2 meaning. A transposing part's key signature is a written one: the importer reads
+  the part's `transpose` first and stores the concert key (a B♭ clarinet's D major is C
+  major), so parts that agree in sound raise no `conflicting key` (2026-12-11; pitches are
+  stored sounding as before; `music MusicXML takes a transposing part’s written key as its
+  concert key`). Repeats do not nest: a forward repeat while another is open (before its
   backward repeat, per part) is reported as `nested forward repeat; the outer repeat is lost`
   (2026-12-11; `music MusicXML reports a nested forward repeat`), never explained by rule.
   Harmony rounds to whole beats of the local meter (reported).

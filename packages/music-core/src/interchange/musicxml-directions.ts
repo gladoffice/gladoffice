@@ -45,8 +45,15 @@ export const MINOR_KEYS = [
   'D#',
   'A#',
 ]
-export function readKey(node: Xml, report: Report): string {
-  const fifths = number(node, 'fifths')
+/** The fifths a key moves when a part sounds `semitones` from where it is written. */
+export function concertShift(semitones: number): number {
+  const shift = (((Math.round(semitones) * 7) % 12) + 12) % 12
+  return shift > 6 ? shift - 12 : shift
+}
+
+/** The key a `<key>` names, moved by `shift` fifths (a transposing part's concert key). */
+export function readKey(node: Xml, report: Report, shift = 0): string {
+  const fifths = number(node, 'fifths') + shift
   const mode = value(node, 'mode') || 'major'
   if (!child(node, 'fifths')) report('approximated', 'nontraditional key replaced by C major')
   if (mode !== 'major' && mode !== 'minor') report('approximated', `${mode} key mode as major`)

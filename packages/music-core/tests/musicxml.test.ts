@@ -74,6 +74,28 @@ describe('MusicXML', () => {
     )
   })
 
+  it('music MusicXML takes a transposing part’s written key as its concert key', async () => {
+    const two = (clarinetFifths: number) =>
+      `<?xml version="1.0"?><score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Clarinet in B♭</part-name></score-part><score-part id="P2"><part-name>Piano</part-name></score-part></part-list>` +
+      `<part id="P1"><measure number="1"><attributes><divisions>1</divisions><key><fifths>${clarinetFifths}</fifths></key><time><beats>2</beats><beat-type>4</beat-type></time><transpose><diatonic>-1</diatonic><chromatic>-2</chromatic></transpose></attributes>` +
+      `<note><pitch><step>D</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note><note><pitch><step>E</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note></measure></part>` +
+      `<part id="P2"><measure number="1"><attributes><divisions>1</divisions><key><fifths>0</fifths></key><time><beats>2</beats><beat-type>4</beat-type></time></attributes>` +
+      `<note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note><note><pitch><step>D</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note></measure></part></score-partwise>`
+    const conflict = "conflicting key; first part's value used"
+    // D major written for a B-flat clarinet is C major sounding, as the piano writes it
+    const agreeing = await importMusicXml(two(2))
+    expect(agreeing.doc.global.key).toBe('C major')
+    expect(agreeing.report.map((n) => n.what)).not.toContain(conflict)
+    const [clarinet, piano] = agreeing.doc.tracks.map(
+      (t) => agreeing.doc.sections[0]!.bars[0]!.notes[t.id]!.map((e) => e.pitch),
+    )
+    // written D and E sound a whole tone lower: the piano's C and D
+    expect(clarinet).toEqual([60, 62])
+    expect(piano).toEqual([60, 62])
+    // a written C major for that clarinet is B-flat major sounding: a real disagreement
+    expect((await importMusicXml(two(0))).report.map((n) => n.what)).toContain(conflict)
+  })
+
   it('music MusicXML reports a nested forward repeat', async () => {
     const bar = (n: number, barline = '') =>
       `<measure number="${n}">${n === 1 ? attrs : ''}${barline}<note><pitch><step>C</step><octave>4</octave></pitch><duration>48</duration><type>whole</type></note></measure>`
