@@ -10,6 +10,8 @@ import { findBrowser } from '../src/formats/diagrams'
 import { readGladFile, run, tempDir } from './helpers'
 
 const CAR = join(__dirname, '../../model-library/files/models/kenney-car-race.glb')
+/** a 1 s 160 x 120 H.264 clip */
+const CLIP = join(__dirname, '../../../e2e/fixtures/conversion-matrix/viewers/clip.mp4')
 
 async function apply(file: string, ops: unknown[]) {
   const opsFile = join(tempDir(), 'ops.json')
@@ -85,6 +87,38 @@ describe('gladoffice design: 3D clips for outside agents', () => {
           colours.add(png.data.subarray(i, i + 3).join())
         }
       expect(colours.size).toBeGreaterThan(40)
+    },
+    180_000,
+  )
+
+  it.skipIf(!findBrowser())(
+    'render says which element it draws as a placeholder box',
+    async () => {
+      const dir = tempDir()
+      const file = join(dir, 'deck.glad')
+      const made = await run(['design', 'create', '--blank', '640x360', '--out', file, '--json'])
+      expect(made.code, made.stdout).toBe(0)
+      copyFileSync(CLIP, join(dir, 'shot.mp4'))
+      const r = await apply(file, [
+        {
+          op: 'addElement',
+          page: 0,
+          element: {
+            type: 'image',
+            id: 'shot',
+            src: join(dir, 'shot.mp4'),
+            x: 0,
+            y: 0,
+            width: 320,
+            height: 180,
+          },
+        },
+      ])
+      expect(r.code, r.stdout).toBe(0)
+      const out = await run(['render', file, '--out', join(dir, 'png'), '--json'])
+      expect(out.code, out.stdout).toBe(0)
+      const warning = out.json().warnings.find((w: { code: string }) => w.code === 'stand_in')
+      expect(warning.message).toContain('video shot')
     },
     180_000,
   )

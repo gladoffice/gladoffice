@@ -175,8 +175,10 @@ export function createGuideSearch(load: () => Promise<[OpCatalog[], GuideTopic[]
     if (words(text).length) {
       expand ??= loadExpansion()
       const [entries, { expansion, english }] = await Promise.all([loadIndex(), expand])
-      const alternatives = expansion.slots(text).map(({ alts }) =>
-        alts
+      // the words typed count too: the template lexicon drops a digit-led word it knows
+      // ("3d") for its concepts, as it does for dates
+      const alternatives = expansion.slots(text).map(({ text: typed, alts }) =>
+        [...new Set([typed, ...alts])]
           .flatMap((term) => [term, ...(english.get(term) ?? [])])
           .map(words)
           .filter((terms) => terms.length),

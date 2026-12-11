@@ -471,21 +471,25 @@ async function composition(
 /**
  * Each 3D model's poster drawn where it is missing or stale (docs/spec/video.md, 12,
  * Outside agents): a model the CLI added has none, and every picture and export of the
- * page would show its stand-in. One that cannot be drawn (no WebGL) keeps the stand-in.
+ * page would show its stand-in. One that cannot be drawn (no WebGL) keeps the stand-in:
+ * the ids of those, without any poster, for the result's warning.
  */
-async function fillPosters(doc: ArtboardDocument): Promise<void> {
+async function fillPosters(doc: ArtboardDocument): Promise<string[]> {
   const models: Model3dElement[] = []
   for (const page of doc.pages)
     forEachElement(page, (el) => {
       if (el.type === 'model3d' && isPosterStale(el)) models.push(el)
     })
+  const undrawn: string[] = []
   for (const el of models) {
     try {
       Object.assign(el, await renderPoster(el))
     } catch {
       // no WebGL, or a model core cannot read
+      if (!el.poster) undrawn.push(el.id)
     }
   }
+  return undrawn
 }
 
 /**

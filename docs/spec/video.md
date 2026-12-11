@@ -2825,12 +2825,18 @@ its model's animation plays and its camera turns while it is shown.
   exports and the MP4's still models show the model, never the stand-in. The CLI's
   HyperFrames export carries the viewer and the GLB of a moving model as the app's does
   (the composition's page has the secure origin that serves the viewer). `design read`
-  shows a 3D model's `turn`. Acceptance (`agent/model3d-ops.test.ts`,
+  shows a 3D model's `turn`. A 3D model whose poster cannot be drawn (no WebGL) and a
+  video without a poster outside a video document are still a placeholder box there: the
+  result of `render` and of every export says so by element id (warning `stand_in`).
+  `guide search "3D model"` (or `glb`) finds the 3D model ops: the words typed always
+  count, also a digit-led word the template lexicon would trade for its concepts. Acceptance (`agent/model3d-ops.test.ts`,
   `packages/cli/tests/design-video-model3d.test.ts`): `addModel3d refuses what is not a GLB
 and says what it takes`, `the in-app agent reads a library model before the batch`, `design
 read shows a 3D model's turn`, `addModel3d takes a
 library id and a .glb path in the CLI`, `render draws a 3D model added by the CLI, not its
-stand-in`, `the CLI's HyperFrames export carries a moving 3D model's viewer and GLB`.
+stand-in`, `render says which element it draws as a placeholder box`, `the CLI's
+HyperFrames export carries a moving 3D model's viewer and GLB`; `packages/cli/tests/guide-search.test.ts`
+  `finds the 3D model ops of a design by "3D model"`.
 - **Budgets.** Nothing of three.js or of core (`./embed` included) is in a video's first
   open (Design's first open and the timeline's chunks): `tools/check-web-build.mjs`,
   `model3dLazyErrors`. Whether a 3D model moves is asked of artboard's at-rest copy

@@ -204,8 +204,12 @@ gladoffice mcp install all                                  # or one agent: clau
 gladoffice mcp list                                         # `mcp uninstall <agent>` removes the entry
 ```
 
-This release has no 3D commands: `model3d` and its MCP tools exist only in a CLI built
-with `GLADOFFICE_FEATURE_3D=on` (`gladoffice help` lists what a build has).
+3D models in designs, decks and videos work in every build: `design apply` takes
+`addModel3d` (its `src` a model-library id as `model:<id>`, a `.glb` file or a GLB data URL)
+and `setModel3dCamera` (a video's `turn` makes it a turning 3D clip); `render` and the
+exports draw the model. The 3D scene editor's own commands, `model3d` and its MCP tools
+(read and edit a `.glb`, search the model library), exist only in a CLI built with
+`GLADOFFICE_FEATURE_3D=on` (`gladoffice help` lists what a build has).
 
 ### Results and errors
 
