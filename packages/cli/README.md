@@ -688,15 +688,19 @@ gladoffice registered; `mcp list` shows it per browser.
 
 The package ships two agent skills, installed together:
 
-- `skills/gladoffice/SKILL.md` teaches an agent the read → apply → check → re-read loop
-  and every command;
+- `skills/gladoffice/` teaches an agent the read → apply → check → re-read loop and every
+  command. Its `SKILL.md` is short (under 10 KB: the loop, `guide`, the common commands,
+  path rules and safety, and a table of reference files); the details sit in one reference
+  file per domain beside it (`docs.md`, `sheets.md`, `slides.md`, `design.md`, `music.md`,
+  `pdf.md`, `image.md`, `svg.md`, `audio.md`, `text.md`, `viewers.md`, and `files.md`,
+  `live.md`, `errors.md`), which an agent reads only when it works in that domain;
 - `skills/gladoffice-design/` (`SKILL.md` and `guide.md`) is the GladOffice design skill:
   the design guide, style prompts, picture rules and the review loop with `render` and
   `design check` (docs/spec/ai.md, Design rules, The design skill).
 
 `gladoffice skill list` shows the coding agents found and the version of each skill they
 have; `gladoffice skill install <agent|all>` (or `--dir <skills directory>`) copies or
-updates both folders (an install is remembered in `settings.json` under gladoffice's
+updates both folders, every file in them (an install is remembered in `settings.json` under gladoffice's
 config folder, `GLADOFFICE_CONFIG_DIR` overrides it, so a hand-edited copy is not
 overwritten without `--force`); `gladoffice skill path` prints the bundled `SKILL.md`
 files. `gladoffice setup` installs both as well, and `setup --remove` removes both.

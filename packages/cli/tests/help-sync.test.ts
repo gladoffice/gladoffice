@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { defaultRegistry, runCli } from '../src/cli'
@@ -13,24 +13,18 @@ import { commandHelp } from '../src/registry'
 
 const REPO = resolve(__dirname, '../../..')
 const README_PATH = resolve(__dirname, '..', 'README.md')
-const SKILL_CANDIDATES = [
-  resolve(REPO, 'skills/gladoffice/SKILL.md'),
-  resolve(__dirname, '..', 'skills/gladoffice/SKILL.md'),
-]
-
-function readFirst(paths: string[], label: string): { path: string; text: string } {
-  for (const path of paths) {
-    try {
-      return { path, text: readFileSync(path, 'utf-8') }
-    } catch {
-      // try the next candidate location
-    }
-  }
-  throw new Error(`${label} not found (tried ${paths.join(', ')})`)
-}
+const SKILL_DIR = resolve(REPO, 'skills/gladoffice')
 
 const readme = readFileSync(README_PATH, 'utf-8')
-const skillFile = readFirst(SKILL_CANDIDATES, 'gladoffice SKILL.md')
+// the skill is SKILL.md and its reference files (docs/spec/agent-connector.md#the-skill)
+const skillFile = {
+  path: SKILL_DIR,
+  text: readdirSync(SKILL_DIR)
+    .filter((name) => name.endsWith('.md'))
+    .sort()
+    .map((name) => readFileSync(resolve(SKILL_DIR, name), 'utf-8'))
+    .join('\n'),
+}
 
 function fencesOf(markdown: string): string {
   return [...markdown.matchAll(/```[\s\S]*?```/g)].map((m) => m[0]).join('\n')

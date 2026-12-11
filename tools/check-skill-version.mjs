@@ -3,8 +3,9 @@
 // skills/*/SKILL.md are copied into users' agent directories (Claude Code,
 // Codex, ...) and only replaced when metadata.version grows, so a body change
 // that keeps the version would never reach anyone. Diff-based like the other
-// checks: compares each changed SKILL.md with its base revision.
-import { readFileSync } from 'node:fs'
+// checks: compares each changed SKILL.md with its base revision, and asks for the bump when
+// another file of a skill's folder changed.
+import { existsSync, readFileSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import { spawnSync } from 'node:child_process'
 
@@ -39,11 +40,15 @@ function git(commandArgs, { allowFailure = false } = {}) {
 const repoRoot = git(['rev-parse', '--show-toplevel']).stdout.trim()
 if (!baseRef) baseRef = 'HEAD'
 
-const changed = [
-  ...git(['diff', '--name-only', '--diff-filter=AMR', baseRef]).stdout.split('\n'),
+const touched = [
+  ...git(['diff', '--name-only', '--diff-filter=AMRD', baseRef]).stdout.split('\n'),
   // new skills not yet committed (local runs; CI sees them as committed)
   ...git(['ls-files', '--others', '--exclude-standard', 'skills']).stdout.split('\n'),
-].filter((f) => SKILL_FILE.test(f))
+].filter((f) => f.startsWith('skills/'))
+const changed = touched.filter((f) => SKILL_FILE.test(f) && existsSync(join(repoRoot, f)))
+// a skill is installed as a whole folder and updated only when its SKILL.md version grows, so
+// a changed reference file beside it needs that bump as much as a changed SKILL.md body
+const references = touched.filter((f) => !SKILL_FILE.test(f))
 
 /** frontmatter fields the check cares about, and the body with the frontmatter removed */
 export function parseSkill(text) {
@@ -82,6 +87,17 @@ for (const file of changed) {
     problems.push(`${file}: metadata.version went backwards (${prev.version} -> ${head.version})`)
   else if (cmp === 0 && head.body !== prev.body)
     problems.push(`${file}: body changed but metadata.version is still ${prev.version}; bump it`)
+}
+
+for (const file of references) {
+  const skillFile = `${dirname(file)}/SKILL.md`
+  if (!existsSync(join(repoRoot, skillFile))) continue
+  const base = git(['show', `${baseRef}:${skillFile}`], { allowFailure: true })
+  if (base.status !== 0) continue
+  const prev = parseSkill(base.stdout).version
+  const head = parseSkill(readFileSync(join(repoRoot, skillFile), 'utf8')).version
+  if (prev && head && compareSemver(head, prev) === 0)
+    problems.push(`${file}: changed but ${skillFile} metadata.version is still ${prev}; bump it`)
 }
 
 if (problems.length) {
