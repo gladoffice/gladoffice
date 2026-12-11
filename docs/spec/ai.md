@@ -1504,13 +1504,14 @@ into a name: with no price slot it has no slot`).
     `link_dropped` (`write_content keeps a button link that names its page, drops one
 that does not, and takes ctaLink`).
   - **Reading order.** The slots of one role are taken in reading order: a box (a
-    card's slots by the card's box) that starts before the row above it ends, or within
-    a quarter of its own height of that, joins the row unless it sits under one of the
-    row's boxes (a grid's next row); rows go top to bottom, each left to right.
-    Staggered figures and a rising roadmap fill left to right, and a card grid with
-    small gaps fills row by row (`write_content fills staggered figures and roadmap
-steps in reading order`, `write_content fills a card grid with small gaps row by
-row`).
+    card's slots by the card's box) whose vertical span overlaps the row above joins
+    it; rows go top to bottom, each left to right. Staggered figures and a rising
+    roadmap fill left to right; a card grid with small gaps, one with an empty first
+    cell and a masonry wall fill row by row; boxes that do not overlap at all (a
+    zig-zag of name boxes) are separate rows (`write_content fills staggered figures and
+roadmap steps in reading order`, `write_content fills a card grid with small gaps
+row by row`, `write_content reads a grid with an empty first cell and a masonry wall
+row by row`).
   - **Nothing moves silently.** The result lists what still had no slot: `unplaced`, one
     entry per page with the page index, where the text went (`notes`, or the index of the
     page added for it outside a deck) and the texts (each cut to 80 characters), plus a

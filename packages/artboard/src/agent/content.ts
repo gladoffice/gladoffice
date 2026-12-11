@@ -270,6 +270,13 @@ export function parseContent(
       if (typeof value !== 'string') errors.push(`${where}: ${field} must be a string`)
       else if (text(value)) slide[field] = text(value)
     }
+    if (slide.ctaLink && !slide.cta) {
+      ignored.push({
+        field: `pages[${i}].ctaLink`,
+        message: `pages[${i}].ctaLink has no cta to link; ignored`,
+      })
+      delete slide.ctaLink
+    }
     const to = slide.ctaLink
     const target = to && /^page:(\d+)$/.exec(to)
     if (to && !(target ? Number(target[1]) < pages.length : /^(https?:|mailto:|tel:)/.test(to)))

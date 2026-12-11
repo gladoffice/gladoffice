@@ -80,26 +80,23 @@ function slotOrder(a: { box: Box; item?: Box }, b: { box: Box; item?: Box }): nu
 }
 
 /**
- * Boxes in reading order (docs/spec/ai.md, Writing it out, Reading order): a box that
- * starts before the row so far ends (or within a quarter of its own height) joins it,
- * unless it sits under one of the row's boxes (a grid's next row); rows top to bottom,
- * each left to right, so staggered figures and a rising roadmap read left to right.
+ * Boxes in reading order (docs/spec/ai.md, Writing it out, Reading order): a box whose
+ * vertical span overlaps the row's joins it (half the smaller height would split a
+ * rising roadmap's steps, which overlap by 40 %); rows top to bottom, each left to right.
  */
 function inRows<T>(list: T[], boxOf: (t: T) => Box): T[] {
   const rows: { end: number; members: T[] }[] = []
   for (const t of [...list].sort((a, b) => boxOf(a).y - boxOf(b).y)) {
     const b = boxOf(t)
     const row = rows.at(-1)
-    if (
-      row &&
-      b.y < row.end + b.height / 4 &&
-      row.members.every((m) => overlapX(boxOf(m), b) <= 1)
-    ) {
+    if (row && b.y < row.end - 1) {
       row.members.push(t)
       row.end = Math.max(row.end, bottom(b))
     } else rows.push({ end: bottom(b), members: [t] })
   }
-  return rows.flatMap((r) => r.members.sort((p, q) => boxOf(p).x - boxOf(q).x))
+  return rows.flatMap((r) =>
+    r.members.sort((p, q) => boxOf(p).x - boxOf(q).x || boxOf(p).y - boxOf(q).y),
+  )
 }
 
 /** the slots of each role in rows, each role keeping its places among the others */

@@ -244,6 +244,43 @@ describe('written entries on a template page', () => {
     }
   })
 
+  it('write_content reads a grid with an empty first cell and a masonry wall row by row', () => {
+    const card = (x: number, y: number, h = 200) =>
+      group(
+        x,
+        y,
+        200,
+        h,
+        [text('heading', 0, 0, 200, 50, 32), text('body', 0, 60, 200, 60)],
+        'item',
+      )
+    const page = (id: string, role: Page['role'], cards: GroupElement[]): Page => ({
+      id,
+      background: '#ffffff',
+      role,
+      elements: [text('title', 100, 80, 1600, 100, 64), ...cards],
+    })
+    // the grid's top-left cell is empty; the wall's left card is as tall as two
+    const gap = page('gap', 'agenda', [card(324, 300), card(100, 524), card(324, 524)])
+    const wall = page('wall', 'comparison', [card(100, 300, 424), card(324, 300), card(324, 524)])
+    const items = [1, 2, 3].map((i) => ({ heading: `Card ${i}`, body: `About ${i}` }))
+    const result = write(
+      [
+        { role: 'title', title: 'Grids' },
+        { role: 'agenda', title: 'Gap', items },
+        { role: 'comparison', title: 'Wall', items },
+      ],
+      deck(gap, wall),
+    )
+    const at = (p: Page) =>
+      placed(p)
+        .filter((t) => t.text.startsWith('Card '))
+        .map((t) => `${t.text}@${t.x},${t.y}`)
+        .sort()
+    expect(at(result.pages[1]!)).toEqual(['Card 1@324,300', 'Card 2@100,524', 'Card 3@324,524'])
+    expect(at(result.pages[2]!)).toEqual(['Card 1@100,300', 'Card 2@324,300', 'Card 3@324,524'])
+  })
+
   it("write_content keeps a menu item's name, description and price on one row", () => {
     const row = (y: number) =>
       group(0, y, 800, 34, [text('heading', 0, 0, 600, 34), text('price', 620, 0, 180, 34)])
@@ -471,7 +508,10 @@ describe('buttons', () => {
     )
     expect(linkOf(given.pages[2]!)).toEqual({ url: 'mailto:hello@morrow.example' })
     expect(given.droppedLinks).toEqual([])
-    const parsed = parseContent([{ title: 'x', ctaLink: 'page:5' }])
+    const parsed = parseContent([{ title: 'x', cta: 'Go', ctaLink: 'page:5' }])
     expect(!parsed.ok && parsed.errors[0]).toMatch(/ctaLink must be/)
+    // a link with no button to carry it is said, not dropped silently
+    const lone = parseContent([{ title: 'x', ctaLink: 'page:0' }])
+    expect(lone.ok && lone.ignored.map((f) => f.field)).toEqual(['pages[0].ctaLink'])
   })
 })
