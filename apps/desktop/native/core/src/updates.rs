@@ -124,7 +124,13 @@ fn in_app_package() -> bool {
 /// Whether the app checks for updates by itself: not a development build, not the Store's
 /// package, which the Store updates, and not a `.deb` that apt updates.
 pub fn checks_by_itself(package: Package, apt_source: bool) -> bool {
-    !matches!(package, Package::Store | Package::Other) && !(package == Package::Deb && apt_source)
+    package != Package::Other && !system_managed(package, apt_source)
+}
+
+/// The Store's package and a `.deb` with our apt source are updated by the system: the app
+/// makes no update request for them, not even on Check for updates.
+pub fn system_managed(package: Package, apt_source: bool) -> bool {
+    package == Package::Store || (package == Package::Deb && apt_source)
 }
 
 /// Where `updates_open_download` sends the user.
@@ -137,10 +143,12 @@ pub fn download_page(package: Package) -> &'static str {
 }
 
 /// Checks a downloaded update against its minisign signature (`key`: the public key's
-/// base64 line). A package that fails is deleted with its signature, so it can never be
-/// installed (docs/spec/desktop-electron.md, Our own signature check).
-pub fn verify(file: &Path, signature: &Path, key: &str) -> Result<(), String> {
-    let checked = check_signature(file, signature, key);
+/// base64 line), whose trusted comment must name `version`, the version the feed offered:
+/// an older signed package served as a newer version is refused. A package that fails is
+/// deleted with its signature, so it can never be installed (docs/spec/desktop-electron.md,
+/// Our own signature check).
+pub fn verify(file: &Path, signature: &Path, key: &str, version: &str) -> Result<(), String> {
+    let checked = check_signature(file, signature, key, version);
     if let Err(error) = &checked {
         eprintln!("GladOffice: the update {} is not signed by our key: {error}", file.display());
         let _ = std::fs::remove_file(file);
@@ -149,10 +157,14 @@ pub fn verify(file: &Path, signature: &Path, key: &str) -> Result<(), String> {
     checked
 }
 
-fn check_signature(file: &Path, signature: &Path, key: &str) -> Result<(), String> {
+fn check_signature(file: &Path, signature: &Path, key: &str, version: &str) -> Result<(), String> {
     use std::io::Read;
     let key = minisign_verify::PublicKey::from_base64(key).map_err(|error| error.to_string())?;
     let signature = minisign_verify::Signature::from_file(signature).map_err(|error| error.to_string())?;
+    let named = format!("version:{version}");
+    if !signature.trusted_comment().split('\t').any(|part| part == named) {
+        return Err(format!("the signature is not for version {version}"));
+    }
     // the packages are hundreds of megabytes: hashed as they are read
     let mut verifier = key.verify_stream(&signature).map_err(|error| error.to_string())?;
     let mut reader = std::fs::File::open(file).map_err(|error| error.to_string())?;
@@ -301,7 +313,9 @@ impl Updates {
             settings.last_check = now();
             if let Some(version) = latest.filter(|version| newer(version, current)) {
                 if !(automatic && settings.skipped.as_deref() == Some(version)) {
-                    let action = action(package, settings.mode, apt_source);
+                    // before the first-run answer nothing downloads by itself: Ask me
+                    let mode = if settings.answered { settings.mode } else { Mode::Notify };
+                    let action = action(package, mode, apt_source);
                     status = Status::Available { version: version.to_string(), action };
                 }
             }
@@ -457,6 +471,11 @@ mod tests {
         assert!(again.answered, "the answer survives a restart");
         assert!(updates.info("1.0.0".into(), Package::Appimage).answered);
         let _ = std::fs::remove_dir_all(&dir);
+        // Check for updates before the answer only offers, never downloads by itself
+        let unanswered = Updates::new(dir.join("updates.json"), dir.join("cache"));
+        let found = unanswered.found(Some("1.1.0"), "1.0.0", Package::Appimage, false, false);
+        assert_eq!(found, Status::Available { version: "1.1.0".into(), action: Action::Offer });
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
@@ -466,6 +485,9 @@ mod tests {
         assert!(!updates.due(Package::Deb, true, now()));
         assert!(!updates.due(Package::Store, false, now()));
         assert!(updates.due(Package::Deb, false, now()), "a .deb without our apt source checks");
+        // not even Check for updates asks GitHub for them
+        assert!(system_managed(Package::Deb, true) && system_managed(Package::Store, false));
+        assert!(!system_managed(Package::Deb, false) && !system_managed(Package::Other, false));
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -492,8 +514,8 @@ mod tests {
     const SIGNED: &[u8] = b"GladOffice update";
     const SIGNATURE: &str = "untrusted comment: signature from the GladOffice updater key
 RUTJzzdV8yY/J5cmIktbwQgxogsClLRZ7msvziDmVfnFM1FBUBwq2sONIQK1SSP1GhfXmdCzRp1P9/c3klaUTZf6QlBarWpURQc=
-trusted comment: timestamp:1800000000\tfile:update.bin\thashed
-gYedl+EgidGgEHi3Aq5sEARSg6BD5JD5F5XvPHMuwa1YPKu5tb2Zfxcsy/qXqU2wn+SLrtj1Z/bBrlpFhcb1CA==
+trusted comment: timestamp:1800000000\tfile:update.bin\tversion:1.1.0\thashed
+7sLWrl67xDM8+D2YoUfy9YSHooVFfHeH30FWgXJYbOr+pQNhrT9ao/Kzkow/D+nIcMviFHfe13PvUl4Na/EWAg==
 ";
 
     #[test]
@@ -509,16 +531,19 @@ gYedl+EgidGgEHi3Aq5sEARSg6BD5JD5F5XvPHMuwa1YPKu5tb2Zfxcsy/qXqU2wn+SLrtj1Z/bBrlpF
             }
         };
         write(SIGNED, Some(SIGNATURE));
-        assert_eq!(verify(&file, &signature, TEST_KEY), Ok(()));
+        assert_eq!(verify(&file, &signature, TEST_KEY, "1.1.0"), Ok(()));
         assert!(file.exists(), "a signed update is kept for its install");
-        for (bytes, signed, key) in [
-            (&b"GladOffice updatE"[..], Some(SIGNATURE), TEST_KEY),
-            (SIGNED, Some(SIGNATURE), PUBLIC_KEY),
-            (SIGNED, None, TEST_KEY),
-            (SIGNED, Some("not a signature"), TEST_KEY),
+        for (bytes, signed, key, version) in [
+            (&b"GladOffice updatE"[..], Some(SIGNATURE), TEST_KEY, "1.1.0"),
+            (SIGNED, Some(SIGNATURE), PUBLIC_KEY, "1.1.0"),
+            (SIGNED, None, TEST_KEY, "1.1.0"),
+            (SIGNED, Some("not a signature"), TEST_KEY, "1.1.0"),
+            // a feed offering this signed 1.1.0 package as a newer version: a rollback
+            (SIGNED, Some(SIGNATURE), TEST_KEY, "1.2.0"),
+            (SIGNED, Some(SIGNATURE), TEST_KEY, "1.1"),
         ] {
             write(bytes, signed);
-            assert!(verify(&file, &signature, key).is_err());
+            assert!(verify(&file, &signature, key, version).is_err(), "{version}");
             assert!(!file.exists() && !signature.exists(), "deleted");
         }
         assert!(minisign_verify::PublicKey::from_base64(PUBLIC_KEY).is_ok());

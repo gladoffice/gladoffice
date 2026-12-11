@@ -488,7 +488,8 @@ domain" for this request, and AGENTS.md says so.
 - **Which packages update in the app.** The AppImage, the Windows NSIS installer and, once
   signed, the macOS app. A `.deb` with our apt source (apt updates it) and the Microsoft Store
   package (the Store updates it) have **no in-app updater**: no check, no first-run question,
-  and Updates & storage says who updates them, as today. A `.deb` without our apt source and an
+  and Updates & storage says who updates them, as today; **Check for updates** there makes no
+  request either (`updatesSystemManaged`). A `.deb` without our apt source and an
   `.rpm` get a notice with **Download** (the release page in the browser).
 - **Download and install: electron-updater** with its GitHub provider, in the main process
   (a runtime dependency; owner OK, 2026-12-10), run by `electron/updates.ts`. The download
@@ -500,17 +501,21 @@ domain" for this request, and AGENTS.md says so.
   the updater key (a `.minisig` asset beside it, written by `scripts/release-assets.mjs`
   with the key from the secrets `TAURI_SIGNING_PRIVATE_KEY` and
   `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`, as today; prehashed, as minisign signs by
-  default). After electron-updater's download, the main process fetches
+  default). Its trusted comment names the release's version (`version:<version>`, from
+  `apps/desktop/package.json`), so an older signed package offered as a newer version is
+  refused. After electron-updater's download, the main process fetches
   `<package URL>.minisig` and the addon checks the downloaded file against the public key
-  compiled into it (`updatesVerify`, `minisign-verify`); only a valid signature leads to an
-  install. A missing or bad signature deletes the download and its signature, logs it, shows
+  compiled into it and the version the feed offered (`updatesVerify`, `minisign-verify`);
+  only a valid signature leads to an install. A signature left from an earlier run is deleted
+  before the new one is fetched. A missing or bad signature deletes the download and its signature, logs it, shows
   the failure in the dialog and never installs. electron-updater's own SHA-512 check stays
   as a second check. A development run (not packaged) takes another public key from
   `GLADOFFICE_UPDATE_PUBLIC_KEY`, for the end-to-end test; a packaged app never does.
 - **When it installs.** Check and install automatically: the verified update waits (status
   Ready) and installs when the app quits normally. **Update now**: the app quits at once,
   through the close guard (unsaved changes are asked about), installs and starts the new
-  version; a quit the user cancels installs nothing until the app does quit.
+  version; a quit the user cancels installs nothing until the app does quit. A new download
+  takes back the install an earlier verified one had, until it is verified itself.
 - **Policy kept in Rust.** `updates.rs`'s setting file, which package does what, semver and
   the daily cadence (ten seconds after start when a day has passed, then hourly looking
   whether one has) stay; `tauri-plugin-updater` goes. The main process asks the addon
@@ -526,7 +531,8 @@ domain" for this request, and AGENTS.md says so.
   itself.
 - **No request before an answer.** Until the user has answered the first-run question, the
   app makes no update request, automatic or otherwise; **Check for updates** in Updates &
-  storage counts as the user's own request and works at any time.
+  storage counts as the user's own request and works at any time. Before the answer such a
+  check only offers what it finds (as Ask me): nothing downloads by itself.
 - **The request guard.** electron-updater uses a session of its own (`electron-updater`);
   the main process guards it too and lets it reach only `github.com` and the host GitHub
   redirects release downloads to (`release-assets.githubusercontent.com`, checked

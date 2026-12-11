@@ -116,11 +116,15 @@ export function publicKeyOf({ keyId, privateKey }) {
   return Buffer.concat([Buffer.from('Ed'), keyId, key]).toString('base64')
 }
 
-/** A minisign signature of `bytes`, prehashed (BLAKE2b-512), as `minisign -S` makes it. */
-export function minisign(bytes, name, { keyId, privateKey }, now = new Date()) {
+/**
+ * A minisign signature of `bytes`, prehashed (BLAKE2b-512), as `minisign -S` makes it. Its
+ * trusted comment names the release's version, which the app checks against the version the
+ * feed offers, so an older signed package cannot be served as a newer one.
+ */
+export function minisign(bytes, name, version, { keyId, privateKey }, now = new Date()) {
   const hash = createHash('blake2b512').update(bytes).digest()
   const signature = sign(null, hash, privateKey)
-  const trusted = `timestamp:${Math.floor(now.getTime() / 1000)}\tfile:${name}\thashed`
+  const trusted = `timestamp:${Math.floor(now.getTime() / 1000)}\tfile:${name}\tversion:${version}\thashed`
   const global = sign(null, Buffer.concat([signature, Buffer.from(trusted)]), privateKey)
   return [
     'untrusted comment: signature from the GladOffice updater key',
@@ -132,12 +136,12 @@ export function minisign(bytes, name, { keyId, privateKey }, now = new Date()) {
 }
 
 /** Writes `<package>.minisig` beside each update package in `dir`; answers their names. */
-export function signUpdates(dir, key) {
+export function signUpdates(dir, version, key) {
   const signed = []
   for (const kind of UPDATE_PACKAGES) {
     const file = join(dir, RELEASE_ASSETS[kind])
     if (!existsSync(file)) continue
-    writeFileSync(`${file}.minisig`, minisign(readFileSync(file), basename(file), key))
+    writeFileSync(`${file}.minisig`, minisign(readFileSync(file), basename(file), version, key))
     signed.push(`${basename(file)}.minisig`)
   }
   return signed
@@ -158,6 +162,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const secret = process.env.TAURI_SIGNING_PRIVATE_KEY
   if (secret) {
     const key = readSecretKey(secret, process.env.TAURI_SIGNING_PRIVATE_KEY_PASSWORD ?? '')
-    for (const name of signUpdates(outDir, key)) console.log(`signed: ${name}`)
+    const { version } = JSON.parse(
+      readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
+    )
+    for (const name of signUpdates(outDir, version, key)) console.log(`signed: ${name}`)
   } else console.log('No updater key: the update packages are not signed.')
 }

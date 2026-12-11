@@ -82,6 +82,7 @@ const STEPS = [
   'filesPicked',
   'folderPicked',
   'updatesDue',
+  'updatesSystemManaged',
   'updatesFound',
   'updatesStatus',
   'updatesVerify',

@@ -2,7 +2,7 @@
 // Updates in the main process (docs/spec/desktop-electron.md, Updates): electron-updater
 // checks and downloads, the addon keeps the policy and checks each package's signature, and
 // only a verified package installs, when the app quits.
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
 
 export interface Status {
@@ -14,9 +14,10 @@ export interface Status {
 /** The addon's update policy (native/core/src/updates.rs). */
 export interface UpdatesAddon {
   updatesDue(): boolean
+  updatesSystemManaged(): boolean
   updatesFound(latest: string | null, automatic: boolean): Status
   updatesStatus(status: Status): void
-  updatesVerify(file: string, signature: string, key: string | null): Promise<void>
+  updatesVerify(file: string, signature: string, version: string, key: string | null): Promise<void>
 }
 
 /** What is used of electron-updater's updater (an AppImage, NSIS or Linux package one). */
@@ -141,6 +142,7 @@ export class Updates {
 
   private async run(automatic: boolean): Promise<Status> {
     const { addon } = this.options
+    if (addon.updatesSystemManaged()) return { state: 'idle' }
     this.set({ state: 'checking' })
     let latest: string | null
     try {
@@ -170,19 +172,25 @@ export class Updates {
   private async fetchAndVerify(version: string, restart: boolean): Promise<void> {
     const { addon, feed } = this.options
     let status: Status = { state: 'failed' }
+    // electron-updater replaces the file a verified version left: until the new one is
+    // verified, nothing installs at quit
+    this.ready = undefined
+    this.installAtQuit = undefined
     try {
       const [file] = await this.request(() => this.options.updater().downloadUpdate())
       if (!file) throw new Error('nothing was downloaded')
       const signature = `${file}.minisig`
+      // one left by an earlier run must not stand in for a signature that cannot be fetched
+      rmSync(signature, { force: true })
       const url = signatureUrl(file, version, feed)
       const signed = await this.request(() => this.options.fetchSignature(url)).catch(
         (error: unknown) => console.error(`GladOffice: no update signature at ${url}`, error),
       )
       // without one the addon's check fails and deletes the download
       if (signed) writeFileSync(signature, signed)
-      await addon.updatesVerify(file, signature, this.options.key)
+      await addon.updatesVerify(file, signature, version, this.options.key)
       this.ready = version
-      this.installAtQuit = restart || !!this.installAtQuit
+      this.installAtQuit = restart
       status = { state: 'ready', version }
     } catch (error) {
       console.error('GladOffice: the update was not installed', error)

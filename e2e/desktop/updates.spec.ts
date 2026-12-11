@@ -81,7 +81,7 @@ async function setUp() {
     XDG_CACHE_HOME: join(work, 'cache'),
   }
   const sign = (bytes: Buffer) =>
-    writeFile(join(site, `${NAME}.minisig`), minisign(bytes, NAME, key))
+    writeFile(join(site, `${NAME}.minisig`), minisign(bytes, NAME, '99.0.0', key))
   return { work, local, env, installed, sign }
 }
 

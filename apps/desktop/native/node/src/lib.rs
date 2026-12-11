@@ -550,14 +550,22 @@ pub fn updates_status(status: Value) -> Result<()> {
     Ok(())
 }
 
-/// Checks a downloaded update against its `.minisig`; one that fails is deleted. `key` is
-/// another public key, which only a development run passes (the end-to-end test).
+/// Checks a downloaded update against its `.minisig` and the version the feed offered; one
+/// that fails is deleted. `key` is another public key, which only a development run passes
+/// (the end-to-end test).
 #[napi]
-pub async fn updates_verify(file: String, signature: String, key: Option<String>) -> Result<()> {
+pub async fn updates_verify(file: String, signature: String, version: String, key: Option<String>) -> Result<()> {
     off_thread(move || {
-        updates::verify(Path::new(&file), Path::new(&signature), key.as_deref().unwrap_or(updates::PUBLIC_KEY))
+        let key = key.as_deref().unwrap_or(updates::PUBLIC_KEY);
+        updates::verify(Path::new(&file), Path::new(&signature), key, &version)
     })
     .await
+}
+
+/// The Store's package and an apt-managed `.deb` make no update request at all.
+#[napi]
+pub fn updates_system_managed() -> Result<bool> {
+    Ok(updates::system_managed(app()?.package, apt_source()))
 }
 
 #[napi]

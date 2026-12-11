@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -15,12 +15,16 @@ function setup(action: Status['action'], valid: boolean[]) {
   folders.push(folder)
   const file = join(folder, 'GladOffice-linux-x86_64.AppImage')
   let status: Status = { state: 'idle' }
+  const feed = { version: '1.1.0', systemManaged: false }
   const addon: UpdatesAddon = {
     updatesDue: () => true,
+    updatesSystemManaged: () => feed.systemManaged,
     updatesFound: (latest) =>
       (status = latest ? { state: 'available', version: latest, action } : { state: 'current' }),
     updatesStatus: (next) => void (status = next),
-    updatesVerify: vi.fn(async (_file: string, signature: string) => {
+    updatesVerify: vi.fn(async (_file: string, signature: string, version: string) => {
+      expect(version).toBe(feed.version)
+      if (!existsSync(signature)) throw new Error('no signature')
       expect(readFileSync(signature, 'utf8')).toBe('signed')
       if (!valid.shift()) throw new Error('not signed by our key')
     }),
@@ -29,7 +33,7 @@ function setup(action: Status['action'], valid: boolean[]) {
   const updater = {
     checkForUpdates: vi.fn(async () => {
       seen.push(updates.requesting)
-      return { isUpdateAvailable: true, updateInfo: { version: '1.1.0' } }
+      return { isUpdateAvailable: true, updateInfo: { version: feed.version } }
     }),
     downloadUpdate: vi.fn(async () => {
       seen.push(updates.requesting)
@@ -49,7 +53,7 @@ function setup(action: Status['action'], valid: boolean[]) {
   }
   const updates = new Updates(options)
   const settled = () => vi.waitFor(() => expect(['ready', 'failed']).toContain(status.state))
-  return { updates, updater, options, seen, settled, status: () => status }
+  return { updates, updater, options, seen, settled, feed, file, status: () => status }
 }
 
 describe('updates in the main process', () => {
@@ -99,6 +103,40 @@ describe('updates in the main process', () => {
     updater.checkForUpdates.mockRejectedValueOnce(new Error('offline'))
     expect(await updates.check(false)).toEqual({ state: 'failed' })
     expect(updater.downloadUpdate).not.toHaveBeenCalled()
+  })
+})
+
+describe('what the review found (2026-12-11)', () => {
+  it('a newer download takes back the install a verified one had: nothing unverified installs at quit', async () => {
+    const { updates, updater, feed, settled, status } = setup('install', [true, true])
+    await updates.check(true)
+    await settled()
+    feed.version = '1.2.0'
+    let release = () => {}
+    updater.downloadUpdate.mockImplementationOnce(
+      () => new Promise((done) => (release = () => done(['/c/GladOffice-linux-x86_64.AppImage']))),
+    )
+    expect((await updates.check(true)).state).toBe('downloading')
+    updates.quitting()
+    expect(updater.install).not.toHaveBeenCalled()
+    release()
+    await vi.waitFor(() => expect(status()).toEqual({ state: 'failed' }))
+  })
+
+  it('the Store package and an apt-managed .deb never ask GitHub, not even on Check for updates', async () => {
+    const { updates, updater, feed } = setup('system-updater', [])
+    feed.systemManaged = true
+    expect(await updates.check(false)).toEqual({ state: 'idle' })
+    expect(updater.checkForUpdates).not.toHaveBeenCalled()
+  })
+
+  it('a signature left from an earlier run is never used when the new one cannot be fetched', async () => {
+    const { updates, options, file, settled, status } = setup('install', [true])
+    writeFileSync(`${file}.minisig`, 'signed')
+    options.fetchSignature.mockRejectedValueOnce(new Error('404'))
+    await updates.check(true)
+    await settled()
+    expect(status()).toEqual({ state: 'failed' })
   })
 })
 

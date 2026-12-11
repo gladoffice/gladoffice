@@ -34,6 +34,7 @@ it('an addon from another build is refused at start', () => {
       'filesPicked',
       'folderPicked',
       'updatesDue',
+      'updatesSystemManaged',
       'updatesFound',
       'updatesStatus',
       'updatesVerify',

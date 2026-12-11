@@ -65,21 +65,27 @@ test('the update packages are signed with the updater key as minisign signs', (t
   assert.equal(publicKeyOf(key), TEST_PUBLIC_KEY)
   assert.throws(() => readSecretKey(TEST_KEY, 'wrong'), /password is wrong/)
   assert.equal(
-    minisign(Buffer.from('GladOffice update'), 'update.bin', key, new Date(1_800_000_000_000)),
+    minisign(
+      Buffer.from('GladOffice update'),
+      'update.bin',
+      '1.1.0',
+      key,
+      new Date(1_800_000_000_000),
+    ),
     [
       'untrusted comment: signature from the GladOffice updater key',
       'RUTJzzdV8yY/J5cmIktbwQgxogsClLRZ7msvziDmVfnFM1FBUBwq2sONIQK1SSP1GhfXmdCzRp1P9/c3klaUTZf6QlBarWpURQc=',
-      'trusted comment: timestamp:1800000000\tfile:update.bin\thashed',
-      'gYedl+EgidGgEHi3Aq5sEARSg6BD5JD5F5XvPHMuwa1YPKu5tb2Zfxcsy/qXqU2wn+SLrtj1Z/bBrlpFhcb1CA==',
+      'trusted comment: timestamp:1800000000\tfile:update.bin\tversion:1.1.0\thashed',
+      '7sLWrl67xDM8+D2YoUfy9YSHooVFfHeH30FWgXJYbOr+pQNhrT9ao/Kzkow/D+nIcMviFHfe13PvUl4Na/EWAg==',
       '',
     ].join('\n'),
   )
   // only the packages the app installs itself: the .deb is apt's or a download
   const root = bundles(t, ['GladOffice-linux-x86_64.AppImage', 'GladOffice-linux-amd64.deb'])
-  assert.deepEqual(signUpdates(root, key), ['GladOffice-linux-x86_64.AppImage.minisig'])
+  assert.deepEqual(signUpdates(root, '1.1.0', key), ['GladOffice-linux-x86_64.AppImage.minisig'])
   assert.match(
     readFileSync(join(root, 'GladOffice-linux-x86_64.AppImage.minisig'), 'utf8'),
-    /^untrusted comment: .*\nRUTJzzdV8yY\/J[^\n]+\ntrusted comment: timestamp:\d+\tfile:GladOffice-linux-x86_64\.AppImage\thashed\n/,
+    /^untrusted comment: .*\nRUTJzzdV8yY\/J[^\n]+\ntrusted comment: timestamp:\d+\tfile:GladOffice-linux-x86_64\.AppImage\tversion:1\.1\.0\thashed\n/,
   )
 })
 
