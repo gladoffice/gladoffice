@@ -62,11 +62,14 @@ and flips, the wrap element and `wp:position*`, and a replaced picture's `r:embe
 other byte of the drawing is kept. A new wrap keeps the anchor's distances, stacking and
 vertical position and a wrap element of the same kind; its horizontal position too, unless
 the wrap names the other side. A replaced picture in a table cell goes through the cell
-patch, so the other cells keep their bytes (bookmarks included). Display-only, as the
-editor cannot yet show or save them: the Position gallery (a margin-aligned position the run
-picture does not draw), alignment and stacking (block pictures only), Edit Picture in New
-Tab (the linked tab saves back to a picture block), run pictures in text boxes and headers,
-and VML run pictures.
+patch, so the other cells keep their bytes (bookmarks included). Edit Picture in New Tab takes
+a run picture too: the linked tab's Save replaces the picture it opened, wherever the
+document's changes have moved it, as one undo step. Display-only, as the editor cannot yet
+show or save them: the Position gallery (a square float the editor cannot draw at a page or
+margin position: its Y starts at the anchor line), stacking (Word ranks run pictures by their
+raw `relativeHeight` while picture blocks carry ranks compacted on opening, so one rank space
+comes first), run pictures in text boxes and headers (the ribbon, the handles and the picture
+commands follow the main editor's selection only), and VML run pictures.
 
 - `Docs run pictures show a selection frame and a behind-text picture selects where no text is hit`
 - `Docs right click on an unselected picture selects it and opens an active menu`
@@ -74,6 +77,7 @@ and VML run pictures.
 - `Docs a run picture resizes with its handles and takes the Image Format tab`
 - `a run picture edit changes only the edited attributes of its drawing XML`
 - `run pictures of the Word fixtures and the office corpus save unchanged until edited`
+
 A selected floating run picture moves like Word's (owner decision, 2026-12-11): drag it (a
 behind-text picture is grabbed where no glyph is hit), or nudge it with the arrow keys,
 0.1 inch a press and 1 pixel with Alt. The drop writes the new place into the drawing's
@@ -84,13 +88,21 @@ anchor to the start of that paragraph and its vertical offset counts from there,
 re-anchors. One drag or one nudge is one undo step. A picture in line with text does not
 drag.
 
+Align Left, Center and Right on a floating run picture place it at the left of its paragraph,
+centred in it or at its right: a horizontal move written like a drag's, with its anchor and
+vertical position kept. The pressed button is the one the picture sits at. A run picture in
+line with text has no alignment, as in Word.
+
 - `Docs a floating picture drags to a new place that saves and reopens there, and undo puts it back`
 - `a moved run picture changes only the position elements of its drawing`
 - `setImageProperties, crop_picture and replace_picture reach run pictures`
 - `setImageProperties reaches only the selected run picture, after the ops before it`
 - `a wrap choice on a floating run picture takes effect and keeps its wrap distances`
 - `a replaced run picture in a table cell keeps the other cells as written`
-- `a run picture is a picture target in the document only, never for the linked tab`
+- `a run picture is a picture target in the document and for the linked tab`
+- `Docs a run picture saved from the linked tab replaces it as one undoable change`
+- `Align Center and Right place a floating run picture in its paragraph and keep its vertical position`
+- `Docs Align Left and Center place a floating run picture in its paragraph, and it saves and reopens there`
 
 The tab uses shared wrap choices, the existing Svelte dropdown and LengthInput,
 current theme tokens and original ribbon glyphs. All labels use existing translation

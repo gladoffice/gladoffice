@@ -112,3 +112,56 @@ it('Docs replaces the linked picture as one undoable change', async () => {
   expect(opened[1]!.file).toMatchObject({ name: 'Picture.jpg', mimeType: 'image/jpeg' })
   expect(opened[1]!.link.unsaved).toBe(true)
 })
+
+it('Docs a run picture saved from the linked tab replaces it as one undoable change', async () => {
+  const xml =
+    '<w:drawing><wp:inline><wp:extent cx="190500" cy="190500"/><a:graphic><a:graphicData>' +
+    '<pic:pic><pic:blipFill><a:blip r:embed="rId9"/></pic:blipFill><pic:spPr><a:xfrm>' +
+    '<a:ext cx="190500" cy="190500"/></a:xfrm></pic:spPr></pic:pic></a:graphicData></a:graphic>' +
+    '</wp:inline></w:drawing>'
+  const editor = new Editor({
+    element: document.body.appendChild(document.createElement('div')),
+    extensions: editorExtensions,
+    content: {
+      type: 'doc',
+      content: [
+        {
+          type: 'docParagraph',
+          content: [
+            { type: 'text', text: 'Logo ' },
+            {
+              type: 'docInlineImage',
+              attrs: { dataUrl: 'data:image/png;base64,run', widthPx: 20, heightPx: 20, xml },
+            },
+          ],
+        },
+      ],
+    },
+  })
+  editors.push(editor)
+  const opened: { file: OfficeFile; link: EditorLink }[] = []
+  await openLinkedPicture({
+    openLinked: (file, link) => void opened.push({ file, link }),
+    editor,
+    position: 6,
+    src: 'data:image/png;base64,run',
+    name: 'Picture',
+    canEdit: () => true,
+  })
+  // the document was edited meanwhile, before the picture: Save still finds it
+  editor.commands.insertContentAt(1, 'New ')
+  // and typed right in front of it, at its own place
+  editor.commands.insertContentAt(10, 'by ')
+  const edited = editor.getJSON()
+  const { file, link } = opened[0]!
+  expect(await link.save({ ...file, bytes: new Uint8Array([1, 2, 3]) })).toBe('saved')
+  const run = editor.state.doc.firstChild!.child(1)
+  expect(run.type.name).toBe('docInlineImage')
+  expect(run.attrs).toMatchObject({
+    dataUrl: 'data:image/png;base64,AQID',
+    replace: { base64: 'AQID', mime: 'image/png' },
+    xml: expect.stringContaining('r:embed="rId9"'),
+  })
+  expect(editor.commands.undo()).toBe(true)
+  expect(editor.getJSON()).toEqual(edited)
+})
