@@ -394,7 +394,9 @@ shows); any spelling of a pitch reads. A scale note takes its scale name; in a m
 the raised sixth and seventh (melodic and harmonic minor) take the scale letter raised,
 so D minor writes C♯ and B♮, G minor F♯ and E♮, G♯ minor F𝄪 (2026-12-11 trial: D minor
 showed C♯ as D♭); any other note takes sharps in a sharp key and flats in a flat key. The
-model keeps MIDI numbers only, so every file, op and import shows this one spelling. A number is written as JSON writes it, rounded to
+model keeps MIDI numbers only, so every file, op and import shows this one spelling.
+Steps and ornaments follow it: in D minor C♯ a diatonic step up is D♯ (its offset from the
+key signature kept), a trill on C♯ goes to D and a mordent to B♭. A number is written as JSON writes it, rounded to
 six decimals, and read only in JSON's number syntax (`-?(0|[1-9][0-9]*)(.[0-9]+)?`, then
 an optional exponent): `0x10`, `.5`, `+1`, `01` or `Infinity` is a grammar error. A
 whole number (a voice, a duration, a tuplet, a slur, a verse, a beat, a tremolo, an

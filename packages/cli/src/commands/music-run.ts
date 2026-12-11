@@ -554,6 +554,10 @@ async function render(
     if (dest.toSource) throw renderOverSource(path)
     return dest.path
   }
+  if (format !== 'png' && flagString(args, 'page') !== undefined)
+    throw new CliError(EXIT.usage, '--page applies to a PNG render only', undefined, {
+      reason: 'invalid_argument',
+    })
   if (format === 'pdf' || format === 'svg' || format === 'png') {
     const page = format === 'png' ? intFlag(args, 'page', 1, 10_000) : undefined
     // a PNG of several pages is written beside --out, so --out is checked once it is known

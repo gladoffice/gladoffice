@@ -574,6 +574,9 @@ describe('music command', () => {
     expect(await rasterizeSvgs(['<svg width="10" height="10"></svg>'], () => null)).toEqual({
       reason: 'needs Chrome, Chromium or Edge, and none was found',
     })
+    // --page is for PNG pages only
+    const pdfPage = await cli(['music', 'render', path, '--out', 'p.pdf', '--page', '1'], dir)
+    expect(pdfPage.json().code).toBe('invalid_argument')
     const png = await cli(['music', 'render', path, '--out', 'score.png'], dir)
     if (findBrowser()) {
       // the PDF's one page, at 2x its size in points (A4 or Letter by the locale)

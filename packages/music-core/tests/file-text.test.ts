@@ -12,6 +12,7 @@ import {
   type NoteEvent,
 } from '../src'
 import { readEvents, readPattern, writeEvents, writePattern } from '../src/file-text'
+import { diatonicStep, ornamentNeighbor, parseKey } from '../src/theory'
 import { sample } from './helpers'
 
 /** A score of one notes track and one drum track, its first bar holding `events`. */
@@ -341,6 +342,12 @@ describe('gladmusic compact text', () => {
     // the other notes of a flat minor key keep the flat side
     expect(name(63, 'D minor')).toBe('Eb4/4')
     expect(name(68, 'G minor')).toBe('Ab4/4')
+    // a diatonic step keeps the raised note's offset; an ornament's auxiliary is its letter's
+    const dMinor = parseKey('D minor')!
+    expect(diatonicStep(73, 1, dMinor)).toBe(75) // C#5 up a step: D#5
+    expect(diatonicStep(73, -1, dMinor)).toBe(71) // down: B4 (B♭ raised)
+    expect(ornamentNeighbor(73, 1, dMinor)).toBe(74) // a trill on C#5 goes to D5
+    expect(ornamentNeighbor(73, -1, dMinor)).toBe(70) // a mordent to B♭4
     // setBarNotes reads C#5 and keeps it C#5
     const { doc, melody } = score(readEvents('D5/4 C#5/4 D5/4 E5/4'), { key: 'D minor' })
     expect(writeMusicText(doc)).toContain(`"${melody}": "D5/4 C#5/4 D5/4 E5/4",`)
