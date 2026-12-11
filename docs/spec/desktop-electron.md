@@ -156,7 +156,7 @@ function unchanged behind napi; "Electron" means an Electron API replaces a Taur
   view of one). **The page never puts a buffer in the transfer list:** Electron's
   `MessagePortMain` does not take Blink's transferred array buffers, and the whole message
   then arrives as `null`, so the call is never answered (measured on Electron 45.7; a
-  message without transfers arrives whole). Structured clone copies the bytes once into the
+  message without transfers arrives whole). Structured clone copies the bytes into the
   message, as a transfer across processes would; the copy the page keeps is the only
   difference, and the page drops it when it stops holding the view. The compute process runs only `native_*` functions the addon exports (never
   `native_test_panic`); anything else answers `{ id, error }`. An answer is `{ id, bytes }`
@@ -164,6 +164,14 @@ function unchanged behind napi; "Electron" means an Electron API replaces a Taur
   `{ id, value }` otherwise (`native_caps`'s object, `native_pdf_close`'s boolean,
   `native_ocr_release`'s nothing). Bytes cross the process boundary once each way, from
   the page to the compute process and back; the main process never sees them.
+- **Why a port, measured (step 5b).** The port is the fastest way between the page and native
+  code that Electron offers here: a `fetch` to a `protocol.handle` scheme in the main process
+  costs 1.5–2.5× its round trip, the same forwarded to the compute process 3–3.5×, and
+  `ipcRenderer.invoke` ties with it but runs the work in the main process. The port's cost is
+  the copies of the bytes (about five in-page structured clones there and back), so a path
+  gets faster by sending fewer bytes, not through another channel. A scheme handler would
+  also see no sender frame, only the `Origin` header, and a native crash there would end the
+  app. Numbers: [native-compute.md](native-compute.md), Other bytes paths, measured.
 - **Caps.** `native_caps` travels unchanged as a value. Its `onnx.providers` already tells
   a native GPU (`cuda`, `directml`, `coreml`) apart from the native CPU (`cpu`, always last),
   so the page can later try WebGPU before the native CPU (owner decision 9, after step 10's
@@ -926,3 +934,8 @@ Research pages (`docs/research/beta-plans/cloud-storage.md` 146, 267; `speech-to
    `encodeRgbaAsPng` (212 ms), on the web too.
 10. The shell-frame-only commands (`keychain_*`, `agent_*`, `bridge_*`, `clear_app_data`; IPC
     calls) are confirmed: an editor frame never calls them, as AI keys stay in the shell (ai.md).
+11. Packages: the Alpha update ships the `.dmg`, `.deb`, AppImage and the Windows installer, and
+    the Install dialog and `release-assets.json` link the `.dmg`. The `.rpm` waits for Beta, with
+    a Fedora container install smoke in CI first (AppImage serves Fedora until then). Size
+    budgets are set from the first real `--desktop` package build at step 10 (measured size
+    plus 5 %), not from step 8's stand-in build.

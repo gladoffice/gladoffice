@@ -98,6 +98,7 @@ fn input(name: &str, dtype: &str, dims: &[i64], offset: usize, length: usize) ->
         dims: dims.to_vec(),
         offset,
         length,
+        unorm8: false,
     }
 }
 
@@ -137,6 +138,7 @@ fn an_identity_model_returns_its_input() {
         session: session_of(&answer),
         inputs: vec![input("x", "float32", &[2, 3], 0, body.len())],
         outputs: None,
+        unorm8: None,
     };
     let (out, bytes) = run_frame(&meta, &body).unwrap();
     assert_eq!(
@@ -158,10 +160,58 @@ fn an_identity_model_returns_its_input() {
         session: session_of(&answer),
         inputs: vec![input("x", "int64", &[2], 0, 16)],
         outputs: Some(vec!["y".into()]),
+        unorm8: None,
     };
     let (out, bytes) = run_frame(&meta, &body).unwrap();
     assert_eq!(out["outputs"][0]["dtype"], "int64");
     assert_eq!(bytes, body);
+}
+
+#[test]
+fn unorm8_inputs_are_bytes_over_255_and_outputs_the_pages_block_average() {
+    // two 2 × 2 blocks: clamped before averaging (89.25 → 89), and NaN gives 0
+    let mut out = Vec::new();
+    let plane = [0.1f32, 1.5, 0.25, f32::NAN, -0.2, 0.3, 0.25, 0.25];
+    unorm8_blocks(&plane, 2, 4, 2, &mut out);
+    assert_eq!(out, [89, 0]);
+    out.clear();
+    unorm8_blocks(&[0.25, -1.0, 2.0, 0.6], 1, 4, 1, &mut out);
+    assert_eq!(out, [64, 0, 255, 153]);
+    if !runtime() {
+        return;
+    }
+    let dims = [None, None, None, None];
+    let answer = load(&model("Identity", &["x"], "y", FLOAT, &dims), &cpu()).unwrap();
+    let body = [0u8, 51, 255, 130, 10, 10, 10, 10, 255, 255, 255, 255];
+    let mut pixels = input("x", "float32", &[1, 3, 2, 2], 0, 12);
+    pixels.unorm8 = true;
+    let mut meta = RunMeta {
+        session: session_of(&answer),
+        inputs: vec![pixels],
+        outputs: None,
+        unorm8: Some(2),
+    };
+    let (out, bytes) = run_frame(&meta, &body).unwrap();
+    assert_eq!(
+        out["outputs"],
+        json!([{ "name": "y", "dtype": "uint8", "dims": [1, 3, 1, 1], "offset": 0, "length": 3 }])
+    );
+    assert_eq!(bytes, [109, 10, 255]);
+    // a block of 1: each byte comes back as it went
+    meta.unorm8 = Some(1);
+    assert_eq!(run_frame(&meta, &body).unwrap().1, body);
+    // sides that are no multiple of the block, a length of float32's, a unorm8 int64
+    meta.unorm8 = Some(3);
+    assert!(run_frame(&meta, &body)
+        .unwrap_err()
+        .contains("multiples of 3"));
+    meta.unorm8 = Some(1);
+    meta.inputs[0].length = 48;
+    assert!(run_frame(&meta, &[0; 48]).is_err());
+    meta.inputs[0].length = 12;
+    meta.inputs[0].dtype = "int64".into();
+    assert!(run_frame(&meta, &body).unwrap_err().contains("not float32"));
+    release(&json!({ "session": meta.session })).unwrap();
 }
 
 #[test]
@@ -180,6 +230,7 @@ fn a_model_with_two_named_inputs_adds_them() {
             input("b", "float32", &[3], 0, 12),
         ],
         outputs: None,
+        unorm8: None,
     };
     let (_, bytes) = run_frame(&meta, &body).unwrap();
     assert_eq!(bytes, f32_bytes(&[11.0, 22.0, 33.0]));
@@ -220,6 +271,7 @@ fn a_run_on_a_released_session_is_an_error() {
         session: id,
         inputs: vec![input("x", "float32", &[1], 0, 4)],
         outputs: None,
+        unorm8: None,
     };
     assert_eq!(run(&meta, &[0; 4]).unwrap_err(), "The session is not open.");
 }
@@ -303,6 +355,7 @@ fn the_upscale_model_matches_the_wasm_reference() {
         session: session_of(&answer),
         inputs: vec![input("input", "float32", &[1, 3, 8, 8], 0, body.len())],
         outputs: None,
+        unorm8: None,
     };
     let (out, bytes) = run_frame(&meta, &body).unwrap();
     assert_eq!(out["outputs"][0]["dims"], json!([1, 3, 32, 32]));
@@ -360,6 +413,7 @@ fn the_denoise_model_matches_the_wasm_reference() {
         session: session_of(&answer),
         inputs: vec![input("input", "float32", &[1, 3, 16, 16], 0, body.len())],
         outputs: None,
+        unorm8: None,
     };
     let (out, bytes) = run_frame(&meta, &body).unwrap();
     assert_eq!(out["outputs"][0]["dims"], json!([1, 3, 16, 16]));
@@ -419,6 +473,7 @@ fn measure_tiles() {
                 session: session_of(&answer),
                 inputs: vec![input(&name, "float32", dims, 0, body.len())],
                 outputs: None,
+                unorm8: None,
             };
             let start = Instant::now();
             run(&run_meta, &body).unwrap();
@@ -489,6 +544,7 @@ fn measure() {
                     body.len(),
                 )],
                 outputs: None,
+                unorm8: None,
             };
             let mut times = Vec::new();
             // the first run warms the provider up (CUDA picks its kernels then)

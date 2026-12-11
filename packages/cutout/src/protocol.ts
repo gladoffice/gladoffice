@@ -18,6 +18,7 @@ import {
   tilePlan,
   TILE_MODELS,
   upscaleTiles,
+  type RunBytes,
   type Scale,
   type TileModelName,
 } from './upscale-tiles'
@@ -110,6 +111,8 @@ export type CutReply =
 export interface Runtime {
   readonly backend: string
   run(input: Float32Array, height: number, width?: number): Promise<ArrayLike<number>>
+  /** a tile in and out as bytes, where the runtime takes them (`RunBytes`, src/upscale-tiles.ts) */
+  runBytes?: RunBytes
   /** frees its session (and the GPU's memory); the runtime is not used after */
   release?(): Promise<void>
 }
@@ -145,16 +148,27 @@ export async function withFallback(
         })
       : open('wasm')
   let current = await nativeFirst(native, () => open('native'), web)
+  const next = async (error: unknown) => {
+    const failed = current.backend
+    if (failed === 'wasm') throw error
+    await current.release().catch(() => {})
+    if (failed === 'webgpu') noGpu()
+    current = await web()
+  }
   const run: Runtime['run'] = async (input, height, width) => {
     try {
       return await current.run(input, height, width)
     } catch (error) {
-      const failed = current.backend
-      if (failed === 'wasm') throw error
-      await current.release().catch(() => {})
-      if (failed === 'webgpu') noGpu()
-      current = await web()
+      await next(error)
       return run(input, height, width)
+    }
+  }
+  const runBytes: RunBytes = async (input, height, width, block) => {
+    try {
+      return (await current.runBytes?.(input, height, width, block)) ?? null
+    } catch (error) {
+      await next(error)
+      return runBytes(input, height, width, block)
     }
   }
   return {
@@ -162,6 +176,7 @@ export async function withFallback(
       return current.backend
     },
     run,
+    runBytes,
     release: () => current.release(),
   }
 }
@@ -261,6 +276,7 @@ export function cutoutHandler(
             stop: () => cancelled.has(id),
             between,
             warm: warm.has(model),
+            ...(model.runBytes && { runBytes: model.runBytes }),
           },
         )
         warm.add(model)

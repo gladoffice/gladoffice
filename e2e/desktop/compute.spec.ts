@@ -3,7 +3,7 @@
 // the addon's native_* functions over a port the main process hands it, and a crashed process
 // closes that port while the next one works. With GLADOFFICE_COMPUTE_OUT set it also records
 // the port's round trip for 1, 20 and 100 MB and, when the app has a GPU provider, an upscale
-// tile through it (native-compute.md, IPC throughput).
+// tile through it, as float32 and as 8-bit pixels (native-compute.md, IPC throughput).
 import { readFileSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -195,25 +195,28 @@ async function measure(page: Page): Promise<void> {
         inputs: { name: string }[]
       }
       const dims = [1, 3, 324, 324]
-      const runs: { roundTrip: number; model: number }[] = []
-      for (let run = 0; run < 4; run += 1) {
-        const tensor = Float32Array.from({ length: 3 * 324 * 324 }, (_, at) => (at % 255) / 255)
+      // float32 both ways, then 8-bit pixels both ways (native-compute.md, Commands), in turn
+      const runs: Record<string, { roundTrip: number; model: number; bytes: number }[]> = {
+        float32: [],
+        unorm8: [],
+      }
+      for (let run = 0; run < 8; run += 1) {
+        const unorm8 = run % 2 === 1
+        const tensor = unorm8
+          ? Uint8Array.from({ length: 3 * 324 * 324 }, (_, at) => at % 255)
+          : Float32Array.from({ length: 3 * 324 * 324 }, (_, at) => (at % 255) / 255)
+        const input = { name: session.inputs[0]!.name, dtype: 'float32', dims, offset: 0 }
         const start = performance.now()
         const answer = await self.call(
           port,
           'native_onnx_run',
-          {
-            session: session.session,
-            inputs: [
-              {
-                name: session.inputs[0]!.name,
-                dtype: 'float32',
-                dims,
-                offset: 0,
-                length: tensor.byteLength,
-              },
-            ],
-          },
+          unorm8
+            ? {
+                session: session.session,
+                unorm8: 1,
+                inputs: [{ ...input, unorm8: true, length: tensor.byteLength }],
+              }
+            : { session: session.session, inputs: [{ ...input, length: tensor.byteLength }] },
           tensor.buffer,
         )
         const roundTrip = performance.now() - start
@@ -223,10 +226,17 @@ async function measure(page: Page): Promise<void> {
         const meta = JSON.parse(new TextDecoder().decode(frame.subarray(4, 4 + length))) as {
           ms: number
         }
-        runs.push({ roundTrip, model: meta.ms })
+        const bytes = tensor.byteLength + frame.byteLength
+        runs[unorm8 ? 'unorm8' : 'float32']!.push({ roundTrip, model: meta.ms, bytes })
       }
       await self.call(port, 'native_onnx_release', { session: session.session })
-      return { provider: session.provider, loadMs, first: runs[0], then: runs.slice(1) }
+      const timed = (list: (typeof runs)['float32']) => ({ first: list[0], then: list.slice(1) })
+      return {
+        provider: session.provider,
+        loadMs,
+        float32: timed(runs.float32!),
+        unorm8: timed(runs.unorm8!),
+      }
     },
     { model: model.toString('base64'), provider },
   )

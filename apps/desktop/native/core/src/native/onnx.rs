@@ -158,7 +158,7 @@ fn directml_present() -> bool {
 /// The probe's `onnx` part (native-compute.md, Capability probe).
 pub fn caps() -> Value {
     match providers() {
-        Some(list) => json!({ "providers": list }),
+        Some(list) => json!({ "providers": list, "unorm8": true }),
         None => Value::Null,
     }
 }
@@ -324,6 +324,9 @@ struct TensorMeta {
     dims: Vec<i64>,
     offset: usize,
     length: usize,
+    /// a float32 input sent as one byte an element (native-compute.md, Commands)
+    #[serde(default)]
+    unorm8: bool,
 }
 
 #[derive(Deserialize)]
@@ -331,6 +334,8 @@ struct RunMeta {
     session: u32,
     inputs: Vec<TensorMeta>,
     outputs: Option<Vec<String>>,
+    /// the block side the float32 outputs are answered as bytes over
+    unorm8: Option<usize>,
 }
 
 fn size_of(dtype: &str) -> Option<usize> {
@@ -343,8 +348,17 @@ fn size_of(dtype: &str) -> Option<usize> {
 }
 
 fn tensor(meta: &TensorMeta, body: &[u8]) -> Result<DynValue, String> {
-    let size = size_of(&meta.dtype)
-        .ok_or_else(|| format!("The tensor type {} is not supported.", meta.dtype))?;
+    if meta.unorm8 && meta.dtype != "float32" {
+        return Err(format!(
+            "The tensor {} is unorm8 but not float32.",
+            meta.name
+        ));
+    }
+    let size = match meta.unorm8 {
+        true => Some(1),
+        false => size_of(&meta.dtype),
+    }
+    .ok_or_else(|| format!("The tensor type {} is not supported.", meta.dtype))?;
     let count = meta.dims.iter().try_fold(1usize, |n, &d| {
         usize::try_from(d).ok().and_then(|d| n.checked_mul(d))
     });
@@ -373,6 +387,15 @@ fn tensor(meta: &TensorMeta, body: &[u8]) -> Result<DynValue, String> {
         };
     }
     match meta.dtype.as_str() {
+        // f64 then f32, as the page's Float32Array stores byte / 255
+        "float32" if meta.unorm8 => Tensor::from_array((
+            dims,
+            bytes
+                .iter()
+                .map(|&b| (f64::from(b) / 255.0) as f32)
+                .collect::<Vec<_>>(),
+        ))
+        .map(|t| t.into_dyn()),
         "float32" => from_le!(f32, 4),
         "int64" => from_le!(i64, 8),
         "int32" => from_le!(i32, 4),
@@ -417,6 +440,51 @@ fn write_tensor(value: &DynValue, out: &mut Vec<u8>) -> Result<(&'static str, Ve
     Ok((ty.unwrap_or_default(), dims))
 }
 
+/// Appends a float32 `[N, C, H, W]` output as bytes `[N, C, H/block, W/block]`
+/// (native-compute.md, Commands).
+fn write_unorm8(value: &DynValue, block: usize, out: &mut Vec<u8>) -> Result<Vec<i64>, String> {
+    let (shape, data) = value
+        .try_extract_tensor::<f32>()
+        .map_err(|e| e.to_string())?;
+    let side = |d: i64| {
+        usize::try_from(d)
+            .ok()
+            .filter(|&d| block > 0 && d % block == 0)
+    };
+    let &[n, c, h, w] = &shape[..] else {
+        return Err("An unorm8 output is not [N, C, H, W].".into());
+    };
+    let (Some(height), Some(width)) = (side(h), side(w)) else {
+        return Err(format!(
+            "An unorm8 output's sides are not multiples of {block}."
+        ));
+    };
+    unorm8_blocks(data, height, width, block, out);
+    Ok(vec![n, c, h / block as i64, w / block as i64])
+}
+
+/// The page's `toUnorm8` (packages/cutout/src/upscale-tiles.ts), bit for bit: each block's
+/// values clamped to 0..1 (NaN stays NaN), summed in f64 row by row, then
+/// round(sum / block² × 255), NaN giving 0.
+fn unorm8_blocks(data: &[f32], height: usize, width: usize, block: usize, out: &mut Vec<u8>) {
+    let area = (block * block) as f64;
+    out.reserve(data.len() / (block * block));
+    for plane in data.chunks_exact(height * width) {
+        for y in (0..height).step_by(block) {
+            for x in (0..width).step_by(block) {
+                let mut sum = 0.0f64;
+                for by in 0..block {
+                    let row = (y + by) * width + x;
+                    for &v in &plane[row..row + block] {
+                        sum += f64::from(v).clamp(0.0, 1.0);
+                    }
+                }
+                out.push((sum / area * 255.0).round() as u8);
+            }
+        }
+    }
+}
+
 fn run(meta: &RunMeta, body: &[u8]) -> Result<Vec<u8>, String> {
     let session = sessions()
         .take(meta.session)
@@ -450,7 +518,10 @@ fn run(meta: &RunMeta, body: &[u8]) -> Result<Vec<u8>, String> {
             .remove(name.as_str())
             .ok_or_else(|| format!("The model has no output {name}."))?;
         let offset = bytes.len();
-        let (dtype, dims) = write_tensor(&value, &mut bytes)?;
+        let (dtype, dims) = match meta.unorm8 {
+            Some(block) => ("uint8", write_unorm8(&value, block, &mut bytes)?),
+            None => write_tensor(&value, &mut bytes)?,
+        };
         outputs.push(json!({
             "name": name, "dtype": dtype, "dims": dims,
             "offset": offset, "length": bytes.len() - offset,
