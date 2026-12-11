@@ -1,7 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 import { LIBRARY_SORTS, type LibrarySort } from '@gladoffice/music-library/sort'
-import { closeSync, fstatSync, openSync, readSync, realpathSync, statSync } from 'node:fs'
-import { basename, extname } from 'node:path'
+import {
+  closeSync,
+  fstatSync,
+  openSync,
+  readdirSync,
+  readSync,
+  realpathSync,
+  statSync,
+} from 'node:fs'
+import { basename, dirname, extname, join } from 'node:path'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import { checkResult } from '../check'
 import {
@@ -75,7 +83,8 @@ export const run: CommandDef['run'] = async (args, ctx) => {
     case 'harmonize':
       return harmonize(file, args, ctx)
     case 'search':
-      return search(file, args, ctx)
+      // an unquoted query is several positionals: every word counts, not only the first
+      return search(args.positionals.slice(1).join(' ') || undefined, args, ctx)
     case 'open':
       return open(file, args, ctx)
     case 'conform':
@@ -572,6 +581,13 @@ async function render(
         ? [output ?? destination()]
         : result.bytes.map((_, i) => destination(out.replace(/(\.[^./\\]*)?$/, `-${i + 1}$1`)))
     for (const [i, file] of outputs.entries()) await writeChecked(file, result.bytes[i]!)
+    const stale = format === 'png' && !page ? stalePages(outputs[0]!, basename(out), outputs) : []
+    if (stale.length)
+      ctx.warn({
+        code: 'stale_pages',
+        message: `older page files this render did not write are still there: ${stale.map((p) => basename(p)).join(', ')}`,
+        suggestion: 'delete them if they are from an earlier render of this score',
+      })
     const pages = Number(result.detail.pages ?? 0)
     return {
       summary: `rendered the score of ${basename(path)} → ${outputs.map((o) => basename(o)).join(', ')}${pages ? ` (${pages} ${pages === 1 ? 'page' : 'pages'})` : ''}`,
@@ -805,6 +821,28 @@ async function open(
   }
 }
 
+/**
+ * The files beside `written[0]` named as the pages of `out` (`<stem>-<n><ext>`) that this
+ * render did not write. They are only named, never deleted: a name of that shape may be the
+ * user's own file (cli-and-acceptance.md, Render formats).
+ */
+export function stalePages(beside: string, out: string, written: readonly string[]): string[] {
+  const ext = extname(out)
+  const stem = `${out.slice(0, out.length - ext.length)}-`
+  const dir = dirname(beside)
+  const number = (name: string) => name.slice(stem.length, name.length - ext.length)
+  return readdirSync(dir)
+    .filter(
+      (name) =>
+        name.startsWith(stem) &&
+        name.endsWith(ext) &&
+        /^[1-9]\d*$/.test(number(name)) &&
+        !written.includes(join(dir, name)),
+    )
+    .sort((a, b) => Number(number(a)) - Number(number(b)))
+    .map((name) => join(dir, name))
+}
+
 /** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
 export const MUSIC_WARNING_CODES = [
   'info_dropped',
@@ -812,4 +850,5 @@ export const MUSIC_WARNING_CODES = [
   'parse',
   'reference_mismatch',
   'silent_render',
+  'stale_pages',
 ] as const
