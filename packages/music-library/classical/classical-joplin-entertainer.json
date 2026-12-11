@@ -3,6 +3,7 @@
   "id": "classical-joplin-entertainer",
   "name": "The Entertainer",
   "popularity": 94,
+  "verification": "single-source",
   "work": "The Entertainer",
   "composer": "Scott Joplin",
   "description": "With a lilting two-beat rhythm, this C major piano solo moves along at an easy pace. Its bright character suits children's videos and animation.",
@@ -11,5 +12,5 @@
   "moods": ["flowing", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/joplin-entertainer.gladmusic"
+  "from": "reimport-a/joplin-entertainer.gladmusic"
 }

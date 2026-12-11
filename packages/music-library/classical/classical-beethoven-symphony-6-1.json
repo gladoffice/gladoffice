@@ -3,6 +3,7 @@
   "id": "classical-beethoven-symphony-6-1",
   "name": "Pastoral Symphony — Symphony No. 6, Op. 68, I",
   "popularity": 78,
+  "verification": "curated",
   "work": "Symphony No.6 Pastoral, Op.68 — I",
   "composer": "Ludwig van Beethoven",
   "description": "A bright orchestral opening in F major, with flute, clarinet and horn alongside the strings. Its lively pastoral character suits a landscape video or slideshow.",
@@ -11,5 +12,5 @@
   "moods": ["energetic", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/beethoven-symphony-6-1.gladmusic"
+  "from": "reimport-a/beethoven-symphony-6-1.gladmusic"
 }

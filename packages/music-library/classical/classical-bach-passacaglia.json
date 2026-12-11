@@ -3,6 +3,7 @@
   "id": "classical-bach-passacaglia",
   "name": "Passacaglia and Fugue in C minor, BWV 582",
   "popularity": 49,
+  "verification": "single-source",
   "work": "Passacaglia and Fugue in C minor, BWV 582",
   "composer": "Johann Sebastian Bach",
   "description": "A C minor passacaglia leads into a fugue, both played on solo organ. The unhurried pace and nearly thirteen-minute span suit a long, reflective video scene.",
@@ -11,6 +12,6 @@
   "moods": ["calm", "reflective"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top500/bach-passacaglia.gladmusic",
+  "from": "reimport-a/bach-passacaglia.gladmusic",
   "key": "C minor"
 }

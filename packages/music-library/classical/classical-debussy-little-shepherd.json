@@ -3,6 +3,7 @@
   "id": "classical-debussy-little-shepherd",
   "name": "The Little Shepherd — Children's Corner, V",
   "popularity": 36,
+  "verification": "single-source",
   "work": "Children's Corner — V The Little Shepherd",
   "composer": "Claude Debussy",
   "description": "At 40 beats per minute, the piano takes its time in this bright A major piece from Children's Corner. It suits a quiet scene in a children's game or animation.",
@@ -11,5 +12,5 @@
   "moods": ["calm", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top500/debussy-little-shepherd.gladmusic"
+  "from": "reimport-a/debussy-little-shepherd.gladmusic"
 }

@@ -3,6 +3,7 @@
   "id": "classical-chopin-ballade-3",
   "name": "Ballade No. 3, Op. 47",
   "popularity": 47,
+  "verification": "single-source",
   "work": "Ballade No.3, Op.47",
   "composer": "Frédéric Chopin",
   "description": "A lilting 6/8 rhythm carries this solo piano ballade in A-flat major. Its bright, flowing motion suits animation or the closing credits of a video.",
@@ -11,5 +12,5 @@
   "moods": ["flowing", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top500/chopin-ballade-3.gladmusic"
+  "from": "reimport-a/chopin-ballade-3.gladmusic"
 }

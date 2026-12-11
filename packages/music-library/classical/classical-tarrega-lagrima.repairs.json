@@ -53,26 +53,146 @@
     "status": "pending",
     "scoreIssues": [],
     "deviations": [
-      { "kind": "dropped", "part": "Guitare classique", "measure": 1, "what": "fingering" },
-      { "kind": "dropped", "part": "Guitare classique", "measure": 2, "what": "fingering" },
-      { "kind": "dropped", "part": "Guitare classique", "measure": 3, "what": "fingering" },
-      { "kind": "dropped", "part": "Guitare classique", "measure": 4, "what": "fingering" },
-      { "kind": "dropped", "part": "Guitare classique", "measure": 5, "what": "bracket" },
-      { "kind": "dropped", "part": "Guitare classique", "measure": 5, "what": "fingering" },
-      { "kind": "dropped", "part": "Guitare classique", "measure": 6, "what": "bracket" },
-      { "kind": "dropped", "part": "Guitare classique", "measure": 6, "what": "fingering" },
-      { "kind": "dropped", "part": "Guitare classique", "measure": 7, "what": "fingering" },
-      { "kind": "dropped", "part": "Guitare classique", "measure": 8, "what": "fingering" },
-      { "kind": "dropped", "part": "Guitare classique", "measure": 9, "what": "bracket" },
-      { "kind": "dropped", "part": "Guitare classique", "measure": 9, "what": "fingering" },
-      { "kind": "dropped", "part": "Guitare classique", "measure": 10, "what": "fingering" },
-      { "kind": "dropped", "part": "Guitare classique", "measure": 11, "what": "fingering" },
-      { "kind": "dropped", "part": "Guitare classique", "measure": 12, "what": "bracket" },
-      { "kind": "dropped", "part": "Guitare classique", "measure": 12, "what": "fingering" },
-      { "kind": "dropped", "part": "Guitare classique", "measure": 13, "what": "fingering" },
-      { "kind": "dropped", "part": "Guitare classique", "measure": 14, "what": "fingering" },
-      { "kind": "dropped", "part": "Guitare classique", "measure": 15, "what": "fingering" },
-      { "kind": "dropped", "part": "Guitare classique", "measure": 16, "what": "fingering" },
+      {
+        "kind": "dropped",
+        "part": "Guitare classique",
+        "measure": 1,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "dropped",
+        "part": "Guitare classique",
+        "measure": 2,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "dropped",
+        "part": "Guitare classique",
+        "measure": 3,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "dropped",
+        "part": "Guitare classique",
+        "measure": 4,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "dropped",
+        "part": "Guitare classique",
+        "measure": 5,
+        "what": "bracket",
+        "explained": "harmless by rule: a bracket line is not sound (owner decision, 2026-12-11)"
+      },
+      {
+        "kind": "dropped",
+        "part": "Guitare classique",
+        "measure": 5,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "dropped",
+        "part": "Guitare classique",
+        "measure": 6,
+        "what": "bracket",
+        "explained": "harmless by rule: a bracket line is not sound (owner decision, 2026-12-11)"
+      },
+      {
+        "kind": "dropped",
+        "part": "Guitare classique",
+        "measure": 6,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "dropped",
+        "part": "Guitare classique",
+        "measure": 7,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "dropped",
+        "part": "Guitare classique",
+        "measure": 8,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "dropped",
+        "part": "Guitare classique",
+        "measure": 9,
+        "what": "bracket",
+        "explained": "harmless by rule: a bracket line is not sound (owner decision, 2026-12-11)"
+      },
+      {
+        "kind": "dropped",
+        "part": "Guitare classique",
+        "measure": 9,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "dropped",
+        "part": "Guitare classique",
+        "measure": 10,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "dropped",
+        "part": "Guitare classique",
+        "measure": 11,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "dropped",
+        "part": "Guitare classique",
+        "measure": 12,
+        "what": "bracket",
+        "explained": "harmless by rule: a bracket line is not sound (owner decision, 2026-12-11)"
+      },
+      {
+        "kind": "dropped",
+        "part": "Guitare classique",
+        "measure": 12,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "dropped",
+        "part": "Guitare classique",
+        "measure": 13,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "dropped",
+        "part": "Guitare classique",
+        "measure": 14,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "dropped",
+        "part": "Guitare classique",
+        "measure": 15,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "dropped",
+        "part": "Guitare classique",
+        "measure": 16,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
       {
         "kind": "dropped",
         "part": "Guitare classique",
@@ -88,7 +208,15 @@
     ]
   },
   "presentation": [
-    { "field": "title", "from": "Lágrima · NEEDS REVIEW", "to": "Lágrima" },
-    { "field": "composer", "from": "Francisco Tarrega (1852-1909)", "to": "Francisco Tárrega" }
+    {
+      "field": "title",
+      "from": "Lágrima · NEEDS REVIEW",
+      "to": "Lágrima"
+    },
+    {
+      "field": "composer",
+      "from": "Francisco Tarrega (1852-1909)",
+      "to": "Francisco Tárrega"
+    }
   ]
 }

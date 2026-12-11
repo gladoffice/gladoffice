@@ -3,6 +3,7 @@
   "id": "classical-chopin-scherzo-2",
   "name": "Scherzo No. 2, Op. 31",
   "popularity": 65,
+  "verification": "single-source",
   "work": "Scherzo No.2, Op.31",
   "composer": "Frédéric Chopin",
   "description": "This B-flat minor scherzo for piano sweeps along in a rapid triple meter. At eight and a half minutes, it can carry an extended game scene with a reflective mood.",
@@ -11,6 +12,6 @@
   "moods": ["energetic", "reflective"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top500/chopin-scherzo-2.gladmusic",
+  "from": "reimport-a/chopin-scherzo-2.gladmusic",
   "key": "Bb minor"
 }

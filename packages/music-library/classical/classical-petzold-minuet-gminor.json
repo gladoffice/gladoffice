@@ -3,6 +3,7 @@
   "id": "classical-petzold-minuet-gminor",
   "name": "Minuet in G minor, BWV Anh. 115",
   "popularity": 40,
+  "verification": "single-source",
   "work": "Minuet in G minor, BWV Anh.115 (formerly attributed to Bach)",
   "composer": "Christian Petzold",
   "description": "This piano minuet keeps a quick dance step in 3/4. The thoughtful G minor mood suits a game or video scene that needs both reflection and movement.",
@@ -11,5 +12,5 @@
   "moods": ["energetic", "reflective"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/petzold-minuet-gminor.gladmusic"
+  "from": "reimport-a/petzold-minuet-gminor.gladmusic"
 }

@@ -3,6 +3,7 @@
   "id": "classical-okano-momiji",
   "name": "Momiji (Autumn Leaves)",
   "popularity": 39,
+  "verification": "single-source",
   "work": "Momiji 紅葉",
   "composer": "Teiichi Okano",
   "description": "Electric piano carries the melody of this school song in F major. Bright and flowing, it fits a children's animation or a short slideshow.",
@@ -14,5 +15,5 @@
   "trackNames": {
     "track1": "Melody"
   },
-  "from": "top500/okano-momiji.gladmusic"
+  "from": "reimport-a/okano-momiji.gladmusic"
 }

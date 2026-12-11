@@ -3,6 +3,7 @@
   "id": "classical-burgmuller-pastorale",
   "name": "Pastorale — Op. 100 No. 3",
   "popularity": 25,
+  "verification": "single-source",
   "work": "25 Études faciles, Op.100 — No.3 Pastorale",
   "composer": "Friedrich Burgmüller",
   "description": "A gentle 6/8 lilt runs through this G major pastorale for piano. Its sunny, relaxed pace suits children's videos or quiet study.",
@@ -11,5 +12,5 @@
   "moods": ["calm", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top500/burgmuller-pastorale.gladmusic"
+  "from": "reimport-a/burgmuller-pastorale.gladmusic"
 }

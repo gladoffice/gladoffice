@@ -3,6 +3,7 @@
   "id": "classical-bach-wtc1-prelude-2",
   "name": "Prelude in C minor — The Well-Tempered Clavier I, BWV 847",
   "popularity": 54,
+  "verification": "single-source",
   "work": "Well-Tempered Clavier I — Prelude in C minor, BWV 847",
   "composer": "Johann Sebastian Bach",
   "description": "A brisk four-beat pulse drives this solo piano prelude in C minor. Its energy and darker tone suit a fast-moving animation or game trailer.",
@@ -11,5 +12,5 @@
   "moods": ["energetic", "reflective"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/bach-wtc1-prelude-2.gladmusic"
+  "from": "reimport-a/bach-wtc1-prelude-2.gladmusic"
 }

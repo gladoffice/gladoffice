@@ -71,7 +71,8 @@
         "kind": "dropped",
         "part": "control track",
         "measure": 1,
-        "what": "MIDI meta event 0x1 is not represented"
+        "what": "MIDI meta event 0x1 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       }
     ]
   },
@@ -81,7 +82,11 @@
       "from": "Eternal Father, Strong to Save (MELITA) · NEEDS REVIEW",
       "to": "Eternal Father, Strong to Save (MELITA)"
     },
-    { "field": "composer", "from": null, "to": "John Bacchus Dykes" },
+    {
+      "field": "composer",
+      "from": null,
+      "to": "John Bacchus Dykes"
+    },
     {
       "track": "midi-2-2",
       "from": "upper",

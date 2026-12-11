@@ -49,708 +49,2724 @@
     "status": "pending",
     "scoreIssues": [],
     "deviations": [
-      { "kind": "approximated", "part": "rh", "what": "GM Acoustic Grand Piano mapped to piano" },
-      { "kind": "approximated", "part": "rh", "measure": 1, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 1, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 1, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 1, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 1, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 1, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 1, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 1, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 1, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 1, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 1, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 2, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 2, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 2, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 2, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 2, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 2, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 2, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 2, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 2, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 2, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 2, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 2, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 3, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 3, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 3, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 3, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 3, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 3, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 3, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 3, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 3, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 3, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 3, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 3, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 3, "what": "end moved by 4 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 3, "what": "end moved by 4 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 3, "what": "end moved by 4 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 3, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 3, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 3, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 3, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 3, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 3, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 3, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 3, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 3, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 4, "what": "end moved by 2 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 1,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 1,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 1,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 1,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 1,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 1,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 1,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 1,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 1,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 1,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 1,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 2,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 2,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 2,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 2,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 2,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 2,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 2,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 2,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 2,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 2,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 2,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 2,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 3,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 3,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 3,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 3,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 3,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 3,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 3,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 3,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 3,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 3,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 3,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 3,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 3,
+        "what": "end moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 3,
+        "what": "end moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 3,
+        "what": "end moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 3,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 3,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 3,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 3,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 3,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 3,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 3,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 3,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 3,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 4,
+        "what": "end moved by 2 ticks"
+      },
       {
         "kind": "approximated",
         "part": "rh",
         "measure": 4,
         "what": "collapsed note duration extended to one grid step"
       },
-      { "kind": "approximated", "part": "rh", "measure": 4, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 4, "what": "end moved by 7 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 4, "what": "onset moved by 1 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 4, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 4,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 4,
+        "what": "end moved by 7 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 4,
+        "what": "onset moved by 1 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 4,
+        "what": "end moved by 4 ticks"
+      },
       {
         "kind": "approximated",
         "part": "rh",
         "measure": 4,
         "what": "collapsed note duration extended to one grid step"
       },
-      { "kind": "approximated", "part": "rh", "measure": 4, "what": "onset moved by 4 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 4, "what": "end moved by 9 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 4,
+        "what": "onset moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 4,
+        "what": "end moved by 9 ticks"
+      },
       {
         "kind": "approximated",
         "part": "rh",
         "measure": 4,
         "what": "collapsed note duration extended to one grid step"
       },
-      { "kind": "approximated", "part": "rh", "measure": 4, "what": "onset moved by 1 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 4, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 4, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 4, "what": "end moved by 3 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 4,
+        "what": "onset moved by 1 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 4,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 4,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 4,
+        "what": "end moved by 3 ticks"
+      },
       {
         "kind": "approximated",
         "part": "rh",
         "measure": 4,
         "what": "collapsed note duration extended to one grid step"
       },
-      { "kind": "approximated", "part": "rh", "measure": 4, "what": "onset moved by 3 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 4, "what": "end moved by 8 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 4,
+        "what": "onset moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 4,
+        "what": "end moved by 8 ticks"
+      },
       {
         "kind": "approximated",
         "part": "rh",
         "measure": 4,
         "what": "collapsed note duration extended to one grid step"
       },
-      { "kind": "approximated", "part": "rh", "measure": 4, "what": "end moved by 5 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 4, "what": "onset moved by 3 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 4, "what": "end moved by 2 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 4,
+        "what": "end moved by 5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 4,
+        "what": "onset moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 4,
+        "what": "end moved by 2 ticks"
+      },
       {
         "kind": "approximated",
         "part": "rh",
         "measure": 4,
         "what": "collapsed note duration extended to one grid step"
       },
-      { "kind": "approximated", "part": "rh", "measure": 4, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 4, "what": "end moved by 7 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 4, "what": "onset moved by 1 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 4, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 4,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 4,
+        "what": "end moved by 7 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 4,
+        "what": "onset moved by 1 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 4,
+        "what": "end moved by 4 ticks"
+      },
       {
         "kind": "approximated",
         "part": "rh",
         "measure": 4,
         "what": "collapsed note duration extended to one grid step"
       },
-      { "kind": "approximated", "part": "rh", "measure": 4, "what": "onset moved by 4 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 4, "what": "end moved by 10.75 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 4,
+        "what": "onset moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 4,
+        "what": "end moved by 10.75 ticks"
+      },
       {
         "kind": "approximated",
         "part": "rh",
         "measure": 4,
         "what": "collapsed note duration extended to one grid step"
       },
-      { "kind": "approximated", "part": "rh", "measure": 4, "what": "onset moved by 2.75 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 4, "what": "end moved by 9.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 4,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 4,
+        "what": "end moved by 9.5 ticks"
+      },
       {
         "kind": "approximated",
         "part": "rh",
         "measure": 4,
         "what": "collapsed note duration extended to one grid step"
       },
-      { "kind": "approximated", "part": "rh", "measure": 4, "what": "onset moved by 1.375 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 4, "what": "end moved by 8.125 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 4,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 4,
+        "what": "end moved by 8.125 ticks"
+      },
       {
         "kind": "approximated",
         "part": "rh",
         "measure": 4,
         "what": "collapsed note duration extended to one grid step"
       },
-      { "kind": "approximated", "part": "rh", "measure": 4, "what": "end moved by 6.75 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 4,
+        "what": "end moved by 6.75 ticks"
+      },
       {
         "kind": "approximated",
         "part": "rh",
         "measure": 4,
         "what": "collapsed note duration extended to one grid step"
       },
-      { "kind": "approximated", "part": "rh", "measure": 4, "what": "onset moved by 1.25 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 4, "what": "end moved by 5.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 4,
+        "what": "onset moved by 1.25 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 4,
+        "what": "end moved by 5.5 ticks"
+      },
       {
         "kind": "approximated",
         "part": "rh",
         "measure": 4,
         "what": "collapsed note duration extended to one grid step"
       },
-      { "kind": "approximated", "part": "rh", "measure": 4, "what": "onset moved by 2.625 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 4, "what": "end moved by 4.125 ticks" },
-      { "kind": "dropped", "part": "rh", "measure": 4, "what": "duplicate simultaneous note 65" },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 4,
+        "what": "onset moved by 2.625 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 4,
+        "what": "end moved by 4.125 ticks"
+      },
+      {
+        "kind": "dropped",
+        "part": "rh",
+        "measure": 4,
+        "what": "duplicate simultaneous note 65"
+      },
       {
         "kind": "approximated",
         "part": "rh",
         "measure": 4,
         "what": "collapsed note duration extended to one grid step"
       },
-      { "kind": "approximated", "part": "rh", "measure": 4, "what": "onset moved by 4 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 4, "what": "end moved by 14.75 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 4,
+        "what": "onset moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 4,
+        "what": "end moved by 14.75 ticks"
+      },
       {
         "kind": "approximated",
         "part": "rh",
         "measure": 4,
         "what": "collapsed note duration extended to one grid step"
       },
-      { "kind": "approximated", "part": "rh", "measure": 4, "what": "onset moved by 2.75 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 4, "what": "end moved by 13.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 4,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 4,
+        "what": "end moved by 13.5 ticks"
+      },
       {
         "kind": "approximated",
         "part": "rh",
         "measure": 4,
         "what": "collapsed note duration extended to one grid step"
       },
-      { "kind": "approximated", "part": "rh", "measure": 4, "what": "onset moved by 1.375 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 4, "what": "end moved by 12.125 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 5, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 5, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 5, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 5, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 5, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 5, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 5, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 5, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 5, "what": "end moved by 4 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 5, "what": "end moved by 4 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 5, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 5, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 5, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 5, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 5, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 5, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 5, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 5, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 5, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 5, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 5, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 5, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 5, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 5, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 5, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 5, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 5, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 6, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 6, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 6, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 6, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 6, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 6, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 6, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 6, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 6, "what": "end moved by 4 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 6, "what": "end moved by 4 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 6, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 6, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 6, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 6, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 6, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 6, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 6, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 6, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 6, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 6, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 6, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 6, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 6, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 6, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 6, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 6, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 6, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 6, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 6, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 6, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 7, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 7, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 7, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 7, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 7, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 7, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 7, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 7, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 7, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 7, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 7, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 7, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 8, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 8, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 8, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 8, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 9, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 9, "what": "end moved by 2 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 4,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 4,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 5,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 5,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 5,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 5,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 5,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 5,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 5,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 5,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 5,
+        "what": "end moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 5,
+        "what": "end moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 5,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 5,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 5,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 5,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 5,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 5,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 5,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 5,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 5,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 5,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 5,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 5,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 5,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 5,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 5,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 5,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 5,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 6,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 6,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 6,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 6,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 6,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 6,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 6,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 6,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 6,
+        "what": "end moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 6,
+        "what": "end moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 6,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 6,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 6,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 6,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 6,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 6,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 6,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 6,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 6,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 6,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 6,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 6,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 6,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 6,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 6,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 6,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 6,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 6,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 6,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 6,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 7,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 7,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 7,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 7,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 7,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 7,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 7,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 7,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 7,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 7,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 7,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 7,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 8,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 8,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 8,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 8,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 9,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 9,
+        "what": "end moved by 2 ticks"
+      },
       {
         "kind": "approximated",
         "part": "rh",
         "measure": 9,
         "what": "collapsed note duration extended to one grid step"
       },
-      { "kind": "approximated", "part": "rh", "measure": 9, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 9, "what": "end moved by 7 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 9, "what": "onset moved by 1 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 9, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 9,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 9,
+        "what": "end moved by 7 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 9,
+        "what": "onset moved by 1 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 9,
+        "what": "end moved by 4 ticks"
+      },
       {
         "kind": "approximated",
         "part": "rh",
         "measure": 9,
         "what": "collapsed note duration extended to one grid step"
       },
-      { "kind": "approximated", "part": "rh", "measure": 9, "what": "onset moved by 4 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 9, "what": "end moved by 9 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 9,
+        "what": "onset moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 9,
+        "what": "end moved by 9 ticks"
+      },
       {
         "kind": "approximated",
         "part": "rh",
         "measure": 9,
         "what": "collapsed note duration extended to one grid step"
       },
-      { "kind": "approximated", "part": "rh", "measure": 9, "what": "onset moved by 1 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 9, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 9, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 9, "what": "end moved by 3 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 9,
+        "what": "onset moved by 1 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 9,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 9,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 9,
+        "what": "end moved by 3 ticks"
+      },
       {
         "kind": "approximated",
         "part": "rh",
         "measure": 9,
         "what": "collapsed note duration extended to one grid step"
       },
-      { "kind": "approximated", "part": "rh", "measure": 9, "what": "onset moved by 3 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 9, "what": "end moved by 12 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "end moved by 2 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 9,
+        "what": "onset moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 9,
+        "what": "end moved by 12 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "end moved by 2 ticks"
+      },
       {
         "kind": "approximated",
         "part": "rh",
         "measure": 10,
         "what": "collapsed note duration extended to one grid step"
       },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "end moved by 7 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "onset moved by 1 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "end moved by 7 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "onset moved by 1 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "end moved by 4 ticks"
+      },
       {
         "kind": "approximated",
         "part": "rh",
         "measure": 10,
         "what": "collapsed note duration extended to one grid step"
       },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "onset moved by 4 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "end moved by 10 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "onset moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "end moved by 10 ticks"
+      },
       {
         "kind": "approximated",
         "part": "rh",
         "measure": 10,
         "what": "collapsed note duration extended to one grid step"
       },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "end moved by 8 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "end moved by 8 ticks"
+      },
       {
         "kind": "approximated",
         "part": "rh",
         "measure": 10,
         "what": "collapsed note duration extended to one grid step"
       },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "end moved by 4 ticks"
+      },
       {
         "kind": "approximated",
         "part": "rh",
         "measure": 10,
         "what": "collapsed note duration extended to one grid step"
       },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "onset moved by 4 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "end moved by 14 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "onset moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "end moved by 14 ticks"
+      },
       {
         "kind": "approximated",
         "part": "rh",
         "measure": 10,
         "what": "collapsed note duration extended to one grid step"
       },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "end moved by 12 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "end moved by 4 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "onset moved by 4 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "end moved by 12 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "end moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "onset moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "end moved by 4 ticks"
+      },
       {
         "kind": "approximated",
         "part": "rh",
         "measure": 10,
         "what": "collapsed note duration extended to one grid step"
       },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "onset moved by 4 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "end moved by 10 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "onset moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "end moved by 10 ticks"
+      },
       {
         "kind": "approximated",
         "part": "rh",
         "measure": 10,
         "what": "collapsed note duration extended to one grid step"
       },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "end moved by 8 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "end moved by 8 ticks"
+      },
       {
         "kind": "approximated",
         "part": "rh",
         "measure": 10,
         "what": "collapsed note duration extended to one grid step"
       },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "end moved by 4 ticks"
+      },
       {
         "kind": "approximated",
         "part": "rh",
         "measure": 10,
         "what": "collapsed note duration extended to one grid step"
       },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "onset moved by 4 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "end moved by 10.375 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "onset moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "end moved by 10.375 ticks"
+      },
       {
         "kind": "approximated",
         "part": "rh",
         "measure": 10,
         "what": "collapsed note duration extended to one grid step"
       },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "onset moved by 2.375 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "end moved by 8.75 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "onset moved by 2.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "end moved by 8.75 ticks"
+      },
       {
         "kind": "approximated",
         "part": "rh",
         "measure": 10,
         "what": "collapsed note duration extended to one grid step"
       },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "onset moved by 0.625 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "end moved by 7 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "onset moved by 0.625 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "end moved by 7 ticks"
+      },
       {
         "kind": "approximated",
         "part": "rh",
         "measure": 10,
         "what": "collapsed note duration extended to one grid step"
       },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "onset moved by 1.125 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "end moved by 5.25 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "onset moved by 2.75 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "end moved by 3.625 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "onset moved by 1.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "end moved by 5.25 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "end moved by 3.625 ticks"
+      },
       {
         "kind": "approximated",
         "part": "rh",
         "measure": 10,
         "what": "collapsed note duration extended to one grid step"
       },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "onset moved by 3.5 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "end moved by 9.875 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "onset moved by 3.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "end moved by 9.875 ticks"
+      },
       {
         "kind": "approximated",
         "part": "rh",
         "measure": 10,
         "what": "collapsed note duration extended to one grid step"
       },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "onset moved by 1.75 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "end moved by 8.125 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "onset moved by 1.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "end moved by 8.125 ticks"
+      },
       {
         "kind": "approximated",
         "part": "rh",
         "measure": 10,
         "what": "collapsed note duration extended to one grid step"
       },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "end moved by 6.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "end moved by 6.5 ticks"
+      },
       {
         "kind": "approximated",
         "part": "rh",
         "measure": 10,
         "what": "collapsed note duration extended to one grid step"
       },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "onset moved by 1.5 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "end moved by 5 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "onset moved by 3 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "end moved by 3.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "onset moved by 1.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "end moved by 5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "onset moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "end moved by 3.5 ticks"
+      },
       {
         "kind": "approximated",
         "part": "rh",
         "measure": 10,
         "what": "collapsed note duration extended to one grid step"
       },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "onset moved by 3.5 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "end moved by 10 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "onset moved by 3.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "end moved by 10 ticks"
+      },
       {
         "kind": "approximated",
         "part": "rh",
         "measure": 10,
         "what": "collapsed note duration extended to one grid step"
       },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "end moved by 8.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "end moved by 8.5 ticks"
+      },
       {
         "kind": "approximated",
         "part": "rh",
         "measure": 10,
         "what": "collapsed note duration extended to one grid step"
       },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "onset moved by 0.5 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "end moved by 7 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "onset moved by 0.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "end moved by 7 ticks"
+      },
       {
         "kind": "approximated",
         "part": "rh",
         "measure": 10,
         "what": "collapsed note duration extended to one grid step"
       },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "onset moved by 1 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "end moved by 5.5 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "onset moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "onset moved by 1 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "end moved by 5.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "end moved by 4 ticks"
+      },
       {
         "kind": "approximated",
         "part": "rh",
         "measure": 10,
         "what": "collapsed note duration extended to one grid step"
       },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "onset moved by 4 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "end moved by 10.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "onset moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "end moved by 10.5 ticks"
+      },
       {
         "kind": "approximated",
         "part": "rh",
         "measure": 10,
         "what": "collapsed note duration extended to one grid step"
       },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "onset moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "end moved by 9 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "end moved by 9 ticks"
+      },
       {
         "kind": "approximated",
         "part": "rh",
         "measure": 10,
         "what": "collapsed note duration extended to one grid step"
       },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "onset moved by 1 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "end moved by 7.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "onset moved by 1 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "end moved by 7.5 ticks"
+      },
       {
         "kind": "approximated",
         "part": "rh",
         "measure": 10,
         "what": "collapsed note duration extended to one grid step"
       },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "onset moved by 0.5 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "onset moved by 0.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "end moved by 6 ticks"
+      },
       {
         "kind": "approximated",
         "part": "rh",
         "measure": 10,
         "what": "collapsed note duration extended to one grid step"
       },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "end moved by 4.5 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "onset moved by 3.5 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "end moved by 3 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "end moved by 4.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "onset moved by 3.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "end moved by 3 ticks"
+      },
       {
         "kind": "approximated",
         "part": "rh",
         "measure": 10,
         "what": "collapsed note duration extended to one grid step"
       },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "onset moved by 3 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "end moved by 9.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "onset moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "end moved by 9.5 ticks"
+      },
       {
         "kind": "approximated",
         "part": "rh",
         "measure": 10,
         "what": "collapsed note duration extended to one grid step"
       },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "onset moved by 1.5 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "end moved by 8 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 10, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 53, "what": "end moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 53, "what": "onset moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 53, "what": "end moved by 0.125 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 54, "what": "end moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 54, "what": "onset moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 54, "what": "end moved by 0.125 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 61, "what": "end moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 61, "what": "onset moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 61, "what": "end moved by 0.125 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 62, "what": "end moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 62, "what": "onset moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 62, "what": "end moved by 0.125 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 69, "what": "end moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 69, "what": "onset moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 69, "what": "end moved by 0.125 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 70, "what": "end moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 70, "what": "onset moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 70, "what": "end moved by 0.125 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 136, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 136, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 136, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 136, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 136, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 136, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 136, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 136, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 136, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 136, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 136, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 137, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 137, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 137, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 137, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 137, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 137, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 137, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 137, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 137, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 137, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 137, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 137, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 138, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 138, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 138, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 138, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 138, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 138, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 138, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 138, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 138, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 138, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 138, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 138, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 225, "what": "end moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 225, "what": "onset moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 225, "what": "end moved by 0.125 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 226, "what": "end moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 226, "what": "onset moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 226, "what": "end moved by 0.125 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 233, "what": "end moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 233, "what": "onset moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 233, "what": "end moved by 0.125 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 234, "what": "end moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 234, "what": "onset moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 234, "what": "end moved by 0.125 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 241, "what": "end moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 241, "what": "onset moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 241, "what": "end moved by 0.125 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 242, "what": "end moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 242, "what": "onset moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 242, "what": "end moved by 0.125 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 298, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 298, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 298, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 298, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 298, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 298, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 298, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 298, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 298, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 299, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 299, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 299, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 299, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 299, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 299, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 299, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 299, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 299, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 300, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 300, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 300, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 300, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 300, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 300, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 300, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 300, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 300, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 300, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 300, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "rh", "measure": 300, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "lh", "what": "GM Acoustic Grand Piano mapped to piano" },
-      { "kind": "approximated", "part": "lh", "measure": 1, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "lh", "measure": 1, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "lh", "measure": 1, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "lh", "measure": 1, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "lh", "measure": 1, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "lh", "measure": 1, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "lh", "measure": 1, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "lh", "measure": 1, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "lh", "measure": 2, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "lh", "measure": 2, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "lh", "measure": 2, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "lh", "measure": 2, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "lh", "measure": 2, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "lh", "measure": 3, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "lh", "measure": 3, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "lh", "measure": 3, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "lh", "measure": 3, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "lh", "measure": 3, "what": "end moved by 4 ticks" },
-      { "kind": "approximated", "part": "lh", "measure": 3, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "lh", "measure": 3, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "lh", "measure": 3, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "lh", "measure": 136, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "lh", "measure": 136, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "lh", "measure": 136, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "lh", "measure": 136, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "lh", "measure": 136, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "lh", "measure": 136, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "lh", "measure": 136, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "lh", "measure": 136, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "lh", "measure": 137, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "lh", "measure": 137, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "lh", "measure": 137, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "lh", "measure": 137, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "lh", "measure": 137, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "lh", "measure": 138, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "lh", "measure": 138, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "lh", "measure": 138, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "lh", "measure": 138, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "lh", "measure": 298, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "lh", "measure": 298, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "lh", "measure": 298, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "lh", "measure": 299, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "lh", "measure": 299, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "lh", "measure": 299, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "lh", "measure": 300, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "lh", "measure": 300, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "lh", "measure": 300, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "lh", "measure": 300, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "lh", "measure": 300, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "lh", "measure": 300, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "lh", "measure": 300, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "lh", "measure": 300, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "lh", "measure": 300, "what": "onset moved by 2 ticks" },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "onset moved by 1.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "end moved by 8 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 10,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 53,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 53,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 53,
+        "what": "end moved by 0.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 54,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 54,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 54,
+        "what": "end moved by 0.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 61,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 61,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 61,
+        "what": "end moved by 0.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 62,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 62,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 62,
+        "what": "end moved by 0.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 69,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 69,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 69,
+        "what": "end moved by 0.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 70,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 70,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 70,
+        "what": "end moved by 0.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 136,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 136,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 136,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 136,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 136,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 136,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 136,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 136,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 136,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 136,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 136,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 137,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 137,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 137,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 137,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 137,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 137,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 137,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 137,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 137,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 137,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 137,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 137,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 138,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 138,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 138,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 138,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 138,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 138,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 138,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 138,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 138,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 138,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 138,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 138,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 225,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 225,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 225,
+        "what": "end moved by 0.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 226,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 226,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 226,
+        "what": "end moved by 0.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 233,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 233,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 233,
+        "what": "end moved by 0.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 234,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 234,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 234,
+        "what": "end moved by 0.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 241,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 241,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 241,
+        "what": "end moved by 0.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 242,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 242,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 242,
+        "what": "end moved by 0.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 298,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 298,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 298,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 298,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 298,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 298,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 298,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 298,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 298,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 299,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 299,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 299,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 299,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 299,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 299,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 299,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 299,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 299,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 300,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 300,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 300,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 300,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 300,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 300,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 300,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 300,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 300,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 300,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 300,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh",
+        "measure": 300,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh",
+        "measure": 1,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh",
+        "measure": 1,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh",
+        "measure": 1,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh",
+        "measure": 1,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh",
+        "measure": 1,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh",
+        "measure": 1,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh",
+        "measure": 1,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh",
+        "measure": 1,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh",
+        "measure": 2,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh",
+        "measure": 2,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh",
+        "measure": 2,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh",
+        "measure": 2,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh",
+        "measure": 2,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh",
+        "measure": 3,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh",
+        "measure": 3,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh",
+        "measure": 3,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh",
+        "measure": 3,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh",
+        "measure": 3,
+        "what": "end moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh",
+        "measure": 3,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh",
+        "measure": 3,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh",
+        "measure": 3,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh",
+        "measure": 136,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh",
+        "measure": 136,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh",
+        "measure": 136,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh",
+        "measure": 136,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh",
+        "measure": 136,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh",
+        "measure": 136,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh",
+        "measure": 136,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh",
+        "measure": 136,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh",
+        "measure": 137,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh",
+        "measure": 137,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh",
+        "measure": 137,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh",
+        "measure": 137,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh",
+        "measure": 137,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh",
+        "measure": 138,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh",
+        "measure": 138,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh",
+        "measure": 138,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh",
+        "measure": 138,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh",
+        "measure": 298,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh",
+        "measure": 298,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh",
+        "measure": 298,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh",
+        "measure": 299,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh",
+        "measure": 299,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh",
+        "measure": 299,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh",
+        "measure": 300,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh",
+        "measure": 300,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh",
+        "measure": 300,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh",
+        "measure": 300,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh",
+        "measure": 300,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh",
+        "measure": 300,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh",
+        "measure": 300,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh",
+        "measure": 300,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh",
+        "measure": 300,
+        "what": "onset moved by 2 ticks"
+      },
       {
         "kind": "dropped",
         "part": "control track",
         "measure": 1,
-        "what": "MIDI meta event 0x1 is not represented"
+        "what": "MIDI meta event 0x1 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": "rh",
         "measure": 1,
-        "what": "MIDI meta event 0x4 is not represented"
+        "what": "MIDI meta event 0x4 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": "lh",
         "measure": 1,
-        "what": "MIDI meta event 0x4 is not represented"
+        "what": "MIDI meta event 0x4 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
@@ -772,6 +2788,10 @@
       "from": "Piano Sonata No.8 Pathétique, Op.13 — I · NEEDS REVIEW",
       "to": "Pathétique Sonata — Piano Sonata No. 8, Op. 13, I"
     },
-    { "field": "composer", "from": null, "to": "Ludwig van Beethoven" }
+    {
+      "field": "composer",
+      "from": null,
+      "to": "Ludwig van Beethoven"
+    }
   ]
 }

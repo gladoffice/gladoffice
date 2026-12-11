@@ -49,8 +49,17 @@
     "status": "pending",
     "scoreIssues": [],
     "deviations": [
-      { "kind": "approximated", "part": "Track 2", "what": "GM Violin mapped to violin" },
-      { "kind": "approximated", "part": "Track 2", "measure": 18, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "what": "GM Violin mapped to violin"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 18,
+        "what": "end moved by 6 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 2",
@@ -63,7 +72,12 @@
         "measure": 18,
         "what": "onset moved by 6 ticks"
       },
-      { "kind": "approximated", "part": "Track 2", "measure": 18, "what": "end moved by 12 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 18,
+        "what": "end moved by 12 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 2",
@@ -100,7 +114,11 @@
         "measure": 38,
         "what": "end moved by 0.125 ticks"
       },
-      { "kind": "approximated", "part": ":SoloViolinII", "what": "GM Violin mapped to violin" },
+      {
+        "kind": "approximated",
+        "part": ":SoloViolinII",
+        "what": "GM Violin mapped to violin"
+      },
       {
         "kind": "approximated",
         "part": ":SoloViolinII",
@@ -177,7 +195,11 @@
         "part": ":ViolinII",
         "what": "GM Harpsichord mapped to harpsichord"
       },
-      { "kind": "approximated", "part": ":Viola", "what": "GM Harpsichord mapped to harpsichord" },
+      {
+        "kind": "approximated",
+        "part": ":Viola",
+        "what": "GM Harpsichord mapped to harpsichord"
+      },
       {
         "kind": "approximated",
         "part": ":Continuo",
@@ -187,43 +209,50 @@
         "kind": "dropped",
         "part": "control track",
         "measure": 1,
-        "what": "MIDI meta event 0x1 is not represented"
+        "what": "MIDI meta event 0x1 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": "Track 2",
         "measure": 1,
-        "what": "MIDI meta event 0x4 is not represented"
+        "what": "MIDI meta event 0x4 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": ":SoloViolinII",
         "measure": 1,
-        "what": "MIDI meta event 0x4 is not represented"
+        "what": "MIDI meta event 0x4 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": ":ViolinI",
         "measure": 1,
-        "what": "MIDI meta event 0x4 is not represented"
+        "what": "MIDI meta event 0x4 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": ":ViolinII",
         "measure": 1,
-        "what": "MIDI meta event 0x4 is not represented"
+        "what": "MIDI meta event 0x4 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": ":Viola",
         "measure": 1,
-        "what": "MIDI meta event 0x4 is not represented"
+        "what": "MIDI meta event 0x4 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": ":Continuo",
         "measure": 1,
-        "what": "MIDI meta event 0x4 is not represented"
+        "what": "MIDI meta event 0x4 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
@@ -269,6 +298,10 @@
       "from": "Double Violin Concerto, BWV 1043 — II Largo ma non tanto · NEEDS REVIEW",
       "to": "Double Violin Concerto, BWV 1043, II Largo ma non tanto"
     },
-    { "field": "composer", "from": null, "to": "Johann Sebastian Bach" }
+    {
+      "field": "composer",
+      "from": null,
+      "to": "Johann Sebastian Bach"
+    }
   ]
 }

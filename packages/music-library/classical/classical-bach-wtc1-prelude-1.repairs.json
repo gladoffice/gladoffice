@@ -63,7 +63,8 @@
         "kind": "dropped",
         "part": "control track",
         "measure": 1,
-        "what": "MIDI meta event 0x1 is not represented"
+        "what": "MIDI meta event 0x1 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       }
     ]
   },
@@ -73,6 +74,10 @@
       "from": "Well-Tempered Clavier I — Prelude in C, BWV 846 · NEEDS REVIEW",
       "to": "Prelude in C major — The Well-Tempered Clavier I, BWV 846"
     },
-    { "field": "composer", "from": null, "to": "Johann Sebastian Bach" }
+    {
+      "field": "composer",
+      "from": null,
+      "to": "Johann Sebastian Bach"
+    }
   ]
 }

@@ -3,6 +3,7 @@
   "id": "classical-bach-invention-8",
   "name": "Two-part Invention No. 8 in F, BWV 779",
   "popularity": 48,
+  "verification": "single-source",
   "work": "Two-part Invention No.8 in F, BWV 779",
   "composer": "Johann Sebastian Bach",
   "description": "Two lines move together on solo piano in this bright F major invention. Its flowing three-beat rhythm suits children's videos and games.",
@@ -11,5 +12,5 @@
   "moods": ["flowing", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/bach-invention-8.gladmusic"
+  "from": "reimport-a/bach-invention-8.gladmusic"
 }

@@ -3,6 +3,7 @@
   "id": "classical-wade-adeste-fideles",
   "name": "O Come, All Ye Faithful (Adeste fideles)",
   "popularity": 84,
+  "verification": "single-source",
   "work": "Adeste fideles O Come All Ye Faithful",
   "composer": "John Francis Wade",
   "description": "A four-part choir gives this traditional carol a bright sound in A major. With its brisk, even pulse, it makes a lively 44-second opening for an event or slideshow.",
@@ -15,5 +16,5 @@
     "midi-2-1": "Soprano and alto",
     "midi-3-2": "Tenor and bass"
   },
-  "from": "top200/wade-adeste-fideles.gladmusic"
+  "from": "reimport-a/wade-adeste-fideles.gladmusic"
 }

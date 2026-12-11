@@ -57,31 +57,36 @@
         "kind": "dropped",
         "part": "Piano",
         "measure": 1,
-        "what": "sound dynamics 33.33 disagrees with p"
+        "what": "sound dynamics 33.33 disagrees with p",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": "Piano",
         "measure": 11,
-        "what": "sound dynamics 33.33 disagrees with p"
+        "what": "sound dynamics 33.33 disagrees with p",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": "Piano",
         "measure": 12,
-        "what": "sound dynamics 33.33 disagrees with p"
+        "what": "sound dynamics 33.33 disagrees with p",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": "Piano",
         "measure": 13,
-        "what": "sound dynamics 33.33 disagrees with p"
+        "what": "sound dynamics 33.33 disagrees with p",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": "Piano",
         "measure": 14,
-        "what": "sound dynamics 71.11 disagrees with mf"
+        "what": "sound dynamics 71.11 disagrees with mf",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
@@ -105,7 +110,8 @@
         "kind": "dropped",
         "part": "Piano",
         "measure": 51,
-        "what": "sound dynamics 54.44 disagrees with mp"
+        "what": "sound dynamics 54.44 disagrees with mp",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
@@ -129,7 +135,8 @@
         "kind": "approximated",
         "part": "Piano",
         "measure": 60,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
@@ -165,25 +172,29 @@
         "kind": "approximated",
         "part": "Piano",
         "measure": 11,
-        "what": "direction moved to nearest following voice event"
+        "what": "direction moved to nearest following voice event",
+        "explained": "harmless by rule: the placement of a dynamic, hairpin, words, rehearsal mark or octave line (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 18,
-        "what": "direction moved to nearest following voice event"
+        "what": "direction moved to nearest following voice event",
+        "explained": "harmless by rule: the placement of a dynamic, hairpin, words, rehearsal mark or octave line (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 19,
-        "what": "direction moved to nearest following voice event"
+        "what": "direction moved to nearest following voice event",
+        "explained": "harmless by rule: the placement of a dynamic, hairpin, words, rehearsal mark or octave line (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 20,
-        "what": "direction moved to nearest following voice event"
+        "what": "direction moved to nearest following voice event",
+        "explained": "harmless by rule: the placement of a dynamic, hairpin, words, rehearsal mark or octave line (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
@@ -195,25 +206,29 @@
         "kind": "approximated",
         "part": "Piano",
         "measure": 21,
-        "what": "direction moved to nearest following voice event"
+        "what": "direction moved to nearest following voice event",
+        "explained": "harmless by rule: the placement of a dynamic, hairpin, words, rehearsal mark or octave line (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 61,
-        "what": "direction moved to nearest following voice event"
+        "what": "direction moved to nearest following voice event",
+        "explained": "harmless by rule: the placement of a dynamic, hairpin, words, rehearsal mark or octave line (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 65,
-        "what": "direction moved to nearest following voice event"
+        "what": "direction moved to nearest following voice event",
+        "explained": "harmless by rule: the placement of a dynamic, hairpin, words, rehearsal mark or octave line (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 69,
-        "what": "direction moved to nearest following voice event"
+        "what": "direction moved to nearest following voice event",
+        "explained": "harmless by rule: the placement of a dynamic, hairpin, words, rehearsal mark or octave line (owner-delegated rule, 2026-10-24)"
       }
     ]
   },
@@ -223,6 +238,10 @@
       "from": "Nocturne in D-flat major, Op.27 No.2 · NEEDS REVIEW",
       "to": "Nocturne in D-flat major, Op. 27 No. 2"
     },
-    { "field": "composer", "from": "Frederick Chop;in", "to": "Frédéric Chopin" }
+    {
+      "field": "composer",
+      "from": "Frederick Chop;in",
+      "to": "Frédéric Chopin"
+    }
   ]
 }

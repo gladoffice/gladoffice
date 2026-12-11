@@ -3,6 +3,7 @@
   "id": "classical-handel-zadok",
   "name": "Zadok the Priest, HWV 258",
   "popularity": 79,
+  "verification": "single-source",
   "work": "Zadok the Priest, HWV 258",
   "composer": "George Frideric Handel",
   "description": "A flowing D major anthem for choir and orchestra, with trumpet and timpani lending weight to the bright choral sound. It suits an event opening or a video introduction.",
@@ -11,6 +12,6 @@
   "moods": ["flowing", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top500/handel-zadok.gladmusic",
+  "from": "reimport-a/handel-zadok.gladmusic",
   "lyrics": ["en"]
 }

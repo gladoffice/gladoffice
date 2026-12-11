@@ -3,6 +3,7 @@
   "id": "classical-chopin-waltz-69-2",
   "name": "Waltz in B minor, Op. 69 No. 2",
   "popularity": 48,
+  "verification": "single-source",
   "work": "Waltz in B minor, Op.69 No.2",
   "composer": "Frédéric Chopin",
   "description": "A lively dance pulse runs through this B minor waltz for piano. Its thoughtful mood makes it a good fit for a video's closing credits.",
@@ -11,6 +12,6 @@
   "moods": ["energetic", "reflective"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top500/chopin-waltz-69-2.gladmusic",
+  "from": "reimport-a/chopin-waltz-69-2.gladmusic",
   "key": "B minor"
 }

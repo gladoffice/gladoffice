@@ -3,6 +3,7 @@
   "id": "classical-handel-hallelujah",
   "name": "Hallelujah Chorus — Messiah, HWV 56",
   "popularity": 94,
+  "verification": "single-source",
   "work": "Messiah, HWV 56 — Hallelujah",
   "composer": "George Frideric Handel",
   "description": "Choir, strings, trumpet and timpani give this D major chorus from Messiah a bright, full sound. Its brisk four-beat pulse suits a celebratory event or a video finale.",
@@ -11,5 +12,5 @@
   "moods": ["energetic", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/handel-hallelujah.gladmusic"
+  "from": "reimport-a/handel-hallelujah.gladmusic"
 }

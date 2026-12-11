@@ -49,31 +49,72 @@
     "status": "pending",
     "scoreIssues": [],
     "deviations": [
-      { "kind": "approximated", "part": "rh:", "what": "GM Acoustic Grand Piano mapped to piano" },
-      { "kind": "approximated", "part": "rh:", "measure": 11, "what": "end moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "rh:", "measure": 11, "what": "onset moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "rh:", "measure": 11, "what": "end moved by 0.125 ticks" },
-      { "kind": "approximated", "part": "rh:", "measure": 19, "what": "end moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "rh:", "measure": 19, "what": "onset moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "rh:", "measure": 19, "what": "end moved by 0.125 ticks" },
-      { "kind": "approximated", "part": "lh:", "what": "GM Acoustic Grand Piano mapped to piano" },
+      {
+        "kind": "approximated",
+        "part": "rh:",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh:",
+        "measure": 11,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh:",
+        "measure": 11,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh:",
+        "measure": 11,
+        "what": "end moved by 0.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh:",
+        "measure": 19,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh:",
+        "measure": 19,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "rh:",
+        "measure": 19,
+        "what": "end moved by 0.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "lh:",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
       {
         "kind": "dropped",
         "part": "control track",
         "measure": 1,
-        "what": "MIDI meta event 0x1 is not represented"
+        "what": "MIDI meta event 0x1 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": "rh:",
         "measure": 1,
-        "what": "MIDI meta event 0x4 is not represented"
+        "what": "MIDI meta event 0x4 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": "lh:",
         "measure": 1,
-        "what": "MIDI meta event 0x4 is not represented"
+        "what": "MIDI meta event 0x4 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       }
     ]
   },
@@ -83,6 +124,10 @@
       "from": "Prelude in E minor, Op.28 No.4 · NEEDS REVIEW",
       "to": "Prelude in E minor, Op. 28 No. 4"
     },
-    { "field": "composer", "from": null, "to": "Frédéric Chopin" }
+    {
+      "field": "composer",
+      "from": null,
+      "to": "Frédéric Chopin"
+    }
   ]
 }

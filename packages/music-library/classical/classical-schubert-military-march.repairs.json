@@ -72,8 +72,18 @@
         "part": "PriUp",
         "what": "GM Acoustic Grand Piano mapped to piano"
       },
-      { "kind": "approximated", "part": "PriUp", "measure": 51, "what": "end moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "PriUp", "measure": 51, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 51,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 51,
+        "what": "end moved by 2.5 ticks"
+      },
       {
         "kind": "approximated",
         "part": "PriUp",
@@ -86,8 +96,18 @@
         "measure": 51,
         "what": "end moved by 0.125 ticks"
       },
-      { "kind": "approximated", "part": "PriUp", "measure": 52, "what": "end moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "PriUp", "measure": 52, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 52,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 52,
+        "what": "end moved by 2.5 ticks"
+      },
       {
         "kind": "approximated",
         "part": "PriUp",
@@ -100,8 +120,18 @@
         "measure": 52,
         "what": "end moved by 0.125 ticks"
       },
-      { "kind": "approximated", "part": "PriUp", "measure": 53, "what": "end moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "PriUp", "measure": 53, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 53,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 53,
+        "what": "end moved by 2.5 ticks"
+      },
       {
         "kind": "approximated",
         "part": "PriUp",
@@ -114,8 +144,18 @@
         "measure": 53,
         "what": "end moved by 0.125 ticks"
       },
-      { "kind": "approximated", "part": "PriUp", "measure": 53, "what": "end moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "PriUp", "measure": 53, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 53,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 53,
+        "what": "end moved by 2.5 ticks"
+      },
       {
         "kind": "approximated",
         "part": "PriUp",
@@ -128,8 +168,18 @@
         "measure": 53,
         "what": "end moved by 0.125 ticks"
       },
-      { "kind": "approximated", "part": "PriUp", "measure": 54, "what": "end moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "PriUp", "measure": 54, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 54,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 54,
+        "what": "end moved by 2.5 ticks"
+      },
       {
         "kind": "approximated",
         "part": "PriUp",
@@ -142,7 +192,12 @@
         "measure": 54,
         "what": "end moved by 0.125 ticks"
       },
-      { "kind": "approximated", "part": "PriUp", "measure": 57, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 57,
+        "what": "end moved by 2.5 ticks"
+      },
       {
         "kind": "approximated",
         "part": "PriUp",
@@ -155,7 +210,12 @@
         "measure": 57,
         "what": "end moved by 0.125 ticks"
       },
-      { "kind": "approximated", "part": "PriUp", "measure": 61, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 61,
+        "what": "end moved by 2.5 ticks"
+      },
       {
         "kind": "approximated",
         "part": "PriUp",
@@ -168,7 +228,12 @@
         "measure": 61,
         "what": "end moved by 0.125 ticks"
       },
-      { "kind": "approximated", "part": "PriUp", "measure": 65, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 65,
+        "what": "end moved by 2.5 ticks"
+      },
       {
         "kind": "approximated",
         "part": "PriUp",
@@ -181,8 +246,18 @@
         "measure": 65,
         "what": "end moved by 0.125 ticks"
       },
-      { "kind": "approximated", "part": "PriUp", "measure": 87, "what": "end moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "PriUp", "measure": 87, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 87,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 87,
+        "what": "end moved by 2.5 ticks"
+      },
       {
         "kind": "approximated",
         "part": "PriUp",
@@ -195,8 +270,18 @@
         "measure": 87,
         "what": "end moved by 0.125 ticks"
       },
-      { "kind": "approximated", "part": "PriUp", "measure": 88, "what": "end moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "PriUp", "measure": 88, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 88,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 88,
+        "what": "end moved by 2.5 ticks"
+      },
       {
         "kind": "approximated",
         "part": "PriUp",
@@ -209,8 +294,18 @@
         "measure": 88,
         "what": "end moved by 0.125 ticks"
       },
-      { "kind": "approximated", "part": "PriUp", "measure": 89, "what": "end moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "PriUp", "measure": 89, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 89,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 89,
+        "what": "end moved by 2.5 ticks"
+      },
       {
         "kind": "approximated",
         "part": "PriUp",
@@ -223,8 +318,18 @@
         "measure": 89,
         "what": "end moved by 0.125 ticks"
       },
-      { "kind": "approximated", "part": "PriUp", "measure": 89, "what": "end moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "PriUp", "measure": 89, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 89,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 89,
+        "what": "end moved by 2.5 ticks"
+      },
       {
         "kind": "approximated",
         "part": "PriUp",
@@ -237,8 +342,18 @@
         "measure": 89,
         "what": "end moved by 0.125 ticks"
       },
-      { "kind": "approximated", "part": "PriUp", "measure": 90, "what": "end moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "PriUp", "measure": 90, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 90,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 90,
+        "what": "end moved by 2.5 ticks"
+      },
       {
         "kind": "approximated",
         "part": "PriUp",
@@ -251,7 +366,12 @@
         "measure": 90,
         "what": "end moved by 0.125 ticks"
       },
-      { "kind": "approximated", "part": "PriUp", "measure": 93, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 93,
+        "what": "end moved by 2.5 ticks"
+      },
       {
         "kind": "approximated",
         "part": "PriUp",
@@ -264,7 +384,12 @@
         "measure": 93,
         "what": "end moved by 0.125 ticks"
       },
-      { "kind": "approximated", "part": "PriUp", "measure": 97, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 97,
+        "what": "end moved by 2.5 ticks"
+      },
       {
         "kind": "approximated",
         "part": "PriUp",
@@ -277,7 +402,12 @@
         "measure": 97,
         "what": "end moved by 0.125 ticks"
       },
-      { "kind": "approximated", "part": "PriUp", "measure": 101, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 101,
+        "what": "end moved by 2.5 ticks"
+      },
       {
         "kind": "approximated",
         "part": "PriUp",
@@ -290,7 +420,12 @@
         "measure": 101,
         "what": "end moved by 0.125 ticks"
       },
-      { "kind": "approximated", "part": "PriUp", "measure": 136, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 136,
+        "what": "end moved by 2.5 ticks"
+      },
       {
         "kind": "approximated",
         "part": "PriUp",
@@ -303,7 +438,12 @@
         "measure": 136,
         "what": "end moved by 0.125 ticks"
       },
-      { "kind": "approximated", "part": "PriUp", "measure": 140, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 140,
+        "what": "end moved by 2.5 ticks"
+      },
       {
         "kind": "approximated",
         "part": "PriUp",
@@ -316,7 +456,12 @@
         "measure": 140,
         "what": "end moved by 0.125 ticks"
       },
-      { "kind": "approximated", "part": "PriUp", "measure": 154, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 154,
+        "what": "end moved by 2.5 ticks"
+      },
       {
         "kind": "approximated",
         "part": "PriUp",
@@ -329,7 +474,12 @@
         "measure": 154,
         "what": "end moved by 0.125 ticks"
       },
-      { "kind": "approximated", "part": "PriUp", "measure": 158, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 158,
+        "what": "end moved by 2.5 ticks"
+      },
       {
         "kind": "approximated",
         "part": "PriUp",
@@ -342,8 +492,18 @@
         "measure": 158,
         "what": "end moved by 0.125 ticks"
       },
-      { "kind": "approximated", "part": "PriUp", "measure": 235, "what": "end moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "PriUp", "measure": 235, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 235,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 235,
+        "what": "end moved by 2.5 ticks"
+      },
       {
         "kind": "approximated",
         "part": "PriUp",
@@ -356,8 +516,18 @@
         "measure": 235,
         "what": "end moved by 0.125 ticks"
       },
-      { "kind": "approximated", "part": "PriUp", "measure": 236, "what": "end moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "PriUp", "measure": 236, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 236,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 236,
+        "what": "end moved by 2.5 ticks"
+      },
       {
         "kind": "approximated",
         "part": "PriUp",
@@ -370,8 +540,18 @@
         "measure": 236,
         "what": "end moved by 0.125 ticks"
       },
-      { "kind": "approximated", "part": "PriUp", "measure": 237, "what": "end moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "PriUp", "measure": 237, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 237,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 237,
+        "what": "end moved by 2.5 ticks"
+      },
       {
         "kind": "approximated",
         "part": "PriUp",
@@ -384,8 +564,18 @@
         "measure": 237,
         "what": "end moved by 0.125 ticks"
       },
-      { "kind": "approximated", "part": "PriUp", "measure": 237, "what": "end moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "PriUp", "measure": 237, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 237,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 237,
+        "what": "end moved by 2.5 ticks"
+      },
       {
         "kind": "approximated",
         "part": "PriUp",
@@ -398,8 +588,18 @@
         "measure": 237,
         "what": "end moved by 0.125 ticks"
       },
-      { "kind": "approximated", "part": "PriUp", "measure": 238, "what": "end moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "PriUp", "measure": 238, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 238,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 238,
+        "what": "end moved by 2.5 ticks"
+      },
       {
         "kind": "approximated",
         "part": "PriUp",
@@ -412,7 +612,12 @@
         "measure": 238,
         "what": "end moved by 0.125 ticks"
       },
-      { "kind": "approximated", "part": "PriUp", "measure": 241, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 241,
+        "what": "end moved by 2.5 ticks"
+      },
       {
         "kind": "approximated",
         "part": "PriUp",
@@ -425,7 +630,12 @@
         "measure": 241,
         "what": "end moved by 0.125 ticks"
       },
-      { "kind": "approximated", "part": "PriUp", "measure": 245, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 245,
+        "what": "end moved by 2.5 ticks"
+      },
       {
         "kind": "approximated",
         "part": "PriUp",
@@ -438,7 +648,12 @@
         "measure": 245,
         "what": "end moved by 0.125 ticks"
       },
-      { "kind": "approximated", "part": "PriUp", "measure": 249, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 249,
+        "what": "end moved by 2.5 ticks"
+      },
       {
         "kind": "approximated",
         "part": "PriUp",
@@ -640,13 +855,15 @@
         "kind": "dropped",
         "part": "control track",
         "measure": 1,
-        "what": "MIDI meta event 0x1 is not represented"
+        "what": "MIDI meta event 0x1 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": "secUp",
         "measure": 3,
-        "what": "MIDI meta event 0x4 is not represented"
+        "what": "MIDI meta event 0x4 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
@@ -658,7 +875,8 @@
         "kind": "dropped",
         "part": "secDown",
         "measure": 3,
-        "what": "MIDI meta event 0x4 is not represented"
+        "what": "MIDI meta event 0x4 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
@@ -670,7 +888,8 @@
         "kind": "dropped",
         "part": "PriUp",
         "measure": 3,
-        "what": "MIDI meta event 0x4 is not represented"
+        "what": "MIDI meta event 0x4 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
@@ -682,7 +901,8 @@
         "kind": "dropped",
         "part": "PriDown",
         "measure": 3,
-        "what": "MIDI meta event 0x4 is not represented"
+        "what": "MIDI meta event 0x4 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
@@ -752,7 +972,11 @@
       "from": "3 Marches militaires, D.733 — No.1 · NEEDS REVIEW",
       "to": "Marche militaire No. 1, D. 733"
     },
-    { "field": "composer", "from": null, "to": "Franz Schubert" },
+    {
+      "field": "composer",
+      "from": null,
+      "to": "Franz Schubert"
+    },
     {
       "track": "midi-2-2",
       "from": "secUp",

@@ -3,6 +3,7 @@
   "id": "classical-joplin-solace",
   "name": "Solace",
   "popularity": 61,
+  "verification": "single-source",
   "work": "Solace",
   "composer": "Scott Joplin",
   "description": "A calm piano solo in C major with a gentle two-beat pulse. Its unhurried pace and bright tone leave room for a podcast voice or vlog narration.",
@@ -11,5 +12,5 @@
   "moods": ["calm", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top500/joplin-solace.gladmusic"
+  "from": "reimport-a/joplin-solace.gladmusic"
 }

@@ -3,6 +3,7 @@
   "id": "classical-turpin-harlem",
   "name": "Harlem Rag",
   "popularity": 21,
+  "verification": "single-source",
   "work": "Harlem Rag",
   "composer": "Tom Turpin",
   "description": "This C major piano rag takes its two-beat rhythm at an easy pace. It makes cheerful background music for a podcast or a lighthearted game.",
@@ -11,5 +12,5 @@
   "moods": ["calm", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top500/turpin-harlem.gladmusic"
+  "from": "reimport-a/turpin-harlem.gladmusic"
 }

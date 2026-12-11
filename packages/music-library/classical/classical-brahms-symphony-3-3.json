@@ -3,6 +3,7 @@
   "id": "classical-brahms-symphony-3-3",
   "name": "Symphony No. 3, Op. 90, III Poco allegretto",
   "popularity": 74,
+  "verification": "curated",
   "work": "Symphony No.3, Op.90 — III Poco allegretto",
   "composer": "Johannes Brahms",
   "description": "Flute, clarinet, horn and strings give voice to the third movement of Brahms's Third Symphony. Its lilting 3/8 pulse and reflective C minor mood suit a video's closing scene.",
@@ -11,6 +12,6 @@
   "moods": ["flowing", "reflective"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/brahms-symphony-3-3.gladmusic",
+  "from": "reimport-a/brahms-symphony-3-3.gladmusic",
   "key": "C minor"
 }

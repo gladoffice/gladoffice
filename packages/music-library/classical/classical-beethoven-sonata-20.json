@@ -3,6 +3,7 @@
   "id": "classical-beethoven-sonata-20",
   "name": "Piano Sonata No. 20, Op. 49 No. 2, I Allegro ma non troppo",
   "popularity": 35,
+  "verification": "single-source",
   "work": "Piano Sonata No.20, Op.49 No.2 — I Allegro ma non troppo",
   "composer": "Ludwig van Beethoven",
   "description": "This piano sonata opens with a bright G major Allegro ma non troppo. Its lively pulse in two brings a cheerful lift to animation or gameplay.",
@@ -11,5 +12,5 @@
   "moods": ["energetic", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top500/beethoven-sonata-20.gladmusic"
+  "from": "reimport-a/beethoven-sonata-20.gladmusic"
 }

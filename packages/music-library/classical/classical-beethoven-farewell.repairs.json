@@ -61,13 +61,15 @@
         "kind": "approximated",
         "part": "Piano",
         "measure": 38,
-        "what": "direction moved to nearest following voice event"
+        "what": "direction moved to nearest following voice event",
+        "explained": "harmless by rule: the placement of a dynamic, hairpin, words, rehearsal mark or octave line (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 131,
-        "what": "direction moved to nearest following voice event"
+        "what": "direction moved to nearest following voice event",
+        "explained": "harmless by rule: the placement of a dynamic, hairpin, words, rehearsal mark or octave line (owner-delegated rule, 2026-10-24)"
       }
     ]
   },
@@ -77,6 +79,10 @@
       "from": "Piano Sonata No.26 Les adieux, Op.81a — I · NEEDS REVIEW",
       "to": "Les adieux Sonata — Piano Sonata No. 26, Op. 81a, I"
     },
-    { "field": "composer", "from": "Ludvig van Beethoven", "to": "Ludwig van Beethoven" }
+    {
+      "field": "composer",
+      "from": "Ludvig van Beethoven",
+      "to": "Ludwig van Beethoven"
+    }
   ]
 }

@@ -49,31 +49,95 @@
     "status": "pending",
     "scoreIssues": [],
     "deviations": [
-      { "kind": "approximated", "part": "Track 2", "what": "GM Violin mapped to violin" },
-      { "kind": "approximated", "part": "Track 2", "measure": 6, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "Track 2", "measure": 6, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "Track 2", "measure": 6, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "what": "GM Violin mapped to violin"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 6,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 6,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 6,
+        "what": "end moved by 4 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 2",
         "measure": 6,
         "what": "collapsed note duration extended to one grid step"
       },
-      { "kind": "approximated", "part": "Track 2", "measure": 6, "what": "onset moved by 4 ticks" },
-      { "kind": "approximated", "part": "Track 2", "measure": 6, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "Track 2", "measure": 6, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "Track 2", "measure": 8, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "Track 2", "measure": 8, "what": "onset moved by 2 ticks" },
-      { "kind": "approximated", "part": "Track 2", "measure": 8, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 6,
+        "what": "onset moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 6,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 6,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 8,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 8,
+        "what": "onset moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 8,
+        "what": "end moved by 4 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 2",
         "measure": 8,
         "what": "collapsed note duration extended to one grid step"
       },
-      { "kind": "approximated", "part": "Track 2", "measure": 8, "what": "onset moved by 4 ticks" },
-      { "kind": "approximated", "part": "Track 2", "measure": 8, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "Track 2", "measure": 8, "what": "onset moved by 2 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 8,
+        "what": "onset moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 8,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 8,
+        "what": "onset moved by 2 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 2",
@@ -128,14 +192,24 @@
         "measure": 12,
         "what": "end moved by 5.75 ticks"
       },
-      { "kind": "approximated", "part": "Track 2", "measure": 18, "what": "end moved by 2 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 18,
+        "what": "end moved by 2 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 2",
         "measure": 18,
         "what": "onset moved by 2 ticks"
       },
-      { "kind": "approximated", "part": "Track 2", "measure": 18, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 18,
+        "what": "end moved by 4 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 2",
@@ -148,21 +222,36 @@
         "measure": 18,
         "what": "onset moved by 4 ticks"
       },
-      { "kind": "approximated", "part": "Track 2", "measure": 18, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 18,
+        "what": "end moved by 6 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 2",
         "measure": 18,
         "what": "onset moved by 2 ticks"
       },
-      { "kind": "approximated", "part": "Track 2", "measure": 19, "what": "end moved by 2 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 19,
+        "what": "end moved by 2 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 2",
         "measure": 19,
         "what": "onset moved by 2 ticks"
       },
-      { "kind": "approximated", "part": "Track 2", "measure": 19, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 19,
+        "what": "end moved by 4 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 2",
@@ -175,42 +264,72 @@
         "measure": 19,
         "what": "onset moved by 4 ticks"
       },
-      { "kind": "approximated", "part": "Track 2", "measure": 19, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 19,
+        "what": "end moved by 6 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 2",
         "measure": 19,
         "what": "onset moved by 2 ticks"
       },
-      { "kind": "approximated", "part": "Track 2", "measure": 51, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 51,
+        "what": "end moved by 4 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 2",
         "measure": 51,
         "what": "onset moved by 4 ticks"
       },
-      { "kind": "approximated", "part": "Track 2", "measure": 52, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 52,
+        "what": "end moved by 4 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 2",
         "measure": 52,
         "what": "onset moved by 4 ticks"
       },
-      { "kind": "approximated", "part": "Track 2", "measure": 53, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 53,
+        "what": "end moved by 4 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 2",
         "measure": 53,
         "what": "onset moved by 4 ticks"
       },
-      { "kind": "approximated", "part": "Track 2", "measure": 61, "what": "end moved by 2 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 61,
+        "what": "end moved by 2 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 2",
         "measure": 61,
         "what": "onset moved by 2 ticks"
       },
-      { "kind": "approximated", "part": "Track 2", "measure": 61, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 61,
+        "what": "end moved by 4 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 2",
@@ -223,21 +342,36 @@
         "measure": 61,
         "what": "onset moved by 4 ticks"
       },
-      { "kind": "approximated", "part": "Track 2", "measure": 61, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 61,
+        "what": "end moved by 6 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 2",
         "measure": 61,
         "what": "onset moved by 2 ticks"
       },
-      { "kind": "approximated", "part": "Track 2", "measure": 63, "what": "end moved by 2 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 63,
+        "what": "end moved by 2 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 2",
         "measure": 63,
         "what": "onset moved by 2 ticks"
       },
-      { "kind": "approximated", "part": "Track 2", "measure": 63, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 63,
+        "what": "end moved by 4 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 2",
@@ -250,7 +384,12 @@
         "measure": 63,
         "what": "onset moved by 4 ticks"
       },
-      { "kind": "approximated", "part": "Track 2", "measure": 63, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 63,
+        "what": "end moved by 6 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 2",
@@ -311,14 +450,24 @@
         "measure": 67,
         "what": "end moved by 5.75 ticks"
       },
-      { "kind": "approximated", "part": "Track 2", "measure": 73, "what": "end moved by 2 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 73,
+        "what": "end moved by 2 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 2",
         "measure": 73,
         "what": "onset moved by 2 ticks"
       },
-      { "kind": "approximated", "part": "Track 2", "measure": 73, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 73,
+        "what": "end moved by 4 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 2",
@@ -331,21 +480,36 @@
         "measure": 73,
         "what": "onset moved by 4 ticks"
       },
-      { "kind": "approximated", "part": "Track 2", "measure": 73, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 73,
+        "what": "end moved by 6 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 2",
         "measure": 73,
         "what": "onset moved by 2 ticks"
       },
-      { "kind": "approximated", "part": "Track 2", "measure": 74, "what": "end moved by 2 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 74,
+        "what": "end moved by 2 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 2",
         "measure": 74,
         "what": "onset moved by 2 ticks"
       },
-      { "kind": "approximated", "part": "Track 2", "measure": 74, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 74,
+        "what": "end moved by 4 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 2",
@@ -358,42 +522,72 @@
         "measure": 74,
         "what": "onset moved by 4 ticks"
       },
-      { "kind": "approximated", "part": "Track 2", "measure": 74, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 74,
+        "what": "end moved by 6 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 2",
         "measure": 74,
         "what": "onset moved by 2 ticks"
       },
-      { "kind": "approximated", "part": "Track 2", "measure": 106, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 106,
+        "what": "end moved by 4 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 2",
         "measure": 106,
         "what": "onset moved by 4 ticks"
       },
-      { "kind": "approximated", "part": "Track 2", "measure": 107, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 107,
+        "what": "end moved by 4 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 2",
         "measure": 107,
         "what": "onset moved by 4 ticks"
       },
-      { "kind": "approximated", "part": "Track 2", "measure": 108, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 108,
+        "what": "end moved by 4 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 2",
         "measure": 108,
         "what": "onset moved by 4 ticks"
       },
-      { "kind": "approximated", "part": "Track 2", "measure": 130, "what": "end moved by 2 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 130,
+        "what": "end moved by 2 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 2",
         "measure": 130,
         "what": "onset moved by 2 ticks"
       },
-      { "kind": "approximated", "part": "Track 2", "measure": 130, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 130,
+        "what": "end moved by 4 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 2",
@@ -406,21 +600,36 @@
         "measure": 130,
         "what": "onset moved by 4 ticks"
       },
-      { "kind": "approximated", "part": "Track 2", "measure": 130, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 130,
+        "what": "end moved by 6 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 2",
         "measure": 130,
         "what": "onset moved by 2 ticks"
       },
-      { "kind": "approximated", "part": "Track 2", "measure": 130, "what": "end moved by 2 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 130,
+        "what": "end moved by 2 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 2",
         "measure": 130,
         "what": "onset moved by 2 ticks"
       },
-      { "kind": "approximated", "part": "Track 2", "measure": 130, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 130,
+        "what": "end moved by 4 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 2",
@@ -433,14 +642,24 @@
         "measure": 130,
         "what": "onset moved by 4 ticks"
       },
-      { "kind": "approximated", "part": "Track 2", "measure": 130, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 130,
+        "what": "end moved by 6 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 2",
         "measure": 130,
         "what": "onset moved by 2 ticks"
       },
-      { "kind": "approximated", "part": "Track 2", "measure": 130, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 130,
+        "what": "end moved by 6 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 2",
@@ -459,7 +678,12 @@
         "measure": 130,
         "what": "end moved by 12 ticks"
       },
-      { "kind": "approximated", "part": "Track 2", "measure": 130, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 130,
+        "what": "end moved by 6 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 2",
@@ -478,14 +702,24 @@
         "measure": 130,
         "what": "end moved by 12 ticks"
       },
-      { "kind": "approximated", "part": "Track 2", "measure": 136, "what": "end moved by 2 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 136,
+        "what": "end moved by 2 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 2",
         "measure": 136,
         "what": "onset moved by 2 ticks"
       },
-      { "kind": "approximated", "part": "Track 2", "measure": 136, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 136,
+        "what": "end moved by 4 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 2",
@@ -498,21 +732,36 @@
         "measure": 136,
         "what": "onset moved by 4 ticks"
       },
-      { "kind": "approximated", "part": "Track 2", "measure": 136, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 136,
+        "what": "end moved by 6 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 2",
         "measure": 136,
         "what": "onset moved by 2 ticks"
       },
-      { "kind": "approximated", "part": "Track 2", "measure": 138, "what": "end moved by 2 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 138,
+        "what": "end moved by 2 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 2",
         "measure": 138,
         "what": "onset moved by 2 ticks"
       },
-      { "kind": "approximated", "part": "Track 2", "measure": 138, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 138,
+        "what": "end moved by 4 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 2",
@@ -525,7 +774,12 @@
         "measure": 138,
         "what": "onset moved by 4 ticks"
       },
-      { "kind": "approximated", "part": "Track 2", "measure": 138, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 138,
+        "what": "end moved by 6 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 2",
@@ -586,14 +840,24 @@
         "measure": 142,
         "what": "end moved by 5.75 ticks"
       },
-      { "kind": "approximated", "part": "Track 2", "measure": 148, "what": "end moved by 2 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 148,
+        "what": "end moved by 2 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 2",
         "measure": 148,
         "what": "onset moved by 2 ticks"
       },
-      { "kind": "approximated", "part": "Track 2", "measure": 148, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 148,
+        "what": "end moved by 4 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 2",
@@ -606,21 +870,36 @@
         "measure": 148,
         "what": "onset moved by 4 ticks"
       },
-      { "kind": "approximated", "part": "Track 2", "measure": 148, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 148,
+        "what": "end moved by 6 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 2",
         "measure": 148,
         "what": "onset moved by 2 ticks"
       },
-      { "kind": "approximated", "part": "Track 2", "measure": 149, "what": "end moved by 2 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 149,
+        "what": "end moved by 2 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 2",
         "measure": 149,
         "what": "onset moved by 2 ticks"
       },
-      { "kind": "approximated", "part": "Track 2", "measure": 149, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 149,
+        "what": "end moved by 4 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 2",
@@ -633,35 +912,59 @@
         "measure": 149,
         "what": "onset moved by 4 ticks"
       },
-      { "kind": "approximated", "part": "Track 2", "measure": 149, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 149,
+        "what": "end moved by 6 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 2",
         "measure": 149,
         "what": "onset moved by 2 ticks"
       },
-      { "kind": "approximated", "part": "Track 2", "measure": 179, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 179,
+        "what": "end moved by 4 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 2",
         "measure": 179,
         "what": "onset moved by 4 ticks"
       },
-      { "kind": "approximated", "part": "Track 2", "measure": 180, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 180,
+        "what": "end moved by 4 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 2",
         "measure": 180,
         "what": "onset moved by 4 ticks"
       },
-      { "kind": "approximated", "part": "Track 2", "measure": 181, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 181,
+        "what": "end moved by 4 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 2",
         "measure": 181,
         "what": "onset moved by 4 ticks"
       },
-      { "kind": "approximated", "part": "Track 3", "what": "GM Violin mapped to violin" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "what": "GM Violin mapped to violin"
+      },
       {
         "kind": "approximated",
         "part": "Track 3",
@@ -680,14 +983,24 @@
         "measure": 12,
         "what": "end moved by 5.75 ticks"
       },
-      { "kind": "approximated", "part": "Track 3", "measure": 18, "what": "end moved by 2 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 18,
+        "what": "end moved by 2 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 3",
         "measure": 18,
         "what": "onset moved by 2 ticks"
       },
-      { "kind": "approximated", "part": "Track 3", "measure": 18, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 18,
+        "what": "end moved by 4 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 3",
@@ -700,21 +1013,36 @@
         "measure": 18,
         "what": "onset moved by 4 ticks"
       },
-      { "kind": "approximated", "part": "Track 3", "measure": 18, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 18,
+        "what": "end moved by 6 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 3",
         "measure": 18,
         "what": "onset moved by 2 ticks"
       },
-      { "kind": "approximated", "part": "Track 3", "measure": 19, "what": "end moved by 2 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 19,
+        "what": "end moved by 2 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 3",
         "measure": 19,
         "what": "onset moved by 2 ticks"
       },
-      { "kind": "approximated", "part": "Track 3", "measure": 19, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 19,
+        "what": "end moved by 4 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 3",
@@ -727,28 +1055,48 @@
         "measure": 19,
         "what": "onset moved by 4 ticks"
       },
-      { "kind": "approximated", "part": "Track 3", "measure": 19, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 19,
+        "what": "end moved by 6 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 3",
         "measure": 19,
         "what": "onset moved by 2 ticks"
       },
-      { "kind": "approximated", "part": "Track 3", "measure": 51, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 51,
+        "what": "end moved by 4 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 3",
         "measure": 51,
         "what": "onset moved by 4 ticks"
       },
-      { "kind": "approximated", "part": "Track 3", "measure": 52, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 52,
+        "what": "end moved by 4 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 3",
         "measure": 52,
         "what": "onset moved by 4 ticks"
       },
-      { "kind": "approximated", "part": "Track 3", "measure": 53, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 53,
+        "what": "end moved by 4 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 3",
@@ -773,14 +1121,24 @@
         "measure": 67,
         "what": "end moved by 5.75 ticks"
       },
-      { "kind": "approximated", "part": "Track 3", "measure": 73, "what": "end moved by 2 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 73,
+        "what": "end moved by 2 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 3",
         "measure": 73,
         "what": "onset moved by 2 ticks"
       },
-      { "kind": "approximated", "part": "Track 3", "measure": 73, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 73,
+        "what": "end moved by 4 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 3",
@@ -793,21 +1151,36 @@
         "measure": 73,
         "what": "onset moved by 4 ticks"
       },
-      { "kind": "approximated", "part": "Track 3", "measure": 73, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 73,
+        "what": "end moved by 6 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 3",
         "measure": 73,
         "what": "onset moved by 2 ticks"
       },
-      { "kind": "approximated", "part": "Track 3", "measure": 74, "what": "end moved by 2 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 74,
+        "what": "end moved by 2 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 3",
         "measure": 74,
         "what": "onset moved by 2 ticks"
       },
-      { "kind": "approximated", "part": "Track 3", "measure": 74, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 74,
+        "what": "end moved by 4 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 3",
@@ -820,28 +1193,48 @@
         "measure": 74,
         "what": "onset moved by 4 ticks"
       },
-      { "kind": "approximated", "part": "Track 3", "measure": 74, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 74,
+        "what": "end moved by 6 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 3",
         "measure": 74,
         "what": "onset moved by 2 ticks"
       },
-      { "kind": "approximated", "part": "Track 3", "measure": 106, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 106,
+        "what": "end moved by 4 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 3",
         "measure": 106,
         "what": "onset moved by 4 ticks"
       },
-      { "kind": "approximated", "part": "Track 3", "measure": 107, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 107,
+        "what": "end moved by 4 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 3",
         "measure": 107,
         "what": "onset moved by 4 ticks"
       },
-      { "kind": "approximated", "part": "Track 3", "measure": 108, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 108,
+        "what": "end moved by 4 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 3",
@@ -866,14 +1259,24 @@
         "measure": 142,
         "what": "end moved by 5.75 ticks"
       },
-      { "kind": "approximated", "part": "Track 3", "measure": 148, "what": "end moved by 2 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 148,
+        "what": "end moved by 2 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 3",
         "measure": 148,
         "what": "onset moved by 2 ticks"
       },
-      { "kind": "approximated", "part": "Track 3", "measure": 148, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 148,
+        "what": "end moved by 4 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 3",
@@ -886,21 +1289,36 @@
         "measure": 148,
         "what": "onset moved by 4 ticks"
       },
-      { "kind": "approximated", "part": "Track 3", "measure": 148, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 148,
+        "what": "end moved by 6 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 3",
         "measure": 148,
         "what": "onset moved by 2 ticks"
       },
-      { "kind": "approximated", "part": "Track 3", "measure": 149, "what": "end moved by 2 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 149,
+        "what": "end moved by 2 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 3",
         "measure": 149,
         "what": "onset moved by 2 ticks"
       },
-      { "kind": "approximated", "part": "Track 3", "measure": 149, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 149,
+        "what": "end moved by 4 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 3",
@@ -913,47 +1331,77 @@
         "measure": 149,
         "what": "onset moved by 4 ticks"
       },
-      { "kind": "approximated", "part": "Track 3", "measure": 149, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 149,
+        "what": "end moved by 6 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 3",
         "measure": 149,
         "what": "onset moved by 2 ticks"
       },
-      { "kind": "approximated", "part": "Track 3", "measure": 179, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 179,
+        "what": "end moved by 4 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 3",
         "measure": 179,
         "what": "onset moved by 4 ticks"
       },
-      { "kind": "approximated", "part": "Track 3", "measure": 180, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 180,
+        "what": "end moved by 4 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 3",
         "measure": 180,
         "what": "onset moved by 4 ticks"
       },
-      { "kind": "approximated", "part": "Track 3", "measure": 181, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 181,
+        "what": "end moved by 4 ticks"
+      },
       {
         "kind": "approximated",
         "part": "Track 3",
         "measure": 181,
         "what": "onset moved by 4 ticks"
       },
-      { "kind": "approximated", "part": "Track 4", "what": "GM Viola mapped to viola" },
-      { "kind": "approximated", "part": "Track 5", "what": "GM Cello mapped to cello" },
+      {
+        "kind": "approximated",
+        "part": "Track 4",
+        "what": "GM Viola mapped to viola"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 5",
+        "what": "GM Cello mapped to cello"
+      },
       {
         "kind": "dropped",
         "part": "control track",
         "measure": 1,
-        "what": "MIDI meta event 0x1 is not represented"
+        "what": "MIDI meta event 0x1 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": "Track 2",
         "measure": 1,
-        "what": "MIDI meta event 0x4 is not represented"
+        "what": "MIDI meta event 0x4 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
@@ -965,7 +1413,8 @@
         "kind": "dropped",
         "part": "Track 3",
         "measure": 1,
-        "what": "MIDI meta event 0x4 is not represented"
+        "what": "MIDI meta event 0x4 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
@@ -977,7 +1426,8 @@
         "kind": "dropped",
         "part": "Track 4",
         "measure": 1,
-        "what": "MIDI meta event 0x4 is not represented"
+        "what": "MIDI meta event 0x4 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
@@ -989,7 +1439,8 @@
         "kind": "dropped",
         "part": "Track 5",
         "measure": 1,
-        "what": "MIDI meta event 0x4 is not represented"
+        "what": "MIDI meta event 0x4 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
@@ -1005,6 +1456,10 @@
       "from": "Eine kleine Nachtmusik, K.525 — I · NEEDS REVIEW",
       "to": "Eine kleine Nachtmusik, K. 525, I"
     },
-    { "field": "composer", "from": null, "to": "Wolfgang Amadeus Mozart" }
+    {
+      "field": "composer",
+      "from": null,
+      "to": "Wolfgang Amadeus Mozart"
+    }
   ]
 }

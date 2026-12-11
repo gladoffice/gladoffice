@@ -3,6 +3,7 @@
   "id": "classical-delibes-sylvia-pizzicati",
   "name": "Pizzicati — Sylvia",
   "popularity": 78,
+  "verification": "single-source",
   "work": "Sylvia — Pizzicati (Variation dansée)",
   "composer": "Léo Delibes",
   "description": "Plucked strings give this orchestral dance a light step. Its easy pace and bright E-flat major character suit children's games and animation.",
@@ -11,5 +12,5 @@
   "moods": ["calm", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top500/delibes-sylvia-pizzicati.gladmusic"
+  "from": "reimport-a/delibes-sylvia-pizzicati.gladmusic"
 }

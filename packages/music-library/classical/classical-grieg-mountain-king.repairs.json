@@ -1652,334 +1652,1974 @@
         "part": "left:",
         "what": "GM Acoustic Grand Piano mapped to piano"
       },
-      { "kind": "approximated", "part": "left:", "measure": 10, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 10, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 10, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 10, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 11, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 11, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 11, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 11, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 12, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 12, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 12, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 12, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 13, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 13, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 13, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 13, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 14, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 14, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 14, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 14, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 15, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 15, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 15, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 15, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 16, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 16, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 16, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 16, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 17, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 17, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 17, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 17, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 26, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 26, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 26, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 27, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 27, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 28, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 28, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 29, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 29, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 30, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 30, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 31, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 31, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 32, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 32, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 33, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 33, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 34, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 34, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 35, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 35, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 36, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 36, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 37, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 37, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 38, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 38, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 39, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 39, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 40, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 40, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 41, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 41, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 42, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 42, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 42, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 42, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 42, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 42, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 42, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 42, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 42, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 42, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 42, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 42, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 43, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 43, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 43, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 43, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 43, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 43, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 43, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 43, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 43, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 43, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 43, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 43, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 44, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 44, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 44, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 44, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 44, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 44, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 44, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 44, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 44, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 44, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 44, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 44, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 45, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 45, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 45, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 45, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 45, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 45, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 45, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 45, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 45, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 45, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 45, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 45, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 46, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 46, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 46, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 46, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 46, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 46, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 46, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 46, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 46, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 46, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 46, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 46, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 47, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 47, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 47, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 47, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 47, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 47, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 47, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 47, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 47, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 47, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 47, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 47, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 48, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 48, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 48, "what": "end moved by 2 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 49, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 49, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 49, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 49, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 49, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 49, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 49, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 49, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 49, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 49, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 49, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 49, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 50, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 50, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 50, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 50, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 51, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 51, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 51, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 51, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 52, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 52, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 52, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 52, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 53, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 53, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 53, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 53, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 54, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 54, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 54, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 54, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 55, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 55, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 55, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 55, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 56, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 56, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 56, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 56, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 57, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 57, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 57, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 57, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 58, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 58, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 58, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 58, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 59, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 59, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 59, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 59, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 60, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 60, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 60, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 60, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 61, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 61, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 61, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 61, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 62, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 62, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 62, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 62, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 63, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 63, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 63, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 63, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 64, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 64, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 64, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 64, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 65, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 65, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 65, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 65, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 66, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 66, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 66, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 66, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 67, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 67, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 67, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 67, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 68, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 68, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 68, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 68, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 69, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 69, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 69, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 69, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 70, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 70, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 70, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 70, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 71, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 71, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 71, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 71, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 72, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 72, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 72, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 72, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 73, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 73, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 73, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 73, "what": "end moved by 3 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 74, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 74, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 75, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 75, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 76, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 76, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 76, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 76, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 76, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 76, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 76, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 76, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 76, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 76, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 77, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 77, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 77, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 77, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 77, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 77, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 77, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 77, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 77, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 77, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 78, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 78, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 79, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 79, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 80, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 80, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 80, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 80, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 80, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 80, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 80, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 80, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 80, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 80, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 81, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 81, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 81, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 81, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 81, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 81, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 81, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 81, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 81, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 81, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 82, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 82, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 83, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 83, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 84, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 84, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 86, "what": "end moved by 1.5 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 86, "what": "end moved by 1.5 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 86, "what": "end moved by 1.5 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 86, "what": "end moved by 1.5 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 86, "what": "end moved by 1.5 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 86, "what": "end moved by 1.5 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 86, "what": "end moved by 1.5 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 86, "what": "end moved by 1.5 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 87, "what": "end moved by 1.5 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 87, "what": "end moved by 1.5 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 87, "what": "end moved by 1.5 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 87, "what": "end moved by 1.5 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 87, "what": "end moved by 1.5 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 87, "what": "end moved by 1.5 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 87, "what": "end moved by 1.5 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 87, "what": "end moved by 1.5 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 87, "what": "end moved by 1.5 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 87, "what": "end moved by 1.5 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 87, "what": "end moved by 1.5 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 87, "what": "end moved by 1.5 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 87, "what": "end moved by 1.5 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 87, "what": "end moved by 1.5 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 87, "what": "end moved by 1.5 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 87, "what": "end moved by 1.5 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 88, "what": "end moved by 6 ticks" },
-      { "kind": "approximated", "part": "left:", "measure": 88, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 10,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 10,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 10,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 10,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 11,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 11,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 11,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 11,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 12,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 12,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 12,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 12,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 13,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 13,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 13,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 13,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 14,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 14,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 14,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 14,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 15,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 15,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 15,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 15,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 16,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 16,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 16,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 16,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 17,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 17,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 17,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 17,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 26,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 26,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 26,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 27,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 27,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 28,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 28,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 29,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 29,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 30,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 30,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 31,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 31,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 32,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 32,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 33,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 33,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 34,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 34,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 35,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 35,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 36,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 36,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 37,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 37,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 38,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 38,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 39,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 39,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 40,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 40,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 41,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 41,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 42,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 42,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 42,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 42,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 42,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 42,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 42,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 42,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 42,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 42,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 42,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 42,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 43,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 43,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 43,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 43,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 43,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 43,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 43,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 43,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 43,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 43,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 43,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 43,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 44,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 44,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 44,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 44,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 44,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 44,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 44,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 44,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 44,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 44,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 44,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 44,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 45,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 45,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 45,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 45,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 45,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 45,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 45,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 45,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 45,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 45,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 45,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 45,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 46,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 46,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 46,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 46,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 46,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 46,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 46,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 46,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 46,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 46,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 46,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 46,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 47,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 47,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 47,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 47,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 47,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 47,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 47,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 47,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 47,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 47,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 47,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 47,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 48,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 48,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 48,
+        "what": "end moved by 2 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 49,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 49,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 49,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 49,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 49,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 49,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 49,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 49,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 49,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 49,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 49,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 49,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 50,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 50,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 50,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 50,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 51,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 51,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 51,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 51,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 52,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 52,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 52,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 52,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 53,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 53,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 53,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 53,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 54,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 54,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 54,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 54,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 55,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 55,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 55,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 55,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 56,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 56,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 56,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 56,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 57,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 57,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 57,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 57,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 58,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 58,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 58,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 58,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 59,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 59,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 59,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 59,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 60,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 60,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 60,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 60,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 61,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 61,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 61,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 61,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 62,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 62,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 62,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 62,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 63,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 63,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 63,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 63,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 64,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 64,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 64,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 64,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 65,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 65,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 65,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 65,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 66,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 66,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 66,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 66,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 67,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 67,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 67,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 67,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 68,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 68,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 68,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 68,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 69,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 69,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 69,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 69,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 70,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 70,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 70,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 70,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 71,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 71,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 71,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 71,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 72,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 72,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 72,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 72,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 73,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 73,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 73,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 73,
+        "what": "end moved by 3 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 74,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 74,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 75,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 75,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 76,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 76,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 76,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 76,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 76,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 76,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 76,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 76,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 76,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 76,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 77,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 77,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 77,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 77,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 77,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 77,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 77,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 77,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 77,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 77,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 78,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 78,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 79,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 79,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 80,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 80,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 80,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 80,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 80,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 80,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 80,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 80,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 80,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 80,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 81,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 81,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 81,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 81,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 81,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 81,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 81,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 81,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 81,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 81,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 82,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 82,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 83,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 83,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 84,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 84,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 86,
+        "what": "end moved by 1.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 86,
+        "what": "end moved by 1.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 86,
+        "what": "end moved by 1.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 86,
+        "what": "end moved by 1.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 86,
+        "what": "end moved by 1.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 86,
+        "what": "end moved by 1.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 86,
+        "what": "end moved by 1.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 86,
+        "what": "end moved by 1.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 87,
+        "what": "end moved by 1.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 87,
+        "what": "end moved by 1.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 87,
+        "what": "end moved by 1.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 87,
+        "what": "end moved by 1.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 87,
+        "what": "end moved by 1.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 87,
+        "what": "end moved by 1.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 87,
+        "what": "end moved by 1.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 87,
+        "what": "end moved by 1.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 87,
+        "what": "end moved by 1.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 87,
+        "what": "end moved by 1.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 87,
+        "what": "end moved by 1.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 87,
+        "what": "end moved by 1.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 87,
+        "what": "end moved by 1.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 87,
+        "what": "end moved by 1.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 87,
+        "what": "end moved by 1.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 87,
+        "what": "end moved by 1.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 88,
+        "what": "end moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "left:",
+        "measure": 88,
+        "what": "end moved by 6 ticks"
+      },
       {
         "kind": "approximated",
         "part": "left:",
@@ -2128,7 +3768,8 @@
         "kind": "dropped",
         "part": "control track",
         "measure": 1,
-        "what": "MIDI meta event 0x1 is not represented"
+        "what": "MIDI meta event 0x1 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
@@ -2140,7 +3781,8 @@
         "kind": "dropped",
         "part": "left:",
         "measure": 1,
-        "what": "MIDI meta event 0x4 is not represented"
+        "what": "MIDI meta event 0x4 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
@@ -2156,6 +3798,10 @@
       "from": "Peer Gynt Suite No.1, Op.46 — IV In the Hall of the Mountain King — piano version (Edvard Grieg, composer piano version, Peters 1888; University Society reprint 1918, 1888) · NEEDS REVIEW",
       "to": "In the Hall of the Mountain King — Peer Gynt Suite No. 1, Op. 46, IV"
     },
-    { "field": "composer", "from": null, "to": "Edvard Grieg" }
+    {
+      "field": "composer",
+      "from": null,
+      "to": "Edvard Grieg"
+    }
   ]
 }

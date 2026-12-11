@@ -3,6 +3,7 @@
   "id": "classical-schumann-foreign-lands",
   "name": "Of Foreign Lands and Peoples — Kinderszenen, Op. 15, I",
   "popularity": 71,
+  "verification": "single-source",
   "work": "Kinderszenen, Op.15 — I Von fremden Ländern und Menschen",
   "composer": "Robert Schumann",
   "description": "A gentle G major piano miniature opens Kinderszenen. Its easy two-beat pulse and brief span make it a bright introduction to a children's video.",
@@ -11,5 +12,5 @@
   "moods": ["calm", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/schumann-foreign-lands.gladmusic"
+  "from": "reimport-a/schumann-foreign-lands.gladmusic"
 }

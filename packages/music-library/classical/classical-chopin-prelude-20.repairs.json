@@ -60,7 +60,11 @@
       "from": "Prelude in C minor, Op.28 No.20 · NEEDS REVIEW",
       "to": "Prelude in C minor, Op. 28 No. 20"
     },
-    { "field": "composer", "from": "Frederic Chopin", "to": "Frédéric Chopin" },
+    {
+      "field": "composer",
+      "from": "Frederic Chopin",
+      "to": "Frédéric Chopin"
+    },
     {
       "field": "key",
       "from": "Eb major",

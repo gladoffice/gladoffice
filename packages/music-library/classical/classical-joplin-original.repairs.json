@@ -57,20 +57,89 @@
     "status": "pending",
     "scoreIssues": [],
     "deviations": [
-      { "kind": "approximated", "part": "up:", "what": "GM Acoustic Grand Piano mapped to piano" },
-      { "kind": "approximated", "part": "up:", "measure": 6, "what": "end moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "up:", "measure": 6, "what": "end moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "up:", "measure": 6, "what": "end moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "up:", "measure": 6, "what": "end moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "up:", "measure": 6, "what": "onset moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "up:", "measure": 6, "what": "end moved by 0.125 ticks" },
-      { "kind": "approximated", "part": "up:", "measure": 59, "what": "end moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "up:", "measure": 59, "what": "end moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "up:", "measure": 59, "what": "end moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "up:", "measure": 59, "what": "end moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "up:", "measure": 59, "what": "onset moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "up:", "measure": 59, "what": "end moved by 0.125 ticks" },
-      { "kind": "approximated", "part": "up:", "measure": 93, "what": "end moved by 0.125 ticks" },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 6,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 6,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 6,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 6,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 6,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 6,
+        "what": "end moved by 0.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 59,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 59,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 59,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 59,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 59,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 59,
+        "what": "end moved by 0.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 93,
+        "what": "end moved by 0.125 ticks"
+      },
       {
         "kind": "approximated",
         "part": "up:",
@@ -83,24 +152,59 @@
         "measure": 93,
         "what": "onset moved by 0.125 ticks"
       },
-      { "kind": "approximated", "part": "up:", "measure": 93, "what": "end moved by 5.5 ticks" },
-      { "kind": "approximated", "part": "up:", "measure": 93, "what": "onset moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "up:", "measure": 93, "what": "end moved by 2.875 ticks" },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 93,
+        "what": "end moved by 5.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 93,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 93,
+        "what": "end moved by 2.875 ticks"
+      },
       {
         "kind": "approximated",
         "part": "up:",
         "measure": 93,
         "what": "collapsed note duration extended to one grid step"
       },
-      { "kind": "approximated", "part": "up:", "measure": 93, "what": "onset moved by 2.75 ticks" },
-      { "kind": "approximated", "part": "up:", "measure": 93, "what": "end moved by 12.125 ticks" },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 93,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "up:",
+        "measure": 93,
+        "what": "end moved by 12.125 ticks"
+      },
       {
         "kind": "approximated",
         "part": "down:",
         "what": "GM Acoustic Grand Piano mapped to piano"
       },
-      { "kind": "approximated", "part": "down:", "measure": 6, "what": "onset moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "down:", "measure": 6, "what": "end moved by 0.125 ticks" },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 6,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 6,
+        "what": "end moved by 0.125 ticks"
+      },
       {
         "kind": "approximated",
         "part": "down:",
@@ -137,7 +241,12 @@
         "measure": 93,
         "what": "onset moved by 0.125 ticks"
       },
-      { "kind": "approximated", "part": "down:", "measure": 93, "what": "end moved by 5.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "down:",
+        "measure": 93,
+        "what": "end moved by 5.5 ticks"
+      },
       {
         "kind": "approximated",
         "part": "down:",
@@ -172,7 +281,8 @@
         "kind": "dropped",
         "part": "control track",
         "measure": 1,
-        "what": "MIDI meta event 0x1 is not represented"
+        "what": "MIDI meta event 0x1 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
@@ -195,7 +305,15 @@
     ]
   },
   "presentation": [
-    { "field": "title", "from": "Original Rags · NEEDS REVIEW", "to": "Original Rags" },
-    { "field": "composer", "from": null, "to": "Scott Joplin" }
+    {
+      "field": "title",
+      "from": "Original Rags · NEEDS REVIEW",
+      "to": "Original Rags"
+    },
+    {
+      "field": "composer",
+      "from": null,
+      "to": "Scott Joplin"
+    }
   ]
 }

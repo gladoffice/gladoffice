@@ -3,6 +3,7 @@
   "id": "classical-crosby-knapp-assurance",
   "name": "Blessed Assurance",
   "popularity": 54,
+  "verification": "single-source",
   "work": "Blessed Assurance",
   "composer": "Phoebe Knapp",
   "description": "A piano version of a four-part hymn tune in D major. Its gentle 9/8 sway gives it a warm, unhurried feel for a gathering or slideshow.",
@@ -15,5 +16,5 @@
     "midi-2-2": "Soprano and alto",
     "midi-3-3": "Tenor and bass"
   },
-  "from": "top500/crosby-knapp-assurance.gladmusic"
+  "from": "reimport-a/crosby-knapp-assurance.gladmusic"
 }

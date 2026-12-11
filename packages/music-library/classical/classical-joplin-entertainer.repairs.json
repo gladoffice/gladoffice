@@ -115,6 +115,10 @@
     ]
   },
   "presentation": [
-    { "field": "title", "from": "The Entertainer · NEEDS REVIEW", "to": "The Entertainer" }
+    {
+      "field": "title",
+      "from": "The Entertainer · NEEDS REVIEW",
+      "to": "The Entertainer"
+    }
   ]
 }

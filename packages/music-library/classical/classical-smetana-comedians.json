@@ -3,6 +3,7 @@
   "id": "classical-smetana-comedians",
   "name": "Dance of the Comedians — The Bartered Bride",
   "popularity": 67,
+  "verification": "single-source",
   "work": "The Bartered Bride — Dance of the Comedians",
   "composer": "Bedřich Smetana",
   "description": "Dizi and flute join brass, strings and drums in this bright orchestral dance from The Bartered Bride. Its brisk two-beat rhythm suits a comic animation or a lively game scene.",
@@ -11,5 +12,5 @@
   "moods": ["energetic", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top500/smetana-comedians.gladmusic"
+  "from": "reimport-a/smetana-comedians.gladmusic"
 }

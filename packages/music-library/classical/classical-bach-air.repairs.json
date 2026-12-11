@@ -56,6 +56,10 @@
       "from": "Orchestral Suite No.3, BWV 1068 — II Air · NEEDS REVIEW",
       "to": "Air on the G String — Orchestral Suite No. 3, BWV 1068, II"
     },
-    { "field": "composer", "from": null, "to": "Johann Sebastian Bach" }
+    {
+      "field": "composer",
+      "from": null,
+      "to": "Johann Sebastian Bach"
+    }
   ]
 }

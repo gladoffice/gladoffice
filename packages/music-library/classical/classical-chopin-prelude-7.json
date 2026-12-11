@@ -3,6 +3,7 @@
   "id": "classical-chopin-prelude-7",
   "name": "Prelude in A major, Op. 28 No. 7",
   "popularity": 56,
+  "verification": "single-source",
   "work": "Prelude in A major, Op.28 No.7",
   "composer": "Frédéric Chopin",
   "description": "A bright piano prelude in A major with an easy three-beat lilt. At just over half a minute, it fits a short slideshow or the closing moments of a video.",
@@ -11,5 +12,5 @@
   "moods": ["flowing", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top500/chopin-prelude-7.gladmusic"
+  "from": "reimport-a/chopin-prelude-7.gladmusic"
 }

@@ -492,6 +492,21 @@ only at the upbeats (owner, 2026-12-03)`.
   cello's on every half bar, except the bars the record lists as muted and the final
   cadence (its D2 is printed an octave below the cello).
 
+### Re-import with the current importers (2026-12-11)
+
+The 233 pieces were re-imported from their recorded sources with the importers of 2026-12-11 and
+compared note by note (`tmp/classical-reimport`, outside the repository). Owner rule: an existing
+piece changes only when that is certain. 146 pieces whose re-import has the same notes, bars, marks
+and form as the library score, and are not one of the six with owner overrides or repairs, take the
+re-import's report, explained again by the harmless-deviation rule (and their records'
+`review.deviations` and `scoreIssues` with it), and, in 8 sung pieces, the words the importer now
+keeps, with their languages in the meta's `lyrics`. Their source score is
+`<classical source>/reimport-a/<id>.gladmusic`; tracks, mix, master, names, keys and every note stay
+as they were (a script compares each library file with the one before). Every other piece is
+unchanged: notes that differ (class B, 43, listed in `TODO.md` for the owner), marks or bar fields
+that differ (37), a changed tempo or track (A!, 5), words that are not lyrics (Ave verum's stray
+dots), and Happy Birthday (no raw source).
+
 ### Verification
 
 Coordinator, 2026-12-11. Every classical meta (`classical/<id>.json`) says how its notes were

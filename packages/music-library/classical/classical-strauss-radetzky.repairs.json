@@ -64,6 +64,10 @@
       "from": "Radetzky March, Op.228 — composer’s piano version — piano version (Johann Strauss I, Tobias Haslinger, T.H.10996, 1848) · NEEDS REVIEW",
       "to": "Radetzky March, Op. 228"
     },
-    { "field": "composer", "from": "Johann Strauss père", "to": "Johann Strauss I" }
+    {
+      "field": "composer",
+      "from": "Johann Strauss père",
+      "to": "Johann Strauss I"
+    }
   ]
 }

@@ -71,13 +71,15 @@
         "kind": "dropped",
         "part": "control track",
         "measure": 1,
-        "what": "MIDI meta event 0x1 is not represented"
+        "what": "MIDI meta event 0x1 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": "up:VcI",
         "measure": 1,
-        "what": "MIDI meta event 0x4 is not represented"
+        "what": "MIDI meta event 0x4 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
@@ -89,7 +91,8 @@
         "kind": "dropped",
         "part": "down:",
         "measure": 1,
-        "what": "MIDI meta event 0x4 is not represented"
+        "what": "MIDI meta event 0x4 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
@@ -117,6 +120,10 @@
       "from": "25 Études faciles, Op.100 — No.15 Ballade · NEEDS REVIEW",
       "to": "Ballade — Op. 100 No. 15"
     },
-    { "field": "composer", "from": null, "to": "Friedrich Burgmüller" }
+    {
+      "field": "composer",
+      "from": null,
+      "to": "Friedrich Burgmüller"
+    }
   ]
 }

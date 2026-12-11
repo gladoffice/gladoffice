@@ -69,7 +69,11 @@
       "from": "The Sleeping Beauty, Op.66 — No.6 Waltz — piano version (Sergei Rachmaninoff, Jurgenson 17025a, 1891) · NEEDS REVIEW",
       "to": "Sleeping Beauty Waltz — The Sleeping Beauty, Op. 66 No. 6"
     },
-    { "field": "composer", "from": "Tchaikovsky", "to": "Pyotr Ilyich Tchaikovsky" },
+    {
+      "field": "composer",
+      "from": "Tchaikovsky",
+      "to": "Pyotr Ilyich Tchaikovsky"
+    },
     {
       "track": "track1",
       "from": "Piano 1",

@@ -3,6 +3,7 @@
   "id": "classical-satie-gymnopedie-1",
   "name": "Gymnopédie No. 1",
   "popularity": 92,
+  "verification": "single-source",
   "work": "Gymnopédie No.1",
   "composer": "Erik Satie",
   "description": "Piano and choir share this setting of Satie's first gymnopédie. A slow three-beat sway and the bright color of D major suit meditation or a gently paced slideshow.",
@@ -11,6 +12,6 @@
   "moods": ["calm", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/satie-gymnopedie-1.gladmusic",
+  "from": "reimport-a/satie-gymnopedie-1.gladmusic",
   "key": "D major"
 }

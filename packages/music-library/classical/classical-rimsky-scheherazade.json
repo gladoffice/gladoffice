@@ -3,6 +3,7 @@
   "id": "classical-rimsky-scheherazade",
   "name": "Scheherazade, Op. 35, I",
   "popularity": 70,
+  "verification": "single-source",
   "work": "Scheherazade, Op.35 — I — piano version (Paul Gilson, Belaieff, plate 2214, ca.1900, 1900)",
   "composer": "Nikolai Rimsky-Korsakov",
   "description": "Solo piano takes the place of the orchestra in this opening movement of Scheherazade. Its slow E minor pulse offers nearly half an hour of reflective background music for study.",
@@ -11,6 +12,6 @@
   "moods": ["calm", "reflective"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/rimsky-scheherazade.gladmusic",
+  "from": "reimport-a/rimsky-scheherazade.gladmusic",
   "key": "E minor"
 }

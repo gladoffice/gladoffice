@@ -3,6 +3,7 @@
   "id": "classical-bach-chaconne",
   "name": "Chaconne — Violin Partita No. 2, BWV 1004",
   "popularity": 69,
+  "verification": "single-source",
   "work": "Violin Partita No.2, BWV 1004 — Chaconne",
   "composer": "Johann Sebastian Bach",
   "description": "This D minor chaconne for solo violin unfolds in slow triple time. At nearly thirteen minutes, it can carry a long, reflective video sequence or accompany a study session.",
@@ -11,6 +12,6 @@
   "moods": ["calm", "reflective"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top500/bach-chaconne.gladmusic",
+  "from": "reimport-a/bach-chaconne.gladmusic",
   "key": "D minor"
 }

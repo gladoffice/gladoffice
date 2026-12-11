@@ -3,6 +3,7 @@
   "id": "classical-mozart-figaro-overture",
   "name": "The Marriage of Figaro Overture, K. 492",
   "popularity": 80,
+  "verification": "single-source",
   "work": "Le nozze di Figaro, K.492 — Overture",
   "composer": "Wolfgang Amadeus Mozart",
   "description": "Strings, woodwinds, brass and timpani race through this bright D major overture. Its quick pulse gives an animated sequence or a game intro a lively start.",
@@ -11,5 +12,5 @@
   "moods": ["energetic", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top500/mozart-figaro-overture.gladmusic"
+  "from": "reimport-a/mozart-figaro-overture.gladmusic"
 }

@@ -61,7 +61,16 @@
       "from": "Dido and Aeneas, Z.626 — When I am laid in earth · NEEDS REVIEW",
       "to": "Dido's Lament — Dido and Aeneas, Z. 626"
     },
-    { "field": "composer", "from": null, "to": "Henry Purcell" },
-    { "field": "key", "from": "Bb major", "to": "G minor", "why": "Dido's Lament is in G minor" }
+    {
+      "field": "composer",
+      "from": null,
+      "to": "Henry Purcell"
+    },
+    {
+      "field": "key",
+      "from": "Bb major",
+      "to": "G minor",
+      "why": "Dido's Lament is in G minor"
+    }
   ]
 }

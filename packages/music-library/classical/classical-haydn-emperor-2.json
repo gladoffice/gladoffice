@@ -3,6 +3,7 @@
   "id": "classical-haydn-emperor-2",
   "name": "Emperor Quartet — String Quartet, Op. 76 No. 3, II",
   "popularity": 76,
+  "verification": "curated",
   "work": "String Quartet, Op.76 No.3 Emperor — II",
   "composer": "Joseph Haydn",
   "description": "The second movement of Haydn's Emperor Quartet pairs the bright sound of G major with an easy two-beat pulse. The flowing strings sit well behind a slideshow or study session.",
@@ -11,5 +12,5 @@
   "moods": ["flowing", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/haydn-emperor-2.gladmusic"
+  "from": "reimport-a/haydn-emperor-2.gladmusic"
 }

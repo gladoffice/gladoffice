@@ -3,6 +3,7 @@
   "id": "classical-mozart-requiem-lacrimosa",
   "name": "Lacrimosa — Requiem, K. 626",
   "popularity": 85,
+  "verification": "cross-checked",
   "work": "Requiem, K.626 — Lacrimosa (Süssmayr completion)",
   "composer": "Wolfgang Amadeus Mozart",
   "description": "Choir, organ and orchestra give this D minor requiem movement a solemn sound. Its slow 12/8 pulse suits a moment of reflection at an event or the close of a video.",
@@ -11,6 +12,7 @@
   "moods": ["calm", "reflective"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/mozart-requiem-lacrimosa.gladmusic",
-  "key": "D minor"
+  "from": "reimport-a/mozart-requiem-lacrimosa.gladmusic",
+  "key": "D minor",
+  "lyrics": ["la"]
 }

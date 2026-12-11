@@ -3,6 +3,7 @@
   "id": "classical-bach-air",
   "name": "Air on the G String — Orchestral Suite No. 3, BWV 1068, II",
   "popularity": 94,
+  "verification": "single-source",
   "work": "Orchestral Suite No.3, BWV 1068 — II Air",
   "composer": "Johann Sebastian Bach",
   "description": "Violin, viola and cello play this D major air from an orchestral suite. Its very slow pulse and quiet brightness suit a slideshow or a long stretch of study.",
@@ -11,5 +12,5 @@
   "moods": ["calm", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/bach-air.gladmusic"
+  "from": "reimport-a/bach-air.gladmusic"
 }

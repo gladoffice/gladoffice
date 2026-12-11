@@ -51,37 +51,7 @@
     "batch": "top200",
     "status": "pending",
     "scoreIssues": [],
-    "deviations": [
-      { "kind": "dropped", "part": "Xerxes.", "measure": 15, "what": "lyrics" },
-      { "kind": "dropped", "part": "Xerxes.", "measure": 17, "what": "lyrics" },
-      { "kind": "dropped", "part": "Xerxes.", "measure": 18, "what": "lyrics" },
-      { "kind": "dropped", "part": "Xerxes.", "measure": 21, "what": "lyrics" },
-      { "kind": "dropped", "part": "Xerxes.", "measure": 22, "what": "lyrics" },
-      { "kind": "dropped", "part": "Xerxes.", "measure": 23, "what": "lyrics" },
-      { "kind": "dropped", "part": "Xerxes.", "measure": 24, "what": "lyrics" },
-      { "kind": "dropped", "part": "Xerxes.", "measure": 25, "what": "lyrics" },
-      { "kind": "dropped", "part": "Xerxes.", "measure": 26, "what": "lyrics" },
-      { "kind": "dropped", "part": "Xerxes.", "measure": 27, "what": "lyrics" },
-      { "kind": "dropped", "part": "Xerxes.", "measure": 28, "what": "lyrics" },
-      { "kind": "dropped", "part": "Xerxes.", "measure": 29, "what": "lyrics" },
-      { "kind": "dropped", "part": "Xerxes.", "measure": 30, "what": "lyrics" },
-      { "kind": "dropped", "part": "Xerxes.", "measure": 31, "what": "lyrics" },
-      { "kind": "dropped", "part": "Xerxes.", "measure": 32, "what": "lyrics" },
-      { "kind": "dropped", "part": "Xerxes.", "measure": 33, "what": "lyrics" },
-      { "kind": "dropped", "part": "Xerxes.", "measure": 34, "what": "lyrics" },
-      { "kind": "dropped", "part": "Xerxes.", "measure": 35, "what": "lyrics" },
-      { "kind": "dropped", "part": "Xerxes.", "measure": 36, "what": "lyrics" },
-      { "kind": "dropped", "part": "Xerxes.", "measure": 37, "what": "lyrics" },
-      { "kind": "dropped", "part": "Xerxes.", "measure": 38, "what": "lyrics" },
-      { "kind": "dropped", "part": "Xerxes.", "measure": 39, "what": "lyrics" },
-      { "kind": "dropped", "part": "Xerxes.", "measure": 40, "what": "lyrics" },
-      { "kind": "dropped", "part": "Xerxes.", "measure": 41, "what": "lyrics" },
-      { "kind": "dropped", "part": "Xerxes.", "measure": 42, "what": "lyrics" },
-      { "kind": "dropped", "part": "Xerxes.", "measure": 43, "what": "lyrics" },
-      { "kind": "dropped", "part": "Xerxes.", "measure": 44, "what": "lyrics" },
-      { "kind": "dropped", "part": "Xerxes.", "measure": 45, "what": "lyrics" },
-      { "kind": "dropped", "part": "Xerxes.", "measure": 46, "what": "lyrics" }
-    ]
+    "deviations": []
   },
   "presentation": [
     {
@@ -89,6 +59,10 @@
       "from": "Serse, HWV 40 — Ombra mai fu · NEEDS REVIEW",
       "to": "Ombra mai fu — Serse, HWV 40"
     },
-    { "field": "composer", "from": null, "to": "George Frideric Handel" }
+    {
+      "field": "composer",
+      "from": null,
+      "to": "George Frideric Handel"
+    }
   ]
 }

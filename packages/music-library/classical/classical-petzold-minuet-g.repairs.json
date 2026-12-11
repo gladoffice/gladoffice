@@ -52,16 +52,40 @@
     "status": "pending",
     "scoreIssues": [],
     "deviations": [
-      { "kind": "approximated", "part": "one:", "what": "GM Acoustic Grand Piano mapped to piano" },
-      { "kind": "approximated", "part": "one:", "measure": 7, "what": "end moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "one:", "measure": 7, "what": "onset moved by 2.5 ticks" },
-      { "kind": "approximated", "part": "one:", "measure": 7, "what": "end moved by 0.125 ticks" },
-      { "kind": "approximated", "part": "two:", "what": "GM Acoustic Grand Piano mapped to piano" },
+      {
+        "kind": "approximated",
+        "part": "one:",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      {
+        "kind": "approximated",
+        "part": "one:",
+        "measure": 7,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "one:",
+        "measure": 7,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "one:",
+        "measure": 7,
+        "what": "end moved by 0.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "two:",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
       {
         "kind": "dropped",
         "part": "Menuet in G",
         "measure": 1,
-        "what": "MIDI meta event 0x1 is not represented"
+        "what": "MIDI meta event 0x1 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       }
     ]
   },
@@ -71,6 +95,10 @@
       "from": "Minuet in G major, BWV Anh.114 (formerly attributed to Bach) · NEEDS REVIEW",
       "to": "Minuet in G major, BWV Anh. 114"
     },
-    { "field": "composer", "from": null, "to": "Christian Petzold" }
+    {
+      "field": "composer",
+      "from": null,
+      "to": "Christian Petzold"
+    }
   ]
 }

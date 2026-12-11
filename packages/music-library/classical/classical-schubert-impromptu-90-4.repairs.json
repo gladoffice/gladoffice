@@ -57,8 +57,16 @@
     "status": "pending",
     "scoreIssues": [],
     "deviations": [
-      { "kind": "approximated", "part": "up", "what": "GM Acoustic Grand Piano mapped to piano" },
-      { "kind": "approximated", "part": "upII", "what": "GM Acoustic Grand Piano mapped to piano" },
+      {
+        "kind": "approximated",
+        "part": "up",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      {
+        "kind": "approximated",
+        "part": "upII",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
       {
         "kind": "approximated",
         "part": "down",
@@ -73,13 +81,15 @@
         "kind": "dropped",
         "part": "control track",
         "measure": 1,
-        "what": "MIDI meta event 0x1 is not represented"
+        "what": "MIDI meta event 0x1 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": "up",
         "measure": 2,
-        "what": "MIDI meta event 0x4 is not represented"
+        "what": "MIDI meta event 0x4 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
@@ -91,7 +101,8 @@
         "kind": "dropped",
         "part": "upII",
         "measure": 2,
-        "what": "MIDI meta event 0x4 is not represented"
+        "what": "MIDI meta event 0x4 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
@@ -103,7 +114,8 @@
         "kind": "dropped",
         "part": "down",
         "measure": 2,
-        "what": "MIDI meta event 0x4 is not represented"
+        "what": "MIDI meta event 0x4 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
@@ -115,7 +127,8 @@
         "kind": "dropped",
         "part": "downII",
         "measure": 2,
-        "what": "MIDI meta event 0x4 is not represented"
+        "what": "MIDI meta event 0x4 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
@@ -203,7 +216,11 @@
       "from": "Impromptu, D.899 Op.90 No.4 · NEEDS REVIEW",
       "to": "Impromptu, D. 899, Op. 90 No. 4"
     },
-    { "field": "composer", "from": null, "to": "Franz Schubert" },
+    {
+      "field": "composer",
+      "from": null,
+      "to": "Franz Schubert"
+    },
     {
       "field": "key",
       "from": "C major",

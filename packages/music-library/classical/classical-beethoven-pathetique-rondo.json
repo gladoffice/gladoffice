@@ -3,6 +3,7 @@
   "id": "classical-beethoven-pathetique-rondo",
   "name": "Pathétique Sonata — Piano Sonata No. 8, Op. 13, III Rondo",
   "popularity": 50,
+  "verification": "single-source",
   "work": "Piano Sonata No.8, Op.13 — III Rondo",
   "composer": "Ludwig van Beethoven",
   "description": "In this C minor piano rondo, the returning theme gives the ear something to follow at a brisk pace. Its quick pulse lends itself to animation and games.",
@@ -11,5 +12,5 @@
   "moods": ["energetic", "reflective"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top500/beethoven-pathetique-rondo.gladmusic"
+  "from": "reimport-a/beethoven-pathetique-rondo.gladmusic"
 }

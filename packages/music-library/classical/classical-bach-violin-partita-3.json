@@ -3,6 +3,7 @@
   "id": "classical-bach-violin-partita-3",
   "name": "Violin Partita No. 3, BWV 1006, I Preludio",
   "popularity": 61,
+  "verification": "single-source",
   "work": "Violin Partita No.3, BWV 1006 — I Preludio",
   "composer": "Johann Sebastian Bach",
   "description": "Solo violin opens the partita with a quick E major prelude in triple time. Its bright energy suits the opening of a game or an animated video.",
@@ -11,5 +12,5 @@
   "moods": ["energetic", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/bach-violin-partita-3.gladmusic"
+  "from": "reimport-a/bach-violin-partita-3.gladmusic"
 }

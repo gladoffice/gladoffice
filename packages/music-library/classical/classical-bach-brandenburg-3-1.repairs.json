@@ -56,6 +56,10 @@
       "from": "Brandenburg Concerto No.3, BWV 1048 — I · NEEDS REVIEW",
       "to": "Brandenburg Concerto No. 3, BWV 1048, I"
     },
-    { "field": "composer", "from": null, "to": "Johann Sebastian Bach" }
+    {
+      "field": "composer",
+      "from": null,
+      "to": "Johann Sebastian Bach"
+    }
   ]
 }

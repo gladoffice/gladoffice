@@ -3,6 +3,7 @@
   "id": "classical-joplin-pineapple",
   "name": "Pine Apple Rag",
   "popularity": 41,
+  "verification": "single-source",
   "work": "Pine Apple Rag",
   "composer": "Scott Joplin",
   "description": "A cheerful B-flat major rag for solo piano, with a steady bounce in 2/4. It runs just under three minutes and makes a lively backdrop for an animation or event.",
@@ -11,5 +12,5 @@
   "moods": ["flowing", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top500/joplin-pineapple.gladmusic"
+  "from": "reimport-a/joplin-pineapple.gladmusic"
 }

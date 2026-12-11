@@ -3,6 +3,7 @@
   "id": "classical-elgar-salut-amour",
   "name": "Salut d'amour, Op. 12",
   "popularity": 82,
+  "verification": "single-source",
   "work": "Salut d'amour, Op.12 (original violin and piano) — piano version (Edward Elgar, Schott B.2042, 1901 scan / 1899 listing)",
   "composer": "Edward Elgar",
   "description": "This solo piano version of Elgar's piece for violin and piano has a gentle two-beat lilt. Its warm E major sound suits a reception or a slideshow.",
@@ -11,5 +12,5 @@
   "moods": ["calm", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/elgar-salut-amour.gladmusic"
+  "from": "reimport-a/elgar-salut-amour.gladmusic"
 }

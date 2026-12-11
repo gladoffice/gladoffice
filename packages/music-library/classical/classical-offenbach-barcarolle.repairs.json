@@ -58,7 +58,8 @@
         "kind": "approximated",
         "part": "Piano",
         "measure": 30,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       }
     ]
   },

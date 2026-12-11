@@ -3,6 +3,7 @@
   "id": "classical-bach-double-violin-2",
   "name": "Double Violin Concerto, BWV 1043, II Largo ma non tanto",
   "popularity": 76,
+  "verification": "single-source",
   "work": "Double Violin Concerto, BWV 1043 — II Largo ma non tanto",
   "composer": "Johann Sebastian Bach",
   "description": "Two solo violins, viola and cello give this slow concerto movement a bright F major sound. Its gentle 12/8 lilt makes a calm backdrop for slides or an event.",
@@ -11,5 +12,5 @@
   "moods": ["calm", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/bach-double-violin-2.gladmusic"
+  "from": "reimport-a/bach-double-violin-2.gladmusic"
 }

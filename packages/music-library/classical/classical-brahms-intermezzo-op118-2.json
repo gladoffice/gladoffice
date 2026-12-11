@@ -3,6 +3,7 @@
   "id": "classical-brahms-intermezzo-op118-2",
   "name": "Intermezzo in A, Op. 118 No. 2",
   "popularity": 57,
+  "verification": "single-source",
   "work": "Intermezzo in A, Op.118 No.2",
   "composer": "Johannes Brahms",
   "description": "An unhurried piano intermezzo in A major sways gently in triple time. Its bright, flowing character makes it an easy backdrop for study or slides.",
@@ -11,5 +12,5 @@
   "moods": ["flowing", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/brahms-intermezzo-op118-2.gladmusic"
+  "from": "reimport-a/brahms-intermezzo-op118-2.gladmusic"
 }

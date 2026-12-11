@@ -3,6 +3,7 @@
   "id": "classical-chopin-nocturne-72-1",
   "name": "Nocturne in E minor, Op. 72 No. 1",
   "popularity": 40,
+  "verification": "single-source",
   "work": "Nocturne in E minor, Op.72 No.1",
   "composer": "Frédéric Chopin",
   "description": "A quiet nocturne for solo piano in E minor, with an unhurried four-beat pulse that suits late-night study or the last scene of a video.",
@@ -11,6 +12,6 @@
   "moods": ["calm", "reflective"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top500/chopin-nocturne-72-1.gladmusic",
+  "from": "reimport-a/chopin-nocturne-72-1.gladmusic",
   "key": "E minor"
 }

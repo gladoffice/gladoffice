@@ -3,6 +3,7 @@
   "id": "classical-glinka-ruslan",
   "name": "Ruslan and Lyudmila Overture",
   "popularity": 68,
+  "verification": "single-source",
   "work": "Ruslan and Lyudmila — Overture",
   "composer": "Mikhail Glinka",
   "description": "Woodwinds, brass, strings and timpani race along in this D major orchestral overture. Its bright cut-time pulse gives a game trailer or animated opening a lively start.",
@@ -11,5 +12,5 @@
   "moods": ["energetic", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top500/glinka-ruslan.gladmusic"
+  "from": "reimport-a/glinka-ruslan.gladmusic"
 }

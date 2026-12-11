@@ -3,6 +3,7 @@
   "id": "classical-clementi-sonatina-36-3",
   "name": "Sonatina in C major, Op. 36 No. 3, I",
   "popularity": 28,
+  "verification": "single-source",
   "work": "Sonatina in C major, Op.36 No.3 — I",
   "composer": "Muzio Clementi",
   "description": "Marked Spiritoso, the opening movement of this C major piano sonatina moves at an easy four-beat pace. Its bright character suits study or a children's game.",
@@ -11,5 +12,5 @@
   "moods": ["flowing", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top500/clementi-sonatina-36-3.gladmusic"
+  "from": "reimport-a/clementi-sonatina-36-3.gladmusic"
 }

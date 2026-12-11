@@ -3,6 +3,7 @@
   "id": "classical-bach-brandenburg-5",
   "name": "Brandenburg Concerto No. 5, BWV 1050, I",
   "popularity": 60,
+  "verification": "single-source",
   "work": "Brandenburg Concerto No.5, BWV 1050 — I",
   "composer": "Johann Sebastian Bach",
   "description": "Flute and harpsichord join the strings in this bright D major concerto opening. At just over nine minutes, the flowing Allegro makes a backdrop for a longer video or an event.",
@@ -11,5 +12,5 @@
   "moods": ["flowing", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top500/bach-brandenburg-5.gladmusic"
+  "from": "reimport-a/bach-brandenburg-5.gladmusic"
 }

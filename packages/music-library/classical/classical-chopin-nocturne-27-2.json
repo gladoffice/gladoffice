@@ -3,6 +3,7 @@
   "id": "classical-chopin-nocturne-27-2",
   "name": "Nocturne in D-flat major, Op. 27 No. 2",
   "popularity": 60,
+  "verification": "single-source",
   "work": "Nocturne in D-flat major, Op.27 No.2",
   "composer": "Frédéric Chopin",
   "description": "A slow 6/8 sway gives this D-flat major piano nocturne a sense of ease. Its calm, bright sound makes a gentle backdrop for a gathering or a study session.",
@@ -11,5 +12,5 @@
   "moods": ["calm", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top500/chopin-nocturne-27-2.gladmusic"
+  "from": "reimport-a/chopin-nocturne-27-2.gladmusic"
 }

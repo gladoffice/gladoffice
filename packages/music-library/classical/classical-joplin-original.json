@@ -3,6 +3,7 @@
   "id": "classical-joplin-original",
   "name": "Original Rags",
   "popularity": 32,
+  "verification": "single-source",
   "work": "Original Rags",
   "composer": "Scott Joplin",
   "description": "A relaxed G major rag for solo piano, with a clear two-beat pulse. Its sunny character works well under vlog narration or as background music at an event.",
@@ -11,5 +12,5 @@
   "moods": ["calm", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top500/joplin-original.gladmusic"
+  "from": "reimport-a/joplin-original.gladmusic"
 }

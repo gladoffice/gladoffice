@@ -3,6 +3,7 @@
   "id": "classical-wagner-valkyries",
   "name": "Ride of the Valkyries — Die Walküre",
   "popularity": 91,
+  "verification": "single-source",
   "work": "Die Walküre — Ride of the Valkyries — piano version (Carl Tausig, Schott plates 17279-18500, published by 1871)",
   "composer": "Richard Wagner",
   "description": "A driving 9/8 pulse carries this B minor piano arrangement of Wagner's orchestral music. Its restless energy suits a game sequence or trailer.",
@@ -11,6 +12,6 @@
   "moods": ["energetic", "reflective"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/wagner-valkyries.gladmusic",
+  "from": "reimport-a/wagner-valkyries.gladmusic",
   "key": "B minor"
 }

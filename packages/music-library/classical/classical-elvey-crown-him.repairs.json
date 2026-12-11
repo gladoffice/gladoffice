@@ -76,7 +76,8 @@
         "kind": "dropped",
         "part": "Track 0",
         "measure": 1,
-        "what": "MIDI meta event 0x1 is not represented"
+        "what": "MIDI meta event 0x1 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       }
     ]
   },
@@ -86,7 +87,11 @@
       "from": "Crown Him with Many Crowns (DIADEMATA) · NEEDS REVIEW",
       "to": "Crown Him with Many Crowns (DIADEMATA)"
     },
-    { "field": "composer", "from": null, "to": "George Job Elvey" },
+    {
+      "field": "composer",
+      "from": null,
+      "to": "George Job Elvey"
+    },
     {
       "track": "midi-2-1",
       "from": "upper",

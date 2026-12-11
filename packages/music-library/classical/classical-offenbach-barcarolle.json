@@ -3,6 +3,7 @@
   "id": "classical-offenbach-barcarolle",
   "name": "Barcarolle — The Tales of Hoffmann",
   "popularity": 84,
+  "verification": "single-source",
   "work": "Les contes d’Hoffmann — Barcarolle — piano version (Renaud de Vilbac, Choudens, A.C.5163, 1881)",
   "composer": "Jacques Offenbach",
   "description": "Offenbach's barcarolle for voices and orchestra takes on a gentle 6/8 sway on solo piano. Its bright D major melody makes a calm backdrop for slides or study.",
@@ -11,5 +12,5 @@
   "moods": ["calm", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/offenbach-barcarolle.gladmusic"
+  "from": "reimport-a/offenbach-barcarolle.gladmusic"
 }

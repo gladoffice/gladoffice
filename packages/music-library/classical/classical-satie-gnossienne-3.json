@@ -3,6 +3,7 @@
   "id": "classical-satie-gnossienne-3",
   "name": "Gnossienne No. 3",
   "popularity": 52,
+  "verification": "cross-checked",
   "work": "Gnossienne No.3",
   "composer": "Erik Satie",
   "description": "A slow, steady piano pulse gives this A minor gnossienne a contemplative feel. It sits quietly under podcast narration or a reflective game scene.",
@@ -11,6 +12,6 @@
   "moods": ["calm", "reflective"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/satie-gnossienne-3.gladmusic",
+  "from": "reimport-a/satie-gnossienne-3.gladmusic",
   "key": "A minor"
 }

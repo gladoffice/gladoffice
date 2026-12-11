@@ -3,6 +3,7 @@
   "id": "classical-joplin-easy-winners",
   "name": "The Easy Winners",
   "popularity": 52,
+  "verification": "single-source",
   "work": "The Easy Winners",
   "composer": "Scott Joplin",
   "description": "This solo piano rag takes its time, with a relaxed two-beat pulse in A-flat major. It makes a cheerful background for a vlog or a study session.",
@@ -11,5 +12,5 @@
   "moods": ["calm", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top500/joplin-easy-winners.gladmusic"
+  "from": "reimport-a/joplin-easy-winners.gladmusic"
 }
