@@ -59,9 +59,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 45 is outside clarinet's range 50-94",
+        "message": "pitch 45 is outside clarinet's range 49-94",
         "value": 45,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -73,9 +73,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 45 is outside clarinet's range 50-94",
+        "message": "pitch 45 is outside clarinet's range 49-94",
         "value": 45,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -83,299 +83,141 @@
         "section": "score",
         "bar": 30,
         "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 47 is outside choir's range 48-84",
-        "value": 47,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 2,
-        "track": "track6",
-        "section": "score",
-        "bar": 41
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 47 is outside choir's range 48-84",
-        "value": 47,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 2,
-        "track": "track7",
-        "section": "score",
-        "bar": 41
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 47 is outside choir's range 48-84",
-        "value": 47,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 3,
-        "track": "track6",
-        "section": "score",
-        "bar": 84
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 4,
-        "track": "track6",
-        "section": "score",
-        "bar": 84
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 47 is outside choir's range 48-84",
-        "value": 47,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 3,
-        "track": "track7",
-        "section": "score",
-        "bar": 84
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 4,
-        "track": "track7",
-        "section": "score",
-        "bar": 84
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 5,
-        "track": "track6",
-        "section": "score",
-        "bar": 86
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 5,
-        "track": "track7",
-        "section": "score",
-        "bar": 86
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 47 is outside choir's range 48-84",
-        "value": 47,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 2,
-        "track": "track6",
-        "section": "score",
-        "bar": 94
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 47 is outside choir's range 48-84",
-        "value": 47,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 2,
-        "track": "track7",
-        "section": "score",
-        "bar": 94
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 47 is outside choir's range 48-84",
-        "value": 47,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 6,
-        "track": "track6",
-        "section": "score",
-        "bar": 96
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 47 is outside choir's range 48-84",
-        "value": 47,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 6,
-        "track": "track7",
-        "section": "score",
-        "bar": 96
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 47 is outside choir's range 48-84",
-        "value": 47,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "track6",
-        "section": "score",
-        "bar": 97
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 47 is outside choir's range 48-84",
-        "value": 47,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "track7",
-        "section": "score",
-        "bar": 97
       }
     ],
     "deviations": [
-      { "kind": "dropped", "part": "Soprano I", "measure": 62, "what": "caesura" },
+      {
+        "kind": "kept",
+        "part": "Soprano I",
+        "measure": 62,
+        "what": "caesura",
+        "explained": "harmless by rule: a breath mark or caesura takes no written time (owner decision, 2026-12-11)"
+      },
       {
         "kind": "approximated",
         "part": "Trumpet III",
         "measure": 104,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Trumpet III",
         "measure": 105,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Timpani",
         "measure": 104,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Timpani",
         "measure": 105,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Violins I",
         "measure": 104,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Violins I",
         "measure": 105,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Violins II",
         "measure": 104,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Violins II",
         "measure": 105,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Violins III",
         "measure": 104,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Violins III",
         "measure": 105,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Violas",
         "measure": 104,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Violas",
         "measure": 105,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Violoncellos",
         "measure": 104,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Violoncellos",
         "measure": 105,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Contrabasses",
         "measure": 104,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Contrabasses",
         "measure": 105,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Continuo",
         "measure": 104,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Continuo",
         "measure": 105,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       }
     ]
   },
@@ -385,6 +227,10 @@
       "from": "Zadok the Priest, HWV 258 · NEEDS REVIEW",
       "to": "Zadok the Priest, HWV 258"
     },
-    { "field": "composer", "from": "Frederick Handel", "to": "George Frideric Handel" }
+    {
+      "field": "composer",
+      "from": "Frederick Handel",
+      "to": "George Frideric Handel"
+    }
   ]
 }

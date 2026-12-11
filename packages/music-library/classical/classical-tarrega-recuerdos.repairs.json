@@ -53,79 +53,480 @@
     "status": "pending",
     "scoreIssues": [],
     "deviations": [
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 1, "what": "pluck" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 1, "what": "fingering" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 1, "what": "string" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 2, "what": "fingering" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 3, "what": "fingering" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 4, "what": "fingering" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 5, "what": "fingering" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 5, "what": "string" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 6, "what": "string" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 6, "what": "fingering" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 7, "what": "fingering" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 7, "what": "string" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 8, "what": "fingering" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 8, "what": "string" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 9, "what": "bracket" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 9, "what": "fingering" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 10, "what": "bracket" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 10, "what": "fingering" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 11, "what": "bracket" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 11, "what": "fingering" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 12, "what": "bracket" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 12, "what": "fingering" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 13, "what": "string" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 13, "what": "fingering" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 14, "what": "string" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 14, "what": "fingering" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 15, "what": "fingering" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 15, "what": "string" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 16, "what": "fingering" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 16, "what": "string" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 17, "what": "fingering" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 17, "what": "open-string" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 18, "what": "bracket" },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 1,
+        "what": "pluck",
+        "explained": "harmless by rule: a string, fret or plucking-finger number is fingering, not sound (owner decision, 2026-12-11)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 1,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 1,
+        "what": "string",
+        "explained": "harmless by rule: a string, fret or plucking-finger number is fingering, not sound (owner decision, 2026-12-11)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 2,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 3,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 4,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 5,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 5,
+        "what": "string",
+        "explained": "harmless by rule: a string, fret or plucking-finger number is fingering, not sound (owner decision, 2026-12-11)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 6,
+        "what": "string",
+        "explained": "harmless by rule: a string, fret or plucking-finger number is fingering, not sound (owner decision, 2026-12-11)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 6,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 7,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 7,
+        "what": "string",
+        "explained": "harmless by rule: a string, fret or plucking-finger number is fingering, not sound (owner decision, 2026-12-11)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 8,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 8,
+        "what": "string",
+        "explained": "harmless by rule: a string, fret or plucking-finger number is fingering, not sound (owner decision, 2026-12-11)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 9,
+        "what": "bracket",
+        "explained": "harmless by rule: a bracket line is not sound (owner decision, 2026-12-11)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 9,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 10,
+        "what": "bracket",
+        "explained": "harmless by rule: a bracket line is not sound (owner decision, 2026-12-11)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 10,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 11,
+        "what": "bracket",
+        "explained": "harmless by rule: a bracket line is not sound (owner decision, 2026-12-11)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 11,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 12,
+        "what": "bracket",
+        "explained": "harmless by rule: a bracket line is not sound (owner decision, 2026-12-11)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 12,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 13,
+        "what": "string",
+        "explained": "harmless by rule: a string, fret or plucking-finger number is fingering, not sound (owner decision, 2026-12-11)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 13,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 14,
+        "what": "string",
+        "explained": "harmless by rule: a string, fret or plucking-finger number is fingering, not sound (owner decision, 2026-12-11)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 14,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 15,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 15,
+        "what": "string",
+        "explained": "harmless by rule: a string, fret or plucking-finger number is fingering, not sound (owner decision, 2026-12-11)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 16,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 16,
+        "what": "string",
+        "explained": "harmless by rule: a string, fret or plucking-finger number is fingering, not sound (owner decision, 2026-12-11)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 17,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 17,
+        "what": "open-string"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 18,
+        "what": "bracket",
+        "explained": "harmless by rule: a bracket line is not sound (owner decision, 2026-12-11)"
+      },
       {
         "kind": "approximated",
         "part": "Klassieke gitaar",
         "measure": 18,
         "what": "off-beat harmony rounded to nearest whole beat"
       },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 18, "what": "fingering" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 19, "what": "fingering" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 20, "what": "fingering" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 21, "what": "fingering" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 22, "what": "fingering" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 25, "what": "fingering" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 26, "what": "fingering" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 27, "what": "fingering" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 29, "what": "bracket" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 29, "what": "fingering" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 30, "what": "bracket" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 30, "what": "fingering" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 31, "what": "bracket" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 31, "what": "fingering" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 32, "what": "bracket" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 33, "what": "fingering" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 34, "what": "fingering" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 35, "what": "bracket" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 35, "what": "fingering" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 36, "what": "fingering" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 40, "what": "fingering" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 41, "what": "fingering" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 43, "what": "fingering" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 44, "what": "fingering" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 48, "what": "fingering" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 49, "what": "fingering" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 51, "what": "bracket" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 51, "what": "string" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 52, "what": "fingering" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 53, "what": "fingering" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 54, "what": "bracket" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 54, "what": "fingering" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 55, "what": "fingering" },
-      { "kind": "dropped", "part": "Klassieke gitaar", "measure": 56, "what": "fingering" }
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 18,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 19,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 20,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 21,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 22,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 25,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 26,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 27,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 29,
+        "what": "bracket",
+        "explained": "harmless by rule: a bracket line is not sound (owner decision, 2026-12-11)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 29,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 30,
+        "what": "bracket",
+        "explained": "harmless by rule: a bracket line is not sound (owner decision, 2026-12-11)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 30,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 31,
+        "what": "bracket",
+        "explained": "harmless by rule: a bracket line is not sound (owner decision, 2026-12-11)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 31,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 32,
+        "what": "bracket",
+        "explained": "harmless by rule: a bracket line is not sound (owner decision, 2026-12-11)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 33,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 34,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 35,
+        "what": "bracket",
+        "explained": "harmless by rule: a bracket line is not sound (owner decision, 2026-12-11)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 35,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 36,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 40,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 41,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 43,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 44,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 48,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 49,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 51,
+        "what": "bracket",
+        "explained": "harmless by rule: a bracket line is not sound (owner decision, 2026-12-11)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 51,
+        "what": "string",
+        "explained": "harmless by rule: a string, fret or plucking-finger number is fingering, not sound (owner decision, 2026-12-11)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 52,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 53,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 54,
+        "what": "bracket",
+        "explained": "harmless by rule: a bracket line is not sound (owner decision, 2026-12-11)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 54,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 55,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Klassieke gitaar",
+        "measure": 56,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      }
     ]
   },
   "presentation": [
