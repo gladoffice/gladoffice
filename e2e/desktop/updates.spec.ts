@@ -11,7 +11,6 @@ import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
-import { minisign, publicKeyOf } from '../../apps/desktop/scripts/release-assets.mjs'
 import { launchApp } from './electron'
 
 const NAME = 'GladOffice-linux-x86_64.AppImage'
@@ -62,6 +61,8 @@ const invoke = (page: Page, command: string, args?: unknown) =>
   )
 
 async function setUp() {
+  // an ES module, which Playwright's CommonJS transform of a spec cannot import statically
+  const { minisign, publicKeyOf } = await import('../../apps/desktop/scripts/release-assets.mjs')
   const work = await mkdtemp(join(tmpdir(), 'gladoffice-updates-'))
   const site = join(work, 'feed')
   await mkdir(site)
