@@ -36,7 +36,6 @@
     refreshCursor,
   } from './editor/pointer'
   import HeadMenus from './editor/HeadMenus.svelte'
-  import { inertExcept } from './editor/inert-except'
   import { closePopups } from './editor/popups'
   import { EditorState } from './editor/state.svelte'
   import StatusBar from './editor/StatusBar.svelte'
@@ -256,9 +255,21 @@
   doc.settle = () => {
     if (doc.mayWrite()) settle(ed)
   }
-  // while busy the whole editor takes no input but the job's notice and the Upscale dialog
+  // while busy the whole editor takes no input but the job's notice and the Upscale dialog;
+  // the walk is in the long actions' chunk, fetched while idle (kind-build-rules.ts, imageLikely)
   $effect(() => {
-    if (ed.busy && ed.root) return inertExcept(ed.root, '[data-busy-exempt]')
+    const root = ed.busy && ed.root
+    if (!root) return
+    let undo: (() => void) | undefined
+    let over = false
+    import('./editor/inert-except').then(
+      (m) => over || (undo = m.inertExcept(root, '[data-busy-exempt]')),
+      () => {},
+    )
+    return () => {
+      over = true
+      undo?.()
+    }
   })
 
   /** Ctrl/⌘+Z, Edit › Undo and the hosts' Undo: inside a pending operation its last adjustment, else the last step */

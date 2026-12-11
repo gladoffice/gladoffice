@@ -436,7 +436,7 @@ export const docsLikely: AfterOpenRule[] = [
   },
   {
     module: /\/apps\/docs\/src\/web-svelte\/ContextMenu\.svelte$/,
-    why: 'the right-click menu (docs-dialogs.ts), so the first right-click is normally instant; one before the idle fetch loads it on use',
+    why: "the right-click menu (docs-dialogs.ts) with a run picture's resize handles and move (run-picture-plugin.ts), so the first right-click, resize or drag is normally instant; one before the idle fetch loads them on use",
   },
   {
     module: /\/packages\/i18n\/src\/search-rank\.ts$/,

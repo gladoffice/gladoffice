@@ -1,48 +1,46 @@
 // SPDX-License-Identifier: Apache-2.0
 // Moving a floating run picture by drag or arrow keys (docs-picture-tab-ui.md): the drop is
 // measured on the page and written as offsets from the drawing's own bases (run-picture.ts).
-import type { Node as PmNode } from '@tiptap/pm/model'
-import { NodeSelection, Plugin } from '@tiptap/pm/state'
+// Loaded on first use (run-picture-plugin.ts).
+import { NodeSelection } from '@tiptap/pm/state'
 import type { EditorView } from '@tiptap/pm/view'
-import {
-  isEditableRunPicture,
-  runPictureBases,
-  runPictureMoved,
-  selectedPicture,
-  type PictureAxis,
-} from '../run-picture'
-import { EMU_PER_PX, findFloatImageAt, runPicturePos } from './pictures'
+import { drawingRunImage } from '@gladoffice/docx-engine'
+import { DISPLAY_FIELDS, selectedPicture, type Attrs } from '../run-picture'
+import { EMU_PER_PX } from './pictures'
+import { floatingRunPicture, imgAt, zoomOf } from './run-picture-plugin'
 
-const ARROWS: Record<string, [number, number]> = {
-  ArrowLeft: [-1, 0],
-  ArrowRight: [1, 0],
-  ArrowUp: [0, -1],
-  ArrowDown: [0, 1],
-}
-// Word's nudge: a tenth of an inch, a pixel with Alt
-const NUDGE_PX = 9.6
-
-const floating = (node: PmNode | null | undefined) =>
-  !!node && isEditableRunPicture(node) && !!node.attrs.wrap
-
-const zoomOf = (el: Element) => {
-  const zoomEl = el.closest('.doc-zoom')
-  return zoomEl ? parseFloat(getComputedStyle(zoomEl).zoom || '1') || 1 : 1
+export interface PictureAxis {
+  relativeFrom: string
+  offsetEmu: number
 }
 
-const imgAt = (view: EditorView, pos: number) => {
-  const dom = view.nodeDOM(pos)
-  if (!(dom instanceof HTMLElement)) return null
-  return dom.matches('img') ? dom : dom.querySelector<HTMLElement>('img')
+/** a floating picture's position bases, as its drawing names them */
+export function runPictureBases(xml: string): { h?: string; v?: string } {
+  const of = (tag: string) => new RegExp(`<${tag}\\b[^>]*relativeFrom="([^"]+)"`).exec(xml)?.[1]
+  return { h: of('wp:positionH'), v: of('wp:positionV') }
+}
+
+/** the run picture at a new place: only its wp:positionH and wp:positionV change */
+export function runPictureMoved(attrs: Attrs, h: PictureAxis, v: PictureAxis): Attrs {
+  let xml = String(attrs.xml)
+  for (const [tag, axis] of [
+    ['wp:positionH', h],
+    ['wp:positionV', v],
+  ] as const)
+    xml = xml.replace(
+      new RegExp(`<${tag}\\b[\\s\\S]*?</${tag}>`),
+      `<${tag} relativeFrom="${axis.relativeFrom}"><wp:posOffset>${Math.round(axis.offsetEmu)}</wp:posOffset></${tag}>`,
+    )
+  return { ...attrs, ...DISPLAY_FIELDS, ...drawingRunImage(xml, String(attrs.dataUrl)), xml }
 }
 
 /** the selected floating run picture moved by (dx, dy) screen pixels, in one transaction */
-function moveBy(view: EditorView, dx: number, dy: number): boolean {
+export function moveBy(view: EditorView, dx: number, dy: number): boolean {
   const picture = selectedPicture(view.state)
   const node = picture?.node
   const img = picture && imgAt(view, picture.pos)
   const para = img?.closest<HTMLElement>('p, h1, h2, h3, h4, h5, h6, li')
-  if (!picture || !node || !floating(node) || !img || !para) return false
+  if (!picture || !node || !floatingRunPicture(node) || !img || !para) return false
   const zoom = zoomOf(img)
   const box = img.getBoundingClientRect()
   const [left, top] = [box.left + dx, box.top + dy]
@@ -77,57 +75,4 @@ function moveBy(view: EditorView, dx: number, dy: number): boolean {
   } else tr.setNodeMarkup(at, undefined, attrs)
   view.dispatch(tr.setSelection(NodeSelection.create(tr.doc, at)))
   return true
-}
-
-export function runPictureMovePlugin(): Plugin {
-  return new Plugin({
-    props: {
-      handleKeyDown(view, event) {
-        const step = ARROWS[event.key]
-        if (!step || event.ctrlKey || event.metaKey || event.shiftKey) return false
-        if (!floating(selectedPicture(view.state)?.node)) return false
-        const px = (event.altKey ? 1 : NUDGE_PX) * zoomOf(view.dom)
-        return moveBy(view, step[0] * px, step[1] * px)
-      },
-      handleDOMEvents: {
-        mousedown(view, event) {
-          if (event.button !== 0 || !view.editable) return false
-          const target = event.target as HTMLElement
-          const direct = target.closest<HTMLElement>('img.doc-inline-img')
-          // a behind-text picture is grabbed where no glyph is hit
-          const under = direct ? null : findFloatImageAt(event.clientX, event.clientY)
-          const img = direct ?? (under?.matches('img') ? under : null)
-          const pos = img ? runPicturePos(view, img) : -1
-          if (!img || pos < 0) return false
-          const node = view.state.doc.nodeAt(pos)
-          // a picture in line with text keeps ProseMirror's own click
-          if (direct && !floating(node)) return false
-          event.preventDefault()
-          view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, pos)))
-          view.focus()
-          if (!floating(node)) return true
-          const [x0, y0, zoom, prior] = [
-            event.clientX,
-            event.clientY,
-            zoomOf(img),
-            img.style.transform,
-          ]
-          const onMove = (e: MouseEvent) => {
-            img.style.transform =
-              `translate(${(e.clientX - x0) / zoom}px, ${(e.clientY - y0) / zoom}px) ${prior}`.trim()
-          }
-          const onUp = (e: MouseEvent) => {
-            window.removeEventListener('mousemove', onMove)
-            window.removeEventListener('mouseup', onUp)
-            img.style.transform = prior
-            if (Math.abs(e.clientX - x0) + Math.abs(e.clientY - y0) > 3)
-              moveBy(view, e.clientX - x0, e.clientY - y0)
-          }
-          window.addEventListener('mousemove', onMove)
-          window.addEventListener('mouseup', onUp)
-          return true
-        },
-      },
-    },
-  })
 }

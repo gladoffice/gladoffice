@@ -1,25 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
 // A preference in this origin's localStorage, where blocked or missing storage (a worker, Node,
 // a browser refusing site data) is no error: a read gives unset, and a write or removal the
-// storage refuses lasts for this visit (docs/spec/quality.md, Code: Blocked storage).
+// storage refuses lasts for this visit (docs/spec/quality.md, Code: Blocked storage). Kept
+// small: it is in every first open (apps/web/config/shared-helpers.ts).
 
 /**
  * This visit's writes the storage refused (value null: a removal), with what the storage held
  * then (undefined: unreadable). Once the storage holds something else (another tab, a settings
  * import, storage unblocked) that wins and the entry is dropped.
  */
-const visit = new Map<string, { value: string | null; over: string | null | undefined }>()
+const visit = new Map<string, [value: string | null, over: string | null | undefined]>()
 
-/** This origin's localStorage; throws where it is blocked (the property itself throws) or missing. */
-function storage(): Storage {
-  const local = ('localStorage' in globalThis && globalThis.localStorage) || undefined
-  if (!local) throw new Error('no localStorage')
-  return local
-}
-
+// A blocked storage throws on the global's read, a missing one on the call.
 function stored(key: string): string | null | undefined {
   try {
-    return storage().getItem(key)
+    return localStorage.getItem(key)
   } catch {
     return undefined
   }
@@ -29,29 +24,29 @@ function stored(key: string): string | null | undefined {
 export function readLocalPref(key: string): string | null {
   const now = stored(key)
   const kept = visit.get(key)
-  if (kept && kept.over === now) return kept.value
+  if (kept && kept[1] === now) return kept[0]
   visit.delete(key)
   return now ?? null
 }
 
-/** Stores a preference; where the storage refuses it, it lasts for this visit. */
-export function writeLocalPref(key: string, value: string): void {
+function put(key: string, value: string | null) {
   try {
-    storage().setItem(key, value)
+    if (value === null) localStorage.removeItem(key)
+    else localStorage.setItem(key, value)
     visit.delete(key)
   } catch {
-    visit.set(key, { value, over: stored(key) })
+    visit.set(key, [value, stored(key)])
   }
+}
+
+/** Stores a preference; where the storage refuses it, it lasts for this visit. */
+export function writeLocalPref(key: string, value: string): void {
+  put(key, value)
 }
 
 /** Removes a preference (back to its default); where the storage refuses, for this visit. */
 export function removeLocalPref(key: string): void {
-  try {
-    storage().removeItem(key)
-    visit.delete(key)
-  } catch {
-    visit.set(key, { value: null, over: stored(key) })
-  }
+  put(key, null)
 }
 
 /** The preferences as a storage, for code that takes one (`getItem`, `setItem`, `removeItem`). */
