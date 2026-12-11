@@ -162,7 +162,7 @@ export {
   advancedFilterColumnOptions,
   collectFilterStates,
 } from './univer-sync/filters'
-export { collectDvStates, toUniverDvRule, resolveDvListSource } from './univer-sync/data-validation'
+export { collectDvStates, toUniverDvRule } from './univer-sync/data-validation'
 export {
   collectCfStates,
   dropShadowedPaintOnceRules,

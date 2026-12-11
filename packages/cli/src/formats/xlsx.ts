@@ -50,12 +50,18 @@ export interface OpenedWorkbook {
     hidden?: boolean
     /** a chart sheet: no cells */
     chartSheet?: boolean
-    tables?: { range: CellArea; name?: string }[]
+    tables?: {
+      range: CellArea
+      name?: string
+      headerRowCount: number
+      totalsRowCount?: number
+      columns?: string[]
+    }[]
     comments?: { row: number; column: number }[]
     pivotTables?: { path: string; outputRef: string }[]
   }[]
   activeTab: number
-  definedNames?: unknown[]
+  definedNames?: { name: string; formula: string }[]
   styles?: CellStyle[]
   /** #RRGGBB in theme index order [lt1, dk1, lt2, dk2, accent1-6, hlink, folHlink] */
   themeColors?: string[]
