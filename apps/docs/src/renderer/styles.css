@@ -8572,6 +8572,11 @@ ruby.doc-ruby rt {
 
 /* the shared ring drawn inset: a full-width row in a scrolling menu clips an outset one at
    the menu's edges (accessibility.md, Focus shows) */
+/* the menu only holds the focus of a mouse opening; Chromium can call that script focus visible */
+.ctx-menu:focus-visible {
+  outline: none;
+}
+
 .ctx-item:focus-visible {
   outline-offset: -2px;
 }

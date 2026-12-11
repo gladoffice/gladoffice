@@ -94,6 +94,7 @@ test('Docs context menu shows the focus ring only when opened from the keyboard,
   await target.click({ button: 'right' })
   await expect(menu).toBeFocused()
   await expect(ringed).toHaveCount(0)
+  await expect(menu).toHaveCSS('outline-style', 'none')
   await page.keyboard.press('ArrowDown')
   await expect(ringed).toHaveCount(1)
   await page.keyboard.press('Escape')
