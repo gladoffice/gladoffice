@@ -10,7 +10,10 @@
  * Home choices and Settings, Docs, the author name, the middle-click rule), and the byte
  * compare (`same-bytes`, about 0.3 KB) of the shell's storage and Audio's saves: left in the
  * platform's entry chunk, it brought that 9 KB chunk into Audio's first open, the only one
- * that does not load it otherwise (854 ms of 810, build 24). Each has no
+ * that does not load it otherwise (854 ms of 810, build 24), and which window holds the
+ * desktop app's IPC (`desktop-window`, about 0.2 KB), which the platform, the connect policy
+ * and the content frame read: a chunk of its own put the desktop build's initial
+ * JavaScript over its 150 KB (153,619 B, 2026-12-11). Each has no
  * imports, so it takes nothing else into that chunk. A file's SHA-256
  * (`@gladoffice/platform/content-digest` with its job, about 0.4 KB) is not one of them: in
  * this chunk it put the image editor's first open over its budget (861 ms of 860). The
@@ -21,7 +24,7 @@
  * does not need at once: that chunk is in the shell's initial JavaScript.
  */
 export const sharedHelpers =
-  /\/packages\/(?:ui\/src\/(?:scroll-into-view|menu-position)|platform\/src\/(?:yield-to-main|trusted-types|worker-task|local-pref|same-bytes))\.ts$/
+  /\/packages\/(?:ui\/src\/(?:scroll-into-view|menu-position)|platform\/src\/(?:yield-to-main|trusted-types|worker-task|local-pref|same-bytes|desktop-window))\.ts$/
 
 /**
  * The formats' version rule (`@gladoffice/gladformat/version`) with the newer-file error every
