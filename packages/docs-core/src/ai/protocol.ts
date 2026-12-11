@@ -65,7 +65,7 @@ const opsGuideLines = (): string[] => [
   'Target (all conditions are ANDed; provide at least one):',
   '```',
   'interface Target {',
-  "  nodeType?: 'docHeading' | 'docParagraph' | 'docListItem' | 'image' | 'table'  // image = picture block or a block with pictures in its text, table = editable table (row/column/merge/format ops)",
+  "  nodeType?: 'docHeading' | 'docParagraph' | 'docListItem' | 'image' | 'table'  // image = image block (for setImageProperties also a block with pictures in its text), table = editable table (row/column/merge/format ops)",
   "  headingLevel?: number        // only together with nodeType: 'docHeading'",
   '  containsText?: string        // block plain text contains this substring',
   '  matchCase?: boolean          // defaults to true',

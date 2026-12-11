@@ -33,6 +33,8 @@ export function runPictureHandlesPlugin(): Plugin {
       }
       view.dom.parentElement?.append(frame)
       const place = () => {
+        // the frame after the editor is gone (a closed tab) has nothing to measure
+        if (view.isDestroyed) return
         const picture = selectedPicture(view.state)
         const img =
           picture?.node.type.name === 'docInlineImage' && view.editable

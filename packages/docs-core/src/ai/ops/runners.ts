@@ -711,18 +711,28 @@ export function runClearList(op: Op, env: RunEnv): OpResult {
 
 export function runSetImageProperties(op: Op, env: RunEnv): OpResult {
   const { tr, sel } = env
-  const matched = matchTarget(tr.doc, targetOf(op), sel)
+  const target = targetOf(op)
+  // nodeType image is the picture blocks for every other op; here it also takes the text
+  // blocks holding pictures, and only those of their pictures the selection covers
+  const matched = matchTarget(
+    tr.doc,
+    target.nodeType === 'image' ? { ...target, nodeType: undefined } : target,
+    sel,
+  )
+  const scoped = scopedRange(target, sel)
   let changed = 0
   // a block picture, or the editable pictures in a text block's runs (run-picture.ts)
-  const pictures = matched.flatMap((b) => {
+  const perBlock = matched.map((b) => {
     if (b.node.type.name === 'docProtected' && b.node.attrs.blockType === 'image')
       return [{ pos: b.pos, node: b.node, view: b.node.attrs }]
-    return runPicturesIn(b.node, b.pos).map(({ pos, node }) => ({
-      pos,
-      node,
-      view: runPictureView(node.attrs),
-    }))
+    return runPicturesIn(b.node, b.pos)
+      .filter(
+        ({ pos }) =>
+          !scoped || scoped.from === scoped.to || (pos >= scoped.from && pos < scoped.to),
+      )
+      .map(({ pos, node }) => ({ pos, node, view: runPictureView(node.attrs) }))
   })
+  const pictures = perBlock.flat()
   for (const { pos, node, view } of pictures) {
     const attrs: Record<string, unknown> = { ...view }
     // alignment is a block picture's paragraph alignment
@@ -751,10 +761,12 @@ export function runSetImageProperties(op: Op, env: RunEnv): OpResult {
     // original size cannot be scaled and is skipped
     const dirty = Object.keys(attrs).some((k) => attrs[k] !== view[k])
     if (!dirty) continue
-    setPictureAttrs(tr, tr.mapping.map(pos), node, attrs)
+    // positions come from tr.doc; a picture keeps its size, so later ones stay in place
+    setPictureAttrs(tr, pos, node, attrs)
     changed++
   }
-  return { op: 'setImageProperties', matched: matched.length, changed, skippedProtected: 0 }
+  const withPictures = perBlock.filter((list) => list.length).length
+  return { op: 'setImageProperties', matched: withPictures, changed, skippedProtected: 0 }
 }
 
 export function runInsertToc(op: Op, env: RunEnv): OpResult {

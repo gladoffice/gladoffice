@@ -3,7 +3,6 @@
 import type { Node as PmDocNode } from '@tiptap/pm/model'
 import type { Transaction } from '@tiptap/pm/state'
 import { liveText } from '../doc-utils'
-import { runPicturesIn } from '../../editor/run-picture'
 import type { Target, Op, OpContext, SelRange } from '../ops'
 
 /** the changed-block highlight belongs to AI edits only */
@@ -41,12 +40,7 @@ export function matchTarget(doc: PmDocNode, target: Target, sel: SelRange): TopB
   return topLevelBlocks(doc).filter((b) => {
     if (target.blockIndexes && !target.blockIndexes.includes(b.index)) return false
     if (target.nodeType === 'image') {
-      if (
-        b.node.type.name === 'docProtected'
-          ? b.node.attrs.blockType !== 'image'
-          : !runPicturesIn(b.node, b.pos).length
-      )
-        return false
+      if (b.node.type.name !== 'docProtected' || b.node.attrs.blockType !== 'image') return false
     } else if (target.nodeType === 'table') {
       if (b.node.type.name !== 'docTable') return false
     } else if (target.nodeType && b.node.type.name !== target.nodeType) {

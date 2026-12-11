@@ -289,7 +289,7 @@
       ? {
           editPictureInTab: () => {
             const session = capturePicture()
-            if (!session.canApply()) return
+            if (!session.canApply() || session.run) return
             void openPictureInTab(session)
               .catch(report)
               .finally(() => {
@@ -513,7 +513,7 @@
     pictureAbort = closed
     const options = { src: session.dataUrl, lang: () => props.lang, signal: closed.signal }
     // the modal's Open in a new tab (docs/spec/image-editor.md, Linked tab)
-    const linked = linkHost.openLinked
+    const linked = session.run ? undefined : linkHost.openLinked
     const position = session.editor.state.selection.from
     const edited =
       kind === 'edit'

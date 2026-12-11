@@ -51,6 +51,7 @@ export function isEditableRunPicture(node: PmNode): boolean {
 /** a run picture in the block picture's attribute names, which the picture commands read */
 export function runPictureView(attrs: Attrs): Attrs {
   return {
+    runPicture: true,
     blockType: 'image',
     // an opened picture: a replacement is new bytes for its drawing (replacedPictureAttrs)
     docxIndex: 0,
@@ -91,10 +92,8 @@ export function runPictureAttrs(attrs: Attrs, changes: Attrs): Attrs {
   if (changed(changes, view, 'imageOffsetYEmu') && changes.imageOffsetYEmu != null)
     patch.posOffsetY = Number(changes.imageOffsetYEmu)
   if (Object.keys(patch).length) xml = patchImageParagraphXml(xml, patch)
-  const posH = changes.imagePosH as 'left' | 'center' | 'right' | null | undefined
-  const posV = changes.imagePosV as 'top' | 'center' | 'bottom' | null | undefined
-  if (changed(changes, view, 'imageWrap') || (posH && posV))
-    xml = rewrap(xml, (changes.imageWrap ?? view.imageWrap) as ImageWrap | null, posH, posV)
+  if (changed(changes, view, 'imageWrap'))
+    xml = rewrap(xml, view.imageWrap as ImageWrap | null, changes.imageWrap as ImageWrap | null)
   const next: Attrs = { ...attrs, xml }
   if ('imageDataUrl' in changes && changes.imageDataUrl !== attrs.dataUrl) {
     next.dataUrl = changes.imageDataUrl
@@ -104,28 +103,33 @@ export function runPictureAttrs(attrs: Attrs, changes: Attrs): Attrs {
   return { ...next, ...DISPLAY_FIELDS, ...drawingRunImage(xml, String(next.dataUrl)), xml }
 }
 
-/** a new wrap: a floating picture keeps its anchor's own position, distances and stacking
- *  unless a margin position is asked for; only the wrap element and behindDoc change */
-function rewrap(
-  xml: string,
-  wrap: ImageWrap | null,
-  posH?: 'left' | 'center' | 'right' | null,
-  posV?: 'top' | 'center' | 'bottom' | null,
-): string {
+const side = (wrap: ImageWrap | null) => /-(left|right)$/.exec(wrap ?? '')?.[1]
+const element = (xml: string, tag: string) =>
+  new RegExp(`<${tag}\\b[^>]*/>|<${tag}\\b[\\s\\S]*?</${tag}>`).exec(xml)?.[0]
+const WRAP_TAG = 'wp:wrap(?:None|Square|Tight|Through|TopAndBottom)'
+
+/** a new wrap on a floating picture keeps its anchor's distances, stacking, vertical position
+ *  and wrap element of the same kind; its horizontal position too, unless the new wrap names
+ *  the other side (Square Left on a right-aligned picture) */
+function rewrap(xml: string, was: ImageWrap | null, wrap: ImageWrap | null): string {
   const anchor = /<wp:anchor\b[^>]*>/.exec(xml)?.[0]
   const rank = Number(/relativeHeight="(\d+)"/.exec(anchor ?? '')?.[1] ?? RELATIVE_HEIGHT_BASE)
-  const margin = posH && posV ? { h: posH, v: posV } : undefined
-  let out = applyImageWrap(xml, wrap, undefined, margin, rank - RELATIVE_HEIGHT_BASE)
+  let out = applyImageWrap(xml, wrap, undefined, undefined, rank - RELATIVE_HEIGHT_BASE)
   if (!anchor || !wrap) return out
   out = out.replace(
     /<wp:anchor\b[^>]*>/,
     anchor.replace(/behindDoc="[^"]*"/, `behindDoc="${wrap === 'behind' ? 1 : 0}"`),
   )
-  if (margin) return out
-  for (const tag of ['wp:simplePos', 'wp:positionH', 'wp:positionV']) {
-    const re = new RegExp(`<${tag}\\b[^>]*/>|<${tag}\\b[\\s\\S]*?</${tag}>`)
-    const kept = re.exec(xml)?.[0]
-    if (kept) out = out.replace(re, kept)
+  const keep = ['wp:simplePos', 'wp:positionV']
+  if (!side(wrap) || side(wrap) === side(was)) keep.push('wp:positionH')
+  const before = element(xml, WRAP_TAG)
+  const after = element(out, WRAP_TAG)
+  if (before && after && /^<[\w:]+/.exec(before)![0] === /^<[\w:]+/.exec(after)![0])
+    out = out.replace(after, before)
+  for (const tag of keep) {
+    const kept = element(xml, tag)
+    const now = element(out, tag)
+    if (kept && now) out = out.replace(now, kept)
   }
   return out
 }

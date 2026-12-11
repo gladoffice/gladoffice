@@ -32,9 +32,26 @@ export function tableHasNewImages(table: TableModel): boolean {
   return table.rows.some((row) =>
     row.some(
       (cell) =>
-        cell.richParas?.some((paragraph) => paragraph.runs.some((run) => run.image?.newImage)) ||
-        cell.nestedTables?.some(tableHasNewImages),
+        cell.richParas?.some((paragraph) =>
+          paragraph.runs.some((run) => run.image?.newImage && !run.image.xml),
+        ) || cell.nestedTables?.some(tableHasNewImages),
     ),
+  )
+}
+
+/** a table's replaced run pictures: their drawings as written, and the new bytes */
+export function retargetedPictures(table: TableModel): { xml: string; image: NewImage }[] {
+  return table.rows.flatMap((row) =>
+    row.flatMap((cell) => [
+      ...(cell.richParas ?? []).flatMap((paragraph) =>
+        paragraph.runs.flatMap((run) =>
+          run.image?.xml && run.image.newImage
+            ? [{ xml: run.image.xml, image: run.image.newImage }]
+            : [],
+        ),
+      ),
+      ...(cell.nestedTables ?? []).flatMap(retargetedPictures),
+    ]),
   )
 }
 

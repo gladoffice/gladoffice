@@ -7,7 +7,12 @@ import { expect, it } from 'vitest'
 import JSZip from 'jszip'
 import { parseDocx, saveDocx } from '@gladoffice/docx-engine'
 import { TINY_PNG_BASE64 } from '../../docx-engine/tests/helpers/build-docx'
+import { Editor } from '@tiptap/core'
+import type { Node as PmModelNode } from '@tiptap/pm/model'
+import { NodeSelection } from '@tiptap/pm/state'
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '../src/editor/convert'
+import { editorExtensions } from '../src/editor/extensions'
+import { executeOps } from '../src/ai/ops'
 import { runPictureAttrs } from '../src/editor/run-picture'
 
 const fixture = (name: string) => readFileSync(join(__dirname, '../../../fixtures/docs', name))
@@ -157,3 +162,84 @@ it('run pictures of the Word fixtures and the office corpus save unchanged until
   }
   expect(checked).toBeGreaterThanOrEqual(2)
 }, 600_000)
+
+it('a wrap choice on a floating run picture takes effect and keeps its wrap distances', async () => {
+  const [square] = (await open(fixture('07-images-floating.docx'))).pictures
+  const inline = runPictureAttrs(square.attrs, { imageWrap: null })
+  expect(inline.wrap).toBeNull()
+  expect(String(inline.xml)).toMatch(/^<w:drawing><wp:inline /)
+  const left = runPictureAttrs(square.attrs, { imageWrap: 'square-left' })
+  expect(left.wrap).toBe('square-left')
+  expect(String(left.xml)).toContain('<wp:align>left</wp:align>')
+  expect(String(left.xml)).toContain(
+    '<wp:wrapSquare wrapText="bothSides" distB="57150" distL="114300"/>',
+  )
+  const behind = runPictureAttrs(square.attrs, { imageWrap: 'behind' })
+  expect(String(behind.xml)).toContain('<wp:align>right</wp:align>')
+})
+
+const editorOf = async (name: string) =>
+  new Editor({
+    element: document.createElement('div'),
+    extensions: editorExtensions,
+    content: (await open(fixture(name))).json as object,
+  })
+
+const runPicturesOf = (editor: Editor) => {
+  const out: { pos: number; node: PmModelNode }[] = []
+  editor.state.doc.descendants((node, pos) => {
+    if (node.type.name === 'docInlineImage') out.push({ pos, node })
+  })
+  return out
+}
+
+it('setImageProperties reaches only the selected run picture, after the ops before it', async () => {
+  const editor = await editorOf('06-images-inline.docx')
+  const [first, second] = runPicturesOf(editor)
+  editor.view.dispatch(
+    editor.state.tr.setSelection(NodeSelection.create(editor.state.doc, first.pos)),
+  )
+  const scoped = executeOps(editor, [
+    { op: 'setImageProperties', target: { scope: 'selection' }, rotation: 90 },
+  ])
+  expect(scoped.results[0]).toMatchObject({ changed: 1 })
+  expect(runPicturesOf(editor)[0].node.attrs.rotDeg).toBe(90)
+  expect(runPicturesOf(editor)[1].node.attrs.rotDeg ?? null).toBe(second.node.attrs.rotDeg ?? null)
+
+  const floating = await editorOf('07-images-floating.docx')
+  const after = executeOps(floating, [
+    { op: 'deleteBlocks', target: { blockIndexes: [0] } },
+    { op: 'setImageProperties', target: { nodeType: 'image', blockIndexes: [1] }, widthPx: 110 },
+  ])
+  expect(after.ok).toBe(true)
+  expect(runPicturesOf(floating)[0].node.attrs.widthPx).toBe(110)
+  // a picture in its text never makes a paragraph an image block
+  const deleted = executeOps(floating, [{ op: 'deleteBlocks', target: { nodeType: 'image' } }])
+  expect(deleted.results[0]).toMatchObject({ matched: 0 })
+})
+
+it('a replaced run picture in a table cell keeps the other cells as written', async () => {
+  const zip = await JSZip.loadAsync(fixture('06-images-inline.docx'))
+  const body = await zip.file('word/document.xml')!.async('string')
+  const marked = body.replace(
+    '<w:t xml:space="preserve">Anna Kowalski</w:t></w:r>',
+    '<w:t xml:space="preserve">Anna Kowalski</w:t></w:r><w:bookmarkStart w:id="90" w:name="kept"/><w:bookmarkEnd w:id="90"/>',
+  )
+  expect(marked).not.toBe(body)
+  zip.file('word/document.xml', marked)
+  const doc = await open(await zip.generateAsync({ type: 'uint8array' }))
+  const cell = doc.pictures.at(-2)!
+  const rId = /r:embed="([^"]+)"/.exec(String(cell.attrs.xml))![1]
+  Object.assign(
+    cell.attrs,
+    runPictureAttrs(cell.attrs, {
+      imageDataUrl: `data:image/png;base64,${TINY_PNG_BASE64}`,
+      imageReplace: { base64: TINY_PNG_BASE64, mime: 'image/png' },
+    }),
+  )
+  const { xml } = await saved(doc)
+  expect(xml).toContain('w:name="kept"')
+  const written = drawings(xml).find((d) => d.includes('name="portrait.png" descr="Site manager"'))
+  expect(written).toBeDefined()
+  expect(written).not.toContain(`r:embed="${rId}"`)
+})

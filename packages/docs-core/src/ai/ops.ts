@@ -74,7 +74,7 @@ export type { TopBlock } from './ops/targets'
 
 /** All given conditions filter with AND; at least one condition is required */
 export interface Target {
-  /** 'image' matches picture blocks and blocks with pictures in their text (run pictures); 'table' matches native (editable) tables */
+  /** 'image' matches protected image blocks (docProtected + blockType image), for setImageProperties also text blocks with pictures in their runs; 'table' matches native (editable) tables */
   nodeType?: 'docHeading' | 'docParagraph' | 'docListItem' | 'image' | 'table'
   /** Restrict heading level (only with nodeType: 'docHeading') */
   headingLevel?: number

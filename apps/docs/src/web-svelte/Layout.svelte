@@ -14,7 +14,7 @@
     insertTextWrappingBreak,
   } from '@gladoffice/docs-core/editor/page-break'
   import { setFloatingWrap, shapeWrapOf } from '@gladoffice/docs-core/editor/floating-z-order'
-  import { selectedPicture, setPictureAttrs } from '@gladoffice/docs-core/editor/run-picture'
+  import { selectedPicture } from '@gladoffice/docs-core/editor/run-picture'
   import {
     MARGIN_PRESETS,
     PAPER_SIZES,
@@ -142,7 +142,10 @@
   const isImage = $derived(protectedAttrs.blockType === 'image' && !!protectedAttrs.imageDataUrl)
   const boxes = $derived(protectedAttrs.textboxes as TextboxDisplay[] | null)
   const canWrap = $derived(ribbon.editable && (isImage || !!boxes?.length))
-  const canPosition = $derived(ribbon.editable && isImage && protectedAttrs.docxIndex != null)
+  // a run picture draws no margin-aligned position (docs-picture-tab-ui.md)
+  const canPosition = $derived(
+    ribbon.editable && isImage && protectedAttrs.docxIndex != null && !protectedAttrs.runPicture,
+  )
   const currentWrap = $derived(
     boxes?.length ? shapeWrapOf(boxes[0]) : (protectedAttrs.imageWrap ?? null),
   )
@@ -222,19 +225,21 @@
   }
   function position(h: 'left' | 'center' | 'right', v: 'top' | 'center' | 'bottom') {
     if (!canPosition) return
-    const picture = selectedPicture(editor.state)
-    if (!picture) return
-    const changes = {
-      imageWrap: h === 'right' ? 'square-right' : 'square-left',
-      imagePosH: h,
-      imagePosV: v,
-      imageOffsetXEmu: null,
-      imageOffsetYEmu: null,
-    }
-    apply(() => {
-      editor.view.dispatch(setPictureAttrs(editor.state.tr, picture.pos, picture.node, changes))
-      editor.view.focus()
-    }, true)
+    apply(
+      () =>
+        editor
+          .chain()
+          .focus()
+          .updateAttributes('docProtected', {
+            imageWrap: h === 'right' ? 'square-right' : 'square-left',
+            imagePosH: h,
+            imagePosV: v,
+            imageOffsetXEmu: null,
+            imageOffsetYEmu: null,
+          })
+          .run(),
+      true,
+    )
   }
   function captureField() {
     fieldTarget = ribbon.capture()

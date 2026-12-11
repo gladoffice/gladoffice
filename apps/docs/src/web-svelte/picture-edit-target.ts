@@ -13,7 +13,10 @@ export function capturePictureTarget(
   const editor = getActiveSubEditor() ?? owner
   const initial = editor.state
   const selection = initial.selection
-  const picture = selectedPicture(initial)
+  // a run picture in a text box or header stays display-only (docs-picture-tab-ui.md)
+  const found = selectedPicture(initial)
+  const picture =
+    found && (editor === owner || found.node.type.name === 'docProtected') ? found : null
   const node = picture?.node ?? null
   const attrs = picture?.attrs
   const dataUrl: string | null = typeof attrs?.imageDataUrl === 'string' ? attrs.imageDataUrl : null
@@ -51,6 +54,8 @@ export function capturePictureTarget(
       return !applying && update(changes)
     },
     dataUrl,
+    /** a picture in a line of text: the linked tab saves back only to a picture block */
+    run: node?.type.name === 'docInlineImage',
     svg,
     canApply,
     dispose() {
