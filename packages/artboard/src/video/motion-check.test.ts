@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest'
 import type { AudioClip, CanvasElement, ElementAnimation, GroupElement, Page } from '../types'
 import { createImage, createShape, createText } from '../utils/factory'
 import { motionCheck, type MotionCheckId, type MotionCheckOptions } from './motion-check'
+import { createMap } from '../map/build'
+import { GEO } from '../map/fixtures/geo'
 
 const W = 1920
 const H = 1080
@@ -418,6 +420,22 @@ describe('warnings', () => {
     // one wide layer moving is no camera
     const one: Scene = { advanceAfter: 1500, elements: [ridge('near', 800, 300)] }
     expect(run(doc([one, endCard()])).measures.camera[0]).toEqual(['hold'])
+  })
+
+  it("a map's camera move counts as a camera move", () => {
+    // the map covers half the frame: its View group is still the scene's camera
+    const map = createMap(
+      {},
+      GEO,
+      {
+        region: 'world',
+        camera: [{ view: 'world' }, { view: { lat: 48, lon: 2, zoom: 4 }, at: 0, duration: 2000 }],
+      },
+      { x: 480, y: 270, width: 960, height: 540 },
+    )
+    const scene: Scene = { advanceAfter: 3000, elements: [map] }
+    // a fourfold zoom is a dive, not a hold
+    expect(run(doc([scene, endCard()])).measures.camera[0]).toEqual(['dive'])
   })
 
   it('a camera move that also blurs keeps its kind, and a blur alone is a rack', () => {

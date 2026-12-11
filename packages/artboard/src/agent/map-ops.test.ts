@@ -146,4 +146,21 @@ describe('map ops', () => {
     expect(await mapContext([{ op: 'addElement' }], doc(), read)).toEqual({})
     expect(await mapContext([{ op: 'addMap' }], doc(), read)).toEqual({})
   })
+
+  it('a map op that leaves the box off the page warns', () => {
+    const r = ok(
+      run([
+        { op: 'addMap', page: 0, id: 'm', x: 100, y: 100, width: 1200 },
+        { op: 'setMap', id: 'm', region: 'France' },
+      ]),
+    )
+    expect(r.records.every((rec) => !rec.warnings)).toBe(true)
+    const off = ok(
+      run([
+        { op: 'addMap', page: 0, id: 'm', x: 100, y: -300, width: 1200 },
+        { op: 'addMapPlace', id: 'm', name: 'Paris' },
+      ]),
+    )
+    for (const rec of off.records) expect(rec.warnings?.join(' ')).toContain('reaches off the page')
+  })
 })

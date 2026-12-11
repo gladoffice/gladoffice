@@ -30,6 +30,7 @@ import { uid } from '../utils/id'
 import { iconSrc } from '../utils/generated-icon'
 import { lucideMarkup } from '../icons/lucide-markup'
 import { cameraScales, cameraStep, counterStep, type Rect } from './camera'
+import { fitBounds, mapFont, placeLabels, stepColors, videoTextFloor } from './layout'
 import { Car, Plane, Rocket, Ship, type IconNode } from 'lucide'
 
 const VEHICLE_ICONS: Record<MapVehicle, IconNode> = {
@@ -38,6 +39,10 @@ const VEHICLE_ICONS: Record<MapVehicle, IconNode> = {
   car: Car,
   ship: Ship,
 }
+
+/** what a map reads of its document: the theme, embedded fonts, the kind and frame */
+export type MapDoc = Pick<ArtboardDocument, 'theme'> &
+  Partial<Pick<ArtboardDocument, 'fonts' | 'kind' | 'width' | 'height'>>
 
 /** what a map op or the panel needs of the geo pack (`mapContext`) */
 export interface GeoData {
@@ -186,7 +191,7 @@ interface Frame {
 }
 
 function frameOf(spec: MapSpec, countries: GeoCountry[], w: number, h: number): Frame {
-  const view = viewOf(spec, countries)
+  const view = fitBounds(viewOf(spec, countries), w / h)
   return {
     view,
     w,
@@ -302,18 +307,8 @@ const step = (
  * still named keeps its id, animations and time; new parts get the default steps after the
  * map's last step; parts of other names stay on top.
  */
-export function rebuildMap(
-  doc: Pick<ArtboardDocument, 'theme'>,
-  group: GroupElement,
-  geo: GeoData,
-) {
+export function rebuildMap(doc: MapDoc, group: GroupElement, geo: GeoData) {
   const spec = group.map!
-  const aspect = aspectOf(viewOf(spec, geo.countries))
-  const height = Math.round(group.width / aspect)
-  if (Math.abs(height - group.height) > 1) {
-    group.y = Math.round(group.y + (group.height - height) / 2)
-    group.height = height
-  }
   const w = group.width
   const h = group.height
   const f = frameOf(spec, geo.countries, w, h)
@@ -463,10 +458,11 @@ export function rebuildMap(
   }
   const radius = Math.max(5, Math.round(w / 130))
   const fontSize = Math.max(12, Math.round(w / 48))
+  // a map's own label font (a template's) wins on a rebuild; a new map takes mapFont's choice
   const label = [...group.children, ...group.children.flatMap(viewChildren)].find(
     (c) => c.type === 'text' && c.name?.startsWith('Label: '),
   )
-  const font = label?.type === 'text' ? label.fontFamily : themeOf(doc).fonts.minor
+  const font = label?.type === 'text' ? label.fontFamily : mapFont(doc)
   for (const p of spec.places ?? []) {
     const [cx, cy] = f.px([p.lon, p.lat])
     parts.push(
@@ -481,17 +477,20 @@ export function rebuildMap(
     )
     anchors.set(parts.at(-1)!, [cx, cy])
   }
-  for (const p of spec.places ?? []) {
-    const [cx, cy] = f.px([p.lon, p.lat])
+  const labels = (spec.places ?? []).map((p) => ({
+    ...p,
+    at: f.px([p.lon, p.lat]),
+    w: Math.ceil(p.name.length * fontSize * 0.62) + fontSize,
+    h: Math.round(fontSize * 1.3),
+  }))
+  const spots = placeLabels(labels, radius, f, geo.places)
+  labels.forEach((p, i) => {
+    const spot = spots[i]
+    if (!spot) return
     parts.push(
       createText({
         name: `Label: ${p.name}`,
-        ...round({
-          x: cx + radius * 1.6,
-          y: cy - fontSize * 0.65,
-          width: Math.ceil(p.name.length * fontSize * 0.62) + fontSize,
-          height: Math.round(fontSize * 1.3),
-        }),
+        ...round({ ...spot, width: p.w, height: p.h }),
         text: p.name,
         fontFamily: font,
         fontSize,
@@ -499,10 +498,10 @@ export function rebuildMap(
         color: colors.label,
       }),
     )
-    anchors.set(parts.at(-1)!, [cx, cy])
-  }
+    anchors.set(parts.at(-1)!, p.at)
+  })
   parts.push(...vehicles)
-  if (scale.length) parts.push(legendOf(scale, fontSize, font, colors, h))
+  if (scale.length) parts.push(legendOf(scale, fontSize, font, colors, h, videoTextFloor(doc)))
   const old = [...group.children, ...group.children.flatMap(viewChildren)]
   keepAndAnimate(old, parts, spec)
   const extra = group.children.filter((c) => !c.name || !NAMED.test(c.name))
@@ -577,13 +576,11 @@ function valueScale(
   const [lo, hi] = [Math.min(...nums), Math.max(...nums)]
   const k = Math.min(5, new Set(nums).size)
   const span = (hi - lo) / k
+  const steps = stepColors(colors, k)
   const bins = Array.from({ length: k }, (_, i) => ({
     lo: lo + span * i,
     hi: i === k - 1 ? hi : lo + span * (i + 1),
-    color:
-      k === 1
-        ? colors.highlight
-        : mixColors(colors.highlight, colors.land, 0.8 * (1 - i / (k - 1))),
+    color: steps[i]!,
     countries: [] as GeoCountry[],
   }))
   for (const [id, v] of entries) {
@@ -603,11 +600,13 @@ function legendOf(
   font: string,
   colors: Record<MapColorKey, string>,
   h: number,
+  floor: number,
 ): GroupElement {
-  const size = Math.round(fontSize * 0.8)
+  const size = Math.max(floor, Math.round(fontSize * 0.8))
   const row = Math.round(size * 1.5)
   const pad = Math.round(size * 0.6)
-  const width = Math.round(size * 9)
+  // room for "66.4 – 77.9" on one line: the check measures it wider than it draws
+  const width = Math.round(size * 10.5)
   const height = row * scale.length + pad * 2 - (row - size)
   const children: CanvasElement[] = [
     createShape({
@@ -759,12 +758,7 @@ function keepAndAnimate(children: CanvasElement[], parts: CanvasElement[], spec:
 }
 
 /** a new map group, its parts built (Insert › Map, addMap) */
-export function createMap(
-  doc: Pick<ArtboardDocument, 'theme'>,
-  geo: GeoData,
-  spec: MapSpec,
-  box: Box,
-): GroupElement {
+export function createMap(doc: MapDoc, geo: GeoData, spec: MapSpec, box: Box): GroupElement {
   const group: GroupElement = {
     id: uid(),
     type: 'group',
@@ -784,7 +778,7 @@ export function createMap(
  * centred, unless the box says otherwise (Insert › Map, addMap)
  */
 export function newMap(
-  doc: Pick<ArtboardDocument, 'theme'>,
+  doc: MapDoc,
   geo: GeoData,
   spec: MapSpec,
   page: { width: number; height: number },

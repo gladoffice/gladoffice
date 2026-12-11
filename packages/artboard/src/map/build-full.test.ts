@@ -2,12 +2,12 @@
 // The full map (docs/spec/map-element.md, 7): camera, vehicles, route styles, values.
 import { describe, expect, it } from 'vitest'
 import { createDocument } from '../utils/factory'
-import type { CanvasElement, GroupElement, ImageElement, ShapeElement } from '../types'
-import { createMap, rebuildMap } from './build'
+import type { CanvasElement, GroupElement, ImageElement, ShapeElement, TextElement } from '../types'
+import { createMap, mapColors, rebuildMap } from './build'
 import { GEO } from './fixtures/geo'
 import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
 import { themeOf } from '../utils/theme'
-import { mixColors } from '../utils/color'
+import { contrastRatio, mixColors } from '../utils/color'
 import { buildTimeline } from '../animation/timeline-build'
 import { sampleTimeline } from '../animation/sample'
 
@@ -194,7 +194,9 @@ describe('the full map', () => {
     const c = themeOf({}).colors
     const lowest = part(map, 'Values 1') as ShapeElement
     const highest = part(map, `Values ${names.filter((n) => n?.startsWith('Values ')).length}`)
-    expect(lowest.fill).toBe(mixColors(c.accent1, c.lt1, 0.8))
+    // towards the land colour, lowered until it stands out (the test below)
+    expect(lowest.fill).not.toBe(c.accent1)
+    expect(lowest.fill).not.toBe(mixColors(c.accent1, c.lt1, 0.8))
     expect((highest as ShapeElement).fill).toBe(c.accent1)
     expect(lowest.animation).toMatchObject({ effect: 'fade' })
     const legend = part(map, 'Legend') as GroupElement
@@ -237,5 +239,104 @@ describe('the full map', () => {
     doc.pages[0]!.elements = [map]
     const back = parseGladOfficeFile(serializeDoc(doc)).pages[0]!.elements[0] as GroupElement
     expect((part(back, 'Land') as ShapeElement).path).toBe(land.path)
+  })
+})
+
+describe('map layout', () => {
+  const box = { x: 100, y: 50, width: 1000, height: 500 }
+  const texts = (g: GroupElement) =>
+    all(g)
+      .flatMap((c) => (c.type === 'group' ? c.children : [c]))
+      .filter((c) => c.type === 'text')
+
+  it("a rebuild keeps the map's box", () => {
+    const map = createMap({}, GEO, { region: 'world' }, box)
+    map.map!.region = { country: 'FRA' }
+    map.map!.places = [{ name: 'Paris', lat: 48.86, lon: 2.35 }]
+    rebuildMap({}, map, GEO)
+    expect({ x: map.x, y: map.y, width: map.width, height: map.height }).toEqual(box)
+    // France's frame widened to the box's aspect, centred: Paris well inside
+    const paris = part(map, 'Marker: Paris')
+    expect(paris.x).toBeGreaterThan(300)
+    expect(paris.x).toBeLessThan(700)
+    expect(paris.y).toBeGreaterThan(0)
+    expect(paris.y).toBeLessThan(250)
+  })
+
+  it("a map's font is one we ship", () => {
+    const font = (doc: Parameters<typeof createMap>[0]) => {
+      const places = [{ name: 'Paris', lat: 48.86, lon: 2.35 }]
+      const map = createMap(doc, GEO, { region: 'world', places }, box)
+      return (part(map, 'Label: Paris') as TextElement).fontFamily
+    }
+    // Office's minor font is Calibri, which we neither serve nor embed
+    expect(themeOf({}).fonts.minor).toBe('Calibri')
+    expect(font({})).toBe('Inter')
+    const theme = structuredClone(themeOf({}))
+    theme.fonts.minor = 'Noto Sans'
+    expect(font({ theme })).toBe('Noto Sans')
+    expect(
+      font({
+        fonts: {
+          embed: true,
+          files: [{ family: 'Calibri', style: 'regular', src: 'data:font/ttf;base64,' }],
+        },
+      }),
+    ).toBe('Calibri')
+  })
+
+  it('the lowest value step stands out from water and land', () => {
+    const map = trip({ values: { FRA: 10, ITA: 50, BRA: 30 } })
+    const colors = mapColors({}, map.map!)
+    const lowest = (part(map, 'Values 1') as ShapeElement).fill as string
+    expect(contrastRatio(lowest, colors.water)).toBeGreaterThanOrEqual(1.25)
+    expect(contrastRatio(lowest, colors.land)).toBeGreaterThanOrEqual(1.25)
+    expect((part(map, 'Values 3') as ShapeElement).fill).toBe(colors.highlight)
+  })
+
+  it("a video legend keeps the motion checker's label size", () => {
+    const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'video' as const }
+    const map = createMap(doc, GEO, { region: 'world', values: { FRA: 1, ITA: 2 } }, box)
+    const legend = part(map, 'Legend') as GroupElement
+    const sizes = legend.children.flatMap((c) => (c.type === 'text' ? [c.fontSize] : []))
+    expect(Math.min(...sizes)).toBeGreaterThanOrEqual(28)
+    // rows do not overlap
+    const ys = legend.children.filter((c) => c.type === 'text').map((c) => [c.y, c.y + c.height])
+    ys.sort((a, b) => a[0]! - b[0]!)
+    for (let i = 1; i < ys.length; i++) expect(ys[i]![0]).toBeGreaterThanOrEqual(ys[i - 1]![1]!)
+    expect(legend.y + legend.height).toBeLessThanOrEqual(map.height)
+  })
+
+  it('labels that would overlap move aside or drop, their markers kept', () => {
+    // Lyon first in the list, but Paris is the larger city: Paris keeps its place
+    const map = createMap(
+      {},
+      GEO,
+      {
+        region: 'world',
+        places: [
+          { name: 'Lyon', lat: 45.76, lon: 4.84 },
+          { name: 'Paris', lat: 48.86, lon: 2.35 },
+          { name: 'Versailles', lat: 48.8, lon: 2.13 },
+        ],
+      },
+      box,
+    )
+    for (const name of ['Lyon', 'Paris', 'Versailles'])
+      expect(part(map, `Marker: ${name}`)).toBeDefined()
+    // Paris is placed first; the smaller places make way or lose their labels
+    expect(part(map, 'Label: Paris')).toBeDefined()
+    const labels = texts(map)
+    expect(labels.length).toBeLessThan(3)
+    for (const a of labels)
+      for (const b of labels) {
+        if (a === b) continue
+        const apart =
+          a.x + a.width <= b.x ||
+          b.x + b.width <= a.x ||
+          a.y + a.height <= b.y ||
+          b.y + b.height <= a.y
+        expect(apart, `${a.name} and ${b.name}`).toBe(true)
+      }
   })
 })
