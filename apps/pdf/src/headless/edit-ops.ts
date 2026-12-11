@@ -33,9 +33,9 @@ import type { PdfHeadlessOp, PdfOpGroup } from './catalog';
 import { Rejected, plural } from './rejected';
 
 type Shared = SharedPdfOp<never>;
-type Apply = (state: PdfApplyState, edit: never) => void | Promise<void>;
+type Apply = (state: PdfApplyState, edit: never, env: PdfApplyEnv) => void | Promise<void>;
 
-/** The author of the notes, marks and replies an outside agent adds (pdf-agent.md, Authors). */
+/** The author of the notes, marks and replies an outside agent adds unnamed (pdf-agent.md, Authors). */
 const AUTHOR = 'AI';
 
 /** The headless form of an op that takes a picture: a file path in place of the attachment. */
@@ -71,7 +71,8 @@ interface EditOp {
   fieldAliases?: Record<string, string>;
 }
 
-const annotate: Apply = (state, edit) => applyAnnotationEdit(state.doc, edit, AUTHOR);
+const annotate: Apply = (state, edit, env) =>
+  applyAnnotationEdit(state.doc, edit, env.author || AUTHOR);
 const decorate: Apply = (state, edit) => applyDecoration(state.doc, edit);
 const op = (name: string, list: readonly SharedPdfOp<unknown>[]) =>
   list.find((entry) => entry.tool.name === name) as Shared;
@@ -246,7 +247,7 @@ export async function runEditOp(
     );
   state.decorationPagesLeft -= decorated;
   try {
-    await entry.apply(state, edit);
+    await entry.apply(state, edit, env);
   } catch (error) {
     if (!(error instanceof FallbackFontError)) throw error;
     throw new Rejected(`The text could not render these characters: ${error.characters}.`);

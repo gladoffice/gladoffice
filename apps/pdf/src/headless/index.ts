@@ -20,6 +20,7 @@ export {
   imagesToPdf,
   jpegSize,
   openPdfForExport,
+  pdfConversionLosses,
   pdfDocumentText,
   pdfPagePixels,
   type ImageInput,

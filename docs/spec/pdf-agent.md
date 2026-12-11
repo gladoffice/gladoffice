@@ -316,7 +316,9 @@ the user cancels does not read as done, and an attach step names the file`).
   phrases and how many places (`name` and `count`); area redaction names the pages
   and how many areas, and applying the user's marks gives the plain redaction notice.
 - **Authors.** Notes, markup and replies the agent adds carry the user's
-  annotation author name, or "AI" when none is set.
+  annotation author name, or "AI" when none is set. On the command line the name is
+  `pdf apply --author <name>` (MCP `pdf_apply` `author`); the CLI has no name setting, so
+  without it the author is "AI".
 - **Prompt.** The system prompt tells the model to answer questions without
   editing the document or opening tabs, to ask (or propose a plan) when a request
   is vague, to ask the user to turn on text recognition when an attachment needs
@@ -392,7 +394,11 @@ same engine functions the commands call (`setFieldValue`, `resetFields`, `flatte
 `preparePdfPageOperation`, the other ops through the PDF catalog's schema check
 (`app/ai/op-schema.ts`), and a fill through the same field rule as `pdf_fields_set`
 (`app/ai/form-fill.ts`). Form scripts do not run, as in the app until the user allows a
-document's scripts.
+document's scripts: a batch that fills a field of a form with calculation or validation
+scripts warns `form_scripts_not_run`, naming each such field and its script
+(`total (calculation)`, `age (validation)`), so the agent knows a calculated field kept its
+old value and a value was not checked; `pdf_fields_set`'s description says so (trial,
+2026-12-11).
 
 **Read.** `pdf read` (MCP `pdf_read`) adds, for the pages it reads:
 
@@ -410,7 +416,8 @@ document's scripts.
   the store-free readers the in-app list tools call (`app/ai/read-lists.ts`;
   `@gladoffice/pdf/headless` `readPdfSections`): for the pages read, `sizes` (pdf_pages_list:
   `page`, displayed `width` and `height` in points, `rotation` in quarter turns, `label`),
-  `notes` (pdf_notes_list: `page`, `name`, `subtype`, `contents`, `author`, `rect`; a reply
+  `notes` (pdf_notes_list: `page`, `name`, `subtype` as the PDF names it, such as `Highlight`,
+  `Text` or `FreeText`, `contents`, `author`, `rect`; a reply
   names the note it answers in `inReplyTo`, so the items are the comment threads), `links`
   (`page`, `rect`, and `uri` or the one-based `target` page) and `images` (pdf_images_list's
   places: `page`, `imageIndex` as the image tools take it, `rect` in page points, `pixels`,
@@ -448,7 +455,7 @@ command (`annotationActions`, `decorationActions`, `bookmarkActions`, `pageActio
 | `forms`      | `pdf_fields_set`, `pdf_fields_reset`, `pdf_fields_flatten`                                                                                                                                     | `pdf_fields_set {page, fieldIndex, name, value}`: text for text fields and dropdowns, `true`/`false` for a checkbox or a radio button (a radio group: `true` on the widget of the choice), text or a list of labels for a list                                                                                                                                                                                                                                         |
 | `pages`      | `pdf_pages_rotate`, `pdf_pages_delete`, `pdf_pages_insert_blank`, `pdf_pages_duplicate`, `pdf_pages_reorder`, `pdf_pages_reverse`, `pdf_pages_resize`, `pdf_pages_nup`, `pdf_pages_split_grid` | `pages` and `order` are one-based; delete keeps at least one page; reorder is a full permutation; N-up and grid split write `<name>-nup.pdf` and `<name>-grid.pdf` instead of opening a tab                                                                                                                                                                                                                                                                            |
 | `page-files` | `pdf_pages_insert_file`, `pdf_pages_replace`, `pdf_pages_extract`, `pdf_pages_split`, `pdf_pages_crop`                                                                                         | insert and replace take `file` (a PDF path) where the app takes an attachment; extract and split write new files instead of opening tabs                                                                                                                                                                                                                                                                                                                               |
-| `markup`     | `pdf_markup_add`, `pdf_shape_add`, `pdf_textbox_add`, `pdf_stamp_add`, `pdf_notes_add`, `pdf_notes_reply`, `pdf_annotation_update`, `pdf_annotation_remove`, `pdf_link_add`                    | the review annotations of the Review tab; new ones say author "AI" (no Settings name headless)                                                                                                                                                                                                                                                                                                                                                                         |
+| `markup`     | `pdf_markup_add`, `pdf_shape_add`, `pdf_textbox_add`, `pdf_stamp_add`, `pdf_notes_add`, `pdf_notes_reply`, `pdf_annotation_update`, `pdf_annotation_remove`, `pdf_link_add`                    | the review annotations of the Review tab; new ones say author `--author`, else "AI"; a `pdf_textbox_add` with `pointTo` is a callout: a clear box with a dark border and a straight line from the point to the middle of the box's nearest side, its `/Rect` widened to hold the line (also for the Callout tool) and the box kept as its `/RD`, which readers, moves and resizes use as its `rect`                                                                    |
 | `signature`  | `pdf_signature_place`                                                                                                                                                                          | `file`: a PNG, or a JPEG or WebP the local browser decodes; a visual signature, never a digital one                                                                                                                                                                                                                                                                                                                                                                    |
 | `decoration` | `pdf_watermark_add`, `pdf_header_footer_add`, `pdf_page_numbers_add`, `pdf_bates_add`, `pdf_background_add`, `pdf_decoration_remove`                                                           | watermark and page numbers decorate every page when `pages` is omitted; positions are relative to the visible page; Unicode fallback fonts; the background's picture is a `file`                                                                                                                                                                                                                                                                                       |
 | `document`   | `pdf_metadata_set`, `pdf_metadata_remove`, `pdf_bookmarks_set`, `pdf_compress`                                                                                                                 | the document's Info, the in-app tool's fields (Info, below); ModDate stays as it was. Remove clears the Info but Producer, as Remove metadata does (`clearMetadata`). Bookmarks: the in-app op (`file-ops.ts`). Compress: the dialog's presets (`compressDocument`); a resampled image is re-encoded as JPEG in the local Chrome, Chromium or Edge, as `pdf → jpg` encodes; a result that is not smaller and removes nothing is dropped with the warning `not_smaller` |
@@ -505,7 +512,8 @@ under its own name`.
   `<name>-pages.pdf` and split `<name>-<first>-<last>.pdf` per part (at most 20 parts),
   next to the output (`<name>` is the output's stem), from the document as the earlier
   ops left it; an existing file is refused (`output_exists`) unless `--force`.
-  `detail.outputs` lists them with their pages. An extract-only batch with one output also
+  `detail.outputs` lists them with their pages. A batch that changes nothing and makes one
+  PDF file (an extract, say) writes it to `--out` exactly when given, and
   returns its actual path as `output_path`. `--dry-run` runs every op in memory and
   writes nothing.
 - **Encrypted** sources take `--password`; edits keep the encryption, and a signed
@@ -542,7 +550,11 @@ under its own name`.
   session (P4); offered through the live connection" for the cut-out (a colour edit of a page
   image, like opacity and crop), and the guide says where they run
   (`pdf apply refuses pdf_ocr and pdf_image_cutout and names the live connection`,
-  `packages/cli/tests/image-ml.test.ts`).
+  `packages/cli/tests/image-ml.test.ts`). `guide pdf` says it once, in its overview (not
+  above every group), and the topic `guide pdf ocr` gives the route for a scanned PDF (OCR
+  needs the GladOffice app open with the PDF in a tab), so `guide search "ocr scanned pdf"`
+  finds it (trial, 2026-12-11; `the PDF guide names OCR once and guide search finds the OCR
+route`, `packages/cli/tests/guide-search.test.ts`).
 
 **Info** (owner decision, 2026-12-03; [document-info.md](document-info.md), Agents): the
 common metadata's PDF form, the same in the app and on the command line.
@@ -571,7 +583,7 @@ Acceptance (`packages/cli/tests/pdf-apply.test.ts`, `apps/pdf/tests/app/pdf-head
 - `pdf_apply over MCP edits a PDF with the same ops`
 - `pdf apply numbers rotated pages in their visible footer`
 - `pdf_apply adds a Unicode text watermark to all pages`
-- `pdf apply returns the actual path of a single extracted PDF`
+- `pdf apply writes a single extracted PDF to --out exactly and returns its path`
 - `pdf apply points a single unknown op to the PDF guide`
 - `the headless PDF ops have the in-app tools' names and fields`
 - `pdf apply adds, changes and removes annotations as the PDF assistant does`,
@@ -594,6 +606,12 @@ Acceptance (`packages/cli/tests/pdf-apply.test.ts`, `apps/pdf/tests/app/pdf-head
   (`apps/pdf/tests/app/pdf-agent-file.test.ts`, `pdf-agent-markup.test.ts`,
   `pdf-agent-page-files.test.ts`, `pdf-agent-form-fields.test.ts`)
 - `pdf apply makes a new PDF and accepts the former decoration names` (`packages/cli/tests/pdf-apply.test.ts`)
+- Trial fixes, 2026-12-11 (`apps/pdf/tests/engine/headless-trial.test.ts`):
+  `a fill warns which fields have calculation or validation scripts that did not run`,
+  `a callout is a clear box whose line reaches pointTo`,
+  `new annotations carry the author given, else AI` and
+  `pdf read names annotation types`; `pdf apply --author names the author of new notes`
+  (`packages/cli/tests/pdf-apply.test.ts`)
 - `pdf apply sets the Info and pdf read reports it` (`packages/cli/tests/pdf-info.test.ts`)
 - `pdf read lists notes with their replies, links, bookmarks, attachments, sizes and security`
   and `pdf read finds text on the pages read` (`apps/pdf/tests/app/pdf-headless-read.test.ts`)

@@ -6,7 +6,9 @@
  */
 import { renderPages } from '../engine/convert/pdfToImages';
 import { documentText } from '../engine/convert/text';
+import { annotTypeName, readAnnotations } from '../engine/pdfium/annots';
 import { PdfDocument } from '../engine/pdfium/document';
+import { allFields } from '../engine/pdfium/forms';
 import { assertCopyAllowed } from '../engine/pdfium/security';
 
 export { imagesToPdf, jpegSize, type ImageInput } from '../engine/convert/imagesToPdf';
@@ -70,6 +72,26 @@ export function pdfPagePixels(
       options.onProgress,
     );
     return pages.length;
+  });
+}
+
+/**
+ * What a conversion to Office drops (conversions.md, What a PDF conversion loses): the review
+ * annotations by type, and the form fields, whose values lose their names.
+ */
+export function pdfConversionLosses(
+  bytes: Uint8Array,
+  password?: string,
+): Promise<{ annotations: Record<string, number>; fields: number }> {
+  return withDocument(bytes, password, (doc) => {
+    const annotations: Record<string, number> = {};
+    for (let index = 0; index < doc.pageCount; index++)
+      for (const { subtype } of readAnnotations(doc, index)) {
+        const name = annotTypeName(subtype);
+        annotations[name] = (annotations[name] ?? 0) + 1;
+      }
+    const fields = new Set(allFields(doc).map(({ field }) => field.name)).size;
+    return { annotations, fields };
   });
 }
 

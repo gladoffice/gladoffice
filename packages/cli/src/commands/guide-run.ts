@@ -74,6 +74,7 @@ const LONG_GUIDES: Partial<
     recipe: () => sceneRecipeGuide('recipe'),
     gallery: () => sceneRecipeGuide('gallery'),
   },
+  pdf: { ocr: async () => (await import('../formats/pdf-ops')).PDF_OCR_GUIDE },
   viewers: { '': viewersGuide },
   export: { '': async () => (await import('./export-run')).exportGuide() },
 }

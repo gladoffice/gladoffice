@@ -79,6 +79,18 @@ it('finds fields, examples and long topics', async () => {
   )
 })
 
+it('the PDF guide names OCR once and guide search finds the OCR route', async () => {
+  const ocrSentence = /Text recognition \(OCR\)/g
+  const overview = await run(['guide', 'pdf'])
+  expect(overview.stdout.match(ocrSentence)).toHaveLength(1)
+  const group = await run(['guide', 'pdf', 'forms'])
+  expect(group.stdout).not.toMatch(ocrSentence)
+  const { matches } = await search('ocr scanned pdf')
+  expect(matches[0]).toMatchObject({ domain: 'pdf', guide: 'guide("pdf", "ocr")' })
+  const topic = await run(['guide', 'pdf', 'ocr'])
+  expect(topic.stdout).toContain('OCR needs the GladOffice app open')
+})
+
 it('returns an empty result with a hint to run guide without arguments', async () => {
   expect(await search('gladofficexylophonenever')).toEqual({
     matches: [],

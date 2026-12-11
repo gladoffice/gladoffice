@@ -1566,6 +1566,20 @@ within 22.1 MB`, `office-page.test.ts`).
   (`documentText`): every page's text, pages split by a form feed line. `--password` opens an
   encrypted PDF; a missing or wrong one answers as `pdf read` does.
 
+**What a PDF conversion loses** (trial, 2026-12-11). `convert` of a PDF says in the envelope's
+`warnings` (not only in `detail`) what the target does not keep, so `status: ok` never hides
+it. To `docx`, `pptx` and `xlsx`: the converter's own notes (a scanned page exported as a
+picture, repeated headers merged) as `conversion_note`; the annotations, which the converter
+drops, as `annotations_dropped` with the count by type (`3 annotations are not kept: 1
+Highlight, 1 FreeText, 1 Stamp`; links and form widgets are not counted); form fields, whose
+values become plain text without their field names, as `form_fields_flattened` with the
+count. To `txt`: pages that have no text layer (only pictures: a scan, as `pdf read` calls it)
+as `no_text_layer`, naming the pages and saying that OCR runs in the GladOffice app (`guide
+pdf ocr`). The counts come from `pdfConversionLosses` of `@gladoffice/pdf/headless` (the
+engine's `readAnnotations` and `allFields`). Acceptance: `a PDF conversion warns about the
+annotations and form fields it drops` and `a scanned PDF to text warns that its pages have no
+text layer` (`packages/cli/tests/pdf-read.test.ts`).
+
 Acceptance (`packages/cli/tests/conversion-matrix.test.ts`): a row per route (the laid-out
 PDF has its pages and ink on its first page; a picture's PDF has one page; the page pictures
 are PNG or JPEG files of the page's size; the text has both pages), and `a refused route

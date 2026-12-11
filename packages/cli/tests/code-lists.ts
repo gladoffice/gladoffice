@@ -35,6 +35,7 @@ import { SCENE_CHECK_CODES } from '../src/formats/scene'
 import { CSV_WARNING_CODES } from '../src/formats/csv'
 import { FONT_EMBED_WARNING_CODES } from '../src/formats/font-embed'
 import { DOC_INFO_WARNING_CODES } from '../src/formats/doc-info'
+import { PDF_CONVERT_WARNING_CODES } from '../src/formats/pdf'
 
 /** The codes a check reports as `detail.issues[].code`, by list. */
 export const ISSUE_CODE_LISTS: Record<string, readonly string[]> = {
@@ -78,5 +79,6 @@ export const WARNING_CODE_LISTS: Record<string, readonly string[]> = {
   VIEWER_CONVERT_WARNING_CODES,
   XLSX_WRITE_WARNING_CODES,
   OPEN_FILE_WARNING_CODES,
+  PDF_CONVERT_WARNING_CODES,
   SETUP_WARNING_CODES,
 }

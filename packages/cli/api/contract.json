@@ -478,6 +478,7 @@
     },
     "pdf": {
       "options": {
+        "author": "value",
         "dry-run": "switch",
         "find": "value",
         "force": "switch",
@@ -491,7 +492,7 @@
         "range": "value",
         "with": "value"
       },
-      "usage": "pdf read <file.pdf> [--page n | --range a-b] [--password <pw>] [--full | --max-chars n] [--with <parts|all>] [--find <text>] | pdf apply <file.pdf> --ops <file|-> [--dry-run] [--out <path>] [--force] [--password <pw>]"
+      "usage": "pdf read <file.pdf> [--page n | --range a-b] [--password <pw>] [--full | --max-chars n] [--with <parts|all>] [--find <text>] | pdf apply <file.pdf> --ops <file|-> [--dry-run] [--out <path>] [--force] [--password <pw>] [--author <name>]"
     },
     "render": {
       "options": {
@@ -32981,6 +32982,9 @@
         "readOnlyHint": false
       },
       "params": {
+        "author": {
+          "type": "string"
+        },
         "dry_run": {
           "type": "boolean"
         },
@@ -33870,10 +33874,12 @@
   "warning_codes": [
     "already_up_to_date",
     "animation_not_opened",
+    "annotations_dropped",
     "array_formulas_not_recomputed",
     "audio_opus",
     "audit_failed",
     "command_not_on_path",
+    "conversion_note",
     "csv_truncated",
     "diagrams_kept_as_code",
     "editor_notice",
@@ -33886,6 +33892,7 @@
     "fonts_in_picture",
     "fonts_kept",
     "fonts_not_embedded",
+    "form_fields_flattened",
     "formatting_dropped",
     "formula_error",
     "formula_values_kept",
@@ -33903,6 +33910,7 @@
     "native_host_failed",
     "newer_minor",
     "no_captions",
+    "no_text_layer",
     "not_marked_saved",
     "op_no_change",
     "op_warning",
