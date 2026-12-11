@@ -35,6 +35,11 @@
 
 ### Added
 
+- `addModel3d` takes a model-library id as `src: "model:<id>"` and, in the CLI, a local `.glb` file path (at most 50 MB); a refusal says a GLB is required and what `src` takes. `design read` shows a 3D model's `turn` (docs/spec/video.md, 12, Outside agents).
+- `render` and the design exports draw a 3D model the CLI added (its poster is drawn first), and the HyperFrames export carries a moving model's viewer and GLB. A 3D model or video still drawn as a placeholder box is the new warning `stand_in`, naming the element.
+- A video element takes `fit` (`cover` or `contain`), `cropScale`, `cropX`, `cropY` and `filters` through `updateElement`, and the new op `addBlurredBackdrop` fills the scene behind a portrait clip with a muted, blurred copy of it (docs/spec/video.md, 11, Framing a clip).
+- The MP4 and WebM export holds the mix's true peak at or under -1 dBTP with a lookahead gain envelope (docs/spec/video.md, 4, Loudness).
+- `guide search "3D model"` finds the 3D model ops.
 - `music search --author <model>` (MCP `music_library_search.author`) finds a model's library pieces at every effort, as the Music library's Author filter does (docs/spec/music-library.md, Author).
 - Image `autoTone`, `autoColor` and `autoEnhance` (`image apply`, MCP `image_apply`): the Auto Tone, Auto Color and Auto Enhance adjustments; `autoEnhance` with `analyse` reports the findings and planned values without changing the picture (docs/spec/image-editor.md, Auto adjustments).
 - Image `editShape` takes `strokeAlign` (`inside`, `center` or `outside`): where a closed shape's stroke lies against its edge.

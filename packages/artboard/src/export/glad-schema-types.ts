@@ -361,6 +361,15 @@ export const TYPE_VALUES: Record<string, Fields> = {
     volume: range(0, 1),
     duration: positive,
     fit: { const: 'cover' },
+    // a video's framing (docs/spec/video.md, 11, Framing a clip): the ranges the reader keeps
+    cropX: range(0, 1),
+    cropY: range(0, 1),
+    cropScale: range(1, 10),
+    filters: obj(
+      Object.fromEntries(Object.keys(NEUTRAL_FILTERS).map((k) => [k, finite])),
+      [],
+      true,
+    ),
     clip: {
       ...obj(
         {

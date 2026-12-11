@@ -2,7 +2,7 @@
 // The GladOffice image library for outside agents (docs/spec/ai.md, Outside agents, Library
 // pictures): the in-app agent's search (packages/templates/src/picture-search.ts) over the
 // checkout's index and pictures, and the `src` fields of design ops that name a picture file.
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, statSync } from 'node:fs'
 import { basename, isAbsolute, join, resolve } from 'node:path'
 import { lexiconExpander, type Lexicon, type Slot } from '@gladoffice/artboard/search/expand'
 import type {
@@ -260,12 +260,17 @@ export class PictureSourceError extends Error {
     readonly op: string,
     readonly src: string,
     key = 'src',
+    why?: string,
   ) {
     super(
-      `${key} "${src}" is not a data URL, an image file (png, jpg, gif, webp, svg), a video file (mp4, m4v, webm, mov), a 3D model (a .glb file or model:<id>) or a library picture id`,
+      why ??
+        `${key} "${src}" is not a data URL, an image file (png, jpg, gif, webp, svg), a video file (mp4, m4v, webm, mov), a 3D model (a .glb file or model:<id>) or a library picture id`,
     )
   }
 }
+
+/** the largest 3D model a `.glb` path may bring into a design (docs/spec/video.md, 12) */
+const GLB_MAX_BYTES = 50 * 1024 * 1024
 
 /**
  * The design ops with every `src` that names a local image file (absolute, or relative to
@@ -307,6 +312,14 @@ export function inlinePictureSources(
         if (!path) throw new PictureSourceError(index, op, v, key)
         assertAllowed(path, ctx.env, 'read')
         const ext = path.split('.').pop()!.toLowerCase()
+        if (ext === 'glb' && statSync(path).size > GLB_MAX_BYTES)
+          throw new PictureSourceError(
+            index,
+            op,
+            v,
+            key,
+            `${key} "${v}" is a 3D model over 50 MB; simplify or compress it (fewer triangles, smaller textures) first`,
+          )
         out[k] = `data:${MIME[ext]};base64,${readFileSync(path).toString('base64')}`
       } else out[k] = visit(v, index, op)
     }

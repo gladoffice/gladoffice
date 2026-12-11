@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-// A video export's mix normalised to a loudness (docs/spec/video.md, 4, Loudness): the
-// mix measured a window at a time (ITU-R BS.1770-4, `@gladoffice/audio-core`'s meter), one
-// gain to the target folded into every sound's volume, a lookahead gain envelope and the
+// A video export's mix held under -1 dBTP and, when the film has one, normalised to a
+// loudness (docs/spec/video.md, 4, Loudness): the mix measured a window at a time (ITU-R
+// BS.1770-4, `@gladoffice/audio-core`'s meter), one gain to the target folded into every
+// sound's volume, a lookahead gain envelope and the
 // limiter's lowered ceiling so the true peak stays at or under -1 dBTP, and measures again
 // to make up what the limiting took. Runs on the page before the encoder; the encoder's
 // mix only reads the volumes, the envelope and the ceiling.
@@ -33,6 +34,9 @@ export function loudnessTarget(doc: Pick<ArtboardDocument, 'kind' | 'film'>): nu
   return typeof v === 'number' && v >= LOUDNESS_MIN && v <= LOUDNESS_MAX ? v : null
 }
 
+/** frames of context a true-peak reading needs on each side: the filter's 12 taps */
+const CONTEXT = 12
+
 /** seconds of sound measured between giving the page back */
 const SECONDS_PER_SLICE = 4
 
@@ -50,6 +54,8 @@ async function measure(
   peaks?: Float32Array,
 ): Promise<number> {
   const meter = loudnessMeter(RATE, 2)
+  // the frames before each block, so the peaks between two blocks are measured (in the later)
+  let before: Float32Array[] = [new Float32Array(0), new Float32Array(0)]
   for (let from = 0, second = 0; from < job.frames; from += RATE, second++) {
     if (second % SECONDS_PER_SLICE === 0) {
       await yieldToMain()
@@ -59,11 +65,20 @@ async function measure(
     const limit = ceiling !== undefined
     const window = mixWindow(job.sounds, sources, from, n, job.frames, ceiling, limit, job.envelope)
     // RATE is a whole number of blocks, so a window's blocks are whole
-    if (peaks)
+    if (peaks) {
       for (let i = 0; i < n; i += ENVELOPE_BLOCK) {
-        const block = window.map((c) => c.subarray(i, i + ENVELOPE_BLOCK))
+        const block = window.map((c, k) => {
+          const own = c.subarray(Math.max(0, i - CONTEXT), i + ENVELOPE_BLOCK)
+          if (i >= CONTEXT) return own
+          const joined = new Float32Array(before[k]!.length + own.length)
+          joined.set(before[k]!)
+          joined.set(own, before[k]!.length)
+          return joined
+        })
         peaks[(from + i) / ENVELOPE_BLOCK] = truePeak(block)
       }
+      before = window.map((c) => c.slice(Math.max(0, n - CONTEXT)))
+    }
     meter.add(window)
   }
   return meter.lufs()
@@ -86,12 +101,13 @@ function leveled(job: AudioJob, peaks: Float32Array, db: number): AudioJob {
 }
 
 /**
- * `job` normalised to `target` LUFS with its true peak at most -1 dBTP: its sounds' volumes
- * scaled by one gain, the envelope and the ceiling at -1.5 dBFS. A silent mix is left as it is.
+ * `job` with its true peak at most -1 dBTP (the envelope and the ceiling at -1.5 dBFS) and,
+ * with a `target`, normalised to that many LUFS by one gain on its sounds' volumes; every
+ * export's mix goes through it (docs/spec/video.md, 4). A silent mix is left as it is.
  */
 export async function masterMix(
   job: AudioJob,
-  target: number,
+  target: number | null,
   signal?: AbortSignal,
 ): Promise<AudioJob> {
   const sources = new Map(job.sources)
@@ -99,6 +115,7 @@ export async function masterMix(
   const peaks = new Float32Array(Math.ceil(job.frames / ENVELOPE_BLOCK))
   const raw = await measure(job, sources, undefined, signal, peaks)
   if (!Number.isFinite(raw)) return job
+  if (target === null) return leveled(job, peaks, 0)
   let db = target - raw
   let out = leveled(job, peaks, db)
   // the limiting took some of it: corrections, measured as the encoder will mix it

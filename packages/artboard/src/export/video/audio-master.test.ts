@@ -130,6 +130,23 @@ describe('loudness', () => {
     expect(20 * Math.log10(truePeak(after))).toBeLessThanOrEqual(-1)
   }, 30_000)
 
+  it('a mix without a loudness target is held under -1 dBTP and keeps its volumes', async () => {
+    let seed = 5
+    const burst = new Float32Array(framesIn(400)).map(() => {
+      seed = (seed * 1_103_515_245 + 12_345) >>> 0
+      return 1.4 * (seed / 2 ** 31 - 1)
+    })
+    const hot: AudioJob = {
+      ...job(),
+      sounds: [sound({ src: 'burst', start: 1000 })],
+      sources: [['burst', [burst, burst]]],
+    }
+    const out = await masterMix(hot, null)
+    expect(out.sounds[0]!.volume).toBe(1)
+    expect(20 * Math.log10(truePeak(mixed(hot)))).toBeGreaterThan(-1)
+    expect(20 * Math.log10(truePeak(mixed(out)))).toBeLessThanOrEqual(-1)
+  }, 30_000)
+
   it('measuring gives the page back between seconds of sound, and stops on Cancel', async () => {
     const long: AudioJob = { ...job(), frames: framesIn(600_000) }
     const cancel = new AbortController()

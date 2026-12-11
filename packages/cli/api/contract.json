@@ -3169,6 +3169,29 @@
         },
         "group": "video"
       },
+      "addBlurredBackdrop": {
+        "fields": {
+          "blur": {
+            "maximum": 20,
+            "minimum": 0,
+            "type": "number",
+            "unit": "px"
+          },
+          "brightness": {
+            "maximum": 200,
+            "minimum": 0,
+            "type": "number"
+          },
+          "id": {
+            "required": true,
+            "type": "string"
+          },
+          "newId": {
+            "type": "string"
+          }
+        },
+        "group": "video"
+      },
       "addCaption": {
         "fields": {
           "end": {
@@ -33846,6 +33869,7 @@
     "silent_render",
     "sound_skipped",
     "stale_kept_value",
+    "stand_in",
     "stored_value_kept",
     "svg_import",
     "svg_pages_zip",

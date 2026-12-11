@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // 3D clips for outside agents (docs/spec/video.md, 12, Outside agents): a library id or a .glb
 // path in addModel3d, render's picture of the model and the HyperFrames export's viewer and GLB.
-import { copyFileSync, readFileSync, writeFileSync } from 'node:fs'
+import { copyFileSync, readFileSync, truncateSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { PNG } from 'pngjs'
@@ -69,7 +69,16 @@ describe('gladoffice design: 3D clips for outside agents', () => {
     const bad = await apply(file, [{ op: 'addModel3d', page: 0, src: 'model:no-such-model' }])
     expect(bad.code).not.toBe(0)
     expect(bad.stdout).toContain('GLB (binary glTF)')
-  })
+    // a .glb over the 50 MB a model may have is refused before it is read
+    const huge = join(dir, 'huge.glb')
+    writeFileSync(huge, '')
+    truncateSync(huge, 51 * 1024 * 1024)
+    const big = await apply(file, [{ op: 'addModel3d', page: 0, src: huge }])
+    expect(big.code).not.toBe(0)
+    expect(big.stdout).toContain('50 MB')
+    // the first test of the file loads the design command cold, which takes long under load;
+    // a timeout here would leave the half-loaded module to the next tests ("m.run is not a function")
+  }, 400_000)
 
   it.skipIf(!findBrowser())(
     'render draws a 3D model added by the CLI, not its stand-in',

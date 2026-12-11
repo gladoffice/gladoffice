@@ -1000,12 +1000,15 @@ duck`, multiplied in `mixWindow`) and by the preview (a second gain node per mus
   each sound's volume, the ceiling on `AudioJob.ceiling`). The soft limiter alone bends a
   hot noisy hit (a whoosh raised with the rest) into peaks between the samples well over
   0 dBTP (the trial of 2026-12-11 measured +0.4 dBTP), so a gain envelope rides in front
-  of it: the true peak of each 5 ms of the measured mix, through audio-core's lookahead
+  of it: the true peak of each 5 ms of the measured mix (read with the 12 frames before the
+  block, so a peak between two blocks counts), through audio-core's lookahead
   limiter (`limiterGains`, 100 ms release) at -2 dBTP (the rest is room for the AAC
   encoder's overshoot), one gain a block, glided between blocks (`AudioJob.envelope`); the
   soft limiter then only catches what is left (`a hot noise
-burst keeps the mix's true peak at most -1 dBTP`). Off (absent), the mix is as
-  before. The preview plays without it (it is an export setting). A silent mix is left
+burst keeps the mix's true peak at most -1 dBTP`). The envelope and the -1.5 dBFS ceiling
+  hold every export's mix, with or without a loudness (`a mix without a loudness target is
+held under -1 dBTP and keeps its volumes`); without one (absent) the gain is unchanged.
+  The preview plays without it (it is an export setting). A silent mix is left
   as it is. The passes give the page back every few seconds of sound, so progress paints
   and Cancel stops them (`measuring gives the page back between seconds of sound, and stops
 on Cancel`); a Cancel pressed while the caption font loads ends the export before the
@@ -2818,7 +2821,8 @@ its model's animation plays and its camera turns while it is shown.
   without the model). `addModel3d`'s `src` takes a model-library id as `model:<id>` (the
   ids `model3d search` and `model3d_library_search` give; the shell reads the library's GLB
   before the batch: the CLI from the fetched library, the app from our own origin, as a
-  template's library models) and, in the CLI, a local `.glb` path; anything else is refused
+  template's library models) and, in the CLI, a local `.glb` path of at most 50 MB (a larger
+  one is refused, naming the limit, before it is read); anything else is refused
   with "a 3D model is a GLB (binary glTF): give a GLB data URL, model:<id> from the model
   library, or (CLI) a .glb file; convert .gltf, .obj or .stl to GLB first". The CLI's design
   page draws every 3D model's poster that is missing or stale before it renders or exports
