@@ -61,9 +61,9 @@ export default {
   upscaleAsNewLayer:
     'במהלך ההגדלה והשיפור החכמים השכבה השתנתה, ננעלה או נמחקה, ולכן התוצאה מופיעה בשכבה חדשה.',
   upscaling: 'מגדיל…',
-  colorize: 'Colorize',
-  colorizing: 'Colorizing…',
-  colorizeHasColour: 'The layer already has colour.',
+  colorize: 'צביעה',
+  colorizing: 'מתבצעת צביעה…',
+  colorizeHasColour: 'השכבה כבר צבעונית.',
   pixelArtOn: 'מצב פיקסל ארט מופעל',
   pixelGrid: 'רשת פיקסלים',
   pixelEraser: 'פיקסל',
@@ -125,8 +125,8 @@ export default {
   warpBend: 'כיפוף',
   warpDistortH: 'עיוות אופקי',
   warpDistortV: 'עיוות אנכי',
-  smartDenoise: 'Smart Denoise',
+  smartDenoise: 'הפחתת רעש חכמה',
   denoiseAsNewLayer:
-    'The layer changed, was locked or was deleted while Smart Denoise ran, so the result is a new layer.',
-  denoising: 'Denoising…',
+    'השכבה השתנתה, ננעלה או נמחקה במהלך הפחתת הרעש החכמה, ולכן התוצאה מוצגת בשכבה חדשה.',
+  denoising: 'מתבצעת הפחתת רעש…',
 } satisfies Record<keyof typeof en, string>

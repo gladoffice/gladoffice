@@ -63,9 +63,9 @@ export default {
   upscaleAsNewLayer:
     'Während der Ausführung von „Intelligent vergrößern und verbessern“ wurde die Ebene geändert, gesperrt oder gelöscht. Das Ergebnis liegt daher auf einer neuen Ebene.',
   upscaling: 'Wird vergrößert…',
-  colorize: 'Colorize',
-  colorizing: 'Colorizing…',
-  colorizeHasColour: 'The layer already has colour.',
+  colorize: 'Kolorieren',
+  colorizing: 'Wird koloriert…',
+  colorizeHasColour: 'Die Ebene ist bereits farbig.',
   pixelArtOn: 'Pixelgrafikmodus aktiviert',
   pixelGrid: 'Pixelraster',
   pixelEraser: 'Pixel',
@@ -128,8 +128,8 @@ export default {
   warpBend: 'Biegung',
   warpDistortH: 'Horizontale Verzerrung',
   warpDistortV: 'Vertikale Verzerrung',
-  smartDenoise: 'Smart Denoise',
+  smartDenoise: 'Intelligent entrauschen',
   denoiseAsNewLayer:
-    'The layer changed, was locked or was deleted while Smart Denoise ran, so the result is a new layer.',
-  denoising: 'Denoising…',
+    'Die Ebene wurde beim intelligenten Entrauschen geändert, gesperrt oder gelöscht. Das Ergebnis liegt daher auf einer neuen Ebene.',
+  denoising: 'Wird entrauscht…',
 } satisfies Record<keyof typeof en, string>

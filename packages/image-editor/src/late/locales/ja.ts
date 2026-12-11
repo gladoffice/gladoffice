@@ -62,9 +62,9 @@ export default {
   upscaleAsNewLayer:
     'スマート拡大・補正の実行中にレイヤーが変更、ロック、または削除されたため、結果を新しいレイヤーに配置しました。',
   upscaling: '拡大中…',
-  colorize: 'Colorize',
-  colorizing: 'Colorizing…',
-  colorizeHasColour: 'The layer already has colour.',
+  colorize: 'カラー化',
+  colorizing: 'カラー化中…',
+  colorizeHasColour: 'このレイヤーはすでにカラーです。',
   pixelArtOn: 'ドット絵モードがオン',
   pixelGrid: 'ピクセルグリッド',
   pixelEraser: 'ピクセル',
@@ -127,8 +127,8 @@ export default {
   warpBend: '曲げ',
   warpDistortH: '水平方向のゆがみ',
   warpDistortV: '垂直方向のゆがみ',
-  smartDenoise: 'Smart Denoise',
+  smartDenoise: 'スマートノイズ除去',
   denoiseAsNewLayer:
-    'The layer changed, was locked or was deleted while Smart Denoise ran, so the result is a new layer.',
-  denoising: 'Denoising…',
+    'スマートノイズ除去の実行中にレイヤーが変更、ロック、または削除されたため、結果を新しいレイヤーに配置しました。',
+  denoising: 'ノイズ除去中…',
 } satisfies Record<keyof typeof en, string>

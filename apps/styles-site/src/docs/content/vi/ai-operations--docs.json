@@ -11,7 +11,7 @@
   "c74ca2ed002d716b": "Dời các khối tới sau afterBlockIndex, giữ nguyên thứ tự tương đối; -1 là đầu tài liệu.",
   "8d0124306c68ee0c": "Chuyển đoạn văn thành mục danh sách (mặc định bullet); không chuyển các khối tiêu đề.",
   "c38710d48b548da9": "Chuyển mục danh sách trở lại thành đoạn văn thân bài.",
-  "b185316b55c1ecfa": "Chỉ áp dụng cho khối ảnh (target có nodeType là \"image\"). Đặt một chiều sẽ đổi chiều kia theo tỷ lệ; rotation tính bằng độ theo chiều kim đồng hồ.",
+  "2f762b0a84c514f0": "Chỉ áp dụng cho ảnh (target có nodeType là \"image\": khối ảnh và ảnh trong khối văn bản; align dành cho khối ảnh). Đặt một chiều sẽ đổi chiều kia theo tỷ lệ; rotation tính bằng độ theo chiều kim đồng hồ.",
   "f28b06d452a4d714": "Chèn trường mục lục sau (after) khối đó (-1 = đầu tài liệu). Mục lục lấy từ các tiêu đề hiện có; Word tính số trang khi mở. Thao tác thất bại nếu tài liệu không có tiêu đề.",
   "39e37ee9e41a05b3": "Chèn trường Word vào đúng một đoạn, mặc định ở cuối đoạn trừ khi position hoặc afterText chỉ định khác. args là phần lệnh sau từ khóa ({ SEQ Figure \\* ARABIC } = type \"SEQ\", args \"Figure \\* ARABIC\"). Các trường được tính tại đây: SEQ (số trường hiển thị cùng mã định danh tính đến đây + 1), REF/PAGEREF (đoạn được đánh dấu trang; tạo dấu bằng insertBookmark), DATE/TIME (thời điểm hiện tại, mẫu định dạng \\@), MERGEFIELD («Name») và IF với toán hạng là giá trị cố định. PAGE/NUMPAGES hiển thị \"1\". Loại khác cần result, tức văn bản hiển thị cho tới khi Word cập nhật. Trường chỉ Word tính được sẽ được đánh dấu cần cập nhật và làm mới khi mở tệp trong Word.",
   "c1ee32aa6b697c0b": "Đánh dấu đúng một đoạn để trường REF / PAGEREF có thể tham chiếu tới đó (name: chữ cái, chữ số, dấu gạch dưới, tối đa 40 ký tự, không trùng).",
@@ -82,5 +82,7 @@
   "d6f8c43664d714aa": "trích dẫn theo thẻ nguồn (listSources hoặc addSource) bên trong một khối",
   "6d6044858af4017f": "một tiêu đề Tài liệu tham khảo và một đoạn cho mỗi nguồn, đặt sau khối (mặc định: cuối tài liệu)",
   "fe6ee4a422963569": "một mục chỉ mục (trường XE của Word) cho term trong khối; insertIndex liệt kê các thuật ngữ được đánh dấu",
-  "d56038dbdd7315d6": "chỉ mục gồm mọi thuật ngữ được đánh dấu, được sắp thứ tự và đặt sau khối (mặc định: cuối tài liệu); Word xử lý số trang"
+  "d56038dbdd7315d6": "chỉ mục gồm mọi thuật ngữ được đánh dấu, được sắp thứ tự và đặt sau khối (mặc định: cuối tài liệu); Word xử lý số trang",
+  "231dc8fd143371ad": "Thay ảnh: dữ liệu mới cho khối ảnh ở blockIndex hoặc cho ảnh pictureIndex (tính từ 0) trong khối văn bản ở blockIndex (url = đường dẫn trên máy hoặc URL data: của ảnh png/jpg/gif); ảnh giữ nguyên chiều rộng, cách ngắt dòng văn bản xung quanh và vị trí",
+  "881909ac3091b90c": "Ảnh › Cắt xén: loại bỏ hẳn phần bị cắt khỏi ảnh (dùng Chrome, Chromium hoặc Edge trên máy để cắt JPEG). Ảnh trong khối văn bản nhận pictureIndex như ở replacePicture; ảnh giữ nguyên chiều rộng, cách ngắt dòng văn bản xung quanh và vị trí"
 }

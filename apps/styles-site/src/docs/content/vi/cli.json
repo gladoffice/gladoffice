@@ -203,7 +203,7 @@
   "cc4e7e0f07f6e8b7": "read: ghi ảnh xem trước PNG vào đây (mặc định: thư mục tạm của hệ thống)",
   "88950f6bcc839008": "apply: tệp thao tác dạng JSON hoặc \"-\" để đọc từ đầu vào chuẩn; nếu có --out và danh sách thao tác là [] hoặc bị bỏ trống thì chỉ chuyển đổi định dạng",
   "825d8d043766a803": "apply: chạy các thao tác mà không ghi tệp",
-  "7f49045ce28bf953": "apply: ghi vào đây (.png .jpg .webp .gif .tif .psd .tga .bmp) thay vì sửa tệp gốc",
+  "b04d31e2d60079c9": "apply: ghi vào đây (.png .jpg .webp .gif .tif .psd .tga .bmp) thay vì sửa tệp gốc; bắt buộc với ảnh bị thu nhỏ khi mở (trên 4096 px)",
   "e4731e4123288dd9": "pictures: chất lượng nén của JPEG và của WebP khi nén có mất dữ liệu, 1-100 (mặc định 90)",
   "cb44e0c36ca66907": "Ghi đè tệp đầu ra đã có",
   "cf74dbe841eb7414": "Điền giá trị từ đối tượng JSON vào các chỗ dành sẵn {{key}} trong mẫu .docx, .pptx hoặc .xlsx, hoặc trộn thư từ một mảng bản ghi.",
@@ -341,5 +341,7 @@
   "749853396dcbcc89": "export: các lựa chọn của hộp thoại Xuất, ví dụ {\"bitrate\":128} hoặc {\"resolution\":720,\"fps\":30} (@file đọc tùy chọn từ tệp)",
   "20c6489df5f2745b": "thư mục để lưu mọi tệp đính kèm, hoặc dùng attachment:<n> (tính từ 1) để lưu riêng tệp đó vào tệp này",
   "9df7fa110b01c213": "cho phép ghi vào thư mục không trống hoặc ghi đè tệp",
-  "71280016ac2204a8": "extract: ghi mọi tệp vào thư mục này, hoặc dùng entry:<path> để ghi riêng mục đó (bất kể loại) vào tệp này"
+  "71280016ac2204a8": "extract: ghi mọi tệp vào thư mục này, hoặc dùng entry:<path> để ghi riêng mục đó (bất kể loại) vào tệp này",
+  "32c51dfc73cf251e": "search: not-ai hoặc các mô hình cách nhau bằng dấu phẩy (Claude Fable 5.2, GPT 6.2 Astra…), gồm mọi mức suy luận của mỗi mô hình",
+  "6fe545963590fd0c": "Đọc và chỉnh sửa tệp ảnh bằng các thao tác AI của trình sửa ảnh: kích thước, các lớp, vùng chọn và màu sắc ở dạng văn bản, kèm ảnh xem trước PNG. Chạy các thao tác của image_apply thành một lô, lưu theo tùy chọn của ứng dụng. Đọc và ghi PNG, JPEG, WebP, GIF, TIFF, PSD, TGA và BMP (chỉ đọc AVIF). JPEG, WebP mất dữ liệu, BMP và AVIF cần Chrome, Chromium hoặc Edge trên máy. Mô hình tách nền chạy được tại đây, và smartDenoise cũng vậy nếu đã cài mô hình khử nhiễu. Các thao tác văn bản, OCR, phóng to, hoạt ảnh và những thao tác khác mà hướng dẫn về ảnh dành riêng cho ứng dụng đều bị từ chối."
 }

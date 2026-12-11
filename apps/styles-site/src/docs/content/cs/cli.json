@@ -203,7 +203,7 @@
   "cc4e7e0f07f6e8b7": "read: zapsat náhled PNG sem (výchozí: systémová složka pro dočasné soubory)",
   "88950f6bcc839008": "apply: soubor operací ve formátu JSON nebo \"-\" pro standardní vstup; při [] nebo bez operací a se zadaným --out proběhne jen převod",
   "825d8d043766a803": "apply: provést operace bez zápisu",
-  "7f49045ce28bf953": "apply: zapsat sem (.png .jpg .webp .gif .tif .psd .tga .bmp) místo přepsání zdroje",
+  "b04d31e2d60079c9": "apply: zapsat sem (.png .jpg .webp .gif .tif .psd .tga .bmp) místo přepsání zdroje; povinné pro obrázek zmenšený při otevření (přes 4096 px)",
   "e4731e4123288dd9": "pictures: kvalita pro JPEG a ztrátový WebP, rozsah 1-100 (výchozí 90)",
   "cb44e0c36ca66907": "přepsat existující výstupní soubor",
   "cf74dbe841eb7414": "Vyplní zástupná pole {{key}} v šabloně .docx, .pptx nebo .xlsx hodnotami z objektu JSON nebo vytvoří hromadnou korespondenci z pole záznamů.",
@@ -341,5 +341,7 @@
   "749853396dcbcc89": "export: volby dialogu exportu, např. {\"bitrate\":128} nebo {\"resolution\":720,\"fps\":30} (@file je načte ze souboru)",
   "20c6489df5f2745b": "složka: uložit do ní všechny přílohy; s attachment:<n> (od 1) uložit tuto jedinou přílohu do zadaného souboru",
   "9df7fa110b01c213": "povolit zápis do neprázdné složky nebo přepsání existujícího souboru",
-  "71280016ac2204a8": "extract: všechny soubory do této složky; s entry:<path> jen danou položku (libovolného typu) do tohoto souboru"
+  "71280016ac2204a8": "extract: všechny soubory do této složky; s entry:<path> jen danou položku (libovolného typu) do tohoto souboru",
+  "32c51dfc73cf251e": "search: not-ai nebo modely oddělené čárkami (Claude Fable 5.2, GPT 6.2 Astra…), vždy se všemi úrovněmi úsilí při uvažování",
+  "6fe545963590fd0c": "Načte a upraví soubor obrázku pomocí operací AI editoru obrázků: rozměry, vrstvy, výběr a barvy získáte jako text s náhledem PNG. Všechny operace image_apply lze provést v dávce a výsledek uložit s volbami ukládání aplikace. Čtení i zápis: PNG, JPEG, WebP, GIF, TIFF, PSD, TGA a BMP; AVIF jen pro čtení. JPEG, ztrátový WebP, BMP a AVIF potřebují místní Chrome, Chromium nebo Edge. Model pro odstranění pozadí běží zde, stejně jako smartDenoise, je-li nainstalovaný model odšumění. Operace s textem, OCR, zvětšování, animace i další operace označené v příručce k obrázkům jako dostupné pouze v aplikaci se odmítnou."
 }

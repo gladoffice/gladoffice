@@ -203,7 +203,7 @@
   "cc4e7e0f07f6e8b7": "read: tulis pratinjau PNG ke sini (bawaan: direktori sementara sistem)",
   "88950f6bcc839008": "apply: berkas operasi dalam format JSON atau \"-\" untuk masukan standar; dengan --out, daftar operasi [] atau tanpa operasi berarti hanya mengonversi berkas",
   "825d8d043766a803": "apply: jalankan operasi tanpa menulis ke berkas",
-  "7f49045ce28bf953": "apply: tulis ke sini (.png .jpg .webp .gif .tif .psd .tga .bmp) alih-alih mengubah berkas asli",
+  "b04d31e2d60079c9": "apply: tulis ke sini (.png .jpg .webp .gif .tif .psd .tga .bmp) alih-alih mengubah berkas asli; wajib untuk gambar yang diperkecil saat dibuka (lebih dari 4096 px)",
   "e4731e4123288dd9": "pictures: kualitas JPEG dan WebP dengan kompresi berkehilangan, 1-100 (bawaan 90)",
   "cb44e0c36ca66907": "Timpa berkas keluaran yang sudah ada",
   "cf74dbe841eb7414": "Isi tempat penampung {{key}} dalam templat .docx, .pptx, atau .xlsx dengan nilai dari objek JSON, atau buat surat massal dari larik rekaman.",
@@ -341,5 +341,7 @@
   "749853396dcbcc89": "export: pilihan pada dialog Ekspor, misalnya {\"bitrate\":128} atau {\"resolution\":720,\"fps\":30} (@file membacanya dari berkas)",
   "20c6489df5f2745b": "folder tujuan untuk semua lampiran, atau gunakan attachment:<n> (mulai dari 1) untuk menyimpan satu lampiran ke berkas ini",
   "9df7fa110b01c213": "izinkan penulisan ke folder yang tidak kosong atau menimpa berkas",
-  "71280016ac2204a8": "extract: semua berkas ke folder ini, atau gunakan entry:<path> untuk menyimpan entri tersebut (jenis apa pun) ke berkas ini"
+  "71280016ac2204a8": "extract: semua berkas ke folder ini, atau gunakan entry:<path> untuk menyimpan entri tersebut (jenis apa pun) ke berkas ini",
+  "32c51dfc73cf251e": "search: not-ai atau model dipisahkan koma (Claude Fable 5.2, GPT 6.2 Astra…), mencakup setiap tingkat penalaran untuk masing-masing model",
+  "6fe545963590fd0c": "Baca dan sunting berkas gambar dengan operasi AI editor gambar: ukuran, lapisan, seleksi, dan warnanya ditampilkan sebagai teks dengan pratinjau PNG. Semua operasi image_apply dijalankan dalam satu kelompok dan hasilnya disimpan dengan opsi penyimpanan aplikasi. Masukan dan keluaran mendukung PNG, JPEG, WebP, GIF, TIFF, PSD, TGA, dan BMP (AVIF hanya masukan). JPEG, WebP lossy, BMP, dan AVIF memerlukan Chrome, Chromium, atau Edge lokal. Model pemisah latar berjalan di sini, begitu pula smartDenoise jika model pengurangan derau terpasang. Operasi teks, OCR, pembesaran, animasi, dan operasi lain yang dikhususkan untuk aplikasi dalam panduan gambar akan ditolak."
 }

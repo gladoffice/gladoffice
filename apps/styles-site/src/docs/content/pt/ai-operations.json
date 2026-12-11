@@ -90,5 +90,6 @@
   "cc0f45362cd4cdce": "colocar a imagem de uma assinatura em uma página ou em um campo de assinatura",
   "3d7b04fe0c906898": "marcas-d’água, cabeçalhos e rodapés, números de página, numeração Bates e fundos; remover uma decoração",
   "476c0e61e73901c9": "informações do documento (definir título, autores, descrição, palavras-chave, idioma e criador ou remover os metadados), árvore de marcadores e compressão; adicionar, salvar e remover anexos; extrair as imagens",
-  "2f0afe64cec87dbe": "suprimir definitivamente um texto exato, áreas ou o conteúdo sob as marcas de supressão salvas no arquivo (não permitido em PDFs assinados)"
+  "2f0afe64cec87dbe": "suprimir definitivamente um texto exato, áreas ou o conteúdo sob as marcas de supressão salvas no arquivo (não permitido em PDFs assinados)",
+  "0854fcbb6a486765": "remover ou desfocar o fundo, ampliar ou aprimorar, aplicar redução de ruído inteligente, inserir uma imagem como camada, reconhecer texto (OCR)"
 }

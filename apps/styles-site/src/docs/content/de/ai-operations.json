@@ -90,5 +90,6 @@
   "cc0f45362cd4cdce": "Unterschriftsbild auf einer Seite oder in einem Unterschriftsfeld platzieren",
   "3d7b04fe0c906898": "Wasserzeichen, Kopf- und Fußzeilen, Seitenzahlen, Bates-Nummern, Hintergründe; Gestaltungselement entfernen",
   "476c0e61e73901c9": "Dokumentinformationen (Titel, Autoren, Beschreibung, Schlüsselwörter, Sprache und Ersteller festlegen oder die Informationen entfernen), Lesezeichenstruktur, Komprimieren; Anhänge hinzufügen, speichern und entfernen; Bilder extrahieren",
-  "2f0afe64cec87dbe": "genauen Text, Bereiche oder mit gespeicherten Schwärzungsmarkierungen versehenen Inhalt dauerhaft entfernen (bei signierten PDFs abgelehnt)"
+  "2f0afe64cec87dbe": "genauen Text, Bereiche oder mit gespeicherten Schwärzungsmarkierungen versehenen Inhalt dauerhaft entfernen (bei signierten PDFs abgelehnt)",
+  "0854fcbb6a486765": "Hintergrund entfernen oder weichzeichnen, vergrößern oder verbessern, intelligent entrauschen, Bild als Ebene einfügen, Text erkennen (OCR)"
 }

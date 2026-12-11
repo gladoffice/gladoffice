@@ -11,7 +11,7 @@
   "c74ca2ed002d716b": "Przenosi bloki za afterBlockIndex z zachowaniem ich kolejności względem siebie; -1 oznacza początek dokumentu.",
   "8d0124306c68ee0c": "Zmienia akapity w elementy listy (domyślnie bullet); nie przekształca nagłówków.",
   "c38710d48b548da9": "Zmienia elementy listy z powrotem w zwykłe akapity.",
-  "b185316b55c1ecfa": "Tylko bloki obrazów (cel: nodeType \"image\"). Podanie jednego wymiaru skaluje drugi proporcjonalnie. rotation oznacza obrót w stopniach zgodnie z ruchem wskazówek zegara.",
+  "2f762b0a84c514f0": "Tylko obrazy (wartość nodeType parametru target to \"image\"): bloki obrazów oraz obrazy w blokach tekstu; align dotyczy bloków obrazów. Podanie jednego wymiaru skaluje drugi proporcjonalnie. rotation oznacza obrót w stopniach zgodnie z ruchem wskazówek zegara.",
   "f28b06d452a4d714": "Wstawia pole spisu treści za wskazanym blokiem (after) (-1 oznacza początek dokumentu). Pozycje pobiera z bieżących nagłówków; Word wylicza numery stron przy otwieraniu. Jeśli dokument nie ma nagłówków, operacja kończy się błędem.",
   "39e37ee9e41a05b3": "Wstawia pole programu Word do dokładnie jednego akapitu; domyślnie na końcu, chyba że position lub afterText wskazuje inne miejsce. args to instrukcja po słowie kluczowym ({ SEQ Figure \\* ARABIC } odpowiada type \"SEQ\", args \"Figure \\* ARABIC\"). Na miejscu obliczane są SEQ (liczba dotychczasowych widocznych pól z tym identyfikatorem + 1), REF/PAGEREF (akapit oznaczony zakładką, którą można utworzyć poleceniem insertBookmark), DATE/TIME (bieżąca data lub godzina, wzorzec formatu \\@), MERGEFIELD («Name») oraz IF z operandami literalnymi. PAGE/NUMPAGES wyświetlają \"1\". Inne pola wymagają result, czyli tekstu wyświetlanego do chwili aktualizacji przez Word. Pola, które może obliczyć wyłącznie Word, otrzymują znacznik wymaganej aktualizacji i są odświeżane przy otwarciu pliku w programie Word.",
   "c1ee32aa6b697c0b": "Oznacza zakładką dokładnie jeden akapit, aby można było odwołać się do niego w polach REF/PAGEREF. Nazwa (name) musi być unikatowa i składać się z nie więcej niż 40 znaków: liter, cyfr lub podkreśleń.",
@@ -82,5 +82,7 @@
   "d6f8c43664d714aa": "cytowanie źródła o danym znaczniku (listSources lub addSource) wewnątrz bloku",
   "6d6044858af4017f": "nagłówek bibliografii i jeden akapit na źródło po wskazanym bloku (pominięty = koniec dokumentu)",
   "fe6ee4a422963569": "hasło indeksu (pole XE programu Word) dla term wewnątrz bloku; insertIndex wypisuje oznaczone hasła",
-  "d56038dbdd7315d6": "posortowany indeks wszystkich oznaczonych haseł po wskazanym bloku (pominięty = koniec dokumentu); numery stron uzupełnia Word"
+  "d56038dbdd7315d6": "posortowany indeks wszystkich oznaczonych haseł po wskazanym bloku (pominięty = koniec dokumentu); numery stron uzupełnia Word",
+  "231dc8fd143371ad": "Zmień obraz: nowe dane obrazu w bloku o indeksie blockIndex lub obrazu o indeksie pictureIndex (od 0) w bloku tekstu o indeksie blockIndex (url = ścieżka lokalna lub adres data: URL obrazu png/jpg/gif). Obraz zachowuje szerokość, zawijanie tekstu i położenie.",
+  "881909ac3091b90c": "Obraz › Przytnij: odcięta część zostaje usunięta z obrazu (JPEG jest przycinany w lokalnej przeglądarce Chrome, Chromium lub Edge). Obraz w bloku tekstu przyjmuje pictureIndex tak jak replacePicture; zachowuje szerokość, zawijanie tekstu i położenie."
 }

@@ -2789,6 +2789,19 @@
   "packages/music-library/src/i18n|columnName": ["de"],
   "packages/music-library/src/i18n|columnStyle": ["fr"],
   "packages/music-library/src/i18n|columnTempo": "*",
+  "packages/music-library/src/i18n|downloadMusicXml": [
+    "fr",
+    "de",
+    "es",
+    "pt",
+    "it",
+    "nl",
+    "pl",
+    "cs",
+    "vi",
+    "id",
+    "ms"
+  ],
   "packages/music-library/src/i18n|facet_instrument": ["fr", "de", "nl", "pl"],
   "packages/music-library/src/i18n|facet_tempo": [
     "fr",

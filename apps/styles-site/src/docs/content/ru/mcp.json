@@ -147,7 +147,7 @@
   "cb44e0c36ca66907": "перезаписать существующий выходной файл",
   "a57bb082e728a0cd": "webp",
   "028276b8e896dd02": "массив операций с изображением в формате JSON",
-  "278bb887c1eccb6b": "png jpg webp gif tif psd tga bmp",
+  "fa8850c5330968fe": "png jpg webp gif tif psd tga bmp; обязательно для изображения более 4096 px",
   "34a46e3a5c2433a9": "jpg webp 1-100",
   "1f15fd73513321be": "Изображение в текстовом виде: размер, слои (индексы отсчитываются снизу), выделение, история и путь к предпросмотру PNG (значение preview параметра part добавляет файл во вложение).",
   "4eca3d52a33b6ab9": "одна часть",
@@ -401,5 +401,9 @@
   "8aac97f2b94f1c30": "Ищет ресурсы SVG в GladOffice (значки, иллюстрации, персонажей) по словам на любом языке. Если указан стиль или категория, поиск ограничивается соответствующими ресурсами. Каждый результат содержит поля id, name, tags, style, category, aspect, а также path (.svg) или bundle (JSON с изображением SVG в assets[id]). Затем используйте svg_asset_insert. Для изображений людей в первую очередь предлагаются humaaans, open-peeps, kenney-toon и kenney-shape.",
   "849676f17941602b": "только эта категория (people, animals, objects, vehicles, buildings, nature, symbols, tiles)",
   "e89b73df95e40e7c": "любой язык",
-  "c74f2f65cbe6e1a1": "только этот стиль (flat-cut, mono-line, rounded-cartoon, shaded-game, isometric, hand-drawn, humaaans, open-peeps, kenney-toon, kenney-shape, pixel)"
+  "c74f2f65cbe6e1a1": "только этот стиль (flat-cut, mono-line, rounded-cartoon, shaded-game, isometric, hand-drawn, humaaans, open-peeps, kenney-toon, kenney-shape, pixel)",
+  "600f4109f9e33710": "Редактирование изображения пакетом операций из guide(\"image\"); сначала прочтите в guide(\"image\", <group>) описание их полей. Здесь работает модель отделения от фона, а при установленной модели шумоподавления — и smartDenoise. Операции с текстом, OCR, увеличение и анимация недоступны, как и другие операции, которые guide(\"image\") относит к функциям приложения. Пустой список ops [] вместе с out выполняет преобразование.",
+  "29dbcd08634b472c": "путь для вывода .gladmusic или .mxl для партитуры MusicXML",
+  "be6b2f6cad9a190c": "Скопировать произведение из музыкальной библиотеки в новый файл .gladmusic либо, если out имеет расширение .mxl, сохранить в формате MusicXML. Используется проверенная исходная партитура из библиотеки, если она есть; иначе партитура экспортируется из произведения.",
+  "d325f0d576ce5612": "not-ai или модели (Claude Fable 5.2, GPT 6.2 Astra…), для каждой модели — все уровни интенсивности рассуждений"
 }

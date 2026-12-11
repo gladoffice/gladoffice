@@ -147,7 +147,7 @@
   "cb44e0c36ca66907": "เขียนทับไฟล์ผลลัพธ์ที่มีอยู่",
   "a57bb082e728a0cd": "webp",
   "028276b8e896dd02": "อาร์เรย์ JSON ของคำสั่งแก้ไขรูปภาพ",
-  "278bb887c1eccb6b": "png jpg webp gif tif psd tga bmp",
+  "fa8850c5330968fe": "png jpg webp gif tif psd tga bmp จำเป็นสำหรับรูปภาพที่เกิน 4096 px",
   "34a46e3a5c2433a9": "jpg webp 1-100",
   "1f15fd73513321be": "ข้อมูลรูปภาพในรูปข้อความ: ขนาด เลเยอร์ (นับดัชนีจากล่างขึ้นบน) พื้นที่เลือก ประวัติ และพาธภาพตัวอย่าง PNG (เลือก part เป็น preview เพื่อแนบรูป)",
   "4eca3d52a33b6ab9": "เลือกส่วนเดียว",
@@ -402,5 +402,9 @@
   "8aac97f2b94f1c30": "ค้นหาแอสเซ็ต SVG ของ GladOffice (ไอคอน ภาพประกอบ ตัวละคร) ด้วยคำในภาษาใดก็ได้ หากระบุสไตล์หรือหมวดหมู่ จะค้นหาเฉพาะสไตล์หรือหมวดหมู่นั้น ผลลัพธ์มี id, name, tags, style, category, aspect และ path (.svg) หรือ bundle (JSON โดยมี SVG อยู่ที่ assets[id]) จากนั้นใช้ svg_asset_insert สำหรับภาพคน ให้ใช้ humaaans, open-peeps, kenney-toon, kenney-shape ก่อน",
   "849676f17941602b": "เฉพาะหมวดหมู่นี้ (people, animals, objects, vehicles, buildings, nature, symbols, tiles)",
   "e89b73df95e40e7c": "ภาษาใดก็ได้",
-  "c74f2f65cbe6e1a1": "เฉพาะสไตล์นี้ (flat-cut, mono-line, rounded-cartoon, shaded-game, isometric, hand-drawn, humaaans, open-peeps, kenney-toon, kenney-shape, pixel)"
+  "c74f2f65cbe6e1a1": "เฉพาะสไตล์นี้ (flat-cut, mono-line, rounded-cartoon, shaded-game, isometric, hand-drawn, humaaans, open-peeps, kenney-toon, kenney-shape, pixel)",
+  "600f4109f9e33710": "แก้ภาพด้วยชุดการดำเนินการที่แสดงใน guide(\"image\") โดยอ่าน guide(\"image\", <group>) เพื่อดูฟิลด์ก่อน โมเดลตัดพื้นหลังทำงานที่นี่ได้ และใช้ smartDenoise ได้เมื่อติดตั้งโมเดลลดสัญญาณรบกวนแล้ว ไม่รองรับการดำเนินการข้อความ, OCR, การขยายภาพ, ภาพเคลื่อนไหว และรายการอื่นที่ guide(\"image\") ระบุว่าใช้ได้เฉพาะในแอป ใช้ ops [] คู่กับ out เพื่อแปลงรูปแบบ",
+  "29dbcd08634b472c": "พาธไฟล์ผลลัพธ์ .gladmusic หรือใช้ .mxl หากต้องการโน้ตเพลง MusicXML",
+  "be6b2f6cad9a190c": "คัดลอกเพลงจากคลังเพลงไปยังไฟล์ .gladmusic ใหม่ หรือระบุพาธที่ลงท้ายด้วย .mxl ใน out เพื่อบันทึกเป็น MusicXML หากคลังมีโน้ตต้นฉบับที่ตรวจสอบแล้วจะใช้ฉบับนั้น มิฉะนั้นจะส่งออกโน้ตจากเพลง",
+  "d325f0d576ce5612": "not-ai หรือโมเดล (Claude Fable 5.2, GPT 6.2 Astra…) โดยรวมการใช้เหตุผลทุกระดับของแต่ละโมเดล"
 }

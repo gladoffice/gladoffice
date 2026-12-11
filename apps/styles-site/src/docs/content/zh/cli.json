@@ -203,7 +203,7 @@
   "cc4e7e0f07f6e8b7": "read：将预览PNG写入指定路径（默认使用系统临时文件夹）",
   "88950f6bcc839008": "apply：使用JSON操作文件，或用\"-\"从标准输入读取；指定--out时，操作为[]或不提供操作都只进行格式转换",
   "825d8d043766a803": "apply：执行操作，但不写入",
-  "7f49045ce28bf953": "apply：写入指定位置（.png、.jpg、.webp、.gif、.tif、.psd、.tga、.bmp），不覆盖原文件",
+  "b04d31e2d60079c9": "apply: 写入指定位置（.png、.jpg、.webp、.gif、.tif、.psd、.tga、.bmp），不覆盖原文件；若图片在打开时已缩小（超过4096 px），则必须指定",
   "e4731e4123288dd9": "图片（pictures）：JPEG和有损WebP的质量为1-100（默认90）",
   "cb44e0c36ca66907": "覆盖已存在的输出文件",
   "cf74dbe841eb7414": "使用JSON对象中的值填充.docx、.pptx或.xlsx模板中的{{key}}占位符；也可用记录数组执行邮件合并。",
@@ -341,5 +341,7 @@
   "749853396dcbcc89": "export：导出对话框的选项，如{\"bitrate\":128}或{\"resolution\":720,\"fps\":30}（@file表示从文件读取）",
   "20c6489df5f2745b": "文件夹：将所有附件存入其中；也可用attachment:<n>（从1起）将指定附件保存为此文件",
   "9df7fa110b01c213": "允许写入非空文件夹或覆盖已有文件",
-  "71280016ac2204a8": "extract：将所有文件解压到此文件夹，或用entry:<path>将该条目（任意类型）保存为此文件"
+  "71280016ac2204a8": "extract：将所有文件解压到此文件夹，或用entry:<path>将该条目（任意类型）保存为此文件",
+  "32c51dfc73cf251e": "search: 输入not-ai或以逗号分隔的模型名（Claude Fable 5.2、GPT 6.2 Astra等）；每个模型均包含所有推理强度",
+  "6fe545963590fd0c": "使用图像编辑器的AI操作读取和编辑图像文件：以文本查看尺寸、图层、选区和颜色，同时查看PNG预览；将image_apply的操作作为一批执行，并按应用的保存选项写入。支持读写PNG、JPEG、WebP、GIF、TIFF、PSD、TGA和BMP，也可读取AVIF。JPEG、有损WebP、BMP和AVIF需要本机的Chrome、Chromium或Edge。这里可运行抠图模型，安装降噪模型后也可运行smartDenoise。不支持文字、OCR、放大和动画操作，也不支持图像指南注明须在应用内执行的其他操作。"
 }

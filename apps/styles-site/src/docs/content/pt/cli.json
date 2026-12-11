@@ -203,7 +203,7 @@
   "cc4e7e0f07f6e8b7": "read: gravar a prévia PNG aqui (padrão: pasta temporária do sistema)",
   "88950f6bcc839008": "apply: arquivo JSON de operações ou \"-\" para a entrada padrão; com --out, fornecer [] ou não fornecer operações apenas converte o arquivo",
   "825d8d043766a803": "apply: executar as operações sem gravar",
-  "7f49045ce28bf953": "apply: gravar aqui (.png .jpg .webp .gif .tif .psd .tga .bmp) em vez de sobrescrever o original",
+  "b04d31e2d60079c9": "apply: gravar aqui (.png .jpg .webp .gif .tif .psd .tga .bmp) em vez de sobrescrever o original; obrigatório para imagens reduzidas ao abrir (acima de 4096 px)",
   "e4731e4123288dd9": "pictures: JPEG e WebP com perdas: qualidade 1-100 (padrão: 90)",
   "cb44e0c36ca66907": "sobrescrever o arquivo de saída se ele já existir",
   "cf74dbe841eb7414": "Preenche os espaços reservados {{key}} em um modelo .docx, .pptx ou .xlsx com os valores de um objeto JSON ou gera uma mala direta a partir de um array de registros.",
@@ -341,5 +341,7 @@
   "749853396dcbcc89": "export: opções da caixa de diálogo de exportação, como {\"bitrate\":128} ou {\"resolution\":720,\"fps\":30} (@file lê as opções de um arquivo)",
   "20c6489df5f2745b": "uma pasta: salvar nela todos os anexos ou, com attachment:<n> (a partir de 1), salvar esse anexo neste arquivo",
   "9df7fa110b01c213": "gravar em uma pasta que não está vazia, substituindo um arquivo existente",
-  "71280016ac2204a8": "extract: extrair todos os arquivos nesta pasta ou, com entry:<path>, extrair essa entrada (de qualquer tipo) neste arquivo"
+  "71280016ac2204a8": "extract: extrair todos os arquivos nesta pasta ou, com entry:<path>, extrair essa entrada (de qualquer tipo) neste arquivo",
+  "32c51dfc73cf251e": "search: not-ai ou modelos separados por vírgula (Claude Fable 5.2, GPT 6.2 Astra…), cada um em todos os níveis de esforço",
+  "6fe545963590fd0c": "Leia e edite um arquivo de imagem com as operações de IA do editor de imagens: veja tamanho, camadas, seleção e cores em texto, com uma prévia em PNG, e execute todas as operações de image_apply em lote, salvando com as opções do aplicativo. Aceita e grava PNG, JPEG, WebP, GIF, TIFF, PSD, TGA e BMP; AVIF somente para leitura. JPEG, WebP com perdas, BMP e AVIF exigem Chrome, Chromium ou Edge local. O modelo de recorte funciona aqui, assim como smartDenoise se o modelo de redução de ruído estiver instalado. São recusadas operações de texto, OCR, ampliação e animação, bem como as demais operações que o guia de imagem indica como exclusivas do aplicativo."
 }

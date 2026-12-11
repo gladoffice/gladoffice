@@ -147,7 +147,7 @@
   "cb44e0c36ca66907": "Ghi đè tệp đầu ra đã có",
   "a57bb082e728a0cd": "webp",
   "028276b8e896dd02": "Mảng JSON chứa các thao tác chỉnh sửa ảnh",
-  "278bb887c1eccb6b": "png jpg webp gif tif psd tga bmp",
+  "fa8850c5330968fe": "png jpg webp gif tif psd tga bmp; bắt buộc với ảnh lớn hơn 4096 px",
   "34a46e3a5c2433a9": "jpg webp 1-100",
   "1f15fd73513321be": "Thông tin ảnh dưới dạng văn bản: kích thước, các lớp (chỉ số tính từ dưới lên), vùng chọn, lịch sử và đường dẫn ảnh xem trước PNG (đặt part thành preview để đính kèm ảnh)",
   "4eca3d52a33b6ab9": "chỉ một phần",
@@ -401,5 +401,9 @@
   "8aac97f2b94f1c30": "Tìm tài nguyên SVG của GladOffice (biểu tượng, hình minh họa, nhân vật) bằng từ khóa ở bất kỳ ngôn ngữ nào; nếu chỉ định phong cách hoặc danh mục thì chỉ tìm trong phong cách hoặc danh mục đó. Kết quả gồm id, name, tags, style, category, aspect và path (.svg) hoặc bundle (JSON, chứa SVG ở assets[id]). Sau đó dùng svg_asset_insert. Với hình người, ưu tiên humaaans, open-peeps, kenney-toon và kenney-shape.",
   "849676f17941602b": "chỉ danh mục này (people, animals, objects, vehicles, buildings, nature, symbols, tiles)",
   "e89b73df95e40e7c": "bất kỳ ngôn ngữ nào",
-  "c74f2f65cbe6e1a1": "chỉ phong cách này (flat-cut, mono-line, rounded-cartoon, shaded-game, isometric, hand-drawn, humaaans, open-peeps, kenney-toon, kenney-shape, pixel)"
+  "c74f2f65cbe6e1a1": "chỉ phong cách này (flat-cut, mono-line, rounded-cartoon, shaded-game, isometric, hand-drawn, humaaans, open-peeps, kenney-toon, kenney-shape, pixel)",
+  "600f4109f9e33710": "Chỉnh sửa ảnh bằng một lô thao tác liệt kê trong guide(\"image\"); trước hết hãy xem các trường trong guide(\"image\", <group>). Mô hình tách nền chạy được tại đây, và smartDenoise cũng vậy nếu đã cài mô hình khử nhiễu. Các thao tác văn bản, OCR, phóng to, hoạt ảnh và những thao tác khác mà guide(\"image\") dành riêng cho ứng dụng đều bị từ chối. Dùng ops [] với out để chuyển đổi định dạng.",
+  "29dbcd08634b472c": "đường dẫn .gladmusic đầu ra, hoặc .mxl cho bản nhạc MusicXML",
+  "be6b2f6cad9a190c": "Chép một tác phẩm trong thư viện nhạc vào tệp .gladmusic mới, hoặc xuất MusicXML nếu đường dẫn out có đuôi .mxl: dùng bản nhạc nguồn đã xác minh nếu thư viện có, nếu không thì xuất từ tác phẩm.",
+  "d325f0d576ce5612": "not-ai hoặc các mô hình (Claude Fable 5.2, GPT 6.2 Astra…), gồm mọi mức suy luận của mỗi mô hình"
 }

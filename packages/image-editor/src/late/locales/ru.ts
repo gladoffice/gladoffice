@@ -62,9 +62,9 @@ export default {
   upscaleAsNewLayer:
     'Во время умного увеличения и улучшения слой был изменён, заблокирован или удалён, поэтому результат помещён на новый слой.',
   upscaling: 'Увеличение…',
-  colorize: 'Colorize',
-  colorizing: 'Colorizing…',
-  colorizeHasColour: 'The layer already has colour.',
+  colorize: 'Раскрасить',
+  colorizing: 'Раскрашивание…',
+  colorizeHasColour: 'Слой уже цветной.',
   pixelArtOn: 'Режим пиксель-арта включён',
   pixelGrid: 'Пиксельная сетка',
   pixelEraser: 'Пиксель',
@@ -127,8 +127,8 @@ export default {
   warpBend: 'Изгиб',
   warpDistortH: 'Искажение по горизонтали',
   warpDistortV: 'Искажение по вертикали',
-  smartDenoise: 'Smart Denoise',
+  smartDenoise: 'Умное шумоподавление',
   denoiseAsNewLayer:
-    'The layer changed, was locked or was deleted while Smart Denoise ran, so the result is a new layer.',
-  denoising: 'Denoising…',
+    'Во время шумоподавления слой изменили, заблокировали или удалили. Результат помещён на новый слой.',
+  denoising: 'Подавление шума…',
 } satisfies Record<keyof typeof en, string>

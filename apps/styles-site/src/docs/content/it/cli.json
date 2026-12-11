@@ -203,7 +203,7 @@
   "cc4e7e0f07f6e8b7": "read: scrive qui l’anteprima PNG (posizione predefinita: cartella temporanea del sistema)",
   "88950f6bcc839008": "apply: file JSON delle operazioni o \"-\" per l’ingresso standard; con --out, un elenco vuoto ([]) o l’assenza di operazioni comporta solo la conversione",
   "825d8d043766a803": "apply: esegue le operazioni senza scrivere",
-  "7f49045ce28bf953": "apply: scrive qui (.png .jpg .webp .gif .tif .psd .tga .bmp) invece di sovrascrivere l’originale",
+  "b04d31e2d60079c9": "apply: scrive qui (.png .jpg .webp .gif .tif .psd .tga .bmp) invece di sovrascrivere l’originale; obbligatorio per un'immagine ridimensionata all'apertura (oltre 4096 px)",
   "e4731e4123288dd9": "pictures: JPEG e WebP con perdita: qualità 1-100 (valore predefinito: 90)",
   "cb44e0c36ca66907": "sovrascrive il file di destinazione se esiste già",
   "cf74dbe841eb7414": "Compila i segnaposto {{key}} in un modello .docx, .pptx o .xlsx con i valori di un oggetto JSON, oppure esegue una stampa unione a partire da un array di record.",
@@ -341,5 +341,7 @@
   "749853396dcbcc89": "export: opzioni della finestra di esportazione, ad esempio {\"bitrate\":128} o {\"resolution\":720,\"fps\":30} (@file le legge da un file)",
   "20c6489df5f2745b": "una cartella: salvaci tutti gli allegati oppure, con attachment:<n> (da 1), salva l’allegato indicato in questo file",
   "9df7fa110b01c213": "scrivi in una cartella non vuota, sovrascrivendo un file",
-  "71280016ac2204a8": "extract: estrai tutti i file in questa cartella oppure, con entry:<path>, estrai la voce indicata (di qualsiasi tipo) in questo file"
+  "71280016ac2204a8": "extract: estrai tutti i file in questa cartella oppure, con entry:<path>, estrai la voce indicata (di qualsiasi tipo) in questo file",
+  "32c51dfc73cf251e": "search: not-ai o modelli separati da virgole (Claude Fable 5.2, GPT 6.2 Astra…), ciascuno a tutti i livelli di ragionamento",
+  "6fe545963590fd0c": "Legge e modifica un file immagine con le operazioni IA dell'editor di immagini: mostra dimensioni, livelli, selezione e colori come testo, con un'anteprima PNG; applica le operazioni di image_apply in un unico gruppo e salva con le opzioni dell'app. Legge e scrive PNG, JPEG, WebP, GIF, TIFF, PSD, TGA e BMP; legge anche AVIF. JPEG, WebP con perdita, BMP e AVIF richiedono Chrome, Chromium o Edge in locale. Il modello di scontorno funziona qui, così come smartDenoise se è installato il modello di riduzione del rumore. Sono rifiutate le operazioni su testo, OCR, ingrandimento e animazione, oltre alle altre che la guida alle immagini indica come riservate all'app."
 }

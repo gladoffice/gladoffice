@@ -11,7 +11,7 @@
   "c74ca2ed002d716b": "Pindahkan blok ke setelah afterBlockIndex dengan mempertahankan urutan relatif; -1 berarti awal dokumen.",
   "8d0124306c68ee0c": "Ubah paragraf menjadi butir daftar (bawaan bullet); blok judul tidak dikonversi.",
   "c38710d48b548da9": "Ubah butir daftar kembali menjadi paragraf isi.",
-  "b185316b55c1ecfa": "Hanya blok gambar (target dengan nodeType bernilai \"image\"). Jika satu dimensi diberikan, dimensi lainnya disesuaikan secara proporsional. rotation dalam derajat searah jarum jam.",
+  "2f762b0a84c514f0": "Hanya gambar (target dengan nodeType bernilai \"image\": blok gambar dan gambar di dalam blok teks; align untuk blok gambar). Jika satu dimensi diberikan, dimensi lainnya disesuaikan secara proporsional. rotation dalam derajat searah jarum jam.",
   "f28b06d452a4d714": "Sisipkan bidang daftar isi sesudah (after) blok tersebut (-1 = awal dokumen). Entri berasal dari judul yang ada; Word menghitung nomor halaman saat berkas dibuka. Gagal jika dokumen tidak memiliki judul bagian.",
   "39e37ee9e41a05b3": "Sisipkan bidang Word dalam tepat satu paragraf, di akhirnya kecuali position atau afterText menentukan lain. args adalah bagian instruksi sesudah kata kunci ({ SEQ Figure \\* ARABIC } = type \"SEQ\", args \"Figure \\* ARABIC\"). Yang dihitung di sini: SEQ (jumlah bidang terlihat dengan pengenal tersebut hingga posisi ini + 1), REF/PAGEREF (paragraf bermarkah; insertBookmark membuat markah), DATE/TIME (waktu sekarang, pola format \\@), MERGEFIELD («Name»), dan IF dengan operan literal. PAGE/NUMPAGES menampilkan \"1\". Jenis lain memerlukan result, yaitu teks yang tampil sampai Word memperbaruinya. Bidang yang hanya bisa dihitung oleh Word ditandai perlu pembaruan dan disegarkan ketika berkas dibuka di Word.",
   "c1ee32aa6b697c0b": "Beri markah pada tepat satu paragraf agar bidang REF / PAGEREF dapat merujuk ke sana (name: huruf, angka, garis bawah, maksimal 40 karakter, unik).",
@@ -82,5 +82,7 @@
   "d6f8c43664d714aa": "kutipan untuk tag sumber (listSources atau addSource) di dalam blok",
   "6d6044858af4017f": "judul Referensi dan satu paragraf per sumber, setelah sebuah blok (jika blok tidak ditentukan, di akhir dokumen)",
   "fe6ee4a422963569": "entri indeks (bidang XE Word) untuk term di dalam blok; insertIndex menampilkan istilah yang ditandai",
-  "d56038dbdd7315d6": "indeks semua istilah yang ditandai, diurutkan dan ditempatkan setelah blok (jika blok tidak ditentukan, di akhir dokumen); nomor halaman ditangani Word"
+  "d56038dbdd7315d6": "indeks semua istilah yang ditandai, diurutkan dan ditempatkan setelah blok (jika blok tidak ditentukan, di akhir dokumen); nomor halaman ditangani Word",
+  "231dc8fd143371ad": "Ganti gambar: data baru untuk blok gambar di blockIndex, atau gambar pictureIndex (mulai dari 0) dalam blok teks di blockIndex (url = jalur lokal atau URL data: untuk png/jpg/gif); lebar, pembungkusan teks, dan posisi gambar tetap sama",
+  "881909ac3091b90c": "Gambar › Pangkas: bagian yang dipotong dibuang dari gambar (JPEG dipangkas dengan Chrome, Chromium, atau Edge lokal); untuk gambar di dalam blok teks, gunakan pictureIndex seperti pada replacePicture; lebar, pembungkusan teks, dan posisi gambar tetap sama"
 }

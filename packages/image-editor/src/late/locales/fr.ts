@@ -63,9 +63,9 @@ export default {
   upscaleAsNewLayer:
     'Le calque a été modifié, verrouillé ou supprimé pendant l’opération « Agrandissement et amélioration intelligents ». Le résultat a donc été placé sur un nouveau calque.',
   upscaling: 'Agrandissement…',
-  colorize: 'Colorize',
-  colorizing: 'Colorizing…',
-  colorizeHasColour: 'The layer already has colour.',
+  colorize: 'Coloriser',
+  colorizing: 'Colorisation…',
+  colorizeHasColour: 'Le calque est déjà en couleur.',
   pixelArtOn: 'Mode pixel art activé',
   pixelGrid: 'Grille de pixels',
   pixelEraser: 'Pixel',
@@ -128,8 +128,8 @@ export default {
   warpBend: 'Courbure',
   warpDistortH: 'Distorsion horizontale',
   warpDistortV: 'Distorsion verticale',
-  smartDenoise: 'Smart Denoise',
+  smartDenoise: 'Débruitage intelligent',
   denoiseAsNewLayer:
-    'The layer changed, was locked or was deleted while Smart Denoise ran, so the result is a new layer.',
-  denoising: 'Denoising…',
+    'Le calque a été modifié, verrouillé ou supprimé pendant le débruitage intelligent. Le résultat est donc placé sur un nouveau calque.',
+  denoising: 'Débruitage…',
 } satisfies Record<keyof typeof en, string>

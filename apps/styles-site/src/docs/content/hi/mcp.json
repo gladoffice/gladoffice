@@ -147,7 +147,7 @@
   "cb44e0c36ca66907": "मौजूदा आउटपुट फ़ाइल को अधिलेखित करें",
   "a57bb082e728a0cd": "webp",
   "028276b8e896dd02": "चित्र संबंधी कार्रवाइयों की JSON सरणी",
-  "278bb887c1eccb6b": "png jpg webp gif tif psd tga bmp",
+  "fa8850c5330968fe": "png jpg webp gif tif psd tga bmp; 4096 px से बड़ी तस्वीर के लिए आवश्यक",
   "34a46e3a5c2433a9": "jpg webp 1-100",
   "1f15fd73513321be": "चित्र का टेक्स्ट विवरण: आकार, परतें (गिनती नीचे से), चयन, इतिहास और PNG प्रीव्यू फ़ाइल का पथ। part को preview पर सेट करने से वह फ़ाइल संलग्न होती है।",
   "4eca3d52a33b6ab9": "एक हिस्सा पढ़ें",
@@ -401,5 +401,9 @@
   "8aac97f2b94f1c30": "किसी भी भाषा के शब्दों से GladOffice के SVG एसेट (आइकन, चित्रांकन और पात्र) खोजता है। शैली या श्रेणी देने पर खोज उसी तक सीमित रहती है। हर नतीजे में id, name, tags, style, category और aspect के साथ path (.svg) या bundle (JSON, जिसमें SVG assets[id] पर है) मिलता है। इसके बाद svg_asset_insert का इस्तेमाल करें। लोगों के चित्रों के लिए पहले humaaans, open-peeps, kenney-toon और kenney-shape देखे जाते हैं।",
   "849676f17941602b": "केवल यह श्रेणी (people, animals, objects, vehicles, buildings, nature, symbols, tiles)",
   "e89b73df95e40e7c": "किसी भी भाषा में",
-  "c74f2f65cbe6e1a1": "केवल यह शैली (flat-cut, mono-line, rounded-cartoon, shaded-game, isometric, hand-drawn, humaaans, open-peeps, kenney-toon, kenney-shape, pixel)"
+  "c74f2f65cbe6e1a1": "केवल यह शैली (flat-cut, mono-line, rounded-cartoon, shaded-game, isometric, hand-drawn, humaaans, open-peeps, kenney-toon, kenney-shape, pixel)",
+  "600f4109f9e33710": "guide(\"image\") में सूचीबद्ध कार्रवाइयों के बैच से चित्र संपादित करें। उनके फ़ील्ड के लिए पहले guide(\"image\", <group>) पढ़ें। कट-आउट मॉडल यहाँ चलता है और नॉइज़ घटाने का मॉडल इंस्टॉल होने पर smartDenoise भी। पाठ, OCR, अपस्केल और एनीमेशन की कार्रवाइयाँ तथा guide(\"image\") में केवल ऐप के लिए बताई गई अन्य कार्रवाइयाँ स्वीकार नहीं होतीं। रूपांतरण के लिए out के साथ ops [] दें।",
+  "29dbcd08634b472c": "आउटपुट .gladmusic का पथ या MusicXML स्वरलेख के लिए .mxl पथ",
+  "be6b2f6cad9a190c": "संगीत लाइब्रेरी की रचना को नई .gladmusic फ़ाइल में कॉपी करें। out में दिए गए पथ का एक्सटेंशन .mxl हो तो MusicXML स्वरलेख मिलता है: लाइब्रेरी में सत्यापित मूल स्वरलेख हो तो वही, नहीं तो रचना से निर्यात किया हुआ स्वरलेख।",
+  "d325f0d576ce5612": "not-ai या मॉडल (Claude Fable 5.2, GPT 6.2 Astra…), हर मॉडल के तर्क-प्रयास के सभी स्तर"
 }

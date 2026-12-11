@@ -203,7 +203,7 @@
   "cc4e7e0f07f6e8b7": "read: zapisz podgląd PNG w tym miejscu (domyślnie w systemowym folderze tymczasowym)",
   "88950f6bcc839008": "apply: plik operacji w formacie JSON lub \"-\" dla standardowego wejścia; przy [] lub braku operacji i podanym --out wykonywana jest tylko konwersja",
   "825d8d043766a803": "apply: wykonaj operacje bez zapisywania pliku",
-  "7f49045ce28bf953": "apply: zapisz w tym miejscu (.png .jpg .webp .gif .tif .psd .tga .bmp) zamiast w pliku źródłowym",
+  "b04d31e2d60079c9": "apply: zapisz w tym miejscu (.png .jpg .webp .gif .tif .psd .tga .bmp) zamiast w pliku źródłowym; wymagane dla obrazu pomniejszonego podczas otwierania (powyżej 4096 px)",
   "e4731e4123288dd9": "pictures: jakość dla JPEG i stratnego WebP, zakres 1-100 (domyślnie 90)",
   "cb44e0c36ca66907": "nadpisz istniejący plik wyjściowy",
   "cf74dbe841eb7414": "Wypełnij pola zastępcze {{key}} w szablonie .docx, .pptx lub .xlsx wartościami z obiektu JSON albo utwórz korespondencję seryjną z tablicy rekordów.",
@@ -341,5 +341,7 @@
   "749853396dcbcc89": "export: opcje okna eksportu, np. {\"bitrate\":128} lub {\"resolution\":720,\"fps\":30} (@file odczytuje je z pliku)",
   "20c6489df5f2745b": "folder: zapisz w nim wszystkie załączniki; przy attachment:<n> (od 1) zapisz ten jeden do wskazanego pliku",
   "9df7fa110b01c213": "pozwól na zapis do niepustego folderu lub nadpisanie istniejącego pliku",
-  "71280016ac2204a8": "extract: wszystkie pliki do tego folderu; przy entry:<path> tylko wskazany wpis (dowolnego typu) do tego pliku"
+  "71280016ac2204a8": "extract: wszystkie pliki do tego folderu; przy entry:<path> tylko wskazany wpis (dowolnego typu) do tego pliku",
+  "32c51dfc73cf251e": "search: not-ai lub modele oddzielone przecinkami (Claude Fable 5.2, GPT 6.2 Astra…), każdy na wszystkich poziomach intensywności rozumowania",
+  "6fe545963590fd0c": "Odczytaj i edytuj plik obrazu operacjami AI edytora obrazów: rozmiar, warstwy, zaznaczenie i kolory otrzymasz jako tekst z podglądem PNG. Wszystkie operacje image_apply można wykonać w jednej partii i zapisać z opcjami zapisu aplikacji. Odczyt i zapis: PNG, JPEG, WebP, GIF, TIFF, PSD, TGA i BMP; AVIF tylko do odczytu. JPEG, stratny WebP, BMP i AVIF wymagają lokalnej przeglądarki Chrome, Chromium lub Edge. Model wycinania działa tutaj, a smartDenoise działa po zainstalowaniu modelu odszumiania. Operacje tekstowe, OCR, powiększanie, animacje oraz inne operacje oznaczone w przewodniku po obrazach jako dostępne tylko w aplikacji są odrzucane."
 }

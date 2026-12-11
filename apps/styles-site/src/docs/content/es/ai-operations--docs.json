@@ -11,7 +11,7 @@
   "c74ca2ed002d716b": "Mueve los bloques después de afterBlockIndex y conserva su orden relativo. -1 los coloca al principio del documento.",
   "8d0124306c68ee0c": "Convierte párrafos en elementos de lista (bullet por defecto); los bloques de título no se convierten.",
   "c38710d48b548da9": "Vuelve a convertir elementos de lista en párrafos de cuerpo de texto.",
-  "b185316b55c1ecfa": "Solo para bloques de imagen (destino nodeType \"image\"). Si se indica una sola dimensión, la otra se ajusta proporcionalmente. rotation es el giro en grados en sentido horario.",
+  "2f762b0a84c514f0": "Solo para imágenes (target con nodeType \"image\": bloques de imagen e imágenes dentro de un bloque de texto; align se aplica a los bloques de imagen). Si se indica una sola dimensión, la otra se ajusta proporcionalmente. rotation es el giro en grados en sentido horario.",
   "f28b06d452a4d714": "Inserta un campo de índice de contenidos después (after) del bloque indicado (-1 = inicio del documento). Las entradas proceden de los títulos actuales; Word calcula los números de página al abrir el archivo. Falla si el documento no tiene títulos.",
   "39e37ee9e41a05b3": "Inserta un campo de Word en un único párrafo, al final salvo que position o afterText indiquen otra ubicación. args contiene la instrucción posterior a la palabra clave ({ SEQ Figure \\* ARABIC } = type \"SEQ\", args \"Figure \\* ARABIC\"). Aquí se calculan SEQ (número de campos visibles con ese identificador hasta el momento + 1), REF/PAGEREF (párrafo con marcador, que puede crearse con insertBookmark), DATE/TIME (fecha u hora actual, formato \\@), MERGEFIELD («Name») e IF con operandos literales. PAGE/NUMPAGES muestran \"1\". Los demás campos requieren result como texto visible hasta que Word los actualice. Los campos que solo Word puede calcular quedan pendientes de actualización y se recalculan al abrir el archivo en Word.",
   "c1ee32aa6b697c0b": "Coloca un marcador en un único párrafo para que REF/PAGEREF puedan apuntar a él. name es un nombre único compuesto por letras, dígitos y guiones bajos, con un máximo de 40 caracteres.",
@@ -82,5 +82,7 @@
   "d6f8c43664d714aa": "Cita dentro de un bloque a partir de la etiqueta de una fuente (listSources o addSource)",
   "6d6044858af4017f": "Título de referencias y un párrafo por fuente después de un bloque (si se omite, al final del documento)",
   "fe6ee4a422963569": "Entrada de índice (campo XE de Word) para term en un bloque; insertIndex enumera los términos marcados",
-  "d56038dbdd7315d6": "Índice ordenado de todos los términos marcados después de un bloque (si se omite, al final del documento); Word calcula los números de página"
+  "d56038dbdd7315d6": "Índice ordenado de todos los términos marcados después de un bloque (si se omite, al final del documento); Word calcula los números de página",
+  "231dc8fd143371ad": "Cambiar imagen: nuevos datos para el bloque de imagen en blockIndex o para la imagen pictureIndex (desde 0) del bloque de texto en blockIndex (url = ruta local o URL data: de un png/jpg/gif); la imagen conserva el ancho, el ajuste de texto y la posición",
+  "881909ac3091b90c": "Imagen › Recortar: elimina la parte recortada de la imagen (los JPEG se recortan con Chrome, Chromium o Edge localmente). Para una imagen de un bloque de texto se usa pictureIndex como en replacePicture; la imagen conserva el ancho, el ajuste de texto y la posición"
 }

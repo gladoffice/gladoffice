@@ -63,9 +63,9 @@ export default {
   upscaleAsNewLayer:
     'A camada foi alterada, bloqueada ou excluída durante a ampliação e o aprimoramento inteligentes. O resultado está em uma nova camada.',
   upscaling: 'Ampliando…',
-  colorize: 'Colorize',
-  colorizing: 'Colorizing…',
-  colorizeHasColour: 'The layer already has colour.',
+  colorize: 'Colorizar',
+  colorizing: 'Colorizando…',
+  colorizeHasColour: 'A camada já tem cor.',
   pixelArtOn: 'Modo de arte em pixels ativado',
   pixelGrid: 'Grade de pixels',
   pixelEraser: 'Pixel',
@@ -128,8 +128,8 @@ export default {
   warpBend: 'Curvar',
   warpDistortH: 'Distorção horizontal',
   warpDistortV: 'Distorção vertical',
-  smartDenoise: 'Smart Denoise',
+  smartDenoise: 'Redução de ruído inteligente',
   denoiseAsNewLayer:
-    'The layer changed, was locked or was deleted while Smart Denoise ran, so the result is a new layer.',
-  denoising: 'Denoising…',
+    'A camada foi alterada, bloqueada ou excluída durante a redução de ruído inteligente. O resultado está em uma nova camada.',
+  denoising: 'Reduzindo ruído…',
 } satisfies Record<keyof typeof en, string>

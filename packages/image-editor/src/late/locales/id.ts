@@ -62,9 +62,9 @@ export default {
   upscaleAsNewLayer:
     'Lapisan diubah, dikunci, atau dihapus saat Perbesar dan sempurnakan secara cerdas berjalan. Hasilnya ditempatkan pada lapisan baru.',
   upscaling: 'Memperbesar…',
-  colorize: 'Colorize',
-  colorizing: 'Colorizing…',
-  colorizeHasColour: 'The layer already has colour.',
+  colorize: 'Warnai',
+  colorizing: 'Mewarnai…',
+  colorizeHasColour: 'Lapisan ini sudah berwarna.',
   pixelArtOn: 'Mode seni piksel aktif',
   pixelGrid: 'Kisi piksel',
   pixelEraser: 'Piksel',
@@ -127,8 +127,8 @@ export default {
   warpBend: 'Tekuk',
   warpDistortH: 'Distorsi horizontal',
   warpDistortV: 'Distorsi vertikal',
-  smartDenoise: 'Smart Denoise',
+  smartDenoise: 'Pengurangan derau cerdas',
   denoiseAsNewLayer:
-    'The layer changed, was locked or was deleted while Smart Denoise ran, so the result is a new layer.',
-  denoising: 'Denoising…',
+    'Lapisan berubah, dikunci, atau dihapus saat pengurangan derau cerdas berjalan. Hasilnya ditempatkan pada lapisan baru.',
+  denoising: 'Mengurangi derau…',
 } satisfies Record<keyof typeof en, string>

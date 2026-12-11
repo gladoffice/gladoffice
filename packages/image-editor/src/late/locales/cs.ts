@@ -63,9 +63,9 @@ export default {
   upscaleAsNewLayer:
     'Během chytrého zvětšení a vylepšení byla vrstva změněna, zamčena nebo odstraněna. Výsledek je proto v nové vrstvě.',
   upscaling: 'Zvětšování…',
-  colorize: 'Colorize',
-  colorizing: 'Colorizing…',
-  colorizeHasColour: 'The layer already has colour.',
+  colorize: 'Kolorování',
+  colorizing: 'Probíhá kolorování…',
+  colorizeHasColour: 'Vrstva už je barevná.',
   pixelArtOn: 'Režim pixelové grafiky zapnut',
   pixelGrid: 'Mřížka pixelů',
   pixelEraser: 'Pixel',
@@ -128,8 +128,8 @@ export default {
   warpBend: 'Ohyb',
   warpDistortH: 'Vodorovné zkreslení',
   warpDistortV: 'Svislé zkreslení',
-  smartDenoise: 'Smart Denoise',
+  smartDenoise: 'Chytré odšumění',
   denoiseAsNewLayer:
-    'The layer changed, was locked or was deleted while Smart Denoise ran, so the result is a new layer.',
-  denoising: 'Denoising…',
+    'Během chytrého odšumění byla vrstva změněna, uzamčena nebo odstraněna. Výsledek proto najdete v nové vrstvě.',
+  denoising: 'Probíhá odšumění…',
 } satisfies Record<keyof typeof en, string>

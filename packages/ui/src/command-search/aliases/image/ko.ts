@@ -135,4 +135,12 @@ export default {
   'image.key.nudge': '한 칸 이동, 방향키로 이동, 미세 이동',
   'image.image.upscale':
     'AI 업스케일, 사진 확대, 초해상도, 고해상도 변환, 화질 개선, 사진 선명하게, 흐림 보정, 픽셀 깨짐 보정',
+  'image.filter.blurBackground':
+    '보케, 인물 모드, 아웃포커싱, 얕은 심도, 배경 흐리기, 렌즈 흐림, 피사체 뒤 흐리기',
+  'image.filter.removeScratches':
+    '먼지 제거, 긁힌 자국, 점 제거, 얼룩 제거, 잡티 제거, 옛날 사진, 사진 복원, 사진 보정, 필름 스캔, 인화 사진 스캔',
+  'image.filter.smartDenoise':
+    'ai 노이즈 제거, 노이즈 감소, 잡음 제거, 입자 제거, 고감도, 감도 노이즈, 저조도, 야간 사진',
+  'image.filter.colorize':
+    'ai 채색, 자동 채색, 흑백 사진 채색, 흑백을 컬러로, 색상 복원, 옛날 사진, 색 입히기, 컬러 복원, 사진 컬러화',
 }

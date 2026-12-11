@@ -139,4 +139,12 @@ export default {
   'image.key.nudge': 'di chuyển bằng phím mũi tên, dịch từng điểm ảnh, dịch một bước',
   'image.image.upscale':
     'tăng độ phân giải, làm nét ảnh, phóng to ảnh, tăng chất lượng ảnh, khử mờ, ảnh bị vỡ, upscale bằng AI, ảnh hd',
+  'image.filter.blurBackground':
+    'xóa phông, mờ nền, chụp chân dung, bokeh, độ sâu trường ảnh, làm nhòe hậu cảnh, mờ ống kính',
+  'image.filter.removeScratches':
+    'xóa bụi, xóa vết xước, đốm bụi, vết bẩn, xóa đốm, ảnh cũ, phục chế ảnh, sửa ảnh hỏng, quét phim, ảnh giấy quét',
+  'image.filter.smartDenoise':
+    'khử nhiễu ai, giảm nhiễu, xóa nhiễu, khử hạt, ảnh hạt, iso cao, thiếu sáng, ảnh chụp đêm',
+  'image.filter.colorize':
+    'tô màu bằng ai, thêm màu, ảnh đen trắng sang màu, lên màu ảnh, tô ảnh cũ, phục hồi màu, nhuộm màu ảnh, ảnh đơn sắc, chuyển ảnh sang màu',
 }

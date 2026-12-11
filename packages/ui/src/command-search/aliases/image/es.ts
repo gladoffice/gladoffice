@@ -154,4 +154,12 @@ export default {
   'image.key.nudge': 'desplazar con flechas, mover un píxel, ajuste fino de posición',
   'image.image.upscale':
     'ampliar imagen, aumentar resolución, mejorar nitidez, ampliar con IA, superresolución, reducir desenfoque, reducir pixelación',
+  'image.filter.blurBackground':
+    'bokeh, modo retrato, desenfoque de fondo, profundidad de campo, fondo borroso, desenfoque de lente, retrato con fondo desenfocado',
+  'image.filter.removeScratches':
+    'polvo, arañazos, motas, manchas, quitar puntos, foto antigua, restaurar foto, reparar fotografía, escaneo de negativos, copia escaneada',
+  'image.filter.smartDenoise':
+    'quitar ruido, reducción de ruido, eliminar grano, reducir ruido con ia, iso alto, poca luz, foto nocturna, limpiar ruido',
+  'image.filter.colorize':
+    'colorear con ia, añadir color, foto en blanco y negro, pasar a color, colorear fotos antiguas, recuperar colores, restaurar color, coloración automática, poner color',
 }

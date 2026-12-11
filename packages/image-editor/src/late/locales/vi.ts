@@ -63,9 +63,9 @@ export default {
   upscaleAsNewLayer:
     'Lớp đã bị thay đổi, khóa hoặc xóa trong khi chạy Phóng to và cải thiện ảnh thông minh. Kết quả được đặt trên một lớp mới.',
   upscaling: 'Đang phóng to…',
-  colorize: 'Colorize',
-  colorizing: 'Colorizing…',
-  colorizeHasColour: 'The layer already has colour.',
+  colorize: 'Tô màu',
+  colorizing: 'Đang tô màu…',
+  colorizeHasColour: 'Lớp này đã có màu.',
   pixelArtOn: 'Đã bật chế độ đồ họa pixel',
   pixelGrid: 'Lưới điểm ảnh',
   pixelEraser: 'Điểm ảnh',
@@ -128,8 +128,8 @@ export default {
   warpBend: 'Uốn',
   warpDistortH: 'Biến dạng ngang',
   warpDistortV: 'Biến dạng dọc',
-  smartDenoise: 'Smart Denoise',
+  smartDenoise: 'Khử nhiễu thông minh',
   denoiseAsNewLayer:
-    'The layer changed, was locked or was deleted while Smart Denoise ran, so the result is a new layer.',
-  denoising: 'Denoising…',
+    'Lớp đã thay đổi, bị khóa hoặc bị xóa trong khi khử nhiễu thông minh, nên kết quả nằm trên một lớp mới.',
+  denoising: 'Đang khử nhiễu…',
 } satisfies Record<keyof typeof en, string>

@@ -147,7 +147,7 @@
   "cb44e0c36ca66907": "vorhandene Ausgabedatei überschreiben",
   "a57bb082e728a0cd": "webp",
   "028276b8e896dd02": "JSON-Array von Bildoperationen",
-  "278bb887c1eccb6b": "png jpg webp gif tif psd tga bmp",
+  "fa8850c5330968fe": "png jpg webp gif tif psd tga bmp; erforderlich für Bilder über 4096 px",
   "34a46e3a5c2433a9": "jpg webp 1-100",
   "1f15fd73513321be": "Ein Bild als Text: Größe, Ebenen (Index von unten gezählt), Auswahl, Verlauf und Pfad der PNG-Vorschau (part preview fügt das Bild bei).",
   "4eca3d52a33b6ab9": "nur ein Bestandteil",
@@ -401,5 +401,9 @@
   "8aac97f2b94f1c30": "Sucht mit Wörtern in einer beliebigen Sprache nach SVG-Grafiken von GladOffice (Symbole, Illustrationen, Figuren). Bei Angabe eines Stils oder einer Kategorie wird die Suche darauf beschränkt. Jeder Treffer enthält id, name, tags, style, category, aspect sowie entweder path (.svg) oder bundle (JSON mit dem SVG unter assets[id]). Verwenden Sie anschließend svg_asset_insert. Bei Personen haben humaaans, open-peeps, kenney-toon und kenney-shape Vorrang.",
   "849676f17941602b": "Nur diese Kategorie (people, animals, objects, vehicles, buildings, nature, symbols, tiles)",
   "e89b73df95e40e7c": "Beliebige Sprache",
-  "c74f2f65cbe6e1a1": "Nur dieser Stil (flat-cut, mono-line, rounded-cartoon, shaded-game, isometric, hand-drawn, humaaans, open-peeps, kenney-toon, kenney-shape, pixel)"
+  "c74f2f65cbe6e1a1": "Nur dieser Stil (flat-cut, mono-line, rounded-cartoon, shaded-game, isometric, hand-drawn, humaaans, open-peeps, kenney-toon, kenney-shape, pixel)",
+  "600f4109f9e33710": "Ein Bild mit einem Stapel von Operationen aus guide(\"image\") bearbeiten. Zuerst die Felder unter guide(\"image\", <group>) nachlesen. Das Freistellmodell läuft hier, bei installiertem Entrauschmodell auch smartDenoise. Text-, OCR-, Vergrößerungs- und Animationsoperationen sowie die in guide(\"image\") als appgebunden gekennzeichneten Operationen werden abgelehnt. ops [] mit out konvertiert die Datei.",
+  "29dbcd08634b472c": "Ausgabepfad für .gladmusic oder .mxl für die MusicXML-Partitur",
+  "be6b2f6cad9a190c": "Ein Stück der Musikbibliothek in eine neue .gladmusic-Datei kopieren oder als MusicXML ausgeben, wenn der Pfad in out auf .mxl endet: Liegt der Bibliothek die geprüfte Quellpartitur vor, wird diese verwendet, andernfalls wird das Stück exportiert.",
+  "d325f0d576ce5612": "not-ai oder Modelle (Claude Fable 5.2, GPT 6.2 Astra …), jeweils mit allen Denkstufen"
 }

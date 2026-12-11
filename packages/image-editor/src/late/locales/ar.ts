@@ -62,9 +62,9 @@ export default {
   upscaleAsNewLayer:
     'تغيّرت الطبقة أو قُفلت أو حُذفت أثناء التكبير والتحسين الذكيين، لذا ظهرت النتيجة في طبقة جديدة.',
   upscaling: 'جارٍ التكبير…',
-  colorize: 'Colorize',
-  colorizing: 'Colorizing…',
-  colorizeHasColour: 'The layer already has colour.',
+  colorize: 'تلوين',
+  colorizing: 'جارٍ التلوين…',
+  colorizeHasColour: 'الطبقة ملوّنة بالفعل.',
   pixelArtOn: 'وضع فن البكسل مفعّل',
   pixelGrid: 'شبكة البكسلات',
   pixelEraser: 'بكسل',
@@ -126,8 +126,8 @@ export default {
   warpBend: 'انحناء',
   warpDistortH: 'تشويه أفقي',
   warpDistortV: 'تشويه رأسي',
-  smartDenoise: 'Smart Denoise',
+  smartDenoise: 'إزالة الضوضاء الذكية',
   denoiseAsNewLayer:
-    'The layer changed, was locked or was deleted while Smart Denoise ran, so the result is a new layer.',
-  denoising: 'Denoising…',
+    'تغيّرت الطبقة أو قُفلت أو حُذفت أثناء إزالة الضوضاء الذكية، لذا أُضيفت النتيجة في طبقة جديدة.',
+  denoising: 'جارٍ إزالة الضوضاء…',
 } satisfies Record<keyof typeof en, string>

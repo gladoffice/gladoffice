@@ -147,7 +147,7 @@
   "cb44e0c36ca66907": "الكتابة فوق ملف الإخراج الموجود",
   "a57bb082e728a0cd": "webp",
   "028276b8e896dd02": "مصفوفة بصيغة JSON لعمليات الصور",
-  "278bb887c1eccb6b": "png jpg webp gif tif psd tga bmp",
+  "fa8850c5330968fe": "png jpg webp gif tif psd tga bmp؛ مطلوب لصورة يتجاوز أحد أبعادها 4096 px",
   "34a46e3a5c2433a9": "jpg webp 1-100",
   "1f15fd73513321be": "وصف الصورة نصيًا: الحجم، والطبقات (يبدأ ترقيمها من الأسفل)، والتحديد، والسجل، ومسار صورة المعاينة بصيغة PNG (تُرفق الصورة عند ضبط part على preview).",
   "4eca3d52a33b6ab9": "جزء واحد",
@@ -401,5 +401,9 @@
   "8aac97f2b94f1c30": "يبحث عن أصول SVG في GladOffice (أيقونات ورسوم توضيحية وشخصيات) بكلمات من أي لغة. يقتصر البحث على نمط أو فئة إذا حُدّد أحدهما. تتضمن كل نتيجة id وname وtags وstyle وcategory وaspect، ومعها path (.svg) أو bundle (بصيغة JSON، وملف SVG في assets[id]). بعد ذلك يُستخدم svg_asset_insert. للشخصيات البشرية، تُعطى الأولوية لـ humaaans وopen-peeps وkenney-toon وkenney-shape.",
   "849676f17941602b": "هذه الفئة فقط (people، animals، objects، vehicles، buildings، nature، symbols، tiles)",
   "e89b73df95e40e7c": "بأي لغة",
-  "c74f2f65cbe6e1a1": "هذا النمط فقط (flat-cut، mono-line، rounded-cartoon، shaded-game، isometric، hand-drawn، humaaans، open-peeps، kenney-toon، kenney-shape، pixel)"
+  "c74f2f65cbe6e1a1": "هذا النمط فقط (flat-cut، mono-line، rounded-cartoon، shaded-game، isometric، hand-drawn، humaaans، open-peeps، kenney-toon، kenney-shape، pixel)",
+  "600f4109f9e33710": "حرّر الصورة بدفعة من العمليات المدرجة في guide(\"image\")؛ اقرأ أولًا guide(\"image\", <group>) لمعرفة حقولها. يعمل نموذج القص هنا، وكذلك smartDenoise إذا ثُبّت نموذج إزالة الضوضاء؛ وتُرفض عمليات النص وOCR والتكبير والرسوم المتحركة وسائر العمليات التي يخصّ بها guide(\"image\") التطبيق. يكفي ops [] مع out لتحويل الصيغة.",
+  "29dbcd08634b472c": "مسار إخراج .gladmusic، أو .mxl للحصول على المدوّنة بصيغة MusicXML",
+  "be6b2f6cad9a190c": "انسخ قطعة من مكتبة الموسيقى إلى ملف .gladmusic جديد، أو حدّد في out مسارًا ينتهي بـ .mxl لكتابتها بصيغة MusicXML: تُستخدم مدوّنة المصدر الموثّقة إن وُجدت في المكتبة، وإلا تُصدَّر المدوّنة من القطعة.",
+  "d325f0d576ce5612": "not-ai أو أسماء النماذج (Claude Fable 5.2، GPT 6.2 Astra…)؛ يشمل كل نموذج جميع مستويات جهد الاستدلال"
 }

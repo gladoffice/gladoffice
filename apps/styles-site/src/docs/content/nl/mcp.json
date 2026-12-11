@@ -147,7 +147,7 @@
   "cb44e0c36ca66907": "overschrijf het uitvoerbestand als het al bestaat",
   "a57bb082e728a0cd": "webp",
   "028276b8e896dd02": "JSON-array met afbeeldingsbewerkingen",
-  "278bb887c1eccb6b": "png jpg webp gif tif psd tga bmp",
+  "fa8850c5330968fe": "png jpg webp gif tif psd tga bmp; verplicht voor een afbeelding groter dan 4096 px",
   "34a46e3a5c2433a9": "jpg webp 1-100",
   "1f15fd73513321be": "Tekstbeschrijving van een afbeelding: afmetingen, lagen (vanaf de onderkant geïndexeerd), selectie, geschiedenis en pad naar het PNG-voorbeeld (part preview levert het voorbeeld als bijlage).",
   "4eca3d52a33b6ab9": "alleen één onderdeel",
@@ -401,5 +401,9 @@
   "8aac97f2b94f1c30": "Zoekt SVG-bibliotheekelementen van GladOffice (pictogrammen, illustraties en personages) met woorden in elke taal. Geef een stijl of categorie op om de zoekopdracht te beperken. Elk resultaat bevat id, name, tags, style, category, aspect en path (.svg) of bundle (JSON met de SVG in assets[id]). Gebruik daarna svg_asset_insert. Voor personen krijgen humaaans, open-peeps, kenney-toon en kenney-shape voorrang.",
   "849676f17941602b": "alleen deze categorie (people, animals, objects, vehicles, buildings, nature, symbols, tiles)",
   "e89b73df95e40e7c": "elke taal",
-  "c74f2f65cbe6e1a1": "alleen deze stijl (flat-cut, mono-line, rounded-cartoon, shaded-game, isometric, hand-drawn, humaaans, open-peeps, kenney-toon, kenney-shape, pixel)"
+  "c74f2f65cbe6e1a1": "alleen deze stijl (flat-cut, mono-line, rounded-cartoon, shaded-game, isometric, hand-drawn, humaaans, open-peeps, kenney-toon, kenney-shape, pixel)",
+  "600f4109f9e33710": "Bewerk een afbeelding met een reeks bewerkingen uit guide(\"image\"); lees eerst guide(\"image\", <group>) voor de velden. Het model voor vrijstaand maken werkt hier, evenals smartDenoise als het model voor ruisonderdrukking is geïnstalleerd. Tekst-, OCR-, vergrotings- en animatiebewerkingen en de andere bewerkingen die guide(\"image\") als uitsluitend voor de app markeert, worden geweigerd. Met ops [] en out wordt het bestand geconverteerd.",
+  "29dbcd08634b472c": "uitvoerpad voor .gladmusic, of .mxl voor de MusicXML-partituur",
+  "be6b2f6cad9a190c": "Kopieer een stuk uit de muziekbibliotheek naar een nieuw .gladmusic-bestand of, met een .mxl-pad als out, naar MusicXML. Gebruik de geverifieerde bronpartituur als de bibliotheek die heeft; exporteer anders het stuk zelf.",
+  "d325f0d576ce5612": "not-ai of modellen (Claude Fable 5.2, GPT 6.2 Astra…), elk met alle redeneerniveaus"
 }

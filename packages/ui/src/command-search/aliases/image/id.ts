@@ -156,4 +156,12 @@ export default {
   'image.key.nudge': 'geser dengan panah, pindah satu langkah, geser sedikit',
   'image.image.upscale':
     'tingkatkan resolusi, pertajam gambar, perbesar foto, jernihkan gambar, foto buram, foto pecah, upscale AI, gambar hd',
+  'image.filter.blurBackground':
+    'bokeh, mode potret, buram latar, kedalaman bidang, latar kabur, buram lensa, buram di belakang subjek',
+  'image.filter.removeScratches':
+    'hapus debu, goresan, bintik, noda, hilangkan bercak, foto lama, restorasi foto, perbaiki foto, pindai film, hasil pindaian foto',
+  'image.filter.smartDenoise':
+    'kurangi derau, denoise ai, hilangkan noise, pengurangan bising, hapus butiran, iso tinggi, kurang cahaya, foto malam',
+  'image.filter.colorize':
+    'warnai dengan ai, tambah warna, foto hitam putih jadi warna, pewarnaan otomatis, pulihkan warna, foto lama berwarna, ubah jadi berwarna, beri warna, restorasi warna',
 }

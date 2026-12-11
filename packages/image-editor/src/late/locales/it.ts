@@ -62,9 +62,9 @@ export default {
   upscaleAsNewLayer:
     'Il livello è stato modificato, bloccato o eliminato durante l’ingrandimento e il miglioramento intelligenti. Il risultato si trova in un nuovo livello.',
   upscaling: 'Ingrandimento…',
-  colorize: 'Colorize',
-  colorizing: 'Colorizing…',
-  colorizeHasColour: 'The layer already has colour.',
+  colorize: 'Colorizza',
+  colorizing: 'Colorizzazione…',
+  colorizeHasColour: 'Il livello è già a colori.',
   pixelArtOn: 'Modalità pixel art attiva',
   pixelGrid: 'Griglia dei pixel',
   pixelEraser: 'Pixel',
@@ -127,8 +127,8 @@ export default {
   warpBend: 'Piega',
   warpDistortH: 'Distorsione orizzontale',
   warpDistortV: 'Distorsione verticale',
-  smartDenoise: 'Smart Denoise',
+  smartDenoise: 'Riduzione rumore intelligente',
   denoiseAsNewLayer:
-    'The layer changed, was locked or was deleted while Smart Denoise ran, so the result is a new layer.',
-  denoising: 'Denoising…',
+    'Durante la riduzione rumore intelligente, il livello è stato modificato, bloccato o eliminato. Il risultato è in un nuovo livello.',
+  denoising: 'Riduzione del rumore…',
 } satisfies Record<keyof typeof en, string>

@@ -203,7 +203,7 @@
   "cc4e7e0f07f6e8b7": "read: tulis pratonton PNG di sini (lalai: folder sementara sistem)",
   "88950f6bcc839008": "apply: fail operasi dalam format JSON atau \"-\" untuk input piawai; jika --out diberikan dan senarai operasi ialah [] atau tidak diberikan, hanya penukaran format dilakukan",
   "825d8d043766a803": "apply: jalankan operasi tanpa menulis fail",
-  "7f49045ce28bf953": "apply: tulis di sini (.png .jpg .webp .gif .tif .psd .tga .bmp) dan jangan tulis ganti fail asal",
+  "b04d31e2d60079c9": "apply: tulis di sini (.png .jpg .webp .gif .tif .psd .tga .bmp) dan bukannya menulis ganti fail asal; diperlukan bagi imej yang dikecilkan apabila dibuka (melebihi 4096 px)",
   "e4731e4123288dd9": "pictures: kualiti JPEG dan WebP dengan kehilangan kualiti, dalam julat 1-100 (lalai 90)",
   "cb44e0c36ca66907": "tulis ganti fail output sedia ada",
   "cf74dbe841eb7414": "Isi ruang letak {{key}} dalam templat .docx, .pptx atau .xlsx dengan nilai daripada objek JSON, atau lakukan cantuman mel bagi tatasusunan rekod.",
@@ -341,5 +341,7 @@
   "749853396dcbcc89": "export: pilihan dialog eksport, misalnya {\"bitrate\":128} atau {\"resolution\":720,\"fps\":30} (@file membacanya daripada fail)",
   "20c6489df5f2745b": "berikan folder untuk menyimpan semua lampiran di dalamnya, atau gunakan attachment:<n> (bermula dari 1) untuk menyimpan lampiran tersebut sahaja ke fail ini",
   "9df7fa110b01c213": "tulis ke dalam folder yang tidak kosong atau timpa fail sedia ada",
-  "71280016ac2204a8": "extract: ekstrak semua fail ke folder ini, atau gunakan entry:<path> untuk menyimpan entri tersebut sahaja (sebarang jenis) ke fail ini"
+  "71280016ac2204a8": "extract: ekstrak semua fail ke folder ini, atau gunakan entry:<path> untuk menyimpan entri tersebut sahaja (sebarang jenis) ke fail ini",
+  "32c51dfc73cf251e": "search: not-ai atau model yang dipisahkan dengan koma (Claude Fable 5.2, GPT 6.2 Astra…), pada setiap tahap penaakulan bagi setiap model",
+  "6fe545963590fd0c": "Baca dan sunting fail imej menggunakan operasi AI penyunting imej: saiz, lapisan, pilihan dan warna ditunjukkan sebagai teks dengan pratonton PNG. Semua operasi image_apply dijalankan sebagai satu kelompok dan hasilnya disimpan dengan pilihan simpan aplikasi. Format input dan output ialah PNG, JPEG, WebP, GIF, TIFF, PSD, TGA dan BMP (AVIF untuk input sahaja). JPEG, WebP dengan pemampatan lossy, BMP dan AVIF memerlukan Chrome, Chromium atau Edge tempatan. Model penyingkiran latar belakang berjalan di sini, begitu juga smartDenoise jika model pengurangan hingar dipasang. Operasi teks, OCR, pembesaran dan animasi serta operasi lain yang dikhususkan untuk aplikasi dalam panduan imej akan ditolak."
 }

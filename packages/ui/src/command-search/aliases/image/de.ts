@@ -145,4 +145,12 @@ export default {
   'image.key.nudge': 'mit pfeiltasten verschieben, verschieben per tastatur',
   'image.image.upscale':
     'bild vergrößern, auflösung erhöhen, bild schärfen, ki hochskalieren, superauflösung, unschärfe reduzieren, verpixelung reduzieren, bildqualität verbessern',
+  'image.filter.blurBackground':
+    'bokeh, porträtmodus, porträthintergrund, tiefenschärfe, unscharfer hintergrund, objektivunschärfe, motiv freistellen',
+  'image.filter.removeScratches':
+    'staub entfernen, kratzer entfernen, flecken, störstellen, bildrauschen und staub, alte fotos, fotorestaurierung, foto reparieren, filmscan, abzüge scannen',
+  'image.filter.smartDenoise':
+    'ki-entrauschung, entrauschen, rauschen reduzieren, bildrauschen, körnung entfernen, hohe iso, wenig licht, nachtfoto',
+  'image.filter.colorize':
+    'schwarzweißfoto einfärben, foto kolorieren, ki-kolorierung, farbe hinzufügen, altes foto, farben wiederherstellen, schwarzweiß zu farbe, nachkolorieren, farbfassung',
 }
