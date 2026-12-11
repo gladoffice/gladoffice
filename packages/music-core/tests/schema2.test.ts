@@ -542,6 +542,20 @@ describe('music schema 2 arrange', () => {
     expect(
       order([S, { ending: [1], repeatEnd: 2 }, { ...S, ending: [2] }, { repeatEnd: 2 }]),
     ).toEqual([1, 2, 1, 3, 4, 3, 4])
+    // its ending is not a volta of the repeat it opens: that repeat's third pass plays it too
+    expect(
+      order([S, { ending: [1], repeatEnd: 2 }, { ...S, ending: [2] }, { repeatEnd: 3 }]),
+    ).toEqual([1, 2, 1, 3, 4, 3, 4, 3, 4])
+    // |: 1 [2 e1 :|2] [3 e2 :|3] [4 e3 |:] 5 :|2
+    expect(
+      order([
+        S,
+        { ending: [1], repeatEnd: 2 },
+        { ending: [2], repeatEnd: 3 },
+        { ...S, ending: [3] },
+        { repeatEnd: 2 },
+      ]),
+    ).toEqual([1, 2, 1, 3, 1, 4, 5, 4, 5])
     // |: 1 |: 2 :| [3 e1 :|] [4 e2 :|] 5
     expect(
       order([

@@ -134,7 +134,9 @@ export function playOrder(bars: Bar[]): { index: number; pass: number }[] {
     if (starts) open.push({ start: i, pass: 1, voltas: false })
     else if (bar.ending && !bar.repeatStart && open.length) open.at(-1)!.voltas = true
     const pass = voltaPass ?? open.at(-1)?.pass ?? 1
-    if (bar.ending && !bar.ending.includes(pass)) {
+    // back at its start, the bar's ending is not a volta of the repeat it opens
+    const back = bar.repeatStart && !starts
+    if (bar.ending && !back && !bar.ending.includes(pass)) {
       i++
       continue
     }

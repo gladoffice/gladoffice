@@ -224,7 +224,8 @@ format), so a group's name says nothing about how a score is written.
   plays on otherwise, so `|: 1 [2 e1 :|] [3 e2 :|] [4 e3] 5` with counts 2 and 3 plays
   1 2 1 3 1 4 5, and a stray `:|` on the last volta (`|: 1 [2 e1 :|] [3 e2 :|] 4`)
   plays 1 2 1 3 4. A volta bar that also starts the next repeat ends the volta group's
-  repeat and plays as its last volta on that pass (Mendelssohn's Wedding March, bar 18).
+  repeat and plays as its last volta on that pass (Mendelssohn's Wedding March, bar 18);
+  its ending is not a volta of the repeat it opens, so that repeat plays it on every pass.
   So an outer volta right after a closed inner repeat follows the outer repeat:
   `|: 1 |: 2 :| [3 e1 :|] [4 e2 :|] 5` plays 1 2 2 3 1 2 2 4 5. One bar holds one start
   and one end, so two repeats cannot start (or end) on the same bar.
