@@ -360,15 +360,34 @@ export async function createMcpServer(
           openWorldHint: false,
         },
       },
-      async (args) => {
+      async (args, extra) => {
         const refused =
           unknownParameters(tool.name, args, Object.keys(shape)) ??
           rivalParameters(tool, args) ??
           opsFileRefusal(tool, args)
         if (refused) return toResult({ error: refused }, { name: tool.name, ctx, tools })
         const written = new Set<string>()
+        const token = extra._meta?.progressToken
+        const call: McpContext =
+          token === undefined
+            ? ctx
+            : {
+                ...ctx,
+                progress: (unit, done, total) =>
+                  void extra
+                    .sendNotification({
+                      method: 'notifications/progress',
+                      params: {
+                        progressToken: token,
+                        progress: done,
+                        total,
+                        message: `${unit} ${done}/${total}`,
+                      },
+                    })
+                    .catch(() => undefined),
+              }
         const outcome = await withWrites(
-          () => runTool(tool, { ...(args as Record<string, unknown>) }, ctx),
+          () => runTool(tool, { ...(args as Record<string, unknown>) }, call),
           written,
         )
         return toResult(outcome, {

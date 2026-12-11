@@ -24,6 +24,8 @@ export interface McpContext {
   files?: FileStore
   /** http mode: the URL the client reached this server at, used to build download links */
   baseUrl?: string
+  /** one call's progress, as notifications to a client that sent a progress token */
+  progress?: (unit: string, done: number, total: number) => void
 }
 
 export type Outcome = { ok: JsonOk; error?: undefined } | { ok?: undefined; error: JsonError }
@@ -68,6 +70,7 @@ export async function runJson(argv: string[], ctx: McpContext): Promise<Outcome>
     cwd: ctx.cwd,
     env: ctx.env,
     io: { stdout: (t) => out.push(t), stderr: (t) => ctx.log(t) },
+    onProgress: ctx.progress ?? ((unit, done, total) => ctx.log(`${unit} ${done}/${total}`)),
   })
   const text = out.join('\n')
   let parsed: JsonOk | JsonError

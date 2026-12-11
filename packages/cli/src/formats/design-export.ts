@@ -124,7 +124,8 @@ export async function convertMotion(
     'gladofficeExportMotion',
     opts,
     {
-      onProgress: (done, total) => ctx.log(`frame ${done}/${total}`),
+      onProgress: (done, total) =>
+        ctx.progress ? ctx.progress('frame', done, total) : ctx.log(`frame ${done}/${total}`),
       pages: flagString(args, 'pages'),
       motion: true,
     },
