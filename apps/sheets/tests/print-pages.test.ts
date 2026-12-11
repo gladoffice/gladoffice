@@ -25,7 +25,8 @@ const round = (value: number) => Math.round(value * 100) / 100
 type Merge = { row: number; column: number; rows: number; columns: number }
 
 function worksheet(rows: number, merges: Merge[] = [], columns = 2): PrintWorksheet {
-  const value = (row: number, column: number) => `R${row + 1}C${column + 1}`
+  const value = (row: number, column: number) =>
+    row < rows && column < columns ? `R${row + 1}C${column + 1}` : ''
   return {
     getLastRow: () => rows - 1,
     getLastColumn: () => columns - 1,
@@ -335,6 +336,33 @@ describe('charts on the page', () => {
 
   it('a chart larger than a page is still cut', () => {
     expect(bandWidths(withChart(0, 5, 800, 100))).toEqual(['600px', '600px', '400px', '400px'])
+  })
+
+  it('columns with nothing to print make no page', () => {
+    // six 100px columns of text and a 200px chart whose anchor ends where column G starts:
+    // the used range reaches G, which alone would be a blank page across
+    const chart = {
+      id: 'chart',
+      fromRow: 0,
+      fromColumn: 0,
+      toRow: 10,
+      toColumn: 6,
+      offsetXPx: 0,
+      offsetYPx: 0,
+      widthPx: 200,
+      heightPx: 100,
+      html: '<figure class="xlsx-chart">Revenue</figure>',
+    }
+    const request = buildSheetPrintPayload(
+      worksheet(60, [], 6),
+      setup(),
+      'Book.pdf',
+      'Data',
+      new Map(),
+      { visuals: [chart], css: '' },
+    )
+    const source = new DOMParser().parseFromString(request.html, 'text/html')
+    expect(pages(buildPrintPages(source, request, measure))).toHaveLength(2)
   })
 })
 

@@ -69,6 +69,7 @@ import {
   patchToStyleEdit,
   mergeStyleEdits,
   describeError,
+  enumGuess,
 } from './xlsx-dsl-read'
 export { patchToStyleEdit } from './xlsx-dsl-read'
 
@@ -420,11 +421,12 @@ export async function runWorkbookDsl(
       if (ADAPTER_SKIPS.has(op.op)) {
         const parsed = workbookOperationSchema.safeParse(engineOp)
         if (!parsed.success) {
-          const message = describeError(parsed.error)
+          const guess = enumGuess(parsed.error, engineOp)
+          const message = describeError(parsed.error) + (guess ? ` (did you mean "${guess}"?)` : '')
           throw new CliError(
             EXIT.usage,
             `ops[${index}] (${op.op}) rejected: ${message}`,
-            pinned(index, op.op, message),
+            withGuess(pinned(index, op.op, message), guess),
             OP_REJECTED,
           )
         }

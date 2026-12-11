@@ -32,6 +32,7 @@ import type { DefinedNameEntry } from '@gladoffice/xlsx-gateway/gateway/xlsx-def
 import type { SheetNote } from '@gladoffice/xlsx-gateway/gateway/xlsx-notes'
 import type { WorkbookStyleEdit } from '@gladoffice/xlsx-gateway/shared/edit-schemas'
 import { sheetOpDiagnostic } from '@gladoffice/sheets-core/op-catalog'
+import { closestField } from '@gladoffice/platform/op-catalog'
 import type { FileTable, SheetFileState, SheetTabOps, WorkbookFileState } from './xlsx-gateway-ops'
 
 interface WorkbookMeta extends WorkbookFileState {
@@ -423,4 +424,20 @@ export function describeError(err: unknown): string {
       .join('; ')
   }
   return sheetOpDiagnostic(err instanceof Error ? err.message : String(err))
+}
+
+/** A value outside a field's choices (`operator: "less"`): the choice it likely means. */
+export function enumGuess(err: unknown, op: unknown): string | undefined {
+  const issues = (err as { issues?: { code?: string; path: PropertyKey[]; values?: unknown[] }[] })
+    .issues
+  for (const issue of issues ?? []) {
+    if (issue.code !== 'invalid_value' || !issue.values) continue
+    const value = issue.path.reduce<unknown>(
+      (at, key) =>
+        at && typeof at === 'object' ? (at as Record<PropertyKey, unknown>)[key] : undefined,
+      op,
+    )
+    if (typeof value === 'string') return closestField(value, issue.values.map(String))
+  }
+  return undefined
 }

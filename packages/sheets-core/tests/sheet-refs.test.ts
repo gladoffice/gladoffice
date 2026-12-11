@@ -31,6 +31,23 @@ describe('sheet-qualified ranges', () => {
     ).toThrow("names sheet Expenses but the op's sheet is My Sheet")
   })
 
+  it("a chart's data range names its sheet; columns apart are refused with the fix", () => {
+    expect(resolveSheetRanges({ op: 'addChart', dataRange: "'My Sheet'!A7:B10" }, SHEETS)).toEqual({
+      op: 'addChart',
+      dataRange: 'A7:B10',
+      sheetId: 's2',
+    })
+    expect(
+      resolveSheetRanges({ op: 'add_chart', sheetId: 's1', dataRange: 'A1:B4' }, SHEETS),
+    ).toEqual({ op: 'add_chart', sheetId: 's1', dataRange: 'A1:B4' })
+    expect(() =>
+      resolveSheetRanges({ op: 'addChart', sheetId: 's1', dataRange: 'My Sheet!A1:B4' }, SHEETS),
+    ).toThrow("names sheet My Sheet but the op's sheet is Expenses")
+    expect(() => resolveSheetRanges({ op: 'addChart', dataRange: 'A1:A5,C1:C5' }, SHEETS)).toThrow(
+      /one block of cells.*editChart seriesData/,
+    )
+  })
+
   it('a missing sheet or a malformed range is refused in words', () => {
     const missing = () =>
       resolveSheetRanges({ op: 'addPivot', sourceRange: 'Expense!A1:C4' }, SHEETS)

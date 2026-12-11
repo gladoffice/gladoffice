@@ -321,7 +321,12 @@ From the documents-and-sheets trial (2026-12-11). No feature switch: these fix e
 or range such as A1:E10 or Sheet!A1:E10`), never with the pattern the check uses. One
   function does this for the CLI and the in-app agent (`resolveSheetRanges`,
   `@gladoffice/sheets-core/sheet-refs`), and the workbook DSL refuses an unquoted name that
-  needs quotes.
+  needs quotes. `addChart.dataRange` takes the same references as a pivot's source (second
+  trial, 2026-12-11): the chart goes on the named sheet, which must agree with the op's `sheet`
+  when both are given. A chart reads one block of cells, so columns apart (`A1:A5,C1:C5`) are
+  refused in words that name the fix: one block, then `editChart` `seriesData` for the rest.
+- **Enum values get a guess too.** A value outside an op field's choices (`operator: "less"`)
+  gets `did_you_mean` by spelling or by the choice it starts (`lessThan`), from the same helper.
 - **Pivots next to layout ops.** A new pivot pins its source and output coordinates, so a batch
   that adds one refuses only ops that insert or delete rows or columns on either of its sheets
   (and sheet adds, deletes, renames and moves). Column widths, row heights, merges, hiding and
@@ -347,7 +352,10 @@ names the op that moves rows`, `sheet not found and unknown ops suggest the clos
   `a failure names the op the caller sent`, `sheet read lists conditional format rules`.
 - `packages/sheets-core/tests/sheet-refs.test.ts › a listRef range keeps its sheet, quoted as
 a formula needs it`, `a pivot source names its sheet, which must agree with the op`, `a
-missing sheet or a malformed range is refused in words`.
+missing sheet or a malformed range is refused in words`, `a chart's data range names its
+sheet; columns apart are refused with the fix`.
+- `packages/cli/tests/xlsx-trial-ops.test.ts › addChart takes a sheet-qualified range`, `an
+enum value gets did_you_mean`.
 - `apps/sheets/tests/op-aliases.test.ts › the in-app sheets apply resolves sheet-qualified
 ranges as the CLI does`.
 

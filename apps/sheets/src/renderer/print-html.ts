@@ -709,8 +709,26 @@ function usedArea(worksheet: PrintWorksheet, visuals: readonly PrintVisual[]) {
     startRow: 0,
     startColumn: 0,
     endRow: Math.max(worksheet.getLastRow(), 0, ...visuals.map((visual) => visual.toRow)),
-    endColumn: Math.max(worksheet.getLastColumn(), 0, ...visuals.map((visual) => visual.toColumn)),
+    endColumn: Math.max(
+      worksheet.getLastColumn(),
+      0,
+      ...visuals.map((visual) => visualEndColumn(worksheet, visual)),
+    ),
   }
+}
+
+/// The last column a visual covers. An anchor that ends where a column starts names that
+/// column, which holds nothing of it: counted, it could print as a blank page across.
+function visualEndColumn(worksheet: PrintWorksheet, visual: PrintVisual): number {
+  let reach = finitePt(visual.offsetXPx, 0) + finitePt(visual.widthPx, 1)
+  let column = visual.fromColumn
+  while (column < visual.toColumn) {
+    const width = finitePt(worksheet.getColumnWidth(column), 64)
+    if (reach <= width + 0.5) break
+    reach -= width
+    column += 1
+  }
+  return column
 }
 
 /// Whether a cell's text runs on into empty neighbours, as Excel draws it: unwrapped

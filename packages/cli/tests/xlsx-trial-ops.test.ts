@@ -233,4 +233,66 @@ describe('sheet apply: the trial ops', () => {
       expect.objectContaining({ range: 'C2:C4', type: 'dataBar', colors: ['#5B9BD5'] }),
     ])
   })
+
+  it('the break-even INDEX/MATCH formula reads the first month', async () => {
+    const dir = tempDir()
+    const model = join(dir, 'model.json')
+    writeFileSync(
+      model,
+      JSON.stringify({
+        sheets: [
+          {
+            name: 'Forecast',
+            rows: [
+              ['Month', 'Profit'],
+              ['Jan 2027', -5],
+              ['Feb 2027', 0],
+              ['Mar 2027', 7],
+            ],
+          },
+          {
+            name: 'Summary',
+            rows: [
+              [
+                'Break-even month',
+                '=IFERROR(INDEX(Forecast!A2:A4,MATCH(TRUE,INDEX(Forecast!B2:B4>0,0),0)),"not reached")',
+              ],
+            ],
+          },
+        ],
+      }),
+    )
+    const out = join(dir, 'model.xlsx')
+    const created = await run(['create', '--type', 'xlsx', '--from', model, '--out', out])
+    expect(created.code, created.stdout + created.stderr).toBe(0)
+    const read = await run(['sheet', 'read', out, '--sheet', 'Summary', '--range', 'B1', '--json'])
+    expect(read.json().detail.rows).toEqual([['Mar 2027']])
+  })
+
+  it('addChart takes a sheet-qualified range', async () => {
+    const out = await budget()
+    const chart = { op: 'addChart', chartType: 'column', anchorCell: 'E2' }
+    const r = await apply(out, [{ ...chart, dataRange: 'Expenses!B1:C4' }])
+    expect(r.code, r.stdout).toBe(0)
+    const read = await run(['sheet', 'read', out, '--sheet', 'Expenses', '--json'])
+    expect(read.json().detail.features.charts).toHaveLength(1)
+    const clash = await apply(out, [{ ...chart, sheet: 'Summary', dataRange: 'Expenses!B1:C4' }])
+    expect(clash.code).toBe(1)
+    expect(clash.json().message).toContain("the op's sheet is Summary")
+    const apart = await apply(out, [{ ...chart, dataRange: 'B1:B4,C1:C4' }])
+    expect(apart.code).toBe(1)
+    expect(apart.json().message).toContain('seriesData')
+  })
+
+  it('an enum value gets did_you_mean', async () => {
+    const out = await budget()
+    const rule = { kind: 'number', operator: 'less', value: 0, format: { fillColor: '#FF0000' } }
+    const r = await apply(
+      out,
+      [{ op: 'addConditionalFormat', sheet: 'Expenses', range: 'C2:C4', rule }],
+      ['--mode', 'best-effort', '--dry-run'],
+    )
+    const [failure] = r.json().detail.failures
+    expect(failure).toMatchObject({ index: 0, did_you_mean: 'lessThan' })
+  })
 })
