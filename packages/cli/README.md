@@ -192,7 +192,7 @@ gladoffice render scan.pdf --out shots/ [--page 3] [--scale 2] [--grid [--cols 4
 gladoffice render deck.pptx --out shots/ [--page 0]   # slides or .glad pages (0-based, as slides read), drawn in a local Chrome
 gladoffice convert report.docx --to pdf     # and xlsx→pdf: the editor's Export PDF in a local Chrome
 gladoffice convert scan.png --to pdf [--dpi 300] [--page-size fit|a4|letter]   # a page the picture's size at its own dpi (else 96), or fitted on paper
-gladoffice render report.docx --out shots/ # Word or Excel pages, through that PDF
+gladoffice render report.docx --out shots/ [--markup all|none]   # Word or Excel pages, through that PDF
 gladoffice render scan.pdf --out shots/ --rulers [--ruler-grid]   # coordinate rulers in points for an AI
 gladoffice render clip.glad --out shots/ --time 2500   # one frame of a video at 2.5 s, its motion sampled
 gladoffice render clip.glad --out shots/ --every 500   # a frame every 0.5 s and a contact sheet labelled with the times

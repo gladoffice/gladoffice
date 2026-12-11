@@ -11,10 +11,16 @@ export const renderCommand: CommandDef = {
   summary:
     "One PNG per page or slide: the picture an agent looks at to check its work. A PDF is rasterized with PDFium; a PowerPoint deck (.pptx, .pptm, .ppsx, .potx) or a GladOffice design (.glad) is drawn by the editor's renderer in a local Chrome, Chromium or Edge; a Word or Excel file is laid out by its GladOffice editor there and its PDF rasterized.",
   usage:
-    'render <file.pdf|.pptx|.glad|.docx|.xlsx> --out <dir> [--page n] [--time ms | --every ms | --around ms [--step ms] [--span ms]] [--scale n] [--grid [--cols n] [--tile px]] [--rulers [--ruler-grid]] [--password <pw>]',
+    'render <file.pdf|.pptx|.glad|.docx|.xlsx> --out <dir> [--page n] [--time ms | --every ms | --around ms [--step ms] [--span ms]] [--scale n] [--grid [--cols n] [--tile px]] [--rulers [--ruler-grid]] [--password <pw>] [--markup all|none]',
   options: [
     { name: 'out', value: 'dir', description: 'directory for the PNGs (<stem>-NN.png; required)' },
     { name: 'password', value: 'pw', description: 'password for an encrypted .docx' },
+    {
+      name: 'markup',
+      value: 'all|none',
+      description:
+        ".docx: all (comments and revisions shown, the default) or none (the final text), as convert's PDF",
+    },
     {
       name: 'page',
       value: 'n',

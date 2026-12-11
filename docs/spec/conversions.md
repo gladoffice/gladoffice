@@ -1525,7 +1525,10 @@ pages (`print-pages.ts`). Nothing is re-implemented in the CLI.
   `--sheet <name>` (MCP `sheet`) prints that sheet alone, a hidden one too. A name the
   workbook does not have answers `sheet_not_found` with the sheet list (`detail.sheets`), as `--sheet` does for CSV. The page asks the
   editor for one sheet at a time (`exportAs('pdf', { settings: { sheet } })`, which makes
-  that sheet the active one first) and the CLI joins the PDFs in order (pdf-lib); `detail.sheets`
+  that sheet the active one first) and the CLI joins the PDFs in order (pdf-lib), keeping the
+  first part's document properties (title, author, subject, keywords, creator, producer,
+  dates, language) as the PDF of one sheet has them (Test `office-pdf-join.test.ts`: `the
+joined PDF of several sheets keeps the editor's document properties`); `detail.sheets`
   names what was printed. Chart sheets are left out of the default, as the CSV and HTML
   exports leave them. Of several sheets, one the editor cannot lay out (an empty one, one
   it does not have) is left out with an `editor_notice` warning naming it, never failing
@@ -1556,7 +1559,8 @@ prints what there is and says so`.
   `a page break moves before a chart that fits on one page`, `a chart larger than a page is
 still cut`.
 - `render report.docx` and `render book.xlsx` make that PDF in memory and rasterize its
-  pages with PDFium as for a PDF (agent-editors.md, Render).
+  pages with PDFium as for a PDF (agent-editors.md, Render); `render report.docx` takes
+  `--markup all|none` (MCP `markup`) as `convert` does.
 - Markdown, HTML and text reach PDF by the PDF editor's layout (PDF editor below); other
   sources that reach PDF in the app (OpenDocument, legacy Office) stay refused by the CLI;
   the refusal names the routes that write PDF.

@@ -6,6 +6,7 @@ import { absolutePath, assertAllowed, readInput, writeChecked, type PathContext 
 import { CliError, EXIT } from '../result'
 import { rasterizePdf } from './slide-spec'
 import { OFFICE_PDF_EDITOR } from '../exports/office-routes'
+import type { PdfMarkup } from '@gladoffice/platform/export-settings'
 
 /** Rasterized directly with PDFium; other formats need the app's page layout. */
 export const RENDERABLE = ['pdf']
@@ -29,6 +30,8 @@ export interface RenderOptions {
   frames?: { every: number } | { around: number; step: number; span: number }
   /** a .glad video's frames on its clock: a frame inside a transition draws it */
   transitions?: boolean
+  /** a .docx's comments and revisions (docs-pdf-export.md, Markup) */
+  markup?: PdfMarkup
   log: (message: string) => void
 }
 
@@ -87,7 +90,11 @@ export async function renderToPngs(
     )
   }
   const pdf = office
-    ? (await (await import('../exports/office')).officePdf(path, ctx)).bytes
+    ? (
+        await (
+          await import('../exports/office')
+        ).officePdf(path, ctx, opts.markup ? { markup: opts.markup } : {})
+      ).bytes
     : readInput(path)
   const pages = await rasterizePdf(pdf, opts.scale, opts.only, opts.range)
   mkdirSync(opts.outDir, { recursive: true })
