@@ -54,6 +54,8 @@ import {
   staveNotes,
   type Placed,
   near,
+  keepRestLines,
+  settleVoices,
   reserveLyricRooms,
   timeX,
 } from './notation-notes'
@@ -310,6 +312,7 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
         for (const tuplet of tuplets) tuplet.setBracketed(true)
         return [{ voice, placed, beams, tuplets, v }]
       })
+      settleVoices(voices, multi)
       if (staff.clef !== 'percussion')
         Accidental.applyAccidentals(
           voices.map((v) => v.voice),
@@ -336,6 +339,7 @@ export function drawSystem(target: HTMLElement, spec: SystemSpec): DrawnBar[] {
           // Setting a stem direction detaches its beam; keep the generated beam groups.
           for (const beam of v.beams)
             for (const note of beam.getNotes()) (note as StaveNote).setBeam(beam)
+          keepRestLines(v.placed)
         }
     parts.forEach((part, s) => {
       const light = spec.staves[s]!.light
