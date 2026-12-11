@@ -18,12 +18,16 @@ export async function missingModels(list, site, fetcher = fetch) {
   for (const [name, pieces] of Object.entries(list))
     for (const { url, size } of pieces) {
       const at = new URL(url, site).href
-      const response = await fetcher(at, { method: 'HEAD' }).catch((error) => ({ error }))
+      let response
+      try {
+        response = await fetcher(at, { method: 'HEAD' })
+      } catch (error) {
+        problems.push(`${name}: ${at} ${error}`)
+        continue
+      }
       const length = Number(response.headers?.get('content-length') ?? size)
       if (!response.ok || length !== size)
-        problems.push(
-          `${name}: ${at} ${response.error ?? `answers ${response.status}, ${length} bytes, not ${size}`}`,
-        )
+        problems.push(`${name}: ${at} answers ${response.status}, ${length} bytes, not ${size}`)
     }
   return problems
 }
