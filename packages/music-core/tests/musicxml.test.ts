@@ -325,7 +325,7 @@ describe('MusicXML', () => {
     expect(report.filter((r) => r.what.includes('hairpin'))).toEqual([])
   })
 
-  it('musicxml reports ninth voices, nested tuplets and ambiguous ramps, and keeps partial chord ties', async () => {
+  it('musicxml reports ninth voices and nested tuplets, ramps a lone rit., and keeps partial chord ties', async () => {
     const voices = [1, 2, 3, 4, 5, 6, 7, 8, 9]
       .map(
         (v) =>
@@ -342,7 +342,11 @@ describe('MusicXML', () => {
       measure: 23,
       what: 'voice 9 beyond eight voices per staff',
     })
-    expect(report.some((r) => r.measure === 23 && r.what.includes('ambiguous rit.'))).toBe(true)
+    // a rit. with nothing after it slows to 0.75 × the tempo by the score's end
+    expect(doc.sections[0]!.bars[0]!.ramp).toEqual({
+      bpm: Math.round(doc.global.bpm * 0.75),
+      bars: 3,
+    })
     expect(report.some((r) => r.what.includes('partial chord ties'))).toBe(false)
     expect(Object.values(doc.sections[0]!.bars[1]!.notes)[0]![0]!.tie).toEqual([60])
     expect(report.some((r) => r.measure === 25 && r.what.includes('nested tuplets'))).toBe(true)
@@ -655,8 +659,9 @@ describe('MusicXML schema 3 marks', () => {
       [1, 'approximated', 'pppppp as pppp'],
       [3, 'dropped', 'sound dynamics 82.22 disagrees with p'],
       [3, 'approximated', 'sfzp as sfp'],
-      [3, 'dropped', 'sound dynamics without a written dynamic'],
     ])
+    // a sound with no written dynamic is a level heard and not printed: velocity 54 is p–mp
+    expect(events(doc, 2)[3]!.soundLevel).toBe(0.45)
     const again = await importMusicXml(exportMusicXml(doc).text)
     expect(events(again.doc, 1).map((e) => e.dyn)).toEqual(['sfz', 'rfz', 'fzp', 'sfpp'])
     expect(events(again.doc, 2)[1]!.words).toEqual(['dolce'])
@@ -822,6 +827,16 @@ describe('MusicXML import fidelity (schema 4)', () => {
       [null, 96, '', ''],
     ])
     full(doc)
+    // a sound-only dynamic reaches every instrument of the staff, as a written one does
+    const heard = await importMusicXml(
+      xml
+        .replace('<dynamics><f/></dynamics>', '<words/>')
+        .replace(
+          '</direction-type></direction>',
+          '</direction-type><sound dynamics="54.44"/></direction>',
+        ),
+    )
+    expect([0, 1].map((t) => track(heard.doc, t)[0]!.soundLevel)).toEqual([0.4, 0.4])
     // an unpitched instrument without a General MIDI key plays a woodblock, reported once
     const bare = await importMusicXml(
       staves(

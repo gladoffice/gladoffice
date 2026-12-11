@@ -193,13 +193,6 @@ export const HARMLESS: readonly {
     rule: PLAYBACK_RULE,
   },
   {
-    id: 'sound-only-dynamics',
-    kind: 'dropped',
-    what: /^sound dynamics without a written dynamic$/,
-    reason: 'a playback loudness with no written dynamic is left out',
-    rule: PLAYBACK_RULE,
-  },
-  {
     id: 'conflicting-tempo',
     kind: 'approximated',
     what: /^conflicting tempo; first part's value used$/,
@@ -207,10 +200,10 @@ export const HARMLESS: readonly {
     rule: PLAYBACK_RULE,
   },
   {
-    id: 'ambiguous-ramp',
-    kind: 'dropped',
-    what: /^ambiguous rit\.\/accel\. without one following bar-start tempo$/,
-    reason: 'a rit. or accel. with no tempo to reach plays at the tempo before it',
+    id: 'second-ramp',
+    kind: 'approximated',
+    what: /^rit\.\/accel\. in a bar that already has one$/,
+    reason: "a second rit. or accel. in one bar: the bar's first plays",
     rule: PLAYBACK_RULE,
   },
   {

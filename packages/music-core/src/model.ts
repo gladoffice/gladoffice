@@ -191,6 +191,8 @@ export interface NoteEvent {
   lyric?: Lyric[]
   /** the chord's pitches sound as one voice of the instrument, as an auto pad's chord does */
   blend?: true
+  /** a dynamic level heard and not drawn (Played tempo and loudness) */
+  soundLevel?: number
 }
 /** Where a syllable sits in its word; a whole word has none (docs/spec/music.md, Lyrics). */
 export type Syllabic = 'begin' | 'middle' | 'end'
@@ -248,6 +250,8 @@ export type TimeSig = [number, number]
 export interface TempoRamp {
   bpm: number
   bars: number
+  /** the tick of its bar where it starts (Played tempo and loudness); 0 when omitted */
+  at?: number
 }
 export interface Bar {
   chords?: ChordSlot[]

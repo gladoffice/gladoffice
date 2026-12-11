@@ -27,7 +27,8 @@ import { lostMetadata, type InterchangeNote } from './report'
 import { escapeMarkup as x } from '@gladoffice/platform/escape'
 import { fragments, TYPES } from './musicxml-notes'
 import { identificationXml } from './musicxml-meta'
-import { MAJOR_KEYS, MINOR_KEYS } from './musicxml-directions'
+import { MAJOR_KEYS, MINOR_KEYS, soundDynamics } from './musicxml-directions'
+import { RESTORE_WORDS, writtenTempo } from './musicxml-tempo'
 import { midiOf, parseKey, spell, type KeyInfo } from '../theory'
 
 /** A track's clef as MusicXML writes it (docs/spec/music.md, Tracks › Clef). */
@@ -179,14 +180,17 @@ function eventDirections(
   voice: number,
   end: EndKind | undefined,
   units: (ticks: number) => number,
+  tempo: () => number,
 ): string {
   let out = ''
   const v = tag('voice', voice)
   if (e.rehearsal !== undefined) out += direction(tag('rehearsal', x(e.rehearsal)), v)
+  // "a tempo" or "Tempo I" with the tempo playing there, so a reader keeps that tempo
+  // instead of restoring it again where its words stand (interchange.md, MusicXML)
   if (e.words?.length)
     out += direction(
       e.words.map((w) => tag('words', x(w))).join('</direction-type><direction-type>'),
-      v,
+      v + (e.words.some((w) => RESTORE_WORDS.test(w)) ? sound(`tempo="${tempo()}"`) : ''),
     )
   if (e.tech)
     out += direction(
@@ -205,6 +209,8 @@ function eventDirections(
       `<dynamics>${e.dyn === 'fzp' ? '<other-dynamics>fzp</other-dynamics>' : `<${e.dyn}/>`}</dynamics>`,
       v,
     )
+  if (e.soundLevel !== undefined && !e.dyn)
+    out += direction('<words></words>', v + sound(`dynamics="${soundDynamics(e.soundLevel)}"`))
   if (e.hairpin === 'end' && end === 'dashes')
     out += direction('<dashes type="stop" number="1"/>', v)
   else if (e.hairpin === 'end') out += direction('<wedge type="stop"/>', v)
@@ -274,17 +280,25 @@ function ornamentsXml(e: NoteEvent, key: KeyInfo, report: InterchangeNote[]): st
   }
   return out
 }
-function barDirections(bar: Bar, bpm: number, rampFrom: number): string {
+function barDirections(
+  bar: Bar,
+  bpm: number,
+  rampFrom: number,
+  units: (ticks: number) => number,
+): string {
   let out = ''
   if (bpm)
     out += direction(
       `<metronome><beat-unit>quarter</beat-unit><per-minute>${bpm}</per-minute></metronome>`,
       sound(`tempo="${bpm}"`),
     )
-  if (bar.ramp)
+  if (bar.ramp) {
+    const at = bar.ramp.at
     out += direction(
-      `<words>${bar.ramp.bpm < rampFrom ? 'rit.' : 'accel.'}</words></direction-type><direction-type><other-direction>gladoffice:ramp:${bar.ramp.bpm}:${bar.ramp.bars}</other-direction>`,
+      `<words>${bar.ramp.bpm < rampFrom ? 'rit.' : 'accel.'}</words></direction-type><direction-type><other-direction>gladoffice:ramp:${bar.ramp.bpm}:${bar.ramp.bars}${at === undefined ? '' : `:${at}`}</other-direction>`,
+      at === undefined ? '' : tag('offset', units(at)),
     )
+  }
   if (bar.segno) out += direction('<segno/>', sound('segno="segno"'))
   if (bar.coda) out += direction('<coda/>', sound('coda="coda"'))
   if (bar.jump)
@@ -343,6 +357,7 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
             divisions = lcm(divisions, denominator(mark.at / 48))
         }
       for (const t of bar.tempoAt ?? []) divisions = lcm(divisions, denominator(t.at / 48))
+      if (bar.ramp?.at) divisions = lcm(divisions, denominator(bar.ramp.at / 48))
     }
     const units = (ticks: number) => Math.round((ticks * divisions) / 48)
     // how each hairpin end is written, from the hairpin before it in time
@@ -379,6 +394,7 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
           bar,
           bi === 0 ? doc.global.bpm : (bar.tempo ?? 0),
           bars.slice(0, bi + 1).reduce((bpm, b) => b.bar.tempo ?? bpm, doc.global.bpm),
+          units,
         )
         for (const t of bar.tempoAt ?? [])
           content += `<direction><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>${t.bpm}</per-minute></metronome></direction-type>${tag('offset', units(t.at))}${sound(`tempo="${t.bpm}"`)}</direction>`
@@ -404,8 +420,15 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
             const next = ve.slice(ei + 1).find((n) => !n.grace)
             if (next) pairs.add(e).add(next)
           })
-          timed.forEach(({ event: e, ticks: duration }, ei) => {
-            content += eventDirections(e, voice, ends.get(e), units)
+          timed.forEach(({ event: e, ticks: duration, start }, ei) => {
+            content += eventDirections(e, voice, ends.get(e), units, () =>
+              writtenTempo(
+                bars.map((b) => b.bar),
+                doc.global.bpm,
+                bi,
+                start,
+              ),
+            )
             const group = tupletGroupAt(ve, ei)
             const pitches = eventPitches(e)
             const incoming =

@@ -193,6 +193,7 @@ function writeEvent(e: NoteEvent, names: string[]): string {
   if (e.arp) marks.push(`arp=${e.arp}`)
   if (e.chordVel) marks.push(`chordVel=${e.chordVel.map(num).join(',')}`)
   if (e.pedalAt) marks.push(`pedalAt=${e.pedalAt.map((p) => `${num(p.at)}:${p.pedal}`).join(',')}`)
+  if (e.soundLevel !== undefined) marks.push(`soundLevel=${num(e.soundLevel)}`)
   for (const lyric of e.lyric ?? []) marks.push(lyricText(lyric))
   if (e.blend) marks.push('blend')
   return marks.length ? `${out};${marks.join(';')}` : out
@@ -364,6 +365,9 @@ function readMark(e: NoteEvent, mark: string): void {
         }
       })
       return
+    case 'soundLevel':
+      e.soundLevel = readNumber(value)
+      return
   }
   if (!lenient) fail(`"${name}" is not a mark`)
 }
@@ -426,7 +430,10 @@ export function writeBar(b: Bar): string {
   if (b.timeSig) out.push(`timeSig=${b.timeSig[0]}/${b.timeSig[1]}`)
   if (b.partial !== undefined) out.push(`partial=${num(b.partial)}`)
   if (b.tempo !== undefined) out.push(`tempo=${num(b.tempo)}`)
-  if (b.ramp) out.push(`ramp=${num(b.ramp.bpm)}:${num(b.ramp.bars)}`)
+  if (b.ramp)
+    out.push(
+      `ramp=${num(b.ramp.bpm)}:${num(b.ramp.bars)}${b.ramp.at === undefined ? '' : `:${num(b.ramp.at)}`}`,
+    )
   if (b.tempoAt) out.push(`tempoAt=${b.tempoAt.map((t) => `${num(t.at)}:${num(t.bpm)}`).join(',')}`)
   if (b.segno) out.push('segno')
   if (b.coda) out.push('coda')
@@ -485,8 +492,9 @@ export function readBar(line: string): BarMarks {
         bar.tempo = readNumber(value)
         break
       case 'ramp': {
-        const [bpm, bars] = value.split(':')
+        const [bpm, bars, at] = value.split(':')
         bar.ramp = { bpm: readNumber(bpm!), bars: readNumber(bars ?? '') }
+        if (at !== undefined) bar.ramp.at = readNumber(at)
         break
       }
       case 'tempoAt':

@@ -341,6 +341,7 @@ export function applyNoteOp(
         'tech',
         'ottava',
         'rehearsal',
+        'soundLevel',
       ] as const) {
         const value = op[key]
         if (value === undefined) continue
@@ -371,6 +372,7 @@ export function applyNoteOp(
           'ottava',
           'words',
           'rehearsal',
+          'soundLevel',
         ] as const
       ).filter((k) => op[k] !== undefined)
       return `${section.name} bar ${op.bar} note ${op.note}: ${set.join(', ') || 'no change'}`
@@ -392,7 +394,14 @@ export function applyNoteOp(
       } else put('key', op.key)
       put('timeSig', op.timeSig && [op.timeSig[0], op.timeSig[1]])
       put('tempo', op.tempo)
-      put('ramp', op.ramp && { bpm: op.ramp.bpm, bars: op.ramp.bars })
+      put(
+        'ramp',
+        op.ramp && {
+          bpm: op.ramp.bpm,
+          bars: op.ramp.bars,
+          ...(op.ramp.at === undefined ? {} : { at: op.ramp.at }),
+        },
+      )
       // an empty list is no mid-bar tempo, as null is (the file keeps no empty list)
       put(
         'tempoAt',

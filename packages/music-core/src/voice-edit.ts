@@ -82,6 +82,7 @@ export function cutToBar(events: NoteEvent[], barLength: number): NoteEvent[] {
 const ATTACK_MARKS: (keyof NoteEvent)[] = [
   'art',
   'dyn',
+  'soundLevel',
   'hairpin',
   'hairpinText',
   'pedal',

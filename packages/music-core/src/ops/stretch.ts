@@ -480,6 +480,12 @@ function stretchBars(
 ): number {
   const contexts = sectionContexts(doc, section).slice(from - 1, to)
   const olds = section.bars.slice(from - 1, to)
+  const inside = olds.findIndex((bar) => bar.ramp?.at !== undefined)
+  if (inside >= 0)
+    throw new OpError(
+      `${section.name} bar ${from + inside}: a ramp that starts inside a bar cannot be stretched; move it to the bar's start first`,
+      'op_rejected',
+    )
   // the bars of the range a ramp ends in at its bar line, the ramp started in the range or
   // before it: a later bar tempo or ramp ends it at the bar before; one cut inside a bar
   // (tempoAt) moves with the music and asks nothing
@@ -558,7 +564,7 @@ function stretchBars(
         `the ramp from ${section.name} bar ${span(i)[0] + 1} would last more than 512 bars`,
         'op_rejected',
       )
-    section.bars[span(i)[0]]!.ramp = { bpm: ramp.bpm, bars: Math.max(1, bars) }
+    section.bars[span(i)[0]]!.ramp = { ...ramp, bars: Math.max(1, bars) }
   }
   return made.length
 }

@@ -46,6 +46,8 @@ export interface RampSpan {
   text: 'rit.' | 'accel.'
   first: boolean
   last: boolean
+  /** where in its first bar it starts, 0 to 1 (a ramp's `at`) */
+  from?: number
 }
 export interface FlowBar {
   section: string
@@ -97,10 +99,11 @@ export function sectionNotation(doc: MusicDoc, section: Section, tempo = false) 
         }
       const text = bar.ramp.bpm < bpm ? 'rit.' : 'accel.'
       for (let j = i; j <= last; j++) ramps[j] = { text, first: j === i, last: j === last }
+      if (bar.ramp.at) ramps[i]!.from = bar.ramp.at / contexts[i]!.ticks
       const ticks = contexts
         .slice(i, Math.min(contexts.length, i + bar.ramp.bars))
         .reduce((sum, c) => sum + c.ticks, 0)
-      active = { from: bpm, to: bar.ramp.bpm, start: beat, end: beat + ticks }
+      active = { from: bpm, to: bar.ramp.bpm, start: beat + (bar.ramp.at ?? 0), end: beat + ticks }
     }
     beat += contexts[i]!.ticks
     const {

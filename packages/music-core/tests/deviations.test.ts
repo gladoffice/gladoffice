@@ -178,10 +178,6 @@ const PAIRS: Record<string, () => Promise<[ImportResult, ImportResult]>> = {
     await importMusicXml(xml(dynamic('p') + dynamic('sf') + four)),
     await importMusicXml(xml(dynamic('p') + four)),
   ],
-  'sound-only-dynamics': async () => [
-    await importMusicXml(xml(words('dolce', '<sound dynamics="80"/>') + four)),
-    await importMusicXml(xml(words('dolce') + four)),
-  ],
   'conflicting-tempo': async () => [
     await importMusicXml(
       twoParts(
@@ -191,9 +187,9 @@ const PAIRS: Record<string, () => Promise<[ImportResult, ImportResult]>> = {
     ),
     await importMusicXml(twoParts(words('A', '<sound tempo="100"/>') + four, words('B') + four)),
   ],
-  'ambiguous-ramp': async () => [
-    await importMusicXml(xml(q('C') + q('D') + words('rit.') + q('E') + q('F'))),
-    await importMusicXml(xml(q('C') + q('D') + q('E') + q('F'))),
+  'second-ramp': async () => [
+    await importMusicXml(xml(words('rit.') + q('C') + words('accel.') + q('D') + q('E') + q('F'))),
+    await importMusicXml(xml(words('rit.') + q('C') + q('D') + q('E') + q('F'))),
   ],
   'metronome-relation': async () => [
     await importMusicXml(
@@ -287,7 +283,7 @@ describe('harmless deviations', () => {
         part: 'P',
         what: 'ornament accidental moved to nearest following voice event',
       },
-      { kind: 'dropped', part: 'P', what: 'sound dynamics without a written dynamic' },
+      { kind: 'approximated', part: 'P', what: 'rit./accel. in a bar that already has one' },
       { kind: 'dropped', part: 'P', what: 'fingering', explained: 'checked by a person' },
       { kind: 'dropped', part: 'P', measure: 2, what: 'caesura' },
       { kind: 'dropped', part: 'P', what: 'detached-legato' },
@@ -305,7 +301,7 @@ describe('harmless deviations', () => {
       undefined,
       undefined,
       undefined,
-      `harmless by rule: a playback loudness with no written dynamic is left out (${PLAYBACK_RULE})`,
+      `harmless by rule: a second rit. or accel. in one bar: the bar's first plays (${PLAYBACK_RULE})`,
       'checked by a person',
       `harmless by rule: a breath mark or caesura takes no written time (${HARMLESS_MARKS_RULE})`,
       undefined,

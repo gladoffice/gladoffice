@@ -267,6 +267,18 @@ describe('schema 2 notation', () => {
       expect(results[0]!.target.textContent).toContain('rit.')
     }
   })
+  it('music score draws a mid-bar ramp from its tick', () => {
+    const textX = (at?: number) => {
+      const doc = score([
+        bar([n(60), n(62), n(64), n(65)], { ramp: { bpm: 60, bars: 1, ...(at ? { at } : {}) } }),
+        bar([n(60, 1)]),
+      ])
+      const text = [...render(doc).target.querySelectorAll('.vf-music-ramp text')]
+      expect(text.map((t) => t.textContent)).toEqual(['rit.'])
+      return Number(text[0]!.getAttribute('x'))
+    }
+    expect(textX(96)).toBeGreaterThan(textX() + 50)
+  })
   it('music score keeps schema 2 notation in a repeated bar written once', () => {
     const doc = score([
       bar(

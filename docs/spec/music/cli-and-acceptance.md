@@ -519,7 +519,7 @@ Decided by the owner, not built yet:
 - `musicxml round-trips unedited CC0 OpenScore scores with every source note: lc6486443.mxl`
 - `musicxml preserves short rests, dotted values, forward gaps and bar-end directions`
 - `musicxml reads text crescendos as hairpins and lets a new hairpin end the last`
-- `musicxml reports ninth voices, nested tuplets and ambiguous ramps, and keeps partial chord ties`
+- `musicxml reports ninth voices and nested tuplets, ramps a lone rit., and keeps partial chord ties`
 
 - `worker render errors reject pending samples and playback without leaving rendering busy`
 - `the real render worker reports a tempo that is not a number and renders the corrected score`

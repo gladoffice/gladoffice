@@ -14,7 +14,6 @@ import {
   durationTicks,
   rests,
   sectionContexts,
-  TICKS_PER_QUARTER,
   type MusicDoc,
   type NoteEvent,
   type Section,
@@ -45,14 +44,12 @@ export function humTargetError(doc: MusicDoc, target: HumTarget): string | undef
  * beat 1, or the first step of a ramp (its tempo at the middle of the step), or the bar's tempo.
  */
 function barStartBpm(doc: MusicDoc, section: Section, bar: number): number {
-  const span = sectionTempo(doc, section)[bar - 1]
-  if (!span) return playedBpm(doc.global.bpm)
-  const [from, to, mids] = span
-  const atStart = mids?.find((m) => m.beat < EPS)
-  if (atStart) return atStart.bpm
+  const first = sectionTempo(doc, section)[bar - 1]?.[0]
+  if (!first) return playedBpm(doc.global.bpm)
+  const { beat, until, from, to } = first
   if (Math.abs(from - to) < EPS) return from
-  const beats = sectionContexts(doc, section)[bar - 1]!.ticks / TICKS_PER_QUARTER
-  return from + ((to - from) * Math.min(beats, 0.5 * STEP_BEATS)) / beats
+  const length = until - beat
+  return from + ((to - from) * Math.min(length, 0.5 * STEP_BEATS)) / length
 }
 
 /**

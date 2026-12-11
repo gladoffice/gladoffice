@@ -49,6 +49,7 @@ import {
   type DirectionMark,
   type DirectionResult,
 } from './musicxml-directions'
+import { placeRamps, type RampWord, type RestoreWord } from './musicxml-tempo'
 import {
   WOODBLOCK_KEY,
   firstClefs,
@@ -287,15 +288,8 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
   const early = new Map<number, { ticks: number; report: Report } | null>()
   /** measures whose notes run past the time signature: the longest part's length */
   const overfull = new Map<number, { ticks: number; report: Report; declared: boolean }>()
-  const ramps: {
-    index: number
-    type: string
-    at: number
-    report: Report
-    words: string
-    staff: string
-    directions: DirectionMark[]
-  }[] = []
+  const ramps: (RampWord & { words: string; staff: string; directions: DirectionMark[] })[] = []
+  const restores: RestoreWord[] = []
   /** mid-bar tempo changes by bar */
   const tempoAt = new Map<number, { at: number; bpm: number; report: Report }[]>()
   const setField = (bar: Bar, field: keyof Bar, v: unknown, r: Report) => {
@@ -313,6 +307,8 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
       fifths = 0
     /** staves whose text crescendo has dashes still running */
     const openDashes = new Set<string>()
+    /** staves whose rit. or accel. has dashes still running */
+    const rampDashes = new Map<string, RampWord>()
     /** a trill whose wavy line is open, by staff: where its note ends */
     const openWavy = new Map<string, { measure: number; end: number; tied: boolean }>()
     let activeEnding: number[] | undefined
@@ -380,6 +376,20 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
             marks: { hairpin: 'end' },
             report: r,
           })
+        else if (result.dashesStop && rampDashes.has(staff)) {
+          rampDashes.get(staff)!.stop = { index: mi, at }
+          rampDashes.delete(staff)
+        }
+        // a tempo its words restore with `<sound tempo>` is that restore, set only if needed
+        const restoring = result.restore && result.tempo !== undefined && (mi > 0 || at > 1e-6)
+        if (result.restore)
+          restores.push({
+            index: mi,
+            at,
+            kind: result.restore,
+            ...(restoring ? { bpm: result.tempo } : {}),
+          })
+        if (restoring) delete result.tempo
         for (const mark of result.marks)
           if (mark.marks.hairpinText?.dashes) openDashes.add(mark.staff)
           else if (mark.marks.hairpin === 'cresc' || mark.marks.hairpin === 'dim')
@@ -393,8 +403,8 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
         }
         data.directions.push(...result.marks)
         if (result.tempo !== undefined) addChange('tempo', result.tempo, at)
-        if (result.ramp)
-          ramps.push({
+        if (result.ramp) {
+          const ramp = {
             index: mi,
             at,
             type: result.ramp,
@@ -402,7 +412,10 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
             words: result.rampWords ?? result.ramp,
             staff,
             directions: data.directions,
-          })
+          }
+          ramps.push(ramp)
+          if (result.rampDashes) rampDashes.set(staff, ramp)
+        }
         for (const [key, v] of Object.entries(result.fields)) setField(bar, key as keyof Bar, v, r)
       }
       for (const node of measure.children) {
@@ -560,14 +573,19 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
         } else if (node.name === 'sound') {
           const result: DirectionResult = { marks: [], fields: {} }
           readSound(node, result, r)
-          if (result.pedal)
+          const marks = {
+            ...(result.pedal ? { pedal: result.pedal } : {}),
+            ...(result.heard === undefined ? {} : { soundLevel: result.heard }),
+          }
+          if (Object.keys(marks).length)
             result.marks.push({
               at: cursor,
               staff: '1',
               voice: '',
               skipGrace: 0,
-              marks: { pedal: result.pedal },
+              marks,
               report: r,
+              ...(result.heard === undefined ? {} : { heard: result.heard }),
             })
           direction(result, cursor)
         } else if (node.name === 'harmony') {
@@ -711,11 +729,16 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
   for (const [i, p] of partials)
     if (p.ticks < barTicks(sectionContexts(doc, doc.sections[0]!)[i]!.timeSig))
       bars[i]!.partial = p.ticks
-  // a rit. or accel. where the tempo changes at once: the change plays, the word is shown
-  const stepped = (ramp: (typeof ramps)[number]) =>
-    ramp.at < 1e-6
-      ? ramp.index > 0 && bars[ramp.index]!.tempo !== undefined
-      : (tempoAt.get(ramp.index) ?? []).some((t) => close(t.at, Math.round(ramp.at)))
+  const contexts = sectionContexts(doc, doc.sections[0]!)
+  // a rit. or accel. where the tempo changes at once: the change plays, the word is shown;
+  // a word at a bar's end (after a pickup's last note) stands at the next bar's start
+  const stepped = (ramp: (typeof ramps)[number]) => {
+    const atEnd = ramp.at >= contexts[ramp.index]!.ticks - 1e-6 && ramp.index + 1 < bars.length
+    const [index, at] = atEnd ? [ramp.index + 1, 0] : [ramp.index, ramp.at]
+    return at < 1e-6
+      ? index > 0 && bars[index]!.tempo !== undefined
+      : (bars[index]!.tempoAt ?? []).some((t) => close(t.at, Math.round(at)))
+  }
   for (const ramp of ramps)
     if (stepped(ramp))
       ramp.directions.push({
@@ -727,32 +750,19 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
         report: ramp.report,
       })
   const gradual = ramps.filter((ramp) => !stepped(ramp))
-  const uniqueRamps = gradual.filter(
-    (r, i) =>
-      gradual.findIndex(
-        (other) => other.index === r.index && other.at === r.at && other.type === r.type,
-      ) === i,
+  placeRamps(
+    bars,
+    contexts.map((c) => c.ticks),
+    doc.global.bpm,
+    // one per place and kind: each staff of a part may write it
+    gradual.filter(
+      (r, i) =>
+        gradual.findIndex(
+          (other) => other.index === r.index && close(other.at, r.at) && other.type === r.type,
+        ) === i,
+    ),
+    restores,
   )
-  for (const ramp of uniqueRamps) {
-    const next = bars.findIndex((b, i) => i > ramp.index && b.tempo !== undefined)
-    const target = bars[next]?.tempo
-    const earlier = uniqueRamps.some(
-      (r) => r !== ramp && r.index >= ramp.index && (next < 0 || r.index < next),
-    )
-    const startBpm = bars
-      .slice(0, ramp.index + 1)
-      .reduce((bpm, b) => b.tempo ?? bpm, doc.global.bpm)
-    if (
-      ramp.at === 0 &&
-      next > ramp.index &&
-      target !== undefined &&
-      !earlier &&
-      (ramp.type === 'rit' ? target < startBpm : target > startBpm)
-    )
-      bars[ramp.index]!.ramp = { bpm: target, bars: next - ramp.index }
-    else ramp.report('dropped', 'ambiguous rit./accel. without one following bar-start tempo')
-  }
-  const contexts = sectionContexts(doc, doc.sections[0]!)
   /**
    * A pedal mark keeps its exact time: on an event of any voice that starts then, else
    * inside the voice-1 event sounding then (`pedalAt`, docs/spec/music.md, Schema 4).
@@ -818,12 +828,16 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
         }
         return true
       })
-      if (next && !close(next.start, at)) {
-        const exact = voicesIn(notes)
+      if (!next || !close(next.start, at)) {
+        const others = voicesIn(notes)
           .filter((v) => v !== voice)
           .flatMap((v) => timeVoice(voiceEvents(notes, v)))
-          .find((e) => !e.event.grace && close(e.start, at))
+          .filter((e) => !e.event.grace && e.start >= at - 1e-6)
+          .sort((a, b) => a.start - b.start)
+        // an exact onset in another voice; else, when this voice ends first, that voice's next
+        const exact = others.find((e) => close(e.start, at))
         if (exact) next = exact
+        else next ??= others[0]
       }
       if (next) {
         if (!close(next.start, at)) {
@@ -887,6 +901,33 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
       }
     }),
   )
+  parts.forEach((part, pi) => {
+    // a staff that writes no dynamic hears its part's (`<sound dynamics>` is the instrument's)
+    const written = new Set(
+      rawParts[pi]!.flatMap((data) =>
+        data.directions.filter((d) => d.marks.dyn || d.marks.hairpin).map((d) => d.staff),
+      ),
+    )
+    const silent = () => {}
+    for (const [mi, data] of rawParts[pi]!.entries())
+      for (const direction of data.directions)
+        for (const staff of part.staves)
+          if (direction.heard !== undefined && staff !== direction.staff && !written.has(staff))
+            for (const lane of part.lanes.get(staff)!)
+              placeDirection(
+                {
+                  ...direction,
+                  staff,
+                  voice: '',
+                  skipGrace: 0,
+                  marks: { soundLevel: direction.heard },
+                  report: silent,
+                },
+                part.tracks.get(lane)!,
+                data.voices.get(lane),
+                mi,
+              )
+  })
   parts.forEach((part, pi) =>
     rawParts[pi]!.forEach((data, mi) => {
       for (const direction of data.directions) {
@@ -901,7 +942,7 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
         lanes.forEach((lane, li) => {
           const marks = Object.fromEntries(
             Object.entries(rest).filter(
-              ([key]) => !li || ['dyn', 'hairpin', 'hairpinText'].includes(key),
+              ([key]) => !li || ['dyn', 'hairpin', 'hairpinText', 'soundLevel'].includes(key),
             ),
           ) as DirectionMark['marks']
           if (Object.keys(marks).length)

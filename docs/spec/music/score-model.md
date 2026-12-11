@@ -48,7 +48,7 @@ interface Bar {
   timeSig?: [number, number]
   partial?: number // ticks this bar lasts instead: a pickup, or the bar completing one
   tempo?: number // BPM
-  ramp?: { bpm: number; bars: number } // rit. or accel.: reach bpm over this many bars
+  ramp?: { bpm: number; bars: number; at?: number } // rit. or accel.: reach bpm over this many bars (at: Played tempo and loudness)
   // schema 2: repeats
   repeatStart?: true
   repeatEnd?: number // how many times the passage plays (2: once repeated)
@@ -188,7 +188,7 @@ format), so a group's name says nothing about how a score is written.
   the next change **in the same section**; every section starts from `global`, so each
   bar's key and length are known from its section alone and stay the same in every
   pass of the form. `ramp: {bpm, bars}` changes the tempo gradually from the bar's
-  start (after its `tempo`, if any) to `bpm` over `bars` bars (cut at the section's
+  start (after its `tempo`, if any; from its `at`, Played tempo and loudness) to `bpm` over `bars` bars (cut at the section's
   end), linear in beats, and holds `bpm` after it. Chord beats count in the bar's own
   time signature.
 - **Dynamics.** `dyn` sets the track's level from this event on, in play order across
@@ -419,6 +419,56 @@ drawn with the percussion clef, each note at its preset's place on the accompani
 kit staff (all of a track's notes on one line). No schema change is needed for it. A click on
 such a staff writes the preset's own General MIDI key (`drumKeyForPreset`; kick 36, snare
 38, hi-hat 42; 38 for a drum with no key), never a treble-clef pitch.
+
+#### Played tempo and loudness
+
+Owner decision, 2026-12-11: imported classical pieces play their tempo changes and
+loudness as written, not approximated. Mid-bar tempos (`tempoAt`) and hairpins were
+already in the model; two optional fields complete it, so every older file opens and plays
+as before.
+
+```ts
+interface Bar {
+  ramp?: { bpm: number; bars: number; at?: number } // at: the ramp starts at this tick of the bar
+}
+interface NoteEvent {
+  soundLevel?: number // 0-1.3: a dynamic level that is heard and not printed
+}
+```
+
+- **A ramp may start inside its bar.** `ramp.at` (`0 < at <` the bar's ticks, a whole
+  number) starts the rit. or accel. at that tick; before it the bar plays at the tempo
+  before. The ramp still ends at the end of its `bars`-th bar (counting its own), so
+  `bars: 1` ramps over the rest of the bar. Inside one bar, changes apply in time order:
+  a `tempoAt` before `at` sets the tempo the ramp starts from, one after it ends the
+  ramp, as before. A ramp starts from the tempo playing at its start, also when another
+  ramp is still running there (it replaces that one).
+- **Ramps follow the play order.** A ramp runs, and its target holds, only through the
+  bars played after it in a row. Where playback jumps (a repeat, a volta, D.C. or D.S., a
+  section of the form), it goes on at the tempo the section's marks give before that bar in
+  written order, leaving out the bars of other endings: a rit. in a first ending never
+  slows the second.
+- **Default amount.** The model stores a ramp's target, so it plays the same everywhere.
+  Where a source writes rit., rall. or accel. without a tempo to reach, the importer
+  stores the default amount: rit. and rall. reach 0.75 × the tempo at their start,
+  accel. 1.33 ×, rounded to a whole BPM (Interchange, MusicXML).
+- **Sound-only dynamics.** `soundLevel` sets the track's dynamic level from this event
+  on, as a level dynamic (`dyn`) with that velocity scale does: it holds until the next
+  mark, a running hairpin ends at it with this level as its target, and a hairpin may
+  start at it. It is never drawn. An event with a `dyn` ignores it. The importer writes it
+  for MusicXML's `<sound dynamics>` where no dynamic is written (Interchange, MusicXML).
+- **Editing.** The editor has no control for either field: they come from imports, the
+  score draws a ramp's rit. or accel. from its `at`, and agents, the CLI and MCP set them
+  with `setBar {ramp: {bpm, bars, at}}` and `setExpression {soundLevel}` (format-ops.md, Op
+  catalog). The file text writes them as `ramp=BPM:BARS:AT` and `soundLevel=0.55`.
+
+Tests (`packages/music-core/tests/played-tempo.test.ts`): `music plays a rit. over N bars
+as a linear tempo ramp`, `music plays a ramp that starts mid-bar from its tick`, `music
+plays a mid-bar tempo change at its tick`, `music plays a ramp only on the bars that follow
+it in play order`, `music plays a sound-only dynamic at its level`,
+`music file round-trips ramp at and soundLevel`, `music refuses a ramp at outside its
+bar`, `music ops setBar and setExpression set ramp at and soundLevel`, `music score draws a
+mid-bar ramp from its tick`.
 
 #### Master compression
 
