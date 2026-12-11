@@ -673,7 +673,9 @@ hands electron-builder the configuration below; `--dist` and `--content` name th
 `--cargo-target` the folder whose `release/` holds the addon and the engine (`cargo build
 --release` of `native/`), `--libraries` the staged `onnxruntime/`, `tesseract/` and `pdfium/`
 (`scripts/{onnxruntime,tesseract,pdfium}.mjs`; a missing one fails unless
-`--without-libraries`).
+`--without-libraries`). The packages are the system's own architecture unless `--arch x64`
+or `--arch arm64` names one, with the addon and libraries built for it (`--cargo-target
+native/target/<triple>`): CI builds the macOS x64 package on an arm64 runner.
 
 - **One configuration.** `electron-builder.json` holds what Tauri's configuration held
   (identifier, names, copyright, icons from `src-tauri/icons` until step 9 moves them,
@@ -720,7 +722,11 @@ gladoffice.desktop`, so Electron's `WM_CLASS` matches the desktop file), `out/ma
   the layout beside `Assets/` and `AppxManifest.xml`; `Executable="gladoffice.exe"`.
 - **Where each is built.** Linux packages build on Linux (the `.rpm` needs `rpmbuild`);
   the Windows and macOS configurations are written and checked here but built only in CI
-  (step 10, with the release workflows, which still run Tauri until then).
+  (step 10: the release suites' `desktop` job builds all three systems, `desktop-release.yml`
+  the released Linux and Windows ones; docs/testing/ci.md). `verify-deb.mjs <deb>
+--native-licenses <stage>/resources/licenses` checks electron-builder's layout: the app in
+  `/opt/GladOffice`, `Exec=/opt/GladOffice/gladoffice %F`, and the native notices with
+  Electron's and Chromium's licences beside them, byte for byte.
 - **What the asar takes is an allowlist** (`package.json`, the three bundles in `out/`, the
   addon, `dist/`, `dist-usercontent/`): a development run's addon and engine in
   `electron/out/` (530 MB) once went into it. `electron/layout.ts` names these paths once,
@@ -731,20 +737,28 @@ gladoffice.desktop`, so Electron's `WM_CLASS` matches the desktop file), `out/ma
   another build), it shows the reason in a system error box and quits, never leaving a
   process without a window. The box is English: it shows before any page or language exists.
 - **Launch check.** On Linux, `package.mjs` starts the unpacked app with no display
-  (`scripts/launch-check.mjs`: Ozone headless, a temporary `userData`) and waits until its
-  page stored the region the addon gave (`gladoffice.desktop.systemRegion`): the packaged
-  layout's window, page and addon, which the E2E projects (the development layout) never
-  run. Acceptance (`launch-check.test.mjs`): `a packaged app passes once its page has stored
-the region the addon gave`, `a packaged app that ends before its page runs fails with what
-it said`, `a packaged app that runs without a page fails at the time limit`.
+  (`scripts/launch-check.mjs`: Ozone headless, a temporary `userData`, `LC_ALL=en_US.UTF-8`,
+  its own process group) and waits until its page stored the region the addon gave
+  (`gladoffice.desktop.systemRegion`): the packaged layout's window, page and addon, which
+  the E2E projects (the development layout) never run. The unpacked folder runs with
+  `--no-sandbox` (its `chrome-sandbox` is not setuid root); the release workflow runs the
+  same check on the installed `.deb` (`/usr/bin/gladoffice`), with its sandbox. Acceptance
+  (`launch-check.test.mjs`): `a packaged app passes once its page has stored the region the
+addon gave`, `a packaged app that ends before its page runs fails with what it said`, `a
+packaged app that runs without a page fails at the time limit`, `the time limit ends the
+app's children too, and an app that cannot start fails`.
+- **Signing the update packages.** The release's `updates` job signs each package the feeds
+  name with the updater key (`minisign -S`, prehashed; the key is the one Tauri's updater
+  used, so its secrets keep their names), checks each signature against the key's public
+  half, and uploads the `.minisig` files before the feeds.
 - **Sizes.** `node apps/desktop/scripts/sizes.mjs <out>` measures the unpacked app and the
   packages against Sizes and memory's budgets and fails over one; `package.mjs` runs it.
 - **First local build (2026-12-10, Linux x64, Electron 45.7.0).** A stand-in web build was used:
   the step-1 dist without `templates/` and `fonts/`, plus the converter (365 MB; `app.asar`
-  467 MB). Measured: Electron runtime 269.2 MiB unpacked (the `electron` binary alone 235 MB;
-  over the 110 MB budget), addon + engine 16.8 MiB, `.deb` 405.2 MiB, AppImage 464.6 MiB (both
-  over budget). The runtime budget was set before Electron 45 was measured; the owner decides
-  the new budgets. `.rpm`, NSIS and macOS sizes come from CI.
+  467 MB). Measured: Electron runtime 269.2 MiB unpacked (the `electron` binary alone 235 MB),
+  addon + engine 16.8 MiB, `.deb` 405.2 MiB, AppImage 464.6 MiB, all within the budgets the
+  owner set from them (2026-12-11: Sizes and memory; the runtime measured again on 2026-12-11
+  from the `.deb`'s `/opt/GladOffice`, 269.2 MiB). `.rpm`, NSIS and macOS sizes come from CI.
 - **The .deb's feed entry.** The `.deb` is rebuilt after electron-builder wrote
   `latest-linux.yml` (its debconf question), so `package.mjs` writes its new hash and size
   into the feed.
@@ -792,15 +806,21 @@ do not apply.
 Budgets, checked at every release build (`apps/desktop/scripts/sizes.mjs`, the existing
 Sizes table updated):
 
-| What                                         | Budget                                                       |
-| -------------------------------------------- | ------------------------------------------------------------ |
-| Electron runtime in the package (21 locales) | ≤ 110 MB unpacked                                            |
-| Addon + `gladoffice-engine`                  | ≤ 30 MB (today's Rust code without Tauri and WebKit glue)    |
-| `.deb` / `.rpm` / NSIS                       | ≤ Tauri's measured size + 90 MiB (about 290 MiB)             |
-| AppImage                                     | ≤ 300 MiB (no WebKitGTK, no GStreamer: below Tauri's 384 MB) |
-| RAM, Home open, idle 30 s (sum of PSS)       | ≤ the web app in Chrome + 120 MB                             |
-| RAM, compute process before any native call  | 0 (not started)                                              |
-| Cold start to Home painted                   | ≤ 2.0 s on the reference machine                             |
+| What                                         | Budget                                                    |
+| -------------------------------------------- | --------------------------------------------------------- |
+| Electron runtime in the package (21 locales) | ≤ 285 MiB unpacked (owner decision, 2026-12-11)           |
+| Addon + `gladoffice-engine`                  | ≤ 30 MB (today's Rust code without Tauri and WebKit glue) |
+| `.deb`                                       | ≤ 425 MiB (owner decision, 2026-12-11)                    |
+| `.rpm` / NSIS                                | ≤ Tauri's measured size + 90 MiB (about 290 MiB)          |
+| AppImage                                     | ≤ 490 MiB (owner decision, 2026-12-11)                    |
+| RAM, Home open, idle 30 s (sum of PSS)       | ≤ the web app in Chrome + 120 MB                          |
+| RAM, compute process before any native call  | 0 (not started)                                           |
+| Cold start to Home painted                   | ≤ 2.0 s on the reference machine                          |
+
+The runtime, `.deb` and AppImage budgets are the step-8 build's 269.2 MiB unpacked, 405 and
+465 MiB plus about 5 % (owner decision, 2026-12-11; the runtime's is the unpacked form of the
+package budgets): Electron brings its own Chromium, and the packages carry ONNX Runtime.
+Beta looks at downloading the models on demand instead of shipping them.
 
 ## Tests
 

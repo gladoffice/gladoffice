@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import {
   compareVersions,
-  latestJsonProblems,
+  feedProblems,
   versionProblems,
   windowsInstallerProblems,
 } from '../release-check.mjs'
@@ -17,27 +17,14 @@ const read = (path) => readFileSync(new URL(`../../../${path}`, import.meta.url)
 const version = JSON.parse(read('apps/desktop/src-tauri/tauri.conf.json')).version
 const assets = JSON.parse(read('apps/desktop/release-assets.json'))
 const tag = `v${version}`
-const base = `https://github.com/gladoffice/gladoffice/releases/download/${tag}/`
-const signatures = {
-  [assets['linux-appimage']]: 'c2lnbmF0dXJlIEE=',
-  [assets['windows-setup']]: 'c2lnbmF0dXJlIEI=',
-}
-const sig = (asset) => signatures[asset]
-const manifest = () => ({
-  version,
-  notes: `GladOffice ${tag}`,
-  pub_date: '2026-11-17T12:00:00.000Z',
-  platforms: {
-    'linux-x86_64': {
-      signature: sig(assets['linux-appimage']),
-      url: base + assets['linux-appimage'],
-    },
-    'windows-x86_64-nsis': {
-      signature: sig(assets['windows-setup']),
-      url: base + assets['windows-setup'],
-    },
-  },
+// electron-updater's feeds as electron-builder writes them, after the release workflow signed
+// each package they name (docs/spec/desktop-electron.md, Updates)
+const feeds = () => ({
+  'latest-linux.yml': `version: ${version}\nfiles:\n  - url: ${assets['linux-appimage']}\n    sha512: abc==\n    size: 3\n  - url: ${assets['linux-deb']}\n    sha512: def==\n    size: 4\npath: ${assets['linux-appimage']}\nsha512: abc==\nreleaseDate: '2026-12-11T12:00:00.000Z'\n`,
+  'latest.yml': `version: ${version}\nfiles:\n  - url: ${assets['windows-setup']}\n    sha512: ghi==\n    size: 5\npath: ${assets['windows-setup']}\nsha512: ghi==\nreleaseDate: '2026-12-11T12:00:00.000Z'\n`,
 })
+const released = new Set(Object.values(assets).flatMap((name) => [name, `${name}.minisig`]))
+const has = (file) => released.has(file)
 
 const VERSION_FILES = [
   'package.json',
@@ -155,40 +142,46 @@ test('NSIS takes a pre-release; an MSI needs a numeric wix version', () => {
   )
 })
 
-test('a valid latest.json names the tag version and each signed asset of that release', () => {
-  assert.deepEqual(latestJsonProblems(manifest(), tag, sig), [])
+test('valid update feeds name the tag version and each signed asset of that release', () => {
+  assert.deepEqual(feedProblems(feeds(), tag, has), [])
 })
 
-test('latest.json problems are each reported', () => {
+test('update feed problems are each reported', () => {
   const cases = [
-    [(m) => (m.version = '0.0.1'), /version 0\.0\.1/],
-    [(m) => (m.pub_date = 'yesterday'), /pub_date/],
-    [(m) => (m.platforms = {}), /no platforms/],
-    [(m) => (m.platforms['linux-arm'] = m.platforms['linux-x86_64']), /unknown platform linux-arm/],
-    [(m) => (m.platforms['linux-x86_64'].url = `${base}other.AppImage`), /not a release asset/],
     [
-      (m) =>
-        (m.platforms['linux-x86_64'].url = m.platforms['linux-x86_64'].url.replace(tag, 'v0.0.0')),
-      /not the v.* release/,
+      (f) => (f['latest.yml'] = f['latest.yml'].replace(`version: ${version}`, 'version: 0.0.1')),
+      /latest\.yml: version 0\.0\.1/,
     ],
     [
-      (m) => (m.platforms['windows-x86_64-nsis'].signature = 'c2lnbmF0dXJlIEE='),
-      /signature .* differs/,
+      (f) =>
+        (f['latest.yml'] = f['latest.yml'].replace(/releaseDate: .*/, 'releaseDate: yesterday')),
+      /releaseDate/,
     ],
-    [(m) => (m.platforms['windows-x86_64-nsis'].signature = ''), /no signature/],
+    [
+      (f) =>
+        (f['latest-linux.yml'] = f['latest-linux.yml'].replace(/url: \S+\.deb/, 'url: other.deb')),
+      /other\.deb is not a release asset/,
+    ],
+    [(f) => delete f['latest.yml'] && delete f['latest-linux.yml'], /no update feed/],
   ]
   for (const [change, problem] of cases) {
-    const m = manifest()
-    change(m)
-    const problems = latestJsonProblems(m, tag, sig)
+    const f = feeds()
+    change(f)
+    const problems = feedProblems(f, tag, has)
     assert.ok(
       problems.some((p) => problem.test(p)),
       `${problem}: ${problems.join('; ')}`,
     )
   }
-  // a missing .sig file
+  // a package or its signature missing from the assets
+  const without = (missing) => (file) => file !== missing && has(file)
   assert.ok(
-    latestJsonProblems(manifest(), tag, () => undefined).some((p) => /no \.sig file/.test(p)),
+    feedProblems(feeds(), tag, without(`${assets['windows-setup']}.minisig`)).some((p) =>
+      /no \.minisig/.test(p),
+    ),
+  )
+  assert.ok(
+    feedProblems(feeds(), tag, without(assets['linux-appimage'])).some((p) => /is missing/.test(p)),
   )
 })
 

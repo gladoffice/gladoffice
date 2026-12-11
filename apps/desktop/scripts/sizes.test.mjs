@@ -26,7 +26,7 @@ test('the sizes script measures Electron, the addon and engine, and each package
   file('linux-unpacked/resources/licenses/LICENSES.chromium.html', 50)
   file('linux-unpacked/resources/package-type', 3)
   file('GladOffice-linux-amd64.deb', 2000)
-  file('GladOffice-linux-x86_64.AppImage', 301 * MiB)
+  file('GladOffice-linux-x86_64.AppImage', 491 * MiB)
   file('latest-linux.yml', 10)
   const rows = measure(root)
   assert.deepEqual(
@@ -35,13 +35,14 @@ test('the sizes script measures Electron, the addon and engine, and each package
       ['Electron runtime (linux-unpacked)', 1203, true],
       ['Addon + gladoffice-engine (linux-unpacked)', 700, true],
       ['GladOffice-linux-amd64.deb', 2000, true],
-      ['GladOffice-linux-x86_64.AppImage', 301 * MiB, false],
+      ['GladOffice-linux-x86_64.AppImage', 491 * MiB, false],
     ],
   )
-  // the budgets of desktop-electron.md, Sizes and memory
+  // the budgets of desktop-electron.md, Sizes and memory (the runtime, .deb and AppImage:
+  // owner decision, 2026-12-11)
   assert.deepEqual(
     rows.map(({ budget }) => budget),
-    [110e6, 30e6, 290 * MiB, 300 * MiB],
+    [285 * MiB, 30e6, 425 * MiB, 490 * MiB],
   )
 })
 

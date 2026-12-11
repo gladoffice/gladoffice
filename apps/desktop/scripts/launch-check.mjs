@@ -1,14 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
-// Starts a packaged app (electron-builder's unpacked folder, the layout the AppImage and the
-// .deb carry) and waits until its page has run and talked to the addon: the page stores the
-// system's region, which it asks the addon for, once its window has loaded. A package whose
-// addon was not where the main process looked opened no window (2026-12-11); the E2E projects
-// run the development layout and could not see it. Linux, with no display: never a window on
-// the screen of the person at the machine.
+// Starts a packaged app and waits until its page has run and talked to the addon: the page
+// stores the system's region, which it asks the addon for, once its window has loaded. A
+// package whose addon was not where the main process looked opened no window (2026-12-11);
+// the E2E projects run the development layout and could not see it. Linux, with no display:
+// never a window on the screen of the person at the machine. A packaged app quits when
+// started with debugging switches (electron/main.ts), so Playwright cannot drive it.
 //
-//   node scripts/launch-check.mjs <unpacked app folder>
+//   node scripts/launch-check.mjs <unpacked app folder | installed app>
+//
+// package.mjs checks electron-builder's unpacked folder; the release workflow checks the
+// installed .deb (/usr/bin/gladoffice), whose sandbox helper the package has set up.
 import { spawn } from 'node:child_process'
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -25,15 +28,20 @@ function pageRan(userData) {
 }
 
 /** Resolves when the app's page has run; rejects with what the app said when it does not. */
-export function launchCheck(executable, { timeoutMs = 60_000 } = {}) {
+export function launchCheck(executable, { timeoutMs = 60_000, args = [] } = {}) {
   const userData = mkdtempSync(join(tmpdir(), 'gladoffice-launch-'))
-  const env = { ...process.env, GLADOFFICE_USER_DATA: userData }
+  // a locale without a country (C.UTF-8, a CI default) gives no region, so the page would
+  // store none
+  const env = { ...process.env, GLADOFFICE_USER_DATA: userData, LC_ALL: 'en_US.UTF-8' }
   delete env.DISPLAY
   delete env.WAYLAND_DISPLAY
-  const child = spawn(executable, ['--ozone-platform=headless', '--use-angle=swiftshader'], {
-    env,
-    stdio: ['ignore', 'pipe', 'pipe'],
-  })
+  const child = spawn(
+    executable,
+    ['--ozone-platform=headless', '--use-angle=swiftshader', ...args],
+    // its own process group, so the time limit ends the app's own children too, whose
+    // inherited pipes would otherwise keep this check waiting
+    { env, stdio: ['ignore', 'pipe', 'pipe'], detached: true },
+  )
   let said = ''
   const hear = (chunk) => (said = (said + chunk).slice(-4000))
   child.stdout.on('data', hear)
@@ -43,13 +51,20 @@ export function launchCheck(executable, { timeoutMs = 60_000 } = {}) {
       clearInterval(poll)
       clearTimeout(limit)
       child.removeAllListeners('exit')
-      child.kill('SIGKILL')
+      try {
+        process.kill(-child.pid, 'SIGKILL')
+      } catch {
+        // already gone, or never started
+      }
+      child.stdout.destroy()
+      child.stderr.destroy()
       rmSync(userData, { recursive: true, force: true })
       if (error) reject(new Error(`${error}\n${said}`))
       else resolve()
     }
     const poll = setInterval(() => pageRan(userData) && finish(), 500)
     const limit = setTimeout(() => finish(`no page within ${timeoutMs} ms`), timeoutMs)
+    child.on('error', (error) => finish(`the app did not start (${error.message})`))
     child.on('exit', (code, signal) =>
       finish(`the app ended (${code ?? signal}) before its page ran`),
     )
@@ -57,15 +72,21 @@ export function launchCheck(executable, { timeoutMs = 60_000 } = {}) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const [folder] = process.argv.slice(2)
-  if (!folder) {
-    console.error('Usage: node scripts/launch-check.mjs <unpacked app folder>')
+  const [target] = process.argv.slice(2)
+  if (!target) {
+    console.error('Usage: node scripts/launch-check.mjs <unpacked app folder | installed app>')
     process.exit(2)
   }
-  await launchCheck(join(folder, 'gladoffice')).then(
-    () => console.log(`ok   ${folder}: the window's page ran and reached the addon`),
+  const unpacked = statSync(target).isDirectory()
+  // the unpacked folder's chrome-sandbox is not setuid root, as only an installed package's
+  // is, and a builder that refuses unprivileged user namespaces would stop Chromium before the
+  // app runs: this check is about the layout, the installed package's check about the sandbox
+  await launchCheck(unpacked ? join(target, 'gladoffice') : target, {
+    args: unpacked ? ['--no-sandbox'] : [],
+  }).then(
+    () => console.log(`ok   ${target}: the window's page ran and reached the addon`),
     (error) => {
-      console.error(`FAIL ${folder}: ${error.message}`)
+      console.error(`FAIL ${target}: ${error.message}`)
       process.exitCode = 1
     },
   )

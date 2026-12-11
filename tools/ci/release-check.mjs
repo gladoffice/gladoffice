@@ -2,15 +2,16 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * The release smoke's file checks (docs/testing/ci.md, Release gate): the tag names the
- * version the desktop app carries, and the updater's latest.json is valid for that release.
+ * version the desktop app carries, and electron-updater's feeds are valid for that release.
  *
- *   node tools/ci/release-check.mjs <tag> [--previous <tag>] [--latest <latest.json> --assets <dir>]
+ *   node tools/ci/release-check.mjs <tag> [--previous <tag>] [--feeds <dir>]
  *
- * Without --latest only the versions are checked; --previous is the newest published release,
- * which must be older than <tag>. --assets is the folder with the release
- * assets and their .sig files. Prints one PASS or FAIL line per problem set; exits 1 on any.
+ * Without --feeds only the versions are checked; --previous is the newest published release,
+ * which must be older than <tag>. --feeds is the folder with the release assets, their
+ * .minisig files and the latest*.yml feeds. Prints one PASS or FAIL line per problem set;
+ * exits 1 on any.
  */
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
@@ -86,9 +87,6 @@ export function windowsInstallerProblems(config) {
   return [`the MSI target needs a numeric bundle.windows.wix.version (e.g. 1.0.0.1) for ${version}`]
 }
 
-/** the updater targets latest.json may name (apps/desktop/scripts/latest-json.mjs) */
-const TARGETS = ['linux-x86_64', 'linux-x86_64-appimage', 'windows-x86_64', 'windows-x86_64-nsis']
-
 /**
  * What is wrong with releasing `tag` from this checkout's versions; empty when nothing.
  * `previous` is the newest release already published (its tag), which the updater must see
@@ -130,44 +128,31 @@ export function versionProblems(tag, { previous, readFile = read } = {}) {
 }
 
 /**
- * What is wrong with `manifest` (a parsed latest.json) for `tag`; `signatureOf(asset)` gives
- * the content of the asset's .sig file, or undefined. Empty when nothing.
+ * What is wrong with electron-updater's feeds (`{ 'latest.yml': text, … }`) for `tag`; `has(file)`
+ * says whether the assets folder holds a file. Each package a feed names must be a release asset
+ * with its minisign signature beside it (docs/spec/desktop-electron.md, Updates). Empty when nothing.
  */
-export function latestJsonProblems(manifest, tag, signatureOf) {
+export function feedProblems(feeds, tag, has) {
   const version = tag.replace(/^v/, '')
   const assets = Object.entries(JSON.parse(read('apps/desktop/release-assets.json')))
     .filter(([key]) => !key.startsWith('$'))
     .map(([, name]) => name)
+  const entries = Object.entries(feeds)
+  if (!entries.length) return ['no update feed (latest*.yml)']
   const problems = []
-  if (manifest.version !== version) problems.push(`version ${manifest.version}, not ${version}`)
-  if (
-    Number.isNaN(Date.parse(manifest.pub_date)) ||
-    !/^\d{4}-\d\d-\d\dT/.test(manifest.pub_date ?? '')
-  )
-    problems.push(`pub_date ${manifest.pub_date} is not an ISO date`)
-  const platforms = Object.entries(manifest.platforms ?? {})
-  if (!platforms.length) problems.push('no platforms')
-  for (const [target, { signature, url } = {}] of platforms) {
-    if (!TARGETS.includes(target)) problems.push(`unknown platform ${target}`)
-    const path = (() => {
-      try {
-        return new URL(url).pathname
-      } catch {
-        return ''
-      }
-    })()
-    const asset = path.split('/').pop()
-    if (!assets.includes(asset)) problems.push(`${target}: ${url} is not a release asset`)
-    if (!path.endsWith(`/releases/download/${tag}/${asset}`))
-      problems.push(`${target}: ${url} is not the ${tag} release's`)
-    if (!signature) {
-      problems.push(`${target}: no signature`)
-      continue
+  for (const [feed, text] of entries) {
+    const found = /^version: (\S+)$/m.exec(text)?.[1]
+    if (found !== version) problems.push(`${feed}: version ${found}, not ${version}`)
+    const date = /^releaseDate: '?([^'\n]+)'?$/m.exec(text)?.[1] ?? ''
+    if (!/^\d{4}-\d\d-\d\dT/.test(date) || Number.isNaN(Date.parse(date)))
+      problems.push(`${feed}: releaseDate ${date} is not an ISO date`)
+    const named = new Set([...text.matchAll(/(?:url|path): (\S+)/g)].map(([, file]) => file))
+    if (!named.size) problems.push(`${feed}: names no package`)
+    for (const file of named) {
+      if (!assets.includes(file)) problems.push(`${feed}: ${file} is not a release asset`)
+      else if (!has(file)) problems.push(`${feed}: ${file} is missing`)
+      else if (!has(`${file}.minisig`)) problems.push(`${feed}: ${file} has no .minisig`)
     }
-    const expected = signatureOf(asset)?.trim()
-    if (expected === undefined) problems.push(`${target}: no .sig file for ${asset}`)
-    else if (signature !== expected)
-      problems.push(`${target}: signature of ${asset} differs from its .sig file`)
   }
   return problems
 }
@@ -176,16 +161,13 @@ function main() {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
     options: {
-      latest: { type: 'string' },
-      assets: { type: 'string', default: '.' },
+      feeds: { type: 'string' },
       previous: { type: 'string' },
     },
   })
   const [tag] = positionals
   if (!tag) {
-    console.error(
-      'Usage: node tools/ci/release-check.mjs <tag> [--previous <tag>] [--latest <latest.json> --assets <dir>]',
-    )
+    console.error('Usage: node tools/ci/release-check.mjs <tag> [--previous <tag>] [--feeds <dir>]')
     return 2
   }
   const report = (name, problems) => {
@@ -193,16 +175,16 @@ function main() {
     return problems.length === 0
   }
   let ok = report(`versions match ${tag}`, versionProblems(tag, { previous: values.previous }))
-  if (values.latest) {
-    const manifest = JSON.parse(readFileSync(values.latest, 'utf8'))
-    const signatureOf = (asset) => {
-      try {
-        return readFileSync(join(values.assets, `${asset}.sig`), 'utf8')
-      } catch {
-        return undefined
-      }
-    }
-    ok = report(`${values.latest} is valid`, latestJsonProblems(manifest, tag, signatureOf)) && ok
+  const dir = values.feeds
+  if (dir) {
+    const files = new Set(readdirSync(dir))
+    const feeds = Object.fromEntries(
+      [...files]
+        .filter((name) => /^latest(?:-linux|-mac)?\.yml$/.test(name))
+        .map((name) => [name, readFileSync(join(dir, name), 'utf8')]),
+    )
+    const problems = feedProblems(feeds, tag, (file) => files.has(file))
+    ok = report(`the update feeds in ${dir} are valid`, problems) && ok
   }
   return ok ? 0 : 1
 }

@@ -18,7 +18,6 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { APT_FOLDER, addAptSource, mergeScripts } from './deb-apt-source.mjs'
 import { buildRepository } from './apt-repo.mjs'
-import { latestJson } from './latest-json.mjs'
 
 const has = (command) => spawnSync(command, ['--version'], { stdio: 'ignore' }).status === 0
 const hasDpkg = has('dpkg-deb')
@@ -266,37 +265,3 @@ test(
     )
   },
 )
-
-test('latest.json lists the AppImage and the Windows installer with their signatures at the tag', () => {
-  const files = {
-    'GladOffice-linux-x86_64.AppImage.sig': 'linux-signature\n',
-    'GladOffice-windows-x64-setup.exe.sig': 'windows-signature\n',
-  }
-  const read = (path) => {
-    const name = path.split(/[\\/]/).at(-1)
-    if (!(name in files)) throw new Error('missing')
-    return files[name]
-  }
-  const date = new Date('2026-11-10T12:00:00Z')
-  const latest = latestJson('assets', 'v0.2.0', { date, read })
-  assert.equal(latest.version, '0.2.0')
-  assert.equal(latest.pub_date, '2026-11-10T12:00:00.000Z')
-  const base = 'https://github.com/gladoffice/gladoffice/releases/download/v0.2.0/'
-  assert.deepEqual(latest.platforms['linux-x86_64'], {
-    signature: 'linux-signature',
-    url: `${base}GladOffice-linux-x86_64.AppImage`,
-  })
-  assert.deepEqual(latest.platforms['windows-x86_64-nsis'], {
-    signature: 'windows-signature',
-    url: `${base}GladOffice-windows-x64-setup.exe`,
-  })
-  assert.equal(
-    Object.keys(latest.platforms).some((target) => target.endsWith('-deb')),
-    false,
-  )
-  const local = latestJson('assets', 'v0.2.0', { base: 'http://127.0.0.1:4480/', read })
-  assert.equal(
-    local.platforms['linux-x86_64'].url,
-    'http://127.0.0.1:4480/GladOffice-linux-x86_64.AppImage',
-  )
-})

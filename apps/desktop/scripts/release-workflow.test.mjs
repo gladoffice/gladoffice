@@ -6,20 +6,40 @@ import test from 'node:test'
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8')
 const workflow = read('../../../.github/workflows/desktop-release.yml')
 const converter = JSON.parse(read('../converter.json'))
+const pkg = workflow.slice(workflow.indexOf('\n  package:'), workflow.indexOf('\n  updates:'))
+const updates = workflow.slice(workflow.indexOf('\n  updates:'))
+const before = (text, a, b) => {
+  const [i, j] = [text.indexOf(a), text.indexOf(b)]
+  assert.ok(i >= 0, `missing ${a}`)
+  assert.ok(j >= 0, `missing ${b}`)
+  assert.ok(i < j, `${a} comes before ${b}`)
+}
 
-test('the release workflow builds Linux and Windows on release tags and uploads the named assets', () => {
+test('the release workflow builds Linux and Windows with electron-builder on release tags', () => {
   assert.match(workflow, /on:\s+push:\s+tags: \['v\*'\]/)
-  assert.match(workflow, /- os: ubuntu-22\.04\s+bundles: deb,appimage/)
-  assert.match(workflow, /- os: windows-latest\s+bundles: nsis/)
-  assert.doesNotMatch(workflow, /- os: macos|--bundles dmg/, 'macOS is Beta')
-  // the converter is downloaded, checked against its pin and handed to the build
-  assert.match(workflow, /converter\.json/)
-  assert.match(workflow, /sha256sum -c/)
-  assert.match(workflow, /GLADOFFICE_CONVERT_DIR=/)
-  assert.ok(workflow.indexOf('GLADOFFICE_CONVERT_DIR=') < workflow.indexOf('bunx tauri build'))
-  assert.ok(workflow.indexOf('bunx tauri build') < workflow.indexOf('verify-deb.mjs'))
-  assert.ok(workflow.indexOf('verify-deb.mjs') < workflow.indexOf('release-assets.mjs'))
-  assert.ok(workflow.indexOf('release-assets.mjs') < workflow.indexOf('gh release upload'))
+  assert.match(pkg, /- os: ubuntu-22\.04\s+package: --linux deb,AppImage/)
+  assert.match(pkg, /- os: windows-latest\s+package: --win/)
+  // macOS is Beta (its signing); the .rpm and the Flatpak too (owner decision, 2026-12-11)
+  assert.doesNotMatch(pkg, /- os: macos|--mac|rpm|flatpak/i)
+  assert.doesNotMatch(workflow, /tauri (build|signer)|tauri-driver|webkit2gtk|gstreamer/i)
+  // bun installs without lifecycle scripts, so Electron's own download runs by hand
+  before(pkg, 'node node_modules/electron/install.js', 'scripts/package.mjs')
+  // the converter is downloaded, checked against its pin and handed to the web build
+  assert.match(pkg, /converter\.json/)
+  assert.match(pkg, /sha256sum -c/)
+  before(pkg, 'GLADOFFICE_CONVERT_DIR=', 'scripts/app-web.mjs --desktop')
+  before(pkg, 'scripts/app-web.mjs --desktop', 'scripts/package.mjs')
+  // the addon and the engine, and the libraries the packages carry
+  before(pkg, '-p gladoffice-desktop-node -p gladoffice-desktop-core', 'scripts/package.mjs')
+  for (const library of ['onnxruntime', 'tesseract', 'pdfium'])
+    before(pkg, `.cache/desktop-libraries/${library}`, 'scripts/package.mjs')
+  assert.match(
+    pkg,
+    /node apps\/desktop\/scripts\/package\.mjs --out \.cache\/desktop-out \$\{\{ matrix\.package \}\} --libraries \.cache\/desktop-libraries/,
+  )
+  before(pkg, 'scripts/package.mjs', 'verify-deb.mjs')
+  before(pkg, 'verify-deb.mjs', 'release-assets.mjs')
+  before(pkg, 'release-assets.mjs', 'gh release upload')
   // latest/download links skip prereleases
   assert.doesNotMatch(workflow, /--prerelease/)
   // no code signing for Alpha
@@ -29,30 +49,53 @@ test('the release workflow builds Linux and Windows on release tags and uploads 
   assert.match(converter.sha256, /^[0-9a-f]{64}$/)
 })
 
-test('a release signs its update packages, publishes latest.json and builds the signed apt repository', () => {
-  // the updater key comes from secrets and only turns on the signed update artifacts
+test('the .deb keeps its debconf question, the apt install and the signed apt repository', () => {
+  // package.mjs gives the .deb its question (deb-apt-source.mjs); verify-deb reads the result
   assert.match(
-    workflow,
-    /TAURI_SIGNING_PRIVATE_KEY: \$\{\{ secrets\.TAURI_SIGNING_PRIVATE_KEY \}\}/,
+    pkg,
+    /verify-deb\.mjs \.cache\/desktop-out\/GladOffice-linux-amd64\.deb --native-licenses \.cache\/desktop-out\/stage\/resources\/licenses/,
   )
+  // the question takes its default when the package is installed for the smoke
   assert.match(
-    workflow,
-    /TAURI_SIGNING_PRIVATE_KEY_PASSWORD: \$\{\{ secrets\.TAURI_SIGNING_PRIVATE_KEY_PASSWORD \}\}/,
+    pkg,
+    /sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \.\/release-assets\/GladOffice-linux-amd64\.deb/,
   )
-  assert.match(workflow, /"createUpdaterArtifacts":true/)
-  // the .deb gets its debconf question before it is checked and renamed
-  assert.ok(workflow.indexOf('deb-apt-source.mjs') < workflow.indexOf('verify-deb.mjs'))
-  const updates = workflow.slice(workflow.indexOf('\n  updates:'))
-  assert.match(updates, /needs: package/)
-  assert.match(updates, /latest-json\.mjs release-assets "\$GITHUB_REF_NAME" > latest\.json/)
-  assert.match(updates, /gh release upload "\$GITHUB_REF_NAME" latest\.json --clobber/)
   assert.match(updates, /APT_GPG_PRIVATE_KEY: \$\{\{ secrets\.APT_GPG_PRIVATE_KEY \}\}/)
   assert.match(updates, /apt-repo\.mjs release-assets\/GladOffice-linux-amd64\.deb/)
   assert.match(updates, /name: gladoffice-apt-repository\s+path: dist-apt/)
-  // no private key ever lands in the repository
-  assert.doesNotMatch(
-    read('../src-tauri/tauri.conf.json'),
-    /PRIVATE|untrusted comment: rsign encrypted/,
+  assert.doesNotMatch(read('../electron-builder.json'), /PRIVATE|untrusted comment/)
+})
+
+test('a release signs each package its feeds name with minisign before the feeds go up', () => {
+  // the packages go up from each system's job without the feeds: an app that saw a feed
+  // before its package's signature would refuse the update
+  assert.match(pkg, /gh release upload "\$GITHUB_REF_NAME" release-assets\/GladOffice-\* --clobber/)
+  for (const [key, name] of Object.entries(JSON.parse(read('../release-assets.json'))))
+    if (!key.startsWith('$')) assert.match(name, /^GladOffice-/)
+  assert.match(updates, /needs: package/)
+  // the updater key (a minisign key, as Tauri wrote it) only from secrets
+  assert.match(updates, /UPDATER_KEY: \$\{\{ secrets\.TAURI_SIGNING_PRIVATE_KEY \}\}/)
+  assert.match(
+    updates,
+    /UPDATER_KEY_PASSWORD: \$\{\{ secrets\.TAURI_SIGNING_PRIVATE_KEY_PASSWORD \}\}/,
+  )
+  assert.match(updates, /apt-get install -y minisign/)
+  assert.match(updates, /sed -n 's\/\^ \*- url: \/\/p' release-assets\/latest\*\.yml/)
+  assert.match(
+    updates,
+    /minisign -S -s "\$key" -m "release-assets\/\$file" -x "release-assets\/\$file\.minisig"/,
+  )
+  assert.match(updates, /minisign -V -p /)
+  before(updates, 'minisign -S', 'release-check.mjs "$GITHUB_REF_NAME" --feeds release-assets')
+  before(
+    updates,
+    'release-check.mjs "$GITHUB_REF_NAME" --feeds release-assets',
+    'gh release upload "$GITHUB_REF_NAME" release-assets/*.minisig --clobber',
+  )
+  before(
+    updates,
+    'release-assets/*.minisig --clobber',
+    'gh release upload "$GITHUB_REF_NAME" release-assets/latest*.yml --clobber',
   )
 })
 
@@ -69,7 +112,6 @@ test('a release passes the release gate first and is smoke-tested before it is a
     workflow,
     /\n {2}gate:\s+if: startsWith\(github\.ref, 'refs\/tags\/'\)\s+uses: \.\/\.github\/workflows\/release-gate\.yml/,
   )
-  const pkg = workflow.slice(workflow.indexOf('\n  package:'), workflow.indexOf('\n  updates:'))
   assert.match(pkg, /needs: gate/)
   assert.doesNotMatch(workflow, /actions: write/)
   // the owner's skip says so in the release notes
@@ -77,104 +119,45 @@ test('a release passes the release gate first and is smoke-tested before it is a
   assert.match(pkg, /Release suite skipped by owner/)
   assert.match(pkg, /--notes "\$notes"/)
   // nothing the release suite ran on the commit is rerun
-  assert.doesNotMatch(workflow, /node --test|cargo test/)
+  assert.doesNotMatch(workflow, /node --test|cargo test|playwright test/)
   // the tag names the app's version before anything is built
-  assert.ok(pkg.indexOf('release-check.mjs "$GITHUB_REF_NAME"') < pkg.indexOf('bunx tauri build'))
+  before(pkg, 'release-check.mjs "$GITHUB_REF_NAME"', 'scripts/package.mjs')
   // the built web distribution opens Home and a file of each family, and the installed
-  // Linux package launches, before the assets are attached
+  // Linux package starts and its page reaches the addon, before the assets are attached
   assert.match(
     pkg,
     /smoke-deploy\.mjs --main http:\/\/127\.0\.0\.1:4174\/ --only app-loads,files-open/,
   )
-  assert.match(pkg, /apt-get install -y \.\/release-assets\/GladOffice-linux-amd64\.deb/)
-  assert.match(pkg, /xvfb-run .*smoke\.mjs \/usr\/bin\/gladoffice/s)
-  for (const step of ['smoke-deploy.mjs', 'scripts/smoke.mjs'])
-    assert.ok(
-      pkg.indexOf('release-assets.mjs') < pkg.indexOf(step) &&
-        pkg.indexOf(step) < pkg.indexOf('gh release upload'),
-      step,
-    )
-  // latest.json is checked before it is uploaded
-  const updates = workflow.slice(workflow.indexOf('\n  updates:'))
-  const check = updates.indexOf(
-    'release-check.mjs "$GITHUB_REF_NAME" --latest latest.json --assets release-assets',
-  )
-  assert.ok(
-    check > updates.indexOf('latest-json.mjs') && check < updates.indexOf('latest.json --clobber'),
-  )
+  assert.match(pkg, /\n\s+node apps\/desktop\/scripts\/launch-check\.mjs \/usr\/bin\/gladoffice\n/)
+  for (const step of ['smoke-deploy.mjs', 'launch-check.mjs']) {
+    before(pkg, 'release-assets.mjs', step)
+    before(pkg, step, 'gh release upload')
+  }
 })
 
 test('the release workflow packs the Store package on Windows and keeps it off the release', () => {
-  // docs/spec/desktop.md, Microsoft Store package (MSIX)
-  const pkg = workflow.slice(workflow.indexOf('\n  package:'), workflow.indexOf('\n  updates:'))
+  // docs/spec/desktop.md, Microsoft Store package (MSIX): the unpacked Electron app
   const step = pkg.slice(pkg.indexOf('- name: Microsoft Store package'))
   assert.match(
     step,
-    /if: runner\.os == 'Windows'\s+run: node apps\/desktop\/scripts\/msix\.mjs apps\/desktop\/src-tauri\/target\/release\/gladoffice\.exe msix-layout store-assets/,
+    /if: runner\.os == 'Windows'\s+run: node apps\/desktop\/scripts\/msix\.mjs \.cache\/desktop-out\/win-unpacked msix-layout store-assets/,
   )
-  assert.ok(pkg.indexOf('bunx tauri build') < pkg.indexOf('scripts/msix.mjs'))
+  before(pkg, 'scripts/package.mjs', 'scripts/msix.mjs')
   assert.match(
     pkg,
     /name: gladoffice-store-msix\s+path: store-assets\/\*\.msix\s+if-no-files-found: error/,
   )
-  // the unsigned MSIX never reaches the GitHub Release (only release-assets/* is uploaded)
-  assert.match(pkg, /gh release upload "\$GITHUB_REF_NAME" release-assets\/\* --clobber/)
-  assert.doesNotMatch(pkg, /gh release upload[^\n]*store-assets/)
+  // the unsigned MSIX never reaches the GitHub Release (only release-assets/ is uploaded)
+  assert.doesNotMatch(workflow, /gh release upload[^\n]*store-assets/)
   assert.equal(JSON.parse(read('../store.json')).asset, 'GladOffice-windows-x64.msix')
   // the release suite packs it too and registers the layout before a tag is made
   const suite = read('../../../.github/workflows/release-suite.yml')
   assert.match(
     suite,
-    /scripts\/msix\.mjs apps\/desktop\/src-tauri\/target\/release\/gladoffice\.exe msix-layout store-assets/,
+    /scripts\/msix\.mjs \.cache\/desktop-out\/win-unpacked msix-layout store-assets/,
   )
   assert.match(
     suite,
     /AllowDevelopmentWithoutDevLicense[\s\S]*Add-AppxPackage -Register[\s\S]*Remove-AppxPackage/,
   )
-  assert.match(suite, /apps\/desktop\/scripts\/msix\.test\.mjs/)
-})
-
-test('the AppImage bundles its staged GStreamer plugins and the build verifies them', () => {
-  // docs/spec/desktop.md, Linux media: base and good only, never bad, ugly or libav
-  const conf = JSON.parse(read('../src-tauri/tauri.conf.json'))
-  assert.equal(conf.bundle.linux.appimage.bundleMediaFramework, true)
-  // the plugins' copyright files, from the folder the workflows stage
-  assert.equal(
-    conf.bundle.linux.appimage.files['/usr/share/doc/gladoffice/gstreamer'],
-    '../../../.cache/gst-plugins/doc',
-  )
-  const pkg = workflow.slice(workflow.indexOf('\n  package:'), workflow.indexOf('\n  updates:'))
-  const staging = pkg.indexOf('scripts/appimage-gst.mjs stage')
-  assert.ok(staging > 0 && staging < pkg.indexOf('bunx tauri build'))
-  for (const flow of [pkg, read('../../../.github/workflows/release-suite.yml')])
-    assert.match(flow, /appimage-gst\.mjs stage \S+ \.cache\/gst-plugins\n/)
-  assert.match(pkg, /GSTREAMER_PLUGINS_DIR=/)
-  assert.ok(pkg.indexOf('GSTREAMER_PLUGINS_DIR=') < pkg.indexOf('bunx tauri build'))
-  const verifying = pkg.indexOf('scripts/appimage-gst.mjs verify')
-  assert.ok(verifying > pkg.indexOf('bunx tauri build'))
-  assert.ok(verifying < pkg.indexOf('release-assets.mjs'))
-  assert.match(pkg, /apt-get install[^\n]*gstreamer1\.0-plugins-base gstreamer1\.0-plugins-good/)
-  // the release suite's AppImage is made the same way, and runs the script's own tests
-  const suite = read('../../../.github/workflows/release-suite.yml')
-  assert.match(suite, /apps\/desktop\/scripts\/appimage-gst\.test\.mjs/)
-  assert.match(suite, /apt-get install[^\n]*gstreamer1\.0-plugins-base gstreamer1\.0-plugins-good/)
-  const suiteStage = suite.indexOf('scripts/appimage-gst.mjs stage')
-  assert.ok(suiteStage > 0 && suiteStage < suite.indexOf('bunx tauri build'))
-  assert.ok(suite.indexOf('scripts/appimage-gst.mjs verify') > suite.indexOf('bunx tauri build'))
-  assert.ok(suite.indexOf('GSTREAMER_PLUGINS_DIR=') < suite.indexOf('bunx tauri build'))
-})
-
-test('the smoke test uses port 4350 unless --port names another', async () => {
-  const { smokeArgs } = await import('./smoke-args.mjs')
-  // the release workflow passes the app alone
-  assert.deepEqual(smokeArgs(['/usr/bin/gladoffice']), { app: '/usr/bin/gladoffice', port: 4350 })
-  assert.deepEqual(smokeArgs(['/usr/bin/gladoffice', '--port', '4360']), {
-    app: '/usr/bin/gladoffice',
-    port: 4360,
-  })
-  assert.deepEqual(smokeArgs(['--port', '4360', '/usr/bin/gladoffice']), {
-    app: '/usr/bin/gladoffice',
-    port: 4360,
-  })
-  assert.throws(() => smokeArgs(['/usr/bin/gladoffice', '--port', 'x']), /--port/)
 })

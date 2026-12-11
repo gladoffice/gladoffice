@@ -20,8 +20,9 @@ test('a packaged app passes once its page has stored the region the addon gave',
   const app = fakeApp(
     t,
     [
-      // no display reaches the app
+      // no display reaches the app, and the locale names a country
       'test -z "$DISPLAY" && test -z "$WAYLAND_DISPLAY" || exit 3',
+      'test "$LC_ALL" = en_US.UTF-8 || exit 4',
       'mkdir -p "$GLADOFFICE_USER_DATA/Local Storage/leveldb"',
       'sleep 1',
       'printf "META:app://gladoffice gladoffice.desktop.systemRegion" > "$GLADOFFICE_USER_DATA/Local Storage/leveldb/000003.log"',
@@ -42,4 +43,16 @@ test('a packaged app that ends before its page runs fails with what it said', as
 test('a packaged app that runs without a page fails at the time limit', async (t) => {
   const app = fakeApp(t, 'sleep 30')
   await assert.rejects(launchCheck(app, { timeoutMs: 1500 }), /no page within 1500 ms/)
+})
+
+test("the time limit ends the app's children too, and an app that cannot start fails", async (t) => {
+  // a child holding the inherited pipes kept the check waiting after the app was killed
+  const app = fakeApp(t, 'sleep 30 &\nsleep 30')
+  const started = Date.now()
+  await assert.rejects(launchCheck(app, { timeoutMs: 1000 }), /no page within 1000 ms/)
+  assert.ok(Date.now() - started < 5000)
+  await assert.rejects(
+    launchCheck(join(tmpdir(), 'no-such-gladoffice'), { timeoutMs: 5000 }),
+    /did not start/,
+  )
 })

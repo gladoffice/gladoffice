@@ -1,9 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import { spawnSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import test from 'node:test'
 
 // the desktop check builds and the platforms' own browser engines run in the release suites
@@ -28,105 +25,118 @@ const position = (text) => {
   return result
 }
 
-test('desktop CI runs script regressions and full locked native tests before bundling', () => {
-  const scripts = step('Desktop verification script tests')
-  for (const file of [
-    'preflight.test.mjs',
-    'verify-deb.test.mjs',
-    'native-notices.test.mjs',
-    'ci.test.mjs',
-    'app-web.test.mjs',
-    'file-associations.test.mjs',
+test('desktop CI builds each system with electron-builder, macOS for both architectures', () => {
+  const matrix = desktop.split(/^ {4}runs-on:/m)[0]
+  for (const [os, target, args] of [
+    ['ubuntu-22.04', 'x86_64-unknown-linux-gnu', '--linux deb,AppImage'],
+    ['windows-latest', 'x86_64-pc-windows-msvc', '--win'],
+    ['macos-latest', 'aarch64-apple-darwin', '--mac --arch arm64'],
+    ['macos-latest', 'x86_64-apple-darwin', '--mac --arch x64'],
   ])
-    assert.ok(scripts.includes(`apps/desktop/scripts/${file}`))
-  assert.match(scripts, /run: node --test /)
+    assert.ok(
+      matrix.includes(`- os: ${os}\n            target: ${target}\n            package: ${args}\n`),
+      `${os} ${target}`,
+    )
+  assert.equal((matrix.match(/- os:/g) ?? []).length, 4)
+  // the .rpm and the Flatpak are Beta (owner decision, 2026-12-11)
+  assert.doesNotMatch(desktop, /rpm|flatpak|tauri|webkit2gtk|gstreamer/i)
+  // macOS builds unsigned until the Apple Developer account
+  assert.match(desktop, /CSC_IDENTITY_AUTO_DISCOVERY: 'false'/)
+  assert.match(
+    step('Desktop packages'),
+    /node apps\/desktop\/scripts\/package\.mjs --out \.cache\/desktop-out \$\{\{ matrix\.package \}\} --cargo-target apps\/desktop\/native\/target\/\$\{\{ matrix\.target \}\} --libraries \.cache\/desktop-libraries/,
+  )
+  // a check build: no converter (a release asset only the release workflow downloads)
+  assert.match(step('Web build for the app'), /GLADOFFICE_CONVERT_DIR: ''/)
+  assert.ok(position('node node_modules/electron/install.js') < position('scripts/package.mjs'))
+  assert.ok(position('scripts/app-web.mjs --desktop') < position('scripts/package.mjs'))
+  assert.ok(
+    position(
+      '-p gladoffice-desktop-node -p gladoffice-desktop-core --target ${{ matrix.target }}',
+    ) < position('scripts/package.mjs'),
+  )
+  for (const library of ['onnxruntime', 'tesseract', 'pdfium'])
+    assert.match(
+      desktop,
+      new RegExp(
+        `${library}\\.mjs (stage|build) \\$\\{\\{ matrix\\.target \\}\\} \\.cache/desktop-libraries/${library}`,
+      ),
+    )
+})
+
+test('desktop CI runs script regressions and full locked native tests before packaging', () => {
+  const scripts = step('Desktop verification script tests')
+  assert.match(scripts, /if: runner\.os == 'Linux'/)
+  assert.match(scripts, /run: node --test 'apps\/desktop\/scripts\/\*\.test\.mjs'/)
   const native = step('Native desktop tests')
-  // the core and the addon (native/), then the Tauri shell until it is deleted
   assert.match(
     native,
     /^\s*cargo test --locked --manifest-path apps\/desktop\/native\/Cargo.toml --workspace\s*$/m,
   )
-  assert.match(
-    native,
-    /^\s*cargo test --locked --manifest-path apps\/desktop\/src-tauri\/Cargo.toml\s*$/m,
-  )
+  assert.match(native, /node --test apps\/desktop\/native\/node\/addon\.test\.mjs/)
+  assert.match(step('Electron unit tests'), /bun run --filter @gladoffice\/desktop test:electron/)
   assert.ok(position('./.github/actions/web-setup') < position('node --test '))
-  assert.ok(position('node --test ') < position('cargo test --locked'))
   assert.ok(position('./.github/actions/wasm') < position('cargo test --locked'))
-  assert.ok(position('cargo test --locked') < position('bunx tauri build'))
-  for (const gate of [scripts, native]) assert.doesNotMatch(gate, /continue-on-error:|if:/)
+  assert.ok(position('cargo test --locked') < position('scripts/package.mjs'))
+  for (const gate of [native, step('Electron unit tests')])
+    assert.doesNotMatch(gate, /continue-on-error:|if:/)
 })
 
-test('desktop CI rejects native Clippy warnings on all targets before bundling', () => {
+test('desktop CI rejects native Clippy warnings on all targets before packaging', () => {
   const clippy = step('Lint native desktop code')
   assert.match(clippy, /^\s*rustup component add clippy\s*$/m)
   assert.match(
     clippy,
     /^\s*cargo clippy --locked --manifest-path apps\/desktop\/native\/Cargo.toml --workspace --all-targets -- -D warnings\s*$/m,
   )
-  assert.match(
-    clippy,
-    /^\s*cargo clippy --locked --manifest-path apps\/desktop\/src-tauri\/Cargo.toml --all-targets -- -D warnings\s*$/m,
-  )
   assert.ok(position('./.github/actions/wasm') < position('cargo clippy'))
-  assert.ok(position('cargo clippy') < position('bunx tauri build'))
+  assert.ok(position('cargo clippy') < position('scripts/package.mjs'))
   assert.doesNotMatch(clippy, /continue-on-error:|if:/)
 })
 
-test('desktop CI limits native preflight to Linux and runs it before heavy builds', () => {
-  const preflight = step('Linux desktop preflight')
-  assert.match(preflight, /if: runner\.os == 'Linux'/)
-  assert.match(preflight, /run: node apps\/desktop\/scripts\/preflight.mjs/)
-  assert.ok(position('Tauri system libraries') < position('Linux desktop preflight'))
-  assert.ok(position('./.github/actions/web-setup') < position('Linux desktop preflight'))
-  assert.ok(position('Linux desktop preflight') < position('./.github/actions/wasm'))
-  assert.doesNotMatch(preflight, /continue-on-error:|\|\| true/)
-})
-
-test('desktop CI inspects actual generated debs before upload and fails on missing output', () => {
-  const inspection = step('Verify generated Linux packages')
+test('desktop CI inspects the built .deb and collects the assets before upload', () => {
+  const inspection = step('Verify the Linux package')
   assert.match(inspection, /if: runner\.os == 'Linux'/)
-  assert.match(inspection, /shell: bash/)
   assert.match(
     inspection,
-    /packages=\(apps\/desktop\/src-tauri\/target\/release\/bundle\/deb\/\*\.deb\)/,
+    /node apps\/desktop\/scripts\/verify-deb\.mjs \.cache\/desktop-out\/GladOffice-linux-amd64\.deb --native-licenses \.cache\/desktop-out\/stage\/resources\/licenses/,
   )
-  assert.match(inspection, /node apps\/desktop\/scripts\/verify-deb.mjs "\$package"/)
-  // the release's post-step first: the apt question and the Debian version (deb-version.mjs)
-  assert.ok(
-    inspection.indexOf('deb-apt-source.mjs "$package"') <
-      inspection.indexOf('verify-deb.mjs "$package"'),
-  )
-  assert.ok(inspection.includes('deb-apt-source.mjs "$package"'))
-  assert.ok(position('bunx tauri build') < position('Verify generated Linux packages'))
-  assert.ok(position('Verify generated Linux packages') < position('actions/upload-artifact@'))
-  assert.doesNotMatch(inspection, /continue-on-error:|\|\| true/)
+  // the release's own collection: each feed names only assets of this build
   assert.match(
-    steps.find((entry) => entry.includes('actions/upload-artifact@')),
-    /if-no-files-found: error/,
+    step('Release asset names'),
+    /node apps\/desktop\/scripts\/release-assets\.mjs \.cache\/desktop-out desktop-assets/,
   )
-  assert.doesNotMatch(
-    steps.find((entry) => entry.includes('actions/upload-artifact@')),
-    /if:|continue-on-error:/,
-  )
+  assert.ok(position('scripts/package.mjs') < position('verify-deb.mjs'))
+  assert.ok(position('verify-deb.mjs') < position('actions/upload-artifact@'))
+  assert.doesNotMatch(inspection, /continue-on-error:|\|\| true/)
+  const upload = steps.find((entry) => entry.includes('actions/upload-artifact@'))
+  assert.match(upload, /if-no-files-found: error/)
+  assert.doesNotMatch(upload, /if:|continue-on-error:/)
 })
 
-test('desktop CI preserves Linux Windows and both macOS package targets', () => {
-  const matrix = desktop.split(/^ {4}runs-on:/m)[0]
-  assert.match(matrix, /- os: ubuntu-22\.04\s+bundles: deb,appimage\s+args: ''/)
-  assert.match(matrix, /- os: windows-latest\s+bundles: nsis\s+args: ''/)
-  for (const arch of ['aarch64', 'x86_64'])
-    assert.ok(
-      matrix.includes(
-        `- os: macos-latest\n            bundles: dmg\n            args: --target ${arch}-apple-darwin`,
-      ),
-    )
-  assert.equal((matrix.match(/- os:/g) ?? []).length, 4)
-  assert.match(step('Desktop bundle'), /working-directory: apps\/desktop/)
+test('desktop CI runs the electron E2E project on Linux under Xvfb and the smoke elsewhere', () => {
+  const e2e = step('Desktop E2E')
+  assert.match(e2e, /if: runner\.os == 'Linux'/)
+  assert.match(e2e, /xvfb-run -a /)
+  // electron.ts uses the display only when told to, so a run never opens a window elsewhere
+  assert.match(e2e, /GLADOFFICE_E2E_DISPLAY="\$DISPLAY"/)
   assert.match(
-    step('Desktop bundle'),
-    /bunx tauri build --bundles \$\{\{ matrix.bundles \}\} \$\{\{ matrix.args \}\}/,
+    e2e,
+    /bunx playwright test -c e2e\/desktop\/playwright\.config\.ts --project=electron/,
   )
+  const smoke = step('Desktop smoke and OS checks')
+  assert.match(smoke, /if: runner\.os != 'Linux'/)
+  assert.match(
+    smoke,
+    /bunx playwright test -c e2e\/desktop\/playwright\.config\.ts --project=electron probe\.spec\.ts/,
+  )
+  // the development build both drive: the bundle, the addon and the web build
+  for (const run of ['Desktop E2E', 'Desktop smoke and OS checks'])
+    assert.ok(position('electron:build') < position(`name: ${run}\n`), run)
+  const install = step('Windows install and uninstall')
+  assert.match(install, /if: runner\.os == 'Windows'/)
+  assert.match(install, /GladOffice-windows-x64-setup\.exe/)
+  assert.match(install, /Uninstall GladOffice\.exe/)
 })
 
 test('desktop CI preserves browser engines and does not add release or signing actions', () => {
@@ -139,68 +149,6 @@ test('desktop CI preserves browser engines and does not add release or signing a
   assert.match(workflow, /^permissions:\s+contents: read\s*$/m)
   assert.doesNotMatch(
     workflow,
-    /secrets\.|contents: write|gh release|npm publish|TAURI_SIGNING|APPLE_CERTIFICATE|CSC_LINK/,
+    /secrets\.|contents: write|gh release|npm publish|TAURI_SIGNING|APPLE_CERTIFICATE|CSC_LINK|minisign -S/,
   )
 })
-
-// Only the artifact-discovery/failure propagation shell is exercised here. These
-// placeholder files and stub verifier are never GladOffice package evidence.
-for (const scenario of ['missing', 'all accepted', 'verifier rejects']) {
-  test(
-    `Linux artifact gate shell wiring: ${scenario}`,
-    { skip: process.platform !== 'linux' },
-    () => {
-      const inspection = step('Verify generated Linux packages')
-      const script = inspection.split('        run: |\n')[1]?.replace(/^ {10}/gm, '')
-      assert.ok(script, 'Missing Linux package inspection script')
-      const directory = mkdtempSync(join(tmpdir(), 'gladoffice-ci-wiring-'))
-      try {
-        const scripts = join(directory, 'apps/desktop/scripts')
-        mkdirSync(scripts, { recursive: true })
-        writeFileSync(
-          join(scripts, 'verify-deb.mjs'),
-          `import { appendFileSync } from 'node:fs'\nappendFileSync('visited.jsonl', JSON.stringify(process.argv[2]) + '\\n')\nif (process.argv[2].includes('reject')) process.exit(23)\n`,
-        )
-        // the post-step is a no-op here: only the wiring is under test
-        writeFileSync(join(scripts, 'deb-apt-source.mjs'), '')
-        const bundle = join(directory, 'apps/desktop/src-tauri/target/release/bundle/deb')
-        mkdirSync(bundle, { recursive: true })
-        if (scenario !== 'missing') {
-          writeFileSync(join(bundle, 'gladoffice first.deb'), 'Wiring placeholder, not a package')
-          writeFileSync(
-            join(
-              bundle,
-              scenario === 'verifier rejects' ? 'gladoffice reject.deb' : 'gladoffice second.deb',
-            ),
-            'Wiring placeholder, not a package',
-          )
-        }
-        const result = spawnSync('bash', ['-euo', 'pipefail', '-c', script], {
-          cwd: directory,
-          encoding: 'utf8',
-          timeout: 10000,
-        })
-        assert.equal(result.error, undefined)
-        if (scenario === 'missing') {
-          assert.notEqual(result.status, 0)
-          assert.match(result.stdout + result.stderr, /No generated deb packages/)
-        } else {
-          assert.equal(result.status, scenario === 'all accepted' ? 0 : 23, result.stderr)
-          const visited = readFileSync(join(directory, 'visited.jsonl'), 'utf8')
-            .trim()
-            .split('\n')
-            .map((line) => JSON.parse(line))
-          assert.equal(visited.length, 2)
-          assert.ok(
-            visited.every((path) =>
-              path.startsWith('apps/desktop/src-tauri/target/release/bundle/deb/'),
-            ),
-          )
-          assert.ok(visited.some((path) => path.endsWith('gladoffice first.deb')))
-        }
-      } finally {
-        rmSync(directory, { recursive: true, force: true })
-      }
-    },
-  )
-}

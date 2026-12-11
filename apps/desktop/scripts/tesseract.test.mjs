@@ -117,7 +117,7 @@ test('the bundles ship the built folder where the app looks for it', () => {
   )
   assert.ok(
     workflow.indexOf('tesseract.mjs build') > 0 &&
-      workflow.indexOf('tesseract.mjs build') < workflow.indexOf('- name: Desktop bundle'),
-    'built before the bundle',
+      workflow.indexOf('tesseract.mjs build') < workflow.indexOf('- name: Desktop packages'),
+    'built before the packages',
   )
 })

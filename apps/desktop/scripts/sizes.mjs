@@ -14,11 +14,13 @@ const MB = 1000 * 1000
 /** What the app adds to Electron's resources folder; the rest of the unpacked app is Electron. */
 const OWN = ['app.asar', 'app.asar.unpacked', 'onnxruntime', 'tesseract', 'pdfium', 'licenses']
 const ENGINE = /^gladoffice-engine(\.exe)?$/
+// .deb and AppImage: the step-8 build's sizes plus about 5 %, for Electron's own Chromium and
+// ONNX Runtime (owner decision, 2026-12-11)
 const PACKAGES = [
-  [/\.deb$/, 290 * MiB],
+  [/\.deb$/, 425 * MiB],
   [/\.rpm$/, 290 * MiB],
   [/-setup\.exe$/, 290 * MiB],
-  [/\.AppImage$/, 300 * MiB],
+  [/\.AppImage$/, 490 * MiB],
 ]
 
 /** A file's or a folder's bytes, links not followed. */
@@ -49,7 +51,9 @@ export function measure(dir) {
     const names = readdirSync(resources)
     const own = names.filter((entry) => OWN.includes(entry) || ENGINE.test(entry))
     const ownBytes = own.reduce((sum, entry) => sum + bytesOf(join(resources, entry)), 0)
-    row(`Electron runtime (${name})`, bytesOf(app) - ownBytes, 110 * MB)
+    // the step-8 build's 269.2 MiB plus about 5 %, the unpacked form of the package budgets
+    // (owner decision, 2026-12-11)
+    row(`Electron runtime (${name})`, bytesOf(app) - ownBytes, 285 * MiB)
     const native = join(resources, 'app.asar.unpacked/native')
     const addon = existsSync(native) ? bytesOf(native) : 0
     const engine = names.filter((entry) => ENGINE.test(entry))

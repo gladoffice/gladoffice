@@ -19,8 +19,8 @@ and UI belong in `apps/web` and the editor packages. The mobile app is the same 
   `capabilities/`, `icons/`, `resources/`; `gen/android/`: the Android project, with the
   mobile app's own Kotlin plugins.
 - `scripts/app-web.mjs`: builds the `dist/` the app embeds (Tauri's `beforeBuildCommand`).
-- `scripts/release-assets.mjs`, `latest-json.mjs`, `apt-repo.mjs`, `deb-apt-source.mjs`,
-  `verify-deb.mjs`, `preflight.mjs`, `smoke.mjs`: release, apt repository and checks.
+- `scripts/release-assets.mjs`, `apt-repo.mjs`, `deb-apt-source.mjs`, `verify-deb.mjs`,
+  `launch-check.mjs`, `preflight.mjs`, `smoke.mjs`: release, apt repository and checks.
 - `scripts/native-notices.mjs` and `scripts/native-notices/`: the Cargo licence inventory.
 - `scripts/msix.mjs`: the Microsoft Store package's layout and manifest, packed with the
   Windows SDK's makeappx (docs/spec/desktop.md, Microsoft Store package (MSIX)).
