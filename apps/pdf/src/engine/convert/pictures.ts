@@ -4,6 +4,7 @@
  * TIFF, HEIC/HEIF and PSD go through the image editor's decoder, loaded only when such
  * a file comes; every other picture takes the browser's own path.
  */
+import { withoutHiddenColour } from '@gladoffice/image-editor/pixels';
 import type { ImageInput } from './imagesToPdf';
 
 /** A decoded picture, as the image editor's `decode` gives its pixels. */
@@ -32,13 +33,22 @@ export async function pictureToImage<F extends { name: string; bytes: Uint8Array
   loadDecoder: () => Promise<PictureDecoder>,
 ): Promise<ImageInput> {
   const type = DECODED_TYPES[file.name.split('.').pop()?.toLowerCase() ?? ''];
-  if (!type) return browser(file);
+  if (!type) return withoutHiddenColours(await browser(file));
   const decode = await loadDecoder();
   const { width, height, data } = await decode(new Blob([file.bytes as BlobPart], { type }));
-  return {
+  return withoutHiddenColours({
     name: file.name,
     width,
     height,
     rgba: new Uint8Array(data.buffer, data.byteOffset, data.byteLength),
-  };
+  });
+}
+
+/** No colour under alpha 0 in a written file (docs/spec/image-editor.md, Hidden colours). */
+function withoutHiddenColours(image: ImageInput): ImageInput {
+  const rgba = image.rgba;
+  if (!rgba) return image;
+  const view = new Uint8ClampedArray(rgba.buffer, rgba.byteOffset, rgba.byteLength);
+  const { data } = withoutHiddenColour({ width: image.width, height: image.height, data: view });
+  return { ...image, rgba: new Uint8Array(data.buffer, data.byteOffset, data.byteLength) };
 }

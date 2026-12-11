@@ -4031,9 +4031,12 @@ Acceptance (`apps/web/tests/linked-tabs.test.ts`, hosts' tests, E2E
   to 0 first (`withoutHiddenColour`, src/pixels.ts; codec.ts `encode` and `encodeLayers`, and
   the CLI's `encodePicture`), so a cut-out's background cannot be recovered from the file. A
   PSD's own layers are the working copy and keep them; its flattened composite does not.
+  The PDF editor's Images → PDF (Add files, Batch convert's pictures → PDF) clears them too
+  before a picture's pixels become a page (`pictureToImage`, apps/pdf/src/engine/convert/pictures.ts).
   Acceptance: `a written picture keeps no colour under fully transparent pixels`
   (`tests/convert.test.ts`), `image apply writes no colour under fully transparent pixels`
-  (`packages/cli/tests/image-trial-fixes.test.ts`).
+  (`packages/cli/tests/image-trial-fixes.test.ts`), `a picture's page keeps no colour under
+fully transparent pixels` (`apps/pdf/tests/engine/convert.test.ts`).
 - **Never a wrong label** (2026-11-12): a format is offered for saving only where it can
   really be written. Safari's canvas cannot encode WebP (it hands back PNG data), so there
   WebP is not offered and a .webp file saves as PNG beside it, counted as unsaved, as for
