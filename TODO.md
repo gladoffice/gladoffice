@@ -83,6 +83,11 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 
 ### Not started
 
+- [ ] Desktop security, review P3s of fix/desktop-security-p2 (2026-12-11):
+  - The 2 s grant window opens on any key in the app, not on a click in the permission prompt, so a compromised page could answer right after the user types.
+  - `session/set_model` and `session/set_config_option` pass unchecked, and the panel never sends `session/set_mode`.
+  - `folderPicked` stores the original path, not its realpath, so a symlink later pointed at `/` or home moves the grant.
+  - An agent already running keeps working after the user goes offline.
 - [ ] Review P3s of fix/tonight-todo-b (2026-12-11): re-laying out a pivot (`xlsx-pivot-expand.ts:294`) calls `buildPivotTableXml` without `customNumFmtId`, so a custom pivot number format falls back to General after any layout edit. A new PDF callout ignores the fill and stroke colour picked in the style panel. No test covers reusing an existing `<numFmt>` for the same format code.
 - [ ] Desktop OCR (fix/supply-chain-alpha review P3, 2026-12-11): the OCR guard checks the worker, core and language paths against the page origin, and in the desktop app that origin is `app://`, which counts only while the scheme is registered as standard (apps/desktop/electron/main.ts:57). Run OCR once by hand in the desktop app.
 - [ ] Docs run pictures after the first-open split (fix/b40-first-open review P3s, 2026-12-11): a drag whose lazy move resolves after the user selected another floating picture moves that one; capture the node at mouseup. Arrow keys on a floating picture are now always swallowed, even when no picture image is found. The pure XML helpers `runPictureMoved`, `runPictureBases` and `PictureAxis` moved from the core run-picture.ts into the editor extension; move them back if an AI op or the CLI needs them.
