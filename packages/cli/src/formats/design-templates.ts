@@ -21,7 +21,6 @@ import {
   type TemplateHit,
   type TemplateQuery,
 } from '@gladoffice/artboard/agent/templates'
-import type { KeepResult } from '@gladoffice/artboard/keep/apply'
 import { estimateMeasurer } from '@gladoffice/artboard/keep/fit'
 import { templatePageStep } from '@gladoffice/artboard/keep/template-page'
 import { resolveKind } from '@gladoffice/artboard/export/html/kind'
@@ -149,16 +148,6 @@ export function applyTemplateTo(
     { reason: 'invalid_argument' },
   )
 }
-
-/** what keeping content did, with the text that found no slot (as `design write` reports it) */
-export const keepReport = (result: KeepResult) => ({
-  keptContent: true,
-  chosen: result.chosen,
-  moved: result.moved,
-  added: result.added,
-  placed: result.placed,
-  ...(result.unplaced.length ? { unplaced: unplacedReport(result), hint: UNPLACED_HINT } : {}),
-})
 
 /**
  * `design write`: the pages laid out with the template, else with the file's own design
