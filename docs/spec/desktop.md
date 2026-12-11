@@ -115,7 +115,7 @@ export takes the same route as in Chrome (design-animation.md, Encoding): Chromi
 encoders through WebCodecs, with the bundled fdk-aac-free AAC path where Chromium has no
 AAC encoder (Linux). No GStreamer, no install advice and no OpenH264 download: the Tauri
 app's Linux media notices, its `.deb` Recommends, the AppImage's GStreamer plugins and
-OpenH264 from Cisco are deleted (desktop-electron.md, What gets deleted, step 9).
+OpenH264 from Cisco were deleted in step 9 (desktop-electron.md, What gets deleted).
 
 - **A clip's sound that cannot be decoded is named** in the export notice ("Some sounds
   could not be read and are left out: …"; video.md, 4), not dropped silently: a clip whose
@@ -559,8 +559,8 @@ to Partner Center ([Owner steps for the Microsoft Store](#owner-steps-for-the-mi
 
 - **Layout**: `node apps/desktop/scripts/msix.mjs <win-unpacked dir> <layout dir>` copies
   the whole unpacked app electron-builder made and writes `Assets/Square44x44Logo.png`,
-  `Assets/Square150x150Logo.png`, `Assets/StoreLogo.png` (from `src-tauri/icons` until step
-  9 moves them, which `scripts/icons.mjs` makes with the other icons) and `AppxManifest.xml`.
+  `Assets/Square150x150Logo.png`, `Assets/StoreLogo.png` (from `apps/desktop/icons`, which
+  `scripts/icons.mjs` makes with the other icons) and `AppxManifest.xml`.
   It runs anywhere.
 - **Pack**: `makeappx pack /d <layout dir> /p GladOffice-windows-x64.msix /o`, the Windows
   SDK's packer on the Windows runner; it checks the manifest against Microsoft's schema.
@@ -694,14 +694,13 @@ carries), so they add nothing.
 
 ## OpenH264 from Cisco
 
-Deleted (desktop-electron.md, Step 1 probe and step 9): Chromium in the Electron app encodes
+Deleted in step 9 (desktop-electron.md, Step 1 probe): Chromium in the Electron app encodes
 H.264 on Linux itself, so the Tauri app's opt-in download of Cisco's binary (Settings ›
-Video export, the `openh264_*` commands, `src-tauri/src/openh264/`,
-`apps/desktop/openh264/BINARY_LICENSE.txt` and the Licences page's OpenH264 section) has
-nothing left to do. The AGENTS.md clause that allowed the request to
-`ciscobinary.openh264.org` goes with it, once the owner approves the new text. Clear all
-data keeps showing what it could not clear ("Some data could not be cleared: {reason}",
-`installClearAllFailed`).
+Video export, the `openh264_*` commands, the Tauri crate's `openh264/` module,
+`apps/desktop/openh264/BINARY_LICENSE.txt`, the Licences page's OpenH264 section and the
+privacy page's paragraph) is gone, and so is the AGENTS.md clause that allowed the request
+to `ciscobinary.openh264.org`. Clear all data keeps showing what it could not clear ("Some
+data could not be cleared: {reason}", `installClearAllFailed`).
 
 Acceptance: `Clear all data says what it could not clear instead of failing silently`
 (`apps/web/tests/components/storage-section.test.ts`).
@@ -763,9 +762,9 @@ Platform (`packages/platform/tests/desktop.test.ts`): `files and document folder
 opens arrive as file and folder handles, at launch and while running`.
 
 End to end: the Electron app's own Playwright project (`e2e/desktop/`, the step 1 probe and
-the step 10 specs: desktop-electron.md, Tests) replaces the Tauri app's launch smoke test
-(`apps/desktop/scripts/smoke.mjs` through `tauri-driver` and `WebKitWebDriver`), which goes
-with the Tauri project in step 9. It covers what that smoke test checked: the page is
+the step 10 specs: desktop-electron.md, Tests) replaced the Tauri app's launch smoke test
+(`scripts/smoke.mjs` through `tauri-driver` and `WebKitWebDriver`), deleted with the Tauri
+project in step 9. It covers what that smoke test checked: the page is
 cross-origin isolated, a new document opens in each editor, a second launch with a file
 hands it to the running window, the window buttons, a `.docx` and a `.doc` given on the
 command line open in Docs, and Updates and storage.

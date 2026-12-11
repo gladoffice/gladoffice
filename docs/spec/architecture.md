@@ -2455,7 +2455,7 @@ Stores and installers that accept only numeric versions use a mapping: Alpha is
 (`apps/extension/package.json`, which writes the Chrome and Firefox manifests), the
 standalone connector's installers ([agent-connector.md](agent-connector.md#standalone-connector)), the
 desktop app (`apps/desktop/package.json`, which electron-builder reads, and
-`native/Cargo.toml`), the mobile app (`src-tauri/tauri.conf.json` and `Cargo.toml`) and
+`native/Cargo.toml`), the mobile app (`apps/mobile/src-tauri/tauri.conf.json` and `Cargo.toml`) and
 Android's `versionName` and `versionCode`, which Tauri derives from that version.
 All of them are `0.1.0` for the Alpha release.
 

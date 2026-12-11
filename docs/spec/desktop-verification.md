@@ -18,14 +18,11 @@ the Cargo test (`cargo test -p gladoffice-desktop-core launch_files`). These tes
 explicitly narrower than the complete app test/build and OS association acceptance. The full
 Cargo test of `apps/desktop/native` remains an independent gate.
 
-The desktop preflight is read-only. It checks advertised format routing, the Linux
-payload mappings, required source/icons, Node/Rust versions, installed CLI and
-Linux native prerequisites. Until step 9 of
-[desktop-electron.md](desktop-electron.md) re-points it, it reads the Linux payload mappings
-from the Tauri configuration; the deb inspector checks what a build actually produced. Missing build output and
-missing toolchain/system dependencies are reported separately. It never installs
-packages, downloads a toolchain, starts a server, runs a build or changes settings.
-Probes have bounded execution time and preserve command errors in the report.
+The Tauri app's read-only preflight (`scripts/preflight.mjs`) was deleted with the Tauri
+project in step 9 of [desktop-electron.md](desktop-electron.md). Its routing check, that the
+shell opens every extension the packages associate, is a test of `electron-builder.json`
+(`scripts/electron-builder.test.mjs`); the payload mappings are checked there and by the deb
+inspector, on what a build actually produced.
 
 The deb inspector extracts a requested build into its own temporary directory
 without installing it or executing any packaged code. It validates package name,
@@ -34,7 +31,7 @@ resolved template values and the executable ELF. It also checks these Linux-only
 payload requirements, which `scripts/package.mjs` hands electron-builder as the `.deb`'s
 `fpm` file mappings (the `.rpm` gets the same in Beta):
 
-- `src-tauri/resources/gladoffice.xml` is installed at `/usr/share/mime/packages/gladoffice.xml`.
+- `apps/desktop/resources/gladoffice.xml` is installed at `/usr/share/mime/packages/gladoffice.xml`.
   This package-owned shared-MIME definition binds `*.glad` case-insensitively to
   `application/vnd.gladoffice.design+zip`, with `application/zip` as its superclass and a
   magic rule for the stored `mimetype` entry a `.glad` package starts with (a ZIP local

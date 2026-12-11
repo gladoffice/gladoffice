@@ -75,8 +75,7 @@ Google project; a 5 MiB web upload limit if browsers cannot resume uploads.
 ## 1. Where it fits the rules
 
 - **AGENTS.md, No third-party requests at runtime.** Allowed today: the AI provider after
-  the user configures it and presses a button; embeds after Preview; Cisco's OpenH264 in
-  the Linux app. Drive joins as "the user's own cloud storage, only after they connect it
+  the user configures it and presses a button; embeds after Preview. Drive joins as "the user's own cloud storage, only after they connect it
   and press Open from, Save to, or Save on a file they opened from it". What must be
   user-triggered, exactly:
   - loading the helper page and Google's sign-in (Connect, or the first Open from/Save to);
@@ -264,7 +263,7 @@ write(fileId, bytes, expectedRevision), create(parent, name, bytes), revoke }`, 
 - `apps/drive-helper` (static, tiny): connect and pick pages, its own CSP
   (`script-src` self + Google's hosts the Picker needs, `frame-src` Google's,
   `connect-src` Google's), deployed with the site.
-- `apps/desktop/src-tauri`: loopback listener, keychain entries, host list in
+- `apps/desktop/native/core`: loopback listener, keychain entries, host list in
   `fetch_send`.
 
 ## 7. Agent, CLI and MCP parity

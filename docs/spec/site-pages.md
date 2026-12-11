@@ -211,8 +211,7 @@ System Icons under MIT, Lucide under ISC; release audit 2026-11-17), 410 font fa
 embedding, reserved names and OFL's ban on selling fonts alone), music and sounds, the
 desktop app's Electron and Chromium licences (`LICENSE.electron.txt`, `LICENSES.chromium.html`,
 shipped in every desktop package; desktop-electron.md, Packaging and signing), upstream and
-third-party credits, source offers, trademarks and copyright contact. The OpenH264 section
-goes with the Cisco opt-in in step 9 of desktop-electron.md.
+third-party credits, source offers, trademarks and copyright contact.
 
 **GladOffice's own copyright line** reads `© Tom Chen & GladOffice contributors` everywhere
 it appears, with the year where the line has one (owner decision, 2026-11-17); NOTICE and the
