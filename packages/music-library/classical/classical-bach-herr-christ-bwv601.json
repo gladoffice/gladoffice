@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-herr-christ-bwv601",
+  "name": "Herr Christ, der ein'ge Gottes-Sohn, BWV 601",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "Orgelbüchlein, chorale prelude Herr Christ, der ein'ge Gottes-Sohn, BWV 601",
+  "composer": "Johann Sebastian Bach",
+  "description": "A short organ chorale prelude, the hymn tune on top over flowing inner voices and pedal. Good for church, Advent or calm reflection.",
+  "sourceNote": "Orgelbüchlein, chorale prelude Herr Christ, der ein'ge Gottes-Sohn, BWV 601. Pipe Organ 1, Pipe Organ 2, Pipe Organ 3. From PDMX v9 / MuseScore 5038194; Herr Christ der ein'ge Gottes-Sohn BWV 601; archive mxl/16/48/QmYvtAYY24yxMZPDHciYZmwu9CrWg7h1ZohekjdUm67JNZ.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/bach-herr-christ-bwv601.gladmusic"
+}

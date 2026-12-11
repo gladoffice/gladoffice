@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-kreutzer-etude-38",
+  "name": "Étude No. 38 — 42 Studies for Violin",
+  "popularity": 8,
+  "verification": "single-source",
+  "work": "42 Studies for Violin, No. 38",
+  "composer": "Rodolphe Kreutzer",
+  "description": "A technical study for solo violin, built on steady, demanding patterns. Good for violin practice and focused listening.",
+  "sourceNote": "42 Studies for Violin, No. 38. Violin. From PDMX v9 / MuseScore 5101249; 38 - Kreutzer 42 Studies for the Violin; archive mxl/16/55/QmYYF16HGXFZ45P2YWJEBQquGP4sh9WmoZ5QDqRBQigRoi.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/kreutzer-etude-38.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-minuet-k1e",
+  "name": "Minuet in G major, K. 1e",
+  "popularity": 24,
+  "verification": "single-source",
+  "work": "Minuet in G major, K. 1e",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "A small, graceful minuet for piano in G major with a simple tune over a light bass. Good for beginner study or a gentle background.",
+  "sourceNote": "Minuet in G major, K. 1e. Piano 1, Piano 2. From PDMX v9 / MuseScore 5847376; W. A. Mozart Minuet in G Major K1e.; archive mxl/10/43/QmSSZAHjALT7zf8hpZpLFXaBHB9ytuBETs4QbhvYDFSAaa.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk5/mozart-minuet-k1e.gladmusic"
+}

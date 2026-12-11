@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-partita-1-sarabande",
+  "name": "Partita No. 1, BWV 825, IV Sarabande",
+  "popularity": 18,
+  "verification": "single-source",
+  "work": "Partita No. 1 in B-flat major, BWV 825, IV Sarabande",
+  "composer": "Johann Sebastian Bach",
+  "description": "A tender, richly ornamented keyboard sarabande for harpsichord in B-flat major. Suits calm reflection and quiet study.",
+  "sourceNote": "Partita No. 1 in B-flat major, BWV 825, IV Sarabande. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 130552; BWV 825 Partita I Sarabande; archive mxl/14/42/QmWs9UHUsKhtwnk32k6M7T6AXb32jfT2ioit7LaY6kkR4B.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/bach-partita-1-sarabande.gladmusic"
+}

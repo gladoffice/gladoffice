@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-wtc1-prelude-19",
+  "name": "Prelude in A major — The Well-Tempered Clavier I, BWV 864",
+  "popularity": 11,
+  "verification": "single-source",
+  "work": "Prelude and Fugue in A major, BWV 864, Prelude",
+  "composer": "Johann Sebastian Bach",
+  "description": "A graceful three-voice harpsichord prelude in A major, its lines trading a light motif like an invention. Good for study or a gentle background.",
+  "sourceNote": "Prelude and Fugue in A major, BWV 864, Prelude. Harp 1, Harp 2. From PDMX v9 / MuseScore 130876; BWV 864 The Well-Tempered Clavier Part I Praeludium XIX; archive mxl/13/37/QmVPWyRdtrHngvmTuWfbKiNpiwHRspGSZFdyBJQxeu2Kxo.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-wtc1-prelude-19.gladmusic"
+}

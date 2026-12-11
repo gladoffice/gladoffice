@@ -81,7 +81,10 @@ export interface ScoreIndex {
 }
 
 /** Writes the whole pack and `classical/scores.json` from the `.mxl` files in `scores/`. */
-export function writePack(root = PACKAGE, routes: Record<string, ScoreIndex['scores'][string]['route']> = {}): ScoreIndex {
+export function writePack(
+  root = PACKAGE,
+  routes: Record<string, ScoreIndex['scores'][string]['route']> = {},
+): ScoreIndex {
   const folder = join(root, 'scores')
   const ids = existsSync(folder)
     ? readdirSync(folder)
@@ -112,7 +115,7 @@ export function writePack(root = PACKAGE, routes: Record<string, ScoreIndex['sco
     'GladOffice classical scores (MusicXML)',
     '',
     'The compositions are in the public domain. Each file is the source encoding the',
-    "GladOffice music library piece was made from; its identification names the source and its",
+    'GladOffice music library piece was made from; its identification names the source and its',
     'licence (CC0 or public domain). Changes by GladOffice are dedicated to the public domain',
     'under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/).',
     '',

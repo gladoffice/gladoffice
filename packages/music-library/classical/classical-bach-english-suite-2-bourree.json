@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-english-suite-2-bourree",
+  "name": "English Suite No. 2, BWV 807, V Bourrée I and II",
+  "popularity": 30,
+  "verification": "single-source",
+  "work": "English Suite No. 2 in A minor, BWV 807, V Bourrée I and II",
+  "composer": "Johann Sebastian Bach",
+  "description": "A pair of energetic bourrées for harpsichord in A minor and A major, the first returning after the second. Good for brisk, purposeful scenes.",
+  "sourceNote": "English Suite No. 2 in A minor, BWV 807, V Bourrée I and II. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 130379; BWV 807 English Suite II Bourree I & II; archive mxl/15/43/QmXSQbbnezCzWupnhf266vSa9tVVJwuWwEdQinxEr8mzkj.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/bach-english-suite-2-bourree.gladmusic"
+}

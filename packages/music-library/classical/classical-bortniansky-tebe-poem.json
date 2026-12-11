@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bortniansky-tebe-poem",
+  "name": "Tebe poem (We Praise Thee)",
+  "popularity": 30,
+  "verification": "single-source",
+  "work": "Tebe poem, sacred chorus for four voices",
+  "composer": "Dmitry Bortniansky",
+  "description": "A short, serene sacred chorus for unaccompanied four-part choir, with smooth, warm harmony. Suits prayerful or contemplative moments.",
+  "sourceNote": "Tebe poem, sacred chorus for four voices. Soprano, Alto, Tenor, Bass. From PDMX v9 / MuseScore 1738226; Tebe poem - Bortnjanski SATB; archive mxl/10/42/QmSsDfW7pop25vEkXwtQNTRCLqCvKTzhQxbEacjSb4dduK.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk4/bortniansky-tebe-poem.gladmusic"
+}

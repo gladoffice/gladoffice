@@ -55,127 +55,7 @@
     "ownerDecision": "2026-10-26",
     "batch": "top200",
     "status": "pending",
-    "scoreIssues": [
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 43 is outside choir's range 48-84",
-        "value": 43,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 2,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 3
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 2,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 14,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 3,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 15
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 4,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 15
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 15,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 43 is outside choir's range 48-84",
-        "value": 43,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 2,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 17
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 18
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 2,
-        "track": "midi-3-3",
-        "section": "score",
-        "bar": 18
-      }
-    ],
+    "scoreIssues": [],
     "deviations": [
       {
         "kind": "approximated",
@@ -191,7 +71,8 @@
         "kind": "dropped",
         "part": "control track",
         "measure": 1,
-        "what": "MIDI meta event 0x1 is not represented"
+        "what": "MIDI meta event 0x1 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       }
     ]
   },
@@ -201,7 +82,11 @@
       "from": "Joy to the World (ANTIOCH, Lowell Mason 1836) · NEEDS REVIEW",
       "to": "Joy to the World (ANTIOCH)"
     },
-    { "field": "composer", "from": null, "to": "Lowell Mason" },
+    {
+      "field": "composer",
+      "from": null,
+      "to": "Lowell Mason"
+    },
     {
       "track": "midi-2-2",
       "from": "upper",

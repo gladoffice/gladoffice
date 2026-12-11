@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mendelssohn-quartet-op44-1-i",
+  "name": "String Quartet No. 3, Op. 44 No. 1, I Molto allegro vivace",
+  "popularity": 20,
+  "verification": "single-source",
+  "work": "String Quartet No. 3 in D major, Op. 44 No. 1, I Molto allegro vivace",
+  "composer": "Felix Mendelssohn",
+  "description": "A radiant, fast opening movement for string quartet in D major, the first violin soaring over shimmering tremolo. Good for festive, uplifting scenes.",
+  "sourceNote": "String Quartet No. 3 in D major, Op. 44 No. 1, I Molto allegro vivace. Part_1, Part_2, Part_3, Part_4. From PDMX v9 / MuseScore 86458; Mendelssohn - String Quartet No.3 Op.44 No.1 - Movement 1; archive mxl/10/4/QmS5V2RwSvEHSVhRLaWaHV9t675v4q4CRMnrtRrdQibxJp.mxl (CC0).",
+  "style": "romantic",
+  "trackNames": {
+    "track1": "Violin I",
+    "track2": "Violin II",
+    "track3": "Viola",
+    "track4": "Cello"
+  },
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/mendelssohn-quartet-op44-1-i.gladmusic"
+}

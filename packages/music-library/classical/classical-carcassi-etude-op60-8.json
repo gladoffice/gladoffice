@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-carcassi-etude-op60-8",
+  "name": "Étude No. 8 — 25 Melodic and Progressive Studies, Op. 60",
+  "popularity": 22,
+  "verification": "cross-checked",
+  "work": "25 Melodic and Progressive Studies, Op. 60, No. 8",
+  "composer": "Matteo Carcassi",
+  "description": "A short study for solo classical guitar built on flowing arpeggio figures under a singing line. Good for guitar practice or a gentle background.",
+  "sourceNote": "25 Melodic and Progressive Studies, Op. 60, No. 8. Classical Guitar. From PDMX v9 / MuseScore 5738941; Etude No.8 Op.60 - Matteo Carcassi (1792 - 1853); archive mxl/7/13/QmPcXanBnKBzaeBXnATxUhwM2bW7wfuunADNL3dpz5wSMo.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk5/carcassi-etude-op60-8.gladmusic"
+}

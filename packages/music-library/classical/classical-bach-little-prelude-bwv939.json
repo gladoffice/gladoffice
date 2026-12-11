@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-little-prelude-bwv939",
+  "name": "Little Prelude in C major, BWV 939",
+  "popularity": 24,
+  "verification": "single-source",
+  "work": "Little Prelude in C major, BWV 939",
+  "composer": "Johann Sebastian Bach",
+  "description": "A brief keyboard prelude for piano in C major, broken chords unfolding over the bass. Ideal for beginner study or a short calm interlude.",
+  "sourceNote": "Little Prelude in C major, BWV 939. Piano 1, Piano 2. From PDMX v9 / MuseScore 558; Prelude in C; archive mxl/17/2/QmZ3RfASNhTtAmVg1sF7DUhxgPjNSWRfpijSrmvJfX14Bu.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-little-prelude-bwv939.gladmusic"
+}

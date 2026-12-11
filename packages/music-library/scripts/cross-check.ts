@@ -6,7 +6,17 @@
 import { arrange, type MusicDoc, type NoteEvent } from '@gladoffice/music-core'
 
 /** Marks that change how a note is played but not which note the encoding writes. */
-const PLAYING_MARKS = ['art', 'orn', 'trem', 'pedal', 'arp', 'slur', 'tech', 'dyn', 'hairpin'] as const
+const PLAYING_MARKS = [
+  'art',
+  'orn',
+  'trem',
+  'pedal',
+  'arp',
+  'slur',
+  'tech',
+  'dyn',
+  'hairpin',
+] as const
 
 function writtenOnly(doc: MusicDoc): MusicDoc {
   const strip = (event: NoteEvent): NoteEvent => {
@@ -49,13 +59,23 @@ export function playedNotes(doc: MusicDoc): Played[] {
     .filter((t) => t.track.kind === 'notes')
     .flatMap((t) =>
       t.events.flatMap((e) =>
-        e.pitches.map((pitch) => ({ pitch, start: e.start, dur: e.dur - (e.held ?? 0), bar: e.bar })),
+        e.pitches.map((pitch) => ({
+          pitch,
+          start: e.start,
+          dur: e.dur - (e.held ?? 0),
+          bar: e.bar,
+        })),
       ),
     )
   const first = Math.min(...notes.map((n) => n.start))
   const seen = new Map<string, Played>()
   for (const n of notes) {
-    const note = { pitch: n.pitch, start: round(n.start - first), dur: round(n.dur), bar: n.bar + 1 }
+    const note = {
+      pitch: n.pitch,
+      start: round(n.start - first),
+      dur: round(n.dur),
+      bar: n.bar + 1,
+    }
     seen.set(`${note.pitch}@${note.start}/${note.dur}`, note)
   }
   return [...seen.values()].sort((a, b) => a.start - b.start || a.pitch - b.pitch)

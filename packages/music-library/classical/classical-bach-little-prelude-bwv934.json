@@ -1,0 +1,20 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-little-prelude-bwv934",
+  "name": "Little Prelude in C minor, BWV 934",
+  "popularity": 26,
+  "verification": "single-source",
+  "work": "Little Prelude in C minor, BWV 934 (Six Little Preludes, No. 2)",
+  "composer": "Johann Sebastian Bach",
+  "description": "A short, flowing prelude for piano in C minor with an earnest, singing line over a running bass. Good for study or a calm background.",
+  "sourceNote": "Little Prelude in C minor, BWV 934 (Six Little Preludes, No. 2). P1, P2. From PDMX v9 / MuseScore 5107963; Johann Sebastian Bach - Praeludium; archive mxl/6/36/QmNpxzxYsHin8KL426sPUnSmKTqf1YBmCnJPG8nJ6BUsbx.mxl (public-domain).",
+  "style": "baroque",
+  "trackNames": {
+    "track1": "Right hand",
+    "track2": "Left hand"
+  },
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-little-prelude-bwv934.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-two-piano-sonata-k448-1",
+  "name": "Sonata for Two Pianos, K. 448, I Allegro con spirito",
+  "popularity": 45,
+  "verification": "single-source",
+  "work": "Sonata for Two Pianos in D major, K. 448, I Allegro con spirito",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "A sparkling, festive movement for two pianos in D major, the players trading themes and brilliant runs. Good for an upbeat, joyful background.",
+  "sourceNote": "Sonata for Two Pianos in D major, K. 448, I Allegro con spirito. I 1, I 2, II 1, II 2. From PDMX v9 / MuseScore 829956; Sonata for 2 Pianos in D major K.448/375a - Wolfgang Amadeus Mozart; archive mxl/15/49/QmXVbRLymyjEsg3h7YoCW9coZsbnVgB4sEfUm4TDykMfeM.mxl (public-domain).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/mozart-two-piano-sonata-k448-1.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-chopin-prelude-op28-19",
+  "name": "Prelude in E-flat major, Op. 28 No. 19",
+  "popularity": 16,
+  "verification": "single-source",
+  "work": "Prelude in E-flat major, Op. 28 No. 19",
+  "composer": "Frédéric Chopin",
+  "description": "A fleet, joyful piano prelude in E-flat major, wide leaping figures in both hands. Good for bright, lively moments.",
+  "sourceNote": "Prelude in E-flat major, Op. 28 No. 19. 鋼琴 1, 鋼琴 2. From PDMX v9 / MuseScore 6278519; Frédéric Chopin: Prelude in E-flat major Op.28 No.19; archive mxl/10/16/QmSDxPNzWjpaDfL2BFjjJ2gdpA5NQHDBXkvmFKYSxAekXD.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk5/chopin-prelude-op28-19.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-debussy-minstrels",
+  "name": "Minstrels — Préludes I, XII",
+  "popularity": 32,
+  "verification": "single-source",
+  "work": "Préludes, Book I, No. 12 Minstrels",
+  "composer": "Claude Debussy",
+  "description": "A playful piano prelude full of jerky rhythms, banjo-like strums and music-hall jokes. Good for light, humorous moments.",
+  "sourceNote": "Préludes, Book I, No. 12 Minstrels. Piano 1, Piano 2. From PDMX v9 / MuseScore 86943; Debussy - Préludes - Book I - XII; archive mxl/10/51/QmSWipQF77c2VJqfhVm3zCLtHW8LiM3ZHSMqdS6awDKL92.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/debussy-minstrels.gladmusic"
+}

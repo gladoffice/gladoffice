@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-wtc1-fugue-21",
+  "name": "Fugue in B-flat major — The Well-Tempered Clavier I, BWV 866",
+  "popularity": 10,
+  "verification": "single-source",
+  "work": "Fugue in B-flat major, The Well-Tempered Clavier Book I, BWV 866",
+  "composer": "Johann Sebastian Bach",
+  "description": "A cheerful three-voice fugue for harpsichord in B-flat major, its bouncing subject tossed lightly between the hands. Good for study or bright background.",
+  "sourceNote": "Fugue in B-flat major, The Well-Tempered Clavier Book I, BWV 866. Harp 1, Harp 2. From PDMX v9 / MuseScore 130881; BWV 866 The Well-Tempered Clavier Part I Fuga XXI; archive mxl/0/25/QmaineCaA2x4cSGetTK5QeazCiXTsgtqR2YAbH9vmiYNS9.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-wtc1-fugue-21.gladmusic"
+}

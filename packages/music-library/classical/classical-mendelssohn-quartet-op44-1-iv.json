@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mendelssohn-quartet-op44-1-iv",
+  "name": "String Quartet No. 3, Op. 44 No. 1, IV Presto con brio",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "String Quartet No. 3 in D major, Op. 44 No. 1, IV Presto con brio",
+  "composer": "Felix Mendelssohn",
+  "description": "A brilliant, fast finale for string quartet in D major, full of driving rhythms and bright exchanges between the players. Good for energetic listening.",
+  "sourceNote": "String Quartet No. 3 in D major, Op. 44 No. 1, IV Presto con brio. Part_1, Part_2, Part_3, Part_4. From PDMX v9 / MuseScore 86459; Mendelssohn - String Quartet No.3 Op.44 No.1 - Movement 4; archive mxl/3/50/QmdwESTR1RzYSN7Mkr5LcAfL3nXqDr5RK9k8Mn2JdaqDBk.mxl (CC0).",
+  "style": "romantic",
+  "trackNames": {
+    "track1": "Violin I",
+    "track2": "Violin II",
+    "track3": "Viola",
+    "track4": "Cello"
+  },
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk5/mendelssohn-quartet-op44-1-iv.gladmusic"
+}

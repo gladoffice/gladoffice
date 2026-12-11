@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mason-my-faith-looks-up",
+  "name": "My Faith Looks Up to Thee (OLIVET)",
+  "popularity": 30,
+  "verification": "single-source",
+  "work": "My Faith Looks Up to Thee, hymn tune OLIVET",
+  "composer": "Lowell Mason",
+  "description": "A gentle hymn in a four-part keyboard setting for piano, warm and devotional. Good for quiet worship or reflective moments.",
+  "sourceNote": "My Faith Looks Up to Thee, hymn tune OLIVET. Piano. From PDMX v9 / MuseScore 648311; My Faith Looks Up To Thee; archive mxl/11/38/QmTqXdJxmucij1cYs89y3Yxz8YZSR6dCY35415P3xmXP5v.mxl (public-domain).",
+  "style": "folk-traditional",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/mason-my-faith-looks-up.gladmusic"
+}

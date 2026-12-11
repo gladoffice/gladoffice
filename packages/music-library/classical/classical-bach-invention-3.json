@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-invention-3",
+  "name": "Two-part Invention No. 3 in D major, BWV 774",
+  "popularity": 30,
+  "verification": "single-source",
+  "work": "Invention No. 3 in D major, BWV 774",
+  "composer": "Johann Sebastian Bach",
+  "description": "A bright, dancing two-part invention for piano in D major in a lilting triple time. Good for study or a cheerful background.",
+  "sourceNote": "Invention No. 3 in D major, BWV 774. Piano 1, Piano 2. From PDMX v9 / MuseScore 169974; Invention No. 3 in D Major; archive mxl/4/34/QmeNUFmSqon2Whk5CWWA2PaYTAV9MTSMbKeE94HaF6h22b.mxl (public-domain).",
+  "style": "baroque",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-invention-3.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-buxtehude-cantate-domino-buxwv12",
+  "name": "Cantate Domino canticum novum, BuxWV 12",
+  "popularity": 8,
+  "verification": "single-source",
+  "work": "Cantate Domino canticum novum, BuxWV 12",
+  "composer": "Dietrich Buxtehude",
+  "description": "A joyful sacred concerto for two sopranos and bass with organ and viola da gamba continuo, voices trading lively phrases. Good for festive or church settings.",
+  "sourceNote": "Cantate Domino canticum novum, BuxWV 12. SOPRANO I, SOPRANO II, BASSO, ORGEL. 1, ORGEL. 2, Viola da gamba. From PDMX v9 / MuseScore 5838786; Buxtehude - Cantate Domino Canticum Novum. BuxWV 12. {Professional production full score.}; archive mxl/5/57/QmfZXGujn5mdj8rP9CRxi1hQ4t2Bh3FqQXdnbKVjYYjiE5.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk4/buxtehude-cantate-domino-buxwv12.gladmusic"
+}

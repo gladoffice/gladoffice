@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schumann-toccata-op7",
+  "name": "Toccata in C major, Op. 7",
+  "popularity": 35,
+  "verification": "single-source",
+  "work": "Toccata in C major, Op. 7",
+  "composer": "Robert Schumann",
+  "description": "A fiery virtuoso toccata for piano in C major, relentless double notes in perpetual motion. Good for dramatic, high-energy moments.",
+  "sourceNote": "Toccata in C major, Op. 7. Piano 1, Piano 2. From PDMX v9 / MuseScore 2191351; Schumann Toccata Op. 7 (Piano solo); archive mxl/8/33/QmQn2sjU689p3jyCGDNwWuvq6TrKn2rGjqfRGFu1U72m8m.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/schumann-toccata-op7.gladmusic"
+}

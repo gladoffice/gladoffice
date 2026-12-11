@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-partita-3-sarabande",
+  "name": "Partita No. 3, BWV 827, IV Sarabande",
+  "popularity": 10,
+  "verification": "single-source",
+  "work": "Partita No. 3 in A minor, BWV 827, IV Sarabande",
+  "composer": "Johann Sebastian Bach",
+  "description": "A slow, ornate keyboard sarabande for harpsichord in A minor, grave and expressive. Suits quiet reflection and study.",
+  "sourceNote": "Partita No. 3 in A minor, BWV 827, IV Sarabande. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 130600; BWV 827 Partita III Sarabande; archive mxl/3/37/QmdP9Agcn9xVSFqfHqELkWzeByheSDsd3rkrsb9c92kc6w.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/bach-partita-3-sarabande.gladmusic"
+}

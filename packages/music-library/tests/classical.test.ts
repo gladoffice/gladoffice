@@ -99,7 +99,7 @@ describe('classical pieces', () => {
   })
 
   it('the two ready encoding batches ship 231 scores with work, period and source credits', () => {
-    const metas = classicalMetas().filter((meta) => meta.work)
+    const metas = classicalMetas().filter((meta) => meta.work && !/^bulk\d/.test(meta.from))
     expect(metas).toHaveLength(231)
     const batches = { top200: 0, top500: 0 }
     for (const meta of metas) {
@@ -470,7 +470,8 @@ describe('classical pieces', () => {
     } finally {
       rmSync(dir, { recursive: true, force: true })
     }
-  })
+    // it re-adds a piece to a copy of the whole library: slow with ~640 classical pieces
+  }, 300_000)
 
   it("a classical description is the listener's, with the source note kept beside it", () => {
     const { descriptions } = JSON.parse(
@@ -486,12 +487,9 @@ describe('classical pieces', () => {
   })
 
   it('every classical piece says how its notes were verified', () => {
-    for (const meta of classicalMetas())
-      expect(VERIFICATIONS, meta.id).toContain(meta.verification)
+    for (const meta of classicalMetas()) expect(VERIFICATIONS, meta.id).toContain(meta.verification)
     const [meta] = classicalMetas().filter((m) => m.id === ID)
-    expect(() => checkVerification({ ...meta!, verification: undefined! })).toThrow(
-      /verification/,
-    )
+    expect(() => checkVerification({ ...meta!, verification: undefined! })).toThrow(/verification/)
   })
 
   it('classical key corrections are listed in the record and change no notes', () => {

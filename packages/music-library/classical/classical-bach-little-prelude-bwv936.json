@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-little-prelude-bwv936",
+  "name": "Little Prelude in D major, BWV 936",
+  "popularity": 18,
+  "verification": "single-source",
+  "work": "Little Prelude in D major, BWV 936",
+  "composer": "Johann Sebastian Bach",
+  "description": "A cheerful two-part keyboard prelude for harpsichord, its voices trading quick figures. Good for study or a sunny background.",
+  "sourceNote": "Little Prelude in D major, BWV 936. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 131306; BWV 936 Little Prelude in D major; archive mxl/12/50/QmUwvW3L18rLXsk3G9EFFVUBMLxkgWNhM3GUorToA7bCQN.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/bach-little-prelude-bwv936.gladmusic"
+}

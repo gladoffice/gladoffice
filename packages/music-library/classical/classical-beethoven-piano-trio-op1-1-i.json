@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-beethoven-piano-trio-op1-1-i",
+  "name": "Piano Trio No. 1, Op. 1 No. 1, I Allegro",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "Piano Trio No. 1 in E-flat major, Op. 1 No. 1, I Allegro",
+  "composer": "Ludwig van Beethoven",
+  "description": "A bright, energetic opening movement for violin, cello and piano in E-flat major, with a rocketing theme. Good for recitals and upbeat scenes.",
+  "sourceNote": "Piano Trio No. 1 in E-flat major, Op. 1 No. 1, I Allegro. Viool, Cello, Piano 1, Piano 2. From PDMX v9 / MuseScore 5956291; Pianotrio No. 1 I. Allegro (Beethoven); archive mxl/14/33/QmWnrdLUvZpyh29eSLqM9vhKkAezvHcgf6ueGKfzqVeVTH.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/beethoven-piano-trio-op1-1-i.gladmusic"
+}

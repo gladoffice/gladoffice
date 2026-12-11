@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-bwv-564-adagio",
+  "name": "Toccata, Adagio and Fugue in C major, BWV 564, II Adagio",
+  "popularity": 35,
+  "verification": "single-source",
+  "work": "Toccata, Adagio and Fugue in C major, BWV 564, II Adagio",
+  "composer": "Johann Sebastian Bach",
+  "description": "A serene organ adagio, a long singing melody over a steady walking bass, closing in solemn chords. Good for reflection, ceremonies and calm moments.",
+  "sourceNote": "Toccata, Adagio and Fugue in C major, BWV 564, II Adagio. Pipe Organ 1, Pipe Organ 2, Pipe Organ 3. From PDMX v9 / MuseScore 5645044; Bach - Adagio in C dur. BWV 564. {Professional production score.}; archive mxl/5/5/Qmf6J5YLiVvUvBYuEvvQEt2KzWCC5xNDG5pBUSDm3dadvD.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-bwv-564-adagio.gladmusic"
+}

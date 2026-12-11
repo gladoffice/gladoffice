@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-french-suite-3-gigue",
+  "name": "French Suite No. 3, BWV 814, Gigue",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "French Suite No. 3 in B minor, BWV 814, Gigue",
+  "composer": "Johann Sebastian Bach",
+  "description": "A brisk, fugal gigue for harpsichord in B minor, its voices tumbling in lively triple time. Good for energetic backgrounds.",
+  "sourceNote": "French Suite No. 3 in B minor, BWV 814, Gigue. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 130180; BWV 814 French Suite III Gigue; archive mxl/15/24/QmXH2Z6QvuBFuKuJxnkogAv4Vx7rEjfzSzfsCrpd4y3C6K.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/bach-french-suite-3-gigue.gladmusic"
+}

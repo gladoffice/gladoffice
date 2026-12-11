@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-wtc1-prelude-3",
+  "name": "Prelude in C-sharp major — The Well-Tempered Clavier I, BWV 848",
+  "popularity": 30,
+  "verification": "single-source",
+  "work": "Prelude and Fugue in C-sharp major, BWV 848, Prelude",
+  "composer": "Johann Sebastian Bach",
+  "description": "A bright, running prelude for harpsichord, its hands trading a light figure in a sparkling major key. Good for study or a lively background.",
+  "sourceNote": "Prelude and Fugue in C-sharp major, BWV 848, Prelude. Harp 1, Harp 2. From PDMX v9 / MuseScore 130833; BWV 848 The Well-Tempered Clavier Part I Praeludium III; archive mxl/16/47/QmYU6q2UKHtWdYgdwiG3qME87dLLGvGP5esnPqzjroHyyB.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-wtc1-prelude-3.gladmusic"
+}

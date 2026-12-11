@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-beethoven-bagatelle-op119-3",
+  "name": "Bagatelle in D major, Op. 119 No. 3",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "Bagatelles, Op. 119, No. 3 in D major (à l'Allemande)",
+  "composer": "Ludwig van Beethoven",
+  "description": "A short, lively piano bagatelle in D major with the lilt of a German dance. Good for light study or a cheerful background.",
+  "sourceNote": "Bagatelles, Op. 119, No. 3 in D major (à l'Allemande). Piano 1, Piano 2. From PDMX v9 / MuseScore 1403641; Bagatelle Op.119 N.3; archive mxl/6/9/QmNaowRu3BLi6fPnhzV7mDCbCjGZDVcvNh2Zwu5wexwf1s.mxl (public-domain).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/beethoven-bagatelle-op119-3.gladmusic"
+}

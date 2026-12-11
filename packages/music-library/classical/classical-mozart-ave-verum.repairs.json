@@ -51,9 +51,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 38 is outside choir's range 48-84",
+        "message": "pitch 38 is outside choir's range 40-84",
         "value": 38,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 1,
@@ -64,9 +64,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 38 is outside choir's range 48-84",
+        "message": "pitch 38 is outside choir's range 40-84",
         "value": 38,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 1,
@@ -77,9 +77,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 38 is outside choir's range 48-84",
+        "message": "pitch 38 is outside choir's range 40-84",
         "value": 38,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 1,
@@ -91,9 +91,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 38 is outside choir's range 48-84",
+        "message": "pitch 38 is outside choir's range 40-84",
         "value": 38,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 2,
@@ -105,9 +105,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 38 is outside choir's range 48-84",
+        "message": "pitch 38 is outside choir's range 40-84",
         "value": 38,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 1,
@@ -119,9 +119,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 38 is outside choir's range 48-84",
+        "message": "pitch 38 is outside choir's range 40-84",
         "value": 38,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 2,
@@ -133,9 +133,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 37 is outside choir's range 48-84",
+        "message": "pitch 37 is outside choir's range 40-84",
         "value": 37,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 1,
@@ -147,9 +147,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 37 is outside choir's range 48-84",
+        "message": "pitch 37 is outside choir's range 40-84",
         "value": 37,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 2,
@@ -161,9 +161,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 38 is outside choir's range 48-84",
+        "message": "pitch 38 is outside choir's range 40-84",
         "value": 38,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 1,
@@ -175,9 +175,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 38 is outside choir's range 48-84",
+        "message": "pitch 38 is outside choir's range 40-84",
         "value": 38,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 2,
@@ -189,61 +189,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "track7",
-        "section": "score",
-        "bar": 7
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 2,
-        "track": "track7",
-        "section": "score",
-        "bar": 7
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "track8",
-        "section": "score",
-        "bar": 7
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 2,
-        "track": "track8",
-        "section": "score",
-        "bar": 7
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 33 is outside choir's range 48-84",
+        "message": "pitch 33 is outside choir's range 40-84",
         "value": 33,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 1,
@@ -255,9 +203,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 33 is outside choir's range 48-84",
+        "message": "pitch 33 is outside choir's range 40-84",
         "value": 33,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 2,
@@ -269,9 +217,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 38 is outside choir's range 48-84",
+        "message": "pitch 38 is outside choir's range 40-84",
         "value": 38,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 1,
@@ -283,9 +231,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 38 is outside choir's range 48-84",
+        "message": "pitch 38 is outside choir's range 40-84",
         "value": 38,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 2,
@@ -297,9 +245,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 37 is outside choir's range 48-84",
+        "message": "pitch 37 is outside choir's range 40-84",
         "value": 37,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 3,
@@ -311,9 +259,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 37 is outside choir's range 48-84",
+        "message": "pitch 37 is outside choir's range 40-84",
         "value": 37,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 4,
@@ -325,9 +273,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 38 is outside choir's range 48-84",
+        "message": "pitch 38 is outside choir's range 40-84",
         "value": 38,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 1,
@@ -339,9 +287,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 38 is outside choir's range 48-84",
+        "message": "pitch 38 is outside choir's range 40-84",
         "value": 38,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 2,
@@ -353,23 +301,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 42 is outside choir's range 48-84",
-        "value": 42,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 3,
-        "track": "track8",
-        "section": "score",
-        "bar": 9,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 38 is outside choir's range 48-84",
+        "message": "pitch 38 is outside choir's range 40-84",
         "value": 38,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 4,
@@ -381,35 +315,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "track7",
-        "section": "score",
-        "bar": 10
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "track8",
-        "section": "score",
-        "bar": 10
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 33 is outside choir's range 48-84",
+        "message": "pitch 33 is outside choir's range 40-84",
         "value": 33,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 1,
@@ -421,37 +329,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 2,
-        "track": "track8",
-        "section": "score",
-        "bar": 10,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 40 is outside choir's range 48-84",
-        "value": 40,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 3,
-        "track": "track8",
-        "section": "score",
-        "bar": 10,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 37 is outside choir's range 48-84",
+        "message": "pitch 37 is outside choir's range 40-84",
         "value": 37,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 4,
@@ -463,22 +343,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "track8",
-        "section": "score",
-        "bar": 11
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 33 is outside choir's range 48-84",
+        "message": "pitch 33 is outside choir's range 40-84",
         "value": 33,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 1,
@@ -490,161 +357,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 2,
-        "track": "track8",
-        "section": "score",
-        "bar": 11,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "track8",
-        "section": "score",
-        "bar": 12,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 47 is outside choir's range 48-84",
-        "value": 47,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 2,
-        "track": "track8",
-        "section": "score",
-        "bar": 12,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 47 is outside choir's range 48-84",
-        "value": 47,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 3,
-        "track": "track8",
-        "section": "score",
-        "bar": 12,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 44 is outside choir's range 48-84",
-        "value": 44,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "track8",
-        "section": "score",
-        "bar": 13,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 40 is outside choir's range 48-84",
-        "value": 40,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 2,
-        "track": "track8",
-        "section": "score",
-        "bar": 13,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 41 is outside choir's range 48-84",
-        "value": 41,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "track8",
-        "section": "score",
-        "bar": 14,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 42 is outside choir's range 48-84",
-        "value": 42,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 2,
-        "track": "track8",
-        "section": "score",
-        "bar": 14,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 42 is outside choir's range 48-84",
-        "value": 42,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 3,
-        "track": "track8",
-        "section": "score",
-        "bar": 14,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 47 is outside choir's range 48-84",
-        "value": 47,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 2,
-        "track": "track7",
-        "section": "score",
-        "bar": 15
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 47 is outside choir's range 48-84",
-        "value": 47,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 2,
-        "track": "track8",
-        "section": "score",
-        "bar": 15
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 35 is outside choir's range 48-84",
+        "message": "pitch 35 is outside choir's range 40-84",
         "value": 35,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 2,
@@ -656,9 +371,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 37 is outside choir's range 48-84",
+        "message": "pitch 37 is outside choir's range 40-84",
         "value": 37,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 1,
@@ -670,9 +385,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 38 is outside choir's range 48-84",
+        "message": "pitch 38 is outside choir's range 40-84",
         "value": 38,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 2,
@@ -684,48 +399,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 40 is outside choir's range 48-84",
-        "value": 40,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "track8",
-        "section": "score",
-        "bar": 17
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "track7",
-        "section": "score",
-        "bar": 18
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "track8",
-        "section": "score",
-        "bar": 18
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 33 is outside choir's range 48-84",
+        "message": "pitch 33 is outside choir's range 40-84",
         "value": 33,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 1,
@@ -737,9 +413,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 37 is outside choir's range 48-84",
+        "message": "pitch 37 is outside choir's range 40-84",
         "value": 37,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 2,
@@ -751,37 +427,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 42 is outside choir's range 48-84",
-        "value": 42,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "track8",
-        "section": "score",
-        "bar": 19,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 40 is outside choir's range 48-84",
-        "value": 40,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 2,
-        "track": "track8",
-        "section": "score",
-        "bar": 19,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 39 is outside choir's range 48-84",
+        "message": "pitch 39 is outside choir's range 40-84",
         "value": 39,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 3,
@@ -793,36 +441,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 40 is outside choir's range 48-84",
-        "value": 40,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 2,
-        "track": "track8",
-        "section": "score",
-        "bar": 20
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 40 is outside choir's range 48-84",
-        "value": 40,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "track8",
-        "section": "score",
-        "bar": 20,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 28 is outside choir's range 48-84",
+        "message": "pitch 28 is outside choir's range 40-84",
         "value": 28,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 2,
@@ -834,9 +455,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 33 is outside choir's range 48-84",
+        "message": "pitch 33 is outside choir's range 40-84",
         "value": 33,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 1,
@@ -847,22 +468,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "track8",
-        "section": "score",
-        "bar": 22
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 33 is outside choir's range 48-84",
+        "message": "pitch 33 is outside choir's range 40-84",
         "value": 33,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 1,
@@ -874,65 +482,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 2,
-        "track": "track8",
-        "section": "score",
-        "bar": 22,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "track8",
-        "section": "score",
-        "bar": 23,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 43 is outside choir's range 48-84",
-        "value": 43,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 2,
-        "track": "track8",
-        "section": "score",
-        "bar": 23,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 43 is outside choir's range 48-84",
-        "value": 43,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 3,
-        "track": "track8",
-        "section": "score",
-        "bar": 23,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 36 is outside choir's range 48-84",
+        "message": "pitch 36 is outside choir's range 40-84",
         "value": 36,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 1,
@@ -944,9 +496,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 36 is outside choir's range 48-84",
+        "message": "pitch 36 is outside choir's range 40-84",
         "value": 36,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 2,
@@ -958,9 +510,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 36 is outside choir's range 48-84",
+        "message": "pitch 36 is outside choir's range 40-84",
         "value": 36,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 1,
@@ -972,105 +524,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 41 is outside choir's range 48-84",
-        "value": 41,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 2,
-        "track": "track8",
-        "section": "score",
-        "bar": 25,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 41 is outside choir's range 48-84",
-        "value": 41,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 3,
-        "track": "track8",
-        "section": "score",
-        "bar": 25,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 41 is outside choir's range 48-84",
-        "value": 41,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "track8",
-        "section": "score",
-        "bar": 26,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 41 is outside choir's range 48-84",
-        "value": 41,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 2,
-        "track": "track8",
-        "section": "score",
-        "bar": 26,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 4,
-        "track": "track7",
-        "section": "score",
-        "bar": 27
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 4,
-        "track": "track8",
-        "section": "score",
-        "bar": 27
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 40 is outside choir's range 48-84",
-        "value": 40,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "track8",
-        "section": "score",
-        "bar": 27,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 38 is outside choir's range 48-84",
+        "message": "pitch 38 is outside choir's range 40-84",
         "value": 38,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 2,
@@ -1082,9 +538,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 37 is outside choir's range 48-84",
+        "message": "pitch 37 is outside choir's range 40-84",
         "value": 37,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 3,
@@ -1096,9 +552,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 33 is outside choir's range 48-84",
+        "message": "pitch 33 is outside choir's range 40-84",
         "value": 33,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 4,
@@ -1110,100 +566,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 46 is outside choir's range 48-84",
-        "value": 46,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "track7",
-        "section": "score",
-        "bar": 28
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 2,
-        "track": "track7",
-        "section": "score",
-        "bar": 28
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 44 is outside choir's range 48-84",
-        "value": 44,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 3,
-        "track": "track7",
-        "section": "score",
-        "bar": 28
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 46 is outside choir's range 48-84",
-        "value": 46,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "track8",
-        "section": "score",
-        "bar": 28
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 46 is outside choir's range 48-84",
-        "value": 46,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 2,
-        "track": "track8",
-        "section": "score",
-        "bar": 28
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 3,
-        "track": "track8",
-        "section": "score",
-        "bar": 28
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 44 is outside choir's range 48-84",
-        "value": 44,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 4,
-        "track": "track8",
-        "section": "score",
-        "bar": 28
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 34 is outside choir's range 48-84",
+        "message": "pitch 34 is outside choir's range 40-84",
         "value": 34,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 1,
@@ -1215,9 +580,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 34 is outside choir's range 48-84",
+        "message": "pitch 34 is outside choir's range 40-84",
         "value": 34,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 2,
@@ -1229,9 +594,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 33 is outside choir's range 48-84",
+        "message": "pitch 33 is outside choir's range 40-84",
         "value": 33,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 3,
@@ -1243,9 +608,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 32 is outside choir's range 48-84",
+        "message": "pitch 32 is outside choir's range 40-84",
         "value": 32,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 4,
@@ -1257,35 +622,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "track7",
-        "section": "score",
-        "bar": 29
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "track8",
-        "section": "score",
-        "bar": 29
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 33 is outside choir's range 48-84",
+        "message": "pitch 33 is outside choir's range 40-84",
         "value": 33,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 1,
@@ -1297,51 +636,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 2,
-        "track": "track8",
-        "section": "score",
-        "bar": 29,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 43 is outside choir's range 48-84",
-        "value": 43,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 3,
-        "track": "track8",
-        "section": "score",
-        "bar": 29,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 40 is outside choir's range 48-84",
-        "value": 40,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 4,
-        "track": "track8",
-        "section": "score",
-        "bar": 29,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 38 is outside choir's range 48-84",
+        "message": "pitch 38 is outside choir's range 40-84",
         "value": 38,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 1,
@@ -1352,259 +649,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 43 is outside choir's range 48-84",
-        "value": 43,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "track8",
-        "section": "score",
-        "bar": 31,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 43 is outside choir's range 48-84",
-        "value": 43,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 2,
-        "track": "track8",
-        "section": "score",
-        "bar": 31,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 43 is outside choir's range 48-84",
-        "value": 43,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "track8",
-        "section": "score",
-        "bar": 32,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 42 is outside choir's range 48-84",
-        "value": 42,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 2,
-        "track": "track8",
-        "section": "score",
-        "bar": 32,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 40 is outside choir's range 48-84",
-        "value": 40,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 3,
-        "track": "track8",
-        "section": "score",
-        "bar": 32,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 4,
-        "track": "track8",
-        "section": "score",
-        "bar": 32,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "track8",
-        "section": "score",
-        "bar": 33,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 2,
-        "track": "track8",
-        "section": "score",
-        "bar": 33,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "track8",
-        "section": "score",
-        "bar": 34,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 43 is outside choir's range 48-84",
-        "value": 43,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 2,
-        "track": "track8",
-        "section": "score",
-        "bar": 34,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 42 is outside choir's range 48-84",
-        "value": 42,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 3,
-        "track": "track8",
-        "section": "score",
-        "bar": 34,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 47 is outside choir's range 48-84",
-        "value": 47,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 4,
-        "track": "track8",
-        "section": "score",
-        "bar": 34,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 47 is outside choir's range 48-84",
-        "value": 47,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "track8",
-        "section": "score",
-        "bar": 35,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 2,
-        "track": "track8",
-        "section": "score",
-        "bar": 35,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 44 is outside choir's range 48-84",
-        "value": 44,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 3,
-        "track": "track8",
-        "section": "score",
-        "bar": 35,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 2,
-        "track": "track7",
-        "section": "score",
-        "bar": 36
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 2,
-        "track": "track8",
-        "section": "score",
-        "bar": 36
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "track8",
-        "section": "score",
-        "bar": 36,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 33 is outside choir's range 48-84",
+        "message": "pitch 33 is outside choir's range 40-84",
         "value": 33,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 2,
@@ -1616,35 +663,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 47 is outside choir's range 48-84",
-        "value": 47,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "track7",
-        "section": "score",
-        "bar": 37
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 47 is outside choir's range 48-84",
-        "value": 47,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "track8",
-        "section": "score",
-        "bar": 37
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 35 is outside choir's range 48-84",
+        "message": "pitch 35 is outside choir's range 40-84",
         "value": 35,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 1,
@@ -1656,118 +677,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 2,
-        "track": "track8",
-        "section": "score",
-        "bar": 38,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 46 is outside choir's range 48-84",
-        "value": 46,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "track8",
-        "section": "score",
-        "bar": 39,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 2,
-        "track": "track8",
-        "section": "score",
-        "bar": 39,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 44 is outside choir's range 48-84",
-        "value": 44,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "track8",
-        "section": "score",
-        "bar": 40
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 47 is outside choir's range 48-84",
-        "value": 47,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 3,
-        "track": "track7",
-        "section": "score",
-        "bar": 41
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 47 is outside choir's range 48-84",
-        "value": 47,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 3,
-        "track": "track8",
-        "section": "score",
-        "bar": 41
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 43 is outside choir's range 48-84",
-        "value": 43,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "track8",
-        "section": "score",
-        "bar": 41,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 42 is outside choir's range 48-84",
-        "value": 42,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 2,
-        "track": "track8",
-        "section": "score",
-        "bar": 41,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 35 is outside choir's range 48-84",
+        "message": "pitch 35 is outside choir's range 40-84",
         "value": 35,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 3,
@@ -1779,35 +691,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "track7",
-        "section": "score",
-        "bar": 42
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 45 is outside choir's range 48-84",
-        "value": 45,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 2,
-        "track": "track7",
-        "section": "score",
-        "bar": 42
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 33 is outside choir's range 48-84",
+        "message": "pitch 33 is outside choir's range 40-84",
         "value": 33,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 1,
@@ -1818,22 +704,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 42 is outside choir's range 48-84",
-        "value": 42,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 3,
-        "track": "track8",
-        "section": "score",
-        "bar": 43
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 38 is outside choir's range 48-84",
+        "message": "pitch 38 is outside choir's range 40-84",
         "value": 38,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 1,
@@ -1845,9 +718,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 30 is outside choir's range 48-84",
+        "message": "pitch 30 is outside choir's range 40-84",
         "value": 30,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 3,
@@ -1859,35 +732,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 47 is outside choir's range 48-84",
-        "value": 47,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "track8",
-        "section": "score",
-        "bar": 44
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 43 is outside choir's range 48-84",
-        "value": 43,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 2,
-        "track": "track8",
-        "section": "score",
-        "bar": 44
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 35 is outside choir's range 48-84",
+        "message": "pitch 35 is outside choir's range 40-84",
         "value": 35,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 1,
@@ -1899,9 +746,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 31 is outside choir's range 48-84",
+        "message": "pitch 31 is outside choir's range 40-84",
         "value": 31,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 2,
@@ -1913,9 +760,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 33 is outside choir's range 48-84",
+        "message": "pitch 33 is outside choir's range 40-84",
         "value": 33,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 1,
@@ -1926,9 +773,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 38 is outside choir's range 48-84",
+        "message": "pitch 38 is outside choir's range 40-84",
         "value": 38,
-        "min": 48,
+        "min": 40,
         "max": 84,
         "preset": "choir",
         "note": 1,
@@ -1950,7 +797,12 @@
         "measure": 1,
         "what": "sound dynamics without a written dynamic"
       },
-      { "kind": "dropped", "part": "Violino II.", "measure": 38, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Violino II.",
+        "measure": 38,
+        "what": "lyrics"
+      },
       {
         "kind": "dropped",
         "part": "Viola.",
@@ -1963,92 +815,312 @@
         "measure": 3,
         "what": "sound dynamics without a written dynamic"
       },
-      { "kind": "dropped", "part": "Soprano.", "measure": 3, "what": "lyrics" },
-      { "kind": "dropped", "part": "Soprano.", "measure": 4, "what": "lyrics" },
-      { "kind": "dropped", "part": "Soprano.", "measure": 5, "what": "lyrics" },
-      { "kind": "dropped", "part": "Soprano.", "measure": 6, "what": "lyrics" },
-      { "kind": "dropped", "part": "Soprano.", "measure": 7, "what": "lyrics" },
-      { "kind": "dropped", "part": "Soprano.", "measure": 8, "what": "lyrics" },
-      { "kind": "dropped", "part": "Soprano.", "measure": 9, "what": "lyrics" },
-      { "kind": "dropped", "part": "Soprano.", "measure": 10, "what": "lyrics" },
-      { "kind": "dropped", "part": "Soprano.", "measure": 11, "what": "lyrics" },
-      { "kind": "dropped", "part": "Soprano.", "measure": 12, "what": "lyrics" },
-      { "kind": "dropped", "part": "Soprano.", "measure": 13, "what": "lyrics" },
-      { "kind": "dropped", "part": "Soprano.", "measure": 14, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Soprano.",
+        "measure": 3,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Soprano.",
+        "measure": 4,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Soprano.",
+        "measure": 5,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Soprano.",
+        "measure": 6,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Soprano.",
+        "measure": 7,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Soprano.",
+        "measure": 8,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Soprano.",
+        "measure": 9,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Soprano.",
+        "measure": 10,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Soprano.",
+        "measure": 11,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Soprano.",
+        "measure": 12,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Soprano.",
+        "measure": 13,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Soprano.",
+        "measure": 14,
+        "what": "lyrics"
+      },
       {
         "kind": "dropped",
         "part": "Soprano.",
         "measure": 15,
         "what": "sound dynamics 140.00 disagrees with f"
       },
-      { "kind": "dropped", "part": "Soprano.", "measure": 15, "what": "lyrics" },
-      { "kind": "dropped", "part": "Soprano.", "measure": 16, "what": "lyrics" },
-      { "kind": "dropped", "part": "Soprano.", "measure": 17, "what": "lyrics" },
-      { "kind": "dropped", "part": "Soprano.", "measure": 18, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Soprano.",
+        "measure": 15,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Soprano.",
+        "measure": 16,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Soprano.",
+        "measure": 17,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Soprano.",
+        "measure": 18,
+        "what": "lyrics"
+      },
       {
         "kind": "dropped",
         "part": "Soprano.",
         "measure": 22,
         "what": "sound dynamics 88.89 disagrees with mp"
       },
-      { "kind": "dropped", "part": "Soprano.", "measure": 22, "what": "lyrics" },
-      { "kind": "dropped", "part": "Soprano.", "measure": 23, "what": "lyrics" },
-      { "kind": "dropped", "part": "Soprano.", "measure": 24, "what": "lyrics" },
-      { "kind": "dropped", "part": "Soprano.", "measure": 25, "what": "lyrics" },
-      { "kind": "dropped", "part": "Soprano.", "measure": 26, "what": "lyrics" },
-      { "kind": "dropped", "part": "Soprano.", "measure": 27, "what": "lyrics" },
-      { "kind": "dropped", "part": "Soprano.", "measure": 28, "what": "lyrics" },
-      { "kind": "dropped", "part": "Soprano.", "measure": 29, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Soprano.",
+        "measure": 22,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Soprano.",
+        "measure": 23,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Soprano.",
+        "measure": 24,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Soprano.",
+        "measure": 25,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Soprano.",
+        "measure": 26,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Soprano.",
+        "measure": 27,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Soprano.",
+        "measure": 28,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Soprano.",
+        "measure": 29,
+        "what": "lyrics"
+      },
       {
         "kind": "dropped",
         "part": "Soprano.",
         "measure": 30,
         "what": "sound dynamics 88.89 disagrees with p"
       },
-      { "kind": "dropped", "part": "Soprano.", "measure": 30, "what": "lyrics" },
-      { "kind": "dropped", "part": "Soprano.", "measure": 31, "what": "lyrics" },
-      { "kind": "dropped", "part": "Soprano.", "measure": 32, "what": "lyrics" },
-      { "kind": "dropped", "part": "Soprano.", "measure": 33, "what": "lyrics" },
-      { "kind": "dropped", "part": "Soprano.", "measure": 34, "what": "lyrics" },
-      { "kind": "dropped", "part": "Soprano.", "measure": 35, "what": "lyrics" },
-      { "kind": "dropped", "part": "Soprano.", "measure": 36, "what": "lyrics" },
-      { "kind": "dropped", "part": "Soprano.", "measure": 37, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Soprano.",
+        "measure": 30,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Soprano.",
+        "measure": 31,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Soprano.",
+        "measure": 32,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Soprano.",
+        "measure": 33,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Soprano.",
+        "measure": 34,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Soprano.",
+        "measure": 35,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Soprano.",
+        "measure": 36,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Soprano.",
+        "measure": 37,
+        "what": "lyrics"
+      },
       {
         "kind": "dropped",
         "part": "Soprano.",
         "measure": 38,
         "what": "sound dynamics 140.00 disagrees with mf"
       },
-      { "kind": "dropped", "part": "Soprano.", "measure": 38, "what": "lyrics" },
-      { "kind": "dropped", "part": "Soprano.", "measure": 41, "what": "lyrics" },
-      { "kind": "dropped", "part": "Soprano.", "measure": 42, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Soprano.",
+        "measure": 38,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Soprano.",
+        "measure": 41,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Soprano.",
+        "measure": 42,
+        "what": "lyrics"
+      },
       {
         "kind": "dropped",
         "part": "Soprano.",
         "measure": 43,
         "what": "sound dynamics 88.89 disagrees with p"
       },
-      { "kind": "dropped", "part": "Soprano.", "measure": 43, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Soprano.",
+        "measure": 43,
+        "what": "lyrics"
+      },
       {
         "kind": "dropped",
         "part": "Alto.",
         "measure": 3,
         "what": "sound dynamics without a written dynamic"
       },
-      { "kind": "dropped", "part": "Alto.", "measure": 11, "what": "lyrics" },
-      { "kind": "dropped", "part": "Alto.", "measure": 12, "what": "lyrics" },
-      { "kind": "dropped", "part": "Alto.", "measure": 13, "what": "lyrics" },
-      { "kind": "dropped", "part": "Alto.", "measure": 14, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Alto.",
+        "measure": 11,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Alto.",
+        "measure": 12,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Alto.",
+        "measure": 13,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Alto.",
+        "measure": 14,
+        "what": "lyrics"
+      },
       {
         "kind": "dropped",
         "part": "Alto.",
         "measure": 15,
         "what": "sound dynamics 140.00 disagrees with f"
       },
-      { "kind": "dropped", "part": "Alto.", "measure": 15, "what": "lyrics" },
-      { "kind": "dropped", "part": "Alto.", "measure": 16, "what": "lyrics" },
-      { "kind": "dropped", "part": "Alto.", "measure": 17, "what": "lyrics" },
-      { "kind": "dropped", "part": "Alto.", "measure": 18, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Alto.",
+        "measure": 15,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Alto.",
+        "measure": 16,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Alto.",
+        "measure": 17,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Alto.",
+        "measure": 18,
+        "what": "lyrics"
+      },
       {
         "kind": "dropped",
         "part": "Alto.",
@@ -2061,107 +1133,342 @@
         "measure": 30,
         "what": "sound dynamics 88.89 disagrees with p"
       },
-      { "kind": "dropped", "part": "Alto.", "measure": 34, "what": "lyrics" },
-      { "kind": "dropped", "part": "Alto.", "measure": 35, "what": "lyrics" },
-      { "kind": "dropped", "part": "Alto.", "measure": 36, "what": "lyrics" },
-      { "kind": "dropped", "part": "Alto.", "measure": 37, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Alto.",
+        "measure": 34,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Alto.",
+        "measure": 35,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Alto.",
+        "measure": 36,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Alto.",
+        "measure": 37,
+        "what": "lyrics"
+      },
       {
         "kind": "dropped",
         "part": "Alto.",
         "measure": 38,
         "what": "sound dynamics 140.00 disagrees with mf"
       },
-      { "kind": "dropped", "part": "Alto.", "measure": 38, "what": "lyrics" },
-      { "kind": "dropped", "part": "Alto.", "measure": 39, "what": "lyrics" },
-      { "kind": "dropped", "part": "Alto.", "measure": 41, "what": "lyrics" },
-      { "kind": "dropped", "part": "Alto.", "measure": 42, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Alto.",
+        "measure": 38,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Alto.",
+        "measure": 39,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Alto.",
+        "measure": 41,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Alto.",
+        "measure": 42,
+        "what": "lyrics"
+      },
       {
         "kind": "dropped",
         "part": "Alto.",
         "measure": 43,
         "what": "sound dynamics 88.89 disagrees with p"
       },
-      { "kind": "dropped", "part": "Alto.", "measure": 43, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Alto.",
+        "measure": 43,
+        "what": "lyrics"
+      },
       {
         "kind": "dropped",
         "part": "Tenore.",
         "measure": 3,
         "what": "sound dynamics without a written dynamic"
       },
-      { "kind": "dropped", "part": "Tenore.", "measure": 3, "what": "lyrics" },
-      { "kind": "dropped", "part": "Tenore.", "measure": 4, "what": "lyrics" },
-      { "kind": "dropped", "part": "Tenore.", "measure": 5, "what": "lyrics" },
-      { "kind": "dropped", "part": "Tenore.", "measure": 6, "what": "lyrics" },
-      { "kind": "dropped", "part": "Tenore.", "measure": 7, "what": "lyrics" },
-      { "kind": "dropped", "part": "Tenore.", "measure": 8, "what": "lyrics" },
-      { "kind": "dropped", "part": "Tenore.", "measure": 9, "what": "lyrics" },
-      { "kind": "dropped", "part": "Tenore.", "measure": 10, "what": "lyrics" },
-      { "kind": "dropped", "part": "Tenore.", "measure": 11, "what": "lyrics" },
-      { "kind": "dropped", "part": "Tenore.", "measure": 12, "what": "lyrics" },
-      { "kind": "dropped", "part": "Tenore.", "measure": 13, "what": "lyrics" },
-      { "kind": "dropped", "part": "Tenore.", "measure": 14, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Tenore.",
+        "measure": 3,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Tenore.",
+        "measure": 4,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Tenore.",
+        "measure": 5,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Tenore.",
+        "measure": 6,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Tenore.",
+        "measure": 7,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Tenore.",
+        "measure": 8,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Tenore.",
+        "measure": 9,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Tenore.",
+        "measure": 10,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Tenore.",
+        "measure": 11,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Tenore.",
+        "measure": 12,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Tenore.",
+        "measure": 13,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Tenore.",
+        "measure": 14,
+        "what": "lyrics"
+      },
       {
         "kind": "dropped",
         "part": "Tenore.",
         "measure": 15,
         "what": "sound dynamics 140.00 disagrees with f"
       },
-      { "kind": "dropped", "part": "Tenore.", "measure": 15, "what": "lyrics" },
-      { "kind": "dropped", "part": "Tenore.", "measure": 16, "what": "lyrics" },
-      { "kind": "dropped", "part": "Tenore.", "measure": 17, "what": "lyrics" },
-      { "kind": "dropped", "part": "Tenore.", "measure": 18, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Tenore.",
+        "measure": 15,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Tenore.",
+        "measure": 16,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Tenore.",
+        "measure": 17,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Tenore.",
+        "measure": 18,
+        "what": "lyrics"
+      },
       {
         "kind": "dropped",
         "part": "Tenore.",
         "measure": 22,
         "what": "sound dynamics 88.89 disagrees with mp"
       },
-      { "kind": "dropped", "part": "Tenore.", "measure": 22, "what": "lyrics" },
-      { "kind": "dropped", "part": "Tenore.", "measure": 23, "what": "lyrics" },
-      { "kind": "dropped", "part": "Tenore.", "measure": 24, "what": "lyrics" },
-      { "kind": "dropped", "part": "Tenore.", "measure": 25, "what": "lyrics" },
-      { "kind": "dropped", "part": "Tenore.", "measure": 26, "what": "lyrics" },
-      { "kind": "dropped", "part": "Tenore.", "measure": 27, "what": "lyrics" },
-      { "kind": "dropped", "part": "Tenore.", "measure": 28, "what": "lyrics" },
-      { "kind": "dropped", "part": "Tenore.", "measure": 29, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Tenore.",
+        "measure": 22,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Tenore.",
+        "measure": 23,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Tenore.",
+        "measure": 24,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Tenore.",
+        "measure": 25,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Tenore.",
+        "measure": 26,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Tenore.",
+        "measure": 27,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Tenore.",
+        "measure": 28,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Tenore.",
+        "measure": 29,
+        "what": "lyrics"
+      },
       {
         "kind": "dropped",
         "part": "Tenore.",
         "measure": 31,
         "what": "sound dynamics 88.89 disagrees with p"
       },
-      { "kind": "dropped", "part": "Tenore.", "measure": 31, "what": "lyrics" },
-      { "kind": "dropped", "part": "Tenore.", "measure": 32, "what": "lyrics" },
-      { "kind": "dropped", "part": "Tenore.", "measure": 33, "what": "lyrics" },
-      { "kind": "dropped", "part": "Tenore.", "measure": 34, "what": "lyrics" },
-      { "kind": "dropped", "part": "Tenore.", "measure": 35, "what": "lyrics" },
-      { "kind": "dropped", "part": "Tenore.", "measure": 36, "what": "lyrics" },
-      { "kind": "dropped", "part": "Tenore.", "measure": 37, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Tenore.",
+        "measure": 31,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Tenore.",
+        "measure": 32,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Tenore.",
+        "measure": 33,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Tenore.",
+        "measure": 34,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Tenore.",
+        "measure": 35,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Tenore.",
+        "measure": 36,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Tenore.",
+        "measure": 37,
+        "what": "lyrics"
+      },
       {
         "kind": "dropped",
         "part": "Tenore.",
         "measure": 38,
         "what": "sound dynamics 140.00 disagrees with mf"
       },
-      { "kind": "dropped", "part": "Tenore.", "measure": 38, "what": "lyrics" },
-      { "kind": "dropped", "part": "Tenore.", "measure": 39, "what": "lyrics" },
-      { "kind": "dropped", "part": "Tenore.", "measure": 41, "what": "lyrics" },
-      { "kind": "dropped", "part": "Tenore.", "measure": 42, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Tenore.",
+        "measure": 38,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Tenore.",
+        "measure": 39,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Tenore.",
+        "measure": 41,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Tenore.",
+        "measure": 42,
+        "what": "lyrics"
+      },
       {
         "kind": "dropped",
         "part": "Tenore.",
         "measure": 43,
         "what": "sound dynamics 88.89 disagrees with p"
       },
-      { "kind": "dropped", "part": "Tenore.", "measure": 43, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Tenore.",
+        "measure": 43,
+        "what": "lyrics"
+      },
       {
         "kind": "dropped",
         "part": "Basso.",
         "measure": 3,
         "what": "sound dynamics without a written dynamic"
       },
-      { "kind": "dropped", "part": "Basso.", "measure": 13, "what": "lyrics" },
-      { "kind": "dropped", "part": "Basso.", "measure": 14, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Basso.",
+        "measure": 13,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Basso.",
+        "measure": 14,
+        "what": "lyrics"
+      },
       {
         "kind": "dropped",
         "part": "Basso.",
@@ -2186,7 +1493,12 @@
         "measure": 38,
         "what": "sound dynamics 140.00 disagrees with mf"
       },
-      { "kind": "dropped", "part": "Basso.", "measure": 38, "what": "lyrics" },
+      {
+        "kind": "dropped",
+        "part": "Basso.",
+        "measure": 38,
+        "what": "lyrics"
+      },
       {
         "kind": "dropped",
         "part": "Basso.",
@@ -2199,47 +1511,252 @@
         "measure": 1,
         "what": "sound dynamics without a written dynamic"
       },
-      { "kind": "dropped", "part": "Basso ed Organo.", "measure": 2, "what": "lyrics" },
-      { "kind": "dropped", "part": "Basso ed Organo.", "measure": 3, "what": "figured-bass" },
-      { "kind": "dropped", "part": "Basso ed Organo.", "measure": 4, "what": "figured-bass" },
-      { "kind": "dropped", "part": "Basso ed Organo.", "measure": 5, "what": "figured-bass" },
-      { "kind": "dropped", "part": "Basso ed Organo.", "measure": 6, "what": "figured-bass" },
-      { "kind": "dropped", "part": "Basso ed Organo.", "measure": 8, "what": "figured-bass" },
-      { "kind": "dropped", "part": "Basso ed Organo.", "measure": 9, "what": "figured-bass" },
-      { "kind": "dropped", "part": "Basso ed Organo.", "measure": 10, "what": "figured-bass" },
-      { "kind": "dropped", "part": "Basso ed Organo.", "measure": 11, "what": "figured-bass" },
-      { "kind": "dropped", "part": "Basso ed Organo.", "measure": 12, "what": "figured-bass" },
-      { "kind": "dropped", "part": "Basso ed Organo.", "measure": 13, "what": "figured-bass" },
-      { "kind": "dropped", "part": "Basso ed Organo.", "measure": 14, "what": "figured-bass" },
-      { "kind": "dropped", "part": "Basso ed Organo.", "measure": 15, "what": "figured-bass" },
-      { "kind": "dropped", "part": "Basso ed Organo.", "measure": 16, "what": "figured-bass" },
-      { "kind": "dropped", "part": "Basso ed Organo.", "measure": 17, "what": "figured-bass" },
-      { "kind": "dropped", "part": "Basso ed Organo.", "measure": 17, "what": "lyrics" },
-      { "kind": "dropped", "part": "Basso ed Organo.", "measure": 22, "what": "figured-bass" },
-      { "kind": "dropped", "part": "Basso ed Organo.", "measure": 23, "what": "figured-bass" },
-      { "kind": "dropped", "part": "Basso ed Organo.", "measure": 24, "what": "figured-bass" },
-      { "kind": "dropped", "part": "Basso ed Organo.", "measure": 25, "what": "figured-bass" },
-      { "kind": "dropped", "part": "Basso ed Organo.", "measure": 26, "what": "figured-bass" },
-      { "kind": "dropped", "part": "Basso ed Organo.", "measure": 26, "what": "lyrics" },
-      { "kind": "dropped", "part": "Basso ed Organo.", "measure": 27, "what": "figured-bass" },
-      { "kind": "dropped", "part": "Basso ed Organo.", "measure": 28, "what": "figured-bass" },
-      { "kind": "dropped", "part": "Basso ed Organo.", "measure": 29, "what": "figured-bass" },
-      { "kind": "dropped", "part": "Basso ed Organo.", "measure": 31, "what": "figured-bass" },
-      { "kind": "dropped", "part": "Basso ed Organo.", "measure": 32, "what": "figured-bass" },
-      { "kind": "dropped", "part": "Basso ed Organo.", "measure": 33, "what": "figured-bass" },
-      { "kind": "dropped", "part": "Basso ed Organo.", "measure": 34, "what": "figured-bass" },
-      { "kind": "dropped", "part": "Basso ed Organo.", "measure": 35, "what": "figured-bass" },
-      { "kind": "dropped", "part": "Basso ed Organo.", "measure": 36, "what": "figured-bass" },
-      { "kind": "dropped", "part": "Basso ed Organo.", "measure": 37, "what": "figured-bass" },
-      { "kind": "dropped", "part": "Basso ed Organo.", "measure": 38, "what": "figured-bass" },
-      { "kind": "dropped", "part": "Basso ed Organo.", "measure": 39, "what": "figured-bass" },
-      { "kind": "dropped", "part": "Basso ed Organo.", "measure": 40, "what": "figured-bass" },
-      { "kind": "dropped", "part": "Basso ed Organo.", "measure": 41, "what": "figured-bass" },
-      { "kind": "dropped", "part": "Basso ed Organo.", "measure": 42, "what": "figured-bass" },
-      { "kind": "dropped", "part": "Basso ed Organo.", "measure": 43, "what": "figured-bass" },
-      { "kind": "dropped", "part": "Basso ed Organo.", "measure": 43, "what": "lyrics" },
-      { "kind": "dropped", "part": "Basso ed Organo.", "measure": 44, "what": "figured-bass" },
-      { "kind": "dropped", "part": "Basso ed Organo.", "measure": 45, "what": "figured-bass" },
+      {
+        "kind": "dropped",
+        "part": "Basso ed Organo.",
+        "measure": 2,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Basso ed Organo.",
+        "measure": 3,
+        "what": "figured-bass"
+      },
+      {
+        "kind": "dropped",
+        "part": "Basso ed Organo.",
+        "measure": 4,
+        "what": "figured-bass"
+      },
+      {
+        "kind": "dropped",
+        "part": "Basso ed Organo.",
+        "measure": 5,
+        "what": "figured-bass"
+      },
+      {
+        "kind": "dropped",
+        "part": "Basso ed Organo.",
+        "measure": 6,
+        "what": "figured-bass"
+      },
+      {
+        "kind": "dropped",
+        "part": "Basso ed Organo.",
+        "measure": 8,
+        "what": "figured-bass"
+      },
+      {
+        "kind": "dropped",
+        "part": "Basso ed Organo.",
+        "measure": 9,
+        "what": "figured-bass"
+      },
+      {
+        "kind": "dropped",
+        "part": "Basso ed Organo.",
+        "measure": 10,
+        "what": "figured-bass"
+      },
+      {
+        "kind": "dropped",
+        "part": "Basso ed Organo.",
+        "measure": 11,
+        "what": "figured-bass"
+      },
+      {
+        "kind": "dropped",
+        "part": "Basso ed Organo.",
+        "measure": 12,
+        "what": "figured-bass"
+      },
+      {
+        "kind": "dropped",
+        "part": "Basso ed Organo.",
+        "measure": 13,
+        "what": "figured-bass"
+      },
+      {
+        "kind": "dropped",
+        "part": "Basso ed Organo.",
+        "measure": 14,
+        "what": "figured-bass"
+      },
+      {
+        "kind": "dropped",
+        "part": "Basso ed Organo.",
+        "measure": 15,
+        "what": "figured-bass"
+      },
+      {
+        "kind": "dropped",
+        "part": "Basso ed Organo.",
+        "measure": 16,
+        "what": "figured-bass"
+      },
+      {
+        "kind": "dropped",
+        "part": "Basso ed Organo.",
+        "measure": 17,
+        "what": "figured-bass"
+      },
+      {
+        "kind": "dropped",
+        "part": "Basso ed Organo.",
+        "measure": 17,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Basso ed Organo.",
+        "measure": 22,
+        "what": "figured-bass"
+      },
+      {
+        "kind": "dropped",
+        "part": "Basso ed Organo.",
+        "measure": 23,
+        "what": "figured-bass"
+      },
+      {
+        "kind": "dropped",
+        "part": "Basso ed Organo.",
+        "measure": 24,
+        "what": "figured-bass"
+      },
+      {
+        "kind": "dropped",
+        "part": "Basso ed Organo.",
+        "measure": 25,
+        "what": "figured-bass"
+      },
+      {
+        "kind": "dropped",
+        "part": "Basso ed Organo.",
+        "measure": 26,
+        "what": "figured-bass"
+      },
+      {
+        "kind": "dropped",
+        "part": "Basso ed Organo.",
+        "measure": 26,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Basso ed Organo.",
+        "measure": 27,
+        "what": "figured-bass"
+      },
+      {
+        "kind": "dropped",
+        "part": "Basso ed Organo.",
+        "measure": 28,
+        "what": "figured-bass"
+      },
+      {
+        "kind": "dropped",
+        "part": "Basso ed Organo.",
+        "measure": 29,
+        "what": "figured-bass"
+      },
+      {
+        "kind": "dropped",
+        "part": "Basso ed Organo.",
+        "measure": 31,
+        "what": "figured-bass"
+      },
+      {
+        "kind": "dropped",
+        "part": "Basso ed Organo.",
+        "measure": 32,
+        "what": "figured-bass"
+      },
+      {
+        "kind": "dropped",
+        "part": "Basso ed Organo.",
+        "measure": 33,
+        "what": "figured-bass"
+      },
+      {
+        "kind": "dropped",
+        "part": "Basso ed Organo.",
+        "measure": 34,
+        "what": "figured-bass"
+      },
+      {
+        "kind": "dropped",
+        "part": "Basso ed Organo.",
+        "measure": 35,
+        "what": "figured-bass"
+      },
+      {
+        "kind": "dropped",
+        "part": "Basso ed Organo.",
+        "measure": 36,
+        "what": "figured-bass"
+      },
+      {
+        "kind": "dropped",
+        "part": "Basso ed Organo.",
+        "measure": 37,
+        "what": "figured-bass"
+      },
+      {
+        "kind": "dropped",
+        "part": "Basso ed Organo.",
+        "measure": 38,
+        "what": "figured-bass"
+      },
+      {
+        "kind": "dropped",
+        "part": "Basso ed Organo.",
+        "measure": 39,
+        "what": "figured-bass"
+      },
+      {
+        "kind": "dropped",
+        "part": "Basso ed Organo.",
+        "measure": 40,
+        "what": "figured-bass"
+      },
+      {
+        "kind": "dropped",
+        "part": "Basso ed Organo.",
+        "measure": 41,
+        "what": "figured-bass"
+      },
+      {
+        "kind": "dropped",
+        "part": "Basso ed Organo.",
+        "measure": 42,
+        "what": "figured-bass"
+      },
+      {
+        "kind": "dropped",
+        "part": "Basso ed Organo.",
+        "measure": 43,
+        "what": "figured-bass"
+      },
+      {
+        "kind": "dropped",
+        "part": "Basso ed Organo.",
+        "measure": 43,
+        "what": "lyrics"
+      },
+      {
+        "kind": "dropped",
+        "part": "Basso ed Organo.",
+        "measure": 44,
+        "what": "figured-bass"
+      },
+      {
+        "kind": "dropped",
+        "part": "Basso ed Organo.",
+        "measure": 45,
+        "what": "figured-bass"
+      },
       {
         "kind": "dropped",
         "part": "Organ",

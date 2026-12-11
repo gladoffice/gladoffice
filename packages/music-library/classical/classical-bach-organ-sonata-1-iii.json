@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-organ-sonata-1-iii",
+  "name": "Organ Sonata No. 1, BWV 525, III Allegro",
+  "popularity": 14,
+  "verification": "single-source",
+  "work": "Organ Sonata No. 1 in E-flat major, BWV 525, III Allegro",
+  "composer": "Johann Sebastian Bach",
+  "description": "A lively trio movement for organ, two manual voices in quick imitation over an active pedal line. Bright and energetic; good for focused listening.",
+  "sourceNote": "Organ Sonata No. 1 in E-flat major, BWV 525, III Allegro. Organ 1, Organ 2, Organ 3. From PDMX v9 / MuseScore 115603; Organ Sonata N1 in E-flat major BWV 525 - III. Allegro; archive mxl/14/22/QmWGbsQPK4g8niXhmTHbcDJdL1K94tTrbaRg3z2CDQdMCy.mxl (public-domain).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-organ-sonata-1-iii.gladmusic"
+}

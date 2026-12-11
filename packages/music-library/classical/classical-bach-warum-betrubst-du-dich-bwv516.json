@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-warum-betrubst-du-dich-bwv516",
+  "name": "Warum betrübst du dich, BWV 516",
+  "popularity": 8,
+  "verification": "single-source",
+  "work": "Warum betrübst du dich und beugest dich zur Erden, BWV 516 (Schemelli Gesangbuch)",
+  "composer": "Johann Sebastian Bach",
+  "description": "A short sacred song for voice and organ, a consoling melody over a simple bass. Suited to quiet, devotional or reflective moments.",
+  "sourceNote": "Warum betrübst du dich und beugest dich zur Erden, BWV 516 (Schemelli Gesangbuch). Stimme, Pipe Organ 1, Pipe Organ 2. From PDMX v9 / MuseScore 5840043; Warum betrübst du dich (Aria) BWV 516; archive mxl/10/55/QmSYRne1m6cr4T9tNDxYUd7RQtRtXuQ2fjp7mqTHxWeSJb.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk5/bach-warum-betrubst-du-dich-bwv516.gladmusic"
+}

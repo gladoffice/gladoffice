@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-wtc2-prelude-15",
+  "name": "Prelude in G major — The Well-Tempered Clavier II, BWV 884",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "Prelude in G major, The Well-Tempered Clavier Book II, BWV 884",
+  "composer": "Johann Sebastian Bach",
+  "description": "A bright, airy keyboard prelude for harpsichord in G major, running figures over a light bass in quick triple time. Good for cheerful background or study.",
+  "sourceNote": "Prelude in G major, The Well-Tempered Clavier Book II, BWV 884. Harp 1, Harp 2. From PDMX v9 / MuseScore 131078; BWV 884 The Well-Tempered Clavier Part II Praeludium XV; archive mxl/4/12/QmeBCr4T3bwgzrAVxPQ3bAvKUoACgJEiSNvBGWY8Z8kwxf.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-wtc2-prelude-15.gladmusic"
+}

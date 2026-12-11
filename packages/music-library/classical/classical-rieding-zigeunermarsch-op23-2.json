@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-rieding-zigeunermarsch-op23-2",
+  "name": "Zigeunermarsch, Op. 23 No. 2",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "Zigeunermarsch, Op. 23 No. 2, for violin and piano",
+  "composer": "Oskar Rieding",
+  "description": "A spirited gypsy-style march for violin and piano, with dashing rhythms and bright double stops. Good for student recitals or lively moments.",
+  "sourceNote": "Zigeunermarsch, Op. 23 No. 2, for violin and piano. Violine, Klavier 1, Klavier 2. From PDMX v9 / MuseScore 1534126; Zigeunermarsch - Rieding op.23/2; archive mxl/0/30/QmaLjkPgAPj3ni8JcaooQmey4QQzVAd75NLYKBWguV6mXG.mxl (public-domain).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/rieding-zigeunermarsch-op23-2.gladmusic"
+}

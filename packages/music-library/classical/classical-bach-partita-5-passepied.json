@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-partita-5-passepied",
+  "name": "Partita No. 5, BWV 829, VI Passepied",
+  "popularity": 14,
+  "verification": "single-source",
+  "work": "Partita No. 5 in G major, BWV 829, VI Passepied",
+  "composer": "Johann Sebastian Bach",
+  "description": "A quick, light-footed passepied for harpsichord in G major, crisp and dancing. Good for cheerful, lively moments.",
+  "sourceNote": "Partita No. 5 in G major, BWV 829, VI Passepied. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 130626; BWV 829 Partita V Passepied; archive mxl/10/48/QmSv75g367FaCwaLLeRV9eANapEf1ViWsAvXJG2TygPhoG.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/bach-partita-5-passepied.gladmusic"
+}

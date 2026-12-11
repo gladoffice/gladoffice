@@ -2,15 +2,19 @@
 /**
  * The cross-checked bulk import (docs/spec/music-library.md, Cross-checked bulk import):
  *
- *   bun scripts/classical-bulk.ts [--jobs <file>] [--source <dir>]
+ *   bun scripts/classical-bulk.ts [--batch bulk1] [--jobs <file>] [--source <dir>]
+ *   bun scripts/classical-bulk.ts --all [--source <dir>]
+ *
+ * `--all` re-imports every batch from its kept jobs, rewrites the MusicXML pack's index and
+ * adds the pieces to the library: one command after an importer change.
  *
  * Each job names a decided piece: its meta, its primary encoding and the encodings that
  * verify it. A piece that passes is written as its MusicXML pack file (`scores/<id>.mxl`),
- * the `.gladmusic` made from that file (`<source>/bulk1/`), and `classical/<id>.json` and
+ * the `.gladmusic` made from that file (`<source>/<batch>/`), and `classical/<id>.json` and
  * `.repairs.json`; one that does not is listed as held with the reason. Then
  * `classical.ts --only <ids>` adds the taken pieces to the library.
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import {
   checkScore,
@@ -25,11 +29,11 @@ import {
   type Keyboard,
   type MusicDoc,
 } from '@gladoffice/music-core'
-import { CLASSICAL_SOURCE, type ClassicalMeta, type Verification } from './classical'
+import { CLASSICAL_SOURCE, addClassical, type ClassicalMeta, type Verification } from './classical'
 import { CLASSICAL_LICENSE, derivedMoods } from './classical-batches'
 import { crossCheck } from './cross-check'
 import { PACKAGE } from './names'
-import { scoreFile, sameNotes, type ScoreIdentity } from './classical-scores'
+import { scoreFile, sameNotes, writePack, type ScoreIdentity } from './classical-scores'
 
 /** One encoding of the movement: the primary, or one that verifies it. */
 export interface BulkEncoding {
@@ -42,8 +46,10 @@ export interface BulkEncoding {
   edition: string
 }
 
-export interface BulkJob
-  extends Omit<ClassicalMeta, 'from' | 'license' | 'moods' | 'uses' | 'loopable'> {
+export interface BulkJob extends Omit<
+  ClassicalMeta,
+  'from' | 'license' | 'moods' | 'uses' | 'loopable'
+> {
   work: string
   composer: string
   composerDied: number
@@ -58,7 +64,11 @@ export interface BulkJob
   restore?: { part: string; to: Keyboard }[]
 }
 
-const CURATED = new Set<BulkEncoding['corpus']>(['openscore-lieder', 'openscore-quartets', 'hauptstimme'])
+const CURATED = new Set<BulkEncoding['corpus']>([
+  'openscore-lieder',
+  'openscore-quartets',
+  'hauptstimme',
+])
 const NEAR = 0.95
 
 const read = async (encoding: BulkEncoding) =>
@@ -98,6 +108,7 @@ export async function importBulk(
   source = CLASSICAL_SOURCE,
   root = PACKAGE,
   today = new Date().toISOString().slice(0, 10),
+  batch = 'bulk1',
 ): Promise<BulkResult> {
   const result: BulkResult = { taken: [], held: [] }
   for (const job of jobs) {
@@ -116,7 +127,9 @@ export async function importBulk(
     const report = explainHarmless(original.report)
     const open = report.filter((d) => !d.explained?.trim())
     if (open.length) {
-      hold(`unexplained: ${[...new Set(open.map((d) => d.what.replace(/^\[measure [^\]]*\] /, '')))].join('; ')}`)
+      hold(
+        `unexplained: ${[...new Set(open.map((d) => d.what.replace(/^\[measure [^\]]*\] /, '')))].join('; ')}`,
+      )
       continue
     }
     const issues = checkScore(parseMusicFile(serialize(original.doc)))
@@ -142,19 +155,27 @@ export async function importBulk(
       hold('the pack file does not import to the same notes')
       continue
     }
-    const from = `bulk1/${job.id.replace(/^classical-/, '')}.gladmusic`
+    const from = `${batch}/${job.id.replace(/^classical-/, '')}.gladmusic`
     const doc: MusicDoc = {
       ...imported.doc,
       meta: {
         ...imported.doc.meta,
         title: job.name,
-        ...(job.primary.license === 'CC0' ? { license: 'CC0-1.0' } : { licenseText: 'Public domain' }),
+        ...(job.primary.license === 'CC0'
+          ? { license: 'CC0-1.0' }
+          : { licenseText: 'Public domain' }),
         source: job.primary.url,
         transcription: {
           edition: job.primary.edition,
           deviations: explainHarmless([...imported.report, ...restored]),
           ...(job.checks.length
-            ? { others: job.checks.map((c) => ({ url: c.url, edition: c.edition, license: c.license })) }
+            ? {
+                others: job.checks.map((c) => ({
+                  url: c.url,
+                  edition: c.edition,
+                  license: c.license,
+                })),
+              }
             : {}),
         },
       },
@@ -183,11 +204,17 @@ export async function importBulk(
       ...(published ? { published } : {}),
       publication,
       ...(restore ? { restore } : {}),
-      batch: 'bulk1 (owner decisions 2026-12-11)',
+      // a part the source names only by its id ("P1") is shown by its part (Track names)
+      presentation: Object.entries(job.trackNames ?? {}).map(([track, to]) => ({
+        track,
+        from: doc.tracks.find((t) => t.id === track)?.name ?? null,
+        to,
+        why: 'the source names the part only by its id',
+      })),
+      batch: `${batch} (owner decisions 2026-12-11)`,
       verification: job.verification,
       source: primary,
       checks,
-      presentation: [],
     }
     write(join(root, 'classical', `${job.id}.repairs.json`), `${JSON.stringify(record, null, 2)}\n`)
     result.taken.push(job.id)
@@ -202,9 +229,29 @@ if (import.meta.main) {
     return at >= 0 ? args[at + 1]! : fallback
   }
   const source = option('--source', CLASSICAL_SOURCE)
-  const jobsFile = option('--jobs', join(source, 'bulk1', 'jobs.json'))
-  if (!existsSync(jobsFile)) throw new Error(`No jobs file ${jobsFile}`)
-  const result = await importBulk(JSON.parse(readFileSync(jobsFile, 'utf8')), source)
-  writeFileSync(join(dirname(jobsFile), 'result.json'), JSON.stringify(result, null, 1))
-  console.log(`Taken ${result.taken.length}, held ${result.held.length}`)
+  // --all re-imports every batch from its kept jobs, then adds them all to the library
+  const batches = args.includes('--all')
+    ? readdirSync(source)
+        .filter((d) => /^bulk\d+$/.test(d) && existsSync(join(source, d, 'jobs.json')))
+        .sort()
+    : [option('--batch', 'bulk1')]
+  const taken: string[] = []
+  for (const batch of batches) {
+    const jobsFile = option('--jobs', join(source, batch, 'jobs.json'))
+    if (!existsSync(jobsFile)) throw new Error(`No jobs file ${jobsFile}`)
+    const result = await importBulk(
+      JSON.parse(readFileSync(jobsFile, 'utf8')),
+      source,
+      PACKAGE,
+      undefined,
+      batch,
+    )
+    writeFileSync(join(dirname(jobsFile), 'result.json'), JSON.stringify(result, null, 1))
+    console.log(`${batch}: taken ${result.taken.length}, held ${result.held.length}`)
+    taken.push(...result.taken)
+  }
+  if (args.includes('--all')) {
+    writePack()
+    console.log(`Library: ${addClassical(source, undefined, taken).length} bulk pieces added`)
+  }
 }

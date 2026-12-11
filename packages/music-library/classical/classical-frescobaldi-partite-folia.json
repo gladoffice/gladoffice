@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-frescobaldi-partite-folia",
+  "name": "Partite sopra Folia",
+  "popularity": 8,
+  "verification": "single-source",
+  "work": "Partite sopra Folia, Toccate Book II",
+  "composer": "Girolamo Frescobaldi",
+  "description": "A set of harpsichord variations on the Folia ground, each partita bringing new figuration. Good for early-music or reflective backgrounds.",
+  "sourceNote": "Partite sopra Folia, Toccate Book II. Cembalo 1, Cembalo 2. From PDMX v9 / MuseScore 5702951; Partite sopra Folia F 2.16; archive mxl/11/23/QmThm8Xof2S69yvgiUbcpc8kvE4jEE8Xp18pJPMb7uPY88.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk5/frescobaldi-partite-folia.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-english-suite-5-passepied",
+  "name": "English Suite No. 5, BWV 810, V Passepied I and II",
+  "popularity": 13,
+  "verification": "single-source",
+  "work": "English Suite No. 5 in E minor, BWV 810, V Passepied I and II",
+  "composer": "Johann Sebastian Bach",
+  "description": "A pair of quick, lilting passepieds for harpsichord in E minor and E major, light dances in triple time. Good for graceful background or study.",
+  "sourceNote": "English Suite No. 5 in E minor, BWV 810, V Passepied I and II. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 130416; BWV 810 English Suite V Passepied I & II; archive mxl/6/51/QmNWasUZTmWoPkRqYPrjj1b1wkZDG3QgaMvr8diu2Uy79e.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/bach-english-suite-5-passepied.gladmusic"
+}

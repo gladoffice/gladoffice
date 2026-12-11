@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-french-suite-6-menuet",
+  "name": "French Suite No. 6, BWV 817, Menuet",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "French Suite No. 6 in E major, BWV 817, Menuet",
+  "composer": "Johann Sebastian Bach",
+  "description": "An elegant keyboard minuet in E major, poised and graceful. Good for study or a refined, calm background.",
+  "sourceNote": "French Suite No. 6 in E major, BWV 817, Menuet. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 130213; BWV 817 French Suite VI Menuet; archive mxl/7/56/QmPznfST9QYLnUHGKUTKnuJnLf8UjGoKvqHHRzPQbnNLq8.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/bach-french-suite-6-menuet.gladmusic"
+}

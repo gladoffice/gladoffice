@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-english-suite-1-allemande",
+  "name": "English Suite No. 1, BWV 806, Allemande",
+  "popularity": 10,
+  "verification": "single-source",
+  "work": "English Suite No. 1 in A major, BWV 806, Allemande",
+  "composer": "Johann Sebastian Bach",
+  "description": "A flowing allemande for harpsichord in A major, its gentle running lines woven between the hands. Good for calm study or graceful background.",
+  "sourceNote": "English Suite No. 1 in A major, BWV 806, Allemande. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 130359; BWV 806 English Suite I Allemande; archive mxl/0/53/QmaXHCBDPrGsd3zgNQ1EKtJnUfvuXQRJPRczZrRvGXFuDB.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/bach-english-suite-1-allemande.gladmusic"
+}

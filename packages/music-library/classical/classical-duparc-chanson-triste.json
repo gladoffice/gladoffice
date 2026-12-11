@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-duparc-chanson-triste",
+  "name": "Chanson triste",
+  "popularity": 35,
+  "verification": "single-source",
+  "work": "Chanson triste, mélodie for voice and piano",
+  "composer": "Henri Duparc",
+  "description": "A tender French art song for voice and piano, its long vocal line floating over gently rippling chords. Suits quiet, intimate moods.",
+  "sourceNote": "Chanson triste, mélodie for voice and piano. Voice, Piano à queue 1, Piano à queue 2. From PDMX v9 / MuseScore 4816341; Chanson triste; archive mxl/16/52/QmYxiyguZtcvWKzNii3HWADY6Fyvq3dkTfXJcxZhTFdc9F.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk4/duparc-chanson-triste.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-english-suite-4-prelude",
+  "name": "English Suite No. 4 in F major, BWV 809, I Prelude",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "English Suite No. 4 in F major, BWV 809, I Prelude",
+  "composer": "Johann Sebastian Bach",
+  "description": "A bright, energetic keyboard prelude in F major in the manner of a concerto, with driving running lines. Good for study or an upbeat background.",
+  "sourceNote": "English Suite No. 4 in F major, BWV 809, I Prelude. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 130387; BWV 809 English Suite IV Prelude; archive mxl/13/45/QmVTyLDKcvY1tsANx3pHNeJmzmU7xeCgM5iY85hbbTyEMu.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/bach-english-suite-4-prelude.gladmusic"
+}

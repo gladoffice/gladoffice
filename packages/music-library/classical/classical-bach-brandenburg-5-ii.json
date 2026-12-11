@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-brandenburg-5-ii",
+  "name": "Brandenburg Concerto No. 5, BWV 1050, II Affettuoso",
+  "popularity": 35,
+  "verification": "single-source",
+  "work": "Brandenburg Concerto No. 5 in D major, BWV 1050, II Affettuoso",
+  "composer": "Johann Sebastian Bach",
+  "description": "A tender trio movement for flute, violin and harpsichord in B minor, the three voices sighing in turn. Good for intimate, reflective scenes.",
+  "sourceNote": "Brandenburg Concerto No. 5 in D major, BWV 1050, II Affettuoso. Flauta, Violín, Clavicémbalo 1, Clavicémbalo 2. From PDMX v9 / MuseScore 3846856; Concierto de Brandemburgo nº 5 2º Mv.; archive mxl/4/39/QmeQ3MVnv4eJVepSiKkjWs4cNPAeLdQrE7JCmVFiFi7oac.mxl (public-domain).",
+  "style": "baroque",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/bach-brandenburg-5-ii.gladmusic"
+}

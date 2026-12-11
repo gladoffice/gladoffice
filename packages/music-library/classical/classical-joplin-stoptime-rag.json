@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-joplin-stoptime-rag",
+  "name": "Stoptime Rag",
+  "popularity": 22,
+  "verification": "single-source",
+  "work": "Stoptime Rag",
+  "composer": "Scott Joplin",
+  "description": "A ragtime piece for solo piano, its syncopated melody broken by crisp stop-time pauses. Good for vintage, playful and comic scenes.",
+  "sourceNote": "Stoptime Rag. Piano 1, Piano 2. From PDMX v9 / MuseScore 69479; Stoptime Rag; archive mxl/11/5/QmT6yLeUtfrkcoyhpYbkRoZkuTWj4AtnPcrbF9W3a4fTxn.mxl (public-domain).",
+  "style": "early-20th-century",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/joplin-stoptime-rag.gladmusic"
+}

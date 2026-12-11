@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-cervantes-los-tres-golpes",
+  "name": "Los tres golpes — Danza cubana",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "Danzas cubanas: Los tres golpes",
+  "composer": "Ignacio Cervantes",
+  "description": "A short Cuban dance for piano with lilting syncopated rhythms and a playful tune. Suits a light, sunny background.",
+  "sourceNote": "Danzas cubanas: Los tres golpes. Piano 1, Piano 2. From PDMX v9 / MuseScore 2420121; Los Tres Golpes (The Three Strikes); archive mxl/4/15/Qmed1VTFgj2tuPmyAY4innVceBRXycchJQgF55gzQzgb2z.mxl (public-domain).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/cervantes-los-tres-golpes.gladmusic"
+}

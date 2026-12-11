@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-brandenburg-4-2",
+  "name": "Brandenburg Concerto No. 4, BWV 1049, II Andante",
+  "popularity": 32,
+  "verification": "curated",
+  "work": "Brandenburg Concerto No. 4 in G major, BWV 1049, II Andante",
+  "composer": "Johann Sebastian Bach",
+  "description": "A gentle, sighing slow movement for solo violin, two flutes, strings and harpsichord continuo in E minor, with echoing phrases. Suits calm, reflective moments.",
+  "sourceNote": "Brandenburg Concerto No. 4 in G major, BWV 1049, II Andante. Principal Violin, Flute 1, Flute 2, Violin 1, Violin 2, Viola, Violoncello, Violone, Continuo. From OpenScore Orchestra / Hauptstimme; Bach_BWV.1049_2.mxl; CC0 score layer only, textual annotation layers excluded (CC0).",
+  "style": "baroque",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-brandenburg-4-2.gladmusic"
+}

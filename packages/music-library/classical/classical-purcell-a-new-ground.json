@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-purcell-a-new-ground",
+  "name": "A New Ground, Z. T682",
+  "popularity": 22,
+  "verification": "single-source",
+  "work": "A New Ground in E minor, Z. T682",
+  "composer": "Henry Purcell",
+  "description": "A gentle harpsichord piece weaving a singing melody over a repeating bass line. Good for calm, wistful moments.",
+  "sourceNote": "A New Ground in E minor, Z. T682. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 644761; Henry Purcell - A New Ground; archive mxl/2/2/Qmc3CFRP9UrwhThAHgRjDb6sp36pApUK6ikBNNymngoL1k.mxl (public-domain).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/purcell-a-new-ground.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-partita-6-air",
+  "name": "Partita No. 6, BWV 830, Air",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "Partita No. 6 in E minor, BWV 830, Air",
+  "composer": "Johann Sebastian Bach",
+  "description": "A short, lively air for harpsichord from a keyboard partita in E minor, its two lines moving in quick, playful steps. Good for study or a light background.",
+  "sourceNote": "Partita No. 6 in E minor, BWV 830, Air. Harp 1, Harp 2. From PDMX v9 / MuseScore 130632; BWV 830 Partita VI Air; archive mxl/1/19/QmbfanxtEzdRvBMVER4TLYgSdrua11vbKMrpyJtC2xdwWh.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-partita-6-air.gladmusic"
+}

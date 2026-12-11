@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-purcell-music-for-a-while",
+  "name": "Music for a While — Oedipus, Z. 583",
+  "popularity": 40,
+  "verification": "single-source",
+  "work": "Music for a While, from Oedipus, Z. 583",
+  "composer": "Henry Purcell",
+  "description": "A song for alto voice and harpsichord over a slowly winding ground bass, soothing and hypnotic. Suited to calm, reflective listening.",
+  "sourceNote": "Music for a While, from Oedipus, Z. 583. Alto, Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 5938652; Music for a while - Henry Purcell b major; archive mxl/17/23/QmZhqGYZfVz57o1Ns7FRCTjQuYheNKkArhRnk73Me45En2.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk5/purcell-music-for-a-while.gladmusic"
+}

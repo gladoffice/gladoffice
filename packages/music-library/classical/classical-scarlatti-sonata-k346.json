@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-scarlatti-sonata-k346",
+  "name": "Sonata in D major, K. 346",
+  "popularity": 9,
+  "verification": "single-source",
+  "work": "Keyboard Sonata in D major, K. 346",
+  "composer": "Domenico Scarlatti",
+  "description": "A sunny keyboard sonata for piano in D major, full of brisk runs and bright repeated figures. Good for lively, cheerful scenes.",
+  "sourceNote": "Keyboard Sonata in D major, K. 346. Cembalo 1, Cembalo 2. From PDMX v9 / MuseScore 5910233; D. Scarlatti - Sonata D Major K. 346; archive mxl/9/7/QmR8HrNs9B39usD729zVvHw6dQZMprnPjvRq67LMwrnM8X.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk4/scarlatti-sonata-k346.gladmusic"
+}

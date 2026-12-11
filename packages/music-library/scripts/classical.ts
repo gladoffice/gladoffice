@@ -181,10 +181,16 @@ export function classicalProblems(doc: MusicDoc, review?: ReadyEncodingReview): 
 export function classicalMetas(root = PACKAGE): ClassicalMeta[] {
   const folder = join(root, 'classical')
   if (!existsSync(folder)) return []
-  return readdirSync(folder)
-    .filter((file) => file.endsWith('.json') && !file.endsWith('.repairs.json'))
-    .sort()
-    .map((file) => JSON.parse(readFileSync(join(folder, file), 'utf8')) as ClassicalMeta)
+  return (
+    readdirSync(folder)
+      // scores.json is the MusicXML pack's index (MusicXML pack), not a piece
+      .filter(
+        (file) =>
+          file.endsWith('.json') && !file.endsWith('.repairs.json') && file !== 'scores.json',
+      )
+      .sort()
+      .map((file) => JSON.parse(readFileSync(join(folder, file), 'utf8')) as ClassicalMeta)
+  )
 }
 
 /** Period styles belong exclusively to Classical masterpieces, in historical order. */

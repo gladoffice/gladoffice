@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-paganini-caprice-14",
+  "name": "Caprice No. 14 in E-flat major, Op. 1",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "24 Caprices for Solo Violin, Op. 1, No. 14 in E-flat major",
+  "composer": "Niccolò Paganini",
+  "description": "A martial caprice for solo violin in E-flat major, built on bold chords that sound like brass fanfares. Good for showpieces or rousing, heroic moments.",
+  "sourceNote": "24 Caprices for Solo Violin, Op. 1, No. 14 in E-flat major. Violin. From PDMX v9 / MuseScore 5476942; Solo Violin Caprice No. 14 in E-Flat Major - N. Paganini Op. 1 No. 14; archive mxl/3/56/QmdztxkXM1YbFLSbEexUJo8MqPnfAfLzLTWUHcnRowM7VP.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/paganini-caprice-14.gladmusic"
+}

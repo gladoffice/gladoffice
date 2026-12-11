@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-minuet-k94",
+  "name": "Minuet in D major, K. 94",
+  "popularity": 22,
+  "verification": "single-source",
+  "work": "Minuet in D major, K. 94 (73h)",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "A short, graceful minuet for piano in D major with a clear, courtly tune. Light and simple, ideal for beginners or a gentle background.",
+  "sourceNote": "Minuet in D major, K. 94 (73h). Piano 1, Piano 2. From PDMX v9 / MuseScore 5750826; Minuet in D Major K94/73h by Mozart; archive mxl/2/50/QmcwciG4bzxK7wgQQSyqU5uF2KaXjdNdCn8aa52oDgMBpi.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk4/mozart-minuet-k94.gladmusic"
+}

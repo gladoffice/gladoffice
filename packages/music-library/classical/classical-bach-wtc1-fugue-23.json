@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-wtc1-fugue-23",
+  "name": "Fugue in B major — The Well-Tempered Clavier I, BWV 868",
+  "popularity": 10,
+  "verification": "single-source",
+  "work": "Fugue in B major, The Well-Tempered Clavier Book I, BWV 868",
+  "composer": "Johann Sebastian Bach",
+  "description": "A short, serene four-voice fugue for harpsichord in B major, its subject unfolding in calm, even counterpoint. Good for study or quiet focus.",
+  "sourceNote": "Fugue in B major, The Well-Tempered Clavier Book I, BWV 868. Harp 1, Harp 2. From PDMX v9 / MuseScore 130886; BWV 868 The Well-Tempered Clavier Part I Fuga XXIII; archive mxl/9/55/QmRYwMdvxqNDseds2ZJryDftSpCC9LDCLscTWC2FeWnZtv.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-wtc1-fugue-23.gladmusic"
+}

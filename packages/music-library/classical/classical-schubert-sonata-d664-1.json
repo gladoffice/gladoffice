@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-sonata-d664-1",
+  "name": "Piano Sonata in A major, D. 664, I Allegro moderato",
+  "popularity": 35,
+  "verification": "single-source",
+  "work": "Piano Sonata in A major, D. 664, I Allegro moderato",
+  "composer": "Franz Schubert",
+  "description": "A warm, songful opening movement for piano in A major, its gentle melody unfolding over flowing accompaniment. Suits relaxed, sunny or reflective moments.",
+  "sourceNote": "Piano Sonata in A major, D. 664, I Allegro moderato. Grand Piano 1, Grand Piano 2. From PDMX v9 / MuseScore 6114669; Schubert - Sonata in A Op.120 D.664 Movement I; archive mxl/2/37/QmcPpKc66Y5sbz3k5wtgASCeMGdTvmuYTg4MHDDww1ej23.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/schubert-sonata-d664-1.gladmusic"
+}

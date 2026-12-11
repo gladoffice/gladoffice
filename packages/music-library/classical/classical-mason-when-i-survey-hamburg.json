@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mason-when-i-survey-hamburg",
+  "name": "When I Survey the Wondrous Cross (HAMBURG)",
+  "popularity": 40,
+  "verification": "single-source",
+  "work": "When I Survey the Wondrous Cross, hymn tune HAMBURG",
+  "composer": "Lowell Mason",
+  "description": "A slow, solemn hymn in four-part harmony for piano, plain and heartfelt. Suits services, Lent or quiet reflection.",
+  "sourceNote": "When I Survey the Wondrous Cross, hymn tune HAMBURG. Grand Piano 1, Grand Piano 2. From PDMX v9 / MuseScore 5808390; When I survey the wondrous cross (53333); archive mxl/15/2/QmX3WpfuSjt23yggbj38EFVJsdmMQ3azE5Tr6W8JrYT5JU.mxl (public-domain).",
+  "style": "folk-traditional",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/mason-when-i-survey-hamburg.gladmusic"
+}

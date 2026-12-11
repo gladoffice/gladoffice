@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-english-suite-5-sarabande",
+  "name": "English Suite No. 5, BWV 810, IV Sarabande",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "English Suite No. 5 in E minor, BWV 810, IV Sarabande",
+  "composer": "Johann Sebastian Bach",
+  "description": "A slow, expressive sarabande for harpsichord in E minor, grave and ornate. Suits reflection, study or a calm background.",
+  "sourceNote": "English Suite No. 5 in E minor, BWV 810, IV Sarabande. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 130415; BWV 810 English Suite V Sarabande; archive mxl/3/49/QmdVXoBTHiHNxwWwWAvciR78a2E61QTrr4yKNLgx3UmBn1.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/bach-english-suite-5-sarabande.gladmusic"
+}

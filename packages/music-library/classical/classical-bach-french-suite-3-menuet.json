@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-french-suite-3-menuet",
+  "name": "French Suite No. 3, BWV 814, Menuet and Trio",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "French Suite No. 3 in B minor, BWV 814, Menuet and Trio",
+  "composer": "Johann Sebastian Bach",
+  "description": "A poised harpsichord minuet in B minor with a contrasting trio, elegant and gently melancholy. Good for study or a graceful background.",
+  "sourceNote": "French Suite No. 3 in B minor, BWV 814, Menuet and Trio. Harp 1, Harp 2. From PDMX v9 / MuseScore 130179; BWV 814 French Suite III Menuet & Trio; archive mxl/14/17/QmWejdPGbD9VHvthavN4eUcLoC7svT7k9dG2t5uj7KDJrh.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-french-suite-3-menuet.gladmusic"
+}

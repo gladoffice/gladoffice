@@ -115,12 +115,38 @@ describe('cross-checked bulk import', () => {
         job('classical-b', encoding('3', score([melody])), [
           encoding('4', score([[melody[0]!, n('G', 2) + n('F', 2), melody[2]!]])),
         ]),
-        job('classical-c', encoding('5', score([melody], '<figured-bass><figure><figure-number>6</figure-number></figure></figured-bass>')), [
-          encoding('6', score([melody])),
-        ]),
-        job('classical-d', encoding('7', score([[melody[0]!, n('G', 1, 4, '<notations><articulations><detached-legato/></articulations></notations>') + n('G') + n('E', 2), melody[2]!]])), [
-          encoding('8', score([[melody[0]!, n('G') + n('G') + n('E', 2), melody[2]!]])),
-        ]),
+        job(
+          'classical-c',
+          encoding(
+            '5',
+            score(
+              [melody],
+              '<figured-bass><figure><figure-number>6</figure-number></figure></figured-bass>',
+            ),
+          ),
+          [encoding('6', score([melody]))],
+        ),
+        job(
+          'classical-d',
+          encoding(
+            '7',
+            score([
+              [
+                melody[0]!,
+                n(
+                  'G',
+                  1,
+                  4,
+                  '<notations><articulations><detached-legato/></articulations></notations>',
+                ) +
+                  n('G') +
+                  n('E', 2),
+                melody[2]!,
+              ],
+            ]),
+          ),
+          [encoding('8', score([[melody[0]!, n('G') + n('G') + n('E', 2), melody[2]!]]))],
+        ),
       ],
       join(dir, 'source'),
       root,
@@ -142,13 +168,17 @@ describe('cross-checked bulk import', () => {
 
   it('every bulk piece holds the notes of its MusicXML pack file', async () => {
     const scores = join(PACKAGE, 'scores')
-    const records = readdirSync(join(PACKAGE, 'classical')).filter((f) => f.endsWith('.repairs.json'))
+    const records = readdirSync(join(PACKAGE, 'classical')).filter((f) =>
+      f.endsWith('.repairs.json'),
+    )
     let checked = 0
     for (const file of records) {
       const record = JSON.parse(readFileSync(join(PACKAGE, 'classical', file), 'utf8'))
-      if (!String(record.batch ?? '').startsWith('bulk1')) continue
+      if (!/^bulk\d/.test(String(record.batch ?? ''))) continue
       const id = file.replace('.repairs.json', '')
-      const piece = parseMusicFile(readFileSync(join(PACKAGE, 'library', 'pieces', `${id}.gladmusic`)))
+      const piece = parseMusicFile(
+        readFileSync(join(PACKAGE, 'library', 'pieces', `${id}.gladmusic`)),
+      )
       let pack: Uint8Array
       try {
         pack = new Uint8Array(readFileSync(join(scores, `${id}.mxl`)))
@@ -159,5 +189,6 @@ describe('cross-checked bulk import', () => {
       checked++
     }
     expect(checked).toBeGreaterThanOrEqual(0)
-  })
+    // every bulk piece imports its pack file once: about 400 scores
+  }, 600_000)
 })

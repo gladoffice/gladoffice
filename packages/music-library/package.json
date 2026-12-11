@@ -19,6 +19,8 @@
     "test": "vitest run",
     "import": "bun scripts/import.ts",
     "classical": "bun scripts/classical.ts",
+    "classical-bulk": "bun scripts/classical-bulk.ts",
+    "classical-scores": "bun scripts/classical-scores.ts",
     "reorchestrate": "bun scripts/reorchestrate.ts",
     "translations": "bun scripts/translations.ts",
     "composers": "bun scripts/composers.ts"

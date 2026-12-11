@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-beethoven-quartet-op131-vi",
+  "name": "String Quartet No. 14, Op. 131, VI Adagio quasi un poco andante",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "String Quartet No. 14 in C-sharp minor, Op. 131, VI Adagio quasi un poco andante",
+  "composer": "Ludwig van Beethoven",
+  "description": "A brief, solemn slow movement for string quartet, its four voices moving together in grave, hymn-like phrases. Suited to quiet, contemplative listening.",
+  "sourceNote": "String Quartet No. 14 in C-sharp minor, Op. 131, VI Adagio quasi un poco andante. Violin I, Violin II, Viola, Violoncello. From PDMX v9 / MuseScore 4798806; Beethoven string quartet no. 14 Adagio quasi un poco andante; archive mxl/9/36/QmRp7Lu4AtC97mVP4ywDrKkQsMEQNFRTQMjosRSCB4HQDE.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk5/beethoven-quartet-op131-vi.gladmusic"
+}

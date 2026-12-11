@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-alkan-prelude-op31-24",
+  "name": "Prelude, Op. 31 No. 24",
+  "popularity": 6,
+  "verification": "single-source",
+  "work": "25 Préludes for piano or organ, Op. 31, No. 24",
+  "composer": "Charles-Valentin Alkan",
+  "description": "A prelude for piano or organ on two staves, steady and devout in character. Good for calm, contemplative backgrounds.",
+  "sourceNote": "25 Préludes for piano or organ, Op. 31, No. 24. Piano ou Orgue 1, Piano ou Orgue 2. From PDMX v9 / MuseScore 2558661; Alkan Prelude No 24; archive mxl/16/9/QmYaW9i3Zpm8iu6NriJ1z23dLqjaypTvCBEQYCeu6pGUAr.mxl (public-domain).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk5/alkan-prelude-op31-24.gladmusic"
+}

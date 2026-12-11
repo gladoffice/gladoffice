@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-rondo-k15hh",
+  "name": "Rondo in F major, K. 15hh",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "Rondo in F major, K. 15hh (London Sketchbook)",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "A short, cheerful rondo for piano in F major with a returning tune between brief episodes. Good for early piano study or a light background.",
+  "sourceNote": "Rondo in F major, K. 15hh (London Sketchbook). Piano 1, Piano 2. From PDMX v9 / MuseScore 6238350; W.A. Mozart - Rondo in F K. 15hh; archive mxl/2/31/QmcmB7Rvh3DyQJ63EmKEnjxqUzC8toMRd3zk6CrT6mkJyB.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk5/mozart-rondo-k15hh.gladmusic"
+}

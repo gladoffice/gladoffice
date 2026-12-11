@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-wtc1-prelude-7",
+  "name": "Prelude in E-flat major — The Well-Tempered Clavier I, BWV 852",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "Prelude and Fugue in E-flat major, BWV 852, Prelude",
+  "composer": "Johann Sebastian Bach",
+  "description": "A broad harpsichord prelude in E-flat major that opens with flowing figures and grows into a dignified fugal passage. Good for study or a thoughtful background.",
+  "sourceNote": "Prelude and Fugue in E-flat major, BWV 852, Prelude. Harp 1, Harp 2. From PDMX v9 / MuseScore 130842; BWV 852 The Well-Tempered Clavier Part I Praeludium VII; archive mxl/5/24/QmfHBXqK7sFJqyvX4G49CoAKY9Jd5E4b44eQFQAioH637E.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-wtc1-prelude-7.gladmusic"
+}

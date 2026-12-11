@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-matos-rodriguez-la-cumparsita",
+  "name": "La cumparsita",
+  "popularity": 82,
+  "verification": "single-source",
+  "work": "La cumparsita (tango)",
+  "composer": "Gerardo Matos Rodríguez",
+  "description": "A dramatic tango for solo piano, with a sharp, insistent rhythm and a brooding minor melody. Good for dance scenes, cafés and passionate moods.",
+  "sourceNote": "La cumparsita (tango). Piano 1, Piano 2. From PDMX v9 / MuseScore 5893007; La cumparsita; archive mxl/13/28/QmVk7Me2CRhrct17L4D8SiMBaHdpL2jYxCVaJJpTQDnVxj.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/matos-rodriguez-la-cumparsita.gladmusic"
+}

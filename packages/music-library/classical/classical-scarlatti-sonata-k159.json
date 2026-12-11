@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-scarlatti-sonata-k159",
+  "name": "Sonata in C major, K. 159",
+  "popularity": 42,
+  "verification": "single-source",
+  "work": "Keyboard Sonata in C major, K. 159",
+  "composer": "Domenico Scarlatti",
+  "description": "A bright keyboard sonata for piano in C major, its lilting figures echoing hunting-horn calls. Good for cheerful, lively scenes.",
+  "sourceNote": "Keyboard Sonata in C major, K. 159. Piano 1, Piano 2. From PDMX v9 / MuseScore 5908054; D. Scarlatti Sonata in C (K159); archive mxl/13/38/QmVqZE6WSHt1sF24ZryxLGZTUq73SxopLnc6D7NGpYSGHA.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk4/scarlatti-sonata-k159.gladmusic"
+}

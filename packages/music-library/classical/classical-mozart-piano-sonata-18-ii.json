@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-piano-sonata-18-ii",
+  "name": "Piano Sonata No. 18, K. 576, II Adagio",
+  "popularity": 25,
+  "verification": "single-source",
+  "work": "Piano Sonata No. 18 in D major, K. 576, II Adagio",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "A slow, songlike piano sonata movement with an expressive melody and a darker middle section. Suits quiet listening or study.",
+  "sourceNote": "Piano Sonata No. 18 in D major, K. 576, II Adagio. Piano 1, Piano 2. From PDMX v9 / MuseScore 5911448; Mozart - Piano Sonata No. 18 in D: Adagio; archive mxl/11/38/QmTqnWEgQtgEymkGoSgMwHBLxNuXbBwg2EdMUzYDE9jYwY.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/mozart-piano-sonata-18-ii.gladmusic"
+}

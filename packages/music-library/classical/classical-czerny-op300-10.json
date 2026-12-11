@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-czerny-op300-10",
+  "name": "The Art of Preluding, Op. 300 No. 10",
+  "popularity": 8,
+  "verification": "single-source",
+  "work": "The Art of Preluding, Op. 300, No. 10",
+  "composer": "Carl Czerny",
+  "description": "A short piano prelude of sweeping chords and runs, meant to open a performance. Good as a brief introduction or study.",
+  "sourceNote": "The Art of Preluding, Op. 300, No. 10. Piano 1, Piano 2. From PDMX v9 / MuseScore 6215786; The Art of Preluding (Op. 300 - N 10) by Carl Czerny; archive mxl/15/20/QmXFv9T6f8ea1tQhhMPToeRNdAok8d4hNA919SD2dTx3xR.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/czerny-op300-10.gladmusic"
+}

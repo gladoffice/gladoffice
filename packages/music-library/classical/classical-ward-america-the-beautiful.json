@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-ward-america-the-beautiful",
+  "name": "America the Beautiful (MATERNA)",
+  "popularity": 85,
+  "verification": "single-source",
+  "work": "America the Beautiful, hymn tune MATERNA",
+  "composer": "Samuel A. Ward",
+  "description": "A stately patriotic hymn set for piano in broad four-part harmony. Suits national holidays, ceremonies and group singing.",
+  "sourceNote": "America the Beautiful, hymn tune MATERNA. P1 1, P1 2. From PDMX v9 / MuseScore 5786355; America the Beautiful - Samuel A. Ward; archive mxl/1/40/Qmbr5wFrt5dnLrAUky3VCNfCrCQLG9bPTTWMqdPrNLU9dd.mxl (public-domain).",
+  "style": "folk-traditional",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/ward-america-the-beautiful.gladmusic"
+}

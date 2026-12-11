@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-partita-5-gigue",
+  "name": "Partita No. 5, BWV 829, VII Gigue",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "Partita No. 5 in G major, BWV 829, VII Gigue",
+  "composer": "Johann Sebastian Bach",
+  "description": "A brilliant gigue for harpsichord in G major, full of leaps and running fugal lines. Good for energetic, sparkling moments.",
+  "sourceNote": "Partita No. 5 in G major, BWV 829, VII Gigue. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 130627; BWV 829 Partita V Gigue; archive mxl/11/36/QmTp717P3bHyirkdUfAkvTtscoN1Rb11x1afBY99FmgV2P.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/bach-partita-5-gigue.gladmusic"
+}

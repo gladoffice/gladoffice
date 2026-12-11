@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-wtc2-fugue-3",
+  "name": "Fugue in C-sharp major — The Well-Tempered Clavier II, BWV 872",
+  "popularity": 10,
+  "verification": "single-source",
+  "work": "Fugue in C-sharp major, The Well-Tempered Clavier Book II, BWV 872",
+  "composer": "Johann Sebastian Bach",
+  "description": "A short, bright three-voice fugue for harpsichord in C-sharp major, its brief subject answered in close imitation. Good for study or light focus.",
+  "sourceNote": "Fugue in C-sharp major, The Well-Tempered Clavier Book II, BWV 872. Harp 1, Harp 2. From PDMX v9 / MuseScore 130945; BWV 872 The Well-Tempered Clavier Part II Fuga III; archive mxl/9/34/QmRNUNg6iT4uqwtfsWWqRNhv1uEwWKXQeqVvfQvqtGWByn.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-wtc2-fugue-3.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-leopold-mozart-burlesque",
+  "name": "Burlesque in G major — Notebook for Wolfgang",
+  "popularity": 35,
+  "verification": "single-source",
+  "work": "Burlesque in G major, Notebook for Wolfgang",
+  "composer": "Leopold Mozart",
+  "description": "A short, playful keyboard piece for piano in G major with a perky tune. Good for beginners and light background.",
+  "sourceNote": "Burlesque in G major, Notebook for Wolfgang. Piano 1, Piano 2. From PDMX v9 / MuseScore 1669456; Burlesque - G Major; archive mxl/10/10/QmSAKUUM14Kdbhn8ZnsfvWjpoHGojgfpRLVPPUx9cfaTxa.mxl (public-domain).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/leopold-mozart-burlesque.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-wtc2-prelude-11",
+  "name": "Prelude in F major — The Well-Tempered Clavier II, BWV 880",
+  "popularity": 11,
+  "verification": "single-source",
+  "work": "Prelude in F major, The Well-Tempered Clavier Book II, BWV 880",
+  "composer": "Johann Sebastian Bach",
+  "description": "A smooth, gently flowing keyboard prelude for harpsichord in F major, its voices overlapping in sustained lines. Suits calm study or background.",
+  "sourceNote": "Prelude in F major, The Well-Tempered Clavier Book II, BWV 880. Harp 1, Harp 2. From PDMX v9 / MuseScore 131069; BWV 880 The Well-Tempered Clavier Part II Praeludium XI; archive mxl/7/25/QmPiikw9YUCvRnrr8XwHg2nyqdkLQ4PgMUodkEWp5CH8VQ.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-wtc2-prelude-11.gladmusic"
+}

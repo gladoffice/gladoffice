@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-partita-1-praeludium",
+  "name": "Partita No. 1, BWV 825, I Praeludium",
+  "popularity": 35,
+  "verification": "single-source",
+  "work": "Partita No. 1 in B-flat major, BWV 825, I Praeludium",
+  "composer": "Johann Sebastian Bach",
+  "description": "A short, ornamented harpsichord prelude in B-flat major, its melody flowing gracefully over a walking bass. Good for study or an elegant background.",
+  "sourceNote": "Partita No. 1 in B-flat major, BWV 825, I Praeludium. Harp 1, Harp 2. From PDMX v9 / MuseScore 130548; BWV 825 Partita I Praeludium; archive mxl/11/12/QmTB19fDFDNus8C423DSa6R54w9MVy3oJ9keN9ri2Uyrxa.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-partita-1-praeludium.gladmusic"
+}

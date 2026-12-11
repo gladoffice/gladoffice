@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-wtc2-fugue-7",
+  "name": "Fugue in E-flat major — The Well-Tempered Clavier II, BWV 876",
+  "popularity": 10,
+  "verification": "single-source",
+  "work": "Fugue in E-flat major, The Well-Tempered Clavier Book II, BWV 876",
+  "composer": "Johann Sebastian Bach",
+  "description": "A dignified four-voice fugue for harpsichord in E-flat major, in a stately old style with long, sustained lines. Suits focused listening or study.",
+  "sourceNote": "Fugue in E-flat major, The Well-Tempered Clavier Book II, BWV 876. Harp 1, Harp 2. From PDMX v9 / MuseScore 131062; BWV 876 The Well-Tempered Clavier Part II Fuga VII; archive mxl/0/45/QmaTqweZ8tmX7xCPwaxyKPGGpTYchKtQg2bT7eLr4NRcuX.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-wtc2-fugue-7.gladmusic"
+}

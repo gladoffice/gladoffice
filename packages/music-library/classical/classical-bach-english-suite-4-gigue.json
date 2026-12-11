@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-english-suite-4-gigue",
+  "name": "English Suite No. 4, BWV 809, VII Gigue",
+  "popularity": 10,
+  "verification": "single-source",
+  "work": "English Suite No. 4 in F major, BWV 809, VII Gigue",
+  "composer": "Johann Sebastian Bach",
+  "description": "A bright, bounding gigue for harpsichord in F major, its lively voices tumbling in imitation. Good for study or an upbeat background.",
+  "sourceNote": "English Suite No. 4 in F major, BWV 809, VII Gigue. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 130392; BWV 809 English Suite IV Gigue; archive mxl/8/56/QmQzMsEAZ3t6yQAyThU1TYvfYcPZDJ1e7PKAoYvXZVHvaF.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/bach-english-suite-4-gigue.gladmusic"
+}

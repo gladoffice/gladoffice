@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-exercise-1a",
+  "name": "51 Exercises, WoO 6, No. 1a",
+  "popularity": 6,
+  "verification": "single-source",
+  "work": "51 Exercises for Piano, WoO 6, No. 1a",
+  "composer": "Johannes Brahms",
+  "description": "A short technical exercise for piano working on independence and evenness of the fingers. Good for practice and study.",
+  "sourceNote": "51 Exercises for Piano, WoO 6, No. 1a. Piano 1, Piano 2. From PDMX v9 / MuseScore 59952; Brahms - 51 Übungen für Klavier No. 1a; archive mxl/14/13/QmWcnCykorpbiXXQe3Lknhb1mkEL3EDp4qiWsKZ7BMqeQa.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/brahms-exercise-1a.gladmusic"
+}

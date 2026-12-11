@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-faure-dolly-berceuse",
+  "name": "Berceuse — Dolly Suite, Op. 56, I",
+  "popularity": 55,
+  "verification": "single-source",
+  "work": "Dolly Suite, Op. 56, I Berceuse (piano four hands)",
+  "composer": "Gabriel Fauré",
+  "description": "A tender lullaby for piano four hands, a soft melody over a gently rocking accompaniment. Suited to bedtime, calm moments or duet practice.",
+  "sourceNote": "Dolly Suite, Op. 56, I Berceuse (piano four hands). Prima 1, Prima 2, Seconda 1, Seconda 2. From PDMX v9 / MuseScore 5904479; Fauré - Dolly Suite No. 1: Berceuse; archive mxl/3/26/Qmdjg6kQGLDjAZCmbewUZqabGCEvJtB7VCdVcafhU5Dq6S.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk5/faure-dolly-berceuse.gladmusic"
+}

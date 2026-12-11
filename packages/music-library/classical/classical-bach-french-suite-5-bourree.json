@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-french-suite-5-bourree",
+  "name": "French Suite No. 5, BWV 816, V Bourrée",
+  "popularity": 25,
+  "verification": "single-source",
+  "work": "French Suite No. 5 in G major, BWV 816, V Bourrée",
+  "composer": "Johann Sebastian Bach",
+  "description": "A brisk, cheerful harpsichord dance in G major with a bouncing bass. Good for a bright, light background.",
+  "sourceNote": "French Suite No. 5 in G major, BWV 816, V Bourrée. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 130201; BWV 816 French Suite V Bourree; archive mxl/10/50/QmSw91kdg9KD985sv7LzmgL7pLGg789bVLzhBYjceAye1w.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/bach-french-suite-5-bourree.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-scarlatti-sonata-k160",
+  "name": "Sonata in D major, K. 160",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "Keyboard Sonata in D major, K. 160",
+  "composer": "Domenico Scarlatti",
+  "description": "A bright one-movement keyboard sonata for piano in D major, full of quick figures and crisp repeated patterns. Lively and sunny, good for upbeat scenes.",
+  "sourceNote": "Keyboard Sonata in D major, K. 160. Piano 1, Piano 2. From PDMX v9 / MuseScore 5911105; D. Scarlatti Sonata in D major (K160); archive mxl/15/6/QmX716N58mPkDXEHDQSpwg8B1DraDYpf7t6HEEsPweDaR2.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk4/scarlatti-sonata-k160.gladmusic"
+}

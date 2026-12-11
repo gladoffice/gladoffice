@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mahler-ich-bin-der-welt",
+  "name": "Ich bin der Welt abhanden gekommen — Rückert-Lieder",
+  "popularity": 45,
+  "verification": "single-source",
+  "work": "Rückert-Lieder, Ich bin der Welt abhanden gekommen (composer's version for voice and piano)",
+  "composer": "Gustav Mahler",
+  "description": "A slow, inward song for tenor and piano, its long lines floating in quiet stillness. Good for calm, reflective or contemplative moments.",
+  "sourceNote": "Rückert-Lieder, Ich bin der Welt abhanden gekommen (composer's version for voice and piano). Tenor, Klavier 1, Klavier 2. From PDMX v9 / MuseScore 5684898; Ich bin der Welt abhanden gekommen; archive mxl/11/32/QmTMkjYgL44ri75ECVyqH7LWWpHXEUVvX5vfLeZbY9qKmN.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/mahler-ich-bin-der-welt.gladmusic"
+}

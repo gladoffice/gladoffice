@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-weber-perpetuum-mobile",
+  "name": "Perpetuum mobile — Piano Sonata No. 1, Op. 24, IV",
+  "popularity": 25,
+  "verification": "single-source",
+  "work": "Piano Sonata No. 1 in C major, Op. 24, IV Rondo (Perpetuum mobile)",
+  "composer": "Carl Maria von Weber",
+  "description": "A dazzling piano rondo in C major driven by non-stop rapid sixteenth notes. Good for recitals and energetic, bustling scenes.",
+  "sourceNote": "Piano Sonata No. 1 in C major, Op. 24, IV Rondo (Perpetuum mobile). Piano 1, Piano 2. From PDMX v9 / MuseScore 895256; Perpetuum Mobile By C.M.v.Weber; archive mxl/12/46/QmUunRwXiH6jWWukUpYY1BvxWxKhzoZnDND45XTbHuTLJ3.mxl (public-domain).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/weber-perpetuum-mobile.gladmusic"
+}

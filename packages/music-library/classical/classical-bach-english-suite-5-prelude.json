@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-english-suite-5-prelude",
+  "name": "English Suite No. 5, BWV 810, I Prelude",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "English Suite No. 5 in E minor, BWV 810, I Prelude",
+  "composer": "Johann Sebastian Bach",
+  "description": "A large fugal prelude for harpsichord in E minor, its subject passed steadily between the voices. Good for concentrated study or a serious background.",
+  "sourceNote": "English Suite No. 5 in E minor, BWV 810, I Prelude. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 130412; BWV 810 English Suite V Prelude; archive mxl/14/24/QmWHY7fgKD16NTRsVey5cjVjALyN91tQnNxA26SWZSJj8Z.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/bach-english-suite-5-prelude.gladmusic"
+}

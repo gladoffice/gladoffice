@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-grieg-ave-maris-stella",
+  "name": "Ave maris stella, EG 150",
+  "popularity": 22,
+  "verification": "single-source",
+  "work": "Ave maris stella, EG 150, for mixed choir",
+  "composer": "Edvard Grieg",
+  "description": "A gentle Marian hymn for unaccompanied four-part choir, with warm, simple harmonies. Suits quiet reflection and sacred settings.",
+  "sourceNote": "Ave maris stella, EG 150, for mixed choir. Soprano, Alto, Tenor, Bass. From PDMX v9 / MuseScore 2410091; Ave Maris Stella SATB Edvard Grieg; archive mxl/0/31/QmamJVnnLKpk7n4J4xnefEtNesov13aYP8T15RQmC5awxr.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk5/grieg-ave-maris-stella.gladmusic"
+}

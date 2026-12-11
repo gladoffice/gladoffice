@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-beethoven-quella-cetra-f",
+  "name": "Quella cetra ah pur tu sei, WoO 99 (setting in F major)",
+  "popularity": 5,
+  "verification": "single-source",
+  "work": "Italian partsong Quella cetra ah pur tu sei, WoO 99, setting in F major",
+  "composer": "Ludwig van Beethoven",
+  "description": "A graceful unaccompanied partsong for four-part choir in F major, gentle and lyrical. Suits choir study or a calm background.",
+  "sourceNote": "Italian partsong Quella cetra ah pur tu sei, WoO 99, setting in F major. Soprano, Alto, Tenor, Bass. From PDMX v9 / MuseScore 3727741; Quella cetra ah pur tu sei (Vertonung in F-dur); archive mxl/3/25/QmdigqXwYhgJGeBEPJShmq43ezCYfXW8KNKzniLCfUfihQ.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/beethoven-quella-cetra-f.gladmusic"
+}

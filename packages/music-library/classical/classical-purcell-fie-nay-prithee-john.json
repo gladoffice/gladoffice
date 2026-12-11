@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-purcell-fie-nay-prithee-john",
+  "name": "Fie, Nay, Prithee, John",
+  "popularity": 9,
+  "verification": "single-source",
+  "work": "Fie, nay, prithee, John, catch for three voices",
+  "composer": "Henry Purcell",
+  "description": "A short, comic catch for three unaccompanied voices, each entering in turn with the same tune. Good for informal singing or a playful moment.",
+  "sourceNote": "Fie, nay, prithee, John, catch for three voices. I, II, III. From PDMX v9 / MuseScore 2189656; Fie nay prithee John (Purcell) Kanon; archive mxl/3/20/QmdFEPt4Gu5yNVousReSttagexf1YfR3FCJcPQLSNSmwwA.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk4/purcell-fie-nay-prithee-john.gladmusic"
+}

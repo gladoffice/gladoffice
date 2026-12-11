@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-seven-last-words-introduction",
+  "name": "The Seven Last Words of Our Saviour on the Cross, Op. 51, Introduzione",
+  "popularity": 24,
+  "verification": "single-source",
+  "work": "The Seven Last Words of Our Saviour on the Cross, string quartet version, Op. 51, Hob. III:50, Introduzione",
+  "composer": "Joseph Haydn",
+  "description": "A grave, dignified slow introduction for string quartet in D minor, with sharp dotted rhythms and sighing lines. Suits solemn or reflective moments.",
+  "sourceNote": "The Seven Last Words of Our Saviour on the Cross, string quartet version, Op. 51, Hob. III:50, Introduzione. Violin I, Violin II, Viola, Violoncello. From PDMX v9 / MuseScore 5536299; Franz Joseph Haydn - Las siete últimas palabras de Cristo en la cruz: (I) Introducción; archive mxl/0/32/QmaMTtx6JFqXWLFNLVhMvzfw2YnM9QHoxsvgffetfcHPic.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk4/haydn-seven-last-words-introduction.gladmusic"
+}

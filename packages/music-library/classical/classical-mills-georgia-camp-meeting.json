@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mills-georgia-camp-meeting",
+  "name": "At a Georgia Camp Meeting",
+  "popularity": 35,
+  "verification": "single-source",
+  "work": "At a Georgia Camp Meeting, cakewalk for piano",
+  "composer": "Kerry Mills",
+  "description": "A bouncy cakewalk for piano with syncopated, strutting tunes. Good for cheerful, old-time or comic scenes.",
+  "sourceNote": "At a Georgia Camp Meeting, cakewalk for piano. Piano. From PDMX v9 / MuseScore 131463; At a Georgia camp meeting Mills 1897 Kerry Mills; archive mxl/10/13/QmScHzTHJGxJ2ifd6WBM6UJMX3t8P3CcHU4AnH3iaEhxkZ.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk5/mills-georgia-camp-meeting.gladmusic"
+}

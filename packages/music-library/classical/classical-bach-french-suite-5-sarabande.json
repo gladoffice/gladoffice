@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-french-suite-5-sarabande",
+  "name": "French Suite No. 5, BWV 816, III Sarabande",
+  "popularity": 22,
+  "verification": "single-source",
+  "work": "French Suite No. 5 in G major, BWV 816, III Sarabande",
+  "composer": "Johann Sebastian Bach",
+  "description": "A serene, singing keyboard sarabande for harpsichord in G major. Suits calm reflection and quiet study.",
+  "sourceNote": "French Suite No. 5 in G major, BWV 816, III Sarabande. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 130197; BWV 816 French Suite V Sarabande; archive mxl/13/32/QmVMkwkgUBd45TDEU1YwRYbM5Y37gDtxGtQRzLDzWwcHsi.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/bach-french-suite-5-sarabande.gladmusic"
+}

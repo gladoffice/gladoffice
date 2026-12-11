@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-rameau-premier-livre-menuet",
+  "name": "Menuet — Premier livre de pièces de clavecin",
+  "popularity": 28,
+  "verification": "single-source",
+  "work": "Premier livre de pièces de clavecin, Menuet",
+  "composer": "Jean-Philippe Rameau",
+  "description": "An elegant keyboard minuet played on piano, poised and courtly in a gentle triple metre. Good for refined, calm backgrounds.",
+  "sourceNote": "Premier livre de pièces de clavecin, Menuet. Piano 1, Piano 2. From PDMX v9 / MuseScore 5627760; Rameau Jean-Philippe Premier Livre de Pièces de Clavecin - 9. Menuet; archive mxl/0/20/QmaF2dbp8JTATrq8dvVva3G3uf7wZMXGsXT9kLQi5K5PNM.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk4/rameau-premier-livre-menuet.gladmusic"
+}

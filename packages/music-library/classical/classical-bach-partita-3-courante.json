@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-partita-3-courante",
+  "name": "Partita No. 3, BWV 827, III Courante",
+  "popularity": 10,
+  "verification": "single-source",
+  "work": "Partita No. 3 in A minor, BWV 827, III Courante",
+  "composer": "Johann Sebastian Bach",
+  "description": "A brisk keyboard dance for piano in A minor with running lines in both hands. Good for study or a focused background.",
+  "sourceNote": "Partita No. 3 in A minor, BWV 827, III Courante. Piano 1, Piano 2. From PDMX v9 / MuseScore 5584492; J.S. Bach Partita No.3 3. Courante; archive mxl/7/42/QmPskJoNnHYrGhj4SbRjWG5EQCs7Tp9z78vuU9hZjEqUMB.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/bach-partita-3-courante.gladmusic"
+}

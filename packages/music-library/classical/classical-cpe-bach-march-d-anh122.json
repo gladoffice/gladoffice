@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-cpe-bach-march-d-anh122",
+  "name": "March in D major, BWV Anh. 122",
+  "popularity": 35,
+  "verification": "single-source",
+  "work": "March in D major, BWV Anh. 122 (Notebook for Anna Magdalena Bach)",
+  "composer": "Carl Philipp Emanuel Bach",
+  "description": "A crisp little keyboard march for piano in D major, with a dotted, festive tread. Good for beginners' practice or a bright, stately background.",
+  "sourceNote": "March in D major, BWV Anh. 122 (Notebook for Anna Magdalena Bach). Piano 1, Piano 2. From PDMX v9 / MuseScore 5841493; 01- Marche in D Major C.P.E. Bach; archive mxl/7/33/QmPntU8tX6xg8CsDWpWWoMhFskjyS15Dqez1baCcKouRwZ.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/cpe-bach-march-d-anh122.gladmusic"
+}

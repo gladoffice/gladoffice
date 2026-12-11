@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-beethoven-piano-trio-op1-1-ii",
+  "name": "Piano Trio No. 1, Op. 1 No. 1, II Adagio cantabile",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "Piano Trio No. 1 in E-flat major, Op. 1 No. 1, II Adagio cantabile",
+  "composer": "Ludwig van Beethoven",
+  "description": "A songful slow movement for violin, cello and piano, with warm melodies passed between the instruments. Suited to calm listening or a gentle background.",
+  "sourceNote": "Piano Trio No. 1 in E-flat major, Op. 1 No. 1, II Adagio cantabile. Viool, Cello, Piano 1, Piano 2. From PDMX v9 / MuseScore 5956515; Pianotrio No. 1 II. Adagio cantabile; archive mxl/2/7/Qmc87skaSHxF1RHowSNDuHgkFUbYb8ovWMKwSZron2FbRR.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk5/beethoven-piano-trio-op1-1-ii.gladmusic"
+}

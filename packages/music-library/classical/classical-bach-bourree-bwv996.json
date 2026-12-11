@@ -1,0 +1,20 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-bourree-bwv996",
+  "name": "Bourrée in E minor — Lute Suite, BWV 996, V",
+  "popularity": 60,
+  "verification": "single-source",
+  "work": "Lute Suite in E minor, BWV 996, V Bourrée",
+  "composer": "Johann Sebastian Bach",
+  "description": "A lively bourrée for keyboard, played on piano, its two independent voices moving in brisk dance steps. Good for study and short recitals.",
+  "sourceNote": "Lute Suite in E minor, BWV 996, V Bourrée. P1, P2. From PDMX v9 / MuseScore 5159730; Johann Sebastian Bach - Bourr\\'ee; archive mxl/16/8/QmY9YSF68nyyqtvH8SCjqQQTbZYq4h1V56QdqnBf6C7ehH.mxl (public-domain).",
+  "style": "baroque",
+  "trackNames": {
+    "track1": "Right hand",
+    "track2": "Left hand"
+  },
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-bourree-bwv996.gladmusic"
+}

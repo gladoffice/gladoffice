@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-gang-zum-liebchen-op48-1",
+  "name": "Der Gang zum Liebchen, Op. 48 No. 1",
+  "popularity": 10,
+  "verification": "single-source",
+  "work": "Der Gang zum Liebchen, Op. 48 No. 1",
+  "composer": "Johannes Brahms",
+  "description": "A swaying, wistful song for voice and piano in a gentle waltz rhythm. Suits quiet listening or an intimate background.",
+  "sourceNote": "Der Gang zum Liebchen, Op. 48 No. 1. Voice, Piano 1, Piano 2. From PDMX v9 / MuseScore 3213131; Der Gang zum Lieben Johannes Brahms; archive mxl/9/15/QmRdVh1SkdmNmuXGFE9CUgkzgaHDVdBavU25EKVzzUmqwQ.mxl (public-domain).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/brahms-gang-zum-liebchen-op48-1.gladmusic"
+}

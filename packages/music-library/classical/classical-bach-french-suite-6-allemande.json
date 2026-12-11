@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-french-suite-6-allemande",
+  "name": "French Suite No. 6, BWV 817, I Allemande",
+  "popularity": 18,
+  "verification": "single-source",
+  "work": "French Suite No. 6 in E major, BWV 817, I Allemande",
+  "composer": "Johann Sebastian Bach",
+  "description": "A gently flowing harpsichord allemande in E major, warm and unhurried. Good for study or a calm background.",
+  "sourceNote": "French Suite No. 6 in E major, BWV 817, I Allemande. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 130208; BWV 817 French Suite VI Allemande; archive mxl/11/5/QmT65unc8LuSVygBro7ECKSa1TrhXwBTkTPZ32zQUDKhFT.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/bach-french-suite-6-allemande.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-wtc1-fugue-9",
+  "name": "Fugue in E major — The Well-Tempered Clavier I, BWV 854",
+  "popularity": 10,
+  "verification": "single-source",
+  "work": "Prelude and Fugue in E major, BWV 854, Fugue",
+  "composer": "Johann Sebastian Bach",
+  "description": "A short, nimble three-voice fugue for harpsichord in E major with a light, cheerful subject. Good for study or an upbeat background.",
+  "sourceNote": "Prelude and Fugue in E major, BWV 854, Fugue. Harp 1, Harp 2. From PDMX v9 / MuseScore 130849; BWV 854 The Well-Tempered Clavier Part I Fuga IX; archive mxl/6/9/QmNa6KZb1ryFadjrbPKvbe3whqvEuyAXm1DU7SEovPmNGo.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-wtc1-fugue-9.gladmusic"
+}

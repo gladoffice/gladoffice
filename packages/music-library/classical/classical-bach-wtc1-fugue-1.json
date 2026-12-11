@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-wtc1-fugue-1",
+  "name": "Fugue in C major — The Well-Tempered Clavier I, BWV 846",
+  "popularity": 45,
+  "verification": "single-source",
+  "work": "Fugue in C major, The Well-Tempered Clavier Book I, BWV 846",
+  "composer": "Johann Sebastian Bach",
+  "description": "A calm four-voice fugue for keyboard in C major, its subject entering again and again in dense, even counterpoint. Good for study or focused listening.",
+  "sourceNote": "Fugue in C major, The Well-Tempered Clavier Book I, BWV 846. Flügel 1, Flügel 2. From PDMX v9 / MuseScore 6060970; J. S. Bach - Fugue in C Major BWV 846 WTC 1 (real audio); archive mxl/11/27/QmTJYYLf7PaqwbZ4h3tQ4eDnGnX9gG1SBDaKjiixKp2gD2.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-wtc1-fugue-1.gladmusic"
+}

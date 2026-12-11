@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-art-of-fugue-contrapunctus-4",
+  "name": "The Art of Fugue, BWV 1080, Contrapunctus IV",
+  "popularity": 18,
+  "verification": "single-source",
+  "work": "The Art of Fugue, BWV 1080, Contrapunctus IV",
+  "composer": "Johann Sebastian Bach",
+  "description": "A four-voice keyboard fugue in open score, its inverted subject woven through every voice. Absorbing and steady; suits deep focus or study.",
+  "sourceNote": "The Art of Fugue, BWV 1080, Contrapunctus IV. Harpsichord. From PDMX v9 / MuseScore 46846; J.S. Bach - Die Kunst Der Fuge - Contrapunctus IV; archive mxl/0/39/QmaQkUFFEWchL2ryGQ499fAN46A5aizWwkbwwJuj1rTxPP.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-art-of-fugue-contrapunctus-4.gladmusic"
+}

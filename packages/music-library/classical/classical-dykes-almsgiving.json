@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-dykes-almsgiving",
+  "name": "O Lord of Heaven and Earth and Sea (ALMSGIVING)",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "ALMSGIVING, hymn tune with the composer's harmony",
+  "composer": "John Bacchus Dykes",
+  "description": "A four-part hymn set for keyboard, steady and warm with a gentle, flowing tune. Good for services or a calm, grateful mood.",
+  "sourceNote": "ALMSGIVING, hymn tune with the composer's harmony. Piano 1, Piano 2. From PDMX v9 / MuseScore 22067; O Lord of Heaven and Earth and Sea; archive mxl/13/31/QmVmMBpmUqDvuc4Dvx1JMoienpFdqTSy1dK3y4kiyGdXWm.mxl (CC0).",
+  "style": "folk-traditional",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/dykes-almsgiving.gladmusic"
+}

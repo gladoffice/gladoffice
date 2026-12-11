@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-verdi-ave-maria-pezzi-sacri",
+  "name": "Ave Maria — Quattro pezzi sacri, I",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "Quattro pezzi sacri, I Ave Maria (sulla scala enigmatica)",
+  "composer": "Giuseppe Verdi",
+  "description": "An unaccompanied prayer for four-part choir, its harmonies shifting over an unusual, searching scale. Suits contemplative or sacred moments.",
+  "sourceNote": "Quattro pezzi sacri, I Ave Maria (sulla scala enigmatica). Soprano, Alto, Tenor, Bass. From PDMX v9 / MuseScore 5789334; Ave Maria - Giuseppe Verdi; archive mxl/8/12/QmQBy8jQHwZUu4xxyt4mNH2rZufEdMu6c6q7Q1MSfo6Sy1.mxl (public-domain).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk4/verdi-ave-maria-pezzi-sacri.gladmusic"
+}

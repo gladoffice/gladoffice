@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-purcell-dido-thanks-to-these-lonesome-vales",
+  "name": "Thanks to These Lonesome Vales — Dido and Aeneas, Z. 626",
+  "popularity": 20,
+  "verification": "single-source",
+  "work": "Dido and Aeneas, Z. 626, Belinda's song: Thanks to these lonesome vales",
+  "composer": "Henry Purcell",
+  "description": "A gentle pastoral song for soprano over a repeating bass, with cello and harpsichord continuo. Good for calm, open-air scenes or study.",
+  "sourceNote": "Dido and Aeneas, Z. 626, Belinda's song: Thanks to these lonesome vales. Belinda, Vcl, Cembalo, Harpsichord, Cembalo,. From PDMX v9 / MuseScore 4320251; DA2017 24a Aria Belinda - Thanks to these lonesome Vales; archive mxl/11/17/QmTefm7Bp4GpYH2TaxPFgZCMSUBAsfBvTMoW77cG3kxRR5.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk4/purcell-dido-thanks-to-these-lonesome-vales.gladmusic"
+}

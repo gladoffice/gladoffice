@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-duetto-bwv804",
+  "name": "Duetto No. 3 in G major, BWV 804",
+  "popularity": 10,
+  "verification": "single-source",
+  "work": "Four Duets, Clavier-Übung III, No. 3 in G major, BWV 804",
+  "composer": "Johann Sebastian Bach",
+  "description": "A sprightly two-voice keyboard duet in G major, its lines dancing in close imitation. Good for study or a bright, focused background.",
+  "sourceNote": "Four Duets, Clavier-Übung III, No. 3 in G major, BWV 804. Piano 1, Piano 2. From PDMX v9 / MuseScore 5857390; DUETTO No. 3 BWV 804.; archive mxl/4/22/QmeGBQ3SpWGSmWmGboJmtiH7RkecDwiuxRiBWR8ZNfGG6H.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/bach-duetto-bwv804.gladmusic"
+}

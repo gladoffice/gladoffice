@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-ach-bleib-bei-uns-bwv253",
+  "name": "Ach bleib bei uns, Herr Jesu Christ, BWV 253",
+  "popularity": 10,
+  "verification": "single-source",
+  "work": "Chorale Ach bleib bei uns, Herr Jesu Christ, BWV 253",
+  "composer": "Johann Sebastian Bach",
+  "description": "A short four-part chorale for choir, its hymn melody carried over rich, moving harmony. Suits services, evening calm or study.",
+  "sourceNote": "Chorale Ach bleib bei uns, Herr Jesu Christ, BWV 253. Soprano, Alto, Tenor, Bajo. From PDMX v9 / MuseScore 5954984; Ach bleib bei uns Herr Jesu Christ; archive mxl/5/20/QmfFKMBwCzzBJzXveBns7ugyP25i52JtWrQKBcPyWeZpdA.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/bach-ach-bleib-bei-uns-bwv253.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-partita-4-menuet",
+  "name": "Partita No. 4, BWV 828, VI Menuet",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "Partita No. 4 in D major, BWV 828, VI Menuet",
+  "composer": "Johann Sebastian Bach",
+  "description": "A short, graceful harpsichord minuet in D major, poised and light. Good for an elegant, calm background.",
+  "sourceNote": "Partita No. 4 in D major, BWV 828, VI Menuet. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 130619; BWV 828 Partita IV Menuet; archive mxl/9/53/QmRXZNv1cCjj8K9C4TP7ULkJuwgFFbuwWR5SF9PDL29aAE.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/bach-partita-4-menuet.gladmusic"
+}

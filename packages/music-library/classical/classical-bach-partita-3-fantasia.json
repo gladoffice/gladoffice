@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-partita-3-fantasia",
+  "name": "Partita No. 3, BWV 827, I Fantasia",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "Partita No. 3 in A minor, BWV 827, I Fantasia",
+  "composer": "Johann Sebastian Bach",
+  "description": "A flowing two-voice keyboard fantasia for harpsichord in A minor, its lines weaving in steady triplet motion. Good for study or calm focus.",
+  "sourceNote": "Partita No. 3 in A minor, BWV 827, I Fantasia. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 130597; BWV 827 Partita III Fantasia; archive mxl/7/25/QmPiT8wTjifXJQxJQeFuzaHX7BNnrrRBj5D4t1mEs9wRhi.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/bach-partita-3-fantasia.gladmusic"
+}

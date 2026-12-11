@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-violin-sonatina-d384-1",
+  "name": "Violin Sonatina in D major, D. 384, Op. 137 No. 1, I Allegro molto",
+  "popularity": 25,
+  "verification": "single-source",
+  "work": "Violin Sonatina in D major, D. 384, Op. 137 No. 1, I Allegro molto",
+  "composer": "Franz Schubert",
+  "description": "A bright, youthful movement for violin and piano in D major, opening in unison before a singing second theme. Good for recitals and cheerful scenes.",
+  "sourceNote": "Violin Sonatina in D major, D. 384, Op. 137 No. 1, I Allegro molto. Violin, Piano 1, Piano 2. From PDMX v9 / MuseScore 5854918; Sonatina op.137/1 Allegro F. Schubert; archive mxl/9/6/QmR7ySQ8KDnKxpPtNSL9oyJrSi5frcL54RZYvVMvC639ty.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/schubert-violin-sonatina-d384-1.gladmusic"
+}

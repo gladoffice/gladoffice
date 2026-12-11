@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-tosti-sogno",
+  "name": "Sogno",
+  "popularity": 25,
+  "verification": "single-source",
+  "work": "Sogno, song for voice and piano",
+  "composer": "Francesco Paolo Tosti",
+  "description": "A tender Italian art song for baritone and piano, the voice floating over flowing chords. Good for a romantic, dreamy mood.",
+  "sourceNote": "Sogno, song for voice and piano. Baritono, Piano 1, Piano 2. From PDMX v9 / MuseScore 4990978; Tosti - Sogno; archive mxl/9/24/QmRH9siUyLGHTW1rZih8JMDyyb9rMm8UDyVWUHJKqhBvaw.mxl (public-domain).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/tosti-sogno.gladmusic"
+}

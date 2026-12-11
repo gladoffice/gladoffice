@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-scarlatti-sonata-k335",
+  "name": "Sonata in D major, K. 335",
+  "popularity": 10,
+  "verification": "single-source",
+  "work": "Keyboard Sonata in D major, K. 335",
+  "composer": "Domenico Scarlatti",
+  "description": "A sparkling one-movement keyboard sonata in D major for piano, with rapid runs and bright, festive figures. Good for lively, cheerful backgrounds.",
+  "sourceNote": "Keyboard Sonata in D major, K. 335. Cembalo 1, Cembalo 2. From PDMX v9 / MuseScore 5937495; D. Scarlatti - Sonata D Major K. 335; archive mxl/7/19/QmPfuNsdEtFJHYiNnsd493vNW1ULx6ADCP737YpjePWbEW.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk4/scarlatti-sonata-k335.gladmusic"
+}

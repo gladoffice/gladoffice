@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-magnificat-et-exultavit",
+  "name": "Et exultavit spiritus meus — Magnificat in E-flat major, BWV 243a, II",
+  "popularity": 18,
+  "verification": "single-source",
+  "work": "Magnificat in E-flat major, BWV 243a, II Et exultavit spiritus meus",
+  "composer": "Johann Sebastian Bach",
+  "description": "A joyful soprano aria with strings, cello and organ, its voice dancing over a lively triple-time accompaniment. Fits festive services and bright scenes.",
+  "sourceNote": "Magnificat in E-flat major, BWV 243a, II Et exultavit spiritus meus. Violin, Viola, Soprano, Violoncello, Organ. From PDMX v9 / MuseScore 2277871; BWV 243a: Magnificat in E-flat major 2 Et exultavit spiritus meus; archive mxl/13/47/QmVUs32cGZC7fe5RN2AaeWxiJEb9f2ht2EHCBNqa5z1RRM.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-magnificat-et-exultavit.gladmusic"
+}

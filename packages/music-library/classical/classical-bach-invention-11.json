@@ -1,0 +1,20 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-invention-11",
+  "name": "Invention No. 11 in G minor, BWV 782",
+  "popularity": 22,
+  "verification": "cross-checked",
+  "work": "Invention No. 11 in G minor, BWV 782",
+  "composer": "Johann Sebastian Bach",
+  "description": "A two-part invention for piano in G minor, its winding chromatic lines in close imitation. Good for study or a thoughtful background.",
+  "sourceNote": "Invention No. 11 in G minor, BWV 782. P1, P2. From PDMX v9 / MuseScore 4723269; Johann Sebastian Bach - Inventio 11; archive mxl/17/17/QmZePmcfPvNoC4o3Srfq7Tgcv8hTQFLQuuQM2ka1escAvW.mxl (public-domain).",
+  "style": "baroque",
+  "trackNames": {
+    "track1": "Right hand",
+    "track2": "Left hand"
+  },
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-invention-11.gladmusic"
+}

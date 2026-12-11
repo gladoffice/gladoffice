@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-faure-tantum-ergo-op65-2",
+  "name": "Tantum ergo, Op. 65 No. 2",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "Tantum ergo in E major, Op. 65 No. 2",
+  "composer": "Gabriel Fauré",
+  "description": "A tender motet for solo voices and upper-voice choir with organ, warm and luminous. Suits services, quiet devotion or calm background.",
+  "sourceNote": "Tantum ergo in E major, Op. 65 No. 2. Solo S1, Solo S2, Solo A, S1, S2, A, Orgel 1, Orgel 2. From PDMX v9 / MuseScore 6075440; Tantum Ergo (Faure); archive mxl/2/53/QmcXFptrp7MrfyXQRNKUN9UTu1PYhFuzFwGkzARggpEpNz.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/faure-tantum-ergo-op65-2.gladmusic"
+}

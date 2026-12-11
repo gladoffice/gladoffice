@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-sor-lesson-op31-3",
+  "name": "Progressive Lesson, Op. 31 No. 3",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "24 Progressive Lessons, Op. 31, No. 3 Allegretto moderato",
+  "composer": "Fernando Sor",
+  "description": "A graceful study for classical guitar, its melody singing over gentle accompaniment. Good for practice or a quiet background.",
+  "sourceNote": "24 Progressive Lessons, Op. 31, No. 3 Allegretto moderato. Acoustic Guitar. From PDMX v9 / MuseScore 4885999; Fernando Sor - Opus 31.03 - Allegretto Moderato; archive mxl/2/13/QmccCmsgUcRDbZxzXXqy7i5iwqHdQoEaa4YG2LGrs5qYHd.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/sor-lesson-op31-3.gladmusic"
+}

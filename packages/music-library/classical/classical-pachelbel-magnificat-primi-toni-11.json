@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-pachelbel-magnificat-primi-toni-11",
+  "name": "Magnificat Fugue primi toni No. 11",
+  "popularity": 5,
+  "verification": "single-source",
+  "work": "Magnificat Fugue primi toni No. 11, for organ",
+  "composer": "Johann Pachelbel",
+  "description": "A short keyboard fugue in the first church mode, sober and steady in its imitation. Good for study or a quiet, devotional background.",
+  "sourceNote": "Magnificat Fugue primi toni No. 11, for organ. Piano 1, Piano 2. From PDMX v9 / MuseScore 4119786; Magnificat primi toni 11; archive mxl/13/42/QmVs7ABy2K9ch9V9qChhnnqusP9XBNsyaGbPZ8X6tPo4PU.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/pachelbel-magnificat-primi-toni-11.gladmusic"
+}

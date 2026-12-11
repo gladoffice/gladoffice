@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-rameau-premier-livre-gavotte",
+  "name": "Gavotte — Premier livre de pièces de clavecin",
+  "popularity": 10,
+  "verification": "single-source",
+  "work": "Premier livre de pièces de clavecin, Suite in A minor, Gavotte",
+  "composer": "Jean-Philippe Rameau",
+  "description": "A gracious keyboard gavotte in A minor, poised and lightly ornamented. Good for study or an elegant, calm background.",
+  "sourceNote": "Premier livre de pièces de clavecin, Suite in A minor, Gavotte. Piano 1, Piano 2. From PDMX v9 / MuseScore 5627576; Rameau Jean-Philippe Premier Livre de Pièces de Clavecin - 8. Gavotte; archive mxl/9/38/QmRqEfPB7HfM25c59oDVd6KcxvajF8chbLKBirGfoYWkis.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/rameau-premier-livre-gavotte.gladmusic"
+}

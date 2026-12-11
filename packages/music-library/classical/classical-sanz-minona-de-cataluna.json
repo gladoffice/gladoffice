@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-sanz-minona-de-cataluna",
+  "name": "La miñona de Cataluña",
+  "popularity": 25,
+  "verification": "single-source",
+  "work": "La miñona de Cataluña — Instrucción de música sobre la guitarra española",
+  "composer": "Gaspar Sanz",
+  "description": "A short, graceful dance for solo guitar with a gentle Spanish lilt. Good for calm background or guitar study.",
+  "sourceNote": "La miñona de Cataluña — Instrucción de música sobre la guitarra española. Classical Guitar. From PDMX v9 / MuseScore 704936; La miñona de Cataluña; archive mxl/0/15/QmadpaTc1jcUtGoHZSu2FkRrfpSjXpEUvRZdXEGgsc1pxQ.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk4/sanz-minona-de-cataluna.gladmusic"
+}

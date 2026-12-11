@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-diabelli-sonatina-op168-1-i",
+  "name": "Sonatina in F major, Op. 168 No. 1, I",
+  "popularity": 24,
+  "verification": "single-source",
+  "work": "Sonatina in F major, Op. 168 No. 1, I",
+  "composer": "Anton Diabelli",
+  "description": "A cheerful, tuneful sonatina movement for piano in F major, clear and easy to follow. Good for study or light backgrounds.",
+  "sourceNote": "Sonatina in F major, Op. 168 No. 1, I. Piano 1, Piano 2. From PDMX v9 / MuseScore 6334153; Diabelli: Sonatina in F major op. 168 no. 1 - 1st movement; archive mxl/17/30/QmZLmH4rC6AGdK4MYd4L7bhADET4o9wRSjoVWYJRoW6mrV.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk5/diabelli-sonatina-op168-1-i.gladmusic"
+}

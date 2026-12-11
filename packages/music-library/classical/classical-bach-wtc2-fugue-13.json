@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-wtc2-fugue-13",
+  "name": "Fugue in F-sharp major — The Well-Tempered Clavier II, BWV 882",
+  "popularity": 9,
+  "verification": "single-source",
+  "work": "Prelude and Fugue in F-sharp major, BWV 882, Fugue",
+  "composer": "Johann Sebastian Bach",
+  "description": "A buoyant three-voice fugue for harpsichord in F-sharp major with a dancing, gavotte-like subject. Good for study or a cheerful background.",
+  "sourceNote": "Prelude and Fugue in F-sharp major, BWV 882, Fugue. Harp 1, Harp 2. From PDMX v9 / MuseScore 131075; BWV 882 The Well-Tempered Clavier Part II Fuga XIII; archive mxl/3/2/Qmd3kZhVzMcgDjf26ezerwnLBHzLero8EEU4YibVwJL9o6.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-wtc2-fugue-13.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-wer-nur-bwv691",
+  "name": "Wer nur den lieben Gott lässt walten, BWV 691",
+  "popularity": 16,
+  "verification": "single-source",
+  "work": "Chorale prelude Wer nur den lieben Gott lässt walten, BWV 691",
+  "composer": "Johann Sebastian Bach",
+  "description": "A brief chorale setting for harpsichord, the hymn tune ornamented over a quiet accompaniment. Gentle and devout, suits calm or reflective moments.",
+  "sourceNote": "Chorale prelude Wer nur den lieben Gott lässt walten, BWV 691. Cembalo 1, Cembalo 2. From PDMX v9 / MuseScore 5840729; Wer nur den lieben Gott lässt walten (Choral) BWV 691; archive mxl/17/1/QmZ2D77xrkbrR9DST1HJ2ZR5NY3KtDwBMAnof89fz2LLMh.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk4/bach-wer-nur-bwv691.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-sullivan-hail-poetry",
+  "name": "Hail, Poetry — The Pirates of Penzance",
+  "popularity": 25,
+  "verification": "single-source",
+  "work": "The Pirates of Penzance, Act I, chorus: Hail, Poetry",
+  "composer": "Arthur Sullivan",
+  "description": "A solemn, hymn-like chorus for unaccompanied five-part choir, rich and stately. Suits choir study or a grand, mock-serious moment.",
+  "sourceNote": "The Pirates of Penzance, Act I, chorus: Hail, Poetry. Sopran, Alt, Tenor, Bass1, Bass2. From PDMX v9 / MuseScore 5229162; Hail Poetry - SATBB Sullivan; archive mxl/12/33/QmUnkRtGNadKQPWuRP9tWDmdtCoumwSAuqdtwLrUTLwsrd.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/sullivan-hail-poetry.gladmusic"
+}

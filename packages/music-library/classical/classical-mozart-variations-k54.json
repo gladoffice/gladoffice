@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-variations-k54",
+  "name": "Six Variations in F major, K. 54",
+  "popularity": 10,
+  "verification": "single-source",
+  "work": "Six Variations in F major for piano, K. 54 (547b)",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "A simple theme for piano in F major followed by six graceful variations. Good for study or light, pleasant backgrounds.",
+  "sourceNote": "Six Variations in F major for piano, K. 54 (547b). Piano 1, Piano 2. From PDMX v9 / MuseScore 3605111; W.A. Mozart - 6 Variations in F Major K.54; archive mxl/15/35/QmXom3xfLqpDKxYrY64g6PeiDisGDxPfC3FDpSFCBRaXsc.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk5/mozart-variations-k54.gladmusic"
+}

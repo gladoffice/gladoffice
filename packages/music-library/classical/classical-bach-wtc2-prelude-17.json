@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-wtc2-prelude-17",
+  "name": "Prelude in A-flat major — The Well-Tempered Clavier II, BWV 886",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "Prelude and Fugue in A-flat major, BWV 886, Prelude",
+  "composer": "Johann Sebastian Bach",
+  "description": "A broad, concerto-like harpsichord prelude in A-flat major, alternating full chords with flowing passages. Good for study or a warm background.",
+  "sourceNote": "Prelude and Fugue in A-flat major, BWV 886, Prelude. Harp 1, Harp 2. From PDMX v9 / MuseScore 131082; BWV 886 The Well-Tempered Clavier Part II Praeludium XVII; archive mxl/17/38/QmZqmMtoBPHt9hqNBNJCAeoir31AZYNRoYbvNiDFcTgvFn.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-wtc2-prelude-17.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-minuet-k2",
+  "name": "Minuet in F major, K. 2",
+  "popularity": 30,
+  "verification": "single-source",
+  "work": "Minuet in F major, K. 2",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "A short, graceful minuet for keyboard in F major, light and poised. Good for early piano study or a gentle, elegant background.",
+  "sourceNote": "Minuet in F major, K. 2. Piano 1, Piano 2. From PDMX v9 / MuseScore 5930189; W. A. Mozart Minuet in F Major K2.; archive mxl/14/37/QmWPFpLyAkm7gcKYZHuEZ8NgeASsVGdyzGVrisSGKAmpvX.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/mozart-minuet-k2.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-andante-k15ii",
+  "name": "Andante in B-flat major, K. 15ii",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "Andante in B-flat major, K. 15ii (London Sketchbook)",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "A short, graceful andante for piano in B-flat major with a simple singing tune. Good for early piano study or a gentle background.",
+  "sourceNote": "Andante in B-flat major, K. 15ii (London Sketchbook). Piano 1, Piano 2. From PDMX v9 / MuseScore 6238417; W.A. Mozart - Andante in B-flat K. 15ii; archive mxl/15/8/QmX9MT7HTeyssTFnfaujN7cWs4cKzKzHftXDicWZ7pvNvf.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk5/mozart-andante-k15ii.gladmusic"
+}

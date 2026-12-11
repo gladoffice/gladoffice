@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-sor-lesson-op31-2",
+  "name": "Progressive Lesson, Op. 31 No. 2",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "24 Progressive Lessons, Op. 31 No. 2 (Andante)",
+  "composer": "Fernando Sor",
+  "description": "A gentle andante for solo classical guitar, a clear melody over simple arpeggiated harmony. Good for guitar study or relaxed background.",
+  "sourceNote": "24 Progressive Lessons, Op. 31 No. 2 (Andante). Classical Guitar. From PDMX v9 / MuseScore 4885506; Fernando Sor - Opus 31.02 - Andante; archive mxl/17/55/QmZYufwy5BnyU38gogeeZrFUmEKUgsFMdvtSMXZadddaMf.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/sor-lesson-op31-2.gladmusic"
+}

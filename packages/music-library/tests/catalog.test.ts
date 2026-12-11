@@ -54,7 +54,10 @@ describe('library files', () => {
     expect(found.pieces.map((piece) => piece.id)).toEqual(all.map((piece) => piece.id))
     expect(found.pieces[0]!.styleName).toBe('Baroque (c. 1600–1750)')
     const human = await queryLibrary(files, 'en', { author: ['not-ai'], query: 'Pachelbel' })
-    expect(human.pieces.map((piece) => piece.id)).toEqual(['classical-pachelbel-canon'])
+    expect(human.pieces.map((piece) => piece.id)).toEqual([
+      'classical-pachelbel-canon',
+      'classical-pachelbel-magnificat-primi-toni-11',
+    ])
     // an agent search by an author with or without its effort finds every effort's pieces
     const authorOf = new Map([
       ...expected.map((piece) => [piece.id, catalog.authors[piece.author]!] as const),
@@ -83,9 +86,12 @@ describe('library files', () => {
   it('every classical piece has a reviewed popularity score and originals have zero popularity', async () => {
     const folder = join(root, '..', 'classical')
     const metas = readdirSync(folder)
-      .filter((file) => file.endsWith('.json') && !file.endsWith('.repairs.json'))
+      .filter(
+        (file) =>
+          file.endsWith('.json') && !file.endsWith('.repairs.json') && file !== 'scores.json',
+      )
       .map((file) => JSON.parse(readFileSync(join(folder, file), 'utf8')))
-    expect(metas).toHaveLength(233)
+    expect(metas).toHaveLength(catalog.pieces.filter((p) => p.collection === 'classical').length)
     const report = readFileSync(join(root, '..', 'reports', 'popularity.md'), 'utf8')
     const scores = new Map(metas.map((meta) => [meta.id, meta.popularity]))
     const reviewed = report

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-little-prelude-bwv924",
+  "name": "Little Prelude in C major, BWV 924",
+  "popularity": 25,
+  "verification": "single-source",
+  "work": "Little Prelude in C major, BWV 924",
+  "composer": "Johann Sebastian Bach",
+  "description": "A short keyboard prelude for piano in C major, flowing broken chords over a steady bass. Good for practice or a calm, bright background.",
+  "sourceNote": "Little Prelude in C major, BWV 924. Piano 1, Piano 2. From PDMX v9 / MuseScore 6218623; J. S. Bach: Little Prelude in C Major BWV 924; archive mxl/0/16/QmaDct1x6hnFgV8BFMLGzUKCd7DkNHm96Udwix7AW3pDva.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/bach-little-prelude-bwv924.gladmusic"
+}

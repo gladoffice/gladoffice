@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-komm-lieber-mai-k596",
+  "name": "Sehnsucht nach dem Frühling (Komm, lieber Mai), K. 596",
+  "popularity": 45,
+  "verification": "single-source",
+  "work": "Sehnsucht nach dem Frühling, K. 596",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "A simple strophic song for voice and piano, a light and innocent longing for spring. Good for gentle, springlike moments.",
+  "sourceNote": "Sehnsucht nach dem Frühling, K. 596. Voice, Piano 1, Piano 2. From PDMX v9 / MuseScore 5644038; Sehnsucht nach dem Frühling (Komm lieber Main); archive mxl/1/36/Qmbp6urJaG7uYv3iE8dSaPbfVW56JYSdDc7nSctjW55dfY.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/mozart-komm-lieber-mai-k596.gladmusic"
+}

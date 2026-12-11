@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bruckner-locus-iste",
+  "name": "Locus iste, WAB 23",
+  "popularity": 45,
+  "verification": "single-source",
+  "work": "Locus iste, WAB 23",
+  "composer": "Anton Bruckner",
+  "description": "A short, serene motet for unaccompanied four-part choir, with pure chords and a hushed middle. Suits services, weddings and calm reflection.",
+  "sourceNote": "Locus iste, WAB 23. Soprano, Alto, Tenor, Bass. From PDMX v9 / MuseScore 1972546; Locus Iste (Bruckner) - SATB; archive mxl/9/53/QmRX8LucdnNWzunUboXRAYkJenWK13gfgFSXzAM6qFZFm3.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/bruckner-locus-iste.gladmusic"
+}

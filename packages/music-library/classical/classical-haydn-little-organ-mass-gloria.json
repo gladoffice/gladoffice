@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-little-organ-mass-gloria",
+  "name": "Little Organ Mass — Missa brevis Sancti Joannis de Deo, Hob. XXII:7, II Gloria",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "Missa brevis Sancti Joannis de Deo, Hob. XXII:7, II Gloria",
+  "composer": "Joseph Haydn",
+  "description": "A brisk, compact Gloria for four-part choir with two violins, cello and organ, its text sung in quick overlapping lines. Good for church or festive settings.",
+  "sourceNote": "Missa brevis Sancti Joannis de Deo, Hob. XXII:7, II Gloria. Violino I, Violino II, Soprano, Alto, Tenore, Basso, Organo Violoncello e Basso. From PDMX v9 / MuseScore 5744364; Missa brevis Sancti 02 Gloria Joseph Haydn; archive mxl/7/5/QmP6RsmDJ1X2QBceE43K81D3WU2pD1A1g1n3E41QqU7SvT.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk4/haydn-little-organ-mass-gloria.gladmusic"
+}

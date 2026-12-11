@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-an-den-vetter",
+  "name": "An den Vetter",
+  "popularity": 5,
+  "verification": "single-source",
+  "work": "An den Vetter, part-song for three voices and keyboard",
+  "composer": "Joseph Haydn",
+  "description": "A good-humoured part-song for three voices and piano, its lines trading cheerful phrases. Good for light vocal study or a convivial mood.",
+  "sourceNote": "An den Vetter, part-song for three voices and keyboard. Soprano, Alto, Baritone, Piano. From PDMX v9 / MuseScore 5971700; Haydn An den Vetter; archive mxl/11/21/QmTgMv5Js5scf8FBAZUBs57VaJeeYt757LbJJARujBwLwN.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk4/haydn-an-den-vetter.gladmusic"
+}

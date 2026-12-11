@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-joplin-search-light-rag",
+  "name": "Search Light Rag",
+  "popularity": 25,
+  "verification": "single-source",
+  "work": "Search Light Rag",
+  "composer": "Scott Joplin",
+  "description": "A bright piano rag with syncopated right-hand melodies over a steady striding bass. Good for playful, upbeat scenes.",
+  "sourceNote": "Search Light Rag. Piano 1, Piano 2. From PDMX v9 / MuseScore 575191; Search Light Rag; archive mxl/15/57/QmXZxhyKnFu65o1AjEXkggLk293eFggnC3fdLnPp2JTvF9.mxl (public-domain).",
+  "style": "early-20th-century",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/joplin-search-light-rag.gladmusic"
+}

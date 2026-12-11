@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-vaccai-lezione-7",
+  "name": "Metodo pratico di canto, Lezione VII",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "Metodo pratico di canto italiano, Lezione VII",
+  "composer": "Nicola Vaccai",
+  "description": "A short vocal lesson for voice and piano, a lyrical Italian melody over a simple accompaniment. Good for singing practice or gentle background.",
+  "sourceNote": "Metodo pratico di canto italiano, Lezione VII. Voice, Piano 1, Piano 2. From PDMX v9 / MuseScore 2882266; Lezione VII; archive mxl/9/11/QmRbETaxkY4AeqmxnVPWW7p9Bkk46Pr7w8svePVqVHr9bF.mxl (public-domain).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/vaccai-lezione-7.gladmusic"
+}

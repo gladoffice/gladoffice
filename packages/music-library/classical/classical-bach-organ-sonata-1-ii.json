@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-organ-sonata-1-ii",
+  "name": "Organ Sonata No. 1, BWV 525, II Adagio",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "Organ Sonata No. 1 in E-flat major, BWV 525, II Adagio",
+  "composer": "Johann Sebastian Bach",
+  "description": "A slow trio movement for organ, two intertwining melodic lines over a gentle pedal bass. Reflective and tender; suits calm listening.",
+  "sourceNote": "Organ Sonata No. 1 in E-flat major, BWV 525, II Adagio. Organ 1, Organ 2, Organ 3. From PDMX v9 / MuseScore 115448; Organ Sonata N1 in E-flat major BWV 525 - II. Adagio; archive mxl/8/20/QmQFS11HBigsCEc9WyeLsmhph3KN5US6unPdbcNoPD5oAT.mxl (public-domain).",
+  "style": "baroque",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-organ-sonata-1-ii.gladmusic"
+}

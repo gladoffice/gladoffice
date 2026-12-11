@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-partita-1-menuet-1",
+  "name": "Partita No. 1, BWV 825, Menuet I",
+  "popularity": 25,
+  "verification": "single-source",
+  "work": "Partita No. 1 in B-flat major, BWV 825, Menuet I",
+  "composer": "Johann Sebastian Bach",
+  "description": "A graceful keyboard minuet, played on piano, with a flowing running bass. Light and elegant; good for study or background.",
+  "sourceNote": "Partita No. 1 in B-flat major, BWV 825, Menuet I. Piano. From PDMX v9 / MuseScore 131489; J. S. Bach - Partita No.1 - B flat major - Menuet 1 - BWV 825; archive mxl/3/46/QmdutfVD4XXY4PgLMGV3182HooKGV3xCCCqDuUmQ6tfRjJ.mxl (public-domain).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-partita-1-menuet-1.gladmusic"
+}

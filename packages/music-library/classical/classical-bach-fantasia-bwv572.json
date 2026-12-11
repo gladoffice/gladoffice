@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-fantasia-bwv572",
+  "name": "Fantasia in G major (Pièce d'orgue), BWV 572",
+  "popularity": 35,
+  "verification": "single-source",
+  "work": "Fantasia in G major (Pièce d'orgue), BWV 572",
+  "composer": "Johann Sebastian Bach",
+  "description": "A grand organ fantasia in G major moving from sparkling runs to a rich, solemn five-voice centre and a stormy close. Suits ceremonies and big moments.",
+  "sourceNote": "Fantasia in G major (Pièce d'orgue), BWV 572. Organ 1, Organ 2, Organ 3. From PDMX v9 / MuseScore 5157919; Bach - Fantasia in G Major. BWV 572. {Professional production score.}; archive mxl/4/21/Qmeg5Gb6nzwY1BJBth1fWcr9R5ULvvb164h1oEWnHGrsmP.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/bach-fantasia-bwv572.gladmusic"
+}

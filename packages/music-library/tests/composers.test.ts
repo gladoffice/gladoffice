@@ -86,10 +86,10 @@ describe('composer names', () => {
     await waitFor(() => expect(document.querySelector('.ml-rows')).toBeTruthy())
     const ja = translations('ja').composers.pachelbel!
     const search = document.querySelector<HTMLInputElement>('input[type=search]')!
-    // Pachelbel wrote one piece of the library
+    // Pachelbel wrote two pieces of the library (the Canon and a Magnificat fugue)
     const author = () => document.querySelector<HTMLElement>('.ml-rows > li .ml-col-author')!
     await fireEvent.input(search, { target: { value: 'Pachelbel' } })
-    await waitFor(() => expect(document.querySelectorAll('.ml-rows > li')).toHaveLength(1))
+    await waitFor(() => expect(document.querySelectorAll('.ml-rows > li')).toHaveLength(2))
     // the names are a chunk of their own: under Vitest its import waits behind the view's
     // other modules (about 1.2 s), past waitFor's 1 s default
     await waitFor(() => expect(author().querySelector('[aria-hidden]')!.textContent).toBe(ja[1]), {

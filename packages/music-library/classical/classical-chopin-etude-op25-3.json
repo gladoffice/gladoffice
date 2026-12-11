@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-chopin-etude-op25-3",
+  "name": "Étude in F major, Op. 25 No. 3",
+  "popularity": 22,
+  "verification": "single-source",
+  "work": "Étude in F major, Op. 25 No. 3 (uploaded under a wrong opus number)",
+  "composer": "Frédéric Chopin",
+  "description": "A lively concert étude for solo piano in F major, its galloping figures bouncing between the hands. Good for advanced study or energetic listening.",
+  "sourceNote": "Étude in F major, Op. 25 No. 3 (uploaded under a wrong opus number). Piano 1, Piano 2. From PDMX v9 / MuseScore 6307507; Chopin Frédéric Études Op. 10 3. Étude in F major The Horseman; archive mxl/5/55/QmfYhkdqC3bvjB8pF4NYQ7LT5GGjf8zLX5eFuS9A7S3s72.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk5/chopin-etude-op25-3.gladmusic"
+}

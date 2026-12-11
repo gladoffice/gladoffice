@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-partita-4-courante",
+  "name": "Partita No. 4, BWV 828, III Courante",
+  "popularity": 10,
+  "verification": "single-source",
+  "work": "Partita No. 4 in D major, BWV 828, III Courante",
+  "composer": "Johann Sebastian Bach",
+  "description": "An elegant, flowing harpsichord dance in D major with lively interweaving voices. Good for study or a refined background.",
+  "sourceNote": "Partita No. 4 in D major, BWV 828, III Courante. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 130616; BWV 828 Partita IV Courante; archive mxl/17/33/QmZntvJgXbZPXBSp2hD8qiKdHFSuFPcVATUf8eMJ75VGo7.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/bach-partita-4-courante.gladmusic"
+}

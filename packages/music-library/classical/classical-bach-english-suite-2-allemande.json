@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-english-suite-2-allemande",
+  "name": "English Suite No. 2, BWV 807, II Allemande",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "English Suite No. 2 in A minor, BWV 807, II Allemande",
+  "composer": "Johann Sebastian Bach",
+  "description": "A flowing allemande for harpsichord in A minor, its lines weaving in steady, thoughtful motion. Good for study or focused work.",
+  "sourceNote": "English Suite No. 2 in A minor, BWV 807, II Allemande. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 130370; BWV 807 English Suite II Allemande; archive mxl/13/36/QmVpWo8jZj6aN6zpbqfhbzfo8T6PLzA9hWEVgYeTCfLS1p.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/bach-english-suite-2-allemande.gladmusic"
+}

@@ -507,6 +507,11 @@ unchanged: notes that differ (class B, 43, listed in `TODO.md` for the owner), m
 that differ (37), a changed tempo or track (A!, 5), words that are not lyrics (Ave verum's stray
 dots), and Happy Birthday (no raw source).
 
+When the check's ranges reached the instruments' standard ranges (music/format-ops.md, Check), 32
+ready-encoding records' `review.scoreIssues` were refreshed to what `checkScore` now finds: the same
+notes, range warnings gone or naming the new range; a script refused any issue at a note the record
+did not list.
+
 ### Verification
 
 Coordinator, 2026-12-11. Every classical meta (`classical/<id>.json`) says how its notes were
@@ -587,12 +592,25 @@ from a job file outside the repository (`--jobs <file>`, default
   `checkScore` with no issue and every deviation explained, by the harmless-deviation rule
   (music/interchange.md) or not at all. Any other unexplained deviation: **held** (not
   imported), with the kinds listed. No note is changed and no deviation explained by hand.
+  Owner decision, 2026-12-11: exact notes whose playback marks the importer approximated
+  (colliding or playback-only dynamics, conflicting tempos, rit./accel. without a target tempo
+  and the like; the list is in music/interchange.md) pass, each approximation recorded in the
+  deviations and the source's marks kept in the MusicXML pack; out-of-range notes beyond the
+  instruments' standard ranges and changed durations stay held, since they can be wrong notes.
 - **Long files.** A file that holds several movements of a whole work is skipped and listed;
   a single movement of any length is taken.
-- **What it writes.** Per piece: the `.gladmusic` under `<classical source>/bulk1/`, built
+- **Batches.** Batch 1 (`bulk1`) is the recommended list; later batches (`bulk2`, …) take the
+  next rows of the survey's ranked list (`ranked-top3000.csv`) in fame order, skipping library
+  pieces, Duet's MuseScore 3 targets and works first published after 1930, through the same
+  gate, reviews and checks, until the collection reaches about 1,000 pieces or the list ends
+  (coordinator, 2026-12-11). Each batch keeps its decided jobs (`<classical source>/<batch>/jobs.json`),
+  so `classical-bulk.ts --all` re-imports every batch mechanically after an importer change, with no
+  new review.
+- **What it writes.** Per piece: the `.gladmusic` under `<classical source>/<batch>/`, built
   from the piece's MusicXML pack file (MusicXML pack, below), so the pack file and the library
   piece hold the same notes; `classical/<id>.json` (id `classical-<composer>-<work>`, the
-  meta, popularity from the survey's fame score scaled to 0–100) and
+  meta, and a popularity estimated as for every classical piece, Popularity above, its reason in
+  `reports/popularity.md`) and
   `classical/<id>.repairs.json` (work, composer and dates, publication evidence, the primary
   and second encoding with licence, URL and archive path, the cross-check result, the
   deviations with their rule). Then `classical.ts --only` adds them. `reports/classical-bulk.md`

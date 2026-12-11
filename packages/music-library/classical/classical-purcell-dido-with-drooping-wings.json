@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-purcell-dido-with-drooping-wings",
+  "name": "With Drooping Wings — Dido and Aeneas, Z. 626",
+  "popularity": 30,
+  "verification": "single-source",
+  "work": "Dido and Aeneas, Z. 626, final chorus: With drooping wings",
+  "composer": "Henry Purcell",
+  "description": "A mournful closing chorus for four-part choir, strings and harpsichord continuo, its lines sinking gently in grief. Suits solemn or reflective moments.",
+  "sourceNote": "Dido and Aeneas, Z. 626, final chorus: With drooping wings. Vl 1, Vl 2, Bratsj, S, A, T, B, Vcl, Cembalo, Harpsichord, Cembalo,. From PDMX v9 / MuseScore 4198061; Purcell-Dido-and-Aeneas-Mvmt-39 With drooping wings Operakor; archive mxl/1/38/QmbqVtrZEpk7CRJEzxBBZRH1LddseVDA54cUQTqYQncAck.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/purcell-dido-with-drooping-wings.gladmusic"
+}

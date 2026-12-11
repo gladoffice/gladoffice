@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-french-suite-5-allemande",
+  "name": "French Suite No. 5, BWV 816, I Allemande",
+  "popularity": 20,
+  "verification": "single-source",
+  "work": "French Suite No. 5 in G major, BWV 816, I Allemande",
+  "composer": "Johann Sebastian Bach",
+  "description": "A graceful allemande for harpsichord in G major, its flowing lines gently ornamented. Good for elegant, calm backgrounds.",
+  "sourceNote": "French Suite No. 5 in G major, BWV 816, I Allemande. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 130194; BWV 816 French Suite V Allemande; archive mxl/8/51/QmQWZQSgSxeD3XKFgfitKePGZZtzTMWuWtpuA5DhafPHvK.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/bach-french-suite-5-allemande.gladmusic"
+}

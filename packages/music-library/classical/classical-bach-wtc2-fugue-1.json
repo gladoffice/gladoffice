@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-wtc2-fugue-1",
+  "name": "Fugue in C major — The Well-Tempered Clavier II, BWV 870",
+  "popularity": 14,
+  "verification": "single-source",
+  "work": "Fugue in C major, The Well-Tempered Clavier Book II, BWV 870",
+  "composer": "Johann Sebastian Bach",
+  "description": "A bright, playful three-voice fugue for keyboard in C major, its lively subject tossed between the hands. Good for study or an upbeat background.",
+  "sourceNote": "Fugue in C major, The Well-Tempered Clavier Book II, BWV 870. Piano 1, Piano 2. From PDMX v9 / MuseScore 6234562; Bach: Fugue in C major BWV 870; archive mxl/17/11/QmZbHVVMyAFE5XF1TnCpvUUnNQd5AwgTmjEEJ5UGf3Bwq3.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/bach-wtc2-fugue-1.gladmusic"
+}

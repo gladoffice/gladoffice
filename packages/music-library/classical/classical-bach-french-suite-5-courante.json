@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-french-suite-5-courante",
+  "name": "French Suite No. 5, BWV 816, II Courante",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "French Suite No. 5 in G major, BWV 816, II Courante",
+  "composer": "Johann Sebastian Bach",
+  "description": "A quick, sparkling keyboard courante for harpsichord in G major with running lines in both hands. Good for study and a bright background.",
+  "sourceNote": "French Suite No. 5 in G major, BWV 816, II Courante. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 130195; BWV 816 French Suite V Courante; archive mxl/9/57/QmRZ6navGnnfjzApyXWpuiLocmzhs4JfPZ4hmXf14zhRfw.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk2/bach-french-suite-5-courante.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-lyapunov-prelude-op6-1",
+  "name": "Prelude, Op. 6 No. 1",
+  "popularity": 5,
+  "verification": "single-source",
+  "work": "Trois morceaux, Op. 6, No. 1 Prelude",
+  "composer": "Sergei Lyapunov",
+  "description": "A lyrical piano prelude with a singing melody over warm, flowing accompaniment. Suits quiet listening or a reflective background.",
+  "sourceNote": "Trois morceaux, Op. 6, No. 1 Prelude. Piano 1, Piano 2. From PDMX v9 / MuseScore 3777426; Prelude (S.Liapounow Op.6.No.1); archive mxl/11/3/QmT4sxk6RZNs91iTEaX1j323sbyPDK44Z1Abo7BBtprRap.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/lyapunov-prelude-op6-1.gladmusic"
+}

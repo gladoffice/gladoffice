@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-english-suite-6-courante",
+  "name": "English Suite No. 6, BWV 811, III Courante",
+  "popularity": 10,
+  "verification": "single-source",
+  "work": "English Suite No. 6 in D minor, BWV 811, III Courante",
+  "composer": "Johann Sebastian Bach",
+  "description": "A courante for harpsichord in D minor, its shifting triple-time rhythms flowing through intertwined voices. Good for serious study or a focused background.",
+  "sourceNote": "English Suite No. 6 in D minor, BWV 811, III Courante. Harpsichord 1, Harpsichord 2. From PDMX v9 / MuseScore 130422; BWV 811 English Suite VI Courante; archive mxl/4/40/QmeryyZw8jR5y8EdANC8QENnTYhqL36thCBV9wGGUdnfdM.mxl (CC0).",
+  "style": "baroque",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk3/bach-english-suite-6-courante.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-legnani-caprice-op20-7",
+  "name": "Caprice, Op. 20 No. 7",
+  "popularity": 8,
+  "verification": "single-source",
+  "work": "36 Caprices, Op. 20 No. 7",
+  "composer": "Luigi Legnani",
+  "description": "A virtuoso caprice for solo classical guitar, built on fast running figures across the fretboard. Suits technical study or lively listening.",
+  "sourceNote": "36 Caprices, Op. 20 No. 7. Classical Guitar. From PDMX v9 / MuseScore 5871538; Luigi Legnani - Caprice No. 07; archive mxl/12/37/QmUPZ9eVhTQvsoioCisv5HNoFeqqgs6ErttzEjQKNqDscR.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk1/legnani-caprice-op20-7.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-liszt-invocation",
+  "name": "Invocation — Harmonies poétiques et religieuses, S. 173, I",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "Harmonies poétiques et religieuses, S. 173, No. 1: Invocation",
+  "composer": "Franz Liszt",
+  "description": "An exalted piano piece on three staves, rising from a hushed opening to sweeping, ringing chords. Good for uplifting or solemn scenes.",
+  "sourceNote": "Harmonies poétiques et religieuses, S. 173, No. 1: Invocation. Piano 1, Piano 2, Piano. From PDMX v9 / MuseScore 4370391; Invocation from Liszt's Harmonies poétiques et religieuses III.; archive mxl/9/40/QmRrfa3dRXJozedBUGAnSfSaidh3Aw51vb8ak2ws6FRXfz.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk5/liszt-invocation.gladmusic"
+}
