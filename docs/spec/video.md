@@ -2714,7 +2714,8 @@ and sound`, `design check reports each clip and that its frames are not checked`
     (brightness default 70); it returns the copy's id.
   - Acceptance (`video/media-frame.test.ts`, `agent/video-media.test.ts`,
     `export/video/composite.test.ts`): `a clip's fit, crop and filters become one CSS rule`,
-    `the reader keeps a video's framing only in range`, `updateElement frames a video with
+    `the reader keeps a video's framing only in range`, `a video's framing is a known field of
+the .glad and reads back`, `updateElement frames a video with
 fit, crop and filters`, `addBlurredBackdrop puts a muted, blurred, covering copy behind
 the clip`, `a cover clip fills its box in the video export` (its crop and blur too).
 - Not here: transitions between two clips on one scene, time-stretching that keeps the

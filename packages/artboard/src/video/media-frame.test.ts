@@ -3,6 +3,9 @@
 import { describe, expect, it } from 'vitest'
 import { NEUTRAL_FILTERS } from '../types'
 import { mediaFrameCss, sanitizeMediaFrame } from './media-frame'
+import { createDocument } from '../utils/factory'
+import { createMedia } from '../media/media'
+import { readGlad, writeGlad } from '../export/glad-package'
 
 describe('framing a clip', () => {
   it("a clip's fit, crop and filters become one CSS rule", () => {
@@ -32,5 +35,26 @@ describe('framing a clip', () => {
     const none = { filters: { ...NEUTRAL_FILTERS } } as Record<string, unknown>
     sanitizeMediaFrame(none)
     expect(none).toEqual({})
+  })
+
+  it("a video's framing is a known field of the .glad and reads back", async () => {
+    const doc = createDocument({ width: 800, height: 600 })
+    doc.pages[0]!.elements.push({
+      ...createMedia({ kind: 'video', src: 'data:video/mp4;base64,AA', mimeType: 'video/mp4' }),
+      id: 'v',
+      fit: 'cover',
+      cropScale: 1.2,
+      cropX: 0.25,
+      filters: { ...NEUTRAL_FILTERS, blur: 20 },
+    })
+    const unknown: string[] = []
+    const back = await readGlad(await writeGlad(doc), { unknown })
+    expect(unknown).toEqual([])
+    expect(back.pages[0]!.elements[0]).toMatchObject({
+      fit: 'cover',
+      cropScale: 1.2,
+      cropX: 0.25,
+      filters: { blur: 20 },
+    })
   })
 })
