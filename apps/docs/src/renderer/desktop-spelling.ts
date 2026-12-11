@@ -3,6 +3,7 @@
 // the documents editor): the page's own red lines and the context menu's suggestions, through
 // Electron's spellchecker. The web keeps the browser's own spelling.
 import type { Editor } from '@tiptap/core'
+import { closeHistory } from '@tiptap/pm/history'
 import { appIpc } from '@gladoffice/platform/desktop-window'
 
 interface SpellingApp {
@@ -27,7 +28,8 @@ export interface SpellTarget {
 export const SPELL_HIGHLIGHT = 'docs-spelling'
 const MOST = 2000
 const REDRAW_MS = 120
-const SKIP = '[spellcheck="false"], [aria-hidden="true"]'
+// a text box's own editor turns the browser's spelling off (protected-editing.ts), not ours
+const SKIP = '[spellcheck="false"]:not(.ProseMirror), [aria-hidden="true"]'
 
 function app(): SpellingApp | undefined {
   const ipc = appIpc()
@@ -53,36 +55,115 @@ function* words(text: string) {
       yield { word: part.segment, start: part.index, end: part.index + part.segment.length }
 }
 
+// a word split by formatting (`rec<b>ieve</b>`, common in Word files) is checked whole: the
+// text of a block's inline elements is read as one run
+const INLINE = new Set(
+  'A ABBR B BDI BDO CITE CODE DFN EM FONT I KBD MARK Q S SAMP SMALL SPAN STRONG SUB SUP U VAR'.split(
+    ' ',
+  ),
+)
+
+function blockOf(node: Node): Element | null {
+  let element = node.parentElement
+  while (element && INLINE.has(element.tagName)) element = element.parentElement
+  return element
+}
+
+interface Run {
+  nodes: Text[]
+  starts: number[]
+  text: string
+}
+
+function extend(run: Run, node: Text): void {
+  run.nodes.push(node)
+  run.starts.push(run.text.length)
+  run.text += node.data
+}
+
+/** The text node and offset of a run's offset; an end prefers the node before a boundary. */
+function locate(run: Run, offset: number, end = false): [Text, number] {
+  let at = run.nodes.length - 1
+  while (at > 0 && (end ? run.starts[at]! >= offset : run.starts[at]! > offset)) at--
+  return [run.nodes[at]!, offset - run.starts[at]!]
+}
+
+/** The runs of text under `element`, outside UI labels; a text box's own editor is read. */
+function runsUnder(element: Element): Run[] {
+  const walker = element.ownerDocument.createTreeWalker(
+    element,
+    NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT,
+    {
+      acceptNode: (node) =>
+        node.nodeType === Node.TEXT_NODE
+          ? NodeFilter.FILTER_ACCEPT
+          : (node as Element).matches(SKIP)
+            ? NodeFilter.FILTER_REJECT
+            : NodeFilter.FILTER_SKIP,
+    },
+  )
+  const runs: Run[] = []
+  let block: Element | null = null
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const own = blockOf(node)
+    if (own !== block || !runs.length) runs.push({ nodes: [], starts: [], text: '' })
+    block = own
+    extend(runs.at(-1)!, node as Text)
+  }
+  return runs
+}
+
+/**
+ * The children of a page or a table body near the window, found by halving (they are in
+ * reading order), so a redraw measures a few dozen blocks, not every one; a table taller than
+ * that reach is entered row by row.
+ */
+function nearBlocks(container: Element, top: number, bottom: number, out: Element[]): void {
+  const kids = container.children
+  let low = 0
+  let high = kids.length
+  while (low < high) {
+    const mid = (low + high) >> 1
+    if (kids[mid]!.getBoundingClientRect().bottom < top) low = mid + 1
+    else high = mid
+  }
+  for (let at = low; at < kids.length; at++) {
+    const box = kids[at]!.getBoundingClientRect()
+    if (box.top > bottom) break
+    const body = box.height > bottom - top ? kids[at]!.querySelector('tbody') : null
+    if (body) nearBlocks(body, top, bottom, out)
+    else out.push(kids[at]!)
+  }
+}
+
 /** The misspelled words of `root`'s text near the window, but not the one at the caret. */
 export function misspelledRanges(root: HTMLElement): Range[] {
   const doc = root.ownerDocument
   const reach = doc.defaultView?.innerHeight ?? 0
   const caret = doc.getSelection()
   const typing = caret?.isCollapsed ? caret.focusNode : null
-  const walker = doc.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
-    acceptNode(node) {
-      if (node.nodeType === Node.TEXT_NODE) return NodeFilter.FILTER_ACCEPT
-      const element = node as Element
-      if (element.matches(SKIP)) return NodeFilter.FILTER_REJECT
-      // only the page's blocks are measured: one rectangle each, not one per run of text
-      if (element.parentElement?.classList.contains('doc-page')) {
-        const box = element.getBoundingClientRect()
-        if (box.bottom < -reach || box.top > 2 * reach) return NodeFilter.FILTER_REJECT
-      }
-      return NodeFilter.FILTER_SKIP
-    },
-  })
+  const blocks: Element[] = []
+  // the body is read near the window; what lies beside it (the first header, the last
+  // footer, the notes) is read whole
+  const collect = (element: Element) => {
+    for (const child of element.children)
+      if (child.classList.contains('doc-page')) nearBlocks(child, -reach, 2 * reach, blocks)
+      else if (child.querySelector('.doc-page')) collect(child)
+      else blocks.push(child)
+  }
+  collect(root)
   const ranges: Range[] = []
-  for (let node = walker.nextNode(); node && ranges.length < MOST; node = walker.nextNode()) {
-    const text = node.nodeValue ?? ''
-    for (const { word, start, end } of words(text)) {
-      if (node === typing && caret!.focusOffset >= start && caret!.focusOffset <= end) continue
+  for (const run of blocks.flatMap(runsUnder)) {
+    const caretAt = typing ? run.nodes.indexOf(typing as Text) : -1
+    const caretOffset = caretAt < 0 ? -1 : run.starts[caretAt]! + caret!.focusOffset
+    for (const { word, start, end } of words(run.text)) {
+      if (caretOffset >= start && caretOffset <= end) continue
       if (!verdict(word)) continue
       const range = doc.createRange()
-      range.setStart(node, start)
-      range.setEnd(node, end)
+      range.setStart(...locate(run, start))
+      range.setEnd(...locate(run, end, true))
       ranges.push(range)
-      if (ranges.length >= MOST) break
+      if (ranges.length >= MOST) return ranges
     }
   }
   return ranges
@@ -125,16 +206,20 @@ function respell(): void {
 
 /** The misspelled word at a text position, when an open, editable editor holds it. */
 export function spellTargetAt(node: Node | null, offset: number): SpellTarget | null {
-  if (!app() || node?.nodeType !== Node.TEXT_NODE) return null
-  const hit = [...words(node.nodeValue ?? '')].find((w) => offset >= w.start && offset <= w.end)
+  const block = node?.nodeType === Node.TEXT_NODE && app() ? blockOf(node) : null
+  if (!block) return null
+  const run = runsUnder(block).find((each) => each.nodes.includes(node as Text))
+  if (!run) return null
+  const at = run.starts[run.nodes.indexOf(node as Text)]! + offset
+  const hit = [...words(run.text)].find((w) => at >= w.start && at <= w.end)
   const suggestions = hit && verdict(hit.word)
-  const holder = node.parentElement?.closest('.ProseMirror') as { editor?: Editor } | null
+  const holder = block.closest('.ProseMirror') as { editor?: Editor } | null
   const editor = holder?.editor
   if (!hit || !suggestions || !editor || editor.isDestroyed || !editor.isEditable) return null
   // text an editor draws but does not hold (a header shown in the body) maps to no word there
   try {
-    const from = editor.view.posAtDOM(node, hit.start)
-    const to = editor.view.posAtDOM(node, hit.end)
+    const from = editor.view.posAtDOM(...locate(run, hit.start))
+    const to = editor.view.posAtDOM(...locate(run, hit.end, true))
     if (editor.state.doc.textBetween(from, to) !== hit.word) return null
     return { word: hit.word, suggestions: suggestions.slice(0, 5), editor, from, to }
   } catch {
@@ -158,7 +243,9 @@ export function replaceSpelling(target: SpellTarget, suggestion: string): void {
   const { editor, from, to, word } = target
   if (editor.isDestroyed || !editor.isEditable) return
   if (to > editor.state.doc.content.size || editor.state.doc.textBetween(from, to) !== word) return
-  editor.view.dispatch(editor.state.tr.insertText(suggestion, from, to))
+  // its own undo step: typing just before or after it never joins it
+  editor.view.dispatch(closeHistory(editor.state.tr.insertText(suggestion, from, to)))
+  editor.view.dispatch(closeHistory(editor.state.tr))
 }
 
 export async function addToDictionary(word: string): Promise<void> {

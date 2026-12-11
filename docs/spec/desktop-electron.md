@@ -431,25 +431,33 @@ menu; there is no page API for more).
   Linux no language is set until our own dictionaries are hosted, so every word is accepted,
   nothing is marked and nothing is fetched.
 - **Commands** (`electron/spell.ts`, served by the main process; an editor frame may call
-  them): `spell_languages` answers `{ active, available }`, both empty on Linux;
+  them): `spell_languages` answers `{ active, available }`, both empty on Linux and on macOS
+  (whose checker picks the language itself and ignores the setter);
   `spell_set_languages { languages }` (at most 32 codes) keeps only available ones, sets them
-  when any is left and answers like `spell_languages`, and sets nothing on Linux;
+  when any is left and answers like `spell_languages`, and sets nothing on Linux or macOS;
   `spell_add_word { word }` adds the trimmed word (1 to 100 characters) to the session's
-  dictionary.
+  dictionary. The dictionary download URL is our own site on every system: Windows also
+  falls back to a Hunspell download for a language the system has no proofing for, and such a
+  language checks nothing until our dictionaries are hosted.
 - **Red lines.** The page draws its own wavy underline (`docs-spelling`, the CSS Custom
   Highlight API: no DOM, saved file or layout change) under misspelled words in the page's
-  text: the body, headers, footers and text boxes. Only text within a screen of the visible
-  part is read; words come from `Intl.Segmenter`; each distinct word is asked once, until a
-  word is added or the languages change; the word at the caret is left alone while it is
-  typed; at most 2,000 words are marked. The lines follow Review › Spelling and the
-  large-document switch, and redraw 120 ms after an edit, a scroll, a resize or a caret move.
-  UI labels (`[spellcheck="false"]`, `[aria-hidden="true"]`) are skipped.
+  text: the body, headers, footers and text boxes (whose own editors turn the browser's
+  spelling off, not ours). Only the body's blocks within a screen of the visible part are
+  read, found by halving the page's children (a table taller than that is entered row by
+  row); the text beside the body is read whole. A block's inline runs are read as one text,
+  so a word split by formatting is one word. Words come from `Intl.Segmenter`; each distinct
+  word is asked once, until a word is added or the languages change; the word at the caret is
+  left alone while it is typed; at most 2,000 words are marked. The lines follow Review ›
+  Spelling and the large-document switch, and redraw 120 ms after an edit, a scroll, a
+  resize or a caret move. UI labels (`[spellcheck="false"]` other than an editor,
+  `[aria-hidden="true"]`) are skipped.
 - **Menu.** Right-clicking a marked word that an open editor holds (the body, a header or
   footer being edited, a text box), or the menu key with the caret in one, puts at the top
   of the context menu up to five suggestions (bold), "No Suggestions" (greyed) when there are
   none, Add to Dictionary, and Spelling Language with the available languages (the active
   ones ticked; shown only when there are any). A suggestion replaces the word in that editor
-  as one undoable edit, only while the word is still there. These entries check their own
+  as its own undo step (typing beside it never joins it), only while the word is still
+  there. These entries check their own
   editor, so they also work in a header, footer or text box.
 - **Linux dictionaries (open).** `setSpellCheckerDictionaryDownloadURL` already points at
   `https://font0.gladoffice.com/dict/`; hosting the `.bdic` files of Chromium's
@@ -457,10 +465,12 @@ menu; there is no page API for more).
   credits page, then setting the user's language on Linux, is a TODO line.
 
 Acceptance: `electron/spell.test.ts` (`Linux offers no spelling language and sets none`,
-`only available spelling languages are set`, `Add to Dictionary adds the trimmed word`),
+`Hunspell dictionaries come from our own site only, on Windows as on Linux`, `macOS offers
+no language menu, as its checker picks the language itself`, `only available spelling
+languages are set`, `Add to Dictionary adds the trimmed word`),
 `apps/docs/tests/desktop-spelling.test.ts` (`misspelled words in body, header and text box
 text get the spelling highlight`, `the word at the caret is not marked while it is typed`,
-`no spelling marks without the desktop checker`, `a suggestion replaces the word as one
+`only blocks near the window are read`, `no spelling marks without the desktop checker`, `a suggestion replaces the word as one
 undoable edit`, `the spelling entries lead the context menu with Add to Dictionary and the
 languages`).
 

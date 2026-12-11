@@ -9,16 +9,34 @@ function fakeSession(active: string[] = ['en-US']) {
     getSpellCheckerLanguages: vi.fn(() => active),
     setSpellCheckerLanguages: vi.fn((languages: string[]) => void (active = languages)),
     addWordToSpellCheckerDictionary: vi.fn(() => true),
+    setSpellCheckerDictionaryDownloadURL: vi.fn(),
   }
 }
 
 describe('spelling in the documents editor', () => {
   it('Linux offers no spelling language and sets none', () => {
-    const session = fakeSession([])
+    const session = fakeSession(['en-US'])
     const commands = spellCommands(session, 'linux')
+    expect(session.setSpellCheckerLanguages).toHaveBeenCalledWith([])
+    session.setSpellCheckerLanguages.mockClear()
     expect(commands.spell_languages()).toEqual({ active: [], available: [] })
     expect(commands.spell_set_languages(['en-US'])).toEqual({ active: [], available: [] })
     expect(session.setSpellCheckerLanguages).not.toHaveBeenCalled()
+  })
+
+  it('Hunspell dictionaries come from our own site only, on Windows as on Linux', () => {
+    for (const platform of ['linux', 'win32'] as const) {
+      const session = fakeSession()
+      spellCommands(session, platform)
+      expect(session.setSpellCheckerDictionaryDownloadURL).toHaveBeenCalledWith(
+        'https://font0.gladoffice.com/dict/',
+      )
+    }
+  })
+
+  it('macOS offers no language menu, as its checker picks the language itself', () => {
+    const commands = spellCommands(fakeSession(), 'darwin')
+    expect(commands.spell_languages()).toEqual({ active: [], available: [] })
   })
 
   it('only available spelling languages are set', () => {

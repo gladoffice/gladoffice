@@ -145,7 +145,7 @@ function createWindow(): void {
       nodeIntegration: false,
       nodeIntegrationInSubFrames: false,
       webSecurity: true,
-      // the system's checker on Windows and macOS; on Linux protect() sets no dictionary
+      // the system's checker on Windows and macOS; on Linux spell.ts sets no dictionary
       spellcheck: true,
     },
   })
@@ -184,14 +184,7 @@ function createWindow(): void {
 
 function protect(): void {
   const ses = session.defaultSession
-  // Windows and macOS check spelling with the system's own checker. On Linux Chromium fetches
-  // Hunspell dictionaries, from Google unless told otherwise, even with `spellcheck: false`
-  // (seen 2026-12-10): they would come from our own site, which hosts none yet, so no
-  // language is set and nothing is fetched (spelling on Linux is open, desktop-electron.md)
-  if (process.platform === 'linux') {
-    ses.setSpellCheckerDictionaryDownloadURL('https://font0.gladoffice.com/dict/')
-    ses.setSpellCheckerLanguages([])
-  }
+  // spelling's dictionaries are set up with its commands (spell.ts), before the window opens
   // the guard behind every rule: whatever Chromium or the page asks for, only our own sites,
   // and an embed's own site after Preview, are reached (AGENTS.md, No third-party requests)
   const own = ownOrigins(CSP)

@@ -25,7 +25,7 @@ function page(): { wrap: HTMLElement; editor: Editor } {
   const wrap = document.createElement('div')
   wrap.className = 'page-wrap'
   wrap.innerHTML =
-    '<div class="page-hf page-hf-header">header wrng<div class="page-hf-tags" spellcheck="false">wrng</div></div>'
+    '<div class="page-hf page-hf-header">header <b>wr</b>ng<div class="page-hf-tags" spellcheck="false">wrng</div></div>'
   const element = document.createElement('div')
   wrap.append(element)
   document.body.append(wrap)
@@ -34,13 +34,33 @@ function page(): { wrap: HTMLElement; editor: Editor } {
     extensions: editorExtensions,
     content: {
       type: 'doc',
-      content: [{ type: 'docParagraph', content: [{ type: 'text', text: 'a wrng word' }] }],
+      content: [
+        { type: 'docParagraph', content: [{ type: 'text', text: 'a wrng word' }] },
+        {
+          type: 'docParagraph',
+          content: [
+            { type: 'text', text: 'x wr' },
+            { type: 'text', text: 'ng', marks: [{ type: 'bold' }] },
+          ],
+        },
+      ],
     },
   })
   editor.view.dom.classList.add('doc-page')
-  wrap.insertAdjacentHTML('beforeend', '<div class="doc-textbox">box wrng</div>')
+  // a text box's own editor turns the browser's spelling off (protected-editing.ts)
+  wrap.insertAdjacentHTML(
+    'beforeend',
+    '<div class="doc-textbox-editor ProseMirror" spellcheck="false">box wrng</div>',
+  )
   return { wrap, editor }
 }
+
+const owners = (ranges: Range[]) =>
+  ranges.map((range) => {
+    expect(range.toString()).toBe('wrng')
+    const owner = range.startContainer.parentElement!.closest('.page-hf, .ProseMirror')!
+    return owner.classList.contains('doc-page') ? 'body' : owner.classList[0]
+  })
 
 function bodyText(editor: Editor): Text {
   return editor.view.dom.querySelector('p')!.firstChild as Text
@@ -72,12 +92,8 @@ describe('desktop spelling in the documents editor', () => {
     )
     const stop = startSpellMarks(wrap)
     const drawn = highlights.get(SPELL_HIGHLIGHT)!.ranges
-    expect(drawn.map((range) => range.startContainer.parentElement?.className)).toEqual([
-      'page-hf page-hf-header',
-      '',
-      'doc-textbox',
-    ])
-    expect(drawn.every((range) => range.toString() === 'wrng')).toBe(true)
+    // a word split by formatting is one word
+    expect(owners(drawn)).toEqual(['page-hf', 'body', 'body', 'doc-textbox-editor'])
     stop()
     expect(highlights.has(SPELL_HIGHLIGHT)).toBe(false)
     editor.destroy()
@@ -86,9 +102,16 @@ describe('desktop spelling in the documents editor', () => {
   it('the word at the caret is not marked while it is typed', () => {
     const { wrap, editor } = page()
     document.getSelection()!.collapse(bodyText(editor), 4)
-    expect(
-      misspelledRanges(wrap).map((range) => range.startContainer.parentElement?.className),
-    ).toEqual(['page-hf page-hf-header', 'doc-textbox'])
+    expect(owners(misspelledRanges(wrap))).toEqual(['page-hf', 'body', 'doc-textbox-editor'])
+    editor.destroy()
+  })
+
+  it('only blocks near the window are read', () => {
+    const { wrap, editor } = page()
+    const far = { top: 5000, bottom: 5020 } as DOMRect
+    const second = editor.view.dom.children[1]!
+    vi.spyOn(second, 'getBoundingClientRect').mockReturnValue(far)
+    expect(owners(misspelledRanges(wrap))).toEqual(['page-hf', 'body', 'doc-textbox-editor'])
     editor.destroy()
   })
 
@@ -108,15 +131,28 @@ describe('desktop spelling in the documents editor', () => {
     const { editor } = page()
     const target = spellTargetAt(bodyText(editor), 3)!
     expect(target).toMatchObject({ word: 'wrng', suggestions: ['wrong', 'wring'] })
-    expect(spellTargetAt(document.querySelector('.doc-textbox')!.firstChild, 5)).toBeNull()
+    // the text box's text is not the body editor's
+    expect(spellTargetAt(document.querySelector('.doc-textbox-editor')!.firstChild, 5)).toBeNull()
+    const first = () => editor.state.doc.firstChild!.textContent
     replaceSpelling(target, 'wrong')
-    expect(editor.state.doc.textContent).toBe('a wrong word')
+    expect(first()).toBe('a wrong word')
+    // typing right after the correction is its own undo step
+    editor.view.dispatch(editor.state.tr.insertText('!', target.from + 5))
+    expect(first()).toBe('a wrong! word')
     editor.commands.undo()
-    expect(editor.state.doc.textContent).toBe('a wrng word')
+    expect(first()).toBe('a wrong word')
+    editor.commands.undo()
+    expect(first()).toBe('a wrng word')
     // the word has changed since the right-click: nothing is replaced
     editor.view.dispatch(editor.state.tr.insertText('X', target.from + 1))
     replaceSpelling(target, 'wrong')
-    expect(editor.state.doc.textContent).toBe('a wXrng word')
+    expect(first()).toBe('a wXrng word')
+    // a word split by formatting is replaced whole
+    const split = editor.view.dom.children[1]!.firstChild!
+    const whole = spellTargetAt(split.firstChild ?? split, 3)!
+    expect(whole.word).toBe('wrng')
+    replaceSpelling(whole, 'wrong')
+    expect(editor.state.doc.lastChild!.textContent).toBe('x wrong')
     editor.destroy()
   })
 
