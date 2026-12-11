@@ -1,0 +1,4 @@
+# Build output and files Tauri generates on every build; gen/android is the
+# Android project `tauri android init` made, kept as Tauri recommends
+src-tauri/target/
+src-tauri/gen/schemas/

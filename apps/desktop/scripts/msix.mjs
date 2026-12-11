@@ -23,7 +23,7 @@ import { fileURLToPath } from 'node:url'
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8')
 
-/** The logos the manifest names, from src-tauri/icons (scripts/icons.mjs makes them). */
+/** The logos the manifest names, from icons/ (scripts/icons.mjs makes them). */
 const LOGOS = ['Square44x44Logo.png', 'Square150x150Logo.png', 'StoreLogo.png']
 
 /** Pre-release ranks below a release's 999 (docs/spec/desktop.md, Version). */
@@ -153,7 +153,7 @@ export function msixLayout(
   mkdirSync(join(dir, 'Assets'), { recursive: true })
   for (const logo of LOGOS)
     copyFileSync(
-      fileURLToPath(new URL(`../src-tauri/icons/${logo}`, import.meta.url)),
+      fileURLToPath(new URL(`../icons/${logo}`, import.meta.url)),
       join(dir, 'Assets', logo),
     )
   writeFileSync(join(dir, 'AppxManifest.xml'), manifest)

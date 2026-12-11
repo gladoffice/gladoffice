@@ -12,7 +12,6 @@ import { fileURLToPath } from 'node:url'
 import { validateConfiguration } from 'app-builder-lib/out/util/config/config.js'
 import { builderConfig, refreshFeed } from './package.mjs'
 import { RELEASE_ASSETS } from './release-assets.mjs'
-import { inspectSources, readSources } from './preflight.mjs'
 
 const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'))
 const base = read('../electron-builder.json')
@@ -107,21 +106,20 @@ test('each system gets its form of the one association list', () => {
   assert.equal(config.linux.executableArgs.join(' '), '%F')
 })
 
-test('the association list is the Tauri app’s, and the shell opens every extension in it', () => {
-  // until step 9 deletes tauri.conf.json, both name the same list
-  assert.deepEqual(
-    base.fileAssociations,
-    read('../src-tauri/tauri.conf.json').bundle.fileAssociations,
+test('the shell opens every extension the packages associate', () => {
+  const shell = readFileSync(new URL('../../web/src/shell-registry.ts', import.meta.url), 'utf8')
+  // only the kind registry's arrays, not strings in comments or the open-with choices
+  const editors = shell.slice(
+    shell.indexOf('export const kindRegistry'),
+    shell.indexOf('satisfies Record<EditorKind, KindEntry>'),
   )
-  const sources = readSources()
-  const shell = inspectSources({
-    ...sources,
-    config: {
-      ...sources.config,
-      bundle: { ...sources.config.bundle, fileAssociations: base.fileAssociations },
-    },
-  }).find((check) => check.id === 'shell-routes')
-  assert.ok(shell.ok, shell.detail)
+  const opened = [...editors.matchAll(/extensions:\s*\[([^\]]*)\]/g)].flatMap((match) =>
+    [...match[1].matchAll(/'([a-z0-9]+)'/g)].map((extension) => extension[1]),
+  )
+  const missing = base.fileAssociations
+    .flatMap((association) => association.ext)
+    .filter((extension) => !opened.includes(extension))
+  assert.deepEqual(missing, [])
 })
 
 test('the Linux packages install the MIME definitions, the apt key and the notices', () => {
@@ -145,9 +143,9 @@ test('the project’s own files are named absolutely, as electron-builder runs i
   assert.equal(config.directories.app, '/s/app')
   for (const [path, file] of [
     [config.nsis.include, 'windows/file-associations.nsh'],
-    [config.linux.icon, 'src-tauri/icons/icon.png'],
-    [config.win.icon, 'src-tauri/icons/icon.ico'],
-    [config.mac.icon, 'src-tauri/icons/icon.icns'],
+    [config.linux.icon, 'icons/icon.png'],
+    [config.win.icon, 'icons/icon.ico'],
+    [config.mac.icon, 'icons/icon.icns'],
     [config.mac.entitlements, 'mac/entitlements.plist'],
   ]) {
     assert.equal(path, join(desktop, file))

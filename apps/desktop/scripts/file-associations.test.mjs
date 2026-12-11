@@ -92,7 +92,7 @@ test('GladOffice owns .gladaudio, both forms', () => {
   assert.ok(declared.get('com.gladoffice.gladaudio').conforms.includes('com.apple.package'))
   assert.ok(declared.get('com.gladoffice.gladaudio.zip').conforms.includes('public.zip-archive'))
   // Linux tells the ZIP form by its stored mimetype at offset 30, and by its name
-  const xml = read('../src-tauri/resources/gladoffice.xml')
+  const xml = read('../resources/gladoffice.xml')
   const type =
     /<mime-type type="application\/vnd\.gladoffice\.audio\+zip">([\s\S]*?)<\/mime-type>/.exec(xml)
   assert.ok(type, 'gladoffice.xml defines the audio project type')
@@ -378,7 +378,7 @@ test('uninstalling leaves no key of GladOffice behind, for its own formats too',
 })
 
 test('the Linux MIME definitions cover every GladOffice format the desktop file names', () => {
-  const xml = read('../src-tauri/resources/gladoffice.xml')
+  const xml = read('../resources/gladoffice.xml')
   const types = [...xml.matchAll(/<mime-type type="([^"]+)">([\s\S]*?)<\/mime-type>/g)]
   const defined = Object.fromEntries(types.map(([, type, body]) => [type, body]))
   const mimes = Object.values(own).map(({ mime }) => mime)
@@ -396,7 +396,7 @@ test('the Linux MIME definitions cover every GladOffice format the desktop file 
   const built = builderConfig(config, { stage: '/s', output: '/o', dist: '/d', content: '/c' })
   assert.ok(
     built.deb.fpm.includes(
-      `${fileURLToPath(new URL('../src-tauri/resources/gladoffice.xml', import.meta.url))}=/usr/share/mime/packages/gladoffice.xml`,
+      `${fileURLToPath(new URL('../resources/gladoffice.xml', import.meta.url))}=/usr/share/mime/packages/gladoffice.xml`,
     ),
   )
   assert.deepEqual(built.linux.mimeTypes, [...new Set(associations.map((a) => a.mimeType))])

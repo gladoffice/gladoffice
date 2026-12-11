@@ -107,9 +107,10 @@ export function stageArchive(target, bytes, folder) {
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const [command, ...args] = process.argv.slice(2)
-  // Tauri names the target in its hooks; the folder defaults to the bundle configs' source
-  const target = args[0] ?? process.env.TAURI_ENV_TARGET_TRIPLE
-  const folder = args[1] ?? new URL('../src-tauri/target/pdfium', import.meta.url).pathname
+  // the folder defaults to where scripts/package.mjs looks (its --libraries)
+  const target = args[0]
+  const folder =
+    args[1] ?? new URL('../../../.cache/desktop-libraries/pdfium', import.meta.url).pathname
   if (command === 'stage' && target) {
     stage(target, folder)
       .then((files) => console.log(`staged PDFium in ${folder}:\n${files.join('\n')}`))

@@ -28,9 +28,9 @@ const FONT_FOLDERS = [
 const PICTURE = /\.(png|jpe?g|webp|gif|avif|bmp|tiff?|heic)$/i
 /** The app's own pictures: icons, README screenshots, test fixtures */
 const PICTURE_FOLDERS = [
-  'apps/desktop/src-tauri/gen/android/',
-  'apps/desktop/src-tauri/icons/',
+  'apps/desktop/icons/',
   'apps/extension/icons/',
+  'apps/mobile/src-tauri/gen/android/',
   // the SVG editor's sample thumbnails (docs/spec/svg-editor.md, Samples)
   'apps/svg/samples/files/thumbs/',
   'apps/web/public/',

@@ -64,11 +64,7 @@ test('the .deb asks once through debconf whether to add the signed apt repositor
   )
   assert.match(apt('postinst'), /^KEYRING=\/usr\/share\/keyrings\/gladoffice\.gpg$/m)
   assert.match(apt('postrm'), /if \[ "\$1" = purge \]/)
-  const config = JSON.parse(readFileSync(new URL('../src-tauri/tauri.conf.json', import.meta.url)))
-  const deb = config.bundle.linux.deb
-  assert.equal(deb.files['/usr/share/gladoffice/gladoffice.gpg'], '../apt/gladoffice.gpg')
-  assert.ok(deb.depends.some((dependency) => dependency.startsWith('debconf')))
-  // the key the package installs is the one the repository is signed with (an OpenPGP key)
+  // the .deb carries the key and depends on debconf (electron-builder.test.mjs); the key the package installs is the one the repository is signed with (an OpenPGP key)
   const key = readFileSync(join(APT_FOLDER, 'gladoffice.gpg'))
   assert.equal(key[0] & 0x80, 0x80, 'a binary OpenPGP packet')
 })

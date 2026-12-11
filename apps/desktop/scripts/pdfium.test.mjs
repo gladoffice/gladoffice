@@ -7,7 +7,7 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { BUILD, library, plan, stage, stageArchive } from './pdfium.mjs'
 
-const read = (name) => JSON.parse(readFileSync(new URL(`../src-tauri/${name}`, import.meta.url)))
+import { LIBRARIES } from './package.mjs'
 const TARGETS = [
   'x86_64-unknown-linux-gnu',
   'aarch64-unknown-linux-gnu',
@@ -100,14 +100,8 @@ test('the library and every licence are staged from the release archive', () => 
 })
 
 test('the bundles ship the staged folder where the app looks for it', () => {
-  const linux = read('tauri.linux.conf.json').bundle.linux
-  for (const format of ['deb', 'appimage'])
-    assert.equal(linux[format].files['/usr/lib/gladoffice/pdfium'], './target/pdfium')
-  assert.equal(
-    read('tauri.macos.conf.json').bundle.macOS.files['Resources/pdfium'],
-    './target/pdfium',
-  )
-  assert.equal(read('tauri.windows.conf.json').bundle.resources['target/pdfium/'], 'pdfium/')
+  // scripts/package.mjs copies it into the app's resources, where host::resource_folders looks
+  assert.ok(LIBRARIES.includes('pdfium'))
   const workflow = readFileSync(
     new URL('../../../.github/workflows/desktop-release.yml', import.meta.url),
     'utf8',

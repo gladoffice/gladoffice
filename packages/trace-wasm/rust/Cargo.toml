@@ -6,7 +6,7 @@ edition = "2024"
 license = "Apache-2.0"
 publish = false
 
-# A library for the desktop app (src-tauri, native/trace.rs); scripts/build.mjs asks for the
+# A library for the desktop app (apps/desktop/native/core, native/trace.rs); scripts/build.mjs asks for the
 # cdylib itself, because a cdylib listed beside the rlib here links 30% larger.
 
 [dependencies]

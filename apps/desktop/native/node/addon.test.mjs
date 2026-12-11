@@ -27,35 +27,38 @@ function load() {
   return module.exports
 }
 
-/** What Electron serves itself, or what is deleted (desktop-electron.md, Commands). */
-const NOT_THE_ADDONS = new Set([
-  'pick_open_files',
-  'pick_save_file',
-  'pick_folder',
-  'close_guard_arm',
-  'close_window_now',
-  'pick_save_document',
-  'write_document',
-  'updates_check',
-  'updates_install',
-  'updates_open_download',
-  'clear_web_cache',
-  'font_file',
-  'linux_distro',
-])
+/** The compute process's commands (electron/compute.ts), which the gate's table does not list. */
+const NATIVE = [
+  'native_caps',
+  'native_echo',
+  'native_onnx_load',
+  'native_onnx_run',
+  'native_onnx_release',
+  'native_sheets_call',
+  'native_libreoffice_convert',
+  'native_ocr_recognize',
+  'native_ocr_release',
+  'native_image_encode',
+  'native_pdf_open',
+  'native_pdf_render',
+  'native_pdf_close',
+  'native_trace_run',
+  'native_mp3_encode',
+]
 
-function tauriCommands() {
-  const source = readFileSync(join(here, '../../src-tauri/build.rs'), 'utf8')
-  const list = source.slice(source.indexOf('COMMANDS'), source.indexOf('];'))
-  return [...list.matchAll(/"([a-z0-9_]+)"/g)].map((match) => match[1])
+/** The gate's commands that the addon serves: all but those marked `electron: true`. */
+function gateCommands() {
+  const source = readFileSync(join(here, '../../electron/commands.ts'), 'utf8')
+  const table = source.slice(source.indexOf('export const COMMANDS'))
+  const entries = table.matchAll(/^ {2}([a-z0-9_]+): (\{[^\n]*\}|\{\n[\s\S]*?\n {2}\}),?$/gm)
+  return [...entries].filter(([, , body]) => !body.includes('electron: true')).map(([, name]) => name)
 }
 
-test('the addon exports every command the Tauri shell had, but those Electron serves', () => {
+test('the addon exports every command the gate hands it and every native command', () => {
   const addon = load()
-  const wanted = tauriCommands().filter(
-    (command) => !NOT_THE_ADDONS.has(command) && !command.startsWith('openh264_'),
-  )
+  const wanted = [...gateCommands(), ...NATIVE]
   assert.ok(wanted.length > 40)
+  assert.ok(wanted.includes('agent_settings_set') && !wanted.includes('pick_open_files'))
   for (const command of wanted) assert.equal(typeof addon[command], 'function', command)
 })
 

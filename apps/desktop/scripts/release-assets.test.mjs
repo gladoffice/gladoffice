@@ -114,32 +114,16 @@ test('a feed naming another file, or no package at all, fails', (t) => {
   assert.throws(() => releaseCopies(none, '/out'), /No desktop packages/)
 })
 
-test('the Linux package is named gladoffice and its launcher shows GladOffice', () => {
-  const read = (name) => readFileSync(new URL(`../src-tauri/${name}`, import.meta.url), 'utf8')
-  // Tauri names the deb package after productName in kebab case ("glad-office")
-  assert.equal(JSON.parse(read('tauri.linux.conf.json')).productName, 'gladoffice')
-  assert.equal(JSON.parse(read('tauri.conf.json')).app.windows[0].title, 'GladOffice')
-  assert.match(read('gladoffice.desktop'), /^Name=GladOffice$/m)
-})
-
-test("the .deb recommends GStreamer's bad plugins for MP4 and H.264 clips", () => {
-  // docs/spec/desktop.md, Linux media: a stock Ubuntu desktop has no H.264 or AAC element
-  // until gstreamer1.0-plugins-bad is installed; apt installs Recommends by default
-  const read = (name) => readFileSync(new URL(`../src-tauri/${name}`, import.meta.url), 'utf8')
-  const deb = JSON.parse(read('tauri.conf.json')).bundle.linux.deb
-  assert.deepEqual(deb.recommends, ['gstreamer1.0-plugins-bad'])
-  assert.ok(!deb.depends.some((d) => d.includes('gstreamer')))
-})
-
 test("the installers and packages carry the owner's copyright line", () => {
-  // owner decision, 2026-11-17: the installer, .deb and macOS bundle copyright (Tauri's
-  // `copyright`) and the crate authors (the .deb maintainer) name the owner and the contributors
-  const read = (name) => readFileSync(new URL(`../src-tauri/${name}`, import.meta.url), 'utf8')
+  // owner decision, 2026-11-17: the installer, .deb and macOS bundle copyright and the crate
+  // authors name the owner and the contributors
+  const read = (name) => readFileSync(new URL(`../${name}`, import.meta.url), 'utf8')
   assert.equal(
-    JSON.parse(read('tauri.conf.json')).bundle.copyright,
+    JSON.parse(read('electron-builder.json')).copyright,
     '© 2026 Tom Chen & GladOffice contributors',
   )
-  assert.match(read('Cargo.toml'), /^authors = \["Tom Chen & GladOffice contributors"\]$/m)
+  for (const crate of ['native/core/Cargo.toml', 'native/node/Cargo.toml'])
+    assert.match(read(crate), /^authors = \["Tom Chen & GladOffice contributors"\]$/m, crate)
 })
 
 test("the Install dialog's download links name exactly the release assets", () => {

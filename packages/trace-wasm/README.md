@@ -24,7 +24,7 @@ build it before the web build and before the tests.
   above it that it reaches through them, so it has no holes and no gap shows; cut-out:
   exact pixels), the curve options, and the text output. It is also a Rust library: the
   desktop app traces with it natively, stacked layers on several cores
-  (`apps/desktop/src-tauri/src/native/trace.rs`; docs/spec/native-compute.md, Trace image).
+  (`apps/desktop/native/core/src/native/trace.rs`; docs/spec/native-compute.md, Trace image).
   The build asks Cargo for the cdylib itself (`cargo rustc --crate-type cdylib`): listed
   beside the rlib in the manifest, it links about 30% larger.
 - `vendor/vtracer/`: the curve tracer, `vtracer` 1.0.0-alpha.4 (MIT OR Apache-2.0, both texts kept; `vendor/README.md`),

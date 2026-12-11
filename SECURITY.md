@@ -49,8 +49,8 @@ validation do not turn same-origin code into an isolated principal.
 
 `apps/web/public/_headers` supplies the static-host CSP and other response
 headers. The deployment must actually serve these headers; merely copying the
-HTML is insufficient. The Tauri CSP is separately configured in
-`apps/desktop/src-tauri/tauri.conf.json`. The web policy permits HTTPS
+HTML is insufficient. The desktop app sends its own CSP with every page
+(`BASE_CSP` in `apps/desktop/scripts/app-web.mjs`, with our sites). The web policy permits HTTPS
 connections broadly and HTTP localhost/127.0.0.1 endpoints; it is not an
 allowlist of the single configured AI provider. The desktop policy permits no
 outside host at all: its few outgoing requests are sent by the app
@@ -118,15 +118,14 @@ omits browser credentials, rejects redirects and bounds the response
 Opening external links also leaves the application. The source therefore must
 not be described as having an unconditional ban on all non-AI external traffic.
 
-## Tauri desktop boundary
+## Desktop boundary
 
-The desktop app embeds the static frontend and uses custom Rust commands
-(`apps/desktop/src-tauri/src/lib.rs`). Every one of them is listed in `build.rs`,
-so Tauri checks it against the capabilities: the only capability file allows them,
-with core and window-state functionality, to the main window's own content; the
-webview has no direct dialog permission.
-This is a Tauri/webview application; Electron renderer flags and BrowserWindow
-watchdogs are not its security model.
+The desktop app is Electron: it serves the static frontend from `app://gladoffice/` and
+reaches its Rust code (a Node addon) only through one IPC gate in the main process
+(`apps/desktop/electron/commands.ts`). The gate takes calls only from the main window's
+own frames, only for listed commands, each with a validator; the preload is sandboxed
+with context isolation and exposes functions only. See
+[the desktop's security model](docs/spec/desktop-electron.md#security-model).
 
 The native open and save dialogs run inside the app's own commands, which record
 the paths the user chose. Launch arguments and OS open events are recorded the

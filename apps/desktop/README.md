@@ -35,9 +35,9 @@ same core crate (docs/spec/mobile.md).
   macOS entitlements.
 - `scripts/app-web.mjs`: builds the `dist/` the app carries (`--desktop`).
 - `scripts/release-assets.mjs`, `apt-repo.mjs`, `deb-apt-source.mjs`, `deb-version.mjs`,
-  `verify-deb.mjs`, `launch-check.mjs`, `preflight.mjs`, `smoke.mjs`, `sizes.mjs`: release,
-  apt repository and checks; `onnxruntime.mjs`, `tesseract.mjs`, `pdfium.mjs`: the native
-  libraries staged beside the app.
+  `verify-deb.mjs`, `launch-check.mjs`, `sizes.mjs`: release, apt repository and checks;
+  `onnxruntime.mjs`, `tesseract.mjs`, `pdfium.mjs`: the native libraries staged beside the
+  app (by default into `.cache/desktop-libraries/`, where `package.mjs` looks).
 - `scripts/native-notices.mjs` and `scripts/native-notices/`: the Cargo licence inventory.
 - `scripts/msix.mjs`: the Microsoft Store package's layout and manifest from the unpacked
   Windows app, packed with the Windows SDK's makeappx (docs/spec/desktop.md, Microsoft Store
@@ -45,14 +45,16 @@ same core crate (docs/spec/mobile.md).
 - `converter.json`: the pinned converter package; `release-assets.json`: the release asset
   names; `store.json`: the Store identity (Partner Center), languages and MSIX name;
   `apt/`: the apt repository's key and maintainer scripts.
-- `src-tauri/`: the Tauri project, deleted in step 9 of the migration
-  (docs/spec/desktop-electron.md, What gets deleted) except what the mobile app needs.
+- `icons/`: the app icons; `resources/gladoffice.xml`: the shared-MIME definition the Linux
+  packages install.
+- The mobile app's Tauri shell is `apps/mobile/src-tauri` (docs/spec/mobile.md); it builds
+  on `native/core`.
 
 ## Tests
 
 - `bun run --filter @gladoffice/desktop test`: the Electron unit tests (Vitest), `cargo test`
-  on `native/`, the addon's own test (`native/node/addon.test.mjs`) and, until step 9,
-  `cargo test` on `src-tauri`. `test:electron` runs the Vitest part alone.
+  on `native/` and the addon's own test (`native/node/addon.test.mjs`). `test:electron` runs
+  the Vitest part alone.
 - `node --test apps/desktop/scripts/*.test.mjs` for the scripts (CI lists them in the
   release suites' `desktop` job, `.github/workflows/release-suite.yml`; `docs/testing/ci.md`).
 - End to end: `bun run --filter @gladoffice/desktop electron:build` and `electron:addon`,
@@ -69,7 +71,7 @@ same core crate (docs/spec/mobile.md).
 - The page reaches the app only through the preload's `gladofficeDesktop`; a new command
   goes into `electron/commands.ts` with its validator and into the addon, never as an
   `ipcRenderer` call (docs/spec/desktop-electron.md, IPC calls).
-- `src-tauri/icons/` is rendered from `scripts/app-icon.svg` by
+- `icons/` is rendered from `scripts/app-icon.svg` by
   `bun run --filter @gladoffice/desktop icons` (needs `resvg`); do not edit the icons.
 - Third-party licence texts under `scripts/native-notices/licenses/` stay as received.
 - A development run uses this checkout's addon in `electron/out/`, never cargo's shared

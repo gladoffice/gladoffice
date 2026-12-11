@@ -1,0 +1,39 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "GladOffice",
+  "version": "1.0.0-alpha.1",
+  "identifier": "com.gladoffice.app",
+  "build": {
+    "frontendDist": "../../../dist",
+    "devUrl": "http://localhost:4173",
+    "beforeBuildCommand": "node ../desktop/scripts/app-web.mjs"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "GladOffice"
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' blob:; img-src 'self' data: blob: https://img0.gladoffice.com https://img1.gladoffice.com https://img2.gladoffice.com; font-src 'self' data: blob: https://font0.gladoffice.com https://font1.gladoffice.com; media-src 'self' blob: data:; connect-src 'self' ipc: http://ipc.localhost blob: https://tmpl0.gladoffice.com https://img0.gladoffice.com https://img1.gladoffice.com https://img2.gladoffice.com https://font0.gladoffice.com https://font1.gladoffice.com https://gladoffice.com; frame-src 'self' blob: https: gladoffice-content: http://gladoffice-content.localhost; object-src 'none'; base-uri 'none'; form-action 'none'",
+      "headers": {
+        "Cross-Origin-Opener-Policy": "same-origin",
+        "Cross-Origin-Embedder-Policy": "require-corp"
+      }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "publisher": "GladOffice",
+    "copyright": "© 2026 Tom Chen & GladOffice contributors",
+    "category": "Productivity",
+    "shortDescription": "Free office suite: documents, spreadsheets, presentations, PDF and design",
+    "longDescription": "GladOffice is a free, open-source office suite that works on your own files with no account and no tracking. AI is optional: your own provider key, or your own AI subscription through MCP or the command line.",
+    "license": "Apache-2.0 AND MIT",
+    "icon": [
+      "../../desktop/icons/icon.png"
+    ],
+    "fileAssociations": []
+  }
+}

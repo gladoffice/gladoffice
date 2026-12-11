@@ -111,7 +111,7 @@ function licenseInventory(directory, packaged = false, prefix = '') {
 function inspectPayload(directory, licensesDirectory, check) {
   const payload = { mime: null, licensesSource: resolve(licensesDirectory), licenses: [] }
   try {
-    const source = fileBytes(join(desktop, 'src-tauri/resources/gladoffice.xml'))
+    const source = fileBytes(join(desktop, 'resources/gladoffice.xml'))
     const packaged = fileBytes(payloadPath(directory, mimeResource), true)
     payload.mime = { path: mimeResource, sha256: digest(packaged) }
     check(

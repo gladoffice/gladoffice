@@ -21,7 +21,7 @@ import { debianVersion } from './deb-version.mjs'
 const config = packageSources()
 // the package-owned definitions (file-associations.test.mjs checks what they declare)
 const mimeDefinition = readFileSync(
-  new URL('../src-tauri/resources/gladoffice.xml', import.meta.url),
+  new URL('../resources/gladoffice.xml', import.meta.url),
   'utf8',
 )
 const licenseFiles = Object.fromEntries(
