@@ -21,7 +21,7 @@ import {
   type TemplateHit,
   type TemplateQuery,
 } from '@gladoffice/artboard/agent/templates'
-import { keepContent, type KeepResult } from '@gladoffice/artboard/keep/apply'
+import type { KeepResult } from '@gladoffice/artboard/keep/apply'
 import { estimateMeasurer } from '@gladoffice/artboard/keep/fit'
 import { templatePageStep } from '@gladoffice/artboard/keep/template-page'
 import { resolveKind } from '@gladoffice/artboard/export/html/kind'
@@ -30,12 +30,7 @@ import type { TemplateCatalog } from '@gladoffice/artboard/model'
 import type { ArtboardDocument, AudioClip } from '@gladoffice/artboard/types'
 import { templateMusicFor } from '@gladoffice/artboard/utils/template-sound'
 import { categoryOfKind, docKindFor, kindFamily } from '@gladoffice/artboard/utils/pages'
-import {
-  holdsContent,
-  keepInTemplate,
-  keepsContent,
-  takeTemplate,
-} from '@gladoffice/artboard/utils/take-template'
+import { holdsContent, takeTemplate } from '@gladoffice/artboard/utils/take-template'
 import { CATEGORY_SYNONYMS } from '@gladoffice/templates/category-synonyms'
 import { decodeSummary, type Columns } from '@gladoffice/templates/summary-core'
 import { templatesDir } from '../resources'
@@ -114,9 +109,8 @@ function inlined(t: LoadedTemplate) {
 const hasContent = (doc: ArtboardDocument) => doc.pages.some((p) => holdsContent(p.elements))
 
 /**
- * `design apply-template`: a document with content keeps it when the template is of its
- * kind; an empty design, a video (docs/spec/video.md, 1), or `sample`, takes the template
- * whole.
+ * `design apply-template`: an empty design, a video (docs/spec/video.md, 1), or `sample`,
+ * takes the template whole; a document with content is refused.
  */
 export function applyTemplateTo(
   doc: ArtboardDocument,
@@ -146,18 +140,14 @@ export function applyTemplateTo(
     takeTemplate(next, t)
     return { doc: next, detail: { keptContent: false, pages: next.pages.length }, music }
   }
-  if (!keepsContent(doc, template.category))
-    throw new CliError(
-      EXIT.usage,
-      `keeping content needs a template of the document's kind (${resolveKind(doc)}); --sample-content replaces the design with the template and its sample content`,
-      undefined,
-      { reason: 'invalid_argument' },
-    )
-  const spill = resolveKind(doc) !== 'deck'
-  const result = keepContent(doc, t, { measurer: estimateMeasurer, spill })
-  const next = { ...doc }
-  keepInTemplate(next, result.pages, template.id)
-  return { doc: next, detail: keepReport(result) }
+  // the Alpha trial of 2026-12-11: keeping content left the first template's pictures over
+  // the new layout and squeezed its cards (docs/spec/agent-editors.md, apply-template)
+  throw new CliError(
+    EXIT.usage,
+    'the file already has content: apply-template does not restyle it. Change its colours and fonts with `design apply` and recolorDesign, lay its content out on another template with `design write --template <id>`, or replace it with the template and its sample content with --sample-content',
+    undefined,
+    { reason: 'invalid_argument' },
+  )
 }
 
 /** what keeping content did, with the text that found no slot (as `design write` reports it) */

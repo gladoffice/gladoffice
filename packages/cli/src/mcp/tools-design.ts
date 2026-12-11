@@ -151,7 +151,7 @@ export const DESIGN_TOOLS: ToolSpec[] = [
     command: 'design',
     verb: 'apply-template',
     description:
-      "Apply a library template to a .glad design. A document with content keeps it when the template is of its kind (deck, design, site, app), each text in a template slot of its role (no slot: the notes in a deck, a new page elsewhere). sample_content, or an empty design, takes the template whole. A template page number takes one page of it instead: added with its sample content after page (an empty page is replaced), or with layout its layout on page, keeping that page's content.",
+      "Apply a library template to a .glad design. sample_content, or an empty design, takes the template whole; a document with content is refused (restyle it with design_apply and recolorDesign, or lay its content out on another template with design_write). A template page number takes one page of it instead: added with its sample content after page (an empty page is replaced), or with layout its layout on page, keeping that page's content.",
     positionals: [{ key: 'file', description: 'path of the .glad file or .glad folder' }],
     options: [
       {

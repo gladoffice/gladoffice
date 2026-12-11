@@ -1607,7 +1607,8 @@ a topic is content applied to a website template`, `a design's content goes into
 design template with its overflow on a new page`, `a site page without a role gets one
 by decision or by the rules`, `design write fills a template with content by role`
   (CLI), `design write lays a website out with a website template` (CLI),
-  `apply-template keeps a design's content` (CLI), `design search lists templates with
+  `apply-template refuses to restyle a design with content and points to recolorDesign`
+  (CLI), `design search lists templates with
 their page roles` (CLI).
 
 ## Outside agents: CLI and MCP
@@ -1751,13 +1752,21 @@ by its margin`).
     document's kind is the file's own (`kind`), else the template's (a blank file
     written with a website template becomes a website), else what the file looks like
     (`resolveKind`).
+    `design apply-template` (MCP `design_apply_template`) takes a template whole into an
+    empty design, a video or with `--sample-content`, and refuses a document that holds
+    content (Alpha trial, 2026-12-11: keeping content left the first template's pictures
+    over the new layout, covering text, and squeezed a team row into a narrow column); its
+    message names recolorDesign (`design apply`) to restyle colours and fonts, `design
+write --template` to lay the content out on another template, and `--sample-content`
+    (`apply-template refuses to restyle a design with content and points to
+recolorDesign`). The app's `apply_template` keeps content as before.
     `design write` and `design apply-template` check the file they wrote: with check
     errors the result is `partial` (not `ok`), the summary says how many, and
     `detail.check` lists the first ten; the summary counts slides for a deck and pages
     otherwise (`design write reports partial, with the check errors, when the written
 file does not validate`). Text that found no slot (`detail.unplaced`) makes the
-    result `partial` too, and the summary says how many texts (`design write and
-apply-template report partial when content found no slot`).
+    result `partial` too, and the summary says how many texts (`design write reports
+partial when content found no slot`).
   - **Library pictures** (owner request, 2026-11-09): `design pictures <query>
 [--orientation landscape|portrait|square] [--type t] [--aspect r] [--limit n] [--previews]` and
     MCP `design_pictures {query, orientation?, type?, aspect?, limit?, previews?}` (`type`:

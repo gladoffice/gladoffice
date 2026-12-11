@@ -268,7 +268,7 @@ describe('semantic boxes and links', () => {
     const { el, dom } = exported(site([frame([ground(), label()])]))
     const a = el('btn')!
     expect(a.tagName).toBe('A')
-    expect(a.getAttribute('href')).toBe('page-2.html')
+    expect(a.getAttribute('href')).toBe('discover.html')
     expect(el('label')!.tagName).toBe('DIV')
     expect(el('label')!.hasAttribute('href')).toBe(false)
     expect(dom.querySelectorAll('a[href]:not(.gl-skip)')).toHaveLength(1)

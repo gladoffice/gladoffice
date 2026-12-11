@@ -395,7 +395,11 @@ kind, { scheme })`: the editor passes the document's scheme or the one the servi
   picture is hidden or placed in flow (a hero photo above its text on a phone), is on the
   page's ground there: from that breakpoint its colour is written as its role's variable, so
   the other scheme draws it as the page draws its text (QA scan 4, E10; `flow.test.ts`: `a text
-kept for its picture follows the scheme where the picture leaves it`).
+kept for its picture follows the scheme where the picture leaves it`). A colour under 3:1 on
+  what lies behind the picture (a shape's fill, else the page's background) is written there as
+  the shown scheme's text colour instead (Alpha trial, 2026-12-11: a hero title in the ground's
+  own colour on a pale arch read cream on cream on a phone; `a text in the ground's colour takes
+the text colour where its picture leaves it`).
 - **Acceptance** (`packages/artboard/src/utils/scheme.test.ts`): `a scheme map sends each role
 colour of the shown set to the other set, the first role winning a shared colour`,
   `swapping the scheme repaints role colours everywhere and keeps alpha and other colours`,

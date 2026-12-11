@@ -6,6 +6,7 @@ import type { ArtboardDocument, CanvasElement, FormControlElement, GroupElement 
 import { FORM_CONTROLS } from '../types-form'
 import { freeInputName } from '../calc/model'
 import { createFormControl } from '../utils/factory'
+import { fitFormColours } from '../form/colours'
 import { checkBounds, checkName } from './interactive-ops'
 import {
   boxFields,
@@ -260,6 +261,8 @@ export function applyFormOp(doc: ArtboardDocument, op: Ops[keyof Ops]): OpRecord
       // a layout frame or a laid-out page places it in its flow (index): the stored design
       // follows at once, in the CLI as in the app
       if (group?.autoLayout || page.autoLayout) relayIn(doc, page)
+      if (set.color === undefined && set.fill === undefined && set.stroke === undefined)
+        fitFormColours(doc, doc.pages[pageIndex(doc, ref)]!, el.id)
       return { op: op.op, page: page.id, created: el.id }
     }
     case 'setFormControl': {

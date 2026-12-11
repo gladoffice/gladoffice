@@ -800,6 +800,55 @@ describe('flow export (docs/spec/auto-layout.md, CSS export)', () => {
       )
     })
 
+    it("a text in the ground's colour takes the text colour where its picture leaves it", () => {
+      const doc = site([])
+      doc.pages[0]!.background = LIGHT.ground
+      const pic = setOverride(
+        {
+          ...createImage({
+            id: 'hero-pic',
+            x: 0,
+            y: 0,
+            width: 1440,
+            height: 600,
+            src: 'data:image/png;base64,AA==',
+          }),
+          layout: {
+            absolute: true,
+            constraints: { h: 'left-right' as const, v: 'top-bottom' as const },
+          },
+        },
+        'phone',
+        { hidden: true },
+      )
+      const title = {
+        ...createText({ id: 'title', x: 80, y: 200, width: 600, height: 60, text: 'Hello' }),
+        color: LIGHT.ground,
+      }
+      const hero = (under: CanvasElement[]) => [
+        group('hero', [...under, pic, title], {
+          height: 600,
+          autoLayout: al({ direction: 'column', padding: { t: 200, r: 80, b: 40, l: 80 } }),
+        }),
+      ]
+      const phone = () => {
+        const html = withScheme(doc)
+        return html.slice(html.indexOf('@media (max-width:639.98px){'))
+      }
+      const rule = /\[data-el-id="title"\][^{]*\{color:([^!]*)!important/
+      doc.pages[0]!.elements = hero([])
+      expect(phone()).toMatch(rule)
+      expect(rule.exec(phone())![1]).toBe('var(--gc-text)')
+      // on a band of its own colour, which no scheme swaps, it keeps the colour it has
+      title.color = LIGHT.text
+      const band = {
+        ...createShape({ id: 'band', x: 0, y: 0, width: 1440, height: 600, fill: '#f2e8d5' }),
+        layout: { absolute: true },
+      }
+      doc.pages[0]!.elements = hero([band])
+      expect(phone()).not.toMatch(rule)
+    })
+
     it('a menu without a scheme falls back to black or white on its panel', () => {
       const v = vars(page(bar('#F3F6EE', null)))
       expect(v['--menu-bg-l']).toBe('#f3f6ee')
