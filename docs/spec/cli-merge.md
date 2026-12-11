@@ -53,7 +53,8 @@ picker in Docs is not part of it) and no feature switch.
 - **CSV** (trial, 2026-12-11): `--data` may name a `.csv` or `.tsv` file. Its header row names
   the fields and each row is a record, as in a JSON array. Every value stays the text the file
   holds (`980.00`, `01067` and `1e3` are written as they are): a placeholder has no number
-  format, so nothing is converted. Inline data and stdin stay JSON. `guide search "mail merge"`
+  format, so nothing is converted. Inline data and stdin stay JSON, and so does MCP's `data`: an
+  MCP client already holds the records it read, and the tool list has no bytes to spare. `guide search "mail merge"`
   finds the command (the guide search indexes every command's summary and options).
 - **MCP:** `merge`'s `data` takes an object or an array of records, and `split` is a boolean;
   the tool text stays within the tool-list budget.

@@ -133,13 +133,7 @@ export async function computeTypedSchemas(): Promise<TypedSchemas> {
     'content-pages': WRITE_CONTENT_INPUT.properties.pages as unknown as JsonSchema,
     object: { type: 'object' },
     // merge's data: one record (an object) or several (mail merge)
-    records: {
-      anyOf: [
-        { type: 'object' },
-        { type: 'array', items: { type: 'object' } },
-        { type: 'string', description: 'path of a .csv or .tsv file' },
-      ],
-    },
+    records: { anyOf: [{ type: 'object' }, { type: 'array', items: { type: 'object' } }] },
   }
 }
 

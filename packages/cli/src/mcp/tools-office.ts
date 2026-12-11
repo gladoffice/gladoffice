@@ -269,7 +269,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
         key: 'data',
         kind: OPS_JSON,
         typed: 'records',
-        description: 'the values: an object, an array of records, or a .csv file path',
+        description: 'the values: an object, or an array of records',
         required: true,
       },
       {
