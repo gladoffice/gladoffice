@@ -36,7 +36,9 @@ export const SHEETS_FIRST_OPEN_BROTLI = 1665 * 1024
 // Design presets on use; TODO › Docs: a lazy agent surface, then back down).
 // 2026-12-08: the agent surface loads on use (947 → 946 KiB: measured 953,160 B, about 15 KiB
 // headroom for later Docs work).
-export const DOCS_FIRST_OPEN_BROTLI = 946 * 1024
+// owner decision, 2026-12-11 (946 → 947 KiB: measured 968,830 B, 126 B over): the context menu's
+// focus ring drawn inset on its items and none on the menu itself (fix/context-menu-focus-ring)
+export const DOCS_FIRST_OPEN_BROTLI = 947 * 1024
 /**
  * quality.md (Budgets): the CSS of the artboard editor's opening (Slides, Design, Website &
  * App), `editor-preload.json` → `opening.slides`, Brotli: the measured size plus about 3 %.
