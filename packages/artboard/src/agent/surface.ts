@@ -875,7 +875,12 @@ export function createArtboardAgentSurface(
           const attached = await inlineAttachments(input.ops as unknown[], files)
           if (attached === 'stopped') return stopped()
           if ('failure' in attached) return opFailure(attached.failure)
-          const { ops } = attached
+          let { ops } = attached
+          // library models named model:<id>, read from our own origin (video.md, 12)
+          if (ops.some((op) => (op as { op?: unknown } | null)?.op === 'addModel3d')) {
+            const library = await import('./model3d-library')
+            if (library.namesLibraryModel(ops)) ops = await library.inlineLibraryModelOps(ops)
+          }
           // a video's music pieces, attached sounds and speech, made before the batch runs (video-host.ts)
           let context: OpContext = {}
           if (video()) {

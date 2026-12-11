@@ -2713,10 +2713,10 @@ and sound`, `design check reports each clip and that its frames are not checked`
     whole scene, muted, with the same time and clip, blurred (default 20 px) and dimmed
     (brightness default 70); it returns the copy's id.
   - Acceptance (`video/media-frame.test.ts`, `agent/video-media.test.ts`,
-    `export/video/draw.test.ts`, `export/gladoffice-file.test.ts`): `a clip's fit, crop and
-filters become one CSS rule`, `updateElement frames a video with fit, crop and filters`,
-    `addBlurredBackdrop puts a muted, blurred, covering copy behind the clip`, `the export
-draws a clip's crop and blur`, `the reader keeps a video's framing only in range`.
+    `export/video/composite.test.ts`): `a clip's fit, crop and filters become one CSS rule`,
+    `the reader keeps a video's framing only in range`, `updateElement frames a video with
+fit, crop and filters`, `addBlurredBackdrop puts a muted, blurred, covering copy behind
+the clip`, `a cover clip fills its box in the video export` (its crop and blur too).
 - Not here: transitions between two clips on one scene, time-stretching that keeps the
   pitch, reverse playback, colour correction beyond the picture filters, proxies for large
   files.
@@ -2812,6 +2812,25 @@ its model's animation plays and its camera turns while it is shown.
   - HyperFrames' renderer loads the GLB from the zip's folder (`media/model-n.glb`, checked
     with the folder served locally and its CSS animations seeked as the runtime seeks them);
     where it cannot (or has no WebGL), the frame shows the poster, as before.
+- **Outside agents** (owner-approved 2026-12-11, from an outside agent's trial, which had to
+  base64 a GLB into its ops, got a 40 px stand-in cube from `render` and a HyperFrames zip
+  without the model). `addModel3d`'s `src` takes a model-library id as `model:<id>` (the
+  ids `model3d search` and `model3d_library_search` give; the shell reads the library's GLB
+  before the batch: the CLI from the fetched library, the app from our own origin, as a
+  template's library models) and, in the CLI, a local `.glb` path; anything else is refused
+  with "a 3D model is a GLB (binary glTF): give a GLB data URL, model:<id> from the model
+  library, or (CLI) a .glb file; convert .gltf, .obj or .stl to GLB first". The CLI's design
+  page draws every 3D model's poster that is missing or stale before it renders or exports
+  (as the editor draws it when it shows the element), so `render`, the PNG, PDF and HTML
+  exports and the MP4's still models show the model, never the stand-in. The CLI's
+  HyperFrames export carries the viewer and the GLB of a moving model as the app's does
+  (the composition's page has the secure origin that serves the viewer). `design read`
+  shows a 3D model's `turn`. Acceptance (`agent/model3d-ops.test.ts`,
+  `packages/cli/tests/design-video-model3d.test.ts`): `addModel3d refuses what is not a GLB
+and says what it takes`, `the in-app agent reads a library model before the batch`, `design
+read shows a 3D model's turn`, `addModel3d takes a
+library id and a .glb path in the CLI`, `render draws a 3D model added by the CLI, not its
+stand-in`, `the CLI's HyperFrames export carries a moving 3D model's viewer and GLB`.
 - **Budgets.** Nothing of three.js or of core (`./embed` included) is in a video's first
   open (Design's first open and the timeline's chunks): `tools/check-web-build.mjs`,
   `model3dLazyErrors`. Whether a 3D model moves is asked of artboard's at-rest copy

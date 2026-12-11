@@ -37,7 +37,9 @@ export const CLIP_SCHEMAS = {
       rate: z
         .number()
         .optional()
-        .describe(`playback speed multiple, ${RATE_MIN} to ${RATE_MAX} (1 normal; the pitch follows)`),
+        .describe(
+          `playback speed multiple, ${RATE_MIN} to ${RATE_MAX} (1 normal; the pitch follows)`,
+        ),
       muted: z.boolean().optional(),
       fadeIn: z.number().min(0).optional().describe('ms'),
       fadeOut: z.number().min(0).optional().describe('ms'),

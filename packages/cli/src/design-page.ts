@@ -18,6 +18,10 @@ import { artboardPlayer, type Player } from '@gladoffice/artboard/animation/play
 import { livePieces } from '@gladoffice/artboard/animation/pieces'
 import { renderPageMarkup } from '@gladoffice/artboard/export/html/render'
 import { writeComposition, zipComposition } from '@gladoffice/artboard/export/hyperframes/write'
+import { withLiveModelClips } from '@gladoffice/artboard/export/hyperframes/index'
+import { isPosterStale } from '@gladoffice/artboard/model3d/camera'
+import { renderPoster } from '@gladoffice/artboard/model3d/poster'
+import type { Model3dElement } from '@gladoffice/artboard/types'
 import { documentText } from '@gladoffice/artboard/layout/direction'
 import { documentLanguage } from '@gladoffice/templates/detect-lang'
 import { toBase64 } from '@gladoffice/platform/base64'
@@ -459,7 +463,29 @@ async function composition(
     // a video's captions, a clip per cue (docs/spec/video.md, 10)
     caption: { markup: (page) => renderPageMarkup({ ...doc, pages: [page] }, 0, () => null) },
   })
+  // a moving 3D model plays live, as in the editor's export (docs/spec/video.md, 12)
+  await withLiveModelClips(doc, c)
   return { zip: toBase64(zipComposition(c)), lossy: c.lossy }
+}
+
+/**
+ * Each 3D model's poster drawn where it is missing or stale (docs/spec/video.md, 12,
+ * Outside agents): a model the CLI added has none, and every picture and export of the
+ * page would show its stand-in. One that cannot be drawn (no WebGL) keeps the stand-in.
+ */
+async function fillPosters(doc: ArtboardDocument): Promise<void> {
+  const models: Model3dElement[] = []
+  for (const page of doc.pages)
+    forEachElement(page, (el) => {
+      if (el.type === 'model3d' && isPosterStale(el)) models.push(el)
+    })
+  for (const el of models) {
+    try {
+      Object.assign(el, await renderPoster(el))
+    } catch {
+      // no WebGL, or a model core cannot read
+    }
+  }
 }
 
 /**
@@ -477,6 +503,7 @@ Object.assign(globalThis, {
   gladofficeRenderFrame: renderFrame,
   gladofficeRenderMoment: renderMoment,
   gladofficeComposition: composition,
+  gladofficeFillPosters: fillPosters,
   gladofficeUseFonts: useFonts,
   gladofficeDeviceFontFamilies: loadDeviceFamilies,
 })

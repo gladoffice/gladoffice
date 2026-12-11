@@ -23,7 +23,8 @@ import {
 import { PICTURE_KINDS } from '@gladoffice/templates/picture-records'
 import { subjectOf, subjectsNamed, type SubjectData } from '@gladoffice/stylepick/picker/subjects'
 import { assertAllowed, type PathContext } from '../fs'
-import type { PictureLibraryFiles } from '../resources'
+import { modelLibraryDir, type PictureLibraryFiles } from '../resources'
+import { MODEL_REF, modelRefId } from '@gladoffice/artboard/template-rules/model-sources'
 import { imageSize } from './image-size'
 
 export const ORIENTATIONS = ['landscape', 'portrait', 'square'] as const
@@ -239,6 +240,17 @@ const MIME: Record<string, string> = {
   m4v: 'video/mp4',
   webm: 'video/webm',
   mov: 'video/quicktime',
+  // a 3D model's GLB (docs/spec/video.md, 12, Outside agents)
+  glb: 'model/gltf-binary',
+}
+
+/** `model:<id>` of the fetched model library as its GLB file, or nothing (the op refuses it) */
+function libraryModelFile(src: string): string | undefined {
+  const id = modelRefId(src)
+  const dir = modelLibraryDir()
+  if (!dir || !id || !/^[a-z0-9][a-z0-9-]*$/.test(id)) return undefined
+  const path = join(dir, 'models', `${id}.glb`)
+  return existsSync(path) ? path : undefined
 }
 
 /** An op whose `src` names no image file and no library picture. */
@@ -250,7 +262,7 @@ export class PictureSourceError extends Error {
     key = 'src',
   ) {
     super(
-      `${key} "${src}" is not a data URL, an image file (png, jpg, gif, webp, svg), a video file (mp4, m4v, webm, mov) or a library picture id`,
+      `${key} "${src}" is not a data URL, an image file (png, jpg, gif, webp, svg), a video file (mp4, m4v, webm, mov), a 3D model (a .glb file or model:<id>) or a library picture id`,
     )
   }
 }
@@ -282,7 +294,15 @@ export function inlinePictureSources(
     if (!value || typeof value !== 'object') return value
     const out: Record<string, unknown> = {}
     for (const [k, v] of Object.entries(value)) {
-      if (k === key && typeof v === 'string' && v && !/^(data:|https?:|attachment:)/i.test(v)) {
+      if (k === key && typeof v === 'string' && v.startsWith(MODEL_REF)) {
+        const path = libraryModelFile(v)
+        out[k] = path ? `data:${MIME.glb};base64,${readFileSync(path).toString('base64')}` : v
+      } else if (
+        k === key &&
+        typeof v === 'string' &&
+        v &&
+        !/^(data:|https?:|attachment:)/i.test(v)
+      ) {
         const path = fileOf(v)
         if (!path) throw new PictureSourceError(index, op, v, key)
         assertAllowed(path, ctx.env, 'read')
