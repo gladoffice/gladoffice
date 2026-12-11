@@ -196,6 +196,17 @@ switch and the list of programs live outside the page.
     generated), English for an unknown language or a missing key.
   - The AI settings show "Saved." after a save and "Cancelled; nothing was changed." after
     a cancel, and put the switch, the ticks and the command line back to the saved settings.
+- **The first start in a run (desktop).** A script in the page must not start an agent on
+  its own (security review, 2026-12-11). The first `agent_start` of each agent in an app
+  run, and the first after its command line changed, shows the same native dialog from the
+  main process, listing only that agent and its command line, in the system's language;
+  only Allow starts it, Cancel answers `cancelled`.
+- **Permissions need the user (desktop).** The main process lets an answer to
+  `session/request_permission` that selects an option (`outcome: selected`) through only
+  within 2 s of a click, tap or key press in the app window (Electron's `input-event`,
+  which only the system's input raises, never a script's events); a later
+  one reaches the agent as `cancelled`. A `session/set_mode` line (a mode can skip the
+  questions; the panel never sends one) is refused outside that window too.
 - **Mobile:** no agent host, no switch.
 
 ### The program's PATH
@@ -430,7 +441,8 @@ is and names no document`).
   `PATH`), `no-connector` (desktop without `gladoffice` on the `PATH`), `start` (it did
   not start or did not answer `initialize`), `login` (it needs a login it could not do
   itself; the message names the agent's login command when the list has one),
-  `exited`, `refused`, `protocol` (an answer GladOffice cannot read). Agent error text
+  `exited`, `refused`, `protocol` (an answer GladOffice cannot read), `offline` (the
+  desktop's Work fully offline is on). Agent error text
   is never shown. The snapshot and the failed note carry it as
   `acp: { problem, command? }` (`command`: the login steps), the panel's text from the
   settings dictionary (`acpProblem_*`) and the command after it, apart.
@@ -537,6 +549,11 @@ Desktop (`cargo test` in `apps/desktop/native`):
 - `a_cancelled_confirmation_leaves_the_settings_file_unchanged`
 - `the_confirmation_lists_names_and_full_command_lines_with_control_characters_escaped`
 - `every_confirmation_locale_has_the_english_keys`
+
+Desktop main process (`apps/desktop/electron/agent-guard.test.ts`):
+
+- `an agent's first start in a run asks, and a changed command line asks again`
+- `a permission is granted only right after the user's input`
 - `the_login_shell_path_is_read_between_markers_and_falls_back` (extended: a background
   job holding the output)
 - `the_page_cannot_give_the_agent_another_mcp_server_or_folder`

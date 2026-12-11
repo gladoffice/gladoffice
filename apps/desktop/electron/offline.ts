@@ -3,9 +3,8 @@
 // pinned in the app and kept by content in `<userData>/offline/`. Plain Node and fetch types,
 // so the tests run without Electron.
 import { createHash } from 'node:crypto'
-import { mkdir, readFile, readdir, rename, statfs, unlink, writeFile } from 'node:fs/promises'
+import { mkdir, open, readFile, readdir, rename, statfs, unlink, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { download } from '@gladoffice/heavy-files'
 import { contentType } from '@gladoffice/web/config/static-headers'
 import { fileResponse } from './serve'
 
@@ -165,18 +164,32 @@ export class OfflineStore {
   private async fetchFile(key: string, size: number, sha: string, signal?: AbortSignal) {
     if (this.noNetwork) throw new Error('Working offline')
     const url = this.options.source?.(key) ?? key
-    const bytes = await download(
-      [url],
-      (count) => {
-        this.received += count
-        this.changed()
-      },
-      { fetcher: this.options.fetcher, signal },
-    )
-    const hash = createHash('sha256').update(bytes).digest('hex')
-    if (bytes.length !== size || hash !== sha) throw new Mismatch(`${key} does not match its pin`)
+    const response = await this.options.fetcher(url, signal ? { signal } : undefined)
+    const type = response.headers.get('content-type') ?? ''
+    if (!response.ok || !response.body || type.startsWith('text/html'))
+      throw new Error(`Cannot load ${url}`)
+    // streamed to disk while hashed: a model can be larger than the memory to spare
     const part = join(this.dir, `${sha}.part`)
-    await writeFile(part, bytes)
+    const hash = createHash('sha256')
+    let length = 0
+    const file = await open(part, 'w')
+    try {
+      for await (const chunk of response.body) {
+        length += chunk.length
+        if (length > size) throw new Mismatch(`${key} does not match its pin`)
+        hash.update(chunk)
+        await file.write(chunk)
+        this.received += chunk.length
+        this.changed()
+      }
+      await file.close()
+      if (length !== size || hash.digest('hex') !== sha)
+        throw new Mismatch(`${key} does not match its pin`)
+    } catch (error) {
+      await file.close().catch(() => undefined)
+      await unlink(part).catch(() => undefined)
+      throw error
+    }
     await rename(part, join(this.dir, sha))
     this.kept.add(sha)
   }

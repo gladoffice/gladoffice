@@ -41,6 +41,7 @@ const ACP_PROBLEMS: Readonly<Record<AcpProblem, string>> = Object.freeze({
   exited: 'The agent stopped unexpectedly.',
   refused: 'The agent refused the request.',
   protocol: 'The agent sent an answer GladOffice could not read.',
+  offline: 'Work fully offline is on, so local agents do not start.',
 })
 /** How long Stop waits for the prompt's answer before it stops the agent. */
 const STOP_MS = 5000
@@ -295,7 +296,8 @@ export function createAcpSession(options: AcpSessionOptions): AgentSession {
       handle = await host.start(entry, onEvent)
     } catch (error) {
       const reason = error instanceof Error ? error.message : ''
-      return reason === 'not-found' ? 'not-found' : reason === 'refused' ? 'off' : 'start'
+      if (reason === 'not-found' || reason === 'offline') return reason
+      return reason === 'refused' ? 'off' : 'start'
     }
     const owner: Agent = {
       client,

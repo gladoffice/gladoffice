@@ -432,6 +432,13 @@ the changes`).
 - **Agent confirmation** (step 6). The addon's `confirm({ title, message, allow, cancel })`
   is `dialog.showMessageBox` on the main window with those two buttons, Cancel the default
   and the Escape answer; only Allow answers true.
+- **Held commands** (security review, 2026-12-11; `electron/agent-guard.ts`). `fetch_send`,
+  `agent_start` and `agent_send` are served by the main process, which applies Work fully
+  offline (desktop.md, Offline mode), an agent's first start in a run and recent user input
+  for permissions (ai-acp.md) before it calls the addon's function of that name.
+- **Downloads.** Chromium saves only the page's own downloads (`blob:app://gladoffice/…`,
+  `downloadFile`); any other download, from an embed or a content frame, is cancelled
+  (`will-download`). Test: `only the app's own downloads are saved` (`policy.test.ts`).
 
 Acceptance (Vitest, `apps/desktop/electron/*.test.ts`): `an unknown command is refused`,
 `a frame of another origin is refused`, `an editor frame may call, but not a top-frame-only
@@ -603,7 +610,7 @@ domain" for this request, and AGENTS.md says so.
   answers the status the page gets) and each later status (`updatesStatus`), and opens
   `updatesDownloadUrl` in the browser for `updates_open_download`. `GLADOFFICE_UPDATE_URL`
   names a local feed for tests (electron-updater's generic provider), with the same
-  signature check.
+  signature check, in a development run only; a packaged app ignores it.
 - **Which package this is.** An AppImage is known by the `APPIMAGE` variable its runtime
   sets; a packaged Windows app is the NSIS install (the core tells a Store install from its
   app package); a packaged Linux app whose electron-builder `package-type` file says `deb` is

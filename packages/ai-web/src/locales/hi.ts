@@ -203,4 +203,8 @@ export default {
   copyPromptProvider: 'मेरे AI टूल के लिए प्रॉम्प्ट कॉपी करें (MCP के ज़रिए)',
   help_prompt:
     'यहाँ से कुछ नहीं भेजा जाता। हर AI कार्रवाई में एक प्रॉम्प्ट कॉपी होता है। उसे GladOffice के MCP सर्वर से जुड़े अपने AI टूल में पेस्ट करें। वही टूल खुले हुए दस्तावेज़ में बदलाव करेगा। कनेक्शन सेट अप करने के लिए “npx gladoffice setup” कमांड चलाएँ।',
+  problem_offline:
+    'Work fully offline is on in Settings, so nothing was sent. Turn it off to use this provider.',
+  acpProblem_offline:
+    'Work fully offline is on in Settings, so local agents do not start. Turn it off to use one.',
 } satisfies AiPanelStrings

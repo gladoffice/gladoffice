@@ -4,5 +4,6 @@
   "warning": "התוכנות האלה פועלות תחת החשבון שלך ויכולות לשנות את המסמכים שלך. יש לאפשר הפעלה רק של תוכנות שיש לך אמון בהן.",
   "allow": "אישור",
   "cancel": "ביטול",
-  "customAgent": "סוכן מותאם אישית"
+  "customAgent": "סוכן מותאם אישית",
+  "projectFolder": "GladOffice does not use your home folder, a folder above it, or a hidden folder. Pick a project folder instead."
 }

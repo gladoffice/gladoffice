@@ -85,6 +85,19 @@ describe('offline mode (docs/spec/desktop.md, Offline mode)', () => {
     expect(readdirSync(join(base, 'tampered')).filter((name) => name.endsWith('.part'))).toEqual([])
   })
 
+  it('a download is streamed to disk and stops once it outgrows its pin', async () => {
+    const endless = new ReadableStream<Uint8Array>({
+      pull: (controller) => controller.enqueue(new Uint8Array(1 << 20)),
+    })
+    const fetcher = (async () => new Response(endless)) as typeof fetch
+    const offline = new OfflineStore({ dir: join(base, 'endless'), list, fetcher })
+    const answer = await offline.serve(
+      new Request('gladoffice-offline://img0.gladoffice.com/cat.webp'),
+    )
+    expect(answer.status).toBe(502)
+    expect(readdirSync(join(base, 'endless'))).toEqual([])
+  })
+
   it('a download skips kept files and stops when paused', async () => {
     const { asked, offline } = store('download')
     expect(offline.status().essentials).toEqual({ bytes: 23, kept: 0 })

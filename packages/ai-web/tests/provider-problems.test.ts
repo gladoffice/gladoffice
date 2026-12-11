@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { complete, ProviderError } from '../src/client'
 import { en } from '../src/locales/en'
 import { mountAiPanel } from '../src/panel'
-import { classifyStatus, providerProblemText } from '../src/provider-problems'
+import { acpProblemText, classifyStatus, providerProblemText } from '../src/provider-problems'
 import { readProviderStream } from '../src/provider-stream'
 import { testConnection } from '../src/provider-test'
 import { forgetConfiguration } from '../src/settings'
@@ -102,6 +102,12 @@ describe('provider failures are classified by status and body', () => {
     expect(await providerProblemText('not-found')).toBe(en.problem_notFound)
     expect(await providerProblemText('unreachable', 'en', true)).toBe(en.problem_unreachableDesktop)
     expect(await providerProblemText('rate-limit', 'xx')).toBe(en.problem_rateLimit)
+  })
+  it('the offline refusals have their own problem text', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('offline')))
+    expect(await testConnection(custom)).toEqual({ ok: false, problem: 'offline' })
+    expect(await providerProblemText('offline', 'en', true)).toBe(en.problem_offline)
+    expect(await acpProblemText('offline', 'en', true)).toBe(en.acpProblem_offline)
   })
 })
 

@@ -4,5 +4,6 @@
   "warning": "تعمل هذه البرامج باستخدام حسابك ويمكنها تعديل مستنداتك. لا تسمح إلا بتشغيل البرامج التي تثق بها.",
   "allow": "السماح",
   "cancel": "إلغاء",
-  "customAgent": "وكيل مخصص"
+  "customAgent": "وكيل مخصص",
+  "projectFolder": "GladOffice does not use your home folder, a folder above it, or a hidden folder. Pick a project folder instead."
 }

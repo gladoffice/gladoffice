@@ -24,12 +24,14 @@ import { loadAddon, nativeFiles, type Addon } from './addon'
 import type { ComputeStart } from './compute'
 import { ComputeHost } from './compute-host'
 import { CloseGuard, FALLBACK_MS } from './close-guard'
+import { guardedCommands } from './agent-guard'
 import { confirmAgents, dialogCommands } from './dialogs'
 import { answer, makeGate, type Caller } from './gate'
 import { debuggingSwitch, launchArgv } from './launch'
 import { APP_HOST, desktopCsp, serveApp, serveContent } from './serve'
 import {
   ExternalLinks,
+  isAppDownload,
   isAppUrl,
   mayLeave,
   ownOrigins,
@@ -40,6 +42,7 @@ import { OFFLINE_SCHEME, OfflineStore, offlineUrl, type OfflineList, type Tier }
 import { spellCommands } from './spell'
 import { Updates, packageKind, type Updater } from './updates'
 import { placeOn, readWindowState, writeWindowState } from './window-state'
+import { words } from './words'
 
 /** the apps' CSP with our own sites, made at build time (electron/build.mjs) */
 declare const __GLADOFFICE_CSP__: string
@@ -82,6 +85,8 @@ protocol.registerSchemesAsPrivileged([
   },
 ])
 
+// kept in a packaged app: the launch check (scripts/launch-check.mjs) starts the package
+// with a folder of its own
 if (process.env.GLADOFFICE_USER_DATA) app.setPath('userData', process.env.GLADOFFICE_USER_DATA)
 
 // out/main.cjs sits four folders below the repository in a development run
@@ -126,6 +131,8 @@ let window: BrowserWindow | null = null
 let addon: Addon | undefined
 let updates: Updates | undefined
 let offline: OfflineStore | undefined
+/** the user's last click, tap or key press in the app window (agent-guard.ts) */
+let lastInput = 0
 const guard = new CloseGuard()
 let closeFallback: ReturnType<typeof setTimeout> | undefined
 // macOS can hand files over before `ready`, when the addon is not loaded yet
@@ -266,6 +273,10 @@ function protect({ list, store }: ReturnType<typeof startOffline>): void {
     }
     callback({ cancel: !leaves })
   })
+  // an embed or a content frame never saves a file through Chromium's own dialog
+  ses.on('will-download', (event, item) => {
+    if (!isAppDownload(item.getURL())) event.preventDefault()
+  })
   app.on('web-contents-created', (_, contents) => {
     contents.on('will-navigate', (event, url) => {
       if (!isAppUrl(url)) event.preventDefault()
@@ -276,8 +287,9 @@ function protect({ list, store }: ReturnType<typeof startOffline>): void {
     contents.on('will-attach-webview', (event) => event.preventDefault())
     const links = new ExternalLinks()
     contents.on('input-event', (_, input) => {
-      if (/^(mouseDown|rawKeyDown|keyDown|gestureTap|touchStart)$/.test(input.type))
-        links.input(Date.now())
+      if (!/^(mouseDown|rawKeyDown|keyDown|gestureTap|touchStart)$/.test(input.type)) return
+      links.input(Date.now())
+      if (contents === window?.webContents) lastInput = Date.now()
     })
     contents.setWindowOpenHandler(({ url }) => {
       if (links.mayOpen(url, Date.now()))
@@ -294,17 +306,18 @@ function protect({ list, store }: ReturnType<typeof startOffline>): void {
   })
 }
 
+function optionalPath(name: 'documents' | 'home'): string | null {
+  try {
+    return app.getPath(name)
+  } catch {
+    return null
+  }
+}
+
 function startAddon(): Addon {
   const files = nativeFiles(app.isPackaged, process.resourcesPath, desktop)
   const loaded = loadAddon(files.addon)
   const userData = app.getPath('userData')
-  const optionalPath = (name: 'documents' | 'home') => {
-    try {
-      return app.getPath(name)
-    } catch {
-      return null
-    }
-  }
   loaded.start(
     {
       config: userData,
@@ -325,7 +338,7 @@ function startAddon(): Addon {
   return loaded
 }
 
-const feed = process.env.GLADOFFICE_UPDATE_URL
+const feed = app.isPackaged ? undefined : process.env.GLADOFFICE_UPDATE_URL
 
 function electronUpdater(): Updater {
   autoUpdater.autoDownload = false
@@ -378,7 +391,17 @@ function deliver(opened: unknown): void {
 
 function serveCommands(native: Addon, updating: Updates): void {
   const electron = {
-    ...dialogCommands(dialog, native, mainWindow),
+    ...dialogCommands(dialog, native, mainWindow, {
+      home: optionalPath('home'),
+      refusal: words(app.getLocale())('projectFolder'),
+    }),
+    ...guardedCommands({
+      addon: native as unknown as Parameters<typeof guardedCommands>[0]['addon'],
+      noNetwork: () => !!offline?.noNetwork,
+      confirm: (text) => confirmAgents(dialog, window, text),
+      language: () => app.getLocale(),
+      lastInput: () => lastInput,
+    }),
     ...spellCommands(session.defaultSession, process.platform, () =>
       send('spelling-changed', null),
     ),

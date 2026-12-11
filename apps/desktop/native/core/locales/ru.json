@@ -4,5 +4,6 @@
   "warning": "Эти программы будут работать под вашим аккаунтом и смогут изменять ваши документы. Разрешайте запуск только тех программ, которым доверяете.",
   "allow": "Разрешить",
   "cancel": "Отмена",
-  "customAgent": "Свой агент"
+  "customAgent": "Свой агент",
+  "projectFolder": "GladOffice does not use your home folder, a folder above it, or a hidden folder. Pick a project folder instead."
 }

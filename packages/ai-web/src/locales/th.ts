@@ -199,4 +199,8 @@ export default {
   copyPromptProvider: 'คัดลอกพรอมต์ไปยังเครื่องมือ AI ของฉัน (ผ่าน MCP)',
   help_prompt:
     'ไม่มีการส่งข้อมูลจากที่นี่ ทุกครั้งที่ใช้คำสั่ง AI ระบบจะคัดลอกพรอมต์ ให้วางพรอมต์ในเครื่องมือ AI ของคุณเองที่เชื่อมต่อกับเซิร์ฟเวอร์ MCP ของ GladOffice แล้วเครื่องมือนั้นจะแก้ไขเอกสารที่เปิดอยู่ ตั้งค่าการเชื่อมต่อด้วยคำสั่ง “npx gladoffice setup”',
+  problem_offline:
+    'Work fully offline is on in Settings, so nothing was sent. Turn it off to use this provider.',
+  acpProblem_offline:
+    'Work fully offline is on in Settings, so local agents do not start. Turn it off to use one.',
 } satisfies AiPanelStrings

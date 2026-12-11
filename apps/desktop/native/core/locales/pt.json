@@ -4,5 +4,6 @@
   "warning": "Esses programas são executados com sua conta e podem modificar seus documentos. Permita apenas programas em que você confia.",
   "allow": "Permitir",
   "cancel": "Cancelar",
-  "customAgent": "Agente personalizado"
+  "customAgent": "Agente personalizado",
+  "projectFolder": "GladOffice does not use your home folder, a folder above it, or a hidden folder. Pick a project folder instead."
 }

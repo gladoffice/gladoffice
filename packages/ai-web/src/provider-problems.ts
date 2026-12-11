@@ -16,6 +16,7 @@ export type ProviderProblem =
   | 'bad-request'
   | 'server'
   | 'unreachable'
+  | 'offline'
   | 'connection-lost'
   | 'invalid-response'
 
@@ -29,6 +30,7 @@ export const PROVIDER_PROBLEMS: Readonly<Record<ProviderProblem, string>> = Obje
   'bad-request': 'The provider refused the request.',
   server: 'The provider had a problem on its side. Try again in a moment.',
   unreachable: 'The provider could not be reached (offline, CORS or a blocked request).',
+  offline: 'Work fully offline is on, so nothing was sent to the provider.',
   'connection-lost': 'The connection to the provider was lost before the answer finished.',
   'invalid-response': 'The provider sent an answer that could not be read.',
 })
@@ -43,6 +45,7 @@ export const PROBLEM_KIND = Object.freeze({
   'bad-request': 'endpoint',
   server: 'endpoint',
   unreachable: 'network',
+  offline: 'network',
   'connection-lost': 'network',
   'invalid-response': 'endpoint',
 } as const satisfies Record<ProviderProblem, string>)
@@ -144,6 +147,7 @@ export type AcpProblem =
   | 'exited'
   | 'refused'
   | 'protocol'
+  | 'offline'
 
 /**
  * A local agent's problem (docs/spec/ai-acp.md, Problems) in the reader's language; `off`

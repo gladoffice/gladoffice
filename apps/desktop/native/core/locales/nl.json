@@ -4,5 +4,6 @@
   "warning": "Deze programma’s worden onder je account uitgevoerd en kunnen je documenten wijzigen. Sta alleen programma’s toe die je vertrouwt.",
   "allow": "Toestaan",
   "cancel": "Annuleren",
-  "customAgent": "Aangepaste agent"
+  "customAgent": "Aangepaste agent",
+  "projectFolder": "GladOffice does not use your home folder, a folder above it, or a hidden folder. Pick a project folder instead."
 }

@@ -200,4 +200,8 @@ export default {
   copyPromptProvider: 'העתקת ההנחיה לכלי ה-AI שלי (דרך MCP)',
   help_prompt:
     'מכאן לא נשלח דבר. כל פעולת AI מעתיקה הנחיה. יש להדביק אותה בכלי ה-AI שלך שמחובר לשרת ה-MCP של GladOffice. הכלי יערוך את המסמך הפתוח. להגדרת החיבור יש להריץ את הפקודה “npx gladoffice setup”.',
+  problem_offline:
+    'Work fully offline is on in Settings, so nothing was sent. Turn it off to use this provider.',
+  acpProblem_offline:
+    'Work fully offline is on in Settings, so local agents do not start. Turn it off to use one.',
 } satisfies AiPanelStrings

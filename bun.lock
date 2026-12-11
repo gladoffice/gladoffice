@@ -138,7 +138,7 @@
       "name": "@gladoffice/desktop",
       "version": "1.0.0-alpha.1",
       "dependencies": {
-        "@gladoffice/heavy-files": "*",
+        "@gladoffice/bridge-protocol": "*",
         "@gladoffice/web": "*",
         "electron-updater": "6.8.11",
       },

@@ -4,5 +4,6 @@
   "warning": "Program ini dijalankan menggunakan akaun anda dan boleh mengubah dokumen anda. Benarkan program yang anda percayai sahaja.",
   "allow": "Benarkan",
   "cancel": "Batal",
-  "customAgent": "Ejen tersuai"
+  "customAgent": "Ejen tersuai",
+  "projectFolder": "GladOffice does not use your home folder, a folder above it, or a hidden folder. Pick a project folder instead."
 }

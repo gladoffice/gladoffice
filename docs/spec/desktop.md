@@ -141,6 +141,13 @@ file the app takes from our sites (`tmpl0`, `img0`–`img2`, `font0`, `font1` an
   and ws request that is not answered from disk), update checks included. A full-size picture
   that is not on disk is answered with its thumbnail when that is kept, scaled up by the page as
   any picture; otherwise the request fails and the editor shows its usual missing picture.
+  The addon's own requests stop too (security review, 2026-12-11): the main process refuses
+  `fetch_send` unless its URL is on this computer (`localhost`, `127.0.0.1`, `[::1]`: a local
+  model), and refuses `agent_start`, as a local agent's own traffic is outside the app. Both
+  answer `offline`, and the AI panel says that Work fully offline is on (`problem_offline`,
+  `acpProblem_offline`).
+- **Downloads are streamed** to `<sha256>.part` and hashed on the way, never held in memory
+  whole; the file is kept (renamed) only when its size and SHA-256 match.
 - **A new version** pins a new list: files whose SHA-256 no longer appears are deleted at start
   (`staleFiles`), and the next download takes only what is missing.
 - **Agents.** The desktop app has no agent connector yet ([Agent connector](#agent-connector),
@@ -151,7 +158,10 @@ Acceptance: (`apps/desktop/electron/offline.test.ts`) `a pinned URL maps to its 
 and an unpinned one goes to the network`, `a tampered file is discarded and never kept`,
 `Essentials leaves out only full-size pictures`, `a download skips kept files and stops when
 paused`, `files no longer pinned are stale`, `without network a missing picture is answered
-with its kept thumbnail`; (`apps/desktop/scripts/offline-list.test.mjs`) `the offline list pins
+with its kept thumbnail`; (`apps/desktop/electron/agent-guard.test.ts`) `with no network an
+AI request is refused, except to this computer`, `with no network no local agent starts`;
+(`apps/web` AI panel) `the offline refusals have their own problem text`;
+(`apps/desktop/scripts/offline-list.test.mjs`) `the offline list pins
 every served file of the sites and the models with size and SHA-256`; end to end
 (`e2e/desktop/offline.spec.ts`) `after a download a font, a template picture and an SVG load
 with the network switched off`.

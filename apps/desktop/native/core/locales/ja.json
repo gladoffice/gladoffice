@@ -4,5 +4,6 @@
   "warning": "これらのプログラムはお使いのアカウントで実行され、文書を変更できます。信頼できるプログラムだけを許可してください。",
   "allow": "許可",
   "cancel": "キャンセル",
-  "customAgent": "カスタムエージェント"
+  "customAgent": "カスタムエージェント",
+  "projectFolder": "GladOffice does not use your home folder, a folder above it, or a hidden folder. Pick a project folder instead."
 }
