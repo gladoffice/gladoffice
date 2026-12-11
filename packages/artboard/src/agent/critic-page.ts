@@ -18,6 +18,7 @@ import {
   type TextInfo,
 } from './critic-base'
 import { inside, RECT_SHAPES, STROKE_SEEN } from './critic-shapes'
+import { pageDeadEnds } from './site-dead-ends'
 import type { Box, Draft, Rgb } from './critic-types'
 
 interface Anchor {
@@ -647,4 +648,19 @@ export function checkUnlinked(c: Ctx, linked: Set<string>): void {
     message: `page ${c.index + 1}${c.page.name ? ` "${c.page.name}"` : ''} (${id}) is linked from no other page, so the exported ${c.kind === 'app' ? 'app' : 'site'} cannot reach it`,
     fix: `link it from the navigation in the same batch: copy a nav link with addElement, in its style beside the others, and setLink {"id": <the copy>, "link": {"page": ${id}}}; the same in the footer nav when there is one`,
   })
+}
+
+/** a website page's form with nowhere to send and its buttons that go nowhere (trial 2026-12-11) */
+export function checkDeadEnds(c: Ctx): void {
+  for (const d of pageDeadEnds(c.doc, c.page)) {
+    const boxes = c.items.filter((it) => d.ids.includes(it.el.id)).map((it) => it.box)
+    push(c, {
+      check: d.code === 'form_unsent' ? 'form-unsent' : 'cta-no-target',
+      severity: 'warn',
+      ids: d.ids,
+      box: boxes.length ? union(boxes) : [0, 0, c.W, c.H],
+      message: d.message,
+      fix: d.fix,
+    })
+  }
 }

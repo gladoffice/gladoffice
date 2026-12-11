@@ -514,4 +514,41 @@ describe('buttons', () => {
     const lone = parseContent([{ title: 'x', ctaLink: 'page:0' }])
     expect(lone.ok && lone.ignored.map((f) => f.field)).toEqual(['pages[0].ctaLink'])
   })
+
+  it('write_content takes a button link to a section of its own page', () => {
+    // trial 2026-12-11: a one-page site's button could not go to its own form
+    const signup: GroupElement = {
+      ...group(0, 600, 1440, 300, [text('subtitle', 120, 40, 800, 60)]),
+      id: 't-signup',
+      role: 'section',
+      section: 'cta',
+    }
+    const onePage = {
+      width: 1440,
+      height: 900,
+      pages: [
+        {
+          id: 't-home',
+          background: '#fff',
+          role: 'home',
+          elements: [text('title', 120, 200, 1000, 100, 72), button(400), signup],
+        },
+      ] as Page[],
+    }
+    const home = {
+      role: 'home',
+      title: 'Northlight',
+      subtitle: 'Doors at 18:00',
+      cta: 'Save my seat',
+    } as const
+    const result = write([{ ...home, ctaLink: '#cta' }], onePage, 'site')
+    const page = result.pages[0]!
+    const section = page.elements.find((e) => e.type === 'group' && e.section === 'cta')!
+    const cta = page.elements.find((e) => e.type === 'text' && e.text === 'Save my seat')
+    expect(cta?.link).toEqual({ page: page.id, element: section.id })
+    for (const ok of ['#cta', 'page:0#cta', '#fName'])
+      expect(parseContent([{ ...home, ctaLink: ok }]).ok).toBe(true)
+    for (const bad of ['#', 'page:1#cta', '#a b'])
+      expect(parseContent([{ ...home, ctaLink: bad }]).ok).toBe(false)
+  })
 })

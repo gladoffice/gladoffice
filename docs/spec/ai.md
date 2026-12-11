@@ -1496,7 +1496,12 @@ menu item's name, description and price on one row`, `write_content never runs a
 into a name: with no price slot it has no slot`).
   - **Button links** (website-export review 2026-12-11). A page's `cta` goes where its
     `ctaLink` says: an `https:`, `mailto:` or `tel:` URL, or `page:N`, the N-th page given
-    (from 0; it follows the page when pages are split); anything else is refused. Without
+    (from 0; it follows the page when pages are split), `#anchor` on its own page (a one-page
+    site's button to its form, trial 2026-12-11) or `page:N#anchor`; an anchor is an element
+    id or a section of the written page (its `section` kind, such as `cta`, or `form` for the
+    section holding form controls), exported as `<a href="#…">`, and one that names nothing
+    there links to the page's top; anything else is refused (`write_content takes a button
+link to a section of its own page`). Without
     one, the template button's link to one of its pages stays only while the new text
     names the page it now goes to (a word of four letters or more shared with that
     page's title, name or role: "See the menu" → Menu); otherwise it is dropped and the
@@ -1540,6 +1545,14 @@ and agrees with design check`).
     of shrinking far below it. Auto layout (`auto-layout.md`, on
     `feat/responsive-web`) will later keep stacks for websites; this rule only places the
     written text once.
+  - **No word broken inside** (trial 2026-12-11, "Loaml|y"). A word that fits on a line of
+    its own never breaks inside: the box shrinks first, to the largest step at which every
+    word fits its width (CJK text breaks between characters and is exempt); a growing box
+    shrunk only for that keeps the height of its text (`write_content shrinks a title before
+a word breaks inside`).
+  - **No portrait of nobody.** A sample picture whose name slot right under it goes unused
+    (a team of three on a page of four) goes too, with the shapes framing it
+    (`write_content keeps no sample portrait beyond the people given`).
   - Acceptance: `write_content splits a page whose entries outnumber the template's
 slots`, `write_content fills a template page's collection with the page's items`, `write_content lists the text that found no slot`, `write_content gives
 Chinese text a font that draws it`, `write_content grows a long body upward under its

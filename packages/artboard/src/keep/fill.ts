@@ -26,7 +26,7 @@ import {
   type ContentPicture,
   type ContentText,
 } from './content'
-import { shrinkStep, textHeight, type LineMeasurer } from './fit'
+import { shrinkStep, textHeight, wordsFit, type LineMeasurer } from './fit'
 import { itemSlots, type Box, type Slot } from './infer'
 
 /**
@@ -309,6 +309,45 @@ function removeBacking(list: CanvasElement[], text: TextElement) {
   }
 }
 
+/**
+ * A sample portrait whose person was not given (a team of three on a page of four): an
+ * unused picture with a name slot right under it that goes unused too.
+ */
+function portraitsOfNobody(slots: Slot[], used: Set<Slot>): Slot[] {
+  const names = slots.filter((s) => s.role === 'name' && !used.has(s) && dropsWhenUnused(s))
+  return slots.filter((p) => {
+    if (used.has(p) || p.role !== 'picture' || p.el.type !== 'image') return false
+    const a = p.box
+    return names.some(({ box: n }) => {
+      const across = Math.min(right(a), right(n)) - Math.max(a.x, n.x)
+      return (
+        across >= Math.min(a.width, n.width) * 0.5 &&
+        n.y >= a.y + a.height * 0.5 &&
+        n.y <= bottom(a) + a.height * 0.5
+      )
+    })
+  })
+}
+
+/** the shapes framing a removed picture: half of each lies under it and nothing else is on it */
+function removeFrameShapes(list: CanvasElement[], at: Box) {
+  const overlap = (b: Box) =>
+    Math.max(0, Math.min(right(b), right(at)) - Math.max(b.x, at.x)) *
+    Math.max(0, Math.min(bottom(b), bottom(at)) - Math.max(b.y, at.y))
+  for (const el of [...list]) {
+    if (el.type !== 'shape' || el.master) continue
+    const b = elementAabb(el)
+    if (overlap(b) < b.width * b.height * 0.5) continue
+    const alone = list.every((o) => {
+      if (o === el || o.type === 'shape') return true
+      const ob = elementAabb(o)
+      const [x, y] = [ob.x + ob.width / 2, ob.y + ob.height / 2]
+      return !(x >= b.x && x <= right(b) && y >= b.y && y <= bottom(b))
+    })
+    if (alone) remove(list, el)
+  }
+}
+
 /** what the filling did besides filling */
 interface FillReport {
   /** text that found no slot, for the notes */
@@ -506,11 +545,13 @@ function fitText(el: TextElement, room: number, ctx: Context, list?: CanvasEleme
       room += up
     }
   }
-  if (full <= room + 0.5) {
+  const words = wordsFit(el, m)
+  if (full <= room + 0.5 && words) {
     if (el.autoHeight !== false) el.height = Math.ceil(full)
     else if (el.autofit === 'shrink') ctx.report.fit.push(el.id)
     return
   }
+  const growing = el.autoHeight !== false
   el.autoHeight = false
   el.height = room
   el.autofit = 'shrink'
@@ -519,6 +560,8 @@ function fitText(el: TextElement, room: number, ctx: Context, list?: CanvasEleme
     el.fontScale = step.fontScale
     if (step.lnSpcReduction) el.lnSpcReduction = step.lnSpcReduction
   }
+  // shrunk only so a word fits: a growing box keeps the height of its text
+  if (growing && full <= room + 0.5) el.height = Math.ceil(textHeight(el, m))
   ctx.report.fit.push(el.id)
 }
 
@@ -727,6 +770,11 @@ function fillLevel(
     }
   }
   const used = new Set(pairs.map(([, s]) => s))
+  for (const slot of portraitsOfNobody(slots, used)) {
+    used.add(slot)
+    remove(slot.list, slot.el)
+    removeFrameShapes(slot.list, elementAabb(slot.el))
+  }
   for (const slot of slots) {
     if (used.has(slot)) continue
     if (dropsWhenUnused(slot)) {

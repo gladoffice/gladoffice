@@ -23,6 +23,7 @@ import {
   describeDesign,
   designOpCatalogBody,
   newErrors,
+  touchedIds,
   type ElementSummary,
   type PageSummary,
 } from '@gladoffice/artboard/agent/design-ops'
@@ -66,7 +67,7 @@ registerVideoOps()
 registerFlyThroughOps()
 
 export type { ArtboardDocument }
-export { applyDesignOps, describeDesign, newErrors }
+export { applyDesignOps, describeDesign, newErrors, touchedIds }
 export type { ElementSummary, PageSummary }
 
 // ── files ──────────────────────────────────────────────────────────────

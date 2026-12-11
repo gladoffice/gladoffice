@@ -7,6 +7,7 @@ import {
   applyDesignOps,
   assertNotOverNewer,
   newErrors,
+  touchedIds,
   newNotes,
   readNoteIssues,
   readNoteWarnings,
@@ -271,6 +272,7 @@ async function apply(
   const fresh = newErrors(
     before,
     errors.map((i) => i.message),
+    touchedIds(ops, result.records),
   )
   if (fresh.length)
     throw new CliError(

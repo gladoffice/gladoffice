@@ -10,7 +10,8 @@ import { createDocument, createFormControl, createShape, createText } from '../u
 import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
 import { buildHtmlFiles } from '../export/html/bundle'
 import { editor } from '../store/editorStore.svelte'
-import { applyDesignOps, describeDesign } from './design-ops'
+import { applyDesignOps, describeDesign, newErrors, touchedIds } from './design-ops'
+import { checkDesign } from './validate'
 import { createArtboardAgentSurface } from './surface'
 
 const PANEL_LABELS = {
@@ -239,6 +240,44 @@ describe('form control ops', () => {
     expect([q.x, q.y]).toEqual([0, 0])
     expect(find(back, 'sec')!.y).toBe(q.height)
     expect(page.height).toBe(q.height + 400)
+  })
+
+  it('addFormControl placed with x and y on a laid-out page stays where it was put', () => {
+    const doc = site()
+    doc.pages[0]!.autoLayout = {
+      direction: 'column',
+      gap: 0,
+      padding: { t: 0, r: 0, b: 0, l: 0 },
+      align: 'start',
+      justify: 'start',
+    }
+    const { doc: out } = run(doc, [
+      { op: 'addFormControl', page: 0, control: 'text', id: 'q', x: 840, y: 300, width: 440 },
+    ])
+    const q = form(parseGladOfficeFile(serializeDoc(out)), 'q')
+    expect([q.x, q.y, q.width]).toEqual([840, 300, 440])
+    expect(q.layout?.absolute).toBe(true)
+  })
+
+  it('a batch is refused only for errors in what it touched: a sibling its layout squeezed is no reason', () => {
+    const doc = site()
+    const sec = find(doc, 'sec') as GroupElement
+    sec.autoLayout = { ...sec.autoLayout!, direction: 'row' }
+    find(doc, 'h')!.layout = { width: 'fill' }
+    const ops = [1, 2, 3, 4].map((i) => ({
+      op: 'addFormControl',
+      page: 0,
+      control: 'text',
+      parent: 'sec',
+      id: `f${i}`,
+      width: 440,
+    }))
+    const { doc: out, records } = run(doc, ops)
+    expect(checkDesign(out).errors.some((e) => e.includes('#h:'))).toBe(true)
+    const before = checkDesign(doc).errors
+    const after = checkDesign(out).errors
+    expect(newErrors(before, after)).not.toEqual([])
+    expect(newErrors(before, after, touchedIds(ops, records))).toEqual([])
   })
 
   it('design read shows a number input as form too, with its calculator settings (it starts at its nearest bound)', () => {
