@@ -39,6 +39,7 @@ const audio = vi.hoisted(() => ({
 vi.mock('../src/audio-encode', () => audio)
 const scoreExport = vi.hoisted(() => ({
   exportScore: vi.fn(async () => new Uint8Array([37])),
+  scorePagePngs: vi.fn(async () => [new Uint8Array([137, 80, 78, 71])]),
 }))
 vi.mock('../src/score-export', () => scoreExport)
 const handles: EditorHandle[] = []
@@ -344,12 +345,21 @@ it('music export menu writes every format through the shell', async () => {
     expect((await app.handle.exportAs!(format)).name).toBe(`song.${format}`)
   expect(audio.encodeAudio).toHaveBeenCalledWith(expect.anything(), 'flac', expect.anything())
   // the score prints with its accompaniment tracks unless the option is turned off
-  for (const format of ['pdf', 'svg', 'png'])
+  for (const format of ['pdf', 'svg'])
     expect(scoreExport.exportScore).toHaveBeenCalledWith(
       expect.objectContaining({ meta: expect.anything() }),
       format,
       expect.objectContaining({ lang: 'en', accompaniment: true }),
     )
+  expect(scoreExport.exportScore).not.toHaveBeenCalledWith(
+    expect.anything(),
+    'png',
+    expect.anything(),
+  )
+  expect(scoreExport.scorePagePngs).toHaveBeenCalledWith(
+    expect.objectContaining({ meta: expect.anything() }),
+    expect.objectContaining({ lang: 'en', accompaniment: true }),
+  )
   const option = app
     .items(true)
     .find((b) => b.textContent?.includes('Score exports include accompaniment'))!
@@ -368,6 +378,19 @@ it('music export menu writes every format through the shell', async () => {
     'pdf',
     expect.objectContaining({ accompaniment: false }),
   )
+})
+
+it("music score image (PNG) is the PDF's pages: one PNG, or a zip of one a page", async () => {
+  const app = await editor()
+  const one = await app.handle.exportAs!('png')
+  expect(one).toMatchObject({ name: 'song.png', mimeType: 'image/png' })
+  expect([...one.bytes]).toEqual([137, 80, 78, 71])
+  const pages = [new Uint8Array([137, 80, 78, 71, 1]), new Uint8Array([137, 80, 78, 71, 2])]
+  scoreExport.scorePagePngs.mockResolvedValueOnce(pages)
+  const zip = await app.handle.exportAs!('png')
+  expect(zip).toMatchObject({ name: 'song.zip', mimeType: 'application/zip' })
+  const { unzipSync } = await import('fflate')
+  expect(unzipSync(zip.bytes)).toEqual({ 'song-1.png': pages[0], 'song-2.png': pages[1] })
 })
 
 it('File › Export is a submenu with every format and the accompaniment option', async () => {

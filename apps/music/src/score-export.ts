@@ -3,8 +3,8 @@
  * The score as a PDF or an image (docs/spec/music.md, Score PDF and image): the score as
  * written (repeat signs, not written out), with or without the accompaniment tracks,
  * drawn off screen with VexFlow as the editor draws it,
- * the music glyphs turned into paths, then laid out on pages (PDF) or stacked into one
- * image (SVG, PNG). Loaded only on these exports.
+ * the music glyphs turned into paths, then laid out on pages (PDF, PNG) or stacked into one
+ * image (SVG). Loaded only on these exports.
  */
 import bravuraUrl from '@vexflow-fonts/bravura/bravura.woff2?url'
 import { TICKS_PER_WHOLE, byline, type MusicDoc } from '@gladoffice/music-core'
@@ -18,7 +18,7 @@ import type { DrawnBar } from './notation'
 import { translate, type MusicStrings } from './strings'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 
-type ScoreFormat = 'pdf' | 'svg' | 'png'
+type ScoreFormat = 'pdf' | 'svg'
 export { paperFor } from './score-pdf'
 export { isRtlText } from './lyric-text'
 
@@ -99,8 +99,24 @@ export async function exportScore(
       standardText: options.standardText === true,
       ...(options.missing ? { missing: options.missing } : {}),
     })
-  const svg = scoreSvg(systems, meta)
-  return format === 'svg' ? new TextEncoder().encode(svg.text) : await scorePng(svg)
+  return new TextEncoder().encode(scoreSvg(systems, meta).text)
+}
+
+/**
+ * The score image (PNG): the PDF's pages at 2x, one PNG a page, as the command line
+ * writes them (docs/spec/music/interchange.md, Score PDF and image).
+ */
+export async function scorePagePngs(
+  doc: MusicDoc,
+  options: ScoreExportOptions,
+): Promise<Uint8Array[]> {
+  const { pages, width, height } = await pageSvgs(doc, options)
+  const pngs: Uint8Array[] = []
+  for (const text of pages) {
+    options.signal?.throwIfAborted()
+    pngs.push(await scorePng({ text, width, height }))
+  }
+  return pngs
 }
 
 /**
@@ -108,12 +124,19 @@ export async function exportScore(
  * command line's PNG: docs/spec/music/cli-and-acceptance.md, Render formats).
  */
 export async function scorePageSvgs(doc: MusicDoc, options: ScoreExportOptions): Promise<string[]> {
+  return (await pageSvgs(doc, options)).pages
+}
+
+async function pageSvgs(
+  doc: MusicDoc,
+  options: ScoreExportOptions,
+): Promise<{ pages: string[]; width: number; height: number }> {
   const { systems, width, meta } = await printed(doc, true, options)
   const layout = layOutPages(systems, meta, width, paperOf(options))
   const [pageWidth, pageHeight] = layout.size
   const text = (x: number, y: number, size: number, anchor: string, words: string, bold = false) =>
     `<text x="${r(x)}" y="${r(y)}" text-anchor="${anchor}" font-family="serif" font-size="${size}px"${bold ? ' font-weight="700"' : ''} fill="${INK}">${escapeMarkup(words)}</text>`
-  return Array.from({ length: layout.pages }, (_, page) => {
+  const pages = Array.from({ length: layout.pages }, (_, page) => {
     const parts = [`<rect width="100%" height="100%" fill="${PAPER}"/>`]
     if (page === 0 && layout.title !== undefined)
       parts.push(text(pageWidth / 2, layout.title, 18, 'middle', meta.title, true))
@@ -130,6 +153,7 @@ export async function scorePageSvgs(doc: MusicDoc, options: ScoreExportOptions):
     parts.push(text(pageWidth / 2, layout.number, 9, 'middle', String(page + 1)))
     return svgDocument(meta.title, pageWidth, pageHeight, parts)
   })
+  return { pages, width: pageWidth, height: pageHeight }
 }
 
 const paperOf = (options: ScoreExportOptions) => paperFor(options.locale ?? `und-${region()}`)
@@ -642,12 +666,11 @@ function svgDocument(title: string, width: number, height: number, parts: string
   )
 }
 
-/** The image at 2x, less for a score too long for the browser's largest canvas. */
+/** A page drawn at 2x. */
 async function scorePng(svg: { text: string; width: number; height: number }): Promise<Uint8Array> {
-  const scale = Math.min(2, 32_000 / svg.height, Math.sqrt(16_000_000 / (svg.width * svg.height)))
   const canvas = document.createElement('canvas')
-  canvas.width = Math.round(svg.width * scale)
-  canvas.height = Math.round(svg.height * scale)
+  canvas.width = Math.round(svg.width * 2)
+  canvas.height = Math.round(svg.height * 2)
   const context = canvas.getContext('2d')
   if (!context) throw new Error('This browser cannot draw the score image. Try SVG instead.')
   const url = URL.createObjectURL(new Blob([svg.text], { type: 'image/svg+xml' }))
