@@ -602,44 +602,47 @@ schema`).
   on a chord's other pitch with `pitch`): fingering, bowings and every other `technical`
   mark; articulations the model lacks (`breath-mark`, `caesura`, `detached-legato`, …);
   ornaments it lacks, a second ornament and an ornament or tremolo on a rest or grace note;
-  dynamics it does not read, and the earlier of two in one `<dynamics>`; `glissando`,
+  dynamics it does not read; `glissando`,
   `slide`, `non-arpeggiate`, `accidental-mark` and other notations; the `cue` flag (the note
   itself still plays, reported `approximated` as before); lyrics it drops (on a rest or
   grace note, a second lyric of a verse, a verse above 8, an extend stop); `play` and
   `listen`. Kept in the bar (`Bar.extra`, on the track of the element's staff, at its time):
   direction types the model lacks (`bracket`, `other-direction`, `image`, `harp-pedals`, …,
   wedge, pedal and octave-shift types it does not read, a metronome relation), with the
-  direction's attributes; the mark that loses a collision on one event (`colliding …; last
-mark used`, `simultaneous … marks; last used`, the accent of `level and accent dynamic at
-one event; level kept`) and a mark after the final voice event or on a missing staff, as
-  the direction that wrote it; rit./accel. words that make no ramp; `<sound>` attributes it
-  does not read (`sound dynamics …`), as a `<sound>` of their own; `attributes` children
-  other than divisions, key, time, staves, transpose and instruments: a staff's later clefs,
-  `staff-details`, `measure-style` (multiple rests too), `part-symbol`, `directive`, …, with
-  `number` dropped (it names the staff, and so the track); a key or time a part writes that
-  the score does not take there (another part's, or mid-bar: `conflicting key`, `mid-bar
-key moved to next bar start`), except in a transposing part, whose key the score holds as
-  its concert key; `barline` children other than repeat, ending, segno and coda (`bar-style`,
-  `fermata`, `wavy-line`, …); and every other `<measure>` child the importer does not read
-  (`figured-bass`, `grouping`, `link`, `bookmark`, `listening`). Clefs, bar styles and
-  `staff-details` are kept without a report, as their being ignored was.
-  Not kept, because the model holds their meaning another way and writing them back would
-  change it: `divisions`, `transpose` (pitches are stored sounding), a transposing part's
-  key, the first clef of a staff (`clef`), a part's second tempo (`conflicting tempo`),
-  harmony details (the chord symbol is kept), a wavy-line that starts on no trill (its
-  stop cannot be told from a trill line's), differing articulations of chord members, and
-  attributes of elements (`attack`, grace timing): layout (`print`, `defaults`, credits,
+  direction's attributes; the mark that loses a collision between two directions on one
+  event (`colliding …; last mark used`, the accent of `level and accent dynamic at one
+event; level kept`) and a mark after the final voice event or on a missing staff, as the
+  direction that wrote it; `<sound>` attributes and children it does not read, as a
+  `<sound>` of their own; `attributes` children other than divisions, key, time, staves,
+  transpose and instruments: a staff's later clefs, `staff-details`, `measure-style`
+  (multiple rests too), `part-symbol`, `directive`, …, with `number` dropped (it names the
+  staff, and so the track); `barline` children other than repeat, ending, segno and coda
+  (`bar-style`, `fermata`, `wavy-line`, …); and every other `<measure>` child the importer
+  does not read (`figured-bass` without its `<duration>`, which counts the source's
+  divisions: the figure then lasts its note; `grouping`, `link`, `bookmark`, `listening`).
+  Clefs, bar styles and `staff-details` are kept without a report, as their being ignored
+  was. Not kept (reported as before), because the model holds their meaning another way or
+  writing them back would change what the next import reads: `divisions`, `transpose`
+  (pitches are stored sounding), a key or time the score does not take where a part writes
+  it (`conflicting key`, `mid-bar key moved …`: written back it would undo a later
+  transposition), the first clef of a staff, a part's second tempo, `<sound dynamics>` and
+  rit./accel. words (the model plays them: Played tempo and loudness), the loser of two
+  marks inside one `<direction>` or one `<dynamics>` (`simultaneous … marks; last used`:
+  written back alone it would win), harmony details (the chord symbol is kept), a
+  wavy-line that starts on no trill, differing articulations of chord members, and
+  attributes of elements (`attack`, grace timing); layout (`print`, `defaults`, credits,
   stems, beams, positions of the model's own marks) is presentation, as before.
   Export writes each entry back at its place: a note entry in the note's `<notations>`
   (`cue` first in the note, `lyric`, `play`, `listen` last), a bar entry into the track's
-  part at `at` (with `<backup>` and `<forward>` when no event starts there), before the
-  model's own marks at that time so the model's mark still wins a collision on re-import.
-  An entry's tick takes part in the divisions. Import → export → import keeps every entry,
-  so the round trip stays deep-equal (`musicxml keeps the elements it does not model and
-writes them back`; `musicxml round-trips its library sources with their kept elements`).
-  Playback of tempo and dynamics is a separate change: an element the model comes to hold
-  (and play) is read into the model from then on and no longer kept; a file that kept it
-  before still writes it back as kept.
+  part at `at` (with `<backup>` and `<forward>` when no event starts there), after any
+  grace notes at that time (before them it would go to a grace note on re-import) and
+  before the model's own marks there, so the model's mark still wins a collision. Entries
+  at one tick keep their source order (a bracket that stops where the next starts stays
+  before it). An entry's tick takes part in the divisions; the `xlink` namespace is
+  declared on the root when a kept element uses it. Import → export → import keeps every
+  entry, so the round trip stays deep-equal (`musicxml keeps the elements it does not
+model and writes them back`; `musicxml round-trips kept marks at grace notes, at one tick,
+and beside modelled dynamics`).
 - Dropped and kept fingering, glissando and other ornaments
   produce one report per source part, measure and feature kind. Reports retain
   numeric source measure labels including zero; nonnumeric labels appear in text.

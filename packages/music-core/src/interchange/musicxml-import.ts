@@ -24,9 +24,9 @@ import {
   asDirection,
   finishKept,
   keepInBar,
+  keepMarks,
   keptAttributes,
   keptBarline,
-  keptChange,
   keptOther,
 } from './musicxml-keep'
 import { MAX_BARS, MAX_TRACKS, parseMusicFile, serialize } from '../file'
@@ -59,7 +59,6 @@ import {
   readSound,
   readTime,
   type DirectionMark,
-  type DirectionMarks,
   type DirectionResult,
 } from './musicxml-directions'
 import { placeRamps, type RampWord, type RestoreWord } from './musicxml-tempo'
@@ -86,8 +85,6 @@ interface Change {
   field: 'key' | 'timeSig' | 'tempo'
   value: string | TimeSig | number
   report: Report
-  /** keeps the written key or time when the score does not take it here */
-  lose?: () => void
 }
 
 export function importScore(root: Xml, options: ImportOptions): ImportResult {
@@ -259,31 +256,6 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
   /** the track of a part's staff: its first lane's, else the part's first */
   const staffTrack = (part: SourcePart, staff: string) =>
     (part.tracks.get(part.lanes.get(staff)?.[0] ?? '') ?? [...part.tracks.values()][0]!).id
-  /** keeps a direction's types behind `keys` in its bar (Kept MusicXML elements) */
-  const keepMarks = (
-    d: DirectionMark,
-    keys: string[],
-    mi: number,
-    track: Track,
-    voices?: Map<string, number>,
-    what: string[] = [],
-  ) => {
-    const paths = [...new Set(keys.map((k) => d.sources?.[k as keyof DirectionMarks]))]
-    const voice = d.voice ? (voices?.get(d.voice) ?? 1) : undefined
-    let kept = 0
-    for (const path of paths)
-      if (d.node && path)
-        keepInBar(
-          bars,
-          mi,
-          track.id,
-          d.at,
-          asDirection(d.node, path, voice),
-          kept++ ? [] : what,
-          d.report,
-        )
-    if (!kept) for (const w of what) d.report('dropped', w)
-  }
   for (const part of parts) {
     const measures: MeasureData[] = []
     /** staves whose first clef the score took (Tracks › Clef); later ones are kept */
@@ -347,19 +319,7 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
             what,
           )
       }
-      const addChange = (
-        field: Change['field'],
-        v: Change['value'],
-        at = cursor,
-        written?: Xml,
-      ) => {
-        // a key or time the score does not take where it is written is kept there
-        const lose =
-          written &&
-          (() => {
-            const change = keptChange(written)
-            keep(change.staff, at, change.node)
-          })
+      const addChange = (field: Change['field'], v: Change['value'], at = cursor) => {
         if (field === 'tempo' && at > 1e-6 && at < barTicks(meter) - 1e-6) {
           // a mid-bar tempo stays at its tick (docs/spec/music.md, Schema 3)
           const tick = Math.round(at)
@@ -373,22 +333,12 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
           return
         }
         const index = mi + (at > 1e-6 ? 1 : 0)
-        if (index !== mi) {
-          r('approximated', `mid-bar ${field} moved to next bar start`)
-          lose?.()
-        }
+        if (index !== mi) r('approximated', `mid-bar ${field} moved to next bar start`)
         if (index >= bars.length) {
           r('dropped', `${field} change after final bar`)
           return
         }
-        // kept already when it moved
-        changes.push({
-          index,
-          field,
-          value: v,
-          report: r,
-          ...(lose && index === mi ? { lose } : {}),
-        })
+        changes.push({ index, field, value: v, report: r })
       }
       const direction = (result: DirectionResult, at: number) => {
         const staff = result.staff ?? '1'
@@ -456,17 +406,15 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
             r('approximated', 'transposing instrument converted to sounding MIDI pitches')
           }
           for (const key of children(node, 'key')) {
-            // the score's key is the concert key: a transposing part's written key moves with it,
-            // and is never kept (the pitches are stored sounding)
-            const shift = concertShift(transpose)
-            addChange('key', readKey(key, r, shift), cursor, transpose ? undefined : key)
+            // the score's key is the concert key: a transposing part's written key moves with it
+            addChange('key', readKey(key, r, concertShift(transpose)))
             fifths = Math.max(-7, Math.min(7, Math.round(number(key, 'fifths'))))
           }
           for (const time of children(node, 'time')) {
             const newMeter = readTime(time, r)
             if (cursor > 1e-6) nextMeter = newMeter
             else meter = newMeter
-            addChange('timeSig', newMeter, cursor, time)
+            addChange('timeSig', newMeter)
           }
           const multiple = descendants(node, 'multiple-rest')[0]
           if (multiple && Number(value(multiple)) > part.measures.length - mi)
@@ -715,10 +663,8 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
         ? doc.global[change.field === 'tempo' ? 'bpm' : change.field]
         : bars[change.index]![change.field]
     if (applied.has(key)) {
-      if (JSON.stringify(old) !== JSON.stringify(change.value)) {
+      if (JSON.stringify(old) !== JSON.stringify(change.value))
         change.report('approximated', `conflicting ${change.field}; first part's value used`)
-        change.lose?.()
-      }
       continue
     }
     applied.add(key)
@@ -815,7 +761,9 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
       }
       return
     }
-    keepMarks(direction, ['pedal'], mi, track, undefined, ['pedal mark after final voice event'])
+    keepMarks(bars, direction, ['pedal'], mi, track.id, undefined, [
+      'pedal mark after final voice event',
+    ])
   }
   /** per event, per mark, how to keep the direction that set it if a later one replaces it */
   const setBy = new Map<NoteEvent, Map<string, () => void>>()
@@ -872,11 +820,14 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
         const setters = setBy.get(event) ?? new Map<string, () => void>()
         setBy.set(event, setters)
         for (const [key, v] of Object.entries(direction.marks)) {
-          const keepThis = () => keepMarks(direction, [key], mi, track, voiceMap)
+          // not on a grace note: an export writes kept marks after the grace notes of their
+          // time, where they would go to the main note
+          const keepThis = () =>
+            event.grace || keepMarks(bars, direction, [key], mi, track.id, voiceMap)
           if (key === 'ornAcc') {
             const orn = next.event.orn as ReadOrnament | undefined
             if (!orn) {
-              keepMarks(direction, [key], mi, track, voiceMap, [
+              keepMarks(bars, direction, [key], mi, track.id, voiceMap, [
                 'accidental words without an ornament',
               ])
               continue
@@ -917,7 +868,7 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
       }
       at -= contexts[bi]!.ticks
     }
-    keepMarks(direction, Object.keys(direction.marks), mi, track, voiceMap, [
+    keepMarks(bars, direction, Object.keys(direction.marks), mi, track.id, voiceMap, [
       'direction after final voice event',
     ])
   }
@@ -967,7 +918,7 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
         const lanes = part.lanes.get(direction.staff)
         if (!lanes) {
           const first = [...part.tracks.values()][0]!
-          keepMarks(direction, Object.keys(direction.marks), mi, first, undefined, [
+          keepMarks(bars, direction, Object.keys(direction.marks), mi, first.id, undefined, [
             'direction on missing staff',
           ])
           continue

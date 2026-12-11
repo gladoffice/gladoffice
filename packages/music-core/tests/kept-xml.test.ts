@@ -3,8 +3,11 @@
  * Kept MusicXML elements (docs/spec/music/score-model.md, Kept MusicXML elements; owner
  * decision, 2026-12-11): what the model does not hold is kept as written and written back.
  */
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { applyMusicOps } from '../src/ops'
+import { loadStretchRhythm } from '../src'
+
+beforeAll(loadStretchRhythm)
 import { exportMusicXml, importMusicXml as importWithMix } from '../src/interchange/musicxml'
 import { explainHarmless } from '../src/interchange/report'
 import { parseMusicFile, serialize, serializeText } from '../src/file'
@@ -16,27 +19,27 @@ const pitch = (step: string, octave: number) =>
 const whole = (p: string) => `<note>${p}<duration>48</duration><type>whole</type></note>`
 
 /** A grand staff (P1) and a part in another key (P2), two measures each. */
-const SOURCE = `<?xml version="1.0"?><score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Piano</part-name></score-part><score-part id="P2"><part-name>Flute</part-name></score-part></part-list>
+const SOURCE = `<?xml version="1.0"?><score-partwise version="4.0" xmlns:xlink="http://www.w3.org/1999/xlink"><part-list><score-part id="P1"><part-name>Piano</part-name></score-part><score-part id="P2"><part-name>Flute</part-name></score-part></part-list>
 <part id="P1"><measure number="1"><attributes><divisions>12</divisions><key><fifths>0</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><staves>2</staves><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>F</sign><line>4</line></clef><staff-details number="2"><staff-lines>5</staff-lines></staff-details></attributes>
 <direction placement="above"><direction-type><bracket type="start" line-end="down" number="1"/></direction-type><staff>1</staff></direction>
 <note>${pitch('C', 4)}<duration>12</duration><voice>1</voice><type>quarter</type><staff>1</staff><notations><technical><up-bow/><fingering>1</fingering></technical><articulations><staccato/><breath-mark/></articulations></notations></note>
 <note><chord/>${pitch('E', 4)}<duration>12</duration><voice>1</voice><type>quarter</type><staff>1</staff><notations><technical><fingering>3</fingering></technical></notations></note>
 <note><cue/>${pitch('D', 4)}<duration>12</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
-<direction><direction-type><words>rit.</words></direction-type><staff>1</staff></direction>
+<direction><direction-type><principal-voice type="start" symbol="Hauptstimme"/></direction-type><staff>1</staff></direction>
 <note>${pitch('E', 4)}<duration>12</duration><voice>1</voice><type>quarter</type><staff>1</staff><lyric number="9"><syllabic>single</syllabic><text>la</text></lyric></note>
 <direction><direction-type><bracket type="stop" number="1"/></direction-type><offset>-6</offset><voice>1</voice><staff>1</staff></direction>
 <note>${pitch('F', 4)}<duration>12</duration><voice>1</voice><type>quarter</type><staff>1</staff><notations><glissando type="start"/></notations></note>
 <backup><duration>48</duration></backup>
-<figured-bass><figure><figure-number>6</figure-number></figure></figured-bass>
+<figured-bass><figure><figure-number>6</figure-number></figure><duration>12</duration></figured-bass>
 <direction><direction-type><other-direction>ped. sim.</other-direction></direction-type><staff>2</staff></direction>
 <note>${pitch('C', 3)}<duration>48</duration><voice>5</voice><type>whole</type><staff>2</staff></note>
 <barline location="right"><bar-style>light-heavy</bar-style><fermata/></barline></measure>
-<measure number="2"><direction><direction-type><dynamics><p/></dynamics></direction-type><staff>1</staff></direction><direction><direction-type><dynamics><f/></dynamics></direction-type><staff>1</staff></direction><sound dynamics="70"/>
+<measure number="2"><link xlink:href="other.musicxml"/><direction><direction-type><dynamics><p/></dynamics></direction-type><staff>1</staff></direction><direction><direction-type><dynamics><f/></dynamics></direction-type><staff>1</staff></direction><sound elevation="10"/>
 <note>${pitch('G', 4)}<duration>24</duration><voice>1</voice><type>half</type><staff>1</staff></note>
 <attributes><clef number="1"><sign>F</sign><line>4</line></clef></attributes>
 <note>${pitch('G', 3)}<duration>24</duration><voice>1</voice><type>half</type><staff>1</staff></note>
 <backup><duration>48</duration></backup><note><rest/><duration>48</duration><voice>5</voice><staff>2</staff></note></measure></part>
-<part id="P2"><measure number="1"><attributes><divisions>12</divisions><key><fifths>1</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time></attributes>${whole(pitch('G', 4))}</measure>
+<part id="P2"><measure number="1"><attributes><divisions>12</divisions><key><fifths>1</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><staff-details><staff-lines>1</staff-lines></staff-details></attributes>${whole(pitch('G', 4))}</measure>
 <measure number="2">${whole('<rest/>')}</measure></part></score-partwise>`
 
 const at = (track: string, at: number, xml: string) => ({ track, at, xml })
@@ -52,16 +55,17 @@ describe('music kept MusicXML', () => {
         .sort(),
     ).toEqual(
       [
-        'ambiguous rit./accel. without one following bar-start tempo',
         'barline fermata',
         'bracket',
         'breath-mark',
         'figured-bass',
         'fingering',
         'glissando',
+        'link',
         'lyric verse above 8',
         'other-direction',
-        'sound dynamics without a written dynamic',
+        'principal-voice',
+        'sound elevation',
         'up-bow',
       ].sort(),
     )
@@ -101,7 +105,7 @@ describe('music kept MusicXML', () => {
         at(
           'track1',
           96,
-          '<direction><direction-type><words>rit.</words></direction-type></direction>',
+          '<direction><direction-type><principal-voice type="start" symbol="Hauptstimme"/></direction-type></direction>',
         ),
         at(
           'track1',
@@ -120,7 +124,13 @@ describe('music kept MusicXML', () => {
         ),
         at('track1', 192, barline),
         at('track2', 192, barline),
-        at('track3', 0, '<attributes><key><fifths>1</fifths></key></attributes>'),
+        // a figure's duration is in the source's divisions: without it, it lasts its note
+        // a part's own key the score does not take is not kept (it would undo a transposition)
+        at(
+          'track3',
+          0,
+          '<attributes><staff-details><staff-lines>1</staff-lines></staff-details></attributes>',
+        ),
       ]),
     )
     expect(two!.notes.track1![0]!.dyn).toBe('f')
@@ -131,14 +141,17 @@ describe('music kept MusicXML', () => {
           0,
           '<direction><direction-type><dynamics><p/></dynamics></direction-type></direction>',
         ),
-        at('track1', 0, '<sound dynamics="70"/>'),
+        at('track1', 0, '<link xlink:href="other.musicxml"/>'),
+        at('track1', 0, '<sound elevation="10"/>'),
         at('track1', 96, '<attributes><clef><sign>F</sign><line>4</line></clef></attributes>'),
       ]),
     )
-    expect(two!.extra).toHaveLength(3)
+    expect(two!.extra).toHaveLength(4)
 
     const exported = exportMusicXml(doc)
     expect(exported.report).toEqual([])
+    // the prefix a kept link uses is declared
+    expect(exported.text).toContain('xmlns:xlink="http://www.w3.org/1999/xlink"')
     for (const xml of [
       '<technical><up-bow/><fingering>1</fingering></technical>',
       '<cue/>',
@@ -176,9 +189,11 @@ describe('music kept MusicXML', () => {
         p
           .replace(/<notations>[\s\S]*?<\/notations>/g, '')
           .replace(/<(direction|figured-bass|barline|lyric)[\s>][\s\S]*?<\/\1>/g, '')
-          .replace(/<sound[^>]*\/>|<cue\/>|<staff-details[\s\S]*?<\/staff-details>/g, '')
+          .replace(/<sound[^>]*\/>|<link[^>]*\/>|<cue\/>/g, '')
           .replace(/<attributes><clef number="1">[\s\S]*?<\/attributes>/, ''),
-      ).replace('<fifths>1</fifths>', '<fifths>0</fifths>'),
+      )
+        .replace(/<staff-details[\s\S]*?<\/staff-details>/g, '')
+        .replace('<fifths>1</fifths>', '<fifths>0</fifths>'),
     )
     expect(plain.report.filter((r) => r.kind === 'kept')).toEqual([])
     const text = serializeText(plain.doc)
@@ -237,6 +252,55 @@ describe('music kept MusicXML', () => {
     expect(() => parseMusicFile(ok.replace('@0=', '@1.5='))).toThrow()
   })
 
+  it('musicxml round-trips kept marks at grace notes, at one tick, and beside modelled dynamics', async () => {
+    const q = (step: string, inner = '') =>
+      `<note>${pitch(step, 4)}<duration>12</duration><voice>1</voice><type>quarter</type>${inner}</note>`
+    const dyn = (d: string) =>
+      `<direction><direction-type><dynamics><${d}/></dynamics></direction-type></direction>`
+    const bracket = (type: string) =>
+      `<direction><direction-type><bracket type="${type}" number="1" line-end="down"/></direction-type></direction>`
+    const xml = SOURCE.replace(
+      /<part id="P1">[\s\S]*?<\/part>/,
+      `<part id="P1"><measure number="1"><attributes><divisions>12</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes>` +
+        bracket('start') +
+        q('C') +
+        `<note><grace/>${pitch('E', 4)}<voice>1</voice><type>eighth</type></note>` +
+        dyn('p') +
+        dyn('f') +
+        bracket('stop') +
+        bracket('start') +
+        q('D', '<notations><dynamics><p/><f/></dynamics></notations>') +
+        bracket('stop') +
+        // two dynamics on a grace note: the loser is not kept (written back after the grace
+        // note, it would go to the main note)
+        dyn('pp') +
+        dyn('ff') +
+        `<note><grace/>${pitch('G', 4)}<voice>1</voice><type>eighth</type></note>` +
+        q('E') +
+        q('F') +
+        `</measure><measure number="2">${whole('<rest/>')}</measure></part>`,
+    )
+    const { doc } = await importMusicXml(xml)
+    const bar = doc.sections[0]!.bars[0]!
+    const [, grace, d] = bar.notes.track1!
+    expect(grace!.dyn).toBeUndefined()
+    expect(d!.dyn).toBe('f')
+    // the earlier of two dynamics in one note is not kept: written back it would win
+    expect(d!.extra).toBeUndefined()
+    expect(
+      bar
+        .extra!.filter((x) => x.track === 'track1')
+        .map((x) => [x.at, x.xml.match(/type="(\w+)"|<p\/>/)![0]]),
+    ).toEqual([
+      [0, 'type="start"'],
+      [48, 'type="stop"'],
+      [48, 'type="start"'],
+      [48, '<p/>'],
+      [96, 'type="stop"'],
+    ])
+    expect((await importMusicXml(exportMusicXml(doc).text)).doc).toEqual(doc)
+  })
+
   it('musicxml export writes only well-formed kept elements of their level', async () => {
     const { doc } = await importMusicXml(SOURCE)
     const bad = structuredClone(doc)
@@ -246,18 +310,33 @@ describe('music kept MusicXML', () => {
       at('track1', 0, '<direction><direction-type>'),
       at('track1', 0, '<!DOCTYPE x [<!ENTITY e "boom">]><direction>&e;</direction>'),
     ]
-    bar.notes.track1![0]!.extra = [{ xml: '<backup><duration>48</duration></backup>' }]
+    bar.notes.track1![0]!.extra = [
+      { xml: '<backup><duration>48</duration></backup>' },
+      { xml: '<?xml version="1.0"?><technical/>' },
+      { xml: '<!DOCTYPE technical><technical/>' },
+    ]
     const { text, report } = exportMusicXml(bad)
     expect(text).not.toContain('<note><rest/><duration>48</duration></note>')
     expect(text).not.toContain('boom')
     expect(text).not.toContain('<backup><duration>48</duration></backup>')
+    expect(text).not.toContain('<!DOCTYPE technical>')
     expect(report.map((r) => r.what).sort()).toEqual(
       [
         'kept MusicXML element not written: backup',
         'kept MusicXML element not written: note',
         'kept MusicXML element not written: not well-formed',
         'kept MusicXML element not written: not well-formed',
+        'kept MusicXML element not written: not well-formed',
+        'kept MusicXML element not written: not well-formed',
       ].sort(),
+    )
+    // a pipe separates bars in setBarNotes, so kept text with one is braced
+    const piped = structuredClone(doc)
+    piped.sections[0]!.bars[0]!.notes.track1![0]!.extra = [
+      { xml: '<technical><fingering>1|2</fingering></technical>' },
+    ]
+    expect(serializeText(piped)).toContain(
+      'xml={<technical><fingering>1|2</fingering></technical>}',
     )
     expect(report.every((r) => r.kind === 'dropped')).toBe(true)
   })
@@ -347,9 +426,47 @@ describe('music kept MusicXML edits', () => {
     const twin = ok(doc, [{ op: 'duplicateTrack', track: 'track3' }])
     const id = twin.tracks[3]!.id
     expect(extra(twin, 1).filter((x) => x.track === id)).toEqual([
-      at(id, 0, '<attributes><key><fifths>1</fifths></key></attributes>'),
+      at(
+        id,
+        0,
+        '<attributes><staff-details><staff-lines>1</staff-lines></staff-details></attributes>',
+      ),
     ])
     // the bar and note entries survive the file, as everything else does
     expect(parseMusicFile(serialize(twin))).toEqual(twin)
+    // a copy never takes a bar past its cap, so the score still saves
+    const full = structuredClone(doc)
+    full.sections[0]!.bars[0]!.extra = Array.from({ length: 129 }, (_, i) =>
+      at('track3', 0, `<sound elevation="${i}"/>`),
+    )
+    const crowded = ok(full, [{ op: 'duplicateTrack', track: 'track3' }])
+    expect(extra(crowded, 1)).toHaveLength(256)
+    expect(() => parseMusicFile(serialize(crowded))).not.toThrow()
+  })
+
+  it('music kept MusicXML: a note made a rest, or a stretched bar, drops what it kept', async () => {
+    const { doc } = await importMusicXml(SOURCE)
+    const rest = ok(doc, [
+      { op: 'setNote', section: 'score', track: 'track1', bar: 1, note: 4, pitch: null },
+    ])
+    expect(rest.sections[0]!.bars[0]!.notes.track1![3]!.extra).toBeUndefined()
+    // no kept key fights a transposed one (a part's own key is not kept)
+    const up = ok(doc, [{ op: 'transposePiece', semitones: 2 }])
+    const back = (await importMusicXml(exportMusicXml(up).text)).doc
+    expect([back.global.key, ...back.sections[0]!.bars.map((b) => b.key)]).toEqual([
+      up.global.key,
+      ...up.sections[0]!.bars.map((b) => b.key),
+    ])
+    const stretched = ok(doc, [{ op: 'stretchRhythm', section: 'score', factor: 2 }])
+    const bars = stretched.sections[0]!.bars
+    expect(bars.some((b) => b.extra)).toBe(false)
+    // only the first piece of a split note keeps its marks
+    const fingered = bars.flatMap((b) => b.notes.track1 ?? []).filter((e) => e.extra)
+    expect(fingered.map((e) => e.extra![0]!.xml)).toEqual([
+      '<technical><up-bow/><fingering>1</fingering></technical>',
+      '<cue/>',
+      '<lyric number="9"><syllabic>single</syllabic><text>la</text></lyric>',
+      '<glissando type="start"/>',
+    ])
   })
 })

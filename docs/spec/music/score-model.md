@@ -661,14 +661,18 @@ interface Bar {
   holds no `<offset>` and no `<staff>` (the track is the staff, `at` the time), and a
   direction's `<voice>` is its voice in the score.
 - **Edits.** A note entry belongs to its event: it moves with it, and goes when the event
-  is deleted or made a rest. Changing a pitch keeps it: a chord pitch's entry follows that
+  is deleted or made a rest (deleteNote, setNote with no pitch); a note split into tied
+  pieces (stretchRhythm) keeps it on the first piece. Changing a pitch keeps it: a chord pitch's entry follows that
   pitch when it moves (moveNotes, transpose, transposePiece) and goes when that pitch is
   removed from the chord (deleteNote with `pitch`); an entry whose `pitch` the event no
   longer has is written on the chord's first note. A bar entry belongs to its bar and
   track: it moves, is copied and goes with the bar, goes when its track is deleted, and is
-  copied with the track by duplicateTrack. Clearing a bar's notes keeps its bar entries.
-  Tests: `music kept MusicXML: a note's entry goes with its note and stays when its pitch
-changes`, `music kept MusicXML: a bar's entry goes with its bar and its track`.
+  copied with the track by duplicateTrack (as many as the bar's cap leaves room for, so the
+  score still saves). Clearing a bar's notes keeps its bar entries; stretchRhythm drops the
+  bar entries of the bars it rewrites (their ticks are in the old bars). Tests: `music kept
+MusicXML: a note's entry goes with its note and stays when its pitch changes`, `music
+kept MusicXML: a bar's entry goes with its bar and its track`, `music kept MusicXML: a
+note made a rest, or a stretched bar, drops what it kept`.
 - **Never shown or played.** No render, playback, check or editor control reads an entry,
   and none writes one other than as above; the MusicXML import writes them and the MusicXML
   export reads them. The file's notation is one notation everywhere, so `music read` prints
@@ -678,5 +682,6 @@ changes`, `music kept MusicXML: a bar's entry goes with its bar and its track`.
   or drawn as markup. The file reader checks its length and the counts (at most 16 per
   event, 256 per bar) and that a bar entry's track is a track of the score; the MusicXML
   export writes only an entry that parses as one element with an allowed root for its
-  level and no DTD or entity, and reports any other as dropped (`kept MusicXML element not
-written: <root>`), so a crafted file fails safely.
+  level and no declaration, DOCTYPE, entity, comment or CDATA, and reports any other as
+  dropped (`kept MusicXML element not written: <root>`), so a crafted file fails safely.
+  Kept text that holds `|` is braced in the file, since setBarNotes reads `|` as a bar line.

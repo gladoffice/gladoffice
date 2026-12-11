@@ -213,6 +213,8 @@ function writable<T extends { xml: string }>(
   return list.flatMap((x) => {
     let root: string
     try {
+      // a declaration, DOCTYPE, comment or CDATA belongs to a document, never inside one
+      if (/<[?!]/.test(x.xml)) throw new Error('not an element')
       const node = readXml(x.xml)
       root = node.name === 'attributes' && child(node, 'divisions') ? 'divisions' : node.name
     } catch {
@@ -599,6 +601,9 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
       body: `<part id="${id}">\n${measures}\n</part>`,
     }
   })
-  const text = `<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">\n<score-partwise version="4.0"><work><work-title>${x(doc.meta.title)}</work-title></work>${identificationXml(doc.meta)}<part-list>${parts.map((p) => p.definition).join('')}</part-list>\n${parts.map((p) => p.body).join('\n')}\n</score-partwise>\n`
+  const body = parts.map((p) => p.body).join('\n')
+  // a kept link or bookmark names its target in XLink, whose prefix must be declared
+  const xlink = / xlink:/.test(body) ? ' xmlns:xlink="http://www.w3.org/1999/xlink"' : ''
+  const text = `<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">\n<score-partwise version="4.0"${xlink}><work><work-title>${x(doc.meta.title)}</work-title></work>${identificationXml(doc.meta)}<part-list>${parts.map((p) => p.definition).join('')}</part-list>\n${body}\n</score-partwise>\n`
   return { text, report }
 }

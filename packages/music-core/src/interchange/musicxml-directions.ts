@@ -368,7 +368,8 @@ export function readDirection(node: Xml, at: number, report: Report): DirectionR
       else lose('unsupported metronome relation')
     } else lose(mark.name)
   }
-  for (const sound of [...children(node, 'sound')]) readSound(sound, result, report, marks.dyn ?? null)
+  for (const sound of [...children(node, 'sound')])
+    readSound(sound, result, report, marks.dyn ?? null)
   if (result.pedal && !marks.pedal) marks.pedal = result.pedal
   if (result.heard !== undefined && !marks.dyn) marks.soundLevel = result.heard
   // the other staves take the written level, so both hands play alike; an accent changes none

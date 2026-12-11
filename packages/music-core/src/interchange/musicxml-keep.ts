@@ -6,6 +6,7 @@
 import { MAX_KEPT_IN_BAR } from '../file'
 import type { Bar } from '../model'
 import { fits, nest, type Report } from './musicxml-notes'
+import type { DirectionMark, DirectionMarks } from './musicxml-directions'
 import { xmlText, type Xml } from './musicxml-xml'
 
 const element = (name: string, children: Xml[] = [], text = ''): Xml => ({
@@ -42,6 +43,33 @@ export const asDirection = (direction: Xml, path: Xml[], voice?: number): Xml =>
   ...direction,
   children: [nest(path), ...(voice ? [element('voice', [], String(voice))] : [])],
 })
+
+/** Keeps a direction's types behind `keys` in bar `mi` of `track`, as written. */
+export function keepMarks(
+  bars: Bar[],
+  d: DirectionMark,
+  keys: string[],
+  mi: number,
+  track: string,
+  voices?: Map<string, number>,
+  what: string[] = [],
+): void {
+  const paths = [...new Set(keys.map((k) => d.sources?.[k as keyof DirectionMarks]))]
+  const voice = d.voice ? (voices?.get(d.voice) ?? 1) : undefined
+  let kept = 0
+  for (const path of paths)
+    if (d.node && path)
+      keepInBar(
+        bars,
+        mi,
+        track,
+        d.at,
+        asDirection(d.node, path, voice),
+        kept++ ? [] : what,
+        d.report,
+      )
+  if (!kept) for (const w of what) d.report('dropped', w)
+}
 
 /** Attribute children the model holds, or that only structure the part. */
 const HELD_ATTRIBUTES = ['divisions', 'key', 'time', 'staves', 'transpose', 'instruments']
@@ -80,11 +108,6 @@ export function keptAttributes(
   }))
 }
 
-/** A key or time the score does not take where it is written, as its own `<attributes>`. */
-export const keptChange = (node: Xml): { staff: string; node: Xml } => ({
-  staff: node.attrs.number ?? '1',
-  node: element('attributes', [withoutNumber(node)]),
-})
 /** An attributes child without the staff `number` it names: the track is that staff. */
 const withoutNumber = (node: Xml): Xml => ({
   ...node,
@@ -115,25 +138,25 @@ export function keptOther(node: Xml, measure: Xml): { staff: string; node: Xml }
   const staff = (
     node.children.find((c) => c.name === 'staff') ?? next?.children.find((c) => c.name === 'staff')
   )?.text.trim()
+  // a duration counts the source's divisions, which an export does not keep: without one, a
+  // figure lasts its note
   return {
     staff: staff || '1',
-    node: { ...node, children: node.children.filter((c) => c.name !== 'staff') },
+    node: {
+      ...node,
+      children: node.children.filter((c) => !['staff', 'duration'].includes(c.name)),
+    },
   }
 }
 
 /**
- * Each bar's entries inside the bar, by track, time and text: an order that does not depend
- * on how the importer came to keep each one, so a later import of the export finds it again.
+ * Each bar's entries inside the bar, by track and time; at one time in source order, so a
+ * bracket that stops where the next starts stays before it.
  */
 export function finishKept(bars: Bar[], lengths: number[], tracks: string[]): void {
   bars.forEach((bar, i) => {
     if (!bar.extra) return
     for (const x of bar.extra) x.at = Math.min(x.at, lengths[i]!)
-    bar.extra.sort(
-      (a, b) =>
-        tracks.indexOf(a.track) - tracks.indexOf(b.track) ||
-        a.at - b.at ||
-        (a.xml < b.xml ? -1 : a.xml > b.xml ? 1 : 0),
-    )
+    bar.extra.sort((a, b) => tracks.indexOf(a.track) - tracks.indexOf(b.track) || a.at - b.at)
   })
 }

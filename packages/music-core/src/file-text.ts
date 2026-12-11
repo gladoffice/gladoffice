@@ -65,6 +65,9 @@ function text(value: string, bare = BARE.test(value)): string {
   return bare ? value : `{${value.replace(/[\\}]/g, (c) => `\\${c}`)}}`
 }
 
+/** A kept MusicXML element as text: braced when it holds a `|`, which setBarNotes reads as a bar line. */
+const keptText = (xml: string) => text(xml, BARE.test(xml) && !xml.includes('|'))
+
 const NATURAL: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }
 const ALTER: Record<string, number> = { '': 0, '#': 1, '##': 2, b: -1, bb: -2 }
 const PITCH = /^([A-G])(##|#|bb|b)?(-?\d+)$/
@@ -197,7 +200,7 @@ function writeEvent(e: NoteEvent, names: string[]): string {
   for (const lyric of e.lyric ?? []) marks.push(lyricText(lyric))
   if (e.blend) marks.push('blend')
   for (const x of e.extra ?? [])
-    marks.push(`xml${x.pitch === undefined ? '' : `[${name(x.pitch)}]`}=${text(x.xml)}`)
+    marks.push(`xml${x.pitch === undefined ? '' : `[${name(x.pitch)}]`}=${keptText(x.xml)}`)
   return marks.length ? `${out};${marks.join(';')}` : out
 }
 
@@ -452,7 +455,7 @@ export function writeBar(b: Bar): string {
   if (b.fine) out.push('fine')
   if (b.toCoda) out.push('toCoda')
   if (b.jump) out.push(`jump=${b.jump}`)
-  for (const x of b.extra ?? []) out.push(`xml[${x.track}]@${x.at}=${text(x.xml)}`)
+  for (const x of b.extra ?? []) out.push(`xml[${x.track}]@${x.at}=${keptText(x.xml)}`)
   return out.join(' ')
 }
 const KEPT_BAR_XML = /^xml\[([^\]]+)\]@([^=]*)=([\s\S]*)$/
