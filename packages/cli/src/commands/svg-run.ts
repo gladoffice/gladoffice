@@ -113,9 +113,14 @@ function numberFlag(args: ParsedArgs, name: string, min: number): number | undef
   if (raw === undefined) return undefined
   const n = Number(raw)
   if (raw.trim() === '' || !Number.isFinite(n) || n < min)
-    throw new CliError(EXIT.usage, `--${name} must be a number, ${min} or more`, undefined, {
-      reason: 'invalid_argument',
-    })
+    throw new CliError(
+      EXIT.usage,
+      `--${name} must be a number${min > -Infinity ? `, ${min} or more` : ''}`,
+      undefined,
+      {
+        reason: 'invalid_argument',
+      },
+    )
   return n
 }
 
@@ -597,7 +602,9 @@ async function insertAsset(
       undefined,
       { reason: 'invalid_argument' },
     )
-  const designOnly = ['id', 'page', 'width'].find((name) => args.flags[name] !== undefined)
+  const designOnly = ['id', 'page', 'width', 'x', 'y'].find(
+    (name) => args.flags[name] !== undefined,
+  )
   if (kind === 'svg' && designOnly)
     throw new CliError(EXIT.usage, `--${designOnly} is for a .glad design`, undefined, {
       reason: 'invalid_argument',
@@ -710,13 +717,11 @@ async function assetIntoDesign(
         { valid_range: [0, doc.pages.length - 1] },
         { reason: 'out_of_range' },
       )
-    const el = svgPictureElement(
-      doc,
-      doc.pages[page]!,
-      picture,
-      found.asset.name,
-      numberFlag(args, 'width', 1),
-    )
+    const el = svgPictureElement(doc, doc.pages[page]!, picture, found.asset.name, {
+      width: numberFlag(args, 'width', 1),
+      x: numberFlag(args, 'x', -Infinity),
+      y: numberFlag(args, 'y', -Infinity),
+    })
     doc.pages[page]!.elements.push(el)
     id = el.id
   }

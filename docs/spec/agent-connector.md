@@ -405,6 +405,11 @@ valid_range?, available?, supported?, needs?, run_in? }` (`field` with `unknown_
   `available` lists ids only, the ids a read lists). Warnings and check issues keep their
   own string `code`. The executors' transaction prose ("Nothing was applied (atomic) …")
   never reaches a message: the batch says what was applied.
+- **Progress.** A long export (a video or animated picture; video.md, 6, MP4 from the CLI
+  and MCP) prints progress events before the envelope with `--json`, one JSON object per
+  line, `{ event: "progress", unit, done, total }`; the envelope is always the last line,
+  and only these lines carry `event`. Over MCP they are `notifications/progress` for a call
+  that sent `_meta.progressToken`, never part of the result.
 - **MCP.** The envelope is always the first content block (a partial batch's prose summary,
   download links and pictures follow it), and the same object is the result's
   `structuredContent`. No tool declares an `outputSchema`: one per tool would add about

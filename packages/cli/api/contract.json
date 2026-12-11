@@ -595,9 +595,11 @@
         "svgo": "value",
         "text": "value",
         "time": "value",
-        "width": "value"
+        "width": "value",
+        "x": "value",
+        "y": "value"
       },
-      "usage": "svg read <file.svg> [--ids a,b] [--time ms] | svg apply <file.svg> --ops <file|-> [--dry-run] [--out <file.svg>] [--force] | svg create --out <file.svg> --width <px> --height <px> [--background #rrggbb] [--force] | svg export <file.svg> --format png|webp|pdf|lottie|dotlottie|optimized|gif|mp4|webm|frames --out <file|folder> [--svgo <json|file>] [--text embed|outline|names] [--time ms] [--width px | --height px | --scale n] [--fps n] [--background #rrggbb|none] [--max-bytes n] [--force] | svg assets <query> [--lang code] [--limit n] [--style <style>] [--category <category>] | svg insert-asset <file.svg|file.glad> --asset <id> [--id <image-id>] [--page n] [--width px] [--lang code] [--dry-run] [--out <path>] [--force]"
+      "usage": "svg read <file.svg> [--ids a,b] [--time ms] | svg apply <file.svg> --ops <file|-> [--dry-run] [--out <file.svg>] [--force] | svg create --out <file.svg> --width <px> --height <px> [--background #rrggbb] [--force] | svg export <file.svg> --format png|webp|pdf|lottie|dotlottie|optimized|gif|mp4|webm|frames --out <file|folder> [--svgo <json|file>] [--text embed|outline|names] [--time ms] [--width px | --height px | --scale n] [--fps n] [--background #rrggbb|none] [--max-bytes n] [--force] | svg assets <query> [--lang code] [--limit n] [--style <style>] [--category <category>] | svg insert-asset <file.svg|file.glad> --asset <id> [--id <image-id>] [--page n] [--width px] [--x px] [--y px] [--lang code] [--dry-run] [--out <path>] [--force]"
     },
     "text": {
       "options": {
@@ -1223,6 +1225,7 @@
     "video_caption",
     "video_caption_fast",
     "video_clip",
+    "video_loudness",
     "video_silent",
     "video_time",
     "voice-unplayable"
@@ -9972,8 +9975,10 @@
       },
       "setSceneLength": {
         "fields": {
+          "clip": {
+            "type": "string"
+          },
           "length": {
-            "required": true,
             "type": "number",
             "unit": "ms"
           },
@@ -33586,6 +33591,12 @@
           "type": "integer"
         },
         "width": {
+          "type": "number"
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
           "type": "number"
         }
       }

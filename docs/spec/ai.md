@@ -1809,17 +1809,21 @@ another language`, `svg assets without the library answers unavailable`). The sa
     in `lang` are bundled with the CLI (one plain import per language, `SAMPLE_TRANSLATIONS`,
     never a Vite glob, which the CLI bundle empties) (`packages/cli/tests/dist.test.ts`,
     `names a built-in SVG sample in the reader's language from the built dist`).
-    `svg insert-asset <file> --asset <id> [--id <image-id>] [--page n] [--width px] [--lang
-code] [--dry-run] [--out path] [--force]` and MCP `svg_asset_insert {file, asset, id?,
-page?, width?, lang?, dry_run?, out?, force?}` put an asset into a file and write it in
+    A query of several words that no asset has all of gives the assets with the most of
+    them, the in-app search too (video trial, 2026-12-11, where a precise query of several
+    words found nothing; `svg assets finds assets by words in another language`).
+    `svg insert-asset <file> --asset <id> [--id <image-id>] [--page n] [--width px] [--x px]
+[--y px] [--lang code] [--dry-run] [--out path] [--force]` and MCP `svg_asset_insert {file,
+asset, id?, page?, width?, x?, y?, lang?, dry_run?, out?, force?}` put an asset into a file and write it in
     place or to `--out`, as the apply commands write: an `.svg` drawing gets the asset as
     one group of editable shapes with fresh ids, centred on the artboard and at most 80 % of
     it, as the SVG editor's Assets button inserts it (`withAsset`, `@gladoffice/svg/insert-asset`;
-    `--id`, `--page` and `--width` are refused there); a `.glad` design (file or folder)
-    gets it as the design agent's `svg_asset_insert` puts it, an SVG picture (its own
-    bytes as a data URL): into the image element `--id`, cropped to its frame, else as a
-    new picture centred on page `--page` (0-based, default 0), `--width` px wide (default
-    40 % of the page). Any other file is refused (`invalid_argument`), and so is an unknown
+    `--id`, `--page`, `--width`, `--x` and `--y` are refused there); a `.glad` design (file
+    or folder) gets it as the design agent's `svg_asset_insert` puts it, an SVG picture (its
+    own bytes as a data URL): into the image element `--id`, cropped to its frame, else as a
+    new picture on page `--page` (0-based, default 0), `--width` px wide (default 40 % of
+    the page), its top left at `--x`, `--y` (each default centred; the in-app tool takes
+    `x` and `y` too). Any other file is refused (`invalid_argument`), and so is an unknown
     id, with a message that names `svg_asset_search` (`target_not_found`). `detail` names
     the asset and the new group or the element (`svg insert-asset puts an asset into a
 drawing as one group`, `svg insert-asset puts an asset into a design as a picture`,

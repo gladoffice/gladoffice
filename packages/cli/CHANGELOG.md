@@ -50,6 +50,10 @@
 - A video element takes `fit` (`cover` or `contain`), `cropScale`, `cropX`, `cropY` and `filters` through `updateElement`, and the new op `addBlurredBackdrop` fills the scene behind a portrait clip with a muted, blurred copy of it (docs/spec/video.md, 11, Framing a clip).
 - The MP4 and WebM export holds the mix's true peak at or under -1 dBTP with a lookahead gain envelope (docs/spec/video.md, 4, Loudness).
 - `guide search "3D model"` finds the 3D model ops.
+- Long exports (mp4, webm, gif, apng, webp) report progress: with `--json` one `{"event":"progress","unit":"frame","done","total"}` line each before the result, which stays the last line; over MCP `notifications/progress` when the call sends `_meta.progressToken`.
+- `setSceneLength {page, clip}` ends a scene where its video or audio clip stops playing; `design check` warns `video_loudness` when a film with sound has no `setFilm {loudness}`.
+- `svg insert-asset --x --y` (MCP `svg_asset_insert.x`, `y`) place a new picture in a `.glad`; `svg assets` with several words that no asset has all of gives those with the most of them.
+- `design read` without `--json` lists each scene's elements with their times, trims and motions, and the transitions.
 - `music search --author <model>` (MCP `music_library_search.author`) finds a model's library pieces at every effort, as the Music library's Author filter does (docs/spec/music-library.md, Author).
 - Docs pictures in a line of text and floating pictures anchored in a text paragraph take the picture ops: `setImageProperties` with `nodeType: "image"` reaches them, `cropPicture` and `replacePicture` take `pictureIndex` (from 0) for a picture in the text block at `blockIndex`, and `docs read` gives such a block's `pictures` count. Only the edited attributes of the picture's drawing change (docs/spec/docs-picture-tab-ui.md).
 - Image `autoTone`, `autoColor` and `autoEnhance` (`image apply`, MCP `image_apply`): the Auto Tone, Auto Color and Auto Enhance adjustments; `autoEnhance` with `analyse` reports the findings and planned values without changing the picture (docs/spec/image-editor.md, Auto adjustments).

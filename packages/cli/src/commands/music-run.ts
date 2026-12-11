@@ -730,10 +730,11 @@ async function search(
                 .join('; ')})`
             : ''
         }`,
+    // the summary already lists the pieces for people; the list again would print it twice
     detail: {
-      total,
-      pieces,
-      ...(instead && Object.keys(instead).length ? { instead } : {}),
+      ...(flagBool(args, 'json')
+        ? { total, pieces, ...(instead && Object.keys(instead).length ? { instead } : {}) }
+        : {}),
       hint: 'copy one into a file with `gladoffice music open <id> --out <file.gladmusic>`',
     },
   }

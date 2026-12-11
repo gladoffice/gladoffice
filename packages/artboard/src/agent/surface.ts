@@ -798,7 +798,7 @@ export function createArtboardAgentSurface(
           const doc = store.documentNow
           const pageIndex = Math.min(store.pageIndex, doc.pages.length - 1)
           const page = doc.pages[pageIndex]!
-          const element = svgPictureElement(doc, page, picture, asset.name, input.width)
+          const element = svgPictureElement(doc, page, picture, asset.name, input)
           const next = produce(store.doc, (draft) => {
             draft.pages[pageIndex]!.elements.push(element as never)
           })
