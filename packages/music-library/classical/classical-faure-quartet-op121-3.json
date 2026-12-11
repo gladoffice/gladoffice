@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-faure-quartet-op121-3",
+  "name": "String Quartet in E minor, Op. 121, III Allegro",
+  "popularity": 15,
+  "verification": "curated",
+  "work": "String Quartet in E minor, Op. 121, III Allegro",
+  "composer": "Gabriel Fauré",
+  "description": "A lively Allegro finale for two violins, viola and cello, in a restrained, transparent texture. Suited to concert-style listening.",
+  "sourceNote": "String Quartet in E minor, Op. 121, III Allegro. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Fauré,_Gabriel/String_Quartet,_Op.121/sq7358708.mxl (CC0).",
+  "style": "romantic",
+  "key": "E minor",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/faure-quartet-op121-3.gladmusic"
+}

@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-gounod-quartet-3-1",
+  "name": "String Quartet No. 3 in A minor, I Allegro",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "String Quartet No. 3 in A minor, I Allegro",
+  "composer": "Charles Gounod",
+  "description": "The Allegro opening a string quartet in A minor for two violins, viola and cello. Suits chamber study and concerts.",
+  "sourceNote": "String Quartet No. 3 in A minor, I Allegro. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Gounod,_Charles/String_Quartet_No.3_in_A_minor/sq7434431.mxl (CC0).",
+  "style": "romantic",
+  "key": "A minor",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/gounod-quartet-3-1.gladmusic"
+}

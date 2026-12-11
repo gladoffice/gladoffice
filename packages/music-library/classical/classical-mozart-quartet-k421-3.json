@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-quartet-k421-3",
+  "name": "String Quartet No. 15 in D minor, K. 421, III Menuetto: Allegretto",
+  "popularity": 28,
+  "verification": "curated",
+  "work": "String Quartet No. 15 in D minor, K. 421, III Menuetto: Allegretto",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "A minuet for string quartet in D minor, marked Allegretto, with a contrasting trio section. For concert listening or quartet study.",
+  "sourceNote": "String Quartet No. 15 in D minor, K. 421, III Menuetto: Allegretto. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Mozart,_Wolfgang_Amadeus/String_Quartet_No.15_in_D_minor,_K.421417b_(Op._10,_No._2)/sq7294793.mxl (CC0).",
+  "style": "classical-era",
+  "key": "D minor",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/mozart-quartet-k421-3.gladmusic"
+}

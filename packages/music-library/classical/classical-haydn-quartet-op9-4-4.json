@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-quartet-op9-4-4",
+  "name": "String Quartet in D minor, Op. 9 No. 4, Hob. III:22, IV Presto",
+  "popularity": 14,
+  "verification": "curated",
+  "work": "String Quartet in D minor, Op. 9 No. 4, Hob. III:22, IV Presto",
+  "composer": "Joseph Haydn",
+  "description": "The Presto finale of a string quartet in D minor for two violins, viola and cello. Good for chamber-music study or energetic listening.",
+  "sourceNote": "String Quartet in D minor, Op. 9 No. 4, Hob. III:22, IV Presto. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Haydn,_Joseph/String_Quartet_in_D_minor,_Hob.III22,_Op.9_No.4/sq10414906.mxl (CC0).",
+  "style": "classical-era",
+  "key": "D minor",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/haydn-quartet-op9-4-4.gladmusic"
+}

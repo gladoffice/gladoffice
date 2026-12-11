@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schumann-quartet-op41-1-2",
+  "name": "String Quartet No. 1 in A minor, Op. 41 No. 1, II Scherzo: Presto",
+  "popularity": 22,
+  "verification": "curated",
+  "work": "String Quartet No. 1 in A minor, Op. 41 No. 1, II Scherzo: Presto",
+  "composer": "Robert Schumann",
+  "description": "A fast, rhythmic scherzo for string quartet in A minor, marked Presto. Good for energetic listening.",
+  "sourceNote": "String Quartet No. 1 in A minor, Op. 41 No. 1, II Scherzo: Presto. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Schumann,_Robert/String_Quartet_No.1,_Op.41_No.1/sq9010547.mxl (CC0).",
+  "style": "romantic",
+  "key": "A minor",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/schumann-quartet-op41-1-2.gladmusic"
+}

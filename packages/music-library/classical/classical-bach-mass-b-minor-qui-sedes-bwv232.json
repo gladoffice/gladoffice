@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-mass-b-minor-qui-sedes-bwv232",
+  "name": "Qui sedes ad dexteram Patris — Mass in B minor, BWV 232",
+  "popularity": 34,
+  "verification": "curated",
+  "work": "Mass in B minor, BWV 232, Qui sedes ad dexteram Patris",
+  "composer": "Johann Sebastian Bach",
+  "description": "An alto solo with oboe d'amore, strings and continuo, from a Latin mass setting in 6/8. Good for reflective listening or study.",
+  "sourceNote": "Mass in B minor, BWV 232, Qui sedes ad dexteram Patris. Oboe d’amore 1, Violin 1, Violin 2, Viola, Alto solo, Continuo. From OpenScore Orchestra / Hauptstimme; Bach_BWV.232_08.mxl; CC0 score layer only, textual annotation layers excluded (CC0).",
+  "style": "baroque",
+  "key": "B minor",
+  "moods": ["calm", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk7/bach-mass-b-minor-qui-sedes-bwv232.gladmusic"
+}
