@@ -7,7 +7,7 @@ import { readAnnotRect, writeAnnotRect, type Rect } from './links';
 import { ANNOT, newAnnotName, readAnnotations, type AnnotationInfo } from './annots';
 import { withTextPage } from './text';
 import { renderPage } from './render';
-import { createImageObject, generateContent, insertObject } from './objects';
+import { createImageObject, createRectObject, generateContent, insertObject } from './objects';
 
 export const FPDF_ANNOT_REDACT = 28;
 
@@ -118,6 +118,30 @@ interface ApplyOptions {
   sensitiveTerms?: readonly string[];
   /** Resolution for rasterised pages. */
   dpi?: number;
+}
+
+/**
+ * The black boxes for a page's regions: a text redaction's character boxes run together
+ * into one bar per line (glyph boxes leave gaps and differ in height), areas stay as drawn.
+ */
+function lineBoxes(regions: Rect[]): Rect[] {
+  const boxes: Rect[] = [];
+  for (const r of [...regions].sort((a, b) => a.left - b.left)) {
+    const line = boxes.find(
+      (b) =>
+        Math.min(b.top, r.top) > Math.max(b.bottom, r.bottom) &&
+        r.left - b.right < Math.max(b.top - b.bottom, r.top - r.bottom),
+    );
+    if (!line) boxes.push({ ...r });
+    else
+      Object.assign(line, {
+        left: Math.min(line.left, r.left),
+        right: Math.max(line.right, r.right),
+        bottom: Math.min(line.bottom, r.bottom),
+        top: Math.max(line.top, r.top),
+      });
+  }
+  return boxes;
 }
 
 function intersects(a: Rect, b: Rect): boolean {
@@ -373,6 +397,15 @@ export function applyRedactions(doc: PdfDocument, opts: ApplyOptions = {}): numb
     if (!has) continue;
     if (!m.EPDFPage_ApplyRedactions(page))
       throw new PdfError('INTERNAL', `Redaction failed on page ${p + 1}`);
+    // PDFium leaves the space blank; the usual black box shows that something was removed
+    for (const r of lineBoxes(regions.get(p) ?? []))
+      insertObject(
+        doc,
+        p,
+        createRectObject(doc, r.left, r.bottom, r.right - r.left, r.top - r.bottom, {
+          fill: { r: 0, g: 0, b: 0, a: 255 },
+        }),
+      );
     generateContent(doc, p);
     touched.push(p);
   }

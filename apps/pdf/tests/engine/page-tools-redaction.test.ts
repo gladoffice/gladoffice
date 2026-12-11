@@ -8,6 +8,8 @@ import { searchPage } from '@/engine/pdfium/textsel';
 import { extractPageText } from '@/engine/pdfium/text';
 import { ANNOT, createAnnotation, readAnnotations } from '@/engine/pdfium/annots';
 import { markAreaRedaction } from '@/engine/pdfium/redact';
+import { createField, FIELD } from '@/engine/pdfium/forms';
+import { renderPage } from '@/engine/pdfium/render';
 import { encryptDocument, isEncrypted } from '@/engine/pdfium/security';
 import { createSelfSignedId, signDocument, verifySignatures } from '@/engine/sign';
 import { redactExactText } from '@/engine/pdfdoc/page-tools-redaction';
@@ -56,12 +58,47 @@ it('exact text redaction keeps an encrypted source encrypted', async () => {
 
 it('exact text redaction refuses missing text and pending manual marks', async () => {
   const bytes = await withNotes();
-  await expect(redactExactText(bytes, 0, 'Absent')).rejects.toThrow(/missing or ambiguous/);
+  await expect(redactExactText(bytes, 0, 'Absent')).rejects.toThrow(
+    /"Absent" is not in the text of page 1/,
+  );
   const doc = await PdfDocument.open(bytes);
   markAreaRedaction(doc, 0, { left: 10, bottom: 10, right: 20, top: 20 });
   const marked = doc.save();
   doc.dispose();
   await expect(redactExactText(marked, 0, 'True')).rejects.toThrow(/manual redaction marks/);
+});
+
+it('exact text redaction leaves a black box where the text was', async () => {
+  const bytes = await withNotes();
+  const before = await PdfDocument.open(bytes);
+  const box = searchPage(before, 0, 'True')[0]!.rects[0]!;
+  const height = before.pageInfo(0).height;
+  before.dispose();
+  const doc = await PdfDocument.open(await redactExactText(bytes, 0, 'True'));
+  try {
+    const bitmap = renderPage(doc, 0, { scale: 1 });
+    const x = Math.round((box.left + box.right) / 2);
+    const y = Math.round(height - (box.bottom + box.top) / 2);
+    const i = (y * bitmap.width + x) * 4;
+    expect([...bitmap.data.slice(i, i + 3)]).toEqual([0, 0, 0]);
+  } finally {
+    doc.dispose();
+  }
+});
+
+it('exact text redaction names a phrase it cannot find, and a form field that holds it', async () => {
+  const doc = await PdfDocument.open(await withNotes());
+  createField(doc, 0, {
+    type: FIELD.TEXTFIELD,
+    rect: { left: 40, bottom: 200, right: 240, top: 230 },
+    name: 'Email',
+    value: 'office@example.com',
+  });
+  const bytes = doc.save();
+  doc.dispose();
+  await expect(redactExactText(bytes, 0, 'office@example.com')).rejects.toThrow(
+    /"office@example\.com" is in the value of the form field "Email" on page 1.*pdf_fields_flatten.*pdf_redact_area/,
+  );
 });
 
 it('exact text redaction refuses a signed source and keeps its signature', async () => {
