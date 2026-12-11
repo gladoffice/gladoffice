@@ -103,13 +103,15 @@ function selectedSvgPicture(editor: Editor): boolean {
     !!selection.node.attrs.imageSvg
   )
 }
-// a picture in a line of text (docs-picture-tab-ui.md): a VML one keeps its drawing as read,
-// and the linked tab saves back only to a picture block
-function selectedRunPicture(editor: Editor): 'editable' | 'read-only' | null {
+// a VML picture in a line of text keeps its drawing as read, so the picture editors cannot
+// change it (docs-picture-tab-ui.md)
+function selectedReadOnlyRunPicture(editor: Editor): boolean {
   const { selection } = editor.state
-  if (!(selection instanceof NodeSelection) || selection.node.type.name !== 'docInlineImage')
-    return null
-  return isEditableRunPicture(selection.node) ? 'editable' : 'read-only'
+  return (
+    selection instanceof NodeSelection &&
+    selection.node.type.name === 'docInlineImage' &&
+    !isEditableRunPicture(selection.node)
+  )
 }
 export function contextMenuItems(
   props: EditorContextMenuProps,
@@ -137,17 +139,16 @@ export function contextMenuItems(
     command(editor.state, editor.view.dispatch)
   }
   const items: ContextMenuItem[] = []
-  const run = selectedRunPicture(editor)
   if (menu.imageSrc)
     items.push(
       item('viewImage', 'appViewImage', { run: () => props.onViewImage(menu.imageSrc!) }),
       item('saveImage', 'appSaveImageAs', { run: () => props.onSaveImageAs(menu.imageSrc!) }),
-      ...(run === 'read-only'
+      ...(selectedReadOnlyRunPicture(editor)
         ? []
         : [
             edit('removeBackground', 'ribbonRemoveBg', { run: props.onRemoveBackground }),
             edit('editPicture', 'ribbonEditPicture', { run: props.onEditPicture }),
-            ...(props.onEditPictureInTab && !run
+            ...(props.onEditPictureInTab
               ? [
                   edit('editPictureInTab', 'ribbonEditPictureInTab', {
                     run: props.onEditPictureInTab,

@@ -332,10 +332,17 @@ describe('EditorContextMenu picture items', () => {
     ['', ['View Image', 'Save Image As…', 'Cut']],
     [
       '<w:drawing><pic:pic></pic:pic></w:drawing>',
-      ['View Image', 'Save Image As…', 'Remove Background', 'Edit image', 'Cut'],
+      [
+        'View Image',
+        'Save Image As…',
+        'Remove Background',
+        'Edit image',
+        'Edit image in a new tab',
+        'Cut',
+      ],
     ],
   ])(
-    'a run picture offers the picture editors only with a DrawingML picture, never the linked tab (%s)',
+    'a run picture offers the picture editors and the linked tab only with a DrawingML picture (%s)',
     (xml, expected) => {
       const src = 'data:image/png;base64,AAAA'
       const editor = new Editor({

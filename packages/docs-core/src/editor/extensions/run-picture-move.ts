@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Moving a floating run picture by drag or arrow keys (docs-picture-tab-ui.md): the drop is
 // measured on the page and written as offsets from the drawing's own bases (run-picture.ts).
+import { closeHistory } from '@tiptap/pm/history'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import { NodeSelection, Plugin } from '@tiptap/pm/state'
 import type { EditorView } from '@tiptap/pm/view'
@@ -36,12 +37,15 @@ const imgAt = (view: EditorView, pos: number) => {
   return dom.matches('img') ? dom : dom.querySelector<HTMLElement>('img')
 }
 
-/** the selected floating run picture moved by (dx, dy) screen pixels, in one transaction */
-function moveBy(view: EditorView, dx: number, dy: number): boolean {
+const PARAGRAPH = 'p, h1, h2, h3, h4, h5, h6, li'
+
+/** the selected floating run picture moved by (dx, dy) screen pixels, in one transaction;
+ *  `keepV` keeps its vertical position and anchor as written (an alignment) */
+function moveBy(view: EditorView, dx: number, dy: number, keepV = false): boolean {
   const picture = selectedPicture(view.state)
   const node = picture?.node
   const img = picture && imgAt(view, picture.pos)
-  const para = img?.closest<HTMLElement>('p, h1, h2, h3, h4, h5, h6, li')
+  const para = img?.closest<HTMLElement>(PARAGRAPH)
   if (!picture || !node || !floating(node) || !img || !para) return false
   const zoom = zoomOf(img)
   const box = img.getBoundingClientRect()
@@ -54,9 +58,10 @@ function moveBy(view: EditorView, dx: number, dy: number): boolean {
   const hBase = (hFrom === 'page' ? paper : para).getBoundingClientRect().left
   const h: PictureAxis = { relativeFrom: hFrom, offsetEmu: emu(left - hBase) }
   const pageOffset = /<wp:positionV\b[^>]*>\s*<wp:posOffset>(-?\d+)</.exec(xml)?.[1]
-  let v: PictureAxis
+  let v: PictureAxis | null
   let anchor: number | null = null
-  if ((bases.v === 'page' || bases.v === 'margin') && pageOffset !== undefined) {
+  if (keepV) v = null
+  else if ((bases.v === 'page' || bases.v === 'margin') && pageOffset !== undefined) {
     v = { relativeFrom: bases.v, offsetEmu: Number(pageOffset) + emu(dy) }
   } else {
     // Word re-anchors a paragraph-relative picture to the paragraph it is dropped beside
@@ -68,7 +73,7 @@ function moveBy(view: EditorView, dx: number, dy: number): boolean {
     v = { relativeFrom: 'paragraph', offsetEmu: emu(top - base) }
   }
   const attrs = runPictureMoved(node.attrs, h, v)
-  const tr = view.state.tr
+  const tr = closeHistory(view.state.tr)
   let at = picture.pos
   if (anchor !== null && anchor !== view.state.doc.resolve(picture.pos).before()) {
     tr.delete(picture.pos, picture.pos + 1)
@@ -77,6 +82,40 @@ function moveBy(view: EditorView, dx: number, dy: number): boolean {
   } else tr.setNodeMarkup(at, undefined, attrs)
   view.dispatch(tr.setSelection(NodeSelection.create(tr.doc, at)))
   return true
+}
+
+export type RunPictureAlign = 'left' | 'center' | 'right'
+
+/** the screen x each alignment puts the selected floating run picture at, and where it is */
+function alignPlaces(view: EditorView) {
+  const picture = selectedPicture(view.state)
+  const img = picture && floating(picture.node) ? imgAt(view, picture.pos) : null
+  const para = img?.closest<HTMLElement>(PARAGRAPH)
+  if (!img || !para) return null
+  const box = img.getBoundingClientRect()
+  const column = para.getBoundingClientRect()
+  const places: Record<RunPictureAlign, number> = {
+    left: column.left,
+    center: column.left + (column.width - box.width) / 2,
+    right: column.left + column.width - box.width,
+  }
+  return { left: box.left, places }
+}
+
+/** Align Left, Center or Right on the selected floating run picture (docs-picture-tab-ui.md) */
+export function alignRunPicture(view: EditorView, value: RunPictureAlign): boolean {
+  const at = alignPlaces(view)
+  return !!at && moveBy(view, at.places[value] - at.left, 0, true)
+}
+
+/** the alignment the selected floating run picture sits at, if any */
+export function runPictureAlignment(view: EditorView): RunPictureAlign | null {
+  const at = alignPlaces(view)
+  if (!at) return null
+  const value = (Object.keys(at.places) as RunPictureAlign[]).find(
+    (key) => Math.abs(at.places[key] - at.left) < 1,
+  )
+  return value ?? null
 }
 
 export function runPictureMovePlugin(): Plugin {

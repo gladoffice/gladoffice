@@ -12,6 +12,11 @@ import { bytesToDataUrl } from '@gladoffice/platform/base64'
 import { openLinkedPicture as openPictureTab } from '@gladoffice/ui/linked-picture'
 import { imageSizeOf, replacedPictureAttrs } from '@gladoffice/docs-core/editor/image-actions'
 import {
+  isEditableRunPicture,
+  runPictureView,
+  setPictureAttrs,
+} from '@gladoffice/docs-core/editor/run-picture'
+import {
   svgPng,
   svgSize,
   svgTextOf,
@@ -52,21 +57,22 @@ export async function openLinkedPicture(options: {
       const node = picture()
       if (!node) return 'gone'
       const base64 = src.slice(src.indexOf(',') + 1)
-      const tr = closeHistory(editor.state.tr).setNodeMarkup(followed.at, undefined, {
-        ...node.attrs,
-        ...replacedPictureAttrs(
-          node.attrs,
-          { base64, mime: mime as 'image/png' | 'image/jpeg' | 'image/gif' },
-          natural,
-        ),
-      })
-      dispatchToHidden(editor, tr)
+      const attrs = node.type.name === 'docInlineImage' ? runPictureView(node.attrs) : node.attrs
+      const changes = replacedPictureAttrs(
+        attrs,
+        { base64, mime: mime as 'image/png' | 'image/jpeg' | 'image/gif' },
+        natural,
+      )
+      dispatchToHidden(
+        editor,
+        setPictureAttrs(closeHistory(editor.state.tr), followed.at, node, changes),
+      )
       return 'saved'
     },
   })
 }
 
-/** the picture block at a place that follows every change of the document */
+/** the picture (block or run) at a place that follows every change of the document */
 function followPicture(editor: Editor, position: number) {
   let at = position
   // the picture's place after each change (assoc -1: an undone deletion lands on it again)
@@ -86,7 +92,11 @@ function followPicture(editor: Editor, position: number) {
     node() {
       if (editor.isDestroyed) return null
       const node = editor.state.doc.nodeAt(at)
-      return node?.type.name === 'docProtected' && node.attrs.blockType === 'image' ? node : null
+      if (!node) return null
+      return (node.type.name === 'docProtected' && node.attrs.blockType === 'image') ||
+        isEditableRunPicture(node)
+        ? node
+        : null
     },
   }
 }

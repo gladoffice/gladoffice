@@ -159,6 +159,7 @@ export {
   runPicturePos,
 } from './extensions/pictures'
 export { DocProtected, textboxBandBottom, textboxBandTop } from './extensions/protected-node'
+export { alignRunPicture, runPictureAlignment } from './extensions/run-picture-move'
 export {
   buildProtectedDom,
   protectedText,

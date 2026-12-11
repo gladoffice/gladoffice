@@ -184,7 +184,7 @@ it('picture attribute updates share the captured target guard and isolate undo',
   expect(editor.state.doc.firstChild!.attrs.imageFlipH).toBe(false)
 })
 
-it('a run picture is a picture target in the document only, never for the linked tab', () => {
+it('a run picture is a picture target in the document and for the linked tab', () => {
   const xml =
     '<w:drawing><wp:inline><wp:extent cx="190500" cy="190500"/><a:graphic><a:graphicData>' +
     '<pic:pic><pic:spPr><a:xfrm><a:ext cx="190500" cy="190500"/></a:xfrm></pic:spPr></pic:pic>' +
@@ -207,7 +207,6 @@ it('a run picture is a picture target in the document only, never for the linked
   const editor = make()
   const target = capturePictureTarget(editor, { canEdit: () => true })
   expect(target.dataUrl).toBe('data:image/png;base64,run')
-  expect(target.run).toBe(true)
   expect(target.update({ imageFlipH: true })).toBe(true)
   expect(editor.state.doc.firstChild!.child(1).attrs.xml).toContain('flipH="1"')
   // a text box or header editor holding the picture: display-only

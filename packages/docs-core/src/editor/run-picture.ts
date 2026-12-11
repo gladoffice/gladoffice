@@ -145,17 +145,18 @@ export function runPictureBases(xml: string): { h?: string; v?: string } {
   return { h: of('wp:positionH'), v: of('wp:positionV') }
 }
 
-/** the run picture at a new place: only its wp:positionH and wp:positionV change */
-export function runPictureMoved(attrs: Attrs, h: PictureAxis, v: PictureAxis): Attrs {
+/** the run picture at a new place: only its wp:positionH and wp:positionV (when given) change */
+export function runPictureMoved(attrs: Attrs, h: PictureAxis, v: PictureAxis | null): Attrs {
   let xml = String(attrs.xml)
   for (const [tag, axis] of [
     ['wp:positionH', h],
     ['wp:positionV', v],
   ] as const)
-    xml = xml.replace(
-      new RegExp(`<${tag}\\b[\\s\\S]*?</${tag}>`),
-      `<${tag} relativeFrom="${axis.relativeFrom}"><wp:posOffset>${Math.round(axis.offsetEmu)}</wp:posOffset></${tag}>`,
-    )
+    if (axis)
+      xml = xml.replace(
+        new RegExp(`<${tag}\\b[\\s\\S]*?</${tag}>`),
+        `<${tag} relativeFrom="${axis.relativeFrom}"><wp:posOffset>${Math.round(axis.offsetEmu)}</wp:posOffset></${tag}>`,
+      )
   return { ...attrs, ...DISPLAY_FIELDS, ...drawingRunImage(xml, String(attrs.dataUrl)), xml }
 }
 
