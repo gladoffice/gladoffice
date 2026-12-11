@@ -498,14 +498,60 @@ describe('music schema 2 arrange', () => {
         [6, 2],
       ].map(([bar, pass]) => ({ index: bar! - 1, pass })),
     )
-    // |: 1 |: 2 [3 e1 :|] [4 e2 :|] 5 D.C.: after the jump no repeat is taken, inner or outer
+    // |: 1 |: 2 [3 e1 :|] [4 e2] 5 :| D.C.: after the jump no repeat is taken, inner or outer
     expect(
-      order([S, S, { ending: [1], repeatEnd: 2 }, { ending: [2], repeatEnd: 2 }, { jump: 'dc' }]),
-    ).toEqual([1, 2, 3, 2, 4, 1, 2, 3, 2, 4, 5, 1, 2, 4, 5])
+      order([S, S, { ending: [1], repeatEnd: 2 }, { ending: [2] }, { repeatEnd: 2, jump: 'dc' }]),
+    ).toEqual([1, 2, 3, 2, 4, 5, 1, 2, 3, 2, 4, 5, 1, 2, 4, 5])
     // |: 1 |: 2 :| 3 :| 4 D.C.
     expect(order([S, { ...S, repeatEnd: 2 }, { repeatEnd: 2 }, { jump: 'dc' }])).toEqual([
       1, 2, 2, 3, 1, 2, 2, 3, 4, 1, 2, 3, 4,
     ])
+    // |: 1 |: 2 :| 3 [Fine] :| 4 D.C. al Fine
+    expect(
+      order([S, { ...S, repeatEnd: 2 }, { repeatEnd: 2, fine: true }, { jump: 'dc' }]),
+    ).toEqual([1, 2, 2, 3, 1, 2, 2, 3, 4, 1, 2, 3])
+    // 1 |: 2 [segno] |: 3 :| 4 [to coda] :| 5 D.S. al Coda, 6 [coda]
+    expect(
+      order([
+        {},
+        { ...S, segno: true },
+        { ...S, repeatEnd: 2 },
+        { repeatEnd: 2, toCoda: true },
+        { jump: 'ds' },
+        { coda: true },
+      ]),
+    ).toEqual([1, 2, 3, 3, 4, 2, 3, 3, 4, 5, 2, 3, 4, 6])
+  })
+
+  it('music arrange gives a volta group with more than one repeat end to its own repeat', () => {
+    const order = (extra: Partial<Bar>[]) =>
+      playOrder(extra.map((e) => ({ notes: {}, ...e }) as Bar)).map((p) => p.index + 1)
+    const S = { repeatStart: true } as const
+    // |: 1 [2 e1 :|] [3 e2 :|] [4 e3] 5: three endings, the repeat plays three times
+    expect(
+      order([S, { ending: [1], repeatEnd: 3 }, { ending: [2], repeatEnd: 3 }, { ending: [3] }, {}]),
+    ).toEqual([1, 2, 1, 3, 1, 4, 5])
+    expect(
+      order([S, { ending: [1], repeatEnd: 2 }, { ending: [2], repeatEnd: 3 }, { ending: [3] }, {}]),
+    ).toEqual([1, 2, 1, 3, 1, 4, 5])
+    // a stray :| on the last volta ends the repeat
+    expect(order([S, { ending: [1], repeatEnd: 2 }, { ending: [2], repeatEnd: 2 }, {}])).toEqual([
+      1, 2, 1, 3, 4,
+    ])
+    // |: 1 [2 e1 :|] [3 e2 |: ] 4 :|: the last volta starts the next repeat and plays first
+    expect(
+      order([S, { ending: [1], repeatEnd: 2 }, { ...S, ending: [2] }, { repeatEnd: 2 }]),
+    ).toEqual([1, 2, 1, 3, 4, 3, 4])
+    // |: 1 |: 2 :| [3 e1 :|] [4 e2 :|] 5
+    expect(
+      order([
+        S,
+        { ...S, repeatEnd: 2 },
+        { ending: [1], repeatEnd: 2 },
+        { ending: [2], repeatEnd: 2 },
+        {},
+      ]),
+    ).toEqual([1, 2, 2, 3, 1, 2, 2, 4, 5])
   })
 
   it('music arrange follows D.C. al Fine and D.S. al Coda', () => {

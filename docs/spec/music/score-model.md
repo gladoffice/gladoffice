@@ -215,15 +215,19 @@ format), so a group's name says nothing about how a score is written.
   2 3. Each pass of an outer repeat takes its inner repeats again, from their first
   pass. A repeat end with no open start goes back to the section's first bar, or to the
   bar after the previous outermost repeat end and its voltas. A bar's pass is that of
-  the innermost open repeat (1 outside every repeat), and so are its voltas. A repeat
-  ends when its
-  end bar is played on its last pass, or when its end bar is a volta skipped on its last
-  pass (`|: 1 [2 e1 :|] [3 e2]`); only in that second case do the volta bars that follow
-  keep its last pass, until a bar with no `ending` or one whose `ending` lists pass 1
-  (the next volta group). So an outer volta right after a closed inner repeat
-  (`|: 1 |: 2 :| [3 e1 :|] [4 e2]` plays 1 2 2 3 1 2 2 4) follows the outer repeat.
-  One bar holds one start and one end, so two repeats cannot start (or end) on the
-  same bar.
+  the innermost open repeat (1 outside every repeat), and so are its voltas.
+- **Where a repeat ends.** A repeat ends when its end bar is played on its last pass
+  (`repeatEnd` reached). A repeat with voltas also ends at the first bar after its volta
+  group: a bar with no `ending`, a bar whose `ending` lists pass 1 after one that does
+  not (the next group), or a bar that starts a repeat. Until then every `repeatEnd` in
+  the group is that repeat's own: it goes back while the pass is below its count and
+  plays on otherwise, so `|: 1 [2 e1 :|] [3 e2 :|] [4 e3] 5` with counts 2 and 3 plays
+  1 2 1 3 1 4 5, and a stray `:|` on the last volta (`|: 1 [2 e1 :|] [3 e2 :|] 4`)
+  plays 1 2 1 3 4. A volta bar that also starts the next repeat ends the volta group's
+  repeat and plays as its last volta on that pass (Mendelssohn's Wedding March, bar 18).
+  So an outer volta right after a closed inner repeat follows the outer repeat:
+  `|: 1 |: 2 :| [3 e1 :|] [4 e2 :|] 5` plays 1 2 2 3 1 2 2 4 5. One bar holds one start
+  and one end, so two repeats cannot start (or end) on the same bar.
 - **D.C., D.S., Fine and Coda** inside a section: `jump: 'dc' | 'ds'` on a bar goes, at
   its end and once (after the bar's own repeat), back to the section's first bar or to
   the bar with `segno`. From there no repeat is taken, outer or inner (common practice:
@@ -234,6 +238,7 @@ format), so a group's name says nothing about how a score is written.
   - `music arrange expands repeats and voltas`
   - `music arrange follows D.C. al Fine and D.S. al Coda`
   - `music arrange unfolds nested repeats`
+  - `music arrange gives a volta group with more than one repeat end to its own repeat`
 
 ### Schema 3: performance marks
 
