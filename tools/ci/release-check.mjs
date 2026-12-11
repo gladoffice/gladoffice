@@ -175,15 +175,16 @@ function main() {
     return problems.length === 0
   }
   let ok = report(`versions match ${tag}`, versionProblems(tag, { previous: values.previous }))
-  if (values.feeds) {
-    const files = new Set(readdirSync(values.feeds))
+  const dir = values.feeds
+  if (dir) {
+    const files = new Set(readdirSync(dir))
     const feeds = Object.fromEntries(
       [...files]
         .filter((name) => /^latest(?:-linux|-mac)?\.yml$/.test(name))
-        .map((name) => [name, readFileSync(join(values.feeds, name), 'utf8')]),
+        .map((name) => [name, readFileSync(join(dir, name), 'utf8')]),
     )
     const problems = feedProblems(feeds, tag, (file) => files.has(file))
-    ok = report(`the update feeds in ${values.feeds} are valid`, problems) && ok
+    ok = report(`the update feeds in ${dir} are valid`, problems) && ok
   }
   return ok ? 0 : 1
 }
