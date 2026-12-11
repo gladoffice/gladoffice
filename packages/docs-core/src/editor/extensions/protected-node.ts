@@ -24,8 +24,7 @@ import {
   imageResizePlugin,
   floatingObjectDragPlugin,
 } from './pictures'
-import { runPictureHandlesPlugin } from './run-picture-handles'
-import { runPictureMovePlugin } from './run-picture-move'
+import { runPicturePlugin } from './run-picture-plugin'
 import {
   buildProtectedDom,
   pasteIntoField,
@@ -338,11 +337,6 @@ export const DocProtected = Node.create({
     }
   },
   addProseMirrorPlugins() {
-    return [
-      imageResizePlugin(),
-      floatingObjectDragPlugin(),
-      runPictureHandlesPlugin(),
-      runPictureMovePlugin(),
-    ]
+    return [imageResizePlugin(), floatingObjectDragPlugin(), runPicturePlugin()]
   },
 })

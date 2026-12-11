@@ -13,7 +13,8 @@ import { NodeSelection } from '@tiptap/pm/state'
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '../src/editor/convert'
 import { editorExtensions } from '../src/editor/extensions'
 import { executeOps } from '../src/ai/ops'
-import { runPictureAttrs, runPictureMoved } from '../src/editor/run-picture'
+import { runPictureAttrs } from '../src/editor/run-picture'
+import { runPictureMoved } from '../src/editor/extensions/run-picture-move'
 
 const fixture = (name: string) => readFileSync(join(__dirname, '../../../fixtures/docs', name))
 

@@ -113,9 +113,11 @@ export const platformBasics =
 export function editorControlChunk(path: string): string | undefined {
   if (/\/packages\/ui\/src\/(?:ai-mark(?:-locales\/en)?\.ts|svelte\/AiMark\.svelte)$/.test(path))
     return 'AiMark'
-  // The right-click menu opens formatting dialogs against the captured selection.
+  // The right-click menu opens formatting dialogs against the captured selection. A run
+  // picture's resize handles and move join it: out of Docs' first open (build b40: 971,094 B
+  // of 947 KiB), fetched with the menu while idle (kind-build-rules.ts, docsLikely).
   if (
-    /\/apps\/docs\/src\/(?:web-svelte\/ContextMenu(?:Panel)?\.svelte(?:\?|$)|renderer\/format-dialog-session\.svelte\.ts$)/.test(
+    /\/(?:apps\/docs\/src\/(?:web-svelte\/ContextMenu(?:Panel)?\.svelte(?:\?|$)|renderer\/format-dialog-session\.svelte\.ts$)|packages\/docs-core\/src\/editor\/extensions\/run-picture-(?:handles|move)\.ts$)/.test(
       path,
     )
   )
@@ -448,12 +450,13 @@ export const upscaleParts =
  * Move frame's handles, the Crop tool) and the shortcuts list's sections and shown keys
  * (`key-sections.ts`: the list, the command search), and the parts the Move tool's Align, the
  * shape tools' Rasterize and Smart Upscale share with the AI's layer tools (`align-offset.ts`,
- * `shape/drop-source.ts`): ONE chunk, `long-actions`, which the opened editor fetches while
- * idle (shell-registry.ts, `likelyAfterOpen`). Left to Rollup the small modules would be chunks
- * of their own, each a request on first use.
+ * `shape/drop-source.ts`), and the busy editor's inert walk (`editor/inert-except.ts`; out of
+ * the first open, build b40: 98.5 KiB of its 98.3 KiB cap): ONE chunk, `long-actions`, which the
+ * opened editor fetches while idle (shell-registry.ts, `likelyAfterOpen`). Left to Rollup the
+ * small modules would be chunks of their own, each a request on first use.
  */
 export const imageOnUse =
-  /\/packages\/image-editor\/src\/(?:editor\/long-actions|selection-shapes|frame-reach|key-sections|align-offset|shape\/drop-source)\.ts$/
+  /\/packages\/image-editor\/src\/(?:editor\/(?:long-actions|inert-except)|selection-shapes|frame-reach|key-sections|align-offset|shape\/drop-source)\.ts$/
 
 /**
  * The models worker's page side that Remove Background and Smart Upscale & Enhance share

@@ -15,10 +15,6 @@
     "count": 2,
     "why": "the default factory, called inside a try by both functions"
   },
-  "packages/platform/src/local-pref.ts": {
-    "count": 1,
-    "why": "the shared accessor, which every caller calls inside a try"
-  },
   "packages/platform/src/mobile.ts": {
     "count": 1,
     "why": "the default factory, called inside a try"
