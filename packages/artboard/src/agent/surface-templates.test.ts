@@ -537,6 +537,9 @@ describe('artboard agent template tools', () => {
     // style and category filters (2026-12-08), back to 39,327 by dropping prompt and parameter
     // wording the tool texts already say; the budget is unchanged. 39,557 with the maps group's
     // eleven op names (owner decision, 2026-12-11, map-element.md 5), its summary shortened first.
+    // 39,900 with the op wording of 2026-12-11, back to 39,503 by dropping the prompt's repeat of
+    // apply_template's refusal and parameter wording the tool texts already say; the budget is
+    // unchanged.
     expect(bytes, `${bytes} UTF-8 bytes`).toBeLessThanOrEqual(39_557)
   })
 })

@@ -196,7 +196,7 @@ const DOMAIN_PROMPT = [
   SAVE_THROUGH_WORKSPACE,
 ]
 const TEMPLATE_PROMPT = [
-  'apply_template changes layout when requested; on an empty document it brings sample text, so write_content follows. It refuses a document with content: restyle it with restyle_design, or lay the content out on another template with write_content. One template per request; never switch templates for a local edit. After a template or write_content on existing content, say which sections or texts it left out (unplaced, emptied).',
+  'apply_template changes layout when requested; on an empty document it brings sample text, so write_content follows. One template per request; never switch templates for a local edit. After write_content on existing content, say which sections or texts it left out (unplaced, emptied).',
   'New content goes through write_content. A one-page website (a landing page with several sections) is one page, so describe it with write_design. Both tools replace all pages; use design_apply for local edits.',
 ]
 const DECK_PROMPT =

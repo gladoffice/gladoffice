@@ -69,7 +69,7 @@ export const DESIGN_OP_GROUPS = [
   },
   {
     name: 'maps',
-    summary: 'maps: places, routes, countries, camera',
+    summary: 'places, routes, countries, camera',
     ops: [
       'addMap',
       'setMap',
