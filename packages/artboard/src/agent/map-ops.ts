@@ -243,6 +243,20 @@ function placeOn(map: MapSpec, geo: GeoData, name: string) {
   return found
 }
 
+/** a warning when the map's box reaches off its page (only a map placed on the page itself) */
+function offPage(doc: ArtboardDocument, map: GroupElement): { warnings?: string[] } {
+  const at = locate(doc, map.id)
+  if (!at || at.list !== at.page.elements) return {}
+  const h = pageHeight(doc, at.page)
+  const { x, y, width, height } = map
+  if (x >= -1 && y >= -1 && x + width <= doc.width + 1 && y + height <= h + 1) return {}
+  return {
+    warnings: [
+      `the map ${map.id} reaches off the page (x ${x}, y ${y}, ${width}×${height} on a ${doc.width}×${h} page); move or resize it`,
+    ],
+  }
+}
+
 export function applyMapOp(doc: ArtboardDocument, op: MapOp, context: OpContext): OpRecord {
   const geo = context.geo
   if (!geo) throw new OpError('The map data could not be loaded; maps cannot be changed here')
@@ -256,7 +270,7 @@ export function applyMapOp(doc: ArtboardDocument, op: MapOp, context: OpContext)
     const el = newMap(doc, geo, spec, { width: doc.width, height: pageHeight(doc, page) }, op)
     if (op.id !== undefined) el.id = op.id
     page.elements.splice(Math.min(op.index ?? page.elements.length, page.elements.length), 0, el)
-    return { op: op.op, page: page.id, created: el.id }
+    return { op: op.op, page: page.id, created: el.id, ...offPage(doc, el) }
   }
   const group = mapOf(doc, op.id)
   const map = group.map
@@ -357,7 +371,7 @@ export function applyMapOp(doc: ArtboardDocument, op: MapOp, context: OpContext)
     }
   }
   rebuildMap(doc, group, geo)
-  return { op: op.op, id: group.id, ...(found ? { place: found } : {}) }
+  return { op: op.op, id: group.id, ...(found ? { place: found } : {}), ...offPage(doc, group) }
 }
 
 /** whether a batch has a map op (the host then loads the data first) */

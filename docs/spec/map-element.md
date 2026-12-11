@@ -99,7 +99,7 @@ interface MapSpec {
   the map's box), `Land` (every country in view, one shape, its border colour the stroke),
   `States` (stroke only, when `states`), `Highlight: <country>`, `Route: <from> → <to>`
   (an open path, no fill), and for each place `Marker: <name>` (a circle) and `Label:
-<name>` (a text box right of the marker). Shapes are `path` shapes (the 0–100 box
+<name>` (a text box beside the marker; Labels below). Shapes are `path` shapes (the 0–100 box
   stretched over the part), clipped to the map's box, simplified to half a pixel of the
   map's width, with two decimals. The world's land is about 110,000 characters of path, so a
   `.glad` file keeps the path of a part inside a group with `map` up to 500,000 characters;
@@ -107,7 +107,10 @@ interface MapSpec {
   land and drew its box). Acceptance: `a shape path keeps 20,000 characters, a map part
 500,000` (`export/gladoffice-file.test.ts`).
 - **Box.** A new map is 80 % of the page's width or height, centred, at the region's
-  aspect; a region change keeps the width and the centre and takes the new aspect. A
+  aspect. A rebuild (a region change, any map op) never moves or resizes the box: the
+  region's frame is widened to the box's aspect, centred, so the whole region shows inside
+  it. An op that leaves a map's box partly off its page succeeds with a warning in its
+  record (`the map … reaches off the page`). A
   country region is the box of its rings near its largest one (within that ring's span, at
   least 15°: France without its overseas regions), longitudes taken across the antimeridian
   when that is narrower (Russia, Fiji), 8 % larger on each side.
@@ -116,7 +119,15 @@ interface MapSpec {
 - **Colours** from the document's theme (`DocTheme`, else Office's): water `accent1` mixed 82 %
   towards `lt1`, land
   `lt1`, border a mix of `dk2` and `lt1`, highlight `accent1`, route `accent2`, marker
-  `accent2`, label `dk1`; the label font is the theme's minor font. `colors` overrides.
+  `accent2`, label `dk1`; `colors` overrides. The label and legend font is the theme's minor
+  font when it is a GladOffice font (hosted) or one the document embeds, else Inter (the
+  default text font), so a map never asks for a font we do not ship (Calibri on a blank
+  design).
+- **Labels.** A label goes right of its marker, else left, above or below: the first place
+  where it overlaps no label already placed and no other marker, preferring places inside
+  the box. Labels are placed in priority order: the larger city first (its row in the
+  places data, most populous first; a place not in the data after those), then the order
+  of `places`. A label with no free place is left out; its marker stays.
 - **Animations** (the existing motion model; the Animate panel and the timeline edit them
   as any element's): a new map's parts get automatic steps, chained by `order` and
   `delay`: each highlight `fade` (600 ms, 150 apart); each place not on a route `scale-in`
@@ -233,7 +244,9 @@ interface MapRoute {
   from `at` (default: 500 ms after the move before it ends, the first at 500) for `duration`
   (default 2000 ms), its zoom interpolated on its logarithm and sampled every tenth of the
   move, eased by `easing` (one of EASING_IDS, default `glide`). Every output plays it as it plays
-  keyframes. No camera: no `View` group and no clip. A camera has at most 16 stops
+  keyframes. The motion checker counts a map's `View` group as a camera layer (its moves
+  are pushes, pulls, glides … as a full-frame layer's), though it covers only the map's
+  box. No camera: no `View` group and no clip. A camera has at most 16 stops
   (`MAX_CAMERA_STOPS`), so its keyframes stay within the effect's 64: `addMapCameraMove`
   refuses a 17th and the reader keeps the first 16.
 - **Vehicles along a route.** A route's `vehicle` is a library icon (Lucide's `plane`,
@@ -252,11 +265,15 @@ interface MapRoute {
 - **A choropleth.** `values` fill their countries on a scale of five steps (fewer with fewer
   distinct values), equal intervals between the smallest and the largest value, from the
   highlight colour mixed 80 % towards the land colour (the lowest) to the highlight colour
-  (both the theme's unless `colors` says otherwise). Each step is a part `Values <n>` (1 the
+  (both the theme's unless `colors` says otherwise); the lowest step's mix is lowered in
+  steps of 5 % until it has a contrast ratio of at least 1.25 against both the land and the
+  water colour (the theme's water is nearly the same mix of accent1, so the plain 80 % step
+  vanished into it), and the other steps spread evenly from it. Each step is a part `Values <n>` (1 the
   lowest) over the land and under the highlights, fading in (600 ms, 150 apart, before the
   highlights). The legend is a group `Legend` at the map's bottom left, outside `View`: per
   step a swatch and a label (`1.2K – 4.5K`, compact English numbers); it fades in after
-  the steps. A highlight's own colour is left for later.
+  the steps. In a video its text is at least the motion checker's label size (28 px at
+  1080p, scaled by the frame's short side). A highlight's own colour is left for later.
 - **Highlights** fade in through the animation system as in section 3; their steps are the
   Animate panel's to change.
 - **Ops** (section 5's group): `setMapCamera { id, view, zoom? }` sets the start view and
@@ -277,8 +294,13 @@ duration?, easing? }` appends a move (a map without a camera starts from its who
 Acceptance (`packages/artboard/src/map/build-full.test.ts`): `a camera puts the parts in a
 clipped View group that zooms to its stops`, `a vehicle rides its route with a synced path
 step`, `a route keeps its own colour, width, dashes, arrow and timing`, `values fill the
-countries on the theme's scale with a legend`, `a full map survives save and reopen`, `a world map's land keeps its long path through save
+countries on the theme's scale with a legend`, `the lowest value step stands out from water
+and land`, `a video legend keeps the motion checker's label size`, `labels that would
+overlap move aside or drop, their markers kept`, `a map's font is one we ship`, `a rebuild
+keeps the map's box`, `a full map survives save and reopen`, `a world map's land keeps its long path through save
 and reopen`;
 (`packages/artboard/src/agent/map-ops.test.ts`): `camera, route style and value ops change
-the spec`; (`packages/cli/tests/design-map.test.ts`): `the CLI flies the camera and renders
+the spec`, `a map op that leaves the box off the page warns`;
+(`packages/artboard/src/video/motion-check.test.ts`): `a map's camera move counts as a
+camera move`; (`packages/cli/tests/design-map.test.ts`): `the CLI flies the camera and renders
 a vehicle`.
