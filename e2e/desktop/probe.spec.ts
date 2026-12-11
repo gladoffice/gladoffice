@@ -119,7 +119,7 @@ test('the page has no ipcRenderer, require or process', async () => {
     require: 'undefined',
     process: 'undefined',
     ipcRenderer: 'undefined',
-    desktop: ['computePort', 'invoke', 'on', 'pathOf'],
+    desktop: ['computePort', 'invoke', 'on', 'pathOf', 'spelling'],
   })
   const maximized = await launched.page.evaluate(() =>
     (

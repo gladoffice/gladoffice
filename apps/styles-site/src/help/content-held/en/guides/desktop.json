@@ -36,7 +36,7 @@
       ],
       "list": [
         {
-          "text": "A macOS version follows once it is signed by Apple.",
+          "text": "A macOS version is coming once it is signed by Apple.",
           "coming": true,
           "src": [
             "docs/spec/desktop.md (macOS once its signing is set up)",

@@ -128,7 +128,7 @@ test('the updater installs a signed AppImage from a local latest.json and refuse
     await expect.poll(() => existsSync(`${installed}.ran`)).toBe(true)
     expect(local.asked).toContain(`/${NAME}.minisig`)
   } finally {
-    if (launched.app.process().exitCode === null) await launched.close()
+    await launched.close()
     local.server.close()
     await rm(work, { recursive: true, force: true })
   }
@@ -162,7 +162,8 @@ test('Update now with an unsaved tab asks first: Cancel keeps the app, Discard c
     expect(await readFile(installed)).toEqual(NEW_PACKAGE)
     expect(await readFile(notes, 'utf8')).toBe('first')
   } finally {
-    if (app.process().exitCode === null) await launched.close()
+    // close() knows when the app has quit by itself (Playwright forgets its process then)
+    await launched.close()
     local.server.close()
     await rm(work, { recursive: true, force: true })
   }
