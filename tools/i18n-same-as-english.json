@@ -1758,6 +1758,7 @@
   "apps/web/src/i18n|svgAssetsStyleKenneyToon": "*",
   "apps/web/src/i18n|svgAssetsStyleOpenPeeps": "*",
   "apps/web/src/i18n|svgAssetsStylePixel": ["fr", "es", "pt", "it", "pl", "cs"],
+  "apps/web/src/i18n|updateReadyLater": ["nl"],
   "apps/web/src/i18n|versionLabel": ["fr", "de"],
   "apps/web/src/i18n|versionNote": ["fr"],
   "apps/web/src/settings/locales|settingsCategory_updates": ["de", "nl"],
