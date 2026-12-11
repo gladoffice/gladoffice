@@ -50,10 +50,8 @@ pptx-ops,xlsx-gateway,xlsx-wasm,pdf2docx,html2docx,file-parse,font-metrics,zip-g
   own AI provider, and only after they configure it and press Use these settings, Test
   connection or Send (owner decision, 2026-12-06), and embedded content
   the user added themselves, only after they press Preview in the editor; an exported site
-  loads its embeds as usual (owner decision, 2026-11-03), and, in the Linux desktop app only,
-  Cisco's OpenH264 binary from ciscobinary.openh264.org after the user turns it on in
-  Settings › Video export and confirms the download (owner decisions, 2026-12-02 and
-  2026-12-03), and, in the desktop app only, the update check and download from the
+  loads its embeds as usual (owner decision, 2026-11-03), and, in the desktop app only, the
+  update check and download from the
   project's GitHub releases, as the user's update setting allows; the first run asks for that
   setting before any check (owner decision, 2026-12-10).
 - **Outside content never runs on the app's origin.** Never insert outside HTML or SVG
