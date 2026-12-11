@@ -797,7 +797,8 @@ describe('music command', () => {
     const real = join(import.meta.dirname, '..', '..', 'music-library', 'library')
     const main = JSON.parse(readFileSync(join(real, 'catalog.json'), 'utf8'))
     const source = JSON.parse(readFileSync(join(real, 'classical', 'catalog.json'), 'utf8'))
-    const [scored, plain] = source.pieces.slice(0, 2)
+    // the real pieces may have pack scores: the second is made one without
+    const [scored, { score: _score, ...plain }] = source.pieces.slice(0, 2)
     const { shards: _, ...rest } = main
     writeFileSync(
       join(library, 'catalog.json'),
