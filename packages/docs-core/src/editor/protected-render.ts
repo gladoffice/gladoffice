@@ -19,7 +19,7 @@ import type { FieldDisplay, FormulaDisplay } from '@gladoffice/docx-engine'
  * `aiChanged` (diff highlighting for AI edits).
  */
 
-import { DomSpec } from './extensions'
+import type { DomSpec } from './extensions/block-attrs'
 import { runSpanSpecs, textSpanSpec } from './protected-render/textbox'
 export {
   renderChartSpec,

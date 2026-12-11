@@ -6,9 +6,6 @@ import { closeHistory } from '@tiptap/pm/history'
 import { NodeSelection } from '@tiptap/pm/state'
 import type { EditorView } from '@tiptap/pm/view'
 import { drawingRunImage } from '@gladoffice/docx-engine'
-// first: pictures.ts reaches protected-render.ts, which reads a value of the extensions index,
-// so entering the cycle here (the Image Format tab imports this module) leaves it undefined
-import '../extensions'
 import { DISPLAY_FIELDS, selectedPicture, type Attrs } from '../run-picture'
 import { EMU_PER_PX } from './pictures'
 import { floatingRunPicture, imgAt, zoomOf } from './run-picture-plugin'
