@@ -83,6 +83,8 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 
 ### Not started
 
+- [ ] Image text op headless, Tamil and mixed Arabic (2026-12-12; after fix/image-text-deva-1212; docs/spec/image-editor.md, Text without the app): resvg 0.34 draws Tamil two-part vowels (கொ) broken even alone, and a piece mixing Arabic with Latin draws the Arabic unjoined and reversed. Split such pieces by direction too, or send such text to the app.
+
 - [ ] P3 E2E helper (2026-12-12; review of test/desktop-ocr-e2e-1212, ../tmp/reviews/desktop-ocr-e2e-astra.md): e2e/desktop/ocr.spec.ts makes its text PNG and drops it like e2e/web/image-ocr.spec.ts; share one helper.
 
 - [ ] Strings for Dot (next package; fix/maps-offpage-1212, 2026-12-12): artboard `The map reaches off the page; move or resize it` (packages/artboard/src/i18n), English in every dictionary until then.
