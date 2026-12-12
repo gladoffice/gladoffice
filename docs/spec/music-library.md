@@ -342,8 +342,14 @@ Pinwheels" and `reggae-02` "Postcard Radio". Every metadata field is kept and th
 none is used by a template or a video plan.
 All the other GPT 6.2 Astra max pieces were composed again by GPT 6.3 Astra max (author "GPT 6.3
 Astra max", jobs `dot-mus2-<id>`, owner request 2026-12-12, delivered by Dot in six lanes of
-batches of ten): every metadata field kept, the notes new. The pieces that a template, a video
-plan, a test or a doc depends on by id stay by GPT 6.2 Astra max.
+batches of ten): every metadata field kept, the notes new.
+The 79 pieces that a template, a video plan, a test or a doc depends on by id were composed again
+by GPT 6.3 Astra max too (author "GPT 6.3 Astra max", jobs `dot-mus3-<id>`, owner request
+2026-12-12, delivered by Dot in six lanes of batches of five), with the timing skeleton of the old
+piece kept: the tempo map, the meter and length of every bar, the bar count, the bar where each
+section starts, the loop setting and the render length (within 0.05 s), and an accent or a new
+section on every bar where a film template cuts to the piece. Every metadata field is kept, so
+the templates, the tests and the catalogue stay valid.
 
 **Video scores (owner decision, 2026-11-25).** A piece whose meta says `"collection":
 "video-score"` is a video score (Collections, Video scores): the soundtracks composed for the
