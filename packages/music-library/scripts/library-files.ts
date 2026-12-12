@@ -215,7 +215,14 @@ export function writeIndex(
     return folders.map((part, i) => {
       const generation = createHash('sha256')
         .update(
-          JSON.stringify(part.map(({ piece, author }) => [piece, author, descriptions[piece.id]])),
+          // by name: the author index depends on the authors list the caller built
+          JSON.stringify(
+            part.map(({ piece: { author: _, ...piece }, author }) => [
+              piece,
+              author,
+              descriptions[piece.id],
+            ]),
+          ),
         )
         .digest('hex')
         .slice(0, 8)

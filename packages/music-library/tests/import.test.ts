@@ -575,6 +575,17 @@ describe('import', () => {
             .sort(),
         ).toEqual(refs.map((ref) => ref.path.slice(0, -1)).sort())
       }
+      // the same pieces under another order of authors make the same folders
+      const paths = () =>
+        (JSON.parse(read('catalog.json')) as LibraryCatalog).shards!.map((s) => s.path)
+      const written = paths()
+      const authors = [...catalog.authors].reverse()
+      const pieces = [...others, ...clones('classical', 2401)].map((piece) => ({
+        ...piece,
+        author: authors.indexOf(catalog.authors[piece.author]!),
+      }))
+      writeIndex({ ...catalog, authors, pieces }, descriptions, library)
+      expect(paths()).toEqual(written)
       const before = read('catalog.json')
       expect(() =>
         writeIndex(
