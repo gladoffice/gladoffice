@@ -231,3 +231,23 @@ it('Docs a deleted linked picture is gone even when another picture takes its pl
   expect(await save()).toBe('saved')
   expect(dataUrls(editor)).toEqual(['data:image/png;base64,AQID', 'data:image/png;base64,two'])
 })
+
+it("Docs a run picture's linked tab follows it back when its move is undone", async () => {
+  const { editor, save } = await twoRunPictures()
+  const node = editor.state.doc.nodeAt(1)!
+  const tr = editor.state.tr.delete(1, 2)
+  const to = tr.mapping.map(4) + 1
+  tr.insert(to, node).setMeta(PICTURE_MOVED, { from: 1, to })
+  editor.view.dispatch(tr)
+  expect(editor.commands.undo()).toBe(true)
+  expect(await save()).toBe('saved')
+  expect(dataUrls(editor)).toEqual(['data:image/png;base64,AQID', 'data:image/png;base64,two'])
+})
+
+it('Docs a deleted linked picture stays gone when another picture is pasted at its place', async () => {
+  const { editor, save } = await twoRunPictures()
+  const other = editor.state.doc.nodeAt(2)!
+  editor.commands.deleteRange({ from: 1, to: 2 })
+  editor.view.dispatch(editor.state.tr.insert(1, other.type.create({ ...other.attrs })))
+  expect(await save()).toBe('gone')
+})

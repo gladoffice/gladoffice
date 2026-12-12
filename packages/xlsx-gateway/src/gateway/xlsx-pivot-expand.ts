@@ -294,8 +294,9 @@ async function applyPivotRelayout(
   const cacheXml = await pkg.readText(update.cachePath)
   // Both parts are rebuilt from the model, so refuse before touching either when
   // the original carries content the builders cannot reproduce.
-  assertOnlyModelledContent(pivotTableXml, 'table', relayout.fieldNames)
-  assertOnlyModelledContent(cacheXml, 'cache', relayout.fieldNames)
+  const captions = headerCaptions(pivotTableXml, cacheXml)
+  assertOnlyModelledContent(pivotTableXml, 'table', captions)
+  assertOnlyModelledContent(cacheXml, 'cache', captions)
   const name = unescapeAttribute(
     /<pivotTableDefinition\b[^>]*?\bname="([^"]*)"/.exec(pivotTableXml)?.[1] ?? '',
   )
@@ -456,7 +457,25 @@ function attributeValue(tag: ScannedTag, name: string): string | undefined {
 /// builders cannot reproduce. Without this, editing a layout silently drops
 /// styles, sort/subtotal settings, chart formats, conditional formats and
 /// extension content that the in-memory model never modelled.
-function assertOnlyModelledContent(xml: string, part: string, fieldNames: readonly string[]): void {
+/// The header captions the builder writes: the cache name of each axis's first field.
+/// The cache, not the source, since a source header renamed after the save leaves
+/// the caption and the cache field at the old name.
+function headerCaptions(tableXml: string, cacheXml: string): Record<string, string | undefined> {
+  const names = [...cacheXml.matchAll(/<cacheField\b[^>]*?\bname="([^"]*)"/g)].map((m) =>
+    unescapeAttribute(m[1]!),
+  )
+  const first = (axis: string) => {
+    const x = new RegExp(`<${axis}\\b[^>]*>\\s*<field\\b[^>]*?\\bx="(\\d+)"`).exec(tableXml)?.[1]
+    return x === undefined ? undefined : names[Number(x)]
+  }
+  return { rowHeaderCaption: first('rowFields'), colHeaderCaption: first('colFields') }
+}
+
+function assertOnlyModelledContent(
+  xml: string,
+  part: string,
+  captions: Record<string, string | undefined>,
+): void {
   const unmodelled = (detail: string): PivotExpandError =>
     new PivotExpandError(
       `The pivot ${part} has ${detail}, which a layout edit cannot preserve. ` +
@@ -478,11 +497,11 @@ function assertOnlyModelledContent(xml: string, part: string, fieldNames: readon
         throw unmodelled(`the pivot table style "${style}"`)
       }
     }
-    // The builder captions the header with the field's name; any other caption was typed in.
+    // The builder captions the header with its axis field's name; any other caption was typed in.
     if (tag.name === 'pivotTableDefinition') {
       for (const caption of ['rowHeaderCaption', 'colHeaderCaption']) {
         const value = attributeValue(tag, caption)
-        if (value !== undefined && !fieldNames.includes(unescapeAttribute(value))) {
+        if (value !== undefined && unescapeAttribute(value) !== captions[caption]) {
           throw unmodelled(`a ${caption} of its own`)
         }
       }

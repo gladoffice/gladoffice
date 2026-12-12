@@ -462,12 +462,16 @@ passes --markup to a Word file's PDF and refuses it elsewhere`). The default is 
   carries (Noto Sans SC, Noto Sans Arabic, Noto Naskh Arabic and the other script fallbacks,
   fonts.md, Script fallback); Noto Serif SC then falls back to the system's fonts. Until 2026-12-12 these faces failed as the metric ones did,
   and CJK and Arabic text laid out in the system's fonts. The page pictures cut a Noto
-  Sans or Serif SC slice from the shared CJK subsets, as they do a large CJK face (Faces).
+  Sans SC slice from the shared CJK subsets, as they do a large CJK face (Faces); a Noto
+  Serif SC slice, or a large serif CJK face, is cut from Noto Serif SC subsets (falling back
+  to Noto Sans SC when those cannot be read), so text that stays in the picture, such as
+  vertical text, keeps its design.
 - Acceptance (`packages/cli/tests/office-page.test.ts`): `office pages' stylesheets load the
 faces the page ships from the CLI`, `office pages' CJK and Arabic fallbacks lay out in the
 GladOffice fonts`, `the page draws a face list in a rule per slice, inside the rule’s own
 range`; (`apps/docs/tests/docs-pdf-export.test.ts`): `a page picture draws a
-GladOffice Noto Sans SC slice from the shared CJK subsets`; (`packages/cli/tests/office-export.test.ts`, each
+GladOffice Noto Sans SC slice from the shared CJK subsets`, `a page picture draws a
+GladOffice Noto Serif SC slice from Noto Serif SC subsets`; (`packages/cli/tests/office-export.test.ts`, each
   skips without a local browser): `a table's header fill lies behind its header text`,
   `revision and comment marks fall on the changed words`, `convert --markup none writes the
 final text without the comment pane`; (`apps/docs/tests/docs-pdf-export.test.ts`): `the

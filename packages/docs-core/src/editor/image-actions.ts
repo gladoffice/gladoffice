@@ -109,11 +109,27 @@ export function loadImage(dataUrl: string): Promise<HTMLImageElement> {
 async function officeDataUrl(base64: string, mime: 'image/webp' | 'image/avif') {
   const { browserConvertPicture, pictureFormat } = await import('@gladoffice/ooxml-repair')
   const bytes = fromBase64(base64)
-  const out = await browserConvertPicture()?.(bytes, mime, pictureFormat(bytes))
+  return drawnPicture(await browserConvertPicture()?.(bytes, mime, pictureFormat(bytes)))
+}
+
+function drawnPicture(out: Uint8Array | null | undefined) {
   if (!out) return null
   const type = out[0] === 0xff ? 'image/jpeg' : 'image/png'
   const encoded = toBase64(out)
   return { mime: type, base64: encoded, dataUrl: `data:${type};base64,${encoded}` }
+}
+
+/**
+ * A JPEG turned by its Exif orientation drawn upright at its turned size, as the agent's
+ * pictures are (not every reader of the Word file applies the orientation); null when it is
+ * upright or nothing can draw it.
+ */
+async function uprightJpeg(base64: string, natural: { width: number; height: number }) {
+  const bytes = fromBase64(base64)
+  const { jpegOrientation } = await import('@gladoffice/ooxml-repair/jpeg')
+  if (jpegOrientation(bytes) <= 1) return null
+  const { browserConvertPicture } = await import('@gladoffice/ooxml-repair')
+  return drawnPicture(await browserConvertPicture()?.(bytes, 'image/jpeg', 'scan', natural))
 }
 
 /** Insert an inline image from a dataURL at the cursor (shared by paste/dialog; size scaled to content width) */
@@ -162,6 +178,10 @@ export async function rasterPictureAttrs(
   }
   if (!/^image\/(png|jpeg|gif)$/.test(mime)) return null
   const natural = size ?? (await imageSizeOf(dataUrl))
+  if (mime === 'image/jpeg') {
+    const upright = await uprightJpeg(base64, natural)
+    if (upright) ({ dataUrl, mime, base64 } = upright)
+  }
   const scale = Math.min(1, MAX_IMAGE_WIDTH_PX / natural.width)
   const widthPx = Math.round(natural.width * scale)
   const heightPx = Math.round(natural.height * scale)

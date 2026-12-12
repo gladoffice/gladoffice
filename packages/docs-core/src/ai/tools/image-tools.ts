@@ -142,14 +142,16 @@ async function fittedPicture(
   picture: Picture,
   shown: { width: number; height: number },
 ): Promise<Picture | null> {
-  const [{ browserConvertPicture, pictureFit }, { jpegOrientation }] = await Promise.all([
+  const jpeg = picture.mime === 'image/jpeg'
+  // the Exif reader is in the lazy hidden-data chunk: loaded for a JPEG only
+  const [{ browserConvertPicture, pictureFit }, exif] = await Promise.all([
     import('@gladoffice/ooxml-repair'),
-    import('@gladoffice/ooxml-repair/jpeg'),
+    jpeg ? import('@gladoffice/ooxml-repair/jpeg') : null,
   ])
   const bytes = fromBase64(picture.base64)
   // a JPEG turned by its Exif orientation is drawn too, small or not: the bitmap is turned,
   // and not every reader of the Word file applies the orientation
-  const turned = picture.mime === 'image/jpeg' && jpegOrientation(bytes) > 1
+  const turned = !!exif && exif.jpegOrientation(bytes) > 1
   const fit = pictureFit(picture.natural, shown) ?? (turned ? picture.natural : null)
   const out = fit && (await browserConvertPicture()?.(bytes, picture.mime, 'scan', fit))
   if (!out) return null
@@ -320,14 +322,24 @@ async function insertImageFromUrl(
       'unsupported image format (only png/jpg/gif can be embedded) — pick a different image',
     )
   }
-  const dataUrl = `data:${mime};base64,${fetched.base64}`
   try {
-    const natural = await imageSizeOf(dataUrl)
+    let picture: Picture = {
+      base64: fetched.base64,
+      mime,
+      natural: await imageSizeOf(`data:${mime};base64,${fetched.base64}`),
+    }
     if (signal?.aborted)
       return fail(labels.failLabel, 'stopped by the user; the image was not inserted')
-    const scale = Math.min(1, maxW / natural.width)
-    const w = Math.round(natural.width * scale)
-    const h = Math.round(natural.height * scale)
+    const scale = Math.min(1, maxW / picture.natural.width)
+    const w = Math.round(picture.natural.width * scale)
+    const h = Math.round(picture.natural.height * scale)
+    // the same fit as insert_picture (docs/spec/architecture.md, Office compatibility on save)
+    if (mime !== 'image/gif') {
+      picture = (await fittedPicture(picture, { width: w, height: h })) ?? picture
+      if (signal?.aborted)
+        return fail(labels.failLabel, 'stopped by the user; the image was not inserted')
+    }
+    const dataUrl = `data:${picture.mime};base64,${picture.base64}`
     // The download can take long: user edits made meanwhile must keep the
     // freshness baseline stale, so only our own insertion may mark the doc
     // seen. Checked right before the write — there is no async gap after.
@@ -344,7 +356,7 @@ async function insertImageFromUrl(
           imageDataUrl: dataUrl,
           imageWidthPx: w,
           imageHeightPx: h,
-          genImage: { base64: fetched.base64, mime, widthPx: w, heightPx: h },
+          genImage: { base64: picture.base64, mime: picture.mime, widthPx: w, heightPx: h },
         },
       })
       .run()

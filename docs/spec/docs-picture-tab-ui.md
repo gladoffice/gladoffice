@@ -111,9 +111,13 @@ line with text has no alignment, as in Word.
 - `Align Center and Right place a floating run picture in its paragraph and keep its vertical position`
 - `Align Left on a page-relative run picture writes its page offset and draws it there`
 - `a late drag moves the picture that was dragged, and nothing once the document changed`
+- `a drag takes its picture at mouseup, before the move loads`
+- `a move into another paragraph tells the linked tab where the picture went`
 - `an arrow key is the editor's when the selected picture is not drawn`
 - `Docs a run picture's linked tab follows it when a move takes it to another paragraph`
 - `Docs a deleted linked picture is gone even when another picture takes its place`
+- `Docs a run picture's linked tab follows it back when its move is undone`
+- `Docs a deleted linked picture stays gone when another picture is pasted at its place`
 - `Docs Align Left and Center place a floating run picture in its paragraph, and it saves and reopens there`
 
 The tab uses shared wrap choices, the existing Svelte dropdown and LengthInput,
