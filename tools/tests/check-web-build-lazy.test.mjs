@@ -326,6 +326,20 @@ test('the image editor chunks in the built graph: context in the first open, lon
   assert.match(imageChunkErrors(split, late).join(), /cutout\.ts is not in the long-actions chunk/)
   split.modules['assets/cutout.js'] = [`${src}cutout.ts`]
   assert.match(imageChunkErrors(split, late).join(), /cutout\.ts is not in the long-actions chunk/)
+  // all of them together in a shared chunk, or the picker's stylesheet without the picker
+  const moved = structuredClone(report)
+  moved.modules['assets/webcodecs-a1.js'] = moved.modules['assets/long-actions.js']
+  delete moved.modules['assets/long-actions.js']
+  assert.match(
+    imageChunkErrors(moved, late).join(),
+    /editor\/long-actions\.ts is not in the long-actions chunk/,
+  )
+  const styleOnly = structuredClone(report)
+  styleOnly.modules['assets/long-actions.js'].pop()
+  assert.match(
+    imageChunkErrors(styleOnly, late).join(),
+    /PdfPage\.svelte is not in the long-actions chunk/,
+  )
   // two languages in one chunk, a language with another module, a language not built
   const shared = structuredClone(report)
   shared.modules['assets/image-late-de.js'].push(`${src}late/locales/zh-TW.ts`)
