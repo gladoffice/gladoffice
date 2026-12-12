@@ -16,7 +16,7 @@ struct TemporaryFile {
 }
 
 impl TemporaryFile {
-    fn create(destination: &Path, sequence: &AtomicU64, no_links: bool) -> Result<Self, String> {
+    fn create(destination: &Path, sequence: &AtomicU64, create: Option<NewFile>) -> Result<Self, String> {
         let parent = destination.parent().unwrap_or_else(|| Path::new("."));
         for _ in 0..MAX_TEMPORARY_ATTEMPTS {
             // A bounded basename also supports destinations near NAME_MAX. The
@@ -34,8 +34,8 @@ impl TemporaryFile {
             // byte is written, so a private file's bytes are never readable by others
             // meanwhile; a new file takes the system's default, as it ends up with
             let mode = if destination.is_file() { 0o600 } else { 0o666 };
-            let opened = if no_links {
-                open_without_links(&path, Some(mode))
+            let opened = if let Some(create) = create {
+                create(&path, mode)
             } else {
                 let mut options = OpenOptions::new();
                 options.write(true).create_new(true);
@@ -279,82 +279,20 @@ impl Drop for TemporaryFile {
 /// Publish complete bytes by replacing the destination with an owned sibling.
 /// Failure before replacement leaves the previous destination untouched.
 pub fn write_atomically(path: &Path, bytes: &[u8]) -> Result<(), String> {
-    write_with(path, false, |file| file.write_all(bytes))
+    write_with(path, None, |file| file.write_all(bytes))
 }
 
-/// `write_atomically` for a path a grant check resolved: its temporary file is created
-/// refusing a link anywhere in the path (desktop-file-access.md, Checked, then used).
-pub(crate) fn write_resolved(path: &Path, bytes: &[u8]) -> Result<(), String> {
-    write_with(path, true, |file| file.write_all(bytes))
+/// Creates the temporary file new, with the Unix mode given, in place of `create_new`.
+pub(crate) type NewFile = fn(&Path, u32) -> io::Result<File>;
+
+/// `write_atomically` with the temporary file created by `create` (package_folders.rs: refusing
+/// a link anywhere in a granted path), which keeps this helper free of dependencies.
+pub(crate) fn write_atomically_with(path: &Path, bytes: &[u8], create: NewFile) -> Result<(), String> {
+    write_with(path, Some(create), |file| file.write_all(bytes))
 }
 
-/// Opens a resolved path for reading, or creates it new with `mode`, refusing a symbolic link
-/// anywhere in it, so a folder swapped for a link after the grant check fails the open. A read
-/// never waits (a pipe put where a file was). Linux before 5.6 (no `openat2`) and Unix systems
-/// other than Linux and macOS refuse only a link as the last name; Windows refuses none.
-pub(crate) fn open_without_links(path: &Path, new_with_mode: Option<u32>) -> io::Result<File> {
-    #[cfg(target_os = "linux")]
-    {
-        use std::os::fd::FromRawFd;
-        use std::os::unix::ffi::OsStrExt;
-        let name = std::ffi::CString::new(path.as_os_str().as_bytes())
-            .map_err(|_| io::Error::from(io::ErrorKind::InvalidInput))?;
-        let flags = libc::O_CLOEXEC
-            | match new_with_mode {
-                Some(_) => libc::O_WRONLY | libc::O_CREAT | libc::O_EXCL,
-                None => libc::O_RDONLY | libc::O_NONBLOCK,
-            };
-        let mode = new_with_mode.unwrap_or(0);
-        // SAFETY: open_how is plain integers, for which zero is valid
-        let mut how: libc::open_how = unsafe { std::mem::zeroed() };
-        how.flags = flags as u64;
-        how.mode = u64::from(mode);
-        how.resolve = libc::RESOLVE_NO_SYMLINKS;
-        // SAFETY: `name` is a NUL-terminated string and `how` a complete open_how, both alive
-        // for the call; a returned descriptor is owned by the File alone.
-        let fd = unsafe {
-            libc::syscall(libc::SYS_openat2, libc::AT_FDCWD, name.as_ptr(), &how, std::mem::size_of::<libc::open_how>())
-        };
-        if fd >= 0 {
-            return Ok(unsafe { File::from_raw_fd(fd as libc::c_int) });
-        }
-        let error = io::Error::last_os_error();
-        // ENOSYS: a kernel before 5.6; EPERM: a seccomp filter that does not know the call
-        if !matches!(error.raw_os_error(), Some(libc::ENOSYS | libc::EPERM)) {
-            return Err(error);
-        }
-        // SAFETY: as above
-        let fd = unsafe { libc::open(name.as_ptr(), flags | libc::O_NOFOLLOW, mode as libc::c_uint) };
-        if fd < 0 {
-            return Err(io::Error::last_os_error());
-        }
-        Ok(unsafe { File::from_raw_fd(fd) })
-    }
-    #[cfg(not(target_os = "linux"))]
-    {
-        let mut options = OpenOptions::new();
-        match new_with_mode {
-            Some(_) => options.write(true).create_new(true),
-            None => options.read(true),
-        };
-        #[cfg(unix)]
-        {
-            use std::os::unix::fs::OpenOptionsExt;
-            #[cfg(target_os = "macos")]
-            let no_links = libc::O_NOFOLLOW_ANY;
-            #[cfg(not(target_os = "macos"))]
-            let no_links = libc::O_NOFOLLOW;
-            options.custom_flags(no_links | if new_with_mode.is_none() { libc::O_NONBLOCK } else { 0 });
-            if let Some(mode) = new_with_mode {
-                options.mode(mode);
-            }
-        }
-        options.open(path)
-    }
-}
-
-fn write_with(path: &Path, no_links: bool, write: impl FnOnce(&mut File) -> io::Result<()>) -> Result<(), String> {
-    let mut temporary = TemporaryFile::create(path, &NEXT_TEMPORARY, no_links)?;
+fn write_with(path: &Path, create: Option<NewFile>, write: impl FnOnce(&mut File) -> io::Result<()>) -> Result<(), String> {
+    let mut temporary = TemporaryFile::create(path, &NEXT_TEMPORARY, create)?;
     keep_permissions(temporary.file.as_ref().expect("new temporary file has an open handle"), path);
     write(
         temporary
@@ -588,7 +526,7 @@ mod tests {
     fn a_temporary_file_that_cannot_be_renamed_in_after_the_destination_went_is_kept() {
         let scratch = Scratch::new();
         let path = scratch.path("document.txt");
-        let mut temporary = TemporaryFile::create(&path, &AtomicU64::new(0), false).unwrap();
+        let mut temporary = TemporaryFile::create(&path, &AtomicU64::new(0), None).unwrap();
         temporary.file.as_mut().unwrap().write_all(b"saved").unwrap();
         let kept = temporary.path.clone();
         let error = temporary
@@ -598,7 +536,7 @@ mod tests {
         assert!(error.contains(&kept.display().to_string()), "{error}");
         assert_eq!(std::fs::read(&kept).unwrap(), b"saved");
         // and when the rename works, the save is complete with nothing left behind
-        let temporary = TemporaryFile::create(&path, &AtomicU64::new(0), false).unwrap();
+        let temporary = TemporaryFile::create(&path, &AtomicU64::new(0), None).unwrap();
         std::fs::write(&temporary.path, b"second").unwrap();
         temporary.finish_after_removal(&path, |from, to| std::fs::rename(from, to)).unwrap();
         assert_eq!(std::fs::read(&path).unwrap(), b"second");
@@ -614,7 +552,7 @@ mod tests {
         std::fs::write(&path, b"original").unwrap();
         std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600)).unwrap();
         let mut seen = None;
-        write_with(&path, false, |file| {
+        write_with(&path, None, |file| {
             seen = Some(file.metadata()?.permissions().mode() & 0o777);
             file.write_all(b"saved")
         })
@@ -675,7 +613,7 @@ mod tests {
         let second = scratch.path(&format!(".gladoffice-save-{}-1.tmp", std::process::id()));
         std::fs::write(&first, b"unrelated").unwrap();
         std::fs::create_dir(&second).unwrap();
-        let temporary = TemporaryFile::create(&scratch.path("document.txt"), &AtomicU64::new(0), false).unwrap();
+        let temporary = TemporaryFile::create(&scratch.path("document.txt"), &AtomicU64::new(0), None).unwrap();
         assert_ne!(temporary.path, first);
         assert_ne!(temporary.path, second);
         let owned_path = temporary.path.clone();
@@ -693,7 +631,7 @@ mod tests {
         let candidate = scratch.path(&format!(".gladoffice-save-{}-0.tmp", std::process::id()));
         std::fs::write(&target, b"unrelated").unwrap();
         std::os::unix::fs::symlink(&target, &candidate).unwrap();
-        let temporary = TemporaryFile::create(&scratch.path("document.txt"), &AtomicU64::new(0), false).unwrap();
+        let temporary = TemporaryFile::create(&scratch.path("document.txt"), &AtomicU64::new(0), None).unwrap();
         assert_ne!(temporary.path, candidate);
         drop(temporary);
         assert!(std::fs::symlink_metadata(candidate).unwrap().is_symlink());
@@ -705,7 +643,7 @@ mod tests {
         let scratch = Scratch::new();
         let path = scratch.path("document.txt");
         std::fs::write(&path, b"original").unwrap();
-        let error = write_with(&path, false, |file| {
+        let error = write_with(&path, None, |file| {
             file.write_all(b"partial")?;
             Err(io::Error::other("injected disk write failure"))
         })
@@ -739,7 +677,7 @@ mod tests {
     fn destination_is_never_used_as_its_own_temporary_file() {
         let scratch = Scratch::new();
         let path = scratch.path(&format!(".gladoffice-save-{}-0.tmp", std::process::id()));
-        let temporary = TemporaryFile::create(&path, &AtomicU64::new(0), false).unwrap();
+        let temporary = TemporaryFile::create(&path, &AtomicU64::new(0), None).unwrap();
         assert_ne!(temporary.path, path);
         assert!(!path.exists());
         drop(temporary);
@@ -753,7 +691,7 @@ mod tests {
             let path = scratch.path(&format!(".gladoffice-save-{}-{sequence}.tmp", std::process::id()));
             std::fs::write(path, b"unrelated").unwrap();
         }
-        let result = TemporaryFile::create(&scratch.path("document.txt"), &AtomicU64::new(0), false);
+        let result = TemporaryFile::create(&scratch.path("document.txt"), &AtomicU64::new(0), None);
         assert!(result.is_err());
         assert_eq!(scratch.entries().len(), MAX_TEMPORARY_ATTEMPTS);
         for entry in std::fs::read_dir(&scratch.0).unwrap() {

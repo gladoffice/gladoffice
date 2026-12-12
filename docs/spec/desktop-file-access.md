@@ -79,14 +79,24 @@ never on the path as the page wrote it: a link by what it leads to now, anything
 own name in its resolved folder (`Grants::check` and `check_folder` return it). A save through
 a granted link therefore writes the file it leads to. The resolved path holds no link, so a
 file is read and a save's temporary file is created refusing a symbolic link anywhere in the
-path (`openat2` with `RESOLVE_NO_SYMLINKS` on Linux, `O_NOFOLLOW_ANY` on macOS): a folder
-swapped for a link between the check and the use fails the command instead of reaching
-another place. Linux before 5.6 refuses only a link as the last name.
+path: `openat2` with `RESOLVE_NO_SYMLINKS` on Linux, and where the kernel lacks it (before
+5.6) or a sandbox blocks it, a walk from the root that opens each folder relative to the one
+above with `O_NOFOLLOW`; `O_NOFOLLOW_ANY` on macOS. A folder swapped for a link between the
+check and the use then fails the command instead of reaching another place
+(`a folder swapped for a link after the check is not followed`).
 
-Not covered yet: the save's rename, `make_dir`, `remove_path` and `list_dir` still go by the
-resolved path's name, and Windows refuses no link when it opens a file. Only a process that
-can already write in the granted folder can race them (the page cannot make a link through
-the app), and the desktop app ships after Alpha web. The planned follow-up (TODO.md, Alpha):
+`remove_path` is the exception: it removes by the path as given, never as resolved, and looks
+at every folder below the package root and at the entry itself without following them, so an
+entry that became a link is left (with `kind`) or removed as the link itself, never its
+target (`remove path leaves an entry that became a link and its target`).
+
+Not covered yet, each still going by a name after the check: the save's permission copy, its
+rename into place and the cleanup of its temporary file; `file_size`; `make_dir`, `list_dir`
+and `remove_path`; and on Windows every open, which follows links and junctions. The check
+itself still resolves more than once (the grant forms, the app's own folders, a granted
+folder's own path), so those can see different states. Only a process that can already write
+in the granted folder can race them (the page cannot make a link through the app), and the
+desktop app ships after Alpha web. The planned follow-up (TODO.md, Alpha):
 
 - the command opens the resolved parent folder once and checks the handle's real path
   (`/proc/self/fd` on Linux, `F_GETPATH` on macOS, `GetFinalPathNameByHandleW` on Windows)
@@ -158,5 +168,6 @@ connector sidecar before launch-file handling and opens no window
 - `a granted folder does not admit hidden names below it`
 - `a listing names no hidden entry but counts each`
 - `a folder swapped for a link after the check is not followed`
+- `remove path leaves an entry that became a link and its target`
 - `a hidden entry under a granted folder is refused, a picked dotfile and a package save are not` (`e2e/desktop/files.spec.ts`)
 - `desktop pickers ask the native commands, not the dialog plugin`
