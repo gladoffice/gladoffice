@@ -9,7 +9,12 @@ import { parseDocx, saveDocx } from '@gladoffice/docx-engine'
 import { buildDocx } from '../../docx-engine/tests/helpers/build-docx'
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '../src/editor/convert'
 import { editorExtensions } from '../src/editor/extensions'
-import { bringToFront, sendBackward, sendToBack } from '../src/editor/floating-z-order'
+import {
+  bringToFront,
+  sendBackward,
+  sendToBack,
+  setFloatingWrap,
+} from '../src/editor/floating-z-order'
 import { executeOps } from '../src/ai/ops'
 import { loadMoreOps } from '../src/ai/more-op-catalog'
 
@@ -122,6 +127,16 @@ it('a rank change in a re-ranked document writes Word ranks into every run pictu
   const [block, first, second] = await savedRanks(doc)
   expect([block, first, second]).toEqual([BASE, BASE - 1, BASE + 1])
   doc.editor.destroy()
+
+  // an in-line run picture arranged into the stack re-encodes the others too
+  const inline = await open([3, 5, 4])
+  select(inline.editor, runPictures(inline.editor)[0].pos)
+  setFloatingWrap(inline.editor, null)
+  expect(await savedRanks(inline)).toEqual([3, 4])
+  select(inline.editor, runPictures(inline.editor)[0].pos)
+  sendToBack(inline.editor)
+  expect(await savedRanks(inline)).toEqual([BASE, BASE - 1, BASE + 1])
+  inline.editor.destroy()
 })
 
 it('arrangeObject reaches the run pictures of a text block', async () => {

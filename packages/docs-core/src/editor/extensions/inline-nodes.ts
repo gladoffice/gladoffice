@@ -221,7 +221,7 @@ export const DocInlineImage = Node.create({
       /** stacking rank, in the picture blocks' rank space (run-picture.ts) */
       z: { default: null as number | null },
       /** true: z was re-ranked from a producer's own relativeHeight, which xml still holds;
-       *  false: an arrange then wrote base + z into xml, so saving re-encodes the others */
+       *  false: an arrange wrote base + z into xml, so saving re-encodes any re-ranked anchor */
       zNormalized: { default: null as boolean | null, rendered: false },
       /** the new bytes of a replaced picture: on save its drawing points at them (run-picture.ts) */
       replace: { default: null as { base64: string; mime: string } | null, rendered: false },

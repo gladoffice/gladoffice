@@ -113,7 +113,7 @@ export function runPictureAttrs(attrs: Attrs, changes: Attrs): Attrs {
   const stack = !floating
     ? { z: null, zNormalized: null }
     : ranked
-      ? { z: Number(changes.imageZOrder), zNormalized: attrs.zNormalized == null ? null : false }
+      ? { z: Number(changes.imageZOrder), zNormalized: false }
       : { z: attrs.z ?? null, zNormalized: attrs.zNormalized ?? null }
   return {
     ...next,
