@@ -8,6 +8,7 @@ import { readFlac } from '../src/flac-decode'
 import { muxOpus, oggCrc, oggPages } from '../src/encoders/ogg-mux'
 import { withTags } from '../src/tags'
 import { readSoundTags, soundInfo } from '../src/tags-file'
+import { flacCueSheet } from './flac-cue-sheet'
 import {
   heldAuthors,
   fitFields,
@@ -169,9 +170,12 @@ function cueSheet(second: number, total: number): Uint8Array {
   }
   return out
 }
-/** the lead-out offset a CUESHEET body names */
-const leadOut = (cue: Uint8Array) =>
-  Number(new DataView(cue.buffer, cue.byteOffset).getBigUint64(cue.length - 36))
+/** what flacCueSheet reads back from cueSheet(second, total) */
+const cueTracks = (second: number, total: number) => [
+  { number: 1, offset: 0, indexes: [{ number: 1, offset: 0 }] },
+  { number: 2, offset: second, indexes: [{ number: 1, offset: 0 }] },
+  { number: 255, offset: total, indexes: [] },
+]
 
 // ── ID3 ──
 const syncsafe = (n: number) =>
@@ -526,7 +530,8 @@ describe("a sound file's own tags", () => {
     expect(blocks.slice(2, 5).map(([, body]) => body)).toEqual([app, cue, cover])
     expect(soundInfo(out)).toEqual({ meta: { title: 'Song' } })
     // the same length: the lead-out still ends the stream, and the file decodes
-    expect(readFlac(out).channels[0]).toHaveLength(leadOut(cue))
+    expect(flacCueSheet(out)).toEqual({ leadIn: 0, tracks: cueTracks(200, 400) })
+    expect(readFlac(out).channels[0]).toHaveLength(400)
   })
 
   it('a trim saved into a FLAC keeps its cue sheet and application blocks as they were, and the file decodes', () => {
@@ -544,7 +549,7 @@ describe("a sound file's own tags", () => {
     expect(decoded.channels[0]).toHaveLength(200)
     expect(decoded.channels[0]![0]).toBeCloseTo(tone[0]![100]!, 3)
     // stale, as docs/format/gladaudio.md says: its lead-out names the untrimmed length
-    expect(leadOut(blocks.find(([type]) => type === 5)![1])).toBe(400)
+    expect(flacCueSheet(out)).toEqual({ leadIn: 0, tracks: cueTracks(200, 400) })
   })
 
   it('an Info edit of a FLAC with cover art keeps its picture blocks byte for byte', () => {

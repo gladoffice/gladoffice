@@ -17,6 +17,7 @@ import { unzipSync } from 'fflate'
 import { readWav, writeWav } from '@gladoffice/audio-core/wav'
 import { encodeFlacFile } from '@gladoffice/audio-core/flac'
 import { readFlac } from '@gladoffice/audio-core/flac-decode'
+import { flacCueSheet } from '../../audio-core/tests/flac-cue-sheet'
 import { run, tempDir } from './helpers'
 
 // no local browser in this file: a refusal that came only after decoding a WAV our reader
@@ -416,6 +417,11 @@ describe('audio meta in the CLI', () => {
     )
     return { app, cue }
   }
+  const cuedTracks = [
+    { number: 1, offset: 0, indexes: [{ number: 1, offset: 0 }] },
+    { number: 2, offset: 4000, indexes: [{ number: 1, offset: 0 }] },
+    { number: 255, offset: 8000, indexes: [] },
+  ]
 
   it('a sound edit saved into a FLAC keeps its cue sheet and application blocks', async () => {
     const dir = tempDir()
@@ -427,6 +433,7 @@ describe('audio meta in the CLI', () => {
     const saved = readFileSync(path)
     expect(saved.includes(app)).toBe(true)
     expect(saved.includes(cue)).toBe(true)
+    expect(flacCueSheet(saved)).toEqual({ leadIn: 0, tracks: cuedTracks })
     expect(readFlac(saved).channels[0]).toHaveLength(8000)
     const info = ops(dir, [{ op: 'setDocumentInfo', title: 'Cued' }])
     expect((await cli(['audio', 'apply', path, '--ops', info], dir)).code).toBe(0)
@@ -445,6 +452,7 @@ describe('audio meta in the CLI', () => {
     // kept as it was, so stale (docs/format/gladaudio.md): its lead-out still names 8000
     expect(saved.includes(app)).toBe(true)
     expect(saved.includes(cue)).toBe(true)
+    expect(flacCueSheet(saved)).toEqual({ leadIn: 0, tracks: cuedTracks })
     expect(readFlac(saved).channels[0]).toHaveLength(4000)
   })
 
