@@ -35,6 +35,11 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       { key: 'embed_fonts', option: 'embed-fonts', description: 'all, or families a,b' },
       { key: 'folder', kind: 'boolean', description: 'gladdoc, gladsheet: the folder form' },
       'password',
+      {
+        key: 'ocr_lang',
+        option: 'ocr-lang',
+        description: 'scanned pdf→docx/pptx/txt: OCR languages eng+deu (eng), none',
+      },
       'sheet',
       { key: 'formatted', kind: 'boolean', description: 'xlsx→csv/tsv: shown text, not values' },
       { key: 'region', description: 'xlsx→csv, csv→xlsx: XX, e.g. DE (US)' },

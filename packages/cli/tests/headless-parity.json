@@ -97,7 +97,6 @@
     "pdf:pdf_field_create": "Beta: form field authoring (P12)",
     "pdf:pdf_field_update": "Beta: form field authoring (P12)",
     "pdf:pdf_field_delete": "Beta: form field authoring (P12)",
-    "pdf:pdf_ocr": "needs the app's browser runtime; offered through the live connection",
     "inspect:pdf": "Beta: owner decision 2026-12-06 (four categories could pass for a complete check; P8)",
     "clean:pdf": "Beta: owner decision 2026-12-06 (complete removal not yet proven, Codex r1–r4; P8)",
     "convert:docs:dotx": "Beta: Word template targets (DO8)",

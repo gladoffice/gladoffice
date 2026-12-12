@@ -13,6 +13,7 @@ import { flagString } from '../args'
 import { findBrowser, fileType } from '../formats/diagrams'
 import { pictureBrowser } from '../formats/image-browser'
 import { loadPicture } from '../formats/image-file'
+import { ocrForConversion } from '../formats/ocr-node'
 import { engineLoadError, loadPdfium, pdfLoadCliError, pdfLossWarnings } from '../formats/pdf'
 import { readInput } from '../fs'
 import { pdfiumWasmPath } from '../resources'
@@ -35,9 +36,11 @@ export async function produce(call: ExportCall): Promise<Produced> {
   const password = flagString(call.args, 'password')
   await loadPdfium()
   const headless = await import('@gladoffice/pdf/headless')
-  const bytes = readInput(call.input)
+  const read = readInput(call.input)
   try {
     if (call.to === 'txt') {
+      // scanned pages recognized first (docs/spec/pdf-agent.md, OCR without the app)
+      const bytes = await ocrForConversion(read, password, call.args, call.ctx)
       const text = await headless.pdfDocumentText(bytes, password)
       for (const warning of await pdfLossWarnings(bytes, 'txt', password)) call.ctx.warn(warning)
       return {
@@ -45,7 +48,7 @@ export async function produce(call: ExportCall): Promise<Produced> {
         detail: { pages: text.split('\n\f\n').length },
       }
     }
-    return await pagePictures(call, bytes, password, headless)
+    return await pagePictures(call, read, password, headless)
   } catch (err) {
     throw pdfLoadCliError(engineLoadError(err), password)
   }

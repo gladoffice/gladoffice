@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 import { PdfDocument } from '../pdfium/document';
 import { extractPageText, FPDF_PAGEOBJ_TEXT } from '../pdfium/text';
-import { pageHasImage } from '../pdfium/page-content';
+import { scannedPages } from '../pdfium/page-content';
 import { generateContent } from '../pdfium/objects';
 import { ocrPages, type OcrAssets } from '../ocr';
 
 interface OfficeOcrOptions {
   assets: OcrAssets;
   langs?: string[];
+  /** an encrypted source's; the copy comes back without its security */
+  password?: string;
   onProgress?: (page: number, total: number) => void;
 }
 
@@ -16,13 +18,9 @@ export async function prepareOfficePdf(
   bytes: Uint8Array,
   options: OfficeOcrOptions,
 ): Promise<Uint8Array> {
-  const doc = await PdfDocument.open(bytes);
+  const doc = await PdfDocument.open(bytes, options.password);
   try {
-    const pages: number[] = [];
-    for (let page = 0; page < doc.pageCount; page++) {
-      if (!extractPageText(doc, page).trim() && pageHasImage(doc, page)) pages.push(page);
-      doc.releasePage(page);
-    }
+    const pages = scannedPages(doc);
     if (!pages.length) return bytes;
     const result = await ocrPages(doc, pages, {
       assets: options.assets,

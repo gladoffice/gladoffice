@@ -78,6 +78,14 @@ async function read(
   browser: Browser,
 ): Promise<CommandResult> {
   const path = resolveInput(file, ctx)
+  if (flagBool(args, 'ocr')) {
+    const { pictureText } = await import('../formats/ocr-node')
+    const detail = await pictureText(path, args, ctx, browser)
+    const head = `${basename(path)}: ${detail.words.length} word(s) recognized (${detail.languages.join('+')})`
+    return flagBool(args, 'json')
+      ? { summary: head, detail }
+      : { summary: `${head}\n${detail.text}` }
+  }
   const { READ_SECTIONS, readImage } = await import('@gladoffice/image-editor/agent')
   const section = flagString(args, 'part')
   const sections = [...READ_SECTIONS, PREVIEW]

@@ -7,7 +7,7 @@
 // It writes the MCP tools' typed op schemas, the guide search lexicon, the chunk inputs
 // (dist/build-meta.json, for tests/startup.test.ts) and copies the runtime assets beside it: the PDFium and
 // spreadsheet WASM binaries, onnxruntime-web's runtime (speech and the cut-out model), the
-// cut-out model, the Draco decoder, the music
+// cut-out model, the Draco decoder, tesseract.js's OCR worker and core (ocr/), the music
 // MP3 encoder and synthesizer data, the agent skills, the design catalog, the page script
 // that draws diagrams in a local browser (diagram-page.mjs), the one that draws designs and
 // decks with the canvas's renderer (design-page.mjs), the website runtimes its HTML export
@@ -483,6 +483,7 @@ async function bundle() {
       writeFileSync(join(officeFiles, name), bytes)
   }
   const officeInputs = office.metafile.inputs
+  const ocrInputs = await bundleOcrWorker()
   writeFileSync(
     join(dist, 'THIRD-PARTY-LICENSES.txt'),
     thirdPartyLicenses({
@@ -492,11 +493,53 @@ async function bundle() {
         ...designPage.metafile.inputs,
         ...runtimeInputs,
         ...officeInputs,
+        ...ocrInputs,
         // harfbuzz-subset.wasm, copied beside the bundle
         [relative(here, join(repo, 'node_modules/harfbuzzjs/package.json'))]: {},
       },
     }),
   )
+}
+
+/**
+ * tesseract.js's Node worker as one script in dist/ocr/ with one core beside it, the SIMD LSTM
+ * build the app ships (src/resources.ts, ocrWorkerPath): the package's worker picks a core
+ * at run time from node_modules, which the published package does not have.
+ */
+async function bundleOcrWorker() {
+  const ocrRequire = createRequire(join(repo, 'packages/ocr/package.json'))
+  const core = 'tesseract.js-core/tesseract-core-simd-lstm'
+  const out = join(dist, 'ocr')
+  rmSync(out, { recursive: true, force: true })
+  mkdirSync(out, { recursive: true })
+  // the core finds its .wasm beside the script that holds it (emscripten's __dirname)
+  cpSync(ocrRequire.resolve(`${core}.wasm`), join(out, 'tesseract-core-simd-lstm.wasm'))
+  const { metafile } = await build({
+    entryPoints: [ocrRequire.resolve('tesseract.js/src/worker-script/node/index.js')],
+    bundle: true,
+    platform: 'node',
+    format: 'cjs',
+    minify: true,
+    legalComments: 'none',
+    metafile: true,
+    absWorkingDir: here,
+    // Node has fetch; the fallback is never loaded
+    external: ['node-fetch'],
+    outfile: join(out, 'worker.cjs'),
+    plugins: [
+      {
+        name: 'one-ocr-core',
+        setup(b) {
+          b.onLoad({ filter: /worker-script[\\/]node[\\/]getCore\.js$/ }, () => ({
+            contents: `module.exports = async () => require(${JSON.stringify(core)})`,
+            loader: 'js',
+            resolveDir: dirname(ocrRequire.resolve('tesseract.js/package.json')),
+          }))
+        },
+      },
+    ],
+  })
+  return metafile.inputs
 }
 
 /** the file names the build before this one wrote (dist/build-meta.json), if any */

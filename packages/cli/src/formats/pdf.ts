@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import {
   convertPdfToDocx,
   convertPdfToPptx,
@@ -12,7 +14,12 @@ import {
 } from '@gladoffice/pdf2docx'
 import { clipText } from '../preview'
 import { CliError, EXIT, type Warning } from '../result'
-import { ocrHelperPath, pdfiumWasmPath } from '../resources'
+import {
+  configureLocalFontFiles,
+  ocrHelperPath,
+  pdfFallbackFontsDir,
+  pdfiumWasmPath,
+} from '../resources'
 import { systemOcrEngine } from './ocr-system'
 
 let pdfiumPromise: Promise<PdfiumModule> | null = null
@@ -31,6 +38,21 @@ export function loadPdfium(): Promise<PdfiumModule> {
     return wrapped.pdfium
   })()
   return pdfiumPromise
+}
+
+let fontsConfigured = false
+
+/** The PDF editor's fallback fonts (decorations and recognized text in any script), read from the package. */
+export async function configurePdfFonts(): Promise<void> {
+  if (fontsConfigured) return
+  const { configureFallbackFonts } = await import('@gladoffice/pdf/headless')
+  configureLocalFontFiles()
+  const fonts = pdfFallbackFontsDir()
+  configureFallbackFonts(
+    { url: pathToFileURL(join(fonts, 'NotoSans-Regular.ttf')).href },
+    { url: pathToFileURL(join(fonts, 'RareHan.ttf.gz')).href },
+  )
+  fontsConfigured = true
 }
 
 let ocrEngine: OcrEngine | null | undefined
@@ -263,7 +285,7 @@ export const PDF_CONVERT_WARNING_CODES = [
 export const PDF_APPLY_WARNING_CODES = ['form_scripts_not_run', 'no_form_fields'] as const
 
 const OCR_ROUTE =
-  'OCR runs in the GladOffice app: open the PDF there and run OCR, or see `guide pdf ocr`'
+  'OCR reads such pages unless --ocr-lang is none; give the document its languages with --ocr-lang (see `guide pdf ocr`)'
 
 /** What converting the PDF to `to` loses, said as warnings (Office targets: the converter's `notes`). */
 export async function pdfLossWarnings(

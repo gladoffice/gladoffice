@@ -15,7 +15,7 @@ import {
 import type { PdfAgentPermissions } from '../app/ai/agent-failure';
 import { PDF_PAGE_TOOL_CATALOG } from '../app/ai/page-operation-catalog';
 import { PDF_INFO_TOOL, PDF_METADATA_REMOVE_TOOL } from '../app/ai/info-op';
-import { PDF_COMPRESS_TOOL } from '../app/ai/file-ops';
+import { PDF_COMPRESS_TOOL, PDF_OCR_TOOL } from '../app/ai/file-ops';
 import {
   PDF_REDACT_AREA_TOOL,
   PDF_REDACTION_TOOLS,
@@ -68,7 +68,7 @@ const GROUP_SUMMARY: Record<PdfOpGroup, string> = {
   decoration:
     'watermarks, headers and footers, page numbers, Bates numbers, backgrounds; remove a decoration',
   document:
-    "the document's Info (set title, authors, description, keywords, language, creator, or remove it), the bookmark outline, compress; add, save and remove attached files; extract the images",
+    "the document's Info (set title, authors, description, keywords, language, creator, or remove it), the bookmark outline, compress, recognize scanned pages (OCR); add, save and remove attached files; extract the images",
   redaction:
     'permanently remove exact text, areas, or the Redact marks saved in the file (refused on signed PDFs)',
 };
@@ -282,6 +282,15 @@ export function pdfHeadlessOps(): readonly PdfHeadlessOp[] {
         '{"op":"pdf_compress","quality":"medium"}',
         '{"op":"pdf_compress","quality":"low","removeMetadata":true,"flattenAnnotations":true}',
       ],
+    },
+    {
+      tool: written(
+        PDF_OCR_TOOL,
+        "Recognize the text of scanned pages and add it as an invisible, selectable text layer, so the PDF can be searched and copied, like Convert > OCR. Takes several seconds per page. By default it recognizes every page that has no text yet, in English; give languages (Tesseract codes, at most three) for another language. Each language's data is downloaded once from gladoffice.com and checked (GLADOFFICE_TESSDATA_DIR reads a local folder instead).",
+      ),
+      needs: ['modify'],
+      group: 'document',
+      examples: ['{"op":"pdf_ocr"}', '{"op":"pdf_ocr","pages":[1,2],"languages":["deu","eng"]}'],
     },
     {
       tool: withPdfFile(

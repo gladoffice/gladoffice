@@ -546,19 +546,79 @@ under its own name`.
 
 - **Not headless yet.** The in-app ops the command line does not run yet are the `pdf:`
   entries of `packages/cli/tests/headless-parity.json`, each with its reason (Headless
-  parity in agent-editors.md). OCR and the image cut-out (owner correction, 2026-12-07: both
-  are offered to AI) run in the app and through the live connection (`live_tab_execute` with
-  the tool `pdf_ocr` or `pdf_image_cutout`); `pdf apply` refuses them as `unavailable`
-  (`detail.needs: "app"`, `run_in: "live_tab_execute"`) with "needs the app's browser
-  runtime; offered through the live connection" for OCR and "needs the editor's page-image
-  session (P4); offered through the live connection" for the cut-out (a colour edit of a page
-  image, like opacity and crop), and the guide says where they run
-  (`pdf apply refuses pdf_ocr and pdf_image_cutout and names the live connection`,
-  `packages/cli/tests/image-ml.test.ts`). `guide pdf` says it once, in its overview (not
-  above every group), and the topic `guide pdf ocr` gives the route for a scanned PDF (OCR
-  needs the GladOffice app open with the PDF in a tab), so `guide search "ocr scanned pdf"`
-  finds it (trial, 2026-12-11; `the PDF guide names OCR once and guide search finds the OCR
-route`, `packages/cli/tests/guide-search.test.ts`).
+  parity in agent-editors.md). The image cut-out (owner correction, 2026-12-07: offered to
+  AI) runs in the app and through the live connection (`live_tab_execute` with the tool
+  `pdf_image_cutout`); `pdf apply` refuses it as `unavailable` (`detail.needs: "app"`,
+  `run_in: "live_tab_execute"`) with "needs the editor's page-image session (P4); offered
+  through the live connection" (a colour edit of a page image, like opacity and crop), and
+  the guide says where it runs (`pdf apply refuses pdf_image_cutout and names the live
+connection`, `packages/cli/tests/image-ml.test.ts`). `guide pdf` names OCR once, in its
+  overview (not above every group), and the topic `guide pdf ocr` gives the route for a
+  scanned PDF (below), so `guide search "ocr scanned pdf"` finds it (trial, 2026-12-11; `the
+PDF guide names OCR once and guide search finds the OCR route`,
+  `packages/cli/tests/guide-search.test.ts`).
+
+- **OCR without the app** (owner decision, Alpha, 2026-12-11: OCR works headless in the
+  command line and MCP, in Node, with no app and no browser). One recognizer for all of it:
+  `@gladoffice/ocr` (tesseract.js on Node's worker threads, with the app's worker options
+  and language codes), the pages drawn by the PDFium WebAssembly the command line already
+  ships, through the editor's own `ocrPages` (`apps/pdf/src/engine/ocr`).
+  - `pdf_ocr` is a headless op (group `document`, needs modify) with the in-app tool's
+    fields (`pages`, `languages`: at most three of the 21 codes, `skipPagesWithText`): it
+    adds the invisible text layer placed by word boxes, as Convert › OCR does, so the PDF
+    becomes searchable. Without `languages` it reads English (the command line has no
+    interface language). When every page already has text nothing changes and the op says
+    so, without loading language data. `pdf apply` and MCP `pdf_apply` run it. Language data
+    that cannot be had rejects that `pdf_ocr` op as `unavailable` with the offline advice,
+    so `--mode best-effort` still applies the batch's other ops.
+  - `convert` of a PDF to `docx`, `pptx` and `txt` first recognizes, on a copy, the pages
+    that have a picture and no text, as the app's Convert does (pdf-office-ocr.md,
+    `prepareOfficePdf`; the same page check, which also finds a picture inside a form
+    XObject), and loads language data only when it finds such a page. `--ocr-lang <codes>` (MCP `ocr_lang`) picks the languages (codes
+    joined by `+` or `,`; default `eng`); `--ocr-lang none` converts without OCR. A page
+    OCR finds nothing on still warns `no_text_layer` to `txt`.
+  - `image read <picture> --ocr [--ocr-lang <codes>]` (MCP `image_read` with `ocr: true`)
+    gives the picture's text and its words, each with its box in the picture's pixels
+    (origin top left), confidence, block and line, read in the best orientation
+    (`recognizeBestOrientation`). The picture becomes a one-page PDF (`imagesToPdf`; PDFium
+    decodes a JPEG) drawn by PDFium like a page, so JPEG, PNG, GIF, TIFF, PSD and TGA need
+    no browser; WebP, BMP and AVIF are decoded as `image read` decodes them.
+  - **Language data** (`<lang>.traineddata.gz`, 0.4–3.0 MB each, 26 MB for all 21) is not
+    in the npm package. On first use of a language it is downloaded from our own site, at the
+    path the app uses (`https://gladoffice.com/pdf/tessdata/<hash>/<lang>.traineddata.gz`),
+    checked against the SHA-256 pinned in the shipped code (`@gladoffice/ocr/tessdata`; a
+    test keeps the pins equal to `apps/pdf/assets/tessdata` and its folder hash), and kept
+    in the command line's cache folder under `tessdata/<hash>/` (`GLADOFFICE_CACHE_DIR`,
+    else `$XDG_CACHE_HOME/gladoffice`, `~/Library/Caches/gladoffice` or
+    `%LOCALAPPDATA%\gladoffice\Cache`). A redirect is refused, never followed. Each download
+    is written to its own temporary file and renamed, so parallel conversions never share a
+    half-written file. A file whose hash differs is refused as `unavailable` and not kept. A
+    tesseract.js worker whose language data cannot be read is terminated, so the process
+    still exits. Offline, `GLADOFFICE_TESSDATA_DIR` names a folder of
+    `.traineddata.gz` files, read as they are, and nothing is downloaded; a checkout reads
+    `apps/pdf/assets/tessdata`. No other host is ever asked.
+  - The bundle ships tesseract.js's Node worker and one core in `dist/ocr/` (the SIMD LSTM
+    build, as the app ships one).
+
+  Acceptance (`packages/cli/tests/ocr-node.test.ts`):
+  `pdf apply pdf_ocr makes a scanned PDF searchable without the app`,
+  `convert reads a scanned PDF to text and Word through OCR`,
+  `image read --ocr gives the words of a JPEG with their boxes`,
+  `language data is downloaded from our own site, checked and cached`,
+  `parallel downloads of one language each write their own file and leave no part behind`,
+  `language data whose SHA-256 differs is refused and not kept`,
+  `GLADOFFICE_TESSDATA_DIR reads the language data offline`,
+  `pdf_ocr on a PDF that already has text needs no language data`,
+  `best-effort keeps the other ops when the OCR language data cannot be had`;
+  `a worker whose language data cannot be read is terminated`
+  (`packages/ocr/tests/start-failure.test.ts`);
+  `a picture inside a form XObject makes a page without text a scan`
+  (`apps/pdf/tests/engine/scanned-pages.test.ts`);
+  `OCR runs after the Docs ops installed a DOM in the same process` (`ocr-node-dom.test.ts`:
+  tesseract.js takes itself for a browser when it loads beside a `document`, so the command
+  line loads it with that global out of sight);
+  `the pinned language data hashes match the shipped files`
+  (`apps/pdf/tests/engine/tessdata-pins.test.ts`).
 
 **Info** (owner decision, 2026-12-03; [document-info.md](document-info.md), Agents): the
 common metadata's PDF form, the same in the app and on the command line.

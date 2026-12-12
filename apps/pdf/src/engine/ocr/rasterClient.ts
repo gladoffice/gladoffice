@@ -33,8 +33,10 @@ export async function createOcrRenderer(
   doc: PdfDocument,
   shared?: PdfiumWorker | null,
 ): Promise<OcrRenderer> {
-  const worker = shared?.alive ? shared : createPdfiumWorker();
-  // Node callers already run outside the browser UI and have no Web Worker.
+  // Node callers (the command line and MCP) run outside a browser UI and draw in-thread, even
+  // where a library has put a Worker on globalThis
+  const node = typeof process !== 'undefined' && typeof process.versions?.node === 'string';
+  const worker = shared?.alive ? shared : node ? null : createPdfiumWorker();
   if (!worker)
     return {
       render: (page, dpi, rotation) => rasterizeForOcr(doc, page, dpi, rotation),

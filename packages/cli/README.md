@@ -38,6 +38,7 @@ tool's `query` parameter, then follow a match's guide call.
 ```
 gladoffice info report.docx
 gladoffice convert scan.pdf --to docx                       # pdf→docx/pptx/xlsx, csv/xls/xlsb/ods→xlsx, md→docx/html, docx→md/html, xlsx→csv
+gladoffice convert scan.pdf --to txt --ocr-lang eng+deu     # scanned pages are read by OCR first (to docx, pptx, txt); --ocr-lang none skips it
 gladoffice convert letter.dotm letter.docx                  # create a Word document from a template (.gladdoc keeps its macros)
 gladoffice convert budget.xltm budget.xlsx                  # create an Excel workbook from a template (.gladsheet keeps its macros)
 gladoffice convert data.csv --to xlsx --out out/data.xlsx --force
@@ -140,6 +141,7 @@ gladoffice music harmonize song.gladmusic --section a [--bar 1 --to-bar 4] [--vo
 gladoffice music search "irish jig" [--style world] [--mood happy] [--use video] [--tag wedding] [--instrument fiddle] [--place ireland] [--tempo quick] [--length short] [--loop] [--sort popularity] [--limit 5] [--lang fr]
 gladoffice music open celtic-03 --out jig.gladmusic [--lang fr]   # a copy of a library piece, a song with its words in --lang when the library has them (with the music library: GLADOFFICE_MUSIC_LIBRARY)
 gladoffice image read photo.webp [--part layers|selection|history|pixels|preview] [--preview seen.png]   # as the image editor's AI reads it, with a preview PNG to open
+gladoffice image read receipt.jpg --ocr [--ocr-lang eng+fra] --json   # its text by OCR, each word with its pixel box, confidence and line
 gladoffice image apply photo.png --ops ops.json [--out edited.psd]   # its ops (`gladoffice guide image`) as one batch
 gladoffice image apply photo.png --ops caption.json --out captioned.png   # a `text` op: drawn here in GladOffice fonts
 gladoffice image apply photo.webp --ops resize.json --out web.jpg --quality 85   # PNG JPEG WebP GIF TIFF PSD TGA BMP; JPEG, lossy WebP and BMP via a local Chrome
@@ -180,6 +182,7 @@ gladoffice merge letter.docx --data records.json --out letters.docx [--split --o
 gladoffice pdf read scan.pdf [--page 3 | --range 1-5] [--full] --json
 gladoffice pdf read contract.pdf --with notes,bookmarks,security --find "Jane Doe" --json   # also links, images, attachments, sizes, decorations or all; matches = where the text is
 gladoffice pdf apply form.pdf --ops ops.json [--out filled.pdf] [--dry-run] [--password pw]   # the PDF editor AI's ops (`gladoffice guide pdf`): fill and flatten form fields, insert another PDF's pages, rotate, delete, reorder, extract and split into files, redact text or areas, remove the metadata
+gladoffice pdf apply scan.pdf --ops ocr.json --out searchable.pdf   # [{"op":"pdf_ocr","languages":["eng"]}]: OCR adds an invisible text layer, so the scan can be searched and copied
 gladoffice ebook read novel.epub [--part toc | --part chapter:3] [--offset 20000] [--limit 20000]   # also .fb2; read-only viewers, capped, `next` = the offset of the rest
 gladoffice email read message.eml --part body               # .eml or .msg: headers, body, attachments (names, sizes)
 gladoffice notebook read analysis.ipynb [--part cells --offset 10]   # cells with source and text outputs
@@ -548,6 +551,18 @@ GladOffice Docs or Sheets editor in a local Chrome, Chromium or Edge and write t
 editor's Export PDF (the Docs pagination, the Sheets print layout); `render` of a .docx
 or .xlsx rasterizes that PDF's pages. The page fetches nothing from the network: the
 editor's files and the GladOffice fonts come from the package.
+
+### OCR
+
+Text recognition runs in this process, with no app and no browser: `pdf apply` with
+`pdf_ocr` makes a scanned PDF searchable, `convert` of a scanned PDF to docx, pptx or txt
+recognizes its scanned pages first, and `image read --ocr` gives a picture's words with
+their boxes (MCP: `pdf_apply`, `convert`'s `ocr_lang`, `image_read`'s `ocr`). The 21
+languages' data is not in the package: each language (0.4–3 MB) is downloaded once from
+gladoffice.com, checked against the SHA-256 pinned in the package and kept in the cache
+folder (`GLADOFFICE_CACHE_DIR`, else `~/.cache/gladoffice`, `~/Library/Caches/gladoffice` or
+`%LOCALAPPDATA%\gladoffice\Cache`). Offline, set `GLADOFFICE_TESSDATA_DIR` to a folder
+holding the `<lang>.traineddata.gz` files; nothing is downloaded then.
 
 ## MCP server
 

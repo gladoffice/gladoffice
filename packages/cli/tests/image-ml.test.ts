@@ -183,27 +183,20 @@ describe('models on the command line', () => {
     expect(spread(out)).toBeLessThan(spread(path) / 2)
   }, 300_000)
 
-  it('pdf apply refuses pdf_ocr and pdf_image_cutout and names the live connection', async () => {
+  it('pdf apply refuses pdf_image_cutout and names the live connection', async () => {
     const dir = tempDir()
     const doc = await PDFDocument.create()
     doc.addPage([200, 200])
     const path = join(dir, 'scan.pdf')
     writeFileSync(path, await doc.save())
-    for (const [op, reason] of [
-      ['pdf_ocr', APP_RUNTIME],
-      [
-        'pdf_image_cutout',
-        "needs the editor's page-image session (P4); offered through the live connection",
-      ],
-    ]) {
-      const r = await cli(['pdf', 'apply', path, '--ops', opsFile(dir, [{ op }])], dir)
-      expect(r.code).toBe(4)
-      expect(JSON.parse(r.stdout || r.stderr).detail.failures[0]).toMatchObject({
-        op,
-        code: 'unavailable',
-        message: `${op}: ${reason}`,
-        run_in: 'live_tab_execute',
-      })
-    }
+    const op = 'pdf_image_cutout'
+    const r = await cli(['pdf', 'apply', path, '--ops', opsFile(dir, [{ op }])], dir)
+    expect(r.code).toBe(4)
+    expect(JSON.parse(r.stdout || r.stderr).detail.failures[0]).toMatchObject({
+      op,
+      code: 'unavailable',
+      message: `${op}: needs the editor's page-image session (P4); offered through the live connection`,
+      run_in: 'live_tab_execute',
+    })
   })
 })

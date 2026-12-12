@@ -1632,9 +1632,9 @@ picture, repeated headers merged) as `conversion_note`; the annotations, which t
 drops, as `annotations_dropped` with the count by type (`3 annotations are not kept: 1
 Highlight, 1 FreeText, 1 Stamp`; links and form widgets are not counted); form fields, whose
 values become plain text without their field names, as `form_fields_flattened` with the
-count. To `txt`: pages that have no text layer (only pictures: a scan, as `pdf read` calls it)
-as `no_text_layer`, naming the pages and saying that OCR runs in the GladOffice app (`guide
-pdf ocr`). The counts come from `pdfConversionLosses` of `@gladoffice/pdf/headless` (the
+count. To `txt`: pages that still have no text layer after OCR (only pictures: a scan, as
+`pdf read` calls it; `convert` recognizes such pages first, pdf-agent.md, OCR without the
+app) as `no_text_layer`, naming the pages (`guide pdf ocr`). The counts come from `pdfConversionLosses` of `@gladoffice/pdf/headless` (the
 engine's `readAnnotations` and `allFields`). Acceptance: `a PDF conversion warns about the
 annotations and form fields it drops` and `a scanned PDF to text warns that its pages have no
 text layer` (`packages/cli/tests/pdf-read.test.ts`).

@@ -30,7 +30,7 @@ const pictureGuide = (colorize: boolean) =>
   (colorize
     ? '`recognizeText` (OCR), `upscale` and `colorize`'
     : '`recognizeText` (OCR) and `upscale`') +
-  ' run in the app: with the picture open in a GladOffice Image tab, connect with `live_connect` and use `live_tab_execute` with `image_apply`.'
+  " run in the app: with the picture open in a GladOffice Image tab, connect with `live_connect` and use `live_tab_execute` with `image_apply`. To read a picture's text here, use `gladoffice image read <file> --ocr` (words with pixel boxes)."
 
 /** why the frames ops do not run here (`gladoffice image apply` refuses them with it) */
 const FRAMES_REFUSED =

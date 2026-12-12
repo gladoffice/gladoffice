@@ -172,6 +172,7 @@
         "no-accompaniment": "switch",
         "no-captions": "switch",
         "no-sound": "switch",
+        "ocr-lang": "value",
         "out": "value",
         "page-size": "value",
         "pages": "value",
@@ -191,7 +192,7 @@
         "transparent": "switch",
         "width": "value"
       },
-      "usage": "convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--force] [--embed-fonts all|<family>,…] [--password <pw>] [--sheet <name>] [--markup all|none] [--scale 1|2|3] [--dpi <n>] [--page-size fit|a4|letter] [--html-format folder|single] [--exact] [--pages <range>] [--transparent] [--seconds-per-page <s>] [--text embed|outline|names][--time <ms>] [--width <px>] [--height <px>] [--background #rrggbb|none] [--max-bytes <n>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--srt] [--lossless] [--colors <n>] [--dither] [--bits 16|24] [--bitrate kbps] [--start s] [--end s] [--no-accompaniment]"
+      "usage": "convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--force] [--embed-fonts all|<family>,…] [--password <pw>] [--ocr-lang <codes>|none] [--sheet <name>] [--markup all|none] [--scale 1|2|3] [--dpi <n>] [--page-size fit|a4|letter] [--html-format folder|single] [--exact] [--pages <range>] [--transparent] [--seconds-per-page <s>] [--text embed|outline|names][--time <ms>] [--width <px>] [--height <px>] [--background #rrggbb|none] [--max-bytes <n>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--srt] [--lossless] [--colors <n>] [--dither] [--bits 16|24] [--bitrate kbps] [--start s] [--end s] [--no-accompaniment]"
     },
     "create": {
       "options": {
@@ -313,6 +314,7 @@
         "no-accompaniment": "switch",
         "no-captions": "switch",
         "no-sound": "switch",
+        "ocr-lang": "value",
         "out": "value",
         "page": "value",
         "page-size": "value",
@@ -378,13 +380,15 @@
         "force": "switch",
         "lossless": "switch",
         "mode": "value",
+        "ocr": "switch",
+        "ocr-lang": "value",
         "ops": "value",
         "out": "value",
         "part": "value",
         "preview": "value",
         "quality": "value"
       },
-      "usage": "image read <file> [--part layers|selection|history|pixels|preview] [--preview <file.png>] | image apply <file> [--ops <file|->] [--dry-run] [--out <path>] [--quality n] [--lossless] [--colors n] [--dither] [--force]"
+      "usage": "image read <file> [--part layers|selection|history|pixels|preview] [--preview <file.png>] [--ocr [--ocr-lang <codes>]] | image apply <file> [--ops <file|->] [--dry-run] [--out <path>] [--quality n] [--lossless] [--colors n] [--dither] [--force]"
     },
     "info": {
       "options": {
@@ -21426,6 +21430,54 @@
         },
         "group": "markup"
       },
+      "pdf_ocr": {
+        "fields": {
+          "languages": {
+            "items": {
+              "enum": [
+                "eng",
+                "chi_sim",
+                "chi_tra",
+                "jpn",
+                "kor",
+                "fra",
+                "deu",
+                "spa",
+                "por",
+                "ita",
+                "nld",
+                "pol",
+                "ces",
+                "rus",
+                "ara",
+                "heb",
+                "hin",
+                "tha",
+                "vie",
+                "ind",
+                "msa"
+              ],
+              "type": "string"
+            },
+            "maxItems": 3,
+            "minItems": 1,
+            "type": "array"
+          },
+          "pages": {
+            "items": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "maxItems": 1000,
+            "minItems": 1,
+            "type": "array"
+          },
+          "skipPagesWithText": {
+            "type": "boolean"
+          }
+        },
+        "group": "document"
+      },
       "pdf_page_numbers_add": {
         "aliases": [
           "pdf_pages_add_numbers"
@@ -32109,6 +32161,9 @@
         "no_sound": {
           "type": "boolean"
         },
+        "ocr_lang": {
+          "type": "string"
+        },
         "out": {
           "type": "string"
         },
@@ -33156,6 +33211,12 @@
       "params": {
         "file": {
           "required": true,
+          "type": "string"
+        },
+        "ocr": {
+          "type": "boolean"
+        },
+        "ocr_lang": {
           "type": "string"
         },
         "part": {
