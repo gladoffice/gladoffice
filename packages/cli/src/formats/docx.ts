@@ -396,14 +396,17 @@ type DocNode = PmNodeOf<Editor>
  * (TOC lines, field results, a formula's LaTeX). ProseMirror's textContent drops all of
  * these, so tables ran together and equations vanished.
  */
-function readableText(node: DocNode): string {
+function readableText(
+  node: DocNode,
+  xmlOf: (docxIndex: unknown) => string | null | undefined,
+): string {
   if (node.type.name === 'docTable') {
     const rows: string[] = []
     node.forEach((row) => {
       const cells: string[] = []
       row.forEach((cell) => {
         const paras: string[] = []
-        cell.forEach((para) => paras.push(readableText(para)))
+        cell.forEach((para) => paras.push(readableText(para, xmlOf)))
         cells.push(paras.join(' ').trim())
       })
       rows.push(cells.join(' | '))
@@ -419,28 +422,56 @@ function readableText(node: DocNode): string {
     const latex = formulaLatexOf(formula)
     if (latex) return `$$${latex}$$`
     if (formula?.tokens?.length) return formula.tokens.join(' ')
+    const xml = xmlOf(node.attrs.docxIndex)
+    // previewText drops deleted text: a field paragraph with tracked changes reads from its XML
+    if (xml && /<w:(?:ins|del)\b[^>]*(?<!\/)>/.test(xml)) return revisionText(xml)
     return String(node.attrs.previewText ?? '').trim()
   }
   if (!node.isTextblock) return node.textContent
-  let text = ''
-  // tracked changes read as [-deleted-] and [+inserted+], not run together
-  let open = ''
+  const out = revisionMarked()
   node.forEach((child) => {
     const names = child.marks.map((m) => m.type.name)
     const rev = names.includes('del') ? '-' : names.includes('ins') ? '+' : ''
-    if (rev !== open) {
-      if (open) text += `${open}]`
-      if (rev) text += `[${rev}`
-      open = rev
-    }
-    if (child.isText) text += child.text ?? ''
-    else if (child.type.name === 'hardBreak') text += '\n'
+    if (child.isText) out.add(rev, child.text ?? '')
+    else if (child.type.name === 'hardBreak') out.add(rev, '\n')
     else if (child.type.name === 'docInlineMath') {
       const latex = formulaLatexOf(child.attrs) || String(child.attrs.text ?? '')
-      if (latex) text += `$${latex}$`
-    } else text += child.textContent
+      if (latex) out.add(rev, `$${latex}$`)
+    } else out.add(rev, child.textContent)
   })
-  return open ? `${text}${open}]` : text
+  return out.text()
+}
+
+/** tracked changes read as [-deleted-] and [+inserted+], not run together */
+function revisionMarked() {
+  let text = ''
+  let open = ''
+  return {
+    add(rev: string, s: string) {
+      if (rev !== open) {
+        if (open) text += `${open}]`
+        if (rev) text += `[${rev}`
+        open = rev
+      }
+      text += s
+    },
+    text: () => (open ? `${text}${open}]` : text),
+  }
+}
+
+/** a protected paragraph's shown text (w:t, w:delText) from its XML, revisions marked */
+function revisionText(xml: string): string {
+  const out = revisionMarked()
+  let rev = ''
+  const re =
+    /<w:(ins|del)\b[^>]*?(\/?)>|<\/w:(?:ins|del)>|<w:(t|delText)(?:\s[^>]*)?>([^<]*)<\/w:\3>/g
+  for (const m of xml.matchAll(re)) {
+    if (m[1]) {
+      if (!m[2]) rev = m[1] === 'del' ? '-' : '+'
+    } else if (m[0].startsWith('</')) rev = ''
+    else out.add(rev, decodeEntities(m[4]!))
+  }
+  return out.text().trim()
 }
 
 export const PREVIEW_CHARS = 200
@@ -455,9 +486,13 @@ export function describeDocument(
   const root = doc.editor.state.doc
   const [start, end] = range ?? [0, root.childCount - 1]
   const ids = documentBlockIds(doc)
+  const xmlOf = (docxIndex: unknown) =>
+    typeof docxIndex === 'number'
+      ? doc.parsed.blocks.find((b) => b.docxIndex === docxIndex)?.originalXml
+      : undefined
   for (let i = start; i <= Math.min(end, root.childCount - 1); i++) {
     const node = root.child(i)
-    const { text, truncated } = clipText(readableText(node), maxChars)
+    const { text, truncated } = clipText(readableText(node, xmlOf), maxChars)
     out.push({
       index: i,
       ...(ids[i] ? { id: ids[i] } : {}),

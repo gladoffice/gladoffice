@@ -814,9 +814,7 @@ export function computeSectionedSlicesF2(
       let anchorNeedH = 0
       if (!anchorHasBreak && anchorBlock) {
         const aLines = anchorBlock.lineBoxes
-        if (anchorBlock.keepLines)
-          anchorNeedH = anchorBlock.height - (anchorBlock.spaceAfterPx ?? 0)
-        else if (anchorBlock.tableRows?.length) {
+        if (anchorBlock.tableRows?.length) {
           const head = anchorBlock.tableRows[0]
           anchorNeedH = head.height + (head.notesPx ?? 0)
           // the head row's notes open the page's footnote area: the table will
@@ -828,8 +826,16 @@ export function computeSectionedSlicesF2(
           // shares the page (Word keeps the heading above the clipped picture).
           // The 0.5 keeps chainH + need inside the raw <= freshColH guard below.
           anchorNeedH = Math.max(freshColH() - chainH - 0.5, 0)
-        } else if (aLines?.length) {
-          const need = anchorBlock.widowControl !== false ? Math.min(2, aLines.length) : 1
+        } else if (anchorBlock.keepLines || !aLines?.length) {
+          // a whole anchor (single-line ones' space after can spill) brings its notes,
+          // and they open the page's footnote area
+          anchorNeedH = anchorBlock.height - (anchorBlock.spaceAfterPx ?? 0)
+          if (anchorBlock.footnoteExtraPx && !pageNoteSepPx) anchorNeedH += sepOf(curSection)
+        } else {
+          // _placeParaBlock's minimum: two lines, or all of a three-line paragraph,
+          // whose 2 + 1 split widow control turns into a whole move
+          const need =
+            anchorBlock.widowControl === false ? 1 : aLines.length <= 3 ? aLines.length : 2
           anchorNeedH = anchorBlock.spaceBeforePx ?? 0
           // the notes those lines reference come along: without them the anchor fitted
           // here, then turned the page for its note and left the heading alone at the foot
@@ -840,9 +846,6 @@ export function computeSectionedSlicesF2(
             notesH += bands?.[li] ?? 0
           }
           if (notesH > 0) anchorNeedH += notesH + (pageNoteSepPx ? 0 : sepOf(curSection))
-        } else {
-          // Single-line anchors have no line cuts. Their space after can spill.
-          anchorNeedH = anchorBlock.height - (anchorBlock.spaceAfterPx ?? 0)
         }
       }
       const chainPlusAnchorH = chainH + anchorNeedH

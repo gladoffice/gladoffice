@@ -287,12 +287,19 @@ function liveTextOf(node: PmNode, excludeRef?: string): string {
   let out = ''
   let inSeq = false
   let done = false
+  // a user bookmark on a caption ends after its first visible SEQ (generateParagraphXml), so
+  // Word's REF shows "Table 1"; Word's own _Toc/_Ref bookmarks enclose the whole paragraph
+  const caption = excludeRef !== undefined && bookmarkNames(node, 'bookmarks').includes(excludeRef)
   node.descendants((child) => {
     if (done || !child.isText) return !done
-    // a caption's bookmark ends after its number (generateParagraphXml), so Word's REF shows "Table 1"
-    const seq = child.marks.some(
-      (m) => m.type.name === 'instrField' && keywordOf(String(m.attrs.instr)) === 'SEQ',
-    )
+    const seq =
+      caption &&
+      child.marks.some(
+        (m) =>
+          m.type.name === 'instrField' &&
+          keywordOf(String(m.attrs.instr)) === 'SEQ' &&
+          !/\\h\b/i.test(String(m.attrs.instr)),
+      )
     if (inSeq && !seq) {
       done = true
       return false

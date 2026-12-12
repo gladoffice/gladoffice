@@ -767,6 +767,14 @@ const TRACKED_P =
   '<w:ins w:id="7" w:author="Carol" w:date="2026-07-02T09:00:00Z"><w:r><w:t>added words</w:t></w:r></w:ins>' +
   '<w:del w:id="8" w:author="Carol" w:date="2026-07-02T09:01:00Z"><w:r><w:delText>gone words</w:delText></w:r></w:del></w:p>'
 
+const TRACKED_CAPTION_P =
+  '<w:p><w:r><w:t xml:space="preserve">Figure </w:t></w:r>' +
+  '<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> SEQ Figure \\* ARABIC </w:instrText></w:r>' +
+  '<w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>1</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r>' +
+  '<w:r><w:t xml:space="preserve"> </w:t></w:r>' +
+  '<w:del w:id="11" w:author="Carol" w:date="2026-07-02T09:00:00Z"><w:r><w:delText>old</w:delText></w:r></w:del>' +
+  '<w:ins w:id="12" w:author="Carol" w:date="2026-07-02T09:00:00Z"><w:r><w:t>new</w:t></w:r></w:ins></w:p>'
+
 async function reviewFixture(dir: string): Promise<string> {
   const { buildDocx } = await import(HELPERS)
   const path = join(dir, 'review.docx')
@@ -855,6 +863,14 @@ describe('gladoffice docs: comments, revisions, header/footer, images, charts', 
     const path = await reviewFixture(tempDir())
     const items = (await run(['docs', 'read', path, '--json'])).json().detail.items
     expect(items[2].text).toBe('kept [+added words+][-gone words-]')
+  })
+
+  it('docs read marks tracked changes in a caption kept as Word wrote it', async () => {
+    const { buildDocx } = await import(HELPERS)
+    const path = join(tempDir(), 'caption.docx')
+    writeFileSync(path, await buildDocx({ bodyXml: TRACKED_CAPTION_P }))
+    const items = (await run(['docs', 'read', path, '--json'])).json().detail.items
+    expect(items[0].text).toBe('Figure 1 [-old-][+new+]')
   })
 
   it('rejects a misspelt op field with the closest allowed one instead of dropping it', async () => {
