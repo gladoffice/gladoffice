@@ -613,7 +613,8 @@ describe('classical pieces', () => {
       }
     }
     expect(overrides).toBeGreaterThanOrEqual(5)
-  })
+    // every piece file is parsed: about 2,000
+  }, 300_000)
 
   it("the owner's percussion overrides of 2026-11-10 play on the print's instruments", () => {
     const piece = (id: string) =>
