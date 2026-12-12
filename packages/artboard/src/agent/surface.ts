@@ -909,7 +909,11 @@ export function createArtboardAgentSurface(
             context = read
           }
           // fly-through presets' SVGs and the maps' data, read before the batch (batch-host.ts)
-          context = { ...context, ...(await hostData(ops, store.documentNow)) }
+          context = {
+            ...context,
+            mediaLengths: attached.lengths,
+            ...(await hostData(ops, store.documentNow)),
+          }
           // equations drawn and cut-outs made before the batch (picture-host.ts)
           if (needsPictures(input.ops as unknown[])) {
             const { pictureContext } = await import('./picture-host')

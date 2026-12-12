@@ -921,7 +921,10 @@ language now` (`apps/scene3d/tests/agent.test.ts`).
     `fonts`; `bun run assets:fetch` brings them, `bun run assets:pack` packs new ones,
     `bun run assets:upload` prints the release uploads, and `bun run check:binaries`
     rejects a commit that adds a file of the folder to git. The catalogue, `SOURCES.md`
-    and the licence texts are in git.
+    and the licence texts are in git. The CLI outside a checkout (a copied `dist/`)
+    finds the files through `GLADOFFICE_MODEL_LIBRARY` (the folder holding `models/`),
+    and its `library:models` error names that variable, as the music library's names
+    `GLADOFFICE_MUSIC_LIBRARY` (second trial, 2026-12-11: neither error gave a hint).
   - Served like the music library ([music-library.md](music-library.md), Served files):
     every build copies `files/` beside the template files, into their `models/` folder:
     `dist-tmpl/models/` on the template site (`https://tmpl0.gladoffice.com/models/`) with

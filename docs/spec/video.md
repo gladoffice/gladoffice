@@ -1667,7 +1667,11 @@ initial JS or another kind's first open.
     offset) / rate, and a clip with a time shows to that end; a looping clip or one of
     unknown length is refused. Video trial, 2026-12-11: an agent cut a scene 100 ms past
     its clip and froze it. `setSceneLength with clip ends the scene where the clip stops
-playing`, `agent/video-ops.test.ts`);
+playing`, `agent/video-ops.test.ts`). A clip the same batch adds works too: the host reads
+    the lengths of the batch's video and audio files before it runs and gives them to the
+    executor (`OpContext.mediaLengths`; second trial, 2026-12-11: `setSceneLength {clip}`
+    was refused as of no known length; `setSceneLength takes the length of a clip the same
+batch adds`, `packages/cli/tests/design-video-media.test.ts`);
   - elements: the existing design ops add, move, restyle and remove elements;
     `setElementTime` (element, start, end) trims and moves an element on the timeline;
   - motions: the existing `addAnimation`, `setAnimation`, `removeAnimation`,

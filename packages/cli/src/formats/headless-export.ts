@@ -139,7 +139,8 @@ async function watch<T>(
   const finished = running.then((made) => ({ made }))
   const wait = (ms: number) => new Promise<null>((resolve) => setTimeout(() => resolve(null), ms))
   for (;;) {
-    const done = await Promise.race([finished, wait(1000)])
+    // asked often, so a short run of frames between two answers still shows (MCP throttles)
+    const done = await Promise.race([finished, wait(250)])
     if (done) return done.made
     const asked = browser.evaluate('gladofficeExportProgress()') as Promise<Progress>
     // an answer that never comes is let go when the browser quits

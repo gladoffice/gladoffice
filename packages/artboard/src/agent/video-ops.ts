@@ -242,10 +242,13 @@ function inRange(value: number, min: number, max: number, what: string): void {
 }
 
 /** a clip on `page` and where it stops playing on the scene's clock (setSceneLength clip) */
-function endingClip(doc: ArtboardDocument, page: Page, id: string) {
+function endingClip(doc: ArtboardDocument, page: Page, id: string, context: OpContext) {
   const { el, page: on } = element(doc, id)
   if (on !== page) throw new OpError(`"${id}" is not on this scene`)
   if (el.type !== 'media') throw new OpError(`"${id}" is no video or audio element`)
+  // a clip this batch added has no length until the host gives it its file's
+  const length = el.duration ? undefined : context.mediaLengths?.get(el.src)
+  if (length) el.duration = length
   const plays = playable(el)
   if (!Number.isFinite(plays))
     throw new OpError(`"${id}" ${el.loop ? 'loops' : 'has no known length'}: give length instead`)
@@ -413,7 +416,7 @@ function applyVideoOp(
       const page = doc.pages[pageIndex(doc, op.page)]!
       if ((op.length === undefined) === (op.clip === undefined))
         throw new OpError('setSceneLength takes length or clip, one of them')
-      const clip = op.clip === undefined ? undefined : endingClip(doc, page, op.clip)
+      const clip = op.clip === undefined ? undefined : endingClip(doc, page, op.clip, context)
       const length = clip ? clip.end : op.length!
       // the whole video stays within 30 minutes
       const others = videoLength({ pages: doc.pages.filter((p) => p !== page) })

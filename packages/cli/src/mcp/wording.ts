@@ -197,14 +197,8 @@ export function mcpErrorTerms<T extends { message: string; suggestion?: string }
   for (const p of tool.params) if (!byOption.has(p.option)) byOption.set(p.option, p.key)
   const mode = tool.params.some((p) => p.key === 'mode')
   const scratch = new RegExp(`${escapeRegExp(scratchDir)}[\\\\/][^\\s:"'\`]*`, 'g')
-  const words = (text: string) =>
+  const flags = (text: string) =>
     text
-      .replace(scratch, (path) => {
-        // an inline parameter's file is <option>-<id>.<ext>; a named one keeps its file name
-        const name = path.split(/[\\/]/).pop() ?? ''
-        const option = /^([a-z][a-z-]*)-[0-9a-f]{8}\.\w+$/.exec(name)?.[1]
-        return (option && byOption.get(option)) ?? name
-      })
       // `--mode best-effort` is the tool's mode value
       .replace(/(^|[\s(])--mode (strict|best-effort)\b/g, (whole, lead: string, value: string) =>
         mode ? `${lead}\`mode: "${value}"\`` : whole,
@@ -214,6 +208,18 @@ export function mcpErrorTerms<T extends { message: string; suggestion?: string }
         if (key) return `${lead}\`${key}\``
         return whole
       })
+  const words = (text: string) =>
+    text
+      .replace(scratch, (path) => {
+        // an inline parameter's file is <option>-<id>.<ext>; a named one keeps its file name
+        const name = path.split(/[\\/]/).pop() ?? ''
+        const option = /^([a-z][a-z-]*)-[0-9a-f]{8}\.\w+$/.exec(name)?.[1]
+        return (option && byOption.get(option)) ?? name
+      })
+      // a backticked span is a command or value quoted whole: its flags stay as written
+      .split(/(`[^`]*`)/)
+      .map((part, i) => (i % 2 ? part : flags(part)))
+      .join('')
   return {
     ...error,
     message: words(error.message),

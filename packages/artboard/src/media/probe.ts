@@ -111,13 +111,40 @@ function mediaElements(doc: ArtboardDocument): MediaElement[] {
 }
 
 /**
+ * The length of each video and audio data URL a batch's ops name as `src`, read before the
+ * batch runs so its own ops can use it (OpContext.mediaLengths; docs/spec/video.md, 11)
+ */
+export async function opMediaLengths(ops: readonly unknown[]): Promise<Map<string, number>> {
+  const lengths = new Map<string, number>()
+  const visit = async (value: unknown): Promise<void> => {
+    if (Array.isArray(value)) {
+      for (const v of value) await visit(v)
+      return
+    }
+    if (!value || typeof value !== 'object') return
+    for (const [key, v] of Object.entries(value)) {
+      if (key !== 'src' || typeof v !== 'string') await visit(v)
+      else if (/^data:(?:video|audio)\//.test(v) && !lengths.has(v)) {
+        const duration = (await probeMedia(v))?.duration
+        if (duration) lengths.set(v, duration)
+      }
+    }
+  }
+  await visit(ops)
+  return lengths
+}
+
+/**
  * Each clip without a length given its file's, as Insert › Video reads it on import
  * (media/import.ts): the CLI's ops add files the browser never saw. In place.
  */
-export async function fillMediaLengths(doc: ArtboardDocument): Promise<void> {
+export async function fillMediaLengths(
+  doc: ArtboardDocument,
+  known: ReadonlyMap<string, number> = new Map(),
+): Promise<void> {
   for (const el of mediaElements(doc)) {
     if (el.duration || el.music || !el.src.startsWith('data:')) continue
-    const duration = (await probeMedia(el.src))?.duration
+    const duration = known.get(el.src) ?? (await probeMedia(el.src))?.duration
     if (duration) el.duration = duration
   }
 }
