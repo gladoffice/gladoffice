@@ -373,7 +373,7 @@ Every element has these fields:
 
 | Field      | Required | Meaning |
 | ---------- | -------- | ------- |
-| `type`     | yes | a string. Known types are `text`, `image`, `shape`, `line`, `group`, `table`, `chart`, `media`, `embed`, `form`, `model3d` or `lightfield` |
+| `type`     | yes | a string. Known types are `text`, `image`, `shape`, `line`, `group`, `table`, `chart`, `media`, `embed`, `form`, `model3d`, `lightfield` or `code` |
 | `x`, `y`, `width`, `height` | yes | its box in px from the page's top left (in a group, from the group's) |
 | `id`       | written | a string, unique in the document |
 | `rotation` | default | degrees clockwise around the centre; 0 |

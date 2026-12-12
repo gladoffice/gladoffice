@@ -16,7 +16,7 @@ import {
   CODE_PAGE_POLICY,
   CODE_PAGE_SHOW,
   contentReceiver,
-} from '@gladoffice/artboard/code/page-policy'
+} from '@gladoffice/artboard/code/page-policy.mjs'
 
 const SOURCE = resolve(dirname(fileURLToPath(import.meta.url)), '../usercontent')
 const require = createRequire(import.meta.url)

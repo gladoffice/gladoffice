@@ -3,7 +3,7 @@
 // Builds the code runtime of exported pages (docs/spec/code-layer.md, 7, Websites):
 // packages/artboard/src/code/site.ts with the runner, carrying the code page as a srcdoc
 // document (frame.ts's window script, which carries bootstrap.ts's worker as text, with the
-// receiver and under the policy of code/page-policy.ts, by that script's hash), bundled by
+// receiver and under the policy of code/page-policy.mjs, by that script's hash), bundled by
 // esbuild into one classic script written to packages/artboard/src/code/site.gen.js (checked in: the app's Vite build, the CLI and Vitest
 // read it with a `?raw` import). Its first lines name the frame script's hash, which the
 // content origin's `present` page allows (apps/web/config/usercontent.ts).
@@ -55,18 +55,9 @@ const bundle = async (entry, globalName, { define, footer, plugins } = {}) => {
   return outputFiles[0].text.trim().replace(/<\/(script)/gi, '<\\/$1')
 }
 
-/** the code page's policy and receiver (code/page-policy.ts), which the content origin uses too */
-async function pagePolicy() {
-  const { outputFiles } = await build({
-    entryPoints: [join(dir, 'page-policy.ts')],
-    bundle: true,
-    write: false,
-    format: 'esm',
-    platform: 'neutral',
-    logLevel: 'error',
-  })
-  const url = `data:text/javascript;base64,${Buffer.from(outputFiles[0].text).toString('base64')}`
-  return import(url)
+/** the code page's policy and receiver (code/page-policy.mjs), which the content origin uses too */
+function pagePolicy() {
+  return import(pathToFileURL(join(dir, 'page-policy.mjs')).href)
 }
 
 /** the code frame's document, its one script and that script's hash */

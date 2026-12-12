@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+// Plain JavaScript: Node loads it in the web app's build configuration, which reaches no
+// TypeScript source of a package (apps/web/tests/config-imports.test.ts).
 // What the content origin's pages are made of, shared by the app's build
 // (apps/web/config/usercontent.ts) and the CLI's own code page (packages/cli/src/code-page.ts):
 // the code page's policy (docs/spec/code-layer.md, 2) and the script with which every content
@@ -18,7 +20,7 @@ export const CODE_PAGE_SHOW = 'function (data, ports) { gladofficeCode.answerPar
  * framed it, as an exported page frames its code, code-layer.md 7), and calls `show` (a
  * function's source) with its data and the ports sent with it.
  */
-export const contentReceiver = (appOrigins: readonly string[] | null, show: string): string =>
+export const contentReceiver = (appOrigins, show) =>
   `;(function () {
   var APP = ${JSON.stringify(appOrigins)}
   function fromApp(origin) {

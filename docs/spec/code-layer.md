@@ -144,7 +144,7 @@ allow-scripts`, isolated (COEP `require-corp`, CORP `cross-origin`). No `allow-s
 - **One port**: the page says `gladoffice-content-ready` to its parent; the app answers that
   frame only (origin `null`, its `source`) with `{type: 'gladoffice-content', …init}` and a
   `MessagePort`; the page takes it only from its parent, only from the app's origins, and
-  only once (`contentReceiver` in `code/page-policy.ts`, every content page's receiver; its
+  only once (`contentReceiver` in `code/page-policy.mjs`, every content page's receiver; its
   policy is `CODE_PAGE_POLICY` there, shared with the CLI's code page), and transfers it to the worker. Everything after
   goes over that port; the app ignores every other window message from the frame.
 - **Off the app's thread**: the script runs on the worker's thread, so a script stuck in a
@@ -466,7 +466,7 @@ as one undoable batch, and `guide design code` describes them:
   the CLI itself) frames `code.html` of its content origin
   (`https://usercontent.page.gladoffice.invalid/`, what `contentOrigin()` names for that
   host), which the CLI also answers from memory: the same two bundles (`frame.ts` with
-  `bootstrap.ts` inside), the same policy and receiver (`code/page-policy.ts`, with the
+  `bootstrap.ts` inside), the same policy and receiver (`code/page-policy.mjs`, with the
   CLI's page as the one app and frame ancestor). Every other address is refused and the
   browser's network goes to a dead proxy, so the code reaches nothing there either. A
   timed render draws every code element shown, the outgoing scene's too in a transition or

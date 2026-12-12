@@ -2,7 +2,7 @@
 /**
  * The code layer's page for `--run-code` (docs/spec/code-layer.md, 8, Headless rendering):
  * what the content origin serves as `code.html`, answered from memory at the CLI page's
- * content origin: the same bundles, policy and receiver as the app's (code/page-policy.ts),
+ * content origin: the same bundles, policy and receiver as the app's (code/page-policy.mjs),
  * with the CLI's page as the only app and frame ancestor.
  */
 import { createHash } from 'node:crypto'
@@ -10,7 +10,7 @@ import {
   CODE_PAGE_POLICY,
   CODE_PAGE_SHOW,
   contentReceiver,
-} from '@gladoffice/artboard/code/page-policy'
+} from '@gladoffice/artboard/code/page-policy.mjs'
 import { SECURE_PAGE, type PageFile, type PageFiles } from './formats/diagrams'
 import { codePageScript } from './resources'
 

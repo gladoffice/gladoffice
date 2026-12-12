@@ -32,7 +32,7 @@ export function startWorker(
   worker.postMessage(start, [port, offscreen])
 }
 
-/** the content page's entry: its receiver (page-policy.ts) calls it with the app's message and its port */
+/** the content page's entry: its receiver (page-policy.mjs) calls it with the app's message and its port */
 export function answerParent(init: CodeInit, ports: readonly MessagePort[]): void {
   const port = ports[0]
   if (port) startWorker(init, port, GLADOFFICE_CODE_WORKER)

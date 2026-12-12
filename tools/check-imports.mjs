@@ -201,6 +201,7 @@ export const ARTBOARD_LAYERS = {
     './animation/*',
     './chart/*',
     './code/*',
+    './code/page-policy.mjs',
     './data/*',
     './export/*',
     './fly-through/*',

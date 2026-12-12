@@ -368,7 +368,7 @@ export async function measureComposition(
 
 /**
  * The page's answer to the app's request (`{ type: 'gladoffice-content', html, name, notes }`,
- * taken only from the app that framed it: code/page-policy.ts `contentReceiver`): the
+ * taken only from the app that framed it: code/page-policy.mjs `contentReceiver`): the
  * measurements, or what went wrong, to the parent alone
  */
 export async function answerParent(data: unknown): Promise<void> {
