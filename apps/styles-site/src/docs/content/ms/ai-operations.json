@@ -8,7 +8,7 @@
   "971ffddda63f339f": "penukaran stereo kepada mono, pertukaran saluran kiri dan kanan serta imbangan",
   "f7c48b6361b96577": "penanda (labels) yang menamakan titik dan julat audio",
   "30826ca10df5d8db": "menambah, membuang dan mengubah trek (tracks): kelantangan, bisu, solo serta perendahan kelantangan latar secara automatik",
-  "db2cbbdae38a3ae9": "menambah, mengubah dan membuang elemen",
+  "de83b2611d10efcd": "tambah, ubah, buang",
   "a8a826523b3b3471": "susunan tindanan, pengumpulan, penjajaran, pengagihan, baris, lajur dan grid",
   "3b01772328d35a9b": "kesan, isian gambar, pautan dan rona",
   "1747d956f247fb7e": "jadual dan carta",
@@ -65,7 +65,7 @@
   "58b70f46275754ea": "tulang, bahagian yang dipautkan, IK dan gerakan aset",
   "f529f2ea6b7d6142": "saiz dan latar papan lukisan",
   "4a605fe8926a847e": "julat baris, teks yang sepadan tepat dan perbezaan dalam format unified diff",
-  "2828c40b4455badb": "layout automatik dan titik putus susun atur (laman web, aplikasi)",
+  "c3a664a03ee6a425": "susun atur automatik, titik perubahan susun atur mengikut lebar skrin",
   "00424a6f8a033ed9": "satu halaman bagi setiap baris",
   "a7ab3aa1d059a8f3": "gunakan pelarasan pada piksel, tambah lapisan pelarasan atau sunting tetapannya",
   "eda61566d1cf3c5f": "tambah, gandakan, padam, namakan semula, susun semula, keterlihatan, kelegapan, mod adunan, kunci, kumpulkan, leraikan kumpulan, topeng, cantum, lapisan aktif, gaya lapisan, tukar kepada raster; alih, jajarkan, balikkan dan ubah bentuk pikselnya; cipta lapisan melalui salinan, padam pemilihan",
@@ -89,8 +89,9 @@
   "4af8ddfbaec7e8be": "penandaan teks, bentuk, kotak teks, cap, nota dan balasan, pautan; ubah atau buang anotasi",
   "cc0f45362cd4cdce": "letakkan gambar tandatangan pada halaman atau dalam medan tandatangan",
   "3d7b04fe0c906898": "tera air, pengepala dan pengaki, nombor halaman, nombor Bates dan latar belakang; buang hiasan",
-  "476c0e61e73901c9": "Maklumat dokumen (tetapkan tajuk, pengarang, perihalan, kata kunci, bahasa dan pencipta atau buang maklumat tersebut), hierarki penanda buku, pemampatan; tambah, simpan dan buang fail lampiran; ekstrak imej",
+  "c2a724ef4769b1ff": "Maklumat dokumen (tetapkan tajuk, pengarang, perihalan, kata kunci, bahasa dan pencipta atau buang maklumat tersebut), hierarki penanda buku, pemampatan, pengecaman teks pada halaman yang diimbas (OCR); tambah, simpan dan buang fail lampiran; ekstrak imej",
   "2f0afe64cec87dbe": "padamkan teks yang sepadan tepat, kandungan dalam kawasan tertentu atau kandungan di bawah tanda pemadaman yang tersimpan dalam fail; pemadaman ini kekal (ditolak bagi PDF bertandatangan)",
   "0854fcbb6a486765": "buang atau kaburkan latar belakang, besarkan atau pertingkatkan imej, kurangkan hingar secara pintar, sisipkan gambar sebagai lapisan, kenal pasti teks (OCR)",
-  "c7bb4312062c3508": "peta: tempat, laluan, negara, kamera"
+  "f4121055bf0b74f3": "tempat, laluan, negara, kamera",
+  "e27116c79882d261": "skrip kanvas"
 }

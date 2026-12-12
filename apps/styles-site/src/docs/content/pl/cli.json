@@ -207,7 +207,7 @@
   "ced5630788a5b6d6": "pictures: jakość dla JPEG i stratnego WebP, zakres 1-100 (domyślnie 90); AVIF (domyślnie 60)",
   "cb44e0c36ca66907": "nadpisz istniejący plik wyjściowy",
   "cf74dbe841eb7414": "Wypełnij pola zastępcze {{key}} w szablonie .docx, .pptx lub .xlsx wartościami z obiektu JSON albo utwórz korespondencję seryjną z tablicy rekordów.",
-  "94a14c79c5581da7": "obiekt JSON z wartościami lub tablica takich obiektów (po jednym na rekord), podane jako ścieżka do pliku, bezpośrednio jako JSON albo \"-\" dla standardowego wejścia. Zagnieżdżone obiekty są spłaszczane do kluczy rozdzielonych kropkami (a.b); wiersz tabeli w docx wskazujący pole tablicy ({{items.name}}) powtarza się raz dla każdego elementu",
+  "2908e9e030103211": "obiekt JSON z wartościami lub tablica takich obiektów (po jednym na rekord), podane jako ścieżka do pliku, bezpośrednio jako JSON albo \"-\" dla standardowego wejścia (stdin). W pliku .csv lub .tsv każdy wiersz to jeden rekord, a wszystkie wartości zachowują oryginalny zapis. Zagnieżdżone obiekty są spłaszczane do kluczy rozdzielonych kropkami (a.b); wiersz tabeli w docx wskazujący pole tablicy ({{items.name}}) powtarza się raz dla każdego elementu",
   "f2c5a75dfe274e04": "plik wyjściowy (wymagany); przy --split jest to wzorzec (pattern) nazwy: {n} oznacza numer rekordu, a {{key}} pole rekordu",
   "5e99885749a95360": "rekordy: po jednym pliku na rekord w dowolnym formacie zamiast jednego docx z oddzielną sekcją dla każdego rekordu",
   "5379d56924127ae1": "nadpisz istniejący plik wyjściowy lub zapisz plik, gdy jest otwarty w GladOffice",
@@ -342,8 +342,8 @@
   "20c6489df5f2745b": "folder: zapisz w nim wszystkie załączniki; przy attachment:<n> (od 1) zapisz ten jeden do wskazanego pliku",
   "9df7fa110b01c213": "pozwól na zapis do niepustego folderu lub nadpisanie istniejącego pliku",
   "71280016ac2204a8": "extract: wszystkie pliki do tego folderu; przy entry:<path> tylko wskazany wpis (dowolnego typu) do tego pliku",
-  "32c51dfc73cf251e": "search: not-ai lub modele oddzielone przecinkami (Claude Fable 5.2, GPT 6.2 Astra…), każdy na wszystkich poziomach intensywności rozumowania",
-  "a67b7808fa31bd21": "Odczytaj i edytuj plik obrazu operacjami AI edytora obrazów: rozmiar, warstwy, zaznaczenie i kolory otrzymasz jako tekst z podglądem PNG. Wszystkie operacje image_apply można wykonać w jednej partii i zapisać z opcjami zapisu aplikacji. Odczyt i zapis: PNG, JPEG, WebP, GIF, TIFF, PSD, TGA, BMP i AVIF. Odczyt JPEG, stratnego WebP, BMP i AVIF oraz zapis JPEG i stratnego WebP wymagają lokalnej przeglądarki Chrome, Chromium lub Edge. Model wycinania działa tutaj, a smartDenoise działa po zainstalowaniu modelu odszumiania. Operacje tekstowe, OCR, powiększanie, animacje oraz inne operacje oznaczone w przewodniku po obrazach jako dostępne tylko w aplikacji są odrzucane.",
+  "ce30787f1438917a": "search: identyfikatory kompozytorów (bach, chopin…), other-classical, modele (Claude Fable 5.2, GPT 6.2 Astra…, każdy na wszystkich poziomach intensywności rozumowania), human lub ai; wartości oddziel przecinkami",
+  "d3e9bd8d68d86dac": "Odczytaj i edytuj plik obrazu operacjami AI edytora obrazów: rozmiar, warstwy, zaznaczenie i kolory otrzymasz jako tekst z podglądem PNG. Wszystkie operacje image_apply można wykonać w jednej partii i zapisać z opcjami zapisu aplikacji. Odczyt i zapis: PNG, JPEG, WebP, GIF, TIFF, PSD, TGA, BMP i AVIF. Odczyt JPEG, stratnego WebP, BMP i AVIF oraz zapis JPEG i stratnego WebP wymagają lokalnej przeglądarki Chrome, Chromium lub Edge. Polecenie `image read --ocr` zwraca tekst z obrazu wraz z prostokątami wyznaczającymi granice słów (OCR działa tutaj, bez aplikacji). Model wycinania działa tutaj, a smartDenoise działa po zainstalowaniu modelu odszumiania. Operacja text umożliwia tu także dodawanie tekstu z użyciem czcionek GladOffice. Operacje editText, recognizeText, upscale i operacje animacji oraz inne operacje oznaczone w przewodniku po obrazach jako dostępne tylko w aplikacji są odrzucane.",
   "68f8779f58bd69d7": "xlsx→csv/tsv/json: tekst komórek widoczny w siatce zamiast ich wartości",
   "197ed2ffd86e9d62": "docx→pdf: komentarze na marginesie i oznaczone zmiany (all, domyślnie) lub tekst końcowy bez komentarzy (none)",
   "2c71501d51a7d691": "picture→pdf: liczba pikseli obrazu na cal, określa rozmiar strony (domyślnie wartość z obrazu, a jeśli jej brak: 96)",
@@ -356,5 +356,9 @@
   "c51fc770de0f083f": "insert-asset w pliku .glad: położenie lewej krawędzi nowego obrazu (domyślnie wyśrodkowany)",
   "49871102ff6c2f06": "insert-asset w pliku .glad: położenie górnej krawędzi nowego obrazu (domyślnie wyśrodkowany)",
   "a0f3a950709ed374": "apply: autor notatek, oznaczeń i odpowiedzi dodanych przez operacje (domyślnie \"AI\")",
-  "8f56866cec042790": ".docx: all (z komentarzami i oznaczonymi zmianami, domyślnie) lub none (tekst końcowy), jak w PDF z polecenia convert"
+  "8f56866cec042790": ".docx: all (z komentarzami i oznaczonymi zmianami, domyślnie) lub none (tekst końcowy), jak w PDF z polecenia convert",
+  "66795e2df9f1154f": "zeskanowany PDF→docx/pptx/txt, image read --ocr: języki OCR, do trzech kodów połączonych znakiem + (eng+deu; domyślnie eng; chi_sim, jpn, …: `guide pdf ocr`); none: bez OCR. Dane językowe są pobierane jednorazowo z gladoffice.com. Możesz też ustawić GLADOFFICE_TESSDATA_DIR",
+  "86dcc57c974a3c5b": "wideo, gif: uruchom skrypty elementów z kodem w zaufanym pliku .glad (w izolacji, bez sieci) i wyeksportuj ich klatki; w przeciwnym razie wyeksportuj obrazy podglądu",
+  "525cc796f5dffdd8": "read: zamiast tego zwróć tekst i prostokąt każdego słowa w pikselach (OCR działa tutaj, bez aplikacji; pliki JPEG, PNG, GIF, TIFF, PSD i TGA nie wymagają przeglądarki)",
+  "d3cc5ecf2b2aea8d": ".glad z --time, --every lub --around: uruchom zaufane skrypty elementów z kodem (w izolacji, bez sieci) i narysuj klatkę z wybranej chwili; w przeciwnym razie narysuj obrazy podglądu"
 }

@@ -1,5 +1,5 @@
 {
-  "db2cbbdae38a3ae9": "dodawanie, zmiana i usuwanie elementów",
+  "de83b2611d10efcd": "dodawanie, zmiana, usuwanie",
   "a8a826523b3b3471": "kolejność nakładania, grupowanie, wyrównywanie, rozmieszczanie, wiersze, kolumny i siatki",
   "3b01772328d35a9b": "efekty, wypełnienie obrazem, łącza i odcienie",
   "1747d956f247fb7e": "tabele i wykresy",
@@ -109,7 +109,7 @@
   "6b5e58cf12c77de1": "Edytuje obiekt platformówki, obiekt (object) przestrzeni 3D (pozę pose lub ruch motion na przystanku stop), dekorację płótna lub obiekt (object) sceny z nieruchomą kamerą (element lub stan state na przystanku stop). Wartość null czyści pole. Operację można cofnąć jednym krokiem.",
   "301723ed4f3f6539": "Usuwa obiekt platformówki, obiekt (object) przestrzeni 3D, dekorację płótna lub obiekt (object) sceny z nieruchomą kamerą.",
   "3ad29c2528ccfd85": "Informacje o pliku (Plik › Właściwości dokumentu): ustawia podane pola, pusty ciąg znaków (string) usuwa dane pole, a pozostałe pola nie zmieniają się. Polecenie `read` zwraca informacje w detail.info.",
-  "2828c40b4455badb": "automatyczny layout i punkty przełamania układu (witryny i aplikacje)",
+  "c3a664a03ee6a425": "automatyczny układ, punkty przełamania",
   "00424a6f8a033ed9": "jedna strona na wiersz",
   "df77891aeb618b18": "Dodaj control formularza (w witrynach i aplikacjach), tak jak przez Elementy › Elementy sterujące formularza. Ustawienia i wygląd mają format przyjmowany przez setFormControl. Zwraca nowy identyfikator",
   "01a2870703dc7fe6": "Zmień etykietę, nazwę, wartość, tekst zastępczy, stan zaznaczenia, krok, minimum, maksimum, opcje lub wygląd elementu sterującego formularza",
@@ -134,7 +134,7 @@
   "25eac2371b58a526": "WordArt w polu tekstowym: styl z galerii lub przekształcenie tekstu albo oba efekty",
   "5c48e61dda563d90": "Wstaw › SmartArt: układ jako grupa edytowalnych kształtów i pól tekstowych (domyślnie wyśrodkowany, szerokość 60 % strony). Zwraca identyfikator grupy i identyfikatory jej tekstów",
   "d917c8309247664a": "Panel zmiany kolorów: odwzorowuje cały projekt na paletę, zachowując czytelność tekstu; zwraca changed (zmienione kolory) i fonts (pola tekstowe ze zmienioną czcionką)",
-  "c7bb4312062c3508": "mapy: miejsca, trasy, kraje, kamera",
+  "f4121055bf0b74f3": "miejsca, trasy, kraje, kamera",
   "9449c65b5cdbb03b": "Dodaje mapę: grupę obejmującą wody, ląd, miejsca, trasy i wyróżnienia, rysowaną na podstawie danych offline Natural Earth. Jeśli nie podano x/y/width, mapa zajmuje 80% szerokości strony i jest wyśrodkowana. Wysokość zależy od regionu. Zwraca nowy identyfikator",
   "56d091ad3fb48ee8": "Zmienia region mapy, odwzorowanie, granice stanów lub kolory (części mapy są tworzone od nowa)",
   "bbaaf49aeca601bd": "Dodaje do mapy miejsce, którego znacznik i etykieta pojawiają się z animacją. Zwraca znalezione miejsce",
@@ -146,5 +146,8 @@
   "3d6ac35b8d3a3796": "Wypełnia kraje kolorami według wartości na skali barw z motywu i dodaje legendę",
   "ff9607ae597e1b56": "Usuwa trasę z mapy",
   "8df41227a1dde530": "Wypełnia kraje na mapie jej kolorem wyróżnienia. Wyróżnienie pojawia się stopniowo",
-  "5109251837a53f53": "Wypełnia całą scenę za filmem (pionowym klipem w poziomej scenie) jego wyciszoną, rozmytą i przyciemnioną kopią. Kopia ma ten sam czas i przycięcie. Zwraca jej identyfikator"
+  "5109251837a53f53": "Wypełnia całą scenę za filmem (pionowym klipem w poziomej scenie) jego wyciszoną, rozmytą i przyciemnioną kopią. Kopia ma ten sam czas i przycięcie. Zwraca jej identyfikator",
+  "e27116c79882d261": "skrypty rysujące na płótnie",
+  "9669a0c72597a046": "Dodaje element z kodem. Jego skrypt działa w izolacji bez dostępu do sieci i rysuje na płótnie klatki odpowiadające chwilom wskazanym przez aplikację nadrzędną. Jeśli nie podano x/y/width/height, element zajmuje połowę strony i jest wyśrodkowany. Zwraca nową wartość id",
+  "7909a1efbda54881": "Zmienia skrypt (script), środowisko wykonawcze (runtime), parametry (params) lub czas obrazu podglądu elementu z kodem"
 }

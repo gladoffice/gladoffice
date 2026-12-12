@@ -51,9 +51,10 @@ export default {
   settingsOfflineDownload: 'Scarica',
   settingsOfflinePause: 'Pausa',
   settingsOfflineProgress: 'Download: {received} su {missing}',
-  settingsOfflineFailed: '{n} files could not be downloaded or did not match their check.',
-  settingsOfflineStopped: 'The download stopped. Try again later.',
-  settingsOfflineNoSpace: 'Not enough free disk space: {size} more is needed.',
+  settingsOfflineFailed:
+    'Per {n} file il download non è riuscito o la somma di controllo non corrispondeva a quella prevista.',
+  settingsOfflineStopped: 'Il download si è interrotto. Riprova più tardi.',
+  settingsOfflineNoSpace: 'Spazio libero su disco insufficiente: occorre liberare {size} in più.',
   settingsOfflineRemove: 'Rimuovi copia offline',
   settingsOfflineNoNetwork: 'Lavora solo offline (senza rete)',
   settingsOfflineNoNetworkNote:

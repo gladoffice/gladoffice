@@ -53,7 +53,7 @@
   "5232ce8bd86bd750": "Isikan warna pada piksel dalam pilihan atau pada seluruh lapisan, bukan pada topeng lapisan.",
   "2d75137dcb844bad": "Lukis kecerunan antara dua titik pada piksel lapisan dalam pilihan, bukan pada topeng. Gunakan dua warna legap, secara lalai daripada warna latar depan kepada warna latar belakang.",
   "fd2546bbf81d1ca5": "Lukis segi empat tepat atau elips berisi warna pada piksel lapisan, bukan pada topeng.",
-  "fa15b752984deb24": "Cipta lapisan teks baharu. (x, y) ialah penjuru kiri atas teks. Memerlukan keupayaan pelayar untuk melukis teks dalam aplikasi GladOffice.",
+  "7ce765a2383b0ec1": "Cipta lapisan teks baharu. (x, y) ialah penjuru kiri atas teks. Memerlukan keupayaan pelayar untuk melukis teks dalam aplikasi GladOffice. Di sini, teks hanya dilukis dengan fon GladOffice (termasuk sans-serif dan serif); teks menegak diproses dalam aplikasi",
   "dbdde07ae1215741": "Lukis sapuan berus sepanjang laluan dalam pilihan, pada piksel lapisan dan bukan pada topengnya.",
   "1584894ed0d3c4f5": "Kurangkan nilai alfa di bawah laluan mengikut opacity, dalam kawasan pilihan (100: lut sinar sepenuhnya).",
   "d844fd16c2ab0557": "Seret warna di bawah titik pertama sepanjang laluan, dalam kawasan pilihan.",

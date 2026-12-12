@@ -1,5 +1,5 @@
 {
-  "db2cbbdae38a3ae9": "aggiungere, modificare e rimuovere elementi",
+  "de83b2611d10efcd": "aggiungere, modificare, rimuovere",
   "a8a826523b3b3471": "ordine di sovrapposizione, raggruppamento, allineamento, distribuzione, righe, colonne e griglie",
   "3b01772328d35a9b": "effetti, riempimento con immagine, collegamenti e gradazioni",
   "1747d956f247fb7e": "tabelle e grafici",
@@ -109,7 +109,7 @@
   "6b5e58cf12c77de1": "Modifica un oggetto da gioco a piattaforme, un oggetto (object) nello spazio 3D (posa pose o movimento motion a una sosta stop), una decorazione sulla tela o un oggetto (object) in una scena a telecamera fissa (element o il suo stato state a una sosta stop). null cancella un campo. Si annulla in un passaggio.",
   "301723ed4f3f6539": "Rimuove un oggetto da gioco a piattaforme, un oggetto (object) nello spazio 3D, una decorazione sulla tela o un oggetto (object) di una scena a telecamera fissa.",
   "3ad29c2528ccfd85": "Informazioni sul file (File › Proprietà documento): imposta i campi specificati, una stringa (string) vuota cancella il campo e gli altri restano invariati. `read` restituisce le informazioni in detail.info.",
-  "2828c40b4455badb": "layout automatico e punti di interruzione (siti web e app)",
+  "c3a664a03ee6a425": "layout automatico, punti di adattamento",
   "00424a6f8a033ed9": "una pagina per riga",
   "df77891aeb618b18": "Aggiunge un control di un modulo (siti web e app), come in Elementi › Controlli modulo. Usa le impostazioni e l’aspetto previsti da setFormControl. Restituisce il nuovo ID",
   "01a2870703dc7fe6": "Modifica l’etichetta, il nome, il valore, il segnaposto, lo stato selezionato, il passo, il minimo, il massimo, le opzioni o l’aspetto di un controllo del modulo",
@@ -134,7 +134,7 @@
   "25eac2371b58a526": "WordArt in una casella di testo: uno stile della raccolta, una deformazione del testo o entrambi",
   "5c48e61dda563d90": "Inserisci › SmartArt: inserisce un layout come gruppo di forme e caselle di testo modificabili (predefinito: centrato, con una larghezza del 60 % della pagina). Restituisce l’ID del gruppo e quelli dei testi",
   "d917c8309247664a": "Pannello Ricolora: applica una tavolozza all’intero design mantenendo leggibile il testo; restituisce changed (colori rimappati) e fonts (caselle di testo con carattere modificato)",
-  "c7bb4312062c3508": "mappe: luoghi, percorsi, paesi, camera",
+  "f4121055bf0b74f3": "luoghi, percorsi, paesi, camera",
   "9449c65b5cdbb03b": "Aggiunge una mappa, cioè un gruppo di acque, terre emerse, luoghi, percorsi e parti evidenziate, disegnati usando i dati offline di Natural Earth. Se non specifichi x/y/width, è centrata e occupa l’80% della larghezza della pagina; l’altezza dipende dalla regione. Restituisce il nuovo id",
   "56d091ad3fb48ee8": "Modifica la regione, la proiezione, i confini degli stati o i colori della mappa (i componenti vengono ricostruiti)",
   "bbaaf49aeca601bd": "Aggiunge un luogo alla mappa facendo apparire il marcatore e la sua etichetta; restituisce il luogo trovato",
@@ -146,5 +146,8 @@
   "3d6ac35b8d3a3796": "Colora i paesi in base al valore usando una scala di colori del tema, con legenda",
   "ff9607ae597e1b56": "Rimuove un percorso dalla mappa",
   "8df41227a1dde530": "Riempie i paesi con il colore di evidenziazione della mappa; il colore appare gradualmente",
-  "5109251837a53f53": "Riempie lo sfondo della scena dietro un video (ad esempio una clip verticale in una scena orizzontale) con una copia del video senza audio, sfocata e scurita. La copia copre l’intera scena con gli stessi tempi e lo stesso intervallo ritagliato. Ne restituisce l’id"
+  "5109251837a53f53": "Riempie lo sfondo della scena dietro un video (ad esempio una clip verticale in una scena orizzontale) con una copia del video senza audio, sfocata e scurita. La copia copre l’intera scena con gli stessi tempi e lo stesso intervallo ritagliato. Ne restituisce l’id",
+  "e27116c79882d261": "script per canvas",
+  "9669a0c72597a046": "Aggiunge un elemento di codice: lo script disegna su un canvas negli istanti richiesti dall’applicazione host, in una sandbox senza accesso alla rete. Se non si specificano x/y/width/height, l’elemento è centrato e occupa metà pagina. Restituisce il nuovo ID",
+  "7909a1efbda54881": "Modifica lo script, l’ambiente di esecuzione (runtime), i parametri (params) o l’istante dell’immagine statica di un elemento di codice"
 }

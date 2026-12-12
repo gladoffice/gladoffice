@@ -1,5 +1,5 @@
 {
-  "db2cbbdae38a3ae9": "adicionar, alterar e remover elementos",
+  "de83b2611d10efcd": "adicionar, alterar, remover",
   "a8a826523b3b3471": "ordem de empilhamento, agrupamento, alinhamento, distribuição, linhas, colunas e grades",
   "3b01772328d35a9b": "efeitos, preenchimento com imagem, links e tonalidades",
   "1747d956f247fb7e": "tabelas e gráficos",
@@ -109,7 +109,7 @@
   "6b5e58cf12c77de1": "Edita um item de plataforma, um objeto (object) no espaço 3D (pose pose ou movimento motion em uma parada stop), um elemento decorativo na tela de desenho ou um objeto (object) de uma cena de câmera fixa (element ou seu estado state em uma parada stop). null limpa um campo. Pode ser desfeito em uma etapa.",
   "301723ed4f3f6539": "Remove um item de plataforma, um objeto (object) no espaço 3D, um elemento decorativo na tela de desenho ou um objeto (object) em uma cena de câmera fixa.",
   "3ad29c2528ccfd85": "Informações do arquivo (Arquivo › Propriedades do documento): define os campos fornecidos; uma string (string) vazia remove o campo correspondente e os demais permanecem inalterados. `read` retorna as informações em detail.info.",
-  "2828c40b4455badb": "layout automático e pontos de quebra (sites e aplicativos)",
+  "c3a664a03ee6a425": "layout automático, pontos de quebra",
   "00424a6f8a033ed9": "uma página por linha",
   "df77891aeb618b18": "Adiciona um control de formulário (sites e aplicativos), como em Elementos › Controles de formulário. Usa as configurações e a aparência aceitas por setFormControl. Retorna o novo ID",
   "01a2870703dc7fe6": "Altera o rótulo, nome, valor, marcador de posição, estado marcado, passo, mínimo, máximo, opções ou aparência de um controle de formulário",
@@ -134,7 +134,7 @@
   "25eac2371b58a526": "WordArt em uma caixa de texto: estilo da galeria, transformação do texto ou ambos",
   "5c48e61dda563d90": "Inserir › SmartArt: insere um layout como grupo de formas e caixas de texto editáveis (por padrão, centralizado e com 60 % da largura da página). Retorna o ID do grupo e os IDs dos textos",
   "d917c8309247664a": "Painel Recolorir: aplica uma paleta a todo o design mantendo o texto legível; retorna changed (cores remapeadas) e fonts (caixas de texto com fonte alterada)",
-  "c7bb4312062c3508": "Mapas: lugares, rotas, países e câmera",
+  "f4121055bf0b74f3": "lugares, rotas, países e câmera",
   "9449c65b5cdbb03b": "Adiciona um mapa: um grupo com água, terra, lugares, rotas e destaques, desenhados a partir dos dados offline da Natural Earth. Sem x/y/width, fica centralizado e ocupa 80% da largura da página; a altura depende da região. Retorna o novo id",
   "56d091ad3fb48ee8": "Altera a região, a projeção, as divisas estaduais ou as cores de um mapa; seus componentes são reconstruídos",
   "bbaaf49aeca601bd": "Adiciona um lugar ao mapa com um marcador e um rótulo que aparecem com uma breve animação; retorna o lugar encontrado",
@@ -146,5 +146,8 @@
   "3d6ac35b8d3a3796": "Preenche os países conforme os valores, usando uma escala de cores do tema e uma legenda",
   "ff9607ae597e1b56": "Remove uma rota do mapa",
   "8df41227a1dde530": "Preenche países com a cor de destaque do mapa; o preenchimento aparece gradualmente",
-  "5109251837a53f53": "Preenche o fundo de um vídeo (por exemplo, um clipe vertical em uma cena horizontal) com uma cópia sem som, desfocada e escurecida, que cobre toda a cena e usa o mesmo trecho do clipe e o reproduz no mesmo intervalo de tempo. Retorna o id da cópia"
+  "5109251837a53f53": "Preenche o fundo de um vídeo (por exemplo, um clipe vertical em uma cena horizontal) com uma cópia sem som, desfocada e escurecida, que cobre toda a cena e usa o mesmo trecho do clipe e o reproduz no mesmo intervalo de tempo. Retorna o id da cópia",
+  "e27116c79882d261": "scripts para canvas",
+  "9669a0c72597a046": "Adiciona um elemento de código: o script é executado em um ambiente isolado sem acesso à rede e desenha em um canvas nos instantes solicitados pelo aplicativo hospedeiro. Se x/y/width/height não forem especificados, o elemento ocupa metade da página e fica centralizado. Retorna o novo ID",
+  "7909a1efbda54881": "Altera o script, o ambiente de execução (runtime), os parâmetros (params) ou o instante da imagem estática de um elemento de código"
 }

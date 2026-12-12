@@ -51,9 +51,10 @@ export default {
   settingsOfflineDownload: 'डाउनलोड करें',
   settingsOfflinePause: 'विराम दें',
   settingsOfflineProgress: 'डाउनलोड जारी है: {missing} में से {received}',
-  settingsOfflineFailed: '{n} files could not be downloaded or did not match their check.',
-  settingsOfflineStopped: 'The download stopped. Try again later.',
-  settingsOfflineNoSpace: 'Not enough free disk space: {size} more is needed.',
+  settingsOfflineFailed:
+    'जिन फ़ाइलों को डाउनलोड नहीं किया जा सका या जिनका चेकसम मेल नहीं खाया, उनकी संख्या: {n}।',
+  settingsOfflineStopped: 'डाउनलोड रुक गया। बाद में फिर कोशिश करें।',
+  settingsOfflineNoSpace: 'डिस्क पर पर्याप्त खाली जगह नहीं है। {size} और चाहिए।',
   settingsOfflineRemove: 'ऑफ़लाइन कॉपी हटाएँ',
   settingsOfflineNoNetwork: 'पूरी तरह ऑफ़लाइन काम करें (बिना नेटवर्क के)',
   settingsOfflineNoNetworkNote: 'कुछ भी डाउनलोड नहीं होता। अपडेट की जाँच भी नहीं होती।',

@@ -2161,7 +2161,7 @@ export default {
   'An animated picture from another app is shown still in the video.':
     '他のアプリのアニメーション画像は、ビデオ内では静止画として表示されます。',
   'Some code did not run, so its poster is shown.':
-    'Some code did not run, so its poster is shown.',
+    '一部のコードは実行されなかったため、代わりにポスターフレームが表示されます。',
   'Some sounds could not be read and are left out: {names}':
     '読み取れなかったサウンドは省略されました：{names}',
   'Some motion is simplified in video: {effects}':
@@ -2637,17 +2637,17 @@ export default {
   'Edit in the Music editor': '音楽エディターで編集',
   // ── 3D models (English until translated)
   // ── the code layer: English until the translators run
-  Code: 'Code',
-  'Insert code': 'Insert code',
+  Code: 'コード',
+  'Insert code': 'コードを挿入',
   'This code came from another file and has not run.':
-    'This code came from another file and has not run.',
-  'Run code': 'Run code',
-  'This file has code that has not run.': 'This file has code that has not run.',
+    'このコードは別のファイルから読み込まれたもので、まだ実行されていません。',
+  'Run code': 'コードを実行',
+  'This file has code that has not run.': 'このファイルには未実行のコードがあります。',
   'Run it only if you trust where the file came from.':
-    'Run it only if you trust where the file came from.',
-  'Not now': 'Not now',
-  Runtime: 'Runtime',
-  'Poster time': 'Poster time',
+    'ファイルの入手元を信頼できる場合にのみ実行してください。',
+  'Not now': '今は実行しない',
+  Runtime: 'ランタイム',
+  'Poster time': 'ポスターフレームの時刻',
   '3D models': '3Dモデル',
   '3D model': '3Dモデル',
   'Light field': '光の軌跡',
