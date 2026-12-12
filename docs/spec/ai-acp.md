@@ -203,10 +203,25 @@ switch and the list of programs live outside the page.
   only Allow starts it, Cancel answers `cancelled`.
 - **Permissions need the user (desktop).** The main process lets an answer to
   `session/request_permission` that selects an option (`outcome: selected`) through only
-  within 2 s of a click, tap or key press in the app window (Electron's `input-event`,
-  which only the system's input raises, never a script's events); a later
-  one reaches the agent as `cancelled`. A `session/set_mode` line (a mode can skip the
-  questions; the panel never sends one) is refused outside that window too.
+  within 2 s of a click or tap in the app window, or of Enter or Space (a keyboard user's
+  Allow), made after the request reached the page (Electron's `input-event`, which only
+  the system's input raises, never a script's events; the main process sees the request
+  in the agent's lines on their way to the page). Typing before the question came, and
+  any other key, opens no window; a later answer reaches the agent as `cancelled`. The
+  window belongs to that one request (its agent and request id): the first answer to it
+  closes it, and one input grants at most one request, so a click cannot also approve
+  another agent's question or a second one of the same agent's. The main process cannot
+  tell where in the page a click landed, so this asks for a human, not for the Allow
+  button itself: a page script that runs (an XSS) can still spend the user's next click
+  on the open question. The fix is a native dialog from the main process for each
+  permission (TODO.md, Alpha).
+- **No setting changes from the page (desktop).** `session/set_mode`,
+  `session/set_model` and `session/set_config_option` lines are refused (a mode or an
+  option can skip the questions; the panel sends none of them).
+- **Work fully offline stops agents (desktop).** Turning the switch on stops every running
+  agent, and one whose start was under way when it came is stopped as it starts
+  (desktop.md, Offline mode). They stop before the setting is saved, so a save that fails
+  (a full disk; logged, and the command fails) still stops them.
 - **Mobile:** no agent host, no switch.
 
 ### The program's PATH
@@ -553,7 +568,10 @@ Desktop (`cargo test` in `apps/desktop/native`):
 Desktop main process (`apps/desktop/electron/agent-guard.test.ts`):
 
 - `an agent's first start in a run asks, and a changed command line asks again`
-- `a permission is granted only right after the user's input`
+- `a permission is granted only right after a click, tap, Enter or Space that came after its question`
+- `only clicks, taps, Enter and Space count as the user's answer`
+- `the page cannot change the agent's mode, model or options`
+- `going offline stops every running agent and one still starting`
 - `the_login_shell_path_is_read_between_markers_and_falls_back` (extended: a background
   job holding the output)
 - `the_page_cannot_give_the_agent_another_mcp_server_or_folder`

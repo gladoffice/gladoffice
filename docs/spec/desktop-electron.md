@@ -331,7 +331,9 @@ same-origin`, `Referrer-Policy: no-referrer` and the web's `Permissions-Policy`.
   any http(s) or WebSocket request to a site that is not our own (the https origins the CSP
   names), from Chromium itself, the app page or its workers. Only a frame of another origin
   may reach its own site: an embed the user added, which the page frames only after Preview
-  (CSP `frame-src https:`), and what that frame loads. The in-app AI's requests go through the
+  (CSP `frame-src https:`), and what that frame loads. The guard does not know which embeds
+  were previewed: Preview is kept by the page alone, and a sub-frame of another origin
+  passes (security review P3-3, 2026-12-11). The in-app AI's requests go through the
   addon, not Chromium; electron-updater uses Chromium's network in a session of its own,
   guarded as Updates says. Acceptance (`e2e/desktop/no-third-party.spec.ts`): `the app
 idle on Home for 15 s makes no request to a third party` (from Chromium's net log, refused
@@ -371,9 +373,13 @@ agree:
   origin is `app://gladoffice` (the top frame or an editor frame; a content frame, and a
   sandboxed frame, whose origin is opaque, are refused); the command is in `COMMANDS`; a
   top-frame-only command (`keychain_*`, `agent_*`, `bridge_*`, `clear_app_data`: the
-  shell's, ai.md, Keys stay in the shell) comes from the top frame; `args` has only the
+  shell's, ai.md, Keys stay in the shell) comes from the top frame. This is no boundary
+  between frames of the app's origin: the preload runs in the top frame only, so an editor
+  frame calls through `window.top` and its calls arrive as the top frame's (security
+  review P3-1, 2026-12-11); the boundary is the origin. `args` has only the
   command's keys, each of its type and within its bound (a path at most 32,768
-  characters; every text, list and number bounded per argument); `body` is there exactly
+  characters; every text, list and number bounded per argument; `read_file` without `max`
+  reads at most 2 GiB); `body` is there exactly
   when the command takes bytes. Paths are not resolved here: the addon checks each against
   the grants, as the Tauri commands did. `updates_check`, `updates_install` and
   `updates_open_download` are the main process's, `updates_skip` the addon's (step 7); `native_*` go over the compute port
@@ -435,7 +441,9 @@ the changes`).
 - **Held commands** (security review, 2026-12-11; `electron/agent-guard.ts`). `fetch_send`,
   `agent_start` and `agent_send` are served by the main process, which applies Work fully
   offline (desktop.md, Offline mode), an agent's first start in a run and recent user input
-  for permissions (ai-acp.md) before it calls the addon's function of that name.
+  for permissions (ai-acp.md) before it calls the addon's function of that name. It sees a
+  permission question in the agent's `agent-message` events on their way to the page, and
+  turning Work fully offline on stops the agents it started.
 - **Downloads.** Chromium saves only the page's own downloads (`blob:app://gladoffice/…`,
   `downloadFile`); any other download, from an embed or a content frame, is cancelled
   (`will-download`). Test: `only the app's own downloads are saved` (`policy.test.ts`).
@@ -590,7 +598,11 @@ domain" for this request, and AGENTS.md says so.
   `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`, as today; prehashed, as minisign signs by
   default). Its trusted comment names the release's version (`version:<version>`, from
   `apps/desktop/package.json`), so an older signed package offered as a newer version is
-  refused. After electron-updater's download, the main process fetches
+  refused, and the package's file name (`file:<name>`), which must be the release asset of
+  the installed package (`release-assets.json`: the AppImage's for an AppImage, the Windows
+  installer's for an NSIS install), whatever name the feed gave the download: another signed
+  package of the same version (the Windows installer or the `.deb` for an AppImage) is refused
+  too. After electron-updater's download, the main process fetches
   `<package URL>.minisig` and the addon checks the downloaded file against the public key
   compiled into it and the version the feed offered (`updatesVerify`, `minisign-verify`);
   only a valid signature leads to an install. A signature left from an earlier run is deleted

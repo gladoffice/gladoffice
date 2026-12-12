@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { BrowserWindow } from 'electron'
 import { describe, expect, it, vi } from 'vitest'
@@ -112,6 +114,22 @@ describe('the system dialogs', () => {
       const { addon, commands } = setup({ canceled: false, filePaths: [folder] })
       expect(await commands.pick_folder(null), folder).toBe(folder)
       expect(addon.folderPicked).toHaveBeenCalledWith(folder)
+    }
+  })
+
+  it('a picked folder is granted as the folder it leads to, as checked', async () => {
+    const base = realpathSync(mkdtempSync(join(tmpdir(), 'gladoffice-pick-')))
+    try {
+      const target = join(base, 'project')
+      const link = join(base, 'link')
+      mkdirSync(target)
+      // a junction needs no rights on Windows; elsewhere the type is ignored
+      symlinkSync(target, link, 'junction')
+      const { addon, commands } = setup({ canceled: false, filePaths: [link] })
+      expect(await commands.pick_folder(null)).toBe(target)
+      expect(addon.folderPicked).toHaveBeenCalledWith(target)
+    } finally {
+      rmSync(base, { recursive: true, force: true })
     }
   })
 })

@@ -36,6 +36,14 @@ const optional =
   (value, name) =>
     value === undefined || value === null ? null : check(value, name)
 
+/** a number up to `max`, and `max` when absent */
+const atMost =
+  (max: number): Check =>
+  (value, name) =>
+    value === undefined || value === null ? max : whole(max)(value, name)
+
+const READ_CEILING = 2 ** 31
+
 const list =
   (check: Check, max: number): Check =>
   (value, name) =>
@@ -102,7 +110,8 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
     electron: true,
     args: { suggestedName: optional(text(1024)), currentPath: optional(path), filters },
   },
-  read_file: { args: { path, max: optional(whole(Number.MAX_SAFE_INTEGER)) } },
+  // the whole file is held in the main process on its way to the page
+  read_file: { args: { path, max: atMost(READ_CEILING) } },
   write_file: { args: { path }, body: true },
   file_size: { args: { path } },
   read_file_range: {
