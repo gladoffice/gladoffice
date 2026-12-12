@@ -2,11 +2,11 @@
 // The reading order of a template's slots against hand-labelled library pages
 // (docs/spec/ai.md, Writing it out, Reading order): one test per layout family.
 import { describe, expect, it } from 'vitest'
-import { pageRoles } from './infer'
-import { readingOrderPage, type ReadingOrderLabel } from './reading-order-fixtures'
+import { pageRoles } from '../../src/keep/infer'
+import { readingOrderPage, type ReadingOrderLabel } from './fixtures'
 
 const families = Object.entries(
-  import.meta.glob<ReadingOrderLabel[]>('./fixtures/reading-order/*.json', {
+  import.meta.glob<ReadingOrderLabel[]>('./fixtures/*.json', {
     eager: true,
     import: 'default',
   }),

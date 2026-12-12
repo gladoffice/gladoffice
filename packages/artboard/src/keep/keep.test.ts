@@ -267,6 +267,14 @@ describe('roles at apply time', () => {
     expect(slots[1]!.items).toHaveLength(3)
   })
 
+  it("reads the user's page by its boxes, not by which box was brought to front", () => {
+    const body = (value: string, x: number) =>
+      text('body', value, { x, y: 300, width: 700, height: 400 })
+    const p = page([body('Right column', 1000), body('Left column', 100)])
+    const { slots } = pageRoles(p, SIZE, 'source', 1, 3)
+    expect(slots.map((s) => (s.el as TextElement).text)).toEqual(['Left column', 'Right column'])
+  })
+
   it('on a page with roles, elements without one are decoration', () => {
     const p = page([text('title', 'T'), text(undefined, 'A monogram'), createShape()])
     expect(pageRoles(p, SIZE, 'template', 0, 1).slots.map((s) => s.role)).toEqual(['title'])

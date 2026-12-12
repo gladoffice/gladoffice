@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-// The hand-labelled template pages of fixtures/reading-order/ (docs/spec/ai.md, Reading
-// order) as pages pageRoles reads: each labelled slot one text box with its role, in the
+// The hand-labelled template pages of fixtures/ (docs/spec/ai.md, Reading order) as
+// pages pageRoles reads: each labelled slot one text box with its role, in the
 // template's element order, at the box its order is taken from (a card's box for a card).
-import type { ElementRole } from '../roles'
-import type { Page } from '../types'
-import { createText } from '../utils/factory'
+import type { ElementRole } from '../../src/roles'
+import type { Page } from '../../src/types'
+import { createText } from '../../src/utils/factory'
 
 export interface ReadingOrderLabel {
   template: string

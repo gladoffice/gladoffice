@@ -2,9 +2,10 @@
 // Where written entries land on a template page (docs/spec/ai.md, Writing it out: An
 // entry stays together, Reading order), with small templates modelled on the Alpha
 // trial of 2026-12-11 (a pitch deck's figures and roadmap, a bakery's menu).
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { parseContent, slideRoles, writeContent, type ContentSlide } from './content'
-import type { CanvasElement, DocKind, GroupElement, Page, TextElement } from '../types'
+import type { CanvasElement, DocKind, GroupElement, Page, Template, TextElement } from '../types'
 import { createImage, createLine, createText } from '../utils/factory'
 import { H, W, halfEmMeasurer } from './test-deck'
 
@@ -571,5 +572,29 @@ describe('buttons', () => {
     // a link with no button to carry it is said, not dropped silently
     const lone = parseContent([{ title: 'x', ctaLink: 'page:0' }])
     expect(lone.ok && lone.ignored.map((f) => f.field)).toEqual(['pages[0].ctaLink'])
+  })
+
+  it('write_content fills the numbered cards of a library slide in their numbers’ order', () => {
+    const file = new URL(
+      '../../../templates/templates/presentation-course-by-course-g32437.json',
+      import.meta.url,
+    )
+    const course = JSON.parse(readFileSync(file, 'utf8')) as Template
+    const proof = course.pages.find((p) => p.name === 'Three kinds of proof')!
+    const result = write(
+      [
+        { role: 'title', title: 'Course by Course' },
+        {
+          role: 'content',
+          title: 'Proof',
+          items: ['First', 'Second', 'Third'].map((heading) => ({ heading, body: heading })),
+        },
+      ],
+      { width: course.width, height: course.height, pages: [course.pages[0]!, proof] },
+    )
+    // the cards are numbered 01, 02, 03 from the left; unfilled numbers are removed
+    const texts = placed(result.pages[1]!)
+    const x = (heading: string) => texts.find((t) => t.text === heading)!.x
+    expect(['First', 'Second', 'Third'].map(x)).toEqual([150, 740, 1330])
   })
 })

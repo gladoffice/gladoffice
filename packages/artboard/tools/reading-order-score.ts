@@ -1,20 +1,21 @@
 // SPDX-License-Identifier: Apache-2.0
 // Scores candidate reading-order rules against hand-labelled template pages
 // (docs/spec/ai.md, Writing it out, Reading order; fixtures in
-// src/keep/fixtures/reading-order/, each page's slots of a role in element order with the
+// tests/reading-order/fixtures/, each page's slots of a role in element order with the
 // order a person reads them). Run with Bun from packages/artboard:
 //   bun tools/reading-order-score.ts score             the scores table
 //   bun tools/reading-order-score.ts slots <id> <page>  a library page's slots, to label
 //   bun tools/reading-order-score.ts changed           library pages infer.ts reads differently from the old rule
+//   bun tools/reading-order-score.ts numbered          library pages whose numbered cards read out of order
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { pageRoles, type Box } from '../src/keep/infer'
-import { readingOrderPage, type ReadingOrderLabel } from '../src/keep/reading-order-fixtures'
 import type { CanvasElement, Page, Template } from '../src/types'
+import { readingOrderPage, type ReadingOrderLabel } from '../tests/reading-order/fixtures'
 
 const TEMPLATES = fileURLToPath(new URL('../../templates/templates', import.meta.url))
-const FIXTURES = fileURLToPath(new URL('../src/keep/fixtures/reading-order', import.meta.url))
+const FIXTURES = fileURLToPath(new URL('../tests/reading-order/fixtures', import.meta.url))
 
 interface Entry {
   id: string
@@ -297,8 +298,35 @@ function changed() {
   )
 }
 
+/**
+ * Pages whose numbered slots (a role's texts are 1…n, as card numbers) are read out of
+ * their numbers' order: cards written in reverse, which only the template's data can fix
+ */
+function numbered() {
+  for (const id of readdirSync(TEMPLATES)
+    .filter((f) => f.endsWith('.json'))
+    .map((f) => f.slice(0, -5))) {
+    const t = load(id)
+    const size = { width: t.width, height: t.height }
+    t.pages.forEach((page, p) => {
+      const { slots } = pageRoles(page, size, 'template', p, t.pages.length)
+      for (const role of new Set(slots.map((s) => s.role))) {
+        const texts = slots
+          .filter((s) => s.role === role && s.el.type === 'text')
+          .map((s) => (s.el.type === 'text' ? s.el.text.trim() : ''))
+        const n = texts.map((x) => (/^\d{1,2}\.?$/.test(x) ? parseInt(x, 10) : NaN))
+        const inOrder = n.every((v, i) => v === i + 1)
+        const isOneToN = [...n].sort((x, y) => x - y).every((v, i) => v === i + 1)
+        if (role !== 'stat' && n.length > 1 && isOneToN && !inOrder)
+          console.log(`${id} ${p} ${role}: ${texts.join(' ')}`)
+      }
+    })
+  }
+}
+
 const [cmd, a, b] = process.argv.slice(2)
 if (cmd === 'score') score()
 else if (cmd === 'slots') slots(a!, Number(b ?? 0))
 else if (cmd === 'changed') changed()
-else console.error('usage: score [--wrong] | slots <id> <page> | changed')
+else if (cmd === 'numbered') numbered()
+else console.error('usage: score [--wrong] | slots <id> <page> | changed | numbered')

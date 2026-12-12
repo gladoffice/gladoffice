@@ -114,18 +114,20 @@ function xyCut<T>(list: T[], boxOf: (t: T) => Box): T[] {
 
 /**
  * The slots of each role in reading order (docs/spec/ai.md, Writing it out, Reading
- * order), each role keeping its places among the others: the template's own element
- * order, unless it steps back up a column, then by the gaps between the boxes.
+ * order), each role keeping its places among the others. A template's role keeps its
+ * element order unless that steps back up a column; the user's own page (no element
+ * order given) is read by the gaps between its boxes, so that bringing a box to front
+ * does not move its text.
  */
 function readingQueues<T extends { role: ElementRole; box: Box; item?: Box }>(
   slots: T[],
-  inElementOrder: T[],
+  inElementOrder?: T[],
 ): T[] {
   const queues = new Map<ElementRole, T[]>()
-  for (const s of inElementOrder) queues.set(s.role, [...(queues.get(s.role) ?? []), s])
+  for (const s of inElementOrder ?? slots) queues.set(s.role, [...(queues.get(s.role) ?? []), s])
   const boxOf = (s: T) => s.item ?? s.box
   for (const [role, list] of queues)
-    if (stepsBack(list.map(boxOf))) queues.set(role, xyCut(list, boxOf))
+    if (!inElementOrder || stepsBack(list.map(boxOf))) queues.set(role, xyCut(list, boxOf))
   return slots.map((s) => queues.get(s.role)!.shift()!)
 }
 
@@ -329,7 +331,7 @@ function slotsOf(
   // text without a role: all of it on a page without roles, the user's own on one with them
   textRoles(found, top ? page : origin, top)
   const roled = found.filter((f): f is Found & { role: ElementRole } => !!f.role)
-  return readingQueues([...roled].sort(slotOrder), roled).map(
+  return readingQueues([...roled].sort(slotOrder), side === 'template' ? roled : undefined).map(
     ({ el, role, box, list, items, item }) => ({
       el,
       role,
