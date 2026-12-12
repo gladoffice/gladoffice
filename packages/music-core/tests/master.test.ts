@@ -15,7 +15,7 @@ import {
   type NoteEvent,
   type StereoBuffer,
 } from '../src'
-import { lossyHeadroom } from '../src/synth/master'
+import { lossyHeadroom } from '../src/synth/lossy-headroom'
 import { truePeak } from '../src/true-peak'
 
 const SR = 44_100

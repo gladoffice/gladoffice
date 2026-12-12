@@ -31,7 +31,7 @@ import { readMusicPackage } from '@gladoffice/music-core/package'
 // the strict check of kept instrument sounds, which the app loads on use
 import '@gladoffice/music-core/voice-check'
 import { encodeFlacAudio } from '@gladoffice/music-core/flac'
-import { lossyHeadroom } from '@gladoffice/music-core/synth/master'
+import { lossyHeadroom } from '@gladoffice/music-core/synth/lossy-headroom'
 import { starterScore } from '@gladoffice/music/starter'
 import type {
   LibraryFiles,

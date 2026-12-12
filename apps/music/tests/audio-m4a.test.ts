@@ -2,7 +2,7 @@
 // M4A export (docs/spec/music.md, M4A): AAC from the browser's encoder, written by Mediabunny.
 import { CustomAudioEncoder, EncodedPacket, registerEncoder, type AudioSample } from 'mediabunny'
 import { afterEach, expect, it, vi } from 'vitest'
-import { audioExportFormats } from '../src/audio-encode'
+import { audioExportFormats } from '../src/audio-formats'
 import { encodeM4a, supportsAac } from '../src/aac-encode'
 
 afterEach(() => vi.unstubAllGlobals())

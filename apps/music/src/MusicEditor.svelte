@@ -44,7 +44,7 @@
   import { staffStepPitch } from './staff-events'
   import { NotePreview, readPlayOnEntry, writePlayOnEntry } from './preview'
   import type { OpFailure } from '@gladoffice/platform/op-catalog'
-  import type { AudioFormat } from './audio-encode'
+  import type { AudioFormat } from './audio-formats'
   import ChordEditor from './ChordEditor.svelte'
   import Panel from './Panel.svelte'
   import PianoKeyboard from './PianoKeyboard.svelte'

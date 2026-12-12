@@ -569,10 +569,12 @@ export const audioModelParts = /\/packages\/audio-core\/src\/(?:model|peaks|resa
  * its 810 ms budget); the Music editor's audio export loads the writer with its reader on
  * use, one request instead of two. A WAV's cue-point reader and writer (`wav-labels.ts`, about
  * 1 KB, used only beside them) joins it: left to Rollup it sat in the 500 KB MP3 encoder's
- * chunk, which a WAV with cue points then loaded and the offline copy lacked.
+ * chunk, which a WAV with cue points then loaded and the offline copy lacked. Music's compressed
+ * audio encoder (`apps/music/src/audio-encode.ts`, about 1 KB, out of Music's first open) joins
+ * it too: every compressed export loads both, so one request instead of a chunk of its own.
  */
 export const soundTags =
-  /\/(?:packages\/audio-core\/src\/(?:tags-file|sound-write|wav-labels)|apps\/audio\/src\/(?:sound-info|encode\/save))\.ts$/
+  /\/(?:packages\/audio-core\/src\/(?:tags-file|sound-write|wav-labels)|apps\/audio\/src\/(?:sound-info|encode\/save)|apps\/music\/src\/audio-encode)\.ts$/
 
 /**
  * The MP4 and M4A writers' small helpers: the AAC encoder choice and the export-time cleaner

@@ -20,7 +20,8 @@ synthesizer are `@gladoffice/music-core`; the pieces are `@gladoffice/music-libr
 - `src/controller.svelte.ts`, `src/entry.ts`: state, commands, note entry (each edit one op batch).
 - `src/notation.ts`, `layout.ts`, `full-score.ts`: drawing; `player.svelte.ts`, `render-worker.ts`: playback.
 - `src/import-score.ts`, `src/import-worker.ts`, `src/score-export.ts`, `src/score-pdf.ts`,
-  `src/audio-encode.ts`, `src/audio-worker.ts`, `src/aac-encode.ts`: import and export.
+  `src/audio-formats.ts`, `src/audio-encode.ts`, `src/audio-worker.ts`, `src/aac-encode.ts`:
+  import and export (the format list at open, the encoder when an export starts).
 - `src/agent/surface.ts`: `music_read`, `music_apply`, `music_check`, `music_harmonize`, `guide`.
 - `src/strings.ts` (English, defines the keys), `src/i18n/<lang>.ts`: the editor's strings.
 - `tests/`: editor, notation, playback, export, agent and schema tests.

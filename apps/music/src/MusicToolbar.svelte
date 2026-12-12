@@ -12,7 +12,7 @@
   import type { Params } from '@gladoffice/i18n'
   import { BPM_RANGE } from '@gladoffice/music-core'
   import { LIBRARY_ICON } from './music-library-icon'
-  import { MP3_EXPORT_ENABLED, type AudioFormat } from './audio-encode'
+  import { MP3_EXPORT_ENABLED, type AudioFormat } from './audio-formats'
   import type { MetronomeSettings } from './metronome'
   import type { ChordPreview } from './suggest'
   import type { MusicController } from './controller.svelte'

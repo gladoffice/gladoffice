@@ -37,11 +37,18 @@ const audio = vi.hoisted(() => ({
   ),
 }))
 vi.mock('../src/audio-encode', () => audio)
+vi.mock('../src/audio-formats', () => audio)
 const scoreExport = vi.hoisted(() => ({
   exportScore: vi.fn(async () => new Uint8Array([37])),
   scorePagePngs: vi.fn(async () => [new Uint8Array([137, 80, 78, 71])]),
 }))
 vi.mock('../src/score-export', () => scoreExport)
+const wavModule = vi.hoisted(() => ({ encodeWav: vi.fn() }))
+vi.mock('@gladoffice/music-core/wav', async (original) => {
+  const real = await original<typeof import('@gladoffice/music-core/wav')>()
+  wavModule.encodeWav.mockImplementation(real.encodeWav)
+  return { ...real, encodeWav: wavModule.encodeWav }
+})
 const handles: EditorHandle[] = []
 afterEach(() => {
   handles.splice(0).forEach((handle) => handle.dispose())
@@ -278,6 +285,40 @@ it('a score opened from .midi exports MIDI as .midi', async () => {
   converters.exportMidi.mockImplementationOnce(exportMidi)
   const mid = await editor({ ...file('Other.mid'), bytes })
   expect((await mid.handle.exportAs!('mid')).name).toBe('Other.mid')
+})
+
+it('Cancel before the WAV writer has loaded encodes nothing', async () => {
+  const paint = holdFrames()
+  try {
+    const app = await editor()
+    const status = () =>
+      app.host.querySelector('.music-message')?.textContent?.trim().replace(/\s+/g, ' ') ?? null
+    let rendered = false
+    // Cancel lands as the render hands over, before the WAV writer's import settles
+    vi.spyOn(Player.prototype, 'current').mockImplementationOnce(async () => {
+      flushSync()
+      app.host.querySelector<HTMLButtonElement>('.music-status button.music-cancel')!.click()
+      rendered = true
+      return { left: new Float32Array(4), right: new Float32Array(4), sampleRate: 48000 }
+    })
+    await app.click('WAV (16-bit)…')
+    await vi.waitFor(
+      async () => {
+        await paint()
+        expect(rendered).toBe(true)
+      },
+      { timeout: 5000 },
+    )
+    await vi.waitFor(() => {
+      flushSync()
+      expect(status()).toBeNull()
+    })
+    expect(wavModule.encodeWav).not.toHaveBeenCalled()
+    expect(app.context.exportFile).not.toHaveBeenCalled()
+  } finally {
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+  }
 })
 
 it('music export menu writes every format through the shell', async () => {
