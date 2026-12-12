@@ -53,172 +53,10 @@
         "code": "grace-dangling",
         "message": "a grace note with no note after it in its voice and bar is not played",
         "note": 2,
-        "track": "track1",
-        "section": "score",
-        "bar": 189
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 3,
-        "track": "track1",
-        "section": "score",
-        "bar": 189
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 4,
-        "track": "track1",
-        "section": "score",
-        "bar": 189
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 5,
-        "track": "track1",
-        "section": "score",
-        "bar": 189
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 6,
-        "track": "track1",
-        "section": "score",
-        "bar": 189
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 7,
-        "track": "track1",
-        "section": "score",
-        "bar": 189
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 8,
-        "track": "track1",
-        "section": "score",
-        "bar": 189
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 9,
-        "track": "track1",
-        "section": "score",
-        "bar": 189
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 10,
-        "track": "track1",
-        "section": "score",
-        "bar": 189
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 11,
-        "track": "track1",
-        "section": "score",
-        "bar": 189
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 12,
-        "track": "track1",
-        "section": "score",
-        "bar": 189
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 13,
-        "track": "track1",
-        "section": "score",
-        "bar": 189
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 14,
-        "track": "track1",
-        "section": "score",
-        "bar": 189
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 15,
-        "track": "track1",
-        "section": "score",
-        "bar": 189
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 16,
-        "track": "track1",
-        "section": "score",
-        "bar": 189
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 17,
-        "track": "track1",
-        "section": "score",
-        "bar": 189
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 18,
-        "track": "track1",
-        "section": "score",
-        "bar": 189
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 19,
-        "track": "track1",
-        "section": "score",
-        "bar": 189
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 2,
         "track": "track2",
         "section": "score",
         "bar": 189,
-        "voice": 3
+        "voice": 2
       },
       {
         "severity": "warning",
@@ -228,7 +66,7 @@
         "track": "track2",
         "section": "score",
         "bar": 189,
-        "voice": 3
+        "voice": 2
       },
       {
         "severity": "warning",
@@ -238,7 +76,7 @@
         "track": "track2",
         "section": "score",
         "bar": 189,
-        "voice": 3
+        "voice": 2
       },
       {
         "severity": "warning",
@@ -248,7 +86,7 @@
         "track": "track2",
         "section": "score",
         "bar": 189,
-        "voice": 3
+        "voice": 2
       },
       {
         "severity": "warning",
@@ -258,7 +96,7 @@
         "track": "track2",
         "section": "score",
         "bar": 189,
-        "voice": 3
+        "voice": 2
       },
       {
         "severity": "warning",
@@ -268,7 +106,7 @@
         "track": "track2",
         "section": "score",
         "bar": 189,
-        "voice": 3
+        "voice": 2
       },
       {
         "severity": "warning",
@@ -278,7 +116,7 @@
         "track": "track2",
         "section": "score",
         "bar": 189,
-        "voice": 3
+        "voice": 2
       },
       {
         "severity": "warning",
@@ -288,7 +126,7 @@
         "track": "track2",
         "section": "score",
         "bar": 189,
-        "voice": 3
+        "voice": 2
       },
       {
         "severity": "warning",
@@ -298,7 +136,7 @@
         "track": "track2",
         "section": "score",
         "bar": 189,
-        "voice": 3
+        "voice": 2
       },
       {
         "severity": "warning",
@@ -308,7 +146,7 @@
         "track": "track2",
         "section": "score",
         "bar": 189,
-        "voice": 3
+        "voice": 2
       },
       {
         "severity": "warning",
@@ -318,7 +156,7 @@
         "track": "track2",
         "section": "score",
         "bar": 189,
-        "voice": 3
+        "voice": 2
       },
       {
         "severity": "warning",
@@ -328,17 +166,7 @@
         "track": "track2",
         "section": "score",
         "bar": 189,
-        "voice": 3
-      },
-      {
-        "severity": "warning",
-        "code": "slur-open",
-        "message": "slur 1 has no end",
-        "track": "track1",
-        "note": 1,
-        "value": 1,
-        "section": "score",
-        "bar": 200
+        "voice": 2
       }
     ],
     "deviations": [
@@ -346,19 +174,8 @@
         "kind": "dropped",
         "part": "Piano",
         "measure": 103,
-        "what": "sound dynamics 54.44 disagrees with f"
-      },
-      {
-        "kind": "dropped",
-        "part": "Piano",
-        "measure": 165,
-        "what": "voice 8 beyond four voices per staff"
-      },
-      {
-        "kind": "dropped",
-        "part": "Piano",
-        "measure": 167,
-        "what": "voice 8 beyond four voices per staff"
+        "what": "sound dynamics 54.44 disagrees with f",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
@@ -382,187 +199,182 @@
         "kind": "approximated",
         "part": "Piano",
         "measure": 189,
-        "what": "conflicting tempo; first part's value used"
+        "what": "conflicting tempo; first part's value used",
+        "explained": "harmless by rule: parts give different tempos at one place: the first part's plays (owner decision, 2026-12-11: notes exact, playback marks approximated)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 190,
-        "what": "conflicting tempo; first part's value used"
+        "what": "conflicting tempo; first part's value used",
+        "explained": "harmless by rule: parts give different tempos at one place: the first part's plays (owner decision, 2026-12-11: notes exact, playback marks approximated)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 189,
+        "what": "overfull measure lengthened to 1104 ticks to keep its notes"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 133,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 133,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 179,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 179,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 180,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 180,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 181,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 181,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 182,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 182,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 184,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 184,
-        "what": "unsupported or incomplete tuplet flattened to notation grid"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 184,
-        "what": "overlapping events in one voice moved after the preceding event"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 184,
-        "what": "event timing rounded or clipped to notation grid"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 184,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 186,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 186,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 189,
-        "what": "event timing rounded or clipped to notation grid"
-      },
-      {
-        "kind": "dropped",
-        "part": "Piano",
-        "measure": 189,
-        "what": "event with no duration remaining in the bar"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 189,
-        "what": "voice gap filled with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 192,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 192,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 200,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 200,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 201,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 201,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 133,
-        "what": "direction moved to nearest following voice event"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 165,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 167,
-        "what": "colliding pedal; last mark used"
+        "what": "direction moved to nearest following voice event",
+        "explained": "harmless by rule: the placement of a dynamic, hairpin, words, rehearsal mark or octave line (owner-delegated rule, 2026-10-24)"
       }
     ]
   },
@@ -572,7 +384,11 @@
       "from": "Piano Sonata No.14 Moonlight, Op.27 No.2 — III · NEEDS REVIEW",
       "to": "Moonlight Sonata — Piano Sonata No. 14, Op. 27 No. 2, III"
     },
-    { "field": "composer", "from": null, "to": "Ludwig van Beethoven" },
+    {
+      "field": "composer",
+      "from": null,
+      "to": "Ludwig van Beethoven"
+    },
     {
       "field": "key",
       "from": "E major",

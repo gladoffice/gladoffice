@@ -50,424 +50,15 @@
     "ownerDecision": "2026-10-26",
     "batch": "top200",
     "status": "pending",
-    "scoreIssues": [
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 7,
-        "track": "track1",
-        "section": "score",
-        "bar": 20,
-        "voice": 2
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 4,
-        "track": "track1",
-        "section": "score",
-        "bar": 33
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 6,
-        "track": "track1",
-        "section": "score",
-        "bar": 34
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 4,
-        "track": "track1",
-        "section": "score",
-        "bar": 37
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 6,
-        "track": "track1",
-        "section": "score",
-        "bar": 38
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 6,
-        "track": "track1",
-        "section": "score",
-        "bar": 58
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 7,
-        "track": "track1",
-        "section": "score",
-        "bar": 58
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 8,
-        "track": "track1",
-        "section": "score",
-        "bar": 58
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 9,
-        "track": "track1",
-        "section": "score",
-        "bar": 58
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 10,
-        "track": "track1",
-        "section": "score",
-        "bar": 58
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 11,
-        "track": "track1",
-        "section": "score",
-        "bar": 58
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 12,
-        "track": "track1",
-        "section": "score",
-        "bar": 58
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 13,
-        "track": "track1",
-        "section": "score",
-        "bar": 58
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 6,
-        "track": "track1",
-        "section": "score",
-        "bar": 59
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 7,
-        "track": "track1",
-        "section": "score",
-        "bar": 59
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 8,
-        "track": "track1",
-        "section": "score",
-        "bar": 59
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 9,
-        "track": "track1",
-        "section": "score",
-        "bar": 59
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 10,
-        "track": "track1",
-        "section": "score",
-        "bar": 59
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 11,
-        "track": "track1",
-        "section": "score",
-        "bar": 59
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 12,
-        "track": "track1",
-        "section": "score",
-        "bar": 59
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 13,
-        "track": "track1",
-        "section": "score",
-        "bar": 59
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 10,
-        "track": "track1",
-        "section": "score",
-        "bar": 60
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 6,
-        "track": "track1",
-        "section": "score",
-        "bar": 62
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 7,
-        "track": "track1",
-        "section": "score",
-        "bar": 62
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 8,
-        "track": "track1",
-        "section": "score",
-        "bar": 62
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 9,
-        "track": "track1",
-        "section": "score",
-        "bar": 62
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 10,
-        "track": "track1",
-        "section": "score",
-        "bar": 62
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 11,
-        "track": "track1",
-        "section": "score",
-        "bar": 62
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 12,
-        "track": "track1",
-        "section": "score",
-        "bar": 62
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 13,
-        "track": "track1",
-        "section": "score",
-        "bar": 62
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 4,
-        "track": "track1",
-        "section": "score",
-        "bar": 65
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 6,
-        "track": "track1",
-        "section": "score",
-        "bar": 66
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 4,
-        "track": "track1",
-        "section": "score",
-        "bar": 69
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 6,
-        "track": "track1",
-        "section": "score",
-        "bar": 70
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 8,
-        "track": "track1",
-        "section": "score",
-        "bar": 136
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 9,
-        "track": "track1",
-        "section": "score",
-        "bar": 136
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 4,
-        "track": "track1",
-        "section": "score",
-        "bar": 155
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 6,
-        "track": "track1",
-        "section": "score",
-        "bar": 156
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 4,
-        "track": "track1",
-        "section": "score",
-        "bar": 159
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 6,
-        "track": "track1",
-        "section": "score",
-        "bar": 160
-      }
-    ],
+    "scoreIssues": [],
     "deviations": [
       {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 17,
-        "what": "staccatissimo as staccato"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 18,
-        "what": "staccatissimo as staccato"
-      },
-      { "kind": "dropped", "part": "Grand Piano", "measure": 19, "what": "arpeggiate" },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 19,
-        "what": "staccatissimo as staccato"
-      },
-      { "kind": "dropped", "part": "Grand Piano", "measure": 20, "what": "arpeggiate" },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 20,
-        "what": "staccatissimo as staccato"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 21,
-        "what": "staccatissimo as staccato"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 22,
-        "what": "staccatissimo as staccato"
-      },
-      { "kind": "dropped", "part": "Grand Piano", "measure": 25, "what": "fingering" },
-      {
-        "kind": "approximated",
+        "kind": "kept",
         "part": "Grand Piano",
         "measure": 25,
-        "what": "staccatissimo as staccato"
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
       },
-      { "kind": "dropped", "part": "Grand Piano", "measure": 26, "what": "arpeggiate" },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 26,
-        "what": "staccatissimo as staccato"
-      },
-      { "kind": "dropped", "part": "Grand Piano", "measure": 28, "what": "arpeggiate" },
-      { "kind": "dropped", "part": "Grand Piano", "measure": 29, "what": "arpeggiate" },
       {
         "kind": "approximated",
         "part": "Grand Piano",
@@ -480,18 +71,13 @@
         "measure": 30,
         "what": "duration without a supported type quantized"
       },
-      { "kind": "dropped", "part": "Grand Piano", "measure": 35, "what": "arpeggiate" },
-      { "kind": "dropped", "part": "Grand Piano", "measure": 36, "what": "arpeggiate" },
-      { "kind": "dropped", "part": "Grand Piano", "measure": 41, "what": "fingering" },
       {
-        "kind": "approximated",
+        "kind": "kept",
         "part": "Grand Piano",
         "measure": 41,
-        "what": "staccatissimo as staccato"
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
       },
-      { "kind": "dropped", "part": "Grand Piano", "measure": 42, "what": "arpeggiate" },
-      { "kind": "dropped", "part": "Grand Piano", "measure": 44, "what": "arpeggiate" },
-      { "kind": "dropped", "part": "Grand Piano", "measure": 45, "what": "arpeggiate" },
       {
         "kind": "approximated",
         "part": "Grand Piano",
@@ -504,58 +90,13 @@
         "measure": 46,
         "what": "duration without a supported type quantized"
       },
-      { "kind": "dropped", "part": "Grand Piano", "measure": 46, "what": "arpeggiate" },
-      { "kind": "dropped", "part": "Grand Piano", "measure": 48, "what": "arpeggiate" },
       {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 52,
-        "what": "staccatissimo as staccato"
-      },
-      { "kind": "dropped", "part": "Grand Piano", "measure": 55, "what": "arpeggiate" },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 56,
-        "what": "staccatissimo as staccato"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 57,
-        "what": "staccatissimo as staccato"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 58,
-        "what": "staccatissimo as staccato"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 59,
-        "what": "staccatissimo as staccato"
-      },
-      { "kind": "dropped", "part": "Grand Piano", "measure": 61, "what": "arpeggiate" },
-      { "kind": "dropped", "part": "Grand Piano", "measure": 67, "what": "arpeggiate" },
-      { "kind": "dropped", "part": "Grand Piano", "measure": 68, "what": "arpeggiate" },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 68,
-        "what": "staccatissimo as staccato"
-      },
-      { "kind": "dropped", "part": "Grand Piano", "measure": 73, "what": "fingering" },
-      {
-        "kind": "approximated",
+        "kind": "kept",
         "part": "Grand Piano",
         "measure": 73,
-        "what": "staccatissimo as staccato"
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
       },
-      { "kind": "dropped", "part": "Grand Piano", "measure": 74, "what": "arpeggiate" },
-      { "kind": "dropped", "part": "Grand Piano", "measure": 76, "what": "arpeggiate" },
-      { "kind": "dropped", "part": "Grand Piano", "measure": 77, "what": "arpeggiate" },
       {
         "kind": "approximated",
         "part": "Grand Piano",
@@ -568,49 +109,13 @@
         "measure": 78,
         "what": "duration without a supported type quantized"
       },
-      { "kind": "dropped", "part": "Grand Piano", "measure": 78, "what": "arpeggiate" },
-      { "kind": "dropped", "part": "Grand Piano", "measure": 80, "what": "arpeggiate" },
-      { "kind": "dropped", "part": "Grand Piano", "measure": 81, "what": "arpeggiate" },
-      { "kind": "dropped", "part": "Grand Piano", "measure": 82, "what": "arpeggiate" },
       {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 90,
-        "what": "strong-accent as accent"
-      },
-      { "kind": "dropped", "part": "Grand Piano", "measure": 100, "what": "arpeggiate" },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 100,
-        "what": "staccatissimo as staccato"
-      },
-      { "kind": "dropped", "part": "Grand Piano", "measure": 101, "what": "arpeggiate" },
-      { "kind": "dropped", "part": "Grand Piano", "measure": 102, "what": "arpeggiate" },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 110,
-        "what": "strong-accent as accent"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 120,
-        "what": "strong-accent as accent"
-      },
-      { "kind": "dropped", "part": "Grand Piano", "measure": 157, "what": "arpeggiate" },
-      { "kind": "dropped", "part": "Grand Piano", "measure": 158, "what": "arpeggiate" },
-      { "kind": "dropped", "part": "Grand Piano", "measure": 163, "what": "fingering" },
-      {
-        "kind": "approximated",
+        "kind": "kept",
         "part": "Grand Piano",
         "measure": 163,
-        "what": "staccatissimo as staccato"
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
       },
-      { "kind": "dropped", "part": "Grand Piano", "measure": 164, "what": "arpeggiate" },
-      { "kind": "dropped", "part": "Grand Piano", "measure": 166, "what": "arpeggiate" },
-      { "kind": "dropped", "part": "Grand Piano", "measure": 167, "what": "arpeggiate" },
       {
         "kind": "approximated",
         "part": "Grand Piano",
@@ -623,654 +128,610 @@
         "measure": 168,
         "what": "duration without a supported type quantized"
       },
-      { "kind": "dropped", "part": "Grand Piano", "measure": 168, "what": "arpeggiate" },
       {
         "kind": "approximated",
         "part": "Grand Piano",
-        "measure": 170,
-        "what": "staccatissimo as staccato"
+        "measure": 30,
+        "what": "overfull measure lengthened to 552 ticks to keep its notes"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
-        "measure": 172,
-        "what": "staccatissimo as staccato"
+        "measure": 46,
+        "what": "overfull measure lengthened to 720 ticks to keep its notes"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
-        "measure": 179,
-        "what": "staccatissimo as staccato"
+        "measure": 78,
+        "what": "overfull measure lengthened to 720 ticks to keep its notes"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
-        "measure": 180,
-        "what": "staccatissimo as staccato"
+        "measure": 168,
+        "what": "overfull measure lengthened to 720 ticks to keep its notes"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 18,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 19,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 20,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 22,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 26,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 30,
-        "what": "event timing rounded or clipped to notation grid"
-      },
-      {
-        "kind": "dropped",
-        "part": "Grand Piano",
-        "measure": 30,
-        "what": "event with no duration remaining in the bar"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 30,
-        "what": "voice gap filled with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 31,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 33,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 33,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 34,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 34,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 37,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 37,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 38,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 38,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 39,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 40,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 42,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 43,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 43,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 46,
-        "what": "event timing rounded or clipped to notation grid"
-      },
-      {
-        "kind": "dropped",
-        "part": "Grand Piano",
-        "measure": 46,
-        "what": "event with no duration remaining in the bar"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 46,
-        "what": "voice gap filled with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 47,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 47,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 48,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 56,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 56,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 58,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 59,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 60,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 64,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 65,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 65,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 66,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 66,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 69,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 69,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 70,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 70,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 71,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 72,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 74,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 75,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 75,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 78,
-        "what": "event timing rounded or clipped to notation grid"
-      },
-      {
-        "kind": "dropped",
-        "part": "Grand Piano",
-        "measure": 78,
-        "what": "event with no duration remaining in the bar"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 78,
-        "what": "voice gap filled with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 79,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 79,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 80,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 83,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 96,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 103,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 116,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 128,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 128,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 143,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 145,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 147,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 148,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 149,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 150,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 152,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 153,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 154,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 155,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 155,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 156,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 156,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 159,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 159,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 160,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 160,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 161,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 162,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 164,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 165,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 165,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 168,
-        "what": "event timing rounded or clipped to notation grid"
-      },
-      {
-        "kind": "dropped",
-        "part": "Grand Piano",
-        "measure": 168,
-        "what": "event with no duration remaining in the bar"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 168,
-        "what": "voice gap filled with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 169,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 169,
-        "what": "voice gap filled with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 12,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 15,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 17,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 23,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 24,
-        "what": "colliding pedal; last mark used"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
         "measure": 25,
-        "what": "colliding dyn; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 25,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 27,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 28,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 29,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 31,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 32,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 33,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 34,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 35,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 37,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 38,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 39,
-        "what": "colliding pedal; last mark used"
+        "what": "colliding dyn; last mark used",
+        "explained": "harmless by rule: two dynamics or hairpins at one note: the last plays (owner decision, 2026-12-11: notes exact, playback marks approximated)"
       },
       {
         "kind": "approximated",
@@ -1281,422 +742,14 @@
       {
         "kind": "approximated",
         "part": "Grand Piano",
-        "measure": 40,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 41,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 43,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 44,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 45,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 61,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 62,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 63,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 64,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 65,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 66,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 67,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 69,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 70,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 71,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
         "measure": 72,
         "what": "colliding ottava; last mark used"
       },
       {
         "kind": "approximated",
         "part": "Grand Piano",
-        "measure": 72,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 73,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 75,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 76,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 77,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 78,
-        "what": "direction moved to nearest following voice event"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 97,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 98,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 99,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 102,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 117,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 118,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 119,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 120,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 121,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 122,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 124,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 125,
-        "what": "direction moved to nearest following voice event"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 125,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 128,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 132,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 140,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 143,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 144,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 144,
-        "what": "direction moved to nearest following voice event"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 145,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 146,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 146,
-        "what": "direction moved to nearest following voice event"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 147,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 148,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 148,
-        "what": "direction moved to nearest following voice event"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 149,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 149,
-        "what": "direction moved to nearest following voice event"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 150,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 150,
-        "what": "direction moved to nearest following voice event"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 152,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 152,
-        "what": "direction moved to nearest following voice event"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 153,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 155,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 156,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 157,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 159,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 160,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 161,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
         "measure": 162,
         "what": "colliding ottava; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 162,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 163,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 165,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 166,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 167,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 176,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 177,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Grand Piano",
-        "measure": 178,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "dropped",
-        "part": "Grand Piano",
-        "measure": 181,
-        "what": "direction after final voice event"
       }
     ]
   },
@@ -1706,6 +759,10 @@
       "from": "Polonaise Heroic, Op.53 · NEEDS REVIEW",
       "to": "Heroic Polonaise — Op. 53"
     },
-    { "field": "composer", "from": "F.F. Chopin", "to": "Frédéric Chopin" }
+    {
+      "field": "composer",
+      "from": "F.F. Chopin",
+      "to": "Frédéric Chopin"
+    }
   ]
 }
