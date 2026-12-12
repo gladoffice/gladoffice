@@ -155,6 +155,8 @@ function zOrderOf(attrs: Record<string, unknown>): number {
 function documentZOrders(doc: PmNode, rank: number): number[] {
   const zs: number[] = [rank]
   doc.descendants((n) => {
+    if (n.type.name === 'docInlineImage' && (n.attrs.wrap === 'front' || n.attrs.wrap === 'behind'))
+      zs.push(Number(n.attrs.z ?? 0))
     if (n.type.name !== 'docProtected') return
     const boxes = n.attrs.textboxes as TextboxDisplay[] | undefined
     if (Array.isArray(boxes) && boxes.length > 0) {
@@ -217,6 +219,15 @@ export function zOrderAttrs(
 }
 
 function arrange(editor: Editor, step: ZOrderStep): void {
+  const picture = selectedPicture(editor.state)
+  if (picture?.node.type.name === 'docInlineImage') {
+    const { doc, tr } = editor.state
+    editor.view.dispatch(
+      setPictureAttrs(tr, picture.pos, picture.node, zOrderAttrs(doc, picture.attrs, step)),
+    )
+    editor.view.focus()
+    return
+  }
   const attrs = editor.getAttributes('docProtected')
   editor
     .chain()

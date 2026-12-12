@@ -285,8 +285,9 @@ bookmark around its label and number, and check finds it`.
   (`front`), Bring Forward (`forward`), Send Backward (`backward`) and Send to Back
   (`back`) on the targeted pictures and text boxes, the ranks the ribbon and the context
   menu write (`zOrderAttrs`, `editor/floating-z-order.ts`): front and back are
-  document-wide, an inline picture becomes a float in front of the text. A target without
-  a picture or text box is refused. Acceptance (`packages/docs-core/tests/arrange-op.test.ts`):
+  document-wide, an inline picture becomes a float in front of the text. A targeted text
+  block arranges its run pictures (docs-picture-tab-ui.md), with a selection scope only the
+  selected ones. A target without a picture or text box is refused. Acceptance (`packages/docs-core/tests/arrange-op.test.ts`):
   `arrangeObject brings a picture to the front and sends a text box to the back`,
   `arrangeObject refuses a target without pictures or text boxes and an unknown order`;
   (`packages/cli/tests/docx-dialog-ops.test.ts`):

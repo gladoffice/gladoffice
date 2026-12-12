@@ -3,6 +3,7 @@
 import type { Node as PmDocNode } from '@tiptap/pm/model'
 import type { Transaction } from '@tiptap/pm/state'
 import { liveText } from '../doc-utils'
+import { runPicturesIn } from '../../editor/run-picture'
 import type { Target, Op, OpContext, SelRange } from '../ops'
 
 /** the changed-block highlight belongs to AI edits only */
@@ -81,6 +82,19 @@ export function matchTarget(doc: PmDocNode, target: Target, sel: SelRange): TopB
 export function scopedRange(target: Target, sel: SelRange): SelRange | null {
   if (target.range) return target.range
   return target.scope === 'selection' ? sel : null
+}
+
+/** the editable run pictures of a matched block an op reaches: with a selection scope or a
+ *  range, only those inside it */
+export function scopedRunPictures(
+  block: TopBlock,
+  target: Target,
+  sel: SelRange,
+): { pos: number; node: PmDocNode }[] {
+  const scoped = scopedRange(target, sel)
+  return runPicturesIn(block.node, block.pos).filter(
+    ({ pos }) => !scoped || scoped.from === scoped.to || (pos >= scoped.from && pos < scoped.to),
+  )
 }
 
 const PARAGRAPH_TYPES = new Set(['docParagraph', 'docHeading', 'docListItem'])

@@ -5,14 +5,15 @@
 // other more-ops (more-op-catalog.ts).
 import type { MoreOpRun } from './more-op-catalog'
 import { validateShape } from './ops/validate'
-import { markChanged, matchTarget, targetOf } from './ops/targets'
+import { markChanged, matchTarget, scopedRunPictures, targetOf } from './ops/targets'
 import { Z_ORDER_STEPS, zOrderAttrs, type ZOrderStep } from '../editor/floating-z-order'
+import { runPictureView, setPictureAttrs } from '../editor/run-picture'
 
 const arrangeable = (attrs: Record<string, unknown>) =>
   attrs.blockType === 'image' || (Array.isArray(attrs.textboxes) && attrs.textboxes.length > 0)
 
 export const ARRANGE_SIGNATURE =
-  '{ op: "arrangeObject", target, order: "front"|"forward"|"backward"|"back" }  // Arrange on the targeted pictures and text boxes: front / back = Bring to Front / Send to Back among all floating objects, forward / backward = one step; an inline picture becomes a floating one in front of the text, as in Word'
+  '{ op: "arrangeObject", target, order: "front"|"forward"|"backward"|"back" }  // Arrange on the targeted pictures and text boxes (a text block: the pictures in its text): front / back = Bring to Front / Send to Back among all floating objects, forward / backward = one step; an inline picture becomes a floating one in front of the text, as in Word'
 
 export const ARRANGE_RUN: MoreOpRun = {
   validate(op, where) {
@@ -24,12 +25,25 @@ export const ARRANGE_RUN: MoreOpRun = {
   },
   apply(op, env) {
     const { tr, sel, ctx } = env
-    const matched = matchTarget(tr.doc, targetOf(op), sel)
+    const target = targetOf(op)
+    const step = op.order as ZOrderStep
+    const matched = matchTarget(tr.doc, target, sel)
     let changed = 0
     for (const b of matched) {
-      if (b.node.type.name !== 'docProtected' || !arrangeable(b.node.attrs)) continue
+      if (b.node.type.name !== 'docProtected') {
+        // a text block: its run pictures (a picture keeps its size, so the positions hold)
+        const pictures = scopedRunPictures(b, target, sel)
+        for (const { pos } of pictures) {
+          const node = tr.doc.nodeAt(pos)!
+          setPictureAttrs(tr, pos, node, zOrderAttrs(tr.doc, runPictureView(node.attrs), step))
+        }
+        if (pictures.length) markChanged(tr, b.pos, ctx)
+        changed += pictures.length
+        continue
+      }
+      if (!arrangeable(b.node.attrs)) continue
       const node = tr.doc.nodeAt(b.pos)!
-      const attrs = { ...node.attrs, ...zOrderAttrs(tr.doc, node.attrs, op.order as ZOrderStep) }
+      const attrs = { ...node.attrs, ...zOrderAttrs(tr.doc, node.attrs, step) }
       tr.setNodeMarkup(b.pos, undefined, attrs)
       markChanged(tr, b.pos, ctx)
       changed++

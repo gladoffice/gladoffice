@@ -175,7 +175,7 @@ function* savePlanSteps(
 }
 
 function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, SavePlan, void> {
-  const doc = normalizeZoteroFieldParts(inputDoc)
+  const zoteroDoc = normalizeZoteroFieldParts(inputDoc)
   const originalByIndex = new Map<number, Block>()
   for (const block of originalBlocks) {
     if (!block.hidden && block.docxIndex !== null) originalByIndex.set(block.docxIndex, block)
@@ -186,9 +186,10 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
   // wild bytes. Word paints by the raw value, so rewriting ONE anchor to the
   // base+rank encoding while wild siblings survive would invert the saved
   // paint order. Once any wrap/z-order edit exists, every normalized anchor is
-  // rewritten to base+rank; untouched documents still keep their bytes.
+  // rewritten to base+rank, run pictures included; untouched documents still keep their bytes.
   const hasZOrderEdit = (nodes: PmNode[] | undefined): boolean => {
     for (const n of nodes ?? []) {
+      if (n.type === 'docInlineImage' && n.attrs?.zNormalized === false) return true
       if (n.type === 'docProtected' && n.attrs?.blockType === 'image') {
         const idx = n.attrs.docxIndex as number | null | undefined
         const orig = idx !== null && idx !== undefined ? originalByIndex.get(idx) : undefined
@@ -203,8 +204,21 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
     }
     return false
   }
-  const harmonizeZOrders =
-    originalBlocks.some((b) => b.imageZOrderNormalized) && hasZOrderEdit(doc.content)
+  const harmonizeZOrders = hasZOrderEdit(zoteroDoc.content)
+  const reRanked = (n: PmNode): PmNode =>
+    n.type === 'docInlineImage' && n.attrs?.zNormalized === true
+      ? {
+          ...n,
+          attrs: {
+            ...n.attrs,
+            xml: applyImageZOrder(String(n.attrs.xml), Number(n.attrs.z ?? 0)),
+            zNormalized: false,
+          },
+        }
+      : n.content
+        ? { ...n, content: n.content.map(reRanked) }
+        : n
+  const doc = harmonizeZOrders ? reRanked(zoteroDoc) : zoteroDoc
 
   // Multi-block sdt groups (one w:sdt split into N blocks): the shell open/close
   // bytes live on the first/last member. Track which surviving member emits

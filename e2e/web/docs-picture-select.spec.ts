@@ -1,22 +1,28 @@
 // SPDX-License-Identifier: Apache-2.0
 // Selecting pictures with the mouse (docs/spec/docs-picture-tab-ui.md): run pictures show
 // the selection frame, a behind-text picture selects where no glyph is hit, and a right
-// click selects the picture before its menu opens, so the menu's items are active.
+// click selects the picture before its menu opens, so the menu's items are active. Arrange
+// stacks a run picture against a block picture.
 import { expect, test, type FrameLocator, type Locator, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
+import JSZip from 'jszip'
 import { resolve } from 'node:path'
 import { dropFile, editor, fallbackFileApis, repoRoot, saveDownload } from './helpers'
 
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 
-async function open(page: Page, fixture: string): Promise<FrameLocator> {
+async function open(
+  page: Page,
+  fixture: string,
+  bytes?: Uint8Array | Buffer,
+): Promise<FrameLocator> {
   await fallbackFileApis(page)
   await page.goto('/')
   await dropFile(
     page,
     fixture,
-    await readFile(resolve(repoRoot, 'fixtures/docs', fixture)),
-    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    bytes ?? (await readFile(resolve(repoRoot, 'fixtures/docs', fixture))),
+    DOCX,
   )
   const root = await editor(page, 'docs')
   await expect(root.locator('.editor-scroll .tiptap img[src^="data:image/"]').first()).toBeVisible()
@@ -283,4 +289,70 @@ test('a top-and-bottom picture at the start of a paragraph sits where Word puts 
   })
   expect(gap).toBeGreaterThan(18.8)
   expect(gap).toBeLessThan(22.8)
+})
+
+// Word's own ranks: the block picture at base + 1 under the run picture at base + 2
+const BASE = 251658240
+const anchored = (rank: number, rId: string, xEmu: number, id: number) =>
+  `<w:r><w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="${BASE + rank}" behindDoc="0" locked="0" layoutInCell="1" allowOverlap="1">` +
+  `<wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="column"><wp:posOffset>${xEmu}</wp:posOffset></wp:positionH>` +
+  '<wp:positionV relativeFrom="paragraph"><wp:posOffset>0</wp:posOffset></wp:positionV>' +
+  `<wp:extent cx="1828800" cy="1371600"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapNone/><wp:docPr id="${id}" name="Picture ${id}"/>` +
+  '<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">' +
+  `<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${id}" name="Picture ${id}"/><pic:cNvPicPr/></pic:nvPicPr>` +
+  `<pic:blipFill><a:blip r:embed="${rId}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>` +
+  '<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="1828800" cy="1371600"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic>' +
+  '</a:graphicData></a:graphic></wp:anchor></w:drawing></w:r>'
+
+async function overlappingPictures(): Promise<Buffer> {
+  const zip = await JSZip.loadAsync(
+    await readFile(resolve(repoRoot, 'fixtures/docs', '07-images-floating.docx')),
+  )
+  const xml = await zip.file('word/document.xml')!.async('string')
+  const body =
+    `<w:p>${anchored(1, 'rId7', 0, 101)}</w:p>` +
+    `<w:p><w:r><w:t>A run picture overlaps the block picture.</w:t></w:r>${anchored(2, 'rId8', 914400, 102)}</w:p>` +
+    '<w:p><w:r><w:t>After.</w:t></w:r></w:p>'
+  zip.file('word/document.xml', xml.replace(/<w:body>[\s\S]*?(?=<w:sectPr>)/, `<w:body>${body}`))
+  return zip.generateAsync({ type: 'nodebuffer' })
+}
+
+// which picture paints at the centre of the two pictures' overlap
+const onTop = (root: FrameLocator) =>
+  root.locator('.tiptap img.doc-inline-img').evaluate((run) => {
+    const block = document.querySelector('.tiptap img.doc-protected-img')!
+    const [a, b] = [run.getBoundingClientRect(), block.getBoundingClientRect()]
+    const x = (Math.max(a.left, b.left) + Math.min(a.right, b.right)) / 2
+    const y = (Math.max(a.top, b.top) + Math.min(a.bottom, b.bottom)) / 2
+    const hit = document.elementFromPoint(x, y)
+    return hit === run ? 'run' : hit === block ? 'block' : String(hit?.className)
+  })
+
+const savedRanks = async (bytes: Buffer) => {
+  const xml = await (await JSZip.loadAsync(bytes)).file('word/document.xml')!.async('string')
+  return [...xml.matchAll(/relativeHeight="(\d+)"/g)].map((m) => Number(m[1]))
+}
+
+test('Docs Send Backward puts a run picture behind an overlapping block picture, and it saves and reopens so', async ({
+  page,
+}, testInfo) => {
+  const root = await open(page, 'Overlap.docx', await overlappingPictures())
+  const run = root.locator('.tiptap img.doc-inline-img')
+  await expect.poll(() => onTop(root)).toBe('run')
+  // the run picture's right part, clear of the block picture
+  await run.scrollIntoViewIfNeeded()
+  const box = (await run.boundingBox())!
+  await page.mouse.click(box.x + box.width - 10, box.y + box.height / 2, { button: 'right' })
+  await expectSelected(run)
+  await root.locator('.ctx-menu [data-menu-id="arrange"]').hover()
+  await root.locator('.ctx-menu [data-menu-id="sendBackward"]').click()
+  await expect.poll(() => onTop(root)).toBe('block')
+
+  const { bytes } = await saveDownload(page, testInfo, 'Arranged.docx', 'docx')
+  // Word's encoding: the run picture one rank under the block picture
+  expect(await savedRanks(bytes)).toEqual([BASE + 1, BASE])
+  await dropFile(page, 'Arranged.docx', bytes, DOCX)
+  const reopened = await editor(page, 'docs')
+  await expect(reopened.locator('.tiptap img.doc-inline-img')).toBeVisible()
+  await expect.poll(() => onTop(reopened)).toBe('block')
 })

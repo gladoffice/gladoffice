@@ -4605,6 +4605,7 @@ export function drawingRunImage(drawingXml: string, dataUrl: string): NonNullabl
     )
       image.lineCenterV = true
     if (meta.imageNoOverlap) image.noOverlap = true
+    if (meta.imageZOrder !== undefined) image.z = meta.imageZOrder
   }
   return image
 }

@@ -25,6 +25,7 @@ import {
   setFloatingWrap,
   shapeWrapOf,
 } from '@gladoffice/docs-core/editor/floating-z-order'
+import { selectedPicture } from '@gladoffice/docs-core/editor/run-picture'
 import { setTableAutoFit } from '@gladoffice/docs-core/editor/table-properties'
 import { distributeSelectedColumns } from '@gladoffice/docs-core/editor/table-sizing'
 import {
@@ -409,7 +410,7 @@ export function contextMenuItems(
         })),
       }),
     )
-  const attrs = editor.getAttributes('docProtected')
+  const attrs = selectedPicture(editor.state)?.attrs ?? editor.getAttributes('docProtected')
   const boxes = attrs.textboxes as TextboxDisplay[] | undefined
   if (attrs.blockType === 'image' || boxes?.length) {
     const wrap = boxes?.length ? shapeWrapOf(boxes[0]) : (attrs.imageWrap ?? null)
