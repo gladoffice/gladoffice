@@ -8,6 +8,7 @@ use std::path::Path;
 
 use serde::Serialize;
 
+use crate::atomic_save::open_without_links;
 use crate::Grants;
 
 #[derive(Serialize)]
@@ -22,8 +23,8 @@ pub struct Entry {
 /// The entries of a folder inside a granted one, by name: files, folders and `other`. A package
 /// folder is listed with a `limit`; the folder picked for Save As, the user's own, without.
 pub fn list_dir(grants: &Grants, path: String, limit: Option<usize>) -> Result<Vec<Entry>, String> {
-    grants.check_folder(&path)?;
-    entries_of(&path, limit)
+    let path = grants.check_folder(&path)?;
+    entries_of(&path.to_string_lossy(), limit)
 }
 
 /// A folder's entries, refused past `limit` while it is read: a package holds at most that
@@ -65,75 +66,71 @@ fn entries_of(path: &str, limit: Option<usize>) -> Result<Vec<Entry>, String> {
 /// A granted file's size in bytes, so the page can check it before reading the file; None
 /// when there is no file there yet.
 pub fn file_size(grants: &Grants, path: String) -> Result<Option<u64>, String> {
-    grants.check(&path)?;
-    measure(&path)
+    measure(&grants.check(&path)?)
 }
 
-fn measure(path: &str) -> Result<Option<u64>, String> {
+fn measure(path: &Path) -> Result<Option<u64>, String> {
     match std::fs::metadata(path) {
         Ok(meta) if meta.is_file() => Ok(Some(meta.len())),
-        Ok(_) => Err(format!("{path} is not a file.")),
+        Ok(_) => Err(format!("{} is not a file.", path.display())),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(None),
-        Err(error) => Err(format!("Cannot read {path}: {error}")),
+        Err(error) => Err(format!("Cannot read {}: {error}", path.display())),
     }
 }
 
 /// Part of a granted file, as raw bytes: `length` bytes from `offset`, cut at the file's end.
 pub fn read_file_range(grants: &Grants, path: String, offset: u64, length: u64) -> Result<Vec<u8>, String> {
-    grants.check(&path)?;
-    read_range(&path, offset, length)
+    read_range(&grants.check(&path)?, offset, length)
 }
 
 /// A granted file, whole or refused past `max` bytes.
 pub fn read_file(grants: &Grants, path: String, max: Option<u64>) -> Result<Vec<u8>, String> {
-    grants.check(&path)?;
-    read_at_most(Path::new(&path), max)
+    read_at_most(&grants.check(&path)?, max)
 }
 
 /// A granted file replaced atomically (docs/spec/desktop-atomic-save.md).
 pub fn write_file(grants: &Grants, path: String, bytes: &[u8]) -> Result<(), String> {
-    grants.check(&path)?;
-    crate::write_atomically(Path::new(&path), bytes)
+    crate::atomic_save::write_resolved(&grants.check(&path)?, bytes)
 }
 
-/// Opened without waiting (a pipe put where a file was never blocks) and read only when it is
-/// a regular file, as `read_at_most` reads.
-fn read_range(path: &str, offset: u64, length: u64) -> Result<Vec<u8>, String> {
+/// Opened as `read_at_most` opens, and read only when it is a regular file.
+fn read_range(path: &Path, offset: u64, length: u64) -> Result<Vec<u8>, String> {
     use std::io::{Read, Seek, SeekFrom};
-    let fail = |error: std::io::Error| format!("Cannot read {path}: {error}");
-    let mut options = std::fs::OpenOptions::new();
-    options.read(true);
-    #[cfg(unix)]
-    std::os::unix::fs::OpenOptionsExt::custom_flags(&mut options, libc::O_NONBLOCK);
-    let mut file = options.open(path).map_err(fail)?;
+    let fail = |error: std::io::Error| format!("Cannot read {}: {error}", path.display());
+    let mut file = open_without_links(path, None).map_err(fail)?;
     let meta = file.metadata().map_err(fail)?;
     if !meta.is_file() {
-        return Err(format!("{path} is not a file."));
+        return Err(format!("{} is not a file.", path.display()));
     }
     let size = meta.len();
     let start = offset.min(size);
     let length = length.min(size - start);
     file.seek(SeekFrom::Start(start)).map_err(fail)?;
-    let mut bytes = Vec::with_capacity(usize::try_from(length).map_err(|_| format!("Cannot read {path}: too large"))?);
+    let mut bytes =
+        Vec::with_capacity(usize::try_from(length).map_err(|_| format!("Cannot read {}: too large", path.display()))?);
     file.take(length).read_to_end(&mut bytes).map_err(fail)?;
     Ok(bytes)
 }
 
 /// A folder inside a granted one, made when it is missing.
 pub fn make_dir(grants: &Grants, path: String) -> Result<(), String> {
-    grants.check_folder(&path)?;
-    std::fs::create_dir_all(&path).map_err(|error| format!("Cannot make {path}: {error}"))
+    let resolved = grants.check_folder(&path)?;
+    std::fs::create_dir_all(resolved).map_err(|error| format!("Cannot make {path}: {error}"))
 }
 
 /// A file, or an empty folder, inside a granted folder; never the folder itself. Never
 /// recursive: a folder that is not empty (something came into it after the save listed it)
 /// is left as it is, without an error (docs/spec/gladdoc.md, Ownership).
 pub fn remove_path(grants: &Grants, path: String, kind: Option<String>, root: Option<String>) -> Result<(), String> {
-    grants.check_folder(&path)?;
+    let resolved = grants.check_folder(&path)?;
     if grants.is_granted_folder(&path) {
         return Err("A granted folder is not removed.".into());
     }
-    remove_entry(Path::new(&path), kind.as_deref(), root.as_deref().map(Path::new))
+    // compared with the resolved entry, so resolved too
+    let root = root
+        .map(|root| std::fs::canonicalize(&root).map_err(|error| format!("Cannot remove {path}: {error}")))
+        .transpose()?;
+    remove_entry(&resolved, kind.as_deref(), root.as_deref())
 }
 
 /// `kind` (`file`, `directory`): the entry is looked at again and removed only when it still
@@ -182,11 +179,7 @@ fn remove_entry(path: &Path, kind: Option<&str>, root: Option<&Path>) -> Result<
 pub fn read_at_most(path: &Path, max: Option<u64>) -> Result<Vec<u8>, String> {
     use std::io::Read;
     let failed = |error: std::io::Error| format!("Cannot read {}: {error}", path.display());
-    let mut options = std::fs::OpenOptions::new();
-    options.read(true);
-    #[cfg(unix)]
-    std::os::unix::fs::OpenOptionsExt::custom_flags(&mut options, libc::O_NONBLOCK);
-    let file = options.open(path).map_err(failed)?;
+    let file = open_without_links(path, None).map_err(failed)?;
     if !file.metadata().map_err(failed)?.is_file() {
         return Err(format!("{} is not a file.", path.display()));
     }
@@ -280,8 +273,7 @@ mod tests {
 
     #[test]
     fn a_read_past_its_limit_is_refused_on_the_opened_file() {
-        let dir = std::env::temp_dir().join(format!("gladoffice-read-max-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).unwrap();
+        let dir = temp("read-max");
         let file = dir.join("cover.png");
         // listed small, grown before it is read
         std::fs::write(&file, vec![7u8; 4096]).unwrap();
@@ -295,9 +287,7 @@ mod tests {
     #[test]
     fn a_pipe_put_where_a_file_was_is_refused_without_waiting() {
         use std::os::unix::ffi::OsStrExt;
-        let dir = std::env::temp_dir().join(format!("gladoffice-fifo-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
-        std::fs::create_dir_all(&dir).unwrap();
+        let dir = temp("fifo");
         let fifo = dir.join("cover.png");
         let name = std::ffi::CString::new(fifo.as_os_str().as_bytes()).unwrap();
         assert_eq!(unsafe { libc::mkfifo(name.as_ptr(), 0o600) }, 0);
@@ -350,7 +340,31 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("gladoffice-folders-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        dir
+        // macOS's temporary folder is behind a link, which the commands' opens refuse
+        std::fs::canonicalize(dir).unwrap()
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_folder_swapped_for_a_link_after_the_check_is_not_followed() {
+        let dir = temp("swap");
+        let package = dir.join("Book.gladdoc");
+        let outside = dir.join("outside");
+        std::fs::create_dir_all(package.join("media")).unwrap();
+        std::fs::create_dir_all(&outside).unwrap();
+        std::fs::write(package.join("media/a.png"), b"mine").unwrap();
+        std::fs::write(outside.join("a.png"), b"theirs").unwrap();
+        let grants = Grants::default();
+        grants.grant_folder(&package.to_string_lossy());
+        let file = grants.check(&package.join("media/a.png").to_string_lossy()).unwrap();
+        let new = grants.check(&package.join("media/b.png").to_string_lossy()).unwrap();
+        std::fs::rename(package.join("media"), dir.join("moved")).unwrap();
+        std::os::unix::fs::symlink(&outside, package.join("media")).unwrap();
+        assert!(read_at_most(&file, None).is_err());
+        assert!(read_range(&file, 0, 4).is_err());
+        assert!(crate::atomic_save::write_resolved(&new, b"x").is_err());
+        assert_eq!(std::fs::read_dir(&outside).unwrap().count(), 1, "nothing made outside");
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]
@@ -398,15 +412,15 @@ mod tests {
         let dir = temp("range");
         let file = dir.join("a.wav");
         std::fs::write(&file, b"0123456789").unwrap();
-        let path = file.to_string_lossy().into_owned();
-        assert_eq!(measure(&path).unwrap(), Some(10));
-        assert_eq!(measure(&dir.join("new.wav").to_string_lossy()).unwrap(), None, "a new file");
-        assert!(measure(&dir.to_string_lossy()).is_err(), "a folder is no file");
-        assert_eq!(read_range(&path, 2, 3).unwrap(), b"234");
-        assert_eq!(read_range(&path, 8, 100).unwrap(), b"89");
-        assert_eq!(read_range(&path, 10, 5).unwrap(), b"");
-        assert_eq!(read_range(&path, u64::MAX, u64::MAX).unwrap(), b"");
-        assert!(read_range(&dir.join("new.wav").to_string_lossy(), 0, 1).is_err());
+        let path = file.as_path();
+        assert_eq!(measure(path).unwrap(), Some(10));
+        assert_eq!(measure(&dir.join("new.wav")).unwrap(), None, "a new file");
+        assert!(measure(&dir).is_err(), "a folder is no file");
+        assert_eq!(read_range(path, 2, 3).unwrap(), b"234");
+        assert_eq!(read_range(path, 8, 100).unwrap(), b"89");
+        assert_eq!(read_range(path, 10, 5).unwrap(), b"");
+        assert_eq!(read_range(path, u64::MAX, u64::MAX).unwrap(), b"");
+        assert!(read_range(&dir.join("new.wav"), 0, 1).is_err());
         std::fs::remove_dir_all(&dir).unwrap();
     }
 }
