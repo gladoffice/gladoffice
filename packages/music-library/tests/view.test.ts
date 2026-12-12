@@ -399,7 +399,7 @@ describe('library view', () => {
       await fireEvent.click(button(style.name))
       const pieces = catalog.pieces.filter((piece) => piece.style === style.id)
       await waitFor(() => expect(rows()).toHaveLength(Math.min(60, pieces.length)))
-      expect(count()).toBe(`${pieces.length} of ${total} pieces`)
+      expect(count()).toBe(`${pieces.length.toLocaleString('en')} of ${total} pieces`)
       const first = sortPieces(catalog, pieces, 'popularity', 'en')[0]!
       await fireEvent.click(rows()[0]!.querySelector<HTMLButtonElement>('[title^="Open a copy"]')!)
       await waitFor(() =>
@@ -426,6 +426,17 @@ describe('library view', () => {
     readFileSync(join(import.meta.dirname, '..', 'composers', 'composers.json'), 'utf8'),
   ) as { composers: { id: string; short: string }[] }
   const shortName = (id: string) => registry.composers.find((c) => c.id === id)!.short
+  // the chips as the view orders them: most pieces first, a tie by its label
+  const pieceCount = (id: string) =>
+    catalog.pieces.filter(
+      (p) =>
+        p.collection === 'classical' &&
+        (catalog.composerIds?.[p.author] || catalog.authors[p.author]) === id,
+    ).length
+  const chipLabels = (ids: string[]) =>
+    [...ids]
+      .sort((a, b) => pieceCount(b) - pieceCount(a) || shortName(a).localeCompare(shortName(b)))
+      .map(shortName)
 
   it('Author filters human and model pieces together with search and other filters', async () => {
     const view = await mount()
@@ -440,7 +451,7 @@ describe('library view', () => {
     const { listed } = authorGroups(catalog)
     await waitFor(() =>
       expect(choiceLabels().slice(0, listed.length + 1)).toEqual([
-        ...listed.map(shortName),
+        ...chipLabels(listed),
         'Other classical composers',
       ]),
     )
@@ -548,7 +559,7 @@ describe('library view', () => {
 
   it('an address with author=human or author=ai opens with its group lit and every value chosen', async () => {
     const { listed } = authorGroups(catalog)
-    const human = [...listed.map(shortName), 'Other classical composers']
+    const human = [...chipLabels(listed), 'Other classical composers']
     const chosen = (value: boolean) =>
       choiceLabels().filter((_, at) => choices()[at]!.getAttribute('aria-pressed') === `${value}`)
     for (const [word, key] of [
