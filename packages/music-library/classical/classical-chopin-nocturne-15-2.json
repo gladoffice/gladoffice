@@ -3,6 +3,7 @@
   "id": "classical-chopin-nocturne-15-2",
   "name": "Nocturne in F-sharp major, Op. 15 No. 2",
   "popularity": 44,
+  "verification": "single-source",
   "work": "Nocturne in F-sharp major, Op.15 No.2",
   "composer": "Frédéric Chopin",
   "description": "This F-sharp major nocturne for piano moves slowly in two. Its gentle pace and bright tone leave room for a speaker during a slide presentation.",
@@ -11,5 +12,5 @@
   "moods": ["calm", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top500/chopin-nocturne-15-2.gladmusic"
+  "from": "reimport-e/chopin-nocturne-15-2.gladmusic"
 }
