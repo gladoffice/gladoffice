@@ -312,12 +312,13 @@ encode, a save, Save As or an export; tags are never rewritten in an existing fi
 decision, 2026-12-07). An Info edit of a WAV or a FLAC is saved by encoding its sound again
 with its own encoding's writer (lossless), so the edit is refused at once when that encoding
 has no writer here (an 8-bit WAV, a 32-bit FLAC) or a field does not fit (`infoFault`). A
-FLAC's PICTURE blocks (cover art) are carried, byte for byte and after the new
-VORBIS_COMMENT, into every FLAC its document is saved as: an Info edit or a sound edit saved
-into it, the editor's Save As and exports, `audio apply` with or without `--out`, and
-`audio render` (CLI and MCP `audio_render`). A FLAC with a cue sheet or application block is locked for Info editing, as a WAV
-with a chunk the reader does not know is: their meaning depends on the audio, so the encode
-does not carry them and an Info edit would drop them without a word. Tags
+FLAC's APPLICATION, CUESHEET and PICTURE blocks (cover art) are carried, byte for byte, in
+their order and after the new VORBIS_COMMENT, into every FLAC its document is saved as: an
+Info edit or a sound edit saved into it, the editor's Save As and exports, `audio apply` with
+or without `--out`, and `audio render` (CLI and MCP `audio_render`), so such a FLAC keeps its
+Info editable. A cue sheet is kept as it was even after a sound edit that moves the audio
+under it (a trim, a cut): a stale cue sheet can be fixed in a cue tool, a dropped one would
+be lost without a word. Tags
 read but not editable stay the document's `meta`: they are carried into every save and export
 (never replaced by none) and only locked for editing; the `meta` is empty only when the tags are
 unreadable (an Ogg's, MP3's or M4A's are "shown as read, not checked"), `infoLocked` says why, and

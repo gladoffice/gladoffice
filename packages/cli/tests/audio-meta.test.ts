@@ -372,6 +372,43 @@ describe('audio meta in the CLI', () => {
     expect((await cli(['audio', 'read', path], dir)).json().detail.meta).toEqual({ title: 'Cover' })
   })
 
+  it('a sound edit saved into a FLAC keeps its cue sheet and application blocks', async () => {
+    const dir = tempDir()
+    const path = join(dir, 'cued.flac')
+    const plain = encodeFlacFile(
+      [Float32Array.from({ length: 8000 }, (_, i) => Math.sin(i / 3) / 4)],
+      8000,
+      16,
+    )
+    const app = Buffer.from('abcd\x01\x02\x03', 'latin1')
+    const cue = Buffer.from(Array.from({ length: 396 }, (_, i) => (i * 5) & 0xff))
+    const head = (type: number, body: Buffer) =>
+      Buffer.of(type, 0, body.length >> 8, body.length & 0xff)
+    // STREAMINFO, then the application block, then the cue sheet, last when STREAMINFO was
+    writeFileSync(
+      path,
+      Buffer.concat([
+        plain.subarray(0, 4),
+        Buffer.of(0, 0, 0, 34),
+        plain.subarray(8, 42),
+        head(2, app),
+        app,
+        head(5 | (plain[4]! & 0x80), cue),
+        cue,
+        plain.subarray(42),
+      ]),
+    )
+    const r = await cli(['audio', 'apply', path, '--ops', ops(dir, [{ op: 'gain', db: -1 }])], dir)
+    expect(r.code, r.stdout).toBe(0)
+    const saved = readFileSync(path)
+    expect(saved.includes(app)).toBe(true)
+    expect(saved.includes(cue)).toBe(true)
+    const info = ops(dir, [{ op: 'setDocumentInfo', title: 'Cued' }])
+    expect((await cli(['audio', 'apply', path, '--ops', info], dir)).code).toBe(0)
+    expect(readFileSync(path).includes(cue)).toBe(true)
+    expect((await cli(['audio', 'read', path], dir)).json().detail.meta).toEqual({ title: 'Cued' })
+  })
+
   it('audio render from a FLAC carries its picture blocks into a FLAC', async () => {
     const dir = tempDir()
     const path = join(dir, 'cover.flac')

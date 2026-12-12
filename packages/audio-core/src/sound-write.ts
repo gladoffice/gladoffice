@@ -11,7 +11,7 @@ import type { ProjectMeta } from './project-meta'
 import { withTags } from './tags'
 import { sniffCodec } from './sniff'
 import {
-  flacPictures,
+  flacCarried,
   GROUPS,
   groupValue,
   isMpegFrame,
@@ -189,8 +189,8 @@ const cannotHold = (fields: string[]) =>
  * editor's note, the CLI's and MCP's `info_dropped` warning, a live save's or export's
  * `infoDropped`); into the source itself (`toSource`) every field must fit, else
  * InfoNotWritten names them before anything is written. `source`: the opened file the sound
- * came from; a FLAC written from a FLAC carries its pictures (cover art). `held`: the Info the
- * file written holds, what a document records as saved.
+ * came from; a FLAC written from a FLAC carries its pictures (cover art), cue sheet and
+ * application blocks. `held`: the Info the file written holds, what a document records as saved.
  */
 export function writeSoundInfo(
   bytes: Uint8Array,
@@ -199,10 +199,10 @@ export function writeSoundInfo(
 ): { bytes: Uint8Array; dropped: string[]; held: ProjectMeta } {
   const { kept, dropped } = fitFields(meta, soundKind(bytes))
   if (toSource && dropped.length) throw new InfoNotWritten(cannotHold(dropped))
-  const pictures = source && soundKind(bytes) === 'flac' ? flacPictures(source) : []
+  const carried = source && soundKind(bytes) === 'flac' ? flacCarried(source) : []
   // a new encode given no Info holds none (its encoder writes no tags)
-  if (!Object.keys(kept).length && !pictures.length) return { bytes, dropped, held: {} }
-  return { bytes: withTags(bytes, kept, pictures), dropped, held: kept }
+  if (!Object.keys(kept).length && !carried.length) return { bytes, dropped, held: {} }
+  return { bytes: withTags(bytes, kept, carried), dropped, held: kept }
 }
 
 /**
