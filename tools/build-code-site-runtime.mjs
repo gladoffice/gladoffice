@@ -34,6 +34,11 @@ const contentFrameLeftOut = {
   },
 }
 
+/**
+ * @param {string} entry
+ * @param {string} globalName
+ * @param {{ define?: Record<string, string>, footer?: string, plugins?: import('esbuild').Plugin[] }} [options]
+ */
 const bundle = async (entry, globalName, { define, footer, plugins } = {}) => {
   const { outputFiles } = await build({
     entryPoints: [join(dir, entry)],
