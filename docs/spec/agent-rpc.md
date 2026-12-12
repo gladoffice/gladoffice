@@ -114,8 +114,12 @@ without a `data:` prefix). Each editor's `render` tool uses them
 - **Size.** Renders default to a long side of at most 1,568 px (the size Anthropic
   uses without downscaling; OpenAI and Gemini tile it), PNG, or JPEG when PNG is over
   the per-image budget. A `scale` input (0.25 to 2) multiplies that size.
-- **History.** The conversation keeps the 2 newest tool pictures; when a newer one
-  arrives, an older one is replaced by a note telling the model to render again, so a
+- **History.** The newest tool result with pictures keeps all of them, so a render of
+  four printed pages reaches the model whole (`the newest tool result keeps all its
+pictures, more than the history keeps`); older results, newest first and the later of
+  two in one turn first (`of two renders in one turn, the later one is the newest`), keep
+  theirs whole while the total stays within 2 pictures, and lose all of them otherwise.
+  When a newer one arrives, an older one is replaced by a note telling the model to render again, so a
   long render loop sends a few pictures, not megabytes, and everything before the
   replaced picture stays a stable cached prefix. In the compaction budget a
   picture counts 8 KiB (its token cost, not its base64 length), so pictures do not

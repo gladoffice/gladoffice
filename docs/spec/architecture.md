@@ -619,7 +619,10 @@ its displayed size`, `docs insertPicture turns an Exif-rotated JPEG upright and 
 its drawing and sets the bytes upright` (`packages/ooxml-repair/tests/jpeg-upright.test.ts`); in-app (`packages/docs-core/tests/picture-exif.test.ts`):
     `insert_picture draws a small Exif-rotated JPEG upright`, `insert_image draws a small
 Exif-rotated JPEG upright`, `the user's Insert, paste and drop draw an Exif-rotated JPEG upright`,
-    `insert_picture loads the Exif reader for a JPEG only`; Docs (`apps/docs/tests/insert-image-session.test.ts`): `a WebP picture goes
+    `insert_picture loads the Exif reader for a JPEG only`; in Chromium, with our own JPEGs in
+    the eight orientations (`e2e/web/docs-picture-exif.spec.ts`): `a JPEG in each Exif
+orientation dropped on a page shows and saves upright`, `a JPEG in each Exif orientation the
+agent inserts shows and saves upright`; Docs (`apps/docs/tests/insert-image-session.test.ts`): `a WebP picture goes
 into the document as a JPEG or PNG, ready for the Word file`.
 - **Not repaired** (no real file needed it yet): attribute values and enums, required
   attributes, charts and themes.

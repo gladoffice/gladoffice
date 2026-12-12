@@ -16,6 +16,7 @@
         "@gladoffice/i18n": "*",
         "@gladoffice/music-core": "*",
         "@gladoffice/office-convert": "*",
+        "@gladoffice/ooxml-repair": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/pptx-artboard": "*",
         "@gladoffice/sheets-core": "*",

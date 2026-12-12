@@ -146,7 +146,10 @@ on the active sheet) or `print`, the active sheet laid out as it prints through 
 Print/Export PDF layout in a frame of its own (`preparePictureFrame`: a print the
 user started keeps the shared print frame), its first four pages, pictured from the frame's
 markup and stylesheets as Export PDF's pages are (`pagePictures`, `@gladoffice/pdf-text/page-svg`;
-`printed render pictures come from the print frame's markup, as Export PDF's do`). A tab in the
+`printed render pictures come from the print frame's markup, as Export PDF's do`; in the
+browser, `e2e/web/agent-render.spec.ts`: `render shows the AI a range laid out as printed`,
+with a cell's fill and a picture in the range, and `render shows the AI the first four pages
+of a longer range`). A tab in the
 background (the workspace hides its frame, so Univer's canvas is 0×0) cannot show its grid:
 there `render` without `range` or `print` lays the active sheet out as printed, and says so
 (owner decision #29, 2026-11-14: an AI that made a Sheets tab in the background was refused
