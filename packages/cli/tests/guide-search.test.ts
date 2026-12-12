@@ -145,7 +145,15 @@ it('guide search finds a command by its summary', async () => {
 })
 
 it('guide search finds a command by its options', async () => {
-  const { matches } = await search('tsv')
-  const merge = matches.find((m: { guide: string }) => m.guide === 'gladoffice merge --help')
-  expect(merge).toMatchObject({ domain: 'command', summary: expect.stringMatching(/placeholders/) })
+  for (const query of ['tsv', 'merge on-missing']) {
+    const { matches } = await search(query)
+    const merges = matches.filter((m: { guide: string }) => m.guide === 'gladoffice merge --help')
+    expect(merges, query).toHaveLength(1)
+    expect(merges[0]).toMatchObject({
+      domain: 'command',
+      summary: expect.stringMatching(/placeholders/),
+    })
+    // the summary stays the command's own line, not its options
+    expect(merges[0].summary, query).not.toMatch(/\n|tsv/i)
+  }
 })
