@@ -5,5 +5,8 @@
   "allow": "Benarkan",
   "cancel": "Batal",
   "customAgent": "Ejen tersuai",
+  "localTitle": "Allow a connection on this computer?",
+  "localLead": "GladOffice will send requests to this address on this computer and read the answers, until it quits:",
+  "localWarning": "Allow only an address you entered yourself, such as a local AI model server.",
   "projectFolder": "GladOffice tidak menggunakan folder utama anda, folder pada aras di atasnya atau folder tersembunyi. Pilih folder projek."
 }

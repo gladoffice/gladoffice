@@ -455,8 +455,10 @@ asked for while the window waits for a pending version asks nothing more`.
   and the Escape answer; only Allow answers true.
 - **Held commands** (security review, 2026-12-11; `electron/agent-guard.ts`). `fetch_send`,
   `agent_start` and `agent_send` are served by the main process, which applies Work fully
-  offline (desktop.md, Offline mode), an agent's first start in a run and recent user input
-  for permissions (ai-acp.md) before it calls the addon's function of that name. It sees a
+  offline (desktop.md, Offline mode), the user's Allow for a request to this computer
+  (desktop-network.md, Requests to this computer; `fetch_cancel` too, for a request still
+  waiting for that answer), an agent's first start in a run and recent user input for
+  permissions (ai-acp.md) before it calls the addon's function of that name. It sees a
   permission question in the agent's `agent-message` events on their way to the page, and
   turning Work fully offline on stops the agents it started.
 - **Downloads.** Chromium saves only the page's own downloads (`blob:app://gladoffice/…`,

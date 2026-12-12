@@ -252,6 +252,7 @@ function createWindow(): void {
     if (!details.isMainFrame || details.isSameDocument) return
     guard.pageLoading()
     addon?.pageLoading()
+    agents?.pageLoading()
     compute.pageLoading()
   })
   // a first page that cannot load would leave a hidden window holding the single-instance

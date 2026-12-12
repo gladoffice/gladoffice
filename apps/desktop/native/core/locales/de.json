@@ -5,5 +5,8 @@
   "allow": "Zulassen",
   "cancel": "Abbrechen",
   "customAgent": "Benutzerdefinierter Agent",
+  "localTitle": "Allow a connection on this computer?",
+  "localLead": "GladOffice will send requests to this address on this computer and read the answers, until it quits:",
+  "localWarning": "Allow only an address you entered yourself, such as a local AI model server.",
   "projectFolder": "GladOffice verwendet weder Ihren persönlichen Ordner noch einen übergeordneten oder versteckten Ordner. Wählen Sie stattdessen einen Projektordner."
 }

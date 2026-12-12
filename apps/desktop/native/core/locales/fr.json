@@ -5,5 +5,8 @@
   "allow": "Autoriser",
   "cancel": "Annuler",
   "customAgent": "Agent personnalisé",
+  "localTitle": "Allow a connection on this computer?",
+  "localLead": "GladOffice will send requests to this address on this computer and read the answers, until it quits:",
+  "localWarning": "Allow only an address you entered yourself, such as a local AI model server.",
   "projectFolder": "GladOffice n’utilise ni votre dossier personnel, ni ses dossiers parents, ni les dossiers cachés. Choisissez plutôt un dossier de projet."
 }

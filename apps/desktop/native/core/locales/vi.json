@@ -5,5 +5,8 @@
   "allow": "Cho phép",
   "cancel": "Hủy",
   "customAgent": "Tác nhân tùy chỉnh",
+  "localTitle": "Allow a connection on this computer?",
+  "localLead": "GladOffice will send requests to this address on this computer and read the answers, until it quits:",
+  "localWarning": "Allow only an address you entered yourself, such as a local AI model server.",
   "projectFolder": "GladOffice không dùng thư mục chính của bạn, bất kỳ thư mục nào chứa thư mục đó hay thư mục ẩn. Hãy chọn một thư mục dự án."
 }

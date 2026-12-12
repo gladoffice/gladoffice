@@ -5,5 +5,8 @@
   "allow": "אישור",
   "cancel": "ביטול",
   "customAgent": "סוכן מותאם אישית",
+  "localTitle": "Allow a connection on this computer?",
+  "localLead": "GladOffice will send requests to this address on this computer and read the answers, until it quits:",
+  "localWarning": "Allow only an address you entered yourself, such as a local AI model server.",
   "projectFolder": "GladOffice לא משתמש בתיקיית הבית, בתיקייה שמעליה בהיררכיה או בתיקייה מוסתרת. יש לבחור תיקיית פרויקט במקום זאת."
 }
