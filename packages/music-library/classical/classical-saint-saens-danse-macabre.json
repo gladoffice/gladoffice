@@ -3,6 +3,7 @@
   "id": "classical-saint-saens-danse-macabre",
   "name": "Danse macabre, Op. 40",
   "popularity": 84,
+  "verification": "single-source",
   "work": "Danse macabre, Op.40",
   "composer": "Camille Saint-Saëns",
   "description": "Violin and xylophone color this fast orchestral dance in G minor. The swirling three-beat rhythm lends a macabre energy to an animation or game trailer.",
@@ -14,6 +15,6 @@
   "trackNames": {
     "track13": "Triangle"
   },
-  "from": "top200/saint-saens-danse-macabre.gladmusic",
+  "from": "reimport-b/saint-saens-danse-macabre.gladmusic",
   "key": "G minor"
 }

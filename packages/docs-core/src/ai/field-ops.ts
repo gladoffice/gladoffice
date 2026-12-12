@@ -285,8 +285,26 @@ export function userBookmarks(doc: PmNode): string[] {
 /** bookmark text as shown, minus deleted runs and REF results that point back at `excludeRef` (a REF inside its own bookmark would otherwise grow on every refresh) */
 function liveTextOf(node: PmNode, excludeRef?: string): string {
   let out = ''
+  let inSeq = false
+  let done = false
+  // a user bookmark on a caption ends after its first visible SEQ (generateParagraphXml), so
+  // Word's REF shows "Table 1"; Word's own _Toc/_Ref bookmarks enclose the whole paragraph
+  const caption = excludeRef !== undefined && bookmarkNames(node, 'bookmarks').includes(excludeRef)
   node.descendants((child) => {
-    if (!child.isText) return true
+    if (done || !child.isText) return !done
+    const seq =
+      caption &&
+      child.marks.some(
+        (m) =>
+          m.type.name === 'instrField' &&
+          keywordOf(String(m.attrs.instr)) === 'SEQ' &&
+          !/\\h\b/i.test(String(m.attrs.instr)),
+      )
+    if (inSeq && !seq) {
+      done = true
+      return false
+    }
+    inSeq = seq
     const skip = child.marks.some(
       (m) =>
         m.type.name === 'del' ||

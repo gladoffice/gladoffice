@@ -581,10 +581,25 @@ describe('Docs PDF equations', () => {
       { subset: vi.fn() },
       cjk,
     )
-    expect(cjk).toHaveBeenCalledWith('中文')
+    expect(cjk).toHaveBeenCalledWith('中文', false)
     expect(sources).toEqual([
       { src: 'url(data:font/ttf;base64,AAEAAA==) format("truetype")', range: 'U+4e2d,U+6587' },
     ])
+  })
+
+  // text that stays in the picture (vertical text) keeps the face it was laid out in
+  it('a page picture draws a GladOffice Noto Serif SC slice from Noto Serif SC subsets', async () => {
+    const woff2 = new Uint8Array([0x77, 0x4f, 0x46, 0x32, 1, 2, 3])
+    const load = async () => ({ bytes: woff2, has: () => true, baseline: 0.8 })
+    const cjk = vi.fn(async (text: string) => [{ bytes: new Uint8Array([0, 1, 0, 0]), text }])
+    await pictureFace(
+      '/fonts/notoserifsc/0049f7154dcc3fa0.woff2',
+      [...'中文'],
+      load,
+      { subset: vi.fn() },
+      cjk,
+    )
+    expect(cjk).toHaveBeenCalledWith('中文', true)
   })
 
   // docs/spec/fonts.md, Bundled metric-compatible faces: the screen draws them from WOFF2

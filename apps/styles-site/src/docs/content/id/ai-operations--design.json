@@ -1,5 +1,5 @@
 {
-  "db2cbbdae38a3ae9": "Tambah, ubah, dan hapus elemen",
+  "de83b2611d10efcd": "tambah, ubah, hapus",
   "a8a826523b3b3471": "Urutan tumpukan, pengelompokan, perataan, distribusi, baris, kolom, dan kisi",
   "3b01772328d35a9b": "Efek, isian gambar, tautan, dan nuansa warna",
   "1747d956f247fb7e": "Tabel dan bagan",
@@ -109,7 +109,7 @@
   "6b5e58cf12c77de1": "Sunting item platformer, objek (object) ruang 3D (pose pose atau gerak motion pada titik singgah stop), hiasan kanvas, atau objek (object) adegan kamera tetap (element atau status state pada titik singgah stop). null mengosongkan satu bidang (satu langkah urung).",
   "301723ed4f3f6539": "Hapus item platformer, objek (object) ruang 3D, hiasan kanvas, atau objek (object) adegan kamera tetap.",
   "3ad29c2528ccfd85": "Info berkas (Berkas › Properti dokumen): bidang yang diberikan diatur, untaian (string) kosong menghapus nilainya, dan bidang lain tidak berubah. `read` mengembalikannya dalam detail.info.",
-  "2828c40b4455badb": "layout otomatis dan titik henti tata letak (situs web, aplikasi)",
+  "c3a664a03ee6a425": "tata letak otomatis, titik perubahan tata letak",
   "00424a6f8a033ed9": "satu halaman per baris",
   "df77891aeb618b18": "Tambahkan control formulir (situs web dan aplikasi), seperti pada Elemen › Kontrol formulir. Pengaturan dan tampilannya mengikuti masukan untuk setFormControl. Mengembalikan ID baru",
   "01a2870703dc7fe6": "Ubah label, nama, nilai, teks penampung, status dicentang, langkah, nilai minimum atau maksimum, pilihan, atau tampilan kontrol formulir",
@@ -134,7 +134,7 @@
   "25eac2371b58a526": "WordArt pada kotak teks: gaya dari galeri dan/atau pelengkungan teks",
   "5c48e61dda563d90": "Sisipkan › SmartArt: tata letak berupa grup bentuk dan kotak teks yang dapat disunting (bawaan: di tengah, selebar 60 % halaman). Mengembalikan ID grup dan ID teksnya",
   "d917c8309247664a": "Panel Warna Ulang: terapkan palet ke seluruh desain sambil menjaga keterbacaan teks; mengembalikan changed (warna yang dipetakan ulang) serta fonts (kotak teks yang diganti font-nya)",
-  "c7bb4312062c3508": "peta: tempat, rute, negara, kamera",
+  "f4121055bf0b74f3": "tempat, rute, negara, kamera",
   "9449c65b5cdbb03b": "Tambahkan peta (grup yang menampilkan perairan, daratan, tempat, rute, dan sorotan berdasarkan data luring Natural Earth). Peta berukuran 80% halaman dan berada di tengah kecuali jika x/y/width diberikan; tingginya mengikuti wilayah. Mengembalikan id baru",
   "56d091ad3fb48ee8": "Ubah wilayah, proyeksi, batas negara bagian, atau warna peta (bagian-bagiannya disusun ulang)",
   "bbaaf49aeca601bd": "Tambahkan tempat ke peta: penanda dan labelnya muncul dengan animasi singkat. Mengembalikan tempat yang ditemukan",
@@ -146,5 +146,8 @@
   "3d6ac35b8d3a3796": "Warnai negara menurut nilainya dengan skala warna dari tema, disertai legenda",
   "ff9607ae597e1b56": "Hapus rute dari peta",
   "8df41227a1dde530": "Warnai negara pada peta dengan warna sorot peta; warnanya muncul secara bertahap",
-  "5109251837a53f53": "Isi latar adegan di belakang video (misalnya klip vertikal dalam adegan horizontal) dengan salinan video tanpa suara yang diburamkan, diredupkan, dan menutupi seluruh adegan, dengan waktu pemutaran dan pemangkasan yang sama. Mengembalikan id salinan"
+  "5109251837a53f53": "Isi latar adegan di belakang video (misalnya klip vertikal dalam adegan horizontal) dengan salinan video tanpa suara yang diburamkan, diredupkan, dan menutupi seluruh adegan, dengan waktu pemutaran dan pemangkasan yang sama. Mengembalikan id salinan",
+  "e27116c79882d261": "skrip kanvas",
+  "9669a0c72597a046": "Tambahkan elemen kode: skripnya menggambar pada kanvas di setiap titik waktu yang diminta sistem induk, dalam lingkungan terisolasi tanpa akses jaringan. Elemen berukuran setengah halaman dan berada di tengah, kecuali jika x/y/width/height ditentukan. Operasi ini mengembalikan id baru",
+  "7909a1efbda54881": "Ubah skrip (script), lingkungan eksekusi (runtime), params, atau waktu pengambilan gambar diam pada elemen kode"
 }

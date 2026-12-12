@@ -4,10 +4,14 @@
 // its own tab comes back as one undoable change.
 import { afterEach, expect, it, vi } from 'vitest'
 import { Editor } from '@tiptap/core'
+import { NodeSelection } from '@tiptap/pm/state'
 import type { EditorLink, OfficeFile } from '@gladoffice/platform'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { imageSizeOf } from '@gladoffice/docs-core/editor/image-actions'
 import { PICTURE_MOVED } from '@gladoffice/docs-core/editor/run-picture'
+import { moveBy } from '@gladoffice/docs-core/editor/extensions/run-picture-move'
+import { freshDragCopy, noteDrop } from '@gladoffice/docs-core/editor/drag-copy'
+import { drawingRunImage } from '@gladoffice/docx-engine'
 import { openLinkedPicture } from '../src/web-svelte/linked-picture'
 
 vi.mock('@gladoffice/docs-core/editor/image-actions', async (importOriginal) => ({
@@ -18,6 +22,7 @@ const editors: Editor[] = []
 afterEach(() => {
   for (const editor of editors.splice(0)) if (!editor.isDestroyed) editor.destroy()
   document.body.replaceChildren()
+  vi.restoreAllMocks()
 })
 
 function imageEditor() {
@@ -230,4 +235,132 @@ it('Docs a deleted linked picture is gone even when another picture takes its pl
   expect(editor.commands.undo()).toBe(true)
   expect(await save()).toBe('saved')
   expect(dataUrls(editor)).toEqual(['data:image/png;base64,AQID', 'data:image/png;base64,two'])
+})
+
+/** a floating run picture in the first of two paragraphs, opened in a tab, and dragged down */
+async function draggedPicture() {
+  const xml =
+    '<w:drawing><wp:anchor distT="0" distB="0" distL="114300" distR="114300" simplePos="0" ' +
+    'relativeHeight="251659264" behindDoc="0" locked="0" layoutInCell="1" allowOverlap="1">' +
+    '<wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="column"><wp:posOffset>0</wp:posOffset>' +
+    '</wp:positionH><wp:positionV relativeFrom="paragraph"><wp:posOffset>0</wp:posOffset>' +
+    '</wp:positionV><wp:extent cx="190500" cy="190500"/><wp:wrapSquare wrapText="bothSides"/>' +
+    '<a:graphic><a:graphicData><pic:pic><pic:spPr><a:xfrm><a:ext cx="190500" cy="190500"/>' +
+    '</a:xfrm></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:anchor></w:drawing>'
+  const editor = new Editor({
+    element: document.body.appendChild(document.createElement('div')),
+    extensions: editorExtensions,
+    content: {
+      type: 'doc',
+      content: [
+        {
+          type: 'docParagraph',
+          content: [
+            { type: 'text', text: 'Logo ' },
+            { type: 'docInlineImage', attrs: drawingRunImage(xml, 'data:image/png;base64,run') },
+          ],
+        },
+        { type: 'docParagraph', content: [{ type: 'text', text: 'Next' }] },
+      ],
+    },
+  })
+  editors.push(editor)
+  const opened: { file: OfficeFile; link: EditorLink }[] = []
+  await openLinkedPicture({
+    openLinked: (file, link) => void opened.push({ file, link }),
+    editor,
+    position: 6,
+    src: 'data:image/png;base64,run',
+    name: 'Picture',
+    canEdit: () => true,
+  })
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+    left: 100,
+    top: 50,
+    width: 20,
+    height: 20,
+  } as DOMRect)
+  const next = editor.state.doc.firstChild!.nodeSize
+  vi.spyOn(editor.view, 'posAtCoords').mockReturnValue({ pos: next + 2, inside: -1 })
+  expect(moveBy(editor.view, 0, 200, false, { pos: 6, node: editor.state.doc.nodeAt(6)! })).toBe(
+    true,
+  )
+  // where the picture is: 'first' or 'next' paragraph, and whether Save replaced it
+  const where = () => {
+    const out: string[] = []
+    editor.state.doc.forEach((paragraph, _, index) =>
+      paragraph.forEach((child) => {
+        if (child.type.name === 'docInlineImage')
+          out.push(`${index ? 'next' : 'first'}${child.attrs.replace ? ' saved' : ''}`)
+      }),
+    )
+    return out
+  }
+  const { file, link } = opened[0]!
+  return { editor, where, save: () => link.save({ ...file, bytes: new Uint8Array([1, 2, 3]) }) }
+}
+
+it("Docs a run picture's linked tab follows it when its drag is undone", async () => {
+  const { editor, where, save } = await draggedPicture()
+  expect(where()).toEqual(['next'])
+  expect(editor.commands.undo()).toBe(true)
+  expect(await save()).toBe('saved')
+  expect(where()).toEqual(['first saved'])
+})
+
+it("Docs a run picture's linked tab follows it when its drag is undone and redone", async () => {
+  const { editor, where, save } = await draggedPicture()
+  expect(editor.commands.undo()).toBe(true)
+  expect(editor.commands.redo()).toBe(true)
+  expect(await save()).toBe('saved')
+  expect(where()).toEqual(['next saved'])
+})
+
+it('Docs a deleted linked picture stays gone when another picture is pasted at its place', async () => {
+  const { editor, save } = await twoRunPictures()
+  const other = editor.state.doc.nodeAt(2)!
+  editor.commands.deleteRange({ from: 1, to: 2 })
+  editor.view.dispatch(editor.state.tr.insert(1, other.type.create({ ...other.attrs })))
+  expect(await save()).toBe('gone')
+})
+
+it('Docs a deleted linked picture stays gone when an identical copy is pasted at its place', async () => {
+  const { editor, save } = await twoRunPictures()
+  const opened = editor.state.doc.nodeAt(1)!
+  editor.commands.deleteRange({ from: 1, to: 2 })
+  editor.view.dispatch(editor.state.tr.insert(1, opened.type.create({ ...opened.attrs })))
+  expect(await save()).toBe('gone')
+  expect(dataUrls(editor)).toEqual(['data:image/png;base64,one', 'data:image/png;base64,two'])
+})
+
+it('Docs a Ctrl-drag copy of a linked picture leaves the link on the original', async () => {
+  const { editor, save } = await twoRunPictures()
+  // the document editor's props (document-editor.svelte.ts), and ProseMirror's own drop
+  const { view } = editor
+  view.setProps({ handleDOMEvents: { drop: noteDrop }, transformPasted: freshDragCopy })
+  const end = editor.state.doc.content.size - 1
+  vi.spyOn(view, 'posAtCoords').mockReturnValue({ pos: end, inside: -1 })
+  const picked = NodeSelection.create(editor.state.doc, 1)
+  view.dragging = { slice: picked.content(), move: false, node: picked } as typeof view.dragging
+  const drop = new Event('drop', { bubbles: true, cancelable: true })
+  Object.assign(drop, { dataTransfer: {}, ctrlKey: true, altKey: true, clientX: 0, clientY: 0 })
+  view.dom.dispatchEvent(drop)
+  expect(dataUrls(editor)).toEqual([
+    'data:image/png;base64,one',
+    'data:image/png;base64,two',
+    'data:image/png;base64,one',
+  ])
+  editor.commands.deleteRange({ from: 1, to: 2 })
+  // the copy moved, as a drag moves it: out, and in again as the same node object
+  const copy = editor.state.doc.nodeAt(2)!
+  editor.view.dispatch(editor.state.tr.delete(2, 3).insert(1, copy))
+  expect(await save()).toBe('gone')
+  expect(editor.commands.undo()).toBe(true)
+  expect(editor.commands.undo()).toBe(true)
+  expect(await save()).toBe('saved')
+  expect(dataUrls(editor)).toEqual([
+    'data:image/png;base64,AQID',
+    'data:image/png;base64,two',
+    'data:image/png;base64,one',
+  ])
 })

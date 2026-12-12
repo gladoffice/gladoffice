@@ -60,6 +60,20 @@ project folder instead" (the dialog words' `projectFolder`), and answers as a ca
 pick. The folder granted, and answered to the page, is the resolved one that was checked,
 so a link pointed at home later moves nothing.
 
+Inside a granted folder, a path with a hidden name below the folder (`.git`, `.envrc`,
+`.vscode/…`) is not granted: no folder command and no file command reads, writes, lists or
+removes it (security review P2-3, 2026-12-11). A project folder's `.git/hooks` or shell
+files would otherwise let a page script run code the next time the user works there. The
+app needs none of them: a package folder's reader and writer skip dot-files
+([gladdoc.md](../format/gladdoc.md), The folder form), and git folders reach `.git` in the
+addon, not through the grants. `list_dir` names no hidden entry either: each one is listed
+as `{ name: ".", kind: "other" }`, with no size, so the package code still counts it for its
+listing limit and never takes the folder for empty. A file the user picked directly in a
+dialog stays granted wherever it is. The rule is about names: a file Windows marks hidden by
+its attribute, with no dot, is not covered. It is checked on the path as it resolves when the
+command is called; the command then uses the path by name, so a folder swapped for a link in
+between is not caught (TODO.md, Alpha).
+
 The folder a dialog starts in is not a grant: the page's hint for a Save As and the last
 folder kept in `last-folder.json` only place the dialog
 ([desktop.md](desktop.md#dialog-start-folder)).
@@ -116,4 +130,7 @@ connector sidecar before launch-file handling and opens no window
 - `a page load queues again without replaying earlier files`
 - `a picked folder is refused when it is the root, home or above it, or hidden` (`apps/desktop/electron/dialogs.test.ts`)
 - `a picked folder is granted as the folder it leads to, as checked` (`apps/desktop/electron/dialogs.test.ts`)
+- `a granted folder does not admit hidden names below it`
+- `a listing names no hidden entry but counts each`
+- `a hidden entry under a granted folder is refused, a picked dotfile and a package save are not` (`e2e/desktop/files.spec.ts`)
 - `desktop pickers ask the native commands, not the dialog plugin`

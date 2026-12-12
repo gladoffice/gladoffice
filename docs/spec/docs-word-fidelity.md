@@ -157,6 +157,24 @@ Tests (`apps/docs/tests/keepnext-chain-overlong.test.ts`): `an overlong keepNext
 Tests (`apps/docs/tests/keepnext-chain-overlong.test.ts`):
 `a keepNext chain fits with a single-line anchor whose space after spills`
 
+- **The anchor's first lines bring their footnotes.** A heading (keep with next, from the
+  built-in heading styles) needs room for the anchor's first lines and for the footnotes
+  those lines reference, with the page's separator. Counting the lines alone, the heading
+  stayed at the foot of a page, the anchor turned the page for its note, and the heading
+  sat alone (trial of 2026-12-11, "Outlook for 2027").
+
+Tests (`apps/docs/tests/keepnext-chain-overlong.test.ts`):
+`a heading keeps with an anchor whose first lines' footnote turns the page`
+
+- **A raised mark stays with its line.** A superscript or subscript run (a footnote
+  reference mark) belongs to the line its middle is in, and its ink widens that line, so a
+  page turn falls above the mark, never through it. By the top of its box alone a
+  superscript joined the line above, the page turn went between that line and its own,
+  and the mark printed half on each page (trial of 2026-12-11).
+
+Tests (`packages/docs-core/tests/line-rects-raised.test.ts`):
+`a footnote mark raised into the line above still opens its own line`
+
 - **A paragraph ending in a page break has one line**, also when run marks nest around the
   break (`<em><span><br></span></em>`, an italic run): the editor's phantom line after it is
   hidden, so a break-only paragraph at the bottom of a cover fits there as in Word instead of

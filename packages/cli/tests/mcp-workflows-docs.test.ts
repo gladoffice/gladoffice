@@ -123,6 +123,25 @@ describe('mcp workflow: Docs', () => {
     expect((await blocks(file))[original.index]?.text).toBe(`${original.text}\nZone test |  | `)
   })
 
+  it('docs_read marks tracked changes in a caption kept as Word wrote it', async () => {
+    const file = join(dir, 'tracked-caption.docx')
+    await ok('create_docx', { markdown: 'Seed', out: file })
+    const parts = unzipSync(readFileSync(file))
+    parts['word/document.xml'] = strToU8(
+      strFromU8(parts['word/document.xml']!).replace(
+        '<w:body>',
+        '<w:body><w:p><w:r><w:t xml:space="preserve">Figure </w:t></w:r>' +
+          '<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> SEQ Figure </w:instrText></w:r>' +
+          '<w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>1</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r>' +
+          '<w:r><w:t xml:space="preserve"> </w:t></w:r>' +
+          '<w:del w:id="11" w:author="Carol"><w:r><w:delText>old</w:delText></w:r></w:del>' +
+          '<w:ins w:id="12" w:author="Carol"><w:r><w:t>new</w:t></w:r></w:ins></w:p>',
+      ),
+    )
+    writeFileSync(file, zipSync(parts))
+    expect((await blocks(file))[0]?.text).toBe('Figure 1 [-old-][+new+]')
+  })
+
   it('keeps nested content when replacing a cell caption and rejects a display-only slot', async () => {
     const file = join(dir, 'caption.docx')
     await ok('create_docx', { markdown: 'Seed', out: file })

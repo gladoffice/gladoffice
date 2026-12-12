@@ -49,19 +49,6 @@
     "status": "pending",
     "scoreIssues": [],
     "deviations": [
-      { "kind": "dropped", "part": "Piano", "measure": 5, "what": "arpeggiate" },
-      { "kind": "dropped", "part": "Piano", "measure": 7, "what": "arpeggiate" },
-      { "kind": "dropped", "part": "Piano", "measure": 9, "what": "arpeggiate" },
-      { "kind": "dropped", "part": "Piano", "measure": 10, "what": "arpeggiate" },
-      { "kind": "dropped", "part": "Piano", "measure": 11, "what": "arpeggiate" },
-      { "kind": "dropped", "part": "Piano", "measure": 17, "what": "arpeggiate" },
-      { "kind": "dropped", "part": "Piano", "measure": 18, "what": "arpeggiate" },
-      { "kind": "dropped", "part": "Piano", "measure": 19, "what": "arpeggiate" },
-      { "kind": "dropped", "part": "Piano", "measure": 20, "what": "arpeggiate" },
-      { "kind": "approximated", "part": "Piano", "measure": 22, "what": "strong-accent as accent" },
-      { "kind": "dropped", "part": "Piano", "measure": 37, "what": "arpeggiate" },
-      { "kind": "approximated", "part": "Piano", "measure": 59, "what": "strong-accent as accent" },
-      { "kind": "dropped", "part": "Piano", "measure": 59, "what": "arpeggiate" },
       {
         "kind": "approximated",
         "part": "Piano",
@@ -86,829 +73,293 @@
         "measure": 62,
         "what": "duration without a supported type quantized"
       },
-      { "kind": "dropped", "part": "Piano", "measure": 67, "what": "arpeggiate" },
-      { "kind": "dropped", "part": "Piano", "measure": 69, "what": "arpeggiate" },
-      { "kind": "dropped", "part": "Piano", "measure": 70, "what": "arpeggiate" },
-      { "kind": "dropped", "part": "Piano", "measure": 78, "what": "arpeggiate" },
-      { "kind": "dropped", "part": "Piano", "measure": 83, "what": "arpeggiate" },
-      { "kind": "dropped", "part": "Piano", "measure": 84, "what": "arpeggiate" },
-      { "kind": "dropped", "part": "Piano", "measure": 86, "what": "arpeggiate" },
-      { "kind": "dropped", "part": "Piano", "measure": 87, "what": "arpeggiate" },
-      {
-        "kind": "dropped",
-        "part": "Piano",
-        "measure": 77,
-        "what": "ambiguous rit./accel. without one following bar-start tempo"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 1,
-        "what": "underfull voice padded with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 1,
-        "what": "voice gap filled with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 2,
-        "what": "underfull voice padded with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 2,
-        "what": "voice gap filled with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 3,
-        "what": "voice gap filled with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 3,
-        "what": "underfull voice padded with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 4,
-        "what": "underfull voice padded with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 4,
-        "what": "voice gap filled with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 7,
-        "what": "voice gap filled with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 7,
-        "what": "underfull voice padded with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 8,
-        "what": "underfull voice padded with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 8,
-        "what": "voice gap filled with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 9,
-        "what": "underfull voice padded with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 9,
-        "what": "voice gap filled with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 13,
-        "what": "voice gap filled with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 13,
-        "what": "underfull voice padded with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 14,
-        "what": "underfull voice padded with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 14,
-        "what": "voice gap filled with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 15,
-        "what": "voice gap filled with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 15,
-        "what": "underfull voice padded with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 16,
-        "what": "underfull voice padded with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 16,
-        "what": "voice gap filled with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 17,
-        "what": "underfull voice padded with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 17,
-        "what": "voice gap filled with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 18,
-        "what": "underfull voice padded with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 18,
-        "what": "voice gap filled with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 19,
-        "what": "underfull voice padded with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 19,
-        "what": "voice gap filled with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 20,
-        "what": "voice gap filled with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 20,
-        "what": "underfull voice padded with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 21,
-        "what": "voice gap filled with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 21,
-        "what": "underfull voice padded with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 22,
-        "what": "voice gap filled with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 22,
-        "what": "underfull voice padded with rests"
-      },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 25,
-        "what": "event timing rounded or clipped to notation grid"
-      },
-      {
-        "kind": "dropped",
-        "part": "Piano",
-        "measure": 25,
-        "what": "event with no duration remaining in the bar"
+        "what": "overfull measure lengthened to 720 ticks to keep its notes"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 26,
-        "what": "event timing rounded or clipped to notation grid"
-      },
-      {
-        "kind": "dropped",
-        "part": "Piano",
-        "measure": 26,
-        "what": "event with no duration remaining in the bar"
+        "what": "overfull measure lengthened to 1008 ticks to keep its notes"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 60,
-        "what": "event timing rounded or clipped to notation grid"
-      },
-      {
-        "kind": "dropped",
-        "part": "Piano",
-        "measure": 60,
-        "what": "event with no duration remaining in the bar"
+        "what": "overfull measure lengthened to 1152 ticks to keep its notes"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 61,
-        "what": "event timing rounded or clipped to notation grid"
-      },
-      {
-        "kind": "dropped",
-        "part": "Piano",
-        "measure": 61,
-        "what": "event with no duration remaining in the bar"
+        "what": "overfull measure lengthened to 1152 ticks to keep its notes"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 62,
-        "what": "event timing rounded or clipped to notation grid"
-      },
-      {
-        "kind": "dropped",
-        "part": "Piano",
-        "measure": 62,
-        "what": "event with no duration remaining in the bar"
+        "what": "overfull measure lengthened to 576 ticks to keep its notes"
       },
       {
         "kind": "approximated",
         "part": "Piano",
-        "measure": 78,
-        "what": "voice gap filled with rests"
+        "measure": 1,
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
-        "measure": 78,
-        "what": "underfull voice padded with rests"
+        "measure": 1,
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 2,
-        "what": "direction moved to nearest following voice event"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 2,
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 3,
-        "what": "colliding pedal; last mark used"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 3,
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 4,
-        "what": "colliding pedal; last mark used"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
-        "measure": 5,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 6,
-        "what": "colliding pedal; last mark used"
+        "measure": 4,
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 7,
-        "what": "colliding pedal; last mark used"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 7,
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 8,
-        "what": "colliding pedal; last mark used"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 8,
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 9,
-        "what": "colliding pedal; last mark used"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
-        "measure": 10,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 11,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 12,
-        "what": "colliding pedal; last mark used"
+        "measure": 9,
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 13,
-        "what": "colliding pedal; last mark used"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 13,
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 14,
-        "what": "colliding pedal; last mark used"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 14,
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 15,
-        "what": "colliding pedal; last mark used"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 15,
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 16,
-        "what": "colliding pedal; last mark used"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 16,
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 17,
-        "what": "colliding pedal; last mark used"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 17,
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 18,
-        "what": "colliding pedal; last mark used"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 18,
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 19,
-        "what": "colliding pedal; last mark used"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 19,
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 20,
-        "what": "colliding pedal; last mark used"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 20,
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 21,
-        "what": "colliding pedal; last mark used"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 21,
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 22,
-        "what": "colliding pedal; last mark used"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
-        "measure": 28,
-        "what": "colliding pedal; last mark used"
+        "measure": 22,
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
-        "measure": 29,
-        "what": "direction moved to nearest following voice event"
+        "measure": 78,
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
-        "measure": 29,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 30,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 31,
-        "what": "direction moved to nearest following voice event"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 31,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 32,
-        "what": "direction moved to nearest following voice event"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 32,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 33,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 34,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 35,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 36,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 37,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 38,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 39,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 40,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 41,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 42,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 43,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 44,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 45,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 46,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 47,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 48,
-        "what": "direction moved to nearest following voice event"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 48,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 49,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 50,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 51,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 52,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 53,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 54,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 55,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 56,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 57,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 58,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 59,
-        "what": "colliding pedal; last mark used"
+        "measure": 78,
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 60,
         "what": "colliding ottava; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 60,
-        "what": "direction moved to nearest following voice event"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 61,
-        "what": "direction moved to nearest following voice event"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 64,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 65,
-        "what": "direction moved to nearest following voice event"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 65,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 66,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 67,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 68,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 69,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 70,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 71,
-        "what": "direction moved to nearest following voice event"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 71,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 72,
-        "what": "direction moved to nearest following voice event"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 72,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 73,
-        "what": "direction moved to nearest following voice event"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 73,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 74,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 75,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 76,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 77,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 78,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 79,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 80,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 81,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 82,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 83,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 84,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 85,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 86,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 87,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "dropped",
-        "part": "Piano",
-        "measure": 87,
-        "what": "direction after final voice event"
       }
     ]
   },

@@ -10,6 +10,20 @@ import { drawPoster, isPosterStale, posterKey } from './poster'
 const DIGEST = 'a'.repeat(64)
 const POSTER = 'data:image/webp;base64,AAAA'
 const bitmap = () => ({ width: 2, height: 2, close() {} }) as unknown as ImageBitmap
+const OLD_POSTER = 'data:image/webp;base64,BBBB'
+/** a capture that ends when released, counting the times it was asked */
+const held = () => {
+  let release!: () => void
+  const h = {
+    asked: 0,
+    capture: () => {
+      h.asked++
+      return new Promise<ImageBitmap>((r) => (release = () => r(bitmap())))
+    },
+    release: () => release(),
+  }
+  return h
+}
 const current = () => editor.doc.pages[0]!.elements[0] as CodeElement
 
 beforeEach(() => {
@@ -76,6 +90,56 @@ describe('the code poster', () => {
     )
     expect(current().poster).toBeUndefined()
     expect(editor.dirty).toBe(false)
+  })
+
+  it('a new document draws its poster while the last one is still capturing', async () => {
+    const el = current()
+    const [oldCapture, newCapture] = [held(), held()]
+    const first = drawPoster(el, DIGEST, oldCapture.capture, async () => OLD_POSTER)
+    const doc = createDocument({ width: 1280, height: 720 })
+    doc.pages[0]!.elements = [{ ...el }]
+    editor.loadDoc(doc)
+    const second = drawPoster(current(), DIGEST, newCapture.capture, async () => POSTER)
+    oldCapture.release()
+    await first
+    const extra = held()
+    void drawPoster(current(), DIGEST, extra.capture, async () => POSTER)
+    newCapture.release()
+    await second
+    expect(extra.asked).toBe(0)
+    expect(current().poster).toBe(POSTER)
+  })
+
+  it('a capture under way is not repeated after an undo', async () => {
+    editor.updateElements(['c'], { x: 50 })
+    const first = held()
+    const drawn = drawPoster(current(), DIGEST, first.capture, async () => POSTER)
+    editor.undo()
+    const again = held()
+    void drawPoster(current(), DIGEST, again.capture, async () => POSTER)
+    first.release()
+    await drawn
+    expect(again.asked).toBe(0)
+    expect(current().poster).toBe(POSTER)
+  })
+
+  it('two elements of one document both get their posters', async () => {
+    editor.mapDocument(
+      (d) =>
+        void d.pages[0]!.elements.push({ ...createCode({ width: 200, height: 100 }), id: 'd' }),
+      { noHistory: true },
+    )
+    const code = (id: string) =>
+      editor.doc.pages[0]!.elements.find((e) => e.id === id) as CodeElement
+    const [c, d] = [held(), held()]
+    const drawC = drawPoster(code('c'), DIGEST, c.capture, async () => POSTER)
+    const drawD = drawPoster(code('d'), DIGEST, d.capture, async () => OLD_POSTER)
+    c.release()
+    await drawC
+    d.release()
+    await drawD
+    expect(code('c').poster).toBe(POSTER)
+    expect(code('d').poster).toBe(OLD_POSTER)
   })
 
   it('a capture for an element changed meanwhile is dropped', async () => {

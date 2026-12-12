@@ -17,6 +17,7 @@ import { sheetNodes } from './sheets'
 /** Characters from here up may need the CJK fallback (radicals, kana, ideographs, fullwidth forms). */
 const CJK_FROM = 0x2e80
 const CJK_FAMILY = 'Noto Sans SC'
+const CJK_SERIF_FAMILY = 'Noto Serif SC'
 
 interface PreparedFonts {
   fonts: ExportFonts
@@ -28,9 +29,10 @@ interface PreparedFonts {
 
 /**
  * Subsets of the CJK fallback that draw `text`, each with the characters of `text` it
- * draws; null when none can be read.
+ * draws; null when none can be read. `serif` cuts Noto Serif SC instead (the page pictures,
+ * for text laid out in a serif CJK face).
  */
-type CjkFallback = (text: string) => Promise<SfntFace[] | null>
+export type CjkFallback = (text: string, serif?: boolean) => Promise<SfntFace[] | null>
 
 interface Wanted {
   family: string
@@ -95,7 +97,8 @@ export async function exportFonts(
     // GladOffice faces are upright: italic text in them is drawn slanted, as on the page
     own.set(key, sources(result.faces, bold, entry.italic && !gladoffice))
   }
-  const fallback = cjkFallback()
+  const fallback = cjkFallback(CJK_FAMILY)
+  let serif: ((text: string) => Promise<SfntFace[] | null>) | undefined
   const faces = cjk.size ? await fallback([...cjk].join('')) : null
   return {
     fonts: {
@@ -104,7 +107,8 @@ export async function exportFonts(
       documentFamilies: named,
     },
     bytes,
-    cjk: fallback,
+    cjk: (text, wantSerif) =>
+      wantSerif ? (serif ??= cjkFallback(CJK_SERIF_FAMILY))(text) : fallback(text),
   }
 }
 
@@ -115,7 +119,7 @@ export async function exportFonts(
  * is answered from every subset cut so far, each given with just the characters of the
  * request it draws. Requests run one at a time.
  */
-function cjkFallback(): CjkFallback {
+function cjkFallback(family: string): (text: string) => Promise<SfntFace[] | null> {
   const asked = new Set<string>()
   const cut: SfntFace[] = []
   let queue: Promise<unknown> = Promise.resolve()
@@ -124,7 +128,7 @@ function cjkFallback(): CjkFallback {
       const wanted = new Set(text)
       const missing = [...wanted].filter((char) => !asked.has(char))
       if (missing.length) {
-        const result = await sfntBytes(CJK_FAMILY, 400, missing.join(''))
+        const result = await sfntBytes(family, 400, missing.join(''))
         if (!result.ok) return null
         for (const char of missing) asked.add(char)
         cut.push(...result.faces)

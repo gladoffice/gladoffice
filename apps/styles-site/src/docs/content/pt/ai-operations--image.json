@@ -53,7 +53,7 @@
   "5232ce8bd86bd750": "Pinta os pixels da seleção, ou da camada inteira, com uma cor. Nunca pinta a máscara da camada.",
   "2d75137dcb844bad": "Pinta um gradiente nos pixels da camada de um ponto a outro dentro da seleção, nunca a máscara. Usa duas cores opacas, por padrão da cor de primeiro plano para a cor de fundo.",
   "fd2546bbf81d1ca5": "Pinta um retângulo ou elipse preenchido nos pixels da camada, nunca na máscara.",
-  "fa15b752984deb24": "Cria uma camada de texto; (x, y) é o canto superior esquerdo do texto. Requer a renderização de texto do navegador no aplicativo GladOffice.",
+  "7ce765a2383b0ec1": "Cria uma camada de texto; (x, y) é o canto superior esquerdo do texto. Requer a renderização de texto do navegador no aplicativo GladOffice. Aqui, o texto é renderizado apenas com fontes do GladOffice, incluindo sans-serif e serif; o texto vertical é renderizado no aplicativo",
   "dbdde07ae1215741": "Pinta um traço com a ferramenta Pincel ao longo do caminho, dentro da seleção, nos pixels da camada e nunca na máscara.",
   "1584894ed0d3c4f5": "Reduz o alfa sob o traço conforme a opacidade (100: transparente), dentro da seleção.",
   "d844fd16c2ab0557": "Arrasta a cor sob o primeiro ponto ao longo do caminho, dentro da seleção.",

@@ -1,5 +1,5 @@
 {
-  "db2cbbdae38a3ae9": "elementen toevoegen, wijzigen en verwijderen",
+  "de83b2611d10efcd": "toevoegen, wijzigen, verwijderen",
   "a8a826523b3b3471": "stapelvolgorde, groeperen, uitlijnen, verdelen, rijen, kolommen en rasters",
   "3b01772328d35a9b": "effecten, afbeeldingsvulling, koppelingen en kleurschakeringen",
   "1747d956f247fb7e": "tabellen en grafieken",
@@ -109,7 +109,7 @@
   "6b5e58cf12c77de1": "Bewerkt een platformgame-object, een object (object) in de 3D-ruimte (pose pose of beweging motion bij een stop stop), een canvasdecoratie of een object (object) in een scène met vaste camera (element of de toestand state bij een stop stop). null wist een veld. In één stap ongedaan te maken.",
   "301723ed4f3f6539": "Verwijdert een platformgame-object, een object (object) in de 3D-ruimte, een canvasdecoratie of een object (object) in een scène met vaste camera.",
   "3ad29c2528ccfd85": "Bestandsinformatie (Bestand › Documenteigenschappen): opgegeven velden worden ingesteld, een lege tekenreeks (string) wist het betreffende veld en de andere velden blijven ongewijzigd. `read` geeft de informatie terug in detail.info.",
-  "2828c40b4455badb": "automatische layout en breekpunten (websites en apps)",
+  "c3a664a03ee6a425": "automatische indeling, breekpunten",
   "00424a6f8a033ed9": "één pagina per rij",
   "df77891aeb618b18": "Voegt een control voor een formulier toe (websites en apps), zoals via Elementen › Formulierbesturingselementen. Instellingen en uiterlijk werken zoals bij setFormControl. Geeft het nieuwe ID terug",
   "01a2870703dc7fe6": "Wijzigt het label, de naam, de waarde, de tijdelijke aanduiding, de aangevinkte status, de stapgrootte, het minimum, het maximum, de opties of het uiterlijk van een formulierbesturingselement",
@@ -134,7 +134,7 @@
   "25eac2371b58a526": "WordArt op een tekstvak: een stijl uit de galerie, een tekstvervorming of beide",
   "5c48e61dda563d90": "Invoegen › SmartArt: voegt een indeling in als groep bewerkbare vormen en tekstvakken (standaard gecentreerd, 60 % van de paginabreedte). Geeft de groeps-ID en de tekst-ID’s terug",
   "d917c8309247664a": "Paneel Opnieuw kleuren: zet het hele ontwerp om naar een palet en houdt de tekst leesbaar; geeft changed (omgezette kleuren) en fonts (tekstvakken met een gewijzigd lettertype) terug",
-  "c7bb4312062c3508": "kaarten: plaatsen, routes, landen, camera",
+  "f4121055bf0b74f3": "plaatsen, routes, landen, camera",
   "9449c65b5cdbb03b": "Voegt een kaart toe: een groep met water, land, plaatsen, routes en markeringen, getekend met offlinegegevens van Natural Earth. Zonder x/y/width wordt de kaart gecentreerd op 80% van de paginabreedte; de hoogte hangt af van het gebied. Geeft de nieuwe ID terug",
   "56d091ad3fb48ee8": "Wijzigt het gebied, de projectie, de grenzen van deelstaten of de kleuren van een kaart (de onderdelen worden opnieuw opgebouwd)",
   "bbaaf49aeca601bd": "Voegt een plaats toe aan een kaart: de markering en het bijschrift springen in beeld. Geeft de gevonden plaats terug",
@@ -146,5 +146,8 @@
   "3d6ac35b8d3a3796": "Kleurt landen in volgens hun waarde op een kleurenschaal uit het thema, met een legenda",
   "ff9607ae597e1b56": "Verwijdert een route van een kaart",
   "8df41227a1dde530": "Vult landen met de markeringskleur van de kaart; de kleur wordt geleidelijk zichtbaar",
-  "5109251837a53f53": "Vult de scène achter een video (bijvoorbeeld een staande clip in een liggende scène) met een gedempte, vervaagde en donkerder gemaakte kopie die de hele scène vult. De kopie speelt op hetzelfde moment en gebruikt hetzelfde bijgesneden fragment. Geeft de ID van de kopie terug"
+  "5109251837a53f53": "Vult de scène achter een video (bijvoorbeeld een staande clip in een liggende scène) met een gedempte, vervaagde en donkerder gemaakte kopie die de hele scène vult. De kopie speelt op hetzelfde moment en gebruikt hetzelfde bijgesneden fragment. Geeft de ID van de kopie terug",
+  "e27116c79882d261": "canvasscripts",
+  "9669a0c72597a046": "Voeg een code-element toe. Het script tekent op een canvas op de tijdstippen die de hosttoepassing opvraagt, in een sandbox zonder netwerktoegang. Als je x/y/width/height niet opgeeft, staat het element in het midden en beslaat het de helft van de pagina. Geeft de nieuwe ID terug",
+  "7909a1efbda54881": "Wijzig het script, de uitvoeromgeving (runtime), de parameters (params) of het tijdstip van het stilstaande beeld van een code-element"
 }

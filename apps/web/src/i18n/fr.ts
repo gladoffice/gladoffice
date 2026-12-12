@@ -722,6 +722,8 @@ export default {
   linkedHostClosed: '{document} a été fermé : Enregistrer demandera un fichier',
   linkedCloseHost: '{name} contient des modifications non enregistrées dans {document}.',
   linkedCloseAnyway: 'Fermer quand même',
+  closeWindowSaveStuck:
+    '“{name}” has not finished saving. If you close the window now, changes since its last recovery copy can be lost.',
   linkedUndo: 'Annuler',
   assetCount: '{n} ressources',
   openSvgAssets: 'Ouvrir la bibliothèque de ressources SVG',

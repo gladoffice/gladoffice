@@ -44,6 +44,12 @@ fn entries_of(path: &str, limit: Option<usize>) -> Result<Vec<Entry>, String> {
             Ok(name) => (name, false),
             Err(name) => (name.to_string_lossy().into_owned(), true),
         };
+        // a hidden entry is not granted (desktop-file-access.md, Granted paths), but the
+        // package code counts it for its limit and so as not to take the folder for empty
+        if name.starts_with('.') {
+            entries.push(Entry { name: ".".into(), kind: "other", size: None });
+            continue;
+        }
         let (kind, size) = match entry.file_type() {
             _ if odd => ("other", None),
             Ok(kind) if kind.is_dir() => ("directory", Some(0)),
@@ -362,6 +368,28 @@ mod tests {
                 {"name": "project.json", "kind": "file", "size": 3}
             ])
         );
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn a_listing_names_no_hidden_entry_but_counts_each() {
+        let dir = temp("hidden");
+        std::fs::write(dir.join("mimetype"), b"x").unwrap();
+        std::fs::write(dir.join(".envrc"), b"secret").unwrap();
+        std::fs::create_dir(dir.join(".git")).unwrap();
+        let path = dir.to_string_lossy().into_owned();
+        let mut entries = entries_of(&path, None).unwrap();
+        entries.sort_by(|a, b| a.name.cmp(&b.name));
+        let json = serde_json::to_value(&entries).unwrap();
+        assert_eq!(
+            json,
+            serde_json::json!([
+                {"name": ".", "kind": "other"},
+                {"name": ".", "kind": "other"},
+                {"name": "mimetype", "kind": "file", "size": 1}
+            ])
+        );
+        assert!(entries_of(&path, Some(2)).is_err(), "hidden entries count toward the limit");
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

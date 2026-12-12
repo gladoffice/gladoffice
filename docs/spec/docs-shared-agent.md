@@ -259,6 +259,21 @@ reopen?}` with `reopen: true` its Reopen, through the host's comments store
   `edit_comment rewrites a comment and resolve_comment reopen opens the thread again`;
   (`packages/cli/tests/docx-headless-tools.test.ts`):
   `editComment rewrites a comment and resolveComment reopens a thread`.
+- `insertBookmark {target, name}` (trial fix, 2026-12-11): the bookmark encloses its
+  target text, as Word's Insert › Bookmark over a selection does, because Word's REF
+  returns the enclosed text: the whole paragraph, or for a caption (a paragraph with a SEQ
+  field) its label and number, as Word's own caption bookmarks do. The editor's REF result
+  takes the same text. Until 2026-12-11 the bookmark was written empty, before the
+  paragraph's text, and a cross-reference went blank when Word updated its fields. `docs
+check` finds a bookmark in a caption kept as a passthrough block by its original XML
+  (it reported `broken_ref` for it). Acceptance
+  (`packages/docx-engine/tests/bookmark-range.test.ts`): `a bookmark encloses its
+paragraph's runs`, `a caption's bookmark encloses its label and number`, `Word's _Toc
+bookmark encloses the whole caption`, `a hidden SEQ does not end a bookmark`, `a caption's
+bookmark ends inside its tracked move, which stays whole`, `a caption's bookmark ends inside
+its nested content controls, which stay whole`;
+  (`packages/cli/tests/docx-dialog-ops.test.ts`): `insertBookmark on a caption saves a
+bookmark around its label and number, and check finds it`.
 - `deleteBookmark {name}` (apply_ops, 2026-12-07): Insert › Bookmark › Delete: the name
   leaves its paragraph's `bookmarks`, as the dialog removes it; a REF or PAGEREF field
   that points at it keeps its last text, as in Word. An unknown name is refused with the
@@ -556,7 +571,11 @@ From the MCP test pass of 2026-10-28 (Docs and document conversions):
 - `docs read` shows table cells separated by `|` and rows by new lines, inline
   equations as `$LaTeX$`, line breaks, a protected block's visible text (TOC lines,
   field results) and each list item's `list: {kind, level}`. `info` counts the same
-  blocks.
+  blocks. Tracked changes read as `[-deleted-]` and `[+inserted+]` (trial fix,
+  2026-12-11: the two ran together). `docs check` counts comment threads, so a reply
+  to a resolved thread leaves it resolved. Acceptance (`packages/cli/tests/docx.test.ts`):
+  `docs read marks deleted and inserted text instead of running them together`,
+  `check counts a resolved thread with a reply as resolved`.
 - docx → Markdown / HTML keeps list nesting (the restricted HTML nests a deeper item
   inside the item above, which `parseHtmlFragment` reads back as `ilvl`), writes
   footnotes and endnotes (GFM `[^1]` / linked superscripts and a note list; endnotes

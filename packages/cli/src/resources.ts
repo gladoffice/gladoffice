@@ -8,6 +8,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { brotliDecompressSync } from 'node:zlib'
 import { DENOISE_MODEL_FILE, MODEL_FILE } from '@gladoffice/cutout/folder'
 import { PDF_FALLBACK_FAMILIES } from './bundled-font-families.mjs'
+import { scopeEnv } from './open-files'
 
 /**
  * Two layouts. The published package: the chunks in `dist/` (entry `dist/gladoffice.mjs`)
@@ -43,13 +44,21 @@ function workspaceRoot(): string | null {
   return checkoutRoot() ?? null
 }
 
+export const MODEL_LIBRARY_HINT =
+  'set GLADOFFICE_MODEL_LIBRARY to the model library folder (the one holding models/<id>.glb), or run from a checkout after `bun run assets:fetch`'
+
 /**
  * The fetched model library's files (`packages/model-library/files/` of the checkout this
  * runs in; docs/spec/scene3d.md, AI and outside agents), found from the package root, so
  * the sources in `src/` and the bundle's chunks in `dist/` agree; undefined outside a
- * checkout. `from` is the running module's folder (a test passes either layout).
+ * checkout, where GLADOFFICE_MODEL_LIBRARY names it. `from` is the running module's folder
+ * (a test passes either layout).
  */
-export function modelLibraryDir(from = scriptDir()): string | undefined {
+export function modelLibraryDir(
+  from = scriptDir(),
+  env: NodeJS.ProcessEnv = scopeEnv(),
+): string | undefined {
+  if (env.GLADOFFICE_MODEL_LIBRARY) return env.GLADOFFICE_MODEL_LIBRARY
   const root = checkoutRoot(from)
   return root && join(root, 'packages', 'model-library', 'files')
 }

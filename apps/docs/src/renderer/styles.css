@@ -3309,7 +3309,8 @@ th.cell-rev-del {
 /* Word: body shading of resolved threads is hidden (the jump flash animation can still briefly reveal the position) */
 .doc-comment:has(.doc-comment-resolved),
 .doc-comment-resolved,
-.doc-comment-resolved .doc-comment {
+.doc-comment-resolved .doc-comment,
+.rev-display-none .doc-comment {
   background: none;
   border-bottom: none;
   cursor: text;

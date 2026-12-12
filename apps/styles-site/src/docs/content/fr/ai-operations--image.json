@@ -53,7 +53,7 @@
   "5232ce8bd86bd750": "Peint d’une couleur les pixels de la sélection, ou du calque entier, jamais le masque du calque.",
   "2d75137dcb844bad": "Peint un dégradé entre deux points sur les pixels du calque dans la sélection, jamais sur le masque. Utilise deux couleurs opaques, par défaut de la couleur de premier plan à la couleur d’arrière-plan.",
   "fd2546bbf81d1ca5": "Peint un rectangle ou une ellipse pleine sur les pixels du calque, jamais sur le masque.",
-  "fa15b752984deb24": "Crée un calque de texte. Les coordonnées (x, y) désignent le coin supérieur gauche du texte. Nécessite le rendu de texte du navigateur dans l’application GladOffice.",
+  "7ce765a2383b0ec1": "Crée un calque de texte. Les coordonnées (x, y) désignent le coin supérieur gauche du texte. Nécessite le rendu de texte du navigateur dans l’application GladOffice. Ici, seules les polices de GladOffice sont disponibles pour le rendu, y compris sans-serif et serif ; le texte vertical est pris en charge dans l’application",
   "dbdde07ae1215741": "Trace le trait du pinceau le long du chemin à l’intérieur de la sélection, sur les pixels du calque, jamais sur son masque.",
   "1584894ed0d3c4f5": "Réduit le canal alpha sous le tracé selon opacity, à l’intérieur de la sélection (100 : transparent).",
   "d844fd16c2ab0557": "Étire la couleur du premier point le long du tracé, à l’intérieur de la sélection.",

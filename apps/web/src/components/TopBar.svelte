@@ -43,7 +43,6 @@
     afterTabs,
     tabs,
     status,
-    dragRegion = false,
     windowControls,
     strip = $bindable(),
   }: TopBarProps = $props()
@@ -56,9 +55,7 @@
   }
 </script>
 
-<!-- the desktop app drags its window by the bar's empty parts (shell.md, Header, The bar is
-     the title bar); Tauri's own script reads the attribute -->
-<header class="shell-bar" data-tauri-drag-region={dragRegion ? 'deep' : undefined}>
+<header class="shell-bar">
   {#if section}
     <!-- the style site: logo, slash and section are one link to the section's home, without
          the app's version tooltip -->

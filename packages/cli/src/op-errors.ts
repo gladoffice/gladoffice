@@ -53,6 +53,30 @@ function withoutExecutorProse(text: string): string {
   return text.replace(/\s*Nothing was applied \(atomic\)[^\n]*/g, '')
 }
 
+/** verbs agents reach for, as the catalogues name them (docs/spec/agent-editors.md, unknown_op) */
+const VERB_ALIASES: Record<string, string> = {
+  remove: 'delete',
+  copy: 'duplicate',
+  new: 'add',
+  insert: 'add',
+  create: 'add',
+  change: 'set',
+  update: 'set',
+}
+
+/** an op of the same verb (or its catalogue synonym) and the same ending: addSlide → addBlankSlide */
+function sameVerbOp(op: string, supported: readonly string[]): string | undefined {
+  const m = /^([a-z]+)([A-Z]\w*)$/.exec(op)
+  if (!m) return undefined
+  const alias = VERB_ALIASES[m[1]!]
+  const verb = alias ?? m[1]!
+  // without an alias the name is the op itself, which the caller has already tried
+  return (
+    (alias ? didYouMean(verb + m[2], supported) : undefined) ??
+    supported.find((name) => name.startsWith(verb) && name.endsWith(m[2]!))
+  )
+}
+
 /** `sp_3 (e_31618e50)`: the durable id in parentheses; anything else as it is. */
 const idOnly = (entry: string) => /\(([^()\s]+)\)\s*$/.exec(entry)?.[1] ?? entry
 
@@ -91,7 +115,9 @@ export function classifyOpError(index: number, op: string, raw: string): OpFailu
     if (supported) {
       f.supported = supported
       // a shortened name (setHeading) is a prefix of the real one (setHeadingLevel)
-      const guess = closestField(op, supported)
+      // a synonym verb comes before that: addSlide is addBlankSlide, not addSlideWithLayout
+      const guess =
+        didYouMean(op, supported) ?? sameVerbOp(op, supported) ?? closestField(op, supported)
       if (guess) f.did_you_mean = guess
     }
   } else if (range) {

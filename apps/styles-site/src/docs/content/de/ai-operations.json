@@ -8,7 +8,7 @@
   "971ffddda63f339f": "Stereo in Mono umwandeln, linken und rechten Kanal vertauschen, Balance.",
   "f7c48b6361b96577": "Markierungen (labels) für benannte Punkte und Bereiche im Audiomaterial.",
   "30826ca10df5d8db": "Spuren (tracks) hinzufügen, entfernen und ändern: Lautstärke, Stummschaltung, Solo und automatische Absenkung.",
-  "db2cbbdae38a3ae9": "Elemente hinzufügen, ändern und entfernen.",
+  "de83b2611d10efcd": "Hinzufügen, Ändern, Entfernen",
   "a8a826523b3b3471": "Stapelreihenfolge, Gruppieren, Ausrichten, Verteilen, Zeilen, Spalten und Raster.",
   "3b01772328d35a9b": "Effekte, Bildfüllung, Links und Farbabstufungen.",
   "1747d956f247fb7e": "Tabellen und Diagramme.",
@@ -65,7 +65,7 @@
   "58b70f46275754ea": "Knochen, daran befestigte Teile und inverse Kinematik, Bewegungen eines Bibliothekselements",
   "f529f2ea6b7d6142": "Größe und Hintergrund der Zeichenfläche.",
   "4a605fe8926a847e": "Zeilenbereiche, exakter Text und Diffs im vereinheitlichten Format.",
-  "2828c40b4455badb": "automatisches Layout (layout) und Umbruchpunkte (Websites, Apps)",
+  "c3a664a03ee6a425": "automatisches Layout, Umbruchpunkte",
   "00424a6f8a033ed9": "eine Seite pro Zeile",
   "a7ab3aa1d059a8f3": "Pixel anpassen, eine Einstellungsebene hinzufügen oder deren Einstellungen bearbeiten",
   "eda61566d1cf3c5f": "Hinzufügen, Duplizieren, Löschen, Umbenennen, Umordnen, Sichtbarkeit, Deckkraft, Mischmodus, Sperren, Gruppieren, Gruppe aufheben, Maske, Zusammenführen, aktive Ebene, Ebenenstil, Rastern; Pixel verschieben, ausrichten, spiegeln und transformieren; Ebene durch Kopie, Auswahl löschen",
@@ -89,8 +89,9 @@
   "4af8ddfbaec7e8be": "Textmarkierungen, Formen, Textfelder, Stempel, Notizen und Antworten, Links; Anmerkungen ändern oder entfernen",
   "cc0f45362cd4cdce": "Unterschriftsbild auf einer Seite oder in einem Unterschriftsfeld platzieren",
   "3d7b04fe0c906898": "Wasserzeichen, Kopf- und Fußzeilen, Seitenzahlen, Bates-Nummern, Hintergründe; Gestaltungselement entfernen",
-  "476c0e61e73901c9": "Dokumentinformationen (Titel, Autoren, Beschreibung, Schlüsselwörter, Sprache und Ersteller festlegen oder die Informationen entfernen), Lesezeichenstruktur, Komprimieren; Anhänge hinzufügen, speichern und entfernen; Bilder extrahieren",
+  "c2a724ef4769b1ff": "Dokumentinformationen (Titel, Autoren, Beschreibung, Schlüsselwörter, Sprache und Ersteller festlegen oder die Informationen entfernen), Lesezeichenstruktur, Komprimieren, Texterkennung auf gescannten Seiten (OCR); Anhänge hinzufügen, speichern und entfernen; Bilder extrahieren",
   "2f0afe64cec87dbe": "genauen Text, Bereiche oder mit gespeicherten Schwärzungsmarkierungen versehenen Inhalt dauerhaft entfernen (bei signierten PDFs abgelehnt)",
   "0854fcbb6a486765": "Hintergrund entfernen oder weichzeichnen, vergrößern oder verbessern, intelligent entrauschen, Bild als Ebene einfügen, Text erkennen (OCR)",
-  "c7bb4312062c3508": "Karten: Orte, Routen, Länder, Kamera"
+  "f4121055bf0b74f3": "Orte, Routen, Länder, Kamera",
+  "e27116c79882d261": "Canvas-Skripte"
 }

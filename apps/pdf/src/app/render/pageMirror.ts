@@ -128,15 +128,6 @@ function follow(state: ReturnType<typeof documentStore.getState>): void {
 documentStore.subscribe((state) => follow(state));
 follow(documentStore.getState());
 
-/**
- * Whether the store's `file.bytes` are `doc` as it stands (no page changed in place), so a
- * copy made from them now draws what `doc` would: the desktop's native OCR copy
- * (docs/spec/native-compute.md, PDF rendering).
- */
-export function storedBytesCurrent(doc: PdfDocument): boolean {
-  return doc === mirrored && stale !== 'all' && stale.size === 0;
-}
-
 /** The worker, when its copy is `doc` as the store holds it for `page` (every page if none). */
 function workerFor(doc: PdfDocument, page?: number): PdfiumWorker | null {
   if (!worker?.alive || failed || doc !== mirrored) return null;

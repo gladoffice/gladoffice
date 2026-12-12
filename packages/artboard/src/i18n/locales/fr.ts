@@ -2211,7 +2211,7 @@ export default {
   'An animated picture from another app is shown still in the video.':
     'Une image animée provenant d’une autre application s’affiche en image fixe dans la vidéo.',
   'Some code did not run, so its poster is shown.':
-    'Some code did not run, so its poster is shown.',
+    'Certains scripts ne se sont pas exécutés. Leur image fixe s’affiche à la place.',
   'Some sounds could not be read and are left out: {names}':
     'Certains sons n’ont pas pu être lus et sont ignorés : {names}',
   'Some motion is simplified in video: {effects}':
@@ -2698,16 +2698,16 @@ export default {
   // ── 3D models (English until translated)
   // ── the code layer: English until the translators run
   Code: 'Code',
-  'Insert code': 'Insert code',
+  'Insert code': 'Insérer du code',
   'This code came from another file and has not run.':
-    'This code came from another file and has not run.',
-  'Run code': 'Run code',
-  'This file has code that has not run.': 'This file has code that has not run.',
+    'Ce code provient d’un autre fichier et n’a pas été exécuté.',
+  'Run code': 'Exécuter le code',
+  'This file has code that has not run.': 'Ce fichier contient du code qui n’a pas été exécuté.',
   'Run it only if you trust where the file came from.':
-    'Run it only if you trust where the file came from.',
-  'Not now': 'Not now',
-  Runtime: 'Runtime',
-  'Poster time': 'Poster time',
+    'Ne l’exécutez que si vous faites confiance à la source du fichier.',
+  'Not now': 'Pas maintenant',
+  Runtime: 'Moteur d’exécution',
+  'Poster time': 'Instant de l’image fixe',
   '3D models': 'Modèles 3D',
   '3D model': 'Modèle 3D',
   'Light field': 'Champ lumineux',

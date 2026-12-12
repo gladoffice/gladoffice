@@ -3349,7 +3349,8 @@ with a permissive licence); load everything on use.
   owner-mandated Alpha Auto adjustments, 2026-12-10, whose code loads on use but counts here; 260 KiB until the
   owner-mandated AI parity and OCR for AI, 2026-12-07; the agent code loads only when the
   assistant is used), and the first open
-  stays within 100,700 B Brotli (100,000 B until that batch, whose Text press, Move layer list and
+  stays within 100,864 B Brotli (98.5 KiB, owner decision 2026-12-11; 100,700 B until then;
+  100,000 B until that batch, whose Text press, Move layer list and
   Filter rows are on the open screen; 99,300 B until the Auto adjustments menu rows, 2026-12-10), measured with a stable stand-in for each chunk hash (architecture.md,
   Compressed sizes; 99,027 B on build 36; 97,500 B for a day on sizes measured with one placeholder
   for every hash, which under-counts, so 99,300 B is a measurement correction, owner 2026-12-08) (92.3 KiB at the end of the tools series; owner decision,

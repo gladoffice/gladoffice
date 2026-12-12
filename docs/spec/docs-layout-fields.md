@@ -112,7 +112,14 @@ with their original instructions and cached results.
   paragraph).
 - **Table of contents and table of figures** entries take their page numbers from the
   layout, as before for headings; a SEQ caption kept as a passthrough block is found by
-  the bookmarks in its original XML.
+  the bookmarks in its original XML. An entry without a hyperlink anchor (`insertToc`
+  writes the entry text and a tab, for Word to fill on open) takes the page of the next
+  heading with its text, in document order (trial fix, 2026-12-11: such a TOC printed
+  without page numbers). Each table of contents (entries in adjacent paragraphs; a page
+  break does not end it) matches from the start of the document, an entry takes only a
+  heading of its own level, and an entry with an anchor, resolved or not, moves the match
+  on past its heading, so with two headings of the same title no entry takes one an
+  earlier entry of its table already took (2026-12-12).
 - **TIME, DATE** and the other document fields keep their cached results (Word refreshes
   TIME when it prints; we do not).
 
@@ -121,6 +128,13 @@ Acceptance:
 - `STYLEREF follows the headings page by page` (`packages/docs-core/tests/layout-fields.test.ts`)
 - `STYLEREF falls back to the last heading before the page, then the first after it`
 - `PAGEREF resolves bookmarks to formatted page numbers`
+- `an entry without an anchor takes the page of the heading with its text`,
+  `an anchored entry moves the heading match past its heading`,
+  `an unresolved anchor still uses up the heading of its title`,
+  `each table of contents matches headings from the start`,
+  `a table of contents over a page break goes on matching`,
+  `an entry takes a heading of its own level`
+  (`apps/docs/tests/toc-entry-pages.test.ts`)
 - `keeps a STYLEREF field in a header as an instrField run` (docx-engine)
 - `reads a whole field from one run and keeps the text after it` (docx-engine)
 - `a word an overflow clip cuts keeps only the characters inside the clip` (pdf-text:

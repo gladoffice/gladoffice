@@ -689,6 +689,8 @@ export default {
   linkedHostClosed: 'تم إغلاق {document}: سيطلب الحفظ ملفًا',
   linkedCloseHost: 'يحتوي {name} على تغييرات غير محفوظة في {document}.',
   linkedCloseAnyway: 'إغلاق على أي حال',
+  closeWindowSaveStuck:
+    '“{name}” has not finished saving. If you close the window now, changes since its last recovery copy can be lost.',
   linkedUndo: 'تراجع',
   assetCount: 'موارد: {n}',
   openSvgAssets: 'فتح مكتبة موارد SVG',

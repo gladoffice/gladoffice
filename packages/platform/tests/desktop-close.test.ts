@@ -85,6 +85,22 @@ describe('desktop window close', () => {
     await vi.waitFor(() => expect(commands()).toContain('close_window_now'))
   })
 
+  it('a close asked for while the window waits for a pending version asks nothing more', async () => {
+    vi.useFakeTimers()
+    fakeDesktop()
+    let asked = 0
+    await onWindowCloseRequested(
+      () => new Promise(() => {}),
+      async () => (asked++, true),
+    )
+    closeRequested()
+    await vi.advanceTimersByTimeAsync(5_000)
+    closeRequested()
+    await vi.advanceTimersByTimeAsync(5_000)
+    expect(asked).toBe(1)
+    expect(commands().filter((command) => command === 'close_window_now')).toHaveLength(1)
+  })
+
   it('a question that cannot be asked closes the window, whose recovery copies keep the changes', async () => {
     fakeDesktop()
     const logged = vi.spyOn(console, 'error').mockImplementation(() => {})

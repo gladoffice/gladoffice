@@ -332,11 +332,20 @@ refused`, `packages/cli/tests/live.test.ts`).
   `open_check { id, path }` to each, without `hello` and so without asking the user,
   and waits at most one second for `open_status { id, open: [{ pageId, tabId, title,
 dirty }] }`. An endpoint that does not answer in time counts as not having the file
-  open, with the warning `open_check_unanswered` naming it, once per endpoint in a
-  connector process: a stale endpoint (a bridge host whose browser is gone) is then
-  dropped for five minutes, so the MCP server's later calls neither wait for it nor
-  repeat the warning; after that it is asked again (2026-11-10, MCP evaluation: every
-  call warned). Reads are checked once the
+  open: a stale endpoint (a bridge host whose browser is gone) is then dropped for five
+  minutes in that connector process, so the MCP server's later calls do not wait for it;
+  after that it is asked again (2026-11-10, MCP evaluation: every call warned). An
+  endpoint that answers late is alive and is not dropped. The connector keeps listening
+  for a late answer while the command runs (up to three more seconds) and gives the
+  warning `open_check_unanswered` only when that answer says a tab has the file open; an
+  endpoint that never answers, or closes the connection without an answer, has nothing of
+  it open (second trial, 2026-12-11: a plain `design apply` warned about a browser that
+  did not have the file). Only the MCP server waits for late answers at the end of a
+  call; a standalone command ends without them, so it waits at most the one second
+  (`a standalone run beside a silent endpoint gives no warning and waits one second, not
+four`, `an MCP server warns about a late answer that has the file open and asks that
+endpoint again; a silent one is dropped for five minutes`,
+  `packages/cli/tests/open-files.test.ts`). Reads are checked once the
   command has run (each file it read), so a read waits for the same answer. The answer reveals only
   whether a path the caller already knows is open: no other paths cross.
 - **Who knows a path.** The desktop app knows the path of every file it opened or saved
@@ -433,7 +442,21 @@ valid_range?, available?, supported?, needs?, run_in? }` (`field` with `unknown_
   and MCP) prints progress events before the envelope with `--json`, one JSON object per
   line, `{ event: "progress", unit, done, total }`; the envelope is always the last line,
   and only these lines carry `event`. Over MCP they are `notifications/progress` for a call
-  that sent `_meta.progressToken`, never part of the result.
+  that sent `_meta.progressToken`, never part of the result: the page is asked for its
+  count four times a second, and the server sends at most one notification a second, the
+  last count always (second trial, 2026-12-11: an 11 s GIF sent one, at its end; `mcp
+progress is throttled to one notification a second, the last one always`,
+  `packages/cli/tests/mcp-params.test.ts`).
+- **Argument errors.** Every MCP tool answers a call whose arguments do not fit its schema
+  (a required parameter missing, a value of the wrong type) with the error envelope,
+  `invalid_argument` naming each parameter, as it answers an unknown parameter with
+  `unknown_parameter`; never the SDK's plain `-32602` text (second trial, 2026-12-11:
+  `design_write` and `design_apply_template` answered in a second shape; `a missing
+required parameter is the invalid_argument envelope`, `packages/cli/tests/mcp-params.test.ts`).
+- **Flags in MCP errors.** A command-line flag in an error is its parameter's name over
+  MCP (`--force` → `force`); text in backticks is left as written, so a quoted command is
+  never half rewritten (`mcp error wording leaves backtick spans alone`,
+  `packages/cli/tests/mcp-wording.test.ts`).
 - **MCP.** The envelope is always the first content block (a partial batch's prose summary,
   download links and pictures follow it), and the same object is the result's
   `structuredContent`. No tool declares an `outputSchema`: one per tool would add about

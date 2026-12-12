@@ -2149,8 +2149,7 @@ export default {
   'An animated {format} has no sound.': '{format} เคลื่อนไหวไม่มีเสียง',
   'An animated picture from another app is shown still in the video.':
     'รูปภาพเคลื่อนไหวจากแอปพลิเคชันอื่นจะแสดงเป็นภาพนิ่งในวิดีโอ',
-  'Some code did not run, so its poster is shown.':
-    'Some code did not run, so its poster is shown.',
+  'Some code did not run, so its poster is shown.': 'โค้ดบางส่วนไม่ได้รัน จึงแสดงภาพนิ่งแทน.',
   'Some sounds could not be read and are left out: {names}':
     'อ่านเสียงบางรายการไม่ได้และข้ามไป: {names}',
   'Some motion is simplified in video: {effects}':
@@ -2607,17 +2606,16 @@ export default {
   'Edit in the Music editor': 'แก้ไขในโปรแกรมแก้ไขดนตรี',
   // ── 3D models (English until translated)
   // ── the code layer: English until the translators run
-  Code: 'Code',
-  'Insert code': 'Insert code',
-  'This code came from another file and has not run.':
-    'This code came from another file and has not run.',
-  'Run code': 'Run code',
-  'This file has code that has not run.': 'This file has code that has not run.',
+  Code: 'โค้ด',
+  'Insert code': 'แทรกโค้ด',
+  'This code came from another file and has not run.': 'โค้ดนี้มาจากไฟล์อื่นและยังไม่ได้รัน.',
+  'Run code': 'รันโค้ด',
+  'This file has code that has not run.': 'ไฟล์นี้มีโค้ดที่ยังไม่ได้รัน.',
   'Run it only if you trust where the file came from.':
-    'Run it only if you trust where the file came from.',
-  'Not now': 'Not now',
-  Runtime: 'Runtime',
-  'Poster time': 'Poster time',
+    'รันโค้ดเฉพาะเมื่อคุณเชื่อถือแหล่งที่มาของไฟล์เท่านั้น.',
+  'Not now': 'ไว้ทีหลัง',
+  Runtime: 'รันไทม์',
+  'Poster time': 'เวลาเก็บภาพนิ่ง',
   '3D models': 'โมเดล 3D',
   '3D model': 'โมเดล 3D',
   'Light field': 'ริ้วแสง',

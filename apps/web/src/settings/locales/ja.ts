@@ -51,9 +51,10 @@ export default {
   settingsOfflineDownload: 'ダウンロード',
   settingsOfflinePause: '一時停止',
   settingsOfflineProgress: 'ダウンロード中：{missing}のうち{received}',
-  settingsOfflineFailed: '{n} files could not be downloaded or did not match their check.',
-  settingsOfflineStopped: 'The download stopped. Try again later.',
-  settingsOfflineNoSpace: 'Not enough free disk space: {size} more is needed.',
+  settingsOfflineFailed:
+    '{n}個のファイルで、ダウンロードに失敗したか、チェックサムが一致しませんでした。',
+  settingsOfflineStopped: 'ダウンロードが停止しました。しばらくしてからもう一度お試しください。',
+  settingsOfflineNoSpace: 'ディスクの空き容量が不足しています。あと{size}必要です。',
   settingsOfflineRemove: 'オフラインコピーを削除',
   settingsOfflineNoNetwork: '完全にオフラインで作業（ネットワーク不使用）',
   settingsOfflineNoNetworkNote: '更新の確認も行わず、何もダウンロードしません。',

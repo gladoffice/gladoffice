@@ -8,7 +8,7 @@
   "971ffddda63f339f": "převod ze sterea na mono, záměna levého a pravého kanálu a vyvážení",
   "f7c48b6361b96577": "značky (labels) pro pojmenování bodů a úseků zvuku",
   "30826ca10df5d8db": "přidání, odstranění a úpravy stop (tracks): hlasitost, ztlumení, sólo a automatické ztišení podkresu",
-  "db2cbbdae38a3ae9": "přidání, změna a odstranění prvků",
+  "de83b2611d10efcd": "přidání, změna, odstranění",
   "a8a826523b3b3471": "pořadí překrytí, seskupení, zarovnání, rozmístění, řádky, sloupce a mřížky",
   "3b01772328d35a9b": "efekty, obrázková výplň, odkazy a odstíny",
   "1747d956f247fb7e": "tabulky a grafy",
@@ -65,7 +65,7 @@
   "58b70f46275754ea": "kosti, připojené části a inverzní kinematika (IK), pohyby prostředku",
   "f529f2ea6b7d6142": "velikost a pozadí kreslicí plochy",
   "4a605fe8926a847e": "rozsahy řádků, přesná shoda textu a záplaty ve formátu unified diff",
-  "2828c40b4455badb": "automatické layout a body zlomu rozložení (weby a aplikace)",
+  "c3a664a03ee6a425": "automatické rozložení, body zlomu",
   "00424a6f8a033ed9": "jedna stránka na každý řádek",
   "a7ab3aa1d059a8f3": "použijte úpravu na pixely, přidejte vrstvu úprav nebo změňte její nastavení",
   "eda61566d1cf3c5f": "přidání, duplikování, odstranění, přejmenování a změna pořadí, viditelnost, krytí, režim prolnutí, uzamčení, seskupení, oddělení skupiny, maska, sloučení, aktivace a styl vrstvy, rasterizace; přesun, zarovnání, převrácení a transformace pixelů; vrstva kopírováním a odstranění vybraných pixelů",
@@ -89,8 +89,9 @@
   "4af8ddfbaec7e8be": "vyznačení textu, tvary, textová pole, razítka, poznámky a odpovědi, odkazy; úprava nebo odstranění anotací",
   "cc0f45362cd4cdce": "vložení obrázku podpisu na stránku nebo do podpisového pole",
   "3d7b04fe0c906898": "vodoznaky, záhlaví a zápatí, čísla stránek, Batesova čísla, pozadí; odstranění dekorace",
-  "476c0e61e73901c9": "informace o dokumentu (nastavení názvu, autorů, popisu, klíčových slov, jazyka a tvůrce nebo odstranění informací), strom záložek, komprese; přidání, uložení a odstranění příloh; extrakce obrázků",
+  "c2a724ef4769b1ff": "informace o dokumentu (nastavení názvu, autorů, popisu, klíčových slov, jazyka a názvu aplikace, která dokument vytvořila, nebo odstranění informací), strom záložek, komprese, rozpoznávání textu na naskenovaných stránkách (OCR); přidání, uložení a odstranění příloh; extrakce obrázků",
   "2f0afe64cec87dbe": "trvalé odstranění přesně zadaného textu či obsahu oblastí nebo použití uložených značek pro začernění (u podepsaných PDF odmítnuto)",
   "0854fcbb6a486765": "odstranit či rozostřit pozadí, zvětšit nebo vylepšit obrázek, použít chytré odšumění, vložit obrázek jako vrstvu, rozpoznat text (OCR)",
-  "c7bb4312062c3508": "mapy: místa, trasy, země, kamera"
+  "f4121055bf0b74f3": "místa, trasy, země, kamera",
+  "e27116c79882d261": "skripty pro kreslení na plátno"
 }

@@ -3,6 +3,7 @@
   "id": "classical-liszt-liebestraum-3",
   "name": "Liebestraum No. 3, S. 541",
   "popularity": 88,
+  "verification": "single-source",
   "work": "Liebesträume, S.541 — No.3",
   "composer": "Franz Liszt",
   "description": "The third of Liszt's Liebesträume is a Romantic piano solo in A-flat major. Its bright tone and sweeping 6/4 rhythm bring energy to an event or slideshow.",
@@ -11,5 +12,5 @@
   "moods": ["energetic", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/liszt-liebestraum-3.gladmusic"
+  "from": "reimport-b/liszt-liebestraum-3.gladmusic"
 }

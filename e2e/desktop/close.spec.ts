@@ -16,6 +16,7 @@ import {
   homeReady,
   invoke,
   openText,
+  pickableTemp,
   stubDialogs,
 } from './desktop-helpers'
 
@@ -94,7 +95,7 @@ test('Cancel in the unsaved-changes question keeps the window and its changes', 
 })
 
 test('a pending git version is made before the window closes', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'gladoffice-close-'))
+  const root = await pickableTemp('gladoffice-close-')
   const folder = join(root, 'history')
   await mkdir(folder)
   const notes = join(folder, 'notes.txt')

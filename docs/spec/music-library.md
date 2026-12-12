@@ -342,8 +342,14 @@ Pinwheels" and `reggae-02` "Postcard Radio". Every metadata field is kept and th
 none is used by a template or a video plan.
 All the other GPT 6.2 Astra max pieces were composed again by GPT 6.3 Astra max (author "GPT 6.3
 Astra max", jobs `dot-mus2-<id>`, owner request 2026-12-12, delivered by Dot in six lanes of
-batches of ten): every metadata field kept, the notes new. The pieces that a template, a video
-plan, a test or a doc depends on by id stay by GPT 6.2 Astra max.
+batches of ten): every metadata field kept, the notes new.
+The 79 pieces that a template, a video plan, a test or a doc depends on by id were composed again
+by GPT 6.3 Astra max too (author "GPT 6.3 Astra max", jobs `dot-mus3-<id>`, owner request
+2026-12-12, delivered by Dot in six lanes of batches of five), with the timing skeleton of the old
+piece kept: the tempo map, the meter and length of every bar, the bar count, the bar where each
+section starts, the loop setting and the render length (within 0.05 s), and an accent or a new
+section on every bar where a film template cuts to the piece. Every metadata field is kept, so
+the templates, the tests and the catalogue stay valid.
 
 **Video scores (owner decision, 2026-11-25).** A piece whose meta says `"collection":
 "video-score"` is a video score (Collections, Video scores): the soundtracks composed for the
@@ -371,6 +377,12 @@ source folder (default `classical/` in that import source folder,
 outside the repository; `--source <dir>`); `classical/<id>.repairs.json` is its repair
 record, the file `meta.transcription.record` links to. Ids start with `classical-`
 (`classical-pachelbel-canon`).
+
+No AI reads printed scores (owner decision, 2026-12-11; any model or agent, no exceptions):
+a new classical piece comes only from an existing digital encoding (PDMX, OpenScore,
+Hauptstimme, Mutopia, MusicXML), imported and cross-checked by scripts, and a piece with no
+digital encoding is not in the library. The pieces an AI already read follow AI-transcribed
+pieces below.
 
 - **Gate.** The score passes `parseMusicFile` and `checkScore` with no issue, has
   a source (`meta.source`) under CC0 or in the public domain, as are its other sources
@@ -531,6 +543,20 @@ as they were (a script compares each library file with the one before). Every ot
 unchanged: notes that differ (class B, 43, listed in `TODO.md` for the owner), marks or bar fields
 that differ (37), a changed tempo or track (A!, 5), words that are not lyrics (Ave verum's stray
 dots), and Happy Birthday (no raw source).
+
+Class B (owner decision, 2026-12-12): a class-B piece takes the current importer's notes from the
+same recorded encoding when a script shows, against the notes read straight from that encoding
+(MusicXML or MIDI, digital data only), that the new import loses no note the library score had and
+every difference is one of the importer's improvements: notes it used to drop (more than four
+voices, arpeggios, notes past a padded bar), pickups and irregular bars as long as the source
+writes them, tuplet and tie lengths, and kept words. The library score's tracks (names,
+instruments, mix), master and meta stay; the source score is
+`<classical source>/reimport-b/<id>.gladmusic` and the record's `review` follows its report. The
+five pieces with an owner percussion override (Beethoven 9/IV, Carmen, Jupiter, William Tell,
+Danse macabre) take the import plus the same `corrected` record, re-applied by script: the
+corrected track must equal the library's and every other track the import's. A piece whose new
+import drops a note the library has (a nested tuplet, a silenced placeholder note) keeps its
+score, as does the Canon (its library score is a restoration from three encodings, not an import).
 
 When the check's ranges reached the instruments' standard ranges (music/format-ops.md, Check), 32
 ready-encoding records' `review.scoreIssues` were refreshed to what `checkScore` now finds: the same

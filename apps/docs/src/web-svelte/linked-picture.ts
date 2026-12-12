@@ -80,28 +80,47 @@ const isPicture = (node: PmNode | null | undefined): node is PmNode =>
   ((node.type.name === 'docProtected' && node.attrs.blockType === 'image') ||
     isEditableRunPicture(node))
 
+/** where `doc` holds one of `nodes` (the same node objects, not equal ones) */
+function placeOf(doc: PmNode, nodes: ReadonlySet<PmNode>): number | undefined {
+  let place: number | undefined
+  doc.descendants((child, pos) => {
+    if (place !== undefined) return false
+    if (nodes.has(child)) place = pos
+    return !child.isAtom
+  })
+  return place
+}
+
 /** the picture (block or run) at a place that follows every change of the document */
 function followPicture(editor: Editor, position: number) {
   let at = position
   let gone = false
-  // text typed right before the picture goes in front of it, so its start maps forward; once
-  // the picture is deleted, assoc -1 keeps its old place, where undo brings it back, and until
-  // then a picture sliding into that place is not the one opened
+  // every node object the picture has been: undo and redo put back the very objects they
+  // took out (a move's original and moved nodes, a deleted picture), while a paste, even of
+  // an identical copy, makes new ones
+  const known = new Set<PmNode>()
+  const first = editor.state.doc.nodeAt(position)
+  if (first) known.add(first)
+  // text typed right before the picture goes in front of it, so its start maps forward
   const follow = ({ transaction }: { transaction: Transaction }) => {
     const { mapping, before, doc } = transaction
     const moved = transaction.getMeta(PICTURE_MOVED) as { from: number; to: number } | undefined
-    if (!gone && moved?.from === at) {
-      at = moved.to
-      return
-    }
     const node = before.nodeAt(at)
     const start = mapping.map(at, 1)
-    const kept =
-      !gone && isPicture(node) && mapping.map(at + node.nodeSize, -1) - start === node.nodeSize
-    const back = mapping.map(at, -1)
-    if (gone) gone = !(start > back && isPicture(doc.nodeAt(back)))
-    else gone = !kept
-    at = kept ? start : back
+    if (!gone && moved?.from === at) at = moved.to
+    else if (
+      !gone &&
+      isPicture(node) &&
+      mapping.map(at + node.nodeSize, -1) - start === node.nodeSize
+    )
+      at = start
+    else if (transaction.docChanged) {
+      const found = placeOf(doc, known)
+      gone = found === undefined
+      at = found ?? mapping.map(at, -1)
+    }
+    const now = gone ? null : doc.nodeAt(at)
+    if (isPicture(now)) known.add(now)
   }
   editor.on('transaction', follow)
   editor.on('destroy', () => editor.off('transaction', follow))

@@ -314,7 +314,7 @@ export default {
   tempo_medium: 'Sederhana (80–119 BPM)',
   tempo_fast: 'Pantas (≥120 BPM)',
   length_short: '<30 s',
-  length_medium: '30 s – 1 min',
+  length_medium: '30 s–1 min',
   length_long: '1–3 min',
   length_extended: '>3 min',
   mode_major: 'Major',

@@ -1,5 +1,5 @@
 {
-  "db2cbbdae38a3ae9": "menambah, mengubah dan membuang elemen",
+  "de83b2611d10efcd": "tambah, ubah, buang",
   "a8a826523b3b3471": "susunan tindanan, pengumpulan, penjajaran, pengagihan, baris, lajur dan grid",
   "3b01772328d35a9b": "kesan, isian gambar, pautan dan rona",
   "1747d956f247fb7e": "jadual dan carta",
@@ -109,7 +109,7 @@
   "6b5e58cf12c77de1": "Menyunting item permainan pelantar, objek (object) dalam ruang 3D (kedudukan dan orientasi (pose) atau gerakan motion pada hentian stop), hiasan kanvas atau objek (object) adegan kamera tetap (element atau keadaan state pada hentian stop). Nilai null mengosongkan medan. Boleh dibuat asal dalam satu langkah.",
   "301723ed4f3f6539": "Membuang item permainan pelantar, objek (object) dalam ruang 3D, hiasan kanvas atau objek (object) dalam adegan kamera tetap.",
   "3ad29c2528ccfd85": "Maklumat fail (Fail › Sifat dokumen): medan yang diberikan ditetapkan, rentetan kosong (string) membuang medan berkenaan dan medan lain kekal. Perintah `read` mengembalikan maklumat itu dalam detail.info.",
-  "2828c40b4455badb": "layout automatik dan titik putus susun atur (laman web, aplikasi)",
+  "c3a664a03ee6a425": "susun atur automatik, titik perubahan susun atur mengikut lebar skrin",
   "00424a6f8a033ed9": "satu halaman bagi setiap baris",
   "df77891aeb618b18": "Tambah control borang (laman web dan aplikasi), seperti dalam Elemen › Kawalan borang. Tetapan dan rupanya mengikut input yang diterima oleh setFormControl. Mengembalikan ID baharu",
   "01a2870703dc7fe6": "Ubah label, nama, nilai, teks ruang letak, status tanda, langkah, minimum, maksimum, pilihan atau rupa kawalan borang",
@@ -134,7 +134,7 @@
   "25eac2371b58a526": "WordArt pada kotak teks: gunakan gaya daripada galeri, lenturkan teks atau gunakan kedua-duanya",
   "5c48e61dda563d90": "Sisip › SmartArt: sisipkan susun atur sebagai kumpulan bentuk dan kotak teks yang boleh disunting (lalai: di tengah, selebar 60% daripada halaman). Mengembalikan ID kumpulan dan ID teksnya",
   "d917c8309247664a": "Panel Warna Semula: padankan keseluruhan reka bentuk dengan palet sambil memastikan teks boleh dibaca. Mengembalikan changed (warna yang ditukar) dan fonts (kotak teks yang fonnya ditukar)",
-  "c7bb4312062c3508": "peta: tempat, laluan, negara, kamera",
+  "f4121055bf0b74f3": "tempat, laluan, negara, kamera",
   "9449c65b5cdbb03b": "Tambah peta (kumpulan yang memaparkan kawasan air, daratan, tempat, laluan dan kawasan yang diserlahkan berdasarkan data Natural Earth luar talian). Lebar peta ialah 80% daripada lebar halaman dan kedudukannya di tengah melainkan x/y/width diberikan; ketinggiannya mengikut rantau. Mengembalikan id baharu",
   "56d091ad3fb48ee8": "Ubah rantau, unjuran, sempadan negeri atau warna peta (bahagiannya dibina semula)",
   "bbaaf49aeca601bd": "Tambah tempat pada peta: penanda dan labelnya muncul dengan animasi ringkas. Mengembalikan tempat yang ditemui",
@@ -146,5 +146,8 @@
   "3d6ac35b8d3a3796": "Warnakan negara mengikut nilainya dengan skala warna daripada tema, berserta petunjuk",
   "ff9607ae597e1b56": "Alih keluar laluan daripada peta",
   "8df41227a1dde530": "Warnakan negara pada peta dengan warna serlahan peta; warnanya muncul secara beransur-ansur",
-  "5109251837a53f53": "Isi latar adegan di belakang video (misalnya klip potret dalam adegan landskap) dengan salinan video yang dibisukan, dikaburkan dan dimalapkan sehingga meliputi seluruh adegan, dengan masa main balik dan pemangkasan yang sama. Mengembalikan id salinan"
+  "5109251837a53f53": "Isi latar adegan di belakang video (misalnya klip potret dalam adegan landskap) dengan salinan video yang dibisukan, dikaburkan dan dimalapkan sehingga meliputi seluruh adegan, dengan masa main balik dan pemangkasan yang sama. Mengembalikan id salinan",
+  "e27116c79882d261": "skrip kanvas",
+  "9669a0c72597a046": "Tambah elemen kod: skripnya berjalan dalam persekitaran terasing tanpa capaian rangkaian dan melukis bingkai pada kanvas mengikut masa yang diminta oleh hos. Jika x/y/width/height tidak dinyatakan, saiz elemen ialah separuh halaman dan kedudukannya di tengah. Operasi ini mengembalikan id baharu",
+  "7909a1efbda54881": "Ubah skrip (script), persekitaran masa jalan (runtime), parameter (params) atau masa rakaman gambar pegun bagi elemen kod"
 }

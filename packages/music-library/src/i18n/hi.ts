@@ -22,7 +22,7 @@ export default {
   facet_place: 'देश',
   facet_author: 'रचनाकार',
   author_group_classical: 'शास्त्रीय',
-  author_group_ai: 'एआई',
+  author_group_ai: 'AI मॉडल',
   'author_other-classical': 'अन्य शास्त्रीय संगीतकार',
   stylePath: '{category} › {style}',
   facet_tempo: 'गति',

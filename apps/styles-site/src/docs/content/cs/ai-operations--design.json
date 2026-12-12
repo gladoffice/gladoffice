@@ -1,5 +1,5 @@
 {
-  "db2cbbdae38a3ae9": "přidání, změna a odstranění prvků",
+  "de83b2611d10efcd": "přidání, změna, odstranění",
   "a8a826523b3b3471": "pořadí překrytí, seskupení, zarovnání, rozmístění, řádky, sloupce a mřížky",
   "3b01772328d35a9b": "efekty, obrázková výplň, odkazy a odstíny",
   "1747d956f247fb7e": "tabulky a grafy",
@@ -109,7 +109,7 @@
   "6b5e58cf12c77de1": "Upraví předmět plošinovky, objekt (object) v prostoru 3D (pózu pose nebo pohyb motion na zastávce stop), ozdobu plátna nebo objekt (object) scény s pevnou kamerou (element či stav state na zastávce stop). Hodnota null pole vymaže. Lze vrátit jedním krokem.",
   "301723ed4f3f6539": "Odebere předmět plošinovky, objekt (object) v prostoru 3D, ozdobu plátna nebo objekt (object) scény s pevnou kamerou.",
   "3ad29c2528ccfd85": "Informace o souboru (Soubor › Vlastnosti dokumentu): uvedená pole se nastaví, prázdný řetězec (string) příslušné pole odstraní a ostatní zůstanou beze změny. Příkaz `read` vrátí informace v detail.info.",
-  "2828c40b4455badb": "automatické layout a body zlomu rozložení (weby a aplikace)",
+  "c3a664a03ee6a425": "automatické rozložení, body zlomu",
   "00424a6f8a033ed9": "jedna stránka na každý řádek",
   "df77891aeb618b18": "Přidejte ovládací prvek formuláře (control; weby a aplikace) stejně jako v nabídce Prvky › Ovládací prvky formuláře. Nastavení a vzhled se zadávají tak, jak je přijímá setFormControl. Vrátí nový identifikátor",
   "01a2870703dc7fe6": "Změňte popisek, název, hodnotu, zástupný text, stav zaškrtnutí, krok, minimum, maximum, možnosti nebo vzhled formulářového prvku",
@@ -134,7 +134,7 @@
   "25eac2371b58a526": "WordArt na textovém poli: styl z galerie nebo deformace textu, případně obojí",
   "5c48e61dda563d90": "Vložení › SmartArt: rozložení jako skupina upravitelných tvarů a textových polí (výchozí: na střed, šířka 60 % stránky). Vrátí ID skupiny a jejích textů",
   "d917c8309247664a": "Panel přebarvení: převede celý návrh do barev palety při zachování čitelnosti textu; vrátí changed (změněné barvy) a fonts (textová pole se změněným písmem)",
-  "c7bb4312062c3508": "mapy: místa, trasy, země, kamera",
+  "f4121055bf0b74f3": "místa, trasy, země, kamera",
   "9449c65b5cdbb03b": "Přidá mapu jako skupinu vodních ploch, pevniny, míst, tras a zvýraznění vykreslených z offline dat Natural Earth. Nejsou-li zadány x/y/width, mapa se zarovná na střed a zabere 80 % šířky stránky. Výška se přizpůsobí oblasti. Vrátí nový identifikátor",
   "56d091ad3fb48ee8": "Změní oblast mapy, kartografické zobrazení, hranice států v rámci země nebo barvy (části mapy se sestaví znovu)",
   "bbaaf49aeca601bd": "Přidá do mapy místo; značka s popiskem se objeví se zvýrazňující animací. Vrátí nalezené místo",
@@ -146,5 +146,8 @@
   "3d6ac35b8d3a3796": "Vybarví země podle hodnot pomocí barevné stupnice motivu a přidá legendu",
   "ff9607ae597e1b56": "Odebere trasu z mapy",
   "8df41227a1dde530": "Vyplní země na mapě její zvýrazňovací barvou. Zvýraznění se objeví postupně",
-  "5109251837a53f53": "Vyplní celou scénu za videem (klip na výšku ve scéně na šířku) jeho rozostřenou a ztmavenou kopií bez zvuku. Kopie má stejné časování a střih. Vrátí její identifikátor"
+  "5109251837a53f53": "Vyplní celou scénu za videem (klip na výšku ve scéně na šířku) jeho rozostřenou a ztmavenou kopií bez zvuku. Kopie má stejné časování a střih. Vrátí její identifikátor",
+  "e27116c79882d261": "skripty pro kreslení na plátno",
+  "9669a0c72597a046": "Přidá prvek s kódem. Jeho skript běží izolovaně bez přístupu k síti a kreslí na plátno snímky pro okamžiky určené hostitelskou aplikací. Nejsou-li zadány parametry x/y/width/height, prvek zabírá polovinu stránky a je vycentrovaný. Vrátí nové id",
+  "7909a1efbda54881": "Změní skript (script), běhové prostředí (runtime), parametry (params) nebo čas náhledového obrázku prvku s kódem"
 }

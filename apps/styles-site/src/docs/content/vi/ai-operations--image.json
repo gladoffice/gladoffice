@@ -53,7 +53,7 @@
   "5232ce8bd86bd750": "Tô màu các pixel trong vùng chọn (hoặc toàn lớp), không tô lên mặt nạ lớp.",
   "2d75137dcb844bad": "Tô chuyển sắc từ điểm này đến điểm khác lên các pixel của lớp trong vùng chọn, không tô lên mặt nạ. Dùng hai màu đục, mặc định từ màu tiền cảnh đến màu nền.",
   "fd2546bbf81d1ca5": "Vẽ hình chữ nhật hoặc elip có màu tô lên các pixel của lớp, không vẽ lên mặt nạ.",
-  "fa15b752984deb24": "Tạo lớp văn bản mới; (x, y) là góc trên bên trái của văn bản. Cần chức năng vẽ chữ của trình duyệt (trong ứng dụng GladOffice).",
+  "7ce765a2383b0ec1": "Tạo lớp văn bản mới; (x, y) là góc trên bên trái của văn bản. Cần chức năng vẽ chữ của trình duyệt (trong ứng dụng GladOffice). Tại đây chỉ vẽ được chữ bằng phông chữ GladOffice (kể cả sans-serif và serif); văn bản dọc được xử lý trong ứng dụng",
   "dbdde07ae1215741": "Vẽ nét cọ dọc đường dẫn, trong vùng chọn, trên các pixel của lớp chứ không phải mặt nạ.",
   "1584894ed0d3c4f5": "Giảm alpha dưới đường dẫn trong vùng chọn theo độ mờ đục (100: trong suốt).",
   "d844fd16c2ab0557": "Kéo màu dưới điểm đầu dọc theo đường dẫn trong vùng chọn.",

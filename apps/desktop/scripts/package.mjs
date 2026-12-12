@@ -6,7 +6,7 @@
 //
 //   node scripts/package.mjs --out <dir> [--linux deb,AppImage] [--win] [--mac]
 //     [--dist <web build>] [--content <dist-usercontent>] [--cargo-target <dir>]
-//     [--libraries <dir with onnxruntime/, tesseract/, pdfium/>] [--without-libraries]
+//     [--libraries <dir with onnxruntime/, tesseract/>] [--without-libraries]
 //     [--arch x64|arm64]
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -19,7 +19,7 @@ import { addAptSource } from './deb-apt-source.mjs'
 
 const desktop = fileURLToPath(new URL('..', import.meta.url))
 const repo = resolve(desktop, '../..')
-export const LIBRARIES = ['onnxruntime', 'tesseract', 'pdfium']
+export const LIBRARIES = ['onnxruntime', 'tesseract']
 /** What cargo names the addon on each system (a `.node` is that library renamed). */
 const CDYLIB = {
   linux: 'libgladoffice_desktop_node.so',

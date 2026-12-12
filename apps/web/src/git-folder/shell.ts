@@ -14,7 +14,7 @@ import { messageForError } from '../lib/error-message'
 import { notify } from '../lib/notices.svelte'
 import { askConfirm, askText } from '../lib/dialogs.svelte'
 import type { Tab } from '../lib/workspace/state.svelte'
-import { fileMenuState, reopenUnsaved } from '../lib/workspace/tabs'
+import { reopenUnsaved } from '../lib/workspace/tabs'
 import { type GitSave, commitSaved, gitSavePlan } from './commit'
 import {
   aiMessage,
@@ -41,9 +41,8 @@ async function pathOf(tab: Tab): Promise<string | undefined> {
 
 /** The tab is in a git folder, or no longer: its File menu offers Save with note… then. */
 function mark(tab: Tab, inside: boolean): void {
-  if (tab.inGitFolder === inside) return
+  // state: the shell's File menu effect (App.svelte) sends the new offer to every editor
   tab.inGitFolder = inside
-  if (tab.mounted) tab.send({ type: 'file-menu', ...fileMenuState(tab) })
 }
 
 /**

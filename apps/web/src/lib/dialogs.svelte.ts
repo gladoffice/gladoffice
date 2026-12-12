@@ -88,7 +88,7 @@ export function askConfirmAnswer(text: ConfirmText): Promise<boolean | undefined
 }
 
 const waiting: (() => void)[] = []
-const anyOpen = () => Object.values(dialogs).some(Boolean)
+export const anyOpen = () => Object.values(dialogs).some(Boolean)
 
 /** after the current turn, a dialog that replaced this one keeps it; else a message shows */
 function closeDialog(key: keyof typeof dialogs): void {

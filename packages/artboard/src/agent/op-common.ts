@@ -263,6 +263,8 @@ export interface OpContext {
   cutouts?: ReadonlyMap<string, { src: string; transparent: number; from: string } | null>
   /** the geo pack's data for the batch's map ops (map-context.ts; docs/spec/map-element.md, 5) */
   geo?: GeoData
+  /** the length of each video or audio file the batch embeds, ms by data URL, read before it runs (setSceneLength clip) */
+  mediaLengths?: ReadonlyMap<string, number>
 }
 
 interface Located {

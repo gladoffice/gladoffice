@@ -149,7 +149,7 @@ export function serveConversions(port: MessagePort, data: PoolData, convert: Con
     const written = new Set<string>()
     try {
       const done = await withWrites(
-        () => withOpenScope(ctx.env, ctx.warn, () => convert(file, to, out, args, ctx)),
+        () => withOpenScope(ctx, () => convert(file, to, out, args, ctx)),
         written,
       )
       port.postMessage({ id, done, written: [...written] } satisfies Reply)

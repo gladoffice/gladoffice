@@ -3,6 +3,7 @@
   "id": "classical-brahms-waltz-op39-15",
   "name": "Waltz, Op. 39 No. 15",
   "popularity": 71,
+  "verification": "single-source",
   "work": "16 Waltzes, Op.39 — No.15",
   "composer": "Johannes Brahms",
   "description": "A bright A major waltz for piano four hands, with an easy three-beat swing that suits a short slideshow or a gathering.",
@@ -17,5 +18,5 @@
     "track3": "Primo right hand",
     "track4": "Primo left hand"
   },
-  "from": "top200/brahms-waltz-op39-15.gladmusic"
+  "from": "reimport-b/brahms-waltz-op39-15.gladmusic"
 }

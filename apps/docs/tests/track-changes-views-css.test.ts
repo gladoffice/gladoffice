@@ -16,8 +16,8 @@ const css = readFileSync(join(here, '../src/renderer/styles-track-changes.css'),
 const mount = readFileSync(join(here, '../src/web/mount.ts'), 'utf8')
 
 /** the declarations of the rule whose selector list contains `selector` */
-function declsFor(selector: string): string {
-  const plain = css.replace(/\/\*[\s\S]*?\*\//g, '')
+function declsFor(selector: string, source = css): string {
+  const plain = source.replace(/\/\*[\s\S]*?\*\//g, '')
   for (const m of plain.matchAll(/([^{}]+)\{([^}]*)\}/g)) {
     // split the list on the commas outside :is(...)
     const selectors = m[1].split(/,(?![^(]*\))/).map((s) => s.trim().replace(/\s+/g, ' '))
@@ -92,4 +92,10 @@ it('a paragraph whose mark is deleted runs on into the next one in the final vie
   )
   expect(joined).toMatch(/display:\s*inline/)
   expect(mount).toMatch(/import '\.\.\/renderer\/styles-track-changes\.css'/)
+})
+
+// docs/spec/docs-pdf-export.md, Markup: No Markup shades no commented text, as Word
+it('No Markup shows no comment highlight', () => {
+  const main = readFileSync(join(here, '../src/renderer/styles.css'), 'utf8')
+  expect(declsFor('.rev-display-none .doc-comment', main)).toMatch(/background:\s*none/)
 })

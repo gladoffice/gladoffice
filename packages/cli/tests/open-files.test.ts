@@ -110,22 +110,23 @@ describe('open files', () => {
     expect(await askOpen(env, path)).toEqual({ open: [], unanswered: [] })
   })
 
-  it('an endpoint that does not answer in time counts as closed with a warning', async () => {
+  it('a standalone run beside a silent endpoint gives no warning and waits one second, not four', async () => {
     app = await startFakeApp()
     const path = notes(app.env.GLADOFFICE_HOME!)
     app.openTabs = () => undefined
-    const r = await applyText(path, app.env)
-    expect(r.code).toBe(0)
+    const started = Date.now()
+    const silent = await applyText(path, app.env)
+    expect(Date.now() - started).toBeLessThan(2500)
+    expect(silent.code).toBe(0)
     expect(readFileSync(path, 'utf8')).toContain('two')
-    expect(r.json().warnings).toContainEqual(
-      expect.objectContaining({ code: 'open_check_unanswered' }),
-    )
+    expect(silent.json().warnings).toBeUndefined()
   })
 
-  it('an endpoint that does not answer warns once and is not asked again for five minutes', async () => {
+  it('an MCP server warns about a late answer that has the file open and asks that endpoint again; a silent one is dropped for five minutes', async () => {
     app = await startFakeApp()
     const path = notes(app.env.GLADOFFICE_HOME!)
-    app.openTabs = () => undefined
+    app.openDelay = 1500
+    app.openTabs = () => [tab('t1')]
     const ctx = createContext({ cwd: app.env.GLADOFFICE_HOME!, env: app.env, log: () => {} })
     const server = await createMcpServer(ctx)
     const [clientSide, serverSide] = InMemoryTransport.createLinkedPair()
@@ -142,13 +143,24 @@ describe('open files', () => {
     }
     try {
       expect(await apply()).toBe(1)
-      const asked = app.openChecks.length
+      // a slow but alive app is asked again, with or without the file open
+      let asked = app.openChecks.length
+      expect(await apply()).toBe(1)
+      expect(app.openChecks.length).toBeGreaterThan(asked)
+      app.openTabs = () => []
+      expect(await apply()).toBe(0)
+      asked = app.openChecks.length
+      expect(await apply()).toBe(0)
+      expect(app.openChecks.length).toBeGreaterThan(asked)
+      // a silent endpoint is dropped: no second question, no second wait
+      app.openTabs = () => undefined
+      expect(await apply()).toBe(0)
+      asked = app.openChecks.length
       const started = Date.now()
       expect(await apply()).toBe(0)
-      // the stale endpoint is dropped: no second question, no second wait
       expect(app.openChecks.length).toBe(asked)
       expect(Date.now() - started).toBeLessThan(900)
-      // five minutes later it is asked again, still without a second warning
+      // five minutes later it is asked again, without a warning
       const now = Date.now
       Date.now = () => now() + 5 * 60_000 + 1
       try {

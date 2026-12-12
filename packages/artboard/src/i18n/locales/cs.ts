@@ -2178,7 +2178,7 @@ export default {
   'An animated picture from another app is shown still in the video.':
     'Animovaný obrázek z jiné aplikace se ve videu zobrazí jako nehybný.',
   'Some code did not run, so its poster is shown.':
-    'Some code did not run, so its poster is shown.',
+    'U některých prvků se kód nespustil, proto se zobrazují jejich náhledové obrázky.',
   'Some sounds could not be read and are left out: {names}':
     'Některé zvuky nešlo načíst a byly vynechány: {names}',
   'Some motion is simplified in video: {effects}':
@@ -2652,17 +2652,17 @@ export default {
   'Edit in the Music editor': 'Upravit v editoru hudby',
   // ── 3D models (English until translated)
   // ── the code layer: English until the translators run
-  Code: 'Code',
-  'Insert code': 'Insert code',
+  Code: 'Kód',
+  'Insert code': 'Vložit kód',
   'This code came from another file and has not run.':
-    'This code came from another file and has not run.',
-  'Run code': 'Run code',
-  'This file has code that has not run.': 'This file has code that has not run.',
+    'Tento kód pochází z jiného souboru a dosud se nespustil.',
+  'Run code': 'Spustit kód',
+  'This file has code that has not run.': 'Tento soubor obsahuje kód, který se dosud nespustil.',
   'Run it only if you trust where the file came from.':
-    'Run it only if you trust where the file came from.',
-  'Not now': 'Not now',
-  Runtime: 'Runtime',
-  'Poster time': 'Poster time',
+    'Spusťte ho jen v případě, že důvěřujete zdroji souboru.',
+  'Not now': 'Teď ne',
+  Runtime: 'Běhové prostředí',
+  'Poster time': 'Čas náhledového obrázku',
   '3D models': '3D modely',
   '3D model': '3D model',
   'Light field': 'Světelné stopy',

@@ -23,7 +23,7 @@ export default {
   facet_author: 'Autor',
   author_group_classical: 'Klasika',
   author_group_ai: 'AI',
-  'author_other-classical': 'Další skladatelé klasické hudby',
+  'author_other-classical': 'Ostatní skladatelé klasické hudby',
   stylePath: '{category} › {style}',
   facet_tempo: 'Tempo',
   facet_length: 'Délka',

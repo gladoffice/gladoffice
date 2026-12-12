@@ -2194,7 +2194,7 @@ export default {
   'An animated picture from another app is shown still in the video.':
     'Een geanimeerde afbeelding uit een andere toepassing wordt in de video stilstaand weergegeven.',
   'Some code did not run, so its poster is shown.':
-    'Some code did not run, so its poster is shown.',
+    'Sommige code-elementen zijn niet uitgevoerd. In plaats daarvan zie je de bijbehorende stilstaande beelden.',
   'Some sounds could not be read and are left out: {names}':
     'Sommige geluiden konden niet worden gelezen en zijn weggelaten: {names}',
   'Some motion is simplified in video: {effects}':
@@ -2675,16 +2675,16 @@ export default {
   // ── 3D models (English until translated)
   // ── the code layer: English until the translators run
   Code: 'Code',
-  'Insert code': 'Insert code',
+  'Insert code': 'Code invoegen',
   'This code came from another file and has not run.':
-    'This code came from another file and has not run.',
-  'Run code': 'Run code',
-  'This file has code that has not run.': 'This file has code that has not run.',
+    'Deze code komt uit een ander bestand en is nog niet uitgevoerd.',
+  'Run code': 'Code uitvoeren',
+  'This file has code that has not run.': 'Dit bestand bevat code die nog niet is uitgevoerd.',
   'Run it only if you trust where the file came from.':
-    'Run it only if you trust where the file came from.',
-  'Not now': 'Not now',
-  Runtime: 'Runtime',
-  'Poster time': 'Poster time',
+    'Voer de code alleen uit als je de bron van het bestand vertrouwt.',
+  'Not now': 'Niet nu',
+  Runtime: 'Uitvoeromgeving',
+  'Poster time': 'Tijdstip stilstaand beeld',
   '3D models': '3D-modellen',
   '3D model': '3D-model',
   'Light field': 'Lichtveld',

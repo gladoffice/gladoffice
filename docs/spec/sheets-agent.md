@@ -319,10 +319,13 @@ From the documents-and-sheets trial (2026-12-11). No feature switch: these fix e
   (`packages/cli/tests/xlsx-trial-ops.test.ts`: `addPivot's data field names a number format
 styles.xml has`). A layout edit rebuilds the data fields the same way, so a custom format
   survives it; until 2026-12-12 it fell back to General there. A layout edit also accepts the
-  row and column header captions the builder writes (the field's name) and refuses one typed
-  in Excel (`packages/xlsx-gateway/tests/pivot-relayout-roundtrip.test.ts`: `keeps a custom
+  row and column header captions the builder writes (the cache name of the axis's first field,
+  so a source header renamed since still passes) and refuses one typed in Excel, even one that
+  names another field (`packages/xlsx-gateway/tests/pivot-relayout-roundtrip.test.ts`: `keeps a custom
 data-field number format through a layout edit`, `reuses a <numFmt> styles.xml already has
-for the same format code`, `refuses a layout edit over a header caption typed in Excel`).
+for the same format code`, `refuses a layout edit over a header caption typed in Excel`,
+  `refuses a header caption that names a field other than its axis field`, `accepts the header
+caption GladOffice wrote after a source header is renamed`).
   Edit PivotTable opens with each value field's format (its `numFmtId` read through
   `xl/styles.xml`, or a built-in id's own pattern) and keeps it on OK; until 2026-12-12 the
   dialog dropped it and the edit saved the field as General

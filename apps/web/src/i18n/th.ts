@@ -688,6 +688,8 @@ export default {
   linkedHostClosed: '{document} ถูกปิดแล้ว: การบันทึกจะขอไฟล์',
   linkedCloseHost: '{name} มีการเปลี่ยนแปลงที่ยังไม่ได้บันทึกลงใน {document}',
   linkedCloseAnyway: 'ปิดต่อไป',
+  closeWindowSaveStuck:
+    '“{name}” has not finished saving. If you close the window now, changes since its last recovery copy can be lost.',
   linkedUndo: 'เลิกทำ',
   assetCount: '{n} แอสเซ็ต',
   openSvgAssets: 'เปิดคลังแอสเซ็ต SVG',

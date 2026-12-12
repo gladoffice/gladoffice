@@ -2130,7 +2130,7 @@ export default {
   'An animated picture from another app is shown still in the video.':
     'תמונה מונפשת מאפליקציה אחרת מוצגת בווידאו כתמונה סטטית.',
   'Some code did not run, so its poster is shown.':
-    'Some code did not run, so its poster is shown.',
+    'חלק מהקוד לא הורץ, ולכן מוצגת במקומו תמונת התצוגה המקדימה.',
   'Some sounds could not be read and are left out: {names}':
     'לא ניתן היה לקרוא חלק מהצלילים והם הושמטו: {names}',
   'Some motion is simplified in video: {effects}': 'חלק מהתנועות מפושטות בווידאו: {effects}',
@@ -2583,17 +2583,16 @@ export default {
   'Edit in the Music editor': 'עריכה בעורך המוזיקה',
   // ── 3D models (English until translated)
   // ── the code layer: English until the translators run
-  Code: 'Code',
-  'Insert code': 'Insert code',
-  'This code came from another file and has not run.':
-    'This code came from another file and has not run.',
-  'Run code': 'Run code',
-  'This file has code that has not run.': 'This file has code that has not run.',
+  Code: 'קוד',
+  'Insert code': 'הוספת קוד',
+  'This code came from another file and has not run.': 'הקוד הזה הגיע מקובץ אחר ועדיין לא הורץ.',
+  'Run code': 'הרצת הקוד',
+  'This file has code that has not run.': 'בקובץ הזה יש קוד שלא הורץ.',
   'Run it only if you trust where the file came from.':
-    'Run it only if you trust where the file came from.',
-  'Not now': 'Not now',
-  Runtime: 'Runtime',
-  'Poster time': 'Poster time',
+    'הריצו אותו רק אם אתם סומכים על מקור הקובץ.',
+  'Not now': 'לא עכשיו',
+  Runtime: 'סביבת הרצה',
+  'Poster time': 'זמן תמונת התצוגה המקדימה',
   '3D models': 'מודלי 3D',
   '3D model': 'מודל 3D',
   'Light field': 'שדה אור',

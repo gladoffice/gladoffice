@@ -3,6 +3,7 @@
 // with a parameter the tool does not have is refused before anything runs
 // (docs/spec/ai.md, Outside agents: CLI and MCP). A misspelt `dry_run` must never turn a
 // trial into an edit in place.
+import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { z } from 'zod'
 import { jsonError, type JsonError } from '../result'
 import { didYouMean } from '../suggest'
@@ -43,6 +44,67 @@ export function unknownParameters(
       detail: { unknown, parameters: names },
     },
   )
+}
+
+const REFUSED = Symbol('refused arguments')
+
+interface ToolEntry {
+  inputSchema?: {
+    shape?: Record<string, unknown>
+    safeParse?: (value: unknown) => {
+      success: boolean
+      error?: { issues: { path: PropertyKey[]; message: string }[] }
+    }
+  }
+}
+/** The SDK's two steps of a tool call (@modelcontextprotocol/sdk server/mcp.js). */
+interface CallSteps {
+  validateToolInput(tool: ToolEntry, args: unknown, name: string): Promise<unknown>
+  executeToolHandler(tool: ToolEntry, args: unknown, extra: unknown): Promise<unknown>
+}
+
+/**
+ * Arguments that do not fit a tool's schema answered with the error envelope, as an unknown
+ * parameter is (docs/spec/agent-connector.md, Argument errors): the SDK's own refusal is a
+ * plain `-32602` text. A misnamed parameter is `unknown_parameter` first, since the required
+ * one it stands for is then missing too.
+ */
+export function envelopeArgumentErrors(server: McpServer): void {
+  const steps = server as unknown as CallSteps
+  for (const step of ['validateToolInput', 'executeToolHandler'] as const)
+    if (typeof steps[step] !== 'function')
+      throw new Error(`the MCP SDK has no McpServer.${step}: update envelopeArgumentErrors`)
+  const validate = steps.validateToolInput.bind(server)
+  const execute = steps.executeToolHandler.bind(server)
+  steps.validateToolInput = async (tool, args, name) => {
+    const schema = tool.inputSchema
+    const parsed = schema?.safeParse?.(args ?? {})
+    if (!parsed || parsed.success) return validate(tool, args, name)
+    const issues = parsed.error?.issues ?? []
+    const params = issues.map((i) => `\`${i.path.map(String).join('.') || 'arguments'}\``)
+    const refused =
+      unknownParameters(
+        name,
+        args as Record<string, unknown> | undefined,
+        Object.keys(schema?.shape ?? {}),
+      ) ??
+      jsonError(
+        name,
+        'invalid_argument',
+        `${issues.map((i, n) => `${params[n]}: ${i.message}`).join('; ')}; nothing was run`,
+        { suggestion: `fix ${[...new Set(params)].join(', ')} as the tool's schema describes` },
+      )
+    return { [REFUSED]: refused }
+  }
+  steps.executeToolHandler = async (tool, args, extra) => {
+    const refused = (args as { [REFUSED]?: JsonError } | undefined)?.[REFUSED]
+    if (!refused) return execute(tool, args, extra)
+    return {
+      isError: true,
+      content: [{ type: 'text', text: JSON.stringify(refused) }],
+      structuredContent: { ...refused },
+    }
+  }
 }
 
 /**
