@@ -1,7 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- A lucide icon from its plain data (`import { Globe } from 'lucide'`), drawn as lucide draws
-     it: 24 × 24, stroke 2, round caps. The editors' status bars, the PDF editor, the design
-     editor and the image editor use it. -->
+     it: 24 × 24, stroke 2, round caps. -->
 <script lang="ts">
   let {
     icon,

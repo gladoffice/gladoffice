@@ -58,6 +58,7 @@ describe('hit sizes', () => {
     expect(px(rule(rail, '.pe-swatch {'), 'height')).toBeGreaterThanOrEqual(24)
     // number fields as high as the buttons (a Select's trigger is 28 px, --control-height, below),
     // sliders 24 px, a check box's whole row
+    expect(editor).not.toMatch(/<select\b/)
     expect(px(rule(editor, ':global(.pe-number) {'), 'height')).toBe(28)
     expect(px(rule(editor, "input[type='range']) {"), 'height')).toBe(24)
     const check = rule(editor, "label:has(input[type='checkbox'])")
