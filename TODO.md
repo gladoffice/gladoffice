@@ -83,6 +83,8 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 
 ### Not started
 
+- [ ] Image text op headless, licences before release (2026-12-12; review of feat/image-text-resvg): `resvg.wasm` (@resvg/resvg-wasm 2.6.2) compiles in Rust crates whose licences the CLI's notices do not carry yet: usvg, resvg, rustybuzz, tiny-skia (BSD-3-Clause), fontdb, ttf-parser and their dependencies. Generate the list from resvg-js v2.6.2's Cargo.lock, ship the texts beside resvg-js-LICENSE.txt, and point NOTICE at that exact source revision.
+- [ ] Image text op headless, Devanagari (2026-12-12; feat/image-text-resvg): resvg 0.34's shaper does not move the pre-base vowel sign ि (U+093F) before its consonant, so `image apply` text in Hindi and Marathi draws it after; docs/spec/image-editor.md, Text without the app, records it. Follow a newer resvg-wasm or send such text to the app.
 - [ ] Image text op headless, bold without the hosted fonts (2026-12-12; review of feat/image-text-resvg; spec: docs/spec/image-editor.md, Text without the app): the CLI package carries only Noto Sans Regular (`pdf-fonts/NotoSans-Regular.ttf`), so where `GLADOFFICE_FONTS_DIR` is not set `sans-serif` and `system-ui` with `bold: true` draw regular. Ship the hosted pack's Noto Sans Bold beside it (a new font file in the bundle, owner's call on the size) and pick it in `packages/cli/src/formats/image-text.ts` (`faceOf`).
 - [ ] Desktop security, review P3s of fix/desktop-security-p2 (2026-12-11):
   - The 2 s grant window opens on any key in the app, not on a click in the permission prompt, so a compromised page could answer right after the user types.
