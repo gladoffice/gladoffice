@@ -80,6 +80,31 @@ identifier beyond the app's version in the User-Agent.
   URL; no cookies, `Origin`, `Referer`, `Host`, `Proxy-*` or `Sec-*` headers from the
   page; never a redirect (a 3xx is answered as it is, and `redirect: 'error'` then fails
   as in a browser); at most 32 open at once.
+- **Requests to this computer** (security review 2026-12-11, P3-2). Without CORS a page
+  script could otherwise read any local service (a dev server, a printer's admin page), so the
+  main process (`electron/agent-guard.ts`) sends a request to this computer only to an origin
+  (scheme, host and port) the user has allowed in this run. The first request to a new one
+  (a local provider's Use these settings, Test connection, or first chat after a start) shows
+  a native question naming the origin, Cancel the default (`localTitle`, `localLead`,
+  `localWarning` in `native/core/locales`; Allow and Cancel as in the agents' question).
+  Allow keeps the origin until the app quits; Cancel refuses the request (the panel says the
+  provider could not be reached), and after a Cancel no question opens again until the user
+  clicks or presses Enter or Space in the app (a page cannot ask in a loop; Test connection
+  again is such a click). One question at a time: a request to another new origin while one
+  is open is refused without asking, requests to the origin being asked wait for its answer,
+  and at most 32 wait (the addon's own limit), each with its own id. A request cancelled
+  while it waits, or whose page reloads meanwhile, is never sent. On this computer means the
+  host as the URL parser writes it: `localhost`, a name ending in `.localhost`, `127.0.0.0/8`,
+  `0.0.0.0`, `[::1]`, `[::]` and an IPv4-mapped `127.x` or `0.0.0.0`. Work fully offline lets
+  only `localhost`, `127.0.0.1` and `[::1]` through, as before. The addon sends every request
+  to this computer through a client without the system proxy (`fetch.rs`, `on_this_computer`;
+  test `a_request_to_this_computer_never_goes_through_a_proxy`), so a proxy never carries it
+  off the machine. A public name whose DNS answer
+  is a loopback address is not caught; it can only use HTTPS, which local services seldom
+  speak. Tests (`agent-guard.test.ts`): `a request to this computer goes only to an origin the
+user allowed in this run`, `after a Cancel only the user’s next input asks again, and only
+one question is open at a time`, `a request cancelled while its question is open is never
+sent`, `every spelling of this computer counts as this computer`.
 - **Editor frames.** An editor frame of the app's own origin reaches the app through the
   top window's `gladofficeDesktop` (`isDesktopFrame()`): its platform
   gets `network.fetch`, and nothing else (no keychain: only the shell reads and writes

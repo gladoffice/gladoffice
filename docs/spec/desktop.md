@@ -147,8 +147,8 @@ file the app takes from our sites (`tmpl0`, `img0`–`img2`, `font0`, `font1` an
   that is not on disk is answered with its thumbnail when that is kept, scaled up by the page as
   any picture; otherwise the request fails and the editor shows its usual missing picture.
   The addon's own requests stop too (security review, 2026-12-11): the main process refuses
-  `fetch_send` unless its URL is on this computer (`localhost`, `127.0.0.1`, `[::1]`: a local
-  model), and refuses `agent_start`, as a local agent's own traffic is outside the app. Both
+  `fetch_send` unless its URL is on this computer (a local model; desktop-network.md, Requests
+  to this computer), and refuses `agent_start`, as a local agent's own traffic is outside the app. Both
   answer `offline`, and the AI panel says that Work fully offline is on (`problem_offline`,
   `acpProblem_offline`). Turning the switch on stops the local agents already running. A local
   AI provider on this computer keeps working, as its requests go through `fetch_send`, not

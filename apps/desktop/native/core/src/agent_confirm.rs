@@ -120,7 +120,20 @@ mod tests {
         keys.sort();
         assert_eq!(
             keys,
-            ["allow", "cancel", "customAgent", "lead", "permissionLead", "permissionTitle", "projectFolder", "title", "warning"]
+            [
+                "allow",
+                "cancel",
+                "customAgent",
+                "lead",
+                "localLead",
+                "localTitle",
+                "localWarning",
+                "permissionLead",
+                "permissionTitle",
+                "projectFolder",
+                "title",
+                "warning"
+            ]
         );
         for (code, _) in LOCALES {
             let words = table(code).unwrap_or_else(|| panic!("locales/{code}.json is a JSON object of strings"));

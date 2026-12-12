@@ -149,7 +149,7 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
   keychain_set: { ...shell, args: { name: text(128), secret: text(4096) } },
   keychain_delete: { ...shell, args: { name: text(128) } },
   // fetch (the core checks the URL's scheme and every header again; the main process holds
-  // it while offline, agent-guard.ts)
+  // it while offline and asks the user before this computer is reached, agent-guard.ts)
   fetch_send: {
     electron: true,
     args: {
@@ -163,7 +163,7 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
     body: true,
   },
   fetch_read: { args: { id } },
-  fetch_cancel: { args: { id } },
+  fetch_cancel: { electron: true, args: { id } },
   // updates and storage, region
   updates_get: {},
   updates_set_mode: { args: { mode: oneOf('auto', 'notify', 'off') } },

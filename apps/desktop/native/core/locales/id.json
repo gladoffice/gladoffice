@@ -5,7 +5,10 @@
   "allow": "Izinkan",
   "cancel": "Batal",
   "customAgent": "Agen kustom",
-  "projectFolder": "GladOffice tidak menggunakan folder beranda Anda, folder mana pun yang memuat folder beranda tersebut, atau folder tersembunyi. Pilih folder proyek.",
+  "localTitle": "Allow a connection on this computer?",
+  "localLead": "GladOffice will send requests to this address on this computer and read the answers, until it quits:",
+  "localWarning": "Allow only an address you entered yourself, such as a local AI model server.",
   "permissionTitle": "Allow this agent action?",
-  "permissionLead": "A local AI agent asks for permission:"
+  "permissionLead": "A local AI agent asks for permission:",
+  "projectFolder": "GladOffice tidak menggunakan folder beranda Anda, folder mana pun yang memuat folder beranda tersebut, atau folder tersembunyi. Pilih folder proyek."
 }

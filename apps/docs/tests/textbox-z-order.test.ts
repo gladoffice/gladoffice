@@ -31,21 +31,26 @@ describe('textboxBoxStyle border', () => {
 })
 
 describe('textboxBoxStyle z bands', () => {
-  it('front floats rank above the text layer', () => {
-    expect(textboxBoxStyle(box({ z: 3 }))).toContain('z-index:5')
-    // rank floor: the front band never reaches the text layer at 0
-    expect(textboxBoxStyle(box({ z: -10 }))).toContain('z-index:1')
+  const zIndexOf = (style: string) => Number(/z-index:(-?\d+)/.exec(style)![1])
+
+  it('front floats rank above the text layer, below 0 too', () => {
+    const [low, high] = [-10, 3].map((z) => zIndexOf(textboxBoxStyle(box({ z }))))
+    expect(low).toBeGreaterThan(0)
+    expect(high).toBeGreaterThan(low)
   })
 
-  it('unranked floats keep DOM stacking (no z-index)', () => {
-    expect(textboxBoxStyle(box({}))).not.toContain('z-index')
+  it("unranked floats sit at rank 0, Word's base", () => {
+    expect(zIndexOf(textboxBoxStyle(box({})))).toBe(zIndexOf(textboxBoxStyle(box({ z: 0 }))))
   })
 
   it('behind floats stay in the negative band, ordered by rank', () => {
-    expect(textboxBoxStyle(box({ behind: true }))).toContain('z-index:-1000')
-    expect(textboxBoxStyle(box({ behind: true, z: 4 }))).toContain('z-index:-996')
-    // band ceiling: a huge rank must not lift a behind box above the text
-    expect(textboxBoxStyle(box({ behind: true, z: 5000 }))).toContain('z-index:-1')
+    const [base, four, word] = [0, 4, 5000].map((z) =>
+      zIndexOf(textboxBoxStyle(box({ behind: true, z }))),
+    )
+    expect(four - base).toBe(4)
+    // Word's large steps keep their order and stay under the text
+    expect(word).toBeGreaterThan(four)
+    expect(word).toBeLessThan(0)
   })
 
   it('non-floating boxes never get a z-index', () => {

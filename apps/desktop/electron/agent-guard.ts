@@ -18,6 +18,7 @@ interface Settings {
 interface GuardOptions {
   addon: {
     fetch_send(request: unknown, body: Uint8Array): unknown
+    fetch_cancel(id: string): unknown
     agent_start(entry: string): Promise<unknown>
     agent_send(agent: string, line: string): unknown
     agent_stop(agent: string): unknown
@@ -31,13 +32,34 @@ interface GuardOptions {
   answered: (agent: string, id: unknown) => void
   /** the system's language, for the dialogs */
   language: () => string
+  /** when the user last gave input in the app window that `answersPermission` takes */
+  lastInput: () => number
 }
 
-function onThisComputer(url: string): boolean {
+/** a request's limit while it waits for the user, as the addon's open ones (fetch.rs, MAX_OPEN) */
+const MAX_WAITING = 32
+
+/**
+ * The URL's origin when its host is this computer as the URL parser normalised it, and
+ * whether Work fully offline lets it through: only the hosts that cannot leave the computer.
+ */
+function onThisComputer(url: string): { origin: string; offline: boolean } | undefined {
+  let parsed: URL
   try {
-    return ['localhost', '127.0.0.1', '[::1]'].includes(new URL(url).hostname)
+    parsed = new URL(url)
   } catch {
-    return false
+    return undefined
+  }
+  const host = parsed.hostname.replace(/\.$/, '')
+  const local =
+    host === 'localhost' ||
+    host.endsWith('.localhost') ||
+    /^(127\.\d+\.\d+\.\d+|0\.0\.0\.0)$/.test(host) ||
+    /^\[(::1?|::ffff:(7f[0-9a-f]{2}:[0-9a-f]{1,4}|0:0))\]$/.test(host)
+  if (!local) return undefined
+  return {
+    origin: parsed.origin,
+    offline: ['localhost', '127.0.0.1', '[::1]'].includes(parsed.hostname),
   }
 }
 
@@ -68,6 +90,15 @@ function parse(line: string): Line | undefined {
   }
 }
 
+/**
+ * The user's own input in the app window, after which a refused local address may be asked
+ * again: a click or tap, or Enter or Space. Typing in a document (any other key) is not.
+ */
+export function answersPermission(input: { type: string; key?: string }): boolean {
+  if (/^(mouseDown|gestureTap|touchStart)$/.test(input.type)) return true
+  return /^(rawKeyDown|keyDown)$/.test(input.type) && (input.key === 'Enter' || input.key === ' ')
+}
+
 // a mode or an option can skip the questions; the panel sends none of these
 const SETTINGS_METHODS = ['session/set_mode', 'session/set_model', 'session/set_config_option']
 const CANCELLED = { outcome: 'cancelled' }
@@ -79,8 +110,14 @@ export function guardedCommands(options: GuardOptions) {
   const running = new Map<string, string>()
   /** the permission questions not answered yet, by agent and request id: their agent and id */
   const open = new Map<string, { agent: string; id: unknown }>()
-  // one dialog at a time, in the order the questions came
-  let asking = Promise.resolve()
+  // one native dialog at a time, in the order they were asked: permission questions, local
+  // addresses and agent starts
+  let turn: Promise<unknown> = Promise.resolve()
+  const inTurn = <T>(show: () => Promise<T>): Promise<T> => {
+    const shown = turn.then(show)
+    turn = shown.catch(() => undefined)
+    return shown
+  }
   const question = (agent: string, id: unknown) => `${agent}\n${JSON.stringify(id)}`
   const answer = (agent: string, id: unknown, outcome: object) =>
     addon.agent_send(agent, JSON.stringify({ jsonrpc: '2.0', id, result: { outcome } }))
@@ -118,10 +155,54 @@ export function guardedCommands(options: GuardOptions) {
     return option ? { outcome: 'selected', optionId: option.optionId } : CANCELLED
   }
 
+  /** origins on this computer the user allowed in this run (desktop-network.md) */
+  const allowedLocal = new Set<string>()
+  let asking: { origin: string; answer: Promise<boolean> } | undefined
+  /** requests waiting for the user's answer, and whether the page cancelled each since */
+  const waiting = new Map<string, boolean>()
+  /** the input the last Cancel came after: a page cannot ask again without the user */
+  let refusedAfter: number | undefined
+  const allowLocal = async (origin: string): Promise<boolean> => {
+    // a page cannot queue questions: a second origin while one is open is refused
+    if (asking) return asking.origin === origin && asking.answer
+    if (refusedAfter !== undefined && options.lastInput() <= refusedAfter) return false
+    const word = words(options.language())
+    const answer = inTurn(() =>
+      options.confirm({
+        title: word('localTitle'),
+        message: `${word('localLead')}\n\n${visible(origin)}\n\n${word('localWarning')}`,
+        allow: word('allow'),
+        cancel: word('cancel'),
+      }),
+    )
+    asking = { origin, answer }
+    try {
+      if (await answer) allowedLocal.add(origin)
+      else refusedAfter = options.lastInput()
+      return allowedLocal.has(origin)
+    } finally {
+      asking = undefined
+    }
+  }
   const commands = {
-    fetch_send(request: { url: string }, body: Uint8Array) {
-      if (options.noNetwork() && !onThisComputer(request.url)) throw new Error('offline')
+    async fetch_send(request: { id: string; url: string }, body: Uint8Array) {
+      const local = onThisComputer(request.url)
+      if (options.noNetwork() && !local?.offline) throw new Error('offline')
+      if (local && !allowedLocal.has(local.origin)) {
+        if (waiting.has(request.id) || waiting.size >= MAX_WAITING) throw new Error('refused')
+        waiting.set(request.id, false)
+        const allowed = await allowLocal(local.origin).catch(() => false)
+        const cancelled = waiting.get(request.id)
+        waiting.delete(request.id)
+        if (cancelled) throw new Error('cancelled')
+        if (!allowed) throw new Error('refused')
+      }
       return addon.fetch_send(request, body)
+    },
+
+    fetch_cancel(id: string) {
+      if (waiting.has(id)) waiting.set(id, true)
+      else return addon.fetch_cancel(id)
     },
 
     async agent_start(entry: string) {
@@ -137,7 +218,7 @@ export function guardedCommands(options: GuardOptions) {
           allow: word('allow'),
           cancel: word('cancel'),
         }
-        if (!(await options.confirm(text))) throw new Error('cancelled')
+        if (!(await inTurn(() => options.confirm(text)))) throw new Error('cancelled')
         confirmed.add(key)
       }
       const started = await addon.agent_start(entry)
@@ -177,6 +258,10 @@ export function guardedCommands(options: GuardOptions) {
     commands,
     /** Work fully offline went on: a local agent's own traffic is outside the app */
     stopAgents,
+    /** the page reloads: its requests still waiting for the user are never sent */
+    pageLoading() {
+      for (const id of waiting.keys()) waiting.set(id, true)
+    },
     /** an addon event on its way to the page: a permission question is asked here */
     heard(event: string, payload: unknown) {
       const { agent, message } = (payload ?? {}) as { agent?: unknown; message?: unknown }
@@ -192,23 +277,21 @@ export function guardedCommands(options: GuardOptions) {
       const key = question(agent, id)
       if (open.has(key)) return
       open.set(key, { agent, id })
-      asking = asking
-        .then(async () => {
-          let outcome: object = CANCELLED
-          try {
-            const name = running.get(agent)
-            if (open.has(key) && name !== undefined) outcome = await ask(name, asked.params)
-          } catch (error) {
-            console.error('GladOffice: the permission dialog failed', error)
-          }
-          try {
-            // not when it was cancelled or stopped while the user was choosing
-            if (open.delete(key) && running.has(agent)) answer(agent, id, outcome)
-          } finally {
-            options.answered(agent, id)
-          }
-        })
-        .catch(() => undefined)
+      inTurn(async () => {
+        let outcome: object = CANCELLED
+        try {
+          const name = running.get(agent)
+          if (open.has(key) && name !== undefined) outcome = await ask(name, asked.params)
+        } catch (error) {
+          console.error('GladOffice: the permission dialog failed', error)
+        }
+        try {
+          // not when it was cancelled or stopped while the user was choosing
+          if (open.delete(key) && running.has(agent)) answer(agent, id, outcome)
+        } finally {
+          options.answered(agent, id)
+        }
+      }).catch(() => undefined)
     },
   }
 }

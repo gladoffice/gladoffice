@@ -5,7 +5,10 @@
   "allow": "Povolit",
   "cancel": "Zrušit",
   "customAgent": "Vlastní agent",
-  "projectFolder": "GladOffice nepoužívá domovskou složku, žádnou z jejích nadřazených složek ani skryté složky. Vyberte složku projektu.",
+  "localTitle": "Allow a connection on this computer?",
+  "localLead": "GladOffice will send requests to this address on this computer and read the answers, until it quits:",
+  "localWarning": "Allow only an address you entered yourself, such as a local AI model server.",
   "permissionTitle": "Allow this agent action?",
-  "permissionLead": "A local AI agent asks for permission:"
+  "permissionLead": "A local AI agent asks for permission:",
+  "projectFolder": "GladOffice nepoužívá domovskou složku, žádnou z jejích nadřazených složek ani skryté složky. Vyberte složku projektu."
 }

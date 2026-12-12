@@ -101,8 +101,13 @@ export function runPictureAttrs(attrs: Attrs, changes: Attrs): Attrs {
   if (changed(changes, view, 'imageWrap'))
     xml = rewrap(xml, view.imageWrap as ImageWrap | null, changes.imageWrap as ImageWrap | null)
   const floating = /<wp:anchor\b/.test(xml)
-  const ranked = floating && changed(changes, view, 'imageZOrder') && changes.imageZOrder != null
-  if (ranked) xml = applyImageZOrder(xml, Number(changes.imageZOrder))
+  // a new anchor is written at Word's base, rank 0
+  const anchoredNow = floating && !/<wp:anchor\b/.test(String(attrs.xml))
+  const ranked =
+    anchoredNow ||
+    (floating && changed(changes, view, 'imageZOrder') && changes.imageZOrder != null)
+  const rank = Number(changes.imageZOrder ?? 0)
+  if (ranked) xml = applyImageZOrder(xml, rank)
   const next: Attrs = { ...attrs, xml }
   if ('imageDataUrl' in changes && changes.imageDataUrl !== attrs.dataUrl) {
     next.dataUrl = changes.imageDataUrl
@@ -113,7 +118,7 @@ export function runPictureAttrs(attrs: Attrs, changes: Attrs): Attrs {
   const stack = !floating
     ? { z: null, zNormalized: null }
     : ranked
-      ? { z: Number(changes.imageZOrder), zNormalized: false }
+      ? { z: rank, zNormalized: false }
       : { z: attrs.z ?? null, zNormalized: attrs.zNormalized ?? null }
   return {
     ...next,

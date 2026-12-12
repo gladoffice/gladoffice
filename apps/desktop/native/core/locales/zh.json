@@ -5,7 +5,10 @@
   "allow": "允许",
   "cancel": "取消",
   "customAgent": "自定义智能体",
-  "projectFolder": "GladOffice不使用你的主文件夹、其任何上级文件夹或隐藏文件夹。请选择项目文件夹。",
+  "localTitle": "Allow a connection on this computer?",
+  "localLead": "GladOffice will send requests to this address on this computer and read the answers, until it quits:",
+  "localWarning": "Allow only an address you entered yourself, such as a local AI model server.",
   "permissionTitle": "Allow this agent action?",
-  "permissionLead": "A local AI agent asks for permission:"
+  "permissionLead": "A local AI agent asks for permission:",
+  "projectFolder": "GladOffice不使用你的主文件夹、其任何上级文件夹或隐藏文件夹。请选择项目文件夹。"
 }

@@ -455,16 +455,20 @@ asked for while the window waits for a pending version asks nothing more`.
   and the Escape answer; only Allow answers true.
 - **Held commands** (security review, 2026-12-11; `electron/agent-guard.ts`). `fetch_send`,
   `agent_start` and `agent_send` are served by the main process, which applies Work fully
-  offline (desktop.md, Offline mode) and an agent's first start in a run (ai-acp.md) before
-  it calls the addon's function of that name. It sees a permission question in the agent's
+  offline (desktop.md, Offline mode), the user's Allow for a request to this computer
+  (desktop-network.md, Requests to this computer; `fetch_cancel` too, for a request still
+  waiting for that answer) and an agent's first start in a run (ai-acp.md) before it calls
+  the addon's function of that name. It sees a permission question in the agent's
   `agent-message` events on their way to the page and asks it in its own native dialog
   (owner decision, 2026-12-12; the same `dialog.showMessageBox` as the agent confirmation,
-  one button per option of the agent's, its first `reject_*` option or an added Cancel the
-  default and the Escape answer), sends the agent that answer itself, then sends the page
-  `agent-permission-answered`; `agent_send` drops every answer of the page's to a
-  permission question (ai-acp.md, Permissions need the user). There is no input window
-  any more: the main process does not watch the user's clicks or keys for permissions.
-  Turning Work fully offline on stops the agents it started.
+  one button per option of the agent's, its first `reject_once` or `reject_always` option
+  or an added Cancel the default and the Escape answer), sends the agent that answer
+  itself, then sends the page `agent-permission-answered`; `agent_send` drops every answer
+  of the page's to a permission question (ai-acp.md, Permissions need the user). These
+  native dialogs (permissions, requests to this computer, agent starts) open one at a
+  time, in the order they were asked. The user's input in the window (a click, tap, Enter
+  or Space) only decides when a refused address on this computer may be asked again; no
+  permission depends on it. Turning Work fully offline on stops the agents it started.
 - **Downloads.** Chromium saves only the page's own downloads (`blob:app://gladoffice/…`,
   `downloadFile`); any other download, from an embed or a content frame, is cancelled
   (`will-download`). Test: `only the app's own downloads are saved` (`policy.test.ts`).

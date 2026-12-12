@@ -583,6 +583,8 @@ Desktop main process (`apps/desktop/electron/agent-guard.test.ts`):
 - `a permission question is asked in the app's dialog, and only the dialog's choice reaches the agent`
 - `permission questions are asked one at a time, and a stopped agent gets no answer`
 - `a cancelled prompt or a failed dialog answers the question cancelled, once`
+- `a permission question and a request to this computer never open two dialogs at once`
+- `only clicks, taps, Enter and Space count as the user's input`
 - `other events and lines ask nothing, and other lines pass as they are`
 - `the page cannot change the agent's mode, model or options`
 - `going offline stops every running agent and one still starting`
