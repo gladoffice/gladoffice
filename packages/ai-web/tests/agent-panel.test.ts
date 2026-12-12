@@ -716,6 +716,22 @@ it('a destructive call waits in the panel for Allow once or Deny', async () => {
   expect(ui.queryByText('Allow this action?')).toBeNull()
 })
 
+it('a question the desktop app asks in its own dialog only shows that the agent waits', () => {
+  const { session, ui } = setup()
+  session.emit({
+    status: 'running',
+    confirm: { id: 'confirm-1', tool: 'Edit the heading', notice: null, inDialog: true },
+  })
+  flushSync()
+  expect(ui.getByText('Allow this action?')).toBeTruthy()
+  expect(ui.getByText(agentPanelEnglish.confirmInDialog)).toBeTruthy()
+  expect(ui.queryByRole('button', { name: 'Allow once' })).toBeNull()
+  expect(ui.queryByRole('button', { name: 'Deny' })).toBeNull()
+  session.emit({ confirm: null })
+  flushSync()
+  expect(ui.queryByText(agentPanelEnglish.confirmInDialog)).toBeNull()
+})
+
 it('a document opened from a file shows the file hint before the first Send', async () => {
   const opened = setup({ fromFile: () => true })
   expect(opened.ui.getByText(agentPanelEnglish.fileHint)).toBeTruthy()

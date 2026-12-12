@@ -5,5 +5,7 @@
   "allow": "허용",
   "cancel": "취소",
   "customAgent": "사용자 지정 에이전트",
-  "projectFolder": "GladOffice는 홈 폴더, 그 상위 폴더 또는 숨김 폴더를 사용하지 않습니다. 대신 프로젝트 폴더를 선택하세요."
+  "projectFolder": "GladOffice는 홈 폴더, 그 상위 폴더 또는 숨김 폴더를 사용하지 않습니다. 대신 프로젝트 폴더를 선택하세요.",
+  "permissionTitle": "Allow this agent action?",
+  "permissionLead": "A local AI agent asks for permission:"
 }

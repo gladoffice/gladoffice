@@ -45,6 +45,8 @@ export interface AcpPermissionOption {
   kind: 'allow_once' | 'allow_always' | 'reject_once' | 'reject_always' | string
 }
 export interface AcpPermissionRequest {
+  /** The JSON-RPC request's id. */
+  id: unknown
   sessionId: string
   toolCall: { toolCallId?: string; title?: string } & Json
   options: AcpPermissionOption[]
@@ -57,8 +59,8 @@ interface AcpClientOptions {
   send(line: string): void
   /** A `session/update` notification's `sessionId` and `update`. */
   onUpdate(sessionId: string, update: Json): void
-  /** A `session/request_permission` request: the outcome to answer. */
-  onPermission(request: AcpPermissionRequest): Promise<AcpPermissionOutcome>
+  /** A `session/request_permission` request: the outcome to answer; null when the host answered. */
+  onPermission(request: AcpPermissionRequest): Promise<AcpPermissionOutcome | null>
   /** GladOffice's version, for `clientInfo`. */
   version?: string
   initializeMs?: number
@@ -111,9 +113,10 @@ export function createAcpClient(options: AcpClientOptions): AcpClient {
       answerRequest(id, { error: { code: METHOD_NOT_FOUND, message: 'Method not found' } })
       return
     }
-    let outcome: AcpPermissionOutcome
+    let outcome: AcpPermissionOutcome | null
     try {
       outcome = await options.onPermission({
+        id,
         sessionId: String(params.sessionId ?? ''),
         toolCall: isObject(params.toolCall) ? params.toolCall : {},
         options: Array.isArray(params.options)
@@ -125,7 +128,7 @@ export function createAcpClient(options: AcpClientOptions): AcpClient {
     } catch {
       outcome = { outcome: 'cancelled' }
     }
-    answerRequest(id, { result: { outcome } })
+    if (outcome) answerRequest(id, { result: { outcome } })
   }
 
   function receive(line: string): void {

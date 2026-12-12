@@ -88,6 +88,7 @@ export const agentPanelEnglish = {
   confirmTitle: 'Allow this action?',
   confirmAllow: 'Allow once',
   confirmDeny: 'Deny',
+  confirmInDialog: 'The agent is waiting for your answer in the GladOffice dialog.',
   confirmDeleteSheets: 'Delete sheets: {count}',
   confirmDeletePages: 'Delete pages: {count}',
   confirmDeleteSlides: 'Delete slides: {count}',

@@ -91,6 +91,7 @@ export default {
   confirmTitle: 'この操作を許可しますか？',
   confirmAllow: '今回のみ許可',
   confirmDeny: '拒否',
+  confirmInDialog: 'The agent is waiting for your answer in the GladOffice dialog.',
   confirmDeleteSheets: 'シートの削除：{count}',
   confirmDeletePages: 'ページの削除：{count}',
   confirmDeleteSlides: 'スライドの削除：{count}',

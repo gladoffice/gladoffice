@@ -5,5 +5,7 @@
   "allow": "Allow",
   "cancel": "Cancel",
   "customAgent": "Custom agent",
+  "permissionTitle": "Allow this agent action?",
+  "permissionLead": "A local AI agent asks for permission:",
   "projectFolder": "GladOffice does not use your home folder, a folder above it, or a hidden folder. Pick a project folder instead."
 }

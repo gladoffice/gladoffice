@@ -118,7 +118,10 @@ mod tests {
         let english = table("en").unwrap();
         let mut keys: Vec<&String> = english.keys().collect();
         keys.sort();
-        assert_eq!(keys, ["allow", "cancel", "customAgent", "lead", "projectFolder", "title", "warning"]);
+        assert_eq!(
+            keys,
+            ["allow", "cancel", "customAgent", "lead", "permissionLead", "permissionTitle", "projectFolder", "title", "warning"]
+        );
         for (code, _) in LOCALES {
             let words = table(code).unwrap_or_else(|| panic!("locales/{code}.json is a JSON object of strings"));
             for key in english.keys() {

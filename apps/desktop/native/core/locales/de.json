@@ -5,5 +5,7 @@
   "allow": "Zulassen",
   "cancel": "Abbrechen",
   "customAgent": "Benutzerdefinierter Agent",
-  "projectFolder": "GladOffice verwendet weder Ihren persönlichen Ordner noch einen übergeordneten oder versteckten Ordner. Wählen Sie stattdessen einen Projektordner."
+  "projectFolder": "GladOffice verwendet weder Ihren persönlichen Ordner noch einen übergeordneten oder versteckten Ordner. Wählen Sie stattdessen einen Projektordner.",
+  "permissionTitle": "Allow this agent action?",
+  "permissionLead": "A local AI agent asks for permission:"
 }

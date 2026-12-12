@@ -71,6 +71,8 @@ interface Agent {
   mcp: { name: string; command: string; args: string[]; env: { name: string; value: string }[] }
   /** The ACP session of the current chat; null until its first prompt, and after New chat. */
   acpSession: string | null
+  /** The host asks its permission questions in its own dialog (`AgentHost.asksPermissions`). */
+  asksPermissions: boolean
 }
 interface Run {
   id: string
@@ -130,11 +132,12 @@ export function createAcpSession(options: AcpSessionOptions): AgentSession {
   let agent: Agent | null = null
   let active: Run | null = null
   let transcript: AgentDisplayEntry[] = []
-  /** The permission waiting for the user. */
+  /** The permission waiting for the user; `inDialog`: the host asks and answers it. */
   let asking: {
     id: string
-    resolve(outcome: AcpPermissionOutcome): void
+    resolve(outcome: AcpPermissionOutcome | null): void
     request: AcpPermissionRequest
+    inDialog: boolean
   } | null = null
   let confirmSequence = 0
   let state: AgentSessionSnapshot = {
@@ -174,7 +177,7 @@ export function createAcpSession(options: AcpSessionOptions): AgentSession {
     if (!pending) return
     asking = null
     state.confirm = null
-    pending.resolve(outcome)
+    pending.resolve(pending.inDialog ? null : outcome)
   }
   const pick = (request: AcpPermissionRequest, kinds: string[]): AcpPermissionOutcome => {
     for (const kind of kinds) {
@@ -254,15 +257,16 @@ export function createAcpSession(options: AcpSessionOptions): AgentSession {
   function onPermission(
     owner: Agent,
     request: AcpPermissionRequest,
-  ): Promise<AcpPermissionOutcome> {
+  ): Promise<AcpPermissionOutcome | null> {
     const run = active
     if (!run || run.canceled || agent !== owner) return Promise.resolve({ outcome: 'cancelled' })
     settlePermission()
     return new Promise((resolve) => {
       const id = `${instanceId}:confirm:${++confirmSequence}`
-      asking = { id, resolve, request }
+      const inDialog = owner.asksPermissions
+      asking = { id, resolve, request, inDialog }
       const title = typeof request.toolCall.title === 'string' ? request.toolCall.title : ''
-      state.confirm = { id, tool: title || 'tool', notice: null }
+      state.confirm = { id, tool: title || 'tool', notice: null, ...(inDialog ? { inDialog } : {}) }
       notify()
     })
   }
@@ -287,6 +291,13 @@ export function createAcpSession(options: AcpSessionOptions): AgentSession {
     })
     const onEvent = (event: AgentHostEvent) => {
       if (event.type === 'line') return client.receive(event.line)
+      if (event.type === 'answered') {
+        if (asking?.inDialog && asking.request.id === event.id && agent === ref.owner) {
+          settlePermission()
+          notify()
+        }
+        return
+      }
       // it ended: any waiting request fails, and the next Send starts it again
       if (ref.owner && agent === ref.owner) agent = null
       client.close()
@@ -305,6 +316,7 @@ export function createAcpSession(options: AcpSessionOptions): AgentSession {
       cwd: handle.cwd,
       mcp: handle.mcp ?? { name: '', command: '', args: [], env: [] },
       acpSession: null,
+      asksPermissions: !!host.asksPermissions,
     }
     ref.owner = owner
     agent = owner
@@ -525,7 +537,7 @@ export function createAcpSession(options: AcpSessionOptions): AgentSession {
     inspect,
     send,
     confirm(id, allow) {
-      if (disposed || asking?.id !== id) return
+      if (disposed || asking?.id !== id || asking.inDialog) return
       const { request } = asking
       settlePermission(
         allow

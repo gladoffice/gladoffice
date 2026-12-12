@@ -771,7 +771,10 @@ export interface AgentHostMcp {
   args: string[]
   env: { name: string; value: string }[]
 }
-/** What an agent host says about a running agent (`agent_line`, `agent_exit`). */
+/**
+ * What an agent host says about a running agent (`agent_line`, `agent_exit`); `answered`: the
+ * host's own dialog answered the agent's permission question `id` (`asksPermissions`).
+ */
 export type AgentHostEvent =
   | { type: 'line'; line: string }
   | {
@@ -779,6 +782,7 @@ export type AgentHostEvent =
       code: number | null
       reason: 'exited' | 'not-found' | 'failed' | 'stopped' | 'too-large' | 'refused'
     }
+  | { type: 'answered'; id: unknown }
 /**
  * The local agents the user turned on outside the page (`LocalAgentSettings` of
  * @gladoffice/bridge-protocol; docs/spec/ai-acp.md, Turning local agents on).
@@ -816,6 +820,11 @@ export interface AgentHost {
   ): Promise<{ cwd: string; mcp: AgentHostMcp | null; send(line: string): void; stop(): void }>
   /** The browser extension's: open its options page, where the user turns agents on. */
   openSettings?(): void
+  /**
+   * The desktop app's: it asks each permission question in its own dialog and answers the
+   * agent itself; the page's answers never reach the agent (docs/spec/ai-acp.md).
+   */
+  asksPermissions?: boolean
   /**
    * The desktop app's: its settings, changed only on the user's click in the AI settings.
    * A change that widens what can be started is saved only after the user allows it in the

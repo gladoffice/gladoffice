@@ -149,6 +149,8 @@ export interface AgentConfirmRequest {
   tool: string
   /** What the call would do; null when the editor could not check it (fail closed). */
   notice: DestructiveNotice | null
+  /** The desktop app asks it in its own dialog: the panel only says the agent waits. */
+  inDialog?: boolean
 }
 export interface AgentSession {
   readonly snapshot: AgentSessionSnapshot

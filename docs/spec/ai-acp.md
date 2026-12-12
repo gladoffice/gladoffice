@@ -37,7 +37,8 @@ the agent edits through).
   server's live tools (the connector, `gladoffice mcp`), which go through the workspace
   control like every outside harness ([browser-bridge.md](browser-bridge.md)), so each
   edit is an editor run the user can undo. Every permission the agent asks for
-  (`session/request_permission`) is asked in the panel.
+  (`session/request_permission`) is asked in the panel, and in the desktop app in the
+  app's own dialog (Permissions need the user).
 - **The host owns the agent's MCP servers and folder.** A page chooses what the agent is
   told, never what it starts: every page → agent line is parsed by the host, and
   `mcpServers` and `cwd` in its `params` are replaced with the host's own values before
@@ -201,20 +202,23 @@ switch and the list of programs live outside the page.
   run, and the first after its command line changed, shows the same native dialog from the
   main process, listing only that agent and its command line, in the system's language;
   only Allow starts it, Cancel answers `cancelled`.
-- **Permissions need the user (desktop).** The main process lets an answer to
-  `session/request_permission` that selects an option (`outcome: selected`) through only
-  within 2 s of a click or tap in the app window, or of Enter or Space (a keyboard user's
-  Allow), made after the request reached the page (Electron's `input-event`, which only
-  the system's input raises, never a script's events; the main process sees the request
-  in the agent's lines on their way to the page). Typing before the question came, and
-  any other key, opens no window; a later answer reaches the agent as `cancelled`. The
-  window belongs to that one request (its agent and request id): the first answer to it
-  closes it, and one input grants at most one request, so a click cannot also approve
-  another agent's question or a second one of the same agent's. The main process cannot
-  tell where in the page a click landed, so this asks for a human, not for the Allow
-  button itself: a page script that runs (an XSS) can still spend the user's next click
-  on the open question. The fix is a native dialog from the main process for each
-  permission (TODO.md, Alpha).
+- **Permissions need the user (desktop)** (owner decision, 2026-12-12: the native dialog
+  alone). The main process sees each `session/request_permission` in the agent's lines on
+  their way to the page and asks it itself, in the same kind of native dialog as an
+  agent's first start (`choose` in `electron/dialogs.ts`), in the system's language: the
+  title "Allow this agent action?", the lead "A local AI agent asks for permission:", then
+  the agent's name and the tool call's title (control and bidirectional characters shown
+  as `\u{…}`), with one button per option the agent offers, named by the agent. The
+  agent's first `reject_*` option is the default and the Escape answer; without one, a
+  Cancel of ours is added, which answers `cancelled`. Questions are asked one at a time,
+  in the order they came; an agent stopped while the user chooses gets no answer. The
+  main process then sends the agent that answer itself and tells the page
+  (`agent-permission-answered`, `{ agent, id }`). Every answer the page sends to a
+  permission question (a line with `result.outcome`, or any answer while the dialog is
+  open) stops in the main process, so a script running in the page (an XSS) cannot
+  answer for the user. The panel shows no Allow or Deny in the desktop app, only that the
+  agent waits for the user's answer in the dialog (`AgentHost.asksPermissions`; The
+  session, Permission). On the web the panel asks as before.
 - **No setting changes from the page (desktop).** `session/set_mode`,
   `session/set_model` and `session/set_config_option` lines are refused (a mode or an
   option can skip the questions; the panel sends none of them).
@@ -425,7 +429,11 @@ is and names no document`).
 - **Permission.** A `session/request_permission` sets `snapshot.confirm` (the tool call's
   title, no notice). Allow answers `selected` with the first `allow_once` option (else
   the first `allow_always`); Deny the first `reject_once` (else `reject_always`, else
-  `cancelled`). Stop, deactivation or disposal answer a waiting one `cancelled`.
+  `cancelled`). Stop, deactivation or disposal answer a waiting one `cancelled`. With a
+  host that asks in its own dialog (`asksPermissions`, the desktop app), `snapshot.confirm`
+  has `inDialog: true`: the panel shows only "The agent is waiting for your answer in the
+  GladOffice dialog.", `confirm(id, allow)` does nothing, the session answers the agent
+  nothing itself, and the host's `answered` event for that request id hides it.
 - **Ending a run.** `end_turn` finishes; `cancelled` is canceled; `max_tokens` and
   `max_turn_requests` finish with `incomplete`; `refusal` finishes with the note
   `failed` and problem `refused`. The agent exiting during a run is an error with problem
@@ -568,8 +576,9 @@ Desktop (`cargo test` in `apps/desktop/native`):
 Desktop main process (`apps/desktop/electron/agent-guard.test.ts`):
 
 - `an agent's first start in a run asks, and a changed command line asks again`
-- `a permission is granted only right after a click, tap, Enter or Space that came after its question`
-- `only clicks, taps, Enter and Space count as the user's answer`
+- `a permission question is asked in the app's dialog, and only the dialog's choice reaches the agent`
+- `permission questions are asked one at a time, and a stopped agent gets no answer`
+- `other events and lines ask nothing, and other lines pass as they are`
 - `the page cannot change the agent's mode, model or options`
 - `going offline stops every running agent and one still starting`
 - `the_login_shell_path_is_read_between_markers_and_falls_back` (extended: a background
@@ -592,6 +601,8 @@ Client and session (`packages/ai-web/tests/acp-*.test.ts`):
 - `acp client answers unknown agent requests with method not found`
 - `acp session streams text and tool calls into the snapshot`
 - `acp session asks the panel for permission and answers allow and deny`
+- `a host that asks in its own dialog answers the agent; the panel only waits`
+- `a question the desktop app asks in its own dialog only shows that the agent waits` (`agent-panel.test.ts`)
 - `acp session stop cancels the prompt and answers a waiting permission cancelled`
 - `acp session reports a missing command, a failed login and an agent that exits`
 - `acp session starts the agent only on Send and stops it on dispose`

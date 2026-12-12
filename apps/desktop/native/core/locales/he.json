@@ -5,5 +5,7 @@
   "allow": "אישור",
   "cancel": "ביטול",
   "customAgent": "סוכן מותאם אישית",
-  "projectFolder": "GladOffice לא משתמש בתיקיית הבית, בתיקייה שמעליה בהיררכיה או בתיקייה מוסתרת. יש לבחור תיקיית פרויקט במקום זאת."
+  "projectFolder": "GladOffice לא משתמש בתיקיית הבית, בתיקייה שמעליה בהיררכיה או בתיקייה מוסתרת. יש לבחור תיקיית פרויקט במקום זאת.",
+  "permissionTitle": "Allow this agent action?",
+  "permissionLead": "A local AI agent asks for permission:"
 }

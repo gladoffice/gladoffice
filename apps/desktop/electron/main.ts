@@ -25,8 +25,8 @@ import { loadAddon, nativeFiles, type Addon } from './addon'
 import type { ComputeStart } from './compute'
 import { ComputeHost } from './compute-host'
 import { CloseGuard, FALLBACK_MS } from './close-guard'
-import { answersPermission, guardedCommands } from './agent-guard'
-import { confirmAgents, dialogCommands } from './dialogs'
+import { guardedCommands } from './agent-guard'
+import { choose, confirmAgents, dialogCommands } from './dialogs'
 import { answer, makeGate, type Caller } from './gate'
 import { debuggingSwitch, launchArgv } from './launch'
 import { APP_HOST, desktopCsp, serveApp, serveContent } from './serve'
@@ -132,8 +132,6 @@ let window: BrowserWindow | null = null
 let addon: Addon | undefined
 let updates: Updates | undefined
 let offline: OfflineStore | undefined
-/** the user's last click, tap, Enter or Space in the app window (agent-guard.ts) */
-let lastInput = 0
 let agents: ReturnType<typeof guardedCommands> | undefined
 const guard = new CloseGuard()
 let closeFallback: ReturnType<typeof setTimeout> | undefined
@@ -307,7 +305,6 @@ function protect({ list, store }: ReturnType<typeof startOffline>): void {
     contents.on('input-event', (_, input) => {
       if (!/^(mouseDown|rawKeyDown|keyDown|gestureTap|touchStart)$/.test(input.type)) return
       links.input(Date.now())
-      if (contents === window?.webContents && answersPermission(input)) lastInput = Date.now()
     })
     contents.setWindowOpenHandler(({ url }) => {
       if (links.mayOpen(url, Date.now()))
@@ -415,8 +412,9 @@ function serveCommands(native: Addon, updating: Updates): void {
     addon: native as unknown as Parameters<typeof guardedCommands>[0]['addon'],
     noNetwork: () => !!offline?.noNetwork,
     confirm: (text) => confirmAgents(dialog, window, text),
+    choose: (text) => choose(dialog, window, text),
+    answered: (agent, id) => send('agent-permission-answered', { agent, id }),
     language: () => app.getLocale(),
-    lastInput: () => lastInput,
   }))
   const electron = {
     ...dialogCommands(dialog, native, mainWindow, {

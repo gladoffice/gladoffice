@@ -88,6 +88,7 @@ export default {
   confirmTitle: 'לאשר את הפעולה הזו?',
   confirmAllow: 'אישור חד-פעמי',
   confirmDeny: 'דחייה',
+  confirmInDialog: 'The agent is waiting for your answer in the GladOffice dialog.',
   confirmDeleteSheets: 'מחיקת גיליונות: {count}',
   confirmDeletePages: 'מחיקת עמודים: {count}',
   confirmDeleteSlides: 'מחיקת שקפים: {count}',

@@ -91,6 +91,7 @@ export default {
   confirmTitle: 'Izinkan tindakan ini?',
   confirmAllow: 'Izinkan sekali',
   confirmDeny: 'Tolak',
+  confirmInDialog: 'The agent is waiting for your answer in the GladOffice dialog.',
   confirmDeleteSheets: 'Hapus lembar: {count}',
   confirmDeletePages: 'Hapus halaman: {count}',
   confirmDeleteSlides: 'Hapus slide: {count}',

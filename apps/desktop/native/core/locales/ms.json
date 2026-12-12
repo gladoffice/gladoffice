@@ -5,5 +5,7 @@
   "allow": "Benarkan",
   "cancel": "Batal",
   "customAgent": "Ejen tersuai",
-  "projectFolder": "GladOffice tidak menggunakan folder utama anda, folder pada aras di atasnya atau folder tersembunyi. Pilih folder projek."
+  "projectFolder": "GladOffice tidak menggunakan folder utama anda, folder pada aras di atasnya atau folder tersembunyi. Pilih folder projek.",
+  "permissionTitle": "Allow this agent action?",
+  "permissionLead": "A local AI agent asks for permission:"
 }

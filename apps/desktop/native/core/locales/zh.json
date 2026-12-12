@@ -5,5 +5,7 @@
   "allow": "允许",
   "cancel": "取消",
   "customAgent": "自定义智能体",
-  "projectFolder": "GladOffice不使用你的主文件夹、其任何上级文件夹或隐藏文件夹。请选择项目文件夹。"
+  "projectFolder": "GladOffice不使用你的主文件夹、其任何上级文件夹或隐藏文件夹。请选择项目文件夹。",
+  "permissionTitle": "Allow this agent action?",
+  "permissionLead": "A local AI agent asks for permission:"
 }

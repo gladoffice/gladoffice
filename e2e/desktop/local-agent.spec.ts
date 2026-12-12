@@ -59,6 +59,19 @@ test('a local agent turned on in the AI settings answers in the AI panel', async
         hasText: /^Hello from the local agent\.$/,
       }),
     ).toBeVisible({ timeout: 90_000 })
+
+    // the agent's permission question is asked in the app's own dialog, which answers Reject
+    await answerDialogs(app, 2)
+    const asked = (await dialogsAsked(app)).length
+    await composer.fill('permission Edit the heading')
+    await composer.press('Enter')
+    await expect(
+      dock.getByRole('log', { name: 'Conversation' }).locator('p', { hasText: /^denied$/ }),
+    ).toBeVisible({ timeout: 90_000 })
+    expect((await dialogsAsked(app)).slice(asked)).toEqual([
+      { kind: 'message', buttons: ['Allow', 'Always allow', 'Reject'] },
+    ])
+    await expect(dock.getByRole('button', { name: 'Allow once' })).toHaveCount(0)
   } finally {
     await launched.close()
   }

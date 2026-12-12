@@ -5,5 +5,7 @@
   "allow": "Разрешить",
   "cancel": "Отмена",
   "customAgent": "Свой агент",
-  "projectFolder": "GladOffice не использует вашу домашнюю папку, папки выше неё или скрытые папки. Выберите папку проекта."
+  "projectFolder": "GladOffice не использует вашу домашнюю папку, папки выше неё или скрытые папки. Выберите папку проекта.",
+  "permissionTitle": "Allow this agent action?",
+  "permissionLead": "A local AI agent asks for permission:"
 }

@@ -90,6 +90,7 @@ export default {
   confirmTitle: 'Cho phép hành động này?',
   confirmAllow: 'Cho phép một lần',
   confirmDeny: 'Từ chối',
+  confirmInDialog: 'The agent is waiting for your answer in the GladOffice dialog.',
   confirmDeleteSheets: 'Xóa trang tính: {count}',
   confirmDeletePages: 'Xóa trang: {count}',
   confirmDeleteSlides: 'Xóa trang chiếu: {count}',
