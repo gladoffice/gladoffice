@@ -96,7 +96,10 @@ identifier beyond the app's version in the User-Agent.
   while it waits, or whose page reloads meanwhile, is never sent. On this computer means the
   host as the URL parser writes it: `localhost`, a name ending in `.localhost`, `127.0.0.0/8`,
   `0.0.0.0`, `[::1]`, `[::]` and an IPv4-mapped `127.x` or `0.0.0.0`. Work fully offline lets
-  only `localhost`, `127.0.0.1` and `[::1]` through, as before. A public name whose DNS answer
+  only `localhost`, `127.0.0.1` and `[::1]` through, as before. The addon sends every request
+  to this computer through a client without the system proxy (`fetch.rs`, `on_this_computer`;
+  test `a_request_to_this_computer_never_goes_through_a_proxy`), so a proxy never carries it
+  off the machine. A public name whose DNS answer
   is a loopback address is not caught; it can only use HTTPS, which local services seldom
   speak. Tests (`agent-guard.test.ts`): `a request to this computer goes only to an origin the
 user allowed in this run`, `after a Cancel only the user’s next input asks again, and only

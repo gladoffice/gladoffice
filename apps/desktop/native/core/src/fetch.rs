@@ -7,6 +7,7 @@
 //! servers), no cookies, no redirects,
 //! the response streamed back in pieces the page reads one at a time.
 use std::collections::HashMap;
+use std::net::{IpAddr, Ipv4Addr};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
 
@@ -110,6 +111,8 @@ impl Fetch {
 #[derive(Default)]
 pub struct Fetches {
     client: OnceLock<reqwest::Client>,
+    /// for this computer: without the system proxy, which could carry it off the machine
+    local: OnceLock<reqwest::Client>,
     open: Mutex<HashMap<String, Arc<Fetch>>>,
 }
 
@@ -132,21 +135,41 @@ pub struct FetchRequest {
 pub static CERTIFICATE_CHECKS: OnceLock<fn() -> Result<(), String>> = OnceLock::new();
 const UNREACHABLE: &str = "The provider could not be reached.";
 
+/// Whether the URL's host is this computer, as the desktop main process counts it
+/// (agent-guard.ts, onThisComputer; docs/spec/desktop-network.md, Requests to this computer).
+fn on_this_computer(url: &reqwest::Url) -> bool {
+    let Some(host) = url.host_str() else {
+        return false;
+    };
+    let v4 = |ip: Ipv4Addr| ip.is_loopback() || ip.is_unspecified();
+    match host.trim_start_matches('[').trim_end_matches(']').parse::<IpAddr>() {
+        Ok(IpAddr::V4(ip)) => v4(ip),
+        Ok(IpAddr::V6(ip)) => {
+            ip.is_loopback() || ip.is_unspecified() || ip.to_ipv4_mapped().is_some_and(v4)
+        }
+        Err(_) => {
+            let name = host.strip_suffix('.').unwrap_or(host).to_ascii_lowercase();
+            name == "localhost" || name.ends_with(".localhost")
+        }
+    }
+}
+
 impl Fetches {
-    fn client(&self) -> Result<&reqwest::Client, String> {
-        if let Some(client) = self.client.get() {
+    fn client(&self, local: bool) -> Result<&reqwest::Client, String> {
+        let cell = if local { &self.local } else { &self.client };
+        if let Some(client) = cell.get() {
             return Ok(client);
         }
         #[cfg(target_os = "android")]
         if let Some(prepare) = CERTIFICATE_CHECKS.get() {
             prepare()?;
         }
-        let client = reqwest::Client::builder()
+        let builder = reqwest::Client::builder()
             .redirect(reqwest::redirect::Policy::none())
-            .connect_timeout(Duration::from_secs(30))
-            .build()
-            .map_err(|_| UNREACHABLE.to_string())?;
-        Ok(self.client.get_or_init(|| client))
+            .connect_timeout(Duration::from_secs(30));
+        let builder = if local { builder.no_proxy() } else { builder };
+        let client = builder.build().map_err(|_| UNREACHABLE.to_string())?;
+        Ok(cell.get_or_init(|| client))
     }
 
     fn get(&self, id: &str) -> Option<Arc<Fetch>> {
@@ -195,7 +218,7 @@ impl Fetches {
         };
         let url = check_url(url)?;
         let headers = check_headers(headers)?;
-        let client = self.client()?;
+        let client = self.client(on_this_computer(&url))?;
         let fetch = Arc::new(Fetch {
             cancel: watch::Sender::new(false),
             response: tokio::sync::Mutex::new(None),
@@ -307,6 +330,40 @@ mod tests {
         ] {
             assert!(check_url(refused).is_err(), "{refused}");
         }
+    }
+
+    #[tokio::test]
+    async fn a_request_to_this_computer_never_goes_through_a_proxy() {
+        let local = |text: &str| on_this_computer(&reqwest::Url::parse(text).unwrap());
+        for url in [
+            "http://localhost:11434/v1",
+            "http://LOCALHOST.:1/",
+            "https://app.localhost/",
+            "http://127.0.0.1:8080/",
+            "https://127.1.2.3/",
+            "https://0.0.0.0/",
+            "https://[::1]/",
+            "https://[::]/",
+            "https://[::ffff:127.0.0.1]/",
+            "https://[::ffff:0.0.0.0]/",
+        ] {
+            assert!(local(url), "{url}");
+        }
+        for url in [
+            "https://api.anthropic.com/v1",
+            "https://localhost.example.com/",
+            "https://0.1.2.3/",
+            "https://[::ffff:8.8.8.8]/",
+            "https://[::2]/",
+        ] {
+            assert!(!local(url), "{url}");
+        }
+        // a local request builds and uses only the client without a proxy
+        let (url, server) = serve("HTTP/1.1 204 No Content\r\n\r\n", "", Duration::ZERO).await;
+        let fetches = Fetches::default();
+        fetches.start("r", &url, &[], b"{\"a\":1}".to_vec()).await.unwrap();
+        assert!(fetches.local.get().is_some() && fetches.client.get().is_none());
+        server.await.unwrap();
     }
 
     #[test]
