@@ -270,8 +270,8 @@ check` finds a bookmark in a caption kept as a passthrough block by its original
   (`packages/docx-engine/tests/bookmark-range.test.ts`): `a bookmark encloses its
 paragraph's runs`, `a caption's bookmark encloses its label and number`, `Word's _Toc
 bookmark encloses the whole caption`, `a hidden SEQ does not end a bookmark`, `a caption's
-bookmark inside a tracked move stays inside the move`, `a caption's bookmark inside nested
-content controls ends inside them`;
+bookmark ends inside its tracked move, which stays whole`, `a caption's bookmark ends inside
+its nested content controls, which stay whole`;
   (`packages/cli/tests/docx-dialog-ops.test.ts`): `insertBookmark on a caption saves a
 bookmark around its label and number, and check finds it`.
 - `deleteBookmark {name}` (apply_ops, 2026-12-07): Insert › Bookmark › Delete: the name

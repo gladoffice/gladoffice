@@ -109,7 +109,7 @@ describe('bookmark range', () => {
     expect(enclosed(xml, 'sec_results')).toBe('Results')
   })
 
-  it("a caption's bookmark inside a tracked move stays inside the move", () => {
+  it("a caption's bookmark ends inside its tracked move, which stays whole", () => {
     const move = {
       author: 'Ann',
       id: '5',
@@ -133,12 +133,19 @@ describe('bookmark range', () => {
     expect(enclosed(xml, 'tbl_costs')).toBe('Table 1')
     expect(xml.match(/<w:moveTo\b/g)).toHaveLength(1)
     expect(xml.match(/<w:moveToRangeStart\b/g)).toHaveLength(1)
+    expect(xml.match(/<w:moveToRangeEnd\b/g)).toHaveLength(1)
+    const rangeStart = xml.indexOf('<w:moveToRangeStart')
+    const moveStart = xml.indexOf('<w:moveTo ')
+    const moveEnd = xml.indexOf('</w:moveTo>')
     const end = xml.indexOf('<w:bookmarkEnd')
-    expect(end).toBeGreaterThan(xml.indexOf('<w:moveTo '))
-    expect(end).toBeLessThan(xml.indexOf('</w:moveTo>'))
+    expect(rangeStart).toBeLessThan(moveStart)
+    expect(end).toBeGreaterThan(moveStart)
+    expect(end).toBeLessThan(moveEnd)
+    expect(xml.indexOf('. Costs.')).toBeLessThan(moveEnd)
+    expect(xml.indexOf('<w:moveToRangeEnd')).toBeGreaterThan(moveEnd)
   })
 
-  it("a caption's bookmark inside nested content controls ends inside them", () => {
+  it("a caption's bookmark ends inside its nested content controls, which stay whole", () => {
     const outer = { key: 1, pr: '<w:sdtPr><w:id w:val="10"/></w:sdtPr>', text: 'Table 1. Costs.' }
     const inner = {
       key: 2,
@@ -164,5 +171,6 @@ describe('bookmark range', () => {
     const end = xml.indexOf('<w:bookmarkEnd')
     expect(end).toBeGreaterThan(xml.indexOf('<w:id w:val="11"/>'))
     expect(end).toBeLessThan(xml.indexOf('</w:sdt>'))
+    expect(xml.indexOf('. Costs.')).toBeLessThan(xml.lastIndexOf('</w:sdt>'))
   })
 })
