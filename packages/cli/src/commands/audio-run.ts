@@ -31,6 +31,7 @@ import {
   writeChecked,
 } from '../fs'
 import {
+  isSourceFile,
   renderOverSource,
   resolveSoundOutput,
   soundFamily,
@@ -240,14 +241,18 @@ async function apply(
   // a file that does not exist yet starts as the app's New audio when the batch's first op,
   // setLength, gives it its length (docs/spec/agent-editors.md, New files)
   const creating = createsFile(file, ctx, ops, 'setLength')
+  // an --out that is the source by file identity is the source (resolveSoundOutput)
+  const intoSource = (bytes: Uint8Array, source: string) =>
+    out === undefined || isSourceFile(absolutePath(out, ctx), source)
+      ? infoIntoSource(bytes, source)
+      : Promise.resolve()
   const { path, doc, format, bits, project, bytes } = creating
     ? newSound(file, ctx)
     : await load(
         file,
         ctx,
-        out === undefined &&
-          ops.some((op) => (op as { op?: unknown } | null)?.op === 'setDocumentInfo')
-          ? infoIntoSource
+        ops.some((op) => (op as { op?: unknown } | null)?.op === 'setDocumentInfo')
+          ? intoSource
           : undefined,
       )
   const tracks = doc.tracks.map((t) => t.id)
@@ -530,7 +535,7 @@ async function render(
   args: ParsedArgs,
   ctx: CommandContext,
 ): Promise<CommandResult> {
-  const { path, doc, bits } = await load(file, ctx)
+  const { path, doc, bits, bytes } = await load(file, ctx)
   const tags = doc.meta
   const out = flagString(args, 'out')
   if (!out)
@@ -563,8 +568,10 @@ async function render(
   )
   const output = dest.path
   if (dest.toSource) throw renderOverSource(path)
+  // a FLAC rendered from a FLAC carries its cover art, as every other encode does
   const rendered = await encodeMix(doc, format as AudioRenderFormat, depth, kbps, tags, {
     toSource: dest.toSource,
+    source: bytes,
   })
   if (rendered.dropped.length) ctx.warn(infoDroppedWarning(format, rendered.dropped))
   await writeChecked(dest.path, rendered.bytes)

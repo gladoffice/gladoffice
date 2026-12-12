@@ -473,8 +473,7 @@ describe("a sound file's own tags", () => {
   })
 
   it('a FLAC with a cue sheet or application block keeps its tags but locks its Info: an encode would drop them', () => {
-    // review r1 on fix/sound-tags-export-only-r: an Info-only save encoded the cover art away;
-    // a picture is now carried, so it no longer locks
+    // every encode carries the picture blocks (flacPictures), so a picture does not lock
     const titled = comments('v', enc('TITLE=Song'))
     expect(soundInfo(flacWith([4, titled], [6, new Uint8Array(32)]))).toEqual({
       meta: { title: 'Song' },

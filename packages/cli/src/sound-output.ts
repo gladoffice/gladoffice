@@ -117,7 +117,7 @@ const fileId = (path: string): string | undefined => {
  * case-insensitive volume or another link to it is the source too; for a folder (a project's
  * folder form) any path inside it is (review r12)
  */
-function isSourceFile(path: string, source: string): boolean {
+export function isSourceFile(path: string, source: string): boolean {
   const id = fileId(source)
   if (!id) return false
   if (fileId(path) === id) return true

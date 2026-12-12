@@ -12,12 +12,19 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { basename, join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { unzipSync } from 'fflate'
 import { readWav, writeWav } from '@gladoffice/audio-core/wav'
 import { encodeFlacFile } from '@gladoffice/audio-core/flac'
 import { readFlac } from '@gladoffice/audio-core/flac-decode'
 import { run, tempDir } from './helpers'
+
+// no local browser in this file: a refusal that came only after decoding a WAV our reader
+// does not know would say the browser is missing instead
+vi.mock('../src/browser-path', async (original) => ({
+  ...(await original<typeof import('../src/browser-path')>()),
+  findBrowser: () => null,
+}))
 
 const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }
 const cli = (argv: string[], cwd: string) => run([...argv, '--json'], { cwd, env })
@@ -27,6 +34,27 @@ function tone(dir: string): string {
   const left = Float32Array.from({ length: 8000 }, (_, i) => 0.25 * Math.sin(i / 3))
   writeFileSync(path, writeWav([left], 8000))
   return path
+}
+
+/** a mono FLAC at `path` with one picture block (cover art); its bytes are returned */
+function coverFlac(path: string): Buffer {
+  const left = Float32Array.from({ length: 8000 }, (_, i) => 0.25 * Math.sin(i / 3))
+  const plain = encodeFlacFile([left], 8000, 16)
+  const picture = Buffer.from(Array.from({ length: 200 }, (_, i) => (i * 13) & 0xff))
+  // the picture block right after STREAMINFO, last when STREAMINFO was
+  const pictureHead = [6 | (plain[4]! & 0x80), 0, 0, picture.length]
+  writeFileSync(
+    path,
+    Buffer.concat([
+      plain.subarray(0, 4),
+      Buffer.of(0, 0, 0, 34),
+      plain.subarray(8, 42),
+      Buffer.from(pictureHead),
+      picture,
+      plain.subarray(42),
+    ]),
+  )
+  return picture
 }
 
 function ops(dir: string, list: unknown[]): string {
@@ -333,22 +361,7 @@ describe('audio meta in the CLI', () => {
   it('a sound edit saved into a FLAC keeps its picture blocks, and its Info stays editable', async () => {
     const dir = tempDir()
     const path = join(dir, 'cover.flac')
-    const left = Float32Array.from({ length: 8000 }, (_, i) => 0.25 * Math.sin(i / 3))
-    const plain = encodeFlacFile([left], 8000, 16)
-    const picture = Buffer.from(Array.from({ length: 200 }, (_, i) => (i * 13) & 0xff))
-    // the picture block right after STREAMINFO, last when STREAMINFO was
-    const pictureHead = [6 | (plain[4]! & 0x80), 0, 0, picture.length]
-    writeFileSync(
-      path,
-      Buffer.concat([
-        plain.subarray(0, 4),
-        Buffer.of(0, 0, 0, 34),
-        plain.subarray(8, 42),
-        Buffer.from(pictureHead),
-        picture,
-        plain.subarray(42),
-      ]),
-    )
+    const picture = coverFlac(path)
     const r = await cli(['audio', 'apply', path, '--ops', ops(dir, [{ op: 'gain', db: -1 }])], dir)
     expect(r.code, r.stdout).toBe(0)
     expect(Buffer.from(readFileSync(path)).includes(picture)).toBe(true)
@@ -357,6 +370,19 @@ describe('audio meta in the CLI', () => {
     const after = readFileSync(path)
     expect(after.includes(picture)).toBe(true)
     expect((await cli(['audio', 'read', path], dir)).json().detail.meta).toEqual({ title: 'Cover' })
+  })
+
+  it('audio render from a FLAC carries its picture blocks into a FLAC', async () => {
+    const dir = tempDir()
+    const path = join(dir, 'cover.flac')
+    const picture = coverFlac(path)
+    const mix = join(dir, 'mix.flac')
+    expect((await cli(['audio', 'render', path, '--out', mix], dir)).code).toBe(0)
+    expect(readFileSync(mix).includes(picture)).toBe(true)
+    // a WAV holds no picture blocks: rendered without them
+    const wav = join(dir, 'mix.wav')
+    expect((await cli(['audio', 'render', path, '--out', wav], dir)).code).toBe(0)
+    expect(readFileSync(wav).includes(picture)).toBe(false)
   })
 
   it('an apply into the source writes all the Info or nothing; another file leaves out what its format cannot hold and names it', async () => {
@@ -499,11 +525,18 @@ describe('audio meta in the CLI', () => {
     const path = join(dir, 'ulaw.wav')
     writeFileSync(path, ulaw)
     const titled = ops(dir, [{ op: 'setDocumentInfo', title: 'T' }])
-    const r = await cli(['audio', 'apply', path, '--ops', titled], dir)
-    expect(r.code).not.toBe(0)
-    expect(JSON.parse(r.stdout)).toMatchObject({ code: 'unsupported' })
-    expect(r.stdout).toContain('is not written here')
-    expect(Buffer.compare(readFileSync(path), ulaw)).toBe(0)
+    symlinkSync(path, join(dir, 'link.wav'))
+    // --out naming the source itself, by another spelling or a link, is the source
+    for (const out of [[], ['--out', path], ['--out', './ulaw.wav'], ['--out', 'link.wav']]) {
+      const r = await cli(['audio', 'apply', path, '--ops', titled, ...out], dir)
+      expect(r.code, out.join(' ')).not.toBe(0)
+      expect(JSON.parse(r.stdout), out.join(' ')).toMatchObject({ code: 'unsupported' })
+      expect(r.stdout).toContain('is not written here')
+      expect(Buffer.compare(readFileSync(path), ulaw)).toBe(0)
+    }
+    // another file decodes the sound first, which needs the browser this file has not
+    const copy = await cli(['audio', 'apply', path, '--ops', titled, '--out', 'copy.wav'], dir)
+    expect(copy.stdout).toContain('needs Chrome')
   })
 
   it('review r11: an Info-only write of an 8-bit WAV is refused, never another encoding; one canonical destination for every render', async () => {

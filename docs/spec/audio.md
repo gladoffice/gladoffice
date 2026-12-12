@@ -219,8 +219,7 @@ empty description is UTF-16 with a BOM`, `neither reading nor tagging changes a 
 the caller holds`, `a WAV is read only in the allowed layout: any other chunk locks its
 Info`, `a FLAC is read only when every comment is UTF-8`, `a FLAC with a cue sheet
 or application block keeps its tags but locks its Info: an encode would drop them`, `an Info
-edit of a FLAC with cover art keeps its picture blocks byte for byte`, `a sound edit saved
-into a FLAC keeps its picture blocks`, `writeSoundInfo leaves out and
+edit of a FLAC with cover art keeps its picture blocks byte for byte`, `writeSoundInfo leaves out and
 names what the format cannot hold, and writes the whole Info it holds`, `only a WAV's and a FLAC's tags are read with certainty: any other file's are shown
 as read and locked`; `packages/audio-core/tests/encode.test.ts`: `encodeAudio writes the
 same WAV, FLAC and MP3 bytes as before`;
@@ -262,11 +261,14 @@ As, never narrowed under its name`, `review r11: an Info edit of an 8-bit WAV is
 once: no writer here saves it`, `review r11: after a save the Info saved is what the file
 holds, so the next export and Save name the dropped field again`, `review r10: a new tab has no source
 to protect: Save and the recovery copy name what a WAV cannot hold`, `a save writes the
-whole Info of the document, not only what changed since the open`;
+whole Info of the document, not only what changed since the open`, `a FLAC with cover art
+keeps its picture blocks through a sound edit, Save and Save As FLAC`;
   `packages/cli/tests/audio-meta.test.ts`: `a sound file opens with its own tags, so a second
 Info edit keeps the first`, `an Info-only apply encodes a float WAV again in float, every
 sample kept`, `an Info-only apply encodes a FLAC again, every sample as it was`, `a sound
-file whose tags cannot be read refuses an Info edit and stays as it was`,
+file whose tags cannot be read refuses an Info edit and stays as it was`, `a sound edit saved
+into a FLAC keeps its picture blocks, and its Info stays editable`, `audio render from a FLAC
+carries its picture blocks into a FLAC`,
   `an apply into the source writes all the Info or nothing; another file leaves out what its
 format cannot hold and names it`, `an Info-only apply to a same-format --out encodes the copy
 and leaves the source as it was`, `an Info edit into a µ-law WAV is refused as unsupported
@@ -856,8 +858,8 @@ peakDb }` in seconds and dBFS (`rmsDb` null when digital silence), with `clicks:
   without `--bits`, writes the source's own bytes. An Info change of a WAV or a FLAC encodes
   it again with its own encoding's writer (tags are never rewritten in place, owner decision
   2026-12-07), refused with `unsupported` when that encoding has no writer (an 8-bit or µ-law
-  WAV; into the source itself this is checked before the sound is decoded, so a WAV our reader
-  does not know never needs a local Chrome only to be refused) or,
+  WAV; into the source itself, `--out` naming it included, this is checked before the sound is
+  decoded, so a WAV our reader does not know never needs a local Chrome only to be refused) or,
   into the source itself (no `--out`, or the same file by its device and inode, a symlink or
   another spelling included, and any path inside a folder-form project), when a field its
   tags cannot hold is asked: checked before anything is written, with a sound edit too;
@@ -869,7 +871,8 @@ peakDb }` in seconds and dBFS (`rmsDb` null when digital silence), with `clicks:
   that encodes (with an edit of the sound, or into another format) and `audio render` (each
   `--labels` part too) write through `writeSoundInfo`: the fields the format cannot hold are
   left out and named in an `info_dropped` warning; a `.gladaudio` keeps
-  every field;
+  every field; a FLAC written from a FLAC, by `audio apply` or `audio render`, carries the
+  source's picture blocks (docs/format/gladaudio.md, Which files take Info);
   `audio check` takes a loudness `--target` (default -16 LUFS). FLAC is read with
   audio-core's own decoder (`src/flac-decode.ts`).
 - **One encode path** (parity audit D4-D6, 2026-11-18): the editor's Save As (`encodePcm`,

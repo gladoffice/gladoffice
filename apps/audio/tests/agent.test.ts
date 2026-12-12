@@ -6,6 +6,7 @@ import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platfo
 import { readWav, writeWav } from '@gladoffice/audio-core'
 import { withTags } from '@gladoffice/audio-core/tags'
 import { readSoundTags } from '@gladoffice/audio-core/tags-file'
+import { encodeFlacFile } from '@gladoffice/audio-core/flac'
 import { mountEditor } from '../src/index'
 import { SAVE_THROUGH_WORKSPACE } from '@gladoffice/platform/agent-surface'
 
@@ -391,6 +392,44 @@ describe('audio agent', () => {
     const saved = (await h.exportAs!('flac')).bytes
     expect(new TextDecoder('latin1').decode(saved.subarray(0, 4))).toBe('fLaC')
     expect(readSoundTags(saved).meta).toEqual({ title: 'Take' })
+  })
+
+  it('a FLAC with cover art keeps its picture blocks through a sound edit, Save and Save As FLAC', async () => {
+    const left = Float32Array.from({ length: RATE }, (_, i) => 0.25 * Math.sin(i / 3))
+    const plain = encodeFlacFile([left], RATE, 16)
+    const picture = Uint8Array.from({ length: 200 }, (_, i) => (i * 13) & 0xff)
+    const bytes = new Uint8Array(plain.length + 4 + picture.length)
+    // a picture block right after STREAMINFO, last when STREAMINFO was
+    bytes.set(plain.subarray(0, 42))
+    bytes[4] = 0
+    bytes.set([6 | (plain[4]! & 0x80), 0, 0, picture.length], 42)
+    bytes.set(picture, 46)
+    bytes.set(plain.subarray(42), 46 + picture.length)
+    // the browser's decoder
+    vi.stubGlobal(
+      'OfflineAudioContext',
+      class {
+        decodeAudioData = async () => ({
+          numberOfChannels: 1,
+          sampleRate: RATE,
+          getChannelData: () => left,
+        })
+      },
+    )
+    const host = document.body.appendChild(document.createElement('div'))
+    const name = 'cover.flac'
+    const h = (handle = await mountEditor(host, context({ ...wavFile(), name, bytes })))
+    flushSync()
+    const agent = h.agent!
+    await agent.beginRun({ runId: 'r1', attachmentIds: [] })
+    const gain = await call(agent, 'audio_apply', { ops: [{ op: 'gain', db: -1 }] })
+    expect(gain.isError, gain.output).toBeFalsy()
+    await agent.endRun({ runId: 'r1' })
+    const has = (saved: Uint8Array) =>
+      Buffer.from(saved).includes(Buffer.from(picture)) &&
+      new TextDecoder('latin1').decode(saved.subarray(0, 4)) === 'fLaC'
+    expect(has((await h.save()).bytes)).toBe(true)
+    expect(has((await h.save({ format: 'flac24' })).bytes)).toBe(true)
   })
 
   it('review r10: a plain Save writes the encoding the bytes are, whatever the name says, float unclipped', async () => {
