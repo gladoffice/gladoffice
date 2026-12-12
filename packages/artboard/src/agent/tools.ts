@@ -57,7 +57,7 @@ export function artboardGuideTopics(): GuideTopic[] {
   topics ??= [
     ...designGuideTopics(),
     { name: 'fonts', summary: 'the self-hosted font families by script', text: fontGuide },
-    { name: 'check', summary: 'design_check issues and fixes', text: () => CRITIC_GUIDE },
+    { name: 'check', summary: 'issues and fixes', text: () => CRITIC_GUIDE },
   ]
   return topics
 }

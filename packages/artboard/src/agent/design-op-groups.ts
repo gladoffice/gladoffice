@@ -7,7 +7,7 @@ import { MORE_GROUPS, MORE_TABLE_OPS } from './more-ops'
 export const DESIGN_OP_GROUPS = [
   {
     name: 'elements',
-    summary: 'add, change and remove elements',
+    summary: 'add, change, remove',
     ops: [
       'addElement',
       'addEmbed',
@@ -45,7 +45,7 @@ export const DESIGN_OP_GROUPS = [
   },
   {
     name: 'layout',
-    summary: 'auto layout and breakpoints (websites, apps)',
+    summary: 'auto layout, breakpoints',
     ops: ['setAutoLayout', 'setSizing', 'setConstraints', 'setBreakpoint', 'makePageResponsive'],
   },
   {
@@ -69,7 +69,7 @@ export const DESIGN_OP_GROUPS = [
   },
   {
     name: 'code',
-    summary: 'code elements: a script that draws on a canvas',
+    summary: 'canvas scripts',
     ops: ['addCode', 'setCode'],
   },
   {
