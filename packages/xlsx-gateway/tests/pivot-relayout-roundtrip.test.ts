@@ -184,4 +184,90 @@ describe('relayout round trip over a pivot the gateway built', () => {
     )
     expect(secondPlan.replaced.get(cachePath!)).toContain('refreshOnLoad="1"')
   })
+
+  // docs/spec/sheets-agent.md, Pivot number format
+  it('keeps a custom data-field number format through a layout edit', async () => {
+    const values = [{ fieldIndex: 2, agg: 'sum', numFmt: '#,##0.0 "kr"' }] as const
+    const initial = await fixture()
+    const addPlan = await planAdd(initial, { ...ADDITION, values: [...values] })
+    const cachePath = [...addPlan.added.keys()].find((path) =>
+      /^xl\/pivotCache\/pivotCacheDefinition[^/]*\.xml$/.test(path),
+    )!
+    const withPivot = await materialize(initial, addPlan)
+    const update = relayout(cachePath, 1, ['A', 'B'])
+    const plan = await planRelayout(withPivot, {
+      ...update,
+      relayout: { ...update.relayout!, values: [...values] },
+    })
+    const tablePath = [...plan.replaced.keys()].find((path) =>
+      /^xl\/pivotTables\/[^/]+\.xml$/.test(path),
+    )!
+    expect(plan.replaced.get(tablePath)).toMatch(/<dataField\b[^>]*?numFmtId="164"/)
+    const styles = await (
+      await JSZip.loadAsync(await materialize(withPivot, plan))
+    )
+      .file('xl/styles.xml')!
+      .async('string')
+    expect([...styles.matchAll(/<numFmt /g)]).toHaveLength(1)
+  })
+
+  it('refuses a layout edit over a header caption typed in Excel', async () => {
+    const initial = await fixture()
+    const addPlan = await planAdd(initial, ADDITION)
+    const cachePath = [...addPlan.added.keys()].find((path) =>
+      /^xl\/pivotCache\/pivotCacheDefinition[^/]*\.xml$/.test(path),
+    )!
+    const zip = await JSZip.loadAsync(await materialize(initial, addPlan))
+    const tablePath = Object.keys(zip.files).find((path) =>
+      /^xl\/pivotTables\/[^/]+\.xml$/.test(path),
+    )!
+    const table = await zip.file(tablePath)!.async('string')
+    zip.file(tablePath, table.replace('rowHeaderCaption="Region"', 'rowHeaderCaption="Areas"'))
+    const edited = await zip.generateAsync({ type: 'nodebuffer' })
+    await expect(planRelayout(edited, relayout(cachePath, 1, ['A', 'B']))).rejects.toThrow(
+      /rowHeaderCaption of its own/,
+    )
+  })
+
+  it('reuses a <numFmt> styles.xml already has for the same format code', async () => {
+    const zip = await JSZip.loadAsync(await fixture())
+    zip.file(
+      'xl/styles.xml',
+      STYLES.replace(
+        '<fonts',
+        '<numFmts count="1"><numFmt numFmtId="170" formatCode="0.0 &quot;kr&quot;"/></numFmts><fonts',
+      ),
+    )
+    const initial = await zip.generateAsync({ type: 'nodebuffer' })
+    const plan = await planAdd(initial, {
+      ...ADDITION,
+      values: [{ fieldIndex: 2, agg: 'sum', numFmt: '0.0 "kr"' }],
+    })
+    const tablePath = [...plan.added.keys()].find((path) =>
+      /^xl\/pivotTables\/[^/]+\.xml$/.test(path),
+    )!
+    expect(plan.added.get(tablePath)).toMatch(/<dataField\b[^>]*?numFmtId="170"/)
+    expect(plan.replaced.get('xl/styles.xml') ?? '').not.toMatch(/numFmtId="171"/)
+  })
 })
+
+async function planAdd(buf: Buffer, addition: SheetPivotAddition): Promise<MutationPlan> {
+  return planCellEditsToXlsx(
+    await createBufferEntrySource(buf),
+    [],
+    [],
+    [],
+    undefined,
+    [],
+    [],
+    [],
+    [],
+    [],
+    null,
+    [],
+    [],
+    [],
+    [],
+    [addition],
+  )
+}

@@ -9,6 +9,7 @@ import { AgentSurfaceError } from '@gladoffice/platform/agent-surface'
 import type { PdfMarkup } from '@gladoffice/platform/export-settings'
 import { quietPlatform } from '@gladoffice/platform/quiet-platform'
 import { exportProgress, keepExport, startExport } from './design-page-export'
+import { hostedScriptFaces } from './office-script-faces'
 
 type Mount = (container: HTMLElement, context: EditorContext) => Promise<EditorHandle>
 
@@ -42,6 +43,7 @@ const BUSY_LIMIT = 3
 
 async function officePdf(mount: Mount, args: OfficePdfArgs): Promise<OfficePdfMade> {
   startExport()
+  await hostedScriptFaces()
   const response = await fetch('/input')
   if (!response.ok) throw new Error('the file could not be read')
   const bytes = new Uint8Array(await response.arrayBuffer())

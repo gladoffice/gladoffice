@@ -450,8 +450,23 @@ passes --markup to a Word file's PDF and refuses it elsewhere`). The default is 
   Carlito, no longer matched the text drawn over it: table fills and borders sat half a row
   to a row above their text, and revision marks and comment highlights landed on the wrong
   words (trial of 2026-12-11).
+- The CJK and Arabic fallbacks the editors bundle (the Noto Sans and Serif CJK SC, Noto
+  Sans Arabic and Noto Naskh Arabic subsets, megabytes the page does not carry) lay out on
+  the CLI's page in the GladOffice family of the same design, served at `/fonts/` like any
+  GladOffice font: the bundle points each of their `@font-face` rules at the family's face
+  list (`/fonts/<slug>/faces.json`), and the page, before the editor opens, turns it into
+  one rule per slice of Noto Sans SC, Noto Serif SC, Noto Sans Arabic or Noto Naskh
+  Arabic, keeping its descriptors and its own unicode-range (written into the bundle, the
+  rules took 400 KB of the office pages). Without the hosted fonts the CLI serves the families its bundle
+  carries (Noto Sans SC, Noto Sans Arabic); Noto Serif SC and Noto Naskh Arabic then fall
+  back to the system's fonts. Until 2026-12-12 these faces failed as the metric ones did,
+  and CJK and Arabic text laid out in the system's fonts. The page pictures cut a Noto
+  Sans or Serif SC slice from the shared CJK subsets, as they do a large CJK face (Faces).
 - Acceptance (`packages/cli/tests/office-page.test.ts`): `office pages' stylesheets load the
-faces the page ships from the CLI`; (`packages/cli/tests/office-export.test.ts`, each
+faces the page ships from the CLI`, `office pages' CJK and Arabic fallbacks lay out in the
+GladOffice fonts`, `the page draws a face list in a rule per slice, inside the rule’s own
+range`; (`apps/docs/tests/docs-pdf-export.test.ts`): `a page picture draws a
+GladOffice Noto Sans SC slice from the shared CJK subsets`; (`packages/cli/tests/office-export.test.ts`, each
   skips without a local browser): `a table's header fill lies behind its header text`,
   `revision and comment marks fall on the changed words`, `convert --markup none writes the
 final text without the comment pane`; (`apps/docs/tests/docs-pdf-export.test.ts`): `the

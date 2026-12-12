@@ -28,6 +28,7 @@ export {
   familyFaces,
   fontFaceRule,
   inRange,
+  intersectRanges,
   previewable,
 } from './loader'
 export * from './device'

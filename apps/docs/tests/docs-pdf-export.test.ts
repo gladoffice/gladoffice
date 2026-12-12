@@ -553,6 +553,24 @@ describe('Docs PDF equations', () => {
     expect(subset.subset).not.toHaveBeenCalled()
   })
 
+  // docs/spec/docs-pdf-export.md, Faces: the CLI's page lays CJK out in these slices
+  it('a page picture draws a GladOffice Noto Sans SC slice from the shared CJK subsets', async () => {
+    const woff2 = new Uint8Array([0x77, 0x4f, 0x46, 0x32, 1, 2, 3])
+    const load = async () => ({ bytes: woff2, has: () => true, baseline: 0.8 })
+    const cjk = vi.fn(async (text: string) => [{ bytes: new Uint8Array([0, 1, 0, 0]), text }])
+    const sources = await pictureFace(
+      '/fonts/notosanssc/0049f7154dcc3fa0.woff2',
+      [...'中文'],
+      load,
+      { subset: vi.fn() },
+      cjk,
+    )
+    expect(cjk).toHaveBeenCalledWith('中文')
+    expect(sources).toEqual([
+      { src: 'url(data:font/ttf;base64,AAEAAA==) format("truetype")', range: 'U+4e2d,U+6587' },
+    ])
+  })
+
   // docs/spec/fonts.md, Bundled metric-compatible faces: the screen draws them from WOFF2
   // docs/spec/fonts.md, Bundled metric-compatible faces: the page draws them from WOFF2
   it('a page picture cuts a bundled metric face from the TrueType file the export embeds', () => {

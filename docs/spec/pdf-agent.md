@@ -116,11 +116,17 @@ is one tagged history entry like the tools above.
   from at least 2), `pdf_textbox_add` (FreeText; with `pointTo` a callout whose
   line runs from that point to a knee 20 points left of the box, as the Callout
   tool draws it) and `pdf_stamp_add` (text stamp) create the same annotations as
-  the drawing tools. Both callouts are a clear box: a FreeText's `/C` is its fill,
-  so neither writes one, and the border and line take the text colour (dark by
-  default); until 2026-12-11 the Callout tool wrote the stroke colour as `/C` and
-  filled its box with it (`apps/pdf/tests/app/cov-review-tools.test.ts`: `callout
-tool draws a clear box with a dark border and a leader line`);
+  the drawing tools. PDFium fills a FreeText with its `/C`, ignores `/IC`, and draws
+  its border and a callout's line in the text colour (dark by default), so a FreeText
+  has no stroke colour of its own. The Text box and Callout tools write the style
+  panel's fill as both `/C` and `/IC`, and write neither without a fill (a clear box);
+  `pdf_textbox_add`'s callout is a clear box. Until 2026-12-11 the Callout tool filled
+  its box with the stroke colour; until 2026-12-12 it ignored the picked fill, and the
+  Text box tool filled its box with the stroke colour
+  (`apps/pdf/tests/app/cov-review-tools.test.ts`: `callout tool draws a box in the
+picked fill with a leader line`, `text box tool places a default-size box with the
+style fill and opens its editor`; `apps/pdf/tests/engine/freetext-callout-colors.test.ts`:
+  `a FreeText callout's /C fills its box and its border and line take the text colour`);
   `pdf_annotation_remove` deletes one named, unlocked annotation that is not a
   form widget, link, popup or redaction mark. `pdf_annotation_update` changes
   such an annotation as the annotation properties panel does
