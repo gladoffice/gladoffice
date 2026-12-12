@@ -34,7 +34,8 @@ import type { LazyWorkbookState, UniverRuntime, UniverWorksheet } from './univer
 
 import type { PageLayoutContext } from './header-footer-apply'
 import { applyWorkbookTheme } from './workbook-theme'
-import { calculateNowApplied, hasFormulas, isManualCalculation } from './calc-options'
+import { hasFormulas, isManualCalculation } from './calc-options'
+import { calculateNowApplied } from './calc-settle'
 // the context and Header & Footer's OK, which the chrome calls at once (header-footer-apply.ts)
 export type { PageLayoutContext } from './header-footer-apply'
 export { handleApplyHeaderFooter } from './header-footer-apply'
