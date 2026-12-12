@@ -14,6 +14,7 @@ import {
 } from '../utils/factory'
 import { createTable } from '../utils/table'
 import { createMedia } from '../media/media'
+import { createCode } from '../code/model'
 import type { ArtboardDocument, CanvasElement, ChartElement, GroupElement } from '../types'
 
 /** a document as the editor holds it after opening: once through the reader */
@@ -47,6 +48,7 @@ function everyType(): CanvasElement[] {
     createMedia({ kind: 'video', src: 'data:video/mp4;base64,AAAA', mimeType: 'video/mp4' }),
     { ...box(), type: 'embed', kind: 'iframe', code: '', host: '' } as never,
     createFormControl('text'),
+    createCode({ width: 200, height: 100 }),
     group,
   ]
 }
