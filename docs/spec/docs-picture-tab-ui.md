@@ -74,20 +74,26 @@ Run pictures stack with picture blocks and text boxes in one rank space (2026-12
 floating picture's rank is its `wp:anchor` `relativeHeight` less Word's base 251658240. When a
 producer wrote ranks outside Word's encoding (LibreOffice's 1, 2, …), opening re-ranks the
 picture blocks, the text boxes and the run pictures together by their raw value, from 0, and
-leaves their XML as written. Bring to Front, Bring Forward, Send Backward and Send to Back (the
+leaves their XML as written; an anchor at the base itself counts as rank 0 among them, above
+the producer's small values. Bring to Front, Bring Forward, Send Backward and Send to Back (the
 context menu, whose Wrap Text and Arrange submenus a selected run picture now shows, and
 `arrangeObject`, which takes the run pictures of a targeted text block) work on a run picture as
 on a block picture: the new rank is written into the run's drawing as base + rank, and an in-line
-run picture first becomes a front float, as a block picture does. A front or behind run picture
-is drawn with the block picture's z-index for its rank, so it paints above or below an
-overlapping block picture as Word does. Once a rank changes in a document whose ranks were
-re-ranked, saving writes base + rank into every re-ranked anchor, run pictures included, so Word
-paints them in the editor's order.
+run picture first becomes a front float, as a block picture does. Front and behind pictures and
+text boxes take one z-index mapping, which keeps every rank's order within its band (below 0
+after Send to Back, and Word's steps of 1024), so a run picture paints above or below an
+overlapping block picture or text box as Word does. Once a rank or wrap changes in a document
+whose ranks were re-ranked (a picture's or a text box's), saving writes base + rank into every
+re-ranked anchor, run pictures and text boxes included, so Word paints them in the editor's
+order.
 
 - `run pictures share the picture blocks' rank space and are re-ranked with them`
 - `arrange on a run picture writes base plus rank into its drawing and draws its z-index`
 - `a rank change in a re-ranked document writes Word ranks into every run picture on save`
 - `arrangeObject reaches the run pictures of a text block`
+- `a stacking change in a re-ranked document writes Word ranks into its text boxes on save`
+- `an anchor at Word's base rank is re-ranked with a producer's own ranks`
+- `front and behind ranks map to z-index in rank order, the same for pictures and text boxes`
 - `Docs Send Backward puts a run picture behind an overlapping block picture, and it saves and reopens so`
 
 - `Docs run pictures show a selection frame and a behind-text picture selects where no text is hit`

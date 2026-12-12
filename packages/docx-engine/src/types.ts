@@ -1890,6 +1890,8 @@ export interface TextboxDisplay {
   noWrap?: boolean
   /** wp:anchor relativeHeight rank (display-only): paint order among overlapping floats */
   z?: number
+  /** z was re-ranked from a producer's own relativeHeight, which the XML still holds */
+  zNormalized?: boolean
   /** first-page page-anchored cover art: offsets are raw page coordinates and
    *  the box positions against the page box, not the anchor paragraph */
   pagePinned?: boolean
