@@ -12,8 +12,7 @@ import type {
 } from '@gladoffice/xlsx-gateway/domain/chart-recommend'
 import type { ChartSeriesVisualState } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import type { ConsolidateConfig } from '../renderer/consolidate'
-import type { WorkbookExportCsvRequest } from '../shared/desktop-api'
-import type { PdfExportRequest } from '../renderer/page-layout-actions'
+import type { PdfExportRequest, WorkbookExportCsvRequest } from '../shared/desktop-api'
 import type {
   AdvancedFilterColumn,
   AdvancedFilterCriteria,
