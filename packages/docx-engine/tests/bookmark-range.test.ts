@@ -80,4 +80,97 @@ describe('bookmark range', () => {
     )
     expect(enclosed(xml, '_Toc123')).toBe('Results')
   })
+
+  it("Word's _Toc bookmark encloses the whole caption", () => {
+    const xml = generateParagraphXml(
+      {
+        type: 'paragraph',
+        hiddenBookmarks: ['_Toc9'],
+        runs: [
+          { text: 'Table ' },
+          { text: '1', instrField: 'SEQ Table \\* ARABIC' },
+          { text: '. Costs.' },
+        ],
+      },
+      CTX,
+    )
+    expect(enclosed(xml, '_Toc9')).toBe('Table 1. Costs.')
+  })
+
+  it('a hidden SEQ does not end a bookmark', () => {
+    const xml = generateParagraphXml(
+      {
+        type: 'paragraph',
+        bookmarks: ['sec_results'],
+        runs: [{ text: '', instrField: 'SEQ Figure \\h \\r 0' }, { text: 'Results' }],
+      },
+      CTX,
+    )
+    expect(enclosed(xml, 'sec_results')).toBe('Results')
+  })
+
+  it("a caption's bookmark ends inside its tracked move, which stays whole", () => {
+    const move = {
+      author: 'Ann',
+      id: '5',
+      move: {
+        rangeStart: '<w:moveToRangeStart w:id="4" w:author="Ann" w:name="move1"/>',
+        rangeEnd: '<w:moveToRangeEnd w:id="4"/>',
+      },
+    }
+    const xml = generateParagraphXml(
+      {
+        type: 'paragraph',
+        bookmarks: ['tbl_costs'],
+        runs: [
+          { text: 'Table ', ins: move },
+          { text: '1', instrField: 'SEQ Table \\* ARABIC', ins: move },
+          { text: '. Costs.', ins: move },
+        ],
+      },
+      CTX,
+    )
+    expect(enclosed(xml, 'tbl_costs')).toBe('Table 1')
+    expect(xml.match(/<w:moveTo\b/g)).toHaveLength(1)
+    expect(xml.match(/<w:moveToRangeStart\b/g)).toHaveLength(1)
+    expect(xml.match(/<w:moveToRangeEnd\b/g)).toHaveLength(1)
+    const rangeStart = xml.indexOf('<w:moveToRangeStart')
+    const moveStart = xml.indexOf('<w:moveTo ')
+    const moveEnd = xml.indexOf('</w:moveTo>')
+    const end = xml.indexOf('<w:bookmarkEnd')
+    expect(rangeStart).toBeLessThan(moveStart)
+    expect(end).toBeGreaterThan(moveStart)
+    expect(end).toBeLessThan(moveEnd)
+    expect(xml.indexOf('. Costs.')).toBeLessThan(moveEnd)
+    expect(xml.indexOf('<w:moveToRangeEnd')).toBeGreaterThan(moveEnd)
+  })
+
+  it("a caption's bookmark ends inside its nested content controls, which stay whole", () => {
+    const outer = { key: 1, pr: '<w:sdtPr><w:id w:val="10"/></w:sdtPr>', text: 'Table 1. Costs.' }
+    const inner = {
+      key: 2,
+      pr: '<w:sdtPr><w:id w:val="11"/></w:sdtPr>',
+      text: 'Table 1',
+      parent: outer,
+    }
+    const xml = generateParagraphXml(
+      {
+        type: 'paragraph',
+        bookmarks: ['tbl_costs'],
+        runs: [
+          { text: 'Table ', sdt: inner },
+          { text: '1', instrField: 'SEQ Table \\* ARABIC', sdt: inner },
+          { text: '. Costs.', sdt: outer },
+        ],
+      },
+      CTX,
+    )
+    expect(enclosed(xml, 'tbl_costs')).toBe('Table 1')
+    expect(xml.match(/<w:sdt>/g)).toHaveLength(2)
+    expect(xml.match(/<\/w:sdt>/g)).toHaveLength(2)
+    const end = xml.indexOf('<w:bookmarkEnd')
+    expect(end).toBeGreaterThan(xml.indexOf('<w:id w:val="11"/>'))
+    expect(end).toBeLessThan(xml.indexOf('</w:sdt>'))
+    expect(xml.indexOf('. Costs.')).toBeLessThan(xml.lastIndexOf('</w:sdt>'))
+  })
 })

@@ -903,17 +903,41 @@ export function tocEntryTops(
   const topByIdx = new Map<number, number>()
   for (const b of blocks) if (b.docxIndex != null) topByIdx.set(b.docxIndex, b.top)
   // a TOC written without hyperlinks (insertToc: entry text and a tab) has no anchor:
-  // its entries take the page of the next heading with the same text, in order
+  // its entries take the page of the next heading with the same text, in order; each
+  // table of contents (entries in adjacent document blocks; page gaps are not blocks)
+  // starts again from the first heading, and an entry only takes a heading of its level
+  // (doc-toc-l4 stands for 4 and deeper), as a TOC limited to some levels lists them
   const headings = blocks.filter((b) => b.el?.matches('h1,h2,h3,h4,h5,h6'))
+  const levelOf = (b: BlockBox) => Math.min(Number(b.el!.tagName[1]), 4)
   let nextHeading = 0
+  let prevBlock = -1
   return tocLines.map((el) => {
+    const block = blocks.findIndex((b, j) => j >= prevBlock && b.el?.contains(el))
+    if (block >= 0 && prevBlock >= 0 && block > prevBlock + 1) nextHeading = 0
+    if (block >= 0) prevBlock = block
+    const level = Number(/\bdoc-toc-l(\d)\b/.exec(el.className)?.[1] ?? 0)
+    const title = (el.getAttribute('data-toc-title') ?? '').trim()
+    const byTitle = () =>
+      headings.findIndex(
+        (b, j) =>
+          j >= nextHeading &&
+          (!level || levelOf(b) === level) &&
+          b.el!.textContent?.trim() === title,
+      )
     const anchor = el.getAttribute('data-toc-anchor')
     if (anchor !== null) {
       const idx = anchorIdx.get(anchor)
-      return idx === undefined ? undefined : topByIdx.get(idx)
+      const top = idx === undefined ? undefined : topByIdx.get(idx)
+      // an anchor that no longer resolves keeps its cached number but still uses up
+      // its heading, so a later entry of the same title does not take it
+      const h =
+        top === undefined
+          ? byTitle()
+          : headings.findIndex((b, j) => j >= nextHeading && b.docxIndex === idx)
+      if (h >= 0) nextHeading = h + 1
+      return top
     }
-    const title = (el.getAttribute('data-toc-title') ?? '').trim()
-    const i = headings.findIndex((b, k) => k >= nextHeading && b.el!.textContent?.trim() === title)
+    const i = byTitle()
     if (i < 0) return undefined
     nextHeading = i + 1
     return headings[i]!.top
