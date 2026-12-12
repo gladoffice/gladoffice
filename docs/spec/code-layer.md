@@ -305,13 +305,16 @@ know `code`, and while the frame loads.
 
 - **Drawing it** (B; `code/poster.ts`): in a trusted code frame on the editing canvas or
   the video stage (never in the show), `capture(posterTime)` at the size the frame draws
-  (the element's size times the display's pixel ratio, at most 2048 px a side: a second
-  canvas size would clear the one on show), as WebP (`image/webp`, quality 0.9; PNG where
-  the browser writes no WebP), stored in `poster` with `posterOf`, without an undo step (as
-  `lightfield/refresh.ts`), whenever the poster is missing or stale, half a second after the
-  last change (a drag or typing settles first); the moment on show is drawn again after.
-  `posterKey` is the script's digest (16 hex), runtime, params, `posterTime` and the rounded
-  size; a capture for an element changed meanwhile is dropped. An untrusted element keeps
+  (the element's size times the display's pixel ratio: a second canvas size would clear
+  the one on show), scaled to at most 2048 px a side, as WebP (`image/webp`, quality 0.9;
+  PNG where the browser writes no WebP), stored in `poster` with `posterOf` whenever the
+  poster is missing or stale, half a second after the last change (a drag or typing settles
+  first); the moment on show is drawn again after. It is written without an undo step into
+  every undo and redo state where the element is what it was captured from (an undo never
+  brings back a missing or stale poster), as an unsaved change with a new revision stamp.
+  `posterKey` is the script's digest (16 hex), runtime, params, the element's seed (a pasted
+  copy draws its own), `posterTime` and the rounded size; a capture for an element changed
+  meanwhile, or one that ends after another document came in, is dropped. An untrusted element keeps
   its poster as read (never redrawn: that would run the code).
 - **Model-based exports** draw `drawableDocument` (`media/unknown-appearance.ts`), which
   maps a code element to its poster as a picture, or the stand-in box labelled "Code";
