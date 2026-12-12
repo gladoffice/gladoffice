@@ -5645,11 +5645,6 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
   );
 }
 
-/* behind text at full opacity (Word); the page's stacking context keeps it above the paper */
-.doc-inline-img--behind {
-  z-index: -1;
-}
-
 /* Word puts the whole (m-1) x single extra of an auto multiple below the glyphs
    and bottom-aligns atLeast lines (--doc-lead-top), a typed grid centres like CSS;
    display-only, the line box keeps its height (pagination-measure subtracts top) */

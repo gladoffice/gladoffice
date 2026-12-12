@@ -11,7 +11,7 @@ import { charSpacingAttrs, setTextStyleWithScale } from '../../editor/font-dialo
 import { dirFlipAttrs, effectiveBidi } from '../../editor/direction'
 import type { Op, OpResult, SelRange, RunEnv } from '../ops'
 import { parseTwips } from '../lengths'
-import { runPicturesIn, runPictureView, setPictureAttrs } from '../../editor/run-picture'
+import { runPictureView, setPictureAttrs } from '../../editor/run-picture'
 import { PARA_KEYS, PARA_LENGTH_KEYS, PICTURE_WRAPS, present, normalizeHex } from './validate'
 import {
   wantsAiMark,
@@ -19,6 +19,7 @@ import {
   blockText,
   matchTarget,
   scopedRange,
+  scopedRunPictures,
   paragraphsIn,
   insideClip,
   targetOf,
@@ -719,18 +720,16 @@ export function runSetImageProperties(op: Op, env: RunEnv): OpResult {
     target.nodeType === 'image' ? { ...target, nodeType: undefined } : target,
     sel,
   )
-  const scoped = scopedRange(target, sel)
   let changed = 0
   // a block picture, or the editable pictures in a text block's runs (run-picture.ts)
   const perBlock = matched.map((b) => {
     if (b.node.type.name === 'docProtected' && b.node.attrs.blockType === 'image')
       return [{ pos: b.pos, node: b.node, view: b.node.attrs }]
-    return runPicturesIn(b.node, b.pos)
-      .filter(
-        ({ pos }) =>
-          !scoped || scoped.from === scoped.to || (pos >= scoped.from && pos < scoped.to),
-      )
-      .map(({ pos, node }) => ({ pos, node, view: runPictureView(node.attrs) }))
+    return scopedRunPictures(b, target, sel).map(({ pos, node }) => ({
+      pos,
+      node,
+      view: runPictureView(node.attrs),
+    }))
   })
   const pictures = perBlock.flat()
   for (const { pos, node, view } of pictures) {

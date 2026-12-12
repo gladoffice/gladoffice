@@ -259,6 +259,10 @@ export interface Run {
     rotDeg?: number
     flipH?: boolean
     flipV?: boolean
+    /** stacking rank in the picture blocks' rank space (Block.imageZOrder) */
+    z?: number
+    /** z was re-ranked from a producer's own relativeHeight, which the xml still holds */
+    zNormalized?: boolean
     /** VML horizontal rule (v:rect o:hr), alone or sharing the paragraph with text:
      *  drawn as a rule on a line of its own like Word (dataUrl is empty). The line is
      *  as tall as the rule run's own font (sizeHalfPoints = the run's w:sz), not the

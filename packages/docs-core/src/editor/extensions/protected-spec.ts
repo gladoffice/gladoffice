@@ -32,7 +32,7 @@ import {
 } from '../image-rotation'
 import type { DomSpec } from './block-attrs'
 import { strayLineCss, strayTabCss, anchorLineSpec } from './list-numbering'
-import { pictureFilterCss, imageMetaJson, EMU_PER_PX } from './pictures'
+import { pictureFilterCss, imageMetaJson, EMU_PER_PX, floatZIndex } from './pictures'
 import {
   anchoredChartSpec,
   diagramSpecOf,
@@ -415,18 +415,8 @@ export function protectedDomSpec(node: PmNode): DomSpec {
     let hasOffsetTopMargin = false
     if (imageWrap === 'front' || imageWrap === 'behind') {
       attrs.class += ' doc-img-float'
-      // z-index bands keep behind-text pictures under the body text and
-      // front pictures over it, while imageZOrder ranks overlapping anchors
-      // within each band (Word bring-forward / send-back).
       const z = node.attrs.imageZOrder != null ? Number(node.attrs.imageZOrder) : 0
-      // behind band: negative (below text). front band: >=1 (above text; the
-      // text layer sits at auto/0). Parse compresses wild relativeHeight
-      // values to compact ranks, but the floor still guards the band: the
-      // wrap semantics always win over the rank. No ceiling — the editor
-      // content root is isolated (styles.css), so ranks can never climb
-      // above editor chrome outside it (table handles, menus).
-      const zi = imageWrap === 'behind' ? Math.min(-1, -1000 + z) : Math.max(1, 2 + z)
-      const imgZIndexCss = `;z-index:${Math.round(zi)}`
+      const imgZIndexCss = `;z-index:${floatZIndex(imageWrap, z)}`
       const posH = node.attrs.imagePosH
       const tx =
         node.attrs.imageOffsetXEmu != null ? Number(node.attrs.imageOffsetXEmu) / EMU_PER_PX : 0

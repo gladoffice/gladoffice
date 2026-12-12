@@ -7,6 +7,7 @@ import type { Node as PmNode } from '@tiptap/pm/model'
 import { NodeSelection, type EditorState, type Transaction } from '@tiptap/pm/state'
 import {
   applyImageWrap,
+  applyImageZOrder,
   drawingRunImage,
   patchImageParagraphXml,
   type ImageWrap,
@@ -71,6 +72,7 @@ export function runPictureView(attrs: Attrs): Attrs {
     imageOffsetYEmu: attrs.offsetYEmu ?? null,
     imagePosH: null,
     imagePosV: null,
+    imageZOrder: attrs.z ?? null,
   }
 }
 
@@ -98,13 +100,28 @@ export function runPictureAttrs(attrs: Attrs, changes: Attrs): Attrs {
   if (Object.keys(patch).length) xml = patchImageParagraphXml(xml, patch)
   if (changed(changes, view, 'imageWrap'))
     xml = rewrap(xml, view.imageWrap as ImageWrap | null, changes.imageWrap as ImageWrap | null)
+  const floating = /<wp:anchor\b/.test(xml)
+  const ranked = floating && changed(changes, view, 'imageZOrder') && changes.imageZOrder != null
+  if (ranked) xml = applyImageZOrder(xml, Number(changes.imageZOrder))
   const next: Attrs = { ...attrs, xml }
   if ('imageDataUrl' in changes && changes.imageDataUrl !== attrs.dataUrl) {
     next.dataUrl = changes.imageDataUrl
     const bytes = changes.imageReplace as { base64: string; mime: string } | undefined
     next.replace = bytes ? { base64: bytes.base64, mime: bytes.mime } : null
   }
-  return { ...next, ...DISPLAY_FIELDS, ...drawingRunImage(xml, String(next.dataUrl)), xml }
+  // the rank is the one opening gave, as the XML may still hold a producer's own value
+  const stack = !floating
+    ? { z: null, zNormalized: null }
+    : ranked
+      ? { z: Number(changes.imageZOrder), zNormalized: false }
+      : { z: attrs.z ?? null, zNormalized: attrs.zNormalized ?? null }
+  return {
+    ...next,
+    ...DISPLAY_FIELDS,
+    ...drawingRunImage(xml, String(next.dataUrl)),
+    ...stack,
+    xml,
+  }
 }
 
 const side = (wrap: ImageWrap | null) => /-(left|right)$/.exec(wrap ?? '')?.[1]

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 // Whole-document passes run after the block list is built: protected leading
 // breaks, balanced DBCS spacing, image z-order normalization.
 import type { Block, Run, SectionSettings, TableModel, TextboxDisplay } from './types'
@@ -157,6 +159,21 @@ export function normalizeImageZOrders(blocks: Block[]): void {
           set: (rank) => (box.z = rank),
         })
       }
+    }
+  }
+  // run pictures too: the drawing XML keeps its raw value until a rank is written
+  for (const runs of blockRunGroups(blocks)) {
+    for (const run of runs ?? []) {
+      const image = run.image
+      if (image?.z === undefined) continue
+      anchored.push({
+        get: () => image.z!,
+        set: (rank) => {
+          if (rank === 0) delete image.z
+          else image.z = rank
+          image.zNormalized = true
+        },
+      })
     }
   }
   if (!anchored.some((e) => Math.abs(e.get()) > 10000)) return

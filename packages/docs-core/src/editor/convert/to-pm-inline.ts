@@ -89,6 +89,8 @@ export function runsToInline(runs: Run[]): PmNode[] {
           rotDeg: run.image.rotDeg ?? null,
           flipH: run.image.flipH ?? false,
           flipV: run.image.flipV ?? false,
+          z: run.image.z ?? null,
+          zNormalized: run.image.zNormalized ?? null,
           rule: run.image.rule
             ? {
                 ...run.image.rule,

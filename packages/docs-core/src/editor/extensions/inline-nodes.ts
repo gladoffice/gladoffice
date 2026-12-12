@@ -62,7 +62,7 @@ import {
   paraLineFactor,
 } from './block-attrs'
 import { MARKER_NATURAL_LINE_HEIGHT, substituteMarkerStyles } from './list-numbering'
-import { persistableImage, EMU_PER_PX } from './pictures'
+import { persistableImage, EMU_PER_PX, floatZIndex } from './pictures'
 import { wrapSliverGuardCss } from './protected-node'
 import { PAGE_BAND_FLOAT_CSS } from './protected-box-spec'
 
@@ -218,6 +218,11 @@ export const DocInlineImage = Node.create({
       rotDeg: { default: null as number | null },
       flipH: { default: false },
       flipV: { default: false },
+      /** stacking rank, in the picture blocks' rank space (run-picture.ts) */
+      z: { default: null as number | null },
+      /** true: z was re-ranked from a producer's own relativeHeight, which xml still holds;
+       *  false: an arrange wrote base + z into xml, so saving re-encodes any re-ranked anchor */
+      zNormalized: { default: null as boolean | null, rendered: false },
       /** the new bytes of a replaced picture: on save its drawing points at them (run-picture.ts) */
       replace: { default: null as { base64: string; mime: string } | null, rendered: false },
       /** the run's raw <w:rPr> slice, re-emitted before the fragment on save (not rendered) */
@@ -325,6 +330,7 @@ export const DocInlineImage = Node.create({
         `position:absolute;left:${px(lx)};top:${px(ty)}`,
         `transform:translate(${dx}, ${dy})${xf.length ? ` ${xf.join(' ')}` : ''}`,
         'max-width:none',
+        `z-index:${floatZIndex(wrap, Number(node.attrs.z ?? 0))}`,
       )
       attrs.style = styles.join(';')
       if (wrap === 'behind') attrs.class += ' doc-inline-img--behind'

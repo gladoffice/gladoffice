@@ -447,6 +447,15 @@ export function imageResizePlugin(): Plugin {
 export const EMU_PER_PX = 9525
 
 /**
+ * The z-index of a front or behind picture, block or run, of stacking rank `z`: behind-text
+ * pictures stay under the body text and front ones over it, the rank ordering them within each
+ * band. The floor keeps the band, so the wrap always wins over the rank. No ceiling: the
+ * editor content root is isolated (styles.css), so no rank climbs above the editor chrome.
+ */
+export const floatZIndex = (wrap: 'front' | 'behind', z: number): number =>
+  Math.round(wrap === 'behind' ? Math.min(-1, -1000 + z) : Math.max(1, 2 + z))
+
+/**
  * Drag floating images and textbox shapes (wp:anchor) to update posOffset.
  * Only handles images with numeric posOffset (imageOffsetXEmu/YEmu set).
  * Inline images (no imageWrap) are auto-converted to anchor on drag start
