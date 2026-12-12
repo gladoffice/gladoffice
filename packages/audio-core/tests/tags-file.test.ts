@@ -8,6 +8,7 @@ import { readFlac } from '../src/flac-decode'
 import { muxOpus, oggCrc, oggPages } from '../src/encoders/ogg-mux'
 import { withTags } from '../src/tags'
 import { readSoundTags, soundInfo } from '../src/tags-file'
+import { flacBlocksOf, flacCueSheet } from './flac-cue-sheet'
 import {
   heldAuthors,
   fitFields,
@@ -120,17 +121,6 @@ function flacWith(...blocks: [type: number, body: Uint8Array][]): Uint8Array {
     plainFlac.subarray(audioAt(plainFlac)),
   )
 }
-/** a FLAC's metadata blocks, each type and body */
-function flacBlocksOf(flac: Uint8Array): [type: number, body: Uint8Array][] {
-  const blocks: [number, Uint8Array][] = []
-  for (let at = 4, last = false; !last;) {
-    const size = (flac[at + 1]! << 16) | (flac[at + 2]! << 8) | flac[at + 3]!
-    blocks.push([flac[at]! & 0x7f, flac.slice(at + 4, at + 4 + size)])
-    last = (flac[at]! & 0x80) !== 0
-    at += 4 + size
-  }
-  return blocks
-}
 /** a Vorbis comment structure: the vendor, then the items */
 const comments = (vendor: string, ...items: Uint8Array[]) => commentArray(vendor, items)
 function commentArray(vendor: string, items: Uint8Array[]): Uint8Array {
@@ -169,9 +159,11 @@ function cueSheet(second: number, total: number): Uint8Array {
   }
   return out
 }
-/** the lead-out offset a CUESHEET body names */
-const leadOut = (cue: Uint8Array) =>
-  Number(new DataView(cue.buffer, cue.byteOffset).getBigUint64(cue.length - 36))
+const cueTracks = (second: number, total: number) => [
+  { number: 1, offset: 0, indexes: [{ number: 1, offset: 0 }] },
+  { number: 2, offset: second, indexes: [{ number: 1, offset: 0 }] },
+  { number: 255, offset: total, indexes: [] },
+]
 
 // ── ID3 ──
 const syncsafe = (n: number) =>
@@ -526,7 +518,8 @@ describe("a sound file's own tags", () => {
     expect(blocks.slice(2, 5).map(([, body]) => body)).toEqual([app, cue, cover])
     expect(soundInfo(out)).toEqual({ meta: { title: 'Song' } })
     // the same length: the lead-out still ends the stream, and the file decodes
-    expect(readFlac(out).channels[0]).toHaveLength(leadOut(cue))
+    expect(flacCueSheet(out)).toEqual({ leadIn: 0, tracks: cueTracks(200, 400) })
+    expect(readFlac(out).channels[0]).toHaveLength(400)
   })
 
   it('a trim saved into a FLAC keeps its cue sheet and application blocks as they were, and the file decodes', () => {
@@ -544,7 +537,7 @@ describe("a sound file's own tags", () => {
     expect(decoded.channels[0]).toHaveLength(200)
     expect(decoded.channels[0]![0]).toBeCloseTo(tone[0]![100]!, 3)
     // stale, as docs/format/gladaudio.md says: its lead-out names the untrimmed length
-    expect(leadOut(blocks.find(([type]) => type === 5)![1])).toBe(400)
+    expect(flacCueSheet(out)).toEqual({ leadIn: 0, tracks: cueTracks(200, 400) })
   })
 
   it('an Info edit of a FLAC with cover art keeps its picture blocks byte for byte', () => {

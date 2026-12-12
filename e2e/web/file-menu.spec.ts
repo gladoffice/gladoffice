@@ -463,3 +463,30 @@ for (const theme of ['light', 'dark'])
       expect(looks.docs![1]!.underline).toBe('none')
       expect(looks.docs![0]!.joins).toBe('true')
     })
+
+// The shell sends each frame its own tab's File menu offer, from that tab's panel (docs/spec/
+// shell.md, New and Open with): opening another tab sends the first frame nothing more, as an
+// App-wide resend to every frame would.
+test('opening a second editor sends the first one no second File menu offer', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (window !== window.top) return
+    const offers = new Map<MessagePort, number>()
+    ;(window as { fileMenuOffers?: () => number[] }).fileMenuOffers = () => [...offers.values()]
+    const post = MessagePort.prototype.postMessage
+    MessagePort.prototype.postMessage = function (this: MessagePort, ...args: unknown[]) {
+      if ((args[0] as { type?: string } | null)?.type === 'file-menu')
+        offers.set(this, (offers.get(this) ?? 0) + 1)
+      return (post as (...a: unknown[]) => void).apply(this, args)
+    }
+  })
+  const offers = () =>
+    page.evaluate(() => (window as { fileMenuOffers?: () => number[] }).fileMenuOffers!())
+  await page.goto('/')
+  await page.locator('.create-card[data-kind="docs"]').click()
+  await editor(page, 'docs')
+  await expect.poll(offers).toEqual([1])
+  await page.locator('.brand').click()
+  await page.locator('.create-card[data-kind="sheets"]').click()
+  await editor(page, 'sheets')
+  await expect.poll(offers).toEqual([1, 1])
+})
