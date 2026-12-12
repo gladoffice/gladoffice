@@ -30,7 +30,7 @@ const unavailable = (message: string, suggestion = OFFLINE) =>
   new CliError(EXIT.unavailable, message, undefined, { reason: 'unavailable', suggestion })
 
 /** `--ocr-lang`'s codes, joined by + or ,: at most three of the app's 21; English by default */
-export function ocrLanguages(value: string | undefined): string[] {
+function ocrLanguages(value: string | undefined): string[] {
   if (value === undefined) return ['eng']
   const langs = [
     ...new Set(

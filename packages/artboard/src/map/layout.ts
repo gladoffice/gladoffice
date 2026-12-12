@@ -90,7 +90,7 @@ const at = ([x, y]: Pt, o: Rect, s: number): Rect => [
 ]
 
 /** a window the map shows (map px) and the camera's scale there */
-export interface LabelView {
+interface LabelView {
   s: number
   rect: Rect
 }

@@ -23,7 +23,7 @@ import th from '../native/core/locales/th.json'
 import vi from '../native/core/locales/vi.json'
 import zh from '../native/core/locales/zh.json'
 
-export type Word = keyof typeof en
+type Word = keyof typeof en
 type Table = Partial<Record<Word, string>>
 
 const LOCALES: Record<string, Table> = {
