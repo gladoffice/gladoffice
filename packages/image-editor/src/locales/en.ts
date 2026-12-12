@@ -207,7 +207,6 @@ export const en = {
   ok: 'OK',
   history: 'History',
   // image library
-  libraryOpen: 'New from image library',
   libraryInsert: 'Insert from image library',
   // the library button after Quick access (shell.md, Editor families › Library button)
   libraryButton: 'Image library',
@@ -438,7 +437,6 @@ export const en = {
   delayMs: 'Delay',
   frameNumber: 'Frame {n}',
   skipFrame: 'Skip frame',
-  playFrame: 'Play frame',
   flattenFrames: 'Flatten frames to layers',
   closeFrames: 'Close frames',
   // History step names

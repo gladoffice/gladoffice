@@ -8,7 +8,7 @@
   import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte'
   import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'
   import type { EditorState } from '../editor/state.svelte'
-  import Icon from '../Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { lateText } from '../late/strings.svelte'
   import { Bold, Italic, Underline } from '../vendor/lucide/late-icons'
   import FontButton from './FontButton.svelte'

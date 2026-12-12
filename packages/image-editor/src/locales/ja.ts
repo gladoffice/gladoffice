@@ -205,7 +205,6 @@ export default {
   ok: 'OK',
   history: 'ヒストリー',
   // image library
-  libraryOpen: '画像ライブラリから新規作成',
   libraryInsert: '画像ライブラリから挿入',
   libraryButton: '画像ライブラリ',
   menuBar: '画像メニュー',
@@ -410,7 +409,6 @@ export default {
   delayMs: '遅延',
   frameNumber: 'フレーム{n}',
   skipFrame: 'フレームをスキップ',
-  playFrame: 'フレームを再生',
   flattenFrames: 'フレームをレイヤーに変換',
   closeFrames: 'フレームを閉じる',
   stepFrameDelay: 'フレームの遅延',

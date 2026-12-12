@@ -4,7 +4,7 @@
 <script lang="ts">
   import { draw } from '../editor/canvas'
   import type { EditorState } from '../editor/state.svelte'
-  import Icon from '../Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { lateText } from '../late/strings.svelte'
   import { Grid3x3 } from '../vendor/lucide/late-icons'
 

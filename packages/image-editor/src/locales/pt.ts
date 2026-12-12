@@ -208,7 +208,6 @@ export default {
   ok: 'OK',
   history: 'Histórico',
   // image library
-  libraryOpen: 'Novo a partir da biblioteca de imagens',
   libraryInsert: 'Inserir da biblioteca de imagens',
   libraryButton: 'Biblioteca de imagens',
   menuBar: 'Menus de imagem',
@@ -413,7 +412,6 @@ export default {
   delayMs: 'Atraso',
   frameNumber: 'Quadro {n}',
   skipFrame: 'Pular quadro',
-  playFrame: 'Reproduzir quadro',
   flattenFrames: 'Converter quadros em camadas',
   closeFrames: 'Fechar quadros',
   stepFrameDelay: 'Atraso do quadro',

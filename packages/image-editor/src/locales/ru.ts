@@ -206,7 +206,6 @@ export default {
   ok: 'ОК',
   history: 'История',
   // image library
-  libraryOpen: 'Создать из библиотеки изображений',
   libraryInsert: 'Вставить из библиотеки изображений',
   libraryButton: 'Библиотека изображений',
   menuBar: 'Меню изображения',
@@ -411,7 +410,6 @@ export default {
   delayMs: 'Задержка',
   frameNumber: 'Кадр {n}',
   skipFrame: 'Пропустить кадр',
-  playFrame: 'Воспроизвести кадр',
   flattenFrames: 'Преобразовать кадры в слои',
   closeFrames: 'Закрыть кадры',
   stepFrameDelay: 'Задержка кадра',

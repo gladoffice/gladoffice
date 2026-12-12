@@ -491,12 +491,14 @@ export const upscaleParts =
  * (`key-sections.ts`: the list, the command search), and the parts the Move tool's Align, the
  * shape tools' Rasterize and Smart Upscale share with the AI's layer tools (`align-offset.ts`,
  * `shape/drop-source.ts`), and the busy editor's inert walk (`editor/inert-except.ts`; out of
- * the first open, build b40: 98.5 KiB of its 98.3 KiB cap): ONE chunk, `long-actions`, which the
+ * the first open, build b40: 98.5 KiB of its 98.3 KiB cap) and the standalone modal's turn
+ * (`editor/modal-answer.ts`, which only on-use parts call; out of the first open, build b40
+ * again): ONE chunk, `long-actions`, which the
  * opened editor fetches while idle (shell-registry.ts, `likelyAfterOpen`). Left to Rollup the
  * small modules would be chunks of their own, each a request on first use.
  */
 export const imageOnUse =
-  /\/packages\/image-editor\/src\/(?:editor\/(?:long-actions|inert-except)|selection-shapes|frame-reach|key-sections|align-offset|shape\/drop-source)\.ts$/
+  /\/packages\/image-editor\/src\/(?:editor\/(?:long-actions|inert-except|modal-answer)|selection-shapes|frame-reach|key-sections|align-offset|shape\/drop-source)\.ts$/
 
 /**
  * The models worker's page side that Remove Background and Smart Upscale & Enhance share

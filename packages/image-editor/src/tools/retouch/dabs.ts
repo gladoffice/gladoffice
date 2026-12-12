@@ -4,7 +4,7 @@
 // size apart along the smoothed path, the size scaled by the pen's pressure, limited by
 // the selection. Each pixel's coverage is the most any dab gave it; `paint` hears of every
 // rise, so a stroke never paints a pixel twice over.
-import { dabRadius, Smoother } from '../../paint'
+import { dabRadius, dabsTo, Smoother } from '../../paint'
 import type { ToolPointer } from '../context'
 
 type Box = [number, number, number, number]
@@ -70,23 +70,9 @@ export class Dabs {
   }
 
   private to(x: number, y: number, pressure: number): void {
-    const r = dabRadius(this.size, pressure)
-    if (!this.last) {
-      this.last = [x, y, r]
-      return this.dab(x, y, r)
-    }
-    const [lx, ly, lr] = this.last
-    const dist = Math.hypot(x - lx, y - ly)
-    const spacing = Math.max(1, Math.min(lr, r) * 0.5)
-    const steps = Math.floor(dist / spacing)
-    for (let s = 1; s <= steps; s++) {
-      const t = (s * spacing) / dist
-      this.dab(lx + (x - lx) * t, ly + (y - ly) * t, lr + (r - lr) * t)
-    }
-    if (steps) {
-      const t = (steps * spacing) / dist
-      this.last = [lx + (x - lx) * t, ly + (y - ly) * t, lr + (r - lr) * t]
-    }
+    this.last = dabsTo(this.last, x, y, dabRadius(this.size, pressure), 0.5, (cx, cy, r) =>
+      this.dab(cx, cy, r),
+    )
   }
 
   private dab(cx: number, cy: number, r: number): void {

@@ -207,7 +207,6 @@ export default {
   ok: 'ठीक है',
   history: 'इतिहास',
   // image library
-  libraryOpen: 'इमेज लाइब्रेरी से नया',
   libraryInsert: 'इमेज लाइब्रेरी से डालें',
   libraryButton: 'इमेज लाइब्रेरी',
   menuBar: 'इमेज मेनू',
@@ -412,7 +411,6 @@ export default {
   delayMs: 'विलंब',
   frameNumber: 'फ़्रेम {n}',
   skipFrame: 'फ़्रेम छोड़ें',
-  playFrame: 'फ़्रेम चलाएँ',
   flattenFrames: 'फ़्रेम को लेयर में बदलें',
   closeFrames: 'फ़्रेम बंद करें',
   stepFrameDelay: 'फ़्रेम विलंब',

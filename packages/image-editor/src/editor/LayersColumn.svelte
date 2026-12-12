@@ -18,7 +18,7 @@
     RectangleCircle,
     Trash2,
   } from '../vendor/lucide/icons'
-  import Icon from '../Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import LayerName from '../LayerName.svelte'
   import type { Key } from '../i18n'
   import { BLEND_MODES, type BlendMode, type Pixels } from '../pixels'

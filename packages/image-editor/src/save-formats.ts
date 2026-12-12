@@ -24,7 +24,11 @@ export const FORMATS: SaveFormat[] = [
 ]
 
 /** the formats with a quality (docs/spec/image-editor.md, Full image editor → Formats) and the Save As dialog's start */
-export const QUALITY_START: Partial<Record<SaveType, number>> = { 'image/jpeg': 90, 'image/webp': 90, 'image/avif': 60 }
+export const QUALITY_START: Partial<Record<SaveType, number>> = {
+  'image/jpeg': 90,
+  'image/webp': 90,
+  'image/avif': 60,
+}
 
 // what the browser's canvas really writes, per canvas class (a test stubs its own): Safari's
 // writes a PNG when asked for WebP, and a file is never labelled as what it is not
@@ -51,29 +55,6 @@ export function canvasWrites(type: 'image/png' | 'image/jpeg' | 'image/webp'): P
 
 /** the save type for a file name's extension */
 export function typeFor(name: string): SaveType {
-  const ext = name.toLowerCase().split('.').pop()
-  switch (ext) {
-    case 'jpg':
-    case 'jpeg':
-      return 'image/jpeg'
-    case 'webp':
-      return 'image/webp'
-    case 'avif':
-      return 'image/avif'
-    case 'tif':
-    case 'tiff':
-      return 'image/tiff'
-    case 'psd':
-      return 'image/vnd.adobe.photoshop'
-    case 'gif':
-      return 'image/gif'
-    case 'tga':
-      return 'image/x-tga'
-    case 'bmp':
-      return 'image/bmp'
-    case 'ico':
-      return 'image/x-icon'
-    default:
-      return 'image/png'
-  }
+  const ext = name.toLowerCase().split('.').pop() ?? ''
+  return (FORMATS.find((f) => f.extensions.includes(ext))?.mimeType ?? 'image/png') as SaveType
 }

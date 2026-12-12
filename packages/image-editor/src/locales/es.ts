@@ -206,7 +206,6 @@ export default {
   ok: 'Aceptar',
   history: 'Historial',
   // image library
-  libraryOpen: 'Nuevo a partir de la biblioteca de imágenes',
   libraryInsert: 'Insertar desde la biblioteca de imágenes',
   libraryButton: 'Biblioteca de imágenes',
   menuBar: 'Menús de imagen',
@@ -411,7 +410,6 @@ export default {
   delayMs: 'Retraso',
   frameNumber: 'Fotograma {n}',
   skipFrame: 'Omitir fotograma',
-  playFrame: 'Reproducir fotograma',
   flattenFrames: 'Convertir fotogramas en capas',
   closeFrames: 'Cerrar fotogramas',
   stepFrameDelay: 'Retraso del fotograma',

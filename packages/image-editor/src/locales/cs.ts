@@ -206,7 +206,6 @@ export default {
   ok: 'OK',
   history: 'Historie',
   // image library
-  libraryOpen: 'Nový z knihovny obrázků',
   libraryInsert: 'Vložit z knihovny obrázků',
   libraryButton: 'Knihovna obrázků',
   menuBar: 'Nabídky obrázků',
@@ -410,7 +409,6 @@ export default {
   delayMs: 'Prodleva',
   frameNumber: 'Snímek {n}',
   skipFrame: 'Přeskočit snímek',
-  playFrame: 'Přehrát snímek',
   flattenFrames: 'Převést snímky na vrstvy',
   closeFrames: 'Zavřít snímky',
   stepFrameDelay: 'Prodleva snímku',

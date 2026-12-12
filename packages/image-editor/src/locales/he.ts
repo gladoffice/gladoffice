@@ -205,7 +205,6 @@ export default {
   ok: 'אישור',
   history: 'היסטוריה',
   // image library
-  libraryOpen: 'חדש מספריית התמונות',
   libraryInsert: 'הוספה מספריית התמונות',
   libraryButton: 'ספריית התמונות',
   menuBar: 'תפריטי תמונה',
@@ -409,7 +408,6 @@ export default {
   delayMs: 'עיכוב',
   frameNumber: 'פריים {n}',
   skipFrame: 'דילוג על פריים',
-  playFrame: 'ניגון פריים',
   flattenFrames: 'המרת פריימים לשכבות',
   closeFrames: 'סגירת פריימים',
   stepFrameDelay: 'עיכוב פריים',

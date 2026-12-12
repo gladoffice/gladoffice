@@ -7,7 +7,7 @@
 // working: the notice shows its progress and Cancel (Escape leaves it running), the tab asks
 // before closing, choosing the row again joins it, and closing the editor stops it. The result
 // waits until no edit is under way and goes into the picture as it then is (./upscale.ts).
-import { modalAnswer } from '../editor/context'
+import { modalAnswer } from '../editor/modal-answer'
 import { denoise, jobTexts, upscale } from '@gladoffice/cutout/upscale'
 import { isPlatformCancellation } from '@gladoffice/platform'
 import { untilAborted } from '@gladoffice/platform/worker-task'

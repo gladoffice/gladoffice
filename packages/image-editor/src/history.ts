@@ -2,7 +2,6 @@
 // Undo and redo (docs/spec/image-editor.md, Document): pixel edits keep only the 64 × 64
 // tiles they touched, before and after; layer changes are steps of their own. At most
 // `maxSteps` steps and `maxBytes` of tiles are kept; the oldest go first.
-import type { PictureDoc } from './doc'
 import type { Key } from './i18n'
 import type { Pixels } from './pixels'
 
@@ -228,17 +227,4 @@ export class TileEdit {
       },
     }
   }
-}
-
-/** Reach the clicked history position within a single document command. */
-export function jump(doc: PictureDoc, revision: number): void {
-  if (!doc.mayWrite()) return
-  const history = doc.history
-  const target =
-    revision === history.baseRevision
-      ? 0
-      : history.steps.findIndex((step) => history.revisionOf(step) === revision) + 1
-  if (!target && revision !== history.baseRevision) return
-  while (doc.history.position > target) doc.undo()
-  while (doc.history.position < target) doc.redo()
 }
