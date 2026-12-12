@@ -43,6 +43,7 @@
     "./agent/*": "./src/agent/*.ts",
     "./animation/*": "./src/animation/*.ts",
     "./chart/*": "./src/chart/*.ts",
+    "./code/*": "./src/code/*.ts",
     "./data/*": "./src/data/*.ts",
     "./export/html/semantic-headings": "./src/export/html/semantic-headings.ts",
     "./export/*": "./src/export/*.ts",

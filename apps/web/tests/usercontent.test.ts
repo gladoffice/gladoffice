@@ -214,6 +214,52 @@ describe('the content site', () => {
     expect(run('null')).toEqual([])
   })
 
+  it('the code page runs only its bootstrap and blob scripts, loads nothing and connects nowhere', () => {
+    // docs/spec/code-layer.md, 2: our two scripts by hash, the author's as a blob: script
+    const scripts = scriptsOf('code')
+    expect(scripts).toHaveLength(2)
+    const policy = policyOf('code')
+    expect(policy.get('script-src')!.split(' ')).toEqual([
+      ...scripts.map((s) => `'sha256-${createHash('sha256').update(s).digest('base64')}'`),
+      'blob:',
+    ])
+    expect(policy.get('sandbox')).toBe('allow-scripts')
+    expect(policy.get('connect-src')).toBe("'none'")
+    policy.delete('frame-ancestors')
+    expect([...policy.values()].join(' ')).not.toMatch(/https?:|unsafe-eval|\*/)
+    expect(site.headers(site.pages.code, [APP])['Cross-Origin-Embedder-Policy']).toBe(
+      'require-corp',
+    )
+    // the bootstrap only defines its entry; the receiver hands it the app's port, from the
+    // app that framed the page alone
+    const page: Record<string, unknown> = {}
+    runInNewContext(scripts[0]!, page)
+    expect(typeof (page.gladofficeCode as { answerParent?: unknown }).answerParent).toBe('function')
+    const run = (origin: string) => {
+      const taken: unknown[][] = []
+      const listeners: ((event: unknown) => void)[] = []
+      const parent = { postMessage: () => undefined }
+      runInNewContext(scripts[1]!, {
+        location: { hostname: 'usercontent.gladoffice.com', port: '' },
+        parent,
+        self: {},
+        addEventListener: (_: string, listener: (event: unknown) => void) =>
+          listeners.push(listener),
+        removeEventListener: () => undefined,
+        gladofficeCode: { answerParent: (...args: unknown[]) => taken.push(args) },
+      })
+      const data = { type: 'gladoffice-content', script: 'glad.render = () => {}' }
+      const ports = ['port']
+      for (const listener of listeners) listener({ source: parent, origin, data, ports })
+      return taken
+    }
+    expect(run(APP)).toEqual([
+      [expect.objectContaining({ script: 'glad.render = () => {}' }), ['port']],
+    ])
+    expect(run('https://attacker.example')).toEqual([])
+    expect(run('null')).toEqual([])
+  })
+
   it('the build writes the pages and host headers that say the same', () => {
     const dir = mkdtempSync(join(tmpdir(), 'gladoffice-usercontent-'))
     try {

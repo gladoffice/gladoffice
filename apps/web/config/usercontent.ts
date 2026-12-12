@@ -28,7 +28,7 @@ export const DESKTOP_APP_ORIGINS = [
 
 /** the pages, by the name the app asks for */
 export type ContentPage =
-  'show' | 'embed' | 'present' | 'svg-run' | 'lottie' | 'measure-hyperframes'
+  'show' | 'embed' | 'present' | 'svg-run' | 'lottie' | 'measure-hyperframes' | 'code'
 
 const write =
   'function (data) { document.open(); document.write(String(data.html)); document.close() }'
@@ -57,6 +57,25 @@ function measuringScript(): string {
   return measuring
 }
 const measure = 'function (data) { gladofficeMeasure.answerParent(data) }'
+
+/** the code element's bootstrap (docs/spec/code-layer.md, 2), built once per process */
+let bootstrap: string | undefined
+function codeBootstrap(): string {
+  bootstrap ??= buildSync({
+    entryPoints: [require.resolve('@gladoffice/artboard/code/bootstrap')],
+    bundle: true,
+    write: false,
+    format: 'iife',
+    globalName: 'gladofficeCode',
+    platform: 'browser',
+    target: 'es2022',
+    minify: true,
+    legalComments: 'none',
+    logLevel: 'silent',
+  }).outputFiles[0]!.text.trim()
+  return bootstrap
+}
+const runCode = 'function (data, ports) { gladofficeCode.answerParent(data, ports) }'
 
 /** what may stay in every page's policy */
 const COMMON = "base-uri 'none'; form-action 'none'"
@@ -142,6 +161,15 @@ function pageSources(appOrigins: readonly string[]): Record<ContentPage, PageSou
     // runs nothing (a frame of this sandboxed page would get an origin our script cannot read)
     'measure-hyperframes': {
       scripts: [inline(measuringScript()), receiver(appOrigins, measure)],
+      policy: `default-src 'none'; style-src 'unsafe-inline'; ${LOCAL_FILES}; ${COMMON}`,
+      sandbox: 'allow-scripts',
+      isolated: true,
+    },
+    // a code element's script on the host's clock (docs/spec/code-layer.md, 2): the
+    // bootstrap by hash, the author's script as a blob: script it makes; no network
+    code: {
+      scripts: [inline(codeBootstrap()), receiver(appOrigins, runCode)],
+      scriptSources: 'blob:',
       policy: `default-src 'none'; style-src 'unsafe-inline'; ${LOCAL_FILES}; ${COMMON}`,
       sandbox: 'allow-scripts',
       isolated: true,

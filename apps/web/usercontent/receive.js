@@ -18,7 +18,8 @@
     if (event.source !== parent || !fromApp(event.origin)) return
     if (!data || data.type !== 'gladoffice-content') return
     removeEventListener('message', receive)
-    show(data)
+    // the ports the app sent with it: the code page's channel (docs/spec/code-layer.md, 2)
+    show(data, event.ports)
   })
   parent.postMessage({ type: 'gladoffice-content-ready' }, '*')
 })()
