@@ -8,27 +8,37 @@ import { MAX_KEYFRAMES } from '../animation/effects/keyframes'
 
 /** a frame in the map's px: [x0, y0, x1, y1] */
 export type Rect = [number, number, number, number]
-interface Shot {
+export interface Shot {
   s: number
   cx: number
   cy: number
+  frame: Rect
 }
 
 const r3 = (n: number) => Math.round(n * 1000) / 1000
 
-/** the View group's step: its stops held and moved between, on the map's clock from 0 */
-export function cameraStep(
+/** each stop's frame and the scale that fits it to the map */
+export const cameraShots = (
   stops: MapCameraStop[],
   frameOf: (view: MapCameraStop['view']) => Rect,
   w: number,
   h: number,
-): ElementAnimation {
-  const shots = stops.map(({ view }): Shot => {
-    const [x0, y0, x1, y1] = frameOf(view)
+): Shot[] =>
+  stops.map(({ view }) => {
+    const frame = frameOf(view)
+    const [x0, y0, x1, y1] = frame
     const s = Math.max(1, Math.min(w / Math.max(x1 - x0, 1), h / Math.max(y1 - y0, 1)))
-    return { s, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 }
+    return { s, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, frame }
   })
-  const frame = (t: number, { s, cx, cy }: Shot) => ({
+
+/** the View group's step: its stops held and moved between, on the map's clock from 0 */
+export function cameraStep(
+  stops: MapCameraStop[],
+  shots: Shot[],
+  w: number,
+  h: number,
+): ElementAnimation {
+  const frame = (t: number, { s, cx, cy }: Pick<Shot, 's' | 'cx' | 'cy'>) => ({
     t,
     scale: r3(s),
     x: r3(s * (w / 2 - cx)),
@@ -73,14 +83,22 @@ export function cameraStep(
   }
 }
 
-/** the camera step's scale at each of its keyframes */
 export const cameraScales = (camera: ElementAnimation): { offset: number; scale: number }[] =>
   JSON.parse(String(camera.params?.kf ?? '[]'))
 
-/**
- * a part's step that undoes the camera's scale about its anchor (`origin`, % of its box),
- * so it keeps its size on screen (docs/spec/map-element.md, 7, Sizes on screen)
- */
+/** the camera's largest scale from `t0` to `t1` ms on its clock, its keyframes interpolated */
+export function cameraMostBetween(camera: ElementAnimation, t0: number, t1: number): number {
+  const kf = cameraScales(camera).map((k) => ({ t: k.offset * camera.duration, s: k.scale }))
+  const at = (t: number) => {
+    const i = kf.findIndex((k) => k.t >= t)
+    if (i <= 0) return kf.at(i)?.s ?? 1
+    const [a, b] = [kf[i - 1]!, kf[i]!]
+    return a.s + ((b.s - a.s) * (t - a.t)) / Math.max(b.t - a.t, 1e-6)
+  }
+  return Math.max(at(t0), at(t1), ...kf.filter((k) => k.t > t0 && k.t < t1).map((k) => k.s))
+}
+
+// docs/spec/map-element.md, 7, Sizes on screen: `origin` is the anchor in % of the part's box
 export function counterStep(
   camera: ElementAnimation,
   viewId: string,
