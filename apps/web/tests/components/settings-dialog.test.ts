@@ -12,6 +12,10 @@ vi.mock('@gladoffice/platform', async (original) => {
     platform: new Proxy(real.platform, {
       get: (target, key) => (key === 'app' ? app.value : Reflect.get(target, key)),
     }),
+    // the desktop dialog shows Offline use, which asks a main process this page does not have
+    // (offline-settings.test.ts tests its answers)
+    appCommand: () => new Promise(() => {}),
+    onOfflineStatus: () => () => {},
   }
 })
 window.matchMedia ??= ((query: string) =>

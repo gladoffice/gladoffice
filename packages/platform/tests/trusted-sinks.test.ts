@@ -21,6 +21,10 @@ const SKIP =
 const NOT_SINKS: Record<string, string> = {
   // the pause button script of an exported website, written as text into the file
   'packages/artboard/src/export/html/shells.ts': 'script text of the exported site',
+  // the code elements' runner of an exported site, bundled into site.gen.js; its sandboxed
+  // frame is the only sink (docs/spec/code-layer.md, 7, Websites)
+  'packages/artboard/src/code/site.ts': 'runs in the exported site, not in our app page',
+  'packages/artboard/src/code/site.gen.js': 'the bundle of site.ts written into exported sites',
 }
 
 /** Sinks whose value must start with `trustedHtml(`: the text right after each match. */
