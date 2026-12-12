@@ -207,7 +207,7 @@
   "ced5630788a5b6d6": "pictures: kvalita pro JPEG a ztrátový WebP, rozsah 1-100 (výchozí 90); AVIF (výchozí 60)",
   "cb44e0c36ca66907": "přepsat existující výstupní soubor",
   "cf74dbe841eb7414": "Vyplní zástupná pole {{key}} v šabloně .docx, .pptx nebo .xlsx hodnotami z objektu JSON nebo vytvoří hromadnou korespondenci z pole záznamů.",
-  "94a14c79c5581da7": "objekt JSON s hodnotami nebo pole takových objektů (jeden na záznam): cesta k souboru, přímo vložený JSON nebo \"-\" pro standardní vstup. Z vnořených objektů se vytvoří klíče oddělené tečkami (a.b); řádek tabulky v docx odkazující na pole položek ({{items.name}}) se zopakuje pro každou z nich",
+  "2908e9e030103211": "objekt JSON s hodnotami nebo pole takových objektů (jeden na záznam): cesta k souboru, přímo vložený JSON nebo \"-\" pro standardní vstup (stdin). V souboru .csv nebo .tsv odpovídá každý řádek jednomu záznamu a všechny hodnoty zůstávají v původním zápisu. Z vnořených objektů se vytvoří klíče oddělené tečkami (a.b); řádek tabulky v docx odkazující na pole položek ({{items.name}}) se zopakuje pro každou z nich",
   "f2c5a75dfe274e04": "výstupní soubor (povinný); při --split jde o vzor (pattern) názvu: {n} představuje číslo záznamu, {{key}} pole záznamu",
   "5e99885749a95360": "záznamy: jeden soubor libovolného formátu pro každý záznam místo jednoho docx s oddílem pro každý záznam",
   "5379d56924127ae1": "přepsat existující výstupní soubor nebo zapisovat, když je soubor otevřený v GladOffice",
@@ -342,8 +342,8 @@
   "20c6489df5f2745b": "složka: uložit do ní všechny přílohy; s attachment:<n> (od 1) uložit tuto jedinou přílohu do zadaného souboru",
   "9df7fa110b01c213": "povolit zápis do neprázdné složky nebo přepsání existujícího souboru",
   "71280016ac2204a8": "extract: všechny soubory do této složky; s entry:<path> jen danou položku (libovolného typu) do tohoto souboru",
-  "32c51dfc73cf251e": "search: not-ai nebo modely oddělené čárkami (Claude Fable 5.2, GPT 6.2 Astra…), vždy se všemi úrovněmi úsilí při uvažování",
-  "a67b7808fa31bd21": "Načte a upraví soubor obrázku pomocí operací AI editoru obrázků: rozměry, vrstvy, výběr a barvy získáte jako text s náhledem PNG. Všechny operace image_apply lze provést v dávce a výsledek uložit s volbami ukládání aplikace. Čtení i zápis: PNG, JPEG, WebP, GIF, TIFF, PSD, TGA, BMP a AVIF. Pro čtení JPEG, ztrátového WebP, BMP a AVIF a pro zápis JPEG a ztrátového WebP je potřeba místní Chrome, Chromium nebo Edge. Model pro odstranění pozadí běží zde, stejně jako smartDenoise, je-li nainstalovaný model odšumění. Operace s textem, OCR, zvětšování, animace i další operace označené v příručce k obrázkům jako dostupné pouze v aplikaci se odmítnou.",
+  "ce30787f1438917a": "search: identifikátory skladatelů (bach, chopin…), other-classical, modely (Claude Fable 5.2, GPT 6.2 Astra…, vždy se všemi úrovněmi úsilí při uvažování), human nebo ai; hodnoty oddělte čárkami",
+  "d3e9bd8d68d86dac": "Načte a upraví soubor obrázku pomocí operací AI editoru obrázků: rozměry, vrstvy, výběr a barvy získáte jako text s náhledem PNG. Všechny operace image_apply lze provést v dávce a výsledek uložit s volbami ukládání aplikace. Čtení i zápis: PNG, JPEG, WebP, GIF, TIFF, PSD, TGA, BMP a AVIF. Pro čtení JPEG, ztrátového WebP, BMP a AVIF a pro zápis JPEG a ztrátového WebP je potřeba místní Chrome, Chromium nebo Edge. Příkaz `image read --ocr` vrátí text obrázku s ohraničujícím obdélníkem každého slova (OCR probíhá zde, bez aplikace). Model pro odstranění pozadí běží zde, stejně jako smartDenoise, je-li nainstalovaný model odšumění. Operace text zde umožňuje vykreslit text pomocí písem GladOffice. Operace editText, recognizeText, upscale, operace s animacemi i další operace označené v příručce k obrázkům jako dostupné pouze v aplikaci se odmítnou.",
   "68f8779f58bd69d7": "xlsx→csv/tsv/json: text buněk tak, jak se zobrazuje v mřížce, nikoli jejich hodnoty",
   "197ed2ffd86e9d62": "docx→pdf: komentáře na okraji a vyznačené změny (all, výchozí), nebo konečný text bez komentářů (none)",
   "2c71501d51a7d691": "picture→pdf: počet pixelů obrázku na palec, který určuje velikost stránky (výchozí: údaj z obrázku, není-li k dispozici, 96)",
@@ -356,5 +356,9 @@
   "c51fc770de0f083f": "insert-asset do souboru .glad: poloha levého okraje nového obrázku (výchozí: na střed)",
   "49871102ff6c2f06": "insert-asset do souboru .glad: poloha horního okraje nového obrázku (výchozí: na střed)",
   "a0f3a950709ed374": "apply: autor poznámek, značek a odpovědí přidaných operacemi (výchozí \"AI\")",
-  "8f56866cec042790": ".docx: all (zobrazí komentáře a změny, výchozí), nebo none (konečný text), stejně jako u PDF z příkazu convert"
+  "8f56866cec042790": ".docx: all (zobrazí komentáře a změny, výchozí), nebo none (konečný text), stejně jako u PDF z příkazu convert",
+  "66795e2df9f1154f": "naskenované PDF→docx/pptx/txt, image read --ocr: jazyky OCR, nejvýše tři kódy spojené znakem + (eng+deu; výchozí eng; chi_sim, jpn, …: `guide pdf ocr`); none: bez OCR. Jazyková data se jednorázově stáhnou z gladoffice.com. Místo toho můžete nastavit GLADOFFICE_TESSDATA_DIR",
+  "86dcc57c974a3c5b": "video, gif: v souboru .glad, kterému důvěřujete, spustit prvky s kódem (izolovaně, bez sítě) a exportovat jejich snímky; jinak exportovat náhledové obrázky",
+  "525cc796f5dffdd8": "read: místo toho vrátit text a ohraničující obdélník každého slova v pixelech (OCR probíhá zde, bez aplikace; soubory JPEG, PNG, GIF, TIFF, PSD a TGA nevyžadují prohlížeč)",
+  "d3cc5ecf2b2aea8d": ".glad s --time, --every nebo --around: spustit prvky s kódem, kterému důvěřujete (izolovaně, bez sítě), a vykreslit snímek pro zadaný okamžik; jinak vykreslit náhledové obrázky"
 }

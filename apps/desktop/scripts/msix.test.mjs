@@ -168,7 +168,6 @@ test('the Store layout holds the app, its logos and the manifest', (t) => {
     'resources/gladoffice-engine.exe',
     'resources/onnxruntime/onnxruntime.dll',
     'resources/tesseract/tesseract-LICENSE',
-    'resources/pdfium/pdfium.dll',
   ]
   for (const file of files) {
     mkdirSync(join(app, file, '..'), { recursive: true })

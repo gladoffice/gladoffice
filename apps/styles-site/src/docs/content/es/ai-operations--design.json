@@ -1,5 +1,5 @@
 {
-  "db2cbbdae38a3ae9": "Añadir, modificar y eliminar elementos.",
+  "de83b2611d10efcd": "añadir, modificar, eliminar",
   "a8a826523b3b3471": "Orden de apilamiento, agrupación, alineación, distribución, filas, columnas y cuadrículas.",
   "3b01772328d35a9b": "Efectos, relleno de imagen, enlaces y matices.",
   "1747d956f247fb7e": "Tablas y gráficos.",
@@ -109,7 +109,7 @@
   "6b5e58cf12c77de1": "Edita un objeto de plataformas, un objeto (object) del espacio 3D (su pose pose o su movimiento motion en una parada stop), una decoración del lienzo o un objeto (object) de una escena con cámara fija (element o su estado state en una parada stop). null borra un campo. Se deshace en un paso.",
   "301723ed4f3f6539": "Elimina un objeto de plataformas, un objeto (object) del espacio 3D, una decoración del lienzo o un objeto (object) de una escena con cámara fija.",
   "3ad29c2528ccfd85": "Información del archivo (Archivo › Propiedades del documento): los campos indicados se establecen, una cadena vacía (string) elimina un campo y los demás no cambian. `read` devuelve esta información en detail.info.",
-  "2828c40b4455badb": "diseño automático (layout) y puntos de corte (sitios web y aplicaciones)",
+  "c3a664a03ee6a425": "diseño automático, puntos de ruptura",
   "00424a6f8a033ed9": "una página por fila",
   "df77891aeb618b18": "Añade un control de formulario (control) en un sitio web o una aplicación, como en Elementos › Controles de formulario. Usa los campos de configuración y aspecto que admite setFormControl. Devuelve el identificador nuevo",
   "01a2870703dc7fe6": "Cambia la etiqueta, el nombre, el valor, el texto de marcador de posición, el estado de la casilla, el incremento, el mínimo, el máximo, las opciones o el aspecto de un control de formulario",
@@ -134,7 +134,7 @@
   "25eac2371b58a526": "WordArt en un cuadro de texto: un estilo de la galería, una deformación del texto o ambos",
   "5c48e61dda563d90": "Insertar › SmartArt: disposición como grupo de formas y cuadros de texto editables (por defecto, centrado y con el 60 % del ancho de la página). Devuelve el identificador del grupo y los de sus textos",
   "d917c8309247664a": "El panel de recoloración adapta todo el diseño a una paleta sin perder legibilidad; devuelve changed (colores reasignados) y fonts (cuadros de texto cuya fuente cambió)",
-  "c7bb4312062c3508": "mapas: lugares, rutas, países y cámara",
+  "f4121055bf0b74f3": "lugares, rutas, países y cámara",
   "9449c65b5cdbb03b": "Añade un mapa (un grupo que representa el agua, la tierra, los lugares, las rutas y los países resaltados a partir de datos sin conexión de Natural Earth). Ocupa el 80 % de la página y se centra salvo que se indiquen x/y/width; su altura depende de la región. Devuelve el nuevo id",
   "56d091ad3fb48ee8": "Cambia la región, la proyección, las fronteras entre estados o los colores del mapa (se reconstruyen sus partes)",
   "bbaaf49aeca601bd": "Añade un lugar al mapa: el marcador y su etiqueta aparecen con una breve animación. Devuelve el lugar encontrado",
@@ -146,5 +146,8 @@
   "3d6ac35b8d3a3796": "Colorea los países según su valor con una escala de colores del tema y una leyenda",
   "ff9607ae597e1b56": "Quita una ruta del mapa",
   "8df41227a1dde530": "Rellena los países con el color de resaltado del mapa; el relleno aparece gradualmente",
-  "5109251837a53f53": "Rellena el fondo de la escena detrás de un vídeo (por ejemplo, un clip vertical en una escena horizontal) con una copia del vídeo sin sonido, desenfocada y oscurecida que cubre toda la escena, con los mismos tiempos y recortes de duración. Devuelve su id"
+  "5109251837a53f53": "Rellena el fondo de la escena detrás de un vídeo (por ejemplo, un clip vertical en una escena horizontal) con una copia del vídeo sin sonido, desenfocada y oscurecida que cubre toda la escena, con los mismos tiempos y recortes de duración. Devuelve su id",
+  "e27116c79882d261": "scripts de dibujo en el lienzo",
+  "9669a0c72597a046": "Añade un elemento de código: su script se ejecuta en un entorno aislado sin acceso a la red y dibuja en un lienzo en los instantes que solicita el sistema anfitrión. Si no se indican x/y/width/height, el elemento ocupa la mitad de la página y queda centrado. Devuelve el identificador del nuevo elemento (id)",
+  "7909a1efbda54881": "Modifica el script, el entorno de ejecución (runtime), los parámetros (params) o el instante de la imagen estática de un elemento de código"
 }

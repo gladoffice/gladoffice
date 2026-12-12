@@ -207,7 +207,7 @@
   "ced5630788a5b6d6": "pictures: kualitas JPEG dan WebP dengan kompresi berkehilangan, 1-100 (bawaan 90); AVIF (bawaan 60)",
   "cb44e0c36ca66907": "Timpa berkas keluaran yang sudah ada",
   "cf74dbe841eb7414": "Isi tempat penampung {{key}} dalam templat .docx, .pptx, atau .xlsx dengan nilai dari objek JSON, atau buat surat massal dari larik rekaman.",
-  "94a14c79c5581da7": "Objek JSON berisi nilai, atau larik objek tersebut (satu objek per rekaman): jalur berkas, JSON langsung, atau \"-\" untuk masukan standar. Objek bertingkat diratakan menjadi kunci dengan pemisah titik (a.b). Baris tabel docx yang menyebut bidang larik ({{items.name}}) diulang sekali untuk setiap entri.",
+  "2908e9e030103211": "Objek JSON berisi nilai, atau larik objek tersebut (satu objek per rekaman): jalur berkas, JSON langsung, atau \"-\" untuk masukan standar (stdin). Dalam berkas .csv atau .tsv, tiap baris menjadi satu rekaman dan setiap nilai dipertahankan sebagaimana tertulis. Objek bertingkat diratakan menjadi kunci dengan pemisah titik (a.b). Baris tabel docx yang menyebut bidang larik ({{items.name}}) diulang sekali untuk setiap entri",
   "f2c5a75dfe274e04": "Berkas keluaran (wajib); dengan --split, masukkan pola nama (pattern), dengan {n} sebagai nomor rekaman dan {{key}} sebagai bidang rekaman",
   "5e99885749a95360": "Untuk sekumpulan rekaman: satu berkas per rekaman (format apa pun) alih-alih satu docx dengan satu bagian per rekaman",
   "5379d56924127ae1": "Timpa berkas keluaran yang sudah ada, atau tulis selagi berkas terbuka di GladOffice",
@@ -342,8 +342,8 @@
   "20c6489df5f2745b": "folder tujuan untuk semua lampiran, atau gunakan attachment:<n> (mulai dari 1) untuk menyimpan satu lampiran ke berkas ini",
   "9df7fa110b01c213": "izinkan penulisan ke folder yang tidak kosong atau menimpa berkas",
   "71280016ac2204a8": "extract: semua berkas ke folder ini, atau gunakan entry:<path> untuk menyimpan entri tersebut (jenis apa pun) ke berkas ini",
-  "32c51dfc73cf251e": "search: not-ai atau model dipisahkan koma (Claude Fable 5.2, GPT 6.2 Astra…), mencakup setiap tingkat penalaran untuk masing-masing model",
-  "a67b7808fa31bd21": "Baca dan sunting berkas gambar dengan operasi AI editor gambar: ukuran, lapisan, seleksi, dan warnanya ditampilkan sebagai teks dengan pratinjau PNG. Semua operasi image_apply dijalankan dalam satu kelompok dan hasilnya disimpan dengan opsi penyimpanan aplikasi. Masukan dan keluaran mendukung PNG, JPEG, WebP, GIF, TIFF, PSD, TGA, BMP, dan AVIF. Pembacaan JPEG, WebP dengan kompresi berkehilangan, BMP, dan AVIF serta penulisan JPEG dan WebP dengan kompresi berkehilangan memerlukan Chrome, Chromium, atau Edge lokal. Model pemisah latar berjalan di sini, begitu pula smartDenoise jika model pengurangan derau terpasang. Operasi teks, OCR, pembesaran, animasi, dan operasi lain yang dikhususkan untuk aplikasi dalam panduan gambar akan ditolak.",
+  "ce30787f1438917a": "search: ID komponis (bach, chopin…), other-classical, model (Claude Fable 5.2, GPT 6.2 Astra…, mencakup setiap tingkat penalaran untuk masing-masing model), human, atau ai; pisahkan dengan koma",
+  "d3e9bd8d68d86dac": "Baca dan sunting berkas gambar dengan operasi AI editor gambar: ukuran, lapisan, seleksi, dan warnanya ditampilkan sebagai teks dengan pratinjau PNG. Semua operasi image_apply dijalankan dalam satu kelompok dan hasilnya disimpan dengan opsi penyimpanan aplikasi. Masukan dan keluaran mendukung PNG, JPEG, WebP, GIF, TIFF, PSD, TGA, BMP, dan AVIF. Pembacaan JPEG, WebP dengan kompresi berkehilangan, BMP, dan AVIF serta penulisan JPEG dan WebP dengan kompresi berkehilangan memerlukan Chrome, Chromium, atau Edge lokal. `image read --ocr` menghasilkan teks dalam gambar beserta kotak pembatas tiap kata (OCR dijalankan di sini tanpa aplikasi). Model pemisah latar berjalan di sini, begitu pula smartDenoise jika model pengurangan derau terpasang. Operasi text juga dapat dijalankan di sini dengan fon GladOffice. Operasi editText, recognizeText, upscale, animasi, dan operasi lain yang dikhususkan untuk aplikasi dalam panduan gambar akan ditolak.",
   "68f8779f58bd69d7": "xlsx→csv/tsv/json: isi sel seperti yang ditampilkan pada kisi, bukan nilai aslinya",
   "197ed2ffd86e9d62": "docx→pdf: komentar di margin dan revisi yang ditandai (all, bawaan), atau teks akhir tanpa komentar (none)",
   "2c71501d51a7d691": "picture→pdf: jumlah piksel per inci gambar untuk menentukan ukuran halaman (bawaan: gunakan kepadatan gambar sendiri, atau 96 jika tidak tersedia)",
@@ -356,5 +356,9 @@
   "c51fc770de0f083f": "insert-asset ke .glad: posisi tepi kiri gambar baru (bawaan: di tengah)",
   "49871102ff6c2f06": "insert-asset ke .glad: posisi tepi atas gambar baru (bawaan: di tengah)",
   "a0f3a950709ed374": "apply: penulis catatan, markah, dan balasan yang ditambahkan oleh operasi (bawaan \"AI\")",
-  "8f56866cec042790": ".docx: all (tampilkan komentar dan revisi, bawaan) atau none (teks akhir), seperti PDF yang dihasilkan convert"
+  "8f56866cec042790": ".docx: all (tampilkan komentar dan revisi, bawaan) atau none (teks akhir), seperti PDF yang dihasilkan convert",
+  "66795e2df9f1154f": "PDF hasil pindai→docx/pptx/txt, image read --ocr: bahasa OCR, hingga tiga kode yang dihubungkan dengan + (eng+deu; bawaan: eng; chi_sim, jpn, …: `guide pdf ocr`); none: tanpa OCR. Data bahasa diunduh sekali dari gladoffice.com, atau atur GLADOFFICE_TESSDATA_DIR",
+  "86dcc57c974a3c5b": "video, gif: jalankan elemen kode dari berkas .glad yang Anda percayai (dalam lingkungan terisolasi dan luring) lalu ekspor bingkainya; jika tidak, ekspor gambar diamnya",
+  "525cc796f5dffdd8": "read: sebagai gantinya, baca teks beserta kotak pembatas tiap kata dalam piksel (OCR dijalankan di sini tanpa aplikasi; JPEG, PNG, GIF, TIFF, PSD, dan TGA tidak memerlukan peramban)",
+  "d3cc5ecf2b2aea8d": ".glad dengan --time, --every, atau --around: jalankan elemen kode yang Anda percayai (dalam lingkungan terisolasi dan luring) lalu gambar bingkai pada waktu yang diminta; jika tidak, tampilkan gambar diamnya"
 }

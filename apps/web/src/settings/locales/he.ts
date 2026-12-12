@@ -51,9 +51,10 @@ export default {
   settingsOfflineDownload: 'הורדה',
   settingsOfflinePause: 'השהיה',
   settingsOfflineProgress: 'מתבצעת הורדה: {received} מתוך {missing}',
-  settingsOfflineFailed: '{n} files could not be downloaded or did not match their check.',
-  settingsOfflineStopped: 'The download stopped. Try again later.',
-  settingsOfflineNoSpace: 'Not enough free disk space: {size} more is needed.',
+  settingsOfflineFailed:
+    'מספר הקבצים שלא ניתן היה להוריד או שסכום הביקורת שלהם לא תאם לערך הצפוי: {n}.',
+  settingsOfflineStopped: 'ההורדה נעצרה. יש לנסות שוב מאוחר יותר.',
+  settingsOfflineNoSpace: 'אין מספיק שטח פנוי בדיסק. דרושים עוד {size}.',
   settingsOfflineRemove: 'הסרת העותק הלא מקוון',
   settingsOfflineNoNetwork: 'עבודה לא מקוונת לחלוטין (ללא רשת)',
   settingsOfflineNoNetworkNote: 'לא מתבצעות הורדות, וגם לא בדיקות עדכונים.',

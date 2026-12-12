@@ -207,7 +207,7 @@
   "ced5630788a5b6d6": "pictures: JPEG e WebP con perdita: qualità 1-100 (valore predefinito: 90); AVIF (valore predefinito: 60)",
   "cb44e0c36ca66907": "sovrascrive il file di destinazione se esiste già",
   "cf74dbe841eb7414": "Compila i segnaposto {{key}} in un modello .docx, .pptx o .xlsx con i valori di un oggetto JSON, oppure esegue una stampa unione a partire da un array di record.",
-  "94a14c79c5581da7": "oggetto JSON di valori o array di oggetti (uno per record): percorso di un file, JSON direttamente o \"-\" per l’ingresso standard. Gli oggetti annidati vengono appiattiti in chiavi separate da punti (a.b). Una riga di tabella docx che indica un campo array ({{items.name}}) si ripete una volta per voce.",
+  "2908e9e030103211": "oggetto JSON di valori o array di oggetti (uno per record): percorso di un file, JSON direttamente o \"-\" per l’ingresso standard. In un file .csv o .tsv ogni riga corrisponde a un record e i valori restano come sono scritti. Gli oggetti annidati vengono appiattiti in chiavi separate da punti (a.b). Una riga di tabella docx che indica un campo array ({{items.name}}) si ripete una volta per voce",
   "f2c5a75dfe274e04": "file di destinazione (obbligatorio); con --split, schema del nome (pattern): {n} indica il numero del record e {{key}} uno dei suoi campi",
   "5e99885749a95360": "record: un file per record (in qualsiasi formato) invece di un unico docx con una sezione per record",
   "5379d56924127ae1": "sovrascrive un file di destinazione esistente oppure scrive anche se il file è aperto in GladOffice",
@@ -342,8 +342,8 @@
   "20c6489df5f2745b": "una cartella: salvaci tutti gli allegati oppure, con attachment:<n> (da 1), salva l’allegato indicato in questo file",
   "9df7fa110b01c213": "scrivi in una cartella non vuota, sovrascrivendo un file",
   "71280016ac2204a8": "extract: estrai tutti i file in questa cartella oppure, con entry:<path>, estrai la voce indicata (di qualsiasi tipo) in questo file",
-  "32c51dfc73cf251e": "search: not-ai o modelli separati da virgole (Claude Fable 5.2, GPT 6.2 Astra…), ciascuno a tutti i livelli di ragionamento",
-  "a67b7808fa31bd21": "Legge e modifica un file immagine con le operazioni IA dell'editor di immagini: mostra dimensioni, livelli, selezione e colori come testo, con un'anteprima PNG; applica le operazioni di image_apply in un unico gruppo e salva con le opzioni dell'app. Legge e scrive PNG, JPEG, WebP, GIF, TIFF, PSD, TGA, BMP e AVIF. Per leggere JPEG, WebP con perdita, BMP e AVIF e per scrivere JPEG e WebP con perdita occorre Chrome, Chromium o Edge in locale. Il modello di scontorno funziona qui, così come smartDenoise se è installato il modello di riduzione del rumore. Sono rifiutate le operazioni su testo, OCR, ingrandimento e animazione, oltre alle altre che la guida alle immagini indica come riservate all'app.",
+  "ce30787f1438917a": "search: ID dei compositori (bach, chopin…), other-classical, modelli (Claude Fable 5.2, GPT 6.2 Astra…, ciascuno a tutti i livelli di ragionamento), human o ai, separati da virgole",
+  "d3e9bd8d68d86dac": "Legge e modifica un file immagine con le operazioni IA dell’editor di immagini: mostra dimensioni, livelli, selezione e colori come testo, con un’anteprima PNG; applica le operazioni di image_apply in un unico gruppo e salva con le opzioni dell’app. Legge e scrive PNG, JPEG, WebP, GIF, TIFF, PSD, TGA, BMP e AVIF. Per leggere JPEG, WebP con perdita, BMP e AVIF e per scrivere JPEG e WebP con perdita occorre Chrome, Chromium o Edge in locale. `image read --ocr` restituisce il testo dell’immagine con un riquadro per ogni parola (OCR eseguito qui, senza l’app). Il modello di scontorno funziona qui, così come smartDenoise se è installato il modello di riduzione del rumore. L’operazione text consente di disegnare il testo con i caratteri di GladOffice. Vengono rifiutate le operazioni editText, recognizeText, upscale e quelle di animazione, oltre alle altre che la guida alle immagini indica come riservate all’app.",
   "68f8779f58bd69d7": "xlsx→csv/tsv/json: il testo delle celle come appare nella griglia, non i valori sottostanti",
   "197ed2ffd86e9d62": "docx→pdf: commenti a margine e revisioni evidenziate (all, valore predefinito) oppure testo finale senza commenti (none)",
   "2c71501d51a7d691": "picture→pdf: pixel per pollice dell’immagine, che determinano le dimensioni della pagina (valore predefinito: quello dell’immagine, altrimenti 96)",
@@ -356,5 +356,9 @@
   "c51fc770de0f083f": "insert-asset in un file .glad: bordo sinistro della nuova immagine (posizione predefinita: centrata)",
   "49871102ff6c2f06": "insert-asset in un file .glad: bordo superiore della nuova immagine (posizione predefinita: centrata)",
   "a0f3a950709ed374": "apply: autore di note, annotazioni e risposte aggiunte dalle operazioni (valore predefinito: \"AI\")",
-  "8f56866cec042790": ".docx: all (commenti e revisioni visibili, valore predefinito) oppure none (testo finale), come nel PDF prodotto da convert"
+  "8f56866cec042790": ".docx: all (commenti e revisioni visibili, valore predefinito) oppure none (testo finale), come nel PDF prodotto da convert",
+  "66795e2df9f1154f": "PDF acquisito da scanner→docx/pptx/txt, image read --ocr: lingue OCR, fino a tre codici uniti da + (eng+deu; valore predefinito: eng; chi_sim, jpn, …: `guide pdf ocr`); none: niente OCR. I dati linguistici vengono scaricati una sola volta da gladoffice.com. In alternativa imposta GLADOFFICE_TESSDATA_DIR",
+  "86dcc57c974a3c5b": "video, gif: esegue gli elementi di codice di un file .glad di cui ti fidi (in una sandbox, offline) e ne esporta i fotogrammi; altrimenti esporta le immagini statiche",
+  "525cc796f5dffdd8": "read: restituisce invece il testo, con il riquadro di ciascuna parola in pixel (OCR eseguito qui, senza l’app; per JPEG, PNG, GIF, TIFF, PSD e TGA non occorre un browser)",
+  "d3cc5ecf2b2aea8d": ".glad con --time, --every o --around: esegue gli elementi di codice di cui ti fidi (in una sandbox, offline) e li disegna all’istante richiesto; altrimenti mostra le immagini statiche"
 }

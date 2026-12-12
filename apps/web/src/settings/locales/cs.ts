@@ -51,9 +51,10 @@ export default {
   settingsOfflineDownload: 'Stáhnout',
   settingsOfflinePause: 'Pozastavit',
   settingsOfflineProgress: 'Stahování: {received} z {missing}',
-  settingsOfflineFailed: '{n} files could not be downloaded or did not match their check.',
-  settingsOfflineStopped: 'The download stopped. Try again later.',
-  settingsOfflineNoSpace: 'Not enough free disk space: {size} more is needed.',
+  settingsOfflineFailed:
+    'Počet souborů, které se nepodařilo stáhnout nebo u nichž nesouhlasil kontrolní součet: {n}.',
+  settingsOfflineStopped: 'Stahování se zastavilo. Zkuste to znovu později.',
+  settingsOfflineNoSpace: 'Na disku není dost volného místa. Chybí ještě {size}.',
   settingsOfflineRemove: 'Odebrat offline kopii',
   settingsOfflineNoNetwork: 'Pracovat zcela offline (bez sítě)',
   settingsOfflineNoNetworkNote: 'Nic se nestahuje a ani se nekontrolují aktualizace.',

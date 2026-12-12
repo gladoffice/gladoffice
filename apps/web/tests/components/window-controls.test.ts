@@ -1,12 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // The desktop app's title bar (docs/spec/shell.md, Header, The bar is the title bar;
-// docs/spec/desktop.md, Window frame): the bar drags the window and ends in the window's
-// own buttons, which call the app's window commands.
+// docs/spec/desktop.md, Window frame): the bar ends in the window's own buttons, which call
+// the app's window commands; its drag region is in e2e/web/title-bar.spec.ts.
 import { afterEach, expect, it } from 'vitest'
 import { flushSync, mount, tick, unmount } from 'svelte'
-import { topBarLabels } from '../../src/topbar'
 
-const { default: TopBar } = await import('../../src/components/TopBar.svelte')
 const { default: WindowControls } = await import('../../src/components/WindowControls.svelte')
 
 let component: ReturnType<typeof mount> | undefined
@@ -37,70 +35,6 @@ const settle = async () => {
   await tick()
   flushSync()
 }
-
-// Tauri 2.12's rule for `data-tauri-drag-region` (tauri/src/window/scripts/drag.js): the
-// nearest marked ancestor decides, and a clickable element without the mark stops the walk.
-const CLICKABLE = new Set(['A', 'BUTTON', 'INPUT', 'SELECT', 'TEXTAREA', 'LABEL', 'SUMMARY'])
-const ROLES = new Set([
-  'button',
-  'link',
-  'menuitem',
-  'tab',
-  'checkbox',
-  'radio',
-  'switch',
-  'option',
-])
-function dragsWindow(target: Element): boolean {
-  for (let el: Element | null = target; el; el = el.parentElement) {
-    const attr = el.getAttribute('data-tauri-drag-region')
-    const clickable =
-      CLICKABLE.has(el.tagName) ||
-      (el.hasAttribute('tabindex') && el.getAttribute('tabindex') !== '-1') ||
-      ROLES.has(el.getAttribute('role') ?? '')
-    if (clickable && attr === null) return false
-    if (attr === null) continue
-    if (attr === 'false') return false
-    if (attr === 'deep') return true
-    return el === target
-  }
-  return false
-}
-
-it("the bar's empty parts drag the window while its tabs and buttons stay controls", () => {
-  const labels = topBarLabels((key) => key)
-  const props = {
-    labels,
-    version: '1.0.0',
-    lang: 'en' as const,
-    languages: [{ code: 'en' as const, href: '#/home' }],
-    homeHref: './',
-    aiHref: '#/ai-settings',
-    installHref: '#/install',
-  }
-  // a browser tab: no drag region at all
-  component = mount(TopBar, { target: document.body, props })
-  flushSync()
-  expect(document.querySelector('[data-tauri-drag-region="deep"]')).toBeNull()
-  void unmount(component)
-  document.body.replaceChildren()
-
-  component = mount(TopBar, { target: document.body, props: { ...props, dragRegion: true } })
-  flushSync()
-  const bar = document.querySelector('.shell-bar')!
-  expect(bar.getAttribute('data-tauri-drag-region')).toBe('deep')
-  // the empty parts
-  for (const empty of [bar, bar.querySelector('.tab-strip')!, bar.querySelector('.shell-tools')!])
-    expect(dragsWindow(empty), empty.className).toBe(true)
-  // the controls, and the language menu's open list
-  const controls = [
-    ...bar.querySelectorAll('a, button, summary'),
-    bar.querySelector('.language-list')!,
-    ...bar.querySelectorAll('.language-list *'),
-  ]
-  expect(controls.length).toBeGreaterThan(5)
-  for (const control of controls) expect(dragsWindow(control), control.outerHTML).toBe(false)
-})
 
 it('the window buttons minimize, maximize and close the window', async () => {
   const window = fakeWindow()

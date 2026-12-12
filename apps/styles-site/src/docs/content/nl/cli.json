@@ -207,7 +207,7 @@
   "ced5630788a5b6d6": "pictures: kwaliteit voor JPEG en WebP met verlies: 1-100 (standaard 90); AVIF (standaard 60)",
   "cb44e0c36ca66907": "overschrijf het uitvoerbestand als het al bestaat",
   "cf74dbe841eb7414": "Vul {{key}}-plaatsaanduidingen in een .docx-, .pptx- of .xlsx-sjabloon met waarden uit een JSON-object of gebruik een array van records voor een samenvoegbewerking.",
-  "94a14c79c5581da7": "een JSON-object met waarden of een array van zulke objecten (één per record): als bestandspad, rechtstreeks als JSON of via \"-\" voor de standaardinvoer. Geneste objecten worden afgevlakt tot sleutels met punten (a.b). Een tabelrij in docx die verwijst naar een arrayveld ({{items.name}}) wordt één keer per item herhaald.",
+  "2908e9e030103211": "een JSON-object met waarden of een array van zulke objecten (één per record): als bestandspad, rechtstreeks als JSON of via \"-\" voor de standaardinvoer (stdin). In een .csv- of .tsv-bestand vormt elke rij één record en blijven alle waarden ongewijzigd. Geneste objecten worden afgevlakt tot sleutels met punten (a.b). Een tabelrij in docx die verwijst naar een arrayveld ({{items.name}}) wordt één keer per item herhaald",
   "f2c5a75dfe274e04": "uitvoerbestand (verplicht); bij --split is dit een naampatroon (pattern): {n} is het recordnummer en {{key}} een veld van het record",
   "5e99885749a95360": "records: één bestand per record (elk formaat) in plaats van één docx met een sectie per record",
   "5379d56924127ae1": "overschrijf een bestaand uitvoerbestand of schrijf terwijl het bestand open is in GladOffice",
@@ -342,8 +342,8 @@
   "20c6489df5f2745b": "een map: sla alle bijlagen daarin op, of schrijf met attachment:<n> (vanaf 1) alleen die bijlage naar dit bestand",
   "9df7fa110b01c213": "schrijf naar een niet-lege map en overschrijf een bestaand bestand",
   "71280016ac2204a8": "extract: pak alle bestanden uit in deze map of schrijf met entry:<path> dat item (ongeacht het type) naar dit bestand",
-  "32c51dfc73cf251e": "search: not-ai of modelnamen gescheiden door komma's (Claude Fable 5.2, GPT 6.2 Astra…), elk met alle redeneerniveaus",
-  "a67b7808fa31bd21": "Lees en bewerk een afbeeldingsbestand met de AI-bewerkingen van de afbeeldingseditor: bekijk de grootte, lagen, selectie en kleuren als tekst, met een PNG-voorbeeld. Voer de bewerkingen van image_apply in één keer uit en sla op met de opslagopties van de app. PNG, JPEG, WebP, GIF, TIFF, PSD, TGA, BMP en AVIF kunnen worden gelezen en geschreven. Voor het lezen van JPEG, WebP met verlies, BMP en AVIF en het schrijven van JPEG en WebP met verlies is lokaal Chrome, Chromium of Edge nodig. Het vrijstelmodel werkt hier, evenals smartDenoise als het model voor ruisonderdrukking is geïnstalleerd. Tekst-, OCR-, vergrotings- en animatiebewerkingen en de andere bewerkingen die de afbeeldingsgids als uitsluitend voor de app markeert, worden geweigerd.",
+  "ce30787f1438917a": "search: componist-ID’s (bach, chopin…), other-classical, modelnamen (Claude Fable 5.2, GPT 6.2 Astra…, elk met alle redeneerniveaus), human of ai, gescheiden door komma’s",
+  "d3e9bd8d68d86dac": "Lees en bewerk een afbeeldingsbestand met de AI-bewerkingen van de afbeeldingseditor: bekijk de grootte, lagen, selectie en kleuren als tekst, met een PNG-voorbeeld. Voer de bewerkingen van image_apply in één keer uit en sla op met de opslagopties van de app. PNG, JPEG, WebP, GIF, TIFF, PSD, TGA, BMP en AVIF kunnen worden gelezen en geschreven. Voor het lezen van JPEG, WebP met verlies, BMP en AVIF en het schrijven van JPEG en WebP met verlies is lokaal Chrome, Chromium of Edge nodig. `image read --ocr` geeft de tekst in de afbeelding terug met een begrenzingskader per woord (OCR werkt hier zonder de app). Het model voor vrijstaand maken werkt hier, evenals smartDenoise als het model voor ruisonderdrukking is geïnstalleerd. De bewerking text werkt hier met lettertypen van GladOffice. De bewerkingen editText, recognizeText en upscale, animatiebewerkingen en de andere bewerkingen die de afbeeldingsgids als uitsluitend voor de app markeert, worden geweigerd.",
   "68f8779f58bd69d7": "xlsx→csv/tsv/json: de cellen zoals ze in het raster worden weergegeven, niet de onderliggende waarden",
   "197ed2ffd86e9d62": "docx→pdf: opmerkingen in de marge en gemarkeerde wijzigingen (all, standaard) of de uiteindelijke tekst zonder opmerkingen (none)",
   "2c71501d51a7d691": "picture→pdf: pixels per inch van de afbeelding, die het paginaformaat bepalen (standaard de waarde van de afbeelding zelf, anders 96)",
@@ -356,5 +356,9 @@
   "c51fc770de0f083f": "insert-asset in een .glad-bestand: linkerrand van een nieuwe afbeelding (standaard gecentreerd)",
   "49871102ff6c2f06": "insert-asset in een .glad-bestand: bovenrand van een nieuwe afbeelding (standaard gecentreerd)",
   "a0f3a950709ed374": "apply: auteur van de notities, markeringen en antwoorden die de bewerkingen toevoegen (standaard \"AI\")",
-  "8f56866cec042790": ".docx: all (opmerkingen en wijzigingen zichtbaar, standaard) of none (de uiteindelijke tekst), zoals in de PDF van convert"
+  "8f56866cec042790": ".docx: all (opmerkingen en wijzigingen zichtbaar, standaard) of none (de uiteindelijke tekst), zoals in de PDF van convert",
+  "66795e2df9f1154f": "gescande PDF→docx/pptx/txt, image read --ocr: OCR-talen, maximaal drie codes verbonden met + (eng+deu; standaard eng; chi_sim, jpn, …: `guide pdf ocr`); none: geen OCR. Taalgegevens worden eenmalig gedownload van gladoffice.com. Je kunt ook GLADOFFICE_TESSDATA_DIR instellen",
+  "86dcc57c974a3c5b": "video, gif: voer de code-elementen van een vertrouwd .glad-bestand offline in een sandbox uit en exporteer de beelden ervan; exporteer anders de stilstaande beelden",
+  "525cc796f5dffdd8": "read: geef in plaats daarvan de tekst terug met een begrenzingskader in pixels per woord (OCR werkt hier zonder de app; voor JPEG, PNG, GIF, TIFF, PSD en TGA is geen browser nodig)",
+  "d3cc5ecf2b2aea8d": ".glad met --time, --every of --around: voer de code-elementen die je vertrouwt offline in een sandbox uit en teken ze op het gevraagde tijdstip; gebruik anders de stilstaande beelden"
 }

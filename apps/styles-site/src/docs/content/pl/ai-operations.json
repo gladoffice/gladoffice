@@ -8,7 +8,7 @@
   "971ffddda63f339f": "konwersja stereo na mono, zamiana lewego i prawego kanału oraz balans",
   "f7c48b6361b96577": "etykiety (labels) nadające nazwy punktom i zakresom dźwięku",
   "30826ca10df5d8db": "dodawanie, usuwanie i zmiana ścieżek (tracks): głośność, wyciszenie, solo i automatyczne ściszanie tła",
-  "db2cbbdae38a3ae9": "dodawanie, zmiana i usuwanie elementów",
+  "de83b2611d10efcd": "dodawanie, zmiana, usuwanie",
   "a8a826523b3b3471": "kolejność nakładania, grupowanie, wyrównywanie, rozmieszczanie, wiersze, kolumny i siatki",
   "3b01772328d35a9b": "efekty, wypełnienie obrazem, łącza i odcienie",
   "1747d956f247fb7e": "tabele i wykresy",
@@ -65,7 +65,7 @@
   "58b70f46275754ea": "kości, podłączone części i kinematyka odwrotna (IK), ruchy zasobu",
   "f529f2ea6b7d6142": "rozmiar i tło obszaru roboczego",
   "4a605fe8926a847e": "zakresy wierszy, dokładne dopasowania tekstu i łatki w formacie unified diff",
-  "2828c40b4455badb": "automatyczny layout i punkty przełamania układu (witryny i aplikacje)",
+  "c3a664a03ee6a425": "automatyczny układ, punkty przełamania",
   "00424a6f8a033ed9": "jedna strona na wiersz",
   "a7ab3aa1d059a8f3": "zastosuj korektę do pikseli, dodaj warstwę korekcyjną lub zmień jej ustawienia",
   "eda61566d1cf3c5f": "dodawanie, powielanie, usuwanie, zmiana nazwy i kolejności, widoczność, krycie, tryb mieszania, blokowanie, grupowanie, rozgrupowywanie, maska, scalanie, aktywowanie i styl warstwy, rasteryzacja; przesuwanie, wyrównywanie, odbijanie i przekształcanie pikseli; warstwa przez kopiowanie i usuwanie zaznaczonych pikseli",
@@ -89,8 +89,9 @@
   "4af8ddfbaec7e8be": "oznaczenia tekstu, kształty, pola tekstowe, stemple, notatki i odpowiedzi, linki; zmiana lub usuwanie adnotacji",
   "cc0f45362cd4cdce": "umieszczanie obrazu podpisu na stronie lub w polu podpisu",
   "3d7b04fe0c906898": "znaki wodne, nagłówki i stopki, numery stron, numery Batesa, tła; usuwanie dekoracji",
-  "476c0e61e73901c9": "informacje o dokumencie (tytuł, autorzy, opis, słowa kluczowe, język, aplikacja tworząca lub usunięcie informacji), drzewo zakładek, kompresja; dodawanie, zapisywanie i usuwanie załączników; wyodrębnianie obrazów",
+  "c2a724ef4769b1ff": "informacje o dokumencie (ustawianie tytułu, autorów, opisu, słów kluczowych, języka i programu tworzącego lub usuwanie informacji), drzewo zakładek, kompresja, rozpoznawanie tekstu na zeskanowanych stronach (OCR); dodawanie, zapisywanie i usuwanie załączników; wyodrębnianie obrazów",
   "2f0afe64cec87dbe": "trwałe usuwanie dokładnego tekstu lub obszarów albo stosowanie zapisanych w pliku oznaczeń do usunięcia (niedozwolone w podpisanych PDF)",
   "0854fcbb6a486765": "usuń lub rozmyj tło, powiększ lub popraw obraz, zastosuj inteligentne odszumianie, wstaw obraz jako warstwę, rozpoznaj tekst (OCR)",
-  "c7bb4312062c3508": "mapy: miejsca, trasy, kraje, kamera"
+  "f4121055bf0b74f3": "miejsca, trasy, kraje, kamera",
+  "e27116c79882d261": "skrypty rysujące na płótnie"
 }

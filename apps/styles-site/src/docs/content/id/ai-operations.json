@@ -8,7 +8,7 @@
   "971ffddda63f339f": "Ubah stereo ke mono, tukar kanal kiri dan kanan, serta atur keseimbangan",
   "f7c48b6361b96577": "Label (labels) untuk menamai titik dan rentang dalam audio",
   "30826ca10df5d8db": "Tambah, hapus, dan ubah trek (tracks): volume, bisukan, solo, turunkan volume otomatis ketika trek lain berbunyi",
-  "db2cbbdae38a3ae9": "Tambah, ubah, dan hapus elemen",
+  "de83b2611d10efcd": "tambah, ubah, hapus",
   "a8a826523b3b3471": "Urutan tumpukan, pengelompokan, perataan, distribusi, baris, kolom, dan kisi",
   "3b01772328d35a9b": "Efek, isian gambar, tautan, dan nuansa warna",
   "1747d956f247fb7e": "Tabel dan bagan",
@@ -65,7 +65,7 @@
   "58b70f46275754ea": "tulang, bagian yang melekat, IK, gerakan aset",
   "f529f2ea6b7d6142": "Ukuran papan gambar dan latar belakang",
   "4a605fe8926a847e": "Rentang baris, teks yang sama persis, dan tambalan unified diff",
-  "2828c40b4455badb": "layout otomatis dan titik henti tata letak (situs web, aplikasi)",
+  "c3a664a03ee6a425": "tata letak otomatis, titik perubahan tata letak",
   "00424a6f8a033ed9": "satu halaman per baris",
   "a7ab3aa1d059a8f3": "terapkan penyesuaian pada piksel, tambahkan lapisan penyesuaian, atau edit pengaturan lapisan itu",
   "eda61566d1cf3c5f": "tambah, duplikasikan, hapus, ganti nama, urutkan ulang, visibilitas, opasitas, mode campuran, kunci, kelompokkan, pisahkan grup, mask, gabungkan, lapisan aktif, gaya lapisan, rasterisasi; pindahkan, ratakan, balik dan transformasikan piksel; buat lapisan melalui salinan, hapus bagian terpilih",
@@ -89,8 +89,9 @@
   "4af8ddfbaec7e8be": "penandaan teks, bentuk, kotak teks, stempel, catatan dan balasan, tautan; ubah atau hapus anotasi",
   "cc0f45362cd4cdce": "tempatkan gambar tanda tangan pada halaman atau dalam bidang tanda tangan",
   "3d7b04fe0c906898": "tanda air, kepala dan kaki halaman, nomor halaman, nomor Bates, latar belakang; hapus dekorasi",
-  "476c0e61e73901c9": "Info dokumen (tetapkan judul, penulis, deskripsi, kata kunci, bahasa, pembuat, atau hapus informasi tersebut), hierarki markah, kompresi; tambahkan, simpan dan hapus lampiran; ekstrak gambar",
+  "c2a724ef4769b1ff": "Info dokumen (tetapkan judul, penulis, deskripsi, kata kunci, bahasa, pembuat, atau hapus informasi tersebut), hierarki markah, kompresi, pengenalan teks pada halaman hasil pindai (OCR); tambahkan, simpan dan hapus lampiran; ekstrak gambar",
   "2f0afe64cec87dbe": "hapus permanen teks yang sama persis, area, atau konten di balik tanda sensor yang disimpan di berkas (ditolak pada PDF bertanda tangan)",
   "0854fcbb6a486765": "hapus atau buramkan latar belakang, perbesar atau sempurnakan, kurangi derau secara cerdas, sisipkan gambar sebagai lapisan, kenali teks (OCR)",
-  "c7bb4312062c3508": "peta: tempat, rute, negara, kamera"
+  "f4121055bf0b74f3": "tempat, rute, negara, kamera",
+  "e27116c79882d261": "skrip kanvas"
 }

@@ -53,7 +53,7 @@
   "5232ce8bd86bd750": "Rellena de color los píxeles de la selección o de la capa completa, nunca su máscara.",
   "2d75137dcb844bad": "Pinta un degradado entre dos puntos en los píxeles seleccionados de la capa, nunca en la máscara. Usa dos colores opacos: por defecto, del color frontal al de fondo.",
   "fd2546bbf81d1ca5": "Dibuja un rectángulo o una elipse con relleno sobre los píxeles de la capa, nunca sobre la máscara.",
-  "fa15b752984deb24": "Crea una capa de texto. (x, y) indica la esquina superior izquierda del texto. Requiere el motor de dibujo de texto del navegador en la aplicación GladOffice.",
+  "7ce765a2383b0ec1": "Crea una capa de texto. (x, y) indica la esquina superior izquierda del texto. Requiere el motor de dibujo de texto del navegador en la aplicación GladOffice. Aquí solo se dibuja el texto con fuentes de GladOffice, incluidas sans-serif y serif; el texto vertical se dibuja en la aplicación",
   "dbdde07ae1215741": "Traza la pincelada a lo largo del recorrido y dentro de la selección, sobre los píxeles de la capa, nunca sobre su máscara.",
   "1584894ed0d3c4f5": "Reduce el valor alfa bajo el trazado según opacity y dentro de la selección (100: transparente).",
   "d844fd16c2ab0557": "Arrastra el color del primer punto a lo largo del trazado, dentro de la selección.",

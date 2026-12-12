@@ -8,7 +8,7 @@
   "971ffddda63f339f": "stereo naar mono omzetten, links en rechts verwisselen en balans regelen",
   "f7c48b6361b96577": "markeringen (labels) die punten en bereiken in het geluid een naam geven",
   "30826ca10df5d8db": "sporen (tracks) toevoegen, verwijderen en wijzigen: volume, dempen, solo en automatisch verlagen van het achtergrondvolume (ducking)",
-  "db2cbbdae38a3ae9": "elementen toevoegen, wijzigen en verwijderen",
+  "de83b2611d10efcd": "toevoegen, wijzigen, verwijderen",
   "a8a826523b3b3471": "stapelvolgorde, groeperen, uitlijnen, verdelen, rijen, kolommen en rasters",
   "3b01772328d35a9b": "effecten, afbeeldingsvulling, koppelingen en kleurschakeringen",
   "1747d956f247fb7e": "tabellen en grafieken",
@@ -65,7 +65,7 @@
   "58b70f46275754ea": "botten, gekoppelde onderdelen, inverse kinematica (IK) en bewegingen van een bibliotheekelement",
   "f529f2ea6b7d6142": "grootte en achtergrond van het tekengebied",
   "4a605fe8926a847e": "regelbereiken, exacte tekst en verschillen in unified-diff-indeling",
-  "2828c40b4455badb": "automatische layout en breekpunten (websites en apps)",
+  "c3a664a03ee6a425": "automatische indeling, breekpunten",
   "00424a6f8a033ed9": "één pagina per rij",
   "a7ab3aa1d059a8f3": "past een aanpassing op pixels toe, voegt een aanpassingslaag toe of bewerkt de instellingen daarvan",
   "eda61566d1cf3c5f": "lagen toevoegen, dupliceren, verwijderen, hernoemen en herschikken; zichtbaarheid, dekking, overvloeimodus, vergrendelen, groeperen en opheffen van groepen, maskers, samenvoegen, actieve laag, laagstijl en rasteren; pixels verplaatsen, uitlijnen, spiegelen en transformeren; een laag maken via kopiëren of geselecteerde pixels verwijderen",
@@ -89,8 +89,9 @@
   "4af8ddfbaec7e8be": "tekstmarkeringen, vormen, tekstvakken, stempels, notities en antwoorden, links; annotaties wijzigen of verwijderen",
   "cc0f45362cd4cdce": "een handtekeningafbeelding op een pagina of in een handtekeningveld plaatsen",
   "3d7b04fe0c906898": "watermerken, kop- en voetteksten, paginanummers, Bates-nummers en achtergronden; een decoratie verwijderen",
-  "476c0e61e73901c9": "documentinformatie (titel, auteurs, beschrijving, trefwoorden, taal en maker instellen of deze informatie verwijderen), bladwijzerstructuur en compressie; bijlagen toevoegen, opslaan en verwijderen; afbeeldingen extraheren",
+  "c2a724ef4769b1ff": "documentinformatie (titel, auteurs, beschrijving, trefwoorden, taal en maker instellen of deze informatie verwijderen), bladwijzerstructuur, compressie en tekstherkenning op gescande pagina’s (OCR); bijlagen toevoegen, opslaan en verwijderen; afbeeldingen extraheren",
   "2f0afe64cec87dbe": "exacte tekst, gebieden of inhoud onder opgeslagen lakmarkeringen definitief verwijderen (niet toegestaan bij ondertekende PDF’s)",
   "0854fcbb6a486765": "de achtergrond verwijderen of vervagen, vergroten of verbeteren, slimme ruisonderdrukking toepassen, een afbeelding als laag invoegen, tekst herkennen (OCR)",
-  "c7bb4312062c3508": "kaarten: plaatsen, routes, landen, camera"
+  "f4121055bf0b74f3": "plaatsen, routes, landen, camera",
+  "e27116c79882d261": "canvasscripts"
 }

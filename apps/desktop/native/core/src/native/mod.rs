@@ -14,8 +14,6 @@ pub mod ocr;
 #[cfg(desktop)]
 pub mod onnx;
 #[cfg(desktop)]
-pub mod pdf_render;
-#[cfg(desktop)]
 pub mod sheets;
 #[cfg(desktop)]
 pub mod sheets_process;
@@ -62,25 +60,6 @@ pub mod image_encode {
         serde_json::json!([])
     }
 }
-/// The mobile app keeps the page's PDFium: `pdfium-render` is a desktop dependency
-/// (native-compute.md, PDF rendering).
-#[cfg(mobile)]
-pub mod pdf_render {
-    use serde_json::Value;
-    const DESKTOP_ONLY: &str = "Native PDF rendering is desktop-only.";
-    pub async fn native_pdf_open(_: Value, _: Option<&[u8]>) -> Result<Vec<u8>, String> {
-        Err(DESKTOP_ONLY.into())
-    }
-    pub async fn native_pdf_render(_: Value, _: Option<&[u8]>) -> Result<Vec<u8>, String> {
-        Err(DESKTOP_ONLY.into())
-    }
-    pub async fn native_pdf_close(_: Value, _: Option<&[u8]>) -> Result<bool, String> {
-        Err(DESKTOP_ONLY.into())
-    }
-    pub fn caps() -> serde_json::Value {
-        serde_json::Value::Null
-    }
-}
 
 /// Rises only on an incompatible change of the probe's shape (native-compute.md).
 pub const CAPS_VERSION: u32 = 1;
@@ -93,7 +72,6 @@ pub fn caps() -> Value {
         "libreoffice": libreoffice::caps(),
         "ocr": ocr::caps(),
         "imageEncode": image_encode::caps(),
-        "pdfRender": pdf_render::caps(),
         "trace": trace::caps(),
         "mp3": mp3::caps(),
     })
@@ -211,7 +189,6 @@ mod tests {
         assert_eq!(caps["libreoffice"], libreoffice::caps());
         assert_eq!(caps["ocr"], ocr::caps());
         assert_eq!(caps["imageEncode"], json!(["avif"]));
-        assert_eq!(caps["pdfRender"], pdf_render::caps());
         assert_eq!(caps["trace"], trace::caps());
         assert_eq!(caps["mp3"], mp3::caps());
     }
@@ -281,7 +258,7 @@ mod tests {
                 }
             }
         }
-        assert!(commands > 20, "{commands} commands found");
+        assert!(commands > 15, "{commands} commands found");
     }
 
     #[test]

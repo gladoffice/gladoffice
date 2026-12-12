@@ -21,7 +21,7 @@ export default {
   facet_instrument: 'Strumento',
   facet_place: 'Paese',
   facet_author: 'Autore',
-  author_group_classical: 'Classici',
+  author_group_classical: 'Compositori classici',
   author_group_ai: 'IA',
   'author_other-classical': 'Altri compositori classici',
   stylePath: '{category} › {style}',

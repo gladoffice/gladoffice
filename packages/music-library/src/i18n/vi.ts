@@ -23,7 +23,7 @@ export default {
   facet_author: 'Tác giả',
   author_group_classical: 'Cổ điển',
   author_group_ai: 'AI',
-  'author_other-classical': 'Các nhạc sĩ cổ điển khác',
+  'author_other-classical': 'Các nhà soạn nhạc cổ điển khác',
   stylePath: '{category} › {style}',
   facet_tempo: 'Tốc độ',
   facet_length: 'Thời lượng',
