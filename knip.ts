@@ -273,9 +273,6 @@ const config: KnipConfig = {
     // the browser page of the speech model's WebAssembly check, served by its run.mjs: its
     // runtime import is a URL of that server, not a module here
     'tools/tts/model/web/page.mjs',
-    // the content origin's page script, read as text and inlined into each page by
-    // apps/web/config/usercontent.ts
-    'apps/web/usercontent/receive.js',
   ],
 }
 
