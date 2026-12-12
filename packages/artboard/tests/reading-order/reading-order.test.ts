@@ -4,7 +4,9 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { pageRoles } from '../../src/keep/infer'
-import type { Template } from '../../src/types'
+import type { ElementRole } from '../../src/roles'
+import type { CanvasElement, Template } from '../../src/types'
+import { createGroup, createText } from '../../src/utils/factory'
 import { readsOtherwise } from '../../tools/reading-order-score'
 import { readingOrderPage, type ReadingOrderLabel } from './fixtures'
 
@@ -89,5 +91,105 @@ describe('the numbered cards of library pages read in their numbers’ order', (
       .filter((s) => s.role === 'label' && s.el.type === 'text')
       .map((s) => (s.el.type === 'text' ? s.el.text.trim() : ''))
     expect(labels).toEqual(want)
+  })
+
+  // written 1…n, but a step sits wholly above the one before it, so geometry alone
+  // would read 2 1 3 4; each page's numbered cards carry the other roles with them
+  const ids = (prefix: string, from: number, to: number) =>
+    Array.from({ length: to - from + 1 }, (_, i) => `${prefix}${from + i}`)
+  it.each([
+    [
+      'presentation-kenya-moving-stories-g10517',
+      'p4',
+      { label: ids('number-', 0, 3), location: ids('location-', 0, 3) },
+    ],
+    [
+      'presentation-quiet-first-step-g34221',
+      'kata',
+      {
+        label: ids('move-number-', 1, 4),
+        body: ['kata-lead', ...ids('move-label-', 1, 4), 'kata-guidance'],
+      },
+    ],
+    ['presentation-family-table-kit-g10405', 'place', { label: ids('map-zone-', 1, 4) }],
+  ] as const)(
+    'numbered cards read in their numbers’ order whatever the geometry: %s page %s',
+    (id, pageId, want) => {
+      const file = new URL(`../../../templates/templates/${id}.json`, import.meta.url)
+      const t = JSON.parse(readFileSync(file, 'utf8')) as Template
+      const p = t.pages.findIndex((q) => q.id === pageId)
+      const size = { width: t.width, height: t.height }
+      const { slots } = pageRoles(t.pages[p]!, size, 'template', p, t.pages.length)
+      for (const [role, order] of Object.entries(want))
+        expect(slots.filter((s) => s.role === role).map((s) => s.el.id)).toEqual(order)
+    },
+  )
+
+  // cards in a row, each with the given number texts by role and a body
+  const cards = (y: number, numbers: Record<string, string>[], body: string) =>
+    numbers.map((n, i) =>
+      createGroup({
+        role: 'item',
+        x: i * 300,
+        y,
+        width: 250,
+        height: 200,
+        children: [
+          ...Object.entries(n).map(([role, text], k) =>
+            createText({ role: role as ElementRole, text, x: k * 60, y: 0, width: 50, height: 40 }),
+          ),
+          createText({ role: 'body', text: `${body}${i}`, x: 0, y: 100, width: 250, height: 60 }),
+        ],
+      }),
+    )
+  const read = (elements: CanvasElement[]) => {
+    const page = { id: 'p', background: '#ffffff', elements }
+    const { slots } = pageRoles(page, { width: 1000, height: 1000 }, 'template', 1, 3)
+    const out: Record<string, string[]> = {}
+    for (const s of slots) if (s.el.type === 'text') (out[s.role] ??= []).push(s.el.text)
+    return out
+  }
+
+  it('numbered cards read in their numbers’ order whatever the geometry: two sets on one page', () => {
+    const got = read([
+      ...cards(0, [{ label: '2' }, { label: '1' }, { label: '3' }], 'a'),
+      ...cards(500, [{ stat: '2' }, { stat: '1' }, { stat: '3' }], 'b'),
+    ])
+    expect(got.label).toEqual(['1', '2', '3'])
+    expect(got.stat).toEqual(['1', '2', '3'])
+    expect(got.body).toEqual(['a1', 'a0', 'a2', 'b1', 'b0', 'b2'])
+  })
+
+  it('numbered cards that carry two numbers each keep the geometric rule', () => {
+    const got = read(
+      cards(
+        0,
+        [
+          { label: '2', stat: '3' },
+          { label: '1', stat: '2' },
+          { label: '3', stat: '1' },
+        ],
+        'a',
+      ),
+    )
+    expect(got.label).toEqual(['2', '1', '3'])
+    expect(got.stat).toEqual(['3', '2', '1'])
+  })
+
+  it('numbered cards that already read n…1 stay a countdown', () => {
+    const file = new URL(
+      '../../../templates/templates/website-kopya-backup-day-cebu-g33801.json',
+      import.meta.url,
+    )
+    const t = JSON.parse(readFileSync(file, 'utf8')) as Template
+    const p = t.pages.findIndex((q) => q.id === 'home')
+    const size = { width: t.width, height: t.height }
+    const { slots } = pageRoles(t.pages[p]!, size, 'template', p, t.pages.length)
+    const stats = slots.filter((s) => s.role === 'stat')
+    expect(stats.map((s) => (s.el.type === 'text' ? s.el.text.trim() : ''))).toEqual([
+      '3',
+      '2',
+      '1',
+    ])
   })
 })

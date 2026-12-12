@@ -119,7 +119,7 @@ export function xyCut<T>(list: T[], boxOf: (t: T) => Box): T[] {
  * order given) is read by the gaps between its boxes, so that bringing a box to front
  * does not move its text.
  */
-function readingQueues<T extends { role: ElementRole; box: Box; item?: Box }>(
+function readingQueues<T extends { el: CanvasElement; role: ElementRole; box: Box; item?: Box }>(
   slots: T[],
   inElementOrder?: T[],
 ): T[] {
@@ -128,7 +128,48 @@ function readingQueues<T extends { role: ElementRole; box: Box; item?: Box }>(
   const boxOf = (s: T) => s.item ?? s.box
   for (const [role, list] of queues)
     if (!inElementOrder || stepsBack(list.map(boxOf))) queues.set(role, xyCut(list, boxOf))
+  // a card holding more than one number text (a step number and a count) is ambiguous
+  const numbered = new Map<Box, number>()
+  for (const s of slots)
+    if (s.item && numberIn(s.el) !== undefined)
+      numbered.set(s.item, (numbered.get(s.item) ?? 0) + 1)
+  // each numbered set of cards on its own: a role's slots in those cards take the
+  // role's places they hold, in the cards' order
+  const sets = [...queues.values()].map((l) => cardNumbers(l, numbered))
+  for (const numbers of sets)
+    for (const list of numbers ? queues.values() : []) {
+      const at = (s: T) => (s.item ? numbers!.get(s.item) : undefined)
+      const carded = list.filter((s) => at(s) !== undefined).sort((a, b) => at(a)! - at(b)!)
+      list.forEach((s, i) => {
+        if (at(s) !== undefined) list[i] = carded.shift()!
+      })
+    }
   return slots.map((s) => queues.get(s.role)!.shift()!)
+}
+
+const numberIn = (el: CanvasElement) =>
+  el.type === 'text' ? /^\s*(\d{1,2})\.?\s*$/.exec(el.text)?.[1] : undefined
+
+/**
+ * Cards numbered 1…n, one number text in each, are read in their numbers' order
+ * whatever the geometry (a U-shaped route of steps); numbers outside cards (counts)
+ * and cards that already read n…1 keep the geometric rule.
+ */
+function cardNumbers(
+  list: { el: CanvasElement; item?: Box }[],
+  numbered: Map<Box, number>,
+): Map<Box, number> | undefined {
+  const out = new Map<Box, number>()
+  for (const s of list) {
+    const n = numberIn(s.el)
+    if (n === undefined || !s.item || numbered.get(s.item) !== 1) return undefined
+    out.set(s.item, Number(n))
+  }
+  const read = [...out.values()]
+  const sorted = [...read].sort((a, b) => a - b)
+  // a countdown already read n…1 (the 3-2-1 backup rule) stays as it is
+  const countdown = read.every((v, i) => v === read.length - i)
+  return out.size > 1 && !countdown && sorted.every((v, i) => v === i + 1) ? out : undefined
 }
 
 /**
