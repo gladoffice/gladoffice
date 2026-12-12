@@ -36,7 +36,6 @@ import {
   appendChord,
   close,
   normalizeVoice,
-  dropUnendedSlurs,
   readNote,
   silenceCues,
   silencePlaceholders,
@@ -44,7 +43,7 @@ import {
   type RawNote,
   type Report,
 } from './musicxml-notes'
-import { closeOpenHairpins, directionPlacer } from './musicxml-place'
+import { closeOpenHairpins, directionPlacer, dropOpenSlurs } from './musicxml-place'
 import {
   concertShift,
   readDirection,
@@ -273,7 +272,6 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
     /** the bars this part starts or ends a repeat on: every part repeats the same barlines */
     const repeatStarts = new Set<number>()
     const repeatEnds = new Set<number>()
-    dropUnendedSlurs(part.measures, (mi) => reporter(part.name, part.measures[mi], mi))
     for (let mi = 0; mi < bars.length; mi++) {
       const measure = part.measures[mi],
         bar = bars[mi]!
@@ -858,5 +856,6 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
   )
   // Validate against the native schema and choose its canonical schema version.
   const normalized = parseMusicFile(serialize(doc))
+  dropOpenSlurs(normalized, report)
   return { doc: normalized, report, mix }
 }

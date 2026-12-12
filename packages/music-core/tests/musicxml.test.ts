@@ -736,7 +736,10 @@ describe('MusicXML schema 3 marks', () => {
       `<measure number="1">${attrs}${q('C', slur('start'))}${q('D', slur('start', 2))}${q('E', slur('stop', 2))}${q('F')}</measure><measure number="2">${q('G', slur('stop'))}${q('A', '<notations><slur type="start" number="1"/><slur type="stop" number="1"/></notations>')}${q('B')}${q('C', '', 5)}</measure>`,
     )
     const { doc, report } = await importMusicXml(xml)
-    expect(report.filter((r) => r.what.includes('slur'))).toEqual([])
+    // the slur A starts after ending one never stops (Marks left open at the end)
+    expect(report.filter((r) => r.what.includes('slur'))).toEqual([
+      { kind: 'dropped', measure: 2, what: 'slur start with no stop left out' },
+    ])
     expect(events(doc).map((e) => e.slur)).toEqual([
       { start: [1] },
       { start: [2] },
@@ -744,7 +747,7 @@ describe('MusicXML schema 3 marks', () => {
       undefined,
     ])
     expect(events(doc, 1)[0]!.slur).toEqual({ end: [1] })
-    expect(events(doc, 1)[1]!.slur).toEqual({ start: [1], end: [1] })
+    expect(events(doc, 1)[1]!.slur).toEqual({ end: [1] })
     await roundTrip(doc)
   })
 

@@ -591,9 +591,9 @@ after the bar end`).
   Harmony rounds to whole beats of the local meter (reported).
   Unsupported harmony details and other semantic elements are reported.
 - **Marks left open at the end** (2026-12-12; the classical bulk import held about 800
-  OpenScore songs and quartet movements on them). A slur start whose number has no stop
-  later in its part (on any staff: a cross-staff slur stops on the other one) is left out
-  (`slur start with no stop left out`): no program draws or plays it. A hairpin of a track
+  OpenScore songs and quartet movements on them). A slur start that check finds without an
+  end, after it paired cross-staff slurs (score-model.md, Slurs), is left out (`slur start
+with no stop left out`): no program draws or plays it. A hairpin of a track
   still open after the track's last mark (its stop lies after the last note, at the final
   barline, or past the cut of a movement, or a "dim." in words is never followed by a
   dynamic) ends at the track's last event after it (`hairpin with no end closed at the

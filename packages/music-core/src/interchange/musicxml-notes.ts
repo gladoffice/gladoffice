@@ -131,31 +131,6 @@ export function silenceCues(measure: Xml, report: Report) {
   })
 }
 
-/**
- * Leaves out each slur start of a part whose number no stop in its measure or a later one
- * ends: no program draws or plays it (interchange.md, Marks left open at the end). A stop on
- * the part's other staff counts, so a cross-staff slur stays.
- */
-export function dropUnendedSlurs(measures: (Xml | undefined)[], report: (mi: number) => Report) {
-  const number = (slur: Xml) => slur.attrs.number ?? '1'
-  const lastStop = new Map<string, number>()
-  measures.forEach((m, mi) => {
-    for (const slur of m ? descendants(m, 'slur') : [])
-      if (slur.attrs.type === 'stop') lastStop.set(number(slur), mi)
-  })
-  measures.forEach((m, mi) => {
-    for (const notations of m ? descendants(m, 'notations') : []) {
-      const before = notations.children.length
-      notations.children = notations.children.filter(
-        (c) =>
-          c.name !== 'slur' || c.attrs.type !== 'start' || (lastStop.get(number(c)) ?? -1) >= mi,
-      )
-      if (notations.children.length < before)
-        report(mi)('dropped', 'slur start with no stop left out')
-    }
-  })
-}
-
 export function readNote(
   node: Xml,
   divisions: number,
