@@ -209,6 +209,8 @@ test('Docs a floating picture drags to a new place that saves and reopens there,
   await page.mouse.move(at.x - 120, at.y + 30, { steps: 6 })
   await page.mouse.up()
   const picture = root.locator('img[data-inline-image][src]').first()
+  // the drop redraws the picture, which has no box for a moment
+  await expect(picture).toBeVisible()
   await expect
     .poll(async () => Math.round((await placeOf(picture)).x))
     .toBe(Math.round(start.x - 120))
