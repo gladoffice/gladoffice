@@ -384,7 +384,12 @@ Flatpak are Beta):
    feeds (`release-check.mjs <tag> --feeds release-assets`: version, date, each package a
    release asset present with its `.minisig`), then uploads the signatures and the feeds last,
    so no app sees a feed before its package's signature. Without the updater key nothing is
-   signed and no feed is published. The apt repository is built from the `.deb` as before.
+   signed and no feed is published. The apt repository is built from the `.deb` as before;
+5. `updates` (`attestations`, `contents` and `id-token` write; it builds nothing) attests the
+   packages with `actions/attest-build-provenance` before it signs anything, then writes
+   `SHA256SUMS` over the final assets and, with the updater key, `SHA256SUMS.minisig`,
+   checked by minisign against the app's public key before both go up (supply-chain audit,
+   2026-12-11; spec/desktop.md, Verifying a download).
 
 The release suite runs the desktop script tests, `cargo test`, Clippy and the desktop E2E. A
 run by hand without a tag skips the gate and builds check packages.

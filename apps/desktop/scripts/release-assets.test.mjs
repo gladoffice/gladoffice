@@ -106,6 +106,24 @@ test('a release is signed only with the key whose public half the app carries', 
   ])
 })
 
+test('the release checksum file is signed with the updater key too', (t) => {
+  const root = bundles(t, ['GladOffice-linux-x86_64.AppImage', 'SHA256SUMS'])
+  const secret = Buffer.from(TEST_KEY).toString('base64')
+  assert.deepEqual(
+    signRelease(root, secret, 'test-password', '1.1.0', TEST_PUBLIC_KEY, ['SHA256SUMS']),
+    ['SHA256SUMS.minisig'],
+  )
+  assert.match(
+    readFileSync(join(root, 'SHA256SUMS.minisig'), 'utf8'),
+    /\ntrusted comment: timestamp:\d+\tfile:SHA256SUMS\tversion:1\.1\.0\thashed\n/,
+  )
+  // a file named on purpose must exist, unlike an update package a build did not make
+  assert.throws(
+    () => signRelease(root, secret, 'test-password', '1.1.0', TEST_PUBLIC_KEY, ['missing']),
+    /ENOENT/,
+  )
+})
+
 test('a feed naming another file, or no package at all, fails', (t) => {
   const stale = bundles(t, ['GladOffice-windows-x64-setup.exe'])
   writeFileSync(join(stale, 'latest.yml'), 'path: GladOffice-Setup-1.0.0.exe\n')
