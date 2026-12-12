@@ -7,6 +7,9 @@
  * pack (owner decision, 2026-12-12).
  */
 export const PDF_FALLBACK_FAMILIES = [
+  // variable, so the headless image text draws bold (pdf-fonts/NotoSans-Regular.ttf is the
+  // PDF editor's, regular only)
+  'notosans',
   'notosanssc',
   'notosanskr',
   'heebo',

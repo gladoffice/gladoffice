@@ -6,7 +6,6 @@
  * GladOffice fonts only, never the system's.
  */
 import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
 import { HOSTED } from '@gladoffice/fonts/hosted'
 import type { PictureDoc } from '@gladoffice/image-editor/doc'
 import {
@@ -16,12 +15,7 @@ import {
   type TextSpec,
 } from '@gladoffice/image-editor/text/svg'
 import { OpError, type OpFailure, type OpFailureReason } from '@gladoffice/platform/op-catalog'
-import {
-  configureLocalFontFiles,
-  hostedFontsDir,
-  pdfFallbackFontsDir,
-  resvgWasmPath,
-} from '../resources'
+import { configureLocalFontFiles, hostedFontsDir, resvgWasmPath } from '../resources'
 
 /** the GladOffice family a generic family draws in */
 const GENERIC: Record<string, string> = {
@@ -59,11 +53,8 @@ async function faceOf(family: string, bold: boolean, italic: boolean, text: stri
   ])
   // the space too: its slice gives the face's metrics when the text is all fallback
   const got = await sfntBytes(family, bold ? 700 : 400, `${text} `, { italic })
-  let bytes = got.ok && got.faces.length ? mergeSlices(got.faces.map((f) => f.bytes)) : null
-  // the package's own Noto Sans Regular where the hosted fonts are not installed
-  if (!bytes && family === 'Noto Sans')
-    bytes = new Uint8Array(readFileSync(join(pdfFallbackFontsDir(), 'NotoSans-Regular.ttf')))
-  if (!bytes) return null
+  if (!got.ok || !got.faces.length) return null
+  const bytes = mergeSlices(got.faces.map((f) => f.bytes))
   const fontkit = (await loadFontkit()) as unknown as { create(b: Uint8Array): Font }
   return { bytes, font: fontkit.create(bytes) } satisfies Face
 }

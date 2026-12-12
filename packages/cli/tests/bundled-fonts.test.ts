@@ -28,6 +28,7 @@ describe('the fonts the npm package carries', () => {
       [
         'heebo',
         'notonaskharabic',
+        'notosans',
         'notosansarabic',
         'notosansdevanagari',
         'notosanskr',

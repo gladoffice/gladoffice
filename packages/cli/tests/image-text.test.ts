@@ -4,7 +4,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { PNG } from 'pngjs'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, onTestFinished } from 'vitest'
 import { run, tempDir } from './helpers'
 
 const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }
@@ -57,6 +57,45 @@ describe('image apply text without the app', () => {
     // nothing above the box or left of it
     expect(count(out, [0, 0, 240, 18], [255, 0, 0]).inked).toBe(0)
     expect(count(out, [0, 0, 18, 120], [255, 0, 0]).inked).toBe(0)
+  }, 60_000)
+
+  it('image apply draws bold sans-serif bold without the hosted fonts', async () => {
+    // an empty fonts folder: only the faces the npm package carries
+    const fonts = tempDir()
+    writeFileSync(join(fonts, 'manifest.json'), '{"families":{}}')
+    // the font core reads the folder from the process, not from run()'s env
+    const before = process.env.GLADOFFICE_FONTS_DIR
+    process.env.GLADOFFICE_FONTS_DIR = fonts
+    onTestFinished(() => {
+      if (before === undefined) delete process.env.GLADOFFICE_FONTS_DIR
+      else process.env.GLADOFFICE_FONTS_DIR = before
+    })
+    const inked: number[] = []
+    for (const bold of [false, true]) {
+      const dir = tempDir()
+      writeFileSync(
+        join(dir, 'ops.json'),
+        JSON.stringify([
+          { op: 'text', text: 'Hello', x: 20, y: 20, size: 40, font: 'sans-serif', bold },
+        ]),
+      )
+      const r = await run(
+        [
+          'image',
+          'apply',
+          white(dir),
+          '--ops',
+          join(dir, 'ops.json'),
+          '--out',
+          join(dir, 'out.png'),
+          '--json',
+        ],
+        { cwd: dir, env },
+      )
+      expect(r.code, r.stdout + r.stderr).toBe(0)
+      inked.push(count(join(dir, 'out.png'), [0, 0, 240, 120], [0, 0, 0]).inked)
+    }
+    expect(inked[1]!).toBeGreaterThan(inked[0]! * 1.25)
   }, 60_000)
 
   it('image apply draws CJK text headless', async () => {

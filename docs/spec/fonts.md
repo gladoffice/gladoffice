@@ -820,7 +820,9 @@ and in every export alike:
 - **The CLI's npm package** carries, without the hosted fonts pack, a face for every script
   of the 21 UI languages except kana (owner decision, 2026-12-12; about 4.0 MB more): Noto Sans SC, Noto
   Sans KR (sliced like Noto Sans SC), Heebo, Noto Sans Arabic, Noto Naskh Arabic, Noto Sans
-  Devanagari, Noto Sans Thai, and Source Serif 4 for the music score PDF's words, in
+  Devanagari, Noto Sans Thai, Source Serif 4 for the music score PDF's words, and the
+  variable Noto Sans (about 260 KB; every weight, so the headless image text draws bold;
+  2026-12-12), in
   `pdf-fonts/<slug>/` with each family's OFL.txt. One list names them
   (`packages/cli/src/bundled-font-families.mjs`): the build copies them, and the CLI reads
   them when `GLADOFFICE_FONTS_DIR` or the checkout's hosted folder lacks a file (the PDF
