@@ -318,7 +318,8 @@ Info edit or a sound edit saved into it, the editor's Save As and exports, `audi
 or without `--out`, and `audio render` (CLI and MCP `audio_render`), so such a FLAC keeps its
 Info editable. A cue sheet is kept as it was even after a sound edit that moves the audio
 under it (a trim, a cut): a stale cue sheet can be fixed in a cue tool, a dropped one would
-be lost without a word. Tags
+be lost without a word. An APPLICATION block that describes the old audio (another program's
+markers or analysis) goes stale the same way, and is kept for the same reason. Tags
 read but not editable stay the document's `meta`: they are carried into every save and export
 (never replaced by none) and only locked for editing; the `meta` is empty only when the tags are
 unreadable (an Ogg's, MP3's or M4A's are "shown as read, not checked"), `infoLocked` says why, and
