@@ -273,6 +273,7 @@
 
 ### Changed
 
+- Text in scripts fontkit shapes with its Indic or Universal shaper (Devanagari, Bengali, Tamil, Khmer, …) no longer fails with `regeneratorRuntime is not defined`: `music render` to PDF with Hindi lyrics, PDF exports with such text, and `image apply`'s `text` op, which measured it unshaped.
 - `design read` (MCP `design_read`) reports the boxes of a page with auto layout as its layout places them, not as stored: on a file saved by an older version the `y` values (and sizes) of its sections and their contents can differ from before. `design apply` (MCP `design_apply`) lays out the document's auto-layout pages before its first op, so a position taken from `design read` lands where it was read; `addFormControl` with `x` or `y` and no `parent` on such a page stays where it was put.
 - `music search bach minuet` (the words not quoted) searches for every word; it used to search for the first word only.
 - `design apply` (MCP `design_apply`) refuses a batch only for new check errors in the elements it touched; an error in an untouched sibling its layout squeezed no longer refuses it.

@@ -3,6 +3,14 @@
 import { existsSync, linkSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { ALL_FORMATS, BufferSource, Input } from 'mediabunny'
+import {
+  PDFArray,
+  PDFDict,
+  PDFDocument,
+  PDFName,
+  type PDFRawStream,
+  decodePDFRawStream,
+} from 'pdf-lib'
 import { describe, expect, it } from 'vitest'
 import {
   exportAbc,
@@ -55,6 +63,50 @@ function wavPeak(bytes: Uint8Array): number {
   for (let at = 44; at + 1 < bytes.length; at += 2)
     peak = Math.max(peak, Math.abs(view.getInt16(at, true)) / 32768)
   return peak
+}
+
+/**
+ * The text of each glyph a PDF's pages show from their composite fonts, in drawing order,
+ * read through each font's ToUnicode map (a check of glyph order, which text extraction may
+ * put back into logical order)
+ */
+async function shownGlyphText(bytes: Uint8Array): Promise<string[]> {
+  const pdf = await PDFDocument.load(bytes)
+  const streamText = (stream: unknown) =>
+    new TextDecoder('latin1').decode(decodePDFRawStream(stream as PDFRawStream).decode())
+  const glyphs: string[] = []
+  for (const page of pdf.getPages()) {
+    const fonts = page.node.Resources()!.lookup(PDFName.of('Font'), PDFDict)
+    const maps = new Map<string, Map<string, string>>()
+    for (const [name, ref] of fonts.entries()) {
+      const font = pdf.context.lookup(ref, PDFDict)
+      const toUnicode = font.lookup(PDFName.of('ToUnicode'))
+      if (font.get(PDFName.of('Subtype'))?.toString() !== '/Type0' || !toUnicode) continue
+      const map = new Map<string, string>()
+      const hex = (h: string) =>
+        String.fromCodePoint(
+          ...(h.match(/..../g) ?? []).map((u) => parseInt(u, 16)).filter((u) => u < 0xd800),
+        )
+      const cmap = streamText(toUnicode)
+      for (const [, cid, text] of cmap.matchAll(/<([0-9a-f]{4})>\s*<([0-9a-f]+)>/gi))
+        map.set(cid!.toLowerCase(), hex(text!))
+      maps.set(name.toString(), map)
+    }
+    const contents = page.node.Contents()!
+    const streams = contents instanceof PDFArray ? contents.asArray() : [contents]
+    const ops = streams.map((s) => streamText(pdf.context.lookup(s) ?? s)).join('\n')
+    let map: Map<string, string> | undefined
+    for (const [, font, shown] of ops.matchAll(
+      /(\/\S+)\s+[\d.]+\s+Tf|(\[[^\]]*\]\s*TJ|<[0-9a-f]*>\s*Tj)/gi,
+    )) {
+      if (font) map = maps.get(font)
+      else if (map)
+        for (const [h] of shown!.matchAll(/<[0-9a-f]*>/gi))
+          for (const cid of h.slice(1, -1).match(/..../g) ?? [])
+            glyphs.push(map.get(cid.toLowerCase()) ?? '?')
+    }
+  }
+  return glyphs
 }
 
 describe('music command', () => {
@@ -530,6 +582,21 @@ describe('music command', () => {
     for (const word of ['יום', 'הו', 'לדת', 'שמח', 'نة', 'حلوة', 'جميل'])
       expect(text).toContain(word)
     expect(pdf.json().detail.warnings.join(' ')).toMatch(/right-to-left lyrics/)
+  })
+
+  it('music render PDF shapes Devanagari lyrics: the vowel sign i drawn before its consonant', async () => {
+    const dir = tempDir()
+    const doc = newScore('Hindi lyrics')
+    const melody = doc.sections[0]!.bars[0]!.notes
+    melody.melody = [{ pitch: 67, dur: { base: 1 as const } }]
+    melody.melody[0]!.lyric = [{ text: 'दुनिया', version: 'hi' }]
+    doc.lyrics = { default: 'hi', versions: { hi: { lang: 'hi' } } }
+    writeFileSync(join(dir, 'hi.gladmusic'), serializeText(doc))
+    const pdf = await cli(['music', 'render', 'hi.gladmusic', '--out', 'hi.pdf'], dir)
+    expect(pdf.code, pdf.stdout).toBe(0)
+    const glyphs = await shownGlyphText(new Uint8Array(readFileSync(join(dir, 'hi.pdf'))))
+    // the glyphs as drawn, left to right: ि (U+093F) comes before न, its consonant
+    expect(glyphs.join('')).toContain('दुिनया')
   })
 
   it('music render PDF refuses to leave out characters no font draws, unless told to', async () => {
