@@ -3,7 +3,7 @@
 // 2026-11-20): the shared Tesseract reads a generated PNG with known English text from our own
 // origin, the text shows with Copy, and Add as text layers is one undo step.
 import { expect, test } from '@playwright/test'
-import { editor } from './helpers'
+import { dropTextPicture, editor } from './helpers'
 
 test('image editor recognizes the text of a generated PNG', async ({ page }) => {
   test.setTimeout(90_000)
@@ -14,28 +14,7 @@ test('image editor recognizes the text of a generated PNG', async ({ page }) => 
   page.on('request', (r) => {
     if (/^https?:/.test(r.url()) && new URL(r.url()).origin !== origin) external.push(r.url())
   })
-  // black words on white, dropped on the canvas as a layer
-  await root.locator('[data-pe-canvas]').evaluate(async (canvas) => {
-    const c = new OffscreenCanvas(480, 120)
-    const g = c.getContext('2d')!
-    g.fillStyle = '#ffffff'
-    g.fillRect(0, 0, 480, 120)
-    g.fillStyle = '#000000'
-    g.font = '40px sans-serif'
-    g.textBaseline = 'middle'
-    g.fillText('Hello Glad Office', 24, 60)
-    const blob = await c.convertToBlob({ type: 'image/png' })
-    const data = new DataTransfer()
-    data.items.add(new File([blob], 'words.png', { type: 'image/png' }))
-    const box = canvas.getBoundingClientRect()
-    const at = { clientX: box.left + box.width / 2, clientY: box.top + box.height / 2 }
-    canvas.dispatchEvent(
-      new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: data, ...at }),
-    )
-    canvas.dispatchEvent(
-      new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: data, ...at }),
-    )
-  })
+  await dropTextPicture(root.locator('[data-pe-canvas]'), 'Hello Glad Office')
   const layers = root.locator('[data-pe-layer]')
   await expect(layers).toHaveCount(2)
 

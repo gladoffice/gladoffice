@@ -373,6 +373,28 @@ export async function dropOn(
   )
 }
 
+export async function dropTextPicture(target: Locator, text: string): Promise<void> {
+  await target.evaluate(async (element, text) => {
+    const c = new OffscreenCanvas(480, 120)
+    const g = c.getContext('2d')!
+    g.fillStyle = '#ffffff'
+    g.fillRect(0, 0, 480, 120)
+    g.fillStyle = '#000000'
+    g.font = '40px sans-serif'
+    g.textBaseline = 'middle'
+    g.fillText(text, 24, 60)
+    const blob = await c.convertToBlob({ type: 'image/png' })
+    const data = new DataTransfer()
+    data.items.add(new File([blob], 'words.png', { type: 'image/png' }))
+    const box = element.getBoundingClientRect()
+    const at = { clientX: box.left + box.width / 2, clientY: box.top + box.height / 2 }
+    for (const kind of ['dragover', 'drop'])
+      element.dispatchEvent(
+        new DragEvent(kind, { bubbles: true, cancelable: true, dataTransfer: data, ...at }),
+      )
+  }, text)
+}
+
 /**
  * Insert › Shapes in a presentation: pick the shape (it is armed, as in PowerPoint), then
  * click the slide at `at` (fractions of the slide) to place it at the default size.

@@ -114,23 +114,30 @@ it('Align Left on a page-relative run picture writes its page offset and draws i
   expect(style).toMatch(/100% - [\d.]+px \+ var\(--doc-margin-left,0px\)/)
 })
 
-it('a drag takes its picture at mouseup, before the move loads', async () => {
-  const editor = pictureEditor(FLOATING)
+// `meanwhile` runs after the mouseup and before the lazily loaded move
+async function drag(editor: Editor, dx: number, dy: number, meanwhile = () => {}) {
   const img = editor.view.dom.querySelector('img')!
-  vi.spyOn(editor.view, 'posAtCoords').mockReturnValue(null)
   // jsdom has no hit testing (the behind-text picture search asks it)
   Object.assign(document, { caretRangeFromPoint: () => null, elementsFromPoint: () => [] })
   img.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, clientX: 0, clientY: 0 }))
   delete (document as { caretRangeFromPoint?: unknown }).caretRangeFromPoint
   delete (document as { elementsFromPoint?: unknown }).elementsFromPoint
-  window.dispatchEvent(new MouseEvent('mouseup', { clientX: 10, clientY: 0 }))
-  // the user selects text while the move loads
-  editor.view.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 2)))
+  window.dispatchEvent(new MouseEvent('mouseup', { clientX: dx, clientY: dy }))
+  meanwhile()
   await vi.dynamicImportSettled()
+}
+
+it('a drag takes its picture at mouseup, before the move loads', async () => {
+  const editor = pictureEditor(FLOATING)
+  vi.spyOn(editor.view, 'posAtCoords').mockReturnValue(null)
+  // the user selects text while the move loads
+  await drag(editor, 10, 0, () =>
+    editor.view.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 2))),
+  )
   expect(picture(editor).attrs.offsetXEmu).toBe(95250)
 })
 
-it('a move into another paragraph tells the linked tab where the picture went', () => {
+it('a move into another paragraph tells the linked tab where the picture went', async () => {
   const editor = pictureEditor(FLOATING)
   editor.commands.insertContentAt(editor.state.doc.content.size, {
     type: 'docParagraph',
@@ -138,14 +145,32 @@ it('a move into another paragraph tells the linked tab where the picture went', 
   })
   const next = editor.state.doc.firstChild!.nodeSize
   vi.spyOn(editor.view, 'posAtCoords').mockReturnValue({ pos: next + 2, inside: -1 })
-  let moved: unknown
+  const moved: unknown[] = []
   editor.on('transaction', ({ transaction }) => {
-    moved ??= transaction.getMeta(PICTURE_MOVED)
+    const meta = transaction.getMeta(PICTURE_MOVED)
+    if (meta) moved.push(meta)
   })
-  expect(moveBy(editor.view, 0, 200, false, { pos: 6, node: picture(editor) })).toBe(true)
+  await drag(editor, 0, 200)
+  // out of the first paragraph and in at the start of the next
   const to = next
   expect(editor.state.doc.nodeAt(to)?.type.name).toBe('docInlineImage')
-  expect(moved).toEqual({ from: 6, to })
+  expect(editor.state.doc.firstChild!.childCount).toBe(1)
+  expect(moved).toEqual([{ from: 6, to }])
+})
+
+it('a nudge within its paragraph is no move for the linked tab', async () => {
+  const editor = pictureEditor(FLOATING)
+  vi.spyOn(editor.view, 'posAtCoords').mockReturnValue(null)
+  const moved: unknown[] = []
+  editor.on('transaction', ({ transaction }) => {
+    const meta = transaction.getMeta(PICTURE_MOVED)
+    if (meta) moved.push(meta)
+  })
+  const key = new KeyboardEvent('keydown', { key: 'ArrowRight', altKey: true })
+  expect(editor.view.someProp('handleKeyDown', (f) => f(editor.view, key))).toBe(true)
+  await vi.dynamicImportSettled()
+  expect(picture(editor).attrs.offsetXEmu).toBe(9525)
+  expect(moved).toEqual([])
 })
 
 it('a late drag moves the picture that was dragged, and nothing once the document changed', () => {
