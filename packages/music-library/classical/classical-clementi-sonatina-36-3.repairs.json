@@ -53,177 +53,476 @@
     "ownerDecision": "2026-10-26",
     "batch": "top500",
     "status": "pending",
-    "scoreIssues": [
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 8,
-        "track": "track1",
-        "section": "score",
-        "bar": 20
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 9,
-        "track": "track1",
-        "section": "score",
-        "bar": 20
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 10,
-        "track": "track1",
-        "section": "score",
-        "bar": 23
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 11,
-        "track": "track1",
-        "section": "score",
-        "bar": 23
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 8,
-        "track": "track1",
-        "section": "score",
-        "bar": 56
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 9,
-        "track": "track1",
-        "section": "score",
-        "bar": 56
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 10,
-        "track": "track1",
-        "section": "score",
-        "bar": 61
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 11,
-        "track": "track1",
-        "section": "score",
-        "bar": 61
-      }
-    ],
+    "scoreIssues": [],
     "deviations": [
-      { "kind": "dropped", "part": "Piano", "measure": 335, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 336, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 337, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 338, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 339, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 340, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 341, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 342, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 344, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 345, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 346, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 347, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 348, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 349, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 350, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 351, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 352, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 353, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 354, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 355, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 356, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 357, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 358, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 359, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 361, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 362, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 363, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 364, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 365, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 366, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 367, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 368, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 369, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 370, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 371, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 372, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 373, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 374, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 375, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 376, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 377, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 378, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 379, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 380, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 381, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 382, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 383, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 384, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 385, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 386, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 387, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 388, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 389, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 390, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 391, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 392, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 393, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 394, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 395, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 396, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 397, "what": "fingering" },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 335,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 336,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 337,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 338,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 339,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 340,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 341,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 342,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 344,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 345,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 346,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 347,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 348,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 349,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 350,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 351,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 352,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 353,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 354,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 355,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 356,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 357,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 358,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 359,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 361,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 362,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 363,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 364,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 365,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 366,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 367,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 368,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 369,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 370,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 371,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 372,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 373,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 374,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 375,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 376,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 377,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 378,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 379,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 380,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 381,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 382,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 383,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 384,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 385,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 386,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 387,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 388,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 389,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 390,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 391,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 392,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 393,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 394,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 395,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 396,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 397,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 369,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 380,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 381,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 381,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 382,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 382,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       }
     ]
   },

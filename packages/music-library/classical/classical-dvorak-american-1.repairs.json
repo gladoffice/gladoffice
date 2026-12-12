@@ -47,26 +47,7 @@
     "ownerDecision": "2026-10-26",
     "batch": "top200",
     "status": "pending",
-    "scoreIssues": [
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 2,
-        "track": "track4",
-        "section": "score",
-        "bar": 105
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 3,
-        "track": "track4",
-        "section": "score",
-        "bar": 105
-      }
-    ],
+    "scoreIssues": [],
     "deviations": [
       {
         "kind": "approximated",
@@ -86,10 +67,30 @@
         "measure": 91,
         "what": "sound dynamics without a written dynamic"
       },
-      { "kind": "dropped", "part": "Violin 2", "measure": 11, "what": "up-bow" },
-      { "kind": "dropped", "part": "Violin 2", "measure": 12, "what": "up-bow" },
-      { "kind": "dropped", "part": "Violin 2", "measure": 13, "what": "up-bow" },
-      { "kind": "dropped", "part": "Violin 2", "measure": 14, "what": "up-bow" },
+      {
+        "kind": "dropped",
+        "part": "Violin 2",
+        "measure": 11,
+        "what": "up-bow"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 2",
+        "measure": 12,
+        "what": "up-bow"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 2",
+        "measure": 13,
+        "what": "up-bow"
+      },
+      {
+        "kind": "dropped",
+        "part": "Violin 2",
+        "measure": 14,
+        "what": "up-bow"
+      },
       {
         "kind": "approximated",
         "part": "Violin 2",

@@ -54,24 +54,6 @@
     "scoreIssues": [
       {
         "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 3,
-        "track": "track1",
-        "section": "score",
-        "bar": 50
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 4,
-        "track": "track1",
-        "section": "score",
-        "bar": 50
-      },
-      {
-        "severity": "warning",
         "code": "slur-open",
         "message": "slur 1 has no end",
         "track": "track1",
@@ -82,11 +64,41 @@
       }
     ],
     "deviations": [
-      { "kind": "dropped", "part": "グランドピアノ", "measure": 74, "what": "bracket" },
-      { "kind": "dropped", "part": "グランドピアノ", "measure": 75, "what": "bracket" },
-      { "kind": "dropped", "part": "グランドピアノ", "measure": 79, "what": "bracket" },
-      { "kind": "dropped", "part": "グランドピアノ", "measure": 98, "what": "bracket" },
-      { "kind": "dropped", "part": "グランドピアノ", "measure": 99, "what": "bracket" },
+      {
+        "kind": "dropped",
+        "part": "グランドピアノ",
+        "measure": 74,
+        "what": "bracket",
+        "explained": "harmless by rule: a bracket line is not sound (owner decision, 2026-12-11)"
+      },
+      {
+        "kind": "dropped",
+        "part": "グランドピアノ",
+        "measure": 75,
+        "what": "bracket",
+        "explained": "harmless by rule: a bracket line is not sound (owner decision, 2026-12-11)"
+      },
+      {
+        "kind": "dropped",
+        "part": "グランドピアノ",
+        "measure": 79,
+        "what": "bracket",
+        "explained": "harmless by rule: a bracket line is not sound (owner decision, 2026-12-11)"
+      },
+      {
+        "kind": "dropped",
+        "part": "グランドピアノ",
+        "measure": 98,
+        "what": "bracket",
+        "explained": "harmless by rule: a bracket line is not sound (owner decision, 2026-12-11)"
+      },
+      {
+        "kind": "dropped",
+        "part": "グランドピアノ",
+        "measure": 99,
+        "what": "bracket",
+        "explained": "harmless by rule: a bracket line is not sound (owner decision, 2026-12-11)"
+      },
       {
         "kind": "approximated",
         "part": "グランドピアノ",
@@ -163,25 +175,29 @@
         "kind": "approximated",
         "part": "グランドピアノ",
         "measure": 91,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "グランドピアノ",
         "measure": 91,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "グランドピアノ",
         "measure": 92,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "グランドピアノ",
         "measure": 92,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
@@ -205,31 +221,36 @@
         "kind": "approximated",
         "part": "グランドピアノ",
         "measure": 134,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "グランドピアノ",
         "measure": 134,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "グランドピアノ",
         "measure": 139,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "グランドピアノ",
         "measure": 139,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "グランドピアノ",
         "measure": 172,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
@@ -265,79 +286,92 @@
         "kind": "approximated",
         "part": "グランドピアノ",
         "measure": 195,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "グランドピアノ",
         "measure": 195,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "グランドピアノ",
         "measure": 196,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "グランドピアノ",
         "measure": 196,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "グランドピアノ",
         "measure": 197,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "グランドピアノ",
         "measure": 197,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "グランドピアノ",
         "measure": 198,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "グランドピアノ",
         "measure": 198,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "グランドピアノ",
         "measure": 235,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "グランドピアノ",
         "measure": 235,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "グランドピアノ",
         "measure": 237,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "グランドピアノ",
         "measure": 237,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "グランドピアノ",
         "measure": 5,
-        "what": "direction moved to nearest following voice event"
+        "what": "direction moved to nearest following voice event",
+        "explained": "harmless by rule: the placement of a dynamic, hairpin, words, rehearsal mark or octave line (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
@@ -349,7 +383,8 @@
         "kind": "approximated",
         "part": "グランドピアノ",
         "measure": 37,
-        "what": "direction moved to nearest following voice event"
+        "what": "direction moved to nearest following voice event",
+        "explained": "harmless by rule: the placement of a dynamic, hairpin, words, rehearsal mark or octave line (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
@@ -361,7 +396,8 @@
         "kind": "approximated",
         "part": "グランドピアノ",
         "measure": 47,
-        "what": "direction moved to nearest following voice event"
+        "what": "direction moved to nearest following voice event",
+        "explained": "harmless by rule: the placement of a dynamic, hairpin, words, rehearsal mark or octave line (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
@@ -373,13 +409,15 @@
         "kind": "approximated",
         "part": "グランドピアノ",
         "measure": 96,
-        "what": "direction moved to nearest following voice event"
+        "what": "direction moved to nearest following voice event",
+        "explained": "harmless by rule: the placement of a dynamic, hairpin, words, rehearsal mark or octave line (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "グランドピアノ",
         "measure": 128,
-        "what": "direction moved to nearest following voice event"
+        "what": "direction moved to nearest following voice event",
+        "explained": "harmless by rule: the placement of a dynamic, hairpin, words, rehearsal mark or octave line (owner-delegated rule, 2026-10-24)"
       }
     ]
   },
@@ -389,7 +427,16 @@
       "from": "Ballade No.4, Op.52 · NEEDS REVIEW",
       "to": "Ballade No. 4, Op. 52"
     },
-    { "field": "composer", "from": "F.Chopin, Op.52", "to": "Frédéric Chopin" },
-    { "field": "key", "from": "Ab major", "to": "F minor", "why": "Ballade No. 4 is in F minor" }
+    {
+      "field": "composer",
+      "from": "F.Chopin, Op.52",
+      "to": "Frédéric Chopin"
+    },
+    {
+      "field": "key",
+      "from": "Ab major",
+      "to": "F minor",
+      "why": "Ballade No. 4 is in F minor"
+    }
   ]
 }
