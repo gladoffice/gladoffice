@@ -79,6 +79,14 @@ fn starts_with(path: &Path, dir: &Path, fold: bool) -> bool {
         && same_entry(&path.components().take(dir_parts.len()).collect::<PathBuf>(), dir)
 }
 
+/// A `.git/hooks` or shell file below a granted project folder would let a page script run
+/// code; the app reads and writes no dot-files there (desktop-file-access.md, Granted paths).
+fn hidden_below(path: &Path, folder: &Path) -> bool {
+    path.components()
+        .skip(folder.components().count())
+        .any(|part| part.as_os_str().to_string_lossy().starts_with('.'))
+}
+
 /// Whether two paths name the same file or folder on disk.
 fn same_entry(a: &Path, b: &Path) -> bool {
     #[cfg(unix)]
@@ -197,7 +205,8 @@ impl GrantedPaths {
         self.entries
             .iter()
             .filter_map(|entry| entry.strip_prefix(FOLDER))
-            .any(|folder| starts_with(&resolved, Path::new(folder), FOLD))
+            .map(Path::new)
+            .any(|folder| starts_with(&resolved, folder, FOLD) && !hidden_below(&resolved, folder))
     }
 
     fn contains(&self, path: &str) -> bool {
@@ -374,6 +383,24 @@ mod tests {
         let report = scratch.file("report.docx");
         granted.grant(&report);
         assert!(!granted.allows_in_folder(&report));
+    }
+
+    #[test]
+    fn a_granted_folder_does_not_admit_hidden_names_below_it() {
+        let scratch = Scratch::new();
+        let folder = scratch.0.join(".work").join("Projects");
+        std::fs::create_dir_all(folder.join(".git/hooks")).unwrap();
+        std::fs::create_dir_all(folder.join("site")).unwrap();
+        let mut granted = GrantedPaths::default();
+        assert!(granted.grant_folder(&folder.to_string_lossy()));
+        // a hidden name above the folder is the user's own pick
+        assert!(granted.allows(&folder.to_string_lossy()));
+        assert!(granted.allows(&folder.join("site/index.html").to_string_lossy()));
+        assert!(granted.allows(&folder.join("site/a.b.png").to_string_lossy()));
+        for hidden in [".git/hooks/pre-commit", ".git", ".envrc", "site/.vscode/x.json", "site/../.envrc"] {
+            let path = folder.join(hidden).to_string_lossy().into_owned();
+            assert!(!granted.allows(&path) && !granted.allows_in_folder(&path), "{hidden}");
+        }
     }
 
     #[cfg(unix)]

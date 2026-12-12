@@ -60,6 +60,14 @@ project folder instead" (the dialog words' `projectFolder`), and answers as a ca
 pick. The folder granted, and answered to the page, is the resolved one that was checked,
 so a link pointed at home later moves nothing.
 
+Inside a granted folder, a path with a hidden name below the folder (`.git`, `.envrc`,
+`.vscode/…`) is not granted: no folder command and no file command reads, writes, lists or
+removes it (security review P2-3, 2026-12-11). A project folder's `.git/hooks` or shell
+files would otherwise let a page script run code the next time the user works there. The
+app needs none of them: a package folder's reader and writer skip dot-files
+([gladdoc.md](../format/gladdoc.md), The folder form), and git folders reach `.git` in the
+addon, not through the grants.
+
 The folder a dialog starts in is not a grant: the page's hint for a Save As and the last
 folder kept in `last-folder.json` only place the dialog
 ([desktop.md](desktop.md#dialog-start-folder)).
@@ -116,4 +124,5 @@ connector sidecar before launch-file handling and opens no window
 - `a page load queues again without replaying earlier files`
 - `a picked folder is refused when it is the root, home or above it, or hidden` (`apps/desktop/electron/dialogs.test.ts`)
 - `a picked folder is granted as the folder it leads to, as checked` (`apps/desktop/electron/dialogs.test.ts`)
+- `a granted folder does not admit hidden names below it`
 - `desktop pickers ask the native commands, not the dialog plugin`
