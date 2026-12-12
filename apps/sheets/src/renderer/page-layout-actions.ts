@@ -8,7 +8,7 @@
  * page-layout view), everything lands in the saved file.
  */
 import { mediaDataUrl } from './media-data-url'
-import type { DesktopApi, WorkbookExportPdfRequest } from '../shared/desktop-api'
+import type { DesktopApi, PdfExportRequest, WorkbookExportPdfRequest } from '../shared/desktop-api'
 import type { WorkbookOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 
 import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
@@ -420,9 +420,6 @@ export async function activeSheetPdfRequest(
       workbook.setActiveSheet(before)
   }
 }
-
-/// A PDF request; `formulasPending`: the recalculation had not finished in SETTLE_MS.
-export type PdfExportRequest = WorkbookExportPdfRequest & { formulasPending?: boolean }
 
 /// How long an export waits for the recalculation before it prints what there is.
 const SETTLE_MS = 30_000

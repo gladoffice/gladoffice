@@ -57,13 +57,31 @@ export function facesForWeight(all: HostedFace[], weight: number, italic = false
 
 /** A unicode-range value as a test: does it cover this code point? */
 export function inRange(range: string): (codePoint: number) => boolean {
-  const spans = range.split(',').map((part): [number, number] => {
+  const spans = unicodeSpans(range)
+  return (codePoint) => spans.some(([lo, hi]) => codePoint >= lo && codePoint <= hi)
+}
+
+/** A unicode-range value as its [first, last] code points. */
+function unicodeSpans(range: string): [number, number][] {
+  return range.split(',').map((part): [number, number] => {
     const [a = '', b] = part.trim().replace(/^U\+/i, '').split('-')
     if (a.includes('?'))
       return [parseInt(a.replace(/\?/g, '0'), 16), parseInt(a.replace(/\?/g, 'F'), 16)]
     return [parseInt(a, 16), parseInt(b ?? a, 16)]
   })
-  return (codePoint) => spans.some(([lo, hi]) => codePoint >= lo && codePoint <= hi)
+}
+
+/** The code points two unicode-range values share, as one; '' when none. */
+export function intersectRanges(a: string, b: string): string {
+  const hex = (n: number) => n.toString(16)
+  const out: string[] = []
+  for (const [lo1, hi1] of unicodeSpans(a))
+    for (const [lo2, hi2] of unicodeSpans(b)) {
+      const lo = Math.max(lo1, lo2)
+      const hi = Math.min(hi1, hi2)
+      if (lo <= hi) out.push(`U+${hex(lo)}${hi > lo ? `-${hex(hi)}` : ''}`)
+    }
+  return out.join(',')
 }
 
 /**

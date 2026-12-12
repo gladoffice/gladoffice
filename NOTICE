@@ -26,9 +26,10 @@ for its Word and Excel to PDF pages. Its THIRD-PARTY-LICENSES.txt lists every bu
 npm package with its licence and the reviewed texts some do not ship, such as HarfBuzz's
 for harfbuzz-subset.wasm.
 The gladoffice npm package also ships, in pdf-fonts/, the WOFF2 slices of Heebo
-(copyright 2014 The Heebo Project Authors), Noto Sans Arabic (copyright 2022 The Noto
-Project Authors), Noto Sans SC (copyright 2014-2021 Adobe, with Reserved Font Name
-'Source') and Source Serif 4 (copyright 2014-2023 Adobe, with Reserved Font Name
+(copyright 2014 The Heebo Project Authors), Noto Sans Arabic, Noto Naskh Arabic, Noto
+Sans Devanagari and Noto Sans Thai (copyright 2022 The Noto Project Authors), Noto Sans
+SC and Noto Sans KR (copyright 2014-2021 Adobe, with Reserved Font Name 'Source') and
+Source Serif 4 (copyright 2014-2023 Adobe, with Reserved Font Name
 'Source'), each under the SIL Open Font License 1.1 with its OFL.txt beside it, for its
 PDF fallback text and the music score PDF's shaped words.
 

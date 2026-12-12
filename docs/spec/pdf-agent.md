@@ -116,15 +116,41 @@ is one tagged history entry like the tools above.
   from at least 2), `pdf_textbox_add` (FreeText; with `pointTo` a callout whose
   line runs from that point to a knee 20 points left of the box, as the Callout
   tool draws it) and `pdf_stamp_add` (text stamp) create the same annotations as
-  the drawing tools. Both callouts are a clear box: a FreeText's `/C` is its fill,
-  so neither writes one, and the border and line take the text colour (dark by
-  default); until 2026-12-11 the Callout tool wrote the stroke colour as `/C` and
-  filled its box with it (`apps/pdf/tests/app/cov-review-tools.test.ts`: `callout
-tool draws a clear box with a dark border and a leader line`);
+  the drawing tools. A FreeText (text box or callout) has a fill and a stroke colour
+  like the other shapes, in the engine (`AnnotationInfo`, `AnnotationSpec`,
+  `AnnotationPatch`: `interiorColor` is the fill, `color` the stroke), in the properties
+  panel's Fill and Stroke and in `pdf_annotation_update`'s `fill` and `color`. In the
+  file the fill is `/C` (what PDFium fills a FreeText with) and the same
+  colour as `/IC`; `/DA` keeps the text colour (`rg`), and a stroke colour of its own is
+  `/DA`'s `RG`, which draws no text. Without `RG` the border and a callout's line take
+  the text colour. The appearance stream (`/AP`) is PDFium's own: for a callout it draws
+  the text in `/TextColor` and the border and line in `/DA`'s fill colour, so while it is
+  drawn `/DA` holds the stroke colour, and afterwards the text colour again; other
+  viewers show that `/AP`. A viewer that regenerates the appearance instead draws the
+  border in `/C`, so the callout's stroke colour is lost there. Only a callout has a stroke colour of its own: without a
+  callout line PDFium draws the text and the border both in `/DA`'s colour, and an `/AP`
+  of our own would need our own text layout, since `FPDFAnnot_SetAP` writes no font
+  resources. So a plain text box's border takes the text colour, the properties panel
+  shows no Stroke for it, and `pdf_annotation_update` refuses its `color`; `color` reads
+  back as the text colour. The Text box and Callout tools write the style panel's fill,
+  and no fill without one (a clear box); the Callout tool also writes its stroke colour.
+  `pdf_textbox_add`'s callout is a clear box whose border and line take the text colour.
+  Until 2026-12-12 the panel's Stroke edited `/C` (the fill) and its Fill `/IC` (not
+  drawn), and no stroke colour could be drawn
+  (`apps/pdf/tests/app/cov-review-tools.test.ts`: `callout tool draws a box in the
+picked fill and stroke with a leader line`, `text box tool places a default-size box with
+the style fill and opens its editor`; `apps/pdf/tests/app/cov-review-style.test.ts`:
+  `annotation properties change a callout's fill and stroke; a text box has no stroke`;
+  `apps/pdf/tests/engine/freetext-callout-colors.test.ts`: `a FreeText callout draws its
+fill, its stroke on the border and line, and its text colour`, `editing a FreeText
+callout's fill and stroke redraws them and keeps the text colour in /DA`, `a FreeText
+without a callout line draws its fill and keeps its border in the text colour`;
+  `apps/pdf/tests/app/pdf-agent-markup.test.ts`: `PDF agent changes a callout's stroke
+colour through the annotation command`);
   `pdf_annotation_remove` deletes one named, unlocked annotation that is not a
   form widget, link, popup or redaction mark. `pdf_annotation_update` changes
   such an annotation as the annotation properties panel does
-  (`annotationActions.update`): stroke `color` (not on notes and stamps), `fill`
+  (`annotationActions.update`): stroke `color` (not on notes, stamps and text boxes without a callout line), `fill`
   or `clearFill` (rectangles, ellipses, polygons, lines and text boxes), `width`
   in points (rectangles, ellipses, lines, polygons, polylines, ink and text
   boxes, 0 to 40), `opacity` in percent (5 to 100) and `fontSize` (text boxes, 4

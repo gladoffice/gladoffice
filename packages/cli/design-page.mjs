@@ -214,3 +214,36 @@ export async function bundleDesignPage() {
   })
   return { code: outputFiles[0].text, metafile, runtimes }
 }
+
+/** one module of ours as a classic script defining `gladofficeCode` */
+async function codeScript(entry, extra = {}) {
+  const { outputFiles } = await build({
+    entryPoints: [entry],
+    absWorkingDir: here,
+    bundle: true,
+    write: false,
+    format: 'iife',
+    globalName: 'gladofficeCode',
+    platform: 'browser',
+    target: 'es2022',
+    minify: true,
+    legalComments: 'none',
+    logLevel: 'error',
+    ...extra,
+  })
+  return outputFiles[0].text.trim()
+}
+
+/**
+ * The code layer page's script (docs/spec/code-layer.md, 2 and 8): the page's window with the
+ * worker that runs the author's script inside it as text, as apps/web/config/usercontent.ts
+ * builds it for the content origin. build.mjs writes it to dist/code-page.js.
+ */
+export async function bundleCodePage() {
+  const worker = await codeScript('@gladoffice/artboard/code/bootstrap', {
+    footer: { js: 'gladofficeCode.listen(self)' },
+  })
+  return codeScript('@gladoffice/artboard/code/frame', {
+    define: { GLADOFFICE_CODE_WORKER: JSON.stringify(worker) },
+  })
+}

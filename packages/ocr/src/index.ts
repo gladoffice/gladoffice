@@ -135,7 +135,7 @@ type NodeThread = { terminate(): Promise<number> }
  * out only once the start succeeded. createWorker spawns it synchronously, so the thread
  * created while `start` runs is its own.
  */
-function nodeThreadOf<T>(start: () => T): { value: T; thread?: NodeThread } {
+function nodeThreadOf<T>(start: () => T): { value: T; thread?: NodeThread | undefined } {
   const dc = (
     globalThis as { process?: { getBuiltinModule?(id: string): unknown } }
   ).process?.getBuiltinModule?.('node:diagnostics_channel') as DiagnosticsChannel | undefined

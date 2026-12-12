@@ -20,7 +20,9 @@ const DIAGRAM_TIMEOUT_MS = 30_000
  * The address a page that needs a secure context opens at (WebCodecs; the MP4 export of
  * formats/design-export.ts): its one request is answered by this process, nothing leaves.
  */
-const SECURE_PAGE = 'https://page.gladoffice.invalid/'
+export const SECURE_PAGE = 'https://page.gladoffice.invalid/'
+/** the secure page's content origin, as the app's `contentOrigin()` names it from its host */
+const CONTENT_PAGE = 'https://usercontent.page.gladoffice.invalid/'
 
 // the browser lookup is light: --version and MCP initialize report it (api-version.ts)
 export { browserCandidates, findBrowser }
@@ -29,6 +31,8 @@ export { browserCandidates, findBrowser }
 export interface PageFile {
   type: string
   bytes: Uint8Array
+  /** response headers beside its type (a content page's policy) */
+  headers?: Record<string, string>
 }
 
 /**
@@ -87,6 +91,7 @@ export class DiagramBrowser {
     private readonly script: () => Promise<string>,
     private readonly secure = false,
     private readonly files?: PageFiles,
+    private readonly content?: PageFiles,
   ) {
     let buffer = ''
     ;(child.stdio[4] as Readable).on('data', (chunk: Buffer) => {
@@ -111,6 +116,7 @@ export class DiagramBrowser {
    * about:blank, so it has a secure context and the APIs that need one (WebCodecs).
    * `files`: what a secure page may fetch from this process (local files, by their path).
    * `viewport`: the page's size in CSS px.
+   * `content`: the pages a secure page frames from its content origin (CONTENT_PAGE), by path.
    */
   static async launch(
     executable: string,
@@ -119,7 +125,13 @@ export class DiagramBrowser {
       secure = false,
       files,
       viewport,
-    }: { secure?: boolean; files?: PageFiles; viewport?: { width: number; height: number } } = {},
+      content,
+    }: {
+      secure?: boolean
+      files?: PageFiles
+      viewport?: { width: number; height: number }
+      content?: PageFiles
+    } = {},
   ): Promise<DiagramBrowser> {
     const profile = mkdtempSync(join(tmpdir(), 'gladoffice-diagrams-'))
     const child = spawn(
@@ -143,7 +155,7 @@ export class DiagramBrowser {
       ],
       { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'], windowsHide: true },
     )
-    const browser = new DiagramBrowser(child, profile, script, secure, files)
+    const browser = new DiagramBrowser(child, profile, script, secure, files, content)
     try {
       await new Promise<void>((resolve, reject) => {
         child.once('error', reject)
@@ -228,13 +240,13 @@ export class DiagramBrowser {
   }
 
   /**
-   * a request of a secure page: the empty page itself, a file `files` gives for its path,
-   * every other address refused
+   * a request of a secure page: the empty page itself, a file `files` gives for its path, a
+   * page `content` gives on the content origin, every other address refused
    */
   private answer(params: Record<string, unknown>): void {
     const url = String((params.request as { url?: string } | undefined)?.url ?? '')
     const requestId = params.requestId
-    const file =
+    const file: PageFile | undefined | Promise<PageFile | undefined> =
       url === SECURE_PAGE
         ? {
             type: 'text/html; charset=utf-8',
@@ -242,7 +254,9 @@ export class DiagramBrowser {
           }
         : url.startsWith(SECURE_PAGE)
           ? this.files?.(decodeURIComponent(new URL(url).pathname))
-          : undefined
+          : url.startsWith(CONTENT_PAGE)
+            ? this.content?.(new URL(url).pathname)
+            : undefined
     void Promise.resolve(file)
       .catch(() => undefined)
       .then((found) =>
@@ -252,7 +266,10 @@ export class DiagramBrowser {
               {
                 requestId,
                 responseCode: 200,
-                responseHeaders: [{ name: 'Content-Type', value: found.type }],
+                responseHeaders: [
+                  { name: 'Content-Type', value: found.type },
+                  ...Object.entries(found.headers ?? {}).map(([name, value]) => ({ name, value })),
+                ],
                 body: Buffer.from(found.bytes).toString('base64'),
               },
               true,

@@ -46,7 +46,8 @@
         />
       {/key}
     </label>
-    {#if ![ANNOT.TEXT, ANNOT.STAMP].includes(info.subtype as 1)}
+    <!-- a text box without a callout line draws its border in the text colour (pdf-agent.md) -->
+    {#if ![ANNOT.TEXT, ANNOT.STAMP].includes(info.subtype as 1) && (info.subtype !== ANNOT.FREETEXT || info.callout)}
       <div class="prop">
         <span class="key">{t('review.stroke')}</span>
         <ColorDropdown

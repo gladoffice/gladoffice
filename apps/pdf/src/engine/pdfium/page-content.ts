@@ -16,7 +16,7 @@ function hasImage(doc: PdfDocument, parent: number, form: boolean): boolean {
 }
 
 /** Whether a page draws a picture, also inside form XObjects. */
-export function pageHasImage(doc: PdfDocument, index: number): boolean {
+function pageHasImage(doc: PdfDocument, index: number): boolean {
   return hasImage(doc, doc.page(index), false);
 }
 

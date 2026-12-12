@@ -49,7 +49,7 @@ const VEHICLE_ICONS: Record<MapVehicle, IconNode> = {
 }
 
 /** what a map reads of its document: the theme, embedded fonts, the kind and frame */
-export type MapDoc = Pick<ArtboardDocument, 'theme'> &
+type MapDoc = Pick<ArtboardDocument, 'theme'> &
   Partial<Pick<ArtboardDocument, 'fonts' | 'kind' | 'width' | 'height'>>
 
 /** what a map op or the panel needs of the geo pack (`mapContext`) */
@@ -108,7 +108,7 @@ function mainland(rings: LonLat[][]): LonLat[][] {
   })
 }
 
-export function viewOf(spec: MapSpec, countries: GeoCountry[]): View {
+function viewOf(spec: MapSpec, countries: GeoCountry[]): View {
   const projection = projectionOf(spec)
   const { points, lon0, pad } = regionPoints(spec.region, projection, countries)
   const xy = points.map(([lon, lat]) => project(projection, lon, lat, lon0))
@@ -126,7 +126,7 @@ export function viewOf(spec: MapSpec, countries: GeoCountry[]): View {
 }
 
 /** the points a region's frame holds, the middle meridian and the margin round them */
-export function regionPoints(
+function regionPoints(
   region: MapSpec['region'],
   projection: MapProjection,
   countries: GeoCountry[],
@@ -161,7 +161,7 @@ export function regionPoints(
   return { points, lon0, pad }
 }
 
-export const aspectOf = (v: View) => (v.x1 - v.x0) / (v.y1 - v.y0)
+const aspectOf = (v: View) => (v.x1 - v.x0) / (v.y1 - v.y0)
 
 /** Sutherland–Hodgman against the box [0, w] × [0, h] */
 function clipRing(ring: Pt[], w: number, h: number): Pt[] {
@@ -289,7 +289,7 @@ export function mapColors(doc: Pick<ArtboardDocument, 'theme'>, spec: MapSpec) {
 /** the place a route end names */
 const placeOf = (spec: MapSpec, name: string) => spec.places?.find((p) => p.name === name)
 
-export const routeName = (r: { from: string; to: string }) => `Route: ${r.from} → ${r.to}`
+const routeName = (r: { from: string; to: string }) => `Route: ${r.from} → ${r.to}`
 
 function routeLines(f: Frame, spec: MapSpec, r: NonNullable<MapSpec['routes']>[number]): Pt[][] {
   const a = placeOf(spec, r.from)
@@ -715,7 +715,7 @@ function legendOf(
   }
 }
 
-export const vehicleName = (r: { from: string; to: string }) => `Vehicle: ${r.from} → ${r.to}`
+const vehicleName = (r: { from: string; to: string }) => `Vehicle: ${r.from} → ${r.to}`
 
 const NAMED =
   /^(Water|Land|States|View|Legend|Values \d|(Highlight|Route|Arrow|Vehicle|Marker|Label): )/

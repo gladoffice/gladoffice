@@ -99,6 +99,21 @@ describe('mcp tool parameters', () => {
     expect(prop('ebook_read', 'offset')).toMatchObject({ type: 'integer', minimum: 0 })
   })
 
+  it('a value that looks like a switch never becomes one', () => {
+    const convert = resolveTools(defaultRegistry()).find((t) => t.name === 'convert')!
+    // code runs only with run_code: true, never from a file named like the switch
+    expect(() => buildArgv(convert, { files: ['a.glad', '--run-code'], to: 'mp4' })).toThrow(
+      '--run-code starts with "-"',
+    )
+    expect(buildArgv(convert, { files: ['a.glad'], to: 'mp4', out: '--run-code' }).argv).toEqual([
+      'convert',
+      'a.glad',
+      '--to',
+      'mp4',
+      '--out=--run-code',
+    ])
+  })
+
   it('convert takes an image quality as an integer and a video quality by name', () => {
     expect(prop('convert', 'quality')).toMatchObject({ type: 'integer', minimum: 1, maximum: 100 })
     expect(prop('convert', 'video_quality')?.enum).toEqual(['medium', 'high', 'very-high'])

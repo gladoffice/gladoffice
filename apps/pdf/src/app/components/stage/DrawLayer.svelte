@@ -187,10 +187,9 @@
         rect,
         fontSize: style.fontSize,
         textColor: hexToRgb(style.textColor),
-        // a FreeText's /C is its fill: a callout has none, so its border and line take the
-        // text colour, as pdf_textbox_add's callout (pdf-agent.md)
-        color: tool === 'textbox' && style.fillColor ? hexToRgb(style.strokeColor) : undefined,
-        interiorColor: tool === 'textbox' && style.fillColor ? hexToRgb(style.fillColor) : null,
+        // a text box without a callout line draws its border in the text colour (pdf-agent.md)
+        color: tool === 'callout' ? hexToRgb(style.strokeColor) : undefined,
+        interiorColor: style.fillColor ? hexToRgb(style.fillColor) : null,
         strokeWidth: tool === 'callout' ? Math.max(1, style.strokeWidth) : style.fillColor ? 1 : 0,
         opacity: style.opacity,
         contents: '',

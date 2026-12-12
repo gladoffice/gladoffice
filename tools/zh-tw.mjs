@@ -555,6 +555,8 @@ export const OVERRIDES = [
   ['特克斯和凯科斯群岛', '土克凱可群島', CITY_NAMES],
   ['阿联酋', '阿聯', CITY_NAMES],
   ['瓦利斯和富图纳', '瓦利斯與富圖那', CITY_NAMES],
+  // composers' names where Taiwan's usual transliteration differs (owner, 2026-12-12)
+  ['帕赫贝尔', '帕海貝爾', /packages\/music-library\/composers\//],
   // Template text is content, not commands: there the two words above mean an app or a
   // use and a combination, never Apply or Group. These come last, so they win (see above).
   ['应用', '應用', /packages\/templates\//],

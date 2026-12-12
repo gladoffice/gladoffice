@@ -36,7 +36,6 @@ interface Font {
   descent: number
   hasGlyphForCodePoint(cp: number): boolean
   layout(text: string): { advanceWidth: number }
-  glyphForCodePoint(cp: number): { advanceWidth: number }
 }
 interface Face {
   bytes: Uint8Array
@@ -67,17 +66,6 @@ async function faceOf(family: string, bold: boolean, italic: boolean, text: stri
   if (!bytes) return null
   const fontkit = (await loadFontkit()) as unknown as { create(b: Uint8Array): Font }
   return { bytes, font: fontkit.create(bytes) } satisfies Face
-}
-
-/** a piece's advance in font units, shaped; fontkit's Indic shaper throws in Node (it needs regeneratorRuntime), so there the glyphs' own advances */
-function advance(font: Font, text: string): number {
-  try {
-    return font.layout(text).advanceWidth
-  } catch {
-    let sum = 0
-    for (const ch of text) sum += font.glyphForCodePoint(ch.codePointAt(0)!).advanceWidth
-    return sum
-  }
 }
 
 const notHere = (font: string) =>
@@ -150,7 +138,7 @@ export async function headlessText(doc: PictureDoc, spec: TextSpec): Promise<voi
     let piece = ''
     let at = primary
     const flush = () => {
-      if (piece) width += (advance(at.font, piece) / at.font.unitsPerEm) * style.size
+      if (piece) width += (at.font.layout(piece).advanceWidth / at.font.unitsPerEm) * style.size
       piece = ''
     }
     for (const ch of text) {

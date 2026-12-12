@@ -159,6 +159,7 @@
   "quickjs-emscripten-core": "in use when the gate started (2026-12-11)",
   "react": "in use when the gate started (2026-12-11)",
   "react-dom": "in use when the gate started (2026-12-11)",
+  "regenerator-runtime": "pdf-text: the global runtime the generator in @pdf-lib/fontkit's published build needs (its Indic and Universal shapers); the version tesseract.js already installs (2026-12-12)",
   "rollup": "in use when the gate started (2026-12-11)",
   "rxjs": "in use when the gate started (2026-12-11)",
   "smol-toml": "in use when the gate started (2026-12-11)",

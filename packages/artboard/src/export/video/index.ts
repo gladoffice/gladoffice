@@ -25,6 +25,7 @@ import {
   type FrameSink,
 } from './encoder'
 import { openPage, type CapturedPage, type PageSession } from './layers'
+import { codeToRun, type RunCode } from './code'
 import { simplifiedEffects, stillArtwork } from './split'
 import { outputSize, pageFrames, placementIn, planVideo, type VideoPlan } from './plan'
 import { makeCanvas, runFrames, type PageSource, type VideoJob } from './run'
@@ -59,6 +60,8 @@ interface VideoExportOptions {
   captions?: boolean
   /** the encoder's quality (a video); absent: high */
   quality?: VideoQuality
+  /** which code elements run (docs/spec/code-layer.md, 8); absent: none, their posters show */
+  runCode?: RunCode
 }
 
 /**
@@ -70,7 +73,8 @@ interface VideoExportOptions {
  * `mp4-size` (its H.264 encoder refuses only this size or frame rate; tells `fallback`'s cause),
  * `simplified` (effects and transitions turning in 3-D, drawn flat, listed in `simplified`),
  * `artwork-still` (an animated picture from another app is drawn still), `living-still` (a
- * living picture is drawn still: no WebGL in the worker or on the page).
+ * living picture is drawn still: no WebGL in the worker or on the page), `code-not-run` (a code
+ * element showed its poster: not run, or its code stopped).
  */
 type VideoNote =
   | 'fallback'
@@ -86,6 +90,7 @@ type VideoNote =
   | 'simplified'
   | 'artwork-still'
   | 'living-still'
+  | 'code-not-run'
 
 interface VideoExportResult {
   blob: Blob
@@ -181,6 +186,7 @@ export async function exportVideo(
   opts: VideoExportOptions,
   hooks: VideoExportHooks,
 ): Promise<VideoExportResult> {
+  const code = await codeToRun(doc, opts.pages, opts.runCode)
   doc = drawableDocument(doc, t('Needs a newer GladOffice'), t('Code'))
   const plan = planVideo(doc, { pages: opts.pages, perPage: opts.perPage })
   if (!plan.pages.length) throw new Error('There are no pages to export')
@@ -195,6 +201,7 @@ export async function exportVideo(
   if (hooks.signal?.aborted) throw abortError()
 
   const notes = new Set<VideoNote>(plan.notes as VideoNote[])
+  if (code.idle) notes.add('code-not-run')
   if ((choice.kind === 'webcodecs' || choice.kind === 'recorder') && choice.fallback)
     notes.add('fallback')
   // an MP4 written as WebM by an H.264 encoder that refuses only this size or frame rate
@@ -284,6 +291,7 @@ export async function exportVideo(
           fonts,
           clicks: planned.clicks,
           video: isVideo(doc),
+          code: code.run,
           times: pageFrames(plan, i, opts.fps),
           // a deck's fly-through is drawn frame by frame under its fill-less pages (fly-through.ts); a
           // website page shows its first section's still (fly-through.md, 5)

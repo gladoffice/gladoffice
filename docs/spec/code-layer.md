@@ -15,9 +15,9 @@ code on the author's machine), so the code runs only:
   (Sandbox, below), never on the app's origin;
 - on a **host-driven clock** (the seek contract, below), so a scrub, the show, a website and
   an MP4 export draw the same frame for the same moment;
-- when the code is **trusted** on this device: code the user or the user's own in-app AI
-  wrote runs; code from someone else's file waits for the user's consent, as Office macros
-  do (Trust, below);
+- when the code is **trusted** on this device: code the user wrote runs; code from someone
+  else's file, and code an AI wrote, waits for the user's consent, as Office macros do
+  (Trust, below);
 - and where it cannot run (thumbnails, PNG, PDF, PPTX, before consent, a reader that does not
   know the type) its **poster** stands in (Poster, below).
 
@@ -144,7 +144,8 @@ allow-scripts`, isolated (COEP `require-corp`, CORP `cross-origin`). No `allow-s
 - **One port**: the page says `gladoffice-content-ready` to its parent; the app answers that
   frame only (origin `null`, its `source`) with `{type: 'gladoffice-content', …init}` and a
   `MessagePort`; the page takes it only from its parent, only from the app's origins, and
-  only once (the checks of `receive.js`), and transfers it to the worker. Everything after
+  only once (`contentReceiver` in `code/page-policy.ts`, every content page's receiver; its
+  policy is `CODE_PAGE_POLICY` there, shared with the CLI's code page), and transfers it to the worker. Everything after
   goes over that port; the app ignores every other window message from the frame.
 - **Off the app's thread**: the script runs on the worker's thread, so a script stuck in a
   loop stops neither the editor nor the page's window. The host's **watchdog** starts when it
@@ -263,10 +264,12 @@ a script this device has not trusted.
   script is a new one, and a file from others that carries a script the user wrote is
   trusted for that script only.
 - **Trusted when**: Insert › Code (the starter script); Apply in the Code popover (the
-  user's edit); an op of the in-app AI that writes a script (E); the user's Run in the trust
+  user's edit); the user's Run code in the Code popover; the user's Run in the trust
   prompt (C), which trusts every script of the document; and a GladOffice template from our
-  template site. **Never** by opening, importing or pasting a file, nor by a file written by
-  an outside agent through the CLI or MCP (it reaches the app as a file from disk).
+  template site. **Never** by opening, importing or pasting a file, by a file written by an
+  outside agent through the CLI or MCP (it reaches the app as a file from disk), nor by an op
+  of the in-app AI (E): document content the AI read could steer it into writing a script, so
+  the user reads the script and presses Run code first (security review 2026-12-12).
 - **Untrusted code** never starts: the element shows its poster (or the stand-in), the
   canvas marks it (`data-code-state="untrusted"`), and the Code popover says "This code
   came from another file and has not run" with **Run code**, which trusts this element's
@@ -348,14 +351,14 @@ element runs in Slides, Website & App and Video`.
 
 ## 7. Exports
 
-| Export                                                | Code element                                                                                                                                                                                                                                                                                                           |
-| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.glad`                                               | the script as `media/<hex>.js`, the poster as `media/<hex>.webp`                                                                                                                                                                                                                                                       |
-| PNG, JPEG, PDF, SVG, print, thumbnails                | the poster (stand-in box without one)                                                                                                                                                                                                                                                                                  |
-| PPTX                                                  | the poster as a picture (B)                                                                                                                                                                                                                                                                                            |
-| MP4, WebM, GIF (A)                                    | every frame rendered through the seek contract at the frame's time on the scene clock, captured and drawn in the element's place in the stack, under its opacity, transform, clip and effects as the export draws a picture there; untrusted code draws its poster (the export dialog says which elements did not run) |
-| HTML page, website and app; Website & App Present (D) | the same sandbox in the exported page, off until the viewer agrees (below)                                                                                                                                                                                                                                             |
-| Remotion and HyperFrames project export               | the poster (their own code models are out of scope)                                                                                                                                                                                                                                                                    |
+| Export                                                | Code element                                                                                                                                                                                                                                                                                                                   |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `.glad`                                               | the script as `media/<hex>.js`, the poster as `media/<hex>.webp`                                                                                                                                                                                                                                                               |
+| PNG, JPEG, PDF, SVG, print, thumbnails                | the poster (stand-in box without one)                                                                                                                                                                                                                                                                                          |
+| PPTX                                                  | the poster as a picture (B)                                                                                                                                                                                                                                                                                                    |
+| MP4, WebM, GIF (A)                                    | every frame rendered through the seek contract at the frame's time on the scene clock, captured and drawn in the element's place in the stack, under its opacity, transform, clip and effects as the export draws a picture there; untrusted code draws its poster (the export's notice says some code did not run; section 8) |
+| HTML page, website and app; Website & App Present (D) | the same sandbox in the exported page, off until the viewer agrees (below)                                                                                                                                                                                                                                                     |
+| Remotion and HyperFrames project export               | the poster (their own code models are out of scope)                                                                                                                                                                                                                                                                            |
 
 **Websites (D).** A code element runs in an exported page (HTML page, website, app, the
 single file) and in Website & App Present (the content origin's `present` page shows the
@@ -365,12 +368,16 @@ consults no trust record, so it writes posters. The site's author published the 
 visitor is not asked (no Play prompt: it would need text in every export language, and the
 code is sandboxed with no network): it runs as any site script does.
 
-- **Carried only where used** (as the light field runtime): `code/site-text.ts` works out,
-  before the pages are rendered, which elements run and loads the runtime's text
+- **Carried only where used** (as the light field runtime): `code/site-text.ts`
+  (`codeToRun`) works out, before the pages are rendered, which elements run, as a map the
+  export hands its renderer (one per export: two exports at once never mix), and loads the runtime's text
   (`code/site.gen.js`, bundled by `tools/build-code-site-runtime.mjs` from `code/site.ts`,
   the runner and the code page's two parts; checked in, read with `?raw`). Each running
   element's node gets `data-code-run` (its `CodeInit` and `posterTime` as JSON, an attribute
-  value, never markup); a page whose markup has one carries the runtime once.
+  value, never markup); a page whose markup has one carries the runtime at the end of its page
+  script, which defines `MOTION` (a folder export wraps each script in a function of its own,
+  so a separate script could not read it). The runtime starts only the code of its own page
+  section (`[data-html-page]` of a multipage single file), so no element starts twice.
 - **The same sandbox, in the page.** The runtime frames each element in
   `<iframe sandbox="allow-scripts" srcdoc=…>` (`aria-hidden`, no pointer events, filling the
   element's box): an opaque origin whose document is the code page's window script under a
@@ -395,8 +402,10 @@ code is sandboxed with no network): it runs as any site script does.
 
 Acceptance (`export/html/code-site.test.ts`): `a trusted code element runs in the export and
 an untrusted one stays its poster`, `the runtime is carried only by pages with running code`,
-`the script is an attribute value, never markup`; (`code/site.test.ts`) `each element gets a
+`the script is an attribute value, never markup`, `two exports at once keep their own code`,
+`the code starts in the page script, at the page's motion level`; (`code/site.test.ts`) `each element gets a
 sandboxed srcdoc frame under the code policy`, `renders carry the scroll and the flight`,
+`a multipage single file starts each element once`,
 `reduced motion renders the poster time once`; (`tools/tests/code-site-runtime.test.mjs`) the
 checked-in runtime is the current sources' bundle; (`apps/web/tests/usercontent.test.ts`)
 `the present page allows the code frame's script`; E2E (`e2e/web/code-site.spec.ts`,
@@ -409,34 +418,71 @@ Ops in the design catalog (`packages/artboard/src/agent/code-ops.ts`, group `cod
 in-app agent's `design_apply`, the CLI's `design apply` and MCP's `design_apply` all run them
 as one undoable batch, and `guide design code` describes them:
 
-| Op        | Fields                                                                                                                                      | Does                                                                      |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `addCode` | `page`, `script` (the JavaScript text), `runtime?` (`canvas2d`), `params?`, `posterTime?`, `id?`, `x?`, `y?`, `width?`, `height?`, `index?` | adds a code element; in the app its script is trusted (the user's own AI) |
-| `setCode` | `id`, `script?`, `runtime?`, `params?` (replaces the object), `posterTime?`                                                                 | changes it; a new script is trusted in the app                            |
+| Op        | Fields                                                                                                                                      | Does                                                       |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `addCode` | `page`, `script` (the JavaScript text), `runtime?` (`canvas2d`), `params?`, `posterTime?`, `id?`, `x?`, `y?`, `width?`, `height?`, `index?` | adds a code element; its script is not trusted (section 4) |
+| `setCode` | `id`, `script?`, `runtime?`, `params?` (replaces the object), `posterTime?`                                                                 | changes it; a new script is not trusted                    |
 
 - A script is at most 256 KB of text; `runtime` is `canvas2d` or `webgl2`; `params` is a JSON
   object; the box defaults to half the page, centred. Both ops set `seek: true` and drop a
   stale poster (`poster`, `posterOf`) when the script, runtime or params change.
-- **Trust** (section 4): the in-app agent's batch trusts the scripts its `addCode` and
-  `setCode` ops wrote, once the batch has passed its checks and before it is installed. A
-  file the CLI or MCP wrote trusts nothing: the app treats it as a file from others.
+- **Trust** (section 4): no op trusts its script, in the app or out of it. An element the
+  in-app agent added or changed shows its poster until the user reviews the script in the
+  Code popover and presses Run code; a file the CLI or MCP wrote is a file from others.
 - `design read` (every surface) shows a code element's `src` as its size, with `runtime`,
   `params`, `posterTime`, and its script's text as `script` (at most its first 16,000
   characters, then `…`), so an agent can change a script it did not write.
 - The guide's `code` group states the contract (section 3), the rules (no network, no wall
   clock, seeded random, no GSAP; any seekable library the author carries inside the script)
   and a short example.
+- Headless rendering (A): `gladoffice export file.glad --to mp4 --run-code` (and `convert`,
+  every video and animated picture format; MCP `convert` `run_code: true`) and
+  `render --time … --run-code` (MCP `render` `run_code: true`) draw code elements through
+  the same bootstrap page in the CLI's headless browser; without `--run-code`, posters and
+  a `code_not_run` warning. The CLI's page (`https://page.gladoffice.invalid/`, answered by
+  the CLI itself) frames `code.html` of its content origin
+  (`https://usercontent.page.gladoffice.invalid/`, what `contentOrigin()` names for that
+  host), which the CLI also answers from memory: the same two bundles (`frame.ts` with
+  `bootstrap.ts` inside), the same policy and receiver (`code/page-policy.ts`, with the
+  CLI's page as the one app and frame ancestor). Every other address is refused and the
+  browser's network goes to a dead proxy, so the code reaches nothing there either. A
+  timed render draws every code element shown, the outgoing scene's too in a transition or
+  a fly-through's move, each at its own moment, side by side (each under its own watchdog).
+  An MCP value that starts with `-` never becomes a switch: an option's is joined to it
+  (`--out=-x`), a file's is refused (give it as `./-x`).
+
+**The video export (A).** `exportVideo` runs the code elements its caller names (`runCode`:
+the app passes the trust record, `trustedCode` in `trust.svelte.ts`; the CLI every runnable
+element with `--run-code`, none without). Each one that runs is a clip of its page
+(`export/video/layers.ts`) on the page clock: frame `n` of a page captures `t = n / fps`
+seconds into the page (its `time` hides it outside its span, as any element), at the
+export's scale, through one runner per page, closed with the page. Same file, same frames:
+the seed comes from the element's id and every frame is a capture at its moment (the
+frame's own moment, also on a page's last frame, which shows the page's end pose). A frame
+is drawn at the opacity of the element and its groups that no step sets (what the still
+picture has; a step's opacity is applied as for any layer), each once. A code
+element that does not run (untrusted, not `seek`, an unknown runtime) and a frame whose
+capture fails (the code stopped or threw) show the poster (the stand-in box without one),
+and the export's notice says
+"Some code did not run, so its poster is shown." (note `code-not-run`; the CLI's
+`code_not_run`).
+
+Acceptance (`export/video/code.test.ts`): `code that runs becomes a clip on the page clock`,
+`the last frame's code draws that frame's moment, not the page's end`, `a code frame keeps
+the opacity of the element and its groups`, `code that does not run keeps its poster and is
+noted`; (`packages/cli/tests/code-export.test.ts`, a local Chrome) `--run-code exports the
+code's own frames, the same each time`, `without --run-code the export shows the poster and
+warns code_not_run`, `render --time --run-code draws the code at that moment`, `render
+--transitions --run-code draws the outgoing scene by its code too`;
+(`packages/cli/tests/code-page.test.ts`) `the CLI's code page runs only its own and blob
+scripts and connects nowhere`; (`packages/cli/tests/mcp-params.test.ts`) `a value that looks
+like a switch never becomes one`.
 
 Acceptance (`agent/code-ops.test.ts`): `addCode adds a runnable code element with its
 script`, `setCode changes the script and drops a stale poster`, `a script over 256 KB or an
-unknown runtime is refused`, `design read shows the script`, `the in-app agent's addCode
-trusts its script`; the CLI (`packages/cli/tests/design.test.ts`):
+unknown runtime is refused`, `design read shows the script`, `an agent-added script is not
+trusted`; the CLI (`packages/cli/tests/design.test.ts`):
 `design apply runs addCode and the guide describes it`.
-
-- Headless rendering (A): `gladoffice export file.glad --to mp4 --run-code` and `render`
-  draw code elements through the same bootstrap page in the CLI's headless browser,
-  served from memory with the same policy; without `--run-code`, posters and a
-  `code_not_run` warning.
 
 ## 9. Budgets and lazy tiers
 

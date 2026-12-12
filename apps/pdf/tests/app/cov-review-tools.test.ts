@@ -135,11 +135,14 @@ it('text box tool places a default-size box with the style fill and opens its ed
   expect(rgbToHex(box.interiorColor)).toBe('#fff3c4');
   expect(annotationStore.getState().editing).toMatchObject({ pageIndex: 0, name: box.name });
   expect(rgbToHex((await saved())[0]!.interiorColor)).toBe('#fff3c4');
+  // the fill PDFium draws (/C); without a callout line the border takes the text colour
+  expect(savedText()).toMatch(/\/C\[ 1 \.95294118 \.76862746\]/);
+  expect(rgbToHex((await saved())[0]!.color)).toBe('#000080');
   expect(await undoDocumentOp()).toBe(true);
   expect(live()).toHaveLength(0);
 });
 
-it('callout tool draws a clear box with a dark border and a leader line', async () => {
+it('callout tool draws a box in the picked fill and stroke with a leader line', async () => {
   await open('blank');
   annotationStore.getState().setStyle({ strokeColor: '#008800', fillColor: '#fff3c4' });
   const layer = drawLayer('callout');
@@ -148,15 +151,22 @@ it('callout tool draws a clear box with a dark border and a leader line', async 
   const callout = (await saved())[0]!;
   expect(callout.subtype).toBe(ANNOT.FREETEXT);
   expect(callout.rect).toMatchObject({ left: 200, right: 380, top: H - 100, bottom: H - 160 });
-  // a FreeText's /C is its fill: none, as pdf_textbox_add's callout
-  expect(callout.color ?? null).toBeNull();
-  expect(callout.interiorColor ?? null).toBeNull();
+  expect(rgbToHex(callout.color)).toBe('#008800');
+  expect(rgbToHex(callout.interiorColor)).toBe('#fff3c4');
   expect(callout.strokeWidth).toBeGreaterThanOrEqual(1);
   const text = savedText();
   expect(text).toMatch(/\/IT\s*\/FreeTextCallout/);
   expect(text).toMatch(/\/CL\s*\[/);
+  // PDFium fills a FreeText with its /C
+  expect(text).toMatch(/\/C\[ 1 \.95294118 \.76862746\]/);
   expect(await undoDocumentOp()).toBe(true);
   expect(live()).toHaveLength(0);
+  // without a fill the box stays clear
+  annotationStore.getState().setStyle({ fillColor: null });
+  drag(layer, [200, 100], [380, 160]);
+  await committed(1);
+  expect((await saved())[0]!.interiorColor).toBeNull();
+  expect(savedText()).not.toMatch(/\/C\[/);
 });
 
 it('ellipse, line and arrow tools draw their shapes from the drag', async () => {

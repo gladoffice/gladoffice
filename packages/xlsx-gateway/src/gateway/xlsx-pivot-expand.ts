@@ -10,7 +10,12 @@
 import { officeRelationshipKind, readRelationships } from '@gladoffice/ooxml-repair/opc'
 import { columnIndex, columnLabel } from '../domain/cell-address'
 import { relsPathFor, resolveRelTarget, type MutablePackage } from './xlsx-drawing-add'
-import { buildCacheDefinitionXml, buildPivotTableXml, type PivotAddition } from './xlsx-pivot-add'
+import {
+  buildCacheDefinitionXml,
+  buildPivotTableXml,
+  pivotNumberFormats,
+  type PivotAddition,
+} from './xlsx-pivot-add'
 
 export class PivotExpandError extends Error {}
 
@@ -201,6 +206,10 @@ export async function applyPivotLayoutExpansions(
   updates: readonly PivotRefreshUpdate[],
   touchedEntries: Set<string>,
 ): Promise<void> {
+  const numberFormats = await pivotNumberFormats(
+    pkg,
+    updates.flatMap((update) => (update.relayout ? [update.relayout] : [])),
+  )
   for (const update of updates) {
     const pivotTablePath = await findPivotTablePathForCache(pkg, update.cachePath)
     if (!pivotTablePath) {
@@ -257,8 +266,16 @@ export async function applyPivotLayoutExpansions(
       touchedEntries.add(pivotTablePath)
       continue
     }
-    await applyPivotRelayout(pkg, update, pivotTablePath, pivotTableXml, touchedEntries)
+    await applyPivotRelayout(
+      pkg,
+      update,
+      pivotTablePath,
+      pivotTableXml,
+      touchedEntries,
+      numberFormats.customNumFmtId,
+    )
   }
+  numberFormats.save(touchedEntries)
 }
 
 /// Layout edit: regenerate the pivotTableDefinition and pivotCacheDefinition
@@ -271,13 +288,14 @@ async function applyPivotRelayout(
   pivotTablePath: string,
   pivotTableXml: string,
   touchedEntries: Set<string>,
+  customNumFmtId: ((pattern: string) => number) | undefined,
 ): Promise<void> {
   const relayout = update.relayout!
   const cacheXml = await pkg.readText(update.cachePath)
   // Both parts are rebuilt from the model, so refuse before touching either when
   // the original carries content the builders cannot reproduce.
-  assertOnlyModelledContent(pivotTableXml, 'table')
-  assertOnlyModelledContent(cacheXml, 'cache')
+  assertOnlyModelledContent(pivotTableXml, 'table', relayout.fieldNames)
+  assertOnlyModelledContent(cacheXml, 'cache', relayout.fieldNames)
   const name = unescapeAttribute(
     /<pivotTableDefinition\b[^>]*?\bname="([^"]*)"/.exec(pivotTableXml)?.[1] ?? '',
   )
@@ -291,7 +309,7 @@ async function applyPivotRelayout(
     worksheetPath: update.worksheetPath ?? '',
     location: refToArea(update.newOutputRef),
   }
-  pkg.write(pivotTablePath, buildPivotTableXml(cacheId, addition))
+  pkg.write(pivotTablePath, buildPivotTableXml(cacheId, addition, customNumFmtId))
   touchedEntries.add(pivotTablePath)
 
   const recordsRelId = /<pivotCacheDefinition\b[^>]*?\br:id="([^"]+)"/.exec(cacheXml)?.[1]
@@ -346,7 +364,7 @@ const MODELLED_ELEMENTS: Readonly<Record<string, { attrs: string; children: stri
       'name cacheId applyNumberFormats applyBorderFormats applyFontFormats applyPatternFormats ' +
       'applyAlignmentFormats applyWidthHeightFormats dataCaption updatedVersion createdVersion ' +
       'minRefreshableVersion useAutoFormatting itemPrintTitles compact compactData outline ' +
-      'outlineData multipleFieldFilters',
+      'outlineData multipleFieldFilters rowHeaderCaption colHeaderCaption',
     children:
       'location pivotFields rowFields rowItems pageFields colFields colItems dataFields ' +
       'pivotTableStyleInfo filters extLst',
@@ -438,7 +456,7 @@ function attributeValue(tag: ScannedTag, name: string): string | undefined {
 /// builders cannot reproduce. Without this, editing a layout silently drops
 /// styles, sort/subtotal settings, chart formats, conditional formats and
 /// extension content that the in-memory model never modelled.
-function assertOnlyModelledContent(xml: string, part: string): void {
+function assertOnlyModelledContent(xml: string, part: string, fieldNames: readonly string[]): void {
   const unmodelled = (detail: string): PivotExpandError =>
     new PivotExpandError(
       `The pivot ${part} has ${detail}, which a layout edit cannot preserve. ` +
@@ -458,6 +476,15 @@ function assertOnlyModelledContent(xml: string, part: string): void {
       const style = attributeValue(tag, 'name')
       if (style !== undefined && style !== MODELLED_PIVOT_STYLE) {
         throw unmodelled(`the pivot table style "${style}"`)
+      }
+    }
+    // The builder captions the header with the field's name; any other caption was typed in.
+    if (tag.name === 'pivotTableDefinition') {
+      for (const caption of ['rowHeaderCaption', 'colHeaderCaption']) {
+        const value = attributeValue(tag, caption)
+        if (value !== undefined && !fieldNames.includes(unescapeAttribute(value))) {
+          throw unmodelled(`a ${caption} of its own`)
+        }
       }
     }
     if (tag.name === 'dataField') {

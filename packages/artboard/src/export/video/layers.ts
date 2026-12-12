@@ -15,7 +15,9 @@
 // WebP one whose frames the image editor reads (animated-picture.ts).
 import type { FlyThroughShot } from '../../fly-through/shot'
 import type { Options } from 'modern-screenshot'
-import type { CanvasElement, ImageElement, MediaElement, Page } from '../../types'
+import type { CanvasElement, CodeElement, ImageElement, MediaElement, Page } from '../../types'
+import { codeFrames } from './code'
+import { canvasSize } from '../../code/protocol'
 import type { Timeline } from '../../animation/timeline'
 import { artboardPlayer, type Player } from '../../animation/player'
 import { livePieces } from '../../animation/pieces'
@@ -114,6 +116,7 @@ interface ArtworkClip {
   /** output px */
   size: { width: number; height: number }
   draw(ms: number): Promise<Picture | null>
+  close?(): void
 }
 
 /** a picture's markup from its SVG data URL */
@@ -130,19 +133,34 @@ function svgOf(src: string): string | null {
  * The animated SVG editor pictures of a page's layers (`LayerMeta.artwork`) as clips, at
  * `scale` output px per page px. The editor's sampler (`svgArtwork()`, the SVG editor's
  * `@gladoffice/svg/artwork`) is loaded only when there is one; a picture it cannot open is
- * left out (it shows still). An APNG, GIF or animated WebP plays its `pictures` frames.
+ * left out (it shows still). An APNG, GIF or animated WebP plays its `pictures` frames, a
+ * running code element (`code`) the page's moment (code.ts).
  */
 export async function openArtwork(
   page: Page,
   meta: PageMeta,
   scale: number,
   pictures: ReadonlyMap<string, PictureFrames> = new Map(),
+  code: ReadonlyMap<string, CodeElement> = new Map(),
 ): Promise<ArtworkClip[]> {
   const out: ArtworkClip[] = []
   let sampler: SvgArtworkModule | null = null
   for (const layer of meta.layers) {
     if (!layer.artwork || !layer.media) continue
     const el = findElement(page.elements, layer.media)?.el
+    // a code element's poster or stand-in box, its frames drawn by its code
+    const script = layer.code && code.get(layer.media)
+    if (script) {
+      const frames = codeFrames(script, scale, layer.code!.alpha)
+      const size = canvasSize(script.width, script.height, scale)
+      out.push({
+        clip: { id: script.id, blob: new Blob(), loop: false, artwork: { duration: Infinity } },
+        size,
+        draw: (ms) => frames.draw(ms / 1000),
+        close: frames.close,
+      })
+      continue
+    }
     if (el?.type !== 'image') continue
     const w = Math.max(1, el.width * scale)
     const h = Math.max(1, el.height * scale)
@@ -363,6 +381,8 @@ export async function openPage(
     clicks?: number[]
     /** a scene of a video document: its moving 3D models are clips (video.md, 12) */
     video?: boolean
+    /** the code elements that run, by id (code.ts `codeToRun`) */
+    code?: ReadonlyMap<string, CodeElement>
     /** false: text effects are captured as the player shows them too (tests compare) */
     glyphs?: boolean
     /** false: drawing strokes are captured as the player shows them too (tests compare) */
@@ -397,6 +417,7 @@ export async function openPage(
     opts.strokes !== false,
     opts.reveal,
     new Set(pictures.keys()),
+    new Set(opts.code?.keys()),
   )
   const shot = await import('modern-screenshot')
   const { node: root, dispose } = await mountRenderedPage(
@@ -666,7 +687,7 @@ export async function openPage(
       backdrop = await capture(true)
     }
 
-    const artworks = await openArtwork(page, meta, opts.scale, pictures)
+    const artworks = await openArtwork(page, meta, opts.scale, pictures, opts.code)
     const clipList: CapturedPage['clips'] = artworks.map((a) => a.clip)
     const steps = allSteps(timeline)
     for (const layer of meta.layers) {
@@ -804,6 +825,7 @@ export async function openPage(
       },
       close() {
         player?.cancel()
+        for (const a of artworks) a.close?.()
         for (const r of livingReaders.values()) void r.then((x) => x?.close())
         for (const url of urls) URL.revokeObjectURL(url)
         if (context) shot.destroyContext(context)

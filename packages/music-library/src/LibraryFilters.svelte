@@ -33,6 +33,8 @@
     facetValues,
     valueLabel,
     toggle,
+    authorGroup,
+    toggleAll,
     clearFilters,
   }: {
     t: (key: LibraryKey, params?: Params) => string
@@ -50,8 +52,17 @@
     facetValues: (facet: Value) => { value: string; count: number }[]
     valueLabel: (facet: Value, value: string) => string
     toggle: (facet: Value, value: string) => void
+    authorGroup: (word: 'human' | 'ai') => string[]
+    toggleAll: (facet: Value, values: string[]) => void
     clearFilters: () => void
   } = $props()
+
+  /** the Author list's group buttons, Classical and AI */
+  const authorGroups = () =>
+    [
+      { key: 'author_group_classical', values: authorGroup('human') },
+      { key: 'author_group_ai', values: authorGroup('ai') },
+    ] as const satisfies readonly { key: LibraryKey; values: string[] }[]
 </script>
 
 <div class="ml-filters" role="group" aria-label={t('filters')}>
@@ -108,6 +119,21 @@
       >
       {#if openFacet === facet}
         <div class="ml-popover" role="group" aria-label={t(facetKey(facet))}>
+          {#if facet === 'author'}
+            <div class="ml-popover-chips ml-author-groups">
+              {#each authorGroups() as group (group.key)}
+                {#if group.values.length}
+                  <button
+                    type="button"
+                    class="ml-chip"
+                    data-author-group={group.key}
+                    aria-pressed={group.values.every((value) => selection.author.includes(value))}
+                    onclick={() => toggleAll('author', [...group.values])}>{t(group.key)}</button
+                  >
+                {/if}
+              {/each}
+            </div>
+          {/if}
           <div class="ml-popover-chips">
             {#each facetValues(facet) as { value, count: n } (value)}
               <button
@@ -283,6 +309,11 @@
     gap: 6px;
     max-height: 280px;
     overflow-y: auto;
+  }
+  .ml-author-groups {
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
   }
   .ml-popover-actions {
     display: flex;
