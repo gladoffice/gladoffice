@@ -329,7 +329,8 @@ know `code`, and while the frame loads.
 Acceptance (`packages/artboard/src/code/poster.test.ts`): `the poster key follows the script,
 runtime, params, poster time and size`, `a missing or stale poster is drawn without an undo
 step`, `a capture for an element changed meanwhile is dropped`, `a new document draws its
-poster while the last one is still capturing`; (`code/CodeBody.test.ts`) `a
+poster while the last one is still capturing`, `a capture under way is not repeated after an
+undo`, `two elements of one document both get their posters`; (`code/CodeBody.test.ts`) `a
 trusted element on the editing canvas draws its stale poster`, `the show never draws a
 poster`.
 

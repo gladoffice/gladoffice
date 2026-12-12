@@ -30,6 +30,8 @@ interface CanvasEditor {
   mapDocument(fn: (doc: ArtboardDocument) => void, opts?: CanvasUpdateOpts): void
   /** the undo states before the open one */
   readonly past: readonly ArtboardDocument[]
+  /** counts the whole documents that came in */
+  readonly opened: number
   /** amend `base` and every state after it, as part of the step that made `base` */
   amendFrom(base: ArtboardDocument, fn: (doc: ArtboardDocument) => void): boolean
   /** the element being cropped, and ending the crop */
@@ -59,15 +61,15 @@ export const canvasHost = {
   zoom: (): number => editor?.zoom ?? 1,
   mapDocument: (fn: (doc: ArtboardDocument) => void, opts?: CanvasUpdateOpts): void =>
     editor?.mapDocument(fn, opts),
-  /** false once `doc` has left the history (another document came in) */
-  inHistory: (doc: ArtboardDocument): boolean =>
-    !!editor && (editor.doc === doc || editor.past.includes(doc)),
+  /** which whole document is open: it changes when another one comes in, never on undo */
+  opened: (): number => editor?.opened ?? 0,
   /**
    * Rewrite every state of the history, undo and redo included, without an undo step but
-   * as an unsaved change; false, changing nothing, once `since` has left the history.
+   * as an unsaved change; false, changing nothing, once another document came in after
+   * `opened`.
    */
-  amendHistory: (since: ArtboardDocument, fn: (doc: ArtboardDocument) => void): boolean =>
-    canvasHost.inHistory(since) && editor!.amendFrom(editor!.past[0] ?? editor!.doc, fn),
+  amendHistory: (opened: number, fn: (doc: ArtboardDocument) => void): boolean =>
+    !!editor && editor.opened === opened && editor.amendFrom(editor.past[0] ?? editor.doc, fn),
   croppingId: (): string | null => editor?.croppingId ?? null,
   stopCrop: (): void => editor?.stopCrop(),
   editingTextId: (): string | null => editor?.editingTextId ?? null,

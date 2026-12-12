@@ -46,13 +46,12 @@ const toWebp: EncodePoster = async (bitmap) => {
   return blobToDataUrl(await canvas.convertToBlob({ type: 'image/webp', quality: 0.9 }))
 }
 
-/** captures under way, each with the document it started in */
-const pending = new Map<string, ArtboardDocument>()
+const pending = new Map<string, number>()
 
 /**
  * Captures `el`'s poster moment with `capture` and stores it; a capture already under way
- * for the same key in the same document is not repeated, and one that ends after another document came in is
- * dropped.
+ * for the same key in the same document is not repeated, and one that ends after another
+ * document came in is dropped.
  */
 export async function drawPoster(
   el: CodeElement,
@@ -62,12 +61,11 @@ export async function drawPoster(
 ): Promise<void> {
   const key = posterKey(el, digest)
   const { id, src } = el
-  const since = canvasHost.doc()
+  const opened = canvasHost.opened()
   const job = `${id}|${key}`
   // one started in another document is dropped when it ends, so it does not count
-  const running = pending.get(job)
-  if (running && canvasHost.inHistory(running)) return
-  pending.set(job, since)
+  if (pending.get(job) === opened) return
+  pending.set(job, opened)
   try {
     const bitmap = await capture(el.posterTime ?? 0)
     let poster: string
@@ -86,11 +84,11 @@ export async function drawPoster(
     // an element changed meanwhile: nothing to write, and the document stays saved
     if (!target(canvasHost.doc())) return
     // every undo and redo state too: an undo never brings back a missing or stale poster
-    canvasHost.amendHistory(since, (doc) => {
+    canvasHost.amendHistory(opened, (doc) => {
       const found = target(doc)
       if (found) [found.poster, found.posterOf] = [poster, key]
     })
   } finally {
-    if (pending.get(job) === since) pending.delete(job)
+    if (pending.get(job) === opened) pending.delete(job)
   }
 }
