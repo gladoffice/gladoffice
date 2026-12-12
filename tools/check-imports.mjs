@@ -164,6 +164,7 @@ export const ARTBOARD_LAYERS = {
     'src/media/linkedAudio.ts',
     'src/media/linkedMusic.ts',
     'src/media/svgAssets.ts',
+    'src/model3d/linked.ts',
     'src/video/ops.ts',
   ],
   lower: [
@@ -205,6 +206,7 @@ export const ARTBOARD_LAYERS = {
     './keep/*',
     './layout/*',
     './media/*',
+    './model3d/*',
     './restyle/*',
     './search/*',
     './sound/*',
