@@ -50,6 +50,7 @@ import {
 } from './check-web-build/templates.mjs'
 import {
   IMAGE_EDITOR_BROTLI,
+  imageChunkErrors,
   imageEditorChecks,
   pdfPictureDecoderErrors,
   PICTURE_FIRST_OPEN_BROTLI,
@@ -145,6 +146,7 @@ export {
 export {
   IMAGE_EDITOR_BROTLI,
   PICTURE_FIRST_OPEN_BROTLI,
+  imageChunkErrors,
   imageEditorChecks,
   pictureFirstOpen,
   pictureFormatChecks,
@@ -221,6 +223,11 @@ async function main() {
   errors.push(...engine.errors)
   const picture = imageEditorChecks(report)
   errors.push(...picture.errors)
+  // the source's languages, so one left out of the build is named
+  const lateLocales = readdirSync(resolve(root, 'packages/image-editor/src/late/locales'))
+    .filter((name) => name.endsWith('.ts') && name !== 'en.ts')
+    .map((name) => name.slice(0, -3))
+  errors.push(...imageChunkErrors(report, lateLocales))
   const previewPreload = JSON.parse(readFileSync(resolve(dist, 'editor-preload.json'), 'utf8'))
   const pictureOpen = pictureFirstOpen(previewPreload, report)
   errors.push(...pictureOpen.errors)

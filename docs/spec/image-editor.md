@@ -3340,6 +3340,11 @@ with a permissive licence); load everything on use.
   `src/formats/save-options.ts` and its asking into `src/formats/ask-options.ts` (in the card's
   own chunk, which now loads beside the options' on a Save As that may ask), and the frame strip's and Batch convert's close icon (X) into
   `vendor/lucide/late-icons.ts`.
+- Every web build checks where those rules put the modules in the built graph, not the rules
+  alone (`imageChunkErrors`, tools/check-web-build.mjs): `src/editor/context.ts` is in the first
+  open, the paste, Remove Background's merge (`src/cutout.ts`), the PDF page picker and
+  `src/editor/modal-answer.ts` are in the `long-actions` chunk with the long actions, and each
+  late-strings language but English is a chunk of its own (2026-12-12).
 - The next feature added to the image editor first moves other code out to a later tier to make
   room: neither budget below is raised for it (owner decision, 2026-12-10, with the last raise).
 - The whole editor with every module loaded may reach 287,400 B Brotli (289 KiB + 200 B until
