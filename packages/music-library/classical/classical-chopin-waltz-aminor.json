@@ -3,6 +3,7 @@
   "id": "classical-chopin-waltz-aminor",
   "name": "Waltz in A minor, B. 150",
   "popularity": 61,
+  "verification": "single-source",
   "work": "Waltz in A minor, B.150",
   "composer": "Frédéric Chopin",
   "description": "This piano waltz in A minor has an easy sway and a reflective mood. Its flowing triple rhythm makes a gentle accompaniment to slides.",
@@ -11,6 +12,6 @@
   "moods": ["flowing", "reflective"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/chopin-waltz-aminor.gladmusic",
+  "from": "reimport-b/chopin-waltz-aminor.gladmusic",
   "key": "A minor"
 }

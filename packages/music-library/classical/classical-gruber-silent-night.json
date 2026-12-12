@@ -3,6 +3,7 @@
   "id": "classical-gruber-silent-night",
   "name": "Silent Night",
   "popularity": 97,
+  "verification": "single-source",
   "work": "Stille Nacht Silent Night",
   "composer": "Franz Xaver Gruber",
   "description": "Choir and nylon-string guitar give this traditional song a gentle sway in 6/8. At 26 seconds, it fits neatly under the closing shots of a video.",
@@ -11,5 +12,5 @@
   "moods": ["flowing", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/gruber-silent-night.gladmusic"
+  "from": "reimport-b/gruber-silent-night.gladmusic"
 }

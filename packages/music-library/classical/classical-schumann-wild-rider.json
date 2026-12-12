@@ -3,6 +3,7 @@
   "id": "classical-schumann-wild-rider",
   "name": "The Wild Rider — Album for the Young, Op. 68, VIII",
   "popularity": 39,
+  "verification": "single-source",
   "work": "Album für die Jugend, Op.68 — VIII Wilder Reiter",
   "composer": "Robert Schumann",
   "description": "A lilting 6/8 rhythm keeps this short A minor piano piece moving. Its reflective mood suits a quieter scene in a children's game or animation.",
@@ -11,6 +12,6 @@
   "moods": ["flowing", "reflective"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/schumann-wild-rider.gladmusic",
+  "from": "reimport-b/schumann-wild-rider.gladmusic",
   "key": "A minor"
 }

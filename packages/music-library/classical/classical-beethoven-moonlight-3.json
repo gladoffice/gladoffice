@@ -3,6 +3,7 @@
   "id": "classical-beethoven-moonlight-3",
   "name": "Moonlight Sonata — Piano Sonata No. 14, Op. 27 No. 2, III",
   "popularity": 85,
+  "verification": "single-source",
   "work": "Piano Sonata No.14 Moonlight, Op.27 No.2 — III",
   "composer": "Ludwig van Beethoven",
   "description": "Solo piano races through the third movement of this C-sharp minor sonata. Its urgent pace and serious mood suit fast-moving animation or a game trailer.",
@@ -11,6 +12,6 @@
   "moods": ["energetic", "reflective"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/beethoven-moonlight-3.gladmusic",
+  "from": "reimport-b/beethoven-moonlight-3.gladmusic",
   "key": "C# minor"
 }

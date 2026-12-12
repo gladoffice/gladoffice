@@ -3,6 +3,7 @@
   "id": "classical-liliuokalani-aloha",
   "name": "Aloha ʻOe",
   "popularity": 74,
+  "verification": "curated",
   "work": "Aloha ʻOe",
   "composer": "Queen Liliʻuokalani",
   "description": "A flowing song for choir and piano in A-flat major. Its bright tone and easy pace suit closing slides or a video outro lasting about a minute.",
@@ -11,6 +12,6 @@
   "moods": ["flowing", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top500/liliuokalani-aloha.gladmusic",
+  "from": "reimport-b/liliuokalani-aloha.gladmusic",
   "lyrics": ["haw", "en"]
 }

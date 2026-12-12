@@ -3,6 +3,7 @@
   "id": "classical-beethoven-symphony-9-4",
   "name": "Ode to Joy — Symphony No. 9, Op. 125, IV",
   "popularity": 98,
+  "verification": "curated",
   "work": "Symphony No.9, Op.125 — IV Ode to Joy section",
   "composer": "Ludwig van Beethoven",
   "description": "Choir and orchestra come together in the full finale of Beethoven's Ninth Symphony, including the Ode to Joy. Its energy and breadth suit a closing sequence or a large event.",
@@ -14,6 +15,6 @@
   "trackNames": {
     "track23": "Bass drum"
   },
-  "from": "top200/beethoven-symphony-9-4.gladmusic",
+  "from": "reimport-b/beethoven-symphony-9-4.gladmusic",
   "key": "D minor"
 }

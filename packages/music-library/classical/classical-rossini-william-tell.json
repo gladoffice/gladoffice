@@ -3,6 +3,7 @@
   "id": "classical-rossini-william-tell",
   "name": "William Tell Overture — Finale",
   "popularity": 95,
+  "verification": "single-source",
   "work": "Guillaume Tell — Overture finale",
   "composer": "Gioachino Rossini",
   "description": "This orchestral overture finale races along in two, with trumpets, strings and timpani in the ensemble. Its bright E major drive suits action in a game or trailer.",
@@ -11,5 +12,5 @@
   "moods": ["energetic", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/rossini-william-tell.gladmusic"
+  "from": "reimport-b/rossini-william-tell.gladmusic"
 }
