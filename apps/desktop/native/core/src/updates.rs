@@ -142,14 +142,23 @@ pub fn download_page(package: Package) -> &'static str {
     }
 }
 
+/// The release asset (release-assets.json) a package that updates itself installs from.
+pub fn asset(package: Package) -> Option<&'static str> {
+    match package {
+        Package::Appimage => Some("GladOffice-linux-x86_64.AppImage"),
+        Package::Nsis => Some("GladOffice-windows-x64-setup.exe"),
+        Package::Deb | Package::Store | Package::Other => None,
+    }
+}
+
 /// Checks a downloaded update against its minisign signature (`key`: the public key's
 /// base64 line), whose trusted comment must name `version`, the version the feed offered,
-/// and the file's name: an older signed package served as a newer version, or another
-/// package of the same version, is refused. A package that fails is
-/// deleted with its signature, so it can never be installed (docs/spec/desktop-electron.md,
-/// Our own signature check).
-pub fn verify(file: &Path, signature: &Path, key: &str, version: &str) -> Result<(), String> {
-    let checked = check_signature(file, signature, key, version);
+/// and `asset`, the release asset of the installed package: an older signed package served
+/// as a newer version, or another package of the same version, is refused. A package that
+/// fails is deleted with its signature, so it can never be installed
+/// (docs/spec/desktop-electron.md, Our own signature check).
+pub fn verify(file: &Path, signature: &Path, key: &str, version: &str, asset: &str) -> Result<(), String> {
+    let checked = check_signature(file, signature, key, version, asset);
     if let Err(error) = &checked {
         eprintln!("GladOffice: the update {} is not signed by our key: {error}", file.display());
         let _ = std::fs::remove_file(file);
@@ -158,7 +167,7 @@ pub fn verify(file: &Path, signature: &Path, key: &str, version: &str) -> Result
     checked
 }
 
-fn check_signature(file: &Path, signature: &Path, key: &str, version: &str) -> Result<(), String> {
+fn check_signature(file: &Path, signature: &Path, key: &str, version: &str, asset: &str) -> Result<(), String> {
     use std::io::Read;
     let key = minisign_verify::PublicKey::from_base64(key).map_err(|error| error.to_string())?;
     let signature = minisign_verify::Signature::from_file(signature).map_err(|error| error.to_string())?;
@@ -167,11 +176,10 @@ fn check_signature(file: &Path, signature: &Path, key: &str, version: &str) -> R
     if !parts.contains(&named.as_str()) {
         return Err(format!("the signature is not for version {version}"));
     }
-    // electron-updater keeps the asset's own name, which release-assets.mjs signs: another
-    // signed package of the same version (a .deb for an AppImage) is refused
-    let name = file.file_name().and_then(|name| name.to_str()).unwrap_or_default();
-    if !parts.contains(&format!("file:{name}").as_str()) {
-        return Err(format!("the signature is not for {name}"));
+    // the feed chooses the download's name, so the signed name is checked against the
+    // installed package's own asset: a Linux feed cannot hand over the signed Windows installer
+    if !parts.contains(&format!("file:{asset}").as_str()) {
+        return Err(format!("the signature is not for {asset}"));
     }
     // the packages are hundreds of megabytes: hashed as they are read
     let mut verifier = key.verify_stream(&signature).map_err(|error| error.to_string())?;
@@ -539,7 +547,7 @@ trusted comment: timestamp:1800000000\tfile:update.bin\tversion:1.1.0\thashed
             }
         };
         write(SIGNED, Some(SIGNATURE));
-        assert_eq!(verify(&file, &signature, TEST_KEY, "1.1.0"), Ok(()));
+        assert_eq!(verify(&file, &signature, TEST_KEY, "1.1.0", "update.bin"), Ok(()));
         assert!(file.exists(), "a signed update is kept for its install");
         for (bytes, signed, key, version) in [
             (&b"GladOffice updatE"[..], Some(SIGNATURE), TEST_KEY, "1.1.0"),
@@ -551,17 +559,29 @@ trusted comment: timestamp:1800000000\tfile:update.bin\tversion:1.1.0\thashed
             (SIGNED, Some(SIGNATURE), TEST_KEY, "1.1"),
         ] {
             write(bytes, signed);
-            assert!(verify(&file, &signature, key, version).is_err(), "{version}");
+            assert!(verify(&file, &signature, key, version, "update.bin").is_err(), "{version}");
             assert!(!file.exists() && !signature.exists(), "deleted");
         }
-        // another signed package of the same version, such as the .deb for the AppImage
-        let (other, other_signature) = (dir.join("update.deb"), dir.join("update.deb.minisig"));
+        // another signed package of the same version (signed as update.bin here), such as
+        // the Windows installer an AppImage's feed offers under the AppImage's own name
+        let appimage = asset(Package::Appimage).unwrap();
+        let (other, other_signature) = (dir.join(appimage), dir.join(format!("{appimage}.minisig")));
         std::fs::write(&other, SIGNED).unwrap();
         std::fs::write(&other_signature, SIGNATURE).unwrap();
-        assert!(verify(&other, &other_signature, TEST_KEY, "1.1.0").is_err());
+        assert!(verify(&other, &other_signature, TEST_KEY, "1.1.0", appimage).is_err());
         assert!(!other.exists() && !other_signature.exists(), "deleted");
         assert!(minisign_verify::PublicKey::from_base64(PUBLIC_KEY).is_ok());
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn an_update_must_be_signed_as_the_installed_packages_own_release_asset() {
+        let names: serde_json::Value = serde_json::from_str(include_str!("../../../release-assets.json")).unwrap();
+        assert_eq!(asset(Package::Appimage), names["linux-appimage"].as_str());
+        assert_eq!(asset(Package::Nsis), names["windows-setup"].as_str());
+        for package in [Package::Deb, Package::Store, Package::Other] {
+            assert_eq!(asset(package), None, "{package:?} does not update itself");
+        }
     }
 
     #[test]

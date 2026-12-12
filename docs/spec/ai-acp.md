@@ -208,14 +208,20 @@ switch and the list of programs live outside the page.
   the system's input raises, never a script's events; the main process sees the request
   in the agent's lines on their way to the page). Typing before the question came, and
   any other key, opens no window; a later answer reaches the agent as `cancelled`. The
-  main process cannot tell where in the page a click landed, so this asks for a human,
-  not for the Allow button itself.
+  window belongs to that one request (its agent and request id): the first answer to it
+  closes it, and one input grants at most one request, so a click cannot also approve
+  another agent's question or a second one of the same agent's. The main process cannot
+  tell where in the page a click landed, so this asks for a human, not for the Allow
+  button itself: a page script that runs (an XSS) can still spend the user's next click
+  on the open question. The fix is a native dialog from the main process for each
+  permission (TODO.md, Alpha).
 - **No setting changes from the page (desktop).** `session/set_mode`,
   `session/set_model` and `session/set_config_option` lines are refused (a mode or an
   option can skip the questions; the panel sends none of them).
 - **Work fully offline stops agents (desktop).** Turning the switch on stops every running
   agent, and one whose start was under way when it came is stopped as it starts
-  (desktop.md, Offline mode).
+  (desktop.md, Offline mode). They stop before the setting is saved, so a save that fails
+  (a full disk; logged, and the command fails) still stops them.
 - **Mobile:** no agent host, no switch.
 
 ### The program's PATH

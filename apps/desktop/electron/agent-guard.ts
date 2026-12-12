@@ -84,11 +84,15 @@ export function guardedCommands(options: GuardOptions) {
   const now = options.now ?? Date.now
   const confirmed = new Set<string>()
   const running = new Set<string>()
-  /** when the last permission question reached the page */
-  let asked: number | undefined
+  /** when each unanswered permission question (agent and request id) reached the page */
+  const asked = new Map<string, number>()
+  /** the input that granted the last permission: one click grants one question */
+  let spent = 0
+  const question = (agent: string, id: unknown) => `${agent}\n${JSON.stringify(id)}`
   const stopAgents = () => {
     for (const agent of running) addon.agent_stop(agent)
     running.clear()
+    asked.clear()
   }
   const commands = {
     fetch_send(request: { url: string }, body: Uint8Array) {
@@ -126,17 +130,28 @@ export function guardedCommands(options: GuardOptions) {
     agent_send(agent: string, line: string) {
       const message = parse(line)
       if (SETTINGS_METHODS.includes(message?.method as string)) throw new Error('refused')
+      if (message?.result?.outcome?.outcome !== 'selected') return addon.agent_send(agent, line)
+      // each question is answered once, by an input that came after it and granted nothing
+      // else; the page still says which question that input was for (TODO.md, Alpha)
+      const key = question(agent, message.id)
+      const since = asked.get(key)
+      asked.delete(key)
       const input = options.lastInput()
-      const answered = asked !== undefined && input > asked && now() - input <= PERMISSION_INPUT_MS
-      if (message?.result?.outcome?.outcome === 'selected' && !answered) {
-        const cancelled = {
-          jsonrpc: '2.0',
-          id: message.id,
-          result: { outcome: { outcome: 'cancelled' } },
-        }
-        return addon.agent_send(agent, JSON.stringify(cancelled))
+      const answered =
+        since !== undefined &&
+        input > since &&
+        input > spent &&
+        now() - input <= PERMISSION_INPUT_MS
+      if (answered) {
+        spent = input
+        return addon.agent_send(agent, line)
       }
-      return addon.agent_send(agent, line)
+      const cancelled = {
+        jsonrpc: '2.0',
+        id: message.id,
+        result: { outcome: { outcome: 'cancelled' } },
+      }
+      return addon.agent_send(agent, JSON.stringify(cancelled))
     },
   }
   return {
@@ -145,13 +160,15 @@ export function guardedCommands(options: GuardOptions) {
     stopAgents,
     /** an addon event on its way to the page, where a permission question shows */
     heard(event: string, payload: unknown) {
-      const message = (payload as { message?: unknown } | null)?.message
+      const { agent, message } = (payload ?? {}) as { agent?: unknown; message?: unknown }
       // most lines are not questions: parsed only when they may be one
-      if (event !== 'agent-message' || typeof message !== 'string') return
+      if (event !== 'agent-message' || typeof agent !== 'string' || typeof message !== 'string')
+        return
       if (!message.includes('session/request_permission')) return
       const { line } = (parse(message) ?? {}) as { line?: unknown }
-      if (typeof line === 'string' && parse(line)?.method === 'session/request_permission')
-        asked = now()
+      const asking = typeof line === 'string' ? parse(line) : undefined
+      if (asking?.method === 'session/request_permission')
+        asked.set(question(agent, asking.id), now())
     },
   }
 }

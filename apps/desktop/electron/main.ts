@@ -448,8 +448,13 @@ function serveCommands(native: Addon, updating: Updates): void {
     offline_pause: () => offline?.pause(),
     offline_remove: () => offline?.remove(),
     offline_set_no_network: async (on: boolean) => {
-      await offline?.setNoNetwork(on)
+      // before the save, which can fail (a full disk) while the switch is on in memory; one
+      // still starting is stopped by agent_start's own check
       if (on) guarded.stopAgents()
+      await offline?.setNoNetwork(on).catch((error: unknown) => {
+        console.error('GladOffice: the offline setting was not saved', error)
+        throw error
+      })
     },
     updates_check: () => updating.check(false),
     updates_install: () => updating.install(native.updates_get().status),

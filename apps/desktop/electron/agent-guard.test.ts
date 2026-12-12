@@ -83,35 +83,76 @@ describe('local agents need the user', () => {
 
   it('a permission is granted only right after a click, tap, Enter or Space that came after its question', () => {
     const { state, addon, guard, commands } = setup()
-    const allow = JSON.stringify({
+    const allow = (id: number) =>
+      JSON.stringify({
+        jsonrpc: '2.0',
+        id,
+        result: { outcome: { outcome: 'selected', optionId: 'allow' } },
+      })
+    const cancelled = (id: number) => ({
       jsonrpc: '2.0',
-      id: 7,
-      result: { outcome: { outcome: 'selected', optionId: 'allow' } },
+      id,
+      result: { outcome: { outcome: 'cancelled' } },
     })
-    const cancelled = { jsonrpc: '2.0', id: 7, result: { outcome: { outcome: 'cancelled' } } }
+    const ask = (agent: string, id: number) => {
+      const line = JSON.stringify({ jsonrpc: '2.0', id, method: 'session/request_permission' })
+      guard.heard('agent-message', { agent, index: id, message: JSON.stringify({ agent, line }) })
+    }
+    const sent = () => addon.agent_send.mock.calls.map(([agent, line]) => [agent, JSON.parse(line)])
+    // no question came: other events and lines ask nothing
+    state.input = state.now - 100
     const question = JSON.stringify({
       agent: 'a',
       line: '{"jsonrpc":"2.0","id":7,"method":"session/request_permission","params":{}}',
     })
-    // no question came: other events and lines ask nothing
-    state.input = state.now - 100
-    guard.heard('update-status', { message: question })
+    guard.heard('update-status', { agent: 'a', message: question })
     guard.heard('agent-message', { agent: 'a', index: 2, message: '{"agent":"a","line":"{}"}' })
-    commands.agent_send('a', allow)
-    expect(JSON.parse(addon.agent_send.mock.calls[0]![1])).toEqual(cancelled)
+    commands.agent_send('a', allow(7))
+    expect(sent()).toEqual([['a', cancelled(7)]])
     addon.agent_send.mockClear()
     // the user was typing as the question came
     state.now += 10
-    guard.heard('agent-message', { agent: 'a', index: 3, message: question })
-    commands.agent_send('a', allow)
-    expect(JSON.parse(addon.agent_send.mock.calls[0]![1])).toEqual(cancelled)
+    ask('a', 7)
+    commands.agent_send('a', allow(7))
+    // a click after it, but the question was answered already
     state.now += 500
     state.input = state.now - 100
-    commands.agent_send('a', allow)
-    expect(addon.agent_send.mock.calls[1]).toEqual(['a', allow])
-    state.input = state.now - PERMISSION_INPUT_MS - 1
-    commands.agent_send('a', allow)
-    expect(JSON.parse(addon.agent_send.mock.calls[2]![1])).toEqual(cancelled)
+    commands.agent_send('a', allow(7))
+    expect(sent()).toEqual([
+      ['a', cancelled(7)],
+      ['a', cancelled(7)],
+    ])
+    addon.agent_send.mockClear()
+    ask('a', 8)
+    state.now += 10
+    state.input = state.now - 5
+    commands.agent_send('a', allow(8))
+    expect(addon.agent_send.mock.calls).toEqual([['a', allow(8)]])
+    addon.agent_send.mockClear()
+    // one click answers one question: not another agent's, nor another of this one's
+    ask('a', 9)
+    ask('b', 9)
+    state.now += 10
+    commands.agent_send('b', allow(9))
+    commands.agent_send('a', allow(9))
+    expect(sent()).toEqual([
+      ['b', cancelled(9)],
+      ['a', cancelled(9)],
+    ])
+    addon.agent_send.mockClear()
+    // a question this agent never asked, and a click that came too long ago
+    ask('a', 10)
+    state.now += 10
+    state.input = state.now - 5
+    commands.agent_send('a', allow(11))
+    ask('a', 12)
+    state.input = state.now + 1
+    state.now += PERMISSION_INPUT_MS + 2
+    commands.agent_send('a', allow(12))
+    expect(sent()).toEqual([
+      ['a', cancelled(11)],
+      ['a', cancelled(12)],
+    ])
     addon.agent_send.mockClear()
     // anything else passes as it is
     const prompt = '{"jsonrpc":"2.0","id":8,"method":"session/prompt","params":{}}'

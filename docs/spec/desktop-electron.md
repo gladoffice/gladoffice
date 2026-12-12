@@ -598,8 +598,11 @@ domain" for this request, and AGENTS.md says so.
   `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`, as today; prehashed, as minisign signs by
   default). Its trusted comment names the release's version (`version:<version>`, from
   `apps/desktop/package.json`), so an older signed package offered as a newer version is
-  refused, and the package's file name (`file:<name>`), so another signed package of the
-  same version (a `.deb` for an AppImage) is refused too. After electron-updater's download, the main process fetches
+  refused, and the package's file name (`file:<name>`), which must be the release asset of
+  the installed package (`release-assets.json`: the AppImage's for an AppImage, the Windows
+  installer's for an NSIS install), whatever name the feed gave the download: another signed
+  package of the same version (the Windows installer or the `.deb` for an AppImage) is refused
+  too. After electron-updater's download, the main process fetches
   `<package URL>.minisig` and the addon checks the downloaded file against the public key
   compiled into it and the version the feed offered (`updatesVerify`, `minisign-verify`);
   only a valid signature leads to an install. A signature left from an earlier run is deleted
