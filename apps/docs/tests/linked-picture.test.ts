@@ -4,6 +4,7 @@
 // its own tab comes back as one undoable change.
 import { afterEach, expect, it, vi } from 'vitest'
 import { Editor } from '@tiptap/core'
+import { NodeSelection } from '@tiptap/pm/state'
 import type { EditorLink, OfficeFile } from '@gladoffice/platform'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { imageSizeOf } from '@gladoffice/docs-core/editor/image-actions'
@@ -329,4 +330,23 @@ it('Docs a deleted linked picture stays gone when an identical copy is pasted at
   editor.view.dispatch(editor.state.tr.insert(1, opened.type.create({ ...opened.attrs })))
   expect(await save()).toBe('gone')
   expect(dataUrls(editor)).toEqual(['data:image/png;base64,one', 'data:image/png;base64,two'])
+})
+
+it('Docs a Ctrl-drag copy of a linked picture leaves the link on the original', async () => {
+  const { editor, save } = await twoRunPictures()
+  // as ProseMirror drops a copy: the dragged slice itself, its node objects shared
+  const slice = NodeSelection.create(editor.state.doc, 1).content()
+  const end = editor.state.doc.content.size - 1
+  editor.view.dispatch(editor.state.tr.replaceRange(end, end, slice))
+  // the original deleted: the copy is not the opened picture
+  editor.commands.deleteRange({ from: 1, to: 2 })
+  expect(await save()).toBe('gone')
+  // its deletion undone: the original again, not the copy
+  expect(editor.commands.undo()).toBe(true)
+  expect(await save()).toBe('saved')
+  expect(dataUrls(editor)).toEqual([
+    'data:image/png;base64,AQID',
+    'data:image/png;base64,two',
+    'data:image/png;base64,one',
+  ])
 })
