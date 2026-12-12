@@ -40,7 +40,8 @@
     "packages/html2docx/src/browser/**",
     "**/*.svelte",
     "**/*.astro",
-    "packages/artboard/src/lightfield/runtime.gen.js"
+    "packages/artboard/src/lightfield/runtime.gen.js",
+    "packages/artboard/src/code/site.gen.js"
   ],
   "rules": {
     "constructor-super": "error",

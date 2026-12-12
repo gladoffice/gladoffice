@@ -87,6 +87,18 @@ const codePageScript = () =>
     define: { GLADOFFICE_CODE_WORKER: JSON.stringify(codeWorkerScript()) },
   })
 
+/**
+ * the hash of an exported page's code frame script (docs/spec/code-layer.md, 7): Present
+ * shows the exported pages, and their srcdoc code frames inherit its policy too
+ */
+export const codeFrameHash = () =>
+  /^\/\/ frame script (sha256-[A-Za-z0-9+/]+=*)$/m.exec(
+    readFileSync(
+      resolve(dirname(require.resolve('@gladoffice/artboard/code/site')), 'site.gen.js'),
+      'utf8',
+    ),
+  )![1]!
+
 /** what may stay in every page's policy */
 const COMMON = "base-uri 'none'; form-action 'none'"
 const LOCAL_FILES =
@@ -135,7 +147,7 @@ function pageSources(appOrigins: readonly string[]): Record<ContentPage, PageSou
     // Present for websites and apps: the export's pages, their scripts as blob: scripts
     present: {
       scripts: [presentScript],
-      scriptSources: 'blob:',
+      scriptSources: `'${codeFrameHash()}' blob:`,
       policy: `default-src 'none'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data: blob:; ${COMMON}`,
       sandbox: 'allow-scripts',
       isolated: true,

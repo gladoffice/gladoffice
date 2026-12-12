@@ -76,6 +76,7 @@ import { MODEL3D_OP_SCHEMAS, applyModel3dOp } from './model3d-ops'
 import { MAP_OP_SCHEMAS, applyMapOp } from './map-ops'
 import { MASTER_OP_SCHEMAS, applyMasterOp } from './master-ops'
 import { TABLE_OP_SCHEMAS, applyTableOp } from './table-ops'
+import { CODE_NOTES, CODE_OP_SCHEMAS, applyCodeOp } from './code-ops'
 import * as more from './more-ops'
 import {
   beforeOp,
@@ -417,6 +418,7 @@ const OP_SCHEMAS = {
   ...SLIDE_OP_SCHEMAS,
   ...more.MORE_OP_SCHEMAS,
   ...MASTER_OP_SCHEMAS,
+  ...CODE_OP_SCHEMAS,
 } as const
 
 type DesignOpName = keyof typeof OP_SCHEMAS
@@ -537,6 +539,7 @@ export function designGuideTopics(): GuideTopic[] {
       (kind) => `${kind} page roles: ${PAGE_ROLES_BY_KIND[kind].join(', ')}.`,
     ),
     tables: more.TABLE_SIZE_NOTES,
+    code: CODE_NOTES,
     ...more.MORE_NOTES,
     ...notes,
   }
@@ -813,6 +816,7 @@ function applyOne(doc: ArtboardDocument, op: Op, context: OpContext): DesignOpRe
       if (op.op in MODEL3D_OP_SCHEMAS) return applyModel3dOp(doc, op as never) as DesignOpRecord
       if (op.op in MAP_OP_SCHEMAS) return applyMapOp(doc, op as never, context) as DesignOpRecord
       if (op.op in TABLE_OP_SCHEMAS) return applyTableOp(doc, op as never) as DesignOpRecord
+      if (op.op in CODE_OP_SCHEMAS) return applyCodeOp(doc, op as never) as DesignOpRecord
       if (op.op in more.MORE_OP_SCHEMAS)
         return more.applyMoreOp(doc, op as never, context) as DesignOpRecord
       if (op.op in MASTER_OP_SCHEMAS)

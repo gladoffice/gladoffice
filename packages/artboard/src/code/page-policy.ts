@@ -14,14 +14,15 @@ export const CODE_PAGE_SHOW = 'function (data, ports) { gladofficeCode.answerPar
 
 /**
  * A content page's receiver: it takes one message from the page that framed it, only from
- * `appOrigins` (or a local app on its scheme and host ten ports down), and calls `show` (a
+ * `appOrigins` (or a local app on its scheme and host ten ports down; null: whatever page
+ * framed it, as an exported page frames its code, code-layer.md 7), and calls `show` (a
  * function's source) with its data and the ports sent with it.
  */
-export const contentReceiver = (appOrigins: readonly string[], show: string): string =>
+export const contentReceiver = (appOrigins: readonly string[] | null, show: string): string =>
   `;(function () {
   var APP = ${JSON.stringify(appOrigins)}
   function fromApp(origin) {
-    if (APP.indexOf(origin) >= 0) return true
+    if (APP === null || APP.indexOf(origin) >= 0) return true
     var local = location.protocol + '//' + location.hostname + ':' + (location.port - 10)
     return !!location.port && origin === local
   }

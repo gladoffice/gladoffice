@@ -14,6 +14,10 @@ export const DESIGN_OP_EXAMPLES: Partial<Record<string, string[]>> = {
     '{"op":"addElement","page":0,"element":{"type":"shape","id":"badge","shapeId":"ellipse","x":1040,"y":60,"width":160,"height":160,"fill":"#e4572e"}}',
   ],
   updateElement: ['{"op":"updateElement","id":"title","set":{"fontSize":64,"fontWeight":700}}'],
+  // code
+  addCode: [
+    '{"op":"addCode","page":0,"params":{"speed":1},"script":"const { ctx, width, height, params } = glad\\nglad.render = (t) => {\\n  ctx.clearRect(0, 0, width, height)\\n  ctx.fillStyle = \'#4f7cff\'\\n  ctx.fillRect((Math.sin(t * params.speed) * 0.4 + 0.4) * width, height / 3, width / 5, height / 3)\\n}"}',
+  ],
   // arrange
   arrange: ['{"op":"arrange","ids":["box","body"],"layout":"row","gap":40}'],
   alignElements: ['{"op":"alignElements","ids":["title","box"],"mode":"left"}'],

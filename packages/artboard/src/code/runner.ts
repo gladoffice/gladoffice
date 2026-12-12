@@ -34,6 +34,11 @@ export const START_TIMEOUT = 15_000
 
 const STOPPED = 'The code stopped responding'
 
+function loadCodePage(frame: HTMLIFrameElement) {
+  frame.setAttribute('sandbox', CONTENT_SANDBOX.code)
+  frame.src = contentUrl('code')
+}
+
 export class CodeError extends Error {
   override name = 'CodeError'
 }
@@ -62,7 +67,14 @@ export function startCode(
     onError = () => {},
     timeout = FRAME_TIMEOUT,
     startTimeout = START_TIMEOUT,
-  }: { onError?: (message: string) => void; timeout?: number; startTimeout?: number } = {},
+    load = loadCodePage,
+  }: {
+    onError?: (message: string) => void
+    timeout?: number
+    startTimeout?: number
+    /** points the frame at the code page: the content origin's, or an exported page's own (site.ts) */
+    load?: (frame: HTMLIFrameElement) => void
+  } = {},
 ): CodeRunner {
   const channel = new MessageChannel()
   const port = channel.port1
@@ -110,6 +122,8 @@ export function startCode(
     failReady(new CodeError(reason))
     port.onmessage = null
     port.close()
+    // a srcdoc wins over src
+    frame.removeAttribute('srcdoc')
     frame.src = 'about:blank'
     if (report) onError(reason)
   }
@@ -208,8 +222,7 @@ export function startCode(
     void drawing.then(drain)
   }
 
-  frame.setAttribute('sandbox', CONTENT_SANDBOX.code)
-  frame.src = contentUrl('code')
+  load(frame)
 
   return {
     ready,

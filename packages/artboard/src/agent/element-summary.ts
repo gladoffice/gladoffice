@@ -21,6 +21,8 @@ import type {
 import { NEUTRAL_FILTERS } from '../types'
 import { cellBoxes } from '../utils/table'
 import { lineEnds } from './stroke-fields'
+import { CODE_SRC } from '../code/glad'
+import { codeText } from '../code/model'
 
 /**
  * One element as `design read` shows it (design-ops.ts, describeDesign): its box, its
@@ -94,6 +96,7 @@ export interface ElementSummary {
   runtime?: string
   params?: Record<string, unknown>
   posterTime?: number
+  script?: string
   /** a light field's layers: their kinds and forms ("strands ribbon", "dust sphere", "glow") */
   layers?: string[]
   speed?: number
@@ -244,11 +247,15 @@ export function summarize(el: CanvasElement): ElementSummary {
       if (el.turn) out.turn = el.turn
       break
     case 'code':
-      // the script as its size (docs/spec/code-layer.md, 8: its text comes with the read's scripts)
+      // the script's text too, so an agent can change code it did not write (code-layer.md, 8)
       out.src = srcSummary(el.src)
       out.runtime = el.runtime
       if (el.params) out.params = el.params
       if (el.posterTime) out.posterTime = el.posterTime
+      if (CODE_SRC.test(el.src)) {
+        const text = codeText(el.src)
+        out.script = text.length > 16_000 ? `${text.slice(0, 16_000)}…` : text
+      }
       break
     case 'lightfield':
       if (el.field.speed !== undefined && el.field.speed !== 1) out.speed = el.field.speed
