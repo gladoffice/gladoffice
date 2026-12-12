@@ -196,6 +196,11 @@
         <c.default el={first} />
       {/await}
     {/if}
+    {#if single && first.type === 'code'}
+      {#await import('../../code/CodeControls.svelte') then c}
+        <c.default el={first} />
+      {/await}
+    {/if}
     <div class="actions">
       {#if canFormat}
         {#if !els.some((el) => el.type === 'form')}<LinkPopover {els} {ids} />{/if}

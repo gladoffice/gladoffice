@@ -9,6 +9,22 @@ export interface Pixels {
   data: Uint8ClampedArray
 }
 
+/**
+ * A copy of `p` whose fully transparent pixels hold no colour, for every file written: Remove
+ * background keeps the colours under alpha 0 while editing, and a file must not carry them
+ * (docs/spec/image-editor.md, Formats, Hidden colours). `p` itself when nothing is hidden.
+ */
+export function withoutHiddenColour(p: Pixels): Pixels {
+  const d = p.data
+  let out: Uint8ClampedArray | undefined
+  for (let i = 0; i < d.length; i += 4)
+    if (d[i + 3] === 0 && (d[i] || d[i + 1] || d[i + 2])) {
+      out ??= new Uint8ClampedArray(d)
+      out[i] = out[i + 1] = out[i + 2] = 0
+    }
+  return out ? { width: p.width, height: p.height, data: out } : p
+}
+
 /** the picture's background colour: the most common of its four corners */
 export function cornerColor({ width, height, data }: Pixels): [number, number, number] {
   const at = (x: number, y: number) => {

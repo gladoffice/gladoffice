@@ -11,6 +11,7 @@
 import { DOC_FIELDS, ELEMENT_FIELDS, PAGE_FIELDS } from './glad-fields'
 import { MAX_GROUP_DEPTH } from '../utils/group-depth'
 import { model3dProblem } from '../model3d/glad'
+import { codeProblem } from '../code/glad'
 import { FORM_CONTROLS } from '../types'
 import { CHART_TYPES } from '../chart/data'
 import { NewerFormatError } from '@gladoffice/platform/newer-format'
@@ -165,6 +166,7 @@ export function elementProblem(el: unknown, depth = 0): string | null {
     return typeof e.code === 'string' ? null : 'has no embed code'
   }
   if (e.type === 'model3d') return model3dProblem(e)
+  if (e.type === 'code') return codeProblem(e)
   if (e.type === 'form')
     return FORM_KINDS.has(e.control) && typeof e.label === 'string'
       ? null

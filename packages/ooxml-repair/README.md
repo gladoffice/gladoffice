@@ -28,6 +28,11 @@ and Slides and the CLI's `inspect` and `clean`
   then `repairPackage`).
 - `HIDDEN_DATA_CATEGORIES`, `HIDDEN_DATA_DEFAULTS`, `HIDDEN_DATA_DELETES_CONTENT`.
 
+`./jpeg` (`src/hidden-data/jpeg.ts`): the JPEG helpers without the rest of hidden-data:
+`jpegMetadata`, `stripJpegMetadata`; `jpegOrientation` reads a picture's EXIF orientation and `jpegUpright` gives the turn and
+flip that set it upright, with the bytes marked orientation 1 (Docs' `insert_picture`, the
+CLI).
+
 `./xml` (`src/xml.ts`): the light XML tree the repairs edit parts with (`parse`,
 `serialize`, `child`, `attr`, `setAttr`, `removeAttr`, `make`, `insertChild`); a part keeps
 its bytes until an edit touches it. Slides' Set Up Slide Show settings use it

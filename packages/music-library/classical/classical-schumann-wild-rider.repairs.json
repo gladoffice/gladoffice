@@ -49,35 +49,89 @@
     "status": "pending",
     "scoreIssues": [],
     "deviations": [
-      { "kind": "dropped", "part": "Piano", "measure": 0, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 1, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 2, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 3, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 4, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 8, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 10, "what": "[measure X1] fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 9, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 10, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 11, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 12, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 16, "what": "fingering" },
       {
-        "kind": "approximated",
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 0,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 1,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 2,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 3,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 4,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
         "part": "Piano",
         "measure": 8,
-        "what": "underfull voice padded with rests"
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
       },
       {
-        "kind": "approximated",
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 10,
+        "what": "[measure X1] fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 9,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 10,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 11,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 12,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
         "part": "Piano",
         "measure": 16,
-        "what": "underfull voice padded with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 24,
-        "what": "underfull voice padded with rests"
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
       }
     ]
   },
@@ -92,6 +146,11 @@
       "from": "Schumann - Album for the Young, Op. 68, No. 8, The Rough Rider",
       "to": "Robert Schumann"
     },
-    { "field": "key", "from": "C major", "to": "A minor", "why": "The Wild Rider is in A minor" }
+    {
+      "field": "key",
+      "from": "C major",
+      "to": "A minor",
+      "why": "The Wild Rider is in A minor"
+    }
   ]
 }

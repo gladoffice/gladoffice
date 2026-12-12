@@ -54,233 +54,37 @@
     "ownerDecision": "2026-10-26",
     "batch": "top500",
     "status": "pending",
-    "scoreIssues": [
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 44 is outside choir's range 48-84",
-        "value": 44,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "track3",
-        "section": "score",
-        "bar": 15
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 44 is outside choir's range 48-84",
-        "value": 44,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "track3",
-        "section": "score",
-        "bar": 17
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 44 is outside choir's range 48-84",
-        "value": 44,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 2,
-        "track": "track3",
-        "section": "score",
-        "bar": 17
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 44 is outside choir's range 48-84",
-        "value": 44,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 3,
-        "track": "track3",
-        "section": "score",
-        "bar": 17
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 44 is outside choir's range 48-84",
-        "value": 44,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "track3",
-        "section": "score",
-        "bar": 19
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 44 is outside choir's range 48-84",
-        "value": 44,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 2,
-        "track": "track3",
-        "section": "score",
-        "bar": 19
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 44 is outside choir's range 48-84",
-        "value": 44,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "track3",
-        "section": "score",
-        "bar": 21
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 44 is outside choir's range 48-84",
-        "value": 44,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 2,
-        "track": "track3",
-        "section": "score",
-        "bar": 21
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 44 is outside choir's range 48-84",
-        "value": 44,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 5,
-        "track": "track3",
-        "section": "score",
-        "bar": 21
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 44 is outside choir's range 48-84",
-        "value": 44,
-        "min": 48,
-        "max": 84,
-        "preset": "choir",
-        "note": 1,
-        "track": "track3",
-        "section": "score",
-        "bar": 23
-      }
-    ],
+    "scoreIssues": [],
     "deviations": [
       {
         "kind": "dropped",
         "part": "Women",
         "measure": 15,
-        "what": "[measure X2] sound dynamics 98.89 disagrees with ff"
+        "what": "[measure X2] sound dynamics 98.89 disagrees with ff",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": "Men",
         "measure": 15,
-        "what": "[measure X2] sound dynamics 98.89 disagrees with ff"
+        "what": "[measure X2] sound dynamics 98.89 disagrees with ff",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "dropped",
         "part": "Piano",
         "measure": 15,
-        "what": "[measure X2] sound dynamics 80 disagrees with ff"
-      },
-      {
-        "kind": "approximated",
-        "part": "Voice",
-        "measure": 4,
-        "what": "underfull voice padded with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Voice",
-        "measure": 12,
-        "what": "underfull voice padded with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Voice",
-        "measure": 20,
-        "what": "underfull voice padded with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Women",
-        "measure": 4,
-        "what": "underfull voice padded with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Women",
-        "measure": 12,
-        "what": "underfull voice padded with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Women",
-        "measure": 20,
-        "what": "underfull voice padded with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Men",
-        "measure": 4,
-        "what": "underfull voice padded with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Men",
-        "measure": 12,
-        "what": "underfull voice padded with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Men",
-        "measure": 20,
-        "what": "underfull voice padded with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 4,
-        "what": "underfull voice padded with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 12,
-        "what": "underfull voice padded with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 20,
-        "what": "underfull voice padded with rests"
+        "what": "[measure X2] sound dynamics 80 disagrees with ff",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       }
     ]
   },
   "presentation": [
-    { "field": "title", "from": "Aloha ʻOe · NEEDS REVIEW", "to": "Aloha ʻOe" },
+    {
+      "field": "title",
+      "from": "Aloha ʻOe · NEEDS REVIEW",
+      "to": "Aloha ʻOe"
+    },
     {
       "field": "composer",
       "from": "Queen of the Hawaiian Islands Liliuokalani",

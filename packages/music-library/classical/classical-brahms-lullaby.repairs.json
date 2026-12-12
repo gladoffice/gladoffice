@@ -48,37 +48,7 @@
     "batch": "top200",
     "status": "pending",
     "scoreIssues": [],
-    "deviations": [
-      { "kind": "dropped", "part": "Singstimme", "measure": 2, "what": "lyrics" },
-      { "kind": "dropped", "part": "Singstimme", "measure": 3, "what": "lyrics" },
-      { "kind": "dropped", "part": "Singstimme", "measure": 4, "what": "lyrics" },
-      { "kind": "dropped", "part": "Singstimme", "measure": 5, "what": "lyrics" },
-      { "kind": "dropped", "part": "Singstimme", "measure": 6, "what": "lyrics" },
-      { "kind": "dropped", "part": "Singstimme", "measure": 7, "what": "lyrics" },
-      { "kind": "dropped", "part": "Singstimme", "measure": 8, "what": "lyrics" },
-      { "kind": "dropped", "part": "Singstimme", "measure": 9, "what": "lyrics" },
-      { "kind": "dropped", "part": "Singstimme", "measure": 10, "what": "lyrics" },
-      { "kind": "dropped", "part": "Singstimme", "measure": 11, "what": "lyrics" },
-      { "kind": "dropped", "part": "Singstimme", "measure": 12, "what": "lyrics" },
-      { "kind": "dropped", "part": "Singstimme", "measure": 13, "what": "lyrics" },
-      { "kind": "dropped", "part": "Singstimme", "measure": 14, "what": "lyrics" },
-      { "kind": "dropped", "part": "Singstimme", "measure": 15, "what": "lyrics" },
-      { "kind": "dropped", "part": "Singstimme", "measure": 16, "what": "lyrics" },
-      { "kind": "dropped", "part": "Singstimme", "measure": 17, "what": "lyrics" },
-      { "kind": "dropped", "part": "Singstimme", "measure": 18, "what": "lyrics" },
-      {
-        "kind": "approximated",
-        "part": "Singstimme",
-        "measure": 18,
-        "what": "underfull voice padded with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Pianoforte",
-        "measure": 18,
-        "what": "underfull voice padded with rests"
-      }
-    ]
+    "deviations": []
   },
   "presentation": [
     {

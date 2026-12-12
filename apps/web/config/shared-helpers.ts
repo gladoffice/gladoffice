@@ -115,9 +115,10 @@ export function editorControlChunk(path: string): string | undefined {
     return 'AiMark'
   // The right-click menu opens formatting dialogs against the captured selection. A run
   // picture's resize handles and move join it: out of Docs' first open (build b40: 971,094 B
-  // of 947 KiB), fetched with the menu while idle (kind-build-rules.ts, docsLikely).
+  // of 947 KiB), fetched with the menu while idle (kind-build-rules.ts, docsLikely). The
+  // desktop app's spelling joins it too: the menu imports it, and the web never needs it.
   if (
-    /\/(?:apps\/docs\/src\/(?:web-svelte\/ContextMenu(?:Panel)?\.svelte(?:\?|$)|renderer\/format-dialog-session\.svelte\.ts$)|packages\/docs-core\/src\/editor\/extensions\/run-picture-(?:handles|move)\.ts$)/.test(
+    /\/(?:apps\/docs\/src\/(?:web-svelte\/ContextMenu(?:Panel)?\.svelte(?:\?|$)|renderer\/(?:format-dialog-session\.svelte|desktop-spelling)\.ts$)|packages\/docs-core\/src\/editor\/extensions\/run-picture-(?:handles|move)\.ts$)/.test(
       path,
     )
   )
@@ -337,6 +338,21 @@ export const lightfieldEdit =
   /\/packages\/artboard\/src\/lightfield\/(?:LightFieldControls\.svelte|presets\.ts|insert\.ts)(?:\?|$)/
 
 /**
+ * The code layer's leaf modules (docs/spec/code-layer.md, 9): the runner, the protocol, the
+ * trust record, the script helpers and the canvas's code clock, as ONE lazy chunk,
+ * `code-layer`, beside the components that load it on use (`CodeLive.svelte` when a code
+ * element is drawn where it may run, `CodeControls.svelte` and `insert.ts` when one is
+ * selected or inserted); in no first open. Only these leaves: with the components in the
+ * named chunk too, what they import (the editor's store, toolbar parts, the light field's
+ * live state) changed Rollup's chunk graph so far that the editor's lazy panels shared a
+ * chunk with the home page's entry and the Elements panel no longer loaded in the editor
+ * frame. `CodeBody.svelte`, `context.ts` and the reader's `glad.ts` stay with the editor:
+ * they are what a page with a code element draws and opens with.
+ */
+export const codeLayer =
+  /\/packages\/artboard\/src\/code\/(?:runner\.ts|protocol\.ts|trust\.svelte\.ts|model\.ts|ui\.svelte\.ts)(?:\?|$)/
+
+/**
  * Music's Transpose dialog with the `stretchRhythm` engine it loads (docs/spec/music/editor.md,
  * Transpose) as ONE lazy chunk, `music-note-values`, on first use; in no first open (Music's
  * is at its budget). Without this the engine, which music-core loads on use and the AI panel
@@ -378,6 +394,29 @@ export const pdfIdle =
   /\/(?:packages\/pdf-text\/src\/subset|apps\/pdf\/src\/engine\/pdfium\/worker-client)\.ts$/
 
 /**
+ * `@gladoffice/pdf-text` without the subsetter (`pdf-idle`) and the shaper: ONE chunk,
+ * `pdf-text`, which every PDF export loads (Docs' `docs-print`, Sheets' print pages, the
+ * artboard's, the e-book's and the email viewer's). Rollup leaves it unnamed; it is named here
+ * so the page pictures (`page-svg.ts`), which only Docs' export and Sheets' print pages use,
+ * join it instead of being a request of their own, and never `docs-print`, which would have
+ * Sheets fetch Docs' export. Not `pdf-idle` either: PDF's idle fetch would then wait for this
+ * chunk and pdf-lib through `page-svg.ts`'s import of the words.
+ */
+export const pdfText =
+  /\/packages\/pdf-text\/src\/(?:index|faces|pdf|picture|shaped-font|words|page-svg)\.ts$/
+
+/**
+ * tesseract.js's page side with `regenerator-runtime`: ONE chunk, `tesseract`, though
+ * `loadFontkit` loads the runtime too (fontkit's Indic shapers need its global;
+ * docs/spec/fonts.md, Script fallback). The runtime stays here instead of a 7 KB chunk of its
+ * own (AGENTS.md pitfall 9): fontkit's loads fetch tesseract's few KiB of page code with it,
+ * where joining fontkit's or pdf-text's chunk would have every OCR fetch 700 KB of fontkit or
+ * the PDF export's parts.
+ */
+export const ocrRuntime =
+  /\/node_modules\/(?:regenerator-runtime\/|tesseract\.js\/(?:src\/|package\.json))/
+
+/**
  * Docs' PDF export (`apps/docs/src/web/pdf-export/`), which imports pdf-lib and its fonts
  * statically: ONE chunk, `docs-print`, that the opened editor fetches while idle
  * (shell-registry.ts, `likelyAfterOpen`) for Print and Export as PDF. Nothing else joins it:
@@ -394,7 +433,8 @@ export const docsPrintParts = /\/apps\/docs\/src\/web\/pdf-export\/[^/]+\.ts$/
  * opening loads; the Markdown reader and writer and the HTML import
  * (`renderer/markdown-files.ts`, `renderer/html-import.ts`), which Save As Markdown, an HTML
  * `w:altChunk` part and the AI's create_document load on use; the HTML export writer
- * (`renderer/html-export.ts`); the inline save's chart patcher and its data-binding pass, which
+ * (`renderer/html-export.ts`) with the image, EPUB and HTML export actions
+ * (`renderer/file-export-more.ts`, out of Docs' first open, 2026-12-11); the inline save's chart patcher and its data-binding pass, which
  * the inline parse also loads for a file with bound controls (`docx-data-binding.ts`); and the code of the AI's list,
  * tab-stop, row-height, cover-page, arrange, bookmark-delete and find-replace ops with the list marker overlay they share with the list dialogs
  * (`ai/more-ops.ts` and what it imports, `editor/numbering-overlay.ts`, the number styles
@@ -407,7 +447,7 @@ export const docsPrintParts = /\/apps\/docs\/src\/web\/pdf-export\/[^/]+\.ts$/
  * in `docs-print` from 2026-11-25, where a chart or an .md file cost about 208 KiB cold.
  */
 export const docsTextParts =
-  /\/(?:apps\/docs\/src\/web\/(?:markdown-session|text-format-adapter)|apps\/docs\/src\/renderer\/(?:html-export|markdown-files|html-import|multilevel-library|numbering-dialog-actions)|packages\/docs-core\/src\/(?:chart-part-patches|docx-data-binding|editor\/protected-render\/chart-(?:svg|axes|plots)|editor\/(?:numbering-overlay|list-formats)|ai\/(?:more-ops|list-ops|tab-ops|table-row-ops|cover-op|arrange-op|bookmark-delete-op|find-replace-op)))\.ts$/
+  /\/(?:apps\/docs\/src\/web\/(?:markdown-session|text-format-adapter)|apps\/docs\/src\/renderer\/(?:file-export-more|html-export|markdown-files|html-import|multilevel-library|numbering-dialog-actions)|packages\/docs-core\/src\/(?:chart-part-patches|docx-data-binding|editor\/protected-render\/chart-(?:svg|axes|plots)|editor\/(?:numbering-overlay|list-formats)|ai\/(?:more-ops|list-ops|tab-ops|table-row-ops|cover-op|arrange-op|bookmark-delete-op|find-replace-op)))\.ts$/
 
 /**
  * The LaTeX parser of equations and the OMML → LaTeX reader (`@gladoffice/math-latex/parse`,
@@ -451,12 +491,13 @@ export const upscaleParts =
  * (`key-sections.ts`: the list, the command search), and the parts the Move tool's Align, the
  * shape tools' Rasterize and Smart Upscale share with the AI's layer tools (`align-offset.ts`,
  * `shape/drop-source.ts`), and the busy editor's inert walk (`editor/inert-except.ts`; out of
- * the first open, build b40: 98.5 KiB of its 98.3 KiB cap): ONE chunk, `long-actions`, which the
+ * the first open) and the standalone modal's turn (`editor/modal-answer.ts`, which only on-use
+ * parts call): ONE chunk, `long-actions`, which the
  * opened editor fetches while idle (shell-registry.ts, `likelyAfterOpen`). Left to Rollup the
  * small modules would be chunks of their own, each a request on first use.
  */
 export const imageOnUse =
-  /\/packages\/image-editor\/src\/(?:editor\/(?:long-actions|inert-except)|selection-shapes|frame-reach|key-sections|align-offset|shape\/drop-source)\.ts$/
+  /\/packages\/image-editor\/src\/(?:editor\/(?:long-actions|inert-except|modal-answer)|selection-shapes|frame-reach|key-sections|align-offset|shape\/drop-source)\.ts$/
 
 /**
  * The models worker's page side that Remove Background and Smart Upscale & Enhance share

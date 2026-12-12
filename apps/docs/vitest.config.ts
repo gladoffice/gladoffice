@@ -70,8 +70,12 @@ export default defineConfig({
         '@gladoffice/ooxml-repair/doc-info': local('../../packages/ooxml-repair/src/doc-info.ts'),
         '@gladoffice/ooxml-repair/opc': local('../../packages/ooxml-repair/src/opc.ts'),
         '@gladoffice/ooxml-repair/xml': local('../../packages/ooxml-repair/src/xml.ts'),
+        '@gladoffice/ooxml-repair/jpeg': local(
+          '../../packages/ooxml-repair/src/hidden-data/jpeg.ts',
+        ),
         '@gladoffice/ooxml-repair': local('../../packages/ooxml-repair/src/index.ts'),
         '@gladoffice/pdf-text/subset': local('../../packages/pdf-text/src/subset.ts'),
+        '@gladoffice/pdf-text/page-svg': local('../../packages/pdf-text/src/page-svg.ts'),
         '@gladoffice/pdf-text': local('../../packages/pdf-text/src/index.ts'),
         // the framework-free Docs core (packages/docs-core), by subpath
         '@gladoffice/docs-core': local('../../packages/docs-core/src'),

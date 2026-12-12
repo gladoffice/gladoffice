@@ -262,6 +262,9 @@ function cameraLayers(page: Page, runs: { s: Step }[], width: number, height: nu
           : el.type === 'media' || (el.type === 'image' && !isCutout(el))
       const full = covers(el.x + dx, el.y + dy, el.width, el.height, width, height)
       if (layer && full && (own.has(el.id) || paged.has(el.id))) out.add(el.id)
+      // a map's camera moves its View group inside the map's box (map-element.md, 7)
+      if (el.type === 'group' && el.map?.camera?.length)
+        for (const c of el.children) if (c.name === 'View' && own.has(c.id)) out.add(c.id)
       if (paged.has(el.id) && el.width * el.height > (largest?.area ?? 0))
         largest = { id: el.id, area: el.width * el.height }
       if (el.type === 'group') walk(el.children, dx + el.x, dy + el.y)

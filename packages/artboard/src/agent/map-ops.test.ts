@@ -45,6 +45,23 @@ describe('map ops', () => {
     expect(JSON.stringify(missing)).toContain('No place called \\"Atlantis\\"')
   })
 
+  it('removeMapRoute removes the route and keeps its places', () => {
+    const r = ok(
+      run([
+        { op: 'addMap', page: 0, id: 'm' },
+        { op: 'addMapRoute', id: 'm', from: 'Paris', to: 'Rome' },
+        { op: 'removeMapRoute', id: 'm', from: 'Paris', to: 'Rome' },
+      ]),
+    )
+    expect(mapIn(r).map!.routes).toBeUndefined()
+    expect(mapIn(r).map!.places!.map((p) => p.name)).toEqual(['Paris', 'Rome'])
+    const missing = run([
+      { op: 'addMap', page: 0, id: 'm' },
+      { op: 'removeMapRoute', id: 'm', from: 'Paris', to: 'Rome' },
+    ])
+    expect(JSON.stringify(missing)).toContain('the map has no route')
+  })
+
   it('addMapRoute adds the places it needs', () => {
     const r = ok(
       run([
@@ -145,5 +162,34 @@ describe('map ops', () => {
     }
     expect(await mapContext([{ op: 'addElement' }], doc(), read)).toEqual({})
     expect(await mapContext([{ op: 'addMap' }], doc(), read)).toEqual({})
+  })
+
+  it('a map op that leaves the box off the page warns', () => {
+    const r = ok(
+      run([
+        { op: 'addMap', page: 0, id: 'm', x: 100, y: 100, width: 1200 },
+        { op: 'setMap', id: 'm', region: 'France' },
+      ]),
+    )
+    expect(r.records.every((rec) => !rec.warnings)).toBe(true)
+    const off = ok(
+      run([
+        { op: 'addMap', page: 0, id: 'm', x: 100, y: -300, width: 1200 },
+        { op: 'addMapPlace', id: 'm', name: 'Paris' },
+      ]),
+    )
+    for (const rec of off.records) expect(rec.warnings?.join(' ')).toContain('reaches off the page')
+  })
+
+  it('a map that covers the whole page does not warn', () => {
+    const r = ok(
+      run([
+        { op: 'addMap', page: 0, id: 'm', x: -240, y: -40, width: 2400 },
+        { op: 'addMapPlace', id: 'm', name: 'Paris' },
+      ]),
+    )
+    const map = mapIn(r)
+    expect(map.y + map.height).toBeGreaterThan(1080)
+    expect(r.records.every((rec) => !rec.warnings)).toBe(true)
   })
 })

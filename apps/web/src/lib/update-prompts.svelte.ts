@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // When the desktop app's two update questions show (docs/spec/desktop-electron.md, First run
-// and Ask me); their dialogs load on use.
-import { asksFirstRun, listenForUpdates, updateInfo } from './desktop-updates'
+// and Ask me); their dialogs load on use. The update code itself loads only in the desktop
+// app, so the web app's first open does not carry it (quality.md, Budgets).
+import type { listenForUpdates } from './desktop-updates'
 import { workspace } from './workspace.svelte'
 
 export const updatePrompts = $state<{
@@ -14,8 +15,11 @@ export const updatePrompts = $state<{
 export const firstRunDue = () => updatePrompts.firstRun && workspace.active === 'home'
 
 export async function askFirstRunIfUnanswered(): Promise<void> {
+  const { asksFirstRun, updateInfo } = await import('./desktop-updates')
   if (asksFirstRun(await updateInfo())) updatePrompts.firstRun = true
 }
 
-export const followUpdates = (show: Parameters<typeof listenForUpdates>[0]) =>
-  listenForUpdates(show, (version) => (updatePrompts.ready = version))
+export async function followUpdates(show: Parameters<typeof listenForUpdates>[0]) {
+  const { listenForUpdates } = await import('./desktop-updates')
+  return listenForUpdates(show, (version) => (updatePrompts.ready = version))
+}

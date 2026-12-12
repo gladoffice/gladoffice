@@ -3,6 +3,7 @@ import { PdfDocument } from '../pdfium/document';
 import { readF64, withAlloc } from '../pdfium/memory';
 import { applyRedactions, listRedactions, markTextRedaction } from '../pdfium/redact';
 import { withTextPage } from '../pdfium/text';
+import { readFields } from '../pdfium/forms';
 import type { Rect } from '../pdfium/links';
 import { PdfError } from '../errors';
 import { countSignatures } from '../sign/verify';
@@ -81,13 +82,23 @@ export async function redactExactText(
     const page = visibleText(doc, pageIndex);
     const start = page.text.indexOf(phrase);
     const end = start + phrase.length;
-    if (
-      start < 0 ||
-      start !== page.text.lastIndexOf(phrase) ||
-      !page.boundaries.has(start) ||
-      !page.boundaries.has(end)
-    )
-      refuse('The redaction text is missing or ambiguous');
+    const quoted = `"${phrase}"`;
+    const pageNumber = pageIndex + 1;
+    if (start < 0) {
+      // a filled form value is drawn by its widget, never part of the page's text
+      const field = readFields(doc, pageIndex).find((f) => f.value.includes(phrase));
+      refuse(
+        field
+          ? `${quoted} is in the value of the form field "${field.name}" on page ${pageNumber}, not in the page's text: flatten the form first (pdf_fields_flatten), or redact the field's area (pdf_redact_area)`
+          : `${quoted} is not in the text of page ${pageNumber}`,
+      );
+    }
+    if (start !== page.text.lastIndexOf(phrase))
+      refuse(
+        `${quoted} is found more than once on page ${pageNumber}: give more of the text around it`,
+      );
+    if (!page.boundaries.has(start) || !page.boundaries.has(end))
+      refuse(`${quoted} starts or ends inside a character on page ${pageNumber}`);
     const selected = page.characters.filter((c) => c.start >= start && c.start < end);
     kept = page.characters.filter((c) => c.start < start || c.start >= end);
     const quads = selected.map((c) => c.rect).filter((r) => r.left < r.right && r.bottom < r.top);

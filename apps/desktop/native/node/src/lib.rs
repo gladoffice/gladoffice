@@ -550,14 +550,16 @@ pub fn updates_status(status: Value) -> Result<()> {
     Ok(())
 }
 
-/// Checks a downloaded update against its `.minisig` and the version the feed offered; one
-/// that fails is deleted. `key` is another public key, which only a development run passes
-/// (the end-to-end test).
+/// Checks a downloaded update against its `.minisig`, the version the feed offered and the
+/// release asset of the installed package; one that fails is deleted. `key` is another public
+/// key, which only a development run passes (the end-to-end test).
 #[napi]
 pub async fn updates_verify(file: String, signature: String, version: String, key: Option<String>) -> Result<()> {
+    let package = app()?.package;
     off_thread(move || {
         let key = key.as_deref().unwrap_or(updates::PUBLIC_KEY);
-        updates::verify(Path::new(&file), Path::new(&signature), key, &version)
+        let asset = updates::asset(package).ok_or("this package does not update itself")?;
+        updates::verify(Path::new(&file), Path::new(&signature), key, &version, asset)
     })
     .await
 }

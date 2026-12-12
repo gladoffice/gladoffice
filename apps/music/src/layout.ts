@@ -6,6 +6,7 @@ import {
   VOICE_NUMBERS,
   parseKey,
   sectionContexts,
+  sectionTempo,
   shownLyrics,
   spell,
   trackClef,
@@ -73,10 +74,59 @@ export interface LaidSystem {
   key: string
 }
 
+/** a tempo shown differs from the last one shown by at least this share (editor.md, Bar context) */
+const TEMPO_CHANGE = 0.08
+
+/**
+ * The written tempos a player needs, as `bar:tick` keys (a bar's own tempo at tick 0): a
+ * change of at least TEMPO_CHANGE that holds a bar or to the section's end, so the rubato
+ * of an imported performance does not print a mark every beat. A ramp's target, once
+ * playback reaches it (a written tempo cuts a ramp short), is the tempo a following mark is
+ * measured against, so an "a tempo" after a rit. shows. `opening`: the section's first
+ * written tempo at its start always shows, as the opening mark must match what plays.
+ */
+function shownTempos(
+  doc: MusicDoc,
+  section: Section,
+  contexts: { ticks: number }[],
+  opening: boolean,
+) {
+  const written: { key: string; tick: number; bpm: number; length: number }[] = []
+  const reached: { tick: number; bpm: number }[] = []
+  const pieces = sectionTempo(doc, section)
+  let tick = 0
+  section.bars.forEach((bar, i) => {
+    const length = contexts[i]!.ticks
+    if (bar.tempo) written.push({ key: `${i}:0`, tick, bpm: bar.tempo, length })
+    for (const t of bar.tempoAt ?? [])
+      written.push({ key: `${i}:${t.at}`, tick: tick + t.at, bpm: t.bpm, length })
+    for (const p of pieces[i]!)
+      if (p.reached)
+        reached.push({ tick: tick + Math.round(p.until * TICKS_PER_QUARTER), bpm: p.to })
+    tick += length
+  })
+  written.sort((a, b) => a.tick - b.tick)
+  const shown = new Set<string>()
+  let last = doc.global.bpm
+  written.forEach((w, k) => {
+    while (reached.length && reached[0]!.tick <= w.tick) last = reached.shift()!.bpm
+    const next = written[k + 1]?.tick ?? Infinity
+    if (
+      (opening && w.tick === 0) ||
+      (Math.abs(w.bpm - last) >= TEMPO_CHANGE * last && next - w.tick >= w.length)
+    ) {
+      shown.add(w.key)
+      last = w.bpm
+    }
+  })
+  return shown
+}
+
 /** Source notation, independent of repeat expansion. Each section resets its context. */
 /** `tempo`: the opening tempo mark at each section's start (Tempo in the transport). */
 export function sectionNotation(doc: MusicDoc, section: Section, tempo = false) {
   const contexts = sectionContexts(doc, section)
+  const shown = shownTempos(doc, section, contexts, tempo)
   const ramps: (RampSpan | undefined)[] = []
   let bpm = doc.global.bpm
   let beat = 0
@@ -115,6 +165,8 @@ export function sectionNotation(doc: MusicDoc, section: Section, tempo = false) 
       partial,
       ...marks
     } = bar
+    if (marks.tempo && !shown.has(`${i}:0`)) delete marks.tempo
+    if (marks.tempoAt) marks.tempoAt = marks.tempoAt.filter((t) => shown.has(`${i}:${t.at}`))
     if (tempo && i === 0 && !marks.tempo) marks.tempo = doc.global.bpm
     const sameEnding = (other?: Bar) => JSON.stringify(other?.ending) === JSON.stringify(bar.ending)
     return {
@@ -228,8 +280,9 @@ export function flowSystems(
   const keyAt = (b: FlowBar) => parseKey(b.key) ?? parseKey('C major')!
   const changedKey = (i: number) => i > 0 && bars[i]!.key !== bars[i - 1]!.key
   let shownTime = ''
-  const timeChanges = bars.map((bar) => {
-    if (bar.partial) return false
+  // the opening pickup carries the time signature, as printed scores do
+  const timeChanges = bars.map((bar, i) => {
+    if (bar.partial && i > 0) return false
     const signature = bar.timeSig.join('/')
     const changed = signature !== shownTime
     shownTime = signature
@@ -241,7 +294,7 @@ export function flowSystems(
     (changedKey(i)
       ? 12 + (Math.abs(keyAt(b).alteration) + Math.abs(keyAt(bars[i - 1]!).alteration)) * ACCIDENTAL
       : 0) +
-    (!b.partial && changedTime(i) ? TIME : 0) +
+    (changedTime(i) ? TIME : 0) +
     (b.marks.repeatStart ? 16 : 0)
   const systems: FlowBar[][] = []
   let row: FlowBar[] = [],
@@ -283,7 +336,7 @@ export function flowSystems(
         x,
         width: w,
         clefAndKey: i === 0,
-        time: !bar.partial && changedTime(index),
+        time: changedTime(index),
         key: keyAt(bar),
         previousKey: changedKey(index) ? keyAt(bars[index - 1]!).signature : undefined,
         timeSig: bar.timeSig,

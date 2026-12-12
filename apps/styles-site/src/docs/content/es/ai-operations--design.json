@@ -83,7 +83,7 @@
   "829caab403856f1f": "Da formato a los párrafos (paragraphs) de un cuadro de texto: alineación, espacio anterior y posterior, nivel de lista y dirección del texto. null restablece en un campo el valor heredado del cuadro",
   "e35e46256528640d": "Establece los anchos de columna y las alturas de fila de una tabla. Las dimensiones de su cuadro pasan a ser las sumas respectivas.",
   "270e1f5b95e6aeff": "Configura los bordes de un intervalo de celdas: todos, exteriores, interiores, un lado o diagonal.",
-  "7f48e59b3a48792d": "Duración de una escena (500-600000 ms; el vídeo puede durar hasta 30 min).",
+  "575e50de03594bf7": "Duración de una escena (500-600000 ms; el vídeo puede durar hasta 30 min): length indica la duración; con clip, la escena termina al final de ese clip",
   "891d8e1214b85674": "Determina cuándo se muestra un elemento en el reloj de su escena. Sus efectos se cuentan desde start. Sin start ni end, se muestra durante la escena completa.",
   "e3bd8b38e3bf60b2": "Mueve un paso «Con la página» a un instante de inicio absoluto o cambia su duración. Los demás pasos conservan su instante de inicio.",
   "5b05290062b3a265": "Coloca un sonido en una pista de audio (lane). Indiquen exactamente uno de estos campos: sound, piece o file. Por defecto, el inicio vale 0 y la duración (duration) es la de la fuente. Un bucle (loop) dura hasta el final del vídeo, al igual que un sonido en -loop, que se repite salvo que loop valga false. Devuelve el identificador del clip.",
@@ -133,5 +133,18 @@
   "76b7aefe0046777b": "Animación automática (panel Animar): asigna a los elementos animaciones de entrada adecuadas al documento (presentación, vídeo, sitio web o aplicación). Sustituye las animaciones de la página; una escena de vídeo puede alargarse para darles cabida",
   "25eac2371b58a526": "WordArt en un cuadro de texto: un estilo de la galería, una deformación del texto o ambos",
   "5c48e61dda563d90": "Insertar › SmartArt: disposición como grupo de formas y cuadros de texto editables (por defecto, centrado y con el 60 % del ancho de la página). Devuelve el identificador del grupo y los de sus textos",
-  "d917c8309247664a": "El panel de recoloración adapta todo el diseño a una paleta sin perder legibilidad; devuelve changed (colores reasignados) y fonts (cuadros de texto cuya fuente cambió)"
+  "d917c8309247664a": "El panel de recoloración adapta todo el diseño a una paleta sin perder legibilidad; devuelve changed (colores reasignados) y fonts (cuadros de texto cuya fuente cambió)",
+  "c7bb4312062c3508": "mapas: lugares, rutas, países y cámara",
+  "9449c65b5cdbb03b": "Añade un mapa (un grupo que representa el agua, la tierra, los lugares, las rutas y los países resaltados a partir de datos sin conexión de Natural Earth). Ocupa el 80 % de la página y se centra salvo que se indiquen x/y/width; su altura depende de la región. Devuelve el nuevo id",
+  "56d091ad3fb48ee8": "Cambia la región, la proyección, las fronteras entre estados o los colores del mapa (se reconstruyen sus partes)",
+  "bbaaf49aeca601bd": "Añade un lugar al mapa: el marcador y su etiqueta aparecen con una breve animación. Devuelve el lugar encontrado",
+  "a5a2ef89b7c2400b": "Quita del mapa un lugar junto con sus rutas",
+  "6c929743b2c0059f": "Añade una ruta que se va trazando de un lugar a otro; al llegar, el extremo aparece con una breve animación",
+  "ccbcbee35de3d8fa": "Cambia el color, ancho, patrón de guiones, flecha, tiempos de animación o vehículo de una ruta (null: se usa el vehículo del mapa)",
+  "25a3facb7567bbf1": "Define la vista inicial del mapa sin cambiar los movimientos de cámara; view con el valor null elimina la cámara",
+  "6b86204ba5469b58": "Sobrevuela el mapa: la cámara se desplaza y cambia de zoom para encuadrar un país, un lugar o un área rectangular (mundo → país → ciudad)",
+  "3d6ac35b8d3a3796": "Colorea los países según su valor con una escala de colores del tema y una leyenda",
+  "ff9607ae597e1b56": "Quita una ruta del mapa",
+  "8df41227a1dde530": "Rellena los países con el color de resaltado del mapa; el relleno aparece gradualmente",
+  "5109251837a53f53": "Rellena el fondo de la escena detrás de un vídeo (por ejemplo, un clip vertical en una escena horizontal) con una copia del vídeo sin sonido, desenfocada y oscurecida que cubre toda la escena, con los mismos tiempos y recortes de duración. Devuelve su id"
 }

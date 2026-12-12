@@ -205,7 +205,6 @@ export default {
   ok: '确定',
   history: '历史记录',
   // image library
-  libraryOpen: '从图片库新建',
   libraryInsert: '从图片库插入',
   libraryButton: '图片库',
   menuBar: '图片菜单',
@@ -409,7 +408,6 @@ export default {
   delayMs: '延迟',
   frameNumber: '第{n}帧',
   skipFrame: '跳过帧',
-  playFrame: '播放帧',
   flattenFrames: '将帧转为图层',
   closeFrames: '关闭帧',
   stepFrameDelay: '帧延迟',

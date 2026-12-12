@@ -29,6 +29,7 @@
     "@gladoffice/platform": "*",
     "@gladoffice/ui": "*",
     "@vexflow-fonts/bravura": "1.0.2",
+    "fflate": "^0.8.3",
     "lucide": "^1.48.0",
     "mediabunny": "1.61.6",
     "pdf-lib": "^1.17.1",

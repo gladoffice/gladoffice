@@ -14,7 +14,7 @@ import type {
 import { AudioDoc, keepSourceMedia } from '@gladoffice/audio-core'
 import type { ProjectInfo, ProjectWarning } from '@gladoffice/audio-core/project'
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
-import type { EncodingId, InfoWrite } from '@gladoffice/audio-core/sound-write'
+import type { EncodingId } from '@gladoffice/audio-core/sound-write'
 import AudioEditor from './AudioEditor.svelte'
 import Opening from './Opening.svelte'
 import { createLazyAudioAgentSurface } from './agent/lazy'
@@ -115,9 +115,9 @@ export async function mountEditor(
   let info: ProjectInfo | undefined
   // what the project's reader found, shown once the editor is up
   let warnings: ProjectWarning[] = []
-  // the sound file on disk holds this document's sound: a save with no sound edit since
-  // (doc.soundEdited) may keep its bytes, its tags rewritten in place (docs/format/
-  // gladaudio.md, One save rule); false for a project
+  // the sound file on disk holds this document's sound: a save with no sound or Info edit
+  // since (doc.soundEdited) may keep its bytes (docs/format/gladaudio.md, One save rule);
+  // false for a project
   let onDisk = false
   // the Info the sound file on disk holds, as read
   let diskMeta: AudioDoc['meta'] = {}
@@ -203,9 +203,8 @@ export async function mountEditor(
     })
     doc = AudioDoc.fromChannels(decoded.channels, decoded.sampleRate, base(original.name))
     // the file's tags are the document's meta (docs/format/gladaudio.md, The project's tags);
-    // Info is edited only in a WAV or FLAC whose tags read with certainty (Tags); a FLAC's
-    // frames are checked on its first Info edit or in-place save, never twice on open
-    const tags = soundInfo(file.bytes, { deep: false })
+    // Info is edited only in a WAV or FLAC whose tags read with certainty (Tags)
+    const tags = soundInfo(file.bytes)
     sourceEncoding = soundEncoding(file.bytes)
     if (decoded.labels || Object.keys(tags.meta).length)
       doc = new AudioDoc(doc.sampleRate, doc.channelCount, doc.tracks, decoded.labels, tags.meta)
@@ -244,31 +243,21 @@ export async function mountEditor(
   // the shell adopted a file whose sound no snapshot names: it is not the saved state, so
   // Save never hands it back as the unchanged file and the tab stays unsaved
   let adoptedUnknown = false
-  // an Info edit of a sound file is refused unless the file takes all of it in place, so a
-  // save never writes less than was asked (Tags)
-  const checkInfo = (meta: AudioDoc['meta']) => {
-    if (!original) return undefined
-    // the whole file is accounted for on the first check (a FLAC's frames); a file that is
-    // not is locked from now on, as if it had been found at the open
-    const locked = tags().soundInfo(original.bytes).locked
-    if (locked) {
-      doc.infoLocked = locked
-      doc.infoCheck = undefined
-      return locked
-    }
-    return tags().infoFault(original.bytes, meta)
-  }
+  // an Info edit of a sound file is refused unless a save into it takes all of it, so a save
+  // never writes less than was asked (Tags)
+  const checkInfo = (meta: AudioDoc['meta']) =>
+    original ? tags().infoFault(original.bytes, meta) : undefined
   if (onDisk && !doc.infoLocked) doc.infoCheck = checkInfo
   /**
    * a sound file written with the document's Info through the one writer every sound file
    * with Info goes through (docs/format/gladaudio.md, One save rule): into another file the
-   * fields its format cannot hold are left out and named in `dropped`; a field it holds that
-   * does not read back refuses the save, named
+   * fields its format cannot hold are left out and named in `dropped`; into the file itself
+   * such a field refuses the save, named
    */
   const tagged = (
     bytes: Uint8Array,
     meta: AudioDoc['meta'],
-    how: InfoWrite = { keep: false, toSource: false },
+    how: { toSource: boolean; source?: Uint8Array } = { toSource: false },
   ) => {
     const { writeSoundInfo, InfoNotWritten } = tags()
     try {
@@ -656,7 +645,7 @@ export async function mountEditor(
         onDisk = true
         // the Info the file holds, read back from it, never the Info asked: a field it left
         // out stays a change, so the next save or export names it again (review r11)
-        const held = tags().soundInfo(file.bytes, { deep: false })
+        const held = tags().soundInfo(file.bytes)
         diskMeta = held.meta
         sourceEncoding = tags().soundEncoding(file.bytes)
         doc.soundEdited = doc.tracks !== mixed.state.tracks || doc.labels !== mixed.state.labels

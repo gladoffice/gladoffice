@@ -212,7 +212,8 @@ the existing `harfbuzzjs` 1.5.0. Their licenses are included by the browser noti
 generator (`tools/web-notices/`, including HarfBuzz's native COPYING). The RTL unit
 tests read the existing Noto Sans Arabic, Heebo and Cairo files directly; no new runtime
 downloads are added. The CLI's npm package (`packages/cli/build.mjs`) copies the hosted
-WOFF2 slices of Heebo, Noto Sans Arabic, Noto Sans SC and Source Serif 4 unchanged into
+WOFF2 slices of Heebo, Noto Sans Arabic, Noto Naskh Arabic, Noto Sans Devanagari, Noto
+Sans Thai, Noto Sans SC, Noto Sans KR and Source Serif 4 unchanged into
 `pdf-fonts/<slug>/`, each with its OFL.txt; Source Serif 4's OFL.txt is replaced by the
 complete text with Adobe's copyright line and Reserved Font Name
 (`packages/cli/licenses/sourceserif4-OFL.txt`).

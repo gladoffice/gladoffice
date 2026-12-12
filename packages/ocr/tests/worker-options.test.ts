@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/native-compute.md, Multi-core OCR: a failing page, a worker that dies
 import { EventEmitter } from 'node:events'
-import { expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const tesseract = vi.hoisted(() => ({
   options: [] as Record<string, unknown>[],
@@ -52,5 +52,61 @@ it('a worker whose language data cannot load fails to start', async () => {
     await expect(createOcrWorker(['eng'], { langPath: '/x' })).rejects.toThrow('language data')
   } finally {
     tesseract.start = null
+  }
+})
+
+describe('outside Node, OCR loads its worker, core and language data only from the page origin', () => {
+  const own = {
+    workerPath: '/assets/worker.min.js',
+    corePath: 'https://gladoffice.com/assets/tesseract-core-simd-lstm.wasm.js',
+    langPath: 'pdf/tessdata/abc/',
+  }
+  const page = {
+    href: 'https://gladoffice.com/editor.html',
+    origin: 'https://gladoffice.com',
+    protocol: 'https:',
+  }
+  beforeEach(() => {
+    vi.stubGlobal('process', undefined)
+    vi.stubGlobal('location', page)
+  })
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('starts with relative and absolute paths on our own origin', async () => {
+    const { createOcrWorker } = await import('../src/index')
+    await createOcrWorker(['eng'], own)
+    // tesseract.js gets the absolute URLs that were checked
+    expect(tesseract.options.at(-1)).toMatchObject({
+      workerPath: 'https://gladoffice.com/assets/worker.min.js',
+      corePath: 'https://gladoffice.com/assets/tesseract-core-simd-lstm.wasm.js',
+      langPath: 'https://gladoffice.com/pdf/tessdata/abc/',
+    })
+  })
+
+  const refused = [
+    'https://evil.com/x.js',
+    '//evil.com/x.js',
+    'https:evil.com/x.js',
+    'http://gladoffice.com/x.js',
+    'data:text/javascript,1',
+    'blob:https://gladoffice.com/0c1d',
+    '\\\\evil.com\\x.js',
+    '/\\evil.com/x.js',
+    'https://gladoffice.com.evil.com/x.js',
+  ]
+  for (const field of ['workerPath', 'corePath', 'langPath'] as const) {
+    it.each(refused)(`refuses ${field} %s`, async (path) => {
+      const { createOcrWorker } = await import('../src/index')
+      const before = tesseract.options.length
+      await expect(createOcrWorker(['eng'], { ...own, [field]: path })).rejects.toThrow(
+        'page origin',
+      )
+      expect(tesseract.options.length).toBe(before)
+    })
+    // a path left out is tesseract.js's jsdelivr default
+    it(`refuses a missing ${field}`, async () => {
+      const { createOcrWorker } = await import('../src/index')
+      await expect(createOcrWorker(['eng'], { ...own, [field]: undefined })).rejects.toThrow()
+    })
   }
 })

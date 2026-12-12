@@ -89,9 +89,11 @@ test('the push workflow runs set push on Chromium in as many shards as its matri
   assert.match(web, /--shard=\$\{\{ matrix\.shard \}\}\/\$\{\{ env\.SHARDS \}\}/)
 })
 
-test('no workflow runs on a schedule: the release suites are started by hand and share one reusable workflow', () => {
+test('no test runs on a schedule: the release suites are started by hand and share one reusable workflow', () => {
+  // the one scheduled workflow is the advisory scan, which only reports (docs/testing/ci.md,
+  // Supply chain; tools/tests/release-web-workflow.test.mjs checks it)
   for (const name of readdirSync(new URL('.github/workflows/', repo)))
-    assert.doesNotMatch(workflow(name), /^\s*schedule:|cron:/m, name)
+    if (name !== 'advisories.yml') assert.doesNotMatch(workflow(name), /^\s*schedule:|cron:/m, name)
   for (const [name, level] of [
     ['full.yml', 'full'],
     ['release-lite.yml', 'lite'],

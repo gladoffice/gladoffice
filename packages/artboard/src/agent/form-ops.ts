@@ -256,6 +256,9 @@ export function applyFormOp(doc: ArtboardDocument, op: Ops[keyof Ops]): OpRecord
       el.x = x ?? Math.round((box.width - el.width) / 2)
       el.y = y ?? Math.round((box.height - el.height) / 2)
       write(doc, el, set)
+      // placed by hand on a laid-out page: it stays where it was put, out of the page's flow
+      if (!group && page.autoLayout && (x !== undefined || y !== undefined))
+        el.layout = { ...el.layout, absolute: true }
       const list: CanvasElement[] = group ? group.children : page.elements
       list.splice(index === undefined ? list.length : Math.min(index, list.length), 0, el)
       // a layout frame or a laid-out page places it in its flow (index): the stored design

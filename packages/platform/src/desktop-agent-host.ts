@@ -101,7 +101,8 @@ export const desktopAgentHost: AgentHost = {
       started = await invoke('agent_start', { entry })
     } catch (error) {
       channel.close()
-      const reason = error === 'not-found' || error === 'refused' ? error : 'failed'
+      const known = ['not-found', 'refused', 'offline'] as const
+      const reason = known.find((name) => name === error) ?? 'failed'
       throw new Error(reason, { cause: error })
     }
     const { agent } = started

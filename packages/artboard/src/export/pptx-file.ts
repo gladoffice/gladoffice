@@ -68,7 +68,7 @@ export async function withStills(doc: ArtboardDocument): Promise<ArtboardDocumen
   // PowerPoint smooths every picture: pixel art goes pre-scaled by a whole factor, before
   // its filters are drawn in (docs/spec/editors/design-styles.md, Pixel-art pictures)
   const sharp = await bake.withPixelScaled(
-    drawableDocument(doc, t('Needs a newer GladOffice')),
+    drawableDocument(doc, t('Needs a newer GladOffice'), t('Code')),
     bake.pixelCodecInBrowser,
   )
   // PowerPoint has no picture filters: a filtered picture goes with them drawn in

@@ -92,6 +92,35 @@ export function dabRadius(size: number, pressure = 1): number {
   return Math.max(0.5, (size / 2) * (0.2 + 0.8 * Math.min(1, Math.max(0, pressure))))
 }
 
+/**
+ * The dabs from `last` (x, y, radius; null: a new run, one dab at the point) to (x, y) with
+ * radius `r`, `share` of the smaller radius apart; returns the last dab, the next run's start.
+ */
+export function dabsTo(
+  last: [number, number, number] | null,
+  x: number,
+  y: number,
+  r: number,
+  share: number,
+  dab: (x: number, y: number, r: number) => void,
+): [number, number, number] {
+  if (!last) {
+    dab(x, y, r)
+    return [x, y, r]
+  }
+  const [lx, ly, lr] = last
+  const dist = Math.hypot(x - lx, y - ly)
+  const spacing = Math.max(1, Math.min(lr, r) * share)
+  const steps = Math.floor(dist / spacing)
+  for (let s = 1; s <= steps; s++) {
+    const t = (s * spacing) / dist
+    dab(lx + (x - lx) * t, ly + (y - ly) * t, lr + (r - lr) * t)
+  }
+  if (!steps) return last
+  const t = (steps * spacing) / dist
+  return [lx + (x - lx) * t, ly + (y - ly) * t, lr + (r - lr) * t]
+}
+
 export class Stroke {
   private last: [number, number, number] | null = null
   private coverage: Uint8Array
@@ -117,25 +146,15 @@ export class Stroke {
 
   /** continues the stroke to (x, y) with a pressure */
   to(x: number, y: number, pressure = 1): void {
-    const r = dabRadius(this.o.size, pressure)
-    if (!this.last) {
-      this.last = [x, y, r]
-      this.dab(x, y, r)
-      return
-    }
-    const [lx, ly, lr] = this.last
-    const dist = Math.hypot(x - lx, y - ly)
     // dabs a quarter of the size apart, the smudge's an eighth
-    const spacing = Math.max(1, Math.min(lr, r) * (this.o.mode === 'smudge' ? 0.25 : 0.5))
-    const steps = Math.floor(dist / spacing)
-    for (let s = 1; s <= steps; s++) {
-      const t = (s * spacing) / dist
-      this.dab(lx + (x - lx) * t, ly + (y - ly) * t, lr + (r - lr) * t)
-    }
-    if (steps) {
-      const t = (steps * spacing) / dist
-      this.last = [lx + (x - lx) * t, ly + (y - ly) * t, lr + (r - lr) * t]
-    }
+    this.last = dabsTo(
+      this.last,
+      x,
+      y,
+      dabRadius(this.o.size, pressure),
+      this.o.mode === 'smudge' ? 0.25 : 0.5,
+      (cx, cy, r) => this.dab(cx, cy, r),
+    )
   }
 
   private dab(cx: number, cy: number, r: number): void {

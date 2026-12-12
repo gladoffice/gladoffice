@@ -11,6 +11,8 @@ interface GuideTopic {
   topic: string
   group?: string
   text: string
+  /** where to read on, when it is not guide(domain, topic): a command's help */
+  guide?: string
 }
 
 interface Match {
@@ -37,10 +39,13 @@ function words(text: string): string[] {
   return foldDiacritics(text.toLowerCase()).match(/[\p{L}\p{M}\p{N}]+/gu) ?? []
 }
 
-/** Keep identifiers whole as well as splitting them at camelCase and punctuation. */
+/**
+ * Keep identifiers whole as well as splitting them at camelCase, at a letter before a
+ * digit (`addModel3d` is found by "3d") and at punctuation.
+ */
 function indexText(text: string): IndexedText {
   const original = words(text)
-  const split = words(text.replace(/([a-z0-9])([A-Z])/g, '$1 $2'))
+  const split = words(text.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/(\p{L})(\d)/gu, '$1 $2'))
   return {
     terms: new Set([...original, ...split]),
     phrases: ` ${original.join(' ')} | ${split.join(' ')} `,
@@ -105,16 +110,18 @@ function indexGuide(catalogs: OpCatalog[], topics: GuideTopic[]): Indexed[] {
     ),
   )
   return entries.concat(
-    [...groupTopics, ...topics].map(({ domain, topic, group = null, text }) => ({
+    [...groupTopics, ...topics].map(({ domain, topic, group = null, text, guide }) => ({
       match: {
         domain,
         group,
         op: null,
         summary: shortDescription(firstLine(text)) ?? (topic || domain),
-        guide: `guide(${[domain, topic]
-          .filter(Boolean)
-          .map((part) => JSON.stringify(part))
-          .join(', ')})`,
+        guide:
+          guide ??
+          `guide(${[domain, topic]
+            .filter(Boolean)
+            .map((part) => JSON.stringify(part))
+            .join(', ')})`,
       },
       name: indexText(topic || domain),
       group: indexText(''),

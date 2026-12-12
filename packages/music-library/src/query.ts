@@ -4,10 +4,9 @@
  * search and filters, with names, descriptions and labels in the interface language, over
  * the main files and the shards'.
  */
-import { modelOf } from '@gladoffice/platform/author-model'
 import { withSearchTags, type LibraryPiece } from './catalog'
 import { loadComposerNames } from './load-composers'
-import { filterPieces, resolveStyles, type Selection } from './facets'
+import { authorWords, filterPieces, resolveStyles, type Selection } from './facets'
 import { MOOD_TAGS, canonicalMood } from './moods'
 import type { LibraryFiles } from './files'
 import { buildSearchIndex, searchPieces } from './search'
@@ -22,7 +21,10 @@ export interface LibraryQuery {
   style?: string[]
   /** `classical`: the Classical masterpieces; `video-score`: the Video scores */
   collection?: string[]
-  /** `not-ai` for human composers, or models of catalogue authors (an effort is dropped). */
+  /**
+   * Author filter values: a composer id (`bach`), `other-classical`, a model of the catalogue's
+   * authors (an effort is dropped), or the groups `human` and `ai`.
+   */
   author?: string[]
   mood?: string[]
   use?: string[]
@@ -102,7 +104,9 @@ export async function queryLibrary(
   const selection: Selection = {
     ...(request.style?.length ? { style: resolveStyles(catalog, request.style) } : {}),
     ...(request.collection ? { collection: request.collection } : {}),
-    ...(request.author ? { author: request.author.map(modelOf) } : {}),
+    ...(request.author
+      ? { author: request.author.flatMap((word) => authorWords(catalog, word)) }
+      : {}),
     ...(moods.length ? { mood: moods } : {}),
     ...(request.use ? { use: request.use } : {}),
     ...(tags.length ? { tag: tags } : {}),

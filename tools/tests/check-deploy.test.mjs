@@ -168,20 +168,19 @@ test('the deploy script runs the release gate and the check before wrangler', ()
   const gate = 'node tools/ci/release-gate.mjs'
   const all = steps(scripts.deploy)
   assert.deepEqual(all.slice(0, 2), [gate, 'node tools/check-deploy.mjs'])
-  // wrangler is not a dependency: the scripts run one pinned version, release-web.yml the same
-  // (tools/tests/release-web-workflow.test.mjs compares them)
-  const wrangler = /^bunx (wrangler@\d+\.\d+\.\d+) deploy /.exec(all[2])?.[1]
-  assert.ok(wrangler, 'a pinned wrangler')
+  // wrangler is not a dependency of the workspace: `bun run wrangler` runs the one locked in
+  // tools/deploy, as release-web.yml does (tools/tests/release-web-workflow.test.mjs)
+  const wrangler = 'bun run wrangler'
   assert.deepEqual(
     all.slice(2).sort(),
-    workers.map(({ config }) => `bunx ${wrangler} deploy -c ${config}`).sort(),
+    workers.map(({ config }) => `${wrangler} deploy -c ${config}`).sort(),
   )
   // one script per Worker, each checking its own folder first; the app's after the gate
   for (const { site, config } of workers)
     assert.deepEqual(steps(scripts[`deploy:${site}`]), [
       ...(site === 'app' ? [gate] : []),
       `node tools/check-deploy.mjs ${site}`,
-      `bunx ${wrangler} deploy -c ${config}`,
+      `${wrangler} deploy -c ${config}`,
     ])
   // no other script deploys
   for (const [name, script] of Object.entries(scripts))

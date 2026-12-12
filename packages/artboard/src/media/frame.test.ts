@@ -2,9 +2,9 @@
 // Framing a clip (docs/spec/video.md, 11, Framing a clip): one rule for every renderer.
 import { describe, expect, it } from 'vitest'
 import { NEUTRAL_FILTERS } from '../types'
-import { mediaFrameCss, sanitizeMediaFrame } from './media-frame'
+import { mediaFrameCss, sanitizeMediaFrame } from './frame'
 import { createDocument } from '../utils/factory'
-import { createMedia } from '../media/media'
+import { createMedia } from './media'
 import { readGlad, writeGlad } from '../export/glad-package'
 
 describe('framing a clip', () => {

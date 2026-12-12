@@ -139,7 +139,7 @@ export async function applyDocOps(
   for (const [index, sent] of ops.entries()) {
     const name = typeof sent.op === 'string' ? sent.op : ''
     // a block named by its id (blockId, afterBlockId) runs as the index it has now
-    const resolved = doc.mods.blockIds.withBlockIdFields(
+    const resolved = doc.mods.blockIdFields.withBlockIdFields(
       sent,
       doc.editor.state.doc,
       extras.paraIdOf,

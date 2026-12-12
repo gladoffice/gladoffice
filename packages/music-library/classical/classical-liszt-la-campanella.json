@@ -3,6 +3,7 @@
   "id": "classical-liszt-la-campanella",
   "name": "La campanella — Grandes études de Paganini, S. 141, III",
   "popularity": 84,
+  "verification": "single-source",
   "work": "Grandes études de Paganini, S.141 — III La campanella",
   "composer": "Franz Liszt",
   "description": "A flowing étude for solo piano, the third in Liszt's Paganini set. Its lilting 6/8 rhythm and reflective G-sharp minor mood suit animation or a quiet game scene.",
@@ -11,6 +12,6 @@
   "moods": ["flowing", "reflective"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/liszt-la-campanella.gladmusic",
+  "from": "reimport-b/liszt-la-campanella.gladmusic",
   "key": "G# minor"
 }

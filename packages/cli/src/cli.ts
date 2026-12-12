@@ -19,7 +19,7 @@ import { guideCommand } from './commands/guide'
 import { mergeCommand } from './commands/merge'
 import { cleanCommand, inspectCommand } from './commands/hidden-data'
 import { musicCommand } from './commands/music'
-import { model3dCommand } from './commands/model3d'
+import { model3dCommand, model3dSearchCommand } from './commands/model3d'
 import { svgCommand } from './commands/svg'
 import { audioCommand } from './commands/audio'
 import { ttsCommand } from './commands/tts'
@@ -68,7 +68,8 @@ function devVersion(): string {
 }
 
 /**
- * Every command; `model3d` only with the 3D switch on (docs/spec/scene3d.md, Feature switch),
+ * Every command; `model3d` whole only with the 3D switch on, else its library search alone
+ * (docs/spec/scene3d.md, Feature switch),
  * `svg` only with the SVG switch on (docs/spec/svg-editor.md, Feature switch), `paged` and
  * `cad` only with the Beta formats switch on (docs/spec/architecture.md, Feature switches).
  */
@@ -90,7 +91,7 @@ export function defaultRegistry(
     .register(designCommand)
     .register(textCommand)
     .register(musicCommand)
-  if (with3d) registry.register(model3dCommand)
+  registry.register(with3d ? model3dCommand : model3dSearchCommand)
   if (withSvg) registry.register(svgCommand)
   registry
     .register(audioCommand)

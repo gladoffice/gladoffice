@@ -207,4 +207,8 @@ export default {
   copyPromptProvider: 'Salin arahan AI ke alat AI saya (melalui MCP)',
   help_prompt:
     'Tiada apa-apa dihantar dari sini. Setiap tindakan AI menyalin prom. Tampal prom itu ke dalam alat AI anda sendiri yang disambungkan ke pelayan MCP GladOffice. Alat itu akan menyunting dokumen yang terbuka. Sediakan sambungan dengan menjalankan arahan “npx gladoffice setup”.',
+  problem_offline:
+    'Pilihan Bekerja sepenuhnya di luar talian dihidupkan dalam Tetapan, jadi tiada apa-apa dihantar. Matikan pilihan itu untuk menggunakan penyedia ini.',
+  acpProblem_offline:
+    'Pilihan Bekerja sepenuhnya di luar talian dihidupkan dalam Tetapan, jadi ejen setempat tidak dimulakan. Matikan pilihan itu untuk menggunakan ejen setempat.',
 } satisfies AiPanelStrings

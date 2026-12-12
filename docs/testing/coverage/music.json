@@ -115,7 +115,7 @@
       "files": [
         "packages/music-library/src/LibraryList.svelte"
       ],
-      "pattern": "((?<=class=\"ml-)(?:play|open)(?=\")|(?<=valueView\\(')(?:style|mood|author)(?=')|(?<=\\{t\\(')showMore(?='\\)\\}))",
+      "pattern": "((?<=class=\"ml-)(?:play|open)(?=\")|(?<=valueView\\(\\s*')(?:style|mood|author)(?=')|(?<=\\{t\\(')showMore(?='\\)\\}))",
       "prefix": "library.",
       "min": 6
     },

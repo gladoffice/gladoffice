@@ -307,19 +307,19 @@ read is shown as read and never taken as certain (below).
 
 **Which files take Info.** A document opened from a sound file edits its Info only when the
 file is a WAV or a FLAC whose tags read with certainty (one shared reader, `soundInfo`, in the
-editor, the CLI and MCP). Certainty is whole-file accounting: the tags read strictly, the
-chunk list of a WAV is whole, with exactly one `fmt ` and one `data` chunk, whatever their coding or
-length (an Info-only write is chunk-level: the samples are never decoded, so the CLI needs no
-browser for it); every FLAC frame decodes with its CRCs (checked when its tags are rewritten:
-the CLI's Info-only apply, like the editor's open, reads a FLAC shallow, so an unchanged Info
-decodes nothing), at least one complete frame,
-whatever STREAMINFO counts) and nothing trails the last chunk or frame (a WAV's RIFF
-size is its length; zero padding or an ID3v1 tag after a FLAC's frames locks it, as a
-rewrite would keep a title there the Info no longer shows). The editor checks a FLAC's frames
-only on its first Info edit or in-place save (`soundInfo` with `deep: false` on open), so
-opening never decodes the file twice on the main thread; the CLI checks on open. Tags read but
-not certain stay the document's `meta`: they are carried into every save and export (never
-replaced by none) and only locked for editing; the `meta` is empty only when the tags are
+editor, the CLI and MCP). Info reaches a sound file only when the whole file is written: an
+encode, a save, Save As or an export; tags are never rewritten in an existing file (owner
+decision, 2026-12-07). An Info edit of a WAV or a FLAC is saved by encoding its sound again
+with its own encoding's writer (lossless), so the edit is refused at once when that encoding
+has no writer here (an 8-bit WAV, a 32-bit FLAC) or a field does not fit (`infoFault`). A
+FLAC's PICTURE blocks (cover art) are carried, byte for byte and after the new
+VORBIS_COMMENT, into every FLAC its document is saved as: an Info edit or a sound edit saved
+into it, the editor's Save As and exports, `audio apply` with or without `--out`, and
+`audio render` (CLI and MCP `audio_render`). A FLAC with a cue sheet or application block is locked for Info editing, as a WAV
+with a chunk the reader does not know is: their meaning depends on the audio, so the encode
+does not carry them and an Info edit would drop them without a word. Tags
+read but not editable stay the document's `meta`: they are carried into every save and export
+(never replaced by none) and only locked for editing; the `meta` is empty only when the tags are
 unreadable (an Ogg's, MP3's or M4A's are "shown as read, not checked"), `infoLocked` says why, and
 `setDocumentInfo` is refused with it everywhere (the editor's agent, a live tab, the CLI and
 MCP), whatever the save's format; every other edit works. To give such a sound Info, export
@@ -341,12 +341,11 @@ is encoded in place** (`inPlaceWriterOf`): its bytes cannot establish the codec 
 0x40), so an M4A after a sound edit is Save As in the editor and refused by the CLI, whatever
 its codec; the sniffed codec only names it in messages. The M4A writer writes only copies. The rule
 is one function, `planSave`, for the editor and the CLI. A save keeps the opened file's own
-bytes only when **no sound-changing op ran** since the file was opened or last written, **no
-encoding option** was given and the destination's encoding is exactly the file's. **An
-Info-only change never encodes**: it is the in-place writer on those bytes, for a WAV of any
-coding and depth (its chunks) and a FLAC of any depth (its metadata blocks, the other blocks
-kept); any other file's Info change is refused, and so is one the in-place writer refuses (a
-FLAC without room in its PADDING), never an encode instead. A sound edit is decided by **op kind** from one closed table,
+bytes only when **no sound-changing op ran** and **the Info did not change** since the file was
+opened or last written, **no encoding option** was given and the destination's encoding is
+exactly the file's. **An Info-only change of a WAV or a FLAC encodes** it again with its own
+encoding's writer, refused when there is none; any other file's Info change is refused, never
+encoded (a lossy file would lose quality). A sound edit is decided by **op kind** from one closed table,
 `NON_SOUND_OPS` (`setDocumentInfo`, `select`, `copy`): any other op that runs, even one that
 changes nothing (`setTrack` with `pan: 0`), sets the document's `soundEdited`, as does a new
 track list or labels; an undo or redo sets it unless it comes back to the saved tracks and
@@ -378,8 +377,8 @@ read: tags this version cannot read (an ID3 tag with an extended header, one pas
 refuse it, never dropped silently (the editor's Save becomes Save As). The kind written is the output's name as
 given (`--out`, `--folder`, `--format`); the document's kind is its input's, sniffed. **Into the source
 only its own kind** (the source by file identity, or any path inside a folder project): a
-project saved as a project at its own depth (no `--bits`), or the sound file's Info-only
-retag or its sound in its own encoding; any other write into it is refused, never encoded:
+project saved as a project at its own depth (no `--bits`), or the sound file's own bytes or
+its sound in its own encoding; any other write into it is refused, never encoded:
 `--bits`, another format (a hard link's other name), a project's mix over the project or one
 of its members, any render or label part, and a sound file's other format family (Opus and
 Vorbis are one Ogg family). In the editor an explicit Save As to a file the user picks (the
@@ -387,9 +386,8 @@ picker itself asks to replace it) is the user's choice, as in every app, and is 
 its real path (the editor: a plain Save of an opened sound file; a new tab, a recovery copy or
 a file renamed to WAV has no source to protect). A write into the source takes every field
 asked, **checked before anything is written**, whatever the options: a field its format cannot
-hold exactly refuses the write and the file stays as it was. Into another file of the same
-encoding an Info-only write is the in-place writer on a copy of the bytes.
-**One writer** (`writeSoundInfo`) takes every sound file with Info, in place or encoded: save,
+hold exactly refuses the write and the file stays as it was.
+**One writer** (`writeSoundInfo`) puts the Info into every sound file encoded: save,
 Save As, every export, each part of Export label ranges and `audio render --labels`, the CLI's
 apply and render, and the music editor's and `music render`'s audio. **Which fields each
 format holds** is one table, `SOUND_INFO_FIELDS`: a WAV holds title, authors, description,
@@ -397,8 +395,8 @@ keywords, license or licenseText, album and date; a FLAC and an Ogg the same wit
 and with language; an MP3 the same without keywords or language; an M4A and an AAC nothing; no
 sound file holds `source`. Every format has one rights tag (a licence beside a licence text
 keeps the licence). **Which authors** a format holds is one mapping, `heldAuthors`, in the
-order given (a file's own order when read from one); the read-back compares each role's names
-in order, the ordering the tags and the in-place writer keep. A WAV has one name tag: the
+order given (a file's own order when read from one); each role's names compare in order, the
+ordering the tags keep. A WAV has one name tag: the
 artists (an author without a role is one), else every author, all read back as artists; the
 others, or the roles lost, are named. An MP3, a FLAC and an Ogg have an artist, a composer and
 a lyricist tag; any other role (an arranger) is named. A credit the tags cannot hold exactly
@@ -408,53 +406,14 @@ fields it cannot hold and any the tag reader would read back otherwise (`readBac
 keyword with a separator, spaces around a value, a title past what a tag takes) are left out;
 the writers only ever get the fields that fit, so a field never makes them refuse. Into
 another file (Save As, an export, another `--out`, a render, a new tab's Save) what is left
-out is **named**, and the file is written with the rest; the file written is read back, and
-what it holds is the Info a document records as saved (`held`), so a field left out is named
-again by the next save or export. The names are **returned to every caller**:
+out is **named**, and the file is written with the rest; what it holds is the Info a document
+records as saved (`held`), so a field left out is named again by the next save or export. The names are **returned to every caller**:
 in the editor's save notices (the shell shows them; Batch Convert lists them), the Music
 editor's status line (only once the file is written, never after a cancelled save), an
 `info_dropped` warning of the CLI and MCP, and `infoDropped` in a live save's, Save As's or
 export's result from an Audio or Music tab. Into the source file itself every field must fit
-and read back (the editor refuses an Info edit the opened file cannot take at once; the CLI
-refuses the write).
-
-**The in-place writer** (`retagSound`). It is the only way Info reaches an existing sound
-file (docs/spec/audio.md, Tags; CLI and MCP). Its contract:
-
-- The sample data never moves and is never rewritten: a WAV's `data` chunk and a FLAC's audio
-  frames keep their offset and every byte.
-- Only the tags of the fields whose values changed are replaced (a WAV's `LIST INFO` items, a
-  FLAC's comments): the first of an id takes the new values, the others of that id go, an id
-  the file lacks is added at the end. When the authors change, every name tag (artist,
-  composer, lyricist) is replaced together, so a role change keeps the author. Fields are
-  compared by value, an author without a role counting as `artist`.
-- Every other byte is identical: the other chunks and blocks, the tags of fields not changed
-  (even those the reader cut or left out), the items and comments of other programs with
-  their own pad bytes (an odd last item's pad byte after the `LIST` body included), the FLAC
-  vendor string.
-- WAV: a `LIST INFO` after the `data` chunk is rewritten where it is (it ends the file or is
-  followed by the chunks after it, moved by its change in size, never the samples). One
-  before the `data` chunk keeps its size: what it no longer needs becomes a `JUNK` chunk
-  after it; when the new list does not fit (or leaves less than the 8 bytes a `JUNK` header
-  takes), the old list becomes a `JUNK` chunk of its own size, zeros, and the new `LIST INFO`
-  ends the file. The RIFF size is set to the new length.
-- FLAC: all `PADDING` blocks together give or take the difference: each gives what it has
-  (an emptied one may go, its 4-byte header with it) and a shrink goes to the first that can
-  hold it (with none, to a new `PADDING` block after the others when it frees 4 bytes or
-  more); when they cannot take it exactly, the save is **refused** rather than shift the
-  audio. Every FLAC GladOffice writes, tagged or not, carries a `VORBIS_COMMENT` block and an
-  8 KiB `PADDING` block for this (`encodeAudio`, `withTags`). A comment block may not pass
-  16 MiB.
-- The result is read back before it is returned: it must read with certainty and every
-  changed field must read back as asked. A field the format has no tag for (`source`
-  anywhere, `keywords` in a FLAC, `language` in a WAV, an author role other than artist in a
-  WAV, an arranger, editor, translator or illustrator anywhere, a licence and a licence text
-  together) refuses the whole save, named in the reason: an apply writes everything asked or
-  nothing.
-- A WAV must be whole (its RIFF size the file's, every chunk with its pad byte) and a FLAC
-  consistent, as the reader asks; otherwise the save is refused with the reason. MP3, Ogg,
-  M4A and every other file are refused: their Info cannot be written without encoding the
-  sound again.
+(the editor refuses an Info edit the opened file cannot take at once; the CLI refuses the
+write).
 
 Neither the reader nor a writer ever writes into the bytes it is given (a Node `Buffer`
 included, whose `slice` shares memory): each works on its own copy.

@@ -123,7 +123,7 @@ const themeColor = z.string().regex(/^#[0-9a-f]{6}$/i)
 /** the `guide keyframes` topic: the full reference of the keyframes effect (keyframes-guide.ts) */
 export const KEYFRAMES_TOPIC: GuideTopic = {
   name: 'keyframes',
-  summary: 'keyframes effect fields, easings, params',
+  summary: 'effect fields, easings, params',
   text: keyframesGuide,
 }
 

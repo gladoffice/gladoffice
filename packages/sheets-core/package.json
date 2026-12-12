@@ -17,6 +17,7 @@
     "./csv-field": "./src/csv-field.ts",
     "./json-table": "./src/json-table.ts",
     "./number-format": "./src/number-format.ts",
+    "./number-format-ids": "./src/number-format-ids.ts",
     "./region-formats": "./src/region-formats.ts",
     "./region-input": "./src/region-input.ts",
     "./numfmt-dbnum": "./src/numfmt-dbnum.ts",

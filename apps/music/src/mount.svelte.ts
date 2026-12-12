@@ -26,6 +26,7 @@ import {
   type OfficeFile,
 } from '@gladoffice/platform'
 import { LibraryFiles } from '@gladoffice/music-library/files'
+import { lossyHeadroom } from '@gladoffice/music-core/synth/master'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { playbackReporter } from '@gladoffice/platform/playback'
 import { untilAborted, wholePercents } from '@gladoffice/platform/worker-task'
@@ -243,6 +244,7 @@ export async function mountEditor(
     // the song fields an audio export leaves out: its format cannot hold them
     let dropped: string[] = []
     let bytes: Uint8Array
+    let zipped = false
     if (format === 'musicxml' || format === 'abc' || format === 'mid' || format === 'midi') {
       // the score as it is now: the converters load on first use, off the first open
       const doc = $state.snapshot(controller.doc) as MusicDoc
@@ -252,23 +254,35 @@ export async function mountEditor(
       // the file goes out while the report is read: an agent's export has a deadline
       void showReport(result.report)
     } else if (SCORE_EXPORTS.has(format)) {
-      const { exportScore } = await import('./score-export')
+      const { exportScore, scorePagePngs } = await import('./score-export')
       // characters no font could draw are never left out silently: the report lists them
       let missing = ''
-      bytes = await untilAborted(
-        exportScore($state.snapshot(controller.doc), format as 'pdf', {
-          lang: props.lang,
-          strings: props.strings,
-          // the export follows the score's Show accompaniment tracks and Show tempo
-          accompaniment: props.accompaniment,
-          tempo: props.showTempo,
-          // the share of the systems drawn, a new whole percent only
-          progress: wholePercents((share) => step?.({ progress: share })),
-          missing: (chars) => (missing = chars),
-          ...(signal ? { signal } : {}),
-        }),
-        signal,
-      )
+      const doc = $state.snapshot(controller.doc) as MusicDoc
+      const options = {
+        lang: props.lang,
+        strings: props.strings,
+        // the export follows the score's Show accompaniment tracks and Show tempo
+        accompaniment: props.accompaniment,
+        tempo: props.showTempo,
+        // the share of the systems drawn, a new whole percent only
+        progress: wholePercents((share) => step?.({ progress: share })),
+        missing: (chars: string) => (missing = chars),
+        ...(signal ? { signal } : {}),
+      }
+      if (format === 'png') {
+        // the PDF's pages: one PNG, or a zip of one a page (interchange.md, Score PDF and image)
+        const pages = await untilAborted(scorePagePngs(doc, options), signal)
+        if (pages.length > 1) {
+          const { zipSync } = await import('fflate')
+          const stem = sourceBase(name)
+          bytes = zipSync(
+            Object.fromEntries(
+              pages.map((page, i) => [`${stem}-${i + 1}.png`, [page, { level: 0 }]]),
+            ),
+          )
+          zipped = true
+        } else bytes = pages[0]!
+      } else bytes = await untilAborted(exportScore(doc, format as 'pdf', options), signal)
       if (missing) void showReport([{ kind: 'dropped', what: [...missing].join(' ') }])
     } else {
       // the export handle (Batch Convert, an agent) has no status line: the words go in the error
@@ -290,6 +304,12 @@ export async function mountEditor(
       else {
         step?.('encoding')
         await nextPaint()
+        if (format !== 'flac') {
+          // a copy: the player keeps its buffer (synthesizer.md, Master)
+          const [left, right] = [buffer.left.slice(), buffer.right.slice()]
+          lossyHeadroom(left, right)
+          buffer = { ...buffer, left, right }
+        }
         bytes = await encodeAudio(buffer, format as AudioFormat, {
           ...(signal ? { signal } : {}),
           progress: (share) => step?.({ encoded: share }),
@@ -297,21 +317,18 @@ export async function mountEditor(
       }
       // the song's metadata in the file's own tags (interchange.md, Song metadata), through
       // the one writer of sound files with Info: what the format cannot hold is left out and
-      // named, what it holds is read back
+      // named
       const { writeSoundInfo } = await import('@gladoffice/audio-core/sound-write')
-      const tagged = writeSoundInfo(bytes, soundTags(controller.doc.meta), {
-        keep: false,
-        toSource: false,
-      })
+      const tagged = writeSoundInfo(bytes, soundTags(controller.doc.meta), { toSource: false })
       bytes = tagged.bytes
       dropped = tagged.dropped
     }
     signal?.throwIfAborted()
     return {
       id: crypto.randomUUID(),
-      name: `${sourceBase(name)}.${format === 'mid' ? midiExtension : format}`,
+      name: `${sourceBase(name)}.${zipped ? 'zip' : format === 'mid' ? midiExtension : format}`,
       bytes,
-      mimeType: descriptor.mimeType,
+      mimeType: zipped ? 'application/zip' : descriptor.mimeType,
       lastModified: Date.now(),
       // returned to every caller: the toolbar's note, a live export's `infoDropped`
       ...(dropped.length

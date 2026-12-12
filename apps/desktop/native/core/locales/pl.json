@@ -4,5 +4,6 @@
   "warning": "Te programy działają z uprawnieniami twojego konta i mogą zmieniać twoje dokumenty. Zezwalaj tylko na uruchamianie programów, którym ufasz.",
   "allow": "Zezwól",
   "cancel": "Anuluj",
-  "customAgent": "Własny agent"
+  "customAgent": "Własny agent",
+  "projectFolder": "GladOffice nie używa folderu domowego, żadnego z jego folderów nadrzędnych ani folderów ukrytych. Wybierz folder projektu."
 }

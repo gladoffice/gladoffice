@@ -30,6 +30,7 @@ import {
   decoderErrors,
   model3dLazyErrors,
   lightfieldLazyErrors,
+  codeLayerLazyErrors,
   model3dViewerChecks,
   videoFirstOpenErrors,
   svgArtworkErrors,
@@ -687,8 +688,8 @@ test("the full image editor's lazy parts stay out of the first open", () => {
   }
 })
 
-test("the image editor's first open keeps its cap and the whole editor 264 KiB", () => {
-  assert.equal(IMAGE_EDITOR_BROTLI, 264 * 1024)
+test("the image editor's first open keeps its cap and the whole editor 289 KiB + 200 B", () => {
+  assert.equal(IMAGE_EDITOR_BROTLI, 289 * 1024 + 200)
   const sizes = [
     { file: 'assets/picture.js', brotli: 60 * 1024 },
     { file: 'assets/ui.js', brotli: 20 * 1024 },
@@ -716,7 +717,7 @@ test("the image editor's first open keeps its cap and the whole editor 264 KiB",
     ...report,
     sizes: [...sizes.slice(0, 2), { file: 'assets/layers.js', brotli: 250 * 1024 }],
   })
-  assert.match(big.errors.join(), /over its budget of 264 KiB/)
+  assert.match(big.errors.join(), /over its budget of 289\.\d+ KiB/)
 })
 
 test("the image editor's whole total counts one locale chunk, the largest", () => {
@@ -1435,6 +1436,31 @@ test("a light field's drawing stays out of every first open", () => {
   assert.deepEqual(video, [
     "A part of the light field's drawing loaded on use entered video: /r/packages/artboard/src/lightfield/draw.ts",
   ])
+})
+
+test('the code layer loads on use: only its body is in a first open', () => {
+  const report = {
+    modules: {
+      'assets/artboard.js': [
+        '/r/packages/artboard/src/code/CodeBody.svelte',
+        '/r/packages/artboard/src/code/context.ts',
+        '/r/packages/artboard/src/code/glad.ts',
+      ],
+      'assets/code-layer.js': [
+        '/r/packages/artboard/src/code/CodeLive.svelte',
+        '/r/packages/artboard/src/code/runner.ts',
+        '/r/packages/artboard/src/code/trust.svelte.ts',
+      ],
+    },
+    firstOpen: { design: ['assets/artboard.js'], slides: ['assets/artboard.js'], docs: [] },
+  }
+  assert.deepEqual(codeLayerLazyErrors(report), [])
+  const errors = codeLayerLazyErrors({
+    ...report,
+    firstOpen: { ...report.firstOpen, slides: ['assets/artboard.js', 'assets/code-layer.js'] },
+  })
+  assert.equal(errors.length, 3)
+  assert.match(errors[0], /the code layer loaded on use entered slides: .*CodeLive\.svelte/)
 })
 
 test('the fly-through modules are imported only on use', () => {

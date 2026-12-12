@@ -11,19 +11,23 @@ Design and other editors use it. It does not lay pages out or choose fonts
 
 ## API
 
-Exports `.` and `./subset`:
+Exports `.`, `./subset` and `./page-svg`:
 
 - `readWords`, `HIDDEN_TEXT`: the words of a page with their boxes and faces.
 - `pagePicture`: the page as a picture.
+- `pagePictures`, `ownOriginDataUrl` (`./page-svg`): the SVG a picture is drawn from, the
+  page's own markup and its document's stylesheets, no computed style read per element
+  (the Docs and Sheets PDF exports).
 - `embedFaces`, `drawWords`: embed the faces and draw the words with pdf-lib.
 - `subsetter`, `fetchSubsetWasm` (`./subset`): HarfBuzz's hb-subset
   (harfbuzzjs' `harfbuzz-subset.wasm`) cuts a face to the characters drawn.
-- `faceLoader`, `loadFontkit`: fontkit loads on use.
+- `faceLoader`, `loadFontkit`: fontkit loads on use, with the `regenerator-runtime` global
+  its Indic and Universal shapers need; load fontkit only through `loadFontkit`.
 
 ## Layout
 
 - `src/`: one file per step; `shaping.ts` and `shaped-font.ts` for bidi and shaped scripts.
-- `tests/`: the writer, the page DOM reader, right-to-left text.
+- `tests/`: the writer, the page DOM reader, right-to-left text, Indic shaping.
 
 ## Test
 

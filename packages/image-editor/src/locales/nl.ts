@@ -207,7 +207,6 @@ export default {
   ok: 'OK',
   history: 'Geschiedenis',
   // image library
-  libraryOpen: 'Nieuw uit de afbeeldingenbibliotheek',
   libraryInsert: 'Invoegen uit de afbeeldingenbibliotheek',
   libraryButton: 'Afbeeldingenbibliotheek',
   menuBar: 'Afbeeldingsmenu’s',
@@ -412,7 +411,6 @@ export default {
   delayMs: 'Vertraging',
   frameNumber: 'Frame {n}',
   skipFrame: 'Frame overslaan',
-  playFrame: 'Frame afspelen',
   flattenFrames: 'Frames omzetten naar lagen',
   closeFrames: 'Frames sluiten',
   stepFrameDelay: 'Framevertraging',

@@ -232,6 +232,25 @@ it('PDF agent draws polygons, polylines and callouts through the annotation comm
   expect(annotations(0)[0]!.vertices).toHaveLength(3);
 });
 
+it("PDF agent changes a callout's stroke colour through the annotation command", async () => {
+  agent = await openAgent(await textPdf());
+  await send(agent, 'draw', [
+    call('pdf_textbox_add', {
+      page: 1,
+      rect: { left: 300, bottom: 500, right: 450, top: 540 },
+      text: 'Look here',
+      pointTo: { x: 250, y: 450 },
+    }),
+  ]);
+  const callout = annotations(0)[0]!;
+  expect(callout.callout).toBe(true);
+  const [reply] = await send(agent, 'change', [
+    call('pdf_annotation_update', { page: 1, name: callout.name, color: '#ff0000' }),
+  ]);
+  expect(reply!.ok).toBe(true);
+  expect(annotations(0)[0]!.color).toEqual({ r: 255, g: 0, b: 0 });
+});
+
 it('PDF agent moves, resizes and retypes an annotation through the annotation command', async () => {
   agent = await openAgent(await textPdf());
   const { square, box, stamp } = await drawn();
@@ -264,10 +283,12 @@ it('PDF agent moves, resizes and retypes an annotation through the annotation co
 
 it("PDF agent refuses annotation properties the annotation's kind does not have", async () => {
   agent = await openAgent(await textPdf());
-  const { square, stamp } = await drawn();
+  const { square, box, stamp } = await drawn();
   const before = documentStore.getState().file!.bytes;
   const replies = await send(agent, 'refused', [
     call('pdf_annotation_update', { page: 1, name: square, fontSize: 14 }),
+    // a text box without a callout line draws its border in the text colour
+    call('pdf_annotation_update', { page: 1, name: box, color: '#ff0000' }),
     call('pdf_annotation_update', { page: 2, name: stamp, color: '#ff0000' }),
     call('pdf_annotation_update', { page: 2, name: stamp, width: 2 }),
     call('pdf_annotation_update', { page: 1, name: square, fill: '#ff0000', clearFill: true }),
@@ -281,7 +302,7 @@ it("PDF agent refuses annotation properties the annotation's kind does not have"
       rect: { left: 0, bottom: 0, right: 10, top: 10 },
     }),
   ]);
-  expect(replies.map((reply) => !reply.ok && reply.code)).toEqual(Array(8).fill('invalid'));
+  expect(replies.map((reply) => !reply.ok && reply.code)).toEqual(Array(9).fill('invalid'));
   expect(documentStore.getState().file!.bytes).toBe(before);
 });
 

@@ -38,6 +38,8 @@ export const lazyParts = {
   find: lazyPart(() => import('./find/FindBar.svelte')),
   pen: lazyPart(() => import('./canvas/PenChip.svelte')),
   annotate: lazyPart(() => import('../annotate/AnnotateBar.svelte')),
+  // the trust prompt of a document with code (docs/spec/code-layer.md, 4)
+  codeTrust: lazyPart(() => import('../code/CodeTrustBar.svelte')),
   // the colour picker in its popover (ColorPickerPopover)
   colorPicker: lazyPart(() => import('./pickers/ColorPicker.svelte')),
   // the template library over the editor (docs/spec/editors/design.md, Template library in

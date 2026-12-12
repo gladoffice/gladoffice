@@ -150,9 +150,9 @@ export function resetsOf(before: unknown, after: unknown, path = ''): string[] {
     if (!isObject(after)) return [`${at}: ${shown(before)} was reset to ${shown(after)}`]
     return Object.keys(before).flatMap((key) => {
       const inner = path ? `${path}.${key}` : key
-      return key in after
-        ? resetsOf(before[key], after[key], inner)
-        : [`${inner}: ${shown(before[key])} was dropped`]
+      if (key in after) return resetsOf(before[key], after[key], inner)
+      // an override that holds nothing (`responsive: {tablet: {}}`) loses nothing when dropped
+      return holdsNothing(before[key]) ? [] : [`${inner}: ${shown(before[key])} was dropped`]
     })
   }
   const same =
@@ -162,6 +162,9 @@ export function resetsOf(before: unknown, after: unknown, path = ''): string[] {
       before.toLowerCase() === after.toLowerCase())
   return same ? [] : [`${at}: ${shown(before)} was reset to ${shown(after)}`]
 }
+
+const holdsNothing = (value: unknown): boolean =>
+  isObject(value) && Object.values(value).every(holdsNothing)
 
 /** a refusal of the package, "Not a valid .glad design file: …" */
 type Fail = (reason: string) => never

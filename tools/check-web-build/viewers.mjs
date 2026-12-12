@@ -145,6 +145,15 @@ const lightfieldLazyModule =
 export const lightfieldLazyErrors = (report) =>
   lazyErrors(report, lightfieldLazyModule, "the light field's drawing")
 
+/**
+ * The code layer (code-layer.md, 9): all but the element's body and the reader's checks load
+ * on use (the `code-layer` chunk), so none is in the shell or any first open.
+ */
+const codeLayerLazyModule =
+  /packages\/artboard\/src\/code\/(?:CodeLive\.svelte|CodeControls\.svelte|runner\.ts|protocol\.ts|trust\.svelte\.ts|model\.ts|ui\.svelte\.ts|insert\.ts|bootstrap\.ts)/
+export const codeLayerLazyErrors = (report) =>
+  lazyErrors(report, codeLayerLazyModule, 'the code layer')
+
 /** docs/spec/scene3d-embed.md (Live 3D on exported websites): the website viewer, Brotli */
 export const MODEL3D_VIEWER_BROTLI = 200 * 1024
 const model3dViewerModule = /packages\/artboard\/src\/model3d\/site\/viewer\.ts$/

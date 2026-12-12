@@ -2,7 +2,8 @@
 // The desktop app's main process (docs/spec/desktop-electron.md): the window, the app's three
 // schemes (the third for offline mode, desktop.md), the IPC gate in front of the addon, the system dialogs, the close guard, the
 // window's state, launches and the rules that keep the page to its own origin.
-import { readFileSync, writeFileSync } from 'node:fs'
+import { writeFileSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
 import { delimiter, join } from 'node:path'
 import {
   BrowserWindow,
@@ -24,12 +25,14 @@ import { loadAddon, nativeFiles, type Addon } from './addon'
 import type { ComputeStart } from './compute'
 import { ComputeHost } from './compute-host'
 import { CloseGuard, FALLBACK_MS } from './close-guard'
+import { answersPermission, guardedCommands } from './agent-guard'
 import { confirmAgents, dialogCommands } from './dialogs'
 import { answer, makeGate, type Caller } from './gate'
 import { debuggingSwitch, launchArgv } from './launch'
 import { APP_HOST, desktopCsp, serveApp, serveContent } from './serve'
 import {
   ExternalLinks,
+  isAppDownload,
   isAppUrl,
   mayLeave,
   ownOrigins,
@@ -40,6 +43,7 @@ import { OFFLINE_SCHEME, OfflineStore, offlineUrl, type OfflineList, type Tier }
 import { spellCommands } from './spell'
 import { Updates, packageKind, type Updater } from './updates'
 import { placeOn, readWindowState, writeWindowState } from './window-state'
+import { words } from './words'
 
 /** the apps' CSP with our own sites, made at build time (electron/build.mjs) */
 declare const __GLADOFFICE_CSP__: string
@@ -82,6 +86,8 @@ protocol.registerSchemesAsPrivileged([
   },
 ])
 
+// kept in a packaged app: the launch check (scripts/launch-check.mjs) starts the package
+// with a folder of its own
 if (process.env.GLADOFFICE_USER_DATA) app.setPath('userData', process.env.GLADOFFICE_USER_DATA)
 
 // out/main.cjs sits four folders below the repository in a development run
@@ -126,6 +132,9 @@ let window: BrowserWindow | null = null
 let addon: Addon | undefined
 let updates: Updates | undefined
 let offline: OfflineStore | undefined
+/** the user's last click, tap, Enter or Space in the app window (agent-guard.ts) */
+let lastInput = 0
+let agents: ReturnType<typeof guardedCommands> | undefined
 const guard = new CloseGuard()
 let closeFallback: ReturnType<typeof setTimeout> | undefined
 // macOS can hand files over before `ready`, when the addon is not loaded yet
@@ -140,22 +149,26 @@ const EMPTY_LIST: OfflineList = { version: 1, pictures: [], files: {} }
  * Offline mode (desktop.md): the build's pinned list, or none in a build without the sites. A
  * development run may name a list and a server that stands in for the sites (a test).
  */
-function startOffline(): { list: OfflineList; store: OfflineStore } {
+function startOffline(): { list: Promise<OfflineList>; store: OfflineStore } {
   const dev = (name: string) => (app.isPackaged ? undefined : process.env[name])
-  let list = EMPTY_LIST
-  try {
-    const file = dev('GLADOFFICE_OFFLINE_LIST') ?? join(folders.app, 'desktop-offline.json')
-    list = JSON.parse(readFileSync(file, 'utf8')) as OfflineList
-  } catch {
-    console.warn('No offline list in this build: offline mode keeps nothing')
-  }
+  const file = dev('GLADOFFICE_OFFLINE_LIST') ?? join(folders.app, 'desktop-offline.json')
+  // about 10 MB: read while the window opens (desktop.md, Offline mode, The start)
+  const list = readFile(file, 'utf8')
+    .then((text) => JSON.parse(text) as OfflineList)
+    .catch(() => {
+      console.warn('No offline list in this build: offline mode keeps nothing')
+      return EMPTY_LIST
+    })
   const source = dev('GLADOFFICE_OFFLINE_SOURCE')
-  const sites = new Set(Object.keys(list.files).map((key) => new URL(key).origin))
-  if (source) sites.add(new URL(source).origin)
+  const sites = list.then((read) => {
+    const origins = new Set(Object.keys(read.files).map((key) => new URL(key).origin))
+    if (source) origins.add(new URL(source).origin)
+    return origins
+  })
   // downloads of their own, never in the page's cache, and only to the list's sites
   const network = session.fromPartition('offline-download', { cache: false })
   network.webRequest.onBeforeRequest((details, callback) => {
-    callback({ cancel: !sites.has(new URL(details.url).origin) })
+    void sites.then((origins) => callback({ cancel: !origins.has(new URL(details.url).origin) }))
   })
   const store = new OfflineStore({
     dir: join(app.getPath('userData'), 'offline'),
@@ -255,16 +268,32 @@ function protect({ list, store }: ReturnType<typeof startOffline>): void {
   // and an embed's own site after Preview, are reached (AGENTS.md, No third-party requests)
   const own = ownOrigins(CSP)
   const refused = new Set<string>()
+  let read: OfflineList | undefined
+  void list.then((loaded) => (read = loaded))
   ses.webRequest.onBeforeRequest((details, callback) => {
-    const kept = details.method === 'GET' && offlineUrl(list, details.url)
-    if (kept) return callback({ redirectURL: kept })
-    if (store.noNetwork && /^(https?|wss?):/.test(details.url)) return callback({ cancel: true })
-    const leaves = mayLeave(own, { ...details, frameOrigin: details.frame?.origin })
-    if (!leaves && !refused.has(new URL(details.url).host)) {
-      refused.add(new URL(details.url).host)
-      console.warn(`Refused a request to ${new URL(details.url).host} (no third-party requests)`)
+    const request = { ...details, frameOrigin: details.frame?.origin }
+    // a request to one of our sites before the list is read waits for it
+    if (!read && /^https:/.test(details.url))
+      return void list.then(() => callback(guardRequest(request)))
+    callback(guardRequest(request))
+  })
+  function guardRequest(
+    request: Parameters<typeof mayLeave>[1] & { method: string },
+  ): Electron.CallbackResponse {
+    const kept = request.method === 'GET' && read && offlineUrl(read, request.url)
+    if (kept) return { redirectURL: kept }
+    if (store.noNetwork && /^(https?|wss?):/.test(request.url)) return { cancel: true }
+    const leaves = mayLeave(own, request)
+    const host = new URL(request.url).host
+    if (!leaves && !refused.has(host)) {
+      refused.add(host)
+      console.warn(`Refused a request to ${host} (no third-party requests)`)
     }
-    callback({ cancel: !leaves })
+    return { cancel: !leaves }
+  }
+  // an embed or a content frame never saves a file through Chromium's own dialog
+  ses.on('will-download', (event, item) => {
+    if (!isAppDownload(item.getURL())) event.preventDefault()
   })
   app.on('web-contents-created', (_, contents) => {
     contents.on('will-navigate', (event, url) => {
@@ -276,8 +305,9 @@ function protect({ list, store }: ReturnType<typeof startOffline>): void {
     contents.on('will-attach-webview', (event) => event.preventDefault())
     const links = new ExternalLinks()
     contents.on('input-event', (_, input) => {
-      if (/^(mouseDown|rawKeyDown|keyDown|gestureTap|touchStart)$/.test(input.type))
-        links.input(Date.now())
+      if (!/^(mouseDown|rawKeyDown|keyDown|gestureTap|touchStart)$/.test(input.type)) return
+      links.input(Date.now())
+      if (contents === window?.webContents && answersPermission(input)) lastInput = Date.now()
     })
     contents.setWindowOpenHandler(({ url }) => {
       if (links.mayOpen(url, Date.now()))
@@ -294,17 +324,18 @@ function protect({ list, store }: ReturnType<typeof startOffline>): void {
   })
 }
 
+function optionalPath(name: 'documents' | 'home'): string | null {
+  try {
+    return app.getPath(name)
+  } catch {
+    return null
+  }
+}
+
 function startAddon(): Addon {
   const files = nativeFiles(app.isPackaged, process.resourcesPath, desktop)
   const loaded = loadAddon(files.addon)
   const userData = app.getPath('userData')
-  const optionalPath = (name: 'documents' | 'home') => {
-    try {
-      return app.getPath(name)
-    } catch {
-      return null
-    }
-  }
   loaded.start(
     {
       config: userData,
@@ -319,13 +350,16 @@ function startAddon(): Addon {
     __GLADOFFICE_VERSION__,
     packageKind(process.platform, app.isPackaged, process.env, process.resourcesPath),
     join(userData, 'Cache'),
-    ({ event, payload }) => send(event, payload),
+    ({ event, payload }) => {
+      agents?.heard(event, payload)
+      send(event, payload)
+    },
     (text) => confirmAgents(dialog, window, text),
   )
   return loaded
 }
 
-const feed = process.env.GLADOFFICE_UPDATE_URL
+const feed = app.isPackaged ? undefined : process.env.GLADOFFICE_UPDATE_URL
 
 function electronUpdater(): Updater {
   autoUpdater.autoDownload = false
@@ -377,8 +411,19 @@ function deliver(opened: unknown): void {
 }
 
 function serveCommands(native: Addon, updating: Updates): void {
+  const guarded = (agents = guardedCommands({
+    addon: native as unknown as Parameters<typeof guardedCommands>[0]['addon'],
+    noNetwork: () => !!offline?.noNetwork,
+    confirm: (text) => confirmAgents(dialog, window, text),
+    language: () => app.getLocale(),
+    lastInput: () => lastInput,
+  }))
   const electron = {
-    ...dialogCommands(dialog, native, mainWindow),
+    ...dialogCommands(dialog, native, mainWindow, {
+      home: optionalPath('home'),
+      refusal: words(app.getLocale())('projectFolder'),
+    }),
+    ...guarded.commands,
     ...spellCommands(session.defaultSession, process.platform, () =>
       send('spelling-changed', null),
     ),
@@ -402,7 +447,15 @@ function serveCommands(native: Addon, updating: Updates): void {
     offline_download: (tier: Tier) => offline?.download(tier),
     offline_pause: () => offline?.pause(),
     offline_remove: () => offline?.remove(),
-    offline_set_no_network: (on: boolean) => offline?.setNoNetwork(on),
+    offline_set_no_network: async (on: boolean) => {
+      // before the save, which can fail (a full disk) while the switch is on in memory; one
+      // still starting is stopped by agent_start's own check
+      if (on) guarded.stopAgents()
+      await offline?.setNoNetwork(on).catch((error: unknown) => {
+        console.error('GladOffice: the offline setting was not saved', error)
+        throw error
+      })
+    },
     updates_check: () => updating.check(false),
     updates_install: () => updating.install(native.updates_get().status),
     updates_open_download: () => shell.openExternal(native.updatesDownloadUrl()),
@@ -474,7 +527,7 @@ if (!app.requestSingleInstanceLock()) {
       offline = kept.store
       protocol.handle(OFFLINE_SCHEME, (request) => kept.store.serve(request))
       // the no-network switch holds from the first request
-      await kept.store.ready
+      await kept.store.switchRead
       protect(kept)
       // the page has its own menus and shortcuts: Electron's default menu would add Reload and
       // DevTools (kept in a development run). macOS keeps the app and Edit menus, which its

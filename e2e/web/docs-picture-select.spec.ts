@@ -162,7 +162,7 @@ test('Docs a run picture resizes with its handles and takes the Image Format tab
   await expect(handles).toHaveCount(8)
   const tab = root.getByTestId('docs-picture-format')
   await expect(tab.locator('[data-command="picture.ribbonRotateRight"]')).toBeEnabled()
-  await expect(tab.locator('[data-command="picture.align-center"]')).toBeDisabled()
+  await expect(tab.locator('[data-command="picture.align-center"]')).toBeEnabled()
   const before = (await square.boundingBox())!
   const corner = (await root.locator('.doc-run-pic-frame .img-resize-handle-sw').boundingBox())!
   await page.mouse.move(corner.x + corner.width / 2, corner.y + corner.height / 2)
@@ -225,6 +225,42 @@ test('Docs a floating picture drags to a new place that saves and reopens there,
   const box = (await again.boundingBox())!
   expect(Math.abs(box.x - sheet.x - (moved.x + 1))).toBeLessThan(2)
   expect(Math.abs(box.y - sheet.y - moved.y)).toBeLessThan(3)
+})
+
+test('Docs Align Left and Center place a floating run picture in its paragraph, and it saves and reopens there', async ({
+  page,
+}, testInfo) => {
+  const root = await open(page, '07-images-floating.docx')
+  const square = root.locator('img.doc-inline-img--wrap-square-right')
+  const at = await centre(square)
+  await page.mouse.click(at.x, at.y)
+  const tab = root.getByTestId('docs-picture-format')
+  const button = (value: string) => tab.locator(`[data-command="picture.align-${value}"]`)
+  await expect(button('right')).toHaveAttribute('aria-pressed', 'true')
+  // the picture's left edge from its paragraph's
+  const inset = (img: Locator) =>
+    img.evaluate((el) => {
+      const para = el.closest('p')!.getBoundingClientRect()
+      const box = el.getBoundingClientRect()
+      return {
+        left: box.left - para.left,
+        centre: box.left + box.width / 2 - para.left - para.width / 2,
+      }
+    })
+  // the wrap side follows the picture's place, so the wrap class changes as it moves
+  const picture = root.locator('img[data-inline-image][src]').first()
+  await button('left').click()
+  await expect.poll(async () => Math.round((await inset(picture)).left)).toBe(0)
+  await expect(button('left')).toHaveAttribute('aria-pressed', 'true')
+  await button('center').click()
+  await expect.poll(async () => Math.round((await inset(picture)).centre)).toBe(0)
+  await expect(button('center')).toHaveAttribute('aria-pressed', 'true')
+  const { bytes } = await saveDownload(page, testInfo, 'Aligned.docx', 'docx')
+  await dropFile(page, 'Aligned.docx', bytes, DOCX)
+  const reopened = await editor(page, 'docs')
+  const again = reopened.locator('img[data-inline-image][src]').first()
+  await again.scrollIntoViewIfNeeded()
+  expect(Math.abs((await inset(again)).centre)).toBeLessThan(2)
 })
 
 test('a top-and-bottom picture at the start of a paragraph sits where Word puts it', async ({

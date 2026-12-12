@@ -1,0 +1,113 @@
+[
+  {
+    "template": "website-deewar-ki-lay-jaipur-g31091",
+    "page": 2,
+    "layout": "grid-and-legend",
+    "size": [1440, 900],
+    "slots": {
+      "stat": [
+        { "id": "position-code-1", "box": [85, 1190, 240, 165] },
+        { "id": "position-code-2", "box": [355, 1190, 240, 165] },
+        { "id": "position-code-3", "box": [625, 1190, 240, 165] },
+        { "id": "position-code-4", "box": [85, 1385, 240, 165] },
+        { "id": "position-code-5", "box": [355, 1385, 240, 165] },
+        { "id": "position-code-6", "box": [625, 1385, 240, 165] },
+        { "id": "position-code-7", "box": [85, 1580, 240, 165] },
+        { "id": "position-code-8", "box": [355, 1580, 240, 165] },
+        { "id": "position-code-9", "box": [625, 1580, 240, 165] },
+        { "id": "position-code-10", "box": [85, 1775, 240, 165] },
+        { "id": "position-code-11", "box": [355, 1775, 240, 165] },
+        { "id": "position-code-12", "box": [625, 1775, 240, 165] },
+        { "id": "allocation-A", "box": [980, 1450, 350, 70] },
+        { "id": "allocation-B", "box": [980, 1605, 350, 70] },
+        { "id": "allocation-C", "box": [980, 1760, 350, 70] }
+      ],
+      "heading": [
+        { "id": "plan-heading", "box": [80, 960, 1240, 85] },
+        { "id": "allocation-heading", "box": [980, 1195, 370, 120] },
+        { "id": "plan-question", "box": [85, 2240, 1240, 188] },
+        { "id": "plan-next", "box": [85, 2760, 1080, 148] }
+      ],
+      "body": [
+        { "id": "plan-intro", "box": [85, 545, 1230, 60] },
+        { "id": "sum-check", "box": [85, 2030, 780, 30] },
+        { "id": "plan-next-copy", "box": [90, 2970, 1030, 30] },
+        { "id": "footer-note-plan", "box": [80, 3365, 930, 60] }
+      ]
+    },
+    "order": {
+      "stat": [
+        "position-code-1",
+        "position-code-2",
+        "position-code-3",
+        "position-code-4",
+        "position-code-5",
+        "position-code-6",
+        "position-code-7",
+        "position-code-8",
+        "position-code-9",
+        "position-code-10",
+        "position-code-11",
+        "position-code-12",
+        "allocation-A",
+        "allocation-B",
+        "allocation-C"
+      ],
+      "heading": ["plan-heading", "allocation-heading", "plan-question", "plan-next"],
+      "body": ["plan-intro", "sum-check", "plan-next-copy", "footer-note-plan"]
+    }
+  },
+  {
+    "template": "whiteboard-goroka-garden-swap-g31838",
+    "page": 0,
+    "layout": "cards-around-centre",
+    "size": [1920, 1200],
+    "slots": {
+      "heading": [
+        { "id": "bring-heading", "box": [120, 408, 478, 64] },
+        { "id": "borrow-heading", "box": [1324, 374, 470, 64] },
+        { "id": "welcome-heading", "box": [144, 790, 516, 62] },
+        { "id": "day-heading", "box": [1279, 782, 510, 64] }
+      ],
+      "list": [
+        { "id": "bring-list", "box": [172, 482, 390, 128] },
+        { "id": "borrow-list", "box": [1328, 447, 466, 116] },
+        { "id": "welcome-list", "box": [195, 861, 425, 135] },
+        { "id": "day-list", "box": [1283, 858, 500, 140] }
+      ],
+      "body": [
+        { "id": "budget", "box": [94, 1096, 900, 40] },
+        { "id": "decision", "box": [1060, 1096, 766, 40] }
+      ]
+    },
+    "order": {
+      "heading": ["bring-heading", "borrow-heading", "welcome-heading", "day-heading"],
+      "list": ["bring-list", "borrow-list", "welcome-list", "day-list"],
+      "body": ["budget", "decision"]
+    }
+  },
+  {
+    "template": "photo-collage-local1000-sustainability-eco-aurora-gradient-g20743",
+    "page": 0,
+    "layout": "bento",
+    "size": [1080, 1080],
+    "slots": {
+      "picture": [
+        { "id": "generated-art", "box": [0, 0, 1080, 1080] },
+        { "id": "img-a", "box": [58, 480, 390, 296] },
+        { "id": "img-b", "box": [467, 480, 219, 296] },
+        { "id": "img-c", "box": [707, 480, 315, 161] },
+        { "id": "img-d", "box": [58, 797, 257, 181] },
+        { "id": "img-e", "box": [334, 797, 352, 181] }
+      ],
+      "subtitle": [
+        { "id": "deck", "box": [62, 359, 665, 67] },
+        { "id": "tile-sub", "box": [730, 827, 266, 60] }
+      ]
+    },
+    "order": {
+      "picture": ["generated-art", "img-a", "img-b", "img-c", "img-d", "img-e"],
+      "subtitle": ["deck", "tile-sub"]
+    }
+  }
+]

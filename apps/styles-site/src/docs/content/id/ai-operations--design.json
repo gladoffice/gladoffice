@@ -83,7 +83,7 @@
   "829caab403856f1f": "Format paragraf kotak teks: perataan, spasi sebelum dan sesudah, tingkat daftar, arah teks; null mengembalikan properti itu ke pengaturan kotak",
   "e35e46256528640d": "Atur lebar kolom dan tinggi baris tabel; ukuran kotaknya menjadi jumlah pada masing-masing sumbu.",
   "270e1f5b95e6aeff": "Atur batas rentang sel tabel: semua, luar, dalam, satu sisi, atau diagonal.",
-  "7f48e59b3a48792d": "Durasi pemutaran adegan (500-600000 ms; seluruh video paling lama 30 menit).",
+  "575e50de03594bf7": "Durasi pemutaran adegan (500-600000 ms; seluruh video paling lama 30 min): length menentukan durasi, atau gunakan clip agar adegan berakhir bersama klip tersebut",
   "891d8e1214b85674": "Atur kapan elemen tampil pada waktu adegan; efek dihitung sejak start. Tanpa waktu mulai dan end, elemen tampil sepanjang adegan.",
   "e3bd8b38e3bf60b2": "Pindahkan langkah “Bersama halaman” ke waktu mulai absolut atau ubah durasinya. Waktu mulai langkah lain tidak berubah.",
   "5b05290062b3a265": "Tempatkan suara pada lajur audio (lane) dengan menentukan salah satu dari sound, piece, atau file. Bawaan: mulai di 0, duration mengikuti sumber; jika loop aktif, klip diulang hingga akhir video. Suara berakhiran -loop juga otomatis diulang hingga akhir video, kecuali loop diatur ke false. Mengembalikan ID klip.",
@@ -133,5 +133,18 @@
   "76b7aefe0046777b": "Animasi otomatis (panel Animasi): beri elemen halaman animasi masuk sesuai jenis dokumen (presentasi, video, situs web, aplikasi); menggantikan animasi halaman; durasi adegan video dapat bertambah untuk menampungnya",
   "25eac2371b58a526": "WordArt pada kotak teks: gaya dari galeri dan/atau pelengkungan teks",
   "5c48e61dda563d90": "Sisipkan › SmartArt: tata letak berupa grup bentuk dan kotak teks yang dapat disunting (bawaan: di tengah, selebar 60 % halaman). Mengembalikan ID grup dan ID teksnya",
-  "d917c8309247664a": "Panel Warna Ulang: terapkan palet ke seluruh desain sambil menjaga keterbacaan teks; mengembalikan changed (warna yang dipetakan ulang) serta fonts (kotak teks yang diganti font-nya)"
+  "d917c8309247664a": "Panel Warna Ulang: terapkan palet ke seluruh desain sambil menjaga keterbacaan teks; mengembalikan changed (warna yang dipetakan ulang) serta fonts (kotak teks yang diganti font-nya)",
+  "c7bb4312062c3508": "peta: tempat, rute, negara, kamera",
+  "9449c65b5cdbb03b": "Tambahkan peta (grup yang menampilkan perairan, daratan, tempat, rute, dan sorotan berdasarkan data luring Natural Earth). Peta berukuran 80% halaman dan berada di tengah kecuali jika x/y/width diberikan; tingginya mengikuti wilayah. Mengembalikan id baru",
+  "56d091ad3fb48ee8": "Ubah wilayah, proyeksi, batas negara bagian, atau warna peta (bagian-bagiannya disusun ulang)",
+  "bbaaf49aeca601bd": "Tambahkan tempat ke peta: penanda dan labelnya muncul dengan animasi singkat. Mengembalikan tempat yang ditemukan",
+  "a5a2ef89b7c2400b": "Hapus tempat dari peta beserta rutenya",
+  "6c929743b2c0059f": "Tambahkan rute yang tergambar secara bertahap dari satu tempat ke tempat lain; ujungnya muncul dengan animasi saat mencapai tujuan",
+  "ccbcbee35de3d8fa": "Ubah warna, lebar, pola garis putus-putus, panah, pengaturan waktu, atau kendaraan rute (null: gunakan kendaraan peta)",
+  "25a3facb7567bbf1": "Atur tampilan awal peta tanpa mengubah gerakan kameranya; view bernilai null menghapus kamera",
+  "6b86204ba5469b58": "Terbang melintasi peta: kamera mengubah pembesaran dan bergeser ke negara, tempat, atau area persegi panjang (dunia → negara → kota)",
+  "3d6ac35b8d3a3796": "Warnai negara menurut nilainya dengan skala warna dari tema, disertai legenda",
+  "ff9607ae597e1b56": "Hapus rute dari peta",
+  "8df41227a1dde530": "Warnai negara pada peta dengan warna sorot peta; warnanya muncul secara bertahap",
+  "5109251837a53f53": "Isi latar adegan di belakang video (misalnya klip vertikal dalam adegan horizontal) dengan salinan video tanpa suara yang diburamkan, diredupkan, dan menutupi seluruh adegan, dengan waktu pemutaran dan pemangkasan yang sama. Mengembalikan id salinan"
 }

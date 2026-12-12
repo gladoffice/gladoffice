@@ -83,7 +83,7 @@
   "829caab403856f1f": "Formatiert die Absätze (paragraphs) eines Textfelds: Ausrichtung, Abstand davor und danach sowie Listenebene und Textrichtung. null setzt eine Eigenschaft auf den vom Textfeld geerbten Wert zurück",
   "e35e46256528640d": "Legt Spaltenbreiten und Zeilenhöhen einer Tabelle fest. Ihre Gesamtbreite und -höhe ergeben sich aus den jeweiligen Summen.",
   "270e1f5b95e6aeff": "Setzt die Rahmenlinien eines Zellbereichs: alle, außen, innen, eine Seite oder diagonal.",
-  "7f48e59b3a48792d": "Spieldauer einer Szene (500-600000 ms; das Video darf höchstens 30 Minuten dauern).",
+  "575e50de03594bf7": "Spieldauer einer Szene (500-600000 ms; das Video darf höchstens 30 min dauern): length gibt die Dauer an, mit clip endet die Szene zusammen mit dem angegebenen Clip",
   "891d8e1214b85674": "Legt die Sichtbarkeit eines Elements auf der Zeitachse der Szene fest. Seine Effekte zählen ab start. Fehlen start und end, ist das Element während der ganzen Szene sichtbar.",
   "e3bd8b38e3bf60b2": "Verschiebt einen Schritt vom Typ „Mit der Seite“ auf einen absoluten Startzeitpunkt oder ändert seine Länge. Alle anderen Schritte behalten ihren Startzeitpunkt.",
   "5b05290062b3a265": "Platziert einen Klang auf einer Audiospur (lane). Geben Sie genau einen der Parameter sound, piece und file an. Standardstart ist 0, die Dauer (duration) entspricht der Dauer der Quelldatei. Eine Schleife (loop) reicht bis zum Videoende, ebenso ein Klang mit -loop, der sich wiederholt, sofern loop nicht false ist. Gibt die Clip-ID zurück.",
@@ -133,5 +133,18 @@
   "76b7aefe0046777b": "Automatisch animieren (Bereich Animieren): Weist den Seitenelementen Eingangsanimationen zu, die zum Dokument passen (Präsentation, Video, Website, App), und ersetzt die Seitenanimationen. Eine Videoszene kann sich dafür verlängern",
   "25eac2371b58a526": "WordArt für ein Textfeld: ein Galeriestil, eine Textverformung oder beides",
   "5c48e61dda563d90": "Einfügen › SmartArt: Layout als Gruppe bearbeitbarer Formen und Textfelder (standardmäßig zentriert, 60 % der Seitenbreite). Liefert die Gruppen-ID und die IDs der Texte",
-  "d917c8309247664a": "Bereich Neu einfärben: Überträgt den gesamten Entwurf auf eine Palette; der Text bleibt lesbar. Liefert changed (neu zugeordnete Farben) und fonts (Textfelder mit geänderter Schrift)"
+  "d917c8309247664a": "Bereich Neu einfärben: Überträgt den gesamten Entwurf auf eine Palette; der Text bleibt lesbar. Liefert changed (neu zugeordnete Farben) und fonts (Textfelder mit geänderter Schrift)",
+  "c7bb4312062c3508": "Karten: Orte, Routen, Länder, Kamera",
+  "9449c65b5cdbb03b": "Fügt eine Karte als Gruppe aus Wasser- und Landflächen, Orten, Routen und Hervorhebungen aus den Offline-Daten von Natural Earth ein. Ohne Angabe von x/y/width wird sie zentriert und nimmt 80% der Seitenbreite ein; ihre Höhe richtet sich nach der Region. Gibt die neue id zurück",
+  "56d091ad3fb48ee8": "Ändert Region, Projektion, Grenzen der Bundesstaaten oder Farben einer Karte; ihre Bestandteile werden neu aufgebaut",
+  "bbaaf49aeca601bd": "Fügt der Karte einen Ort hinzu, dessen Markierung und Beschriftung mit einer kurzen Animation erscheinen; gibt den gefundenen Ort zurück",
+  "a5a2ef89b7c2400b": "Entfernt einen Ort zusammen mit seinen Routen aus der Karte",
+  "6c929743b2c0059f": "Fügt eine Route hinzu, die sich nach und nach von einem Ort zum anderen zeichnet; bei der Ankunft springt der Endpunkt kurz hervor",
+  "ccbcbee35de3d8fa": "Ändert Farbe, Breite, Strichmuster, Pfeil, zeitlichen Ablauf oder Fahrzeug einer Route (null: Fahrzeug der Karte übernehmen)",
+  "25a3facb7567bbf1": "Legt die Anfangsansicht der Karte fest, ohne ihre Kamerabewegungen zu ändern; mit null für view wird die Kamera entfernt",
+  "6b86204ba5469b58": "Startet einen Flug über die Karte: Die Kamera schwenkt und zoomt auf ein Land, einen Ort oder einen rechteckigen Ausschnitt (Welt → Land → Stadt)",
+  "3d6ac35b8d3a3796": "Färbt Länder nach ihren Werten anhand einer Farbskala aus dem Design ein, mit zugehöriger Legende",
+  "ff9607ae597e1b56": "Entfernt eine Route aus der Karte",
+  "8df41227a1dde530": "Füllt Länder mit der Hervorhebungsfarbe der Karte; die Füllung wird allmählich eingeblendet",
+  "5109251837a53f53": "Füllt den Hintergrund eines Videos (etwa bei einem Hochformatclip in einer Querformatszene) mit einer stummen, weichgezeichneten und abgedunkelten Kopie. Sie bedeckt die gesamte Szene, mit derselben Zeitlage und demselben zeitlichen Beschnitt. Gibt ihre id zurück"
 }

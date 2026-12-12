@@ -2,7 +2,7 @@
 // Applying a template to a deck and keeping its content (docs/spec/template-semantics.md,
 // Keeping content): for each page, the template page that best holds its content,
 // filled with it. Pure: the caller commits the pages in one undo step.
-import type { ArtboardDocument, Page, TextElement } from '../types'
+import type { ArtboardDocument, CanvasElement, Page, TextElement } from '../types'
 import { createText } from '../utils/factory'
 import { uid } from '../utils/id'
 import { today } from '../site/standard'
@@ -207,8 +207,16 @@ export function keepContent(doc: Pages, template: Pages, opts: KeepOptions = {})
         'page' in el.link &&
         el.link.element &&
         !elementsOf.get(el.link.page)?.has(el.link.element)
-      )
-        delete el.link.element
+      ) {
+        // a button's `#form` names a section of the written page (docs/spec/ai.md, Button links)
+        const to = el.link.page
+        const section = sectionNamed(
+          result.pages.find((p) => p.id === to),
+          el.link.element,
+        )
+        if (section) el.link.element = section
+        else delete el.link.element
+      }
     })
   // a button's new text keeps the template's page link only while it names that page
   // ("See the menu" → Menu); "Send order" on a contact page does not go to Menu
@@ -225,6 +233,18 @@ export function keepContent(doc: Pages, template: Pages, opts: KeepOptions = {})
     result.droppedLinks.push({ page, text: el.text, to: pageTitle(target!) ?? target!.role ?? '' })
   }
   return result
+}
+
+/** the id of the page's section of this kind (`form`, `cta`), or of the one holding a form */
+function sectionNamed(page: Page | undefined, name: string): string | undefined {
+  const holdsForm = (el: CanvasElement): boolean =>
+    el.type === 'form' || (el.type === 'group' && el.children.some(holdsForm))
+  return page?.elements.find(
+    (el) =>
+      el.type === 'group' &&
+      el.role === 'section' &&
+      (el.section === name || (name === 'form' && holdsForm(el))),
+  )?.id
 }
 
 // words of four letters or more: "the", "our" and "see" name no page

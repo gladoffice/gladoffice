@@ -206,7 +206,6 @@ export default {
   ok: 'OK',
   history: 'Sejarah',
   // image library
-  libraryOpen: 'Baharu daripada pustaka imej',
   libraryInsert: 'Sisip daripada pustaka imej',
   libraryButton: 'Pustaka imej',
   menuBar: 'Menu imej',
@@ -410,7 +409,6 @@ export default {
   delayMs: 'Kelewatan',
   frameNumber: 'Bingkai {n}',
   skipFrame: 'Langkau bingkai',
-  playFrame: 'Main bingkai',
   flattenFrames: 'Tukar bingkai kepada lapisan',
   closeFrames: 'Tutup bingkai',
   stepFrameDelay: 'Kelewatan bingkai',

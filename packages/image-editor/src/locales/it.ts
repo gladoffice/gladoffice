@@ -206,7 +206,6 @@ export default {
   ok: 'OK',
   history: 'Cronologia',
   // image library
-  libraryOpen: 'Nuovo dalla libreria di immagini',
   libraryInsert: 'Inserisci dalla libreria di immagini',
   libraryButton: 'Libreria di immagini',
   menuBar: 'Menu immagine',
@@ -412,7 +411,6 @@ export default {
   delayMs: 'Ritardo',
   frameNumber: 'Fotogramma {n}',
   skipFrame: 'Salta fotogramma',
-  playFrame: 'Riproduci fotogramma',
   flattenFrames: 'Converti i fotogrammi in livelli',
   closeFrames: 'Chiudi fotogrammi',
   stepFrameDelay: 'Ritardo del fotogramma',

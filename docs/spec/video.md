@@ -2726,7 +2726,7 @@ and sound`, `design check reports each clip and that its frames are not checked`
   (a zoom, at least 1), `cropX` and `cropY` (where the frame sits in its box, 0 to 1 of the
   room left over, 0.5 centred; CSS `object-position`) and `filters` (`ImageFilters`, the
   picture's: blur, brightness, contrast, saturate, grayscale, sepia, hue). One rule draws
-  them everywhere (`video/media-frame.ts`): CSS on the editor's and the preview's player and
+  them everywhere (`media/frame.ts`): CSS on the editor's and the preview's player and
   poster, the HTML and HyperFrames exports and `render`, the same numbers on the MP4
   export's canvas (`draw.ts`, the blur scaled to the output). The reader keeps each only
   in range. The Remotion export keeps `fit` only. No editor control in this step.
@@ -2736,7 +2736,7 @@ and sound`, `design check reports each clip and that its frames are not checked`
     is the vertical-video treatment in one op: a copy of the clip behind it, covering the
     whole scene, muted, with the same time and clip, blurred (default 20 px) and dimmed
     (brightness default 70); it returns the copy's id.
-  - Acceptance (`video/media-frame.test.ts`, `agent/video-media.test.ts`,
+  - Acceptance (`media/frame.test.ts`, `agent/video-media.test.ts`,
     `export/video/composite.test.ts`): `a clip's fit, crop and filters become one CSS rule`,
     `the reader keeps a video's framing only in range`, `a video's framing is a known field of
 the .glad and reads back`, `updateElement frames a video with
@@ -2855,7 +2855,13 @@ its model's animation plays and its camera turns while it is shown.
   video without a poster outside a video document are still a placeholder box there: the
   result of `render` and of every export says so by element id (warning `stand_in`).
   `guide search "3D model"` (or `glb`) finds the 3D model ops: the words typed always
-  count, also a digit-led word the template lexicon would trade for its concepts. Acceptance (`agent/model3d-ops.test.ts`,
+  count, also a digit-led word the template lexicon would trade for its concepts, and an
+  op's name is also split before a digit, so `guide search "3d"` ranks `addModel3d` among
+  its first three. `render --time` (and `--frames`) draws a moving 3D model at that
+  moment on its clock, as the preview stage does, not at its starting pose. Acceptance
+  (`packages/cli/tests/guide-search.test.ts`: `ranks addModel3d among the first matches
+of "3d"`; `packages/cli/tests/design-video-model3d.test.ts`: `render --time turns a turning
+3D model`). Acceptance (`agent/model3d-ops.test.ts`,
   `packages/cli/tests/design-video-model3d.test.ts`): `addModel3d refuses what is not a GLB
 and says what it takes`, `the in-app agent reads a library model before the batch`, `design
 read shows a 3D model's turn`, `addModel3d takes a

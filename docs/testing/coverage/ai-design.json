@@ -2014,6 +2014,133 @@
         "packages/cli/tests/design.test.ts › bulkCreate saves one filled page per row in the .glad file"
       ],
       "status": "covered"
+    },
+    {
+      "id": "op.addCode",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/code-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/code-ops.test.ts › addCode adds a runnable code element with its script",
+        "packages/cli/tests/design.test.ts › design apply runs addCode and the guide describes it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.setCode",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/code-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/code-ops.test.ts › setCode changes the script and drops a stale poster"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.addMap",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/map-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/map-ops.test.ts › addMap adds a world map and returns its id"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.setMap",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/map-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/map-ops.test.ts › a map op that leaves the box off the page warns"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.addMapPlace",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/map-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/map-ops.test.ts › addMapPlace looks a name up offline"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.removeMapPlace",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/map-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/map-ops.test.ts › addMapRoute adds the places it needs"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.addMapRoute",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/map-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/map-ops.test.ts › addMapRoute adds the places it needs"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.setMapRoute",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/map-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/map-ops.test.ts › camera, route style and value ops change the spec"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.setMapCamera",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/map-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/map-ops.test.ts › camera, route style and value ops change the spec"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.addMapCameraMove",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/map-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/map-ops.test.ts › camera, route style and value ops change the spec"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.setMapValues",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/map-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/map-ops.test.ts › camera, route style and value ops change the spec"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.removeMapRoute",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/map-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/map-ops.test.ts › removeMapRoute removes the route and keeps its places"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.highlightCountries",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/map-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/map-ops.test.ts › highlightCountries takes names and ids"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.addBlurredBackdrop",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/video-clips.ts",
+      "tests": [
+        "packages/artboard/src/agent/video-media.test.ts › addBlurredBackdrop puts a muted, blurred, covering copy behind the clip"
+      ],
+      "status": "covered"
     }
   ]
 }

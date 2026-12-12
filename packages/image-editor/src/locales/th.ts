@@ -205,7 +205,6 @@ export default {
   ok: 'ตกลง',
   history: 'ประวัติ',
   // image library
-  libraryOpen: 'สร้างใหม่จากคลังรูปภาพ',
   libraryInsert: 'แทรกจากคลังรูปภาพ',
   libraryButton: 'คลังรูปภาพ',
   menuBar: 'เมนูรูปภาพ',
@@ -409,7 +408,6 @@ export default {
   delayMs: 'หน่วงเวลา',
   frameNumber: 'เฟรม {n}',
   skipFrame: 'ข้ามเฟรม',
-  playFrame: 'เล่นเฟรม',
   flattenFrames: 'แปลงเฟรมเป็นเลเยอร์',
   closeFrames: 'ปิดเฟรม',
   stepFrameDelay: 'การหน่วงเวลาเฟรม',

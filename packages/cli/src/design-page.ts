@@ -21,6 +21,8 @@ import { writeComposition, zipComposition } from '@gladoffice/artboard/export/hy
 import { withLiveModelClips } from '@gladoffice/artboard/export/hyperframes/index'
 import { isPosterStale } from '@gladoffice/artboard/model3d/camera'
 import { renderPoster } from '@gladoffice/artboard/model3d/poster'
+import { movingClips } from '@gladoffice/artboard/model3d/site/clips'
+import { model3dClip, model3dReader, modelBytes } from '@gladoffice/artboard/export/video/model3d'
 import type { Model3dElement } from '@gladoffice/artboard/types'
 import { documentText } from '@gladoffice/artboard/layout/direction'
 import { documentLanguage } from '@gladoffice/templates/detect-lang'
@@ -32,7 +34,7 @@ import { clipSettings, elementShown, isVideo } from '@gladoffice/artboard/video/
 import { forEachElement } from '@gladoffice/artboard/utils/pages'
 import { clipReader } from '@gladoffice/artboard/export/video/run'
 import { clipState } from '@gladoffice/artboard/export/video/scene'
-import { mediaFrameCss } from '@gladoffice/artboard/video/media-frame'
+import { mediaFrameCss } from '@gladoffice/artboard/media/frame'
 import { stageLightFields } from '@gladoffice/artboard/video/stage-lightfield'
 import { blobOf } from '@gladoffice/platform/base64'
 import type { Timeline } from '@gladoffice/artboard/animation/timeline'
@@ -59,7 +61,7 @@ import { fontStack } from '@gladoffice/fonts/fallback'
 import { useArtboardCss } from './design-page-css'
 // the MP4 export (convert --to mp4) and the Export dialog's other exports (convert --to
 // pdf, png, jpg, pptx, html) add their own functions to the page
-import './design-page-video'
+import { drawCode } from './design-page-video'
 import './design-page-files'
 // so do the SVG editor's video, GIF and frame exports (svg export, convert .svg)
 import './design-page-svg'
@@ -144,7 +146,7 @@ async function renderFrame(
   doc: ArtboardDocument,
   index: number,
   t: number,
-): Promise<{ width: number; height: number }> {
+): Promise<{ width: number; height: number; idle?: boolean }> {
   const size = await renderPage(doc, index)
   const page = doc.pages[index]!
   const timeline: Timeline = buildTimeline(page, pageContext(doc, page))
@@ -156,6 +158,8 @@ async function renderFrame(
   await drawClips(doc, index, (el) =>
     elementShown(el, t) ? (clipState(timeline, [], el.id, t)?.seconds ?? null) : null,
   )
+  await drawModels(doc, index, t)
+  const idle = await drawCode(shown!.host, page, t)
   // the light fields at their clocks, as the stage and the export draw them (video.md, 14)
   const fields = stageLightFields()
   fields.sync(shown!.host, page, t, 1)
@@ -164,7 +168,7 @@ async function renderFrame(
   await drawCaption(doc, index, t)
   flushSync()
   await new Promise((resolve) => setTimeout(resolve, 50))
-  return size
+  return idle ? { ...size, idle } : size
 }
 
 /**
@@ -176,7 +180,7 @@ async function renderFrame(
 async function renderMoment(
   doc: ArtboardDocument,
   time: number,
-): Promise<{ width: number; height: number; index: number; local: number }> {
+): Promise<{ width: number; height: number; index: number; local: number; idle?: boolean }> {
   const size = await drawMoment(doc, time)
   // black where no page or fill paints, as the export's frame (fly-through.md, 5, render)
   document.body.style.background = '#000'
@@ -186,7 +190,7 @@ async function renderMoment(
 async function drawMoment(
   doc: ArtboardDocument,
   time: number,
-): Promise<{ width: number; height: number; index: number; local: number }> {
+): Promise<{ width: number; height: number; index: number; local: number; idle?: boolean }> {
   const plan = planVideo(doc, { pages: doc.pages.map((_, i) => i), perPage: PER_PAGE_MS })
   const at = videoAt(plan, time)
   const index = plan.pages[at.current]!.index
@@ -208,6 +212,7 @@ async function drawMoment(
   player.reset()
   void player.playAuto()
   player.seek(at.previous.local)
+  const idle = (await drawCode(host, before, at.previous.local)) || size.idle
   shown.under = {
     player,
     dispose: () => {
@@ -218,7 +223,7 @@ async function drawMoment(
   shown.host.style.zIndex = '1'
   flushSync()
   await new Promise((resolve) => setTimeout(resolve, 50))
-  return { ...size, index, local: at.local }
+  return { ...size, index, local: at.local, ...(idle ? { idle } : {}) }
 }
 
 function placeTransition(
@@ -249,7 +254,7 @@ async function renderFlyThroughMove(
   doc: ArtboardDocument,
   plan: VideoPlan,
   at: ReturnType<typeof videoAt>,
-): Promise<{ width: number; height: number; index: number; local: number }> {
+): Promise<{ width: number; height: number; index: number; local: number; idle?: boolean }> {
   const vs = plan.flyThrough!
   const mode = slidesOf(vs.flyThrough)
   const { t, u } = flyThroughDrive(
@@ -323,6 +328,7 @@ async function renderFlyThroughMove(
   player.reset()
   void player.playAuto()
   player.seek(at.previous!.local)
+  const idle = (await drawCode(underHost, page, at.previous!.local)) || size.idle
   place(underHost, 1)
   const style = at.transition && placeTransition(shown!.host, at.transition)
   shown!.under = {
@@ -356,7 +362,7 @@ async function renderFlyThroughMove(
   }
   flushSync()
   await new Promise((resolve) => setTimeout(resolve, 50))
-  return { ...size, index, local: at.local }
+  return { ...size, index, local: at.local, ...(idle ? { idle } : {}) }
 }
 
 /**
@@ -388,6 +394,30 @@ async function drawClips(
       canvas.getContext('2d')!.drawImage(frame, 0, 0)
       canvas.style.cssText = `width:100%;height:100%;${mediaFrameCss(el)}`
       box!.replaceChildren(canvas)
+    }
+    reader?.close()
+  }
+}
+
+/**
+ * Each moving 3D model of page `index` at `t` ms on its clock over its poster, as the
+ * preview stage draws it (docs/spec/video.md, 12); one that cannot open keeps its poster.
+ */
+async function drawModels(doc: ArtboardDocument, index: number, t: number): Promise<void> {
+  for (const { el, clock } of movingClips(doc)[index] ?? []) {
+    const node = shown?.host.querySelector(`[data-el-id="${CSS.escape(el.id)}"]`)
+    const bytes = modelBytes(el)
+    if (!node || !bytes) continue
+    const glb = new Blob([bytes.slice()], { type: 'model/gltf-binary' })
+    const reader = await model3dReader(glb, model3dClip(el, devicePixelRatio || 1))
+    const frame = await reader?.frame(Math.max(0, t - clock) / 1000)
+    if (frame) {
+      const canvas = document.createElement('canvas')
+      canvas.width = frame.width
+      canvas.height = frame.height
+      canvas.getContext('2d')!.drawImage(frame, 0, 0)
+      canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'
+      node.append(canvas)
     }
     reader?.close()
   }

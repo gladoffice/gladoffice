@@ -1,7 +1,9 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (Apache-2.0, same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import type { CanvasElement, ImageElement, ShapeElement, TextElement } from '../../types'
-  import { unknownAppearance } from '../../media/unknown-appearance'
+  import { codeAppearance, unknownAppearance } from '../../media/unknown-appearance'
+  import { codeRunsHere } from '../../code/context'
+  import CodeBody from '../../code/CodeBody.svelte'
   import { takesHits } from './hits'
   import ElementNode from './ElementNode.svelte'
   import ImageBody from './ImageBody.svelte'
@@ -33,10 +35,14 @@
     $props()
   const number = pageNumber()
   const prompts = promptsShown()
+  // a code element runs only where someone watches: elsewhere it is its poster (code-layer.md, 5)
+  const codeRuns = codeRunsHere()
   const el = $derived(
     source.type === 'unknown'
       ? unknownAppearance(source, t('Needs a newer GladOffice'), !!prompts)
-      : source,
+      : source.type === 'code' && !codeRuns
+        ? codeAppearance(source, t('Code'))
+        : source,
   )
   // in the show a result counts over the typed values (docs/spec/editors/presentation.md,
   // Interactive slides); everywhere else it shows its stored text
@@ -179,6 +185,8 @@
       <Model3dBody {el} />
     {:else if el.type === 'lightfield'}
       <LightFieldBody {el} />
+    {:else if el.type === 'code'}
+      <CodeBody {el} />
     {:else if el.type === 'form'}
       <FormBody {el} />
     {:else}

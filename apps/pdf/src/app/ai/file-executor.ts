@@ -10,12 +10,11 @@ import { bookmarkActions } from '@/app/navigation/bookmark-actions';
 import { protectActions } from '@/app/protect/protectActions';
 import { documentStore } from '@/app/stores/documentStore';
 import type { PdfDocument } from '@/engine/pdfium/document';
-import { PDF_OCR_CODES } from '@/engine/ocr/languages';
 import type { PdfAgentPermissions } from './agent-failure';
 import { edited, opTool, pageIndex, pageIndices, schema, type PdfOpDefinition } from './ops';
 import { PdfAgentFailure } from './page-executor';
 import { PDF_METADATA_REMOVE_TOOL } from './info-op';
-import { PDF_BOOKMARKS_SET_OP, PDF_COMPRESS_TOOL } from './file-ops';
+import { PDF_BOOKMARKS_SET_OP, PDF_COMPRESS_TOOL, PDF_OCR_TOOL } from './file-ops';
 import {
   boundedList,
   listBookmarks,
@@ -194,26 +193,7 @@ export const PDF_FILE_OPS: readonly PdfOpDefinition[] = [
     },
   },
   {
-    tool: opTool(
-      'pdf_ocr',
-      "Recognize the text of scanned pages and add it as an invisible, selectable text layer, like Convert > OCR. Takes several seconds per page. By default it recognizes every page that has no text yet, in English plus the user's interface language; give languages (Tesseract codes) for another language. For a long document, recognize up to about 30 pages per call.",
-      {
-        pages: { ...schema.pages(1000), description: 'One-based page numbers; default all.' },
-        languages: {
-          type: 'array',
-          items: { type: 'string', enum: [...PDF_OCR_CODES] },
-          minItems: 1,
-          maxItems: 3,
-          uniqueItems: true,
-          description: 'Tesseract language codes, such as eng, deu or chi_sim.',
-        },
-        skipPagesWithText: {
-          type: 'boolean',
-          description: 'Leave pages that already have text alone (default true).',
-        },
-      },
-      ['pages', 'languages', 'skipPagesWithText'],
-    ),
+    tool: PDF_OCR_TOOL,
     needs: ['modify'],
     effect: 'source-edit',
     async execute(input, context) {

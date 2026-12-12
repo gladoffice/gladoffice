@@ -11,12 +11,12 @@ const PICTURE_PLACE = {
   blockIndex: {
     type: 'integer',
     minimum: 0,
-    description: 'block index of the picture block, or of the text block holding the picture',
+    description: 'the picture block, or the text block holding the picture',
   },
   pictureIndex: {
     type: 'integer',
     minimum: 0,
-    description: 'in a text block: which of its pictures, from 0 (default 0)',
+    description: "which of a text block's pictures, from 0",
   },
 }
 
@@ -24,7 +24,7 @@ const PICTURE_PLACE = {
 export const REPLACE_PICTURE_TOOL: AgentToolDef = {
   name: 'replace_picture',
   description:
-    'Replace the image of an existing picture block, like Picture › Change Picture: the picture keeps its width, alignment, wrapping and position; the height follows the new image. Use when the user asks to swap a picture for another one they attached.',
+    'Replace the image of an existing picture, like Picture › Change Picture: the picture keeps its width, alignment, wrapping and position; the height follows the new image. Use when the user asks to swap a picture for another one they attached.',
   inputSchema: {
     type: 'object',
     properties: {

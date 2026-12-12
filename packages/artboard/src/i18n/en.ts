@@ -2255,6 +2255,8 @@ export const en = {
   'An animated {format} has no sound.': 'An animated {format} has no sound.',
   'An animated picture from another app is shown still in the video.':
     'An animated picture from another app is shown still in the video.',
+  'Some code did not run, so its poster is shown.':
+    'Some code did not run, so its poster is shown.',
   'Living photos are shown still: this browser cannot draw them (no WebGL).':
     'Living photos are shown still: this browser cannot draw them (no WebGL).',
   'Some sounds could not be read and are left out: {names}':
@@ -2742,6 +2744,18 @@ export const en = {
   'Editable document (.docx)': 'Editable document (.docx)',
   'Edit image in a new tab': 'Edit image in a new tab',
   'Edit in the Music editor': 'Edit in the Music editor',
+  // ── the code layer (docs/spec/code-layer.md)
+  Code: 'Code',
+  'Insert code': 'Insert code',
+  'This code came from another file and has not run.':
+    'This code came from another file and has not run.',
+  'Run code': 'Run code',
+  'This file has code that has not run.': 'This file has code that has not run.',
+  'Run it only if you trust where the file came from.':
+    'Run it only if you trust where the file came from.',
+  'Not now': 'Not now',
+  Runtime: 'Runtime',
+  'Poster time': 'Poster time',
   // ── 3D models (docs/spec/scene3d-embed.md)
   '3D models': '3D models',
   '3D model': '3D model',

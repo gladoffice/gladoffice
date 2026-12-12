@@ -142,7 +142,7 @@ jobs:
       - name: Microsoft Store package
         if: runner.os == 'Windows'
         run: node apps/desktop/scripts/msix.mjs .cache/desktop-out/win-unpacked msix-layout store-assets
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: runner.os == 'Windows'
         with:
           name: gladoffice-store-msix
@@ -192,7 +192,7 @@ jobs:
             || gh release view "$GITHUB_REF_NAME" >/dev/null
           # the packages (release-assets.json's names), not the feeds (latest*.yml)
           gh release upload "$GITHUB_REF_NAME" release-assets/GladOffice-* --clobber
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: gladoffice-desktop-${{ runner.os }}
           path: release-assets/*
@@ -205,8 +205,11 @@ jobs:
     # Ubuntu 24.04 for minisign 0.11, which signs prehashed
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    # the only job that asks for an identity token: it attests the packages, building nothing
     permissions:
+      attestations: write
       contents: write
+      id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
@@ -217,6 +220,12 @@ jobs:
           pattern: gladoffice-desktop-*
           path: release-assets
           merge-multiple: true
+      # GitHub artifact attestations (no key to keep): each package names this workflow, the
+      # tag and the commit it was built from (gh attestation verify; docs/RELEASE.md)
+      - name: Attest the packages
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: release-assets/GladOffice-*
       # The updater key is the minisign key Tauri's updater used (its secrets keep their
       # names; the value is the key file in base64). release-assets.mjs signs each update
       # package with the release's version in the trusted comment, as the app checks, and
@@ -243,21 +252,27 @@ jobs:
           gh release upload "$GITHUB_REF_NAME" release-assets/*.minisig --clobber
           gh release upload "$GITHUB_REF_NAME" release-assets/latest*.yml --clobber
       # one checksum file over the release's final assets (supply-chain audit, 2026-12-11):
-      # the packages, and the feeds and signatures the step above published when it signed
+      # the packages, and the feeds and signatures the step above published when it signed;
+      # with the updater key it is signed too, so a user checks a download with the public
+      # key alone (docs/spec/desktop.md, Verifying a download)
       - name: Checksums
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          SIGNED: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY != '' }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: |
           set -euo pipefail
           cd release-assets
-          if [ "$SIGNED" = "true" ]; then
+          if [ -n "$TAURI_SIGNING_PRIVATE_KEY" ]; then
             sha256sum GladOffice-* latest*.yml *.minisig > SHA256SUMS
+            node ../apps/desktop/scripts/release-assets.mjs --sign . SHA256SUMS
+            minisign -V -P "$(node ../apps/desktop/scripts/release-assets.mjs --app-key)" -m SHA256SUMS -x SHA256SUMS.minisig
+            gh release upload "$GITHUB_REF_NAME" SHA256SUMS SHA256SUMS.minisig --clobber
           else
             sha256sum GladOffice-* > SHA256SUMS
+            gh release upload "$GITHUB_REF_NAME" SHA256SUMS --clobber
           fi
-          gh release upload "$GITHUB_REF_NAME" SHA256SUMS --clobber
       - name: Apt repository
         shell: bash
         env:
@@ -273,7 +288,7 @@ jobs:
           printf '%s\n' "$APT_GPG_PRIVATE_KEY" | gpg --batch --import
           key=$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr/ {print $10; exit}')
           node apps/desktop/scripts/apt-repo.mjs release-assets/GladOffice-linux-amd64.deb "$GITHUB_REF_NAME" dist-apt --key "$key"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: gladoffice-apt-repository
           path: dist-apt

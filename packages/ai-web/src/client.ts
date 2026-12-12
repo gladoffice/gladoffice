@@ -434,13 +434,18 @@ async function fetchCompletion(
       mode: 'cors',
       ...(options.signal ? { signal: options.signal } : {}),
     })
-  } catch {
-    if (options.signal?.aborted) throw new Error('Request canceled.')
+  } catch (error) {
+    if (options.signal?.aborted) throw new Error('Request canceled.', { cause: error })
+    // the desktop app's Work fully offline (docs/spec/desktop.md, Offline mode)
+    if (error instanceof TypeError && error.message === 'offline')
+      throw new ProviderError('network', PROVIDER_PROBLEMS.offline, 'offline', { cause: error })
     throw new ProviderError(
       'network',
       isDesktopAi()
         ? 'GladOffice could not reach this provider. Check your connection, the endpoint address, and any proxy or firewall.'
         : 'The browser could not reach this provider. Possible causes include CORS, a blocked redirect, offline access, or local-network permissions. The endpoint must allow your origin; GladOffice cannot bypass browser security.',
+      undefined,
+      { cause: error },
     )
   }
   if (options.signal?.aborted) {

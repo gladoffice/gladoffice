@@ -83,7 +83,7 @@
   "829caab403856f1f": "Formatuje akapity pola tekstowego: wyrównanie, odstępy przed i po, poziom listy i kierunek tekstu. Wartość null przywraca dziedziczenie danego ustawienia z pola tekstowego.",
   "e35e46256528640d": "Ustawia szerokości kolumn i wysokości wierszy tabeli; wymiary tabeli są ich odpowiednimi sumami.",
   "270e1f5b95e6aeff": "Ustawia obramowanie zakresu komórek tabeli: wszystkie krawędzie, zewnętrzne, wewnętrzne, jedną stronę lub przekątną.",
-  "7f48e59b3a48792d": "Określa czas trwania sceny (500-600000 ms; cały film może trwać najwyżej 30 min).",
+  "575e50de03594bf7": "Określa czas trwania sceny (500-600000 ms; cały film może trwać najwyżej 30 min): length podaje długość, a clip wskazuje klip, z którym scena ma się zakończyć",
   "891d8e1214b85674": "Określa, kiedy element jest widoczny na osi czasu sceny; czas jego efektów jest liczony od start. Bez start i end element widać przez całą scenę.",
   "e3bd8b38e3bf60b2": "Przenosi krok „Razem ze stroną” na bezwzględny czas rozpoczęcia lub zmienia jego długość; pozostałe kroki zachowują czasy rozpoczęcia.",
   "5b05290062b3a265": "Umieszcza dźwięk na ścieżce audio (lane). Podaj jedno z pól: sound, piece lub file. Domyślny początek to 0, a czas trwania (duration) odpowiada długości źródła. Dźwięk zapętlony (loop) trwa do końca filmu; dotyczy to również dźwięku z przyrostkiem -loop, chyba że loop ma wartość false. Zwraca identyfikator klipu.",
@@ -133,5 +133,18 @@
   "76b7aefe0046777b": "Automatyczna animacja (panel Animacja): nadaje elementom strony animacje wejścia dobrane do dokumentu (prezentacji, filmu, witryny lub aplikacji). Zastępuje animacje strony; scena filmu może zostać wydłużona, by je pomieścić",
   "25eac2371b58a526": "WordArt w polu tekstowym: styl z galerii lub przekształcenie tekstu albo oba efekty",
   "5c48e61dda563d90": "Wstaw › SmartArt: układ jako grupa edytowalnych kształtów i pól tekstowych (domyślnie wyśrodkowany, szerokość 60 % strony). Zwraca identyfikator grupy i identyfikatory jej tekstów",
-  "d917c8309247664a": "Panel zmiany kolorów: odwzorowuje cały projekt na paletę, zachowując czytelność tekstu; zwraca changed (zmienione kolory) i fonts (pola tekstowe ze zmienioną czcionką)"
+  "d917c8309247664a": "Panel zmiany kolorów: odwzorowuje cały projekt na paletę, zachowując czytelność tekstu; zwraca changed (zmienione kolory) i fonts (pola tekstowe ze zmienioną czcionką)",
+  "c7bb4312062c3508": "mapy: miejsca, trasy, kraje, kamera",
+  "9449c65b5cdbb03b": "Dodaje mapę: grupę obejmującą wody, ląd, miejsca, trasy i wyróżnienia, rysowaną na podstawie danych offline Natural Earth. Jeśli nie podano x/y/width, mapa zajmuje 80% szerokości strony i jest wyśrodkowana. Wysokość zależy od regionu. Zwraca nowy identyfikator",
+  "56d091ad3fb48ee8": "Zmienia region mapy, odwzorowanie, granice stanów lub kolory (części mapy są tworzone od nowa)",
+  "bbaaf49aeca601bd": "Dodaje do mapy miejsce, którego znacznik i etykieta pojawiają się z animacją. Zwraca znalezione miejsce",
+  "a5a2ef89b7c2400b": "Usuwa miejsce z mapy wraz z jego trasami",
+  "6c929743b2c0059f": "Dodaje trasę, która rysuje się od jednego miejsca do drugiego. Gdy dociera do celu, animacja wyróżnia jej punkt końcowy",
+  "ccbcbee35de3d8fa": "Zmienia kolor, szerokość, kreskowanie, strzałkę, czas animacji lub środek transportu trasy (null: środek transportu mapy)",
+  "25a3facb7567bbf1": "Ustawia początkowy widok mapy bez zmiany ruchów kamery. Wartość null parametru view usuwa kamerę",
+  "6b86204ba5469b58": "Animuje przelot nad mapą: kamera przesuwa się i przybliża kraj, miejsce lub prostokątny obszar (świat → kraj → miasto)",
+  "3d6ac35b8d3a3796": "Wypełnia kraje kolorami według wartości na skali barw z motywu i dodaje legendę",
+  "ff9607ae597e1b56": "Usuwa trasę z mapy",
+  "8df41227a1dde530": "Wypełnia kraje na mapie jej kolorem wyróżnienia. Wyróżnienie pojawia się stopniowo",
+  "5109251837a53f53": "Wypełnia całą scenę za filmem (pionowym klipem w poziomej scenie) jego wyciszoną, rozmytą i przyciemnioną kopią. Kopia ma ten sam czas i przycięcie. Zwraca jej identyfikator"
 }

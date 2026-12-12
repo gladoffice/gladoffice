@@ -24,6 +24,8 @@ export const CRITIC_CHECKS = [
   'upscaled',
   'empty-frame',
   'unlinked-page',
+  'form-unsent',
+  'cta-no-target',
   'style',
 ] as const
 export type CriticCheck = (typeof CRITIC_CHECKS)[number]

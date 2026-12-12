@@ -116,22 +116,6 @@ export function closeDialog(ed: EditorState, how: 'ok' | 'cancel') {
     ed.dismissDialog(request)
   }
 }
-/** Standalone modals use the same request slot. Replacing it aborts the modal's own UI. */
-export async function modalAnswer<T>(
-  ed: EditorState,
-  open: (signal: AbortSignal) => Promise<T | null>,
-) {
-  if (ed.lifetime.signal.aborted) return null
-  closeDialog(ed, 'cancel')
-  const stop = new AbortController()
-  const request = { props: {}, holdsTurn: ed.queue.running, replaced: () => stop.abort() }
-  ed.dialog = request
-  try {
-    return await open(stop.signal)
-  } finally {
-    ed.dismissDialog(request)
-  }
-}
 export function runCommand(ed: EditorState, command: CommandDef) {
   if (command.enabled && !command.enabled(ed.ctx)) return
   // a dialog an earlier command waits on in its turn is replaced, not waited for (Busy)

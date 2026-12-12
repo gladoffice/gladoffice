@@ -81,13 +81,15 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     readOnly: true,
     images: true,
     description:
-      'An image as text: size, layers (index from the bottom), selection, history, preview PNG path (part preview attaches it).',
+      'An image as text: size, layers (index from the bottom), selection, history, preview PNG path (part preview attaches it); ocr: its text, each word with a pixel box.',
     positionals: [{ key: 'file', description: 'path of the image' }],
     options: [
       {
         key: 'part',
         choices: ['layers', 'selection', 'history', 'pixels', 'preview'],
       },
+      { key: 'ocr', kind: 'boolean', description: 'recognize the text (OCR) instead' },
+      { key: 'ocr_lang', option: 'ocr-lang', description: 'OCR languages: eng+deu (eng)' },
     ],
   },
   {
@@ -95,7 +97,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     command: 'image',
     verb: 'apply',
     description:
-      'Edit an image with a batch of ops, listed in guide("image"): read guide("image", <group>) for their fields first. The cut-out model runs here, and smartDenoise when the denoise model is installed; text, OCR, upscale and animation ops, and the other ops guide("image") marks as the app\'s, are refused. ops [] with out converts.',
+      'Edit an image with a batch of ops, listed in guide("image"): read guide("image", <group>) for their fields first. The cut-out model runs here, smartDenoise when the denoise model is installed, and text in GladOffice fonts; editText, OCR, upscale and animation ops, and the other ops guide("image") marks as the app\'s, are refused. ops [] with out converts.',
     positionals: [{ key: 'file', description: 'path of the image' }],
     options: [
       {
@@ -263,7 +265,8 @@ export const MEDIA_TOOLS: ToolSpec[] = [
       { key: 'place', description: 'china, ireland…' },
       {
         key: 'author',
-        description: 'not-ai, or models (Claude Fable 5.2, GPT 6.2 Astra…), each at every effort',
+        description:
+          'composer ids (bach, chopin…), other-classical, models (Claude Fable 5.2, GPT 6.2 Astra…, each at every effort), or the groups human and ai',
       },
       { key: 'tempo', description: 'slow, medium, fast' },
       { key: 'length', description: 'short, medium, long, extended' },
@@ -340,7 +343,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     verb: 'search',
     readOnly: true,
     description:
-      'Search the CC0 model library: ids, names, categories, sizes in metres and triangles. Add a result with {"op":"add","node":{"kind":"model","library":"<id>"}} in model3d_apply. Says so when the library is not installed.',
+      'Search the CC0 3D model library: ids, names, categories, sizes in metres, triangles. Use an id as {"op":"addModel3d","src":"model:<id>"} in design_apply, or "library":"<id>" in a 3D scene node. Says so when not installed.',
     positionals: [
       { key: 'query', description: 'words of the name or tags, such as "office chair"' },
     ],

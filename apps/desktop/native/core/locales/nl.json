@@ -4,5 +4,6 @@
   "warning": "Deze programma’s worden onder je account uitgevoerd en kunnen je documenten wijzigen. Sta alleen programma’s toe die je vertrouwt.",
   "allow": "Toestaan",
   "cancel": "Annuleren",
-  "customAgent": "Aangepaste agent"
+  "customAgent": "Aangepaste agent",
+  "projectFolder": "GladOffice gebruikt je persoonlijke map niet, en ook geen mappen daarboven of verborgen mappen. Kies in plaats daarvan een projectmap."
 }

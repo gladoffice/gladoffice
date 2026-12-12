@@ -37,7 +37,7 @@ import {
   textEffectDecls,
 } from '../text-effects'
 import type { Run, TextboxDisplay, TextboxParaDisplay } from '@gladoffice/docx-engine'
-import { DomSpec } from '../extensions'
+import type { DomSpec } from '../extensions/block-attrs'
 import { runStrutHalfPoints, runsDeclaredFontFamily } from './table'
 
 /** rendering of an anchored textbox (code box / callout card); text is editable in place */

@@ -369,8 +369,30 @@ dirty }] }`. An endpoint that does not answer in time counts as not having the f
 
 ### The skill
 
-The skill (`skills/gladoffice/SKILL.md`, bundled with the connector) says, in its
-Working in the open app section and its error table:
+The skill (`skills/gladoffice/`, bundled with the connector) is a folder, laid out as Agent
+Skills are meant to be, so an agent loads only what its task needs:
+
+- **`SKILL.md`**, the entry file, stays under 10 KB (aim: 8 KB). It holds the front matter
+  (name, the trigger description, `metadata.version`), the read → apply → check → re-read
+  loop, how to look up ops with `guide`, the most common commands, the path policy and
+  safety rules (files open in the app included), and a table that links each domain to its
+  reference file.
+- **Reference files** beside it, one per domain: `docs.md`, `sheets.md`, `slides.md`,
+  `design.md` (designs and video), `music.md`, `pdf.md`, `image.md`, `svg.md`, `audio.md`
+  (with `tts`), `text.md`, `viewers.md`, and the cross-cutting `files.md` (convert, export,
+  render, merge, inspect, clean), `live.md` (the open app and the MCP server) and
+  `errors.md` (error codes, warnings, stability). They hold the full command rows, op
+  behaviour, pitfalls and examples of their domain; nothing is said only in a reference
+  file that `SKILL.md` would need to route the agent there.
+- Every reference file `SKILL.md` names exists, and `SKILL.md` stays under 10 KB
+  (`the entry file stays under 10 KB and every reference file it names exists`, in
+  `packages/cli/tests/skill-names.test.ts`). The checks below read the whole folder.
+- `gladoffice skill install` and `setup` copy every file of the folder, and the folder's
+  `metadata.version` (in `SKILL.md`) is bumped when any of its files changes
+  (`bun run check:skill-version`), so an installed copy is updated as a whole.
+
+The skill says, in its Working in the open app section (`live.md`) and its error list
+(`errors.md`), and in short in `SKILL.md`:
 
 - install with `gladoffice setup` (or the connector from `gladoffice.com/connector`),
   not `mcp install`;
@@ -466,7 +488,8 @@ required parameter is the invalid_argument envelope`, `packages/cli/tests/mcp-pa
   `"addon:<id>"` or `"feature:<id>"`; an optional `detail.install_hint`; and
   `detail.run_in: "live_tab_execute"` when the open app can do it. An op of a batch that
   only the app runs (sheets editor-only ops, the image editor's frames, upscale and
-  recognizeText, the PDF editor's `pdf_ocr` and `pdf_image_cutout`) is refused with `needs`
+  recognizeText, the PDF editor's `pdf_image_cutout`; `pdf_ocr` runs here, pdf-agent.md,
+  OCR without the app) is refused with `needs`
   and `run_in` on its failure (`detail.failures[i]`); the live connection passes every tab
   tool through, with no list of its own (`a bridge caller reaches the editors' OCR and
 cut-out ops, which the command line refuses`, apps/web/tests/control.test.ts). `unsupported` is kept for what is never possible here: a wrong file

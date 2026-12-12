@@ -302,7 +302,7 @@ describe('double-clicks', () => {
 
   it('a future element can be selected and copied without entering a content editor', async () => {
     const original = {
-      type: 'code',
+      type: 'hologram',
       id: 'future',
       x: 100,
       y: 100,

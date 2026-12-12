@@ -597,7 +597,8 @@ syllables cannot fit the system`.
   each piece of one slice is
   shaped, and the pieces are laid out in visual order, kept as real text. The CLI
   (`music render`) does the same with the fonts read from disk (the checkout's or
-  `GLADOFFICE_FONTS_DIR`'s, else the Hebrew, Arabic and CJK faces its package carries);
+  `GLADOFFICE_FONTS_DIR`'s, else the script fallbacks its package carries, fonts.md, Script
+  fallback);
   its other words stay in the standard Times faces, and a word those cannot draw (CJK)
   goes the shaped way too. Nothing is left out silently: a character no font draws is
   listed (the editor's export report; the CLI refuses, code `unsupported` naming the

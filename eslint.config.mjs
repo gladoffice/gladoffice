@@ -31,6 +31,8 @@ export default [
       'packages/xlsx-wasm/generated/**',
       // the exported pages' light field runtime, bundled by tools/build-lightfield-runtime.mjs
       'packages/artboard/src/lightfield/runtime.gen.js',
+      // and their code runtime, bundled by tools/build-code-site-runtime.mjs
+      'packages/artboard/src/code/site.gen.js',
       'packages/xlsx-wasm/profiles/**',
       'packages/xlsx-wasm/results/**',
       'packages/xlsx-wasm/.tools/**',

@@ -5,7 +5,8 @@
 CI has a push tier and three release suites (owner decision, 2026-11-22, replacing the
 nightly full tier of 2026-11-17; `docs/spec/quality.md` › CI holds the rules). The push tier
 is the merge gate and stays fast. Everything slower runs in a release suite, started by hand
-only, early, before a release: nothing runs on a schedule, and no tag, release or deploy
+only, early, before a release: no test runs on a schedule (the weekly advisory scan only
+reports; Supply chain, below), and no tag, release or deploy
 starts a suite. The release gate then only looks up the recorded green run and reruns
 nothing: trigger early, the gate reuses the recorded result. The owner's runbook, from the
 release commit to the published release, is [`docs/RELEASE.md`](../RELEASE.md). Locally,
@@ -53,7 +54,7 @@ macOS is no longer the Safari stand-in.
 `ci.yml` and `web.yml` together are the push tier; every job runs once, in parallel where it
 can:
 
-- `ci.yml` › `checks`: `bun run licenses`, `cargo deny check licenses` (spreadsheet engine),
+- `ci.yml` › `checks`: `bun run licenses`, `check:new-deps`, `cargo deny check licenses` (spreadsheet engine),
   `format:check`, `check:theme-colors`, `check:core-env`, `check:file-size`,
   `check:duplicates`, `check:native-controls`, `check:storage-access`, `check:skill-version`, `check:binaries`, `check:picture-sites`, `check:english-comments`,
   `check:shortcut-notation`, `check:imports`, `check:layers`, `check:cycles`, `lint` (Oxlint for
@@ -383,7 +384,12 @@ Flatpak are Beta):
    feeds (`release-check.mjs <tag> --feeds release-assets`: version, date, each package a
    release asset present with its `.minisig`), then uploads the signatures and the feeds last,
    so no app sees a feed before its package's signature. Without the updater key nothing is
-   signed and no feed is published. The apt repository is built from the `.deb` as before.
+   signed and no feed is published. The apt repository is built from the `.deb` as before;
+5. `updates` (`attestations`, `contents` and `id-token` write; it builds nothing) attests the
+   packages with `actions/attest-build-provenance` before it signs anything, then writes
+   `SHA256SUMS` over the final assets and, with the updater key, `SHA256SUMS.minisig`,
+   checked by minisign against the app's public key before both go up (supply-chain audit,
+   2026-12-11; spec/desktop.md, Verifying a download).
 
 The release suite runs the desktop script tests, `cargo test`, Clippy and the desktop E2E. A
 run by hand without a tag skips the gate and builds check packages.
@@ -416,6 +422,46 @@ jobs:
   deploy:
     needs: gate
 ```
+
+## Supply chain
+
+How dependencies and tools reach CI and dev machines (audit of 2026-12-11; owner decisions,
+2026-12-11):
+
+- **Lockfiles, no install scripts.** CI installs with `bun install --frozen-lockfile
+--ignore-scripts`. The root `package.json` sets `"trustedDependencies": []`, so a local
+  `bun install` runs no dependency's install script either (Bun's built-in trust list no
+  longer applies). Nothing needs one: the packages that have one are esbuild (its script
+  only checks the platform binary, which the optional `@esbuild/*` package already
+  provides), protobufjs (a version notice), tesseract.js (a funding message) and
+  electron-winstaller (picks a 7-Zip binary for Squirrel installers; we build NSIS). Electron
+  45 has no install script: `node node_modules/electron/install.js` downloads its binary,
+  checked against the package's `checksums.json`, once on a dev machine and as a step in the
+  desktop jobs (apps/desktop/README.md); `require('electron')` also downloads it when it is
+  missing. The native addon is built by `bun run --filter @gladoffice/desktop
+electron:addon`, never on install. The root package's own `postinstall` (zh-TW
+  generation, the packs hint) is ours and still runs. A dependency that truly needs its
+  script goes into the list with the reason in this section.
+- **New dependencies.** `bun run check:new-deps` (`tools/check-new-deps.mjs`, in `ci.yml` ›
+  `checks`; test `tools/tests/check-new-deps.test.mjs`) fails when a tracked `package.json`
+  names a third-party package, in any of the four dependency fields, that
+  `tools/dependency-allowlist.json` lacks or lists without a reason, and when the list keeps
+  a package nothing names. Adding a dependency is a deliberate entry with the reason we need
+  it, reviewed with the change. The list was seeded with the dependencies of 2026-12-11.
+- **Wrangler** deploys with the Cloudflare token, so it is locked with its whole tree in
+  `tools/deploy/bun.lock`, its own lockfile, and run as `bun run wrangler` or, in
+  `release-web.yml`, from that install; never through `bunx`, which resolves its
+  dependencies fresh (docs/spec/architecture.md, Build and hosting).
+- **Advisories.** `advisories.yml` runs OSV-Scanner every Monday and by hand over every
+  tracked `bun.lock` and `Cargo.lock`. It only reports, as the job summary and the artifact
+  `osv-results`; a finding never fails it, and nothing waits on it. The scanner is a release
+  binary pinned by version and SHA-256 in the workflow.
+- **Dependabot** (`.github/dependabot.yml`) covers GitHub Actions only, with security updates
+  only (no routine version pull requests); npm and Cargo advisories come from the OSV scan.
+- **Actions** are pinned by full commit SHA with a `# vX` comment
+  (`tools/tests/release-web-workflow.test.mjs`, "every action is pinned by commit"), and every
+  workflow defaults to `permissions: contents: read`; a job asks for more only where it
+  writes.
 
 ## Caches
 

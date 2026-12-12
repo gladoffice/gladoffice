@@ -74,6 +74,8 @@ packages/templates/tools/fonts/catalog.json
 packages/artboard/src/styles.css
 # The exported pages' light field runtime, bundled by tools/build-lightfield-runtime.mjs.
 packages/artboard/src/lightfield/runtime.gen.js
+# Their code runtime, bundled by tools/build-code-site-runtime.mjs.
+packages/artboard/src/code/site.gen.js
 # DrawingML preset definitions generated from ECMA-376 (packages/artboard/tools/ooxml-presets.mjs).
 packages/artboard/src/data/ooxml-shapes.ts
 packages/artboard/src/data/ooxml-warps.ts

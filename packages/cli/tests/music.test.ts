@@ -3,6 +3,14 @@
 import { existsSync, linkSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { ALL_FORMATS, BufferSource, Input } from 'mediabunny'
+import {
+  PDFArray,
+  PDFDict,
+  PDFDocument,
+  PDFName,
+  type PDFRawStream,
+  decodePDFRawStream,
+} from 'pdf-lib'
 import { describe, expect, it } from 'vitest'
 import {
   exportAbc,
@@ -55,6 +63,50 @@ function wavPeak(bytes: Uint8Array): number {
   for (let at = 44; at + 1 < bytes.length; at += 2)
     peak = Math.max(peak, Math.abs(view.getInt16(at, true)) / 32768)
   return peak
+}
+
+/**
+ * The text of each glyph a PDF's pages show from their composite fonts, in drawing order,
+ * read through each font's ToUnicode map (a check of glyph order, which text extraction may
+ * put back into logical order)
+ */
+async function shownGlyphText(bytes: Uint8Array): Promise<string[]> {
+  const pdf = await PDFDocument.load(bytes)
+  const streamText = (stream: unknown) =>
+    new TextDecoder('latin1').decode(decodePDFRawStream(stream as PDFRawStream).decode())
+  const glyphs: string[] = []
+  for (const page of pdf.getPages()) {
+    const fonts = page.node.Resources()!.lookup(PDFName.of('Font'), PDFDict)
+    const maps = new Map<string, Map<string, string>>()
+    for (const [name, ref] of fonts.entries()) {
+      const font = pdf.context.lookup(ref, PDFDict)
+      const toUnicode = font.lookup(PDFName.of('ToUnicode'))
+      if (font.get(PDFName.of('Subtype'))?.toString() !== '/Type0' || !toUnicode) continue
+      const map = new Map<string, string>()
+      const hex = (h: string) =>
+        String.fromCodePoint(
+          ...(h.match(/..../g) ?? []).map((u) => parseInt(u, 16)).filter((u) => u < 0xd800),
+        )
+      const cmap = streamText(toUnicode)
+      for (const [, cid, text] of cmap.matchAll(/<([0-9a-f]{4})>\s*<([0-9a-f]+)>/gi))
+        map.set(cid!.toLowerCase(), hex(text!))
+      maps.set(name.toString(), map)
+    }
+    const contents = page.node.Contents()!
+    const streams = contents instanceof PDFArray ? contents.asArray() : [contents]
+    const ops = streams.map((s) => streamText(pdf.context.lookup(s) ?? s)).join('\n')
+    let map: Map<string, string> | undefined
+    for (const [, font, shown] of ops.matchAll(
+      /(\/\S+)\s+[\d.]+\s+Tf|(\[[^\]]*\]\s*TJ|<[0-9a-f]*>\s*Tj)/gi,
+    )) {
+      if (font) map = maps.get(font)
+      else if (map)
+        for (const [h] of shown!.matchAll(/<[0-9a-f]*>/gi))
+          for (const cid of h.slice(1, -1).match(/..../g) ?? [])
+            glyphs.push(map.get(cid.toLowerCase()) ?? '?')
+    }
+  }
+  return glyphs
 }
 
 describe('music command', () => {
@@ -532,6 +584,21 @@ describe('music command', () => {
     expect(pdf.json().detail.warnings.join(' ')).toMatch(/right-to-left lyrics/)
   })
 
+  it('music render PDF shapes Devanagari lyrics: the vowel sign i drawn before its consonant', async () => {
+    const dir = tempDir()
+    const doc = newScore('Hindi lyrics')
+    const melody = doc.sections[0]!.bars[0]!.notes
+    melody.melody = [{ pitch: 67, dur: { base: 1 as const } }]
+    melody.melody[0]!.lyric = [{ text: 'दुनिया', version: 'hi' }]
+    doc.lyrics = { default: 'hi', versions: { hi: { lang: 'hi' } } }
+    writeFileSync(join(dir, 'hi.gladmusic'), serializeText(doc))
+    const pdf = await cli(['music', 'render', 'hi.gladmusic', '--out', 'hi.pdf'], dir)
+    expect(pdf.code, pdf.stdout).toBe(0)
+    const glyphs = await shownGlyphText(new Uint8Array(readFileSync(join(dir, 'hi.pdf'))))
+    // the glyphs as drawn, left to right: ि (U+093F) comes before न, its consonant
+    expect(glyphs.join('')).toContain('दुिनया')
+  })
+
   it('music render PDF refuses to leave out characters no font draws, unless told to', async () => {
     const dir = tempDir()
     const doc = newScore('Missing glyphs')
@@ -603,6 +670,10 @@ describe('music command', () => {
         Array.from({ length: pages }, (_, i) => join(dir, `long-${i + 1}.png`)),
       )
       expect(existsSync(join(dir, 'long.png'))).toBe(false)
+      // the one-page score written over the same name: the older pages are named, and kept
+      const shorter = await cli(['music', 'render', path, '--out', 'long.png'], dir)
+      expect(shorter.json().warnings?.[0]?.code).toBe('stale_pages')
+      expect(existsSync(join(dir, 'long-1.png'))).toBe(true)
       const second = await cli(['music', 'render', long, '--out', 'p2.png', '--page', '2'], dir)
       expect(second.json().detail.files).toEqual([join(dir, 'p2.png')])
       const past = await cli(['music', 'render', long, '--out', 'p.png', '--page', '99'], dir)
@@ -613,6 +684,23 @@ describe('music command', () => {
       expect(png.json().message).toMatch(/Chrome, Chromium or Edge/)
     }
   }, 300_000)
+
+  it('music render names the older page files it did not write and deletes none', async () => {
+    const { stalePages } = await import('../src/commands/music-run')
+    const dir = tempDir()
+    const names = ['x.png', 'x-1.png', 'x-2.png', 'x-10.png', 'x-3.png', 'x-02.png', 'x-a.png']
+    for (const name of [...names, 'x-2.jpg', 'xx-4.png', 'y-5.png'])
+      writeFileSync(join(dir, name), '')
+    const written = ['x-1.png', 'x-2.png'].map((name) => join(dir, name))
+    expect(stalePages(written[0]!, 'x.png', written)).toEqual(
+      ['x-3.png', 'x-10.png'].map((name) => join(dir, name)),
+    )
+    // one page written to --out: every numbered page beside it is older
+    expect(stalePages(join(dir, 'x.png'), 'x.png', [join(dir, 'x.png')])).toEqual(
+      ['x-1.png', 'x-2.png', 'x-3.png', 'x-10.png'].map((name) => join(dir, name)),
+    )
+    for (const name of names) expect(existsSync(join(dir, name))).toBe(true)
+  })
 
   it('convert turns gladmusic into MusicXML and MIDI and back', async () => {
     const dir = tempDir()
@@ -754,7 +842,10 @@ describe('music command', () => {
   it('music search without --json prints each piece once', async () => {
     const r = await run(['music', 'search', 'Irish', '--limit', '2'], { cwd: tempDir(), env })
     expect(r.code, r.stderr).toBe(0)
-    const id = /^ {2}(\S+) {2}"/m.exec(r.stdout)?.[1]
+    // the pieces are a table (ID, TITLE, KEY, BPM, LENGTH): the first id is under the header
+    const lines = r.stdout.split('\n')
+    const head = lines.findIndex((line) => /^ {2}ID {2,}TITLE\b/.test(line))
+    const id = lines[head + 1]?.trim().split(/\s+/)[0]
     expect(id).toBeTruthy()
     expect(r.stdout.split(id!).length - 1).toBe(1)
   })
@@ -786,6 +877,16 @@ describe('music command', () => {
       code: 'unavailable',
       detail: { needs: 'library:music' },
     })
+  })
+
+  it('music search takes its words quoted or not and ranks a title word above the composer alone', async () => {
+    const dir = tempDir()
+    for (const words of [['bach minuet'], ['bach', 'minuet']]) {
+      const r = await cli(['music', 'search', ...words, '--limit', '3'], dir)
+      expect(r.code, r.stdout).toBe(0)
+      // the minuet by name before Bach's suites, whose minuet only their description names
+      expect(r.json().detail.pieces[0].id).toBe('classical-bach-minuet-bwv842')
+    }
   })
 
   it('music search prints a table in human mode', async () => {

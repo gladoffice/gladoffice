@@ -64,7 +64,10 @@ describe('the built package', () => {
     const chunks = readdirSync(dist).filter((n) => n.endsWith('.mjs'))
     const cjsOnly = chunks.filter((n) => {
       const text = readFileSync(join(dist, n), 'utf8')
-      return /^export default require_\w+\(\);?$/m.test(text) && !/^export \{/m.test(text)
+      // regenerator-runtime is imported only to set its global (pdf-text loadFontkit)
+      return (
+        /^export default require_(?!runtime\()\w+\(\);?$/m.test(text) && !/^export \{/m.test(text)
+      )
     })
     const dynamic = chunks.flatMap((n) => {
       const text = readFileSync(join(dist, n), 'utf8')
@@ -88,11 +91,11 @@ describe('the built package', () => {
 
   it('npm packs both skills and the guide lexicon without shards', () => {
     const repo = resolve(here, '../..')
-    const files = [
-      'gladoffice/SKILL.md',
-      'gladoffice-design/SKILL.md',
-      'gladoffice-design/guide.md',
-    ]
+    // every file of each skill folder: the gladoffice skill's reference files too
+    const files = ['gladoffice', 'gladoffice-design'].flatMap((skill) =>
+      readdirSync(join(repo, 'skills', skill)).map((name) => `${skill}/${name}`),
+    )
+    expect(files).toContain('gladoffice/docs.md')
     for (const file of files) {
       expect(readFileSync(join(dist, 'skills', file), 'utf8')).toBe(
         readFileSync(join(repo, 'skills', file), 'utf8'),

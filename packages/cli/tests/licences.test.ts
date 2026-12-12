@@ -33,6 +33,27 @@ describe('third-party licences', () => {
     expect(text).not.toMatch(/^License: MIT$/m)
   })
 
+  it('the licence list carries the libraries inside the OCR WebAssembly core', () => {
+    // dist/ocr/ holds tesseract.js-core's SIMD LSTM build: Tesseract with Leptonica and its
+    // image libraries, built with Emscripten (NOTICE, Text recognition)
+    const text = thirdPartyLicenses({
+      inputs: { '../../node_modules/tesseract.js-core/tesseract-core-simd-lstm.js': {} },
+    })
+    expect(text).toMatch(/^tesseract\.js-core@7\.0\.0 /m)
+    for (const notice of [
+      'Copyright (C) 2001-2020 Leptonica',
+      'the Independent JPEG Group',
+      'PNG Reference Library License',
+      'Jean-loup Gailly and Mark Adler',
+      'Sam Leffler',
+      'Copyright (c) 2010, Google Inc.',
+      'Eric S. Raymond',
+      'OpenLibm',
+      'Emscripten authors',
+    ])
+      expect(text).toContain(notice)
+  })
+
   it('the licence list carries both IronCalc licence texts the spreadsheet WebAssembly needs', () => {
     // gladoffice_xlsx_wasm_bg.wasm ships with every package and holds the modified IronCalc
     // crates; NOTICE (Spreadsheet formula engine) points to their full licences

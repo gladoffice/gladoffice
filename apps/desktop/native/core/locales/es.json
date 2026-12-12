@@ -4,5 +4,6 @@
   "warning": "Estos programas se ejecutan con tu cuenta y pueden modificar tus documentos. Permite solo los programas en los que confíes.",
   "allow": "Permitir",
   "cancel": "Cancelar",
-  "customAgent": "Agente personalizado"
+  "customAgent": "Agente personalizado",
+  "projectFolder": "GladOffice no usa tu carpeta personal, ninguna carpeta que la contenga ni carpetas ocultas. Elige una carpeta de proyecto."
 }

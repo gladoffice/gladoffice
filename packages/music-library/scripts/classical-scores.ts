@@ -6,12 +6,11 @@
  *
  * A piece's score file is its source MusicXML with the identification rewritten (the
  * piece's name, composer, rights and what changed); `library/scores/` holds one `.mxl` per piece and
- * the whole pack as a zip, and `classical/scores.json` lists them for the catalogue.
+ * a README.txt, and `classical/scores.json` lists them for the catalogue.
  */
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { zipSync, strToU8 } from 'fflate'
 import {
   composersText,
   exportMusicXml,
@@ -38,8 +37,7 @@ export interface ScoreIdentity {
   aiTranscribedFrom?: string
 }
 
-export const PACK_ZIP = 'gladoffice-classical-musicxml.zip'
-// fixed times keep a rebuilt pack byte for byte the same
+// a fixed time keeps a rebuilt score file byte for byte the same
 const MTIME = new Date('2026-12-11T00:00:00Z')
 
 /** The source MusicXML (plain or `.mxl`) as a pack file with the piece's identification. */
@@ -164,7 +162,7 @@ export interface ScoreIndex {
   scores: Record<string, { bytes: number; sha256: string; route: 'source' | 'cluster' | 'export' }>
 }
 
-/** Writes the whole pack and `classical/scores.json` from the `.mxl` files in `library/scores/`. */
+/** Writes the pack's README.txt and `classical/scores.json` from the `.mxl` files in `library/scores/`. */
 export function writePack(
   root = PACKAGE,
   routes: Record<string, ScoreIndex['scores'][string]['route']> = {},
@@ -187,7 +185,6 @@ export function writePack(
     ? JSON.parse(readFileSync(join(root, 'classical', 'scores.json'), 'utf8'))
     : null
   const index: ScoreIndex = { license: CLASSICAL_LICENSE, scores: {} }
-  const files: Record<string, [Uint8Array, { mtime: Date; level: 0 }]> = {}
   const lines: string[] = []
   for (const id of ids) {
     const bytes = new Uint8Array(readFileSync(join(folder, `${id}.mxl`)))
@@ -197,8 +194,6 @@ export function writePack(
       sha256: createHash('sha256').update(bytes).digest('hex'),
       route,
     }
-    // already compressed: stored as it is
-    files[`${id}.mxl`] = [bytes, { mtime: MTIME, level: 0 }]
     const meta = JSON.parse(readFileSync(join(root, 'classical', `${id}.json`), 'utf8'))
     lines.push(`${id}.mxl\t${meta.name}\t${meta.composer ?? ''}`)
   }
@@ -213,8 +208,7 @@ export function writePack(
     ...lines,
     '',
   ].join('\n')
-  files['README.txt'] = [strToU8(readme), { mtime: MTIME, level: 0 }]
-  writeFileSync(join(folder, PACK_ZIP), zipSync(files))
+  writeFileSync(join(folder, 'README.txt'), readme)
   writeFileSync(join(root, 'classical', 'scores.json'), `${JSON.stringify(index, null, 2)}\n`)
   return index
 }

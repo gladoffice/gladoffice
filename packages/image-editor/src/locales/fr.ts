@@ -206,7 +206,6 @@ export default {
   ok: 'OK',
   history: 'Historique',
   // image library
-  libraryOpen: 'Nouveau à partir de la bibliothèque d’images',
   libraryInsert: 'Insérer depuis la bibliothèque d’images',
   libraryButton: 'Bibliothèque d’images',
   menuBar: 'Menus d’image',
@@ -411,7 +410,6 @@ export default {
   delayMs: 'Délai',
   frameNumber: 'Image {n}',
   skipFrame: 'Ignorer l’image',
-  playFrame: 'Lire l’image',
   flattenFrames: 'Convertir les images en calques',
   closeFrames: 'Fermer les images',
   stepFrameDelay: 'Délai de l’image',

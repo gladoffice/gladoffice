@@ -44,7 +44,8 @@ other engine binaries; `GLADOFFICE_OCR_HELPER` at a native OCR helper built from
 Tests run on Vitest under Node (`bun run --filter gladoffice test`, or
 `cd packages/cli && bunx vitest run tests/<file>.test.ts`), never `bun test`. The startup
 and dist tests build `dist/` first. `bun run check:skill-version` must pass when a
-`skills/*/SKILL.md` changes (bump its `metadata.version`).
+file of a skill folder (`skills/<name>/`, `SKILL.md` or a reference file beside it) changes
+(bump the `metadata.version` in its `SKILL.md`).
 
 ## In a checkout only
 

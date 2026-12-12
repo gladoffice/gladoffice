@@ -92,7 +92,7 @@ jobs:
           ls -l gladoffice-web.tar.gz gladoffice-web-manifest.txt
           df -h /
       - name: Keep the build and its manifest
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: gladoffice-web
           path: |
@@ -169,7 +169,15 @@ jobs:
   # Deploys the build above, not a new one. The job waits for the owner's approval (required
   # reviewers of the Environment `production`, which also holds the two Cloudflare secrets),
   # runs one at a time, and only reads the repository. It runs the manifest tool and wrangler,
-  # pinned like the root deploy scripts, and nothing else: no install, no cache, no build.
+  # the root deploy scripts' wrangler, locked with its whole dependency tree in
+  # tools/deploy/bun.lock and installed without package scripts before the token is in any
+  # step, and nothing else: no other install, no cache, no build.
+  # The Cloudflare token's minimum scope (docs/deploy-cloudflare.md, Environment secrets): an API
+  # token, never the Global API Key, for the GladOffice account only, with Account › Workers
+  # Scripts › Edit, Account › Cloudflare Pages › Edit, Account › Account Settings › Read and
+  # Zone › Workers Routes › Edit for the zone gladoffice.com only; nothing else (no DNS, KV,
+  # R2, other zone, User or Membership permission), with an expiry. A leaked token can then
+  # replace the sites, but not take over the account or the domain.
   deploy:
     needs: [provenance, on-main]
     if: startsWith(github.ref, 'refs/tags/v')
@@ -193,6 +201,8 @@ jobs:
           sparse-checkout: |
             /package.json
             /tools/release-manifest.mjs
+            /tools/deploy/package.json
+            /tools/deploy/bun.lock
             /wrangler.toml
             /wrangler.styles.toml
             /wrangler.help.toml
@@ -207,6 +217,11 @@ jobs:
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: package.json
+      # from the lockfile, never through a package runner, which resolves wrangler's
+      # dependencies fresh from npm
+      - name: Wrangler from its lockfile
+        shell: bash
+        run: bun install --cwd tools/deploy --frozen-lockfile --ignore-scripts
       - name: The attested build
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
@@ -274,12 +289,13 @@ jobs:
           for site in $sites; do
             test -d "${site%%:*}" || { echo "::error::no folder ${site%%:*} in the build"; exit 1; }
           done
+          wrangler="node tools/deploy/node_modules/wrangler/bin/wrangler.js"
           for site in $sites; do
-            bunx wrangler@4.169.0 pages deploy "${site%%:*}" --project-name "${site#*:}" --branch main \
+            $wrangler pages deploy "${site%%:*}" --project-name "${site#*:}" --branch main \
               --commit-hash "$GITHUB_SHA" --commit-message "$GITHUB_REF_NAME" --commit-dirty=true
           done
           for config in $configs; do
-            bunx wrangler@4.169.0 deploy -c "$config"
+            $wrangler deploy -c "$config"
           done
       # a site may need a few seconds to answer with the new files everywhere; a mismatch
       # after the third try fails the job (the manifest says what is wrong, file by file)

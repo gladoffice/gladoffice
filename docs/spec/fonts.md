@@ -614,6 +614,12 @@ script fallbacks).
     and the print layout measures with (Text running past the last column); without
     them a machine lacking Calibri laid the page out in Arial's wider metrics, so a
     run-on tail lost its last letters and Export PDF stretched Carlito to Arial's widths.
+    It also carries the editor page's rules for the script subsets the grid appends to its
+    canvas fonts (`Noto Sans CJK GO`, `Noto Sans Arabic`), which close the print stack
+    before the generic family (2026-12-12). The CLI's office page expands those rules into
+    GladOffice slices (docs-pdf-export.md); without them the frame laid CJK and Arabic out
+    in the system's fonts (`print-pages.test.ts`: `the print frame carries the editor
+page's CJK and Arabic fallbacks`).
   - Export PDF takes each family's bytes from `sfntBytes` (a GladOffice font, or a
     device font once access is granted and its license allows embedding). A family
     without bytes keeps its metric-compatible face, and the status message names it.
@@ -811,6 +817,20 @@ and in every export alike:
   Unicode `Script` property; a combining mark (`Inherited`) goes with the character
   before it, and punctuation, spaces and digits shared by all scripts (`Common`) stay in
   the box's own family. The fallbacks are sans faces whatever the family's category.
+- **The CLI's npm package** carries, without the hosted fonts pack, a face for every script
+  of the 21 UI languages except kana (owner decision, 2026-12-12; about 4.0 MB more): Noto Sans SC, Noto
+  Sans KR (sliced like Noto Sans SC), Heebo, Noto Sans Arabic, Noto Naskh Arabic, Noto Sans
+  Devanagari, Noto Sans Thai, and Source Serif 4 for the music score PDF's words, in
+  `pdf-fonts/<slug>/` with each family's OFL.txt. One list names them
+  (`packages/cli/src/bundled-font-families.mjs`): the build copies them, and the CLI reads
+  them when `GLADOFFICE_FONTS_DIR` or the checkout's hosted folder lacks a file (the PDF
+  exports and headless text through the font core, the office pages' `/fonts/` route). In
+  a checkout the same families are read from `packages/fonts/hosted`, so an empty
+  `GLADOFFICE_FONTS_DIR` draws what the package draws. Noto Sans JP (kana) and Noto Serif
+  SC stay in the hosted pack. Acceptance
+  (`packages/cli/tests/bundled-fonts.test.ts`): `the package carries a face for every script
+of the UI languages except kana`, `the font core loads Korean, Hindi and Thai faces without
+the hosted fonts`, `a score PDF draws Korean, Hindi and Thai lyrics without the hosted fonts`.
 - **Screen:** the CSS `font-family` of a run in a GladOffice family is the family, then
   the fallbacks in the order Noto Sans, Noto Sans Arabic, Heebo, Noto Sans Thai, Noto
   Sans Devanagari, Noto Sans SC, Noto Sans JP, Noto Sans KR, then `sans-serif`
@@ -824,6 +844,13 @@ and in every export alike:
   with `bidi-js` for each laid-out line, and shapes directional runs with the existing
   `@pdf-lib/fontkit` OpenType engine. Arabic, Persian and Urdu keep their contextual
   forms and mark positions; Hebrew, numbers and punctuation keep their bidi order.
+  Indic scripts and those of the Universal Shaping Engine (Devanagari, Bengali, Tamil,
+  Khmer, …) are reordered by fontkit's shapers, whose published build needs the global
+  `regeneratorRuntime`: `loadFontkit` (`@gladoffice/pdf-text/faces`, the one way every
+  editor and the CLI load fontkit) loads `regenerator-runtime` with it, in the browser and
+  in Node. Acceptance:
+  `a fontkit layout of Devanagari reorders the vowel sign i before its consonant`,
+  `music render PDF shapes Devanagari lyrics: the vowel sign i drawn before its consonant`.
   Browser line breaks, alignment and fallback-face geometry remain authoritative.
   DOM measurement reads the union bounds of complete grapheme clusters: Firefox may give a base letter
   a zero-width range while its following mark carries the cluster width. Neither

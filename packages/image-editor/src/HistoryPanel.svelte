@@ -5,12 +5,25 @@
      (disabled) until it is applied or cancelled (Pending operations). -->
 <script lang="ts">
   import { tick } from 'svelte'
-  import { jump } from './history'
-  import Icon from './Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
+  import type { PictureDoc } from './doc'
   import type { ToolContext } from './tools/context'
   import { toolIcon } from './tools/registry'
 
   let { ctx }: { ctx: ToolContext } = $props()
+
+  /** Reach the clicked history position within a single document command. */
+  function jump(doc: PictureDoc, revision: number): void {
+    if (!doc.mayWrite()) return
+    const history = doc.history
+    const target =
+      revision === history.baseRevision
+        ? 0
+        : history.steps.findIndex((step) => history.revisionOf(step) === revision) + 1
+    if (!target && revision !== history.baseRevision) return
+    while (doc.history.position > target) doc.undo()
+    while (doc.history.position < target) doc.redo()
+  }
 
   const rows = $derived.by(() => {
     void ctx.version

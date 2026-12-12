@@ -169,6 +169,7 @@ export const videoNotice = (
       )
     else if (n === 'artwork-still')
       lines.push(t('An animated picture from another app is shown still in the video.'))
+    else if (n === 'code-not-run') lines.push(t('Some code did not run, so its poster is shown.'))
     else if (n === 'living-still')
       lines.push(t('Living photos are shown still: this browser cannot draw them (no WebGL).'))
     else if (n === 'sound-skipped')

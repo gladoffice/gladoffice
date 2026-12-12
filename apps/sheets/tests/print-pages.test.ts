@@ -16,6 +16,7 @@ import {
   buildPrintPages,
   gladofficeFamilies,
   officeAliasRules,
+  scriptFallbackRules,
   type AreaMetrics,
 } from '../src/web/print-pages'
 
@@ -25,7 +26,8 @@ const round = (value: number) => Math.round(value * 100) / 100
 type Merge = { row: number; column: number; rows: number; columns: number }
 
 function worksheet(rows: number, merges: Merge[] = [], columns = 2): PrintWorksheet {
-  const value = (row: number, column: number) => `R${row + 1}C${column + 1}`
+  const value = (row: number, column: number) =>
+    row < rows && column < columns ? `R${row + 1}C${column + 1}` : ''
   return {
     getLastRow: () => rows - 1,
     getLastColumn: () => columns - 1,
@@ -336,6 +338,33 @@ describe('charts on the page', () => {
   it('a chart larger than a page is still cut', () => {
     expect(bandWidths(withChart(0, 5, 800, 100))).toEqual(['600px', '600px', '400px', '400px'])
   })
+
+  it('columns with nothing to print make no page', () => {
+    // six 100px columns of text and a 200px chart whose anchor ends where column G starts:
+    // the used range reaches G, which alone would be a blank page across
+    const chart = {
+      id: 'chart',
+      fromRow: 0,
+      fromColumn: 0,
+      toRow: 10,
+      toColumn: 6,
+      offsetXPx: 0,
+      offsetYPx: 0,
+      widthPx: 200,
+      heightPx: 100,
+      html: '<figure class="xlsx-chart">Revenue</figure>',
+    }
+    const request = buildSheetPrintPayload(
+      worksheet(60, [], 6),
+      setup(),
+      'Book.pdf',
+      'Data',
+      new Map(),
+      { visuals: [chart], css: '' },
+    )
+    const source = new DOMParser().parseFromString(request.html, 'text/html')
+    expect(pages(buildPrintPages(source, request, measure))).toHaveLength(2)
+  })
 })
 
 describe('chart sheet print', () => {
@@ -415,5 +444,39 @@ describe('GladOffice fonts in the print frame', () => {
     expect(
       of('Aptos').some((face) => /font-style:\s*italic/.test(face) && /Carlito-Italic/.test(face)),
     ).toBe(true)
+  })
+
+  it("the print frame carries the editor page's CJK and Arabic fallbacks", () => {
+    // the CLI's office page expands these into GladOffice slices (office-script-faces.ts);
+    // the frame is a document of its own, so without them CJK fell to the system's fonts
+    const sheet = (href: string | null, rules: string[]) =>
+      ({ href, cssRules: rules.map((cssText) => ({ cssText })) }) as unknown as CSSStyleSheet
+    const hidden = {
+      href: 'https://other.test/x.css',
+      get cssRules(): CSSRuleList {
+        throw new DOMException('cross-origin', 'SecurityError')
+      },
+    } as unknown as CSSStyleSheet
+    const rules = scriptFallbackRules(
+      [
+        sheet('https://example.test/assets/app.css', [
+          `@font-face { font-family: "Noto Sans Arabic"; src: url("./NotoSansArabic.woff2") format("woff2"); }`,
+          `@font-face { font-family: "Carlito"; src: url("./Carlito.woff2") format("woff2"); }`,
+          `.cell { font-family: "Noto Sans CJK GO"; }`,
+        ]),
+        hidden,
+        sheet(null, [
+          `@font-face { font-family: "Noto Sans CJK GO"; src: url("/fonts/notosanssc/han.woff2") format("woff2"); unicode-range: U+4e00-9fff; }`,
+        ]),
+      ],
+      'https://example.test/app/',
+    )
+    expect(rules).toEqual([
+      `@font-face { font-family: "Noto Sans Arabic"; src: url("https://example.test/assets/NotoSansArabic.woff2") format("woff2"); }`,
+      `@font-face { font-family: "Noto Sans CJK GO"; src: url("https://example.test/fonts/notosanssc/han.woff2") format("woff2"); unicode-range: U+4e00-9fff; }`,
+    ])
+    // the cells fall back to them before the generic family
+    const { html } = buildSheetPrintPayload(worksheet(1), setup(), 'Book.pdf', 'Data')
+    expect(html).toMatch(/'Noto Sans CJK GO', 'Noto Sans Arabic', sans-serif/)
   })
 })

@@ -21,11 +21,10 @@ import {
 } from '@gladoffice/pdf-text'
 import { exportFonts } from './export-fonts'
 import { faceChooser, type ExportFace } from './faces'
-import { pagePictures } from './page-svg'
+import { ownOriginDataUrl, pagePictures } from '@gladoffice/pdf-text/page-svg'
 import { pictureFontCss } from './picture-fonts'
 import { copySheet, createHolder, sheetLinks, sheetPoints, type SheetLink } from './sheets'
 import { addOutline, sheetHeadings, type OutlineHeading } from './outline'
-import { blobToDataUrl } from '@gladoffice/platform/base64'
 
 /** The export no longer belongs to a live document or preview. */
 class PdfExportCancelled extends Error {
@@ -174,19 +173,6 @@ export async function sheetPictures(
   }
   check()
   return pictures
-}
-
-/**
- * A picture of our own origin (or a blob: or data: URL) as a data URL; anything else
- * stays out of the page picture: no third-party requests.
- */
-async function ownOriginDataUrl(url: string): Promise<string> {
-  const target = new URL(url, document.baseURI)
-  if (target.protocol === 'data:') return url
-  if (target.protocol !== 'blob:' && target.origin !== location.origin) return ''
-  const response = await fetch(target)
-  if (!response.ok) return ''
-  return await blobToDataUrl(await response.blob())
 }
 
 /** Link annotations (URI actions) over the page's links. */

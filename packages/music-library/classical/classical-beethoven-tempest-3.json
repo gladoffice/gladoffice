@@ -3,6 +3,7 @@
   "id": "classical-beethoven-tempest-3",
   "name": "Tempest Sonata — Piano Sonata No. 17, Op. 31 No. 2, III",
   "popularity": 63,
+  "verification": "single-source",
   "work": "Piano Sonata No.17 Tempest, Op.31 No.2 — III",
   "composer": "Ludwig van Beethoven",
   "description": "A flowing 3/8 pulse carries the third movement of this D minor piano sonata. Its thoughtful mood works under an animated sequence or in the background while studying.",
@@ -11,6 +12,6 @@
   "moods": ["flowing", "reflective"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/beethoven-tempest-3.gladmusic",
+  "from": "reimport-b/beethoven-tempest-3.gladmusic",
   "key": "D minor"
 }

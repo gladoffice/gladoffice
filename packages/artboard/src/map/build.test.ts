@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { buildTimeline } from '../animation/timeline'
 import { createDocument } from '../utils/factory'
 import type { ArtboardDocument, GroupElement, ShapeElement } from '../types'
-import { createMap, rebuildMap } from './build'
+import { createMap, newMap, rebuildMap } from './build'
 import { GEO } from './fixtures/geo'
 import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
 import { pageToSvg } from '../export/svg'
@@ -33,8 +33,9 @@ function tripMap(doc: Pick<ArtboardDocument, 'theme'> = {}) {
 describe('map parts', () => {
   it('a world map is a group of water, land and its places', () => {
     const map = tripMap()
-    // equal earth's aspect, 1% more on each side both ways
-    expect(map.width / map.height).toBeCloseTo(2.0546, 1)
+    // a new map takes equal earth's aspect, 1% more on each side both ways
+    const fresh = newMap({}, GEO, { region: 'world' }, { width: 1920, height: 1080 })
+    expect(fresh.width / fresh.height).toBeCloseTo(2.0546, 1)
     expect(names(map)).toEqual([
       'Water',
       'Land',
@@ -45,7 +46,7 @@ describe('map parts', () => {
       'Marker: Lyon',
       'Label: Paris',
       'Label: Rome',
-      'Label: Lyon',
+      // at world scale Lyon's label has no free place beside Paris and Rome: its marker stays
     ])
     const land = part(map, 'Land') as ShapeElement
     expect(land.path).toMatch(/^M[\d.]+ [\d.]+L/)
@@ -72,7 +73,8 @@ describe('map parts', () => {
       },
     )
     // France's box with 8% around it, in mercator: wider than tall
-    expect(map.width / map.height).toBeGreaterThan(1)
+    const fresh = newMap({}, GEO, { region: { country: 'FRA' } }, { width: 800, height: 800 })
+    expect(fresh.width / fresh.height).toBeGreaterThan(1)
     const land = part(map, 'Land') as ShapeElement
     const numbers = land.path!.match(/-?[\d.]+/g)!.map(Number)
     expect(Math.min(...numbers)).toBeGreaterThanOrEqual(0)
@@ -108,6 +110,11 @@ describe('map parts', () => {
     map.map!.colors = { land: '#123456' }
     rebuildMap(doc, map, GEO)
     expect((part(map, 'Land') as ShapeElement).fill).toBe('#123456')
+    // a label font set by a restyle or a template stays through a rebuild
+    for (const c of map.children) if (c.type === 'text') c.fontFamily = 'Lora'
+    map.map!.places!.push({ name: 'Cairo', lat: 30.04, lon: 31.24 })
+    rebuildMap(doc, map, GEO)
+    expect(part(map, 'Label: Cairo')).toMatchObject({ fontFamily: 'Lora' })
   })
 })
 

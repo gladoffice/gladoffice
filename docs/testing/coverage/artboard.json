@@ -9221,6 +9221,28 @@
       "tests": [],
       "status": "exempt",
       "note": "the empty option of every facet select; Clear filters resets them (stylepicker.filters.Clear filters)"
+    },
+    {
+      "id": "panel.elements.Insert map",
+      "label": "Insert map",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/ElementsPanel.svelte",
+      "tests": [
+        "packages/artboard/src/agent/map-ops.test.ts › addMap adds a world map and returns its id"
+      ],
+      "status": "partial",
+      "note": "the button inserts the same world map as the addMap op (newMap in map/build.ts); no test clicks the button itself"
+    },
+    {
+      "id": "panel.elements.Insert code",
+      "label": "Insert code",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/ElementsPanel.svelte",
+      "tests": [
+        "packages/artboard/src/code/CodeControls.test.ts › Insert › Code adds a trusted starter that draws",
+        "e2e/web/code-layer.spec.ts › a code element runs in Slides, Website & App and Video"
+      ],
+      "status": "covered"
     }
   ]
 }

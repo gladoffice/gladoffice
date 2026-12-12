@@ -66,7 +66,7 @@ export const CLIP_SCHEMAS = {
       op: z.literal('addBlurredBackdrop'),
       id: elementId,
       blur: z.number().min(0).max(20).optional().describe('px (default 20)'),
-      brightness: z.number().min(0).max(200).optional().describe('100 unchanged (default 70)'),
+      brightness: z.number().min(0).max(200).optional().describe('%, 100 unchanged (default 70)'),
       newId: z.string().min(1).optional(),
     })
     .strict()

@@ -27,6 +27,7 @@ import {
   checkFontsAndColors,
   checkGaps,
   checkHollow,
+  checkDeadEnds,
   checkPictures,
   checkUnlinked,
   linkedPages,
@@ -129,6 +130,7 @@ export function critiqueDesign(doc: ArtboardDocument, opts: CriticOptions): Crit
     checkFontsAndColors(c)
     checkPictures(c)
     if (linked) checkUnlinked(c, linked)
+    checkDeadEnds(c)
     if (opts.style) checkStyle(c, opts.style)
   }
   const rank: Record<Severity, number> = { error: 0, warn: 1, info: 2 }

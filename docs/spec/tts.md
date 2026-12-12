@@ -217,7 +217,10 @@ the host already unpacked (Content-Encoding: gzip) as it is`.
   them a year's immutable caching (as `/cutout/*`).
 - **First use:** a dialog says what will be downloaded and its size, with a progress bar
   and Cancel; Cancel stops the download and keeps nothing partial; a failed download says
-  so and offers Retry.
+  so and offers Retry. End to end (`e2e/web/tts-download.spec.ts`): `Cancel during the speech
+download keeps the dialog as it was`, `a failed download › says so, and Retry downloads and
+finishes` (offline; Firefox runs it without the service worker, which Playwright's offline
+  does not reach there: docs/testing/e2e.md, Firefox under Playwright).
 - **The desktop app** (and the mobile app, mobile.md) carries the speech files and the runtime
   in its embedded build (desktop.md, What the app carries) and no service worker keeps
   them, so nothing downloads there:
@@ -400,8 +403,8 @@ unsupported`). In tests the engine is stubbed.
   `ort-wasm-simd-threaded.mjs` and `.wasm` from the folder of the chunk that holds it, so
   `packages/cli/build.mjs` copies both from the package into `dist/` (MIT, Microsoft; named in
   `dist/THIRD-PARTY-LICENSES.txt` with the package).
-- `skills/gladoffice/SKILL.md` lists the command, the MCP tool and the audio op (`metadata.version`
-  bumped); `apps/web/public/agents.md` describes the `.glad` format and lists no ops.
+- The agent skill (`skills/gladoffice/audio.md`) lists the command, the MCP tool and the audio
+  op (`metadata.version` bumped); `apps/web/public/agents.md` describes the `.glad` format and lists no ops.
 - Acceptance: `packages/audio-core/tests/ops-tts.test.ts`: `tts inserts the speech at the
 cursor as one undo step`, `tts without a speech engine is refused and changes nothing`,
   `tts on a document without tracks makes a Speech track`; `apps/audio/tests/agent.test.ts`:

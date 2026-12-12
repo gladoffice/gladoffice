@@ -48,7 +48,12 @@ anywhere. The loop is the other domains' loop: read → guide → apply → chec
   `<stem>-2.png`, … beside it, and `--page n` writes page n alone to `--out`. `detail`
   has `pages` (the score's) and `files`. Without a browser it answers `unsupported` with
   the reason and points to SVG or PDF. The format comes from `--format`, else from the
-  output's extension. The summary counts "1 page", "2 pages".
+  output's extension. The summary counts "1 page", "2 pages". A render never deletes
+  files: page files of the same family (`<stem>-<n>.png`, n a whole number) that this
+  render did not write, left by an earlier and longer render, are named in a
+  `stale_pages` warning instead (not with `--page`, which writes `--out` alone).
+- **Library search, words.** The query is every word after `search`, quoted or not
+  (`music search bach minuet` asks for both words, as `"bach minuet"` does).
 - **Library search, human mode.** Without `--json`, `music search` prints the pieces as a
   table (id, title, key, BPM, length), the title cut at 40 characters; the description
   and facets are in `--json`'s `detail.pieces` only.
@@ -95,8 +100,10 @@ Acceptance (`packages/cli/tests/music.test.ts` unless named):
 - `music harmonize suggests chords with alternatives and writes nothing`
 - `music search finds library pieces by words and facets`
 - `music search prints a table in human mode`
+- `music search takes its words quoted or not and ranks a title word above the composer alone`
 - `music render writes one PNG per page of the PDF, or the page asked for` (or says it needs
   a local browser)
+- `music render names the older page files it did not write and deletes none`
 - `music open copies a library piece into a new file`
 - `guide music lists the op groups and one group's fields`
 - `mcp music tools: create, apply, check, render and convert over the protocol`
@@ -470,7 +477,8 @@ Decided by the owner, not built yet:
 - `music notation moves a rest of one voice clear of the other voice notes, by whole staff spaces`
 - `music notation draws imported staccato dots by the notehead, away from the stem, in a space`
 - `music notation draws key and time changes and sizes bars by length`
-- `music notation draws a narrower pickup without a new time signature`
+- `music notation draws a narrower pickup that carries the opening time signature`
+- `music notation prints only the tempo changes a player needs`
 - `music notation draws voltas and repeat barlines`
 - `music score keeps schema 2 notation in a repeated bar written once`
 - `music notation draws dynamics, hairpins, articulations and pedal marks`

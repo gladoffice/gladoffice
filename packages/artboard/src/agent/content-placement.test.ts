@@ -2,9 +2,10 @@
 // Where written entries land on a template page (docs/spec/ai.md, Writing it out: An
 // entry stays together, Reading order), with small templates modelled on the Alpha
 // trial of 2026-12-11 (a pitch deck's figures and roadmap, a bakery's menu).
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { parseContent, slideRoles, writeContent, type ContentSlide } from './content'
-import type { CanvasElement, DocKind, GroupElement, Page, TextElement } from '../types'
+import type { CanvasElement, DocKind, GroupElement, Page, Template, TextElement } from '../types'
 import { createImage, createLine, createText } from '../utils/factory'
 import { H, W, halfEmMeasurer } from './test-deck'
 
@@ -114,7 +115,8 @@ describe('written entries on a template page', () => {
 
   it('write_content fills staggered figures and roadmap steps in reading order', () => {
     // figures stepping down and up across the page, and a rising roadmap whose steps
-    // are item groups written right to left
+    // are item groups, each written in reading order as the library's templates write
+    // them (Uzor's pitch deck): no row rule reads either left to right
     const stats: Page = {
       id: 'stats',
       background: '#ffffff',
@@ -123,10 +125,10 @@ describe('written entries on a template page', () => {
         text('title', 120, 100, 1600, 100, 64),
         text('stat', 120, 360, 400, 120, 72),
         text('stat-label', 120, 500, 400, 40),
-        text('stat', 1000, 400, 400, 120, 72),
-        text('stat-label', 1000, 540, 400, 40),
         text('stat', 560, 480, 400, 120, 72),
         text('stat-label', 560, 620, 400, 40),
+        text('stat', 1000, 400, 400, 120, 72),
+        text('stat-label', 1000, 540, 400, 40),
       ],
     }
     const step = (x: number, y: number) =>
@@ -144,9 +146,9 @@ describe('written entries on a template page', () => {
       role: 'timeline',
       elements: [
         text('title', 120, 100, 1600, 100, 64),
-        step(1260, 210),
-        step(700, 360),
         step(140, 510),
+        step(700, 360),
+        step(1260, 210),
       ],
     }
     const pages: ContentSlide[] = [
@@ -414,6 +416,63 @@ describe('written entries on a template page', () => {
     expect(texts).toEqual(expect.arrayContaining(['Dark rye', 'Cardamom bun']))
     expect(result.unplaced.flatMap((u) => u.texts)).toEqual(['£6.00', '£3.20'])
   })
+
+  it('write_content removes the divider under a menu row it leaves unused', () => {
+    const row = (y: number) =>
+      group(0, y, 800, 34, [text('heading', 0, 0, 600, 34), text('price', 620, 0, 180, 34)])
+    const rule = (y: number) => createLine({ x: 0, y, width: 800, height: 20 })
+    // a rule wider than the rows is no row's
+    const band = createLine({ x: -100, y: 520, width: 1000, height: 20 })
+    const services: Page = {
+      id: 'menu',
+      background: '#ffffff',
+      role: 'services',
+      elements: [
+        text('title', 116, 40, 860, 80, 60),
+        group(320, 120, 800, 600, [
+          row(100),
+          rule(146),
+          row(176),
+          rule(222),
+          row(252),
+          rule(298),
+          row(328),
+          rule(374),
+          band,
+        ]),
+      ],
+    }
+    const home: Page = {
+      id: 'home',
+      background: '#ffffff',
+      role: 'home',
+      elements: [text('title', 120, 300, 1200, 100, 80)],
+    }
+    const result = write(
+      [
+        { role: 'home', title: 'Slow bread' },
+        {
+          role: 'services',
+          title: 'Menu',
+          items: [
+            { heading: 'Dark rye', price: '£6.00' },
+            { heading: 'Cardamom bun', price: '£3.20' },
+          ],
+        },
+      ],
+      { width: 1440, height: 900, pages: [home, services] },
+      'site',
+    )
+    const lines: string[] = []
+    const walk = (els: CanvasElement[]) => {
+      for (const el of els) {
+        if (el.type === 'line') lines.push(`${el.width}@${el.y}`)
+        if (el.type === 'group') walk(el.children)
+      }
+    }
+    walk(result.pages[1]!.elements)
+    expect(lines).toEqual(['800@146', '800@222', '1000@520'])
+  })
 })
 
 describe('the content format', () => {
@@ -513,5 +572,66 @@ describe('buttons', () => {
     // a link with no button to carry it is said, not dropped silently
     const lone = parseContent([{ title: 'x', ctaLink: 'page:0' }])
     expect(lone.ok && lone.ignored.map((f) => f.field)).toEqual(['pages[0].ctaLink'])
+  })
+
+  it('write_content takes a button link to a section of its own page', () => {
+    // trial 2026-12-11: a one-page site's button could not go to its own form
+    const signup: GroupElement = {
+      ...group(0, 600, 1440, 300, [text('subtitle', 120, 40, 800, 60)]),
+      id: 't-signup',
+      role: 'section',
+      section: 'cta',
+    }
+    const onePage = {
+      width: 1440,
+      height: 900,
+      pages: [
+        {
+          id: 't-home',
+          background: '#fff',
+          role: 'home',
+          elements: [text('title', 120, 200, 1000, 100, 72), button(400), signup],
+        },
+      ] as Page[],
+    }
+    const home = {
+      role: 'home',
+      title: 'Northlight',
+      subtitle: 'Doors at 18:00',
+      cta: 'Save my seat',
+    } as const
+    const result = write([{ ...home, ctaLink: '#cta' }], onePage, 'site')
+    const page = result.pages[0]!
+    const section = page.elements.find((e) => e.type === 'group' && e.section === 'cta')!
+    const cta = page.elements.find((e) => e.type === 'text' && e.text === 'Save my seat')
+    expect(cta?.link).toEqual({ page: page.id, element: section.id })
+    for (const ok of ['#cta', 'page:0#cta', '#fName'])
+      expect(parseContent([{ ...home, ctaLink: ok }]).ok).toBe(true)
+    for (const bad of ['#', 'page:1#cta', '#a b'])
+      expect(parseContent([{ ...home, ctaLink: bad }]).ok).toBe(false)
+  })
+
+  it('write_content fills the numbered cards of a library slide in their numbers’ order', () => {
+    const file = new URL(
+      '../../../templates/templates/presentation-course-by-course-g32437.json',
+      import.meta.url,
+    )
+    const course = JSON.parse(readFileSync(file, 'utf8')) as Template
+    const proof = course.pages.find((p) => p.name === 'Three kinds of proof')!
+    const result = write(
+      [
+        { role: 'title', title: 'Course by Course' },
+        {
+          role: 'content',
+          title: 'Proof',
+          items: ['First', 'Second', 'Third'].map((heading) => ({ heading, body: heading })),
+        },
+      ],
+      { width: course.width, height: course.height, pages: [course.pages[0]!, proof] },
+    )
+    // the cards are numbered 01, 02, 03 from the left; unfilled numbers are removed
+    const texts = placed(result.pages[1]!)
+    const x = (heading: string) => texts.find((t) => t.text === heading)!.x
+    expect(['First', 'Second', 'Third'].map(x)).toEqual([150, 740, 1330])
   })
 })

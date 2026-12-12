@@ -707,6 +707,8 @@ export default {
   linkedHostClosed: '{document}が閉じられました。保存するとファイルを選択します',
   linkedCloseHost: '{name}に、{document}に保存されていない変更があります。',
   linkedCloseAnyway: 'このまま閉じる',
+  closeWindowSaveStuck:
+    '“{name}” has not finished saving. If you close the window now, changes since its last recovery copy can be lost.',
   linkedUndo: '元に戻す',
   assetCount: '素材{n}件',
   openSvgAssets: 'SVG素材ライブラリを開く',

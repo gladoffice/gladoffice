@@ -236,6 +236,7 @@ export function applyEditOp(
       if (global) {
         const next = transposeKey(global, by)
         doc.meta.title = retitle(doc.meta.title, global, next)
+        for (const section of doc.sections) section.name = retitle(section.name, global, next)
         doc.global.key = keyName(next)
       }
       return `${moved} notes moved ${by} semitones, now in ${doc.global.key}`

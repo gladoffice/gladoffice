@@ -3,6 +3,7 @@
   "id": "classical-bizet-carmen-habanera",
   "name": "Habanera — Carmen",
   "popularity": 94,
+  "verification": "single-source",
   "work": "Carmen — Habanera",
   "composer": "Georges Bizet",
   "description": "Choir and orchestra give this D minor habanera a gentle sway in two. Its unhurried dance rhythm suits a reflective video or ad.",
@@ -14,6 +15,6 @@
   "trackNames": {
     "track11": "Tambourine"
   },
-  "from": "top200/bizet-carmen-habanera.gladmusic",
+  "from": "reimport-b/bizet-carmen-habanera.gladmusic",
   "key": "D minor"
 }

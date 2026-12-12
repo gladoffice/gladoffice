@@ -355,7 +355,11 @@ Code & Text gets `saveFormats()`: the file's own format, plus:
   (an array of objects, or of arrays, or an object whose only list is one): the header
   is the union of the keys in first-seen order; nested values are written as JSON text.
   CSV in gives an array of objects keyed by the header row, with numbers, `true`, `false`
-  and empty cells typed. CSV ↔ TSV skips the value: the same rows of text cells with the
+  and empty cells typed. A cell becomes a number only when the number writes back as the
+  same text (`42`, `-0.5`); `980.00`, `1e3` and `007` stay text, so no digit a person wrote
+  is lost (trial, 2026-12-11: `CSV numbers that would not write back the same stay text`). A
+  header row naming a column twice is refused with the name, as one would overwrite the other
+  in every object (empty header cells are not names). CSV ↔ TSV skips the value: the same rows of text cells with the
   other delimiter, so duplicate headers, big integers and a header-only file stay as they
   are (`CSV and TSV swap delimiters cell by cell, as text`). TOML out needs an object at
   the top; `null` is left out.
@@ -1525,7 +1529,10 @@ pages (`print-pages.ts`). Nothing is re-implemented in the CLI.
   `--sheet <name>` (MCP `sheet`) prints that sheet alone, a hidden one too. A name the
   workbook does not have answers `sheet_not_found` with the sheet list (`detail.sheets`), as `--sheet` does for CSV. The page asks the
   editor for one sheet at a time (`exportAs('pdf', { settings: { sheet } })`, which makes
-  that sheet the active one first) and the CLI joins the PDFs in order (pdf-lib); `detail.sheets`
+  that sheet the active one first) and the CLI joins the PDFs in order (pdf-lib), keeping the
+  first part's document properties (title, author, subject, keywords, creator, producer,
+  dates, language) as the PDF of one sheet has them (Test `office-pdf-join.test.ts`: `the
+joined PDF of several sheets keeps the editor's document properties`); `detail.sheets`
   names what was printed. Chart sheets are left out of the default, as the CSV and HTML
   exports leave them. Of several sheets, one the editor cannot lay out (an empty one, one
   it does not have) is left out with an `editor_notice` warning naming it, never failing
@@ -1542,21 +1549,44 @@ Excel PDF holds every visible sheet in order, and --sheet one`.
   open app change once at most) and waits at most 30 seconds: then it prints what the grid
   has and says so (`notices` of `exportAs`, an `editor_notice` warning in the CLI). Until
   that recalculation has applied its results, a later sheet or export waits for the same one
-  (again at most 30 seconds, again with the notice) and starts no other. Tests
+  (again at most 30 seconds, again with the notice) and starts no other. A workbook without
+  a formula is neither recalculated nor waited for (Univer starts no calculation then, and its
+  wait ended only on its own half-second watchdog). Tests
   (`office-export.test.ts`): `an Excel PDF exported twice prints the same formula results`;
   (`apps/sheets/tests/control-hooks.test.ts`): `a PDF of a named sheet makes it the active
-one and recalculates before the layout`, `a PDF whose formulas do not settle in 30 seconds
+one and recalculates before the layout`, `a PDF of a workbook without formulas prints at
+once, with no recalculation to wait for`, `a PDF whose formulas do not settle in 30 seconds
 prints what there is and says so`.
+- **Page pictures from the layout's markup (trial, 2026-12-12).** Measured in the CLI, the
+  recalculation took under a second per workbook; most of an Excel PDF's time was the page
+  pictures: modern-screenshot read every element's computed style (a table cell, a chart's
+  SVG node) for each page, 1–4 s a page under load. Sheets' Export PDF now draws each page
+  from the print frame's own markup and stylesheets (`@gladoffice/pdf-text/page-svg`, as the
+  Docs PDF does, docs-pdf-export.md, Pages), with the text read as PDF text hidden in that
+  copy, not on the laid-out page: about 10 ms a page instead, the pages the same picture
+  (a three-sheet budget with a chart: 42 s before, about 20 s after, under load 16).
 - **Charts on the page (trial, 2026-12-11).** A page break, down or across, that would cut a
   floating chart or picture moves to before it when the visual fits on one page (Excel splits
   it; a chart read in halves is no use), so it prints whole; a visual larger than a page is
-  still cut. The legend keeps its swatches and the gap between entries in the PDF: the print
+  still cut. Fit to page counts its pages down with the same moved breaks (each area's
+  floating visuals go into the count, `print-scale.ts`), so a fitted sheet prints on the pages
+  it was fitted to (`apps/sheets/tests/print-scale.test.ts`: `fit to page counts the page a
+kept chart adds`). The legend keeps its swatches and the gap between entries in the PDF: the print
   copies the legend's layout rules with the chart (`print-visuals.ts`), and its text reads
   `Planned Actual`, not `PlannedActual`. Tests (`apps/sheets/tests/print-pages.test.ts`):
   `a page break moves before a chart that fits on one page`, `a chart larger than a page is
-still cut`.
+still cut`. A new chart (`addChart`, the in-app agent's too) is 448 px wide (seven default
+  columns) whatever the widths of the columns under it, as Excel's new chart has one size
+  (second trial, 2026-12-11): it spanned seven columns, 770 px over 110 px columns, wider
+  than a portrait page, so the rule above could not keep it whole. Test
+  (`packages/xlsx-gateway/tests/chart-visual-size.test.ts`): `a new chart is as wide over wide
+columns as over default ones`. The printed range covers a visual up to the last column
+  it draws on: an anchor that ends where a column starts names that column, which holds
+  nothing of it, and counted it printed as a blank page across (the budget's last page). Test
+  (`apps/sheets/tests/print-pages.test.ts`): `columns with nothing to print make no page`.
 - `render report.docx` and `render book.xlsx` make that PDF in memory and rasterize its
-  pages with PDFium as for a PDF (agent-editors.md, Render).
+  pages with PDFium as for a PDF (agent-editors.md, Render); `render report.docx` takes
+  `--markup all|none` (MCP `markup`) as `convert` does.
 - Markdown, HTML and text reach PDF by the PDF editor's layout (PDF editor below); other
   sources that reach PDF in the app (OpenDocument, legacy Office) stay refused by the CLI;
   the refusal names the routes that write PDF.
@@ -1625,9 +1655,9 @@ picture, repeated headers merged) as `conversion_note`; the annotations, which t
 drops, as `annotations_dropped` with the count by type (`3 annotations are not kept: 1
 Highlight, 1 FreeText, 1 Stamp`; links and form widgets are not counted); form fields, whose
 values become plain text without their field names, as `form_fields_flattened` with the
-count. To `txt`: pages that have no text layer (only pictures: a scan, as `pdf read` calls it)
-as `no_text_layer`, naming the pages and saying that OCR runs in the GladOffice app (`guide
-pdf ocr`). The counts come from `pdfConversionLosses` of `@gladoffice/pdf/headless` (the
+count. To `txt`: pages that still have no text layer after OCR (only pictures: a scan, as
+`pdf read` calls it; `convert` recognizes such pages first, pdf-agent.md, OCR without the
+app) as `no_text_layer`, naming the pages (`guide pdf ocr`). The counts come from `pdfConversionLosses` of `@gladoffice/pdf/headless` (the
 engine's `readAnnotations` and `allFields`). Acceptance: `a PDF conversion warns about the
 annotations and form fields it drops` and `a scanned PDF to text warns that its pages have no
 text layer` (`packages/cli/tests/pdf-read.test.ts`).

@@ -27,6 +27,7 @@ import { NAV_CSS } from '../../text/nav-state'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import { CALC_SOURCE, calcNeeded } from '../../calc/walker'
 import { lightFieldScript } from '../../lightfield/runtime-text'
+import { codeSiteStart } from '../../code/site-text'
 
 /**
  * the live results' own script, constant text (calc/walker.ts); none without a result; and
@@ -397,6 +398,7 @@ ${DECK_RUNTIME}
 ${MEDIA_RUNTIME}
 ${linksNeeded(sections) ? LINKS_SOURCE : ''}
 ${loops ? `${PAUSE_RUNTIME}artboardPause(${json(opts.pause)});` : ''}
+${codeSiteStart(sections)}
 </script>${calcScript(sections)}
 </body>
 </html>
@@ -752,6 +754,7 @@ ${pause ? PAUSE_RUNTIME : ''}
 ${opts.mode === 'site' && timeline.loops?.length ? LOOPS_RUNTIME : ''}
 ${PAGE_RUNTIME}
 ${MEDIA_RUNTIME}
+${codeSiteStart(opts.markup)}
 </script>${calcScript(opts.markup)}
 </body>
 </html>

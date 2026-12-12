@@ -221,9 +221,10 @@ function runHeadingNumbering(op: Op, env: RunEnv): OpResult {
   const ids = specs.map((_, i) => styleOf(i + 1) ?? `Heading${i + 1}`)
   const levels = definedLevels(specs).map((l, i) => (ids[i] ? { ...l, pStyle: ids[i] } : l))
   // one list per set of heading styles: numbering that is already there (a Word file's, or an
-  // earlier defineList's) is rewritten, not doubled
+  // earlier defineList's) is rewritten, not doubled; on all nine levels, as Word links a
+  // heading list to Heading 1-9, and a level not given keeps its own linked style
   const existing = lists.linkedTo(ids[0]!)
-  if (existing) ids.forEach((_, ilvl) => lists.editLevel(existing, ilvl, levels[ilvl]!))
+  if (existing) levels.forEach((level, ilvl) => lists.editLevel(existing, ilvl, level))
   const numId = existing ?? lists.create(levels)
   for (const [ilvl, styleId] of ids.entries()) {
     const error = styles.upsert({

@@ -26,9 +26,10 @@ for its Word and Excel to PDF pages. Its THIRD-PARTY-LICENSES.txt lists every bu
 npm package with its licence and the reviewed texts some do not ship, such as HarfBuzz's
 for harfbuzz-subset.wasm.
 The gladoffice npm package also ships, in pdf-fonts/, the WOFF2 slices of Heebo
-(copyright 2014 The Heebo Project Authors), Noto Sans Arabic (copyright 2022 The Noto
-Project Authors), Noto Sans SC (copyright 2014-2021 Adobe, with Reserved Font Name
-'Source') and Source Serif 4 (copyright 2014-2023 Adobe, with Reserved Font Name
+(copyright 2014 The Heebo Project Authors), Noto Sans Arabic, Noto Naskh Arabic, Noto
+Sans Devanagari and Noto Sans Thai (copyright 2022 The Noto Project Authors), Noto Sans
+SC and Noto Sans KR (copyright 2014-2021 Adobe, with Reserved Font Name 'Source') and
+Source Serif 4 (copyright 2014-2023 Adobe, with Reserved Font Name
 'Source'), each under the SIL Open Font License 1.1 with its OFL.txt beside it, for its
 PDF fallback text and the music score PDF's shaped words.
 
@@ -85,6 +86,18 @@ address and from the npm package mediabunny@1.61.6. Its separately licensed enco
 packages (LGPL MP3 and AAC) are not used. Animated GIFs are written with gifenc 1.0.3
 (https://github.com/mattdesl/gifenc, MIT). Both are listed with their full
 licenses in licenses/THIRD-PARTY-NOTICES.txt.
+
+resvg
+
+The command line and MCP server (packages/cli) draw the image editor's text op with
+resvg-js's WebAssembly build, @resvg/resvg-wasm 2.6.2 (https://github.com/thx/resvg-js),
+Copyright (c) yisibl and contributors, under the Mozilla Public License 2.0 (MPL-2.0). The
+package carries its JavaScript bundled and its index_bg.wasm as dist/resvg.wasm, both
+unmodified; their Source Code Form is available at that address (tag v2.6.2) and from the
+npm package @resvg/resvg-wasm@2.6.2. The WebAssembly module is built from resvg 0.34
+(https://github.com/RazrFalcon/resvg, MPL-2.0 at that version) and its Rust dependencies,
+among them usvg, rustybuzz, tiny-skia, fontdb and ttf-parser. The package's
+THIRD-PARTY-LICENSES.txt holds the MPL-2.0 text.
 
 3D models
 
@@ -267,6 +280,22 @@ apps/desktop/scripts/tesseract.mjs into one library shipped beside the app with 
 licences (tesseract-LICENSE, leptonica-LICENSE). Without it the app may use a Tesseract
 5 already installed on the user's system. The language data are the same tessdata_fast files
 the web app serves (Apache-2.0).
+
+Text recognition in the web app and the npm package
+
+The web app and the gladoffice npm package (packages/cli, in ocr/) ship tesseract.js 7.0.0
+(https://github.com/naptha/tesseract.js, Apache-2.0) and the SIMD LSTM WebAssembly core of
+tesseract.js-core 7.0.0 (https://github.com/naptha/tesseract.js-core, Apache-2.0). The core
+is unmodified; the npm package's ocr/worker.cjs is tesseract.js's Node worker bundled by
+packages/cli/build.mjs, modified by GladOffice to load the one core shipped beside it
+instead of choosing one at run time. The core is built with Emscripten 4.0.15 from a modified Tesseract 5.1.0 (the
+fork https://github.com/Balearica/tesseract, Apache-2.0, Copyright the Tesseract OCR authors)
+and contains Leptonica (BSD-2-Clause, Copyright (C) 2001-2020 Leptonica), the Independent
+JPEG Group's libjpeg 9a (this software is based in part on the work of the Independent JPEG
+Group), libpng 1.6.38, zlib 1.2.12, libtiff, libwebp, giflib and OpenLibm. Their full licences
+are in licenses/THIRD-PARTY-NOTICES.txt of the web build and in the npm package's
+THIRD-PARTY-LICENSES.txt (texts reviewed in tools/web-notices/provenance.json). The npm package
+does not ship language data: it downloads it from gladoffice.com, or reads a local folder.
 
 Desktop PDF page rendering
 

@@ -38,6 +38,7 @@ tool's `query` parameter, then follow a match's guide call.
 ```
 gladoffice info report.docx
 gladoffice convert scan.pdf --to docx                       # pdf→docx/pptx/xlsx, csv/xls/xlsb/ods→xlsx, md→docx/html, docx→md/html, xlsx→csv
+gladoffice convert scan.pdf --to txt --ocr-lang eng+deu     # scanned pages are read by OCR first (to docx, pptx, txt); --ocr-lang none skips it
 gladoffice convert letter.dotm letter.docx                  # create a Word document from a template (.gladdoc keeps its macros)
 gladoffice convert budget.xltm budget.xlsx                  # create an Excel workbook from a template (.gladsheet keeps its macros)
 gladoffice convert data.csv --to xlsx --out out/data.xlsx --force
@@ -64,6 +65,7 @@ gladoffice convert deck.pptx --to handouts                   # a deck's slide pi
 gladoffice convert clip.glad --to hyperframes                # a HyperFrames video composition (alias --to zip), not a website
 gladoffice convert clip.glad --to mp4 --srt                 # the app's MP4 export in a local Chrome: sound, burned captions, .srt beside
 gladoffice convert clip.glad --to mp4 --fps 60 --resolution 720 --quality very-high --no-sound --no-captions
+gladoffice convert clip.glad --to mp4 --run-code            # code elements you trust drawn frame by frame (sandboxed, offline); else posters
 gladoffice convert deck.pptx --to gif                       # also webm, apng, webp, svg, docx, html, hyperframes, zip (slide PNGs)
 gladoffice convert voice.wav --to mp3 --bitrate 128          # and wav/flac→wav/flac/mp3 [--bits 24], as `audio render` writes them
 gladoffice convert song.gladmusic --to pdf --no-accompaniment   # and gladmusic→wav/mp3/flac/pdf/svg/png [--start 0 --end 30], as `music render` writes them
@@ -119,6 +121,7 @@ gladoffice design check launch.glad --page 0 --overlay shots/  # a schematic of 
 gladoffice design check launch.glad --brief brief.txt --json   # the design review's fact check against the user's words, and its measures
 gladoffice design search "annual report" --kind deck [--category presentation] [--lang fr] [--limit 8] --json   # template ids with page roles (with the template library)
 gladoffice design pictures "coffee cup" [--orientation landscape] [--type painted] [--aspect 16:9] [--limit 8] [--previews] --json   # library pictures with local paths (with the image library)
+gladoffice model3d search "race car" [--category vehicles] [--limit 5] --json   # 3D model library ids for addModel3d's "model:<id>" (with the model library)
 gladoffice design apply-template deck.glad --template <id> [--sample-content]   # an empty design (or with --sample-content, any) takes the template whole; one with content is refused
 gladoffice design apply-template deck.glad --template <id> --template-page 2 [--page 0 --layout]   # one page of it: added, or its layout on page 0
 gladoffice design write deck.glad --content slides.json [--template <id>]       # pages by role, laid out with a template
@@ -139,7 +142,9 @@ gladoffice music harmonize song.gladmusic --section a [--bar 1 --to-bar 4] [--vo
 gladoffice music search "irish jig" [--style world] [--mood happy] [--use video] [--tag wedding] [--instrument fiddle] [--place ireland] [--tempo quick] [--length short] [--loop] [--sort popularity] [--limit 5] [--lang fr]
 gladoffice music open celtic-03 --out jig.gladmusic [--lang fr]   # a copy of a library piece, a song with its words in --lang when the library has them (with the music library: GLADOFFICE_MUSIC_LIBRARY)
 gladoffice image read photo.webp [--part layers|selection|history|pixels|preview] [--preview seen.png]   # as the image editor's AI reads it, with a preview PNG to open
+gladoffice image read receipt.jpg --ocr [--ocr-lang eng+fra] --json   # its text by OCR, each word with its pixel box, confidence and line
 gladoffice image apply photo.png --ops ops.json [--out edited.psd]   # its ops (`gladoffice guide image`) as one batch
+gladoffice image apply photo.png --ops caption.json --out captioned.png   # a `text` op: drawn here in GladOffice fonts
 gladoffice image apply photo.webp --ops resize.json --out web.jpg --quality 85   # PNG JPEG WebP GIF TIFF PSD TGA BMP; JPEG, lossy WebP and BMP via a local Chrome
 gladoffice image apply logo.psd --out logo.png --colors 64 --dither   # no ops: only converts; --lossless for WebP
 gladoffice convert photo.jpg --to webp --quality 80        # png/jpg/webp/gif/psd/tif/tga/bmp→each other, the same save options
@@ -158,7 +163,7 @@ gladoffice svg read walk.svg [--ids leg,arm] [--time 500] --json   # artboard, l
 gladoffice svg apply walk.svg --ops ops.json [--dry-run] [--out copy.svg]   # every op of the SVG Vector editor (`gladoffice guide svg bones`); a plain SVG is imported
 gladoffice svg assets "black cat" [--lang fr] [--limit 8] --json   # GladOffice SVG assets, any language: id, name, tags, style, aspect, path or bundle (with the SVG asset library)
 gladoffice svg insert-asset walk.svg --asset <id> [--out copy.svg]   # one group of editable shapes, centred, at most 80 % of the artboard
-gladoffice svg insert-asset poster.glad --asset <id> [--id <image-id> | --page 0 --width 400]   # an SVG picture: into an image element, or a new centred picture
+gladoffice svg insert-asset poster.glad --asset <id> [--id <image-id> | --page 0 --width 400 [--x 120 --y 80]]   # an SVG picture: into an image element, or a new picture (centred unless --x/--y place its top left)
 gladoffice svg export walk.svg --format png|webp|lottie|dotlottie --out walk.webp [--time 500] [--width 480 | --height 480 | --scale 2] [--background '#ffffff'|none] [--max-bytes 32768]   # a frame (local Chrome) or the animation
 gladoffice svg export walk.svg --format pdf --out walk.pdf [--time 500]   # a vector PDF page the artboard's size (no browser)
 gladoffice svg export walk.svg --format gif|mp4|webm|frames --out walk.gif [--fps 24] [--scale 2]   # the animation (local Chrome); frames: PNGs in a folder, or a .zip
@@ -178,6 +183,7 @@ gladoffice merge letter.docx --data records.json --out letters.docx [--split --o
 gladoffice pdf read scan.pdf [--page 3 | --range 1-5] [--full] --json
 gladoffice pdf read contract.pdf --with notes,bookmarks,security --find "Jane Doe" --json   # also links, images, attachments, sizes, decorations or all; matches = where the text is
 gladoffice pdf apply form.pdf --ops ops.json [--out filled.pdf] [--dry-run] [--password pw]   # the PDF editor AI's ops (`gladoffice guide pdf`): fill and flatten form fields, insert another PDF's pages, rotate, delete, reorder, extract and split into files, redact text or areas, remove the metadata
+gladoffice pdf apply scan.pdf --ops ocr.json --out searchable.pdf   # [{"op":"pdf_ocr","languages":["eng"]}]: OCR adds an invisible text layer, so the scan can be searched and copied
 gladoffice ebook read novel.epub [--part toc | --part chapter:3] [--offset 20000] [--limit 20000]   # also .fb2; read-only viewers, capped, `next` = the offset of the rest
 gladoffice email read message.eml --part body               # .eml or .msg: headers, body, attachments (names, sizes)
 gladoffice notebook read analysis.ipynb [--part cells --offset 10]   # cells with source and text outputs
@@ -192,12 +198,13 @@ gladoffice render scan.pdf --out shots/ [--page 3] [--scale 2] [--grid [--cols 4
 gladoffice render deck.pptx --out shots/ [--page 0]   # slides or .glad pages (0-based, as slides read), drawn in a local Chrome
 gladoffice convert report.docx --to pdf     # and xlsx→pdf: the editor's Export PDF in a local Chrome
 gladoffice convert scan.png --to pdf [--dpi 300] [--page-size fit|a4|letter]   # a page the picture's size at its own dpi (else 96), or fitted on paper
-gladoffice render report.docx --out shots/ # Word or Excel pages, through that PDF
+gladoffice render report.docx --out shots/ [--markup all|none]   # Word or Excel pages, through that PDF
 gladoffice render scan.pdf --out shots/ --rulers [--ruler-grid]   # coordinate rulers in points for an AI
 gladoffice render clip.glad --out shots/ --time 2500   # one frame of a video at 2.5 s, its motion sampled
 gladoffice render clip.glad --out shots/ --every 500   # a frame every 0.5 s and a contact sheet labelled with the times
 gladoffice render clip.glad --out shots/ --around 2600 --step 100 --span 600   # an action strip around 2.6 s
 gladoffice render clip.glad --out shots/ --every 250 --transitions   # frames inside a transition show it (default: each scene at rest)
+gladoffice render clip.glad --out shots/ --time 1500 --run-code      # code elements drawn by their code at that moment (else posters)
 
 gladoffice skill list
 gladoffice skill install --dir ./skills --force
@@ -547,6 +554,18 @@ editor's Export PDF (the Docs pagination, the Sheets print layout); `render` of 
 or .xlsx rasterizes that PDF's pages. The page fetches nothing from the network: the
 editor's files and the GladOffice fonts come from the package.
 
+### OCR
+
+Text recognition runs in this process, with no app and no browser: `pdf apply` with
+`pdf_ocr` makes a scanned PDF searchable, `convert` of a scanned PDF to docx, pptx or txt
+recognizes its scanned pages first, and `image read --ocr` gives a picture's words with
+their boxes (MCP: `pdf_apply`, `convert`'s `ocr_lang`, `image_read`'s `ocr`). The 21
+languages' data is not in the package: each language (0.4–3 MB) is downloaded once from
+gladoffice.com, checked against the SHA-256 pinned in the package and kept in the cache
+folder (`GLADOFFICE_CACHE_DIR`, else `~/.cache/gladoffice`, `~/Library/Caches/gladoffice` or
+`%LOCALAPPDATA%\gladoffice\Cache`). Offline, set `GLADOFFICE_TESSDATA_DIR` to a folder
+holding the `<lang>.traineddata.gz` files; nothing is downloaded then.
+
 ## MCP server
 
 `gladoffice mcp` serves the commands as Model Context Protocol tools on stdio:
@@ -577,9 +596,9 @@ There is one tool per command verb, named `<command>_<verb>` (`docs_read`, `docs
 the deck tools and `live_status` / `live_connect`; each parameter comes from the command's
 own option list. Ops, cell lists, specs and Markdown are passed inline. The apply tools
 name no op (`guide <domain>` lists them by group) and the model reads a group's fields
-with the `guide` tool before its first op, so the tool list stays small: 71 tools and about
-87 KB with every library, 65 tools and about 79 KB in the npm package, which carries no
-template, picture, music or SVG asset library (measured 2026-12-11; `tests/readme-mcp-size.test.ts`
+with the `guide` tool before its first op, so the tool list stays small: 72 tools and about
+89 KB with every library, 66 tools and about 81 KB in the npm package, which carries no
+template, picture, music or SVG asset library (measured 2026-12-12; `tests/readme-mcp-size.test.ts`
 fails when these numbers go stale). Without a
 library its tools (`design_templates`, `design_pictures`, `music_library_search`,
 `music_library_open`) are not listed and the server's instructions say so (without the
@@ -688,15 +707,19 @@ gladoffice registered; `mcp list` shows it per browser.
 
 The package ships two agent skills, installed together:
 
-- `skills/gladoffice/SKILL.md` teaches an agent the read → apply → check → re-read loop
-  and every command;
+- `skills/gladoffice/` teaches an agent the read → apply → check → re-read loop and every
+  command. Its `SKILL.md` is short (under 10 KB: the loop, `guide`, the common commands,
+  path rules and safety, and a table of reference files); the details sit in one reference
+  file per domain beside it (`docs.md`, `sheets.md`, `slides.md`, `design.md`, `music.md`,
+  `pdf.md`, `image.md`, `svg.md`, `audio.md`, `text.md`, `viewers.md`, and `files.md`,
+  `live.md`, `errors.md`), which an agent reads only when it works in that domain;
 - `skills/gladoffice-design/` (`SKILL.md` and `guide.md`) is the GladOffice design skill:
   the design guide, style prompts, picture rules and the review loop with `render` and
   `design check` (docs/spec/ai.md, Design rules, The design skill).
 
 `gladoffice skill list` shows the coding agents found and the version of each skill they
 have; `gladoffice skill install <agent|all>` (or `--dir <skills directory>`) copies or
-updates both folders (an install is remembered in `settings.json` under gladoffice's
+updates both folders, every file in them (an install is remembered in `settings.json` under gladoffice's
 config folder, `GLADOFFICE_CONFIG_DIR` overrides it, so a hand-edited copy is not
 overwritten without `--force`); `gladoffice skill path` prints the bundled `SKILL.md`
 files. `gladoffice setup` installs both as well, and `setup --remove` removes both.

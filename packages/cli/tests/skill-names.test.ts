@@ -2,7 +2,7 @@
 // The skill names only what exists (docs/spec/agent-connector.md#the-skill): the reverse of
 // help-sync.test.ts, which checks that every command appears in the skill. Follows the
 // vocabulary of mcp-wording.test.ts.
-import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
@@ -32,7 +32,16 @@ vi.mock('@gladoffice/platform/features', () => ({
 }))
 
 const REPO = resolve(__dirname, '../../..')
-const SKILL = readFileSync(join(REPO, 'skills/gladoffice/SKILL.md'), 'utf8')
+const SKILL_DIR = join(REPO, 'skills/gladoffice')
+const ENTRY = readFileSync(join(SKILL_DIR, 'SKILL.md'), 'utf8')
+const REFERENCES = readdirSync(SKILL_DIR)
+  .filter((name) => name !== 'SKILL.md')
+  .sort()
+// the entry file and its reference files read as one text (docs/spec/agent-connector.md#the-skill)
+const SKILL = [
+  ENTRY,
+  ...REFERENCES.map((name) => readFileSync(join(SKILL_DIR, name), 'utf8')),
+].join('\n')
 const DOMAINS: GuideDomain[] = [
   'docs',
   'sheets',
@@ -124,6 +133,18 @@ function section(title: string): string {
 }
 
 describe('the skill', () => {
+  it('the entry file stays under 10 KB and every reference file it names exists', () => {
+    expect(Buffer.byteLength(ENTRY)).toBeLessThan(10 * 1024)
+    const linked = new Set(
+      [...ENTRY.matchAll(/\]\(([^)#\s]+\.md)\)/g)]
+        .map((m) => m[1]!)
+        .filter((f) => !f.includes('/')),
+    )
+    for (const file of linked) expect(existsSync(join(SKILL_DIR, file)), file).toBe(true)
+    // and no reference file is left without a link to it
+    expect([...linked].sort()).toEqual(REFERENCES.filter((f) => f.endsWith('.md')))
+  })
+
   it('the skill names only commands, ops, MCP tools and error codes that exist', async () => {
     const problems: string[] = []
     const registry = defaultRegistry()
@@ -176,16 +197,17 @@ describe('the skill', () => {
     for (const [, op] of SKILL.matchAll(/"op"\s*:\s*"([A-Za-z_]{2,})"/g))
       if (!ops.has(op!)) problems.push(`no op: ${op}`)
 
-    // error codes: the error table, both ways (result.ts: every reason is documented)
+    // error codes: the error list (`- \`code\`, \`code\` (exit n): next step`), both ways
+    // (result.ts: every reason is documented)
     const table = section('When a command fails')
     const named = new Set(
-      [...table.matchAll(/^\| ([^|]+)\|/gm)]
-        .slice(1)
-        .flatMap((m) => [...m[1]!.matchAll(/`([a-z_]+)`/g)].map((x) => x[1]!)),
+      [...table.matchAll(/^- ((?:`[a-z_]+`(?:, )?)+) \(exit \d\):/gm)].flatMap((m) =>
+        [...m[1]!.matchAll(/`([a-z_]+)`/g)].map((x) => x[1]!),
+      ),
     )
     for (const code of named) if (!reasons.has(code)) problems.push(`no error code: ${code}`)
     for (const code of reasons)
-      if (!named.has(code)) problems.push(`error code ${code} is not in the skill's error table`)
+      if (!named.has(code)) problems.push(`error code ${code} is not in the skill's error list`)
 
     // warning codes: each is written somewhere in the CLI or the engines it runs
     const warningLine =
@@ -197,8 +219,9 @@ describe('the skill', () => {
   }, 120_000)
 
   it('the skill names no part a release switch turns off', () => {
-    // 3D is off in Alpha: no model3d command or tools, no 3D guide or resource
-    expect(SKILL).not.toMatch(/model3d|guide 3d|guide\("3d"|guide\/3d|\|3d\||\.glb/)
+    // 3D is off in Alpha: no 3D guide, resource or model3d command but the library search, which
+    // works in every build (scene3d.md, Feature switch)
+    expect(SKILL).not.toMatch(/model3d (?!search\b)|guide 3d|guide\("3d"|guide\/3d|\|3d\||\.glb/)
   })
 
   it('the skill tells the agent to run setup and what to do with file_open_in_app', () => {

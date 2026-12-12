@@ -28,12 +28,12 @@ import {
   combine,
   fillSelected,
   invert,
-  nearColor,
   rectMask,
   selectByColor,
   type SelectMode,
 } from '../selection'
 import { ellipseMask, feather } from '../selection-shapes'
+import { nearColor } from './near-color'
 import { canvasSize, type Anchor } from '../size/canvas'
 import { imageSize, ofRatio, type Ratio } from '../size/resize'
 import { turnImage } from '../size/turn'

@@ -189,7 +189,7 @@ const params: Schema = {
 const texture = obj(
   {
     kind: oneOf(TEXTURE_KINDS),
-    seed: int(0, 9999),
+    seed: int(0, 2 ** 32 - 1),
     scale: range(0.25, 4),
     contrast: range(0, 1),
     opacity: range(0, 1),

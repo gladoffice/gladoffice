@@ -105,7 +105,19 @@ const { search, guideTermMatcher } = createGuideSearch(() =>
           text: await read(),
         })),
       ),
-    ),
+    ).then(async (topics) => [
+      ...topics,
+      // the commands too, so "mail merge" finds `merge`, which has no ops of its own
+      ...(await import('../cli'))
+        .defaultRegistry()
+        .list()
+        .map((command) => ({
+          domain: 'command',
+          topic: command.name,
+          text: command.summary,
+          guide: `gladoffice ${command.name} --help`,
+        })),
+    ]),
   ]),
 )
 /** @public build.mjs imports it from the built lazy-commands-guide-run.mjs to make the guide lexicon */

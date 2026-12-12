@@ -64,6 +64,11 @@ jobs:
       - name: Check dependency licenses
         run: bun run licenses
 
+      # A new third-party npm dependency needs an entry with a reason in
+      # tools/dependency-allowlist.json (docs/testing/ci.md, Supply chain).
+      - name: Check new dependencies
+        run: bun run check:new-deps
+
       - name: Check Rust dependency licenses (spreadsheet engine)
         uses: EmbarkStudios/cargo-deny-action@3c6349835b2b7b196a839186cb8b78e02f7b5f25 # v2.1.1
         with:

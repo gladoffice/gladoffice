@@ -207,4 +207,8 @@ export default {
   copyPromptProvider: 'Kopírovat pokyn do mého nástroje AI (přes MCP)',
   help_prompt:
     'Odtud se nic neodesílá. Každá akce AI zkopíruje pokyn. Vložte ho do svého nástroje AI připojeného k serveru MCP sady GladOffice. Nástroj pak upraví otevřený dokument. Připojení nastavíte příkazem „npx gladoffice setup“.',
+  problem_offline:
+    'V nastavení je zapnutá možnost „Pracovat zcela offline“, proto se nic neodeslalo. Chcete-li použít tohoto poskytovatele, vypněte ji.',
+  acpProblem_offline:
+    'V nastavení je zapnutá možnost „Pracovat zcela offline“, proto se místní agenti nespustí. Chcete-li některého použít, vypněte ji.',
 } satisfies AiPanelStrings

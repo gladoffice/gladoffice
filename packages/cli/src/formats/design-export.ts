@@ -20,7 +20,7 @@ import { resolveOutput, writeChecked } from '../fs'
 import type { CommandContext } from '../registry'
 import { CliError, EXIT } from '../result'
 import { missingFontWarning } from './design-fonts'
-import { openDesign } from './design-render'
+import { codeNotRun, openDesign } from './design-render'
 import { headlessExport } from './headless-export'
 
 const QUALITIES: readonly VideoQuality[] = ['medium', 'high', 'very-high']
@@ -39,6 +39,7 @@ interface MotionOptions {
   quality?: VideoQuality
   sound: boolean
   captions: boolean
+  runCode?: boolean
 }
 
 /** what the page's export wrote (design-page-video.ts) */
@@ -122,6 +123,7 @@ function motionOptions(format: MotionFormat, args: ParsedArgs): MotionOptions {
     ...(quality ? { quality } : {}),
     sound: !flagBool(args, 'no-sound'),
     captions: !flagBool(args, 'no-captions'),
+    ...(flagBool(args, 'run-code') ? { runCode: true } : {}),
   }
 }
 
@@ -173,6 +175,7 @@ export async function convertMotion(
       code: 'sound_skipped',
       message: `sounds that could not be read were left out: ${made.skipped.join(', ')}`,
     })
+  if (made.notes.includes('code-not-run')) ctx.warn(codeNotRun(!!opts.runCode))
   const fontWarning = missingFontWarning(fonts)
   if (fontWarning) ctx.warn(fontWarning)
   let srtWritten = false
@@ -209,6 +212,7 @@ export async function convertMotion(
 /** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
 export const DESIGN_EXPORT_WARNING_CODES = [
   'audio_opus',
+  'code_not_run',
   'no_captions',
   'sound_skipped',
   'video_fallback',

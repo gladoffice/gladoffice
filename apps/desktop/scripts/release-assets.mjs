@@ -3,12 +3,12 @@
 // docs/spec/desktop-electron.md, Updates): the packages electron-builder wrote under the names
 // in release-assets.json (its artifactName) and electron-updater's feeds, which must name only
 // those assets; then, in the release's `updates` job, a `.minisig` for each package the app
-// installs itself. The names carry no version, so .../releases/latest/download/<name> never
-// changes.
+// installs itself, and one for SHA256SUMS. The names carry no version, so
+// .../releases/latest/download/<name> never changes.
 //
 //   node scripts/release-assets.mjs <electron-builder output dir> <out dir>
 //   TAURI_SIGNING_PRIVATE_KEY=… TAURI_SIGNING_PRIVATE_KEY_PASSWORD=… \
-//     node scripts/release-assets.mjs --sign <out dir>
+//     node scripts/release-assets.mjs --sign <out dir> [file…]
 import {
   copyFileSync,
   existsSync,
@@ -18,7 +18,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { createHash, createPrivateKey, createPublicKey, scryptSync, sign } from 'node:crypto'
-import { basename, join } from 'node:path'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 export const RELEASE_ASSETS = Object.freeze(
@@ -142,30 +142,33 @@ export const APP_PUBLIC_KEY = /pub const PUBLIC_KEY: &str = "([^"]+)"/.exec(
 )?.[1]
 
 /**
- * Signs a release's update packages in `dir` with the key in `secret`, refusing one that is
- * not the key `trusted` names: installed apps would refuse every update it signed.
+ * Signs a release's update packages in `dir` (or the files `names` gives, such as
+ * SHA256SUMS) with the key in `secret`, refusing one that is not the key `trusted` names:
+ * installed apps would refuse every update it signed, and users check downloads with it.
  */
-export function signRelease(dir, secret, password, version, trusted = APP_PUBLIC_KEY) {
+export function signRelease(dir, secret, password, version, trusted = APP_PUBLIC_KEY, names) {
   const key = readSecretKey(secret, password)
   if (publicKeyOf(key) !== trusted)
     throw new Error(`The updater key is not the key the app trusts (${trusted})`)
-  return signUpdates(dir, version, key)
+  return signUpdates(dir, version, key, names)
 }
 
-/** Writes `<package>.minisig` beside each update package in `dir`; answers their names. */
-export function signUpdates(dir, version, key) {
-  const signed = []
-  for (const kind of UPDATE_PACKAGES) {
-    const file = join(dir, RELEASE_ASSETS[kind])
-    if (!existsSync(file)) continue
-    writeFileSync(`${file}.minisig`, minisign(readFileSync(file), basename(file), version, key))
-    signed.push(`${basename(file)}.minisig`)
-  }
-  return signed
+/** Writes `<file>.minisig` beside each update package in `dir`; answers their names. */
+export function signUpdates(dir, version, key, names) {
+  const files =
+    names ??
+    UPDATE_PACKAGES.map((kind) => RELEASE_ASSETS[kind]).filter((name) =>
+      existsSync(join(dir, name)),
+    )
+  return files.map((name) => {
+    const file = join(dir, name)
+    writeFileSync(`${file}.minisig`, minisign(readFileSync(file), name, version, key))
+    return `${name}.minisig`
+  })
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const [first, second] = process.argv.slice(2)
+  const [first, second, ...names] = process.argv.slice(2)
   if (first === '--app-key') console.log(APP_PUBLIC_KEY)
   else if (first === '--sign' && second) {
     const { version } = JSON.parse(
@@ -173,7 +176,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     )
     const secret = process.env.TAURI_SIGNING_PRIVATE_KEY ?? ''
     const password = process.env.TAURI_SIGNING_PRIVATE_KEY_PASSWORD ?? ''
-    for (const name of signRelease(second, secret, password, version))
+    const files = names.length ? names : undefined
+    for (const name of signRelease(second, secret, password, version, undefined, files))
       console.log(`signed: ${name}`)
   } else if (first && second) {
     mkdirSync(second, { recursive: true })
@@ -184,7 +188,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   } else {
     console.error(
       'Usage: node scripts/release-assets.mjs <electron-builder output dir> <out dir>\n' +
-        '       node scripts/release-assets.mjs --sign <assets dir>   (the updater key in TAURI_SIGNING_PRIVATE_KEY[_PASSWORD])\n' +
+        '       node scripts/release-assets.mjs --sign <assets dir> [file…]   (the updater key in TAURI_SIGNING_PRIVATE_KEY[_PASSWORD])\n' +
         '       node scripts/release-assets.mjs --app-key',
     )
     process.exit(2)

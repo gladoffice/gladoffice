@@ -94,8 +94,18 @@
         "part": "dessus",
         "what": "GM Acoustic Grand Piano mapped to piano"
       },
-      { "kind": "approximated", "part": "dessus", "measure": 9, "what": "end moved by 4 ticks" },
-      { "kind": "approximated", "part": "dessus", "measure": 10, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "dessus",
+        "measure": 9,
+        "what": "end moved by 4 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "dessus",
+        "measure": 10,
+        "what": "end moved by 4 ticks"
+      },
       {
         "kind": "approximated",
         "part": "dessus",
@@ -211,39 +221,10 @@
       },
       {
         "kind": "dropped",
-        "part": "basse",
-        "measure": 16,
-        "what": "more than four voices; shortest overlap dropped (pitches 57)"
-      },
-      {
-        "kind": "dropped",
-        "part": "basse",
-        "measure": 17,
-        "what": "more than four voices; shortest overlap dropped (pitches 55)"
-      },
-      {
-        "kind": "dropped",
-        "part": "basse",
-        "measure": 18,
-        "what": "more than four voices; shortest overlap dropped (pitches 57)"
-      },
-      {
-        "kind": "dropped",
         "part": "Track 0",
         "measure": 1,
-        "what": "MIDI meta event 0x1 is not represented"
-      },
-      {
-        "kind": "approximated",
-        "part": "dessus",
-        "measure": 1,
-        "what": "multiple tempo changes in one bar; last change used"
-      },
-      {
-        "kind": "approximated",
-        "part": "basse",
-        "measure": 1,
-        "what": "multiple tempo changes in one bar; last change used"
+        "what": "MIDI meta event 0x1 is not represented",
+        "explained": "harmless by rule: a MIDI meta event with no sound (owner-delegated rule, 2026-10-24)"
       }
     ]
   },
@@ -253,7 +234,11 @@
       "from": "Cantique de Noël O Holy Night · NEEDS REVIEW",
       "to": "O Holy Night (Cantique de Noël)"
     },
-    { "field": "composer", "from": null, "to": "Adolphe Adam" },
+    {
+      "field": "composer",
+      "from": null,
+      "to": "Adolphe Adam"
+    },
     {
       "track": "midi-3-2",
       "from": "Acoustic Grand Piano",

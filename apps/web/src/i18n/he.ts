@@ -679,6 +679,8 @@ export default {
   linkedHostClosed: '{document} נסגר: השמירה תבקש קובץ',
   linkedCloseHost: 'ל-{name} יש שינויים שלא נשמרו ב-{document}.',
   linkedCloseAnyway: 'לסגור בכל זאת',
+  closeWindowSaveStuck:
+    '“{name}” has not finished saving. If you close the window now, changes since its last recovery copy can be lost.',
   linkedUndo: 'ביטול',
   assetCount: '{n} משאבים',
   openSvgAssets: 'פתיחת ספריית משאבי SVG',

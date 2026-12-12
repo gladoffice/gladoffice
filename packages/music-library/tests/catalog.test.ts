@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { brotliCompressSync, constants } from 'node:zlib'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { composersText, parseMusicFile } from '@gladoffice/music-core'
-import { SCORES_ZIP, type LibraryCatalog, type LibrarySearchData } from '../src/catalog'
+import { type LibraryCatalog, type LibrarySearchData } from '../src/catalog'
 import { scoreIds } from '../scripts/library-files'
 import { LIBRARY_BUDGETS, libraryBudget } from '../scripts/budgets.mjs'
 import { LibraryFiles, musicLibraryUrl } from '../src/files'
@@ -61,11 +61,24 @@ describe('library files', () => {
     expect(found.total).toBe(all.length)
     expect(found.pieces.map((piece) => piece.id)).toEqual(all.map((piece) => piece.id))
     expect(found.pieces[0]!.styleName).toBe('Baroque (c. 1600–1750)')
-    const human = await queryLibrary(files, 'en', { author: ['not-ai'], query: 'Pachelbel' })
-    expect(human.pieces.map((piece) => piece.id)).toEqual([
-      'classical-pachelbel-canon',
-      'classical-pachelbel-magnificat-primi-toni-11',
-    ])
+    // the agent search's author takes composer ids, other-classical and the groups human and ai
+    for (const author of ['human', 'other-classical', 'pachelbel']) {
+      const human = await queryLibrary(files, 'en', { author: [author], query: 'Pachelbel' })
+      expect(human.pieces.map((piece) => piece.id)).toEqual([
+        'classical-pachelbel-canon',
+        'classical-pachelbel-magnificat-primi-toni-11',
+      ])
+    }
+    const bach = await queryLibrary(files, 'en', { author: ['bach'], limit: all.length })
+    expect(bach.total).toBeGreaterThanOrEqual(20)
+    expect(new Set(bach.pieces.map((piece) => piece.author))).toEqual(
+      new Set(['Johann Sebastian Bach']),
+    )
+    const ai = await queryLibrary(files, 'en', { author: ['ai'], limit: all.length })
+    expect(ai.pieces.some((piece) => piece.collection === 'classical')).toBe(false)
+    expect(ai.total + (await queryLibrary(files, 'en', { author: ['human'] })).total).toBe(
+      all.length,
+    )
     // an agent search by an author with or without its effort finds every effort's pieces
     const authorOf = new Map([
       ...expected.map((piece) => [piece.id, catalog.authors[piece.author]!] as const),
@@ -249,7 +262,6 @@ describe('library files', () => {
     expect([...(await files.score('classical-bach-air'))]).toEqual([80, 75])
     expect(asked).toEqual([musicLibraryUrl('scores/classical-bach-air.mxl')])
     await expect(files.score('classical-none')).rejects.toThrow('classical-none: HTTP 404')
-    expect(musicLibraryUrl(SCORES_ZIP)).toMatch(/\/scores\/gladoffice-classical-musicxml\.zip$/)
     // the catalogue marks exactly the pieces classical/scores.json lists
     const listed = scoreIds()
     const marked = catalog.pieces.filter((piece) => piece.score === 1).map((piece) => piece.id)

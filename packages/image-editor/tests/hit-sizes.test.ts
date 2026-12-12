@@ -56,9 +56,9 @@ describe('hit sizes', () => {
     expect(px(swap, 'height')).toBeGreaterThanOrEqual(20)
     expect(px(rule(rail, '.pe-swatch {'), 'width')).toBeGreaterThanOrEqual(24)
     expect(px(rule(rail, '.pe-swatch {'), 'height')).toBeGreaterThanOrEqual(24)
-    // the Layers header's native blend select and number fields as high as the buttons (a
-    // Select's trigger is 28 px, --control-height), sliders 24 px, a check box's whole row
-    expect(px(rule(editor, ' select) {'), 'height')).toBe(28)
+    // number fields as high as the buttons (a Select's trigger is 28 px, --control-height, below),
+    // sliders 24 px, a check box's whole row
+    expect(editor).not.toMatch(/<select\b/)
     expect(px(rule(editor, ':global(.pe-number) {'), 'height')).toBe(28)
     expect(px(rule(editor, "input[type='range']) {"), 'height')).toBe(24)
     const check = rule(editor, "label:has(input[type='checkbox'])")
@@ -89,7 +89,6 @@ describe('hit sizes', () => {
     for (const [source, selector] of [
       [editor, "button:not(:where(.gladoffice-tool-button, .gladoffice-select [role='option'])))"],
       [rail, '.pe-rail [data-pe-group]'],
-      [editor, 'select)'],
       // the menus' rows are the shared ones (menu-bar.css), Feather's too
       [menus, '.gladoffice-menu.gladoffice-menu > :is(button, a)'],
       [featherRow, '.pe-menu-feather > button'],

@@ -226,6 +226,24 @@ describe('pictures the browser cannot draw (docs/spec/conversions.md, 8. PDF)', 
     doc.dispose();
   });
 
+  it("a picture's page keeps no colour under fully transparent pixels", async () => {
+    // a cut-out PSD: a red pixel, then a pixel whose colour is hidden under alpha 0
+    const data = new Uint8ClampedArray([255, 0, 0, 255, 10, 200, 30, 0]);
+    const decoder: PictureDecoder = async () => ({ width: 2, height: 1, data });
+    const image = await pictureToImage(
+      { name: 'cut.psd', bytes: new Uint8Array([1]) },
+      browser,
+      async () => decoder,
+    );
+    expect(Array.from(image.rgba!)).toEqual([255, 0, 0, 255, 0, 0, 0, 0]);
+    const plain = await pictureToImage(
+      { name: 'cut.png', bytes: new Uint8Array([1]) },
+      async (file) => ({ name: file.name, width: 2, height: 1, rgba: new Uint8Array(data) }),
+      async () => decoder,
+    );
+    expect(Array.from(plain.rgba!)).toEqual([255, 0, 0, 255, 0, 0, 0, 0]);
+  });
+
   it('the picture decoder loads only for those formats', async () => {
     const load = vi.fn(async (): Promise<PictureDecoder> => {
       throw new Error('not for these');

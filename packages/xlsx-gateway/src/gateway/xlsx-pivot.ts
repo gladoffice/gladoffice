@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /// PivotTable definition reader: parses a pivotTable part plus its
 /// pivotCacheDefinition into the layout/fields model the recompute engine
 /// consumes. Anything outside the supported envelope lands in `unsupported`
@@ -60,6 +62,9 @@ export interface PivotDataField {
   /// with a formula): each group first SUMs the referenced source fields, then
   /// evaluates the formula.
   readonly formula?: string | undefined
+  /// The number format its numFmtId names, when the reader was given the workbook's formats:
+  /// Edit PivotTable keeps it (docs/spec/sheets-agent.md, Pivot number format).
+  readonly numFmt?: string | undefined
 }
 
 export interface PivotDefinition {
@@ -195,6 +200,7 @@ export function setPivotRefreshOnLoad(cacheDefinitionXml: string): string {
 export function parsePivotDefinition(
   pivotTableXml: string,
   cacheDefinitionXml: string,
+  numberFormat?: (numFmtId: number) => string | undefined,
 ): PivotDefinition {
   const unsupported: string[] = []
 
@@ -316,6 +322,8 @@ export function parsePivotDefinition(
       unsupported.push(`"show values as" mode "${showDataAs}" does not support recompute`)
     }
     const field = Number(attr(fieldXml, 'fld') ?? '0')
+    const numFmtId = Number(attr(fieldXml, 'numFmtId') ?? '0')
+    const numFmt = numFmtId > 0 ? numberFormat?.(numFmtId) : undefined
     return {
       name: decodeEntities(attr(fieldXml, 'name') ?? ''),
       field,
@@ -326,6 +334,7 @@ export function parsePivotDefinition(
       // Data fields pointing at a calculated field carry the formula; refresh
       // evaluates it.
       ...(formulaByField.has(field) ? { formula: formulaByField.get(field)! } : {}),
+      ...(numFmt ? { numFmt } : {}),
     }
   })
   for (const dataField of dataFields) {

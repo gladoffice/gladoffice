@@ -1,0 +1,133 @@
+[
+  {
+    "template": "website-world-theatre-day-g33798",
+    "page": 2,
+    "layout": "pricing",
+    "size": [1440, 900],
+    "slots": {
+      "heading": [
+        { "id": "tk-title", "box": [80, 730, 800, 56] },
+        { "id": "tix-name-0", "box": [144, 890, 288, 39] },
+        { "id": "tix-name-1", "box": [584, 890, 290, 39] },
+        { "id": "tix-name-2", "box": [1024, 890, 290, 39] },
+        { "id": "hw-title", "box": [80, 1370, 800, 56] },
+        { "id": "hw-head-0", "box": [80, 1510, 360, 223] },
+        { "id": "hw-head-1", "box": [510, 1510, 360, 223] },
+        { "id": "hw-head-2", "box": [940, 1510, 360, 223] },
+        { "id": "fq-title", "box": [80, 2010, 652, 56] },
+        { "id": "fq-q-0", "box": [80, 2140, 600, 36] },
+        { "id": "fq-q-1", "box": [740, 2140, 600, 36] },
+        { "id": "fq-q-2", "box": [80, 2330, 600, 36] },
+        { "id": "fq-q-3", "box": [740, 2330, 600, 36] }
+      ],
+      "price": [
+        { "id": "tix-price-0", "box": [144, 940, 288, 96] },
+        { "id": "tix-price-1", "box": [584, 940, 290, 96] },
+        { "id": "tix-price-2", "box": [1024, 940, 290, 96] }
+      ],
+      "label": [
+        { "id": "tix-note-0", "box": [144, 1170, 288, 21] },
+        { "id": "tix-note-1", "box": [584, 1170, 290, 21] },
+        { "id": "tix-note-2", "box": [1024, 1170, 290, 21] },
+        { "id": "hw-num-0", "box": [80, 1510, 360, 223] },
+        { "id": "hw-num-1", "box": [510, 1510, 360, 223] },
+        { "id": "hw-num-2", "box": [940, 1510, 360, 223] }
+      ]
+    },
+    "order": {
+      "heading": [
+        "tk-title",
+        "tix-name-0",
+        "tix-name-1",
+        "tix-name-2",
+        "hw-title",
+        "hw-head-0",
+        "hw-head-1",
+        "hw-head-2",
+        "fq-title",
+        "fq-q-0",
+        "fq-q-1",
+        "fq-q-2",
+        "fq-q-3"
+      ],
+      "price": ["tix-price-0", "tix-price-1", "tix-price-2"],
+      "label": ["tix-note-0", "tix-note-1", "tix-note-2", "hw-num-0", "hw-num-1", "hw-num-2"]
+    }
+  },
+  {
+    "template": "doc-crate-ladder-hire-o193",
+    "page": 1,
+    "layout": "price-table-and-steps",
+    "size": [816, 1056],
+    "miss": true,
+    "slots": {
+      "heading": [
+        { "id": "rates", "box": [60, 586, 324, 26] },
+        { "id": "book", "box": [432, 586, 324, 26] }
+      ],
+      "label": [
+        { "id": "stepn0", "box": [432, 632, 27, 30] },
+        { "id": "stepn1", "box": [432, 694, 27, 30] },
+        { "id": "stepn2", "box": [432, 756, 27, 30] },
+        { "id": "itemhead", "box": [60, 632, 180, 20] },
+        { "id": "dayhead", "box": [252, 632, 46, 20] },
+        { "id": "weekhead", "box": [318, 632, 66, 20] }
+      ],
+      "price": [
+        { "id": "td0", "box": [252, 674, 46, 24] },
+        { "id": "tw0", "box": [318, 674, 66, 24] },
+        { "id": "td1", "box": [252, 718, 46, 24] },
+        { "id": "tw1", "box": [318, 718, 66, 24] },
+        { "id": "td2", "box": [252, 762, 46, 24] },
+        { "id": "tw2", "box": [318, 762, 66, 24] }
+      ],
+      "body": [
+        { "id": "intro", "box": [60, 210, 696, 26] },
+        { "id": "step0", "box": [471, 632, 285, 25] },
+        { "id": "step1", "box": [471, 694, 285, 25] },
+        { "id": "step2", "box": [471, 756, 285, 25] },
+        { "id": "terms", "box": [60, 844, 696, 63] }
+      ]
+    },
+    "order": {
+      "heading": ["rates", "book"],
+      "label": ["itemhead", "dayhead", "weekhead", "stepn0", "stepn1", "stepn2"],
+      "price": ["td0", "tw0", "td1", "tw1", "td2", "tw2"],
+      "body": ["intro", "step0", "step1", "step2", "terms"]
+    }
+  },
+  {
+    "template": "presentation-doljanchi-novel-slides-g30959",
+    "page": 6,
+    "layout": "pricing",
+    "size": [1920, 1080],
+    "slots": {
+      "label": [
+        { "id": "keyA", "box": [530, 320, 110, 50] },
+        { "id": "keyB", "box": [1090, 370, 110, 50] },
+        { "id": "keyC", "box": [1650, 320, 110, 50] }
+      ],
+      "heading": [
+        { "id": "headA", "box": [194, 400, 360, 94] },
+        { "id": "headB", "box": [754, 450, 360, 94] },
+        { "id": "headC", "box": [1314, 400, 360, 94] }
+      ],
+      "body": [
+        { "id": "bodyA", "box": [194, 540, 410, 103] },
+        { "id": "bodyB", "box": [754, 590, 410, 69] },
+        { "id": "bodyC", "box": [1314, 540, 410, 69] }
+      ],
+      "price": [
+        { "id": "priceA", "box": [194, 780, 410, 48] },
+        { "id": "priceB", "box": [754, 830, 410, 48] },
+        { "id": "priceC", "box": [1314, 780, 410, 48] }
+      ]
+    },
+    "order": {
+      "label": ["keyA", "keyB", "keyC"],
+      "heading": ["headA", "headB", "headC"],
+      "body": ["bodyA", "bodyB", "bodyC"],
+      "price": ["priceA", "priceB", "priceC"]
+    }
+  }
+]

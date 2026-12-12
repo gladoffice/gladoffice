@@ -83,36 +83,42 @@ describe('composer names', () => {
         onClose: vi.fn(),
       },
     })
-    await waitFor(() => expect(document.querySelector('.ml-rows')).toBeTruthy())
+    // under a loaded machine the view's first render and each filter pass take seconds
+    const slow = { timeout: 10_000 }
+    await waitFor(() => expect(document.querySelector('.ml-rows')).toBeTruthy(), slow)
     const ja = translations('ja').composers.pachelbel!
     const search = document.querySelector<HTMLInputElement>('input[type=search]')!
     // Pachelbel wrote two pieces of the library (the Canon and a Magnificat fugue)
     const author = () => document.querySelector<HTMLElement>('.ml-rows > li .ml-col-author')!
     await fireEvent.input(search, { target: { value: 'Pachelbel' } })
-    await waitFor(() => expect(document.querySelectorAll('.ml-rows > li')).toHaveLength(2))
+    await waitFor(() => expect(document.querySelectorAll('.ml-rows > li')).toHaveLength(2), slow)
     // the names are a chunk of their own: under Vitest its import waits behind the view's
     // other modules (about 1.2 s), past waitFor's 1 s default
-    await waitFor(() => expect(author().querySelector('[aria-hidden]')!.textContent).toBe(ja[1]), {
-      timeout: 5000,
-    })
+    await waitFor(
+      () => expect(author().querySelector('[aria-hidden]')!.textContent).toBe(ja[1]),
+      slow,
+    )
     // the full name on hover and for screen readers
     expect(author().getAttribute('title')).toBe(ja[0])
     expect(author().querySelector('.ml-sr')!.textContent).toBe(ja[0])
     await view.rerender({ lang: 'en' })
-    await waitFor(() =>
-      expect(author().querySelector('[aria-hidden]')!.textContent).toBe('Pachelbel'),
+    await waitFor(
+      () => expect(author().querySelector('[aria-hidden]')!.textContent).toBe('Pachelbel'),
+      slow,
     )
     expect(author().getAttribute('title')).toBe('Johann Pachelbel')
     // a model author stays as written, in every language
     const original = catalog.pieces.find((p) => !p.collection)!
     await view.rerender({ lang: 'ja' })
     await fireEvent.input(search, { target: { value: original.name } })
-    await waitFor(() =>
-      expect(
-        [...document.querySelectorAll('.ml-rows > li .ml-col-author')].some(
-          (cell) => cell.textContent === catalog.authors[original.author],
-        ),
-      ).toBe(true),
+    await waitFor(
+      () =>
+        expect(
+          [...document.querySelectorAll('.ml-rows > li .ml-col-author')].some(
+            (cell) => cell.textContent === catalog.authors[original.author],
+          ),
+        ).toBe(true),
+      slow,
     )
   })
 

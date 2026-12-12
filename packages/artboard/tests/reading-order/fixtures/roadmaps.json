@@ -1,0 +1,16 @@
+[
+  {
+    "template": "presentation-uzor-kits-seed-pitch-g31497",
+    "page": 1,
+    "layout": "roadmap",
+    "size": [1920, 1080],
+    "slots": {
+      "body": [
+        { "id": "p-b0", "box": [140, 510, 520, 170] },
+        { "id": "p-b1", "box": [700, 360, 520, 170] },
+        { "id": "p-b2", "box": [1260, 210, 520, 170] }
+      ]
+    },
+    "order": { "body": ["p-b0", "p-b1", "p-b2"] }
+  }
+]

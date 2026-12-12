@@ -727,6 +727,9 @@ export const en = {
   linkedHostClosed: '{document} was closed: Save will ask for a file',
   linkedCloseHost: '{name} has changes that are not saved into {document}.',
   linkedCloseAnyway: 'Close anyway',
+  // the desktop window's close (docs/spec/desktop-electron.md, A save that never ends)
+  closeWindowSaveStuck:
+    '“{name}” has not finished saving. If you close the window now, changes since its last recovery copy can be lost.',
   linkedUndo: 'Undo',
   // the SVG assets (docs/spec/svg-editor.md, SVG assets)
   assetCount: '{n} assets',

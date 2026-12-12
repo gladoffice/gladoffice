@@ -4,5 +4,6 @@
   "warning": "Esses programas são executados com sua conta e podem modificar seus documentos. Permita apenas programas em que você confia.",
   "allow": "Permitir",
   "cancel": "Cancelar",
-  "customAgent": "Agente personalizado"
+  "customAgent": "Agente personalizado",
+  "projectFolder": "O GladOffice não usa sua pasta pessoal, pastas acima dela nem pastas ocultas. Escolha uma pasta de projeto."
 }

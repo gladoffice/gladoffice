@@ -2,7 +2,7 @@
 <script lang="ts">
   import { RotateCcw } from '../vendor/lucide/icons'
   import { FlipHorizontal2, FlipVertical2, RotateCw } from '../vendor/lucide/late-icons'
-  import Icon from '../Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'
   import AiFillOption from '../tools/ai-fill/AiFillOption.svelte'
   import { flipH, flipV, rotate } from '../transform'

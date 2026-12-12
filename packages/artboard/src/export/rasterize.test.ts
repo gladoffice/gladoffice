@@ -45,7 +45,10 @@ it('an unknown element is drawn by the PDF, PNG and PPTX exports', async () => {
       width: 800,
       height: 600,
       pages: [
-        { id: 'p', elements: [{ id: 'u', type: 'code', x: 20, y: 40, width: 300, height: 80 }] },
+        {
+          id: 'p',
+          elements: [{ id: 'u', type: 'hologram', x: 20, y: 40, width: 300, height: 80 }],
+        },
       ],
     }),
   )

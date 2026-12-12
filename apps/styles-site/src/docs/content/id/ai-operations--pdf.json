@@ -2,7 +2,7 @@
   "869691e28981532a": "Isi, setel ulang, dan ubah bidang formulir menjadi konten statis",
   "a3566d35a11f2c00": "Putar, hapus, dan urutkan ulang halaman (pages)",
   "bc8d7d4dc153954c": "sisipkan halaman dari PDF lain (gabung), ganti halaman dengan halaman tersebut, ekstrak halaman, pecah menjadi beberapa berkas, pangkas",
-  "abbdd85663e1a577": "Isi satu bidang formulir yang sudah ada dan dapat disunting. Berikan nomor halaman mulai dari 1, fieldIndex anotasi mulai dari 0, dan nama persisnya. Menggunakan skrip dan validasi formulir biasa; tidak pernah menandatangani dokumen. pdf_fields_list tidak pernah menampilkan nilai bidang kata sandi.",
+  "8942ebf89b3f593c": "Isi satu bidang formulir yang sudah ada dan dapat disunting. Berikan nomor halaman mulai dari 1, fieldIndex anotasi mulai dari 0, dan nama persisnya. Skrip perhitungan dan validasi formulir hanya berjalan dalam aplikasi setelah diizinkan pengguna; di lingkungan lain, hasilnya memperingatkan bidang mana yang memiliki skrip yang tidak dijalankan. Tidak pernah menandatangani dokumen. pdf_fields_list tidak pernah menampilkan nilai bidang kata sandi.",
   "b6b0992ea95cc688": "Kosongkan semua bidang formulir (form): teks menjadi kosong dan kotak centang tidak dicentang, seperti perintah Atur ulang formulir.",
   "0a017d1afb5af8ce": "Ratakan formulir seperti perintah Ratakan: bidang dan semua anotasi lain menjadi konten halaman tetap dan tidak dapat disunting lagi.",
   "2dc9ea01eae5ab6c": "Putar halaman (pages) yang disebutkan secara eksplisit, bernomor mulai satu, sebanyak kelipatan seperempat putaran selain nol. Nilai positif searah jarum jam, negatif berlawanan arah.",

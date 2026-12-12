@@ -419,4 +419,11 @@ export const TYPE_VALUES: Record<string, Fields> = {
     poster: dataOr(/^data:image\/png;base64,/, ['png']),
     posterOf: str,
   },
+  // docs/spec/code-layer.md, 1
+  code: {
+    params: object,
+    seek: yes,
+    posterTime: atLeast0,
+    posterOf: str,
+  },
 }

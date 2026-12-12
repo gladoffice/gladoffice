@@ -36,6 +36,7 @@
   import { docHoldsFlyThrough } from './fly-through/edit'
   import { nearSounds } from './sound/sounds'
   import { warmSounds } from './sound/player'
+  import { forEachDocumentElement } from './utils/pages'
 
   /**
    * The whole editor, filling its container. It edits a copy of `doc` (loaded on mount);
@@ -71,6 +72,14 @@
     ui.flyThrough && (docHoldsFlyThrough(editor.doc) || kind === 'site') && !editor.masterView,
   )
   const flyThroughMode = () => import('./components/fly-through/index')
+  /** the trust prompt loads only for a document with code (docs/spec/code-layer.md, 4) */
+  const holdsCode = $derived.by(() => {
+    let found = false
+    forEachDocumentElement(editor.doc, (el) => {
+      if (el.type === 'code') found = true
+    })
+    return found
+  })
 
   // the panes never take the canvas: the room each may show in, from the measured window
   // (docs/spec/editors.md, Resizable panes)
@@ -156,6 +165,7 @@
         />{/if}
       <div class="main">
         {#if editor.masterView}<LazyPart part={lazyParts.masterView} />{/if}
+        {#if holdsCode}<LazyPart part={lazyParts.codeTrust} />{/if}
         <!-- the annotate bar sits beside the canvas (below it on a phone): never over the page -->
         <div class="stage" class:narrow={narrow.current}>
           <div class="canvas-area" data-canvas-area bind:clientHeight={canvasHeight}>

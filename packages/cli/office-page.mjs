@@ -112,6 +112,17 @@ export const FEATURE_DEFINES = {
 const UNSHIPPED_WORKER =
   /[\\/](markdown-docx[\\/]src[\\/]markup-worker|docs[\\/]src[\\/]renderer[\\/]docx-build\.worker)\.ts$/
 
+/**
+ * The page expands each face list into a rule per slice at run time (office-script-faces.ts):
+ * written out here, those rules would add about 400 KB to the office-page bundle.
+ */
+const SCRIPT_FACES = {
+  'NotoSansCJKsc-Regular-subset.woff2': 'notosanssc',
+  'NotoSerifCJKsc-Regular-subset.woff2': 'notoserifsc',
+  'NotoSansArabic-Regular-subset.woff2': 'notosansarabic',
+  'NotoNaskhArabic-Regular-subset.woff2': 'notonaskharabic',
+}
+
 /** the page module of `kind`'s editor, under ASSET (exports/office.ts) */
 const officeEntry = (kind) => `office-page-${kind}.js`
 
@@ -135,6 +146,8 @@ function bundle(entry, files, format) {
         } catch {
           return { path: args.path, external: true }
         }
+        const hosted = SCRIPT_FACES[basename(path)]
+        if (hosted) return { path: `/fonts/${hosted}/faces.json`, external: true }
         // a metric face: the PDF embeds its TrueType sibling, so the page ships it anyway
         const metric = dirname(path) === UI_FONTS && existsSync(path.replace(/\.woff2$/, '.ttf'))
         return { path: metric ? serve(path) : args.path, external: true }

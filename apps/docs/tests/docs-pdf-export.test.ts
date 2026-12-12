@@ -31,7 +31,7 @@ import {
   sheetNodes,
   sheetPoints,
 } from '../src/web/pdf-export/sheets'
-import { documentRules, pageCss, pagePictures, selectorKeys } from '../src/web/pdf-export/page-svg'
+import { documentRules, pageCss, pagePictures, selectorKeys } from '@gladoffice/pdf-text/page-svg'
 import { isStrutFace, pictureFace, pictureFaces } from '../src/web/pdf-export/picture-fonts'
 import { ommlToMathML } from '@gladoffice/docx-engine'
 import { HIDDEN_TEXT } from '@gladoffice/pdf-text'
@@ -361,6 +361,22 @@ describe('Docs PDF pages', () => {
     }
   })
 
+  it('a page picture keeps a fragment url(#id) as it is and fetches nothing for it', async () => {
+    const style = document.head.appendChild(document.createElement('style'))
+    style.textContent = '.pic-clip { clip-path: url(#clip-a) }'
+    const holder = createHolder(document.body)
+    const fetchUrl = vi.fn(async (_url: string) => 'data:image/png;base64,AAAA')
+    const pictures = pagePictures(holder, '', fetchUrl)
+    const sheet = holder.appendChild(document.createElement('div'))
+    sheet.className = 'pv-page'
+    sheet.innerHTML = '<p class="pic-clip"></p><div style="mask: url(#mask-b)"></div>'
+    const svg = await pictures.svg(sheet)
+    style.remove()
+    expect(fetchUrl).not.toHaveBeenCalled()
+    expect(svg).toMatch(/clip-path: url\((?:&quot;)?#clip-a(?:&quot;)?\)/)
+    expect(svg).toMatch(/mask: url\((?:&quot;)?#mask-b(?:&quot;)?\)/)
+  })
+
   // docs/spec/docs-pdf-export.md, Speed: each sheet of a 38-page report held the whole
   // document, and the font scans read every element of every sheet
   it('the font scan reads each document block once, not once per sheet', () => {
@@ -551,6 +567,24 @@ describe('Docs PDF equations', () => {
       { src: 'url(data:font/woff2;base64,d09GMgECAw==) format("woff2")' },
     ])
     expect(subset.subset).not.toHaveBeenCalled()
+  })
+
+  // docs/spec/docs-pdf-export.md, Faces: the CLI's page lays CJK out in these slices
+  it('a page picture draws a GladOffice Noto Sans SC slice from the shared CJK subsets', async () => {
+    const woff2 = new Uint8Array([0x77, 0x4f, 0x46, 0x32, 1, 2, 3])
+    const load = async () => ({ bytes: woff2, has: () => true, baseline: 0.8 })
+    const cjk = vi.fn(async (text: string) => [{ bytes: new Uint8Array([0, 1, 0, 0]), text }])
+    const sources = await pictureFace(
+      '/fonts/notosanssc/0049f7154dcc3fa0.woff2',
+      [...'中文'],
+      load,
+      { subset: vi.fn() },
+      cjk,
+    )
+    expect(cjk).toHaveBeenCalledWith('中文')
+    expect(sources).toEqual([
+      { src: 'url(data:font/ttf;base64,AAEAAA==) format("truetype")', range: 'U+4e2d,U+6587' },
+    ])
   })
 
   // docs/spec/fonts.md, Bundled metric-compatible faces: the screen draws them from WOFF2

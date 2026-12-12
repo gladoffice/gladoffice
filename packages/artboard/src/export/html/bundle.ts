@@ -71,6 +71,7 @@ import type { FontEmbedScope } from '@gladoffice/platform/font-embed'
 import { hasResults } from '../../calc/model'
 import { loadCalc } from '../../calc/load'
 import { hasLightField, loadLightFieldRuntime } from '../../lightfield/runtime-text'
+import { codeToRun } from '../../code/site-text'
 
 export { resolveKind }
 
@@ -192,8 +193,10 @@ export function buildHtmlFiles(
   /** a deck's or a video's fly-through with each page's still, by page id (`flyThroughStillsFor`) */
   stills?: Map<string, FlyThroughShot>,
   semanticLabels?: SemanticLabels,
+  /** the code that runs: each element's `data-code-run` by id (`codeToRun`) */
+  code?: ReadonlyMap<string, string>,
 ): Map<string, string | Uint8Array> {
-  source = drawableDocument(source, t('Needs a newer GladOffice'))
+  source = drawableDocument(source, t('Needs a newer GladOffice'), t('Code'))
   const { doc, files: assets, fileFor } = extractAssets(source)
   const files = new Map<string, string | Uint8Array>()
   const fonts = usedFonts(doc)
@@ -262,6 +265,7 @@ export function buildHtmlFiles(
               (id) => index.get(id) ?? null,
               fileFor,
               stillShot(stills?.get(p.id), n, files),
+              code,
             ),
             height: pageHeight(doc, p),
             ...(p.transitionSound ? { sound: soundKey(p.transitionSound) } : {}),
@@ -314,6 +318,7 @@ export function buildHtmlFiles(
         fileFor,
         // a video's scene: its stop's still behind it (fly-through.md, 2.7)
         stillShot(stills?.get(doc.pages[i]!.id), i, files),
+        code,
       ),
     )
     const flow = kind === 'site' && responsive
@@ -561,6 +566,8 @@ export async function exportHtmlFiles(
   // a light field plays through a runtime of its own; its text loads only for one
   // (docs/spec/editors/design-objects.md, Light fields)
   if (hasLightField(doc)) await loadLightFieldRuntime()
+  // trusted code runs in the pages (docs/spec/code-layer.md, 7)
+  const code = await codeToRun(doc)
   const inlined = await inlineBlobImages(doc)
   // a website's or app's hovers never make a text less readable (docs/spec/motion.md, 9.32)
   const ready =
@@ -615,6 +622,7 @@ export async function exportHtmlFiles(
     schemes,
     stills,
     labels,
+    code,
   )
 }
 

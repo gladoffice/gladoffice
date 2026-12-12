@@ -7,10 +7,18 @@
  */
 import type { Editor } from '@tiptap/core'
 import { closeHistory } from '@tiptap/pm/history'
+import type { Node as PmNode } from '@tiptap/pm/model'
+import type { Transaction } from '@tiptap/pm/state'
 import type { EditorContext } from '@gladoffice/platform'
 import { bytesToDataUrl } from '@gladoffice/platform/base64'
 import { openLinkedPicture as openPictureTab } from '@gladoffice/ui/linked-picture'
 import { imageSizeOf, replacedPictureAttrs } from '@gladoffice/docs-core/editor/image-actions'
+import {
+  isEditableRunPicture,
+  PICTURE_MOVED,
+  runPictureView,
+  setPictureAttrs,
+} from '@gladoffice/docs-core/editor/run-picture'
 import {
   svgPng,
   svgSize,
@@ -52,30 +60,48 @@ export async function openLinkedPicture(options: {
       const node = picture()
       if (!node) return 'gone'
       const base64 = src.slice(src.indexOf(',') + 1)
-      const tr = closeHistory(editor.state.tr).setNodeMarkup(followed.at, undefined, {
-        ...node.attrs,
-        ...replacedPictureAttrs(
-          node.attrs,
-          { base64, mime: mime as 'image/png' | 'image/jpeg' | 'image/gif' },
-          natural,
-        ),
-      })
-      dispatchToHidden(editor, tr)
+      const attrs = node.type.name === 'docInlineImage' ? runPictureView(node.attrs) : node.attrs
+      const changes = replacedPictureAttrs(
+        attrs,
+        { base64, mime: mime as 'image/png' | 'image/jpeg' | 'image/gif' },
+        natural,
+      )
+      dispatchToHidden(
+        editor,
+        setPictureAttrs(closeHistory(editor.state.tr), followed.at, node, changes),
+      )
       return 'saved'
     },
   })
 }
 
-/** the picture block at a place that follows every change of the document */
+const isPicture = (node: PmNode | null | undefined): node is PmNode =>
+  !!node &&
+  ((node.type.name === 'docProtected' && node.attrs.blockType === 'image') ||
+    isEditableRunPicture(node))
+
+/** the picture (block or run) at a place that follows every change of the document */
 function followPicture(editor: Editor, position: number) {
   let at = position
-  // the picture's place after each change (assoc -1: an undone deletion lands on it again)
-  const follow = ({
-    transaction,
-  }: {
-    transaction: { mapping: { map(pos: number, assoc?: number): number } }
-  }) => {
-    at = transaction.mapping.map(at, -1)
+  let gone = false
+  // text typed right before the picture goes in front of it, so its start maps forward; once
+  // the picture is deleted, assoc -1 keeps its old place, where undo brings it back, and until
+  // then a picture sliding into that place is not the one opened
+  const follow = ({ transaction }: { transaction: Transaction }) => {
+    const { mapping, before, doc } = transaction
+    const moved = transaction.getMeta(PICTURE_MOVED) as { from: number; to: number } | undefined
+    if (!gone && moved?.from === at) {
+      at = moved.to
+      return
+    }
+    const node = before.nodeAt(at)
+    const start = mapping.map(at, 1)
+    const kept =
+      !gone && isPicture(node) && mapping.map(at + node.nodeSize, -1) - start === node.nodeSize
+    const back = mapping.map(at, -1)
+    if (gone) gone = !(start > back && isPicture(doc.nodeAt(back)))
+    else gone = !kept
+    at = kept ? start : back
   }
   editor.on('transaction', follow)
   editor.on('destroy', () => editor.off('transaction', follow))
@@ -84,9 +110,9 @@ function followPicture(editor: Editor, position: number) {
       return at
     },
     node() {
-      if (editor.isDestroyed) return null
+      if (editor.isDestroyed || gone) return null
       const node = editor.state.doc.nodeAt(at)
-      return node?.type.name === 'docProtected' && node.attrs.blockType === 'image' ? node : null
+      return isPicture(node) ? node : null
     },
   }
 }

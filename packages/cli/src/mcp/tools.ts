@@ -98,8 +98,8 @@ export const TOOLS: ToolSpec[] = [
 ]
 
 /**
- * The tools of the table; the `model3d_*` tools and the guide's 3D domain only with the 3D
- * switch on (docs/spec/scene3d.md, Feature switch), the `svg_*` tools and the guide's SVG
+ * The tools of the table; the `model3d_*` tools but the library search, and the guide's 3D
+ * domain, only with the 3D switch on (docs/spec/scene3d.md, Feature switch), the `svg_*` tools and the guide's SVG
  * domain only with the SVG switch on (docs/spec/svg-editor.md, Feature switch), the Beta
  * formats' read tools only with that switch on (docs/spec/architecture.md, Feature switches).
  */
@@ -111,7 +111,7 @@ export function resolveTools(
 ): ResolvedTool[] {
   return TOOLS.filter(
     (tool) =>
-      (with3d || tool.command !== 'model3d') &&
+      (with3d || tool.command !== 'model3d' || tool.name === 'model3d_library_search') &&
       (withSvg || tool.command !== 'svg') &&
       (withBeta || !BETA_COMMANDS.includes(tool.command)),
   ).map((tool) => resolveTool(without(tool, with3d, withSvg), registry))
@@ -257,9 +257,10 @@ export const PATH_KEYS = new Set([
 export const takesPath = (p: ResolvedParam): boolean =>
   p.kind === 'string' && PATH_KEYS.has(p.option) && !p.key.endsWith('_dir')
 
-const REMOTE_PATH_NOTE =
-  '; or an http(s) URL, such as the one PUT /files/<name> returned for an upload'
-const REMOTE_OUT_NOTE = '; omit it and the file comes back in the result as a download URL'
+// short: the HTTP server's instructions explain uploads and downloads once, and these
+// repeat on every path parameter (about 110 of them)
+const REMOTE_PATH_NOTE = '; or an http(s) URL (an upload)'
+const REMOTE_OUT_NOTE = '; omitted: a download URL in the result'
 
 /**
  * `typed` carries the op schemas to advertise; without it (compact mode) inline JSON stays
@@ -350,8 +351,11 @@ export function buildArgv(tool: ResolvedTool, args: Record<string, unknown>): Bu
       if (!p.optional) throw new Error(`missing ${p.key}`)
       continue
     }
-    if (Array.isArray(v)) argv.push(...v.map(String))
-    else argv.push(String(v))
+    const values = Array.isArray(v) ? v.map(String) : [String(v)]
+    // the parser would read it as a switch (`--run-code` among the files turns code on)
+    const flag = values.find((s) => s.startsWith('-'))
+    if (flag) throw new Error(`${p.key}: ${flag} starts with "-"; give such a path as ./${flag}`)
+    argv.push(...values)
   }
   const inline: InlineFile[] = []
   for (const p of tool.params) {
@@ -375,7 +379,10 @@ export function buildArgv(tool: ResolvedTool, args: Record<string, unknown>): Bu
       continue
     }
     // a list becomes one comma-separated value (`--ids a,b`)
-    argv.push(`--${p.option}`, Array.isArray(v) ? v.join(',') : String(v))
+    const value = Array.isArray(v) ? v.join(',') : String(v)
+    // a value that starts with "-" is joined to its option, so it is never a switch of its own
+    if (value.startsWith('-')) argv.push(`--${p.option}=${value}`)
+    else argv.push(`--${p.option}`, value)
   }
   return { argv, inline }
 }

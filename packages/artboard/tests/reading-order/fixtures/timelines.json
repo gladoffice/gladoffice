@@ -1,0 +1,470 @@
+[
+  {
+    "template": "presentation-goose-in-the-till-g32658",
+    "page": 5,
+    "layout": "alternating-timeline",
+    "size": [1920, 1080],
+    "slots": {
+      "heading": [
+        { "id": "stop-title-0", "box": [110, 303, 360, 44] },
+        { "id": "stop-title-1", "box": [589, 696, 360, 44] },
+        { "id": "stop-title-2", "box": [1067, 303, 360, 44] },
+        { "id": "stop-title-3", "box": [1450, 696, 360, 44] }
+      ],
+      "body": [
+        { "id": "stop-body-0", "box": [110, 365, 360, 74] },
+        { "id": "stop-body-1", "box": [589, 761, 360, 74] },
+        { "id": "stop-body-2", "box": [1067, 365, 360, 74] },
+        { "id": "stop-body-3", "box": [1450, 761, 360, 74] }
+      ],
+      "date": [
+        { "id": "date-0", "box": [138, 555, 144, 34] },
+        { "id": "date-1", "box": [617, 398, 144, 34] },
+        { "id": "date-2", "box": [1095, 587, 144, 34] },
+        { "id": "date-3", "box": [1588, 408, 144, 34] }
+      ]
+    },
+    "order": {
+      "heading": ["stop-title-0", "stop-title-1", "stop-title-2", "stop-title-3"],
+      "body": ["stop-body-0", "stop-body-1", "stop-body-2", "stop-body-3"],
+      "date": ["date-0", "date-1", "date-2", "date-3"]
+    }
+  },
+  {
+    "template": "presentation-big-chunk-pencil-launch-g30011",
+    "page": 5,
+    "layout": "alternating-timeline",
+    "size": [1920, 1080],
+    "slots": {
+      "heading": [
+        { "id": "t-head0", "box": [230, 300, 280, 40] },
+        { "id": "t-head1", "box": [630, 700, 280, 40] },
+        { "id": "t-head2", "box": [1030, 300, 280, 40] },
+        { "id": "t-head3", "box": [1430, 700, 280, 40] }
+      ],
+      "body": [
+        { "id": "t-body0", "box": [230, 340, 280, 60] },
+        { "id": "t-body1", "box": [630, 746, 280, 60] },
+        { "id": "t-body2", "box": [1030, 340, 280, 60] },
+        { "id": "t-body3", "box": [1430, 746, 280, 60] }
+      ],
+      "date": [
+        { "id": "t-date0", "box": [250, 400, 240, 50] },
+        { "id": "t-date1", "box": [650, 640, 240, 50] },
+        { "id": "t-date2", "box": [1050, 400, 240, 50] },
+        { "id": "t-date3", "box": [1450, 640, 240, 50] }
+      ]
+    },
+    "order": {
+      "heading": ["t-head0", "t-head1", "t-head2", "t-head3"],
+      "body": ["t-body0", "t-body1", "t-body2", "t-body3"],
+      "date": ["t-date0", "t-date1", "t-date2", "t-date3"]
+    }
+  },
+  {
+    "template": "presentation-tiny-bean-first-year-tl031",
+    "page": 2,
+    "layout": "alternating-timeline",
+    "size": [1920, 1080],
+    "slots": {
+      "date": [
+        { "id": "month-0", "box": [84, 315, 290, 35] },
+        { "id": "month-1", "box": [295, 706, 290, 35] },
+        { "id": "month-2", "box": [545, 295, 290, 35] },
+        { "id": "month-3", "box": [805, 701, 290, 35] },
+        { "id": "month-4", "box": [1075, 315, 290, 35] },
+        { "id": "month-5", "box": [1335, 711, 290, 35] },
+        { "id": "month-6", "box": [1550, 300, 290, 35] }
+      ],
+      "heading": [
+        { "id": "stop-title-0", "box": [84, 351, 290, 44] },
+        { "id": "stop-title-1", "box": [295, 742, 290, 44] },
+        { "id": "stop-title-2", "box": [545, 331, 290, 44] },
+        { "id": "stop-title-3", "box": [805, 737, 290, 44] },
+        { "id": "stop-title-4", "box": [1075, 351, 290, 44] },
+        { "id": "stop-title-5", "box": [1335, 747, 290, 44] },
+        { "id": "stop-title-6", "box": [1550, 336, 290, 44] }
+      ],
+      "icon": [
+        { "id": "doodle-0", "box": [139, 499, 102, 102] },
+        { "id": "doodle-1", "box": [389, 564, 102, 102] },
+        { "id": "doodle-2", "box": [639, 479, 102, 102] },
+        { "id": "doodle-3", "box": [899, 559, 102, 102] },
+        { "id": "doodle-4", "box": [1169, 499, 102, 102] },
+        { "id": "doodle-5", "box": [1429, 569, 102, 102] },
+        { "id": "doodle-6", "box": [1689, 484, 102, 102] }
+      ],
+      "body": [
+        { "id": "subtitle", "box": [125, 200, 1000, 60] },
+        { "id": "stop-note-0", "box": [84, 397, 290, 66] },
+        { "id": "stop-note-1", "box": [295, 788, 290, 66] },
+        { "id": "stop-note-2", "box": [545, 377, 290, 66] },
+        { "id": "stop-note-3", "box": [805, 783, 290, 66] },
+        { "id": "stop-note-4", "box": [1075, 397, 290, 66] },
+        { "id": "stop-note-5", "box": [1335, 793, 290, 66] },
+        { "id": "stop-note-6", "box": [1550, 382, 290, 66] }
+      ]
+    },
+    "order": {
+      "date": ["month-0", "month-1", "month-2", "month-3", "month-4", "month-5", "month-6"],
+      "heading": [
+        "stop-title-0",
+        "stop-title-1",
+        "stop-title-2",
+        "stop-title-3",
+        "stop-title-4",
+        "stop-title-5",
+        "stop-title-6"
+      ],
+      "icon": ["doodle-0", "doodle-1", "doodle-2", "doodle-3", "doodle-4", "doodle-5", "doodle-6"],
+      "body": [
+        "subtitle",
+        "stop-note-0",
+        "stop-note-1",
+        "stop-note-2",
+        "stop-note-3",
+        "stop-note-4",
+        "stop-note-5",
+        "stop-note-6"
+      ]
+    }
+  },
+  {
+    "template": "presentation-pressed-for-profit-g32040",
+    "page": 6,
+    "layout": "alternating-timeline",
+    "size": [1920, 1080],
+    "slots": {
+      "heading": [
+        { "id": "p7-card-0-h", "box": [90, 650, 300, 220] },
+        { "id": "p7-card-1-h", "box": [450, 250, 300, 220] },
+        { "id": "p7-card-2-h", "box": [810, 650, 300, 220] },
+        { "id": "p7-card-3-h", "box": [1170, 250, 300, 220] },
+        { "id": "p7-card-4-h", "box": [1530, 650, 300, 220] }
+      ],
+      "body": [
+        { "id": "p7-card-0-b", "box": [90, 650, 300, 220] },
+        { "id": "p7-card-1-b", "box": [450, 250, 300, 220] },
+        { "id": "p7-card-2-b", "box": [810, 650, 300, 220] },
+        { "id": "p7-card-3-b", "box": [1170, 250, 300, 220] },
+        { "id": "p7-card-4-b", "box": [1530, 650, 300, 220] }
+      ],
+      "caption": [
+        { "id": "p7-card-0-l", "box": [90, 650, 300, 220] },
+        { "id": "p7-card-1-l", "box": [450, 250, 300, 220] },
+        { "id": "p7-card-2-l", "box": [810, 650, 300, 220] },
+        { "id": "p7-card-3-l", "box": [1170, 250, 300, 220] },
+        { "id": "p7-card-4-l", "box": [1530, 650, 300, 220] }
+      ],
+      "date": [
+        { "id": "p7-node-0-d", "box": [190, 510, 100, 100] },
+        { "id": "p7-node-1-d", "box": [550, 510, 100, 100] },
+        { "id": "p7-node-2-d", "box": [910, 510, 100, 100] },
+        { "id": "p7-node-3-d", "box": [1270, 510, 100, 100] },
+        { "id": "p7-node-4-d", "box": [1630, 510, 100, 100] }
+      ]
+    },
+    "order": {
+      "heading": ["p7-card-0-h", "p7-card-1-h", "p7-card-2-h", "p7-card-3-h", "p7-card-4-h"],
+      "body": ["p7-card-0-b", "p7-card-1-b", "p7-card-2-b", "p7-card-3-b", "p7-card-4-b"],
+      "caption": ["p7-card-0-l", "p7-card-1-l", "p7-card-2-l", "p7-card-3-l", "p7-card-4-l"],
+      "date": ["p7-node-0-d", "p7-node-1-d", "p7-node-2-d", "p7-node-3-d", "p7-node-4-d"]
+    }
+  },
+  {
+    "template": "presentation-alder-coast-listing-g34040",
+    "page": 6,
+    "layout": "pyramid-timeline",
+    "size": [1920, 1080],
+    "slots": {
+      "date": [
+        { "id": "timeline-year", "box": [1440, 117, 376, 78] },
+        { "id": "date-1", "box": [129, 606, 290, 43] },
+        { "id": "date-2", "box": [475, 477, 290, 43] },
+        { "id": "date-3", "box": [821, 348, 290, 43] },
+        { "id": "date-4", "box": [1167, 477, 290, 43] },
+        { "id": "date-5", "box": [1513, 606, 290, 43] }
+      ],
+      "heading": [
+        { "id": "milestone-1", "box": [114, 720, 320, 53] },
+        { "id": "milestone-2", "box": [460, 591, 320, 53] },
+        { "id": "milestone-3", "box": [806, 462, 320, 53] },
+        { "id": "milestone-4", "box": [1152, 591, 320, 53] },
+        { "id": "milestone-5", "box": [1498, 720, 320, 53] }
+      ],
+      "body": [
+        { "id": "detail-1", "box": [104, 789, 340, 79] },
+        { "id": "detail-2", "box": [450, 660, 340, 79] },
+        { "id": "detail-3", "box": [796, 531, 340, 79] },
+        { "id": "detail-4", "box": [1142, 660, 340, 79] },
+        { "id": "detail-5", "box": [1488, 789, 340, 79] }
+      ]
+    },
+    "order": {
+      "date": ["timeline-year", "date-1", "date-2", "date-3", "date-4", "date-5"],
+      "heading": ["milestone-1", "milestone-2", "milestone-3", "milestone-4", "milestone-5"],
+      "body": ["detail-1", "detail-2", "detail-3", "detail-4", "detail-5"]
+    }
+  },
+  {
+    "template": "presentation-brick-glaze-trail-g30115",
+    "page": 4,
+    "layout": "stepped-timeline",
+    "size": [1920, 1080],
+    "slots": {
+      "time": [
+        { "id": "t-time-0", "box": [60, 724, 280, 48] },
+        { "id": "t-time-1", "box": [340, 280, 280, 48] },
+        { "id": "t-time-2", "box": [660, 724, 280, 48] },
+        { "id": "t-time-3", "box": [980, 280, 280, 48] },
+        { "id": "t-time-4", "box": [1300, 724, 280, 48] },
+        { "id": "t-time-5", "box": [1580, 280, 280, 48] }
+      ],
+      "heading": [
+        { "id": "t-title", "box": [120, 90, 1680, 96] },
+        { "id": "t-name-0", "box": [60, 776, 280, 40] },
+        { "id": "t-name-1", "box": [340, 332, 280, 40] },
+        { "id": "t-name-2", "box": [660, 776, 280, 40] },
+        { "id": "t-name-3", "box": [980, 332, 280, 40] },
+        { "id": "t-name-4", "box": [1300, 776, 280, 40] },
+        { "id": "t-name-5", "box": [1580, 332, 280, 40] }
+      ],
+      "body": [
+        { "id": "t-text-0", "box": [60, 820, 280, 62] },
+        { "id": "t-text-1", "box": [340, 376, 280, 62] },
+        { "id": "t-text-2", "box": [660, 820, 280, 62] },
+        { "id": "t-text-3", "box": [980, 376, 280, 62] },
+        { "id": "t-text-4", "box": [1300, 820, 280, 62] },
+        { "id": "t-text-5", "box": [1580, 376, 280, 62] }
+      ]
+    },
+    "order": {
+      "time": ["t-time-0", "t-time-1", "t-time-2", "t-time-3", "t-time-4", "t-time-5"],
+      "heading": [
+        "t-title",
+        "t-name-0",
+        "t-name-1",
+        "t-name-2",
+        "t-name-3",
+        "t-name-4",
+        "t-name-5"
+      ],
+      "body": ["t-text-0", "t-text-1", "t-text-2", "t-text-3", "t-text-4", "t-text-5"]
+    }
+  },
+  {
+    "template": "presentation-printed-without-ink-g31850",
+    "page": 6,
+    "layout": "alternating-timeline",
+    "size": [1920, 1080],
+    "slots": {
+      "date": [
+        { "id": "date0", "box": [160, 300, 300, 50] },
+        { "id": "date1", "box": [505, 590, 300, 50] },
+        { "id": "date2", "box": [850, 300, 300, 50] },
+        { "id": "date3", "box": [1195, 590, 300, 50] },
+        { "id": "date4", "box": [1540, 300, 300, 50] }
+      ],
+      "body": [
+        { "id": "note0", "box": [160, 364, 300, 94] },
+        { "id": "note1", "box": [505, 654, 300, 64] },
+        { "id": "note2", "box": [850, 364, 300, 64] },
+        { "id": "note3", "box": [1195, 654, 300, 94] },
+        { "id": "note4", "box": [1540, 364, 300, 94] }
+      ]
+    },
+    "order": {
+      "date": ["date0", "date1", "date2", "date3", "date4"],
+      "body": ["note0", "note1", "note2", "note3", "note4"]
+    }
+  },
+  {
+    "template": "presentation-floatbox-seed-patent-g31848",
+    "page": 6,
+    "layout": "alternating-timeline",
+    "size": [1920, 1080],
+    "slots": {
+      "date": [
+        { "id": "s1-date", "box": [100, 300, 280, 300] },
+        { "id": "s2-date", "box": [460, 560, 280, 300] },
+        { "id": "s3-date", "box": [820, 300, 280, 300] },
+        { "id": "s4-date", "box": [1180, 560, 280, 300] },
+        { "id": "s5-date", "box": [1540, 300, 280, 300] }
+      ],
+      "body": [
+        { "id": "s1-text", "box": [100, 300, 280, 300] },
+        { "id": "s2-text", "box": [460, 560, 280, 300] },
+        { "id": "s3-text", "box": [820, 300, 280, 300] },
+        { "id": "s4-text", "box": [1180, 560, 280, 300] },
+        { "id": "s5-text", "box": [1540, 300, 280, 300] }
+      ]
+    },
+    "order": {
+      "date": ["s1-date", "s2-date", "s3-date", "s4-date", "s5-date"],
+      "body": ["s1-text", "s2-text", "s3-text", "s4-text", "s5-text"]
+    }
+  },
+  {
+    "template": "website-hanamatsuri-flower-morning-g33568",
+    "page": 1,
+    "layout": "schedule-rows",
+    "size": [1440, 900],
+    "slots": {
+      "time": [
+        { "id": "time-0", "box": [100, 998, 1240, 150] },
+        { "id": "time-1", "box": [100, 1163, 1240, 150] },
+        { "id": "time-2", "box": [100, 1328, 1240, 150] },
+        { "id": "time-3", "box": [100, 1493, 1240, 150] },
+        { "id": "time-4", "box": [100, 1658, 1240, 150] }
+      ],
+      "stat": [
+        { "id": "offering-number-0", "box": [100, 2168, 350, 269] },
+        { "id": "offering-number-1", "box": [530, 2168, 350, 241] },
+        { "id": "offering-number-2", "box": [960, 2168, 350, 241] }
+      ],
+      "footer": [
+        { "id": "footer-note-programme", "box": [100, 3078, 650, 41] },
+        { "id": "footer-date-programme", "box": [1040, 3025, 300, 41] },
+        { "id": "footer-welcome-programme", "box": [100, 3190, 150, 22] },
+        { "id": "footer-programme-programme", "box": [280, 3190, 150, 22] },
+        { "id": "footer-visit-programme", "box": [460, 3190, 150, 22] },
+        { "id": "footer-credit", "box": [100, 3228, 1240, 20] }
+      ],
+      "heading": [
+        { "id": "schedule-title", "box": [100, 842, 1100, 58] },
+        { "id": "slot-heading-0", "box": [100, 998, 1240, 150] },
+        { "id": "slot-heading-1", "box": [100, 1163, 1240, 150] },
+        { "id": "slot-heading-2", "box": [100, 1328, 1240, 150] },
+        { "id": "slot-heading-3", "box": [100, 1493, 1240, 150] },
+        { "id": "slot-heading-4", "box": [100, 1658, 1240, 150] },
+        { "id": "offering-title", "box": [100, 1952, 1100, 58] },
+        { "id": "offering-heading-0", "box": [100, 2168, 350, 269] },
+        { "id": "offering-heading-1", "box": [530, 2168, 350, 241] },
+        { "id": "offering-heading-2", "box": [960, 2168, 350, 241] },
+        { "id": "programme-next-title", "box": [100, 2666, 880, 55] }
+      ],
+      "body": [
+        { "id": "programme-lead", "box": [100, 462, 620, 58] },
+        { "id": "slot-body-0", "box": [100, 998, 1240, 150] },
+        { "id": "slot-body-1", "box": [100, 1163, 1240, 150] },
+        { "id": "slot-body-2", "box": [100, 1328, 1240, 150] },
+        { "id": "slot-body-3", "box": [100, 1493, 1240, 150] },
+        { "id": "slot-body-4", "box": [100, 1658, 1240, 150] },
+        { "id": "offering-lead", "box": [100, 2046, 1050, 29] },
+        { "id": "offering-body-0", "box": [100, 2168, 350, 269] },
+        { "id": "offering-body-1", "box": [530, 2168, 350, 241] },
+        { "id": "offering-body-2", "box": [960, 2168, 350, 241] },
+        { "id": "programme-next-body", "box": [100, 2752, 830, 28] }
+      ]
+    },
+    "order": {
+      "time": ["time-0", "time-1", "time-2", "time-3", "time-4"],
+      "stat": ["offering-number-0", "offering-number-1", "offering-number-2"],
+      "footer": [
+        "footer-note-programme",
+        "footer-date-programme",
+        "footer-welcome-programme",
+        "footer-programme-programme",
+        "footer-visit-programme",
+        "footer-credit"
+      ],
+      "heading": [
+        "schedule-title",
+        "slot-heading-0",
+        "slot-heading-1",
+        "slot-heading-2",
+        "slot-heading-3",
+        "slot-heading-4",
+        "offering-title",
+        "offering-heading-0",
+        "offering-heading-1",
+        "offering-heading-2",
+        "programme-next-title"
+      ],
+      "body": [
+        "programme-lead",
+        "slot-body-0",
+        "slot-body-1",
+        "slot-body-2",
+        "slot-body-3",
+        "slot-body-4",
+        "offering-lead",
+        "offering-body-0",
+        "offering-body-1",
+        "offering-body-2",
+        "programme-next-body"
+      ]
+    }
+  },
+  {
+    "template": "doc-slow-blue-route-g30945",
+    "page": 1,
+    "layout": "itinerary",
+    "size": [794, 1123],
+    "slots": {
+      "heading": [
+        { "id": "packing-heading", "box": [393, 795, 310, 36] },
+        { "id": "heading-0", "box": [198, 312, 538, 33] },
+        { "id": "heading-1", "box": [198, 421, 538, 33] },
+        { "id": "heading-2", "box": [198, 530, 538, 33] },
+        { "id": "heading-3", "box": [198, 639, 538, 33] }
+      ],
+      "body": [
+        { "id": "plan-lead", "box": [58, 224, 668, 53] },
+        { "id": "booking", "box": [393, 922, 306, 73] },
+        { "id": "body-0", "box": [198, 352, 533, 50] },
+        { "id": "body-1", "box": [198, 461, 533, 50] },
+        { "id": "body-2", "box": [198, 570, 533, 50] },
+        { "id": "body-3", "box": [198, 679, 533, 50] }
+      ],
+      "time": [
+        { "id": "time-0", "box": [58, 314, 112, 52] },
+        { "id": "time-1", "box": [58, 423, 112, 52] },
+        { "id": "time-2", "box": [58, 532, 112, 52] },
+        { "id": "time-3", "box": [58, 641, 112, 52] }
+      ],
+      "caption": [
+        { "id": "tea-caption", "box": [68, 1021, 295, 29] },
+        { "id": "budget-note", "box": [393, 1028, 309, 20] }
+      ]
+    },
+    "order": {
+      "heading": ["heading-0", "heading-1", "heading-2", "heading-3", "packing-heading"],
+      "body": ["plan-lead", "body-0", "body-1", "body-2", "body-3", "booking"],
+      "time": ["time-0", "time-1", "time-2", "time-3"],
+      "caption": ["tea-caption", "budget-note"]
+    }
+  },
+  {
+    "template": "infographic-alder-quay-receiving-o210",
+    "page": 0,
+    "layout": "flowchart",
+    "size": [800, 2000],
+    "slots": {
+      "heading": [
+        { "id": "step0", "box": [215, 445, 525, 33] },
+        { "id": "step1", "box": [215, 595, 525, 33] },
+        { "id": "step2", "box": [215, 745, 525, 33] },
+        { "id": "step3", "box": [215, 1110, 525, 33] },
+        { "id": "step4", "box": [215, 1270, 525, 33] },
+        { "id": "step5", "box": [215, 1430, 525, 33] },
+        { "id": "step6", "box": [215, 1590, 525, 33] },
+        { "id": "record-title", "box": [60, 1801, 680, 35] }
+      ],
+      "body": [
+        { "id": "body0", "box": [215, 492, 525, 31] },
+        { "id": "body1", "box": [215, 642, 525, 31] },
+        { "id": "body2", "box": [215, 792, 525, 31] },
+        { "id": "body3", "box": [215, 1157, 525, 31] },
+        { "id": "body4", "box": [215, 1317, 420, 59] },
+        { "id": "body5", "box": [215, 1477, 525, 31] },
+        { "id": "body6", "box": [215, 1637, 525, 31] },
+        { "id": "review", "box": [495, 932, 230, 76] }
+      ]
+    },
+    "order": {
+      "heading": ["step0", "step1", "step2", "step3", "step4", "step5", "step6", "record-title"],
+      "body": ["body0", "body1", "body2", "review", "body3", "body4", "body5", "body6"]
+    }
+  }
+]
