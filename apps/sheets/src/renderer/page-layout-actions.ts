@@ -34,7 +34,7 @@ import type { LazyWorkbookState, UniverRuntime, UniverWorksheet } from './univer
 
 import type { PageLayoutContext } from './header-footer-apply'
 import { applyWorkbookTheme } from './workbook-theme'
-import { calculateNow, hasFormulas, isManualCalculation } from './calc-options'
+import { calculateNowApplied, hasFormulas, isManualCalculation } from './calc-options'
 // the context and Header & Footer's OK, which the chrome calls at once (header-footer-apply.ts)
 export type { PageLayoutContext } from './header-footer-apply'
 export { handleApplyHeaderFooter } from './header-footer-apply'
@@ -436,15 +436,12 @@ const pendingRuntimes = new WeakMap<UniverRuntime, Promise<boolean>>()
 /// False when the results were not applied in time.
 async function settleFormulas(runtime: UniverRuntime): Promise<boolean> {
   if (settledRuntimes.has(runtime) || isManualCalculation(runtime)) return true
-  // nothing to compute: Univer starts no calculation, and its wait only ends on a watchdog
   if (!hasFormulas(runtime)) return true
   let pending = pendingRuntimes.get(runtime)
   if (!pending) {
-    const applied = runtime.univerAPI.getFormula().onCalculationResultApplied()
-    calculateNow(runtime)
-    // Univer rejects on its own timeout: that export prints with the notice, and the entry goes
-    // so the next export recalculates again instead of failing on the cached rejection
-    pending = applied
+    // a failed wait prints with the notice, and the entry goes so the next export
+    // recalculates again instead of failing on the cached rejection
+    pending = calculateNowApplied(runtime)
       .then(
         () => {
           settledRuntimes.add(runtime)
