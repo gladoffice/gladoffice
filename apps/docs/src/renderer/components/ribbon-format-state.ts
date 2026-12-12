@@ -274,7 +274,13 @@ export function computeFormatState(
     }
   }
 
-  const protAttrs = selectedPicture(editor.state)?.attrs ?? editor.getAttributes('docProtected')
+  // a picture selected in a text box or header editor takes the Image Format tab
+  const subPicture = sub ? selectedPicture(sub.state) : null
+  const pictureEditor = sub && subPicture ? sub : editor
+  const protAttrs =
+    subPicture?.attrs ??
+    selectedPicture(editor.state)?.attrs ??
+    editor.getAttributes('docProtected')
   const imageSelected = protAttrs.blockType === 'image' && !!protAttrs.imageDataUrl
 
   const textAttrs = ed.getAttributes('docTextStyle')
@@ -321,7 +327,7 @@ export function computeFormatState(
     imageFlipV: !!protAttrs.imageFlipV,
     imageModel3d: imageSelected && !!protAttrs.model3d,
     imageHasDocxIndex: protAttrs.docxIndex != null,
-    imageKey: imageSelected ? editor.state.selection.from : null,
+    imageKey: imageSelected ? pictureEditor.state.selection.from : null,
     textboxSelected: Array.isArray(protAttrs.textboxes) && protAttrs.textboxes.length > 0,
     shapeFill: Array.isArray(protAttrs.textboxes)
       ? str((protAttrs.textboxes[0] as { fill?: string } | undefined)?.fill)

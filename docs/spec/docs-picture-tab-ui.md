@@ -68,8 +68,24 @@ document's changes have moved it, as one undo step. Display-only, as the editor 
 show or save them: the Position gallery (a square float the editor cannot draw at a page or
 margin position: its Y starts at the anchor line), stacking (Word ranks run pictures by their
 raw `relativeHeight` while picture blocks carry ranks compacted on opening, so one rank space
-comes first), run pictures in text boxes and headers (the ribbon, the handles and the picture
-commands follow the main editor's selection only), and VML run pictures.
+comes first), and VML run pictures.
+
+A run picture in a text box, a header or a footer is edited in that box's or strip's own
+editor, as in the body: its eight handles, a drag and the arrow keys, and the Image Format tab,
+which acts on the picture selected in the open text box or header editor. The edit is written
+into the picture's drawing in that editor's paragraphs, so the save writes it into the box's
+`w:txbxContent` or the header part, every other byte of the drawing kept. In a header, Remove
+Background, Crop and Replace Picture work as in the body (the new bytes get a relationship in
+the header part). In a text box they are off: its paragraphs are written back into the
+shape's XML, which has no way to add new picture bytes. Edit Picture in New Tab stays with
+body pictures: a text box's or header's editor closes when the user leaves it, so the tab
+would have nothing to save into.
+
+- `a run picture in a text box resizes in its sub-editor and saves into the text box's XML`
+- `a run picture in a header resizes in its editor and saves into the header part`
+- `the Image Format tab follows a picture selected in a text box or header editor`
+- `a picture in a text box offers no command that needs new picture bytes`
+- `Docs a picture in a header and in a text box resizes with its handles, saves and reopens at its new size`
 
 - `Docs run pictures show a selection frame and a behind-text picture selects where no text is hit`
 - `Docs right click on an unselected picture selects it and opens an active menu`

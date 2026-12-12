@@ -6,6 +6,7 @@ import { expect, test, type FrameLocator, type Locator, type Page } from '@playw
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { dropFile, editor, fallbackFileApis, repoRoot, saveDownload } from './helpers'
+import { subEditorPicturesDocx } from '../../apps/docs/tests/helpers/sub-editor-pictures'
 
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 
@@ -283,4 +284,54 @@ test('a top-and-bottom picture at the start of a paragraph sits where Word puts 
   })
   expect(gap).toBeGreaterThan(18.8)
   expect(gap).toBeLessThan(22.8)
+})
+
+// a header's or a text box's picture is resized in that strip's or box's own editor
+async function resizeIn(page: Page, scope: Locator) {
+  const picture = scope.locator('img.doc-inline-img')
+  const at = await centre(picture)
+  await page.mouse.click(at.x, at.y)
+  const corner = scope.locator('.doc-run-pic-frame:not([hidden]) .img-resize-handle-se')
+  await expect(scope.locator('.doc-run-pic-frame:not([hidden]) .img-resize-handle')).toHaveCount(8)
+  const before = (await picture.boundingBox())!
+  const handle = (await corner.boundingBox())!
+  await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(handle.x + 60, handle.y + 30, { steps: 5 })
+  await page.mouse.up()
+  await expect
+    .poll(async () => (await picture.boundingBox())!.width)
+    .toBeGreaterThan(before.width + 20)
+  return (await picture.boundingBox())!.width
+}
+
+test('Docs a picture in a header and in a text box resizes with its handles, saves and reopens at its new size', async ({
+  page,
+}, testInfo) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  await dropFile(page, 'Sub pictures.docx', Buffer.from(await subEditorPicturesDocx()), DOCX)
+  const root = await editor(page, 'docs')
+  const header = root.locator('.page-wrap .page-hf-header').first()
+  await header.dblclick()
+  await expect(header.locator('.page-hf-editor img.doc-inline-img')).toBeVisible()
+  const headerWidth = await resizeIn(page, header)
+  await page.keyboard.press('Escape')
+  await expect(root.locator('.page-hf-editor')).toHaveCount(0)
+  const box = root.locator('.editor-scroll .doc-textbox').first()
+  await box.dblclick()
+  const boxWidth = await resizeIn(page, box)
+  const { bytes } = await saveDownload(page, testInfo, 'Sub pictures.docx', 'docx')
+  await dropFile(page, 'Sub pictures saved.docx', bytes, DOCX)
+  const reopened = await editor(page, 'docs')
+  const offBy = async (picture: Locator, width: number) => {
+    await picture.scrollIntoViewIfNeeded()
+    return Math.abs((await picture.boundingBox())!.width - width)
+  }
+  await expect
+    .poll(() => offBy(reopened.locator('.page-wrap .page-hf-header img').first(), headerWidth))
+    .toBeLessThan(1.5)
+  await expect
+    .poll(() => offBy(reopened.locator('.editor-scroll .doc-textbox img').first(), boxWidth))
+    .toBeLessThan(1.5)
 })

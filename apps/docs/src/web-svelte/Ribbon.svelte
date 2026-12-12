@@ -499,7 +499,7 @@
   }
   function openPictureDialog(kind: 'crop' | 'cutout' | 'edit') {
     const session = capturePicture()
-    if (!session.canApply() || !session.dataUrl) return
+    if (!session.canApply() || !session.dataUrl || !session.newBytes) return
     if (kind === 'crop') {
       pictureDialog = kind
       return
@@ -512,8 +512,9 @@
     const closed = new AbortController()
     pictureAbort = closed
     const options = { src: session.dataUrl, lang: () => props.lang, signal: closed.signal }
-    // the modal's Open in a new tab (docs/spec/image-editor.md, Linked tab)
-    const linked = linkHost.openLinked
+    // the modal's Open in a new tab (docs/spec/image-editor.md, Linked tab); a text box's or
+    // header's editor closes when left, so the tab would have nothing to save into
+    const linked = session.editor === props.editor && linkHost.openLinked
     const position = session.editor.state.selection.from
     const edited =
       kind === 'edit'
@@ -544,7 +545,7 @@
     from?: { blob: Blob; unsaved?: boolean },
   ) {
     const openLinked = linkHost.openLinked
-    if (!openLinked || !session.dataUrl) return
+    if (!openLinked || !session.dataUrl || session.editor !== props.editor) return
     const key = props.documentKey
     const { openLinkedPicture } = await import('./linked-picture')
     await openLinkedPicture({

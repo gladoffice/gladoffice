@@ -35,6 +35,10 @@
   // a 3D picture's poster is drawn again from its model: picture edits would not last
   const model3d = $derived(props.formatState.imageModel3d)
   const pictureDisabled = $derived(disabled || model3d)
+  const bytesDisabled = $derived.by(() => {
+    void ribbonState.revision
+    return pictureDisabled || !actions.canReplace()
+  })
   const alignDisabled = $derived.by(() => {
     void ribbonState.revision
     return disabled || !actions.canAlign()
@@ -65,10 +69,10 @@
     ['right', 'AlignRight', 'ribbonAlignRightTip'],
   ] as const
   function open(kind: 'crop' | 'cutout') {
-    if (actions.canEdit()) props.onOpenPictureDialog(kind)
+    if (actions.canReplace()) props.onOpenPictureDialog(kind)
   }
   function replace() {
-    if (actions.canEdit()) void props.onReplacePicture()
+    if (actions.canReplace()) void props.onReplacePicture()
   }
   async function reset() {
     if (resetting || !actions.canEdit()) return
@@ -118,7 +122,7 @@
     <div class="ribbon-group-items">
       <button
         class="rb-big"
-        disabled={pictureDisabled}
+        disabled={bytesDisabled}
         data-tip={t('ribbonRemoveBg')}
         data-command="picture.ribbonRemoveBg"
         onclick={() => open('cutout')}
@@ -129,7 +133,7 @@
       </button>
       <button
         class="rb-big"
-        disabled={pictureDisabled}
+        disabled={bytesDisabled}
         data-tip={t('ribbonCropTip')}
         data-command="picture.ribbonCrop"
         aria-label={t('ribbonCrop')}
@@ -140,7 +144,7 @@
       </button>
       <button
         class="rb-big"
-        disabled={pictureDisabled}
+        disabled={bytesDisabled}
         data-tip={t('ribbonReplacePictureTip')}
         data-command="picture.ribbonReplacePicture"
         aria-label={t('ribbonReplacePicture')}

@@ -64,6 +64,7 @@ import {
 import { MARKER_NATURAL_LINE_HEIGHT, substituteMarkerStyles } from './list-numbering'
 import { persistableImage, EMU_PER_PX } from './pictures'
 import { wrapSliverGuardCss } from './protected-node'
+import { RunPictureExtension } from './run-picture-plugin'
 import { PAGE_BAND_FLOAT_CSS } from './protected-box-spec'
 
 /**
@@ -748,6 +749,7 @@ export const textboxSubExtensions = withHtmlInertAttributes([
   // inline pictures inside textbox paragraphs (form checkboxes): without the
   // node the sub-editor drops them on load and the first commit loses them
   DocInlineImage,
+  RunPictureExtension,
   BoldMark,
   ItalicMark,
   UnderlineMark,

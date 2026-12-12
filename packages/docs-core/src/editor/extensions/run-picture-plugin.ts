@@ -2,6 +2,7 @@
 // Run pictures at Docs' first open (docs-picture-tab-ui.md): a click selects one at once, while
 // its resize handles (run-picture-handles.ts) and its move (run-picture-move.ts) load on first
 // use, out of the first open (quality.md, Budgets). A failed load costs only that resize or move.
+import { Extension } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import { NodeSelection, Plugin } from '@tiptap/pm/state'
 import type { EditorView } from '@tiptap/pm/view'
@@ -38,6 +39,12 @@ function moveBy(view: EditorView, dx: number, dy: number, target: { pos: number;
     () => {},
   )
 }
+
+/** the same for the text box and header editors, whose pictures are run pictures too */
+export const RunPictureExtension = Extension.create({
+  name: 'runPicture',
+  addProseMirrorPlugins: () => [runPicturePlugin()],
+})
 
 export function runPicturePlugin(): Plugin {
   return new Plugin({
