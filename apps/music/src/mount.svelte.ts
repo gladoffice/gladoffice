@@ -300,7 +300,7 @@ export async function mountEditor(
       }
       if (format === 'wav') {
         // on use, never in the first open (kindBuild music, onUseAfterOpen)
-        const { encodeWav } = await import('@gladoffice/music-core/wav')
+        const { encodeWav } = await untilAborted(import('@gladoffice/music-core/wav'), signal)
         bytes = encodeWav([buffer.left, buffer.right], buffer.sampleRate, bits)
       } else {
         step?.('encoding')
