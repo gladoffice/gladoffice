@@ -8,8 +8,6 @@ import { NodeSelection } from '@tiptap/pm/state'
 import type { EditorLink, OfficeFile } from '@gladoffice/platform'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { imageSizeOf } from '@gladoffice/docs-core/editor/image-actions'
-import { PICTURE_MOVED } from '@gladoffice/docs-core/editor/run-picture'
-import { moveBy } from '@gladoffice/docs-core/editor/extensions/run-picture-move'
 import { freshDragCopy, noteDrop } from '@gladoffice/docs-core/editor/drag-copy'
 import { drawingRunImage } from '@gladoffice/docx-engine'
 import { openLinkedPicture } from '../src/web-svelte/linked-picture'
@@ -215,18 +213,6 @@ const dataUrls = (editor: Editor) => {
   return out
 }
 
-it("Docs a run picture's linked tab follows it when a move takes it to another paragraph", async () => {
-  const { editor, save } = await twoRunPictures()
-  // as a drag into the next paragraph does it (run-picture-move.ts): out, and in at its start
-  const node = editor.state.doc.nodeAt(1)!
-  const tr = editor.state.tr.delete(1, 2)
-  const to = tr.mapping.map(4) + 1
-  tr.insert(to, node).setMeta(PICTURE_MOVED, { from: 1, to })
-  editor.view.dispatch(tr)
-  expect(await save()).toBe('saved')
-  expect(dataUrls(editor)).toEqual(['data:image/png;base64,two', 'data:image/png;base64,AQID'])
-})
-
 it('Docs a deleted linked picture is gone even when another picture takes its place', async () => {
   const { editor, save } = await twoRunPictures()
   editor.commands.deleteRange({ from: 1, to: 2 })
@@ -282,9 +268,15 @@ async function draggedPicture() {
   } as DOMRect)
   const next = editor.state.doc.firstChild!.nodeSize
   vi.spyOn(editor.view, 'posAtCoords').mockReturnValue({ pos: next + 2, inside: -1 })
-  expect(moveBy(editor.view, 0, 200, false, { pos: 6, node: editor.state.doc.nodeAt(6)! })).toBe(
-    true,
-  )
+  // pressed and let go 200 px lower, through the run picture plugin
+  const img = editor.view.dom.querySelector('img')!
+  // jsdom has no hit testing (the behind-text picture search asks it)
+  Object.assign(document, { caretRangeFromPoint: () => null, elementsFromPoint: () => [] })
+  img.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, clientX: 0, clientY: 0 }))
+  delete (document as { caretRangeFromPoint?: unknown }).caretRangeFromPoint
+  delete (document as { elementsFromPoint?: unknown }).elementsFromPoint
+  window.dispatchEvent(new MouseEvent('mouseup', { clientX: 0, clientY: 200 }))
+  await vi.dynamicImportSettled()
   // where the picture is: 'first' or 'next' paragraph, and whether Save replaced it
   const where = () => {
     const out: string[] = []
@@ -299,6 +291,13 @@ async function draggedPicture() {
   const { file, link } = opened[0]!
   return { editor, where, save: () => link.save({ ...file, bytes: new Uint8Array([1, 2, 3]) }) }
 }
+
+it("Docs a run picture's linked tab follows it when a drag takes it to another paragraph", async () => {
+  const { where, save } = await draggedPicture()
+  expect(where()).toEqual(['next'])
+  expect(await save()).toBe('saved')
+  expect(where()).toEqual(['next saved'])
+})
 
 it("Docs a run picture's linked tab follows it when its drag is undone", async () => {
   const { editor, where, save } = await draggedPicture()

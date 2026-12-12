@@ -4,7 +4,7 @@
 // origin is `app://`, which is an origin only while main.ts registers the scheme as standard.
 // The image editor's flow itself is covered by e2e/web/image-ocr.spec.ts.
 import { expect, test } from '@playwright/test'
-import { editor } from '../web/helpers'
+import { dropTextPicture, editor } from '../web/helpers'
 import { launchApp } from './electron'
 import { homeReady } from './desktop-helpers'
 
@@ -21,27 +21,7 @@ test('Recognize text reads a generated image from the app origin', async () => {
     expect(await page.evaluate(() => location.origin)).toMatch(/^app:\/\/[^/]+$/)
     await page.locator('.create-card.image').click()
     const root = await editor(page, 'image')
-    await root.locator('[data-pe-canvas]').evaluate(async (canvas) => {
-      const c = new OffscreenCanvas(480, 120)
-      const g = c.getContext('2d')!
-      g.fillStyle = '#ffffff'
-      g.fillRect(0, 0, 480, 120)
-      g.fillStyle = '#000000'
-      g.font = '40px sans-serif'
-      g.textBaseline = 'middle'
-      g.fillText('Hello Glad Office', 24, 60)
-      const blob = await c.convertToBlob({ type: 'image/png' })
-      const data = new DataTransfer()
-      data.items.add(new File([blob], 'words.png', { type: 'image/png' }))
-      const box = canvas.getBoundingClientRect()
-      const at = { clientX: box.left + box.width / 2, clientY: box.top + box.height / 2 }
-      canvas.dispatchEvent(
-        new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: data, ...at }),
-      )
-      canvas.dispatchEvent(
-        new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: data, ...at }),
-      )
-    })
+    await dropTextPicture(root.locator('[data-pe-canvas]'), 'Hello Glad Office')
     await expect(root.locator('[data-pe-layer]')).toHaveCount(2)
 
     await root.locator('[data-pe-image-menu]').click()
