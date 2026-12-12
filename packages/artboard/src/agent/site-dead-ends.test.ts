@@ -10,6 +10,7 @@ function site(): ArtboardDocument {
   const doc = createDocument({ name: 'Northlight', width: 1440, height: 900 })
   doc.kind = 'site'
   const go = createText({ id: 'go', role: 'cta', text: 'Save my seat', x: 80, y: 80 })
+  // a single field and no button: Enter sends it once the site has an address
   const field = Object.assign(createFormControl('email', { label: 'Email' }), { id: 'mail' })
   const form: GroupElement = {
     id: 'signup',
@@ -57,5 +58,22 @@ describe('website dead ends', () => {
     doc.kind = 'deck'
     doc.site = undefined
     expect(codes(doc)).toEqual([])
+  })
+
+  it('a calculator is no dead end, but signup controls beside it are', () => {
+    const doc = site()
+    const form = doc.pages[0]!.elements[1] as GroupElement
+    const mail = form.children[0]!
+    const qty = createFormControl('number', { id: 'qty', fieldName: 'qty', value: '2' })
+    const total = Object.assign(createText({ id: 'total', text: '20', x: 80, y: 200 }), {
+      calc: { formula: 'qty * 10', decimals: 0, prefix: '', suffix: '' },
+    })
+    form.children = [qty, total]
+    expect(codes(doc)).toEqual(['cta_no_target'])
+    form.children = [qty, total, mail]
+    expect(pageDeadEnds(doc, doc.pages[0]!)[0]).toMatchObject({
+      code: 'form_unsent',
+      ids: ['qty', 'mail'],
+    })
   })
 })

@@ -274,6 +274,7 @@
 
 ### Changed
 
+- `design check` and the website HTML export no longer give `form_unsent` for a calculator (a page whose controls are all number inputs beside a calculated result), which computes and never sends; any other form controls are still warned, a single field with no button too.
 - `docs apply` `insertBookmark` encloses its paragraph's text (on a caption, its label and number, as Word's caption bookmarks), so a REF to it in Word shows that text; it was an empty bookmark, which Word's REF shows blank.
 - `docs check` (MCP `docs_check`) no longer reports `broken_ref` for a REF to a bookmark on a caption kept as Word wrote it.
 - MCP: a call whose arguments do not fit the tool's schema (a required parameter missing, a value of the wrong type) answers with the error envelope, `invalid_argument` naming each parameter (`unknown_parameter` when a parameter is misnamed), on every tool; `design_write` and `design_apply_template` answered with the SDK's plain `-32602` text.
