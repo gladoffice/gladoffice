@@ -9,7 +9,7 @@
   import UnitField from '@gladoffice/ui/svelte/UnitField.svelte'
   import { canEncode, QUALITY_START, PICTURE_FORMATS } from '../convert'
   import DialogHeader from '../DialogHeader.svelte'
-  import Icon from '../Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import type { ToolContext } from '../tools/context'
   import { X } from '../vendor/lucide/late-icons'
   import {

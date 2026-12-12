@@ -208,7 +208,6 @@ export default {
   ok: 'OK',
   history: 'Protokoll',
   // image library
-  libraryOpen: 'Neu aus der Bildbibliothek',
   libraryInsert: 'Aus der Bildbibliothek einfügen',
   libraryButton: 'Bildbibliothek',
   menuBar: 'Bildmenüs',
@@ -414,7 +413,6 @@ export default {
   delayMs: 'Verzögerung',
   frameNumber: 'Einzelbild {n}',
   skipFrame: 'Einzelbild überspringen',
-  playFrame: 'Einzelbild abspielen',
   flattenFrames: 'Einzelbilder in Ebenen umwandeln',
   closeFrames: 'Einzelbilder schließen',
   stepFrameDelay: 'Einzelbildverzögerung',

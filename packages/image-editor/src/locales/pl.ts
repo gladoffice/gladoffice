@@ -207,7 +207,6 @@ export default {
   ok: 'OK',
   history: 'Historia',
   // image library
-  libraryOpen: 'Nowy z biblioteki obrazów',
   libraryInsert: 'Wstaw z biblioteki obrazów',
   libraryButton: 'Biblioteka obrazów',
   menuBar: 'Menu obrazu',
@@ -412,7 +411,6 @@ export default {
   delayMs: 'Opóźnienie',
   frameNumber: 'Klatka {n}',
   skipFrame: 'Pomiń klatkę',
-  playFrame: 'Odtwórz klatkę',
   flattenFrames: 'Zamień klatki na warstwy',
   closeFrames: 'Zamknij klatki',
   stepFrameDelay: 'Opóźnienie klatki',

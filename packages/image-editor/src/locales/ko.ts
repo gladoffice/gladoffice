@@ -205,7 +205,6 @@ export default {
   ok: '확인',
   history: '작업 내역',
   // image library
-  libraryOpen: '이미지 라이브러리에서 새로 만들기',
   libraryInsert: '이미지 라이브러리에서 삽입',
   libraryButton: '이미지 라이브러리',
   menuBar: '이미지 메뉴',
@@ -409,7 +408,6 @@ export default {
   delayMs: '지연',
   frameNumber: '프레임 {n}',
   skipFrame: '프레임 건너뛰기',
-  playFrame: '프레임 재생',
   flattenFrames: '프레임을 레이어로 변환',
   closeFrames: '프레임 닫기',
   stepFrameDelay: '프레임 지연',

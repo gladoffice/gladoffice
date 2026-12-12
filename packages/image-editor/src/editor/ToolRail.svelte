@@ -4,7 +4,7 @@
   import { menuBarStyles } from '@gladoffice/ui/menu-bar-styles'
   import type ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte'
   import { ArrowLeftRight, RotateCcw } from '../vendor/lucide/icons'
-  import Icon from '../Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { hasFlyout, VIEW_GROUPS, type RailGroup } from '../tools/registry'
   import { choose, resetColors, swapColors } from './commands'
   import { openFlyout, pressGroup } from './popups'

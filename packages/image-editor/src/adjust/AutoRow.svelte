@@ -4,7 +4,7 @@
      next click on the canvas and samples that pixel of what the dialog reads. -->
 <script lang="ts">
   import { onDestroy } from 'svelte'
-  import Icon from '../Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { lateText, type LateKey } from '../late/strings.svelte'
   import type { ToolContext } from '../tools/context'
   import { Pipette } from '../vendor/lucide/icons'

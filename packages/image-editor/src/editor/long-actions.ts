@@ -4,7 +4,7 @@
 // background, a pasted or dropped picture's new layer and the Move tool's double-click on a
 // text, the Move options' flips and turns, and Content-aware fill's hint. The first open keeps
 // only the calls (src/editor/actions.ts, src/editor/pointer.ts).
-import { modalAnswer } from './context'
+import { modalAnswer } from './modal-answer'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { untilAborted } from '@gladoffice/platform/worker-task'
 import { isPlatformCancellation } from '@gladoffice/platform'

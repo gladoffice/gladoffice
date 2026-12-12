@@ -206,7 +206,6 @@ export default {
   ok: 'موافق',
   history: 'السجل',
   // image library
-  libraryOpen: 'جديد من مكتبة الصور',
   libraryInsert: 'إدراج من مكتبة الصور',
   libraryButton: 'مكتبة الصور',
   menuBar: 'قوائم الصور',
@@ -410,7 +409,6 @@ export default {
   delayMs: 'التأخير',
   frameNumber: 'الإطار {n}',
   skipFrame: 'تخطي الإطار',
-  playFrame: 'تشغيل الإطار',
   flattenFrames: 'تحويل الإطارات إلى طبقات',
   closeFrames: 'إغلاق الإطارات',
   stepFrameDelay: 'تأخير الإطار',

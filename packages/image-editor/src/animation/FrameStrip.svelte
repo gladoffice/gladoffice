@@ -5,7 +5,7 @@
 <script lang="ts">
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import UnitField from '@gladoffice/ui/svelte/UnitField.svelte'
-  import Icon from '../Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import type { EditorState } from '../editor/state.svelte'
   import { drawThumb } from '../thumb'
   import type { Layer } from '../pixels'
