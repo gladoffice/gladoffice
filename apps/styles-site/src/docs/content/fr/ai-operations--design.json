@@ -1,5 +1,5 @@
 {
-  "db2cbbdae38a3ae9": "Ajouter, modifier et supprimer des éléments.",
+  "de83b2611d10efcd": "ajouter, modifier, supprimer",
   "a8a826523b3b3471": "Ordre d’empilement, groupement, alignement, répartition, lignes, colonnes et grilles.",
   "3b01772328d35a9b": "Effets, remplissage par une image, liens et nuances.",
   "1747d956f247fb7e": "Tableaux et graphiques.",
@@ -109,7 +109,7 @@
   "6b5e58cf12c77de1": "Modifie un objet de jeu de plateformes, un objet (object) d’un espace 3D (sa pose pose ou son mouvement motion à un arrêt stop), un décor de canevas ou un objet (object) de scène à caméra fixe (element ou son état state à un arrêt stop). null efface un champ. S’annule en une étape.",
   "301723ed4f3f6539": "Supprime un objet de jeu de plateformes, un objet (object) d’un espace 3D, un décor de canevas ou un objet (object) de scène à caméra fixe.",
   "3ad29c2528ccfd85": "Informations du fichier (Fichier › Propriétés du document) : renseigner un champ le définit, une chaîne (string) vide l’efface, les autres restent inchangés. `read` renvoie ces informations dans detail.info.",
-  "2828c40b4455badb": "mise en page automatique (layout) et points de rupture (sites web, applications)",
+  "c3a664a03ee6a425": "disposition automatique, points de rupture",
   "00424a6f8a033ed9": "une page par ligne",
   "df77891aeb618b18": "Ajoute un contrôle de formulaire control pour un site web ou une application, comme Éléments › Contrôles de formulaire. Ses paramètres et son apparence suivent ce qu’accepte setFormControl. Renvoie le nouvel identifiant",
   "01a2870703dc7fe6": "Modifie le libellé, le nom, la valeur, le texte indicatif, l’état coché, le pas, le minimum, le maximum, les options ou l’apparence d’un contrôle de formulaire",
@@ -134,7 +134,7 @@
   "25eac2371b58a526": "WordArt sur une zone de texte : style de la galerie, déformation du texte ou les deux",
   "5c48e61dda563d90": "Insertion › SmartArt : crée une disposition sous forme de groupe de formes et de zones de texte modifiables (par défaut centré, sur 60 % de la largeur de la page). Renvoie l’identifiant du groupe et ceux de ses textes",
   "d917c8309247664a": "Panneau Recolorer : applique une palette à toute la composition en préservant la lisibilité du texte ; renvoie changed (couleurs remappées) et fonts (zones de texte dont la police a changé)",
-  "c7bb4312062c3508": "cartes : lieux, itinéraires, pays, caméra",
+  "f4121055bf0b74f3": "lieux, itinéraires, pays, caméra",
   "9449c65b5cdbb03b": "Ajoute une carte : un groupe qui réunit les eaux, les terres, les lieux, les itinéraires et les pays mis en évidence, dessiné à partir des données hors ligne de Natural Earth. Sauf indication de x/y/width, elle est centrée et occupe 80% de la largeur de la page ; sa hauteur dépend de la région. Renvoie le nouvel identifiant",
   "56d091ad3fb48ee8": "Modifie la région, la projection, les frontières des États ou les couleurs d’une carte et en reconstitue les éléments",
   "bbaaf49aeca601bd": "Ajoute un lieu à une carte : un repère et son libellé apparaissent avec un effet de surgissement. Renvoie le lieu trouvé",
@@ -146,5 +146,8 @@
   "3d6ac35b8d3a3796": "Colore les pays selon leur valeur à l’aide d’une échelle de couleurs du thème, accompagnée d’une légende",
   "ff9607ae597e1b56": "Supprime un itinéraire de la carte",
   "8df41227a1dde530": "Remplit les pays avec la couleur de mise en évidence de la carte ; la couleur apparaît en fondu",
-  "5109251837a53f53": "Remplit toute la scène derrière une vidéo (par exemple un clip vertical dans une scène horizontale) avec une copie muette, floutée et assombrie de la vidéo, calée au même instant et découpée aux mêmes points. Renvoie l’identifiant de la copie"
+  "5109251837a53f53": "Remplit toute la scène derrière une vidéo (par exemple un clip vertical dans une scène horizontale) avec une copie muette, floutée et assombrie de la vidéo, calée au même instant et découpée aux mêmes points. Renvoie l’identifiant de la copie",
+  "e27116c79882d261": "scripts de dessin sur canevas",
+  "9669a0c72597a046": "Ajoute un élément de code : son script dessine sur un canevas aux instants demandés par l’hôte, dans un environnement isolé sans accès au réseau. L’élément est centré et occupe la moitié de la page, sauf si x/y/width/height sont précisés. Renvoie le nouvel identifiant",
+  "7909a1efbda54881": "Modifie le script, le moteur d’exécution (runtime), les paramètres (params) ou l’instant de l’image fixe d’un élément de code"
 }

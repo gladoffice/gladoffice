@@ -8,7 +8,7 @@
   "971ffddda63f339f": "conversione da stereo a mono, scambio dei canali sinistro e destro e bilanciamento",
   "f7c48b6361b96577": "marcatori (labels) che assegnano nomi a punti e intervalli dell’audio",
   "30826ca10df5d8db": "aggiungere, rimuovere e modificare tracce (tracks): volume, muto, solo e attenuazione automatica",
-  "db2cbbdae38a3ae9": "aggiungere, modificare e rimuovere elementi",
+  "de83b2611d10efcd": "aggiungere, modificare, rimuovere",
   "a8a826523b3b3471": "ordine di sovrapposizione, raggruppamento, allineamento, distribuzione, righe, colonne e griglie",
   "3b01772328d35a9b": "effetti, riempimento con immagine, collegamenti e gradazioni",
   "1747d956f247fb7e": "tabelle e grafici",
@@ -65,7 +65,7 @@
   "58b70f46275754ea": "ossa, parti collegate, cinematica inversa (IK) e movimenti di una risorsa",
   "f529f2ea6b7d6142": "dimensioni e sfondo della tavola da disegno",
   "4a605fe8926a847e": "intervalli di righe, testo esatto e differenze in formato unificato",
-  "2828c40b4455badb": "layout automatico e punti di interruzione (siti web e app)",
+  "c3a664a03ee6a425": "layout automatico, punti di adattamento",
   "00424a6f8a033ed9": "una pagina per riga",
   "a7ab3aa1d059a8f3": "applica una regolazione ai pixel, aggiunge un livello di regolazione o ne modifica le impostazioni",
   "eda61566d1cf3c5f": "aggiunta, duplicazione, eliminazione, rinomina e riordino dei livelli; visibilità, opacità, metodo di fusione, blocco, raggruppamento e separazione, maschera, unione, livello attivo, stile del livello e rasterizzazione; spostare, allineare, riflettere e trasformare i pixel; creare un livello tramite copia o eliminare i pixel selezionati",
@@ -89,8 +89,9 @@
   "4af8ddfbaec7e8be": "marcature di testo, forme, caselle di testo, timbri, note e risposte, collegamenti; modifica o rimozione delle annotazioni",
   "cc0f45362cd4cdce": "inserire l’immagine di una firma in una pagina o in un campo firma",
   "3d7b04fe0c906898": "filigrane, intestazioni e piè di pagina, numeri di pagina, numerazione Bates e sfondi; rimuovere una decorazione",
-  "476c0e61e73901c9": "informazioni sul documento (impostare titolo, autori, descrizione, parole chiave, lingua e creatore oppure rimuovere i metadati), struttura dei segnalibri e compressione; aggiungere, salvare e rimuovere allegati; estrarre le immagini",
+  "c2a724ef4769b1ff": "informazioni sul documento (impostare titolo, autori, descrizione, parole chiave, lingua e creatore oppure rimuovere i metadati), struttura dei segnalibri, compressione e riconoscimento del testo nelle pagine acquisite da scanner (OCR); aggiungere, salvare e rimuovere allegati; estrarre le immagini",
   "2f0afe64cec87dbe": "oscurare definitivamente un testo esatto, delle aree o i contenuti segnati per l’oscuramento nel file (non consentito sui PDF firmati)",
   "0854fcbb6a486765": "rimuove o sfoca lo sfondo, ingrandisce o migliora l'immagine, applica la riduzione rumore intelligente, inserisce un'immagine come livello, riconosce il testo (OCR)",
-  "c7bb4312062c3508": "mappe: luoghi, percorsi, paesi, camera"
+  "f4121055bf0b74f3": "luoghi, percorsi, paesi, camera",
+  "e27116c79882d261": "script per canvas"
 }

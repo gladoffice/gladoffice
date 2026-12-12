@@ -1,5 +1,5 @@
 {
-  "db2cbbdae38a3ae9": "Elemente hinzufügen, ändern und entfernen.",
+  "de83b2611d10efcd": "Hinzufügen, Ändern, Entfernen",
   "a8a826523b3b3471": "Stapelreihenfolge, Gruppieren, Ausrichten, Verteilen, Zeilen, Spalten und Raster.",
   "3b01772328d35a9b": "Effekte, Bildfüllung, Links und Farbabstufungen.",
   "1747d956f247fb7e": "Tabellen und Diagramme.",
@@ -109,7 +109,7 @@
   "6b5e58cf12c77de1": "Bearbeitet ein Jump-’n’-Run-Objekt, ein Objekt (object) im 3D-Raum (seine Pose pose oder Bewegung motion an einem Halt stop), ein Dekorationselement auf der Leinwand oder ein Objekt (object) einer Szene mit fester Kamera (element oder sein Zustand state an einem Halt stop). null löscht ein Feld. Mit einem Schritt rückgängig zu machen.",
   "301723ed4f3f6539": "Entfernt ein Jump-’n’-Run-Objekt, ein Objekt (object) im 3D-Raum, ein Dekorationselement auf der Leinwand oder ein Objekt (object) einer Szene mit fester Kamera.",
   "3ad29c2528ccfd85": "Dateiinformationen (Datei › Dokumenteigenschaften): Angegebene Felder werden gesetzt, eine leere Zeichenkette (string) entfernt ein Feld und die übrigen bleiben unverändert. `read` gibt die Informationen als detail.info zurück.",
-  "2828c40b4455badb": "automatisches Layout (layout) und Umbruchpunkte (Websites, Apps)",
+  "c3a664a03ee6a425": "automatisches Layout, Umbruchpunkte",
   "00424a6f8a033ed9": "eine Seite pro Zeile",
   "df77891aeb618b18": "Fügt ein Formularsteuerelement (control) für Websites und Apps hinzu, wie unter Elemente › Formularsteuerelemente. Einstellungen und Aussehen entsprechen den Feldern, die setFormControl annimmt. Gibt die neue ID zurück",
   "01a2870703dc7fe6": "Ändert Beschriftung, Name, Wert, Platzhalter, Auswahlzustand, Schrittweite, Mindestwert, Höchstwert, Optionen oder Aussehen eines Formularsteuerelements",
@@ -134,7 +134,7 @@
   "25eac2371b58a526": "WordArt für ein Textfeld: ein Galeriestil, eine Textverformung oder beides",
   "5c48e61dda563d90": "Einfügen › SmartArt: Layout als Gruppe bearbeitbarer Formen und Textfelder (standardmäßig zentriert, 60 % der Seitenbreite). Liefert die Gruppen-ID und die IDs der Texte",
   "d917c8309247664a": "Bereich Neu einfärben: Überträgt den gesamten Entwurf auf eine Palette; der Text bleibt lesbar. Liefert changed (neu zugeordnete Farben) und fonts (Textfelder mit geänderter Schrift)",
-  "c7bb4312062c3508": "Karten: Orte, Routen, Länder, Kamera",
+  "f4121055bf0b74f3": "Orte, Routen, Länder, Kamera",
   "9449c65b5cdbb03b": "Fügt eine Karte als Gruppe aus Wasser- und Landflächen, Orten, Routen und Hervorhebungen aus den Offline-Daten von Natural Earth ein. Ohne Angabe von x/y/width wird sie zentriert und nimmt 80% der Seitenbreite ein; ihre Höhe richtet sich nach der Region. Gibt die neue id zurück",
   "56d091ad3fb48ee8": "Ändert Region, Projektion, Grenzen der Bundesstaaten oder Farben einer Karte; ihre Bestandteile werden neu aufgebaut",
   "bbaaf49aeca601bd": "Fügt der Karte einen Ort hinzu, dessen Markierung und Beschriftung mit einer kurzen Animation erscheinen; gibt den gefundenen Ort zurück",
@@ -146,5 +146,8 @@
   "3d6ac35b8d3a3796": "Färbt Länder nach ihren Werten anhand einer Farbskala aus dem Design ein, mit zugehöriger Legende",
   "ff9607ae597e1b56": "Entfernt eine Route aus der Karte",
   "8df41227a1dde530": "Füllt Länder mit der Hervorhebungsfarbe der Karte; die Füllung wird allmählich eingeblendet",
-  "5109251837a53f53": "Füllt den Hintergrund eines Videos (etwa bei einem Hochformatclip in einer Querformatszene) mit einer stummen, weichgezeichneten und abgedunkelten Kopie. Sie bedeckt die gesamte Szene, mit derselben Zeitlage und demselben zeitlichen Beschnitt. Gibt ihre id zurück"
+  "5109251837a53f53": "Füllt den Hintergrund eines Videos (etwa bei einem Hochformatclip in einer Querformatszene) mit einer stummen, weichgezeichneten und abgedunkelten Kopie. Sie bedeckt die gesamte Szene, mit derselben Zeitlage und demselben zeitlichen Beschnitt. Gibt ihre id zurück",
+  "e27116c79882d261": "Canvas-Skripte",
+  "9669a0c72597a046": "Fügt ein Code-Element hinzu. Sein Skript zeichnet zu den von der Hostanwendung angeforderten Zeitpunkten auf ein Canvas, in einer Sandbox ohne Netzwerkzugriff. Ohne Angaben zu x/y/width/height nimmt das Element die halbe Seite ein und ist zentriert. Gibt die neue ID zurück",
+  "7909a1efbda54881": "Ändert das Skript (script), die Laufzeitumgebung (runtime), die Parameter (params) oder den Zeitpunkt des Standbilds eines Code-Elements"
 }

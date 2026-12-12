@@ -53,7 +53,7 @@
   "5232ce8bd86bd750": "Kleurt de pixels van de selectie of van de hele laag, nooit het laagmasker.",
   "2d75137dcb844bad": "Tekent binnen de selectie een verloop tussen twee punten op de laagpixels, nooit op het masker. Gebruikt twee ondoorzichtige kleuren, standaard van de voorgrond- naar de achtergrondkleur.",
   "fd2546bbf81d1ca5": "Tekent een gevulde rechthoek of ellips op de laagpixels, nooit op het laagmasker.",
-  "fa15b752984deb24": "Maakt een tekstlaag; (x, y) is de linkerbovenhoek van de tekst. Vereist de tekstweergave van de browser in de GladOffice-app.",
+  "7ce765a2383b0ec1": "Maakt een tekstlaag; (x, y) is de linkerbovenhoek van de tekst. Vereist de tekstweergave van de browser in de GladOffice-app. Hier wordt tekst alleen getekend met lettertypen van GladOffice, waaronder sans-serif en serif. Verticale tekst wordt in de app verwerkt",
   "dbdde07ae1215741": "Tekent met het penseel langs het pad, binnen de selectie, op de pixels van de laag en nooit op het masker.",
   "1584894ed0d3c4f5": "Verlaagt de alfawaarde onder de streek volgens opacity, binnen de selectie (100: transparant).",
   "d844fd16c2ab0557": "Sleept de kleur onder het eerste punt langs het pad, binnen de selectie.",

@@ -8,7 +8,7 @@
   "971ffddda63f339f": "Conversión de estéreo a mono, intercambio de los canales izquierdo y derecho y balance.",
   "f7c48b6361b96577": "Etiquetas (labels) que dan nombre a puntos e intervalos del audio.",
   "30826ca10df5d8db": "Adición, eliminación y modificación de pistas (tracks): volumen, silenciamiento, solo y atenuación automática.",
-  "db2cbbdae38a3ae9": "Añadir, modificar y eliminar elementos.",
+  "de83b2611d10efcd": "añadir, modificar, eliminar",
   "a8a826523b3b3471": "Orden de apilamiento, agrupación, alineación, distribución, filas, columnas y cuadrículas.",
   "3b01772328d35a9b": "Efectos, relleno de imagen, enlaces y matices.",
   "1747d956f247fb7e": "Tablas y gráficos.",
@@ -65,7 +65,7 @@
   "58b70f46275754ea": "Huesos, piezas vinculadas y cinemática inversa, movimientos de un recurso",
   "f529f2ea6b7d6142": "Tamaño y fondo de la mesa de trabajo.",
   "4a605fe8926a847e": "Intervalos de líneas, texto exacto y diferencias en formato unificado.",
-  "2828c40b4455badb": "diseño automático (layout) y puntos de corte (sitios web y aplicaciones)",
+  "c3a664a03ee6a425": "diseño automático, puntos de ruptura",
   "00424a6f8a033ed9": "una página por fila",
   "a7ab3aa1d059a8f3": "aplicar un ajuste a los píxeles, añadir una capa de ajuste o modificar su configuración",
   "eda61566d1cf3c5f": "añadir, duplicar, eliminar, renombrar, reordenar, visibilidad, opacidad, modo de fusión, bloqueo, grupos, desagrupar, máscara, combinar, capa activa, estilo de capa y rasterización; mover, alinear, voltear y transformar sus píxeles; capa por copia y eliminar selección",
@@ -89,8 +89,9 @@
   "4af8ddfbaec7e8be": "marcas de texto, formas, cuadros de texto, sellos, notas y respuestas, enlaces; modificar o eliminar anotaciones",
   "cc0f45362cd4cdce": "colocar una imagen de firma en una página o en un campo de firma",
   "3d7b04fe0c906898": "marcas de agua, encabezados y pies, números de página, numeración Bates y fondos; eliminar un elemento decorativo",
-  "476c0e61e73901c9": "información del documento (definir título, autores, descripción, palabras clave, idioma y creador, o eliminar esos datos), árbol de marcadores y compresión; añadir, guardar y eliminar adjuntos; extraer imágenes",
+  "c2a724ef4769b1ff": "información del documento (definir título, autores, descripción, palabras clave, idioma y creador, o eliminar esos datos), árbol de marcadores, compresión y reconocimiento del texto de páginas escaneadas (OCR); añadir, guardar y eliminar adjuntos; extraer imágenes",
   "2f0afe64cec87dbe": "eliminar permanentemente texto exacto, áreas o contenido señalado por marcas de censura guardadas en el archivo (no se admite en PDF firmados)",
   "0854fcbb6a486765": "quitar o desenfocar el fondo, ampliar o mejorar, reducir el ruido de forma inteligente, insertar una imagen como capa, reconocer texto (OCR)",
-  "c7bb4312062c3508": "mapas: lugares, rutas, países y cámara"
+  "f4121055bf0b74f3": "lugares, rutas, países y cámara",
+  "e27116c79882d261": "scripts de dibujo en el lienzo"
 }

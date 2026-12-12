@@ -53,7 +53,7 @@
   "5232ce8bd86bd750": "Vyplní barvou pixely výběru nebo celé vrstvy, nikdy masku vrstvy.",
   "2d75137dcb844bad": "Maluje přechod od jednoho bodu k druhému uvnitř výběru do pixelů vrstvy, nikoli do její masky. Používá dvě neprůhledné barvy, ve výchozím nastavení od barvy popředí k barvě pozadí.",
   "fd2546bbf81d1ca5": "Namaluje vyplněný obdélník či elipsu do pixelů vrstvy, nikdy do její masky.",
-  "fa15b752984deb24": "Vytvoří textovou vrstvu; (x, y) je levý horní roh textu. Vyžaduje vykreslování textu prohlížečem (aplikace GladOffice).",
+  "7ce765a2383b0ec1": "Vytvoří textovou vrstvu; (x, y) je levý horní roh textu. Vyžaduje vykreslování textu prohlížečem (aplikace GladOffice). Zde se text vykresluje pouze písmy GladOffice (včetně sans-serif a serif). Svislý text zpracovává aplikace",
   "dbdde07ae1215741": "Vede tah nástroje Štětec po zadané cestě uvnitř výběru, po pixelech vrstvy, nikdy po její masce.",
   "1584894ed0d3c4f5": "Uvnitř výběru sníží hodnotu alfa podél tahu podle hodnoty opacity (100 znamená plnou průhlednost).",
   "d844fd16c2ab0557": "Roztáhne barvu pod prvním bodem podél cesty uvnitř výběru.",

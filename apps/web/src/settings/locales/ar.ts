@@ -51,9 +51,11 @@ export default {
   settingsOfflineDownload: 'تنزيل',
   settingsOfflinePause: 'إيقاف مؤقت',
   settingsOfflineProgress: 'جارٍ تنزيل {received} من أصل {missing}',
-  settingsOfflineFailed: '{n} files could not be downloaded or did not match their check.',
-  settingsOfflineStopped: 'The download stopped. Try again later.',
-  settingsOfflineNoSpace: 'Not enough free disk space: {size} more is needed.',
+  settingsOfflineFailed:
+    'عدد الملفات التي تعذّر تنزيلها أو لم يتطابق مجموعها الاختباري مع القيمة المتوقعة: {n}.',
+  settingsOfflineStopped: 'توقّف التنزيل. حاول مرة أخرى لاحقًا.',
+  settingsOfflineNoSpace:
+    'المساحة المتاحة على القرص غير كافية. تحتاج إلى مساحة إضافية قدرها {size}.',
   settingsOfflineRemove: 'إزالة النسخة المحفوظة للاستخدام دون اتصال',
   settingsOfflineNoNetwork: 'العمل دون اتصال تمامًا (بلا شبكة)',
   settingsOfflineNoNetworkNote: 'لا يُنزَّل أي شيء، ولا يجري حتى التحقق من وجود تحديثات.',

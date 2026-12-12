@@ -8,7 +8,7 @@
   "971ffddda63f339f": "Chuyển stereo sang mono, hoán đổi trái/phải và cân bằng âm thanh",
   "f7c48b6361b96577": "Nhãn (labels) để đặt tên điểm và vùng trong tệp âm thanh",
   "30826ca10df5d8db": "Thêm, xóa và sửa rãnh (tracks): âm lượng, tắt tiếng, phát riêng, tự động hạ âm lượng khi rãnh khác phát",
-  "db2cbbdae38a3ae9": "Thêm, sửa và xóa phần tử",
+  "de83b2611d10efcd": "thêm, sửa, xóa",
   "a8a826523b3b3471": "Thứ tự xếp chồng, nhóm, căn chỉnh, phân bố, hàng, cột và lưới",
   "3b01772328d35a9b": "Hiệu ứng, tô bằng ảnh, liên kết và sắc độ",
   "1747d956f247fb7e": "Bảng và biểu đồ",
@@ -65,7 +65,7 @@
   "58b70f46275754ea": "xương, bộ phận gắn kèm, IK, chuyển động của tài nguyên",
   "f529f2ea6b7d6142": "Kích thước bảng vẽ và nền",
   "4a605fe8926a847e": "Khoảng dòng, văn bản khớp chính xác và bản vá dạng unified diff",
-  "2828c40b4455badb": "layout tự động và các điểm ngắt bố cục (trang web, ứng dụng)",
+  "c3a664a03ee6a425": "bố trí tự động, các điểm ngắt",
   "00424a6f8a033ed9": "mỗi hàng một trang",
   "a7ab3aa1d059a8f3": "áp dụng điều chỉnh lên điểm ảnh, thêm lớp điều chỉnh hoặc chỉnh sửa cài đặt của lớp đó",
   "eda61566d1cf3c5f": "thêm, nhân đôi, xóa, đổi tên, sắp xếp lại, hiển thị, độ mờ đục, chế độ hòa trộn, khóa, nhóm, rã nhóm, mặt nạ, gộp, lớp hiện hành, kiểu lớp, chuyển thành điểm ảnh; di chuyển, căn chỉnh, lật và biến đổi điểm ảnh; tạo lớp qua sao chép, xóa phần được chọn",
@@ -89,8 +89,9 @@
   "4af8ddfbaec7e8be": "đánh dấu văn bản, hình dạng, hộp văn bản, dấu đóng, ghi chú và phản hồi, liên kết; sửa hoặc xóa chú thích",
   "cc0f45362cd4cdce": "đặt ảnh chữ ký trên trang hoặc trong trường chữ ký",
   "3d7b04fe0c906898": "hình mờ, đầu và chân trang, số trang, số Bates, nền; xóa một phần trang trí",
-  "476c0e61e73901c9": "Thông tin tài liệu (đặt tiêu đề, tác giả, mô tả, từ khóa, ngôn ngữ, người tạo hoặc xóa thông tin), cây dấu trang, nén; thêm, lưu và xóa tệp đính kèm; trích xuất hình ảnh",
+  "c2a724ef4769b1ff": "Thông tin tài liệu (đặt tiêu đề, tác giả, mô tả, từ khóa, ngôn ngữ, người tạo hoặc xóa thông tin), cây dấu trang, nén, nhận dạng văn bản trên các trang quét (OCR); thêm, lưu và xóa tệp đính kèm; trích xuất hình ảnh",
   "2f0afe64cec87dbe": "xóa vĩnh viễn văn bản khớp chính xác, nội dung trong vùng chỉ định, hoặc nội dung bên dưới các dấu bôi xóa đã lưu trong tệp (từ chối với PDF đã ký)",
   "0854fcbb6a486765": "xóa hoặc làm mờ nền, phóng to hoặc cải thiện ảnh, khử nhiễu thông minh, chèn ảnh dưới dạng lớp, nhận dạng văn bản (OCR)",
-  "c7bb4312062c3508": "bản đồ: địa điểm, tuyến đường, quốc gia, máy quay"
+  "f4121055bf0b74f3": "địa điểm, tuyến đường, quốc gia, máy quay",
+  "e27116c79882d261": "tập lệnh cho vùng vẽ"
 }

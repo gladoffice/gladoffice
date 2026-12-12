@@ -2172,7 +2172,7 @@ export default {
   'An animated picture from another app is shown still in the video.':
     'दूसरे ऐप की एनिमेटेड इमेज वीडियो में स्थिर दिखाई जाती है।',
   'Some code did not run, so its poster is shown.':
-    'Some code did not run, so its poster is shown.',
+    'कुछ कोड एलिमेंट नहीं चले, इसलिए उनकी जगह उनके प्रीव्यू चित्र दिखाए गए हैं।',
   'Some sounds could not be read and are left out: {names}':
     'कुछ ध्वनियाँ पढ़ी नहीं जा सकीं और छोड़ दी गईं: {names}',
   'Some motion is simplified in video: {effects}': 'वीडियो में कुछ गति सरल कर दी गई है: {effects}',
@@ -2646,17 +2646,17 @@ export default {
   'Edit in the Music editor': 'संगीत संपादक में संपादित करें',
   // ── 3D models (English until translated)
   // ── the code layer: English until the translators run
-  Code: 'Code',
-  'Insert code': 'Insert code',
+  Code: 'कोड',
+  'Insert code': 'कोड सम्मिलित करें',
   'This code came from another file and has not run.':
-    'This code came from another file and has not run.',
-  'Run code': 'Run code',
-  'This file has code that has not run.': 'This file has code that has not run.',
+    'यह कोड दूसरी फ़ाइल से आया है और अभी तक नहीं चला है।',
+  'Run code': 'कोड चलाएँ',
+  'This file has code that has not run.': 'इस फ़ाइल में ऐसा कोड है जो अभी तक नहीं चला है।',
   'Run it only if you trust where the file came from.':
-    'Run it only if you trust where the file came from.',
-  'Not now': 'Not now',
-  Runtime: 'Runtime',
-  'Poster time': 'Poster time',
+    'इसे तभी चलाएँ जब आपको फ़ाइल के स्रोत पर भरोसा हो।',
+  'Not now': 'अभी नहीं',
+  Runtime: 'रनटाइम',
+  'Poster time': 'प्रीव्यू चित्र का समय',
   '3D models': '3D मॉडल',
   '3D model': '3D मॉडल',
   'Light field': 'रोशनी की लकीरें',

@@ -53,7 +53,7 @@
   "5232ce8bd86bd750": "Riempie di colore i pixel della selezione o dell’intero livello, mai la maschera del livello.",
   "2d75137dcb844bad": "Dipinge una sfumatura tra due punti sui pixel del livello all’interno della selezione, mai sulla maschera. Usa due colori opachi, per impostazione predefinita dal colore di primo piano a quello di sfondo.",
   "fd2546bbf81d1ca5": "Dipinge un rettangolo o un’ellisse con riempimento sui pixel del livello, mai sulla maschera.",
-  "fa15b752984deb24": "Crea un livello di testo; (x, y) è l’angolo superiore sinistro del testo. Richiede il motore di disegno del testo del browser nell’app GladOffice.",
+  "7ce765a2383b0ec1": "Crea un livello di testo; (x, y) è l’angolo superiore sinistro del testo. Richiede il motore di disegno del testo del browser nell’app GladOffice. Qui il testo viene disegnato solo con i caratteri di GladOffice, inclusi sans-serif e serif. Il testo verticale viene gestito nell’app",
   "dbdde07ae1215741": "Traccia il tratto del pennello lungo il percorso, all’interno della selezione, sui pixel del livello e mai sulla maschera.",
   "1584894ed0d3c4f5": "Riduce il valore alfa sotto il tratto in base a opacity, dentro la selezione (100: trasparente).",
   "d844fd16c2ab0557": "Trascina il colore sotto il primo punto lungo il percorso, all’interno della selezione.",

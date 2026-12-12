@@ -51,9 +51,10 @@ export default {
   settingsOfflineDownload: 'Downloaden',
   settingsOfflinePause: 'Pauzeren',
   settingsOfflineProgress: 'Downloaden: {received} van {missing}',
-  settingsOfflineFailed: '{n} files could not be downloaded or did not match their check.',
-  settingsOfflineStopped: 'The download stopped. Try again later.',
-  settingsOfflineNoSpace: 'Not enough free disk space: {size} more is needed.',
+  settingsOfflineFailed:
+    'Bestanden die niet konden worden gedownload of waarvan de controlesom niet klopte: {n}.',
+  settingsOfflineStopped: 'De download is gestopt. Probeer het later opnieuw.',
+  settingsOfflineNoSpace: 'Onvoldoende vrije schijfruimte: er is nog {size} nodig.',
   settingsOfflineRemove: 'Offlinekopie wissen',
   settingsOfflineNoNetwork: 'Volledig offline werken (geen netwerk)',
   settingsOfflineNoNetworkNote: 'Geen downloads, ook niet voor updatecontroles.',

@@ -207,7 +207,7 @@
   "ced5630788a5b6d6": "pictures: Qualität bei JPEG und verlustbehaftetem WebP, 1-100 (Standard: 90); bei AVIF standardmäßig 60",
   "cb44e0c36ca66907": "vorhandene Ausgabedatei überschreiben",
   "cf74dbe841eb7414": "{{key}}-Platzhalter in einer .docx-, .pptx- oder .xlsx-Vorlage mit Werten aus einem JSON-Objekt füllen oder aus einem Array von Datensätzen einen Seriendruck erstellen.",
-  "94a14c79c5581da7": "Ein JSON-Objekt mit Werten oder ein Array solcher Objekte (je ein Datensatz): als Dateipfad, direkt als JSON oder als \"-\" für die Standardeingabe. Verschachtelte Objekte ergeben durch Punkte getrennte Schlüssel (a.b). Eine docx-Tabellenzeile, die ein Arrayfeld nennt ({{items.name}}), wird für jeden Eintrag wiederholt.",
+  "2908e9e030103211": "Ein JSON-Objekt mit Werten oder ein Array solcher Objekte (je ein Datensatz): als Dateipfad, direkt als JSON oder als \"-\" für die Standardeingabe (stdin). Bei einer .csv- oder .tsv-Datei bildet jede Zeile einen Datensatz. Alle Werte bleiben unverändert. Verschachtelte Objekte ergeben durch Punkte getrennte Schlüssel (a.b). Eine docx-Tabellenzeile, die ein Arrayfeld nennt ({{items.name}}), wird für jeden Eintrag wiederholt",
   "f2c5a75dfe274e04": "Ausgabedatei (erforderlich); mit --split ein Namensmuster (pattern): {n} steht für die Datensatznummer, {{key}} für ein Feld des Datensatzes",
   "5e99885749a95360": "bei mehreren Datensätzen eine Datei pro Datensatz (beliebiges Format) statt einer docx-Datei mit einem Abschnitt pro Datensatz",
   "5379d56924127ae1": "vorhandene Ausgabedatei überschreiben oder schreiben, während die Datei in GladOffice geöffnet ist",
@@ -342,8 +342,8 @@
   "20c6489df5f2745b": "Ordner: alle Anhänge darin speichern; mit attachment:<n> (ab 1) nur diesen Anhang in der angegebenen Datei speichern",
   "9df7fa110b01c213": "in einen nicht leeren Ordner schreiben, vorhandene Datei überschreiben",
   "71280016ac2204a8": "extract: alle Dateien in diesen Ordner entpacken oder mit entry:<path> diesen Eintrag (beliebiger Typ) in die angegebene Datei schreiben",
-  "32c51dfc73cf251e": "search: not-ai oder durch Kommas getrennte Modelle (Claude Fable 5.2, GPT 6.2 Astra …), jeweils mit allen Denkstufen",
-  "a67b7808fa31bd21": "Bilddateien mit den KI-Operationen des Bildeditors lesen und bearbeiten: Größe, Ebenen, Auswahl und Farben als Text mit PNG-Vorschau sowie alle Operationen von image_apply im Stapel, gespeichert mit den Speicheroptionen der App. Ein- und Ausgabe: PNG, JPEG, WebP, GIF, TIFF, PSD, TGA, BMP und AVIF. Zum Lesen von JPEG, verlustbehaftetem WebP, BMP und AVIF sowie zum Schreiben von JPEG und verlustbehaftetem WebP muss Chrome, Chromium oder Edge lokal vorhanden sein. Das Freistellmodell läuft hier, bei installiertem Entrauschmodell auch smartDenoise. Text-, OCR-, Vergrößerungs- und Animationsoperationen sowie die im Bildleitfaden als appgebunden gekennzeichneten Operationen werden abgelehnt.",
+  "ce30787f1438917a": "search: Komponisten-IDs (bach, chopin …), other-classical, Modelle (Claude Fable 5.2, GPT 6.2 Astra …, jeweils mit allen Denkstufen), human oder ai; Werte durch Kommas trennen",
+  "d3e9bd8d68d86dac": "Bilddateien mit den KI-Operationen des Bildeditors lesen und bearbeiten: Größe, Ebenen, Auswahl und Farben als Text mit PNG-Vorschau sowie alle Operationen von image_apply im Stapel, gespeichert mit den Speicheroptionen der App. Ein- und Ausgabe: PNG, JPEG, WebP, GIF, TIFF, PSD, TGA, BMP und AVIF. Zum Lesen von JPEG, verlustbehaftetem WebP, BMP und AVIF sowie zum Schreiben von JPEG und verlustbehaftetem WebP muss Chrome, Chromium oder Edge lokal vorhanden sein. `image read --ocr` liefert den Bildtext mit einem Begrenzungsrahmen für jedes Wort (OCR direkt hier, ohne App). Das Freistellmodell läuft hier, bei installiertem Entrauschmodell auch smartDenoise. Die Operation text verwendet hier die Schriftarten von GladOffice. editText, recognizeText, upscale und Animationsoperationen sowie die im Bildleitfaden als appgebunden gekennzeichneten Operationen werden abgelehnt.",
   "68f8779f58bd69d7": "xlsx→csv/tsv/json: Zellen so ausgeben, wie sie im Raster angezeigt werden, statt ihrer zugrunde liegenden Werte",
   "197ed2ffd86e9d62": "docx→pdf: Kommentare am Rand und nachverfolgte Änderungen markiert anzeigen (all, Standard) oder den endgültigen Text ohne Kommentare ausgeben (none)",
   "2c71501d51a7d691": "picture→pdf: Pixel pro Zoll des Bildes; dieser Wert bestimmt die Seitengröße (Standard: Wert aus dem Bild, sonst 96)",
@@ -356,5 +356,9 @@
   "c51fc770de0f083f": "insert-asset in einer .glad-Datei: linke Kante des neuen Bildes (standardmäßig zentriert)",
   "49871102ff6c2f06": "insert-asset in einer .glad-Datei: obere Kante des neuen Bildes (standardmäßig zentriert)",
   "a0f3a950709ed374": "apply: Verfasser der von den Operationen hinzugefügten Notizen, Markierungen und Antworten (Standard: \"AI\")",
-  "8f56866cec042790": ".docx: wie bei der PDF-Ausgabe von convert; all zeigt Kommentare und Überarbeitungen an (Standard), none nur den endgültigen Text"
+  "8f56866cec042790": ".docx: wie bei der PDF-Ausgabe von convert; all zeigt Kommentare und Überarbeitungen an (Standard), none nur den endgültigen Text",
+  "66795e2df9f1154f": "gescannte PDF→docx/pptx/txt, image read --ocr: OCR-Sprachen, bis zu drei durch + verbundene Codes (eng+deu; Standard: eng; chi_sim, jpn, …: `guide pdf ocr`); none: keine OCR. Die Sprachdaten werden einmalig von gladoffice.com heruntergeladen. Alternativ GLADOFFICE_TESSDATA_DIR setzen",
+  "86dcc57c974a3c5b": "video, gif: Code-Elemente einer .glad-Datei, der Sie vertrauen, in einer Sandbox offline ausführen und ihre Einzelbilder exportieren, andernfalls ihre Standbilder",
+  "525cc796f5dffdd8": "read: stattdessen den Text ausgeben, jedes Wort mit seinem Begrenzungsrahmen in Pixeln (OCR direkt hier, ohne App; für JPEG, PNG, GIF, TIFF, PSD und TGA ist kein Browser erforderlich)",
+  "d3cc5ecf2b2aea8d": ".glad mit --time, --every oder --around: Code-Elemente, denen Sie vertrauen, in einer Sandbox offline ausführen und zum angegebenen Zeitpunkt zeichnen, andernfalls ihre Standbilder anzeigen"
 }

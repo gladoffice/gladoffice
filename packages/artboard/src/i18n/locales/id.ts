@@ -2191,7 +2191,7 @@ export default {
   'An animated picture from another app is shown still in the video.':
     'Gambar beranimasi dari aplikasi lain ditampilkan diam di dalam video.',
   'Some code did not run, so its poster is shown.':
-    'Some code did not run, so its poster is shown.',
+    'Sebagian kode tidak dijalankan, jadi gambar diamnya ditampilkan sebagai gantinya.',
   'Some sounds could not be read and are left out: {names}':
     'Beberapa suara tidak dapat dibaca dan dilewati: {names}',
   'Some motion is simplified in video: {effects}':
@@ -2674,17 +2674,17 @@ export default {
   'Edit in the Music editor': 'Edit di editor musik',
   // ── 3D models (English until translated)
   // ── the code layer: English until the translators run
-  Code: 'Code',
-  'Insert code': 'Insert code',
+  Code: 'Kode',
+  'Insert code': 'Sisipkan kode',
   'This code came from another file and has not run.':
-    'This code came from another file and has not run.',
-  'Run code': 'Run code',
-  'This file has code that has not run.': 'This file has code that has not run.',
+    'Kode ini berasal dari file lain dan belum dijalankan.',
+  'Run code': 'Jalankan kode',
+  'This file has code that has not run.': 'File ini berisi kode yang belum dijalankan.',
   'Run it only if you trust where the file came from.':
-    'Run it only if you trust where the file came from.',
-  'Not now': 'Not now',
-  Runtime: 'Runtime',
-  'Poster time': 'Poster time',
+    'Jalankan kode hanya jika Anda memercayai sumber file ini.',
+  'Not now': 'Nanti saja',
+  Runtime: 'Lingkungan eksekusi',
+  'Poster time': 'Waktu pengambilan gambar diam',
   '3D models': 'Model 3D',
   '3D model': 'Model 3D',
   'Light field': 'Jejak cahaya',

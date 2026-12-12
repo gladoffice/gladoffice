@@ -2167,7 +2167,7 @@ export default {
   'An animated picture from another app is shown still in the video.':
     'Hình ảnh động từ ứng dụng khác được hiển thị dưới dạng hình tĩnh trong video.',
   'Some code did not run, so its poster is shown.':
-    'Some code did not run, so its poster is shown.',
+    'Một số đoạn mã không chạy nên ảnh tĩnh được hiển thị thay thế.',
   'Some sounds could not be read and are left out: {names}':
     'Một số âm thanh không đọc được và đã bị bỏ qua: {names}',
   'Some motion is simplified in video: {effects}':
@@ -2642,17 +2642,17 @@ export default {
   'Edit in the Music editor': 'Chỉnh sửa trong trình chỉnh sửa nhạc',
   // ── 3D models (English until translated)
   // ── the code layer: English until the translators run
-  Code: 'Code',
-  'Insert code': 'Insert code',
+  Code: 'Mã',
+  'Insert code': 'Chèn mã',
   'This code came from another file and has not run.':
-    'This code came from another file and has not run.',
-  'Run code': 'Run code',
-  'This file has code that has not run.': 'This file has code that has not run.',
+    'Đoạn mã này được lấy từ một tệp khác và chưa được chạy.',
+  'Run code': 'Chạy mã',
+  'This file has code that has not run.': 'Tệp này chứa mã chưa được chạy.',
   'Run it only if you trust where the file came from.':
-    'Run it only if you trust where the file came from.',
-  'Not now': 'Not now',
-  Runtime: 'Runtime',
-  'Poster time': 'Poster time',
+    'Chỉ chạy mã nếu bạn tin cậy nguồn cung cấp tệp.',
+  'Not now': 'Để sau',
+  Runtime: 'Môi trường chạy',
+  'Poster time': 'Thời điểm lấy ảnh tĩnh',
   '3D models': 'Mô hình 3D',
   '3D model': 'Mô hình 3D',
   'Light field': 'Vệt sáng',
