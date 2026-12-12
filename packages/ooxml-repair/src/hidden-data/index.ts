@@ -25,7 +25,7 @@ export {
   type HiddenFinding,
   type Kind,
 } from './types'
-export { jpegOrientation } from './jpeg'
+export { jpegOrientation, jpegUpright } from './jpeg'
 
 const SHARED = {
   properties,

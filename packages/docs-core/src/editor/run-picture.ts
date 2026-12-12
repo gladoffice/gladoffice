@@ -35,6 +35,10 @@ export const DISPLAY_FIELDS = {
 
 const RELATIVE_HEIGHT_BASE = 251658240
 
+/** the meta of a move that re-inserts a run picture elsewhere: `{ from, to }` (its old and new
+ *  place), so whatever follows the picture (its linked tab) follows the move */
+export const PICTURE_MOVED = 'gladofficePictureMoved'
+
 /** a DrawingML picture run; VML pictures, shapes with a picture fill and rules stay display-only */
 export function isEditableRunPicture(node: PmNode): boolean {
   const { xml, dataUrl, rule } = node.attrs

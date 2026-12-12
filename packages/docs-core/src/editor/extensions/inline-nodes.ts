@@ -361,12 +361,14 @@ export const DocInlineImage = Node.create({
     // path: X measures from the column start; right floats convert it to a
     // right-edge inset so the picture is not stuck flush against the margin
     const tx = node.attrs.offsetXEmu != null ? Number(node.attrs.offsetXEmu) / EMU_PER_PX : null
+    // a page-edge X in content-area coordinates, as for the overlays and topBottom
+    const pageX = node.attrs.relH === 'page' ? ' + var(--doc-margin-left,0px)' : ''
     if (tx != null && wrap) {
       if (wrap.endsWith('-right') && w > 0) {
-        margin.right = `calc(100% - ${px(tx + w)})`
+        margin.right = `calc(100% - ${px(tx + w)}${pageX})`
         styles.push('max-width:none')
       } else if (wrap.endsWith('-left')) {
-        margin.left = px(tx)
+        margin.left = pageX ? `calc(${px(tx)} - var(--doc-margin-left,0px))` : px(tx)
         styles.push('max-width:none')
       } else if (wrap === 'topBottom') {
         // an explicit X replaces the centred slot; a page-edge X is in content-area

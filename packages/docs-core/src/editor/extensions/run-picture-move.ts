@@ -3,10 +3,11 @@
 // measured on the page and written as offsets from the drawing's own bases (run-picture.ts).
 // Loaded on first use (run-picture-plugin.ts).
 import { closeHistory } from '@tiptap/pm/history'
+import type { Node as PmNode } from '@tiptap/pm/model'
 import { NodeSelection } from '@tiptap/pm/state'
 import type { EditorView } from '@tiptap/pm/view'
 import { drawingRunImage } from '@gladoffice/docx-engine'
-import { DISPLAY_FIELDS, selectedPicture, type Attrs } from '../run-picture'
+import { DISPLAY_FIELDS, PICTURE_MOVED, selectedPicture, type Attrs } from '../run-picture'
 import { EMU_PER_PX } from './pictures'
 import { floatingRunPicture, imgAt, zoomOf } from './run-picture-plugin'
 
@@ -38,10 +39,18 @@ export function runPictureMoved(attrs: Attrs, h: PictureAxis, v: PictureAxis | n
 
 const PARAGRAPH = 'p, h1, h2, h3, h4, h5, h6, li'
 
-/** the selected floating run picture moved by (dx, dy) screen pixels, in one transaction;
- *  `keepV` keeps its vertical position and anchor as written (an alignment) */
-export function moveBy(view: EditorView, dx: number, dy: number, keepV = false): boolean {
-  const picture = selectedPicture(view.state)
+/** a floating run picture moved by (dx, dy) screen pixels, in one transaction: `target` as it
+ *  was when the drag or nudge began (nothing when the document has changed it since), else the
+ *  selected one; `keepV` keeps its vertical position and anchor as written (an alignment) */
+export function moveBy(
+  view: EditorView,
+  dx: number,
+  dy: number,
+  keepV = false,
+  target?: { pos: number; node: PmNode },
+): boolean {
+  if (target && view.state.doc.nodeAt(target.pos) !== target.node) return false
+  const picture = target ?? selectedPicture(view.state)
   const node = picture?.node
   const img = picture && imgAt(view, picture.pos)
   const para = img?.closest<HTMLElement>(PARAGRAPH)
@@ -78,6 +87,7 @@ export function moveBy(view: EditorView, dx: number, dy: number, keepV = false):
     tr.delete(picture.pos, picture.pos + 1)
     at = tr.mapping.map(anchor) + 1
     tr.insert(at, node.type.create(attrs, null, node.marks))
+    tr.setMeta(PICTURE_MOVED, { from: picture.pos, to: at })
   } else tr.setNodeMarkup(at, undefined, attrs)
   view.dispatch(tr.setSelection(NodeSelection.create(tr.doc, at)))
   return true

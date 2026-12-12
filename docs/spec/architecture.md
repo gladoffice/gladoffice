@@ -597,7 +597,9 @@ read is read by fflate`.
     picture no decoder can draw. An opaque PNG stays a PNG unless the JPEG is at most half
     its size (line art and screenshots blur as JPEG). A JPEG with an Exif orientation is
     drawn upright (the turn baked in, since not every reader of the Word file applies it),
-    sized by its turned sides.
+    sized by its turned sides, a small one too. Where nothing can draw it (the CLI without a
+    local browser), its Exif orientation is set to upright and the drawing's `a:xfrm` turns
+    and flips it instead, so it still shows upright with its turned sides.
     PDF exports already embed only JPEG page pictures and decoded
     bitmaps (Docs, Design, Sheets, the PDF editor's Insert image); exported websites
     keep WebP, which every browser shows. Acceptance
@@ -610,7 +612,10 @@ more than twice its displayed size`; CLI
 saves it as PNG or JPEG`, `a WebP picture goes into a Word file and a workbook as PNG
 or JPEG`, `docs insertPicture draws a large picture at twice its displayed size, a JPEG when
 opaque and a PNG when transparent`, `docs insertPicture keeps a picture no larger than twice
-its displayed size`, `docs insertPicture turns an Exif-rotated JPEG upright and keeps its shape`; Docs (`apps/docs/tests/insert-image-session.test.ts`): `a WebP picture goes
+its displayed size`, `docs insertPicture turns an Exif-rotated JPEG upright and keeps its shape`,
+`docs insertPicture without a browser turns an Exif-rotated JPEG by its drawing`
+(`packages/cli/tests/picture-exif.test.ts`); in-app (`packages/docs-core/tests/picture-exif.test.ts`):
+`insert_picture draws a small Exif-rotated JPEG upright`; Docs (`apps/docs/tests/insert-image-session.test.ts`): `a WebP picture goes
 into the document as a JPEG or PNG, ready for the Word file`.
 - **Not repaired** (no real file needed it yet): attribute values and enums, required
   attributes, charts and themes.

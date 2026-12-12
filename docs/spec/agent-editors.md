@@ -666,7 +666,8 @@ paragraph id (`w14:paraId`), and the docs ops take it as a target.
   new paragraph the id of a paragraph the opened file had (one the save removed, such as
   the blocks a cover page replaced): an agent may still hold it. An id two paragraphs
   share (from the file, or a copied raw block) stays with the first; a save gives every
-  later copy a new one.
+  later copy a new one. A new id is also none of the headers' and footers' paragraph ids
+  (Word wants one id per paragraph in the whole file).
 - **Ids where an index is taken.** In `docs apply` (CLI and MCP) every op field
   `blockIndex` also comes as `blockId` and every `afterBlockIndex` as `afterBlockId`
   (`addComment`, `insertFootnote`, `insertChart`, `insertPicture` and the rest), resolved
@@ -697,7 +698,8 @@ Acceptance:
   (`packages/cli/tests/docx-block-ids.test.ts`)
 - `a regenerated table keeps the id of its first paragraph`,
   `a new paragraph never gets the id of a paragraph the save removed`,
-  `a save gives every copy of a duplicated id after the first a new one`
+  `a save gives every copy of a duplicated id after the first a new one`,
+  `a new paragraph id is none of the headers' and footers' ids`
   (`packages/docx-engine/tests/para-id.test.ts`)
 - `track changes finds how to make tracked changes, not only how to accept them`
   (`packages/cli/tests/guide-search.test.ts`)

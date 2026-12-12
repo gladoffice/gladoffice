@@ -7,6 +7,7 @@ import { Editor } from '@tiptap/core'
 import type { EditorLink, OfficeFile } from '@gladoffice/platform'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { imageSizeOf } from '@gladoffice/docs-core/editor/image-actions'
+import { PICTURE_MOVED } from '@gladoffice/docs-core/editor/run-picture'
 import { openLinkedPicture } from '../src/web-svelte/linked-picture'
 
 vi.mock('@gladoffice/docs-core/editor/image-actions', async (importOriginal) => ({
@@ -164,4 +165,69 @@ it('Docs a run picture saved from the linked tab replaces it as one undoable cha
   })
   expect(editor.commands.undo()).toBe(true)
   expect(editor.getJSON()).toEqual(edited)
+})
+
+/** two run pictures side by side in the first of two paragraphs, the first opened in a tab */
+async function twoRunPictures() {
+  const xml =
+    '<w:drawing><wp:inline><wp:extent cx="190500" cy="190500"/><a:graphic><a:graphicData>' +
+    '<pic:pic><pic:spPr><a:xfrm><a:ext cx="190500" cy="190500"/></a:xfrm></pic:spPr></pic:pic>' +
+    '</a:graphicData></a:graphic></wp:inline></w:drawing>'
+  const run = (name: string) => ({
+    type: 'docInlineImage',
+    attrs: { dataUrl: `data:image/png;base64,${name}`, widthPx: 20, heightPx: 20, xml },
+  })
+  const editor = new Editor({
+    element: document.body.appendChild(document.createElement('div')),
+    extensions: editorExtensions,
+    content: {
+      type: 'doc',
+      content: [
+        { type: 'docParagraph', content: [run('one'), run('two')] },
+        { type: 'docParagraph', content: [{ type: 'text', text: 'Next' }] },
+      ],
+    },
+  })
+  editors.push(editor)
+  const opened: { file: OfficeFile; link: EditorLink }[] = []
+  await openLinkedPicture({
+    openLinked: (file, link) => void opened.push({ file, link }),
+    editor,
+    position: 1,
+    src: 'data:image/png;base64,one',
+    name: 'Picture',
+    canEdit: () => true,
+  })
+  const { file, link } = opened[0]!
+  return { editor, save: () => link.save({ ...file, bytes: new Uint8Array([1, 2, 3]) }) }
+}
+
+const dataUrls = (editor: Editor) => {
+  const out: string[] = []
+  editor.state.doc.descendants((node) => {
+    if (node.type.name === 'docInlineImage') out.push(String(node.attrs.dataUrl))
+  })
+  return out
+}
+
+it("Docs a run picture's linked tab follows it when a move takes it to another paragraph", async () => {
+  const { editor, save } = await twoRunPictures()
+  // as a drag into the next paragraph does it (run-picture-move.ts): out, and in at its start
+  const node = editor.state.doc.nodeAt(1)!
+  const tr = editor.state.tr.delete(1, 2)
+  const to = tr.mapping.map(4) + 1
+  tr.insert(to, node).setMeta(PICTURE_MOVED, { from: 1, to })
+  editor.view.dispatch(tr)
+  expect(await save()).toBe('saved')
+  expect(dataUrls(editor)).toEqual(['data:image/png;base64,two', 'data:image/png;base64,AQID'])
+})
+
+it('Docs a deleted linked picture is gone even when another picture takes its place', async () => {
+  const { editor, save } = await twoRunPictures()
+  editor.commands.deleteRange({ from: 1, to: 2 })
+  expect(await save()).toBe('gone')
+  expect(dataUrls(editor)).toEqual(['data:image/png;base64,two'])
+  expect(editor.commands.undo()).toBe(true)
+  expect(await save()).toBe('saved')
+  expect(dataUrls(editor)).toEqual(['data:image/png;base64,AQID', 'data:image/png;base64,two'])
 })

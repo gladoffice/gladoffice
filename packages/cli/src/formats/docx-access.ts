@@ -15,7 +15,7 @@ import type { AiCommentsAccess, AiHeaderFooterAccess } from '@gladoffice/docs-co
 import type { HfStore } from '@gladoffice/docs-core/ai/hf-access'
 import type { AiHfState } from '@gladoffice/docs-core/ai/protocol'
 import { pictureFit } from '@gladoffice/ooxml-repair'
-import { jpegOrientation } from '@gladoffice/ooxml-repair/hidden-data'
+import { jpegOrientation, jpegUpright } from '@gladoffice/ooxml-repair/hidden-data'
 import { readImageSource } from './image-source'
 import { officePicture } from './picture-convert'
 import { imageSize } from './image-size'
@@ -491,11 +491,25 @@ export async function insertImage(
     (pictureFit(size, { width: built.widthPx, height: built.heightPx }) ??
       (orientation > 1 ? size : null))
   const fitted = fit && (await officePicture(source.original, fit))
-  const fittedSize = fitted && imageSize(fitted)
+  // officePicture hands the bytes back as they came when nothing could draw them
+  const fittedSize = fitted && fitted !== source.original && imageSize(fitted)
+  const upright = !fittedSize && orientation > 1 ? jpegUpright(source.bytes) : null
   if (fittedSize && (fittedSize.width < size.width || orientation > 1)) {
     const shown = { width: `${built.widthPx}px`, height: `${built.heightPx}px` }
     built = build(fitted, fittedSize, shown)
     if ('error' in built) return { error: built.error }
+  } else if (upright) {
+    // no browser to bake the turn in: the drawing turns the stored pixels, its frame their sides
+    const [w, h] =
+      orientation >= 5 ? [built.heightPx, built.widthPx] : [built.widthPx, built.heightPx]
+    const frame = build(upright.bytes, stored, { width: `${w}px`, height: `${h}px` })
+    if ('error' in frame) return { error: frame.error }
+    Object.assign(frame.node.attrs!, {
+      imageRotDeg: upright.rotDeg || null,
+      imageFlipH: upright.flipH,
+      imageFlipV: upright.flipV,
+    })
+    built = { ...frame, widthPx: built.widthPx, heightPx: built.heightPx }
   }
   doc.editor.chain().insertContentAt(at.pos, built.node).run()
   doc.mods.tools.markDocSeen(doc.editor)

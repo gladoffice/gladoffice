@@ -142,10 +142,16 @@ async function fittedPicture(
   picture: Picture,
   shown: { width: number; height: number },
 ): Promise<Picture | null> {
-  const { browserConvertPicture, pictureFit } = await import('@gladoffice/ooxml-repair')
-  const fit = pictureFit(picture.natural, shown)
-  const out =
-    fit && (await browserConvertPicture()?.(fromBase64(picture.base64), picture.mime, 'scan', fit))
+  const [{ browserConvertPicture, pictureFit }, { jpegOrientation }] = await Promise.all([
+    import('@gladoffice/ooxml-repair'),
+    import('@gladoffice/ooxml-repair/jpeg'),
+  ])
+  const bytes = fromBase64(picture.base64)
+  // a JPEG turned by its Exif orientation is drawn too, small or not: the bitmap is turned,
+  // and not every reader of the Word file applies the orientation
+  const turned = picture.mime === 'image/jpeg' && jpegOrientation(bytes) > 1
+  const fit = pictureFit(picture.natural, shown) ?? (turned ? picture.natural : null)
+  const out = fit && (await browserConvertPicture()?.(bytes, picture.mime, 'scan', fit))
   if (!out) return null
   const mime = out[0] === 0xff ? 'image/jpeg' : 'image/png'
   const base64 = toBase64(out)
