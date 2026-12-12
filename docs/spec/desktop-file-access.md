@@ -104,7 +104,7 @@ nothing:
   itself, never its target (`remove path leaves an entry that became a link and its target`).
   With the package root, the resolved root and the names between it and the entry must give
   the entry that was checked, or the entry is left (`a rooted removal only removes the entry
-  that was checked`); those folders are then opened from the root one at a time with
+that was checked`); those folders are then opened from the root one at a time with
   `O_NOFOLLOW`, and one that is gone, no folder or a link leaves the entry
   (`a removal below a folder that became a link is skipped`), while any other failure fails
   the removal. It looks at the entry with `fstatat` and removes it with `unlinkat`. A granted
