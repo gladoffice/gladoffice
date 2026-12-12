@@ -41,8 +41,15 @@ describe('Work fully offline', () => {
       commands.fetch_send(request('https://localhost.example.com/'), body),
     ).rejects.toThrow(/^offline$/)
     await expect(commands.fetch_send(request('not a url'), body)).rejects.toThrow(/^offline$/)
-    for (const url of ['http://localhost:11434/v1', 'http://127.0.0.1:1234/', 'http://[::1]:8080/'])
+    for (const url of [
+      'http://localhost:11434/v1',
+      'http://127.0.0.1:1234/',
+      'https://[::1]:8080/',
+    ])
       await expect(commands.fetch_send(request(url), body), url).resolves.toBe('sent')
+    // these reach this computer too, but not on every system
+    for (const url of ['http://127.1.2.3:1234/', 'http://0.0.0.0:1234/', 'https://a.localhost/'])
+      await expect(commands.fetch_send(request(url), body), url).rejects.toThrow(/^offline$/)
     expect(addon.fetch_send).toHaveBeenCalledTimes(4)
   })
 
@@ -67,14 +74,13 @@ describe('requests to this computer need the user', () => {
       /^refused$/,
     )
     expect(confirm.mock.calls[0]![0].message).toContain('http://127.0.0.1:631')
-    // the provider's Test connection, before its settings are saved, then its chats
+    // the provider's Test connection (a completion on the desktop), before its settings are
+    // saved, then its chats
     state.allow = true
-    await expect(
-      commands.fetch_send(request('http://localhost:11434/v1/models'), body),
-    ).resolves.toBe('sent')
-    await expect(
-      commands.fetch_send(request('http://localhost:11434/v1/chat/completions'), body),
-    ).resolves.toBe('sent')
+    state.input = 1
+    const completion = 'http://localhost:11434/v1/chat/completions'
+    await expect(commands.fetch_send(request(completion), body)).resolves.toBe('sent')
+    await expect(commands.fetch_send(request(completion), body)).resolves.toBe('sent')
     expect(confirm).toHaveBeenCalledTimes(2)
     // another port, scheme or spelling of the host is another origin
     state.allow = false
@@ -82,21 +88,19 @@ describe('requests to this computer need the user', () => {
       'http://localhost:11435/v1',
       'https://localhost:11434/v1',
       'http://127.0.0.1:11434/v1',
-    ])
+    ]) {
+      state.input += 1
       await expect(commands.fetch_send(request(url), body), url).rejects.toThrow(/^refused$/)
+    }
     await expect(commands.fetch_send(request('https://api.example.com/v1'), body)).resolves.toBe(
       'sent',
     )
     expect(confirm).toHaveBeenCalledTimes(5)
-    expect(sent(addon)).toEqual([
-      'http://localhost:11434/v1/models',
-      'http://localhost:11434/v1/chat/completions',
-      'https://api.example.com/v1',
-    ])
+    expect(sent(addon)).toEqual([completion, completion, 'https://api.example.com/v1'])
   })
 
-  it('a refused origin is asked again, and only one question is open at a time', async () => {
-    const { addon, confirm, commands } = setup()
+  it('after a Cancel only the user’s next input asks again, and only one question is open at a time', async () => {
+    const { state, addon, confirm, commands } = setup()
     let answer: (allow: boolean) => void = () => undefined
     confirm.mockImplementation(() => new Promise<boolean>((done) => (answer = done)))
     const first = commands.fetch_send(request('http://localhost:1234/v1/models'), body)
@@ -108,6 +112,11 @@ describe('requests to this computer need the user', () => {
     answer(false)
     await expect(first).rejects.toThrow(/^refused$/)
     await expect(same).rejects.toThrow(/^refused$/)
+    await expect(
+      commands.fetch_send(request('http://localhost:1234/v1/models'), body),
+    ).rejects.toThrow(/^refused$/)
+    expect(confirm).toHaveBeenCalledTimes(1)
+    state.input = 1
     const again = commands.fetch_send(request('http://localhost:1234/v1/models'), body)
     await Promise.resolve()
     expect(confirm).toHaveBeenCalledTimes(2)
@@ -117,14 +126,20 @@ describe('requests to this computer need the user', () => {
   })
 
   it('a request cancelled while its question is open is never sent', async () => {
-    const { addon, confirm, commands } = setup()
+    const { addon, confirm, guard, commands } = setup()
     let answer: (allow: boolean) => void = () => undefined
     confirm.mockImplementation(() => new Promise<boolean>((done) => (answer = done)))
-    const waiting = commands.fetch_send({ ...request('http://localhost:1234/v1'), id: 'w' }, body)
+    const asking = (id: string) =>
+      commands.fetch_send({ ...request('http://localhost:1234/v1'), id }, body)
+    const waiting = asking('w')
+    const reloaded = asking('r')
+    await expect(asking('w')).rejects.toThrow(/^refused$/)
     commands.fetch_cancel('w')
     commands.fetch_cancel('other')
+    guard.pageLoading()
     answer(true)
     await expect(waiting).rejects.toThrow(/^cancelled$/)
+    await expect(reloaded).rejects.toThrow(/^cancelled$/)
     expect(addon.fetch_send).not.toHaveBeenCalled()
     expect(addon.fetch_cancel.mock.calls).toEqual([['other']])
     await expect(commands.fetch_send(request('http://localhost:1234/v1'), body)).resolves.toBe(
@@ -147,17 +162,19 @@ describe('requests to this computer need the user', () => {
       'http://[::1]:1/',
       'http://[::]:1/',
       'http://[::ffff:127.0.0.1]:1/',
+      'http://[::ffff:0.0.0.0]:1/',
       'http://[0:0:0:0:0:0:0:1]:1/',
     ])
       await expect(commands.fetch_send(request(url), body), url).rejects.toThrow(/^refused$/)
     for (const url of [
       'https://localhost.example.com/',
+      'https://0.1.2.3/',
       'https://128.0.0.1/',
       'https://[::ffff:8.8.8.8]/',
       'https://[::2]/',
     ])
       await expect(commands.fetch_send(request(url), body), url).resolves.toBe('sent')
-    expect(addon.fetch_send).toHaveBeenCalledTimes(4)
+    expect(addon.fetch_send).toHaveBeenCalledTimes(5)
   })
 })
 

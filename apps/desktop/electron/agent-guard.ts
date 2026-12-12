@@ -34,8 +34,14 @@ interface GuardOptions {
   now?: () => number
 }
 
-/** The URL's origin when its host is this computer, as the URL parser normalised it. */
-function onThisComputer(url: string): string | undefined {
+/** a request's limit while it waits for the user, as the addon's open ones (fetch.rs, MAX_OPEN) */
+const MAX_WAITING = 32
+
+/**
+ * The URL's origin when its host is this computer as the URL parser normalised it, and
+ * whether Work fully offline lets it through: only the hosts that cannot leave the computer.
+ */
+function onThisComputer(url: string): { origin: string; offline: boolean } | undefined {
   let parsed: URL
   try {
     parsed = new URL(url)
@@ -46,9 +52,13 @@ function onThisComputer(url: string): string | undefined {
   const local =
     host === 'localhost' ||
     host.endsWith('.localhost') ||
-    /^(127|0)\.\d+\.\d+\.\d+$/.test(host) ||
-    /^\[(::1?|::ffff:7f[0-9a-f]{2}:[0-9a-f]{1,4})\]$/.test(host)
-  return local ? parsed.origin : undefined
+    /^(127\.\d+\.\d+\.\d+|0\.0\.0\.0)$/.test(host) ||
+    /^\[(::1?|::ffff:(7f[0-9a-f]{2}:[0-9a-f]{1,4}|0:0))\]$/.test(host)
+  if (!local) return undefined
+  return {
+    origin: parsed.origin,
+    offline: ['localhost', '127.0.0.1', '[::1]'].includes(parsed.hostname),
+  }
 }
 
 // a command line cannot draw extra lines or reorder the dialog (agent_confirm.rs, visible)
@@ -109,9 +119,12 @@ export function guardedCommands(options: GuardOptions) {
   let asking: { origin: string; answer: Promise<boolean> } | undefined
   /** requests waiting for the user's answer, and whether the page cancelled each since */
   const waiting = new Map<string, boolean>()
+  /** the input the last Cancel came after: a page cannot ask again without the user */
+  let refusedAfter: number | undefined
   const allowLocal = async (origin: string): Promise<boolean> => {
     // a page cannot queue questions: a second origin while one is open is refused
     if (asking) return asking.origin === origin && asking.answer
+    if (refusedAfter !== undefined && options.lastInput() <= refusedAfter) return false
     const word = words(options.language())
     const answer = options.confirm({
       title: word('localTitle'),
@@ -122,6 +135,7 @@ export function guardedCommands(options: GuardOptions) {
     asking = { origin, answer }
     try {
       if (await answer) allowedLocal.add(origin)
+      else refusedAfter = options.lastInput()
       return allowedLocal.has(origin)
     } finally {
       asking = undefined
@@ -130,10 +144,11 @@ export function guardedCommands(options: GuardOptions) {
   const commands = {
     async fetch_send(request: { id: string; url: string }, body: Uint8Array) {
       const local = onThisComputer(request.url)
-      if (options.noNetwork() && !local) throw new Error('offline')
-      if (local && !allowedLocal.has(local)) {
+      if (options.noNetwork() && !local?.offline) throw new Error('offline')
+      if (local && !allowedLocal.has(local.origin)) {
+        if (waiting.has(request.id) || waiting.size >= MAX_WAITING) throw new Error('refused')
         waiting.set(request.id, false)
-        const allowed = await allowLocal(local).catch(() => false)
+        const allowed = await allowLocal(local.origin).catch(() => false)
         const cancelled = waiting.get(request.id)
         waiting.delete(request.id)
         if (cancelled) throw new Error('cancelled')
@@ -205,6 +220,10 @@ export function guardedCommands(options: GuardOptions) {
     commands,
     /** Work fully offline went on: a local agent's own traffic is outside the app */
     stopAgents,
+    /** the page reloads: its requests still waiting for the user are never sent */
+    pageLoading() {
+      for (const id of waiting.keys()) waiting.set(id, true)
+    },
     /** an addon event on its way to the page, where a permission question shows */
     heard(event: string, payload: unknown) {
       const { agent, message } = (payload ?? {}) as { agent?: unknown; message?: unknown }
