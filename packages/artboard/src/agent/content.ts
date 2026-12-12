@@ -91,7 +91,7 @@ const CONTENT_SLIDE_SCHEMA = {
     ctaLink: {
       ...str,
       description:
-        'its target: an https:, mailto: or tel: URL, page:N (0-based), #<section or element id> on its own page (a one-page site’s form) or page:N#<section or element id>',
+        'its target: an https:, mailto: or tel: URL, page:N (0-based), #<section or element id> on its page, or page:N#<id>',
     },
     price: str,
     quote: str,
