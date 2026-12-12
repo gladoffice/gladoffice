@@ -12,7 +12,7 @@ const EVENT = join(__dirname, 'fixtures/design/event-stale-layout.glad')
 const SIGNUP = 'ExFjMq0nOK'
 const STORED_SIGNUP_Y = 2930
 
-type El = { id: string; y: number; height: number; children?: El[] }
+type El = { id: string; x: number; y: number; height: number; children?: El[] }
 
 async function read(file: string): Promise<El[]> {
   const r = await run(['design', 'read', file, '--json'])
@@ -88,7 +88,7 @@ describe('design read on a laid-out page', () => {
     for (const [id, , dy] of rows) {
       const c = after.children!.find((el) => el.id === id)
       expect(c, id).toBeDefined()
-      expect(after.y + c!.y, id).toBe(signup.y + dy)
+      expect([after.x + c!.x, after.y + c!.y], id).toEqual([840, signup.y + dy])
     }
   }, 60_000)
 

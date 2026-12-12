@@ -789,15 +789,16 @@ belong to their page's form`). Without an address nothing changes: the button st
 - **Dead ends** (trial 2026-12-11: a form with no address and a button to nowhere were
   exported without a word). `design check` (the critic, in the app as in the CLI) and the
   CLI's HTML export of a website warn, per page: `form_unsent` (check `form-unsent`) for
-  form controls with a button control among them while the site has no form address ("the
-  form has nowhere to send"; a page without a button control, such as a calculator of number
-  inputs and results, never sends, so it is no dead end), and
+  form controls while the site has no form address ("the form has nowhere to send"; a
+  calculator, a page whose controls are all number inputs beside a calculated result, is
+  meant to compute, not to send, so it is no dead end; a single field with no button still
+  sends with Enter once an address is set, so it is one), and
   `cta_no_target` (check `cta-no-target`) for a button (role `cta`) with no link of its own,
   in it or around it, which exports as a button that does nothing. A button links to a
   section of its own page with `{page, element}` and exports as `<a href="#…">`
   (`agent/site-dead-ends.test.ts`: `a website's form with no address and a button with
-no target are dead ends, named by design check and the export`, `a calculator without a
-button control sends nothing and is no dead end`).
+no target are dead ends, named by design check and the export`, `a calculator is no
+dead end, but signup controls beside it are`).
 - **Acceptance** (`packages/artboard/src/site/forms.test.ts`): `a form address is an https,
 http or mailto: address` (with the CSP each one gives), `the exported forms send to the address set in the site
 settings`, `without an address the exported forms send nothing`; E2E

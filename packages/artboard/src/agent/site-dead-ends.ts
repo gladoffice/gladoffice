@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { ArtboardDocument, CanvasElement, Page } from '../types'
+import { isNumberInput, isResult } from '../calc/model'
 
 interface DeadEnd {
   code: 'form_unsent' | 'cta_no_target'
@@ -15,30 +16,32 @@ const linked = (el: CanvasElement): boolean =>
 
 /**
  * A website page's dead ends (docs/spec/editors/website-app.md, Form submission and Dead
- * ends), which `design check` and the HTML export both name: form controls with a button
- * control while the site has no form address, and a button (role cta) that goes nowhere.
+ * ends), which `design check` and the HTML export both name: form controls (a calculator's
+ * aside) while the site has no form address, and a button (role cta) that goes nowhere.
  */
 export function pageDeadEnds(doc: ArtboardDocument, page: Page): DeadEnd[] {
   if ((doc.kind ?? 'design') !== 'site') return []
   const forms: string[] = []
   let sends = false
+  let computes = false
   const buttons: CanvasElement[] = []
   const walk = (els: CanvasElement[], inLink: boolean) => {
     for (const el of els) {
       if (!el || el.hidden) continue
       if (el.type === 'form') {
         forms.push(el.id)
-        sends ||= el.control === 'button'
+        sends ||= !isNumberInput(el)
       }
+      computes ||= isResult(el)
       if (el.role === 'cta' && !inLink && !linked(el)) buttons.push(el)
       else if (el.type === 'group') walk(el.children, inLink || !!el.link)
     }
   }
   walk(page.elements, false)
   const out: DeadEnd[] = []
-  // only a button control sends (the export makes it the submit), so a page of inputs and
-  // results alone, such as a calculator, never meant to send
-  if (sends && !doc.site?.form?.action)
+  // a calculator (number inputs beside a result) computes and was never meant to send; any
+  // other control can send, a lone field by Enter even without a button
+  if (forms.length && (sends || !computes) && !doc.site?.form?.action)
     out.push({
       code: 'form_unsent',
       ids: forms,
