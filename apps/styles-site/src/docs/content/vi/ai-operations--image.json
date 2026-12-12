@@ -31,7 +31,7 @@
   "c14c72b384a6b45e": "Chọn một vùng hình chữ nhật.",
   "03798567711c6212": "Chọn hình elip trong khung.",
   "dcb18cb46357342a": "Chọn pixel trên lớp hiện hành có màu gần với màu tại điểm (point) đã cho (contiguous: chỉ các pixel nối liền với điểm đó), hoặc gần với một màu chỉ định.",
-  "14f03840e5042127": "Chọn chủ thể chính do mô hình tách nền phát hiện. Cần mô hình tách nền chạy trong ứng dụng GladOffice.",
+  "a89232d698eba979": "Chọn chủ thể chính do mô hình tách nền phát hiện. Cần mô hình tách nền chạy ngay trên máy tính này",
   "0afedd99b4839fc4": "Chọn đối tượng đã thấy trong ảnh xem trước (phần \"preview\" của image_read: nhân tọa độ với hệ số tỷ lệ ghi ở đó để ra pixel ảnh). Dùng khung box hoặc các điểm points quanh đối tượng để khởi tạo thao tác Chọn chủ thể tại đó; cần mô hình đọc được ảnh.",
   "a80d9895328d0cbf": "Vẽ đường bao tự do đi qua các điểm (points) rồi khép về điểm đầu (công cụ dây thòng lọng).",
   "5c74eb650ad3adff": "Chọn đa giác có các đỉnh đã cho (dây thòng lọng đa giác).",
@@ -63,7 +63,7 @@
   "f1225ec53358a6a8": "Dùng cọ làm sáng (dodge) hoặc làm tối (burn) các pixel thuộc dải tông màu đã chọn bên dưới đường dẫn.",
   "78f50f28a1368f7d": "Dùng cọ làm mờ hoặc làm sắc nét các pixel dưới đường dẫn.",
   "d1f32b6394f2e222": "Lấp các pixel đã chọn của lớp bằng nội dung từ phần còn lại của ảnh (Tô theo nội dung trong menu Chọn); vùng chọn được giữ lại. Để xóa đối tượng (object), dùng selectSubject hoặc selectDescription (hoặc selectLasso bao quanh) rồi contentAwareFill {\"expand\":4}.",
-  "6d782b9d10a6f108": "Mô hình tách nền làm nền lớp trong suốt (giữ các giá trị màu, alpha 0). Kết quả cho biết phần trong suốt sau khi xử lý. Từ chối thao tác nếu không có gì thay đổi; cần mô hình tách nền chạy trong ứng dụng GladOffice.",
+  "fae5ad411f2a19b1": "Mô hình tách nền làm nền lớp trong suốt (alpha 0; các giá trị màu ở đó được giữ trong lúc chỉnh sửa nhưng không được ghi vào tệp đã lưu). Kết quả cho biết tỷ lệ vùng trong suốt sau khi xử lý. Từ chối thao tác nếu không có gì thay đổi; cần mô hình tách nền chạy ngay trên máy tính này",
   "7d1cdc54fade602f": "Các lớp pixel cấp cao nhất trở thành khung hình của nhóm Frames mới, bắt đầu từ lớp dưới cùng. Mọi khung hình dùng chung các lớp ngoài nhóm. Tất cả thao tác frames còn lại đều cần có ảnh động.",
   "a9335685dcc82177": "Đặt thời lượng hiển thị của từng khung hình.",
   "a2d88bc60d3728eb": "Đặt thứ tự phát mới cho các khung hình.",
@@ -110,6 +110,6 @@
   "2fcc876b193f8675": "Ảnh › Tự động cải thiện ảnh: đo độ phơi sáng, độ ám màu, độ nhiễu và mức độ thiếu nét, rồi áp dụng các điều chỉnh cần thiết theo thứ tự Giảm nhiễu → Mức → Nhiệt độ màu/Sắc độ → Mặt nạ làm nét trong một bước. Với tùy chọn analyse, lệnh trả về kết quả phân tích và các giá trị dự kiến mà không thay đổi gì",
   "0854fcbb6a486765": "xóa hoặc làm mờ nền, phóng to hoặc cải thiện ảnh, khử nhiễu thông minh, chèn ảnh dưới dạng lớp, nhận dạng văn bản (OCR)",
   "7a573fafaefd9a66": "mặc định {\"defects\":\"dustAndScratches\",\"sensitivity\":50,\"maxSize\":6}; trên lớp đang hoạt động, trong vùng chọn",
-  "e4ffc5360fa53f60": "Làm mờ nền (còn gọi là chế độ chân dung, bokeh, xóa phông, 背景虚化): mô hình tách nền tìm chủ thể trên lớp, phần còn lại được làm mờ như qua ống kính với bán kính blur; feather làm mềm đường biên giữa hai phần; blurSubject chuyển sang làm mờ chủ thể. Mặc định blur 20, feather 4. Chỉ trong vùng chọn; bị từ chối nếu mô hình không tìm thấy chủ thể. Cần có mô hình tương ứng (tách nền, phóng to hoặc khử nhiễu), chạy trong ứng dụng GladOffice",
-  "24678b855254059d": "Khử nhiễu thông minh (còn gọi là khử nhiễu bằng AI, giảm nhiễu, xóa nhiễu, khử hạt, 降噪, 去噪, 去噪点, 智能降噪): mô hình khử nhiễu (NAFNet) loại nhiễu của ảnh chụp thiếu sáng hoặc ở ISO cao, giữ nguyên kích thước và kênh alpha, chỉ xử lý trong vùng chọn nếu có. keepGrain trộn lại phần lớp gốc theo tỷ lệ đó. Chi tiết nhỏ có thể kém sắc nét. Không có GPU sẽ chạy chậm (vài phút cho một ảnh); cần có mô hình tương ứng (tách nền, phóng to hoặc khử nhiễu), chạy trong ứng dụng GladOffice"
+  "1a631a667744b874": "Làm mờ nền (còn gọi là chế độ chân dung, bokeh, xóa phông, 背景虚化): mô hình tách nền tìm chủ thể trên lớp, phần còn lại được làm mờ như qua ống kính với bán kính blur; feather làm mềm đường biên giữa hai phần; blurSubject chuyển sang làm mờ chủ thể. Mặc định blur 20, feather 4. Chỉ trong vùng chọn; bị từ chối nếu mô hình không tìm thấy chủ thể. Cần mô hình tách nền chạy ngay trên máy tính này",
+  "f2fb9902bc290394": "Khử nhiễu thông minh (còn gọi là khử nhiễu bằng AI, giảm nhiễu, xóa nhiễu, khử hạt, 降噪, 去噪, 去噪点, 智能降噪): mô hình khử nhiễu (NAFNet) loại nhiễu của ảnh chụp thiếu sáng hoặc ở ISO cao, giữ nguyên kích thước và kênh alpha, chỉ xử lý trong vùng chọn nếu có. keepGrain trộn lại phần lớp gốc theo tỷ lệ đó. Chi tiết nhỏ có thể kém sắc nét. Không có GPU sẽ chạy chậm (vài phút cho một ảnh); cần mô hình khử nhiễu chạy ngay trên máy tính này khi đã cài gói phát hành của mô hình"
 }

@@ -214,7 +214,7 @@ export default {
   help_prompt:
     'Rien n’est envoyé d’ici. Chaque action d’IA copie une instruction. Collez-la dans votre propre outil d’IA connecté au serveur MCP de GladOffice. Cet outil modifiera le document ouvert. Configurez la connexion avec la commande « npx gladoffice setup ».',
   problem_offline:
-    'Work fully offline is on in Settings, so nothing was sent. Turn it off to use this provider.',
+    'L’option « Travailler entièrement hors ligne » est activée dans les paramètres. Rien n’a été envoyé. Désactivez-la pour utiliser ce fournisseur.',
   acpProblem_offline:
-    'Work fully offline is on in Settings, so local agents do not start. Turn it off to use one.',
+    'L’option « Travailler entièrement hors ligne » est activée dans les paramètres. Les agents locaux ne démarrent pas. Désactivez-la pour en utiliser un.',
 } satisfies AiPanelStrings

@@ -211,7 +211,7 @@ export default {
   help_prompt:
     'Da qui non viene inviato nulla. Ogni azione AI copia un prompt. Incollalo nel tuo strumento AI collegato al server MCP di GladOffice. Lo strumento modificherà il documento aperto. Per configurare la connessione, esegui il comando «npx gladoffice setup».',
   problem_offline:
-    'Work fully offline is on in Settings, so nothing was sent. Turn it off to use this provider.',
+    '«Lavora solo offline» è attivo nelle impostazioni: non è stato inviato nulla. Disattivalo per usare questo fornitore.',
   acpProblem_offline:
-    'Work fully offline is on in Settings, so local agents do not start. Turn it off to use one.',
+    '«Lavora solo offline» è attivo nelle impostazioni: gli agenti locali non si avviano. Disattivalo per usarne uno.',
 } satisfies AiPanelStrings

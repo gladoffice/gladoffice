@@ -31,7 +31,7 @@
   "c14c72b384a6b45e": "Vybere obdélník.",
   "03798567711c6212": "Vybere elipsu vepsanou do zadaného rámečku.",
   "dcb18cb46357342a": "Vybere pixely aktivní vrstvy s barvou blízkou barvě daného bodu (point) nebo zadané barvě. Při použití contiguous vybírá jen pixely propojené s bodem.",
-  "14f03840e5042127": "Vybere hlavní objekt rozpoznaný modelem pro výřez. Vyžaduje tento model, který běží v aplikaci GladOffice.",
+  "a89232d698eba979": "Vybere hlavní objekt rozpoznaný modelem pro odstranění pozadí. Vyžaduje tento model, který běží přímo v tomto počítači",
   "0afedd99b4839fc4": "Vybere objekt z náhledu (image_read, část \"preview\"; souřadnice v pixelech obrázku získáte vynásobením souřadnic v náhledu uvedeným měřítkem). Rámeček (box) či body kolem objektu (points) určují místo pro zahájení výběru objektu. Vyžaduje model schopný rozpoznávat obsah obrázků.",
   "a80d9895328d0cbf": "Vybere oblast ohraničenou čárou vedenou od ruky přes body (points) a uzavřenou v prvním bodě (nástroj Laso).",
   "5c74eb650ad3adff": "Vybere mnohoúhelník se zadanými vrcholy (mnohoúhelníkové laso).",
@@ -63,7 +63,7 @@
   "f1225ec53358a6a8": "Použije na pixely daného tónového rozsahu podél cesty štětec pro zesvětlení nebo ztmavení.",
   "78f50f28a1368f7d": "Použije na pixely podél cesty štětec pro rozostření nebo zostření.",
   "d1f32b6394f2e222": "Vyplní vybrané pixely vrstvy podle zbytku obrázku (Výběr › Vyplnit podle obsahu); výběr zůstane zachován. K odstranění objektu (object) použijte selectSubject nebo selectDescription (případně jej obkreslete pomocí selectLasso), potom contentAwareFill {\"expand\":4}.",
-  "6d782b9d10a6f108": "Model pro výřez zprůhlední pozadí vrstvy (barvy zůstanou, alfa bude 0). Výsledek uvede, jaká část je nyní průhledná; pokud se nic nezměnilo, operace se odmítne. Vyžaduje model běžící v aplikaci GladOffice.",
+  "fae5ad411f2a19b1": "Model pro odstranění pozadí zprůhlední pozadí vrstvy (alfa 0; barvy v této oblasti zůstanou při úpravách zachovány, ale do souboru se neuloží). Výsledek uvede, jaká část je nyní průhledná; pokud se nic nezměnilo, operace se odmítne. Vyžaduje model pro odstranění pozadí, který běží přímo v tomto počítači",
   "7d1cdc54fade602f": "Pixelové vrstvy nejvyšší úrovně se stanou snímky nové skupiny Frames, počínaje spodní vrstvou. Vrstvy mimo skupinu jsou společné všem snímkům. Všechny ostatní operace se snímky (frames) vyžadují animaci.",
   "a9335685dcc82177": "Určuje dobu zobrazení každého snímku.",
   "a2d88bc60d3728eb": "Nastaví nové pořadí přehrávání snímků.",
@@ -110,6 +110,6 @@
   "2fcc876b193f8675": "Obrázek › Automatické vylepšení: vyhodnotí expozici, barevný nádech, šum a neostrost a v jediném kroku provede jen potřebné úpravy v pořadí: Redukovat šum → Úrovně → Teplota/Odstín → Doostření neostrou maskou. S volbou analyse operace vrátí výsledky analýzy a navržené hodnoty, aniž by cokoli změnila",
   "0854fcbb6a486765": "odstranit či rozostřit pozadí, zvětšit nebo vylepšit obrázek, použít chytré odšumění, vložit obrázek jako vrstvu, rozpoznat text (OCR)",
   "7a573fafaefd9a66": "výchozí hodnoty {\"defects\":\"dustAndScratches\",\"sensitivity\":50,\"maxSize\":6}; v aktivní vrstvě uvnitř výběru",
-  "e4ffc5360fa53f60": "Rozostření pozadí (též portrétní režim, bokeh, rozmazané pozadí, 背景虚化): model pro odstranění pozadí najde hlavní objekt vrstvy a optické rozostření s poloměrem blur změkčí zbývající obraz. feather změkčí hranu mezi nimi; blurSubject místo pozadí rozostří objekt. Výchozí hodnoty: blur 20, feather 4. Pracuje uvnitř výběru; pokud model objekt nenajde, operace se odmítne. Je třeba mít příslušný model (pro odstranění pozadí, zvětšení nebo odšumění), který běží v aplikaci GladOffice.",
-  "24678b855254059d": "Chytré odšumění (též odšumění AI, redukce šumu, odstranění šumu, odstranění zrna, 降噪, 去噪, 去噪点, 智能降噪): model odšumění (NAFNet) zbaví šumu fotografie pořízené při slabém světle nebo vysokém ISO. Rozměry a alfa kanál se nemění; existuje-li výběr, operace se omezí na něj. keepGrain přimíchá zadaný podíl původní vrstvy. Jemné detaily mohou ztratit ostrost. Bez GPU je operace pomalá (několik minut na fotografii). Je třeba mít příslušný model (pro odstranění pozadí, zvětšení nebo odšumění), který běží v aplikaci GladOffice."
+  "1a631a667744b874": "Rozostření pozadí (též portrétní režim, bokeh, rozmazané pozadí, 背景虚化): model pro odstranění pozadí najde hlavní objekt vrstvy a optické rozostření s poloměrem blur změkčí zbývající obraz. feather změkčí hranu mezi nimi; blurSubject místo pozadí rozostří objekt. Výchozí hodnoty: blur 20, feather 4. Pracuje uvnitř výběru; pokud model objekt nenajde, operace se odmítne. Vyžaduje model pro odstranění pozadí, který běží přímo v tomto počítači",
+  "f2fb9902bc290394": "Chytré odšumění (též odšumění AI, redukce šumu, odstranění šumu, odstranění zrna, 降噪, 去噪, 去噪点, 智能降噪): model odšumění (NAFNet) zbaví šumu fotografie pořízené při slabém světle nebo vysokém ISO. Rozměry a alfa kanál se nemění; existuje-li výběr, operace se omezí na něj. keepGrain přimíchá zadaný podíl původní vrstvy. Jemné detaily mohou ztratit ostrost. Bez GPU je operace pomalá (několik minut na fotografii). Vyžaduje model odšumění, který běží přímo v tomto počítači po nainstalování jeho distribučního balíčku"
 }

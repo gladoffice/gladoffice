@@ -209,7 +209,7 @@ export default {
   help_prompt:
     'Không có gì được gửi từ đây. Mỗi thao tác AI sẽ sao chép một lời nhắc. Hãy dán lời nhắc vào công cụ AI riêng của bạn đã kết nối với máy chủ MCP của GladOffice. Công cụ đó sẽ chỉnh sửa tài liệu đang mở. Để thiết lập kết nối, hãy chạy lệnh “npx gladoffice setup”.',
   problem_offline:
-    'Work fully offline is on in Settings, so nothing was sent. Turn it off to use this provider.',
+    'Tùy chọn Làm việc hoàn toàn ngoại tuyến đang bật trong Cài đặt nên chưa có gì được gửi đi. Hãy tắt tùy chọn này để dùng nhà cung cấp này.',
   acpProblem_offline:
-    'Work fully offline is on in Settings, so local agents do not start. Turn it off to use one.',
+    'Tùy chọn Làm việc hoàn toàn ngoại tuyến đang bật trong Cài đặt nên các tác nhân cục bộ không khởi động. Hãy tắt tùy chọn này để dùng tác nhân cục bộ.',
 } satisfies AiPanelStrings

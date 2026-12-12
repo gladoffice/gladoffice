@@ -203,7 +203,7 @@ export default {
   help_prompt:
     'لا يُرسل أي شيء من هنا. ينسخ كل إجراء للذكاء الاصطناعي طلبًا. الصق الطلب في أداة الذكاء الاصطناعي الخاصة بك المتصلة بخادم MCP الخاص بـGladOffice، وستعدّل الأداة المستند المفتوح. لإعداد الاتصال، شغّل الأمر «npx gladoffice setup».',
   problem_offline:
-    'Work fully offline is on in Settings, so nothing was sent. Turn it off to use this provider.',
+    'خيار «العمل دون اتصال تمامًا» مفعّل في الإعدادات، لذلك لم يُرسَل شيء. عطّل الخيار لاستخدام هذا المزوّد.',
   acpProblem_offline:
-    'Work fully offline is on in Settings, so local agents do not start. Turn it off to use one.',
+    'خيار «العمل دون اتصال تمامًا» مفعّل في الإعدادات، لذلك لا يبدأ تشغيل الوكلاء المحليين. عطّل الخيار لاستخدام وكيل محلي.',
 } satisfies AiPanelStrings

@@ -208,7 +208,7 @@ export default {
   help_prompt:
     'Odtud se nic neodesílá. Každá akce AI zkopíruje pokyn. Vložte ho do svého nástroje AI připojeného k serveru MCP sady GladOffice. Nástroj pak upraví otevřený dokument. Připojení nastavíte příkazem „npx gladoffice setup“.',
   problem_offline:
-    'Work fully offline is on in Settings, so nothing was sent. Turn it off to use this provider.',
+    'V nastavení je zapnutá možnost „Pracovat zcela offline“, proto se nic neodeslalo. Chcete-li použít tohoto poskytovatele, vypněte ji.',
   acpProblem_offline:
-    'Work fully offline is on in Settings, so local agents do not start. Turn it off to use one.',
+    'V nastavení je zapnutá možnost „Pracovat zcela offline“, proto se místní agenti nespustí. Chcete-li některého použít, vypněte ji.',
 } satisfies AiPanelStrings

@@ -2,7 +2,7 @@
   "869691e28981532a": "wypełnianie i resetowanie pól formularza oraz zamiana pól w statyczną treść strony",
   "a3566d35a11f2c00": "obracanie, usuwanie i zmiana kolejności stron (pages)",
   "bc8d7d4dc153954c": "wstawianie stron z innego pliku PDF (scalanie), zastępowanie nimi stron, wyodrębnianie stron, dzielenie na pliki, kadrowanie",
-  "abbdd85663e1a577": "Wypełnia jedno istniejące, edytowalne pole formularza. Wymaga numeru strony liczonego od 1, indeksu adnotacji (fieldIndex) liczonego od 0 i dokładnej nazwy pola. Używa standardowych skryptów i sprawdzania poprawności formularza. Nigdy nie podpisuje dokumentu. pdf_fields_list nigdy nie podaje wartości pola hasła.",
+  "8942ebf89b3f593c": "Wypełnia jedno istniejące, edytowalne pole formularza. Wymaga numeru strony liczonego od 1, indeksu adnotacji fieldIndex liczonego od 0 i dokładnej nazwy pola. Skrypty obliczeń i walidacji formularza są uruchamiane tylko w aplikacji, po uzyskaniu zgody użytkownika. W innych środowiskach wynik zawiera ostrzeżenie wskazujące pola, których skryptów nie uruchomiono. Nigdy nie podpisuje dokumentu. pdf_fields_list nigdy nie podaje wartości pola hasła.",
   "b6b0992ea95cc688": "Czyści wszystkie pola formularza (form): opróżnia pola tekstowe i usuwa zaznaczenia pól wyboru, tak jak polecenie „Resetuj formularz”.",
   "0a017d1afb5af8ce": "Spłaszcza formularz, tak jak polecenie „Spłaszcz”: pola i wszystkie pozostałe adnotacje stają się stałą treścią strony i nie można już ich edytować.",
   "2dc9ea01eae5ab6c": "Obraca wskazane strony (pages, numeracja od 1) o niezerową liczbę ćwierćobrotów w prawo. Wartości ujemne oznaczają obrót w lewo.",

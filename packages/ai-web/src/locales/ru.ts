@@ -210,7 +210,7 @@ export default {
   help_prompt:
     'Отсюда ничего не отправляется. Каждое действие с ИИ копирует запрос. Вставьте его в свой ИИ-инструмент, подключённый к MCP-серверу GladOffice. Этот инструмент внесёт изменения в открытый документ. Чтобы настроить подключение, выполните команду «npx gladoffice setup».',
   problem_offline:
-    'Work fully offline is on in Settings, so nothing was sent. Turn it off to use this provider.',
+    'В настройках включён режим «Работать полностью автономно», поэтому ничего не отправлено. Отключите его, чтобы использовать этого поставщика.',
   acpProblem_offline:
-    'Work fully offline is on in Settings, so local agents do not start. Turn it off to use one.',
+    'В настройках включён режим «Работать полностью автономно», поэтому локальные агенты не запускаются. Отключите его, чтобы запустить агента.',
 } satisfies AiPanelStrings

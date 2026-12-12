@@ -2,7 +2,7 @@
   "869691e28981532a": "vyplnění a obnovení formulářových polí a jejich převod na statický obsah stránky",
   "a3566d35a11f2c00": "otočení, odstranění a změna pořadí stránek (pages)",
   "bc8d7d4dc153954c": "vložení stránek z jiného PDF (sloučení), nahrazení stránek těmito stránkami, extrakce stránek, rozdělení do souborů, ořez",
-  "abbdd85663e1a577": "Vyplní jedno existující upravitelné pole formuláře. Zadává se číslo stránky od jedné, index anotace (fieldIndex) od nuly a přesný název pole. Používá běžné skripty a ověřování formuláře; dokument nikdy nepodepisuje. pdf_fields_list nikdy nevrátí hodnotu pole pro heslo.",
+  "8942ebf89b3f593c": "Vyplní jedno existující upravitelné pole formuláře. Zadává se číslo stránky od jedné, index anotace fieldIndex od nuly a přesný název pole. Skripty pro výpočty a ověřování formuláře běží jen v aplikaci poté, co je uživatel povolí. Jinde výsledek upozorní, u kterých polí se skripty nespustily. Dokument nikdy nepodepisuje. pdf_fields_list nikdy nevrátí hodnotu pole pro heslo.",
   "b6b0992ea95cc688": "Vymaže všechna pole formuláře (form): vyprázdní textová pole a zruší zaškrtnutí políček stejně jako příkaz Obnovit formulář.",
   "0a017d1afb5af8ce": "Sloučí formulář s obsahem stránky stejně jako příkaz Sloučit do stránky: pole a všechny ostatní anotace se stanou pevnou součástí stránky a přestanou být upravitelné.",
   "2dc9ea01eae5ab6c": "Otočí výslovně zadané stránky (pages, číslované od jedné) o nenulový počet čtvrtotáček po směru hodinových ručiček; záporná hodnota otáčí proti směru.",

@@ -83,7 +83,7 @@
   "829caab403856f1f": "Met en forme les paragraphes (paragraphs) d’une zone de texte : alignement, espace avant et après, niveau de liste et sens du texte. null rétablit pour un champ la valeur héritée de la zone",
   "e35e46256528640d": "Définit les largeurs de colonne et les hauteurs de ligne d’un tableau. Ses dimensions deviennent les sommes de ces largeurs et de ces hauteurs.",
   "270e1f5b95e6aeff": "Définit les bordures d’une plage de cellules : toutes, extérieures, intérieures, un seul côté ou diagonale.",
-  "7f48e59b3a48792d": "Durée d’une scène (500-600000 ms ; la vidéo ne peut pas dépasser 30 min).",
+  "575e50de03594bf7": "Durée d’une scène (500-600000 ms ; la vidéo ne peut pas dépasser 30 min) : length fixe la durée ; clip fait terminer la scène à la fin du clip indiqué",
   "891d8e1214b85674": "Définit la période de visibilité d’un élément sur la chronologie de sa scène ; ses effets sont comptés à partir de start. Si start et end sont omis, il reste visible pendant toute la scène.",
   "e3bd8b38e3bf60b2": "Déplace une étape « Avec la page » vers un instant de départ absolu ou en modifie la durée. Toutes les autres étapes conservent leur instant de départ.",
   "5b05290062b3a265": "Place un son sur une piste audio (lane). Indiquez exactement un des champs sound, piece et file. Par défaut, le début vaut 0 et la durée (duration) est celle de la source. Une boucle (loop) dure jusqu’à la fin de la vidéo ; il en va de même pour un son en -loop, lu en boucle sauf si loop vaut false. Renvoie l’identifiant du clip.",
@@ -133,5 +133,18 @@
   "76b7aefe0046777b": "Animation automatique (panneau Animer) : attribue aux éléments de la page des animations d’entrée adaptées au document (présentation, vidéo, site web, application) et remplace les animations de la page ; une scène vidéo peut s’allonger pour les contenir",
   "25eac2371b58a526": "WordArt sur une zone de texte : style de la galerie, déformation du texte ou les deux",
   "5c48e61dda563d90": "Insertion › SmartArt : crée une disposition sous forme de groupe de formes et de zones de texte modifiables (par défaut centré, sur 60 % de la largeur de la page). Renvoie l’identifiant du groupe et ceux de ses textes",
-  "d917c8309247664a": "Panneau Recolorer : applique une palette à toute la composition en préservant la lisibilité du texte ; renvoie changed (couleurs remappées) et fonts (zones de texte dont la police a changé)"
+  "d917c8309247664a": "Panneau Recolorer : applique une palette à toute la composition en préservant la lisibilité du texte ; renvoie changed (couleurs remappées) et fonts (zones de texte dont la police a changé)",
+  "c7bb4312062c3508": "cartes : lieux, itinéraires, pays, caméra",
+  "9449c65b5cdbb03b": "Ajoute une carte : un groupe qui réunit les eaux, les terres, les lieux, les itinéraires et les pays mis en évidence, dessiné à partir des données hors ligne de Natural Earth. Sauf indication de x/y/width, elle est centrée et occupe 80% de la largeur de la page ; sa hauteur dépend de la région. Renvoie le nouvel identifiant",
+  "56d091ad3fb48ee8": "Modifie la région, la projection, les frontières des États ou les couleurs d’une carte et en reconstitue les éléments",
+  "bbaaf49aeca601bd": "Ajoute un lieu à une carte : un repère et son libellé apparaissent avec un effet de surgissement. Renvoie le lieu trouvé",
+  "a5a2ef89b7c2400b": "Supprime un lieu de la carte ainsi que ses itinéraires",
+  "6c929743b2c0059f": "Ajoute un itinéraire qui se trace d’un lieu à l’autre ; un effet de surgissement marque l’arrivée à destination",
+  "ccbcbee35de3d8fa": "Modifie la couleur, la largeur, les tirets, la flèche, le minutage ou le véhicule d’un itinéraire (null pour utiliser le véhicule de la carte)",
+  "25a3facb7567bbf1": "Définit la vue initiale de la carte en conservant ses mouvements ; la valeur null de view supprime la caméra",
+  "6b86204ba5469b58": "Survole la carte : la caméra zoome et se déplace vers un pays, un lieu ou une zone rectangulaire (monde → pays → ville)",
+  "3d6ac35b8d3a3796": "Colore les pays selon leur valeur à l’aide d’une échelle de couleurs du thème, accompagnée d’une légende",
+  "ff9607ae597e1b56": "Supprime un itinéraire de la carte",
+  "8df41227a1dde530": "Remplit les pays avec la couleur de mise en évidence de la carte ; la couleur apparaît en fondu",
+  "5109251837a53f53": "Remplit toute la scène derrière une vidéo (par exemple un clip vertical dans une scène horizontale) avec une copie muette, floutée et assombrie de la vidéo, calée au même instant et découpée aux mêmes points. Renvoie l’identifiant de la copie"
 }

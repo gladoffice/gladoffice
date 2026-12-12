@@ -5,5 +5,5 @@
   "allow": "Autoriser",
   "cancel": "Annuler",
   "customAgent": "Agent personnalisé",
-  "projectFolder": "GladOffice does not use your home folder, a folder above it, or a hidden folder. Pick a project folder instead."
+  "projectFolder": "GladOffice n’utilise ni votre dossier personnel, ni ses dossiers parents, ni les dossiers cachés. Choisissez plutôt un dossier de projet."
 }

@@ -83,7 +83,7 @@
   "829caab403856f1f": "Định dạng đoạn văn trong hộp văn bản: căn chỉnh, khoảng cách trước và sau, cấp danh sách, hướng văn bản; null để thuộc tính đó dùng giá trị của hộp",
   "e35e46256528640d": "Đặt chiều rộng cột và chiều cao hàng; kích thước khung bảng bằng tổng các kích thước tương ứng.",
   "270e1f5b95e6aeff": "Đặt đường viền cho vùng ô trong bảng: tất cả, ngoài, trong, một cạnh hoặc đường chéo.",
-  "7f48e59b3a48792d": "Thời lượng phát của cảnh (500-600000 ms; toàn bộ video tối đa 30 phút).",
+  "575e50de03594bf7": "Thời lượng phát của cảnh (500-600000 ms; toàn bộ video tối đa 30 min): length xác định thời lượng, còn clip kết thúc cảnh khi đoạn phim đó kết thúc",
   "891d8e1214b85674": "Đặt thời điểm phần tử xuất hiện theo đồng hồ của cảnh; hiệu ứng tính thời gian từ start. Không chỉ định điểm bắt đầu lẫn end thì hiển thị suốt cảnh.",
   "e3bd8b38e3bf60b2": "Dời bước “Cùng với trang” đến thời điểm bắt đầu tuyệt đối hoặc đổi thời lượng của bước; các bước khác vẫn bắt đầu như cũ.",
   "5b05290062b3a265": "Đặt âm thanh vào làn âm thanh (lane), chỉ định một trong sound, piece hoặc file. Mặc định bắt đầu ở 0, duration bằng thời lượng nguồn; khi bật loop, đoạn âm thanh lặp đến hết video. Âm có hậu tố -loop mặc định cũng lặp đến hết video, trừ khi đặt loop thành false. Trả về ID đoạn âm thanh.",
@@ -133,5 +133,18 @@
   "76b7aefe0046777b": "Tự tạo hoạt ảnh (bảng Hoạt ảnh): gán hoạt ảnh xuất hiện phù hợp với loại tài liệu (bản trình chiếu, video, trang web, ứng dụng) cho các phần tử trên trang; thay các hoạt ảnh cũ của trang; cảnh video có thể dài ra cho vừa",
   "25eac2371b58a526": "WordArt trên hộp văn bản: một kiểu trong thư viện và/hoặc hiệu ứng uốn chữ",
   "5c48e61dda563d90": "Chèn › SmartArt: bố cục gồm một nhóm hình dạng và hộp văn bản có thể sửa (mặc định nằm giữa, rộng bằng 60 % chiều rộng trang). Trả về ID nhóm và các ID văn bản",
-  "d917c8309247664a": "Bảng Đổi màu: ánh xạ toàn bộ thiết kế sang bảng màu nhưng vẫn giữ chữ dễ đọc; trả về changed (các màu đã đổi) và fonts (các hộp văn bản đã thay phông)"
+  "d917c8309247664a": "Bảng Đổi màu: ánh xạ toàn bộ thiết kế sang bảng màu nhưng vẫn giữ chữ dễ đọc; trả về changed (các màu đã đổi) và fonts (các hộp văn bản đã thay phông)",
+  "c7bb4312062c3508": "bản đồ: địa điểm, tuyến đường, quốc gia, máy quay",
+  "9449c65b5cdbb03b": "Thêm bản đồ (nhóm gồm mặt nước, đất liền, địa điểm, tuyến đường và các vùng tô sáng, được vẽ từ dữ liệu Natural Earth ngoại tuyến). Bản đồ chiếm 80% trang và được căn giữa nếu không chỉ định x/y/width; chiều cao phụ thuộc vào vùng. Trả về id mới",
+  "56d091ad3fb48ee8": "Thay đổi vùng, phép chiếu, ranh giới các bang hoặc màu sắc của bản đồ (các thành phần sẽ được dựng lại)",
+  "bbaaf49aeca601bd": "Thêm địa điểm vào bản đồ: điểm đánh dấu và nhãn của nó bật lên. Trả về địa điểm tìm được",
+  "a5a2ef89b7c2400b": "Xóa địa điểm khỏi bản đồ cùng các tuyến đường liên quan",
+  "6c929743b2c0059f": "Thêm tuyến đường được vẽ dần từ địa điểm này sang địa điểm khác; điểm cuối bật lên khi đường vẽ tới đích",
+  "ccbcbee35de3d8fa": "Thay đổi màu sắc, độ rộng, kiểu nét đứt, mũi tên, thời gian hoạt ảnh hoặc phương tiện của tuyến đường (null: dùng phương tiện của bản đồ)",
+  "25a3facb7567bbf1": "Đặt góc nhìn ban đầu của bản đồ mà vẫn giữ các chuyển động máy quay; đặt view thành null để xóa máy quay",
+  "6b86204ba5469b58": "Bay trên bản đồ: máy quay thu phóng và dịch chuyển đến quốc gia, địa điểm hoặc vùng hình chữ nhật (thế giới → quốc gia → thành phố)",
+  "3d6ac35b8d3a3796": "Tô màu các quốc gia theo giá trị bằng thang màu của chủ đề, kèm chú giải",
+  "ff9607ae597e1b56": "Xóa tuyến đường khỏi bản đồ",
+  "8df41227a1dde530": "Tô các quốc gia bằng màu tô sáng của bản đồ; màu tô hiện dần",
+  "5109251837a53f53": "Lấp phần cảnh phía sau video (chẳng hạn đoạn phim dọc trong cảnh ngang) bằng bản sao video đã tắt tiếng, làm mờ và giảm sáng, phủ kín toàn bộ cảnh, cùng thời điểm phát và cùng điểm cắt đầu cuối. Trả về id của bản sao"
 }

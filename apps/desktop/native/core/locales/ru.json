@@ -5,5 +5,5 @@
   "allow": "Разрешить",
   "cancel": "Отмена",
   "customAgent": "Свой агент",
-  "projectFolder": "GladOffice does not use your home folder, a folder above it, or a hidden folder. Pick a project folder instead."
+  "projectFolder": "GladOffice не использует вашу домашнюю папку, папки выше неё или скрытые папки. Выберите папку проекта."
 }

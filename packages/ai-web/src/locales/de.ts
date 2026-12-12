@@ -212,7 +212,7 @@ export default {
   help_prompt:
     'Von hier aus wird nichts gesendet. Jede KI-Aktion kopiert eine Anweisung. Fügen Sie sie in Ihr eigenes KI-Tool ein, das mit dem MCP-Server von GladOffice verbunden ist. Das Tool bearbeitet dann das geöffnete Dokument. Richten Sie die Verbindung mit dem Befehl „npx gladoffice setup“ ein.',
   problem_offline:
-    'Work fully offline is on in Settings, so nothing was sent. Turn it off to use this provider.',
+    'In den Einstellungen ist „Vollständig offline arbeiten“ aktiviert. Es wurde nichts gesendet. Deaktivieren Sie die Option, um diesen Anbieter zu nutzen.',
   acpProblem_offline:
-    'Work fully offline is on in Settings, so local agents do not start. Turn it off to use one.',
+    'In den Einstellungen ist „Vollständig offline arbeiten“ aktiviert. Lokale Agenten starten deshalb nicht. Deaktivieren Sie die Option, um einen lokalen Agenten zu verwenden.',
 } satisfies AiPanelStrings

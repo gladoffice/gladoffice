@@ -83,7 +83,7 @@
   "829caab403856f1f": "Formátuje odstavce textového pole: zarovnání, mezery před a za odstavcem, úroveň seznamu a směr textu. Hodnota null obnoví u daného nastavení dědění z textového pole.",
   "e35e46256528640d": "Nastaví šířky sloupců a výšky řádků tabulky. Výsledná šířka a výška tabulky odpovídají jejich součtům.",
   "270e1f5b95e6aeff": "Nastaví ohraničení oblasti buněk v tabulce: všechny hrany, vnější, vnitřní, jednu stranu nebo úhlopříčku.",
-  "7f48e59b3a48792d": "Doba přehrávání scény (500-600000 ms; celé video nejvýše 30 min).",
+  "575e50de03594bf7": "Doba přehrávání scény (500-600000 ms; celé video nejvýše 30 min): length zadá délku, clip ukončí scénu zároveň se zadaným klipem",
   "891d8e1214b85674": "Určí, kdy je prvek vidět na časové ose scény. Čas jeho efektů se počítá od start. Bez start a end se zobrazuje po celou scénu.",
   "e3bd8b38e3bf60b2": "Přesune krok „Se stránkou“ na absolutní čas začátku nebo změní jeho délku. Začátky ostatních kroků zůstanou beze změny.",
   "5b05290062b3a265": "Umístí zvuk do zvukového pruhu (lane). Zadejte právě jedno z polí sound, piece nebo file. Výchozí čas začátku je 0, doba trvání (duration) odpovídá zdroji. Zvuk ve smyčce (loop) trvá až do konce videa; totéž platí pro zvuk s příponou -loop, pokud loop nemá hodnotu false. Vrátí ID klipu.",
@@ -133,5 +133,18 @@
   "76b7aefe0046777b": "Automatická animace (panel Animace): přiřadí prvkům stránky vstupní animace podle typu dokumentu (prezentace, video, web nebo aplikace). Nahradí animace stránky; scéna videa se může prodloužit, aby se do ní vešly",
   "25eac2371b58a526": "WordArt na textovém poli: styl z galerie nebo deformace textu, případně obojí",
   "5c48e61dda563d90": "Vložení › SmartArt: rozložení jako skupina upravitelných tvarů a textových polí (výchozí: na střed, šířka 60 % stránky). Vrátí ID skupiny a jejích textů",
-  "d917c8309247664a": "Panel přebarvení: převede celý návrh do barev palety při zachování čitelnosti textu; vrátí changed (změněné barvy) a fonts (textová pole se změněným písmem)"
+  "d917c8309247664a": "Panel přebarvení: převede celý návrh do barev palety při zachování čitelnosti textu; vrátí changed (změněné barvy) a fonts (textová pole se změněným písmem)",
+  "c7bb4312062c3508": "mapy: místa, trasy, země, kamera",
+  "9449c65b5cdbb03b": "Přidá mapu jako skupinu vodních ploch, pevniny, míst, tras a zvýraznění vykreslených z offline dat Natural Earth. Nejsou-li zadány x/y/width, mapa se zarovná na střed a zabere 80 % šířky stránky. Výška se přizpůsobí oblasti. Vrátí nový identifikátor",
+  "56d091ad3fb48ee8": "Změní oblast mapy, kartografické zobrazení, hranice států v rámci země nebo barvy (části mapy se sestaví znovu)",
+  "bbaaf49aeca601bd": "Přidá do mapy místo; značka s popiskem se objeví se zvýrazňující animací. Vrátí nalezené místo",
+  "a5a2ef89b7c2400b": "Odebere místo z mapy i s jeho trasami",
+  "6c929743b2c0059f": "Přidá trasu, která se postupně vykreslí z jednoho místa do druhého. Při dosažení cíle animace zvýrazní její koncový bod",
+  "ccbcbee35de3d8fa": "Změní barvu, šířku, čárkování, šipku, časování nebo dopravní prostředek trasy (null: dopravní prostředek mapy)",
+  "25a3facb7567bbf1": "Nastaví počáteční pohled na mapu a zachová pohyby kamery. Hodnota null parametru view kameru odebere",
+  "6b86204ba5469b58": "Proletí nad mapou: kamera se přesouvá a přibližuje zemi, místo nebo obdélníkovou oblast (svět → země → město)",
+  "3d6ac35b8d3a3796": "Vybarví země podle hodnot pomocí barevné stupnice motivu a přidá legendu",
+  "ff9607ae597e1b56": "Odebere trasu z mapy",
+  "8df41227a1dde530": "Vyplní země na mapě její zvýrazňovací barvou. Zvýraznění se objeví postupně",
+  "5109251837a53f53": "Vyplní celou scénu za videem (klip na výšku ve scéně na šířku) jeho rozostřenou a ztmavenou kopií bez zvuku. Kopie má stejné časování a střih. Vrátí její identifikátor"
 }

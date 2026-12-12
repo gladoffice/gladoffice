@@ -2,7 +2,7 @@
   "869691e28981532a": "preencher e redefinir campos de formulário e convertê-los em conteúdo fixo da página",
   "a3566d35a11f2c00": "girar, excluir e reordenar páginas (pages)",
   "bc8d7d4dc153954c": "inserir páginas de outro PDF (mesclar), substituir páginas por elas, extrair páginas, dividir em arquivos e recortar",
-  "abbdd85663e1a577": "Preenche um campo de formulário editável já existente usando a página numerada a partir de um, o índice da anotação (fieldIndex) a partir de zero e o nome exato. Usa os scripts e a validação normais do formulário; nunca assina um documento. pdf_fields_list nunca retorna o valor de um campo de senha.",
+  "8942ebf89b3f593c": "Preenche um campo de formulário editável já existente usando a página numerada a partir de um, o índice da anotação (fieldIndex) a partir de zero e o nome exato. Os scripts de cálculo e validação do formulário são executados somente no aplicativo, após autorização do usuário. Nos demais ambientes, o resultado informa quais campos têm scripts que não foram executados. Nunca assina um documento. pdf_fields_list nunca retorna o valor de um campo de senha.",
   "b6b0992ea95cc688": "Limpa todos os campos do formulário (form), deixando o texto vazio e as caixas desmarcadas, como no comando Redefinir formulário.",
   "0a017d1afb5af8ce": "Converte o formulário em conteúdo fixo, como no comando Achatar. Os campos e todas as outras anotações passam a fazer parte da página e deixam de ser editáveis.",
   "2dc9ea01eae5ab6c": "Gira as páginas (pages) indicadas explicitamente (numeração a partir de um) por um número não nulo de quartos de volta no sentido horário. Valores negativos giram no sentido anti-horário.",

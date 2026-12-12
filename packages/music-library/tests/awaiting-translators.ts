@@ -6,21 +6,7 @@
  */
 export const AWAITING_TRANSLATORS = {
   /** piece ids without names and descriptions in zh, fr, es, ja and ko */
-  pieces: [
-    'classical-burgmuller-chevaleresque',
-    'classical-chopin-mazurka-7-1',
-    'classical-cottrau-santa-lucia',
-    'classical-foster-beautiful-dreamer',
-    'classical-handel-lascia',
-    'classical-okano-haru-ogawa',
-    'classical-scott-frog-legs',
-    'classical-sousa-stars-stripes',
-    'classical-stainer-god-rest',
-    'classical-stainer-three-ships',
-    'classical-verdi-aida-march',
-    'classical-verdi-anvil',
-    'classical-work-clock',
-  ],
+  pieces: [],
   /** composer ids (composers/composers.json) without names in the 19 translated languages */
-  composers: ['cottrau', 'foster', 'james-scott', 'stainer', 'work'],
+  composers: [],
 } as const

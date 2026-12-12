@@ -2,7 +2,7 @@
   "869691e28981532a": "Formularfelder ausfüllen, zurücksetzen und in den Seiteninhalt übernehmen.",
   "a3566d35a11f2c00": "Seiten (pages) drehen, löschen und umordnen.",
   "bc8d7d4dc153954c": "Seiten eines anderen PDF einfügen (zusammenführen), Seiten durch diese ersetzen, Seiten extrahieren, in Dateien aufteilen, zuschneiden",
-  "abbdd85663e1a577": "Füllt ein vorhandenes bearbeitbares Formularfeld (form) anhand von Seitennummer (ab 1), Anmerkungsindex fieldIndex (ab 0) und exaktem Namen aus. Führt die üblichen Formularskripte und Prüfungen aus, signiert aber niemals ein Dokument. pdf_fields_list gibt niemals den Wert eines Kennwortfelds aus.",
+  "8942ebf89b3f593c": "Füllt ein vorhandenes bearbeitbares Formularfeld anhand von Seitennummer (ab 1), Anmerkungsindex fieldIndex (ab 0) und exaktem Namen aus. Berechnungs- und Prüfskripte des Formulars werden ausschließlich in der App und nur mit Zustimmung des Nutzers ausgeführt. In anderen Umgebungen gibt das Ergebnis an, bei welchen Feldern Skripte nicht ausgeführt wurden. Signiert niemals ein Dokument. pdf_fields_list gibt niemals den Wert eines Kennwortfelds aus.",
   "b6b0992ea95cc688": "Setzt wie „Formular zurücksetzen“ alle Formularfelder (form) zurück: Textfelder werden geleert, Häkchen entfernt.",
   "0a017d1afb5af8ce": "Reduziert das Formular wie der entsprechende Menübefehl: Felder und alle anderen Anmerkungen werden zu festem Seiteninhalt und lassen sich nicht mehr bearbeiten.",
   "2dc9ea01eae5ab6c": "Dreht ausdrücklich angegebene, ab 1 nummerierte Seiten (pages) um Vierteldrehungen im Uhrzeigersinn. Der Wert darf nicht null sein; negative Werte drehen gegen den Uhrzeigersinn.",

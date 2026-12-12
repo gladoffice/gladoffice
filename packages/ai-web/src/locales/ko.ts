@@ -205,7 +205,7 @@ export default {
   help_prompt:
     '여기서는 아무것도 전송하지 않습니다. AI 기능을 실행할 때마다 프롬프트가 복사됩니다. GladOffice의 MCP 서버에 연결해 둔 AI 도구에 프롬프트를 붙여넣으세요. 그러면 해당 도구가 현재 열려 있는 문서를 편집합니다. 연결을 설정하려면 “npx gladoffice setup” 명령을 실행하세요.',
   problem_offline:
-    'Work fully offline is on in Settings, so nothing was sent. Turn it off to use this provider.',
+    '설정에서 “완전한 오프라인 모드로 작업”이 켜져 있어 아무것도 전송되지 않았습니다. 이 제공업체를 이용하려면 해당 옵션을 끄세요.',
   acpProblem_offline:
-    'Work fully offline is on in Settings, so local agents do not start. Turn it off to use one.',
+    '설정에서 “완전한 오프라인 모드로 작업”이 켜져 있어 로컬 에이전트가 시작되지 않습니다. 에이전트를 사용하려면 해당 옵션을 끄세요.',
 } satisfies AiPanelStrings
