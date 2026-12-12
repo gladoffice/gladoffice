@@ -49,6 +49,8 @@ export const MAX_FORM = 256
 export const MAX_TRACKS = 64
 /** Mid-bar tempo changes (`tempoAt`) one bar keeps. */
 export const MAX_TEMPO_AT = 64
+/** A tuplet's `n` and `m`: Liszt's cadenzas run 63 notes in the time of 16. */
+export const MAX_TUPLET = 64
 
 /**
  * What a bar's length and beats cannot hold, as the reader refuses it: a mid-bar tempo out
@@ -89,8 +91,8 @@ const timeSigSchema = z.tuple([
 const bpmSchema = z.number().min(1).max(1000).describe('BPM')
 const tupletSchema = z
   .strictObject({
-    n: z.number().int().min(2).max(32).describe('notes in the group'),
-    m: z.number().int().min(1).max(32).describe('in the time of this many notes'),
+    n: z.number().int().min(2).max(MAX_TUPLET).describe('notes in the group'),
+    m: z.number().int().min(1).max(MAX_TUPLET).describe('in the time of this many notes'),
     unit: durationBase,
   })
   .refine((t) => t.n !== t.m, 'n and m must differ')

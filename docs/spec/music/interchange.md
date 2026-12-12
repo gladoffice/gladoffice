@@ -455,8 +455,20 @@ piano, on two staves`. One section `score`, form
   A group whose notes are written partly on another staff (a cross-staff beam) is
   completed with rests of the group in each staff, so its notes keep their exact times:
   the group's span starts at the note marked `<tuplet type="start">`, else ends at the
-  note marked `stop`, else starts at its first note (the rests are reported as
-  `voice gap filled with rests`). A group that starts at a marked note closes at a
+  note marked `stop`, else starts at its first note, or, where that note is off the grid
+  (the marks are on the other staff), at the span boundary before it (the rests are
+  reported as `voice gap filled with rests`). A gap in the group that is no written value
+  of the group (a forward of 71 of 480 in a 63:16 run) takes the nearest one where that
+  moves the notes after it by less than half a tick (reported as
+  `event timing rounded or clipped to notation grid`), and a rest the source stacks over
+  the group's notes in their own voice is left out (reported as
+  `rest over a tuplet's notes in one voice left out`), so the cadenzas of Liszt's
+  Hungarian Rhapsody No. 2 keep every note
+  (`musicxml keeps a 59:16 run of 32nds note for note`,
+  `musicxml keeps a 40:8 run of 32nds that alternates between the staves`,
+  `musicxml keeps a cross-staff 63:16 run whose gap has no written value`,
+  `musicxml keeps a tuplet whose voice stacks a rest over its notes`).
+  A group that starts at a marked note closes at a
   marked `stop` or `start` only where its notes fill a whole span of one of their values
   (without `normal-type` each note counts in its own value, so a quarter and an eighth
   under 3:2 close a span of eighths); a mark before then does not cut it (a triplet
