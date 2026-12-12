@@ -372,16 +372,32 @@ describe('audio meta in the CLI', () => {
     expect((await cli(['audio', 'read', path], dir)).json().detail.meta).toEqual({ title: 'Cover' })
   })
 
-  it('a sound edit saved into a FLAC keeps its cue sheet and application blocks', async () => {
-    const dir = tempDir()
-    const path = join(dir, 'cued.flac')
+  /**
+   * A second of mono FLAC at `path` with an application block and a valid two-track cue sheet
+   * (RFC 9639 section 8.7: track 2 at half a second, the lead-out 255 at the last sample).
+   */
+  function cuedFlac(path: string): { app: Buffer; cue: Buffer } {
     const plain = encodeFlacFile(
       [Float32Array.from({ length: 8000 }, (_, i) => Math.sin(i / 3) / 4)],
       8000,
       16,
     )
     const app = Buffer.from('abcd\x01\x02\x03', 'latin1')
-    const cue = Buffer.from(Array.from({ length: 396 }, (_, i) => (i * 5) & 0xff))
+    const cue = Buffer.alloc(396 + 2 * 48 + 36)
+    cue[395] = 3
+    const tracks = [
+      [0, 1, 1],
+      [4000, 2, 1],
+      [8000, 255, 0],
+    ] as const
+    let at = 396
+    for (const [offset, number, points] of tracks) {
+      cue.writeBigUInt64BE(BigInt(offset), at)
+      cue[at + 8] = number
+      cue[at + 35] = points
+      at += 36 + points * 12
+      if (points) cue[at - 4] = 1
+    }
     const head = (type: number, body: Buffer) =>
       Buffer.of(type, 0, body.length >> 8, body.length & 0xff)
     // STREAMINFO, then the application block, then the cue sheet, last when STREAMINFO was
@@ -398,15 +414,38 @@ describe('audio meta in the CLI', () => {
         plain.subarray(42),
       ]),
     )
+    return { app, cue }
+  }
+
+  it('a sound edit saved into a FLAC keeps its cue sheet and application blocks', async () => {
+    const dir = tempDir()
+    const path = join(dir, 'cued.flac')
+    const { app, cue } = cuedFlac(path)
+    expect(readFlac(readFileSync(path)).channels[0]).toHaveLength(8000)
     const r = await cli(['audio', 'apply', path, '--ops', ops(dir, [{ op: 'gain', db: -1 }])], dir)
     expect(r.code, r.stdout).toBe(0)
     const saved = readFileSync(path)
     expect(saved.includes(app)).toBe(true)
     expect(saved.includes(cue)).toBe(true)
+    expect(readFlac(saved).channels[0]).toHaveLength(8000)
     const info = ops(dir, [{ op: 'setDocumentInfo', title: 'Cued' }])
     expect((await cli(['audio', 'apply', path, '--ops', info], dir)).code).toBe(0)
     expect(readFileSync(path).includes(cue)).toBe(true)
     expect((await cli(['audio', 'read', path], dir)).json().detail.meta).toEqual({ title: 'Cued' })
+  })
+
+  it('a trim saved into a FLAC keeps its cue sheet and application blocks, and the file decodes', async () => {
+    const dir = tempDir()
+    const path = join(dir, 'cued.flac')
+    const { app, cue } = cuedFlac(path)
+    const trim = ops(dir, [{ op: 'trim', from: 0.25, to: 0.75 }])
+    const r = await cli(['audio', 'apply', path, '--ops', trim], dir)
+    expect(r.code, r.stdout).toBe(0)
+    const saved = readFileSync(path)
+    // kept as it was, so stale (docs/format/gladaudio.md): its lead-out still names 8000
+    expect(saved.includes(app)).toBe(true)
+    expect(saved.includes(cue)).toBe(true)
+    expect(readFlac(saved).channels[0]).toHaveLength(4000)
   })
 
   it('audio render from a FLAC carries its picture blocks into a FLAC', async () => {

@@ -4,6 +4,7 @@
 // encoded whole, never rewritten in place.
 import { describe, expect, it } from 'vitest'
 import { encodeFlacFile } from '../src/flac'
+import { readFlac } from '../src/flac-decode'
 import { muxOpus, oggCrc, oggPages } from '../src/encoders/ogg-mux'
 import { withTags } from '../src/tags'
 import { readSoundTags, soundInfo } from '../src/tags-file'
@@ -143,6 +144,34 @@ function commentArray(vendor: string, items: Uint8Array[]): Uint8Array {
   }
   return out
 }
+/**
+ * A valid CUESHEET body (RFC 9639 section 8.7), not a CD's: tracks 1 and 2 with index point 1
+ * each, the second at `second`, then the lead-out track 255 at `total`, the stream's samples.
+ */
+function cueSheet(second: number, total: number): Uint8Array {
+  const out = new Uint8Array(396 + 2 * (36 + 12) + 36)
+  const view = new DataView(out.buffer)
+  out[395] = 3
+  let at = 396
+  for (const [offset, number, points] of [
+    [0, 1, 1],
+    [second, 2, 1],
+    [total, 255, 0],
+  ] as const) {
+    view.setBigUint64(at, BigInt(offset))
+    out[at + 8] = number
+    out[at + 35] = points
+    at += 36
+    if (points) {
+      out[at + 8] = 1
+      at += 12
+    }
+  }
+  return out
+}
+/** the lead-out offset a CUESHEET body names */
+const leadOut = (cue: Uint8Array) =>
+  Number(new DataView(cue.buffer, cue.byteOffset).getBigUint64(cue.length - 36))
 
 // ── ID3 ──
 const syncsafe = (n: number) =>
@@ -477,7 +506,7 @@ describe("a sound file's own tags", () => {
     const kept = flacWith(
       [2, enc('abcd')],
       [4, titled],
-      [5, new Uint8Array(396)],
+      [5, cueSheet(200, 400)],
       [6, new Uint8Array(32)],
     )
     expect(soundInfo(kept)).toEqual({ meta: { title: 'Song' } })
@@ -488,7 +517,7 @@ describe("a sound file's own tags", () => {
 
   it('a sound edit saved into a FLAC keeps its cue sheet and application blocks byte for byte, in order', () => {
     const app = cat(enc('abcd'), Uint8Array.of(1, 2, 3))
-    const cue = Uint8Array.from({ length: 396 }, (_, i) => i & 0xff)
+    const cue = cueSheet(200, 400)
     const cover = Uint8Array.from({ length: 40 }, (_, i) => 255 - i)
     const source = flacWith([2, app], [4, comments('v', enc('TITLE=Song'))], [5, cue], [6, cover])
     const out = writeSoundInfo(plainFlac, { title: 'Song' }, { toSource: true, source }).bytes
@@ -496,6 +525,26 @@ describe("a sound file's own tags", () => {
     expect(blocks.slice(0, 5).map(([type]) => type)).toEqual([0, 4, 2, 5, 6])
     expect(blocks.slice(2, 5).map(([, body]) => body)).toEqual([app, cue, cover])
     expect(soundInfo(out)).toEqual({ meta: { title: 'Song' } })
+    // the same length: the lead-out still ends the stream, and the file decodes
+    expect(readFlac(out).channels[0]).toHaveLength(leadOut(cue))
+  })
+
+  it('a trim saved into a FLAC keeps its cue sheet and application blocks as they were, and the file decodes', () => {
+    const app = cat(enc('abcd'), Uint8Array.of(1, 2, 3))
+    const cue = cueSheet(200, 400)
+    const source = flacWith([2, app], [5, cue])
+    const trimmed = encodeFlacFile([tone[0]!.subarray(100, 300)], 8000, 16)
+    const out = writeSoundInfo(trimmed, {}, { toSource: true, source }).bytes
+    const blocks = flacBlocksOf(out)
+    expect(blocks.filter(([type]) => type === 2 || type === 5)).toEqual([
+      [2, app],
+      [5, cue],
+    ])
+    const decoded = readFlac(out)
+    expect(decoded.channels[0]).toHaveLength(200)
+    expect(decoded.channels[0]![0]).toBeCloseTo(tone[0]![100]!, 3)
+    // stale, as docs/format/gladaudio.md says: its lead-out names the untrimmed length
+    expect(leadOut(blocks.find(([type]) => type === 5)![1])).toBe(400)
   })
 
   it('an Info edit of a FLAC with cover art keeps its picture blocks byte for byte', () => {

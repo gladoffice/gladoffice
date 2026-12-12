@@ -21,8 +21,9 @@ vi.mock('../../src/prefetch', () => ({
   prefetchEditor: vi.fn(),
   downloadEditor: vi.fn(async () => {}),
 }))
-// no editor mounts in this test: the panel shows what the tab says
-vi.mock('../../src/page-editors', () => ({ pageEditors: {} }))
+// no editor mounts unless a test lends the panel one: the panel shows what the tab says
+const editors = vi.hoisted(() => ({}) as Record<string, unknown>)
+vi.mock('../../src/page-editors', () => ({ pageEditors: editors }))
 vi.mock('../../src/lib/install.svelte', () => ({
   installEntry: () => true,
   appUpdatesEntry: () => false,
@@ -36,6 +37,7 @@ const components: ReturnType<typeof mount>[] = []
 afterEach(async () => {
   for (const component of components.splice(0)) await unmount(component)
   document.body.replaceChildren()
+  for (const kind of Object.keys(editors)) delete editors[kind]
 })
 
 function panel(tab: InstanceType<typeof Tab>) {
@@ -68,4 +70,22 @@ it('a frame hears its offer once its editor has mounted', () => {
   tab.mounted = true
   flushSync()
   expect(offers()).toHaveLength(1)
+})
+
+it('an editor mounted by the real handler hears one offer, and one more only when its tab changes', async () => {
+  editors.docs = async () => ({
+    mountEditor: async () => ({ save: vi.fn(), dispose: vi.fn() }),
+  })
+  const one = new Tab('t-real-one', 'docs', 'One', undefined, false)
+  const two = new Tab('t-real-two', 'docs', 'Two', undefined, false)
+  const oneOffers = panel(one)
+  const twoOffers = panel(two)
+  await vi.waitFor(() => expect(one.mounted && two.mounted).toBe(true))
+  flushSync()
+  expect(oneOffers()).toHaveLength(1)
+  expect(twoOffers()).toHaveLength(1)
+  one.inGitFolder = true
+  flushSync()
+  expect(oneOffers()).toHaveLength(2)
+  expect(twoOffers()).toHaveLength(1)
 })

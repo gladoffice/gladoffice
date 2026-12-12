@@ -22,6 +22,7 @@ import {
   versionHistoryErrors,
   pictureFirstOpen,
   imageEditorChecks,
+  imageChunkErrors,
   PICTURE_FIRST_OPEN_BROTLI,
   IMAGE_EDITOR_BROTLI,
   FIRST_OPEN_MS,
@@ -289,6 +290,68 @@ test("the menus' rows, the other tools' options, the popups and the codec stay o
     })
     assert.match(errors.join(), module)
   }
+})
+
+test('the image editor chunks in the built graph: context in the first open, long actions together, a chunk per late language', () => {
+  const src = '/r/packages/image-editor/src/'
+  const report = {
+    modules: {
+      'assets/ImageEditor.js': [`${src}ImageEditor.svelte`, `${src}editor/context.ts`],
+      'assets/long-actions.js': [
+        `${src}editor/long-actions.ts`,
+        `${src}editor/modal-answer.ts`,
+        `${src}paste.ts`,
+        `${src}cutout.ts`,
+        `${src}formats/PdfPage.svelte?svelte&type=style&lang.css`,
+        `${src}formats/PdfPage.svelte`,
+      ],
+      'assets/image-late-de.js': [`${src}late/locales/de.ts`],
+      'assets/image-late-zh-TW.js': [`${src}late/locales/zh-TW.ts`],
+      'assets/strings.js': [`${src}late/strings.svelte.ts`, `${src}late/locales/en.ts`],
+    },
+    firstOpen: { image: ['assets/ImageEditor.js'] },
+  }
+  const late = ['de', 'zh-TW']
+  assert.deepEqual(imageChunkErrors(report, late), [])
+  // left to Rollup, the context module may leave the first open
+  assert.match(
+    imageChunkErrors({ ...report, firstOpen: { image: ['assets/other.js'] } }, late).join(),
+    /editor\/context\.ts is not in the image editor's first open/,
+  )
+  // a long action in a chunk of its own, or not built at all
+  const split = structuredClone(report)
+  split.modules['assets/long-actions.js'] = split.modules['assets/long-actions.js'].filter(
+    (id) => !id.endsWith('cutout.ts'),
+  )
+  assert.match(imageChunkErrors(split, late).join(), /cutout\.ts is not in the long-actions chunk/)
+  split.modules['assets/cutout.js'] = [`${src}cutout.ts`]
+  assert.match(imageChunkErrors(split, late).join(), /cutout\.ts is not in the long-actions chunk/)
+  // all of them together in a shared chunk, or the picker's stylesheet without the picker
+  const moved = structuredClone(report)
+  moved.modules['assets/webcodecs-a1.js'] = moved.modules['assets/long-actions.js']
+  delete moved.modules['assets/long-actions.js']
+  assert.match(
+    imageChunkErrors(moved, late).join(),
+    /editor\/long-actions\.ts is not in the long-actions chunk/,
+  )
+  const styleOnly = structuredClone(report)
+  styleOnly.modules['assets/long-actions.js'].pop()
+  assert.match(
+    imageChunkErrors(styleOnly, late).join(),
+    /PdfPage\.svelte is not in the long-actions chunk/,
+  )
+  // two languages in one chunk, a language with another module, a language not built
+  const shared = structuredClone(report)
+  shared.modules['assets/image-late-de.js'].push(`${src}late/locales/zh-TW.ts`)
+  delete shared.modules['assets/image-late-zh-TW.js']
+  assert.match(imageChunkErrors(shared, late).join(), /late\/locales\/de\.ts shares/)
+  const mixed = structuredClone(report)
+  mixed.modules['assets/image-late-de.js'].push(`${src}late/strings.svelte.ts`)
+  assert.match(imageChunkErrors(mixed, late).join(), /late\/locales\/de\.ts shares/)
+  assert.match(
+    imageChunkErrors(report, [...late, 'fr']).join(),
+    /late\/locales\/fr\.ts is in no chunk/,
+  )
 })
 
 // docs/spec/viewers.md, Budgets

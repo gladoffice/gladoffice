@@ -122,6 +122,51 @@ export function imageEditorChecks(report) {
   return { errors, sizes: { editor, patch } }
 }
 
+// a module itself, not a part of it with a query (a component's stylesheet)
+const imageSource = /packages\/image-editor\/src\/([^?]+)$/
+const longActionsChunk = /(?:^|\/)long-actions(?:-[\w-]+)?\.js$/
+const LONG_ACTIONS = [
+  'editor/long-actions.ts',
+  'editor/modal-answer.ts',
+  'paste.ts',
+  'cutout.ts',
+  'formats/PdfPage.svelte',
+]
+
+/**
+ * Where the image editor's chunk rules (apps/web/config/shared-helpers.ts, imageOnUse and
+ * imageLateLocale) put its modules, checked in the built graph, since a rule that names no
+ * chunk leaves the place to Rollup: `editor/context.ts` in the first open, the long actions in
+ * one chunk, and each late-strings language of `late` (every one but English) alone in a chunk.
+ */
+export function imageChunkErrors(report, late) {
+  const errors = []
+  const firstOpen = new Set(report.firstOpen?.image ?? [])
+  const chunksOf = new Map()
+  for (const [chunk, modules] of Object.entries(report.modules)) {
+    const own = new Set(modules.map((id) => imageSource.exec(id.replaceAll('\\', '/'))?.[1]))
+    for (const name of own) if (name) chunksOf.set(name, [...(chunksOf.get(name) ?? []), chunk])
+    for (const lang of late)
+      if (own.has(`late/locales/${lang}.ts`) && modules.length > 1)
+        errors.push(`late/locales/${lang}.ts shares its chunk ${chunk}`)
+  }
+  if (!(chunksOf.get('editor/context.ts') ?? []).some((chunk) => firstOpen.has(chunk)))
+    errors.push("editor/context.ts is not in the image editor's first open")
+  const [longActions, ...more] = chunksOf.get(LONG_ACTIONS[0]) ?? []
+  // a shared chunk holding them all would leave the whole editor's budget (imageEditorChecks)
+  if (!longActions || !longActionsChunk.test(longActions))
+    errors.push(`${LONG_ACTIONS[0]} is not in the long-actions chunk`)
+  for (const name of LONG_ACTIONS.slice(1)) {
+    const chunks = chunksOf.get(name) ?? []
+    if (more.length || chunks.length !== 1 || chunks[0] !== longActions)
+      errors.push(`${name} is not in the long-actions chunk`)
+  }
+  for (const lang of late)
+    if (!chunksOf.has(`late/locales/${lang}.ts`))
+      errors.push(`late/locales/${lang}.ts is in no chunk`)
+  return errors
+}
+
 /** the image editor's first open in Brotli bytes, and an error when it is over `cap` */
 export function pictureFirstOpen(preload, report, cap = PICTURE_FIRST_OPEN_BROTLI) {
   const size = new Map((report.sizes ?? []).map((entry) => [entry.file, entry.brotli ?? 0]))
