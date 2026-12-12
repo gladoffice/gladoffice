@@ -435,6 +435,16 @@ maximized, fullScreen }`, the normal bounds, written whenever the window is aske
   (Tests: `Update now with an unsaved tab asks first: Cancel keeps the app, Discard changes
 installs`; `a question that cannot be asked closes the window, whose recovery copies keep
 the changes`).
+- **A save that never ends** (review of the Electron app, 2026-12-12). A save that has been
+  writing for 10 s without ending, the tab's own or the Save chosen in the question, would
+  hold the close for good, so the window asks instead ("“{name}” has not finished saving.
+  If you close the window now, changes since its last recovery copy can be lost.", Close
+  anyway, Cancel; the one new string, English until the translators' next batch). Close
+  anyway goes on with the close as when every tab is handled, and the save is left
+  unfinished; Cancel keeps the window. A Save As dialog or file picker the user has open is
+  no save that hangs: it waits for the user without a limit. A pending git version already
+  waits at most 10 s (Test, `apps/web/tests/close-window.test.ts`: `a save that never ends
+asks before the window closes: Close anyway closes, Cancel keeps it`).
 - **Agent confirmation** (step 6). The addon's `confirm({ title, message, allow, cancel })`
   is `dialog.showMessageBox` on the main window with those two buttons, Cancel the default
   and the Escape answer; only Allow answers true.

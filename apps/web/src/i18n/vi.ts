@@ -699,6 +699,8 @@ export default {
   linkedHostClosed: '{document} đã đóng: Lưu sẽ yêu cầu chọn tệp',
   linkedCloseHost: '{name} có thay đổi chưa được lưu vào {document}.',
   linkedCloseAnyway: 'Vẫn đóng',
+  closeWindowSaveStuck:
+    '“{name}” has not finished saving. If you close the window now, changes since its last recovery copy can be lost.',
   linkedUndo: 'Hoàn tác',
   assetCount: '{n} tài nguyên',
   openSvgAssets: 'Mở thư viện tài nguyên SVG',

@@ -693,6 +693,8 @@ export default {
   linkedHostClosed: '{document}이(가) 닫혔습니다. 저장하면 파일을 묻습니다',
   linkedCloseHost: '{name}에 {document}에 저장되지 않은 변경 내용이 있습니다.',
   linkedCloseAnyway: '그래도 닫기',
+  closeWindowSaveStuck:
+    '“{name}” has not finished saving. If you close the window now, changes since its last recovery copy can be lost.',
   linkedUndo: '실행 취소',
   assetCount: '에셋 {n}개',
   openSvgAssets: 'SVG 에셋 라이브러리 열기',
