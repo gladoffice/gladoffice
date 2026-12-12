@@ -249,22 +249,39 @@ describe('library view', () => {
     )
   })
 
+  it('the tempo and length chips are labelled with symbols', async () => {
+    await mount()
+    const chips = [...document.querySelectorAll<HTMLButtonElement>('.ml-chip')].map((b) =>
+      b.textContent!.trim(),
+    )
+    for (const label of [
+      'Slow (<80 BPM)',
+      'Medium (80–119 BPM)',
+      'Fast (≥120 BPM)',
+      '<30 s',
+      '30 s – 1 min',
+      '1 – 3 min',
+      '>3 min',
+    ])
+      expect(chips).toContain(label)
+  })
+
   it('the tempo and length chips filter by their bands and combine', async () => {
     await mount()
     // browsing lists the main library's pieces (a shard's stay in its own category)
     const browsed = catalog.pieces
-    await fireEvent.click(button('Slow (under 80 BPM)'))
+    await fireEvent.click(button('Slow (<80 BPM)'))
     const slow = browsed.filter((p) => tempoBand(p.bpm) === 'slow')
     await waitFor(() =>
       expect(count()).toMatch(new RegExp(`^${slow.length.toLocaleString('en')} of`)),
     )
-    expect(button('Slow (under 80 BPM)').getAttribute('aria-pressed')).toBe('true')
-    await fireEvent.click(button('1 to 3 min'))
+    expect(button('Slow (<80 BPM)').getAttribute('aria-pressed')).toBe('true')
+    await fireEvent.click(button('1 – 3 min'))
     const slowLong = slow.filter((p) => lengthBand(p.seconds) === 'long')
     await waitFor(() =>
       expect(count()).toMatch(new RegExp(`^${slowLong.length.toLocaleString('en')} of`)),
     )
-    await fireEvent.click(button('Slow (under 80 BPM)'))
+    await fireEvent.click(button('Slow (<80 BPM)'))
     const long = browsed.filter((p) => lengthBand(p.seconds) === 'long')
     await waitFor(() =>
       expect(count()).toMatch(new RegExp(`^${long.length.toLocaleString('en')} of`)),
@@ -484,7 +501,7 @@ describe('library view', () => {
   })
 
   /** the package's files with Für Elise's score in the MusicXML pack (MusicXML pack) */
-  function scored(withScore = true) {
+  function scored() {
     const fetched: string[] = []
     const served = new LibraryFiles(async (url) => {
       const path = decodeURIComponent(url.split('/library/')[1]!)
@@ -492,17 +509,17 @@ describe('library view', () => {
       if (path === 'scores/classical-beethoven-fur-elise.mxl')
         return new Response(new Uint8Array([80, 75, 3, 4]))
       if (path !== 'classical/catalog.json') return new Response(readFileSync(join(root, path)))
-      // only Für Elise has a score (or none, before the pack is published)
+      // only Für Elise has a score
       const shard = JSON.parse(readFileSync(join(root, path), 'utf8')) as LibraryCatalog
       for (const piece of shard.pieces) delete piece.score
       for (const piece of shard.pieces)
-        if (withScore && piece.id === 'classical-beethoven-fur-elise') piece.score = 1
+        if (piece.id === 'classical-beethoven-fur-elise') piece.score = 1
       return new Response(JSON.stringify(shard))
     })
     return { served, fetched }
   }
-  async function mountScored(withScore = true) {
-    const { served, fetched } = scored(withScore)
+  async function mountScored() {
+    const { served, fetched } = scored()
     const onDownload = vi.fn()
     render(MusicLibrary, {
       props: {
@@ -573,26 +590,19 @@ describe('library view', () => {
     expect(back.doc.tracks.length).toBe(original.tracks.length)
   }, 60_000)
 
-  it('Classical masterpieces links the whole MusicXML pack', async () => {
+  it('Classical masterpieces offers no bulk score download, only each piece’s own', async () => {
     await mountScored()
-    const pack = () => document.querySelector<HTMLAnchorElement>('.ml-pack a')
-    expect(pack()).toBeNull()
-    await fireEvent.click(button('Classical masterpieces'))
-    await waitFor(() => expect(pack()).not.toBeNull())
-    expect(pack()!.textContent).toBe('All classical scores (MusicXML, .zip)')
-    expect(pack()!.href).toMatch(/\/library\/scores\/gladoffice-classical-musicxml\.zip$/)
-    expect(pack()!.hasAttribute('download')).toBe(true)
-    // and each of its periods
-    await fireEvent.click(button(/^Classical era/))
-    expect(pack()).not.toBeNull()
-    await fireEvent.click(button('All music'))
-    await waitFor(() => expect(pack()).toBeNull())
-    cleanup()
-    // before the pack is published no piece has a score, and there is no link
-    await mountScored(false)
     await fireEvent.click(button('Classical masterpieces'))
     await waitFor(() => expect(rows()[0]!.querySelector('.ml-name-text')!.textContent).toMatch(/./))
-    expect(pack()).toBeNull()
+    const bulk = () =>
+      [...document.querySelectorAll<HTMLAnchorElement>('a[href]')].filter((a) =>
+        /\.zip$|\/scores\/?$/.test(a.getAttribute('href')!),
+      )
+    expect(bulk()).toEqual([])
+    expect(document.body.textContent).not.toMatch(/All classical scores/)
+    expect(rows()[0]!.querySelector('.ml-download')).not.toBeNull()
+    await fireEvent.click(button(/^Classical era/))
+    expect(bulk()).toEqual([])
   })
 
   it('a library that could not load says so, and Try again loads it', async () => {

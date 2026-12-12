@@ -777,15 +777,17 @@ export of the `.gladmusic`:
   composition. Encoding: <source licence>, <source URL>. Changes by GladOffice: CC0 1.0." and
   `encoding` with `software` GladOffice, the date of the pack and `encoding-description`
   naming the source (archive path or file) and what changed. Nothing else in the file
-  changes. `scripts/classical-scores.ts` writes `scores/<id>.mxl` and the whole pack
-  `scores/gladoffice-classical-musicxml.zip` (the `.mxl` files and a `README.txt` with the
-  licence and the list of pieces and sources) under `packages/music-library/library/`, and
-  their list, `classical/scores.json` (per piece id its bytes, SHA-256 and route), in git.
+  changes. `scripts/classical-scores.ts` writes `scores/<id>.mxl` and beside them
+  `scores/README.txt` (the licence and the list of pieces) under
+  `packages/music-library/library/`, and their list, `classical/scores.json` (per piece id
+  its bytes, SHA-256 and route), in git. There is no zip of the whole set (owner decision,
+  2026-12-12): whoever wants every score takes the `music-scores` pack from the GitHub
+  release.
 - **Same notes.** Importing a piece's `.mxl` gives exactly the notes of its library piece:
   every bar of every track, note for note (`every classical score file imports to the notes of
 its library piece`, `tests/classical-bulk.test.ts`; words aside, whose lyric versions are the
   library's).
-- **Outside git.** The `.mxl` files and the zip are a packed group, `music-scores`
+- **Outside git.** The `.mxl` files and the README are a packed group, `music-scores`
   (`packages/music-library/library/scores/`; architecture.md, Large files outside git),
   optional until its pack is published: fetched by `bun run assets:fetch` and copied by the
   build with the rest of the library, so they are served from the library's `scores/` folder
@@ -818,15 +820,15 @@ rows): Enter, Space or ↓ opens it with its first row focused, ↑ and ↓ (Hom
 closes it and returns the focus to the button without closing the library, a press outside
 or Tab closes it; its rows show the pointer cursor. The file is handed to the host
 (`onDownload`), which saves it as every export (a save picker where the browser has one, else
-a download); its name is the piece's shown name. The Classical masterpieces category (and each
-of its periods) shows one more link, **All classical scores (MusicXML, .zip)**, to the whole
-pack, `scores/gladoffice-classical-musicxml.zip`, once a piece has a score. The CLI writes
+a download); its name is the piece's shown name. The library offers no bulk download of the
+scores (owner decision, 2026-12-12): every piece has only its own Download menu, and the
+whole set is the `music-scores` pack of the GitHub release. The CLI writes
 either format: `music open <id> --out <file>` writes `.gladmusic`, or with an `.mxl` path the
 piece as MusicXML, chosen as the menu does; MCP `music_library_open` the same. Acceptance
 (`tests/view.test.ts`): `a piece downloads as .gladmusic or as its MusicXML score from the row's
 menu`, `a piece without a packed score downloads as MusicXML exported from the piece`,
-`Classical masterpieces links the
-whole MusicXML pack`; (`tests/catalog.test.ts`) `a piece's MusicXML score is read from the
+`Classical masterpieces offers no bulk score download, only each piece’s own`;
+(`tests/catalog.test.ts`) `a piece's MusicXML score is read from the
 library's scores folder`; (`packages/ui/tests/menu-button.test.ts`) `the menu button opens
 with the keyboard, moves through its rows and gives the focus back on Escape`; (`packages/cli/tests/music-library.test.ts`) `music open writes the
 library piece as .gladmusic or MusicXML`.
@@ -922,6 +924,11 @@ the browser uses:
 | bpm              | the main tempo: the BPM (a whole number) that holds for the most beats of the form                                          |
 | seconds          | the form's length through the tempo map (bar tempos, ramps, mid-bar changes, fermatas; no reverb tail), to 0.1 s            |
 | collection       | `classical` for the Classical masterpieces, `video-score` for the Video scores, else none                                   |
+
+The tempo and length chips write their bands with symbols (owner decision, 2026-12-12):
+"Slow (<80 BPM)", "Medium (80–119 BPM)", "Fast (≥120 BPM)", "<30 s", "30 s – 1 min",
+"1 – 3 min", ">3 min"; every language the same way with its own words and units. Acceptance
+(`tests/view.test.ts`): `the tempo and length chips are labelled with symbols`.
 
 **Places.** Searches like "Chinese", "Japanese", "Korean", "Irish" or "Brazilian" must find
 music (owner). Every world style names its places, each with a name and the word for its

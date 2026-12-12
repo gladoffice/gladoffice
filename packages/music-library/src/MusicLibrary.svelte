@@ -10,9 +10,9 @@
     LibraryStyle,
     LibraryTerms,
   } from './catalog'
-  import { SCORES_ZIP, SHARDS, STYLE_GROUPS, isShardPiece, withSearchTags } from './catalog'
+  import { SHARDS, STYLE_GROUPS, isShardPiece, withSearchTags } from './catalog'
   import { facetCounts, filterPieces, resolveStyles, type Facet, type Selection } from './facets'
-  import { LibraryFiles, musicLibraryUrl } from './files'
+  import { LibraryFiles } from './files'
   import type { ComposerNames } from './composers'
   import { loadComposerNames } from './load-composers'
   import { PreviewPlayer, type PreviewControl } from './preview.svelte'
@@ -557,11 +557,6 @@
       })
     }
   }
-  /** the whole MusicXML pack's link, in Classical masterpieces once a piece has a score */
-  const packLink = $derived(
-    (scope === 'classical' || !!scope?.startsWith('classical:')) &&
-      !!catalog?.pieces.some((piece) => piece.score === 1),
-  )
 
   function facetKeydown(event: KeyboardEvent, facet: Listed | 'sort'): void {
     if (event.key !== 'Escape' || openFacet !== facet) return
@@ -643,11 +638,6 @@
   />
 
   {#if message}<p class="ml-message" role="alert">{message}</p>{/if}
-  {#if packLink}
-    <p class="ml-pack">
-      <a href={musicLibraryUrl(SCORES_ZIP)} download>{t('allClassicalScores')}</a>
-    </p>
-  {/if}
 
   <div class="ml-body">
     {#if failure}
@@ -801,13 +791,6 @@
   }
   .ml-text-button:hover {
     background: var(--hover);
-  }
-  .ml-pack {
-    margin: 10px 20px 0;
-  }
-  .ml-pack a {
-    color: var(--kind-music-accent);
-    font-weight: 600;
   }
   .ml-message {
     margin: 10px 20px 0;

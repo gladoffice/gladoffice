@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { brotliCompressSync, constants } from 'node:zlib'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { composersText, parseMusicFile } from '@gladoffice/music-core'
-import { SCORES_ZIP, type LibraryCatalog, type LibrarySearchData } from '../src/catalog'
+import { type LibraryCatalog, type LibrarySearchData } from '../src/catalog'
 import { scoreIds } from '../scripts/library-files'
 import { LIBRARY_BUDGETS, libraryBudget } from '../scripts/budgets.mjs'
 import { LibraryFiles, musicLibraryUrl } from '../src/files'
@@ -249,7 +249,6 @@ describe('library files', () => {
     expect([...(await files.score('classical-bach-air'))]).toEqual([80, 75])
     expect(asked).toEqual([musicLibraryUrl('scores/classical-bach-air.mxl')])
     await expect(files.score('classical-none')).rejects.toThrow('classical-none: HTTP 404')
-    expect(musicLibraryUrl(SCORES_ZIP)).toMatch(/\/scores\/gladoffice-classical-musicxml\.zip$/)
     // the catalogue marks exactly the pieces classical/scores.json lists
     const listed = scoreIds()
     const marked = catalog.pieces.filter((piece) => piece.score === 1).map((piece) => piece.id)

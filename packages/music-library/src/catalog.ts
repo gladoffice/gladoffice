@@ -196,8 +196,6 @@ export const NAME_LANGS = ['fr', 'zh', 'zh-TW', 'es', 'ja', 'ko'] as const
 export const pieceFile = (id: string) => `pieces/${id}.gladmusic`
 /** a piece's score in the MusicXML pack, served beside the pieces (MusicXML pack) */
 export const scoreFile = (id: string) => `scores/${id}.mxl`
-/** the whole MusicXML pack (MusicXML pack, Download) */
-export const SCORES_ZIP = 'scores/gladoffice-classical-musicxml.zip'
 
 export const styleLabelKey = (style: LibraryStyle) => `style_${style.labelId ?? style.id}`
 
