@@ -4,7 +4,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { PNG } from 'pngjs'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, onTestFinished } from 'vitest'
 import { run, tempDir } from './helpers'
 
 const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }
@@ -26,6 +26,19 @@ async function apply(dir: string, ops: unknown[], out = 'out.png') {
     { cwd: dir, env },
   )
   return r
+}
+
+/** an empty fonts folder for this test: only the faces the npm package carries */
+function withoutHostedFonts() {
+  const fonts = tempDir()
+  writeFileSync(join(fonts, 'manifest.json'), '{"families":{}}')
+  // the font core reads the folder from the process, not from run()'s env
+  const before = process.env.GLADOFFICE_FONTS_DIR
+  process.env.GLADOFFICE_FONTS_DIR = fonts
+  onTestFinished(() => {
+    if (before === undefined) delete process.env.GLADOFFICE_FONTS_DIR
+    else process.env.GLADOFFICE_FONTS_DIR = before
+  })
 }
 
 /** the pixels of `box` [x0, y0, x1, y1] that are near `rgb`, and those that are not white */
@@ -57,6 +70,37 @@ describe('image apply text without the app', () => {
     // nothing above the box or left of it
     expect(count(out, [0, 0, 240, 18], [255, 0, 0]).inked).toBe(0)
     expect(count(out, [0, 0, 18, 120], [255, 0, 0]).inked).toBe(0)
+  }, 60_000)
+
+  it('image apply draws bold sans-serif bold without the hosted fonts', async () => {
+    withoutHostedFonts()
+    const inked: number[] = []
+    for (const bold of [false, true]) {
+      const dir = tempDir()
+      const r = await apply(dir, [
+        { op: 'text', text: 'Hello', x: 20, y: 20, size: 40, font: 'sans-serif', bold },
+      ])
+      expect(r.code, r.stdout + r.stderr).toBe(0)
+      inked.push(count(join(dir, 'out.png'), [0, 0, 240, 120], [0, 0, 0]).inked)
+    }
+    expect(inked[1]!).toBeGreaterThan(inked[0]! * 1.25)
+  }, 60_000)
+
+  it('image apply draws the package Noto Sans Regular characters without the hosted fonts', async () => {
+    withoutHostedFonts()
+    // U+2082 and Kazakh Қ, қ: in NotoSans-Regular.ttf, not in the hosted slices; a
+    // character no face has is refused, so success means a face drew each
+    for (const bold of [false, true])
+      for (const text of ['H₂O', 'Қазақ', '₂', 'Қ']) {
+        const dir = tempDir()
+        const r = await apply(dir, [{ op: 'text', text, x: 10, y: 20, size: 30, bold }])
+        expect(r.code, r.stdout + r.stderr).toBe(0)
+        // and resvg drew it
+        expect(
+          count(join(dir, 'out.png'), [0, 0, 240, 120], [0, 0, 0]).inked,
+          text,
+        ).toBeGreaterThan(20)
+      }
   }, 60_000)
 
   it('image apply draws CJK text headless', async () => {
