@@ -29,12 +29,12 @@ afterEach(() => {
   toast.mockClear()
 })
 
-async function removeParisFrom(y: number) {
+async function removeParisFrom(box: { x: number; y: number; width: number }) {
   unmountAll()
   const r = applyDesignOps(
     createDocument({ width: 1920, height: 1080 }),
     [
-      { op: 'addMap', page: 0, id: 'm', x: 100, y, width: 1200 },
+      { op: 'addMap', page: 0, id: 'm', ...box },
       { op: 'addMapPlace', id: 'm', name: 'Paris' },
       { op: 'addMapPlace', id: 'm', name: 'Lyon', lat: 45.76, lon: 4.84 },
     ],
@@ -54,9 +54,11 @@ async function removeParisFrom(y: number) {
 }
 
 it('the map panel warns when its change leaves the map off the page', async () => {
-  await removeParisFrom(-300)
+  await removeParisFrom({ x: 100, y: -300, width: 1200 })
   expect(toast).toHaveBeenCalledWith('The map reaches off the page; move or resize it')
   toast.mockClear()
-  await removeParisFrom(100)
+  await removeParisFrom({ x: 100, y: 100, width: 1200 })
+  // a full-bleed map reaches off the page on purpose
+  await removeParisFrom({ x: -240, y: -40, width: 2400 })
   expect(toast).not.toHaveBeenCalled()
 })
