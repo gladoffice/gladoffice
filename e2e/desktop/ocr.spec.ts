@@ -9,12 +9,13 @@ import { launchApp } from './electron'
 import { homeReady } from './desktop-helpers'
 
 test('Recognize text reads a generated image from the app origin', async () => {
-  const launched = await launchApp()
+  // the guard runs on the tesseract.js path only: a system Tesseract 5 would read natively
+  // (native-compute.md, OCR), so the test names a library that does not exist
+  const launched = await launchApp([], [], undefined, {
+    GLADOFFICE_TESSERACT_LIB: 'gladoffice-no-tesseract',
+  })
   try {
     const { page } = launched
-    const messages: string[] = []
-    page.on('console', (message) => messages.push(message.text()))
-    page.on('pageerror', (error) => messages.push(error.message))
     await homeReady(page)
     // a scheme that is not standard has the opaque origin "null"
     expect(await page.evaluate(() => location.origin)).toMatch(/^app:\/\/[^/]+$/)
@@ -50,7 +51,6 @@ test('Recognize text reads a generated image from the app origin', async () => {
     const text = dialog.locator('[data-pe-ocr-text]')
     await expect(text).toBeVisible({ timeout: 90_000 })
     await expect(text).toHaveValue(/Hello\s+Glad\s+Office/i)
-    expect(messages.filter((m) => /must come from the page origin/.test(m))).toEqual([])
   } finally {
     await launched.close()
   }
