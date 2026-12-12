@@ -81,22 +81,11 @@ const isPicture = (node: PmNode | null | undefined): node is PmNode =>
     isEditableRunPicture(node))
 
 /** where `doc` holds one of `nodes` (the same node objects, not equal ones) */
-function placeOf(
-  { before, doc, mapping }: Transaction,
-  nodes: ReadonlySet<PmNode>,
-  followed: number | null,
-): number | undefined {
-  // a copy dragged with Ctrl shares the picture's node objects: one that was already in the
-  // document elsewhere is that copy, not the picture coming back
-  const copies = new Set<number>()
-  before.descendants((child, pos) => {
-    if (nodes.has(child) && pos !== followed) copies.add(mapping.map(pos, 1))
-    return !child.isAtom
-  })
+function placeOf(doc: PmNode, nodes: ReadonlySet<PmNode>): number | undefined {
   let place: number | undefined
   doc.descendants((child, pos) => {
     if (place !== undefined) return false
-    if (nodes.has(child) && !copies.has(pos)) place = pos
+    if (nodes.has(child)) place = pos
     return !child.isAtom
   })
   return place
@@ -126,7 +115,7 @@ function followPicture(editor: Editor, position: number) {
     )
       at = start
     else if (transaction.docChanged) {
-      const found = placeOf(transaction, known, gone ? null : at)
+      const found = placeOf(doc, known)
       gone = found === undefined
       at = found ?? mapping.map(at, -1)
     }

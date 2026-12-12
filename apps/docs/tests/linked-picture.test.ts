@@ -10,6 +10,7 @@ import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { imageSizeOf } from '@gladoffice/docs-core/editor/image-actions'
 import { PICTURE_MOVED } from '@gladoffice/docs-core/editor/run-picture'
 import { moveBy } from '@gladoffice/docs-core/editor/extensions/run-picture-move'
+import { freshDragCopy, noteDrop } from '@gladoffice/docs-core/editor/drag-copy'
 import { drawingRunImage } from '@gladoffice/docx-engine'
 import { openLinkedPicture } from '../src/web-svelte/linked-picture'
 
@@ -334,14 +335,27 @@ it('Docs a deleted linked picture stays gone when an identical copy is pasted at
 
 it('Docs a Ctrl-drag copy of a linked picture leaves the link on the original', async () => {
   const { editor, save } = await twoRunPictures()
-  // as ProseMirror drops a copy: the dragged slice itself, its node objects shared
-  const slice = NodeSelection.create(editor.state.doc, 1).content()
+  // the document editor's props (document-editor.svelte.ts), and ProseMirror's own drop
+  const { view } = editor
+  view.setProps({ handleDOMEvents: { drop: noteDrop }, transformPasted: freshDragCopy })
   const end = editor.state.doc.content.size - 1
-  editor.view.dispatch(editor.state.tr.replaceRange(end, end, slice))
-  // the original deleted: the copy is not the opened picture
+  vi.spyOn(view, 'posAtCoords').mockReturnValue({ pos: end, inside: -1 })
+  const picked = NodeSelection.create(editor.state.doc, 1)
+  view.dragging = { slice: picked.content(), move: false, node: picked } as typeof view.dragging
+  const drop = new Event('drop', { bubbles: true, cancelable: true })
+  Object.assign(drop, { dataTransfer: {}, ctrlKey: true, altKey: true, clientX: 0, clientY: 0 })
+  view.dom.dispatchEvent(drop)
+  expect(dataUrls(editor)).toEqual([
+    'data:image/png;base64,one',
+    'data:image/png;base64,two',
+    'data:image/png;base64,one',
+  ])
   editor.commands.deleteRange({ from: 1, to: 2 })
+  // the copy moved, as a drag moves it: out, and in again as the same node object
+  const copy = editor.state.doc.nodeAt(2)!
+  editor.view.dispatch(editor.state.tr.delete(2, 3).insert(1, copy))
   expect(await save()).toBe('gone')
-  // its deletion undone: the original again, not the copy
+  expect(editor.commands.undo()).toBe(true)
   expect(editor.commands.undo()).toBe(true)
   expect(await save()).toBe('saved')
   expect(dataUrls(editor)).toEqual([
