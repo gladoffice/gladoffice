@@ -397,24 +397,41 @@ mod tests {
         for name in ["HTTP_PROXY", "http_proxy", "ALL_PROXY", "all_proxy"] {
             std::env::set_var(name, &proxy_url);
         }
-        // reqwest ignores HTTP_PROXY in a CGI process
-        for name in ["NO_PROXY", "no_proxy", "REQUEST_METHOD"] {
-            std::env::remove_var(name);
+        // set, not cleared: without it reqwest on Windows takes the registry's proxy
+        // exclusions, which may list 127.0.0.1 and would skip the control's proxy
+        for name in ["NO_PROXY", "no_proxy"] {
+            std::env::set_var(name, "example.invalid");
         }
+        // reqwest ignores HTTP_PROXY in a CGI process
+        std::env::remove_var("REQUEST_METHOD");
         let seen = Arc::new(Mutex::new(Vec::<String>::new()));
         let log = seen.clone();
         std::thread::spawn(move || {
-            use std::io::{BufRead, Write};
+            use std::io::{Read, Write};
             for socket in proxy.incoming() {
                 let Ok(mut socket) = socket else { continue };
-                let mut line = String::new();
-                let _ = std::io::BufReader::new(&socket).read_line(&mut line);
-                log.lock().unwrap().push(line.trim_end().to_owned());
+                let mut request = Vec::new();
+                let mut buffer = [0u8; 4096];
+                while !String::from_utf8_lossy(&request).contains("\r\n\r\n{\"a\":1}") {
+                    match socket.read(&mut buffer) {
+                        Ok(0) | Err(_) => break,
+                        Ok(read) => request.extend_from_slice(&buffer[..read]),
+                    }
+                }
+                let request = String::from_utf8_lossy(&request);
+                log.lock().unwrap().push(request.lines().next().unwrap_or("").to_owned());
                 let _ = socket.write_all(
                     b"HTTP/1.1 200 OK\r\ncontent-length: 0\r\nconnection: close\r\n\r\n",
                 );
             }
         });
+        // a request that hangs fails the child, which ends the parent's wait
+        tokio::time::timeout(Duration::from_secs(30), through_the_proxy_and_around_it(seen))
+            .await
+            .expect("the requests finish");
+    }
+
+    async fn through_the_proxy_and_around_it(seen: Arc<Mutex<Vec<String>>>) {
         let (url, server) = serve("HTTP/1.1 204 No Content\r\n\r\n", "", Duration::ZERO).await;
         let fetches = Fetches::default();
         // the control: the ordinary client does take the proxy, even to this computer
