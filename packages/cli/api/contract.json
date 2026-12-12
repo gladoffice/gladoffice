@@ -429,7 +429,7 @@
         "out": "value",
         "split": "switch"
       },
-      "usage": "merge <template.docx|pptx|xlsx> --data <json-file|inline-json|-> --out <path> [--split] [--force] [--on-missing keep|error]"
+      "usage": "merge <template.docx|pptx|xlsx> --data <json-file|csv-file|inline-json|-> --out <path> [--split] [--force] [--on-missing keep|error]"
     },
     "model3d": {
       "options": {
@@ -3217,7 +3217,8 @@
           "brightness": {
             "maximum": 200,
             "minimum": 0,
-            "type": "number"
+            "type": "number",
+            "unit": "%"
           },
           "id": {
             "required": true,
@@ -4615,12 +4616,14 @@
           "lat": {
             "maximum": 90,
             "minimum": -90,
-            "type": "number"
+            "type": "number",
+            "unit": "degrees"
           },
           "lon": {
             "maximum": 180,
             "minimum": -180,
-            "type": "number"
+            "type": "number",
+            "unit": "degrees"
           },
           "name": {
             "required": true,
