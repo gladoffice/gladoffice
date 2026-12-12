@@ -27,17 +27,14 @@ import { NAV_CSS } from '../../text/nav-state'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import { CALC_SOURCE, calcNeeded } from '../../calc/walker'
 import { lightFieldScript } from '../../lightfield/runtime-text'
-import { codeSiteScript } from '../../code/site-text'
+import { codeSiteStart } from '../../code/site-text'
 
 /**
- * the live results' own script, constant text (calc/walker.ts); none without a result; the
- * light field runtime where the markup has a light field (lightfield/runtime-text.ts); and
- * the code runtime where it has running code (code/site-text.ts)
+ * the live results' own script, constant text (calc/walker.ts); none without a result; and
+ * the light field runtime where the markup has a light field (lightfield/runtime-text.ts)
  */
 const calcScript = (markup: string) =>
-  (calcNeeded(markup) ? `\n<script>${CALC_SOURCE}</script>` : '') +
-  lightFieldScript(markup) +
-  codeSiteScript(markup)
+  (calcNeeded(markup) ? `\n<script>${CALC_SOURCE}</script>` : '') + lightFieldScript(markup)
 
 /** the nav-state hover rules, only when the markup has a nav state (docs/spec/motion.md, 9.30) */
 const navCss = (markup: string) => (markup.includes('data-nav=') ? NAV_CSS : '')
@@ -401,6 +398,7 @@ ${DECK_RUNTIME}
 ${MEDIA_RUNTIME}
 ${linksNeeded(sections) ? LINKS_SOURCE : ''}
 ${loops ? `${PAUSE_RUNTIME}artboardPause(${json(opts.pause)});` : ''}
+${codeSiteStart(sections)}
 </script>${calcScript(sections)}
 </body>
 </html>
@@ -756,6 +754,7 @@ ${pause ? PAUSE_RUNTIME : ''}
 ${opts.mode === 'site' && timeline.loops?.length ? LOOPS_RUNTIME : ''}
 ${PAGE_RUNTIME}
 ${MEDIA_RUNTIME}
+${codeSiteStart(opts.markup)}
 </script>${calcScript(opts.markup)}
 </body>
 </html>

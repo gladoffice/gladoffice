@@ -73,6 +73,22 @@ describe('the code runtime of an exported page', () => {
     delete (window as { gladofficeFlight?: number }).gladofficeFlight
   })
 
+  it('a multipage single file starts each element once', () => {
+    // each page section's script starts the code of its own section only
+    const init = { script: 'x', runtime: 'canvas2d', params: {}, seed: 1, width: 10, height: 10 }
+    const run = JSON.stringify({ init, posterTime: 0 }).replace(/'/g, '&#39;')
+    document.body.innerHTML = [1, 2]
+      .map(
+        (n) =>
+          `<section data-html-page><div data-el-id="e${n}" data-code-run='${run}'></div></section>`,
+      )
+      .join('')
+    for (const section of document.querySelectorAll('[data-html-page]'))
+      runSiteCode(section, false, '')
+    expect(calls).toHaveLength(2)
+    expect(document.querySelectorAll('iframe')).toHaveLength(2)
+  })
+
   it('reduced motion renders the poster time once', async () => {
     runSiteCode(document, true, '')
     await Promise.resolve()

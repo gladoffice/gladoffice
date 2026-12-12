@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Builds the code runtime of exported pages (docs/spec/code-layer.md, 7, Websites):
 // packages/artboard/src/code/site.ts with the runner, carrying the code page as a srcdoc
-// document (frame.ts's window script, which carries bootstrap.ts's worker as text, under the
-// code policy with that script's hash), bundled by esbuild into one classic script written to
-// packages/artboard/src/code/site.gen.js (checked in: the app's Vite build, the CLI and Vitest
+// document (frame.ts's window script, which carries bootstrap.ts's worker as text, with the
+// receiver and under the policy of code/page-policy.ts, by that script's hash), bundled by
+// esbuild into one classic script written to packages/artboard/src/code/site.gen.js (checked in: the app's Vite build, the CLI and Vitest
 // read it with a `?raw` import). Its first lines name the frame script's hash, which the
 // content origin's `present` page allows (apps/web/config/usercontent.ts).
 // tools/tests/code-site-runtime.test.mjs checks the file is the current sources' bundle.
@@ -55,31 +55,35 @@ const bundle = async (entry, globalName, { define, footer, plugins } = {}) => {
   return outputFiles[0].text.trim().replace(/<\/(script)/gi, '<\\/$1')
 }
 
-/** the frame takes its init and port from its parent only, once (as receive.js does) */
-const RECEIVE =
-  ";(function(){if(parent===self)return;addEventListener('message',function r(e){var d=e.data;" +
-  "if(e.source!==parent||!d||d.type!=='gladoffice-content')return;removeEventListener('message',r);" +
-  "gladofficeCode.answerParent(d,e.ports)});parent.postMessage({type:'gladoffice-content-ready'},'*')})()"
-
-/** the code page's policy (code-layer.md, 2) without what only a header can say */
-const policy = (hash) =>
-  `default-src 'none'; script-src '${hash}' blob:; style-src 'unsafe-inline'; ` +
-  "img-src data: blob:; media-src data: blob:; font-src data: blob:; connect-src 'none'; " +
-  "base-uri 'none'; form-action 'none'"
+/** the code page's policy and receiver (code/page-policy.ts), which the content origin uses too */
+async function pagePolicy() {
+  const { outputFiles } = await build({
+    entryPoints: [join(dir, 'page-policy.ts')],
+    bundle: true,
+    write: false,
+    format: 'esm',
+    platform: 'neutral',
+    logLevel: 'error',
+  })
+  const url = `data:text/javascript;base64,${Buffer.from(outputFiles[0].text).toString('base64')}`
+  return import(url)
+}
 
 /** the code frame's document, its one script and that script's hash */
 export async function bundleCodeFrame() {
   const worker = await bundle('bootstrap.ts', 'gladofficeCode', {
     footer: 'gladofficeCode.listen(self)',
   })
+  const { CODE_PAGE_POLICY, CODE_PAGE_SHOW, contentReceiver } = await pagePolicy()
+  // the exported page that frames it is its one parent, whatever its origin
   const page =
     (await bundle('frame.ts', 'gladofficeCode', {
       define: { GLADOFFICE_CODE_WORKER: JSON.stringify(worker) },
-    })) + RECEIVE
+    })) + contentReceiver(null, CODE_PAGE_SHOW).replace(/<\/(script)/gi, '<\\/$1')
   const hash = `sha256-${createHash('sha256').update(page).digest('base64')}`
   const html =
     '<!doctype html><html><head><meta charset="utf-8">' +
-    `<meta http-equiv="Content-Security-Policy" content="${policy(hash)}"></head>` +
+    `<meta http-equiv="Content-Security-Policy" content="${CODE_PAGE_POLICY}; script-src '${hash}' blob:"></head>` +
     `<body><script>${page}</script></body></html>`
   return { page, hash, html }
 }

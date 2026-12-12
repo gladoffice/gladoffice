@@ -32,14 +32,16 @@ import('${PROBE}/module.js').catch(() => {})
 
 const init = { script: SCRIPT, runtime: 'canvas2d', params: {}, seed: 1, width: 300, height: 150 }
 const attr = JSON.stringify({ init, posterTime: 0 }).replace(/&/g, '&amp;').replace(/'/g, '&#39;')
-const START =
-  "gladofficeCodeSite.runSiteCode(document, typeof MOTION === 'string' && MOTION !== 'full');"
+/** the page script as the export ends it (code/site-text.ts codeSiteStart), after its MOTION */
+const PAGE_SCRIPT = `var MOTION = 'full';
+${RUNTIME}
+gladofficeCodeSite.runSiteCode((document.currentScript && document.currentScript.closest('[data-html-page]')) || document, MOTION !== 'full');`
 
 /** the exported page; `external`: its scripts as files, under a policy like Present's */
 const html = (external: boolean) => `<!doctype html><html><head><meta charset="utf-8"></head>
 <body style="margin:0;height:3000px">
 <div data-el-id="c" data-code-run='${attr}' style="position:absolute;left:0;top:0;width:300px;height:150px"><img alt="" data-poster src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></div>
-${external ? '<script src="/runtime.js"></script><script src="/start.js"></script>' : `<script>${RUNTIME}\n${START}</script>`}
+${external ? '<script src="/js/site.js"></script>' : `<script>${PAGE_SCRIPT}</script>`}
 </body></html>`
 
 async function serve(page: Page, external: boolean) {
@@ -50,7 +52,8 @@ async function serve(page: Page, external: boolean) {
     requests.push(url)
     const path = new URL(url).pathname
     if (!url.startsWith(SITE)) return route.fulfill({ status: 204 })
-    const js = { '/runtime.js': RUNTIME, '/start.js': START }[path]
+    // a folder export wraps each page script in a function of its own (bundle.ts folderHtmlFiles)
+    const js = { '/js/site.js': `(function(){\n${PAGE_SCRIPT}\n})();` }[path]
     if (js !== undefined) return route.fulfill({ body: js, contentType: 'text/javascript' })
     return route.fulfill({
       body: html(external),
@@ -107,9 +110,7 @@ for (const external of [false, true])
     await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight))
     await expect.poll(async () => (await drawn(worker)).scroll).toBe(1)
     // only the page's own files were asked for: nothing of the probe, nothing else
-    const own = external
-      ? [`${SITE}/index.html`, `${SITE}/runtime.js`, `${SITE}/start.js`]
-      : [`${SITE}/index.html`]
+    const own = external ? [`${SITE}/index.html`, `${SITE}/js/site.js`] : [`${SITE}/index.html`]
     expect(requests.filter((url) => !url.startsWith('data:') && !url.startsWith('blob:'))).toEqual(
       own,
     )

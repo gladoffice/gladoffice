@@ -16,11 +16,13 @@ interface SiteCode {
   posterTime: number
 }
 
+/** starts the code under `root`: the page, or its section of a multipage single file */
 export function runSiteCode(
-  doc: Document = document,
+  root: Document | Element = document,
   reduced = false,
   frameHtml: string = GLADOFFICE_CODE_FRAME,
 ): void {
+  const doc = root.ownerDocument ?? (root as Document)
   const win = doc.defaultView!
   const start = win.performance.now()
   const info = (): CodeInfo => {
@@ -31,7 +33,7 @@ export function runSiteCode(
       ...(typeof flight === 'number' ? { flight } : {}),
     }
   }
-  for (const node of Array.from(doc.querySelectorAll<HTMLElement>('[data-code-run]'))) {
+  for (const node of Array.from(root.querySelectorAll<HTMLElement>('[data-code-run]'))) {
     let code: SiteCode
     try {
       code = JSON.parse(node.getAttribute('data-code-run')!) as SiteCode

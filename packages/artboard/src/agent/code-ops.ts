@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * The code element ops of the design catalog (docs/spec/code-layer.md, 8): add a code element
- * and change its script, runtime, params or poster time. DOM-free and Node-free: trust is the
- * app's (surface.ts trusts what `codeScripts` lists once the batch has passed).
+ * and change its script, runtime, params or poster time. DOM-free and Node-free. A script an
+ * op writes is not trusted: it waits on its poster for the user's Run code (code-layer.md, 4).
  */
 import { z } from 'zod'
 import { OpError } from '@gladoffice/platform/op-catalog'
@@ -110,18 +110,9 @@ export function applyCodeOp(doc: ArtboardDocument, op: CodeOp): OpRecord {
   return { op: op.op, id: el.id }
 }
 
-/** the scripts a batch's code ops write, which the in-app agent trusts (code-layer.md, 4) */
-export const codeScripts = (ops: readonly unknown[]): string[] =>
-  ops.flatMap((op) => {
-    const o = op as { op?: unknown; script?: unknown } | null
-    return (o?.op === 'addCode' || o?.op === 'setCode') && typeof o.script === 'string'
-      ? [o.script]
-      : []
-  })
-
 export const CODE_NOTES = [
   'Code elements (addCode, setCode): a script that draws on a canvas, in Design, Slides, Website & App and Video. It runs in a sandboxed worker with no network, no DOM and no wall clock; where it cannot run (PNG, PDF, PPTX, untrusted) its poster shows. Use one only for generative art, particles or shaders a picture or the motion ops cannot make.',
   "The contract: the script runs once (setup), then the host calls glad.render(t, info) for any moment t in seconds, in any order (a scrub goes backwards, an export starts mid-way), so draw t from t alone. info.scroll (0-1, a website page's scroll) and info.flight (0-1, a fly-through's position) are there when the host has them. A returned promise is waited for.",
   "glad gives canvas (an OffscreenCanvas), ctx (canvas2d, scaled so you draw in the element's px) or gl (webgl2), width, height, pixelRatio, params (the element's params), seed and random() (seeded; Math.random is the same). performance.now() and Date.now() are the moment being drawn. Optional: glad.resize = () => …, glad.pointer = (p) => … (a viewer's pointer; never in exports).",
-  'Rules: no fetch, import or other address (nothing loads); no GSAP; carry any seekable library inside the script. A script is at most 256 KB. A new script, runtime or params drops the old poster.',
+  'Rules: no fetch, import or other address (nothing loads); no GSAP; carry any seekable library inside the script. A script is at most 256 KB. A new script, runtime or params drops the old poster. A script an op writes does not run until the user reads it and presses Run code in the Code popover; until then the poster shows.',
 ]

@@ -70,6 +70,39 @@ describe('code elements in the HTML export', () => {
     expect((await pagesOf(site([code('mine', mine)]))).join('')).not.toContain(RUNTIME)
   })
 
+  it('two exports at once keep their own code', async () => {
+    // the same element id in two documents, each with its own trusted script
+    const [a, b] = ['glad.render = () => {} // a', 'glad.render = () => {} // b']
+    await trustScript(codeSrc(a))
+    await trustScript(codeSrc(b))
+    const [pa, pb] = await Promise.all([
+      pagesOf(site([code('c', a)])),
+      pagesOf(site([code('c', b)])),
+    ])
+    const script = (html: string) =>
+      (
+        JSON.parse(
+          new DOMParser()
+            .parseFromString(html, 'text/html')
+            .querySelector('[data-el-id="c"]')!
+            .getAttribute('data-code-run')!,
+        ) as { init: { script: string } }
+      ).init.script
+    expect([script(pa[0]!), script(pb[0]!)]).toEqual([a, b])
+  })
+
+  it("the code starts in the page script, at the page's motion level", async () => {
+    // a folder export wraps each script in a function: the start must share MOTION's script
+    const mine = 'glad.render = () => {}'
+    await trustScript(codeSrc(mine))
+    const [html] = await pagesOf(site([code('mine', mine)]))
+    const page = new DOMParser().parseFromString(html!, 'text/html')
+    const scripts = [...page.scripts].map((s) => s.textContent ?? '')
+    const own = scripts.filter((s) => s.includes(RUNTIME))
+    expect(own).toHaveLength(1)
+    expect(own[0]).toMatch(/var MOTION = [\s\S]*runSiteCode\([^;]*MOTION !== 'full'\)/)
+  })
+
   it('the script is an attribute value, never markup', async () => {
     const mine = `glad.render = () => {} // ${EVIL}`
     await trustScript(codeSrc(mine))

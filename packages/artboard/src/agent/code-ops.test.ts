@@ -74,7 +74,7 @@ describe('code ops', () => {
     })
   })
 
-  it("the in-app agent's addCode trusts its script", async () => {
+  it('an agent-added script is not trusted', async () => {
     editor.loadDoc(createDocument({ width: 1000, height: 600 }))
     const agent = createArtboardAgentSurface()
     await agent.beginRun({ runId: 'r', attachmentIds: [] })
@@ -88,7 +88,8 @@ describe('code ops', () => {
     })
     await agent.endRun({ runId: 'r' })
     expect(reply.ok && JSON.parse(reply.value.output)).toMatchObject({ applied: true })
-    expect(isTrusted(await codeDigest(codeSrc(SCRIPT)))).toBe(true)
+    // the user reviews it and presses Run code first (code-layer.md, 4)
+    expect(isTrusted(await codeDigest(codeSrc(SCRIPT)))).toBe(false)
     expect(editor.documentNow.pages[0]!.elements.some((el) => el.type === 'code')).toBe(true)
   })
 })
