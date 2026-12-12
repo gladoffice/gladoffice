@@ -42,26 +42,29 @@ export async function encodeAudio(
   if (typeof Worker === 'undefined')
     throw new Error('This browser cannot run the audio encoder. Choose WAV export instead.')
   options.signal?.throwIfAborted()
-  const inWorker = async () => {
-    const worker = new Worker(new URL('./audio-worker.ts', import.meta.url), { type: 'module' })
-    const { bytes } = await runWorkerTask<{ bytes: Uint8Array }>(
-      worker,
-      { buffer, format },
+  // the Worker applies a lossy export's headroom (synthesizer.md, Master) before it encodes
+  const inWorker = async <T>(masterOnly?: boolean) =>
+    runWorkerTask<T>(
+      new Worker(new URL('./audio-worker.ts', import.meta.url), { type: 'module' }),
+      { buffer, format, ...(masterOnly ? { masterOnly } : {}) },
       { ...options, failure: 'The audio encoder failed. Choose WAV instead.' },
     )
-    return bytes
-  }
+  const encoded = async () => (await inWorker<{ bytes: Uint8Array }>()).bytes
   // the desktop app's native encoder, the same file (docs/spec/native-compute.md, MP3 encoding)
   const native =
     format === 'mp3' && (await nativeCaps())?.mp3
-      ? await (
-          await import('@gladoffice/audio-core/encoders/encode')
-        ).nativeMp3([buffer.left, buffer.right], buffer.sampleRate)
+      ? await (async () => {
+          const mastered = (await inWorker<{ buffer: StereoBuffer }>(true)).buffer
+          return (await import('@gladoffice/audio-core/encoders/encode')).nativeMp3(
+            [mastered.left, mastered.right],
+            mastered.sampleRate,
+          )
+        })()
       : null
-  if (!native) return inWorker()
+  if (!native) return encoded()
   // the native call cannot be stopped: a Cancel ends the export at once and its file is dropped
   return untilAborted(
-    withNativeFallback(() => invokeNative(...native), inWorker, 'mp3'),
+    withNativeFallback(() => invokeNative(...native), encoded, 'mp3'),
     options.signal,
   )
 }

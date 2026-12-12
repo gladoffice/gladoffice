@@ -3,6 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { MP3_EXPORT_ENABLED, audioExportFormats, encodeAudio } from '../src/audio-encode'
 import { encodeOpus } from '@gladoffice/audio-core/encoders/opus'
 import { supportsOpus } from '@gladoffice/audio-core/encoders/opus-config'
+import { truePeak } from '@gladoffice/music-core/true-peak'
 
 const pcm = { left: new Float32Array(1000), right: new Float32Array(1000), sampleRate: 44100 }
 afterEach(() => vi.unstubAllGlobals())
@@ -61,6 +62,28 @@ it('music compressed export runs in a worker without detaching playback', async 
   expect(workers[0]!.postMessage).toHaveBeenCalledWith({ buffer: pcm, format: 'mp3' }, [])
   expect(pcm.left.byteLength).toBe(4000)
   expect(workers[0]!.terminate).toHaveBeenCalledOnce()
+})
+
+it('the encoding Worker masters a lossy export under -2.5 dBTP and leaves FLAC as it is', async () => {
+  let handle: ((event: { data: unknown }) => Promise<void>) | undefined
+  const posted: unknown[] = []
+  vi.stubGlobal('addEventListener', (_: string, listener: typeof handle) => (handle = listener))
+  vi.stubGlobal('postMessage', (data: unknown) => posted.push(data))
+  vi.resetModules()
+  await import('../src/audio-worker')
+  // a quarter of the sample rate at 45°: samples at ±0.8, the wave between them √2 higher
+  const loud = () => ({
+    left: Float32Array.from({ length: 4000 }, (_, i) => Math.sin((Math.PI / 2) * i + Math.PI / 4)),
+    right: new Float32Array(4000),
+    sampleRate: 44100,
+  })
+  await handle!({ data: { buffer: loud(), format: 'mp3', masterOnly: true } })
+  const { buffer } = posted.pop() as { buffer: { left: Float32Array; right: Float32Array } }
+  expect(truePeak([buffer.left, buffer.right])).toBeLessThanOrEqual(10 ** (-2.5 / 20) + 1e-6)
+  const flac = loud()
+  const original = flac.left.slice()
+  await handle!({ data: { buffer: flac, format: 'flac' } })
+  expect(flac.left).toEqual(original)
 })
 
 it('music opus uses encoder pre-skip and trims the final granule', async () => {
