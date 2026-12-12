@@ -98,6 +98,7 @@ const config: KnipConfig = {
         'tools/hum-transcribe.ts',
         // fixture generators, run by hand (e2e/fixtures/conversion-matrix/README.md)
         'e2e/fixtures/conversion-matrix/make/*.ts',
+        'e2e/web/fixtures/exif/make.mjs',
       ],
       project: ['tools/**/*.{mjs,ts}', 'e2e/**/*.{ts,mjs}', '*.{ts,mjs}'],
       // e2e/web/tsconfig.json's alias (the workspaces' tsconfig files are not read: see below)

@@ -68,7 +68,8 @@ export function withoutImages(r: AgentToolResult): AgentToolResult {
 
 /**
  * Keep the newest MAX_HISTORY_IMAGES tool-result pictures; older ones leave the
- * conversation (each resent picture costs the full image tokens on every turn).
+ * conversation (each resent picture costs the full image tokens on every turn). The newest
+ * result keeps all its pictures, or a render of four pages would reach the model as none.
  */
 export function capHistoryImages(messages: AgentMessage[]): void {
   let kept = 0
@@ -78,7 +79,7 @@ export function capHistoryImages(messages: AgentMessage[]): void {
     const results = m.results.map((r) => {
       const count = r.images?.length ?? 0
       if (!count) return r
-      if (kept + count <= MAX_HISTORY_IMAGES) {
+      if (kept === 0 || kept + count <= MAX_HISTORY_IMAGES) {
         kept += count
         return r
       }

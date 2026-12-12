@@ -136,6 +136,30 @@ describe('tool result images', () => {
     )
   })
 
+  it('the newest tool result keeps all its pictures, more than the history keeps', async () => {
+    // a render of four printed pages (e2e/web/agent-render.spec.ts): the model sees all four,
+    // and the older pictures leave the conversation
+    const transport = recordingTransport(renderTurns(2))
+    let n = 0
+    const loop = new AgentLoop({
+      transport,
+      skill: skillReturning(() => {
+        const fill = String.fromCharCode(65 + n++)
+        const images = Array.from({ length: MAX_TOOL_IMAGES }, () => png(fill))
+        return { output: `render ${fill}`, summary: 'Rendered', images }
+      }),
+    })
+    loop.run('look at every page')
+    await flush()
+    const [first, second] = transport.requests.slice(1).map((request) => request.messages)
+    const images = (messages: typeof first) =>
+      messages!.flatMap((m) => (m.role === 'tool' ? m.results.flatMap((r) => r.images ?? []) : []))
+    expect(images(first)).toHaveLength(MAX_TOOL_IMAGES)
+    expect(images(second).map((image) => image.base64[0])).toEqual(
+      Array.from({ length: MAX_TOOL_IMAGES }, () => 'B'),
+    )
+  })
+
   it('real-size render pictures do not fill the compaction budget', async () => {
     // two 400 KB pictures: over the default 256 KB budget by base64 length, but each
     // counts for its token cost, so none is squashed out of the run

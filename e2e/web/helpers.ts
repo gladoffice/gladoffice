@@ -351,6 +351,28 @@ export async function dropFile(
   await data.dispose()
 }
 
+/** A file dragged from the system and dropped on `target`, at the end of its line. */
+export async function dropOn(
+  target: Locator,
+  name: string,
+  type: string,
+  bytes: Buffer,
+): Promise<void> {
+  await target.evaluate(
+    (element, { name, type, bytes }) => {
+      const data = new DataTransfer()
+      data.items.add(new File([new Uint8Array(bytes)], name, { type }))
+      const box = element.getBoundingClientRect()
+      const at = { clientX: box.right - 4, clientY: box.y + box.height / 2 }
+      for (const kind of ['dragenter', 'dragover', 'drop'])
+        element.dispatchEvent(
+          new DragEvent(kind, { bubbles: true, cancelable: true, dataTransfer: data, ...at }),
+        )
+    },
+    { name, type, bytes: [...bytes] },
+  )
+}
+
 /**
  * Insert › Shapes in a presentation: pick the shape (it is armed, as in PowerPoint), then
  * click the slide at `at` (fractions of the slide) to place it at the default size.

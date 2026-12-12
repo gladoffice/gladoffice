@@ -4,28 +4,11 @@
 // opens in its own tab.
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { expect, test, type FrameLocator, type Locator } from '@playwright/test'
-import { editor, fallbackFileApis, repoRoot } from './helpers'
+import { expect, test, type FrameLocator } from '@playwright/test'
+import { dropOn, editor, fallbackFileApis, repoRoot } from './helpers'
 
 const png = readFileSync(resolve(repoRoot, 'e2e/fixtures/conversion-matrix/pic.png'))
 const docx = readFileSync(resolve(repoRoot, 'e2e/fixtures/conversion-matrix/matrix.docx'))
-
-/** a file dragged from the system and dropped on `target`, at the end of its line */
-async function dropOn(target: Locator, name: string, type: string, bytes: Buffer) {
-  await target.evaluate(
-    (element, { name, type, bytes }) => {
-      const data = new DataTransfer()
-      data.items.add(new File([new Uint8Array(bytes)], name, { type }))
-      const box = element.getBoundingClientRect()
-      const at = { clientX: box.right - 4, clientY: box.y + box.height / 2 }
-      for (const kind of ['dragenter', 'dragover', 'drop'])
-        element.dispatchEvent(
-          new DragEvent(kind, { bubbles: true, cancelable: true, dataTransfer: data, ...at }),
-        )
-    },
-    { name, type, bytes: [...bytes] },
-  )
-}
 
 test('a picture dropped on a Docs page is inserted where it lands; a document dropped there opens in its own tab', async ({
   page,
