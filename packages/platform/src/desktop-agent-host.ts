@@ -29,9 +29,13 @@ interface AgentChannel {
 /**
  * An agent's messages, numbered by the app as they may arrive out of order; `onMessage`
  * answers true for the agent's last. Every agent's `agent-message` event
- * (docs/spec/desktop-electron.md, Page transport), heard until the agent's last message.
+ * (docs/spec/desktop-electron.md, Page transport), heard until the agent's last message,
+ * and the app's answers to its permission questions (`agent-permission-answered`).
  */
-function agentChannel(onMessage: (message: unknown) => boolean): AgentChannel {
+function agentChannel(
+  onMessage: (message: unknown) => boolean,
+  onAnswered: (id: unknown) => void,
+): AgentChannel {
   const waiting = new Map<number, unknown>()
   let next = 0
   let end: number | undefined
@@ -51,9 +55,17 @@ function agentChannel(onMessage: (message: unknown) => boolean): AgentChannel {
   const heard = (event: Numbered) => {
     if (event.agent === agent && (take(event) || last)) close()
   }
-  const close = electron()!.on('agent-message', (payload) =>
+  const closeMessages = electron()!.on('agent-message', (payload) =>
     agent === undefined ? early.push(payload as Numbered) : heard(payload as Numbered),
   )
+  const closeAnswers = electron()!.on('agent-permission-answered', (payload) => {
+    const answer = payload as { agent?: unknown; id?: unknown }
+    if (agent !== undefined && answer.agent === agent) onAnswered(answer.id)
+  })
+  const close = () => {
+    closeMessages()
+    closeAnswers()
+  }
   return {
     bind(id) {
       agent = id
@@ -69,6 +81,7 @@ function agentChannel(onMessage: (message: unknown) => boolean): AgentChannel {
  * `agent_exit`. The app keeps the local agent settings and resolves each agent from them.
  */
 export const desktopAgentHost: AgentHost = {
+  asksPermissions: true,
   probe: () => invoke<AgentHostFound>('agent_probe', {}),
   settings: {
     read: () => invoke<AgentHostSettings>('agent_settings_get', {}),
@@ -83,19 +96,22 @@ export const desktopAgentHost: AgentHost = {
     // events wait until start has answered, so the caller holds the agent first
     let held: AgentHostEvent[] | undefined = []
     const deliver = (event: AgentHostEvent) => (held ? held.push(event) : onEvent(event))
-    const channel = agentChannel((text) => {
-      const msg = JSON.parse(String(text)) as {
-        type: string
-        line?: string
-        code?: number | null
-        reason?: Extract<AgentHostEvent, { type: 'exit' }>['reason']
-      }
-      if (msg.type === 'agent_line' && typeof msg.line === 'string')
-        deliver({ type: 'line', line: msg.line })
-      else if (msg.type === 'agent_exit' && msg.reason)
-        deliver({ type: 'exit', code: msg.code ?? null, reason: msg.reason })
-      return msg.type === 'agent_exit'
-    })
+    const channel = agentChannel(
+      (text) => {
+        const msg = JSON.parse(String(text)) as {
+          type: string
+          line?: string
+          code?: number | null
+          reason?: Extract<AgentHostEvent, { type: 'exit' }>['reason']
+        }
+        if (msg.type === 'agent_line' && typeof msg.line === 'string')
+          deliver({ type: 'line', line: msg.line })
+        else if (msg.type === 'agent_exit' && msg.reason)
+          deliver({ type: 'exit', code: msg.code ?? null, reason: msg.reason })
+        return msg.type === 'agent_exit'
+      },
+      (id) => deliver({ type: 'answered', id }),
+    )
     let started: { agent: string; cwd: string; mcp: AgentHostMcp | null }
     try {
       started = await invoke('agent_start', { entry })

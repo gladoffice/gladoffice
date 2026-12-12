@@ -90,6 +90,7 @@ export default {
   confirmTitle: 'Benarkan tindakan ini?',
   confirmAllow: 'Benarkan sekali',
   confirmDeny: 'Tolak',
+  confirmInDialog: 'The agent is waiting for your answer in the GladOffice dialog.',
   confirmDeleteSheets: 'Padam lembaran: {count}',
   confirmDeletePages: 'Padam halaman: {count}',
   confirmDeleteSlides: 'Padam slaid: {count}',

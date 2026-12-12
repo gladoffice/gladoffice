@@ -91,6 +91,7 @@ export default {
   confirmTitle: 'Permitir esta ação?',
   confirmAllow: 'Permitir uma vez',
   confirmDeny: 'Negar',
+  confirmInDialog: 'The agent is waiting for your answer in the GladOffice dialog.',
   confirmDeleteSheets: 'Excluir planilhas: {count}',
   confirmDeletePages: 'Excluir páginas: {count}',
   confirmDeleteSlides: 'Excluir slides: {count}',

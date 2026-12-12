@@ -98,6 +98,10 @@ describe('desktop agent host', () => {
     send({ index: 2, message: line('{"b":2}') })
     expect(events).toHaveLength(1)
     send({ index: 1, message: line('{"a":1}') })
+    // the app's own dialog answered this agent's permission question, not another's
+    expect(desktopAgentHost.asksPermissions).toBe(true)
+    app.emit('agent-permission-answered', { agent: 'a2', id: 5 })
+    app.emit('agent-permission-answered', { agent: 'a1', id: 5 })
     send({
       index: 3,
       message: JSON.stringify({
@@ -112,10 +116,12 @@ describe('desktop agent host', () => {
     expect(events.slice(1)).toEqual([
       { type: 'line', line: '{"a":1}' },
       { type: 'line', line: '{"b":2}' },
+      { type: 'answered', id: 5 },
       { type: 'exit', code: null, reason: 'stopped' },
     ])
     // heard no more after the agent's last message
     expect(app.listening('agent-message')).toBe(0)
+    expect(app.listening('agent-permission-answered')).toBe(0)
 
     agent.send('{"jsonrpc":"2.0"}')
     agent.stop()

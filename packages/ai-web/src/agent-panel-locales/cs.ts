@@ -90,6 +90,7 @@ export default {
   confirmTitle: 'Povolit tuto akci?',
   confirmAllow: 'Povolit jednou',
   confirmDeny: 'Zamítnout',
+  confirmInDialog: 'The agent is waiting for your answer in the GladOffice dialog.',
   confirmDeleteSheets: 'Odstranit listy: {count}',
   confirmDeletePages: 'Odstranit stránky: {count}',
   confirmDeleteSlides: 'Odstranit snímky: {count}',

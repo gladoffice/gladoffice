@@ -92,6 +92,7 @@ export default {
   confirmTitle: 'Zezwolić na tę czynność?',
   confirmAllow: 'Zezwól raz',
   confirmDeny: 'Odrzuć',
+  confirmInDialog: 'The agent is waiting for your answer in the GladOffice dialog.',
   confirmDeleteSheets: 'Usuń arkusze: {count}',
   confirmDeletePages: 'Usuń strony: {count}',
   confirmDeleteSlides: 'Usuń slajdy: {count}',

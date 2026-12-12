@@ -105,6 +105,38 @@ function refusedFolder(folder: string, home: string | null): boolean {
   )
 }
 
+/** A question in the app's own dialog; Escape picks `cancelId`, which is also the default. */
+export interface Choice {
+  title: string
+  message: string
+  buttons: string[]
+  cancelId: number
+}
+
+/**
+ * Asked by the main process, never by the page (docs/spec/ai-acp.md): the local agents'
+ * confirmation and each permission an agent asks for. Answers the index of the button.
+ */
+export async function choose(
+  dialog: Pick<Dialog, 'showMessageBox'>,
+  window: BrowserWindow | null,
+  text: Choice,
+): Promise<number> {
+  const options: MessageBoxOptions = {
+    type: 'question',
+    title: text.title,
+    message: text.message,
+    buttons: text.buttons,
+    defaultId: text.cancelId,
+    cancelId: text.cancelId,
+    noLink: true,
+  }
+  const { response } = window
+    ? await dialog.showMessageBox(window, options)
+    : await dialog.showMessageBox(options)
+  return response
+}
+
 /**
  * The local agents' confirmation before a wider setting is saved (docs/spec/ai-acp.md), its
  * words chosen by the addon in the page's language: only Allow says yes; Escape is Cancel.
@@ -112,19 +144,9 @@ function refusedFolder(folder: string, home: string | null): boolean {
 export async function confirmAgents(
   dialog: Pick<Dialog, 'showMessageBox'>,
   window: BrowserWindow | null,
-  text: Confirmation,
+  { title, message, allow, cancel }: Confirmation,
 ): Promise<boolean> {
-  const options: MessageBoxOptions = {
-    type: 'question',
-    title: text.title,
-    message: text.message,
-    buttons: [text.allow, text.cancel],
-    defaultId: 1,
-    cancelId: 1,
-    noLink: true,
-  }
-  const { response } = window
-    ? await dialog.showMessageBox(window, options)
-    : await dialog.showMessageBox(options)
-  return response === 0
+  return (
+    (await choose(dialog, window, { title, message, buttons: [allow, cancel], cancelId: 1 })) === 0
+  )
 }

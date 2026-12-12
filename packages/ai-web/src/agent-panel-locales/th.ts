@@ -88,6 +88,7 @@ export default {
   confirmTitle: 'อนุญาตการดำเนินการนี้หรือไม่',
   confirmAllow: 'อนุญาตครั้งเดียว',
   confirmDeny: 'ปฏิเสธ',
+  confirmInDialog: 'The agent is waiting for your answer in the GladOffice dialog.',
   confirmDeleteSheets: 'ลบชีต: {count}',
   confirmDeletePages: 'ลบหน้า: {count}',
   confirmDeleteSlides: 'ลบสไลด์: {count}',

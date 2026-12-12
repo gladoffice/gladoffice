@@ -128,6 +128,8 @@ mod tests {
                 "localLead",
                 "localTitle",
                 "localWarning",
+                "permissionLead",
+                "permissionTitle",
                 "projectFolder",
                 "title",
                 "warning"

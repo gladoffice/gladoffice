@@ -26,7 +26,7 @@ import type { ComputeStart } from './compute'
 import { ComputeHost } from './compute-host'
 import { CloseGuard, FALLBACK_MS } from './close-guard'
 import { answersPermission, guardedCommands } from './agent-guard'
-import { confirmAgents, dialogCommands } from './dialogs'
+import { choose, confirmAgents, dialogCommands } from './dialogs'
 import { answer, makeGate, type Caller } from './gate'
 import { debuggingSwitch, launchArgv } from './launch'
 import { APP_HOST, desktopCsp, serveApp, serveContent } from './serve'
@@ -416,6 +416,8 @@ function serveCommands(native: Addon, updating: Updates): void {
     addon: native as unknown as Parameters<typeof guardedCommands>[0]['addon'],
     noNetwork: () => !!offline?.noNetwork,
     confirm: (text) => confirmAgents(dialog, window, text),
+    choose: (text) => choose(dialog, window, text),
+    answered: (agent, id) => send('agent-permission-answered', { agent, id }),
     language: () => app.getLocale(),
     lastInput: () => lastInput,
   }))

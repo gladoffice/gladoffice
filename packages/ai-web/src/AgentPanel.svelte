@@ -457,7 +457,14 @@
           {strings}
         />{/key}
     {/if}
-    {#if snapshot.session.confirm}
+    {#if snapshot.session.confirm?.inDialog}
+      <section class="confirm" aria-label={t('confirmTitle')}>
+        <p aria-live="assertive">
+          <strong>{t('confirmTitle')}</strong>
+          <span>{t('confirmInDialog')}</span>
+        </p>
+      </section>
+    {:else if snapshot.session.confirm}
       <section class="confirm" aria-label={t('confirmTitle')} tabindex="-1" bind:this={confirmBox}>
         <p aria-live="assertive">
           <strong>{t('confirmTitle')}</strong>

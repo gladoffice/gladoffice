@@ -8,5 +8,7 @@
   "localTitle": "Allow a connection on this computer?",
   "localLead": "GladOffice will send requests to this address on this computer and read the answers, until it quits:",
   "localWarning": "Allow only an address you entered yourself, such as a local AI model server.",
+  "permissionTitle": "Allow this agent action?",
+  "permissionLead": "A local AI agent asks for permission:",
   "projectFolder": "GladOffice는 홈 폴더, 그 상위 폴더 또는 숨김 폴더를 사용하지 않습니다. 대신 프로젝트 폴더를 선택하세요."
 }

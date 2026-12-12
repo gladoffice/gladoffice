@@ -133,6 +133,52 @@ describe('acp session', () => {
     }
   })
 
+  it('a host that asks in its own dialog answers the agent; the panel only waits', async () => {
+    // the desktop app's main process (agent-guard.ts): it answers Reject itself, and the
+    // page's answers stop there
+    const inner = nodeAgentHost({ custom: 'fake' })
+    const pageAnswers: unknown[] = []
+    let answer!: () => void
+    const host: AgentHost = {
+      ...inner,
+      asksPermissions: true,
+      async start(entry, onEvent) {
+        const started = await inner.start(entry, (event) => {
+          onEvent(event)
+          if (event.type !== 'line' || !event.line.includes('session/request_permission')) return
+          const { id } = JSON.parse(event.line) as { id: unknown }
+          answer = () => {
+            const outcome = { outcome: 'selected', optionId: 'no' }
+            started.send(JSON.stringify({ jsonrpc: '2.0', id, result: { outcome } }))
+            onEvent({ type: 'answered', id })
+          }
+        })
+        return {
+          ...started,
+          send(line) {
+            if (line.includes('"outcome"')) pageAnswers.push(JSON.parse(line))
+            else started.send(line)
+          },
+        }
+      },
+    }
+    const { session } = await open('fake', host)
+    const done = session.send({ text: 'permission Edit the heading' })
+    await vi.waitFor(() => expect(session.snapshot.confirm).toBeTruthy())
+    expect(session.snapshot.confirm).toEqual({
+      id: expect.any(String),
+      tool: 'Edit the heading',
+      notice: null,
+      inDialog: true,
+    })
+    session.confirm(session.snapshot.confirm!.id, true)
+    expect(session.snapshot.confirm).toBeTruthy()
+    answer()
+    expect((await done).text).toBe('denied')
+    expect(session.snapshot.confirm).toBeNull()
+    expect(pageAnswers).toEqual([])
+  })
+
   it('acp session stop cancels the prompt and answers a waiting permission cancelled', async () => {
     const { session } = await open('fake')
     const waiting = session.send({ text: 'wait' })

@@ -90,6 +90,7 @@ export default {
   confirmTitle: 'هل تسمح بهذا الإجراء؟',
   confirmAllow: 'السماح مرة واحدة',
   confirmDeny: 'رفض',
+  confirmInDialog: 'The agent is waiting for your answer in the GladOffice dialog.',
   confirmDeleteSheets: 'حذف أوراق العمل: {count}',
   confirmDeletePages: 'حذف الصفحات: {count}',
   confirmDeleteSlides: 'حذف الشرائح: {count}',

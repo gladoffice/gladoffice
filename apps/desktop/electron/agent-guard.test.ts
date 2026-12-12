@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it, vi } from 'vitest'
-import { PERMISSION_INPUT_MS, answersPermission, guardedCommands } from './agent-guard'
+import { answersPermission, guardedCommands } from './agent-guard'
+import type { Choice } from './dialogs'
 
 function setup(custom = 'my-agent --acp') {
-  const state = { noNetwork: false, input: 0, now: 10_000, allow: true }
+  const state = { noNetwork: false, allow: true, pick: 0, input: 0 }
   const addon = {
     fetch_send: vi.fn((..._args: unknown[]) => 'sent'),
     fetch_cancel: vi.fn((_id: string) => undefined),
@@ -13,18 +14,39 @@ function setup(custom = 'my-agent --acp') {
     agent_settings_get: vi.fn(() => ({ enabled: true, agents: ['codex', 'custom'], custom })),
   }
   const confirm = vi.fn(async (_text: { message: string }) => state.allow)
+  const choose = vi.fn(async (_text: Choice) => state.pick)
+  const answered = vi.fn((_agent: string, _id: unknown) => undefined)
   const guard = guardedCommands({
     addon,
     noNetwork: () => state.noNetwork,
     confirm,
+    choose,
+    answered,
     language: () => 'en-US',
     lastInput: () => state.input,
-    now: () => state.now,
   })
-  return { state, addon, confirm, guard, commands: guard.commands }
+  return { state, addon, confirm, choose, answered, guard, commands: guard.commands }
 }
 
 const request = (url: string) => ({ id: 'r', url, method: 'POST', headers: [] })
+
+const options = [
+  { optionId: 'yes', name: 'Allow', kind: 'allow_once' },
+  { optionId: 'always', name: 'Always allow', kind: 'allow_always' },
+  { optionId: 'no', name: 'Reject', kind: 'reject_once' },
+]
+/** the agent's question on its way to the page, as the addon sends it */
+const ask = (
+  guard: ReturnType<typeof setup>['guard'],
+  agent: string,
+  id: number,
+  params: unknown,
+) => {
+  const line = JSON.stringify({ jsonrpc: '2.0', id, method: 'session/request_permission', params })
+  guard.heard('agent-message', { agent, index: id, message: JSON.stringify({ agent, line }) })
+}
+const selected = (id: number, optionId: string) =>
+  JSON.stringify({ jsonrpc: '2.0', id, result: { outcome: { outcome: 'selected', optionId } } })
 
 describe('Work fully offline', () => {
   it('with no network an AI request is refused, except to this computer', async () => {
@@ -209,86 +231,135 @@ describe('local agents need the user', () => {
     expect(addon.agent_start).toHaveBeenCalledWith('kimi')
   })
 
-  it('a permission is granted only right after a click, tap, Enter or Space that came after its question', () => {
-    const { state, addon, guard, commands } = setup()
-    const allow = (id: number) =>
-      JSON.stringify({
-        jsonrpc: '2.0',
-        id,
-        result: { outcome: { outcome: 'selected', optionId: 'allow' } },
-      })
-    const cancelled = (id: number) => ({
-      jsonrpc: '2.0',
-      id,
-      result: { outcome: { outcome: 'cancelled' } },
+  it("a permission question is asked in the app's dialog, and only the dialog's choice reaches the agent", async () => {
+    const { state, addon, choose, answered, guard, commands } = setup()
+    await commands.agent_start('codex')
+    ask(guard, 'a-codex', 7, { toolCall: { title: 'Edit\u{202e} the heading' }, options })
+    // the page answers before the user does: a script could
+    commands.agent_send('a-codex', selected(7, 'yes'))
+    commands.agent_send('a-codex', JSON.stringify({ jsonrpc: '2.0', id: 7, error: { code: 1 } }))
+    // a null method is an answer to some agents
+    const outcome = { outcome: 'selected', optionId: 'yes' }
+    for (const method of [null, 'session/prompt'])
+      commands.agent_send(
+        'a-codex',
+        JSON.stringify({ jsonrpc: '2.0', id: 7, method, result: { outcome } }),
+      )
+    expect(addon.agent_send).not.toHaveBeenCalled()
+    state.pick = 2
+    await vi.waitFor(() => expect(answered).toHaveBeenCalledWith('a-codex', 7))
+    expect(choose).toHaveBeenCalledWith({
+      title: 'Allow this agent action?',
+      message: 'A local AI agent asks for permission:\n\n• Codex: Edit\\u{202e} the heading',
+      buttons: ['Allow', 'Always allow', 'Reject'],
+      cancelId: 2,
     })
-    const ask = (agent: string, id: number) => {
-      const line = JSON.stringify({ jsonrpc: '2.0', id, method: 'session/request_permission' })
-      guard.heard('agent-message', { agent, index: id, message: JSON.stringify({ agent, line }) })
-    }
-    const sent = () => addon.agent_send.mock.calls.map(([agent, line]) => [agent, JSON.parse(line)])
-    // no question came: other events and lines ask nothing
-    state.input = state.now - 100
-    const question = JSON.stringify({
-      agent: 'a',
-      line: '{"jsonrpc":"2.0","id":7,"method":"session/request_permission","params":{}}',
-    })
-    guard.heard('update-status', { agent: 'a', message: question })
-    guard.heard('agent-message', { agent: 'a', index: 2, message: '{"agent":"a","line":"{}"}' })
-    commands.agent_send('a', allow(7))
-    expect(sent()).toEqual([['a', cancelled(7)]])
-    addon.agent_send.mockClear()
-    // the user was typing as the question came
-    state.now += 10
-    ask('a', 7)
-    commands.agent_send('a', allow(7))
-    // a click after it, but the question was answered already
-    state.now += 500
-    state.input = state.now - 100
-    commands.agent_send('a', allow(7))
-    expect(sent()).toEqual([
-      ['a', cancelled(7)],
-      ['a', cancelled(7)],
-    ])
-    addon.agent_send.mockClear()
-    ask('a', 8)
-    state.now += 10
-    state.input = state.now - 5
-    commands.agent_send('a', allow(8))
-    expect(addon.agent_send.mock.calls).toEqual([['a', allow(8)]])
-    addon.agent_send.mockClear()
-    // one click answers one question: not another agent's, nor another of this one's
-    ask('a', 9)
-    ask('b', 9)
-    state.now += 10
-    commands.agent_send('b', allow(9))
-    commands.agent_send('a', allow(9))
-    expect(sent()).toEqual([
-      ['b', cancelled(9)],
-      ['a', cancelled(9)],
-    ])
-    addon.agent_send.mockClear()
-    // a question this agent never asked, and a click that came too long ago
-    ask('a', 10)
-    state.now += 10
-    state.input = state.now - 5
-    commands.agent_send('a', allow(11))
-    ask('a', 12)
-    state.input = state.now + 1
-    state.now += PERMISSION_INPUT_MS + 2
-    commands.agent_send('a', allow(12))
-    expect(sent()).toEqual([
-      ['a', cancelled(11)],
-      ['a', cancelled(12)],
-    ])
-    addon.agent_send.mockClear()
-    // anything else passes as it is
-    const prompt = '{"jsonrpc":"2.0","id":8,"method":"session/prompt","params":{}}'
-    for (const line of [prompt, 'not json', '[1]']) commands.agent_send('a', line)
-    expect(addon.agent_send.mock.calls.map((call) => call[1])).toEqual([prompt, 'not json', '[1]'])
+    expect(addon.agent_send.mock.calls).toEqual([['a-codex', selected(7, 'no')]])
+    // a page's answer after the dialog's, or to a question never asked, still stops here
+    commands.agent_send('a-codex', selected(7, 'yes'))
+    commands.agent_send('a-codex', selected(8, 'yes'))
+    expect(addon.agent_send).toHaveBeenCalledTimes(1)
   })
 
-  it("only clicks, taps, Enter and Space count as the user's answer", () => {
+  it('permission questions are asked one at a time, and a stopped agent gets no answer', async () => {
+    const { state, addon, choose, answered, guard, commands } = setup()
+    await commands.agent_start('custom')
+    await commands.agent_start('codex')
+    let pick!: (index: number) => void
+    choose.mockImplementationOnce(() => new Promise((resolve) => (pick = resolve)))
+    // with no Reject of the agent's, a Cancel of ours is the default and the Escape answer
+    ask(guard, 'a-custom', 1, { toolCall: { title: 'Run tests' }, options: [{ optionId: 'ok' }] })
+    ask(guard, 'a-custom', 1, { options: [] })
+    ask(guard, 'a-codex', 1, { options: [{ optionId: 'ok', kind: 'allow_once' }] })
+    await vi.waitFor(() => expect(choose).toHaveBeenCalledTimes(1))
+    expect(choose.mock.calls[0]![0]).toMatchObject({
+      message: expect.stringContaining('• Custom agent: Run tests'),
+      buttons: ['ok', 'Cancel'],
+      cancelId: 1,
+    })
+    pick(1)
+    state.pick = 0
+    await vi.waitFor(() => expect(answered).toHaveBeenCalledTimes(2))
+    expect(choose).toHaveBeenCalledTimes(2)
+    expect(choose.mock.calls[1]![0].buttons).toEqual(['ok', 'Cancel'])
+    expect(addon.agent_send.mock.calls).toEqual([
+      [
+        'a-custom',
+        JSON.stringify({ jsonrpc: '2.0', id: 1, result: { outcome: { outcome: 'cancelled' } } }),
+      ],
+      ['a-codex', selected(1, 'ok')],
+    ])
+    // Work fully offline stopped it while the user was choosing
+    addon.agent_send.mockClear()
+    choose.mockImplementationOnce(() => new Promise((resolve) => (pick = resolve)))
+    ask(guard, 'a-codex', 2, { options })
+    await vi.waitFor(() => expect(choose).toHaveBeenCalledTimes(3))
+    guard.stopAgents()
+    pick(0)
+    await vi.waitFor(() => expect(answered).toHaveBeenCalledWith('a-codex', 2))
+    // an agent that is not running asks nothing
+    ask(guard, 'a-codex', 3, { options })
+    await vi.waitFor(() => expect(answered).toHaveBeenCalledWith('a-codex', 3))
+    expect(choose).toHaveBeenCalledTimes(3)
+    expect(addon.agent_send).not.toHaveBeenCalled()
+  })
+
+  it('a cancelled prompt or a failed dialog answers the question cancelled, once', async () => {
+    const { state, addon, choose, answered, guard, commands } = setup()
+    await commands.agent_start('codex')
+    const cancelled = (id: number) =>
+      JSON.stringify({ jsonrpc: '2.0', id, result: { outcome: { outcome: 'cancelled' } } })
+    let pick!: (index: number) => void
+    choose.mockImplementationOnce(() => new Promise((resolve) => (pick = resolve)))
+    ask(guard, 'a-codex', 1, { options })
+    // JSON may escape the slash
+    const line = '{"jsonrpc":"2.0","id":2,"method":"session\\/request_permission","params":{}}'
+    guard.heard('agent-message', { agent: 'a-codex', index: 2, message: JSON.stringify({ line }) })
+    await vi.waitFor(() => expect(choose).toHaveBeenCalledTimes(1))
+    const cancel = '{"jsonrpc":"2.0","method":"session/cancel","params":{"sessionId":"s"}}'
+    commands.agent_send('a-codex', cancel)
+    expect(addon.agent_send.mock.calls).toEqual([
+      ['a-codex', cancelled(1)],
+      ['a-codex', cancelled(2)],
+      ['a-codex', cancel],
+    ])
+    // the user's later Allow is not sent, and the second question is not asked
+    pick(0)
+    await vi.waitFor(() => expect(answered).toHaveBeenCalledWith('a-codex', 2))
+    expect(choose).toHaveBeenCalledTimes(1)
+    expect(addon.agent_send).toHaveBeenCalledTimes(3)
+    // a dialog that fails answers cancelled, and the next question is still asked
+    addon.agent_send.mockClear()
+    choose.mockRejectedValueOnce(new Error('no window'))
+    vi.spyOn(console, 'error').mockImplementationOnce(() => undefined)
+    ask(guard, 'a-codex', 3, { options })
+    state.pick = 0
+    ask(guard, 'a-codex', 4, { options })
+    await vi.waitFor(() => expect(answered).toHaveBeenCalledWith('a-codex', 4))
+    expect(addon.agent_send.mock.calls).toEqual([
+      ['a-codex', cancelled(3)],
+      ['a-codex', selected(4, 'yes')],
+    ])
+  })
+
+  it('a permission question and a request to this computer never open two dialogs at once', async () => {
+    const { addon, confirm, choose, answered, guard, commands } = setup()
+    await commands.agent_start('codex')
+    let pick!: (index: number) => void
+    choose.mockImplementationOnce(() => new Promise((resolve) => (pick = resolve)))
+    ask(guard, 'a-codex', 1, { options })
+    await vi.waitFor(() => expect(choose).toHaveBeenCalledTimes(1))
+    const sent = commands.fetch_send(request('http://localhost:11434/v1'), new Uint8Array())
+    await new Promise((resolve) => setTimeout(resolve, 10))
+    expect(confirm).toHaveBeenCalledTimes(1)
+    pick(2)
+    await expect(sent).resolves.toBe('sent')
+    expect(confirm).toHaveBeenCalledTimes(2)
+    expect(answered).toHaveBeenCalledWith('a-codex', 1)
+    expect(addon.agent_send.mock.calls).toEqual([['a-codex', selected(1, 'no')]])
+  })
+
+  it("only clicks, taps, Enter and Space count as the user's input", () => {
     for (const type of ['mouseDown', 'gestureTap', 'touchStart'])
       expect(answersPermission({ type }), type).toBe(true)
     for (const key of ['Enter', ' '])
@@ -304,9 +375,25 @@ describe('local agents need the user', () => {
       expect(answersPermission(input), JSON.stringify(input)).toBe(false)
   })
 
+  it('other events and lines ask nothing, and other lines pass as they are', () => {
+    const { addon, choose, guard, commands } = setup()
+    const line = '{"jsonrpc":"2.0","id":7,"method":"session/request_permission","params":{}}'
+    guard.heard('update-status', { agent: 'a', message: JSON.stringify({ agent: 'a', line }) })
+    guard.heard('agent-message', { agent: 'a', index: 2, message: '{"agent":"a","line":"{}"}' })
+    expect(choose).not.toHaveBeenCalled()
+    const prompt = '{"jsonrpc":"2.0","id":8,"method":"session/prompt","params":{}}'
+    const unknown = '{"jsonrpc":"2.0","id":3,"error":{"code":-32601,"message":"Method not found"}}'
+    for (const sent of [prompt, unknown, 'not json', '[1]']) commands.agent_send('a', sent)
+    expect(addon.agent_send.mock.calls.map((call) => call[1])).toEqual([
+      prompt,
+      unknown,
+      'not json',
+      '[1]',
+    ])
+  })
+
   it("the page cannot change the agent's mode, model or options", () => {
-    const { state, addon, commands } = setup()
-    state.input = state.now
+    const { addon, commands } = setup()
     // a mode such as bypassPermissions, or an option, would skip the questions altogether
     for (const method of ['session/set_mode', 'session/set_model', 'session/set_config_option']) {
       const line = JSON.stringify({ jsonrpc: '2.0', id: 9, method, params: {} })
