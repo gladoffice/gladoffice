@@ -355,7 +355,11 @@ Code & Text gets `saveFormats()`: the file's own format, plus:
   (an array of objects, or of arrays, or an object whose only list is one): the header
   is the union of the keys in first-seen order; nested values are written as JSON text.
   CSV in gives an array of objects keyed by the header row, with numbers, `true`, `false`
-  and empty cells typed. CSV ↔ TSV skips the value: the same rows of text cells with the
+  and empty cells typed. A cell becomes a number only when the number writes back as the
+  same text (`42`, `-0.5`); `980.00`, `1e3` and `007` stay text, so no digit a person wrote
+  is lost (trial, 2026-12-11: `CSV numbers that would not write back the same stay text`). A
+  header row naming a column twice is refused with the name, as one would overwrite the other
+  in every object (empty header cells are not names). CSV ↔ TSV skips the value: the same rows of text cells with the
   other delimiter, so duplicate headers, big integers and a header-only file stay as they
   are (`CSV and TSV swap delimiters cell by cell, as text`). TOML out needs an object at
   the top; `null` is left out.

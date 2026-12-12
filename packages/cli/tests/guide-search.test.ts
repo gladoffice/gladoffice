@@ -133,3 +133,13 @@ it('ranks addModel3d among the first matches of "3d"', async () => {
   const { matches } = await search('3d')
   expect(matches.slice(0, 3).map((m: { op: string | null }) => m.op)).toContain('addModel3d')
 }, 300_000)
+
+it('guide search finds a command by its summary', async () => {
+  const { matches } = await search('mail merge')
+  expect(matches[0]).toMatchObject({
+    domain: 'command',
+    op: null,
+    guide: 'gladoffice merge --help',
+  })
+  expect(matches[0].summary).toMatch(/placeholders/)
+})

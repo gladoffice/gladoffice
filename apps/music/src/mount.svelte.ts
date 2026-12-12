@@ -26,6 +26,7 @@ import {
   type OfficeFile,
 } from '@gladoffice/platform'
 import { LibraryFiles } from '@gladoffice/music-library/files'
+import { lossyHeadroom } from '@gladoffice/music-core/synth/master'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { playbackReporter } from '@gladoffice/platform/playback'
 import { untilAborted, wholePercents } from '@gladoffice/platform/worker-task'
@@ -303,6 +304,12 @@ export async function mountEditor(
       else {
         step?.('encoding')
         await nextPaint()
+        if (format !== 'flac') {
+          // a copy: the player keeps its buffer (synthesizer.md, Master)
+          const [left, right] = [buffer.left.slice(), buffer.right.slice()]
+          lossyHeadroom(left, right)
+          buffer = { ...buffer, left, right }
+        }
         bytes = await encodeAudio(buffer, format as AudioFormat, {
           ...(signal ? { signal } : {}),
           progress: (share) => step?.({ encoded: share }),

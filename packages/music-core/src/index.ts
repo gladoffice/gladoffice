@@ -73,6 +73,7 @@ export {
   playOrder,
   secondsAt,
   secondsFor,
+  sectionTempo,
   timeline,
   type ArrangedEvent,
   type Arrangement,

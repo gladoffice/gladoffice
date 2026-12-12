@@ -477,7 +477,8 @@ Decided by the owner, not built yet:
 - `music notation moves a rest of one voice clear of the other voice notes, by whole staff spaces`
 - `music notation draws imported staccato dots by the notehead, away from the stem, in a space`
 - `music notation draws key and time changes and sizes bars by length`
-- `music notation draws a narrower pickup without a new time signature`
+- `music notation draws a narrower pickup that carries the opening time signature`
+- `music notation prints only the tempo changes a player needs`
 - `music notation draws voltas and repeat barlines`
 - `music score keeps schema 2 notation in a repeated bar written once`
 - `music notation draws dynamics, hairpins, articulations and pedal marks`

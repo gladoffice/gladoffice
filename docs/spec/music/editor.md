@@ -36,8 +36,21 @@ Part of [music.md](../music.md).
   each voice separately, with note indices inside the voice.
 - **Bar context**: each bar uses its section's effective key, time signature and tick
   length. Changes show cancelling key naturals and the new time signature; a pickup
-  reserves proportionally less rhythmic space and does not introduce a time signature.
-  Tempo marks use quarter-note BPM; ramps show rit. or accel. with a dashed line,
+  reserves proportionally less rhythmic space and does not introduce a time signature,
+  except the piece's opening pickup, which carries it as printed scores do (the full bar
+  after it then shows none; trial, 2026-12-11).
+  Tempo marks use quarter-note BPM, printed only where the tempo changes in a way a player
+  needs (trial, 2026-12-11): a written tempo (a bar's `tempo` or a mid-bar `tempoAt`) shows
+  when it differs from the last tempo shown by at least 8 % and holds for at least a bar
+  (the next written tempo is a bar's length or more away); the rubato of a performance
+  imported from MIDI or MusicXML (a tempo for every few beats) shows only its lasting
+  changes. A ramp's target counts as shown once the ramp reaches it; a written tempo inside
+  the ramp cancels it, as in playback (Arranger), so the target is never assumed. The
+  opening mark (Show tempo on the score) is the tempo the piece starts at, the first bar's
+  own `tempo` when it has one, and later changes are measured from it. Tests
+  (`apps/music/tests/schema2-notation.test.ts`): `music notation prints only the tempo
+changes a player needs`, `music notation opens with the tempo the piece starts at`, `music
+notation shows a change after a ramp that a written tempo cut short`. Ramps show rit. or accel. with a dashed line,
   continued over system breaks. Dynamics sit below; staccato, staccatissimo, accent and
   tenuto on the notehead's side away from the stem, in the first space the head leaves
   free (inside the staff when that space is), or at the stem's end on a staff of several
@@ -953,7 +966,8 @@ names the limits and shows the tempo in use`. **The written tempos follow**
   its shape. Test (`apps/music/tests/editor.test.ts`): `the tempo field scales the
 written tempos with the song's tempo as one undo step`. The score shows no
   opening tempo mark unless **Show tempo on the score** (Song tab, off by default) is
-  on; tempo changes written in bars (`tempo`, ramps, mid-bar tempos) always show. The
+  on; ramps always show, and tempo changes written in bars (`tempo`, mid-bar tempos)
+  show where a player needs them (Bar context above). The
   choice is remembered per document in this browser
   (`localStorage['gladoffice-music-tempo-mark:<file id>']`) and the PDF and image
   exports follow it (`ScoreExportOptions.tempo`, default off; the CLI's `music render`

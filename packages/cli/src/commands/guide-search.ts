@@ -11,6 +11,8 @@ interface GuideTopic {
   topic: string
   group?: string
   text: string
+  /** where to read on, when it is not guide(domain, topic): a command's help */
+  guide?: string
 }
 
 interface Match {
@@ -108,16 +110,18 @@ function indexGuide(catalogs: OpCatalog[], topics: GuideTopic[]): Indexed[] {
     ),
   )
   return entries.concat(
-    [...groupTopics, ...topics].map(({ domain, topic, group = null, text }) => ({
+    [...groupTopics, ...topics].map(({ domain, topic, group = null, text, guide }) => ({
       match: {
         domain,
         group,
         op: null,
         summary: shortDescription(firstLine(text)) ?? (topic || domain),
-        guide: `guide(${[domain, topic]
-          .filter(Boolean)
-          .map((part) => JSON.stringify(part))
-          .join(', ')})`,
+        guide:
+          guide ??
+          `guide(${[domain, topic]
+            .filter(Boolean)
+            .map((part) => JSON.stringify(part))
+            .join(', ')})`,
       },
       name: indexText(topic || domain),
       group: indexText(''),
