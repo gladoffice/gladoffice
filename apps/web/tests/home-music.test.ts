@@ -20,7 +20,7 @@ const catalog: LibraryCatalog = await new LibraryFiles(
 ).catalog()
 const classical = catalog.pieces.filter((piece) => piece.collection === 'classical')
 
-it('the Home music draw is weighted by popularity with Für Elise the likeliest first pick', () => {
+it('the Home music draw is weighted by popularity, the most popular pieces the likeliest first picks', () => {
   const firsts = new Map<string, number>()
   const random = seededRandom(7)
   for (let run = 0; run < 20000; run++) {

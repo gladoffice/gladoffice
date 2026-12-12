@@ -2157,7 +2157,7 @@ search shrinks beside See all on a phone`.
     cursor on every control, no movement with reduced motion (the scroll is then instant);
     usable at 390 px without horizontal page scroll.
   - Acceptance (`apps/web/tests/home-music.test.ts`): `the Home music draw is weighted by
-popularity with Für Elise the likeliest first pick`, `the Home music draw repeats with the
+popularity, the most popular pieces the likeliest first picks`, `the Home music draw repeats with the
 same seed and never repeats a piece`. Component (`apps/web/tests/components/home-music.test.ts`):
     `the Home music strip shows localized titles, short composers and full tooltips`,
     `long Home music titles and composers are clamped and keep the full text in the tooltip`,
