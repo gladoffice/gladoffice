@@ -5,5 +5,8 @@
   "allow": "Allow",
   "cancel": "Cancel",
   "customAgent": "Custom agent",
+  "localTitle": "Allow a connection on this computer?",
+  "localLead": "GladOffice's AI will send requests to this address on this computer and read its answers:",
+  "localWarning": "Allow only the address you entered in the AI settings, such as a local model server.",
   "projectFolder": "GladOffice does not use your home folder, a folder above it, or a hidden folder. Pick a project folder instead."
 }

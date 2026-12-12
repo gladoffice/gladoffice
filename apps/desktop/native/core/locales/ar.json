@@ -5,5 +5,8 @@
   "allow": "السماح",
   "cancel": "إلغاء",
   "customAgent": "وكيل مخصص",
+  "localTitle": "Allow a connection on this computer?",
+  "localLead": "GladOffice's AI will send requests to this address on this computer and read its answers:",
+  "localWarning": "Allow only the address you entered in the AI settings, such as a local model server.",
   "projectFolder": "لا يستخدم GladOffice مجلدك الرئيسي أو أي مجلد أعلى منه أو أي مجلد مخفي. اختر مجلد مشروع بدلًا من ذلك."
 }

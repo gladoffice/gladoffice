@@ -5,5 +5,8 @@
   "allow": "許可",
   "cancel": "キャンセル",
   "customAgent": "カスタムエージェント",
+  "localTitle": "Allow a connection on this computer?",
+  "localLead": "GladOffice's AI will send requests to this address on this computer and read its answers:",
+  "localWarning": "Allow only the address you entered in the AI settings, such as a local model server.",
   "projectFolder": "GladOfficeではホームフォルダー、その上位のフォルダー、隠しフォルダーは使用できません。代わりにプロジェクトフォルダーを選んでください。"
 }

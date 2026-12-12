@@ -5,5 +5,8 @@
   "allow": "Toestaan",
   "cancel": "Annuleren",
   "customAgent": "Aangepaste agent",
+  "localTitle": "Allow a connection on this computer?",
+  "localLead": "GladOffice's AI will send requests to this address on this computer and read its answers:",
+  "localWarning": "Allow only the address you entered in the AI settings, such as a local model server.",
   "projectFolder": "GladOffice gebruikt je persoonlijke map niet, en ook geen mappen daarboven of verborgen mappen. Kies in plaats daarvan een projectmap."
 }

@@ -5,5 +5,8 @@
   "allow": "Permitir",
   "cancel": "Cancelar",
   "customAgent": "Agente personalizado",
+  "localTitle": "Allow a connection on this computer?",
+  "localLead": "GladOffice's AI will send requests to this address on this computer and read its answers:",
+  "localWarning": "Allow only the address you entered in the AI settings, such as a local model server.",
   "projectFolder": "O GladOffice não usa sua pasta pessoal, pastas acima dela nem pastas ocultas. Escolha uma pasta de projeto."
 }

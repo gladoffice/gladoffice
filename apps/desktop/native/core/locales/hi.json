@@ -5,5 +5,8 @@
   "allow": "अनुमति दें",
   "cancel": "रद्द करें",
   "customAgent": "कस्टम एजेंट",
+  "localTitle": "Allow a connection on this computer?",
+  "localLead": "GladOffice's AI will send requests to this address on this computer and read its answers:",
+  "localWarning": "Allow only the address you entered in the AI settings, such as a local model server.",
   "projectFolder": "GladOffice आपके होम फ़ोल्डर, उसके ऊपर के किसी फ़ोल्डर या किसी छिपे फ़ोल्डर का उपयोग नहीं करता। इसके बजाय किसी प्रोजेक्ट का फ़ोल्डर चुनें।"
 }

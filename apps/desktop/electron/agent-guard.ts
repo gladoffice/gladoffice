@@ -19,6 +19,7 @@ interface Settings {
 interface GuardOptions {
   addon: {
     fetch_send(request: unknown, body: Uint8Array): unknown
+    fetch_cancel(id: string): unknown
     agent_start(entry: string): Promise<unknown>
     agent_send(agent: string, line: string): unknown
     agent_stop(agent: string): unknown
@@ -33,12 +34,21 @@ interface GuardOptions {
   now?: () => number
 }
 
-function onThisComputer(url: string): boolean {
+/** The URL's origin when its host is this computer, as the URL parser normalised it. */
+function onThisComputer(url: string): string | undefined {
+  let parsed: URL
   try {
-    return ['localhost', '127.0.0.1', '[::1]'].includes(new URL(url).hostname)
+    parsed = new URL(url)
   } catch {
-    return false
+    return undefined
   }
+  const host = parsed.hostname.replace(/\.$/, '')
+  const local =
+    host === 'localhost' ||
+    host.endsWith('.localhost') ||
+    /^(127|0)\.\d+\.\d+\.\d+$/.test(host) ||
+    /^\[(::1?|::ffff:7f[0-9a-f]{2}:[0-9a-f]{1,4})\]$/.test(host)
+  return local ? parsed.origin : undefined
 }
 
 // a command line cannot draw extra lines or reorder the dialog (agent_confirm.rs, visible)
@@ -94,10 +104,47 @@ export function guardedCommands(options: GuardOptions) {
     running.clear()
     asked.clear()
   }
+  /** origins on this computer the user allowed in this run (desktop-network.md) */
+  const allowedLocal = new Set<string>()
+  let asking: { origin: string; answer: Promise<boolean> } | undefined
+  /** requests waiting for the user's answer, and whether the page cancelled each since */
+  const waiting = new Map<string, boolean>()
+  const allowLocal = async (origin: string): Promise<boolean> => {
+    // a page cannot queue questions: a second origin while one is open is refused
+    if (asking) return asking.origin === origin && asking.answer
+    const word = words(options.language())
+    const answer = options.confirm({
+      title: word('localTitle'),
+      message: `${word('localLead')}\n\n${visible(origin)}\n\n${word('localWarning')}`,
+      allow: word('allow'),
+      cancel: word('cancel'),
+    })
+    asking = { origin, answer }
+    try {
+      if (await answer) allowedLocal.add(origin)
+      return allowedLocal.has(origin)
+    } finally {
+      asking = undefined
+    }
+  }
   const commands = {
-    fetch_send(request: { url: string }, body: Uint8Array) {
-      if (options.noNetwork() && !onThisComputer(request.url)) throw new Error('offline')
+    async fetch_send(request: { id: string; url: string }, body: Uint8Array) {
+      const local = onThisComputer(request.url)
+      if (options.noNetwork() && !local) throw new Error('offline')
+      if (local && !allowedLocal.has(local)) {
+        waiting.set(request.id, false)
+        const allowed = await allowLocal(local).catch(() => false)
+        const cancelled = waiting.get(request.id)
+        waiting.delete(request.id)
+        if (cancelled) throw new Error('cancelled')
+        if (!allowed) throw new Error('refused')
+      }
       return addon.fetch_send(request, body)
+    },
+
+    fetch_cancel(id: string) {
+      if (waiting.has(id)) waiting.set(id, true)
+      else return addon.fetch_cancel(id)
     },
 
     async agent_start(entry: string) {
