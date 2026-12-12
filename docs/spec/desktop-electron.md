@@ -988,6 +988,9 @@ Beta looks at downloading the models on demand instead of shipping them.
     for GladOffice fonts, as the `--desktop` build loads them from there (desktop.md, What the
     app carries; seen 2026-12-11 with Bangers, whose site does not resolve yet)
   - `an MP4 export is H.264` (and AAC where the system encodes it)
+  - `Recognize text reads a generated image from the app origin` (`ocr.spec.ts`: the OCR
+    guard takes only files from the page's origin, and `app://` is one only while the scheme
+    is registered as standard)
   - `the updater installs a signed AppImage from a local latest.json and refuses a bad signature`
   - `a local agent turned on in the AI settings answers in the AI panel` (the fake ACP agent
     of `e2e/fixtures/acp`, each widening change confirmed in the app's own dialog)
