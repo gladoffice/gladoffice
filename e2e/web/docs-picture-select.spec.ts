@@ -287,12 +287,16 @@ test('a top-and-bottom picture at the start of a paragraph sits where Word puts 
 })
 
 // a header's or a text box's picture is resized in that strip's or box's own editor
-async function resizeIn(page: Page, scope: Locator) {
+async function resizeIn(page: Page, root: FrameLocator, scope: Locator) {
   const picture = scope.locator('img.doc-inline-img')
   const at = await centre(picture)
   await page.mouse.click(at.x, at.y)
   const corner = scope.locator('.doc-run-pic-frame:not([hidden]) .img-resize-handle-se')
   await expect(scope.locator('.doc-run-pic-frame:not([hidden]) .img-resize-handle')).toHaveCount(8)
+  // the Image Format tab acts on it; new picture bytes stay with body pictures
+  const tab = root.getByTestId('docs-picture-format')
+  await expect(tab.locator('[data-command="picture.ribbonRotateRight"]')).toBeEnabled()
+  await expect(tab.locator('[data-command="picture.ribbonReplacePicture"]')).toBeDisabled()
   const before = (await picture.boundingBox())!
   const handle = (await corner.boundingBox())!
   await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2)
@@ -315,12 +319,12 @@ test('Docs a picture in a header and in a text box resizes with its handles, sav
   const header = root.locator('.page-wrap .page-hf-header').first()
   await header.dblclick()
   await expect(header.locator('.page-hf-editor img.doc-inline-img')).toBeVisible()
-  const headerWidth = await resizeIn(page, header)
+  const headerWidth = await resizeIn(page, root, header)
   await page.keyboard.press('Escape')
   await expect(root.locator('.page-hf-editor')).toHaveCount(0)
   const box = root.locator('.editor-scroll .doc-textbox').first()
   await box.dblclick()
-  const boxWidth = await resizeIn(page, box)
+  const boxWidth = await resizeIn(page, root, box)
   const { bytes } = await saveDownload(page, testInfo, 'Sub pictures.docx', 'docx')
   await dropFile(page, 'Sub pictures saved.docx', bytes, DOCX)
   const reopened = await editor(page, 'docs')

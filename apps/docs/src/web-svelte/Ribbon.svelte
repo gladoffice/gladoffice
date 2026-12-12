@@ -133,7 +133,7 @@
     )
   })
   const dropdown = $derived(props.dropdown === undefined ? internalDropdown : props.dropdown)
-  const inImage = $derived(!fs.sub && fs.imageSelected)
+  const inImage = $derived(fs.imageSelected)
   const tabs = $derived<Tab[]>([
     ...regularTabs,
     ...(fs.inTable ? (['tableDesign', 'tableLayout'] as const) : []),
@@ -512,9 +512,8 @@
     const closed = new AbortController()
     pictureAbort = closed
     const options = { src: session.dataUrl, lang: () => props.lang, signal: closed.signal }
-    // the modal's Open in a new tab (docs/spec/image-editor.md, Linked tab); a text box's or
-    // header's editor closes when left, so the tab would have nothing to save into
-    const linked = session.editor === props.editor && linkHost.openLinked
+    // the modal's Open in a new tab (docs/spec/image-editor.md, Linked tab)
+    const linked = linkHost.openLinked
     const position = session.editor.state.selection.from
     const edited =
       kind === 'edit'
@@ -545,7 +544,7 @@
     from?: { blob: Blob; unsaved?: boolean },
   ) {
     const openLinked = linkHost.openLinked
-    if (!openLinked || !session.dataUrl || session.editor !== props.editor) return
+    if (!openLinked || !session.dataUrl || !session.newBytes) return
     const key = props.documentKey
     const { openLinkedPicture } = await import('./linked-picture')
     await openLinkedPicture({

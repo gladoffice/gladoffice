@@ -274,14 +274,13 @@ export function computeFormatState(
     }
   }
 
-  // a picture selected in a text box or header editor takes the Image Format tab
-  const subPicture = sub ? selectedPicture(sub.state) : null
-  const pictureEditor = sub && subPicture ? sub : editor
-  const protAttrs =
-    subPicture?.attrs ??
-    selectedPicture(editor.state)?.attrs ??
-    editor.getAttributes('docProtected')
-  const imageSelected = protAttrs.blockType === 'image' && !!protAttrs.imageDataUrl
+  // a text box or header editor in use: its own selected picture takes the Image Format tab,
+  // never the body's; the body's node still gives the text box's shape attributes
+  const pictureEditor = sub ?? editor
+  const picture = selectedPicture(pictureEditor.state)
+  const protAttrs = picture?.attrs ?? editor.getAttributes('docProtected')
+  const imageSelected =
+    (!sub || !!picture) && protAttrs.blockType === 'image' && !!protAttrs.imageDataUrl
 
   const textAttrs = ed.getAttributes('docTextStyle')
   const fonts = selectedFonts(ed, styles, docDefaults)

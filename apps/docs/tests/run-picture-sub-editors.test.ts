@@ -142,6 +142,8 @@ it('a run picture in a header resizes in its editor and saves into the header pa
   expect(header).toContain('<a:ext cx="914400" cy="457200"/>')
   expect(header).toContain('<a:blip r:embed="rId1"/>')
   expect(header).toContain('Letterhead')
+  // the kept drawing's prefixes stay declared on the rewritten part's root
+  expect(/<w:hdr\b[^>]*>/.exec(header)![0]).toMatch(/xmlns:a=.*xmlns:pic=/)
   const reopened = await parseDocx(saved)
   const run = reopened.headerParas!.flatMap((p) => p.runs).find((r) => r.image)
   expect(run?.image?.widthPx).toBe(96)
@@ -167,17 +169,37 @@ it('the Image Format tab follows a picture selected in a text box or header edit
   }
 })
 
-it('a picture in a text box offers no command that needs new picture bytes', async () => {
-  const box = await openTextbox()
-  select(box.sub, pictureIn(box.sub))
-  const inBox = capturePictureTarget(box.main, { canEdit: () => true })
-  expect(inBox.canApply()).toBe(true)
-  expect(inBox.newBytes).toBe(false)
-  expect(createPictureTabActions(() => tabProps(box.main)).canReplace()).toBe(false)
-  expect(await inBox.apply('data:image/png;base64,iVBORw0KGgo=')).toBe(false)
-  cleanup()
-  const header = await openHeader()
-  select(header.sub, pictureIn(header.sub))
-  expect(capturePictureTarget(header.main, { canEdit: () => true }).newBytes).toBe(true)
-  expect(createPictureTabActions(() => tabProps(header.main)).canReplace()).toBe(true)
+it('a picture in a text box or header offers no command that needs new picture bytes', async () => {
+  for (const openSub of [openTextbox, openHeader]) {
+    const { main, sub } = await openSub()
+    select(sub, pictureIn(sub))
+    const target = capturePictureTarget(main, { canEdit: () => true })
+    expect(target.canApply()).toBe(true)
+    expect(target.newBytes).toBe(false)
+    expect(createPictureTabActions(() => tabProps(main)).canReplace()).toBe(false)
+    expect(await target.apply('data:image/png;base64,iVBORw0KGgo=')).toBe(false)
+    cleanup()
+  }
+  // a body picture still takes them
+  const { main } = await open()
+  selectBodyPicture(main)
+  expect(capturePictureTarget(main, { canEdit: () => true }).newBytes).toBe(true)
 })
+
+it('a body picture keeps the Image Format tab off while a text box editor has no picture', async () => {
+  const { main, sub } = await openTextbox()
+  setActiveSubEditor(null)
+  selectBodyPicture(main)
+  expect(computeFormatState(main).imageSelected).toBe(true)
+  setActiveSubEditor(sub)
+  expect(sub.isDestroyed).toBe(false)
+  expect(computeFormatState(main).imageSelected).toBe(false)
+})
+
+function selectBodyPicture(main: Editor) {
+  main.commands.insertContentAt(0, {
+    type: 'docProtected',
+    attrs: { blockType: 'image', imageDataUrl: 'data:image/png;base64,x', imageWidthPx: 9 },
+  })
+  main.commands.setNodeSelection(0)
+}

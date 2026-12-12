@@ -14,9 +14,9 @@ export function capturePictureTarget(
   const initial = editor.state
   const selection = initial.selection
   const picture = selectedPicture(initial)
-  /** a text box's paragraphs are saved back into its shape's XML, which cannot take new
-   *  picture bytes (docs-picture-tab-ui.md) */
-  const newBytes = !editor.view.dom.classList.contains('doc-textbox-editor')
+  /** new picture bytes only in the body: a text box's XML cannot take them, and a header's
+   *  editor closes when a picture dialog takes the focus (docs-picture-tab-ui.md) */
+  const newBytes = editor === owner
   const node = picture?.node ?? null
   const attrs = picture?.attrs
   const dataUrl: string | null = typeof attrs?.imageDataUrl === 'string' ? attrs.imageDataUrl : null
