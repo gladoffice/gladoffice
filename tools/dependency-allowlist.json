@@ -32,6 +32,7 @@
   "@electron/asar": "desktop: reads and checks the app archive when packaging the Electron app (apps/desktop)",
   "@phosphor-icons/core": "in use when the gate started (2026-12-11)",
   "@playwright/test": "in use when the gate started (2026-12-11)",
+  "@resvg/resvg-wasm": "CLI and MCP: draws the image editor's text op without a browser, in GladOffice fonts only (owner decision, Alpha, 2026-12-11; MPL-2.0, no install scripts; docs/spec/image-editor.md, Text without the app)",
   "@sveltejs/vite-plugin-svelte": "in use when the gate started (2026-12-11)",
   "@tauri-apps/cli": "in use when the gate started (2026-12-11)",
   "@testing-library/dom": "in use when the gate started (2026-12-11)",

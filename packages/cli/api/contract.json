@@ -16292,8 +16292,7 @@
             "unit": "px"
           }
         },
-        "group": "paint",
-        "needs": "app"
+        "group": "paint"
       },
       "threshold": {
         "fields": {

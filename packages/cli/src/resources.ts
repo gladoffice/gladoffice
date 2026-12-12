@@ -89,6 +89,14 @@ export function pdfiumWasmPath(): string {
   throw new Error('pdfium.wasm not found (set GLADOFFICE_PDFIUM_WASM)')
 }
 
+/** resvg's WebAssembly build, which draws the image text op (formats/image-text.ts). */
+export function resvgWasmPath(): string {
+  return (
+    firstExisting([join(scriptDir(), 'resvg.wasm')]) ??
+    createRequire(join(packageRoot(), 'package.json')).resolve('@resvg/resvg-wasm/index_bg.wasm')
+  )
+}
+
 /** The PDF editor's fallback font programs, shipped beside the CLI bundle. */
 export function pdfFallbackFontsDir(): string {
   const root = workspaceRoot()

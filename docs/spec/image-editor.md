@@ -3803,14 +3803,35 @@ fills exact colour without anti-aliasing`, `imageSize with nearest makes no new 
 - **CLI and MCP** (`packages/cli`): `gladoffice image read|apply <file>` and the MCP tools
   `image_read`, `image_apply`, `guide("image", …)` work on a picture file on disk,
   everything local; ops that need a browser or a model the command line lacks (by
-  description, upscale, text, editText, recognizeText) are rejected there with that reason
+  description, upscale, editText, recognizeText) are rejected there with that reason
   unless a live tab is connected (`live_connect`), in which case the same ops run in the tab.
-  The text ops draw with the editor's text renderer in the app's page, which the command line
-  does not load; their refusal also names the route that works without the app (2026-12-11,
-  Alpha trial): a design of the picture's size with the picture and the text (`design create
---blank <width>x<height>`, `design apply`), written with `convert <design>.glad --to png
---scale 1` (`image apply names the design route for a text overlay`). The guide's note of
-  an op whose model runs here says so ("needs the cut-out model, which runs here, on this
+  **Text without the app** (owner decision, Alpha, 2026-12-11): the CLI and MCP run `text` in
+  their own process. The editor's own layout (`drawnLines`: the same line boxes and paragraph
+  wrapping) places each line piece, `src/text/svg.ts` writes them as an SVG (each piece at its
+  baseline in its run's font, size, weight, style and colour; the underline as the app draws
+  it; the stroke at twice its width under the fill with round joins; the shadow as a drop
+  shadow of text and stroke together; on a path each character where the canvas places it (`alongPath`), so the ones past its end
+  are left out (`the SVG of text on a path holds only the characters that fit`); italic in a family without
+  italic faces slanted a quarter, as Chromium does), and resvg's WebAssembly build
+  (`@resvg/resvg-wasm` 2.6.2, resvg 0.34, shaping with rustybuzz: CJK, and Arabic joined and
+  right to left; its Devanagari keeps a pre-base vowel sign such as ि after its consonant)
+  rasterises it into a new text layer that keeps its source, as the Text tool's commit does;
+  a warp then bends the lettering with the editor's warp code. Fonts are GladOffice fonts
+  only, never the system's: the hosted fonts the CLI reads (`GLADOFFICE_FONTS_DIR` or the
+  checkout's `packages/fonts/hosted`), else the faces the package ships beside the bundle
+  (Noto Sans Regular, Noto Sans SC, Noto Sans Arabic, Heebo, Source Serif 4). `sans-serif` and
+  `system-ui` draw in Noto Sans, `serif` in Source Serif 4, and characters a family lacks in
+  the GladOffice fallback for their script (the app's canvas takes a device font there). A
+  family that is not here is rejected, naming it (`image apply rejects a text font that is
+  not here`). Vertical text, `editText` and text with a character no GladOffice font here has
+  (an emoji) stay the app's (`unavailable`, with `needs: app` and `run_in: live_tab_execute`;
+  the refusal names the characters; `image apply leaves vertical text to the app`, `image
+  apply refuses characters no GladOffice font has`). Against the app's canvas in Chromium, a line of the same GladOffice font lands on
+  the same baseline and width within a pixel, the differences being antialiasing; generic
+  families differ where the app draws them in a device font (`image apply draws a text layer
+  headless`, `image apply draws CJK text headless`, `image apply wraps paragraph text with
+  the stroke and keeps it a text layer`).
+  The guide's note of an op whose model runs here says so ("needs the cut-out model, which runs here, on this
   machine"), not where the app runs it (`guide image says the cut-out model runs on this
 machine`).
   Select subject and remove background run the cut-out model in the CLI's own process

@@ -196,7 +196,11 @@ const sourceOf = (pixels: Pixels, spec: TextSpec, transform?: Affine): TextSourc
 export async function commitText(ctx: Pick<ToolContext, 'doc'>, spec: TextSpec): Promise<void> {
   const { doc } = ctx
   if (!spec.value.trim()) return
-  const { pixels } = await render(doc, spec)
+  addTextLayer(doc, spec, (await render(doc, spec)).pixels)
+}
+
+/** a drawn text as a new layer named after its first line (one undo step, 'text'), keeping its source */
+export function addTextLayer(doc: PictureDoc, spec: TextSpec, pixels: Pixels): void {
   const layer = doc.addLayer(pixels, nameOf(spec.value), 'text')
   layer.text = sourceOf(pixels, spec)
 }

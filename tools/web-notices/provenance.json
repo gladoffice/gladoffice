@@ -279,6 +279,13 @@
         "source": "node_modules/splaytree/Readme.md in npm splaytree@3.2.3 (a dependency of polygon-clipping, the SVG editor's boolean ops); README sha256 ba6a09ed78a28536852d504086e7dd0e1f9c090a27c460bc9f301ee5783927dd",
         "sha256": "18b65eb99645589005889cdc3cd1307a79e3e29569ab0be8d406d7ccdc79b341"
       }
+    ],
+    "@resvg/resvg-wasm@2.6.2": [
+      {
+        "file": "licenses/resvg-js-LICENSE.txt",
+        "source": "https://github.com/thx/resvg-js/blob/v2.6.2/LICENSE (commit 9ca058462ac529120c8cc84ddcd6fef644cc5406); the npm package ships no licence file",
+        "sha256": "4b89d4518bd135ab4ee154a7bce722246b57a98c3d7efc1a09409898160c2bd1"
+      }
     ]
   }
 }

@@ -95,7 +95,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     command: 'image',
     verb: 'apply',
     description:
-      'Edit an image with a batch of ops, listed in guide("image"): read guide("image", <group>) for their fields first. The cut-out model runs here, and smartDenoise when the denoise model is installed; text, OCR, upscale and animation ops, and the other ops guide("image") marks as the app\'s, are refused. ops [] with out converts.',
+      'Edit an image with a batch of ops, listed in guide("image"): read guide("image", <group>) for their fields first. The cut-out model runs here, smartDenoise when the denoise model is installed, and text in GladOffice fonts; editText, OCR, upscale and animation ops, and the other ops guide("image") marks as the app\'s, are refused. ops [] with out converts.',
     positionals: [{ key: 'file', description: 'path of the image' }],
     options: [
       {
