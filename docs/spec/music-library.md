@@ -340,6 +340,10 @@ pieces through the same `--add`: `house-07` "Iron Halo", `funk-14` "Rubber Rocke
 `meditation-04` "Linen Keepsake", `game-battle-10` "Saffron Fireworks", `samba-05` "Paper
 Pinwheels" and `reggae-02` "Postcard Radio". Every metadata field is kept and the notes are new;
 none is used by a template or a video plan.
+All the other GPT 6.2 Astra max pieces were composed again by GPT 6.3 Astra max (author "GPT 6.3
+Astra max", jobs `dot-mus2-<id>`, owner request 2026-12-12, delivered by Dot in six lanes of
+batches of ten): every metadata field kept, the notes new. The pieces that a template, a video
+plan, a test or a doc depends on by id stay by GPT 6.2 Astra max.
 
 **Video scores (owner decision, 2026-11-25).** A piece whose meta says `"collection":
 "video-score"` is a video score (Collections, Video scores): the soundtracks composed for the
