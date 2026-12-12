@@ -3,6 +3,7 @@
   "id": "classical-chopin-winter-wind",
   "name": "Winter Wind Étude — Op. 25 No. 11",
   "popularity": 67,
+  "verification": "single-source",
   "work": "Étude Winter Wind, Op.25 No.11",
   "composer": "Frédéric Chopin",
   "description": "This A minor piano étude has a driving pulse in two. Its brisk pace can give a trailer momentum while its darker tone suits a reflective game scene.",
@@ -11,6 +12,6 @@
   "moods": ["energetic", "reflective"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/chopin-winter-wind.gladmusic",
+  "from": "reimport-c/chopin-winter-wind.gladmusic",
   "key": "A minor"
 }
