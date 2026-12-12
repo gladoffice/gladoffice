@@ -105,8 +105,6 @@ describe('runsToInline image runs', () => {
           zNormalized: null,
           rule: null,
           rawRPr: null,
-          z: null,
-          zNormalized: null,
         },
       },
     ])
@@ -156,8 +154,6 @@ describe('runsToInline image runs', () => {
           zNormalized: null,
           rule: null,
           rawRPr: null,
-          z: null,
-          zNormalized: null,
         },
       },
     ])
