@@ -241,7 +241,8 @@ async function apply(
   // a file that does not exist yet starts as the app's New audio when the batch's first op,
   // setLength, gives it its length (docs/spec/agent-editors.md, New files)
   const creating = createsFile(file, ctx, ops, 'setLength')
-  // an --out that is the source by file identity is the source (resolveSoundOutput)
+  // an --out naming the source (any path or link to the same file) gets the early refusal
+  // that no --out gets, as resolveSoundOutput later decides the same
   const intoSource = (bytes: Uint8Array, source: string) =>
     out === undefined || isSourceFile(absolutePath(out, ctx), source)
       ? infoIntoSource(bytes, source)
@@ -568,7 +569,6 @@ async function render(
   )
   const output = dest.path
   if (dest.toSource) throw renderOverSource(path)
-  // a FLAC rendered from a FLAC carries its cover art, as every other encode does
   const rendered = await encodeMix(doc, format as AudioRenderFormat, depth, kbps, tags, {
     toSource: dest.toSource,
     source: bytes,
