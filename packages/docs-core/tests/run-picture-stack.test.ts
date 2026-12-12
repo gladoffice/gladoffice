@@ -194,6 +194,30 @@ it('a stacking change in a re-ranked document writes Word ranks into its text bo
   bringToFront(box.editor)
   expect(await savedRanks(box)).toEqual([BASE, BASE + 2, BASE + 1, BASE + boxOf(box.editor).z])
   box.editor.destroy()
+
+  // a moved block picture is re-encoded too
+  const moved = await open([3, 5, 4])
+  const block = moved.editor.state.doc.child(0)
+  moved.editor.view.dispatch(
+    moved.editor.state.tr.setNodeMarkup(0, undefined, {
+      ...block.attrs,
+      imageOffsetXEmu: 914400,
+      imageOffsetYEmu: 0,
+    }),
+  )
+  select(moved.editor, runPictures(moved.editor)[0].pos)
+  sendToBack(moved.editor)
+  expect((await savedRanks(moved))[0]).toBe(BASE)
+  moved.editor.destroy()
+
+  // an in-line run picture made to float joins at rank 0 and re-encodes the others
+  const floated = await open([3, 5, 4])
+  select(floated.editor, runPictures(floated.editor)[0].pos)
+  setFloatingWrap(floated.editor, null)
+  select(floated.editor, runPictures(floated.editor)[0].pos)
+  setFloatingWrap(floated.editor, 'front')
+  expect(await savedRanks(floated)).toEqual([BASE, BASE, BASE + 1])
+  floated.editor.destroy()
 })
 
 it("an anchor at Word's base rank is re-ranked with a producer's own ranks", async () => {
@@ -211,6 +235,9 @@ it('front and behind ranks map to z-index in rank order, the same for pictures a
     expect(zs).toEqual([...zs].sort((a, b) => a - b))
     expect(new Set(zs).size).toBe(ranks.length)
     expect(zs.every((z) => (wrap === 'front' ? z >= 1 : z <= -1))).toBe(true)
+    // a box at Word's base has no parsed rank: it is rank 0
+    const unranked = textboxBoxStyle({ paras: [], floating: true, behind: wrap === 'behind' })
+    expect(unranked).toContain(`z-index:${floatZIndex(wrap, 0)}`)
     for (const z of ranks) {
       const style = textboxBoxStyle({ paras: [], floating: true, behind: wrap === 'behind', z })
       expect(style).toContain(`z-index:${floatZIndex(wrap, z)}`)

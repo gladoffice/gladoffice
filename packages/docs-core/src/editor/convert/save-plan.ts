@@ -206,7 +206,9 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
     }
     return false
   }
-  const harmonizeZOrders = hasZOrderEdit(zoteroDoc.content)
+  // the walk only for a re-ranked file: a stepped save must not walk the whole document first
+  const harmonizeZOrders =
+    originalBlocks.some((b) => b.zOrderNormalized) && hasZOrderEdit(zoteroDoc.content)
   const reRanked = (n: PmNode): PmNode =>
     n.type === 'docInlineImage' && n.attrs?.zNormalized === true
       ? {
@@ -496,11 +498,6 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
             // would reset the position basis (relativeFrom) and distances
             const zOrder = imagePatch.zOrder
             xml = onPicture(xml, original.imageRId, (run) => applyImageZOrder(run, zOrder))
-          } else if (
-            imagePatch &&
-            (imagePatch.posOffsetX !== undefined || imagePatch.posOffsetY !== undefined)
-          ) {
-            // posOffset changed without wrap change: patchImageParagraphXml already rewrote it
           } else if (
             harmonizeZOrders &&
             original.type === 'image' &&

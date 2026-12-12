@@ -39,8 +39,8 @@ describe('textboxBoxStyle z bands', () => {
     expect(high).toBeGreaterThan(low)
   })
 
-  it('unranked floats keep DOM stacking (no z-index)', () => {
-    expect(textboxBoxStyle(box({}))).not.toContain('z-index')
+  it("unranked floats sit at rank 0, Word's base", () => {
+    expect(zIndexOf(textboxBoxStyle(box({})))).toBe(zIndexOf(textboxBoxStyle(box({ z: 0 }))))
   })
 
   it('behind floats stay in the negative band, ordered by rank', () => {

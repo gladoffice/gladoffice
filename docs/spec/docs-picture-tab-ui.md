@@ -79,13 +79,14 @@ the producer's small values. Bring to Front, Bring Forward, Send Backward and Se
 context menu, whose Wrap Text and Arrange submenus a selected run picture now shows, and
 `arrangeObject`, which takes the run pictures of a targeted text block) work on a run picture as
 on a block picture: the new rank is written into the run's drawing as base + rank, and an in-line
-run picture first becomes a front float, as a block picture does. Front and behind pictures and
-text boxes take one z-index mapping, which keeps every rank's order within its band (below 0
+run picture first becomes a front float, as a block picture does; any run picture that becomes
+a float starts at rank 0, Word's base. Front and behind pictures and text boxes (one without a
+parsed rank is rank 0) take one z-index mapping, which keeps every rank's order within its band (below 0
 after Send to Back, and Word's steps of 1024), so a run picture paints above or below an
 overlapping block picture or text box as Word does. Once a rank or wrap changes in a document
 whose ranks were re-ranked (a picture's or a text box's), saving writes base + rank into every
-re-ranked anchor, run pictures and text boxes included, so Word paints them in the editor's
-order.
+re-ranked anchor, run pictures, text boxes and moved pictures included, so Word paints them in
+the editor's order. A file that opening did not re-rank saves without looking for such edits.
 
 - `run pictures share the picture blocks' rank space and are re-ranked with them`
 - `arrange on a run picture writes base plus rank into its drawing and draws its z-index`

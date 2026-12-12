@@ -164,8 +164,8 @@ export function textboxBoxStyle(box: TextboxDisplay, opts?: { inCell?: boolean }
     // orders overlapping floats within each band like the image z bands
     box.behind
       ? `z-index:${floatZIndex('behind', box.z ?? 0)}`
-      : box.floating && box.z !== undefined
-        ? `z-index:${floatZIndex('front', box.z)}`
+      : box.floating
+        ? `z-index:${floatZIndex('front', box.z ?? 0)}`
         : '',
     // WordArt strings never wrap; spill instead of clipping when the
     // font-size approximation runs slightly wide

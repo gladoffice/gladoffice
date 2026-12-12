@@ -150,6 +150,7 @@ export function normalizeImageZOrders(blocks: Block[]): void {
           else b.imageZOrder = rank
           // raw XML still carries the wild value; flag for save-time harmonization
           b.imageZOrderNormalized = true
+          b.zOrderNormalized = true
         },
       })
     }
@@ -162,24 +163,26 @@ export function normalizeImageZOrders(blocks: Block[]): void {
           set: (rank) => {
             box.z = rank
             box.zNormalized = true
+            b.zOrderNormalized = true
           },
         })
       }
     }
-  }
-  // run pictures too: the drawing XML keeps its raw value until a rank is written
-  for (const runs of blockRunGroups(blocks)) {
-    for (const run of runs ?? []) {
-      const image = run.image
-      if (!image || (image.z === undefined && !image.wrap)) continue
-      anchored.push({
-        get: () => image.z ?? 0,
-        set: (rank) => {
-          if (rank === 0) delete image.z
-          else image.z = rank
-          image.zNormalized = true
-        },
-      })
+    // run pictures too: the drawing XML keeps its raw value until a rank is written
+    for (const runs of blockRunGroups([b])) {
+      for (const run of runs ?? []) {
+        const image = run.image
+        if (!image || (image.z === undefined && !image.wrap)) continue
+        anchored.push({
+          get: () => image.z ?? 0,
+          set: (rank) => {
+            if (rank === 0) delete image.z
+            else image.z = rank
+            image.zNormalized = true
+            b.zOrderNormalized = true
+          },
+        })
+      }
     }
   }
   if (!anchored.some((e) => Math.abs(e.get()) > 10000)) return
