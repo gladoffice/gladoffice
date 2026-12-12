@@ -334,6 +334,12 @@ Weathercock Refrain", `solo-keys-05` "Honey on Oak", `neo-soul-19` "Kite Above R
 `neo-soul-13` "Stillwater Letter", `funk-05` "Velvet Overpass" and `synthwave-20` "Obsidian
 Marble Run". These keep every metadata field, the description and instruments included, so
 their translations stay valid; only the notes are new.
+Six more were composed again by GPT 6.3 Astra max (author "GPT 6.3 Astra max", one job each,
+`dot-astra63-<id>`, owner request 2026-12-11, delivered by Dot) and replace the GPT 6.2 Astra max
+pieces through the same `--add`: `house-07` "Iron Halo", `funk-14` "Rubber Rocket",
+`meditation-04` "Linen Keepsake", `game-battle-10` "Saffron Fireworks", `samba-05` "Paper
+Pinwheels" and `reggae-02` "Postcard Radio". Every metadata field is kept and the notes are new;
+none is used by a template or a video plan.
 
 **Video scores (owner decision, 2026-11-25).** A piece whose meta says `"collection":
 "video-score"` is a video score (Collections, Video scores): the soundtracks composed for the
