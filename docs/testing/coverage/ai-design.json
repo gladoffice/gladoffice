@@ -2016,6 +2016,25 @@
       "status": "covered"
     },
     {
+      "id": "op.addCode",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/code-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/code-ops.test.ts › addCode adds a runnable code element with its script",
+        "packages/cli/tests/design.test.ts › design apply runs addCode and the guide describes it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.setCode",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/code-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/code-ops.test.ts › setCode changes the script and drops a stale poster"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "op.addMap",
       "surface": "ai-op",
       "defined": "packages/artboard/src/agent/map-ops.ts",
