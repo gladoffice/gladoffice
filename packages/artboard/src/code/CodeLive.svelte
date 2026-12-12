@@ -95,10 +95,11 @@
     })
   })
 
-  // a new size: the canvas follows, then the moment is drawn again (below)
+  // a new size: the canvas follows, then the moment is drawn again (below); a runner that
+  // just became ready gets the size of now, which may have changed during its setup
   $effect(() => {
-    const [width, height] = [el.width, el.height]
-    untrack(() => runner?.resize(width, height, ratio()))
+    const [r, width, height] = [runner, el.width, el.height]
+    untrack(() => r?.resize(width, height, ratio()))
   })
 
   // a frame that failed shows the poster until one draws again; a runner closed meanwhile

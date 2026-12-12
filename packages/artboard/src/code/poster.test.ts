@@ -29,6 +29,8 @@ describe('the code poster', () => {
       posterKey({ ...el, params: { speed: 2 } }, DIGEST),
       posterKey({ ...el, posterTime: 1 }, DIGEST),
       posterKey({ ...el, height: 310 }, DIGEST),
+      // a pasted copy: another id, another seed
+      posterKey({ ...el, id: 'copy' }, DIGEST),
     ])
       expect(other).not.toBe(key)
     expect(isPosterStale(el, DIGEST)).toBe(true)
@@ -49,6 +51,31 @@ describe('the code poster', () => {
     expect(current().poster).toBe(POSTER)
     expect(current().posterOf).toBe(posterKey(current(), DIGEST))
     expect(editor.past).toHaveLength(past)
+    // an unsaved change, saved as a new revision
+    expect(editor.dirty).toBe(true)
+    // an undo of the edit before keeps a poster that fits the state it returns to
+    editor.updateElements(['c'], { x: 50 })
+    editor.undo()
+    expect(current().poster).toBe(POSTER)
+    editor.undo()
+    expect(current().poster).toBeUndefined()
+  })
+
+  it('a capture that ends after another document came in is dropped', async () => {
+    const el = current()
+    await drawPoster(
+      el,
+      DIGEST,
+      async () => {
+        const doc = createDocument({ width: 1280, height: 720 })
+        doc.pages[0]!.elements = [{ ...el }]
+        editor.loadDoc(doc)
+        return bitmap()
+      },
+      async () => POSTER,
+    )
+    expect(current().poster).toBeUndefined()
+    expect(editor.dirty).toBe(false)
   })
 
   it('a capture for an element changed meanwhile is dropped', async () => {

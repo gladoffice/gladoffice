@@ -19,21 +19,25 @@
     return srcs.join('\n')
   })
 
-  let found = $state.raw<string[]>([])
+  /** the digests of `scripts` as they were worked out */
+  let found = $state.raw({ scripts: '', digests: [] as string[] })
   let setAside = $state.raw(new Set<string>())
 
   $effect(() => {
-    void scripts
+    const now = scripts
     let current = true
     void untrustedCode(untrack(() => editor.doc)).then((list) => {
-      if (current) found = [...new Set(list.map((code) => code.digest))]
+      if (current) found = { scripts: now, digests: [...new Set(list.map((code) => code.digest))] }
     })
     return () => {
       current = false
     }
   })
 
-  const asking = $derived(found.filter((d) => !isTrusted(d) && !setAside.has(d)))
+  // nothing to run while the scripts of now are still being worked out
+  const asking = $derived(
+    found.scripts === scripts ? found.digests.filter((d) => !isTrusted(d) && !setAside.has(d)) : [],
+  )
 </script>
 
 {#if asking.length}
