@@ -85,6 +85,12 @@ function apart(a: Set<string>, b: Set<string>) {
   return off.length / a.size
 }
 
+/** the blank columns inside the ink */
+function gaps(pixels: Set<string> & { width: number }) {
+  const columns = new Set([...pixels].map((k) => k.split(',')[0]))
+  return pixels.width - columns.size
+}
+
 describe('image apply text without the app', () => {
   it('image apply draws a text layer headless', async () => {
     const dir = tempDir()
@@ -173,13 +179,15 @@ describe('image apply text without the app', () => {
 
   it('image apply draws a two-part vowel sign around its consonant headless', async () => {
     // the face cut to கொ lacked ெ and ா, which the shaper splits it into: a dotted circle
-    // stood beside a broken syllable; it must draw as its parts written out
+    // stood beside a broken syllable; it must draw as its parts written out (Thai ำ is a
+    // compatibility decomposition, ํ and า)
     for (const [syllable, font] of [
       ['கொ', 'Noto Sans Tamil'],
       ['কো', 'Noto Sans Bengali'],
+      ['กำ', undefined],
     ] as const) {
       const whole = await ink(syllable, font)
-      const parts = await ink(syllable.normalize('NFD'), font)
+      const parts = await ink(syllable.normalize('NFKD'), font)
       expect(apart(parts, whole), syllable).toBeLessThan(0.05)
     }
   }, 60_000)
@@ -198,12 +206,31 @@ describe('image apply text without the app', () => {
     }
   }, 60_000)
 
+  it('image apply keeps a conjunct across a virama in one run headless', async () => {
+    // a cluster ends at a Tamil virama, but க்ஷ is one ligature: it draws narrower than
+    // the two forms a zero width non-joiner keeps apart
+    const conjunct = (await ink('க்ஷ', 'Noto Sans Tamil')).width
+    const apartForms = (await ink('க்‌ஷ', 'Noto Sans Tamil')).width
+    expect(conjunct / apartForms).toBeLessThan(0.9)
+  }, 60_000)
+
   it('image apply joins Arabic after a Latin word headless', async () => {
-    // resvg shaped the whole text in the script of its first letter, Latin, so the Arabic
-    // after "Hi " drew unjoined: it must draw as it does alone
+    // the merged Arabic face took the Latin slice's tables, so the Arabic after "Hi " drew
+    // unjoined: it must draw as it does alone, and with a tatweel (a letter of no script)
+    // as one stretch, its letters joined without a gap
     const alone = await ink('مرحبا')
     const after = await ink('Hi مرحبا')
     expect(apart(alone, after)).toBeLessThan(0.05)
+    expect(gaps(await ink('بـيـت'))).toBe(0)
+  }, 60_000)
+
+  it('image apply leaves text mixing two right-to-left scripts to the app', async () => {
+    const dir = tempDir()
+    const r = await apply(dir, [{ op: 'text', text: 'אב مرحبا', x: 10, y: 10, size: 24 }])
+    expect(r.code).toBe(4)
+    const failure = JSON.parse(r.stdout || r.stderr).detail.failures[0]
+    expect(failure).toMatchObject({ code: 'unavailable', needs: 'app' })
+    expect(failure.message).toMatch(/right-to-left scripts/)
   }, 60_000)
 
   it('image apply slants an italic fallback face that has no italics', async () => {

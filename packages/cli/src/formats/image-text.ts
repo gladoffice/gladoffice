@@ -49,13 +49,19 @@ const SHAPED = [
   'Khmer',
 ].map((s) => new RegExp(`\\p{Script=${s}}`, 'u'))
 
-// Unicode 15.1's clusters keep a conjunct (क्ष) whole
+// Unicode 15.1's clusters keep a conjunct (क्ष) whole, but not across a virama in every script
+// (Tamil க்ஷ): a cluster after one goes with it
 const CLUSTERS = new Intl.Segmenter('und', { granularity: 'grapheme' })
+const VIRAMA = /[्্੍્୍்్್്්྄္្]$/u
 
-const RTL =
-  '[\\p{Script=Hebrew}\\p{Script=Arabic}\\p{Script=Syriac}\\p{Script=Thaana}\\p{Script=Nko}\\p{Script=Adlam}]'
+const RTL_NAMES = ['Hebrew', 'Arabic', 'Syriac', 'Thaana', 'Nko', 'Adlam'].map(
+  (s) => `\\p{Script=${s}}`,
+)
+const RTL_SCRIPTS = RTL_NAMES.map((s) => new RegExp(s, 'u'))
+const RTL = `[${RTL_NAMES.join('')}]`
 const RTL_LETTER = new RegExp(RTL, 'u')
-const LTR = `(?:(?!${RTL})\\p{L})`
+// a letter of no script (Arabic's tatweel) takes its neighbours' direction
+const LTR = `(?:(?!${RTL})(?!\\p{Script=Common})\\p{L})`
 /** a right-to-left stretch: from a right-to-left letter to the last one, digit or mark before a left-to-right letter */
 const RIGHT_TO_LEFT = new RegExp(`${RTL}(?:(?:(?!${LTR})[^])*(?:${RTL}|\\p{Nd}|\\p{M}))?`, 'gu')
 
@@ -96,9 +102,9 @@ async function faceOf(family: string, bold: boolean, italic: boolean, text: stri
     bytes = new Uint8Array(readFileSync(join(pdfFallbackFontsDir(), 'NotoSans-Regular.ttf')))
   else {
     // the space too: its slice gives the face's metrics when the text is all fallback; and
-    // the parts the shaper splits a two-part vowel sign into (கொ is ெ and ா), or it found
-    // neither in the cut face and drew a broken syllable
-    const got = await sfntBytes(family, bold ? 700 : 400, `${text} ${text.normalize('NFD')}`, {
+    // the parts the shaper splits a two-part vowel sign into (கொ is ெ and ா, Thai ำ is ํ
+    // and า), or it found neither in the cut face and drew a broken syllable
+    const got = await sfntBytes(family, bold ? 700 : 400, `${text} ${text.normalize('NFKD')}`, {
       italic,
     })
     // the merged face shapes with its first slice's tables: a script with rules of its own
@@ -130,6 +136,12 @@ const appOnly = (why: string) =>
 /** `ApplyEnv.text` on the command line: the text drawn by resvg into a new text layer */
 export async function headlessText(doc: PictureDoc, spec: TextSpec): Promise<void> {
   if (spec.box.extra.vertical === true) throw appOnly('vertical text is drawn by the app')
+  // a stretch is one text in the face of its first letter: resvg drew the other script's
+  // letters of "אב مرحبا" in none
+  for (const { text } of runsOf(spec))
+    for (const [stretch] of text.matchAll(RIGHT_TO_LEFT))
+      if (RTL_SCRIPTS.filter((re) => re.test(stretch)).length > 1)
+        throw appOnly('text mixing two right-to-left scripts is drawn by the app')
   const { fallbackFamilies } = await import('@gladoffice/fonts/fallback')
   const own = (font: string) => GENERIC[font.trim().toLowerCase()] ?? font.trim()
   // each font's families: its own, then the GladOffice fallbacks for the scripts it lacks
@@ -183,7 +195,12 @@ export async function headlessText(doc: PictureDoc, spec: TextSpec): Promise<voi
     return runs.flatMap((run) =>
       run.script < 0
         ? [run]
-        : [...CLUSTERS.segment(run.text)].map(({ segment }) => ({ ...run, text: segment })),
+        : [...CLUSTERS.segment(run.text)].reduce<(typeof run)[]>((out, { segment }) => {
+            const last = out.at(-1)
+            if (last && VIRAMA.test(last.text)) last.text += segment
+            else out.push({ ...run, text: segment })
+            return out
+          }, []),
     )
   }
   const named = (text: string, face: { family: string }) => ({
