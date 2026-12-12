@@ -103,6 +103,8 @@ describe('runsToInline image runs', () => {
           flipV: false,
           rule: null,
           rawRPr: null,
+          z: null,
+          zNormalized: null,
         },
       },
     ])
@@ -150,6 +152,8 @@ describe('runsToInline image runs', () => {
           flipV: false,
           rule: null,
           rawRPr: null,
+          z: null,
+          zNormalized: null,
         },
       },
     ])
