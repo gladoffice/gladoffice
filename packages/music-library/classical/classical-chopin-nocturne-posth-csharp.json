@@ -3,6 +3,7 @@
   "id": "classical-chopin-nocturne-posth-csharp",
   "name": "Nocturne in C-sharp minor, B. 49 (Lento con gran espressione)",
   "popularity": 78,
+  "verification": "single-source",
   "work": "Nocturne in C-sharp minor, B.49 (Lento con gran espressione)",
   "composer": "Frédéric Chopin",
   "description": "A slow, expressive nocturne for solo piano in C-sharp minor. Its quiet four-beat pulse leaves room for reflection at the close of a video.",
@@ -11,6 +12,6 @@
   "moods": ["calm", "reflective"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/chopin-nocturne-posth-csharp.gladmusic",
+  "from": "reimport-e/chopin-nocturne-posth-csharp.gladmusic",
   "key": "C# minor"
 }
