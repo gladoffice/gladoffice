@@ -53,7 +53,6 @@ function withoutExecutorProse(text: string): string {
   return text.replace(/\s*Nothing was applied \(atomic\)[^\n]*/g, '')
 }
 
-/** `sp_3 (e_31618e50)`: the durable id in parentheses; anything else as it is. */
 /** verbs agents reach for, as the catalogues name them (docs/spec/agent-editors.md, unknown_op) */
 const VERB_ALIASES: Record<string, string> = {
   remove: 'delete',
@@ -69,13 +68,16 @@ const VERB_ALIASES: Record<string, string> = {
 function sameVerbOp(op: string, supported: readonly string[]): string | undefined {
   const m = /^([a-z]+)([A-Z]\w*)$/.exec(op)
   if (!m) return undefined
-  const verb = VERB_ALIASES[m[1]!] ?? m[1]!
+  const alias = VERB_ALIASES[m[1]!]
+  const verb = alias ?? m[1]!
+  // without an alias the name is the op itself, which the caller has already tried
   return (
-    didYouMean(verb + m[2], supported) ??
+    (alias ? didYouMean(verb + m[2], supported) : undefined) ??
     supported.find((name) => name.startsWith(verb) && name.endsWith(m[2]!))
   )
 }
 
+/** `sp_3 (e_31618e50)`: the durable id in parentheses; anything else as it is. */
 const idOnly = (entry: string) => /\(([^()\s]+)\)\s*$/.exec(entry)?.[1] ?? entry
 
 /**

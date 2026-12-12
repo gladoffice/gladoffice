@@ -107,14 +107,18 @@ const { search, guideTermMatcher } = createGuideSearch(() =>
       ),
     ).then(async (topics) => [
       ...topics,
-      // the commands too, so "mail merge" finds `merge`, which has no ops of its own
+      // the commands too, so "mail merge" finds `merge`, which has no ops of its own; the
+      // summary stays the first line, which the match shows
       ...(await import('../cli'))
         .defaultRegistry()
         .list()
         .map((command) => ({
           domain: 'command',
           topic: command.name,
-          text: command.summary,
+          text: [
+            command.summary,
+            ...(command.options ?? []).map((o) => `--${o.name} ${o.description}`),
+          ].join('\n'),
           guide: `gladoffice ${command.name} --help`,
         })),
     ]),

@@ -44,6 +44,9 @@ function workspaceRoot(): string | null {
   return checkoutRoot() ?? null
 }
 
+export const MODEL_LIBRARY_HINT =
+  'set GLADOFFICE_MODEL_LIBRARY to the model library folder (the one holding models/<id>.glb), or run from a checkout after `bun run assets:fetch`'
+
 /**
  * The fetched model library's files (`packages/model-library/files/` of the checkout this
  * runs in; docs/spec/scene3d.md, AI and outside agents), found from the package root, so
@@ -51,9 +54,6 @@ function workspaceRoot(): string | null {
  * checkout, where GLADOFFICE_MODEL_LIBRARY names it. `from` is the running module's folder
  * (a test passes either layout).
  */
-export const MODEL_LIBRARY_HINT =
-  'set GLADOFFICE_MODEL_LIBRARY to the model library folder (the one holding models/<id>.glb), or run from a checkout after `bun run assets:fetch`'
-
 export function modelLibraryDir(
   from = scriptDir(),
   env: NodeJS.ProcessEnv = scopeEnv(),
