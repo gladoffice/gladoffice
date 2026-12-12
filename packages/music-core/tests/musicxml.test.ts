@@ -366,10 +366,11 @@ describe('MusicXML', () => {
   })
 
   it('musicxml leaves cue notes silent', async () => {
+    // the grace B leads into the cue D (MuseScore anchors a grace on a hidden cue note) and goes with it
     const pitched = (step: string) =>
       `<note><pitch><step>${step}</step><octave>4</octave></pitch><duration>12</duration><type>quarter</type></note>`
     const xml = score(
-      `<measure number="1">${attrs}${pitched('C')}<note><cue/><pitch><step>D</step><octave>4</octave></pitch><duration>12</duration><type>quarter</type><lyric><text>la</text></lyric></note><note><grace/><cue/><pitch><step>E</step><octave>4</octave></pitch><type>eighth</type></note>${pitched('F')}<note><chord/><cue/><pitch><step>A</step><octave>4</octave></pitch><duration>12</duration><type>quarter</type></note>${pitched('G')}</measure>`,
+      `<measure number="1">${attrs}${pitched('C')}<note><grace/><pitch><step>B</step><octave>3</octave></pitch><type>eighth</type></note><note><cue/><pitch><step>D</step><octave>4</octave></pitch><duration>12</duration><type>quarter</type><lyric><text>la</text></lyric></note><note><grace/><cue/><pitch><step>E</step><octave>4</octave></pitch><type>eighth</type></note>${pitched('F')}<note><chord/><cue/><pitch><step>A</step><octave>4</octave></pitch><duration>12</duration><type>quarter</type></note>${pitched('G')}</measure>`,
     )
     const { doc, report } = await importMusicXml(xml)
     const events = Object.values(doc.sections[0]!.bars[0]!.notes)[0]!

@@ -474,7 +474,8 @@ piano, on two staves`. One section `score`, form
   `overfull measure lengthened …`), as MuseScore plays its irregular measures, so no
   note is cut or dropped. Cue notes (`<cue/>`) are silent in MusicXML (2026-12-12; until
   then they played as ordinary notes): a cue note becomes a rest of its length, a cue grace
-  note or cue chord member is left out (reported once per measure: `cue note (silent in
+  note or cue chord member is left out, and so are the graces that lead into a cue note in their
+  voice (MuseScore anchors a grace on a hidden cue note; with the note silent the grace would dangle) (reported once per measure: `cue note (silent in
 MusicXML) left out`); the small notes themselves are not kept. Multiple-rest
   layout is ignored when underlying measures exist; absent measures are reported.
 - **Mark placeholders** (owner report, 2026-11-02: the Emperor Quartet's turns sounded

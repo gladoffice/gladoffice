@@ -111,7 +111,19 @@ const CUE_REST = new Set(['duration', 'voice', 'type', 'dot', 'time-modification
 export function silenceCues(measure: Xml, report: Report) {
   if (!measure.children.some((n) => n.name === 'note' && child(n, 'cue'))) return
   report('dropped', 'cue note (silent in MusicXML) left out')
+  const leading = new Set<Xml>()
+  const graces = new Map<string, Xml[]>()
+  for (const node of measure.children) {
+    if (node.name !== 'note') continue
+    const voice = value(node, 'voice') || '1'
+    if (child(node, 'grace')) graces.set(voice, [...(graces.get(voice) ?? []), node])
+    else if (!child(node, 'chord')) {
+      if (child(node, 'cue')) for (const g of graces.get(voice) ?? []) leading.add(g)
+      graces.delete(voice)
+    }
+  }
   measure.children = measure.children.flatMap((node) => {
+    if (leading.has(node)) return []
     if (node.name !== 'note' || !child(node, 'cue')) return [node]
     if (child(node, 'grace') || child(node, 'chord')) return []
     const tuplets = descendants(node, 'tuplet')
