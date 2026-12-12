@@ -74,40 +74,59 @@ its attribute, with no dot, is not covered.
 
 ### Checked, then used
 
-A command judges the path as it resolves when it is called, then works on that resolved path,
-never on the path as the page wrote it: a link by what it leads to now, anything else by its
-own name in its resolved folder (`Grants::check` and `check_folder` return it). A save through
-a granted link therefore writes the file it leads to. The resolved path holds no link, so a
-file is read and a save's temporary file is created refusing a symbolic link anywhere in the
-path: `openat2` with `RESOLVE_NO_SYMLINKS` on Linux, and where the kernel lacks it (before
-5.6) or a sandbox blocks it, a walk from the root that opens each folder relative to the one
-above with `O_NOFOLLOW`; `O_NOFOLLOW_ANY` on macOS. A folder swapped for a link between the
-check and the use then fails the command instead of reaching another place
-(`a folder swapped for a link after the check is not followed`).
+A command resolves the path once when it is called, judges that resolved path against the
+grants, then works on it, never on the path as the page wrote it: a link by what it leads to
+now, anything else by its own name in its resolved folder (`Grants::check` and `check_folder`
+return it). A save through a granted link therefore writes the file it leads to. The app's own
+folders are judged on the same resolved path, not resolved again
+(`the app's own folders are refused on the resolved path`).
 
-`remove_path` is the exception: it removes by the path as given, never as resolved, and looks
-at every folder below the package root and at the entry itself without following them, so an
-entry that became a link is left (with `kind`) or removed as the link itself, never its
-target (`remove path leaves an entry that became a link and its target`).
+The resolved path holds no link, so every command opens the resolved folder it works in
+refusing a symbolic link anywhere in its path: `openat2`
+with `RESOLVE_NO_SYMLINKS` on Linux, and where the kernel lacks it (before 5.6) or a sandbox
+blocks it, a walk from the root that opens each folder relative to the one above with
+`O_NOFOLLOW`; `O_NOFOLLOW_ANY` on macOS. On Linux the folder handle's real path
+(`/proc/self/fd`) must then still be the resolved path. Every step after that works relative
+to the handle (`folder.rs`), so a folder above it renamed or swapped for a link later moves
+nothing:
 
-Not covered yet, each still going by a name after the check: the save's permission copy, its
-rename into place and the cleanup of its temporary file; `file_size`; `make_dir`, `list_dir`
-and `remove_path`; and on Windows every open, which follows links and junctions. The check
-itself still resolves more than once (the grant forms, the app's own folders, a granted
-folder's own path), so those can see different states. Only a process that can already write
-in the granted folder can race them (the page cannot make a link through the app), and the
-desktop app ships after Alpha web. The planned follow-up (TODO.md, Alpha):
+- `read_file` and `read_file_range`: `openat` with `O_NOFOLLOW | O_NONBLOCK`, read only when
+  the opened file is a regular one;
+- a save: its temporary file is made with `openat` (`O_CREAT | O_EXCL | O_NOFOLLOW`), the
+  replaced file's permissions are read with `fstatat`, the file is renamed into place with
+  `renameat`, and a failed save's temporary file is removed with `unlinkat`, all in the folder
+  it opened (`a checked save stays in the folder it opened`);
+- `file_size`: `fstatat` without following a link, so an entry that became a link is no file;
+- `make_dir`: `mkdirat` in the opened parent (one folder at a time, as the package code asks);
+- `list_dir`: `fdopendir` on the opened folder and `fstatat` for each entry;
+- `remove_path`: the entry is taken by its own name in its resolved folder, never as
+  resolved, so an entry that became a link is left (with `kind`) or removed as the link
+  itself, never its target (`remove path leaves an entry that became a link and its target`).
+  With the package root, the resolved root and the names between it and the entry must give
+  the entry that was checked, or the entry is left (`a rooted removal only removes the entry
+that was checked`); those folders are then opened from the root one at a time with
+  `O_NOFOLLOW`, and one that is gone, no folder or a link leaves the entry
+  (`a removal below a folder that became a link is skipped`), while any other failure fails
+  the removal. It looks at the entry with `fstatat` and removes it with `unlinkat`. A granted
+  folder itself is never removed, its name compared in letter case as the grants compare it.
 
-- the command opens the resolved parent folder once and checks the handle's real path
-  (`/proc/self/fd` on Linux, `F_GETPATH` on macOS, `GetFinalPathNameByHandleW` on Windows)
-  against the grant;
-- on Unix every step then works relative to that handle: `openat` with `O_NOFOLLOW` (the
-  temporary file included), `renameat`, `unlinkat`, `mkdirat` one folder at a time,
-  `fstatat` and `fdopendir`;
-- on Windows the folder is opened without `FILE_SHARE_DELETE`, so neither it nor a folder
-  above it can be renamed or removed while the command runs, and `ReplaceFileW` and the
-  rename keep using the path; a file read is checked again by its handle's real path. That
-  Windows refuses to rename a folder above an open one is to be verified on Windows CI first.
+A folder swapped for a link between the check and the use then fails the command, or leaves
+the entry, instead of reaching another place (`a folder swapped for a link after the check is
+not followed`, which swaps one for every command).
+
+Windows still goes by path after the check: every open there follows links and junctions, and
+the check resolves an existing path whole, as before, so an 8.3 short name is judged by its
+long one.
+Only a process that can already write in the granted folder can race it (the page cannot make
+a link through the app), and the desktop app ships after Alpha web. The planned Windows
+follow-up (TODO.md, Alpha), none of it written before Windows CI can run it:
+
+- first, Windows CI shows that a folder above an open one cannot be renamed, with junctions,
+  a folder swapped between check and use, and a network share;
+- then the command opens the resolved folder once without `FILE_SHARE_DELETE` and checks its
+  handle's real path (`GetFinalPathNameByHandleW`) against the grant, so neither it nor a
+  folder above it can be renamed or removed while the command runs; `ReplaceFileW` and the
+  rename keep using the path, and a file read is checked again by its handle's real path.
 
 The folder a dialog starts in is not a grant: the page's hint for a Save As and the last
 folder kept in `last-folder.json` only place the dialog

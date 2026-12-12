@@ -58,12 +58,19 @@ code, the file unchanged`; `a save refused because another program holds the fil
 own code`). TODO: after error 1177 the old file stays under the name `ReplaceFileW` chose;
 the save does not name or remove it. The destination is never truncated or rewritten in place. A
 read-only destination refuses the replacement, so the temporary file stays writable and
-can be removed. The Windows code needs the `windows` crate; the helper otherwise has no
-dependencies.
+can be removed. The Windows code needs the `windows` crate.
+
+On Unix every step after the destination's folder is opened works relative to that folder's
+handle (`folder.rs`): the destination is looked at once with `fstatat` (for the temporary
+file's mode and the permissions it takes), the temporary file is made with `openat`, the
+rename is `renameat` and the cleanup `unlinkat`. A save of a granted file opens that folder
+refusing links and never follows a link in the destination's place (desktop-file-access.md,
+Checked, then used); the app's own files open it as it is, and a destination that is a link
+takes the permissions of the file it leads to (`an app file that is a link to a private file
+stays private`). Windows works by path.
 
 The production helper (`apps/desktop/native/core/src/atomic_save.rs`, called through the
-addon) runs under `rustc --test` on Unix (on Windows it needs the `windows` crate:
-`cargo test`).
+addon) runs with the crate's tests (`cargo test -p gladoffice-desktop-core atomic_save`).
 Full Cargo tests, installed GUI save flows and macOS/Windows execution remain
 separate acceptance gates.
 
@@ -89,10 +96,11 @@ Acceptance criteria:
 - `temporary name collision does not follow a symlink`
 - `destination is never used as its own temporary file`
 - `exhausted collisions leave every unowned file unchanged`
+- `a checked save stays in the folder it opened` (Unix)
+- `an app file that is a link to a private file stays private` (Unix)
 
 Focused command:
 
 ```sh
-rustc --edition=2021 --test apps/desktop/native/core/src/atomic_save.rs -o /tmp/gladoffice-atomic-save-tests
-/tmp/gladoffice-atomic-save-tests
+cargo test --manifest-path apps/desktop/native/Cargo.toml -p gladoffice-desktop-core atomic_save
 ```

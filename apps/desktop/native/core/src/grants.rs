@@ -16,6 +16,9 @@ pub struct Grants {
     /// how often the list was saved, for the tests
     #[cfg(test)]
     pub(crate) saves: std::sync::atomic::AtomicUsize,
+    /// run once after the next check, for the tests that swap a folder between check and use
+    #[cfg(all(test, unix))]
+    after_check: Mutex<Option<Box<dyn FnOnce() + Send>>>,
 }
 
 impl Grants {
@@ -94,10 +97,15 @@ impl Grants {
     /// A path inside a granted package folder, for the folder commands, as resolved when it
     /// was checked: the command uses that, not `path` (desktop-file-access.md, Checked, then used).
     pub(crate) fn check_folder(&self, path: &str) -> Result<PathBuf, String> {
-        match self.paths.lock().unwrap().granted_in_folder(path) {
-            Some(resolved) if !self.private(path) => Ok(resolved),
-            _ => Err("GladOffice can only use folders you opened or saved with it. Open the folder again.".into()),
-        }
+        let resolved = self.paths.lock().unwrap().granted_in_folder(path);
+        self.not_private(resolved).ok_or_else(|| FOLDER_REFUSED.into())
+    }
+
+    /// An entry inside a granted folder to remove, by its own name in its resolved folder (a
+    /// link is the link itself); never a granted folder itself.
+    pub(crate) fn check_entry(&self, path: &str) -> Result<PathBuf, String> {
+        let resolved = self.paths.lock().unwrap().entry_in_folder(path);
+        self.not_private(resolved).ok_or_else(|| FOLDER_REFUSED.into())
     }
 
     /// `path` was granted exactly as written: compared as text, with no file system call.
@@ -105,15 +113,50 @@ impl Grants {
         self.paths.lock().unwrap().holds(path)
     }
 
-    pub(crate) fn is_granted_folder(&self, path: &str) -> bool {
-        self.paths.lock().unwrap().is_folder(path)
-    }
-
     /// A granted file as resolved when it was checked, which the command then uses.
     pub(crate) fn check(&self, path: &str) -> Result<PathBuf, String> {
-        match self.paths.lock().unwrap().granted(path) {
-            Some(resolved) if !self.private(path) => Ok(resolved),
-            _ => Err("GladOffice can only use files you opened or saved with it. Open the file again.".into()),
+        let resolved = self.paths.lock().unwrap().granted(path);
+        self.not_private(resolved)
+            .ok_or_else(|| "GladOffice can only use files you opened or saved with it. Open the file again.".into())
+    }
+
+    /// The app's own folders are judged on the path the grant check resolved, not resolved again.
+    fn not_private(&self, resolved: Option<PathBuf>) -> Option<PathBuf> {
+        let resolved = resolved.filter(|resolved| !granted_paths::under(resolved, &self.private.lock().unwrap()));
+        #[cfg(all(test, unix))]
+        if let Some(hook) = self.after_check.lock().unwrap().take() {
+            hook();
         }
+        resolved
+    }
+
+    #[cfg(all(test, unix))]
+    pub(crate) fn after_check(&self, hook: impl FnOnce() + Send + 'static) {
+        *self.after_check.lock().unwrap() = Some(Box::new(hook));
+    }
+}
+
+const FOLDER_REFUSED: &str = "GladOffice can only use folders you opened or saved with it. Open the folder again.";
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_apps_own_folders_are_refused_on_the_resolved_path() {
+        let dir = std::fs::canonicalize(std::env::temp_dir())
+            .unwrap()
+            .join(format!("gladoffice-private-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join("data")).unwrap();
+        std::fs::write(dir.join("data/granted-paths.json"), b"[]").unwrap();
+        let grants = Grants::default();
+        grants.grant_folder(&dir.to_string_lossy());
+        grants.protect(vec![dir.join("data")]);
+        let inside = dir.join("data/granted-paths.json").to_string_lossy().into_owned();
+        assert!(grants.check(&inside).is_err());
+        assert!(grants.check_folder(&inside).is_err());
+        assert!(grants.check_entry(&inside).is_err());
+        assert!(grants.check(&dir.join("data/../a.txt").to_string_lossy()).is_ok());
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }
