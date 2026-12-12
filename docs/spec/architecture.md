@@ -613,9 +613,9 @@ saves it as PNG or JPEG`, `a WebP picture goes into a Word file and a workbook a
 or JPEG`, `docs insertPicture draws a large picture at twice its displayed size, a JPEG when
 opaque and a PNG when transparent`, `docs insertPicture keeps a picture no larger than twice
 its displayed size`, `docs insertPicture turns an Exif-rotated JPEG upright and keeps its shape`,
-`docs insertPicture without a browser turns an Exif-rotated JPEG by its drawing`
-(`packages/cli/tests/picture-exif.test.ts`); in-app (`packages/docs-core/tests/picture-exif.test.ts`):
-`insert_picture draws a small Exif-rotated JPEG upright`; Docs (`apps/docs/tests/insert-image-session.test.ts`): `a WebP picture goes
+    `docs insertPicture without a browser turns an Exif-rotated JPEG by its drawing`
+    (`packages/cli/tests/picture-exif.test.ts`); in-app (`packages/docs-core/tests/picture-exif.test.ts`):
+    `insert_picture draws a small Exif-rotated JPEG upright`; Docs (`apps/docs/tests/insert-image-session.test.ts`): `a WebP picture goes
 into the document as a JPEG or PNG, ready for the Word file`.
 - **Not repaired** (no real file needed it yet): attribute values and enums, required
   attributes, charts and themes.
