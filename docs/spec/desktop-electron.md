@@ -954,6 +954,9 @@ Beta looks at downloading the models on demand instead of shipping them.
     event with that `File`, and the test checks the bytes on disk after Save)
   - `a file named on the command line opens, and a second launch hands its file to the running window`
   - `a pending git version is made before the window closes`
+  - `Version history turns on a git folder, Save with note makes a version, and its Preview shows the saved text`
+    (`git-folder.spec.ts`: real git in a temporary folder, every step through the app's menus
+    and dialogs)
   - `closing with unsaved changes asks: Save writes the file and closes, Discard changes closes without bringing the tab back`
   - `Cancel in the unsaved-changes question keeps the window and its changes`
   - `a frame of the content origin cannot call the app`
