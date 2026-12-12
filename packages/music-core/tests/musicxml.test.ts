@@ -592,6 +592,26 @@ describe('MusicXML', () => {
         [1, 3],
       ])
     }
+    // 9:8 thirty-seconds whose last rest has no written value (a 1024th of 2/480 runs the group
+    // a hair past its span; the Emperor Concerto, II, bar 47): flattened, every note kept
+    const ninth = ratio(9, 8).replace(
+      '</time-modification>',
+      '<normal-type>32nd</normal-type></time-modification>',
+    )
+    const rest = (duration: number, type: string, extra = '') =>
+      `<note><rest/><duration>${duration}</duration><type>${type}</type>${ninth}${extra}</note>`
+    const odd = await importMusicXml(
+      at(
+        480,
+        pitched('D', 1440, 'half', '', '<dot/>') +
+          rest(213, 'eighth', tuplet('start:1')) +
+          rest(50, '64th', '<dot/><dot/><dot/>') +
+          rest(2, '1024th') +
+          ['B', 'A', 'G', 'A'].map((step) => pitched(step, 53, '32nd', ninth)).join('') +
+          rest(2, '1024th', tuplet('stop:1')),
+      ),
+    )
+    expect(played(odd.doc).map((e) => e.pitch)).toEqual([74, 83, 81, 79, 81])
   })
 
   it('musicxml reads timewise scores and guarded MXL containers', async () => {

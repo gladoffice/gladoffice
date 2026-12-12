@@ -689,6 +689,9 @@ function tupletGroup(
     at += m.ticks
   }
   if (!rest(groupStart + span)) return undefined
+  // a slip may hide a member with no written value (a 1024th of 2/480 read as a quarter)
+  const written = events.reduce((sum, e) => sum + (e.grace ? 0 : durationTicks(e.dur)), 0)
+  if (!close(written, span * scale)) return undefined
   return { start: groupStart, length: span, events, end, padded, unit }
 }
 

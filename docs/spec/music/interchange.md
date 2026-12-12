@@ -466,7 +466,8 @@ piano, on two staves`. One section `score`, form
   of 480 before a triplet's last note). A group never covers a note of
   its voice that is not one of its own with a closing rest (a tuplet nested in its span flattens
   instead, keeping every note). Nested groups and groups that still cannot close
-  flatten with a report. Unwritable timing rounds to the
+  flatten with a report, and so does a group whose written values do not fill its span (a
+  1024th of 2 of 480, which has no written value, in the Emperor Concerto, II, bar 47). Unwritable timing rounds to the
   nearest 3-tick writable boundary outside supported tuplets; ties split durations,
   gaps become rests and overlaps are reported. Tuplets retain fractional internal
   offsets exactly when their group closes on the grid.
