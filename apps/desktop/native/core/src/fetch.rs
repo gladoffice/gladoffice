@@ -366,6 +366,85 @@ mod tests {
         server.await.unwrap();
     }
 
+    /// Set in the copy of the test binary that runs with a proxy in its environment.
+    const PROXY_CHILD: &str = "GLADOFFICE_TEST_PROXY_CHILD";
+
+    // reqwest reads the proxy from the environment, which every test thread shares, so the
+    // check runs in a copy of this test binary that runs only this test.
+    #[test]
+    fn a_configured_proxy_is_bypassed_for_this_computer_and_used_for_other_requests() {
+        if std::env::var_os(PROXY_CHILD).is_some() {
+            return proxy_child();
+        }
+        let output = std::process::Command::new(std::env::current_exe().unwrap())
+            .args([
+                "fetch::tests::a_configured_proxy_is_bypassed_for_this_computer_and_used_for_other_requests",
+                "--exact",
+                "--nocapture",
+            ])
+            .env(PROXY_CHILD, "1")
+            .output()
+            .unwrap();
+        let log = String::from_utf8_lossy(&output.stdout).into_owned()
+            + &String::from_utf8_lossy(&output.stderr);
+        assert!(output.status.success() && log.contains("1 passed"), "{log}");
+    }
+
+    #[tokio::main(flavor = "current_thread")]
+    async fn proxy_child() {
+        let proxy = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let proxy_url = format!("http://{}", proxy.local_addr().unwrap());
+        for name in ["HTTP_PROXY", "http_proxy", "ALL_PROXY", "all_proxy"] {
+            std::env::set_var(name, &proxy_url);
+        }
+        // set, not cleared: without it reqwest on Windows takes the registry's proxy
+        // exclusions, which may list 127.0.0.1 and would skip the control's proxy
+        for name in ["NO_PROXY", "no_proxy"] {
+            std::env::set_var(name, "example.invalid");
+        }
+        // reqwest ignores HTTP_PROXY in a CGI process
+        std::env::remove_var("REQUEST_METHOD");
+        let seen = Arc::new(Mutex::new(Vec::<String>::new()));
+        let log = seen.clone();
+        std::thread::spawn(move || {
+            use std::io::{Read, Write};
+            for socket in proxy.incoming() {
+                let Ok(mut socket) = socket else { continue };
+                let mut request = Vec::new();
+                let mut buffer = [0u8; 4096];
+                while !String::from_utf8_lossy(&request).contains("\r\n\r\n{\"a\":1}") {
+                    match socket.read(&mut buffer) {
+                        Ok(0) | Err(_) => break,
+                        Ok(read) => request.extend_from_slice(&buffer[..read]),
+                    }
+                }
+                let request = String::from_utf8_lossy(&request);
+                log.lock().unwrap().push(request.lines().next().unwrap_or("").to_owned());
+                let _ = socket.write_all(
+                    b"HTTP/1.1 200 OK\r\ncontent-length: 0\r\nconnection: close\r\n\r\n",
+                );
+            }
+        });
+        // a request that hangs fails the child, which ends the parent's wait
+        tokio::time::timeout(Duration::from_secs(30), through_the_proxy_and_around_it(seen))
+            .await
+            .expect("the requests finish");
+    }
+
+    async fn through_the_proxy_and_around_it(seen: Arc<Mutex<Vec<String>>>) {
+        let (url, server) = serve("HTTP/1.1 204 No Content\r\n\r\n", "", Duration::ZERO).await;
+        let fetches = Fetches::default();
+        // the control: the ordinary client does take the proxy, even to this computer
+        let client = fetches.client(false).unwrap();
+        let proxied = client.post(&url).body("{\"a\":1}").send().await.unwrap();
+        assert_eq!(proxied.status(), 200);
+        assert_eq!(*seen.lock().unwrap(), [format!("POST {url} HTTP/1.1")]);
+        let head = fetches.start("r", &url, &[], b"{\"a\":1}".to_vec()).await.unwrap();
+        assert_eq!(head.status, 204);
+        assert!(server.await.unwrap().starts_with("POST /v1/chat/completions HTTP/1.1"));
+        assert_eq!(seen.lock().unwrap().len(), 1, "the proxy saw the local request");
+    }
+
     #[test]
     fn http_goes_only_to_the_well_known_timestamp_servers() {
         for allowed in [

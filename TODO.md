@@ -85,7 +85,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 
 - [ ] Strings for Dot (next package; fix/desktop-perm-dialog-1212, 2026-12-13): desktop native `permissionTitle` and `permissionLead` (apps/desktop/native/core/locales), the agent panel's `confirmInDialog` (packages/ai-web, agent-panel-strings.ts); English in every dictionary until then.
 
-- [ ] P3 desktop no-proxy test depth (2026-12-12; review of fix/desktop-local-noproxy-1212, ../tmp/reviews/desktop-local-noproxy-astra.md): `a_request_to_this_computer_never_goes_through_a_proxy` shows which client is used; a subprocess with HTTP_PROXY set would show the proxy is really bypassed.
+- [x] P3 desktop no-proxy test depth (2026-12-12; review of fix/desktop-local-noproxy-1212, ../tmp/reviews/desktop-local-noproxy-astra.md): `a_request_to_this_computer_never_goes_through_a_proxy` shows which client is used; a subprocess with HTTP_PROXY set would show the proxy is really bypassed. Done 2026-12-13 (test/noproxy-proxy-1212): `a_configured_proxy_is_bypassed_for_this_computer_and_used_for_other_requests` runs a copy of the test binary with HTTP_PROXY pointing at a local listener; the ordinary client reaches the proxy (the control), the local request reaches the target and the proxy sees nothing.
 
 - [ ] Strings for Dot (next package; fix/desktop-fetch-loopback-1212, 2026-12-12): desktop confirmation `localTitle`, `localLead`, `localWarning` (apps/desktop/native/core/locales), English in every dictionary until then.
 
