@@ -414,7 +414,8 @@ interface Bar {
   (`0 < at <` the event's sounding length, in ticks from its start, increasing) instead
   of at an event's start, so a mark that no event starts with keeps its exact time. It
   plays as `pedal` does at that time and is drawn at that place under the staff.
-- **Larger tuplets.** `n` and `m` go up to 32 (schema 2: 16), as Liszt's 17:12 runs.
+- **Larger tuplets.** `n` and `m` go up to 64 (schema 2: 16; 32 until 2026-12-12), as
+  Liszt's 17:12 runs and the 59:16 and 63:16 cadenzas of his Hungarian Rhapsody No. 2.
 - **Stepped tempo changes.** A bar may hold up to 64 `tempoAt` changes (schema 3: 16),
   so a MIDI rit. written as a tempo step every 16th keeps every step.
 - **Long bars.** `partial` may exceed the time signature's bar (at most 16 whole notes):

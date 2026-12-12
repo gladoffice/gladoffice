@@ -152,6 +152,33 @@ describe('music schema 2 file', () => {
     bad([{ pitch: 60, dur: { base: 32, dots: 2 } }, ...four()], /two dots/)
   })
 
+  it('music parse takes tuplets of n 2 to 64 in the time of m 1 to 64, n and m apart', () => {
+    // a group of n 64ths in the time of m, then rests to the 4/4 bar's end
+    const group = (tn: number, tm: number): NoteEvent[] => [
+      n(60, 64, { tuplet: { n: tn, m: tm, unit: 64 } }),
+      ...Array.from({ length: tn - 1 }, () => n(62, 64)),
+      ...Array.from({ length: 64 - tm }, () => n(null, 64)),
+    ]
+    const parses = (tn: number, tm: number) => {
+      const doc = score([group(tn, tm)])
+      return () => parseMusicFile(serializeText(doc))
+    }
+    for (const [tn, tm] of [
+      [64, 16],
+      [63, 64],
+      [2, 1],
+      [64, 63],
+    ] as const)
+      expect(parses(tn, tm)).not.toThrow()
+    for (const [tn, tm] of [
+      [65, 16],
+      [3, 65],
+      [1, 2],
+      [16, 16],
+    ] as const)
+      expect(parses(tn, tm)).toThrow(/tuplet\.[nm]\b.*(?:64|2)|n and m must differ/)
+  })
+
   it('music file round-trips every schema 2 feature', () => {
     const doc = everything()
     doc.meta.source = 'https://example.org/score.mxl'
