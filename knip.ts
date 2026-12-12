@@ -192,6 +192,8 @@ const config: KnipConfig = {
         'dev/src/*.ts',
         // Generators run by hand (usage in each file).
         'tools/*.mjs',
+        // the reading-order scorer, run by hand with Bun (docs/spec/ai.md, Reading order)
+        'tools/reading-order-score.ts',
         // the exported pages' light field runtime, bundled by path into runtime.gen.js by
         // tools/build-lightfield-runtime.mjs (docs/spec/editors/design-objects.md, Light fields)
         'src/lightfield/runtime.ts',

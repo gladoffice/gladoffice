@@ -2,9 +2,10 @@
 // Where written entries land on a template page (docs/spec/ai.md, Writing it out: An
 // entry stays together, Reading order), with small templates modelled on the Alpha
 // trial of 2026-12-11 (a pitch deck's figures and roadmap, a bakery's menu).
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { parseContent, slideRoles, writeContent, type ContentSlide } from './content'
-import type { CanvasElement, DocKind, GroupElement, Page, TextElement } from '../types'
+import type { CanvasElement, DocKind, GroupElement, Page, Template, TextElement } from '../types'
 import { createImage, createLine, createText } from '../utils/factory'
 import { H, W, halfEmMeasurer } from './test-deck'
 
@@ -114,7 +115,8 @@ describe('written entries on a template page', () => {
 
   it('write_content fills staggered figures and roadmap steps in reading order', () => {
     // figures stepping down and up across the page, and a rising roadmap whose steps
-    // are item groups written right to left
+    // are item groups, each written in reading order as the library's templates write
+    // them (Uzor's pitch deck): no row rule reads either left to right
     const stats: Page = {
       id: 'stats',
       background: '#ffffff',
@@ -123,10 +125,10 @@ describe('written entries on a template page', () => {
         text('title', 120, 100, 1600, 100, 64),
         text('stat', 120, 360, 400, 120, 72),
         text('stat-label', 120, 500, 400, 40),
-        text('stat', 1000, 400, 400, 120, 72),
-        text('stat-label', 1000, 540, 400, 40),
         text('stat', 560, 480, 400, 120, 72),
         text('stat-label', 560, 620, 400, 40),
+        text('stat', 1000, 400, 400, 120, 72),
+        text('stat-label', 1000, 540, 400, 40),
       ],
     }
     const step = (x: number, y: number) =>
@@ -144,9 +146,9 @@ describe('written entries on a template page', () => {
       role: 'timeline',
       elements: [
         text('title', 120, 100, 1600, 100, 64),
-        step(1260, 210),
-        step(700, 360),
         step(140, 510),
+        step(700, 360),
+        step(1260, 210),
       ],
     }
     const pages: ContentSlide[] = [
@@ -607,5 +609,29 @@ describe('buttons', () => {
       expect(parseContent([{ ...home, ctaLink: ok }]).ok).toBe(true)
     for (const bad of ['#', 'page:1#cta', '#a b'])
       expect(parseContent([{ ...home, ctaLink: bad }]).ok).toBe(false)
+  })
+
+  it('write_content fills the numbered cards of a library slide in their numbers’ order', () => {
+    const file = new URL(
+      '../../../templates/templates/presentation-course-by-course-g32437.json',
+      import.meta.url,
+    )
+    const course = JSON.parse(readFileSync(file, 'utf8')) as Template
+    const proof = course.pages.find((p) => p.name === 'Three kinds of proof')!
+    const result = write(
+      [
+        { role: 'title', title: 'Course by Course' },
+        {
+          role: 'content',
+          title: 'Proof',
+          items: ['First', 'Second', 'Third'].map((heading) => ({ heading, body: heading })),
+        },
+      ],
+      { width: course.width, height: course.height, pages: [course.pages[0]!, proof] },
+    )
+    // the cards are numbered 01, 02, 03 from the left; unfilled numbers are removed
+    const texts = placed(result.pages[1]!)
+    const x = (heading: string) => texts.find((t) => t.text === heading)!.x
+    expect(['First', 'Second', 'Third'].map(x)).toEqual([150, 740, 1330])
   })
 })

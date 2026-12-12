@@ -1512,15 +1512,35 @@ link to a section of its own page`). Without
     result lists it in `droppedLinks` (`{ page, text, to }`), the CLI warning
     `link_dropped` (`write_content keeps a button link that names its page, drops one
 that does not, and takes ctaLink`).
-  - **Reading order.** The slots of one role are taken in reading order: a box (a
-    card's slots by the card's box) whose vertical span overlaps the row above joins
-    it; rows go top to bottom, each left to right. Staggered figures and a rising
-    roadmap fill left to right; a card grid with small gaps, one with an empty first
-    cell and a masonry wall fill row by row; boxes that do not overlap at all (a
-    zig-zag of name boxes) are separate rows (`write_content fills staggered figures and
-roadmap steps in reading order`, `write_content fills a card grid with small gaps
-row by row`, `write_content reads a grid with an empty first cell and a masonry wall
-row by row`).
+  - **Reading order** (decided by data, 2026-12-12). The slots of one role are taken in
+    the template's own element order (depth first through its groups), which is how
+    its author wrote the items: alternating and stepped timelines, zig-zag teams,
+    staggered figures, two-column lists read column by column, menus section by
+    section, right-to-left pages from the right. Where that order steps back up a
+    column (the next box wholly above the previous one, overlapping it by more than
+    half the narrower width: section headings written before their items, pictures
+    stacked by paint order) the role is read by recursive XY-cut instead: split at the
+    widest gap between the boxes (a card's slots by the card's box), across or down,
+    top part before bottom, left before right. The user's own page, when a template
+    is applied to it, is always read by XY-cut: its element order is paint order, and
+    bringing a box to front must not move its text. Of 62 hand-labelled library pages in 11
+    layout families (`packages/artboard/tests/reading-order/fixtures/`, scored by
+    `packages/artboard/tools/reading-order-score.ts score`) the old rule (rows joined on
+    any vertical overlap) read 23 exactly, row and column rules and XY-cut alone 7 to
+    33, element order alone 57, this rule 60 (20 of the 22 labelled after it was
+    chosen). Its two misses are written out of reading order without stepping back up a
+    column: a wine list whose description comes before the price on its line, and a
+    price table written after the steps beside it (`miss` in the fixtures). Across the
+    library (12,303 templates, 40,447 pages) it reads 6,343 pages in another order than
+    the old rule and falls back to XY-cut for a role on 690. A template whose numbered
+    cards are written in reverse fills them in reverse, so such a template's data is
+    fixed (`reading-order-score.ts numbered` lists them) (`reading order
+matches the labelled template pages, one family at a time`, `write_content fills
+staggered figures and roadmap steps in reading order`, `write_content fills a card
+grid with small gaps row by row`, `write_content reads a grid with an empty first
+cell and a masonry wall row by row`, `write_content fills the numbered cards of a
+library slide in their numbers’ order`, `reads the user's page by its boxes, not by
+which box was brought to front`).
   - **Nothing moves silently.** The result lists what still had no slot: `unplaced`, one
     entry per page with the page index, where the text went (`notes`, or the index of the
     page added for it outside a deck) and the texts (each cut to 80 characters), plus a

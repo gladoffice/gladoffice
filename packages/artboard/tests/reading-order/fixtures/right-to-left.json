@@ -1,0 +1,177 @@
+[
+  {
+    "template": "presentation-beirut-supper-pilot-g8467",
+    "page": 3,
+    "layout": "rtl-team",
+    "size": [1920, 1080],
+    "slots": {
+      "picture": [
+        { "id": "portrait-0", "box": [1270, 380, 530, 330] },
+        { "id": "portrait-1", "box": [695, 380, 530, 330] },
+        { "id": "portrait-2", "box": [120, 380, 530, 330] }
+      ],
+      "name": [
+        { "id": "name-0", "box": [1270, 755, 530, 65] },
+        { "id": "name-1", "box": [695, 755, 530, 65] },
+        { "id": "name-2", "box": [120, 755, 530, 65] }
+      ],
+      "role-title": [
+        { "id": "responsibility-0", "box": [1270, 835, 530, 60] },
+        { "id": "responsibility-1", "box": [695, 835, 530, 60] },
+        { "id": "responsibility-2", "box": [120, 835, 530, 60] }
+      ],
+      "body": [
+        { "id": "body", "box": [120, 250, 1680, 100] },
+        { "id": "person-detail-0", "box": [1270, 905, 530, 100] },
+        { "id": "person-detail-1", "box": [695, 905, 530, 100] },
+        { "id": "person-detail-2", "box": [120, 905, 530, 100] }
+      ]
+    },
+    "order": {
+      "picture": ["portrait-0", "portrait-1", "portrait-2"],
+      "name": ["name-0", "name-1", "name-2"],
+      "role-title": ["responsibility-0", "responsibility-1", "responsibility-2"],
+      "body": ["body", "person-detail-0", "person-detail-1", "person-detail-2"]
+    }
+  },
+  {
+    "template": "website-beirut-walk-and-zine-g30763",
+    "page": 1,
+    "layout": "rtl-grid",
+    "size": [1440, 900],
+    "slots": {
+      "nav": [
+        { "id": "nav-zine-zine", "box": [890, 38, 140, 24] },
+        { "id": "nav-join-zine", "box": [740, 38, 140, 24] },
+        { "id": "nav-walk-zine", "box": [90, 38, 140, 24] }
+      ],
+      "heading": [
+        { "id": "page-title0", "box": [872, 470, 423, 52] },
+        { "id": "page-title1", "box": [158, 470, 477, 52] },
+        { "id": "page-title2", "box": [836, 810, 459, 52] },
+        { "id": "page-title3", "box": [167, 810, 468, 52] },
+        { "id": "materials-title", "box": [100, 1100, 1240, 60] },
+        { "id": "choice-title", "box": [82, 1433, 690, 59] }
+      ],
+      "body": [
+        { "id": "intro", "box": [180, 336, 1160, 30] },
+        { "id": "page-copy0", "box": [872, 610, 423, 29] },
+        { "id": "page-copy1", "box": [158, 610, 477, 29] },
+        { "id": "page-copy2", "box": [836, 950, 459, 29] },
+        { "id": "page-copy3", "box": [167, 950, 468, 29] },
+        { "id": "materials-copy", "box": [180, 1260, 1160, 61] },
+        { "id": "choice-copy", "box": [82, 1603, 690, 61] }
+      ]
+    },
+    "order": {
+      "nav": ["nav-zine-zine", "nav-join-zine", "nav-walk-zine"],
+      "heading": [
+        "page-title0",
+        "page-title1",
+        "page-title2",
+        "page-title3",
+        "materials-title",
+        "choice-title"
+      ],
+      "body": [
+        "intro",
+        "page-copy0",
+        "page-copy1",
+        "page-copy2",
+        "page-copy3",
+        "materials-copy",
+        "choice-copy"
+      ]
+    }
+  },
+  {
+    "template": "mobile-app-amman-margin-receipts-g4127",
+    "page": 2,
+    "layout": "rtl-tab-bar",
+    "size": [390, 844],
+    "slots": {
+      "nav": [
+        { "id": "tab1", "box": [297, 795, 87, 16] },
+        { "id": "tab2", "box": [202, 795, 87, 16] },
+        { "id": "tab3", "box": [107, 795, 87, 16] },
+        { "id": "tab4", "box": [10, 795, 89, 16] }
+      ],
+      "body": [
+        { "id": "bb", "box": [27, 590, 336, 32] },
+        { "id": "cb", "box": [27, 640, 336, 37] },
+        { "id": "hint", "box": [27, 753, 336, 13] }
+      ],
+      "subtitle": [
+        { "id": "subtitle", "box": [25, 123, 339, 18] },
+        { "id": "body", "box": [26, 308, 338, 20] }
+      ]
+    },
+    "order": {
+      "nav": ["tab1", "tab2", "tab3", "tab4"],
+      "body": ["bb", "cb", "hint"],
+      "subtitle": ["subtitle", "body"]
+    }
+  },
+  {
+    "template": "brochure-rest-stop-muscat-guide-g8545",
+    "page": 1,
+    "layout": "rtl-columns-table",
+    "size": [1123, 794],
+    "slots": {
+      "heading": [
+        { "id": "8545-p2-panel-heading-0", "box": [740, 350, 270, 45] },
+        { "id": "8545-p2-panel-heading-1", "box": [425, 350, 270, 45] },
+        { "id": "8545-p2-panel-heading-2", "box": [110, 350, 270, 45] }
+      ],
+      "body": [
+        { "id": "8545-p2-intro", "box": [400, 225, 610, 95] },
+        { "id": "8545-p2-panel-body-0", "box": [740, 404, 270, 120] },
+        { "id": "8545-p2-panel-body-1", "box": [425, 404, 270, 120] },
+        { "id": "8545-p2-panel-body-2", "box": [110, 404, 270, 120] }
+      ],
+      "label": [
+        { "id": "8545-p2-panel-detail-0", "box": [740, 532, 270, 28] },
+        { "id": "8545-p2-panel-detail-1", "box": [425, 532, 270, 28] },
+        { "id": "8545-p2-panel-detail-2", "box": [110, 532, 270, 28] },
+        { "id": "8545-p2-programme-label-0", "box": [650, 574, 360, 29] },
+        { "id": "8545-p2-programme-label-1", "box": [650, 605, 360, 29] },
+        { "id": "8545-p2-programme-label-2", "box": [650, 636, 360, 29] }
+      ],
+      "time": [
+        { "id": "8545-p2-programme-time-0", "box": [370, 574, 245, 29] },
+        { "id": "8545-p2-programme-duration-0", "box": [105, 574, 220, 29] },
+        { "id": "8545-p2-programme-time-1", "box": [370, 605, 245, 29] },
+        { "id": "8545-p2-programme-duration-1", "box": [105, 605, 220, 29] },
+        { "id": "8545-p2-programme-time-2", "box": [370, 636, 245, 29] },
+        { "id": "8545-p2-programme-duration-2", "box": [105, 636, 220, 29] },
+        { "id": "8545-p2-programme-total", "box": [105, 674, 220, 27] }
+      ]
+    },
+    "order": {
+      "heading": ["8545-p2-panel-heading-0", "8545-p2-panel-heading-1", "8545-p2-panel-heading-2"],
+      "body": [
+        "8545-p2-intro",
+        "8545-p2-panel-body-0",
+        "8545-p2-panel-body-1",
+        "8545-p2-panel-body-2"
+      ],
+      "label": [
+        "8545-p2-panel-detail-0",
+        "8545-p2-panel-detail-1",
+        "8545-p2-panel-detail-2",
+        "8545-p2-programme-label-0",
+        "8545-p2-programme-label-1",
+        "8545-p2-programme-label-2"
+      ],
+      "time": [
+        "8545-p2-programme-time-0",
+        "8545-p2-programme-duration-0",
+        "8545-p2-programme-time-1",
+        "8545-p2-programme-duration-1",
+        "8545-p2-programme-time-2",
+        "8545-p2-programme-duration-2",
+        "8545-p2-programme-total"
+      ]
+    }
+  }
+]
