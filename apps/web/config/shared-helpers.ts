@@ -338,6 +338,17 @@ export const lightfieldEdit =
   /\/packages\/artboard\/src\/lightfield\/(?:LightFieldControls\.svelte|presets\.ts|insert\.ts)(?:\?|$)/
 
 /**
+ * The code layer's running and editing parts (docs/spec/code-layer.md, 9): the frame and its
+ * runner, the trust record, the script helpers and starters, the canvas's code clock, the
+ * Code popover and Insert › Code, as ONE lazy chunk, `code-layer`, loaded when a code element
+ * is drawn where it may run, selected or inserted; in no first open. `CodeBody.svelte`,
+ * `context.ts` and the reader's `glad.ts` stay with the editor: they are what a page with a
+ * code element draws and opens with.
+ */
+export const codeLayer =
+  /\/packages\/artboard\/src\/code\/(?:CodeLive\.svelte|CodeControls\.svelte|runner\.ts|protocol\.ts|trust\.svelte\.ts|model\.ts|ui\.svelte\.ts|insert\.ts)(?:\?|$)/
+
+/**
  * Music's Transpose dialog with the `stretchRhythm` engine it loads (docs/spec/music/editor.md,
  * Transpose) as ONE lazy chunk, `music-note-values`, on first use; in no first open (Music's
  * is at its budget). Without this the engine, which music-core loads on use and the AI panel

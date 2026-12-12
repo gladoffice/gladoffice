@@ -26,6 +26,7 @@
   import {
     AppWindow,
     AudioLines,
+    Braces,
     Film,
     Images,
     ListMusic,
@@ -105,6 +106,12 @@
     insertElements([
       createLightField({ width: editor.doc.width, height: pageHeight(editor.doc, editor.page) }),
     ])
+  }
+
+  // Insert › Code: a trusted starter, half the page, centred (docs/spec/code-layer.md, 6)
+  const addCode = async () => {
+    const { insertCode } = await import('../../code/insert')
+    await insertCode(editor.doc.width, pageHeight(editor.doc, editor.page))
   }
 
   // Insert › Map: the map code and its data load now (docs/spec/map-element.md, 4)
@@ -386,6 +393,19 @@
     >
       <Icon icon={Orbit} size={16} />
       {t('Insert light field')}
+    </button>
+  </div>
+  {@render sectionLabel(t('Code'))}
+  <div class="pairs">
+    <button
+      type="button"
+      class="insert-embed"
+      data-insert-code
+      data-command="panel.elements.Insert code"
+      onclick={addCode}
+    >
+      <Icon icon={Braces} size={16} />
+      {t('Insert code')}
     </button>
   </div>
   {@render sectionLabel(t('Map'))}

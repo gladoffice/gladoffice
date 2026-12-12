@@ -2661,6 +2661,14 @@ export default {
   'Edit image in a new tab': 'Редактировать изображение в новой вкладке',
   'Edit in the Music editor': 'Редактировать в редакторе музыки',
   // ── 3D models (English until translated)
+  // ── the code layer: English until the translators run
+  Code: 'Code',
+  'Insert code': 'Insert code',
+  'This code came from another file and has not run.':
+    'This code came from another file and has not run.',
+  'Run code': 'Run code',
+  Runtime: 'Runtime',
+  'Poster time': 'Poster time',
   '3D models': '3D-модели',
   '3D model': '3D-модель',
   'Light field': 'Световые шлейфы',

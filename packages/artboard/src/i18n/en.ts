@@ -2742,6 +2742,14 @@ export const en = {
   'Editable document (.docx)': 'Editable document (.docx)',
   'Edit image in a new tab': 'Edit image in a new tab',
   'Edit in the Music editor': 'Edit in the Music editor',
+  // ── the code layer (docs/spec/code-layer.md)
+  Code: 'Code',
+  'Insert code': 'Insert code',
+  'This code came from another file and has not run.':
+    'This code came from another file and has not run.',
+  'Run code': 'Run code',
+  Runtime: 'Runtime',
+  'Poster time': 'Poster time',
   // ── 3D models (docs/spec/scene3d-embed.md)
   '3D models': '3D models',
   '3D model': '3D model',

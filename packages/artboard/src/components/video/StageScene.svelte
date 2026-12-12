@@ -10,6 +10,7 @@
   import { syncStageMedia } from './stage-media'
   import { stageLightFields } from '../../video/stage-lightfield'
   import { stageModels } from './stage-model3d'
+  import { provideCodeClock } from '../../code/context'
   import { timeline as view } from './state.svelte'
 
   /**
@@ -49,6 +50,8 @@
   } = $props()
 
   provideSlotHints()
+  // code elements draw the stage's moment (docs/spec/code-layer.md, 6, Video)
+  provideCodeClock({ time: () => Math.max(0, local) / 1000 })
   provideShowMedia({
     get muted() {
       return view.muted
