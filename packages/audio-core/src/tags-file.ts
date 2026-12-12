@@ -21,7 +21,7 @@ import {
 import { oggCrc } from './encoders/ogg-mux'
 import { LIMITS } from './project-fields'
 import { cleanProjectMeta, type ProjectMeta } from './project-meta'
-import { ascii, concat, plainBytes, TAG_IDS, tagItems, type Kind } from './tags'
+import { ascii, concat, plainBytes, TAG_IDS, tagItems, type FlacBlock, type Kind } from './tags'
 
 /** a file's tags as read: its meta, or why they could not be read with certainty */
 export type SoundTagsRead =
@@ -303,22 +303,24 @@ function flacBlocks(b: Uint8Array): { type: number; at: number; end: number }[] 
 }
 
 /**
- * FLAC blocks an encode from the sound does not write again (RFC 9639, 8.1): their meaning
- * depends on the audio, so they are not carried as PICTURE blocks are (flacPictures)
+ * APPLICATION, CUESHEET and PICTURE (RFC 9639, 8.1): the blocks an encode does not write
+ * itself. A cue sheet is kept even when a sound edit moves the audio under it: a stale one
+ * can be fixed in a cue tool, a dropped one would be lost without a word.
  */
-const FLAC_UNCARRIED: Record<number, string> = { 2: 'application', 5: 'cue sheet' }
+const FLAC_CARRIED = new Set([2, 5, 6])
 
 /**
- * a FLAC's PICTURE block bodies, in order, to carry into a new encode; none from any other
- * file or from a FLAC whose blocks do not read (its Info is locked, its tags kept as read)
+ * a FLAC's application, cue sheet and picture blocks, in order, to carry into a new encode;
+ * none from any other file or from a FLAC whose blocks do not read (its Info is locked, its
+ * tags kept as read)
  */
-export function flacPictures(given: Uint8Array): Uint8Array[] {
+export function flacCarried(given: Uint8Array): FlacBlock[] {
   const bytes = plainBytes(given)
   if (ascii(bytes, 0) !== 'fLaC') return []
   try {
     return flacBlocks(bytes)
-      .filter((block) => block.type === 6)
-      .map((block) => bytes.subarray(block.at, block.end))
+      .filter((block) => FLAC_CARRIED.has(block.type))
+      .map((block) => ({ type: block.type, body: bytes.subarray(block.at, block.end) }))
   } catch (error) {
     if (error instanceof TagError) return []
     throw error
@@ -582,15 +584,5 @@ export function soundInfo(given: Uint8Array): SoundInfo {
   const head = ascii(bytes, 0)
   if (head !== 'RIFF' && head !== 'fLaC')
     return { meta: read.meta, locked: `its tags are shown as read, not checked. ${INFO_REFUSED}` }
-  // the Info goes in with the sound encoded again, which would drop these without a word
-  const uncarried =
-    head === 'fLaC'
-      ? [...new Set(flacBlocks(bytes).flatMap((block) => FLAC_UNCARRIED[block.type] ?? []))]
-      : []
-  if (uncarried.length)
-    return {
-      meta: read.meta,
-      locked: `this FLAC holds metadata that saving new Info would drop (its ${uncarried.join(', ')} block), so its Info is not edited. Edit it in a tagging program that keeps it`,
-    }
   return { meta: read.meta }
 }

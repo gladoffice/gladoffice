@@ -217,9 +217,10 @@ tag for, or an encoding without a writer`, `readSoundTags reports more
 ambiguous tags as unreadable (review r6)`, `readSoundTags reads an ID3v2.3 comment whose
 empty description is UTF-16 with a BOM`, `neither reading nor tagging changes a Node Buffer
 the caller holds`, `a WAV is read only in the allowed layout: any other chunk locks its
-Info`, `a FLAC is read only when every comment is UTF-8`, `a FLAC with a cue sheet
-or application block keeps its tags but locks its Info: an encode would drop them`, `an Info
-edit of a FLAC with cover art keeps its picture blocks byte for byte`, `writeSoundInfo leaves out and
+Info`, `a FLAC is read only when every comment is UTF-8`, `a FLAC with a cue sheet,
+application or picture block keeps its Info editable: every encode carries them`, `an Info
+edit of a FLAC with cover art keeps its picture blocks byte for byte`, `a sound edit saved into
+a FLAC keeps its cue sheet and application blocks byte for byte, in order`, `writeSoundInfo leaves out and
 names what the format cannot hold, and writes the whole Info it holds`, `only a WAV's and a FLAC's tags are read with certainty: any other file's are shown
 as read and locked`; `packages/audio-core/tests/encode.test.ts`: `encodeAudio writes the
 same WAV, FLAC and MP3 bytes as before`;
@@ -267,7 +268,8 @@ keeps its picture blocks through a sound edit, Save and Save As FLAC`;
 Info edit keeps the first`, `an Info-only apply encodes a float WAV again in float, every
 sample kept`, `an Info-only apply encodes a FLAC again, every sample as it was`, `a sound
 file whose tags cannot be read refuses an Info edit and stays as it was`, `a sound edit saved
-into a FLAC keeps its picture blocks, and its Info stays editable`, `audio render from a FLAC
+into a FLAC keeps its picture blocks, and its Info stays editable`, `a sound edit saved into a
+FLAC keeps its cue sheet and application blocks`, `audio render from a FLAC
 carries its picture blocks into a FLAC`,
   `an apply into the source writes all the Info or nothing; another file leaves out what its
 format cannot hold and names it`, `an Info-only apply to a same-format --out encodes the copy
@@ -872,7 +874,8 @@ peakDb }` in seconds and dBFS (`rmsDb` null when digital silence), with `clicks:
   `--labels` part too) write through `writeSoundInfo`: the fields the format cannot hold are
   left out and named in an `info_dropped` warning; a `.gladaudio` keeps
   every field; a FLAC written from a FLAC, by `audio apply` or `audio render`, carries the
-  source's picture blocks (docs/format/gladaudio.md, Which files take Info);
+  source's application, cue sheet and picture blocks (docs/format/gladaudio.md, Which files
+  take Info);
   `audio check` takes a loudness `--target` (default -16 LUFS). FLAC is read with
   audio-core's own decoder (`src/flac-decode.ts`).
 - **One encode path** (parity audit D4-D6, 2026-11-18): the editor's Save As (`encodePcm`,

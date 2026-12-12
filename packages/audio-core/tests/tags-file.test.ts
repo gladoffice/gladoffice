@@ -472,21 +472,30 @@ describe("a sound file's own tags", () => {
     expect(meta(foreign)).toMatch(/UTF-8/)
   })
 
-  it('a FLAC with a cue sheet or application block keeps its tags but locks its Info: an encode would drop them', () => {
-    // every encode carries the picture blocks (flacPictures), so a picture does not lock
+  it('a FLAC with a cue sheet, application or picture block keeps its Info editable: every encode carries them', () => {
     const titled = comments('v', enc('TITLE=Song'))
-    expect(soundInfo(flacWith([4, titled], [6, new Uint8Array(32)]))).toEqual({
-      meta: { title: 'Song' },
-    })
-    const cued = flacWith([4, titled], [5, new Uint8Array(396)], [6, new Uint8Array(32)])
-    expect(soundInfo(cued).meta).toEqual({ title: 'Song' })
-    expect(soundInfo(cued).locked).toMatch(/cue sheet/)
-    expect(soundInfo(cued).locked).not.toMatch(/picture/)
-    expect(soundInfo(flacWith([2, enc('abcd')], [4, titled])).locked).toMatch(/application/)
-    // padding and a seek table are the encoder's own: still editable
+    const kept = flacWith(
+      [2, enc('abcd')],
+      [4, titled],
+      [5, new Uint8Array(396)],
+      [6, new Uint8Array(32)],
+    )
+    expect(soundInfo(kept)).toEqual({ meta: { title: 'Song' } })
     expect(
       soundInfo(flacWith([3, new Uint8Array(18)], [4, titled], [1, new Uint8Array(8)])),
     ).toEqual({ meta: { title: 'Song' } })
+  })
+
+  it('a sound edit saved into a FLAC keeps its cue sheet and application blocks byte for byte, in order', () => {
+    const app = cat(enc('abcd'), Uint8Array.of(1, 2, 3))
+    const cue = Uint8Array.from({ length: 396 }, (_, i) => i & 0xff)
+    const cover = Uint8Array.from({ length: 40 }, (_, i) => 255 - i)
+    const source = flacWith([2, app], [4, comments('v', enc('TITLE=Song'))], [5, cue], [6, cover])
+    const out = writeSoundInfo(plainFlac, { title: 'Song' }, { toSource: true, source }).bytes
+    const blocks = flacBlocksOf(out)
+    expect(blocks.slice(0, 5).map(([type]) => type)).toEqual([0, 4, 2, 5, 6])
+    expect(blocks.slice(2, 5).map(([, body]) => body)).toEqual([app, cue, cover])
+    expect(soundInfo(out)).toEqual({ meta: { title: 'Song' } })
   })
 
   it('an Info edit of a FLAC with cover art keeps its picture blocks byte for byte', () => {
