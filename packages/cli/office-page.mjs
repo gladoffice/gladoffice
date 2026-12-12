@@ -113,12 +113,8 @@ const UNSHIPPED_WORKER =
   /[\\/](markdown-docx[\\/]src[\\/]markup-worker|docs[\\/]src[\\/]renderer[\\/]docx-build\.worker)\.ts$/
 
 /**
- * The script fallbacks Docs and Sheets bundle (CJK and Arabic subsets, megabytes the pages
- * do not carry), by file: the GladOffice family drawn in their place, from the CLI's /fonts/
- * as any GladOffice font (exports/office.ts). A <style> could not load the bundled file, so
- * the editor laid CJK and Arabic out in the system's fonts while the PDF drew Noto Sans SC.
- * The rule names the family's face list, which the page turns into a rule per slice
- * (src/office-page.ts, hostedScriptFaces): written here, they took 400 KB of the pages.
+ * The page expands each face list into a rule per slice at run time (office-script-faces.ts):
+ * written out here, those rules would add about 400 KB to the office-page bundle.
  */
 const SCRIPT_FACES = {
   'NotoSansCJKsc-Regular-subset.woff2': 'notosanssc',

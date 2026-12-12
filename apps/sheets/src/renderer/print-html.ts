@@ -64,17 +64,22 @@ const DEFAULT_FONT_SIZE_PT = 11
 /// The row/column heading strip (8.5pt text, padding, border).
 const HEADING_ROW_HEIGHT_PT = 14
 
-/** UI-language CJK fallback for the print stack (mirrors the :lang() variables in styles.css) */
+/**
+ * UI-language CJK fallback for the print stack (mirrors the :lang() variables in styles.css),
+ * then the subsets the grid appends to its canvas fonts (lazy-fonts.ts), which the print
+ * frame carries (print-pages.ts, scriptFallbackRules)
+ */
 function printCjkFonts(lang: Lang): string {
+  const scripts = "'Noto Sans CJK GO', 'Noto Sans Arabic'"
   switch (lang) {
     case 'ja':
-      return "'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Yu Gothic', 'Meiryo'"
+      return `'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Yu Gothic', 'Meiryo', ${scripts}`
     case 'ko':
-      return "'Apple SD Gothic Neo', 'Malgun Gothic'"
+      return `'Apple SD Gothic Neo', 'Malgun Gothic', ${scripts}`
     case 'zh-TW':
-      return "'PingFang TC', 'Microsoft JhengHei'"
+      return `'PingFang TC', 'Microsoft JhengHei', ${scripts}`
     default:
-      return "'PingFang SC'"
+      return `'PingFang SC', ${scripts}`
   }
 }
 

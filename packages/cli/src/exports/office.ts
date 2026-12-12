@@ -196,9 +196,10 @@ export async function pagePdf<T extends { bytes?: number }>(
       const bytes = asset(name)
       return bytes ? { bytes, type: fileType(name) } : undefined
     }
-    // the GladOffice fonts: /fonts/<family slug>/<file>, the editor's font site
-    const font = /^\/fonts\/([\w-]+\/[\w.-]+)$/.exec(at) // without the hosted fonts, the families the bundle carries itself (the CJK and Arabic
-    // fallbacks, resources.ts PDF_FALLBACK_FAMILIES)
+    // the GladOffice fonts: /fonts/<family slug>/<file>, the editor's font site; without the
+    // hosted fonts, the families the bundle carries itself (the CJK and Arabic fallbacks,
+    // resources.ts PDF_FALLBACK_FAMILIES)
+    const font = /^\/fonts\/([\w-]+\/[\w.-]+)$/.exec(at)
     return font
       ? (localFile(fonts, font[1]!) ?? localFile(pdfFallbackFontsDir(), font[1]!))
       : undefined
