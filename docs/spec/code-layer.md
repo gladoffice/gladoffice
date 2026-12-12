@@ -84,7 +84,7 @@ interface CodeElement extends ElementBase {
 - **`poster`** (the common field): a writer MUST write it (the rule for every element type
   added later, so an older reader draws it). This version's reader still opens a code
   element without one: it draws the neutral stand-in (a box labelled "Code") wherever the
-  code does not run. Until unit B lands, the editor saves code elements without a poster.
+  code does not run. The editor draws it wherever a trusted element runs (5).
 - The common fields all apply (position, size, rotation, opacity, name, link, animations,
   `time` in a video scene, locked, hidden, `depth`, `reveal`, clip and blend).
 
@@ -273,8 +273,14 @@ a script this device has not trusted.
 - **Untrusted code** never starts: the element shows its poster (or the stand-in), the
   canvas marks it (`data-code-state="untrusted"`), and the Code popover says "This code
   came from another file and has not run" with **Run code**, which trusts this element's
-  script. The document-level prompt (a bar like the Office macro bar on open: "This file has
-  code. Run it?" Run / Not now) is unit C: `untrustedCode(doc)` lists what it needs.
+  script.
+- **The trust prompt** (C; `code/CodeTrustBar.svelte`, `data-code-trust`): a quiet bar above
+  the canvas in every artboard editor, like the Office macro bar, while the document holds
+  code this device has not trusted (`untrustedCode(doc)`, pages and masters): "This file has
+  code that has not run. Run it only if you trust where the file came from." with **Run
+  code** (trusts every script it lists) and **Not now** (hides it for the scripts listed, this
+  session; code that arrives later, such as a paste, shows it again). It loads on use
+  (`lazyParts.codeTrust`) only when the document holds a code element.
 - Undo and redo restore earlier scripts, which were trusted when they were written.
 - Clearing the site's data clears the record: the user's own code asks once more.
 - The CLI never consults the record: a headless render runs code only when the command says
@@ -288,7 +294,10 @@ id, digest}[]>`.
 Acceptance (`packages/artboard/src/code/trust.test.ts`): `a script is trusted by its digest,
 not by its file`, `the record keeps the latest 1,000 digests`, `a damaged record trusts
 nothing and is replaced on the next trust`, `untrustedCode lists the scripts this device has
-not trusted`, `opening a file trusts none of its code`.
+not trusted`, `opening a file trusts none of its code`; (`code/CodeTrustBar.test.ts`) `Run
+code trusts every script the document holds`, `Not now hides the bar until other code
+arrives`; E2E (`e2e/web/code-layer.spec.ts`) `an opened file with code asks before it runs,
+then draws its poster`.
 
 ## 5. Poster
 
@@ -296,16 +305,30 @@ The poster is the element's picture wherever the code does not run: thumbnails, 
 template gallery, PNG, JPEG, PDF, SVG, print, PPTX, before consent, a reader that does not
 know `code`, and while the frame loads.
 
-- **Drawing it** (B): in a trusted code frame, `capture(posterTime)` at the element's size
-  times 2 (at most 2048 px a side), as WebP (`image/webp`, quality 0.9), stored in `poster`
-  with `posterOf`, without an undo step (as `lightfield/refresh.ts`), whenever the editing
-  canvas shows a trusted code element whose poster is missing or stale. An untrusted element
-  keeps its poster as read (never redrawn: that would run the code).
+- **Drawing it** (B; `code/poster.ts`): in a trusted code frame on the editing canvas or
+  the video stage (never in the show), `capture(posterTime)` at the size the frame draws
+  (the element's size times the display's pixel ratio: a second canvas size would clear
+  the one on show), scaled to at most 2048 px a side, as WebP (`image/webp`, quality 0.9;
+  PNG where the browser writes no WebP), stored in `poster` with `posterOf` whenever the
+  poster is missing or stale, half a second after the last change (a drag or typing settles
+  first); the moment on show is drawn again after. It is written without an undo step into
+  every undo and redo state where the element is what it was captured from (an undo never
+  brings back a missing or stale poster), as an unsaved change with a new revision stamp.
+  `posterKey` is the script's digest (16 hex), runtime, params, the element's seed (a pasted
+  copy draws its own), `posterTime` and the rounded size; a capture for an element changed
+  meanwhile, or one that ends after another document came in, is dropped. An untrusted element keeps
+  its poster as read (never redrawn: that would run the code).
 - **Model-based exports** draw `drawableDocument` (`media/unknown-appearance.ts`), which
   maps a code element to its poster as a picture, or the stand-in box labelled "Code";
   the DOM renderer draws the same when the page is still (`mediaIsStill`).
-- **PPTX**: the poster as a picture (B); a video clip of the element rendered through A's
-  frame renderer is a later option.
+- **PPTX**: the poster as a picture (through `drawableDocument`); a video clip of the
+  element rendered through A's frame renderer is a later option.
+
+Acceptance (`packages/artboard/src/code/poster.test.ts`): `the poster key follows the script,
+runtime, params, poster time and size`, `a missing or stale poster is drawn without an undo
+step`, `a capture for an element changed meanwhile is dropped`; (`code/CodeBody.test.ts`) `a
+trusted element on the editing canvas draws its stale poster`, `the show never draws a
+poster`.
 
 ## 6. In the editors
 

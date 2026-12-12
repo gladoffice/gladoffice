@@ -2702,6 +2702,10 @@ export default {
   'This code came from another file and has not run.':
     'This code came from another file and has not run.',
   'Run code': 'Run code',
+  'This file has code that has not run.': 'This file has code that has not run.',
+  'Run it only if you trust where the file came from.':
+    'Run it only if you trust where the file came from.',
+  'Not now': 'Not now',
   Runtime: 'Runtime',
   'Poster time': 'Poster time',
   '3D models': 'Modèles 3D',

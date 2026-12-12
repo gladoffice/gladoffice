@@ -6,6 +6,7 @@ import { flushSync, mount, unmount } from 'svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import ElementNode from '../components/canvas/ElementNode.svelte'
 import { embedLiveContext } from '../embed/preview.svelte'
+import { liveLightFieldsContext } from '../lightfield/live.svelte'
 import { STILL } from '../media/playing.svelte'
 import type { CodeElement } from '../types'
 import { codeClockContext } from './context'
@@ -17,6 +18,8 @@ import { codeClock } from './ui.svelte'
 const runs = vi.hoisted(() => ({
   started: [] as { frame: HTMLIFrameElement; init: CodeInit }[],
   renders: [] as number[],
+  captures: [] as number[],
+  posters: [] as string[],
   closed: 0,
 }))
 vi.mock('./runner', () => ({
@@ -25,11 +28,23 @@ vi.mock('./runner', () => ({
     return {
       ready: Promise.resolve(),
       render: async (t: number) => void runs.renders.push(t),
-      capture: async () => ({}),
+      capture: async (t: number) => (runs.captures.push(t), {}),
       resize: () => {},
       pointer: () => {},
       close: () => void runs.closed++,
     }
+  },
+}))
+// the poster's capture is the runner's; what it is stored as is poster.test.ts's
+vi.mock('./poster', async (actual) => ({
+  ...(await actual<typeof import('./poster')>()),
+  drawPoster: async (
+    el: CodeElement,
+    _digest: string,
+    capture: (t: number) => Promise<unknown>,
+  ) => {
+    await capture(el.posterTime ?? 0)
+    runs.posters.push(el.id)
   },
 }))
 
@@ -49,6 +64,8 @@ afterEach(() => {
   runs.started.length = 0
   runs.renders.length = 0
   runs.closed = 0
+  runs.captures.length = 0
+  runs.posters.length = 0
   codeClock.at = null
   codeClock.playing = false
 })
@@ -104,6 +121,25 @@ describe('a code element', () => {
     const host = draw(code(), new Map([[STILL, true]]))
     expect(host.textContent).toContain('Code')
     expect(runs.started).toEqual([])
+  })
+
+  it('a trusted element on the editing canvas draws its stale poster', async () => {
+    const el = code({ poster: POSTER, posterOf: 'another' })
+    await trustScript(el.src)
+    draw(el, embedLiveContext('canvas'))
+    await vi.waitFor(() => expect(runs.posters).toEqual(['c']), { timeout: 3000 })
+    expect(runs.captures).toEqual([2])
+    // the moment at rest is drawn again after the capture
+    await vi.waitFor(() => expect(runs.renders).toEqual([2, 2]))
+  })
+
+  it('the show never draws a poster', async () => {
+    const el = code()
+    await trustScript(el.src)
+    draw(el, liveLightFieldsContext('reduced'))
+    await vi.waitFor(() => expect(runs.renders).toEqual([2]))
+    await new Promise((done) => setTimeout(done, 800))
+    expect(runs.captures).toEqual([])
   })
 
   it('the stage clock seeks the code', async () => {

@@ -69,7 +69,7 @@ export async function untrustedCode(
   doc: ArtboardDocument,
 ): Promise<{ page: string; id: string; digest: string }[]> {
   const found: { page: string; el: CodeElement }[] = []
-  for (const page of doc.pages)
+  for (const page of [...doc.pages, ...(doc.masters ?? []).map((m) => m.page)])
     forEachElement(page, (el) => {
       if (el.type === 'code') found.push({ page: page.id, el })
     })

@@ -18,6 +18,6 @@ export interface CodeElement extends ElementBase {
   seek?: true
   /** seconds on the page clock the poster shows and the editing canvas rests on; absent 0 */
   posterTime?: number
-  /** what the poster was drawn from (code/model.ts posterKey); another: the poster is stale */
+  /** what the poster was drawn from (code/poster.ts posterKey); another: the poster is stale */
   posterOf?: string
 }

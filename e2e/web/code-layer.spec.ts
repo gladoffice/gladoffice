@@ -3,7 +3,10 @@
 // frame of the content origin's `code` page; the Code popover's script, Play and Time drive
 // it through the seek contract; the frame has an opaque origin and reaches nothing.
 import { expect, test, type Frame, type Page, type Worker } from '@playwright/test'
-import { editor, fallbackFileApis } from './helpers'
+import { createDocument } from '@gladoffice/artboard/utils/factory'
+import type { CodeElement } from '../../packages/artboard/src/types'
+import { GLAD_MIME, gladBytes, gladDocument } from './glad-file'
+import { dropFile, editor, fallbackFileApis, saveDownload } from './helpers'
 
 test.setTimeout(120_000)
 
@@ -260,6 +263,60 @@ test('a code element plays and seeks on the canvas, with no network and no acces
   // page, and the worker and the script as blob: URLs
   expect(probes).toEqual([])
   expect(requests.filter((url) => !url.startsWith(content) && !url.startsWith('blob:'))).toEqual([])
+})
+
+test('an opened file with code asks before it runs, then draws its poster', async ({
+  page,
+}, info) => {
+  const doc = createDocument({ name: 'Code from elsewhere', width: 800, height: 600 })
+  doc.pages[0]!.elements = [
+    {
+      id: 'c',
+      type: 'code',
+      x: 100,
+      y: 100,
+      width: 400,
+      height: 300,
+      rotation: 0,
+      opacity: 1,
+      src: `data:text/javascript;base64,${Buffer.from(SCRIPT).toString('base64')}`,
+      runtime: 'canvas2d',
+      seek: true,
+      posterTime: 2,
+    },
+  ]
+  await fallbackFileApis(page)
+  await page.goto('/')
+  await dropFile(page, 'code.glad', gladBytes(doc), GLAD_MIME)
+  const frame = await editor(page, 'design')
+  const state = frame.locator('.artboard-viewport [data-el-type="code"] [data-code]')
+  const bar = frame.locator('[data-code-trust]')
+  await expect(bar).toContainText('This file has code that has not run.')
+  await expect(state).toHaveAttribute('data-code-state', 'untrusted')
+  await expect(frame.locator('iframe[data-code-frame]')).toHaveCount(0)
+
+  await bar.locator('[data-code-trust-run]').click()
+  await expect(bar).toHaveCount(0)
+  await expect(state).toHaveAttribute('data-code-state', 'running', { timeout: 30_000 })
+
+  // the poster: the moment at posterTime (2 s: blue), stored without an undo step
+  await expect(async () => {
+    const saved = await saveDownload(page, info, 'code.glad')
+    const [el] = (await gladDocument(saved.bytes)).pages[0]!.elements as CodeElement[]
+    expect(el!.poster).toMatch(/^data:image\/webp;base64,/)
+    expect(el!.posterOf).toBeTruthy()
+    const rgb = await page.evaluate(async (src) => {
+      const img = new Image()
+      img.src = src
+      await img.decode()
+      const canvas = new OffscreenCanvas(img.width, img.height)
+      const ctx = canvas.getContext('2d')!
+      ctx.drawImage(img, 0, 0)
+      return [...ctx.getImageData(img.width >> 1, img.height >> 1, 1, 1).data.slice(0, 3)]
+    }, el!.poster!)
+    expect(rgb).toEqual([0, 0, 255])
+  }).toPass({ timeout: 30_000 })
+  await expect(frame.getByRole('button', { name: 'Undo', exact: true })).toBeDisabled()
 })
 
 test('a code element runs in Slides, Website & App and Video', async ({ page }) => {
