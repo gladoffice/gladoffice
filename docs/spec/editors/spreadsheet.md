@@ -1312,8 +1312,8 @@ workspace control waits for the full load` (`apps/sheets/tests/control-hooks.tes
       sent.
     - File › Export PDF writes the same pages with real text (`packages/pdf-text`,
       shared with Docs; `pdf-lib`, loaded only when the user exports). Each page is a
-      picture of everything but the text (`modern-screenshot`'s foreignObject SVG,
-      drawn at twice the CSS pixel density into a JPEG in the app's own document by
+      picture of everything but the text (`@gladoffice/pdf-text/page-svg`: the print
+      frame's markup and stylesheets in a foreignObject SVG, drawn at twice the CSS pixel density into a JPEG in the app's own document by
       `pagePicture`, shared with Docs: fills, borders, gridlines, charts and pictures
       stay exact), with the text drawn
       over it as PDF text in the fonts the sheet uses: selectable, searchable and sharp

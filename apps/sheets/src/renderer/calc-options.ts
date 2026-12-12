@@ -111,7 +111,6 @@ export function calculateNow(runtime: UniverRuntime): void {
   runtime.univerAPI.getFormula().executeCalculation()
 }
 
-/** Whether a cell of the open workbook holds a formula (stops at the first). */
 export function hasFormulas(runtime: UniverRuntime): boolean {
   const sheets = runtime.univerAPI.getActiveWorkbook()?.getSheets() ?? []
   return sheets.some((sheet) => {

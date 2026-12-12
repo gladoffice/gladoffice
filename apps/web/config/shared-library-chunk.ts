@@ -22,6 +22,7 @@ import {
   musicNoteValues,
   opCatalog,
   pdfIdle,
+  pdfText,
   playbackReport,
   platformBasics,
   renderToolEntry,
@@ -94,6 +95,8 @@ export function sharedLibraryChunk(id: string): string | undefined {
   if (musicNoteValues.test(path)) return 'music-note-values'
   // PDF's idle part: the font subsetter with the PDFium worker's client (config/shared-helpers.ts)
   if (pdfIdle.test(path)) return 'pdf-idle'
+  // pdf-text with the page pictures Docs' and Sheets' PDF exports share (config/shared-helpers.ts)
+  if (pdfText.test(path)) return 'pdf-text'
   // the LaTeX parser, loaded after Docs opens and by the equation dialogs (config/shared-helpers.ts)
   if (latexParser.test(path)) return 'latex-parser'
   // Inspect document, one chunk on first use (config/shared-helpers.ts)

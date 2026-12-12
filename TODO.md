@@ -83,6 +83,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 
 ### Not started
 
+- [ ] Sheets PDF speed follow-ups (2026-12-12, after fix/sheets-pdf-speed): the first sheet of b3.xlsx takes 10–17 s to open; the AI's sheet pictures (`apps/sheets/src/renderer/ai/render.ts`) still take modern-screenshot's per-element styles and should use `pagePictures` (`@gladoffice/pdf-text/page-svg`) like Export PDF.
 - [ ] Desktop security, review P3s of fix/desktop-security-p2 (2026-12-11):
   - The 2 s grant window opens on any key in the app, not on a click in the permission prompt, so a compromised page could answer right after the user types.
   - `session/set_model` and `session/set_config_option` pass unchecked, and the panel never sends `session/set_mode`.
@@ -455,6 +456,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 
 ### Done
 
+- [x] Sheets Export PDF faster (2026-12-12; branch fix/sheets-pdf-speed): b3.xlsx 39 s → 23 s. The page pictures come from the print frame's markup and stylesheets (`pagePictures`, `@gladoffice/pdf-text/page-svg`, shared with Docs) instead of modern-screenshot's per-element computed styles, and a workbook without formulas skips the recalculation wait (`settleFormulas`, `hasFormulas`). `page-svg.ts` joins the `pdf-text` chunk that Docs' and Sheets' PDF exports both load (on use; `pdfText` in apps/web/config/shared-helpers.ts), not `docs-print`; the cold cost of Sheets' Export PDF is measured by the integration build. A fragment `url(#id)` in a page's CSS stays as it is instead of being fetched. Follow-ups: the first sheet's 10–17 s open time, and `apps/sheets/src/renderer/ai/render.ts` switching to `pagePictures` (Not started) — spec: docs/spec/editors/spreadsheet.md (File › Export PDF).
 - [x] Music editor: File › Export › Score image (PNG) wrote one tall image; it now pages as `music render --out x.png` does: the PDF's pages at 2×, one PNG, or `<name>.zip` of `<name>-1.png`, … (2026-12-11; branch fix/tonight-todo-c) — spec: docs/spec/music/interchange.md, Score PDF and image.
 - [x] `music render --out x.png`: a shorter re-render left the older `x-N.png` pages behind; they are now named in a `stale_pages` warning and never deleted (a name of that shape may be the user's own file) (2026-12-11; branch fix/tonight-todo-c) — spec: docs/spec/music/cli-and-acceptance.md, Render formats.
 - [x] `music search bach minuet` listed songs with "Bach" in the title: an unquoted query searched for its first word only; every word now counts, and the minuet's title word ranks it above the Bach suites whose description alone says minuet (2026-12-11; branch fix/tonight-todo-c) — spec: docs/spec/music/cli-and-acceptance.md, Library search.

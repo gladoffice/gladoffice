@@ -223,7 +223,8 @@ export function pageCss(rules: readonly PictureRule[], tokens: ReadonlySet<strin
 function absoluteUrls(css: string, base: string): string {
   if (!css.includes('url(')) return css
   return css.replace(CSS_URL, (whole, _quote: string, url: string) => {
-    if (url.startsWith('data:')) return whole
+    // `#id` points into the picture itself (a clip path, a mask, a gradient)
+    if (url.startsWith('data:') || url.startsWith('#')) return whole
     try {
       return `url("${new URL(url, base).href}")`
     } catch {
@@ -236,7 +237,9 @@ function absoluteUrls(css: string, base: string): string {
 async function embedUrls(css: string, inline: (url: string) => Promise<string>): Promise<string> {
   if (!css.includes('url(')) return css
   const urls = [...css.matchAll(CSS_URL)].map((match) => match[2]!)
-  const data = await Promise.all(urls.map((url) => (url.startsWith('data:') ? url : inline(url))))
+  const data = await Promise.all(
+    urls.map((url) => (url.startsWith('data:') || url.startsWith('#') ? url : inline(url))),
+  )
   let i = 0
   return css.replace(CSS_URL, () => `url("${data[i++] ?? ''}")`)
 }
