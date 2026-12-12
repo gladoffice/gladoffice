@@ -120,6 +120,7 @@ line with text has no alignment, as in Word.
 - `Docs a run picture's linked tab follows it when its drag is undone and redone`
 - `Docs a deleted linked picture stays gone when another picture is pasted at its place`
 - `Docs a deleted linked picture stays gone when an identical copy is pasted at its place`
+- `Docs a Ctrl-drag copy of a linked picture leaves the link on the original`
 - `Docs Align Left and Center place a floating run picture in its paragraph, and it saves and reopens there`
 
 The tab uses shared wrap choices, the existing Svelte dropdown and LengthInput,

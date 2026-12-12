@@ -43,6 +43,7 @@ import { setActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
 import { commentAnchors } from '@gladoffice/docs-core/editor/comments'
 import { reconcileDeletedComments } from './review-actions'
 import { NodeSelection } from '@tiptap/pm/state'
+import { freshDragCopy, noteDrop } from '@gladoffice/docs-core/editor/drag-copy'
 import { bindDocsHost } from '@gladoffice/docs-core/host'
 import { watchEquations } from './gladoffice-fonts'
 import { cancelPhasedContent } from '@gladoffice/docs-core/phased-content'
@@ -133,6 +134,7 @@ export function createDocumentEditor(
         clipboardTextParser: (text, pasteContext, _plain, view) =>
           pasteTextSlice(text, pasteContext, view),
         handleDOMEvents: {
+          drop: noteDrop,
           paste: (_view, event) => {
             panels.linkedPictures = 0
             const html = event.clipboardData?.getData('text/html') ?? ''
@@ -155,7 +157,8 @@ export function createDocumentEditor(
         // 'merge' formats the whole fragment like typing at the insertion
         // point, keeping emphasis and structure; 'text' passes through — the
         // handlePaste reroute below sends it down the plain-text lane
-        transformPasted: (slice, view) => {
+        transformPasted: (dropped, view) => {
+          const slice = freshDragCopy(dropped, view)
           const mode = consumeForeignPaste()
           if (!mode || mode === 'text') return slice
           const schema = view.state.schema
