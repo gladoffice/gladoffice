@@ -3445,4 +3445,6 @@ export default {
   'Car|map vehicle': 'Auto',
   'Ship|map vehicle': 'Schiff',
   'Zoom to a country or place': 'Auf ein Land oder einen Ort zoomen',
+  'The map reaches off the page; move or resize it':
+    'The map reaches off the page; move or resize it',
 } satisfies Record<keyof typeof en, string>

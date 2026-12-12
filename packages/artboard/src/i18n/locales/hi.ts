@@ -3396,4 +3396,6 @@ export default {
   'Car|map vehicle': 'कार',
   'Ship|map vehicle': 'जहाज़',
   'Zoom to a country or place': 'किसी देश या स्थान पर ज़ूम करें',
+  'The map reaches off the page; move or resize it':
+    'The map reaches off the page; move or resize it',
 } satisfies Record<keyof typeof en, string>

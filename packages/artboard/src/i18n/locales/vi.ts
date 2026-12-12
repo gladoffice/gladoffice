@@ -3390,4 +3390,6 @@ export default {
   'Car|map vehicle': 'Ô tô',
   'Ship|map vehicle': 'Tàu thủy',
   'Zoom to a country or place': 'Phóng to một quốc gia hoặc địa điểm',
+  'The map reaches off the page; move or resize it':
+    'The map reaches off the page; move or resize it',
 } satisfies Record<keyof typeof en, string>
