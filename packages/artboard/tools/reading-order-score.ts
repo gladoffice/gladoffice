@@ -10,7 +10,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { pageRoles, type Box } from '../src/keep/infer'
+import { pageRoles, slotOrder, xyCut as sharedXyCut, type Box } from '../src/keep/infer'
 import type { CanvasElement, Page, Template } from '../src/types'
 import { readingOrderPage, type ReadingOrderLabel } from '../tests/reading-order/fixtures'
 
@@ -22,6 +22,8 @@ interface Entry {
   box: Box
   /** the element's place in the template's own element order */
   index: number
+  /** a library slot's own box and card, for the old rule's geometric pre-sort */
+  slot?: { box: Box; item?: Box }
 }
 type Rule = (list: Entry[]) => Entry[]
 
@@ -65,30 +67,30 @@ function gaps(list: Entry[], lo: (b: Box) => number, hi: (b: Box) => number) {
   return out
 }
 
-/** recursive XY-cut: split on the widest gap (or, rowsFirst, on any row gap first) */
-function xyCut(rowsFirst: boolean): Rule {
-  const cut: Rule = (list) => {
-    if (list.length < 2) return list
-    const widest = (g: { at: number; size: number }[]) =>
-      g.reduce<{ at: number; size: number } | undefined>(
-        (m, x) => (!m || x.size > m.size ? x : m),
-        undefined,
-      )
-    const y = widest(gaps(list, (b) => b.y, bottom))
-    const x = widest(gaps(list, (b) => b.x, right))
-    if (y && (!x || rowsFirst || y.size >= x.size))
-      return [
-        ...cut(list.filter((t) => t.box.y < y.at)),
-        ...cut(list.filter((t) => t.box.y >= y.at)),
-      ]
-    if (x)
-      return [
-        ...cut(list.filter((t) => t.box.x < x.at)),
-        ...cut(list.filter((t) => t.box.x >= x.at)),
-      ]
-    return centreRows(list)
-  }
-  return cut
+/** recursive XY-cut on the widest gap, as infer.ts reads a role */
+const xyCut: Rule = (list) => sharedXyCut(list, (e) => e.box)
+
+/** recursive XY-cut that splits on any row gap before a column gap */
+const xyCutRowsFirst: Rule = (list) => {
+  if (list.length < 2) return list
+  const widest = (g: { at: number; size: number }[]) =>
+    g.reduce<{ at: number; size: number } | undefined>(
+      (m, x) => (!m || x.size > m.size ? x : m),
+      undefined,
+    )
+  const y = widest(gaps(list, (b) => b.y, bottom))
+  const x = y ? undefined : widest(gaps(list, (b) => b.x, right))
+  if (y)
+    return [
+      ...xyCutRowsFirst(list.filter((t) => t.box.y < y.at)),
+      ...xyCutRowsFirst(list.filter((t) => t.box.y >= y.at)),
+    ]
+  if (x)
+    return [
+      ...xyCutRowsFirst(list.filter((t) => t.box.x < x.at)),
+      ...xyCutRowsFirst(list.filter((t) => t.box.x >= x.at)),
+    ]
+  return centreRows(list)
 }
 
 /** columns (x runs) taller than wide, each holding more than one box: read column by column */
@@ -135,13 +137,13 @@ const elementOrElse =
 const RULES: Record<string, Rule> = {
   'old: rows joined on any overlap': anyOverlap,
   'centre-in-first-box rows': centreRows,
-  'XY-cut, widest gap': xyCut(false),
-  'XY-cut, rows first': xyCut(true),
+  'XY-cut, widest gap': xyCut,
+  'XY-cut, rows first': xyCutRowsFirst,
   'column-major when columns are taller than wide': columnMajor,
   'element order': elementOrder,
   'element order, else old rows': elementOrElse(anyOverlap),
   'element order, else centre rows': elementOrElse(centreRows),
-  'element order, else XY-cut': elementOrElse(xyCut(false)),
+  'element order, else XY-cut': elementOrElse(xyCut),
 }
 
 // ── scoring ─────────────────────────────────────────────────────────
@@ -250,7 +252,12 @@ function queues(t: Template, p: number): Map<string, Entry[]> {
   const { slots } = pageRoles(page, size, 'template', p, t.pages.length)
   const out = new Map<string, Entry[]>()
   for (const s of slots) {
-    const e = { id: s.el.id, box: s.card ?? s.box, index: index.get(s.el.id) ?? 0 }
+    const e = {
+      id: s.el.id,
+      box: s.card ?? s.box,
+      index: index.get(s.el.id) ?? 0,
+      slot: { box: s.box, item: s.card },
+    }
     out.set(s.role, [...(out.get(s.role) ?? []), e])
   }
   for (const [role, list] of out) if (list.length < 2) out.delete(role)
@@ -285,7 +292,9 @@ function changed() {
       try {
         const lists = [...queues(t, p).values()]
         const key = (l: Entry[]) => l.map((e) => e.id).join()
-        if (lists.some((l) => key(anyOverlap(l)) !== key(l))) differ++
+        // the old rule ran on slots pre-sorted by slotOrder, so ties kept that order
+        const old = (l: Entry[]) => anyOverlap([...l].sort((a, b) => slotOrder(a.slot!, b.slot!)))
+        if (lists.some((l) => key(old(l)) !== key(l))) differ++
         if (lists.some((l) => stepsBack(elementOrder(l)))) cut++
       } catch (err) {
         failed++

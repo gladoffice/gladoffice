@@ -73,7 +73,7 @@ function readingOrder(a: Box, b: Box): number {
  * written in rows (every heading, then every body) fill the cards entry by entry even
  * where one card's heading sits a little higher than the next card's.
  */
-function slotOrder(a: { box: Box; item?: Box }, b: { box: Box; item?: Box }): number {
+export function slotOrder(a: { box: Box; item?: Box }, b: { box: Box; item?: Box }): number {
   if (a.item && b.item && a.item !== b.item)
     return readingOrder(a.item, b.item) || readingOrder(a.box, b.box)
   return readingOrder(a.box, b.box)
@@ -91,7 +91,7 @@ function stepsBack(boxes: Box[]): boolean {
 }
 
 /** the widest gap first: it beat rows-first cuts on the labelled pages */
-function xyCut<T>(list: T[], boxOf: (t: T) => Box): T[] {
+export function xyCut<T>(list: T[], boxOf: (t: T) => Box): T[] {
   if (list.length < 2) return list
   const widest = (lo: (b: Box) => number, hi: (b: Box) => number) => {
     let end = -Infinity
