@@ -1,25 +1,27 @@
 // SPDX-License-Identifier: Apache-2.0
-// The CUESHEET block of a FLAC file, parsed on its own (RFC 9639 section 8.7): readFlac skips
-// metadata bodies, so a saved cue sheet is checked here, record by record.
+// A FLAC's metadata blocks and its CUESHEET, read on their own (RFC 9639 sections 8.1 and 8.7):
+// readFlac skips metadata bodies, so a saved cue sheet is checked here, record by record.
 
-export interface CueTrack {
+interface CueTrack {
   number: number
   offset: number
   indexes: { number: number; offset: number }[]
 }
 
-/** the cue sheet's tracks, the lead-out last; undefined when the file has none */
-export function flacCueSheet(flac: Uint8Array): { leadIn: number; tracks: CueTrack[] } | undefined {
-  const view = new DataView(flac.buffer, flac.byteOffset, flac.byteLength)
-  if (String.fromCharCode(...flac.subarray(0, 4)) !== 'fLaC') throw new Error('not a FLAC')
+export function flacBlocksOf(flac: Uint8Array): [type: number, body: Uint8Array][] {
+  const blocks: [number, Uint8Array][] = []
   for (let at = 4, last = false; !last;) {
-    const size = view.getUint32(at) & 0xffffff
+    const size = (flac[at + 1]! << 16) | (flac[at + 2]! << 8) | flac[at + 3]!
+    blocks.push([flac[at]! & 0x7f, flac.slice(at + 4, at + 4 + size)])
     last = (flac[at]! & 0x80) !== 0
-    if ((flac[at]! & 0x7f) === 5)
-      return cueSheet(new DataView(flac.buffer, flac.byteOffset + at + 4, size))
     at += 4 + size
   }
-  return undefined
+  return blocks
+}
+
+export function flacCueSheet(flac: Uint8Array): { leadIn: number; tracks: CueTrack[] } | undefined {
+  const cue = flacBlocksOf(flac).find(([type]) => type === 5)?.[1]
+  return cue && cueSheet(new DataView(cue.buffer, cue.byteOffset, cue.byteLength))
 }
 
 function cueSheet(body: DataView): { leadIn: number; tracks: CueTrack[] } {

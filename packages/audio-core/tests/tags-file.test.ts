@@ -8,7 +8,7 @@ import { readFlac } from '../src/flac-decode'
 import { muxOpus, oggCrc, oggPages } from '../src/encoders/ogg-mux'
 import { withTags } from '../src/tags'
 import { readSoundTags, soundInfo } from '../src/tags-file'
-import { flacCueSheet } from './flac-cue-sheet'
+import { flacBlocksOf, flacCueSheet } from './flac-cue-sheet'
 import {
   heldAuthors,
   fitFields,
@@ -121,17 +121,6 @@ function flacWith(...blocks: [type: number, body: Uint8Array][]): Uint8Array {
     plainFlac.subarray(audioAt(plainFlac)),
   )
 }
-/** a FLAC's metadata blocks, each type and body */
-function flacBlocksOf(flac: Uint8Array): [type: number, body: Uint8Array][] {
-  const blocks: [number, Uint8Array][] = []
-  for (let at = 4, last = false; !last;) {
-    const size = (flac[at + 1]! << 16) | (flac[at + 2]! << 8) | flac[at + 3]!
-    blocks.push([flac[at]! & 0x7f, flac.slice(at + 4, at + 4 + size)])
-    last = (flac[at]! & 0x80) !== 0
-    at += 4 + size
-  }
-  return blocks
-}
 /** a Vorbis comment structure: the vendor, then the items */
 const comments = (vendor: string, ...items: Uint8Array[]) => commentArray(vendor, items)
 function commentArray(vendor: string, items: Uint8Array[]): Uint8Array {
@@ -170,7 +159,6 @@ function cueSheet(second: number, total: number): Uint8Array {
   }
   return out
 }
-/** what flacCueSheet reads back from cueSheet(second, total) */
 const cueTracks = (second: number, total: number) => [
   { number: 1, offset: 0, indexes: [{ number: 1, offset: 0 }] },
   { number: 2, offset: second, indexes: [{ number: 1, offset: 0 }] },
