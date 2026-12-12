@@ -703,7 +703,7 @@ Fine" went through the gate again after the importer learnt those marks (music/i
 MusicXML: cue notes, Marks left open at the end; music/score-model.md, after-graces); the gate
 itself is unchanged. A row that now passes takes the same title and instrumentation review,
 names and popularity as bulk7's, as batch `bulk10`; every row's outcome is in
-`reports/classical-bulk.md`.
+`reports/classical-bulk.md` (607 rows: 381 imported, 14 rejected, 212 still held).
 
 Acceptance (`tests/movements.test.ts`): `a whole-work file is cut into its movements where a
 final barline is followed by a new numbering or a movement number`, `a cut movement keeps the
