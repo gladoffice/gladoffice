@@ -3,6 +3,7 @@
   "id": "classical-brahms-lullaby",
   "name": "Lullaby — Op. 49 No. 4",
   "popularity": 97,
+  "verification": "curated",
   "work": "Wiegenlied, Op.49 No.4",
   "composer": "Johannes Brahms",
   "description": "Choir and piano give this E-flat major lullaby a warm, unhurried sound. Its gentle three-beat sway suits a bedtime video or a quiet children's animation.",
@@ -11,5 +12,6 @@
   "moods": ["calm", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/brahms-lullaby.gladmusic"
+  "from": "reimport-b/brahms-lullaby.gladmusic",
+  "lyrics": ["de"]
 }

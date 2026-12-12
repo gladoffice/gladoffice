@@ -56,12 +56,6 @@
       {
         "kind": "approximated",
         "part": "Piano",
-        "measure": 4,
-        "what": "underfull voice padded with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
         "measure": 6,
         "what": "overlapping events in one voice moved after the preceding event"
       },
@@ -206,7 +200,15 @@
     ]
   },
   "presentation": [
-    { "field": "title", "from": "Dill Pickles Rag · NEEDS REVIEW", "to": "Dill Pickles Rag" },
-    { "field": "composer", "from": null, "to": "Charles L. Johnson" }
+    {
+      "field": "title",
+      "from": "Dill Pickles Rag · NEEDS REVIEW",
+      "to": "Dill Pickles Rag"
+    },
+    {
+      "field": "composer",
+      "from": null,
+      "to": "Charles L. Johnson"
+    }
   ]
 }

@@ -3,6 +3,7 @@
   "id": "classical-tchaikovsky-piano-concerto-1",
   "name": "Piano Concerto No. 1, Op. 23, I (opening)",
   "popularity": 89,
+  "verification": "single-source",
   "work": "Piano Concerto No.1, Op.23 — I opening section — piano version (Pyotr Ilyich Tchaikovsky, Rahter, plate 2920, ca.1890, two pianos, 1890)",
   "composer": "Pyotr Ilyich Tchaikovsky",
   "description": "Two pianos share the opening of the concerto's first movement. Its flowing triple time and bright D-flat major sound make a welcoming introduction to a slideshow or event.",
@@ -11,5 +12,5 @@
   "moods": ["flowing", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/tchaikovsky-piano-concerto-1.gladmusic"
+  "from": "reimport-b/tchaikovsky-piano-concerto-1.gladmusic"
 }

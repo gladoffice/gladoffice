@@ -51,9 +51,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 38 is outside clarinet's range 50-94",
+        "message": "pitch 38 is outside clarinet's range 49-94",
         "value": 38,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -64,9 +64,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 45 is outside clarinet's range 50-94",
+        "message": "pitch 45 is outside clarinet's range 49-94",
         "value": 45,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 3,
@@ -77,9 +77,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 45 is outside clarinet's range 50-94",
+        "message": "pitch 45 is outside clarinet's range 49-94",
         "value": 45,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 5,
@@ -90,9 +90,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 38 is outside clarinet's range 50-94",
+        "message": "pitch 38 is outside clarinet's range 49-94",
         "value": 38,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -103,9 +103,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 45 is outside clarinet's range 50-94",
+        "message": "pitch 45 is outside clarinet's range 49-94",
         "value": 45,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 3,
@@ -116,9 +116,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 45 is outside clarinet's range 50-94",
+        "message": "pitch 45 is outside clarinet's range 49-94",
         "value": 45,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 5,
@@ -129,9 +129,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 38 is outside clarinet's range 50-94",
+        "message": "pitch 38 is outside clarinet's range 49-94",
         "value": 38,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -142,9 +142,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 45 is outside clarinet's range 50-94",
+        "message": "pitch 45 is outside clarinet's range 49-94",
         "value": 45,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 3,
@@ -155,9 +155,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 45 is outside clarinet's range 50-94",
+        "message": "pitch 45 is outside clarinet's range 49-94",
         "value": 45,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 5,
@@ -168,9 +168,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 38 is outside clarinet's range 50-94",
+        "message": "pitch 38 is outside clarinet's range 49-94",
         "value": 38,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -181,9 +181,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 45 is outside clarinet's range 50-94",
+        "message": "pitch 45 is outside clarinet's range 49-94",
         "value": 45,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 3,
@@ -194,9 +194,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 45 is outside clarinet's range 50-94",
+        "message": "pitch 45 is outside clarinet's range 49-94",
         "value": 45,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 5,
@@ -207,9 +207,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 38 is outside clarinet's range 50-94",
+        "message": "pitch 38 is outside clarinet's range 49-94",
         "value": 38,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -220,9 +220,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 45 is outside clarinet's range 50-94",
+        "message": "pitch 45 is outside clarinet's range 49-94",
         "value": 45,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 2,
@@ -236,25 +236,53 @@
         "kind": "approximated",
         "part": "A Clarinet",
         "measure": 1,
-        "what": "transposing instrument converted to sounding MIDI pitches"
+        "what": "transposing instrument converted to sounding MIDI pitches",
+        "explained": "harmless by rule: written pitches stored at the pitch they sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Horn in D",
         "measure": 1,
-        "what": "transposing instrument converted to sounding MIDI pitches"
+        "what": "transposing instrument converted to sounding MIDI pitches",
+        "explained": "harmless by rule: written pitches stored at the pitch they sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Horn in C",
         "measure": 1,
-        "what": "transposing instrument converted to sounding MIDI pitches"
+        "what": "transposing instrument converted to sounding MIDI pitches",
+        "explained": "harmless by rule: written pitches stored at the pitch they sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "A Trumpet",
         "measure": 1,
-        "what": "transposing instrument converted to sounding MIDI pitches"
+        "what": "transposing instrument converted to sounding MIDI pitches",
+        "explained": "harmless by rule: written pitches stored at the pitch they sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Carmen",
+        "measure": 12,
+        "what": "slide"
+      },
+      {
+        "kind": "kept",
+        "part": "Carmen",
+        "measure": 16,
+        "what": "slide"
+      },
+      {
+        "kind": "kept",
+        "part": "Carmen",
+        "measure": 72,
+        "what": "slide"
+      },
+      {
+        "kind": "kept",
+        "part": "Carmen",
+        "measure": 76,
+        "what": "slide"
       },
       {
         "kind": "approximated",
@@ -266,102 +294,6 @@
         "kind": "approximated",
         "part": "Tom Toms",
         "measure": 1,
-        "what": "conflicting key; first part's value used"
-      },
-      {
-        "kind": "dropped",
-        "part": "Carmen",
-        "measure": 12,
-        "what": "slide"
-      },
-      {
-        "kind": "dropped",
-        "part": "Carmen",
-        "measure": 16,
-        "what": "slide"
-      },
-      {
-        "kind": "dropped",
-        "part": "Carmen",
-        "measure": 72,
-        "what": "slide"
-      },
-      {
-        "kind": "dropped",
-        "part": "Carmen",
-        "measure": 76,
-        "what": "slide"
-      },
-      {
-        "kind": "approximated",
-        "part": "A Clarinet",
-        "measure": 1,
-        "what": "conflicting key; first part's value used"
-      },
-      {
-        "kind": "approximated",
-        "part": "A Clarinet",
-        "measure": 20,
-        "what": "conflicting key; first part's value used"
-      },
-      {
-        "kind": "approximated",
-        "part": "A Clarinet",
-        "measure": 64,
-        "what": "conflicting key; first part's value used"
-      },
-      {
-        "kind": "approximated",
-        "part": "A Clarinet",
-        "measure": 80,
-        "what": "conflicting key; first part's value used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Horn in D",
-        "measure": 1,
-        "what": "conflicting key; first part's value used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Horn in D",
-        "measure": 20,
-        "what": "conflicting key; first part's value used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Horn in D",
-        "measure": 64,
-        "what": "conflicting key; first part's value used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Horn in D",
-        "measure": 80,
-        "what": "conflicting key; first part's value used"
-      },
-      {
-        "kind": "approximated",
-        "part": "A Trumpet",
-        "measure": 1,
-        "what": "conflicting key; first part's value used"
-      },
-      {
-        "kind": "approximated",
-        "part": "A Trumpet",
-        "measure": 20,
-        "what": "conflicting key; first part's value used"
-      },
-      {
-        "kind": "approximated",
-        "part": "A Trumpet",
-        "measure": 64,
-        "what": "conflicting key; first part's value used"
-      },
-      {
-        "kind": "approximated",
-        "part": "A Trumpet",
-        "measure": 80,
         "what": "conflicting key; first part's value used"
       },
       {

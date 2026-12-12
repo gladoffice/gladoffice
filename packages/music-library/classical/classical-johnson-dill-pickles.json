@@ -3,6 +3,7 @@
   "id": "classical-johnson-dill-pickles",
   "name": "Dill Pickles Rag",
   "popularity": 24,
+  "verification": "single-source",
   "work": "Dill Pickles Rag",
   "composer": "Charles L. Johnson",
   "description": "A two-minute rag for solo piano with a cheerful G major sound and a lilting two-beat rhythm. Its easy bounce suits a children's animation or a playful game.",
@@ -11,5 +12,5 @@
   "moods": ["flowing", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top500/johnson-dill-pickles.gladmusic"
+  "from": "reimport-b/johnson-dill-pickles.gladmusic"
 }

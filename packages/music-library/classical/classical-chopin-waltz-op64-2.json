@@ -3,6 +3,7 @@
   "id": "classical-chopin-waltz-op64-2",
   "name": "Waltz in C-sharp minor, Op. 64 No. 2",
   "popularity": 69,
+  "verification": "single-source",
   "work": "Waltz in C-sharp minor, Op.64 No.2",
   "composer": "Frédéric Chopin",
   "description": "A quick, whirling piano waltz in C-sharp minor, with a pensive edge. Its brisk three-beat rhythm lends motion to an animation or game scene.",
@@ -11,6 +12,6 @@
   "moods": ["energetic", "reflective"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/chopin-waltz-op64-2.gladmusic",
+  "from": "reimport-b/chopin-waltz-op64-2.gladmusic",
   "key": "C# minor"
 }

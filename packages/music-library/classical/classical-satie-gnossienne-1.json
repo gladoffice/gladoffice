@@ -3,6 +3,7 @@
   "id": "classical-satie-gnossienne-1",
   "name": "Gnossienne No. 1",
   "popularity": 83,
+  "verification": "single-source",
   "work": "Gnossienne No.1",
   "composer": "Erik Satie",
   "description": "This gnossienne for solo piano flows at a moderate pace in F minor. Lasting less than half a minute, it makes a reflective introduction to a podcast or video.",
@@ -11,6 +12,6 @@
   "moods": ["flowing", "reflective"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/satie-gnossienne-1.gladmusic",
+  "from": "reimport-b/satie-gnossienne-1.gladmusic",
   "key": "F minor"
 }
