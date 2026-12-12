@@ -81,7 +81,7 @@ const localeModule = /packages\/image-editor\/src\/((?:library\/|late\/)?)locale
 
 /**
  * The image editor (image-editor.md, Budgets): its own page chunks together within
- * 260 KiB Brotli, counting one locale chunk of each string set, the largest, since only one
+ * `IMAGE_EDITOR_BROTLI`, counting one locale chunk of each string set, the largest, since only one
  * loads (owner decision, 2026-11-19); the patch worker within 20 KiB; `sizes` for the build's summary.
  */
 export function imageEditorChecks(report) {
