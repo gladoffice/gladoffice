@@ -1591,9 +1591,12 @@ and agrees with design check`).
     its own never breaks inside: the box shrinks first, to the largest step at which every
     word fits its width (CJK text breaks between characters and is exempt); a growing box
     shrunk only for that keeps the height of its text (`write_content shrinks a title before
-a word breaks inside`).
+a word breaks inside`). A compound joined by a hyphen or slash before a letter may break
+    there, as the browser does, so each of its parts has to fit, not the whole
+    (`write_content lets a compound break at its hyphen`).
   - **No portrait of nobody.** A sample picture whose name slot right under it goes unused
-    (a team of three on a page of four) goes too, with the shapes framing it
+    (a team of three on a page of four) goes too, with the shapes framing it and the card
+    it sat on once nothing else is left on that card
     (`write_content keeps no sample portrait beyond the people given`).
   - Acceptance: `write_content splits a page whose entries outnumber the template's
 slots`, `write_content fills a template page's collection with the page's items`, `write_content lists the text that found no slot`, `write_content gives

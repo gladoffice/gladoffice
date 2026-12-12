@@ -348,15 +348,20 @@ function portraitsOfNobody(slots: Slot[], used: Set<Slot>): Slot[] {
   })
 }
 
-/** the shapes framing a removed picture: half of each lies under it and nothing else is on it */
+/**
+ * The shapes framing a removed picture, once its texts are gone too: half of each lies under
+ * it or it is the card the picture sat on, and nothing else is on it.
+ */
 function removeFrameShapes(list: CanvasElement[], at: Box) {
   const overlap = (b: Box) =>
     Math.max(0, Math.min(right(b), right(at)) - Math.max(b.x, at.x)) *
     Math.max(0, Math.min(bottom(b), bottom(at)) - Math.max(b.y, at.y))
+  const [cx, cy] = [at.x + at.width / 2, at.y + at.height / 2]
   for (const el of [...list]) {
     if (el.type !== 'shape' || el.master) continue
     const b = elementAabb(el)
-    if (overlap(b) < b.width * b.height * 0.5) continue
+    const card = cx >= b.x && cx <= right(b) && cy >= b.y && cy <= bottom(b)
+    if (!card && overlap(b) < b.width * b.height * 0.5) continue
     const alone = list.every((o) => {
       if (o === el || o.type === 'shape') return true
       const ob = elementAabb(o)
@@ -789,10 +794,10 @@ function fillLevel(
     }
   }
   const used = new Set(pairs.map(([, s]) => s))
-  for (const slot of portraitsOfNobody(slots, used)) {
+  const nobody = portraitsOfNobody(slots, used)
+  for (const slot of nobody) {
     used.add(slot)
     remove(slot.list, slot.el)
-    removeFrameShapes(slot.list, elementAabb(slot.el))
   }
   for (const slot of slots) {
     if (used.has(slot)) continue
@@ -810,6 +815,7 @@ function fillLevel(
       slot.el.text = ''
     }
   }
+  for (const slot of nobody) removeFrameShapes(slot.list, elementAabb(slot.el))
   for (const item of rest) {
     if (item.kind === 'picture' || item.kind === 'object')
       ctx.report.placed.push(placeLoose(item, ctx.page))
