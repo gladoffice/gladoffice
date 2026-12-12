@@ -723,6 +723,8 @@ export default {
   linkedHostClosed: '{document} wurde geschlossen: Speichern fragt nach einer Datei',
   linkedCloseHost: '{name} hat Änderungen, die nicht in {document} gespeichert sind.',
   linkedCloseAnyway: 'Trotzdem schließen',
+  closeWindowSaveStuck:
+    '“{name}” has not finished saving. If you close the window now, changes since its last recovery copy can be lost.',
   linkedUndo: 'Rückgängig',
   assetCount: '{n} Assets',
   openSvgAssets: 'SVG-Asset-Bibliothek öffnen',

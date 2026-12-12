@@ -662,6 +662,8 @@ export default {
   linkedHostClosed: '{document}已关闭：保存时将询问文件',
   linkedCloseHost: '{name}有尚未保存到{document}的更改。',
   linkedCloseAnyway: '仍然关闭',
+  closeWindowSaveStuck:
+    '“{name}” has not finished saving. If you close the window now, changes since its last recovery copy can be lost.',
   linkedUndo: '撤销',
   assetCount: '{n}个素材',
   openSvgAssets: '打开SVG素材库',
