@@ -83,6 +83,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 
 ### Not started
 
+- [ ] P3 File menu offers resent to every editor frame (2026-12-12; test/desktop-git-folder-e2e, Codex review): `Tab.inGitFolder` is state, so turning history on for one tab reruns App.svelte's File menu effect over every mounted tab and sends each frame its unchanged offer again; scope the frame offers to each editor panel, keeping the active page editor's offer apart
 - [ ] P3 image editor chunks (2026-12-12; fix/b40-image-budget): the `webcodecs-*` chunk (287 KB Brotli) mixes the image editor's late locales, paste/cutout and PdfPage with three.js and pdf.js; the image library's 20 per-language string chunks are all counted into the editor total, though only one loads (tools/check-web-build/pictures.mjs counts only `src/locales` that way)
 - [ ] P3 image editor budget review (2026-12-12; Sonnet review of 3036d8a657): pin `editor/modal-answer.ts` to the `long-actions` chunk and `editor/context.ts` to the first open in apps/web/tests/shared-helpers.test.ts; give `jump` (HistoryPanel.svelte) a module and a unit test; architecture.md's Icon row should name the image editor
 - [ ] P3 code layer poster jobs (2026-12-12; review of feat/code-layer-poster-trust): the pending poster-job set is not scoped per document (the write is), so a new document can miss a poster until its next change
