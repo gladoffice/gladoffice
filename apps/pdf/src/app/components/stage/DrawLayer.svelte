@@ -187,12 +187,8 @@
         rect,
         fontSize: style.fontSize,
         textColor: hexToRgb(style.textColor),
-        color:
-          tool === 'callout'
-            ? hexToRgb(style.strokeColor)
-            : style.fillColor
-              ? hexToRgb(style.strokeColor)
-              : undefined,
+        // a text box without a callout line draws its border in the text colour (pdf-agent.md)
+        color: tool === 'callout' ? hexToRgb(style.strokeColor) : undefined,
         interiorColor: style.fillColor ? hexToRgb(style.fillColor) : null,
         strokeWidth: tool === 'callout' ? Math.max(1, style.strokeWidth) : style.fillColor ? 1 : 0,
         opacity: style.opacity,

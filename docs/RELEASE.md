@@ -72,9 +72,11 @@ after the release it follows and before the next one (`1.0.0-alpha.1` <
    commands run the release gate first, with the commit's tag, and stop when it fails.
 
 7. **Desktop release**: `desktop-release.yml` (started by the tag) builds the Linux and
-   Windows packages once, smoke-tests them and attaches them to the GitHub Release, then the
-   AppImage's and the installer's `.minisig`, electron-updater's feeds (`latest-linux.yml`,
-   `latest.yml`), `SHA256SUMS` over those final assets and the apt repository; upload that to `apt.gladoffice.com`
+   Windows packages once, smoke-tests them and attaches them to the GitHub Release, then
+   attests the packages (GitHub build provenance) and adds the AppImage's and the installer's
+   `.minisig`, electron-updater's feeds (`latest-linux.yml`, `latest.yml`), `SHA256SUMS` over
+   those final assets with its `SHA256SUMS.minisig` (signed with the updater key) and the apt
+   repository; upload that to `apt.gladoffice.com`
    ([deploy-cloudflare.md](deploy-cloudflare.md), step 9). **Before the app packages are
    published**, with the web release deployed: `node tools/check-app-models.mjs <the app
 build's dist>` must say every model piece is on gladoffice.com (the apps download Colorize's
@@ -96,7 +98,17 @@ build's dist>` must say every model piece is on gladoffice.com (the apps downloa
    deploy smoke test (`node tools/smoke-deploy.mjs`,
    [spec/quality.md](spec/quality.md) › Release process), the after-launch checks
    ([deploy-cloudflare.md](deploy-cloudflare.md), step 10), then close the issues the
-   release fixed and any "Release suite … failing" issue left open.
+   release fixed and any "Release suite … failing" issue left open. Check the desktop
+   downloads as a user would ([spec/desktop.md](spec/desktop.md), Verifying a download):
+
+   ```bash
+   gh release download <tag> -R gladoffice/gladoffice --dir check && cd check
+   minisign -Vm SHA256SUMS -P "$(node ../apps/desktop/scripts/release-assets.mjs --app-key)"  # signed with the updater key
+   sha256sum -c SHA256SUMS                                                                       # every asset it lists
+   gh attestation verify GladOffice-linux-amd64.deb -R gladoffice/gladoffice \
+     --signer-workflow gladoffice/gladoffice/.github/workflows/desktop-release.yml \
+     --source-ref refs/tags/<tag>                                                              # built by desktop-release.yml from the tag
+   ```
 
 ## The web build's manifest and provenance
 

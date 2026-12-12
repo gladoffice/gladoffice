@@ -1,6 +1,24 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { ExternalLinks, mayLeave, ownOrigins, permissionAllowed, updaterMayReach } from './policy'
+import {
+  ExternalLinks,
+  isAppDownload,
+  mayLeave,
+  ownOrigins,
+  permissionAllowed,
+  updaterMayReach,
+} from './policy'
+
+it("only the app's own downloads are saved", () => {
+  expect(isAppDownload('blob:app://gladoffice/0b5e')).toBe(true)
+  for (const url of [
+    'https://example.com/a.exe',
+    'blob:https://example.com/0b5e',
+    'blob:null/0b5e',
+    'data:application/octet-stream,x',
+  ])
+    expect(isAppDownload(url), url).toBe(false)
+})
 
 describe('links that leave the app', () => {
   it('a link opens in the browser after the user clicked or pressed a key, once per gesture', () => {

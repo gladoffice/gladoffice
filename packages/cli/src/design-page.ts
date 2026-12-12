@@ -34,7 +34,7 @@ import { clipSettings, elementShown, isVideo } from '@gladoffice/artboard/video/
 import { forEachElement } from '@gladoffice/artboard/utils/pages'
 import { clipReader } from '@gladoffice/artboard/export/video/run'
 import { clipState } from '@gladoffice/artboard/export/video/scene'
-import { mediaFrameCss } from '@gladoffice/artboard/video/media-frame'
+import { mediaFrameCss } from '@gladoffice/artboard/media/frame'
 import { stageLightFields } from '@gladoffice/artboard/video/stage-lightfield'
 import { blobOf } from '@gladoffice/platform/base64'
 import type { Timeline } from '@gladoffice/artboard/animation/timeline'
@@ -61,7 +61,7 @@ import { fontStack } from '@gladoffice/fonts/fallback'
 import { useArtboardCss } from './design-page-css'
 // the MP4 export (convert --to mp4) and the Export dialog's other exports (convert --to
 // pdf, png, jpg, pptx, html) add their own functions to the page
-import './design-page-video'
+import { drawCode } from './design-page-video'
 import './design-page-files'
 // so do the SVG editor's video, GIF and frame exports (svg export, convert .svg)
 import './design-page-svg'
@@ -146,7 +146,7 @@ async function renderFrame(
   doc: ArtboardDocument,
   index: number,
   t: number,
-): Promise<{ width: number; height: number }> {
+): Promise<{ width: number; height: number; idle?: boolean }> {
   const size = await renderPage(doc, index)
   const page = doc.pages[index]!
   const timeline: Timeline = buildTimeline(page, pageContext(doc, page))
@@ -159,6 +159,7 @@ async function renderFrame(
     elementShown(el, t) ? (clipState(timeline, [], el.id, t)?.seconds ?? null) : null,
   )
   await drawModels(doc, index, t)
+  const idle = await drawCode(shown!.host, page, t)
   // the light fields at their clocks, as the stage and the export draw them (video.md, 14)
   const fields = stageLightFields()
   fields.sync(shown!.host, page, t, 1)
@@ -167,7 +168,7 @@ async function renderFrame(
   await drawCaption(doc, index, t)
   flushSync()
   await new Promise((resolve) => setTimeout(resolve, 50))
-  return size
+  return idle ? { ...size, idle } : size
 }
 
 /**
@@ -179,7 +180,7 @@ async function renderFrame(
 async function renderMoment(
   doc: ArtboardDocument,
   time: number,
-): Promise<{ width: number; height: number; index: number; local: number }> {
+): Promise<{ width: number; height: number; index: number; local: number; idle?: boolean }> {
   const size = await drawMoment(doc, time)
   // black where no page or fill paints, as the export's frame (fly-through.md, 5, render)
   document.body.style.background = '#000'
@@ -189,7 +190,7 @@ async function renderMoment(
 async function drawMoment(
   doc: ArtboardDocument,
   time: number,
-): Promise<{ width: number; height: number; index: number; local: number }> {
+): Promise<{ width: number; height: number; index: number; local: number; idle?: boolean }> {
   const plan = planVideo(doc, { pages: doc.pages.map((_, i) => i), perPage: PER_PAGE_MS })
   const at = videoAt(plan, time)
   const index = plan.pages[at.current]!.index
@@ -211,6 +212,7 @@ async function drawMoment(
   player.reset()
   void player.playAuto()
   player.seek(at.previous.local)
+  const idle = (await drawCode(host, before, at.previous.local)) || size.idle
   shown.under = {
     player,
     dispose: () => {
@@ -221,7 +223,7 @@ async function drawMoment(
   shown.host.style.zIndex = '1'
   flushSync()
   await new Promise((resolve) => setTimeout(resolve, 50))
-  return { ...size, index, local: at.local }
+  return { ...size, index, local: at.local, ...(idle ? { idle } : {}) }
 }
 
 function placeTransition(
@@ -252,7 +254,7 @@ async function renderFlyThroughMove(
   doc: ArtboardDocument,
   plan: VideoPlan,
   at: ReturnType<typeof videoAt>,
-): Promise<{ width: number; height: number; index: number; local: number }> {
+): Promise<{ width: number; height: number; index: number; local: number; idle?: boolean }> {
   const vs = plan.flyThrough!
   const mode = slidesOf(vs.flyThrough)
   const { t, u } = flyThroughDrive(
@@ -326,6 +328,7 @@ async function renderFlyThroughMove(
   player.reset()
   void player.playAuto()
   player.seek(at.previous!.local)
+  const idle = (await drawCode(underHost, page, at.previous!.local)) || size.idle
   place(underHost, 1)
   const style = at.transition && placeTransition(shown!.host, at.transition)
   shown!.under = {
@@ -359,7 +362,7 @@ async function renderFlyThroughMove(
   }
   flushSync()
   await new Promise((resolve) => setTimeout(resolve, 50))
-  return { ...size, index, local: at.local }
+  return { ...size, index, local: at.local, ...(idle ? { idle } : {}) }
 }
 
 /**

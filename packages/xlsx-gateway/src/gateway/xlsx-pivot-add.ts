@@ -19,6 +19,9 @@ import {
 } from './xlsx-drawing-add'
 import { PartNames } from './xlsx-part-names'
 import { parseSheetElements } from './xlsx-sheets'
+import { StylesheetEditor } from './xlsx-styles'
+
+const STYLES_PATH = 'xl/styles.xml'
 
 /// Persists pivots created in the editor as native OOXML parts: a cache
 /// definition with real sharedItems + records derived from the source range,
@@ -210,6 +213,7 @@ export async function applyPivotAdditions(
   const reserved = await collectExistingPivotNames(pkg)
   let nextCacheId = maxCacheId(workbookXml)
   let patchedWorkbookXml = workbookXml
+  const numberFormats = await pivotNumberFormats(pkg, additions)
   for (const addition of additions) {
     validateAddition(addition)
     const lowerName = addition.name.toLowerCase()
@@ -253,7 +257,7 @@ export async function applyPivotAdditions(
       relativeTarget(tablePath, cachePath),
     )
     touchedEntries.add(relsPathFor(tablePath))
-    pkg.add(tablePath, buildPivotTableXml(nextCacheId, addition))
+    pkg.add(tablePath, buildPivotTableXml(nextCacheId, addition, numberFormats.customNumFmtId))
     touchedEntries.add(tablePath)
     await registerContentTypeOverride(pkg, tablePath, PIVOT_TABLE_CONTENT_TYPE, touchedEntries)
 
@@ -274,6 +278,7 @@ export async function applyPivotAdditions(
     touchedEntries.add('xl/_rels/workbook.xml.rels')
     patchedWorkbookXml = addWorkbookPivotCache(patchedWorkbookXml, nextCacheId, workbookRelId)
   }
+  numberFormats.save(touchedEntries)
   return patchedWorkbookXml
 }
 
@@ -685,7 +690,11 @@ export function buildCacheDefinitionXml(
 
 /// Exported for pivot layout edits (A3): the pivotTableDefinition is
 /// regenerated from the edited layout, keeping the original name and cacheId.
-export function buildPivotTableXml(cacheId: number, addition: PivotAddition): string {
+export function buildPivotTableXml(
+  cacheId: number,
+  addition: PivotAddition,
+  customNumFmtId: (pattern: string) => number = () => 0,
+): string {
   const rowLevelItems = rowLevelItemsOf(addition)
   const levels = addition.rowFieldIndices.length
   const colFieldIndices = colFieldIndicesOf(addition)
@@ -794,7 +803,7 @@ export function buildPivotTableXml(cacheId: number, addition: PivotAddition): st
       // numFmtId: 0 = General; map common patterns to standard Excel IDs.
       // Percent display modes default to 0.00% (id 10) when no format is given.
       const numFmtId = value.numFmt
-        ? resolveNumFmtId(value.numFmt)
+        ? (builtinNumFmtId(value.numFmt) ?? customNumFmtId(value.numFmt.trim()))
         : value.showDataAs !== undefined
           ? 10
           : 0
@@ -928,9 +937,9 @@ function buildGroupingExtLst(addition: PivotAddition): string {
   )
 }
 
-/// Map common Excel number format strings to built-in numFmtId values.
-/// Returns 0 (General) for unrecognised patterns.
-function resolveNumFmtId(numFmt: string): number {
+/// Map common Excel number format strings to built-in numFmtId values; any other pattern
+/// needs a <numFmt> of its own in styles.xml.
+function builtinNumFmtId(numFmt: string): number | undefined {
   const fmt = numFmt.trim()
   const shortDate = shortDateNumFmtId(fmt)
   if (shortDate !== undefined) return shortDate
@@ -952,9 +961,30 @@ function resolveNumFmtId(numFmt: string): number {
     'h:mm': 20,
     'h:mm:ss': 21,
     '#,##0.00;(#,##0.00)': 4,
-    '_(* #,##0.00_);_(* (#,##0.00);_(* "-"??_);_(@_)': 164,
   }
-  return knownFormats[fmt] ?? 0
+  return knownFormats[fmt]
+}
+
+/// The pivots' custom number formats, interned in styles.xml beside the value cells' own
+/// (sheets-agent.md, Pivot number format). Without a stylesheet such a format falls back to
+/// General. Both a new pivot and a layout edit build through this, so a format survives either.
+export async function pivotNumberFormats(
+  pkg: MutablePackage,
+  layouts: readonly { readonly values: readonly PivotValueSpec[] }[],
+): Promise<{ customNumFmtId?: (pattern: string) => number; save(touched: Set<string>): void }> {
+  const custom = layouts.some((layout) =>
+    layout.values.some((value) => value.numFmt && builtinNumFmtId(value.numFmt) === undefined),
+  )
+  if (!custom || !(await pkg.has(STYLES_PATH))) return { save: () => {} }
+  const styles = new StylesheetEditor(await pkg.readText(STYLES_PATH))
+  return {
+    customNumFmtId: (pattern) => styles.internNumberFormat(pattern),
+    save: (touched) => {
+      if (!styles.changed) return
+      pkg.write(STYLES_PATH, styles.serialize())
+      touched.add(STYLES_PATH)
+    },
+  }
 }
 
 function axisPivotField(

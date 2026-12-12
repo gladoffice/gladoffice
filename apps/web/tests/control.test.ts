@@ -245,9 +245,12 @@ describe('workspace control', () => {
       limit: 50,
     })
     const human = value(
-      await dock.call('music_library_search', { author: ['not-ai'], query: 'Pachelbel' }),
+      await dock.call('music_library_search', { author: ['human'], query: 'Pachelbel' }),
     ) as Found
-    expect(human.pieces.map((piece) => piece.id)).toEqual(['classical-pachelbel-canon'])
+    expect(human.pieces.map((piece) => piece.id)).toEqual([
+      'classical-pachelbel-canon',
+      'classical-pachelbel-magnificat-primi-toni-11',
+    ])
     // tags filter as the other facets do (docs/spec/music-library.md, Tags)
     const battle = value(
       await dock.call('music_library_search', { tag: ['game-battle'], limit: 50 }),

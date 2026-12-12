@@ -1959,6 +1959,19 @@
   "packages/artboard/src/i18n/locales|Effect": ["nl"],
   "packages/artboard/src/i18n/locales|Ellipse": ["fr", "de"],
   "packages/artboard/src/i18n/locales|Email": ["it", "vi", "id"],
+  "packages/artboard/src/i18n/locales|Equal Earth": [
+    "fr",
+    "de",
+    "es",
+    "pt",
+    "it",
+    "nl",
+    "pl",
+    "cs",
+    "vi",
+    "id",
+    "ms"
+  ],
   "packages/artboard/src/i18n/locales|Era": ["id"],
   "packages/artboard/src/i18n/locales|Error|sound": ["es"],
   "packages/artboard/src/i18n/locales|Fangsong": [
@@ -2089,6 +2102,7 @@
     "id",
     "ms"
   ],
+  "packages/artboard/src/i18n/locales|Mercator": ["fr", "de", "es", "pt", "nl", "vi", "id", "ms"],
   "packages/artboard/src/i18n/locales|Message|sound": ["fr"],
   "packages/artboard/src/i18n/locales|Min|number input": ["it", "id", "ms"],
   "packages/artboard/src/i18n/locales|Mint": ["id"],
@@ -2176,6 +2190,7 @@
   "packages/artboard/src/i18n/locales|Position": ["fr", "de"],
   "packages/artboard/src/i18n/locales|Poster": ["de", "it", "nl", "id", "ms"],
   "packages/artboard/src/i18n/locales|Poster, newsletter": ["it"],
+  "packages/artboard/src/i18n/locales|Projection": ["fr"],
   "packages/artboard/src/i18n/locales|Puzzle": ["fr", "de", "it"],
   "packages/artboard/src/i18n/locales|Radial": ["fr", "de", "es", "pt", "id"],
   "packages/artboard/src/i18n/locales|Radius": ["de", "id"],
@@ -2189,6 +2204,7 @@
   "packages/artboard/src/i18n/locales|Ring": ["de", "nl"],
   "packages/artboard/src/i18n/locales|Rotation|fixed camera": ["fr"],
   "packages/artboard/src/i18n/locales|Route": ["de", "nl"],
+  "packages/artboard/src/i18n/locales|Routes": ["nl"],
   "packages/artboard/src/i18n/locales|Royal": ["fr"],
   "packages/artboard/src/i18n/locales|S / +": "*",
   "packages/artboard/src/i18n/locales|Sand": ["de"],

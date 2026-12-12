@@ -137,7 +137,7 @@ describe('translations', () => {
       (piece: { collection?: string }) => piece.collection === 'classical',
     ) as { id: string; name: string }[]
     // every piece after the last translation batch is a bulk import awaiting the translators
-    expect(all).toHaveLength(1623 + awaiting.length)
+    expect(all).toHaveLength(1636 + awaiting.length)
     for (const id of awaiting) expect(all.map((piece) => piece.id)).toContain(id)
     const classical = all.filter((piece) => !awaiting.includes(piece.id))
     const english = new Map(

@@ -52,6 +52,78 @@
         "sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d"
       }
     ],
+    "tesseract.js-core@7.0.0": [
+      {
+        "file": "licenses/tesseract-core-leptonica-license.txt",
+        "source": "https://github.com/DanBloomberg/leptonica/blob/4af068b56a9674da915debea4ed7e1b9885b17e8/leptonica-license.txt (tesseract.js-core v7.0.0 submodule third_party/leptonica)",
+        "sha256": "87829abb5bbb00b55a107365da89e9a33f86c4250169e5a1e5588505be7d5806"
+      },
+      {
+        "file": "licenses/tesseract-core-libjpeg-README-LEGAL.txt",
+        "source": "https://github.com/LuaDist/libjpeg/blob/6c0fcb8ddee365e7abc4d332662b06900612e923/README, its LEGAL ISSUES section (IJG release 9a; tesseract.js-core v7.0.0 submodule third_party/libjpeg); README sha256 c791da525733040e622ed257c7b096b8f5191b332604ead0c6bc2b54cbd8e0d1",
+        "sha256": "6fc5051c9e2c49230f9f3f3d88d17f90b266d7c4a5839bf2b1a7069d68fd9310"
+      },
+      {
+        "file": "licenses/tesseract-core-giflib-COPYING.txt",
+        "source": "https://github.com/mirrorer/giflib/blob/fa37672085ce4b3d62c51627ab3c8cf2dda8009a/COPYING (tesseract.js-core v7.0.0 submodule third_party/giflib)",
+        "sha256": "0c9b7990ecdca88b676db232c226548ac408b279f550d424d996f0d83591dd8e"
+      },
+      {
+        "file": "licenses/tesseract-core-libpng-LICENSE.txt",
+        "source": "https://github.com/glennrp/libpng/blob/a37d4836519517bdce6cb9d956092321eca3e73b/LICENSE (tesseract.js-core v7.0.0 submodule third_party/libpng)",
+        "sha256": "33ba4e187d8b0c8d7ab2bc2e522bb095219e03089e9aa0122b4fb9eb2b7de82b"
+      },
+      {
+        "file": "licenses/tesseract-core-libtiff-COPYRIGHT.txt",
+        "source": "https://gitlab.com/libtiff/libtiff/-/blob/b51bb157123264e26d34c09cc673d213aea61fc7/COPYRIGHT (tesseract.js-core v7.0.0 submodule third_party/libtiff)",
+        "sha256": "fbd6fed7938541d2c809c0826225fc85e551fdbfa8732b10f0c87e0847acafd7"
+      },
+      {
+        "file": "licenses/tesseract-core-libwebp-COPYING.txt",
+        "source": "https://github.com/webmproject/libwebp/blob/20ef03ee351d4ff03fc5ff3ec4804a879d1b9d5c/COPYING (tesseract.js-core v7.0.0 submodule third_party/libwebp)",
+        "sha256": "5aec868f669e384a22372a4e8a1a6cd7d44c64cd451f960ca69cc170d1e13acf"
+      },
+      {
+        "file": "licenses/tesseract-core-libwebp-PATENTS.txt",
+        "source": "https://github.com/webmproject/libwebp/blob/20ef03ee351d4ff03fc5ff3ec4804a879d1b9d5c/PATENTS",
+        "sha256": "cc3273e0694ea5896145e0677699b53471b03ea43021ddc50e7923fbb9f5023c"
+      },
+      {
+        "file": "licenses/tesseract-core-zlib-README-LICENSE.txt",
+        "source": "https://github.com/madler/zlib/blob/21767c654d31d2dccdde4330529775c6c5fd5389/README, its Copyright notice section (zlib 1.2.12; tesseract.js-core v7.0.0 submodule third_party/zlib); README sha256 fc2c3368901700f0acdeb1d8afeaca5923296768ec6824ecdf627aac396001fd",
+        "sha256": "2d6899d911e1f6fa32bd421e51d62711db33be0a4aaa3eefac654b0b2de59710"
+      },
+      {
+        "file": "licenses/tesseract-core-openlibm-LICENSE.md.txt",
+        "source": "https://github.com/JuliaMath/openlibm/blob/ae2d91698508701c83cab83714d42a1146dccf85/LICENSE.md (tesseract.js-core v7.0.0 submodule third_party/openlibm)",
+        "sha256": "b1843fbf5b03f519a5f0a44fce751bdd1022ae7148614923f9d6293e17a18b17"
+      },
+      {
+        "file": "licenses/emscripten-LICENSE.txt",
+        "source": "https://github.com/emscripten-core/emscripten/blob/4.0.15/LICENSE (Git blob 70cabe388d27da221bd769c50b427a35354f4f1d; tesseract.js-core v7.0.0 builds with emsdk 4.0.15)",
+        "sha256": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86"
+      },
+      {
+        "file": "licenses/emscripten-musl-COPYRIGHT.txt",
+        "source": "https://github.com/emscripten-core/emscripten/blob/4.0.15/system/lib/libc/musl/COPYRIGHT (Git blob c1628e9ac84f927fe791124ec172fb61c760bb9b)",
+        "sha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af"
+      },
+      {
+        "file": "licenses/emscripten-libcxx-LICENSE.txt",
+        "source": "https://github.com/emscripten-core/emscripten/blob/4.0.15/system/lib/libcxx/LICENSE.TXT (Git blob e159d283443f92ac78b964d2bccebe8f95d5d445)",
+        "sha256": "539dd7aed86e8a4f12cbdd0e6c50c189c7d74847e4fecc64ce2c6ee3a01da38b"
+      },
+      {
+        "file": "licenses/emscripten-libcxxabi-LICENSE.txt",
+        "source": "https://github.com/emscripten-core/emscripten/blob/4.0.15/system/lib/libcxxabi/LICENSE.TXT (Git blob b75c0441bcd5be32b5a07e2a1ffc7e67b6d99f16)",
+        "sha256": "e2b35be49f7284a45b7baca8fc7b3ab7440e7902392b2528a457816b5bb2a15c"
+      },
+      {
+        "file": "licenses/emscripten-compiler-rt-LICENSE.txt",
+        "source": "https://github.com/emscripten-core/emscripten/blob/4.0.15/system/lib/compiler-rt/LICENSE.TXT (Git blob 5a79a1b9d5cb0af9a779751f07033e44ca3b14d8)",
+        "sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d"
+      }
+    ],
     "@nodable/entities@3.1.0": [
       {
         "file": "licenses/nodable-entities-MIT.txt",
@@ -278,6 +350,13 @@
         "file": "licenses/splaytree-README-LICENSE.txt",
         "source": "node_modules/splaytree/Readme.md in npm splaytree@3.2.3 (a dependency of polygon-clipping, the SVG editor's boolean ops); README sha256 ba6a09ed78a28536852d504086e7dd0e1f9c090a27c460bc9f301ee5783927dd",
         "sha256": "18b65eb99645589005889cdc3cd1307a79e3e29569ab0be8d406d7ccdc79b341"
+      }
+    ],
+    "@resvg/resvg-wasm@2.6.2": [
+      {
+        "file": "licenses/resvg-js-LICENSE.txt",
+        "source": "https://github.com/thx/resvg-js/blob/v2.6.2/LICENSE (commit 9ca058462ac529120c8cc84ddcd6fef644cc5406); the npm package ships no licence file",
+        "sha256": "4b89d4518bd135ab4ee154a7bce722246b57a98c3d7efc1a09409898160c2bd1"
       }
     ]
   }

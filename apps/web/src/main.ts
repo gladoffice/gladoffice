@@ -49,7 +49,7 @@ import {
   workspace,
 } from './lib/workspace.svelte'
 import { startIdlePrefetch } from './prefetch'
-import { readOfflineMode } from './install-offer'
+import { readOfflineMode } from './offline-pref'
 import { resumesFullDownload } from './install'
 import { askFirstRunIfUnanswered, followUpdates } from './lib/update-prompts.svelte'
 import {

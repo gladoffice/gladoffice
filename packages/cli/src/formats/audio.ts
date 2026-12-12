@@ -8,8 +8,6 @@ import {
   mix,
   readWav,
   resample,
-  sniffBits,
-  sniffRate,
   type Channels,
 } from '@gladoffice/audio-core'
 import { keepImported } from '@gladoffice/audio-core/source-keep'
@@ -21,12 +19,7 @@ import { labelParts } from '@gladoffice/audio-core/label-parts'
 import { readWavLabels, withWavLabels } from '@gladoffice/audio-core/wav-labels'
 import type { SoundTags } from '@gladoffice/audio-core/tags'
 import { soundInfo } from '@gladoffice/audio-core/tags-file'
-import {
-  InfoNotWritten,
-  soundKind,
-  writeSoundInfo,
-  type InfoWrite,
-} from '@gladoffice/audio-core/sound-write'
+import { InfoNotWritten, writeSoundInfo } from '@gladoffice/audio-core/sound-write'
 import { checkAudio, type AudioIssueCode } from '@gladoffice/audio-core/inspect'
 import { audioOpCatalogBody } from '@gladoffice/audio-core/ops-catalog'
 import { SFX_IDS } from '@gladoffice/music-core/sfx-ids'
@@ -64,26 +57,8 @@ export interface OpenedAudio {
   bits: 16 | 24
   /** a `.gladaudio`: its project fields, its form and the reader's warnings */
   project?: Awaited<ReturnType<typeof import('./audio-project').openProject>>
-  /** a sound file's own bytes, for a save that changes only its tags (`retagSound`) */
+  /** a sound file's own bytes, for a save that keeps them (planSave) */
   bytes?: Uint8Array
-  /** only the Info was read (`openTags`): the document has no sound */
-  tagsOnly?: true
-}
-
-/**
- * A WAV's or FLAC's Info alone, its sound never decoded (review r13): an Info-only apply that
- * rewrites the file's tags chunk by chunk, so a WAV in a coding no reader here knows needs no
- * browser. Undefined for any other file, which is opened whole.
- */
-export function openTags(bytes: Uint8Array): OpenedAudio | undefined {
-  const kind = soundKind(bytes)
-  if (kind !== 'wav' && kind !== 'flac') return undefined
-  // a FLAC's frames are checked only when its tags are rewritten (retagSound), as the editor
-  // checks them on its first Info edit: an unchanged Info decodes nothing (review r14)
-  const info = soundInfo(bytes, { deep: false })
-  const doc = new AudioDoc(sniffRate(bytes) || 48000, 1, [], [], info.meta)
-  if (info.locked) doc.infoLocked = info.locked
-  return { doc, format: kind, bits: sniffBits(bytes) ?? 16, bytes, tagsOnly: true }
 }
 
 /**
@@ -270,17 +245,17 @@ export async function encodeMix(
   depth: 16 | 24 | { float: 32 },
   kbps?: number,
   tags?: SoundTags,
-  /** the destination is the opened file itself: every field must fit (One save rule) */
-  toSource = false,
+  /**
+   * `toSource`: the destination is the opened file itself, so every field must fit (One save
+   * rule); `source`: the opened file's bytes, whose FLAC pictures a FLAC carries
+   */
+  how: { toSource: boolean; source?: Uint8Array } = { toSource: false },
 ): Promise<Tagged> {
   const bytes = await encodeSound(mix(doc), doc.sampleRate, format, {
     ...(typeof depth === 'number' ? { bits: depth } : { float: depth.float }),
     kbps,
   })
-  return tagged(format === 'wav' ? withWavLabels(bytes, doc.labels) : bytes, format, tags, {
-    keep: false,
-    toSource,
-  })
+  return tagged(format === 'wav' ? withWavLabels(bytes, doc.labels) : bytes, format, tags, how)
 }
 
 /** a sound file written with Info, and the fields its format could not hold */
@@ -299,14 +274,14 @@ export const infoDroppedWarning = (format: string, dropped: readonly string[]): 
 /**
  * a project's meta in the file's own tags (docs/format/gladaudio.md, The project), through
  * the one writer every sound file with Info goes through: what the format cannot hold is
- * left out and named in `dropped`; a field it holds that does not read back is a conversion
- * error and nothing is written (One save rule)
+ * left out and named in `dropped`; into the file itself a field it cannot hold is a
+ * conversion error and nothing is written (One save rule)
  */
 export function tagged(
   bytes: Uint8Array,
   format: string,
   tags: SoundTags | undefined,
-  how: InfoWrite = { keep: false, toSource: false },
+  how: { toSource: boolean; source?: Uint8Array } = { toSource: false },
 ): Tagged {
   try {
     return writeSoundInfo(bytes, tags ?? {}, how)

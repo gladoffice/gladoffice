@@ -219,8 +219,9 @@ describe('the skill', () => {
   }, 120_000)
 
   it('the skill names no part a release switch turns off', () => {
-    // 3D is off in Alpha: no model3d command or tools, no 3D guide or resource
-    expect(SKILL).not.toMatch(/model3d|guide 3d|guide\("3d"|guide\/3d|\|3d\||\.glb/)
+    // 3D is off in Alpha: no 3D guide, resource or model3d command but the library search, which
+    // works in every build (scene3d.md, Feature switch)
+    expect(SKILL).not.toMatch(/model3d (?!search\b)|guide 3d|guide\("3d"|guide\/3d|\|3d\||\.glb/)
   })
 
   it('the skill tells the agent to run setup and what to do with file_open_in_app', () => {

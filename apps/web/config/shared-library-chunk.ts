@@ -4,6 +4,7 @@ import {
   artboardShared,
   audioEffectParts,
   audioModelParts,
+  codeLayer,
   commandSearch,
   codeDiff,
   cutoutClient,
@@ -22,6 +23,8 @@ import {
   musicNoteValues,
   opCatalog,
   pdfIdle,
+  pdfText,
+  ocrRuntime,
   playbackReport,
   platformBasics,
   renderToolEntry,
@@ -90,10 +93,16 @@ export function sharedLibraryChunk(id: string): string | undefined {
   if (fileLock.test(path)) return 'file-lock'
   // the light field's popover, presets and insert: one chunk on first use (config/shared-helpers.ts)
   if (lightfieldEdit.test(path)) return 'lightfield-edit'
+  // the code layer's runner, trust record and helpers as one chunk (config/shared-helpers.ts)
+  if (codeLayer.test(path)) return 'code-layer'
   // Music's Transpose dialog with the stretchRhythm engine, on first use (config/shared-helpers.ts)
   if (musicNoteValues.test(path)) return 'music-note-values'
   // PDF's idle part: the font subsetter with the PDFium worker's client (config/shared-helpers.ts)
   if (pdfIdle.test(path)) return 'pdf-idle'
+  // pdf-text with the page pictures Docs' and Sheets' PDF exports share (config/shared-helpers.ts)
+  if (pdfText.test(path)) return 'pdf-text'
+  // tesseract.js's page side with the runtime fontkit needs too (config/shared-helpers.ts)
+  if (ocrRuntime.test(path)) return 'tesseract'
   // the LaTeX parser, loaded after Docs opens and by the equation dialogs (config/shared-helpers.ts)
   if (latexParser.test(path)) return 'latex-parser'
   // Inspect document, one chunk on first use (config/shared-helpers.ts)

@@ -3,6 +3,7 @@
   "id": "classical-clementi-sonatina-36-2",
   "name": "Sonatina in G major, Op. 36 No. 2, I",
   "popularity": 29,
+  "verification": "single-source",
   "work": "Sonatina in G major, Op.36 No.2 — I",
   "composer": "Muzio Clementi",
   "description": "This G major piano sonatina opens with a lilting Allegretto in 2/4. Its sunny, flowing pace suits a children's video or a classroom slideshow.",
@@ -11,5 +12,5 @@
   "moods": ["flowing", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top500/clementi-sonatina-36-2.gladmusic"
+  "from": "reimport-b/clementi-sonatina-36-2.gladmusic"
 }

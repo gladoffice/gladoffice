@@ -17,12 +17,17 @@ export interface TempoSegment {
 /** a drum step: a 16th; a ramp also steps its tempo by it */
 export const STEP_BEATS = 0.25
 
-/** From `beat` to `until` (beats into its bar) the tempo goes linearly from `from` to `to`. */
+/**
+ * From `beat` to `until` (beats into its bar) the tempo goes linearly from `from` to `to`;
+ * `reached`: a ramp arrives at its target at `until` (one that a written tempo cut short
+ * never does), which the score measures its next tempo mark against.
+ */
 interface TempoPiece {
   beat: number
   until: number
   from: number
   to: number
+  reached?: true
 }
 
 /** The tempo playing between bars: held, or a ramp under way. */
@@ -47,14 +52,16 @@ function barTempo(section: Section, beats: number[], b: number, state: TempoStat
   const play = (until: number) => {
     if (until <= at + EPS) return
     const from = now(state)
+    let reached = false
     if (state.ramp) {
       state.ramp.done += until - at
       if (state.ramp.done >= state.ramp.total - EPS) {
         state.bpm = state.ramp.to
         state.ramp = null
+        reached = true
       }
     }
-    pieces.push({ beat: at, until, from, to: now(state) })
+    pieces.push({ beat: at, until, from, to: now(state), ...(reached && { reached: true }) })
     at = until
   }
   for (const change of changes) {

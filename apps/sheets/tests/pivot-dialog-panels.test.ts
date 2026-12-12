@@ -3,8 +3,11 @@
 // Edit PivotTable, slicers and timelines on an opened file's pivot (pivot-actions.ts,
 // the handlers app/chrome-actions.ts wires to the dialog and the panels): each test
 // checks the pivot's cells in the workbook and the save bookkeeping.
+import { UniverSheetsNumfmtPlugin } from '@univerjs/sheets-numfmt'
+import '@univerjs/sheets-numfmt/facade'
 import { afterEach, describe, expect, it } from 'vitest'
 import { parsePivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
+import { builtinNumberFormat, stylesNumberFormats } from '@gladoffice/sheets-core/number-format-ids'
 import {
   handleCreateSlicer,
   handleEditPivotApply,
@@ -51,8 +54,8 @@ afterEach(() => {
 })
 
 /** Data!A1:C5 (Region, Rep, Sales) with a file pivot of sum Sales by Region at Total!D1:E4. */
-function pivotFixture() {
-  const f = ribbonOpsFixture()
+function pivotFixture(configure?: Parameters<typeof ribbonOpsFixture>[1]) {
+  const f = ribbonOpsFixture(true, configure)
   fixtures.push(f)
   f.workbook
     .getSheetBySheetId('data')!
@@ -132,6 +135,46 @@ describe('Edit PivotTable dialog', () => {
       sheetId: 'total',
       newOutputRef: 'D1:E5',
     })
+  })
+
+  it("Edit PivotTable keeps a value field's number format", () => {
+    // docs/spec/sheets-agent.md, Pivot number format: the dialog dropped it and the edit
+    // saved the field as General
+    const { f, ctx, total } = pivotFixture((univer) =>
+      univer.registerPlugin(UniverSheetsNumfmtPlugin),
+    )
+    const styles = stylesNumberFormats(
+      '<numFmts count="1"><numFmt numFmtId="164" formatCode="&quot;$&quot;#,##0.0"/></numFmts>',
+    )
+    const custom = PIVOT_XML.replace('subtotal="sum"/>', 'subtotal="sum" numFmtId="164"/>')
+    f.state.pivotDefinitions.set(
+      PIVOT,
+      parsePivotDefinition(custom, CACHE_XML, (id) => styles.get(id) ?? builtinNumberFormat(id)),
+    )
+    f.select('E2', 'total')
+    const seed = pivotEditInitial(ctx)
+    expect(seed?.initial.values).toEqual([{ fieldIndex: 2, agg: 'sum', numFmt: '"$"#,##0.0' }])
+    expect(
+      handleEditPivotApply(ctx, {
+        sourceRange: seed!.sourceRange,
+        rowFieldIndices: [1],
+        colFieldIndices: [],
+        groupings: [],
+        labelFilters: [],
+        valueFilters: [],
+        values: seed!.initial.values,
+        targetCell: 'D1',
+      }),
+    ).toBeNull()
+    const update = f.state.editJournal.pivotRefreshUpdates.get(CACHE)
+    expect(update?.relayout?.values.map((value) => value.numFmt)).toEqual(['"$"#,##0.0'])
+    // Ann: 1 + 4, drawn in the kept format
+    expect(total.getRange('E2').getDisplayValue()).toBe('$5.0')
+    // a built-in id reads as its own pattern
+    const builtin = PIVOT_XML.replace('subtotal="sum"/>', 'subtotal="sum" numFmtId="4"/>')
+    expect(
+      parsePivotDefinition(builtin, CACHE_XML, builtinNumberFormat).dataFields[0]?.numFmt,
+    ).toBe('#,##0.00')
   })
 
   it('outside a pivot the dialog gets no seed and Apply changes nothing', () => {

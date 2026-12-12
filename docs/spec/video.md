@@ -2722,7 +2722,7 @@ and sound`, `design check reports each clip and that its frames are not checked`
   (a zoom, at least 1), `cropX` and `cropY` (where the frame sits in its box, 0 to 1 of the
   room left over, 0.5 centred; CSS `object-position`) and `filters` (`ImageFilters`, the
   picture's: blur, brightness, contrast, saturate, grayscale, sepia, hue). One rule draws
-  them everywhere (`video/media-frame.ts`): CSS on the editor's and the preview's player and
+  them everywhere (`media/frame.ts`): CSS on the editor's and the preview's player and
   poster, the HTML and HyperFrames exports and `render`, the same numbers on the MP4
   export's canvas (`draw.ts`, the blur scaled to the output). The reader keeps each only
   in range. The Remotion export keeps `fit` only. No editor control in this step.
@@ -2732,7 +2732,7 @@ and sound`, `design check reports each clip and that its frames are not checked`
     is the vertical-video treatment in one op: a copy of the clip behind it, covering the
     whole scene, muted, with the same time and clip, blurred (default 20 px) and dimmed
     (brightness default 70); it returns the copy's id.
-  - Acceptance (`video/media-frame.test.ts`, `agent/video-media.test.ts`,
+  - Acceptance (`media/frame.test.ts`, `agent/video-media.test.ts`,
     `export/video/composite.test.ts`): `a clip's fit, crop and filters become one CSS rule`,
     `the reader keeps a video's framing only in range`, `a video's framing is a known field of
 the .glad and reads back`, `updateElement frames a video with

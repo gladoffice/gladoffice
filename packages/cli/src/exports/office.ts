@@ -18,12 +18,12 @@ import {
   type PageFiles,
 } from '../formats/diagrams'
 import { woff2ToSfntWith } from '@gladoffice/fonts/woff2'
-import { PDF_MARKUP, type PdfMarkup } from '@gladoffice/platform/export-settings'
+import type { PdfMarkup } from '@gladoffice/platform/export-settings'
 import { loadFontkit } from '@gladoffice/pdf-text/faces'
 import { runPageExport } from '../formats/headless-export'
-import { hostedFontsDir, officePageFiles } from '../resources'
+import { bundledFontsDir, hostedFontsDir, officePageFiles } from '../resources'
 import { CliError, EXIT, type Warning, unavailable, BROWSER_INSTALL_HINT } from '../result'
-import { OFFICE_PDF_EDITOR } from './office-routes'
+import { markupFlag, OFFICE_PDF_EDITOR } from './office-routes'
 import type { ExportCall, Produced } from './types'
 
 /** the app's hidden editor size (shell.md, Office files to PDF) */
@@ -122,15 +122,33 @@ async function printedSheets(path: string, sheet: string | undefined): Promise<s
   )
 }
 
-/** The PDFs that follow each other in `bytes`, `parts` long, as one. */
-async function joinPdfs(bytes: Uint8Array, parts: readonly number[]): Promise<Uint8Array> {
-  const { PDFDocument } = await import('pdf-lib')
-  const out = await PDFDocument.create()
+/**
+ * The PDFs that follow each other in `bytes`, `parts` long, as one, with the first part's
+ * document properties (conversions.md, Which sheets).
+ */
+export async function joinPdfs(bytes: Uint8Array, parts: readonly number[]): Promise<Uint8Array> {
+  const { PDFDocument, PDFName } = await import('pdf-lib')
+  const out = await PDFDocument.create({ updateMetadata: false })
   let at = 0
-  for (const length of parts) {
-    const part = await PDFDocument.load(bytes.subarray(at, at + length))
+  for (const [index, length] of parts.entries()) {
+    const part = await PDFDocument.load(bytes.subarray(at, at + length), { updateMetadata: false })
     at += length
     for (const page of await out.copyPages(part, part.getPageIndices())) out.addPage(page)
+    if (index > 0) continue
+    const text = (value: string | undefined, set: (value: string) => void) =>
+      value !== undefined && set(value)
+    text(part.getTitle(), (v) => out.setTitle(v))
+    text(part.getAuthor(), (v) => out.setAuthor(v))
+    text(part.getSubject(), (v) => out.setSubject(v))
+    text(part.getKeywords(), (v) => out.setKeywords([v]))
+    text(part.getCreator(), (v) => out.setCreator(v))
+    text(part.getProducer(), (v) => out.setProducer(v))
+    const created = part.getCreationDate()
+    if (created) out.setCreationDate(created)
+    const modified = part.getModificationDate()
+    if (modified) out.setModificationDate(modified)
+    const lang = part.catalog.lookup(PDFName.of('Lang'))
+    if (lang) out.catalog.set(PDFName.of('Lang'), lang)
   }
   return out.save()
 }
@@ -179,8 +197,11 @@ export async function pagePdf<T extends { bytes?: number }>(
       return bytes ? { bytes, type: fileType(name) } : undefined
     }
     // the GladOffice fonts: /fonts/<family slug>/<file>, the editor's font site
-    const font = /^\/fonts\/([\w-]+\/[\w.-]+)$/.exec(at)
-    return font ? localFile(fonts, font[1]!) : undefined
+    const font = /^\/fonts\/(([\w-]+)\/[\w.-]+)$/.exec(at)
+    // without the hosted fonts, the script fallbacks the package carries itself
+    return font
+      ? (localFile(fonts, font[1]!) ?? localFile(bundledFontsDir(font[2]!), font[1]!))
+      : undefined
   }
   const browser = await DiagramBrowser.launch(executable, async () => '', {
     secure: true,
@@ -246,19 +267,9 @@ export async function produce(call: ExportCall): Promise<Produced> {
       reason: 'unsupported',
     })
   const sheet = call.from === 'xlsx' ? flagString(call.args, 'sheet') : undefined
-  const markup = flagString(call.args, 'markup') ?? 'all'
-  if (
-    !PDF_MARKUP.includes(markup as PdfMarkup) ||
-    (call.from !== 'docx' && call.args.flags.markup !== undefined)
-  )
-    throw new CliError(EXIT.usage, `--markup ${markup}: a .docx takes all or none`, undefined, {
-      reason: 'invalid_argument',
-      suggestion:
-        '--markup all (comments and revisions shown, the default) or none (the final text)',
-    })
   const made = await officePdf(call.input, call.ctx, {
     onProgress: (done, total) => call.ctx.log(`page ${done}/${total}`),
-    ...(call.from === 'docx' ? { markup: markup as PdfMarkup } : {}),
+    ...markupFlag(call.args, call.from),
     ...(sheet === undefined ? {} : { sheet }),
   })
   for (const warning of noteWarnings(made.notes)) call.ctx.warn(warning)

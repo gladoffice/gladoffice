@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import * as numfmt from 'numfmt'
 
 import { columnLabel, parseAddress, parseRange, rangeCellCount } from './cell-address'
@@ -692,6 +694,30 @@ export interface BuildChartVisualInput {
   readonly title?: string | undefined
   readonly anchorCell?: string | undefined
   readonly values: readonly (readonly ChartGridValue[])[]
+  /** the sheet's column widths (0-based column), so the chart keeps one width over any */
+  readonly columnWidthPx?: ((column: number) => number) | undefined
+}
+
+/// Seven default columns: Excel's new chart has one size whatever the columns under it
+/// (conversions.md, Charts on the page).
+const NEW_CHART_WIDTH_PX = 7 * 64
+const EMU_PER_PX = 9525
+
+/// The column and offset (EMU) where a new chart from `fromColumn` ends.
+function chartEnd(fromColumn: number, width?: (column: number) => number) {
+  let left = NEW_CHART_WIDTH_PX
+  let column = fromColumn
+  for (;;) {
+    const w = width?.(column)
+    const px = w !== undefined && Number.isFinite(w) && w > 0 ? w : 64
+    if (px >= left) {
+      return left === px
+        ? { toColumn: column + 1, toColumnOffset: 0 }
+        : { toColumn: column, toColumnOffset: Math.round(left * EMU_PER_PX) }
+    }
+    left -= px
+    column += 1
+  }
 }
 
 const CHART_KIND_TO_TYPES: Record<BuildChartVisualInput['chartType'], string[]> = {
@@ -719,28 +745,17 @@ export function buildChartVisual(input: BuildChartVisualInput): SheetVisual {
   const parsed = chartDataFromValues(input.values)
   if (!parsed) throw new Error('The chart dataRange needs at least one numeric column.')
   const anchorBase = input.anchorCell === undefined ? null : parseAddress(input.anchorCell)
-  const anchor: SheetVisualAnchor =
-    anchorBase === null
-      ? {
-          fromRow: bounds.startRow,
-          fromColumn: bounds.endColumn + 2,
-          fromRowOffset: 0,
-          fromColumnOffset: 0,
-          toRow: bounds.startRow + 15,
-          toColumn: bounds.endColumn + 9,
-          toRowOffset: 0,
-          toColumnOffset: 0,
-        }
-      : {
-          fromRow: anchorBase.row,
-          fromColumn: anchorBase.column,
-          fromRowOffset: 0,
-          fromColumnOffset: 0,
-          toRow: anchorBase.row + 15,
-          toColumn: anchorBase.column + 7,
-          toRowOffset: 0,
-          toColumnOffset: 0,
-        }
+  const fromRow = anchorBase === null ? bounds.startRow : anchorBase.row
+  const fromColumn = anchorBase === null ? bounds.endColumn + 2 : anchorBase.column
+  const anchor: SheetVisualAnchor = {
+    fromRow,
+    fromColumn,
+    fromRowOffset: 0,
+    fromColumnOffset: 0,
+    toRow: fromRow + 15,
+    toRowOffset: 0,
+    ...chartEnd(fromColumn, input.columnWidthPx),
+  }
   const dataStartRow = bounds.startRow + (parsed.hasHeaderRow && !parsed.byRow ? 1 : 0)
   // by-row orientation: series names come from the first column, categories
   // from the first row

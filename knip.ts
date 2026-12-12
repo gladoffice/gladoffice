@@ -192,9 +192,13 @@ const config: KnipConfig = {
         'dev/src/*.ts',
         // Generators run by hand (usage in each file).
         'tools/*.mjs',
+        // the reading-order scorer, run by hand with Bun (docs/spec/ai.md, Reading order)
+        'tools/reading-order-score.ts',
         // the exported pages' light field runtime, bundled by path into runtime.gen.js by
         // tools/build-lightfield-runtime.mjs (docs/spec/editors/design-objects.md, Light fields)
         'src/lightfield/runtime.ts',
+        // and their code runtime, bundled into site.gen.js by tools/build-code-site-runtime.mjs
+        'src/code/site.ts',
       ],
     },
     'packages/cutout': {
@@ -271,9 +275,6 @@ const config: KnipConfig = {
     // the browser page of the speech model's WebAssembly check, served by its run.mjs: its
     // runtime import is a URL of that server, not a module here
     'tools/tts/model/web/page.mjs',
-    // the content origin's page script, read as text and inlined into each page by
-    // apps/web/config/usercontent.ts
-    'apps/web/usercontent/receive.js',
   ],
 }
 

@@ -3342,12 +3342,15 @@ with a permissive licence); load everything on use.
   `vendor/lucide/late-icons.ts`.
 - The next feature added to the image editor first moves other code out to a later tier to make
   room: neither budget below is raised for it (owner decision, 2026-12-10, with the last raise).
-- The whole editor with every module loaded may reach 289 KiB Brotli (272 KiB until the Beta
+- The whole editor with every module loaded may reach 289 KiB + 200 B Brotli (289 KiB until
+  Remove Scratches & Dust's edge rule, a longer assistant catalog note and the lazy inert-except
+  loader, owner-approved 2026-12-11; 272 KiB until the Beta
   photo and Move batch moved into Alpha, owner decision 2026-12-10, all of it on use; 264 KiB until the
   owner-mandated Alpha Auto adjustments, 2026-12-10, whose code loads on use but counts here; 260 KiB until the
   owner-mandated AI parity and OCR for AI, 2026-12-07; the agent code loads only when the
   assistant is used), and the first open
-  stays within 100,700 B Brotli (100,000 B until that batch, whose Text press, Move layer list and
+  stays within 100,864 B Brotli (98.5 KiB, owner decision 2026-12-11; 100,700 B until then;
+  100,000 B until that batch, whose Text press, Move layer list and
   Filter rows are on the open screen; 99,300 B until the Auto adjustments menu rows, 2026-12-10), measured with a stable stand-in for each chunk hash (architecture.md,
   Compressed sizes; 99,027 B on build 36; 97,500 B for a day on sizes measured with one placeholder
   for every hash, which under-counts, so 99,300 B is a measurement correction, owner 2026-12-08) (92.3 KiB at the end of the tools series; owner decision,
@@ -3801,14 +3804,35 @@ fills exact colour without anti-aliasing`, `imageSize with nearest makes no new 
 - **CLI and MCP** (`packages/cli`): `gladoffice image read|apply <file>` and the MCP tools
   `image_read`, `image_apply`, `guide("image", …)` work on a picture file on disk,
   everything local; ops that need a browser or a model the command line lacks (by
-  description, upscale, text, editText, recognizeText) are rejected there with that reason
+  description, upscale, editText, recognizeText) are rejected there with that reason
   unless a live tab is connected (`live_connect`), in which case the same ops run in the tab.
-  The text ops draw with the editor's text renderer in the app's page, which the command line
-  does not load; their refusal also names the route that works without the app (2026-12-11,
-  Alpha trial): a design of the picture's size with the picture and the text (`design create
---blank <width>x<height>`, `design apply`), written with `convert <design>.glad --to png
---scale 1` (`image apply names the design route for a text overlay`). The guide's note of
-  an op whose model runs here says so ("needs the cut-out model, which runs here, on this
+  **Text without the app** (owner decision, Alpha, 2026-12-11): the CLI and MCP run `text` in
+  their own process. The editor's own layout (`drawnLines`: the same line boxes and paragraph
+  wrapping) places each line piece, `src/text/svg.ts` writes them as an SVG (each piece at its
+  baseline in its run's font, size, weight, style and colour; the underline as the app draws
+  it; the stroke at twice its width under the fill with round joins; the shadow as a drop
+  shadow of text and stroke together; on a path each character where the canvas places it (`alongPath`), so the ones past its end
+  are left out (`the SVG of text on a path holds only the characters that fit`); italic in a family without
+  italic faces slanted a quarter, as Chromium does), and resvg's WebAssembly build
+  (`@resvg/resvg-wasm` 2.6.2, resvg 0.34, shaping with rustybuzz: CJK, and Arabic joined and
+  right to left; its Devanagari keeps a pre-base vowel sign such as ि after its consonant)
+  rasterises it into a new text layer that keeps its source, as the Text tool's commit does;
+  a warp then bends the lettering with the editor's warp code. Fonts are GladOffice fonts
+  only, never the system's: the hosted fonts the CLI reads (`GLADOFFICE_FONTS_DIR` or the
+  checkout's `packages/fonts/hosted`), else the faces the package ships beside the bundle
+  (Noto Sans Regular, Noto Sans SC, Noto Sans Arabic, Heebo, Source Serif 4). `sans-serif` and
+  `system-ui` draw in Noto Sans, `serif` in Source Serif 4, and characters a family lacks in
+  the GladOffice fallback for their script (the app's canvas takes a device font there). A
+  family that is not here is rejected, naming it (`image apply rejects a text font that is
+not here`). Vertical text, `editText` and text with a character no GladOffice font here has
+  (an emoji) stay the app's (`unavailable`, with `needs: app` and `run_in: live_tab_execute`;
+  the refusal names the characters; `image apply leaves vertical text to the app`, `image
+apply refuses characters no GladOffice font has`). Against the app's canvas in Chromium, a line of the same GladOffice font lands on
+  the same baseline and width within a pixel, the differences being antialiasing; generic
+  families differ where the app draws them in a device font (`image apply draws a text layer
+headless`, `image apply draws CJK text headless`, `image apply wraps paragraph text with
+the stroke and keeps it a text layer`).
+  The guide's note of an op whose model runs here says so ("needs the cut-out model, which runs here, on this
   machine"), not where the app runs it (`guide image says the cut-out model runs on this
 machine`).
   Select subject and remove background run the cut-out model in the CLI's own process
@@ -3984,7 +4008,10 @@ Save writes back into the host document (shell.md, Linked tabs).
   ask for a file"), drops the link and becomes an ordinary unsaved Image tab.
 - **The picture is gone** (deleted, or its slide or page): Save says "The picture is no
   longer in <document>" and offers Save As; undoing the deletion in the host makes Save
-  work again (the link is to the element's id, not its position).
+  work again (the link is to the element's id, not its position). Docs pictures have no
+  id, so the link follows the picture's place: another picture that comes to that place
+  after the deletion is not the linked one, and only the undo that puts the picture back
+  makes Save work again.
 - **The host was edited meanwhile:** nothing special; Save replaces the picture as it is
   then (same element, its current frame and crop kept), one undo step on top of the host's
   history. Replacing the picture in the host by other means does not break the link.
@@ -4034,12 +4061,15 @@ Acceptance (`apps/web/tests/linked-tabs.test.ts`, hosts' tests, E2E
   ops that make pixels transparent keep their colours under alpha 0 while editing (a brush on
   the mask can bring them back), but no written file carries them: every flattened picture
   the app, Batch convert or the CLI writes clears the colour of each fully transparent pixel
-  to 0 first (`withoutHiddenColour`, src/pixels.ts; codec.ts `encode` and `encodeLayers`, and
+  to 0 first (`withoutHiddenColour`, packages/cutout/src/colour.ts; codec.ts `encode` and `encodeLayers`, and
   the CLI's `encodePicture`), so a cut-out's background cannot be recovered from the file. A
   PSD's own layers are the working copy and keep them; its flattened composite does not.
+  The PDF editor's Images → PDF (Add files, Batch convert's pictures → PDF) clears them too
+  before a picture's pixels become a page (`pictureToImage`, apps/pdf/src/engine/convert/pictures.ts).
   Acceptance: `a written picture keeps no colour under fully transparent pixels`
   (`tests/convert.test.ts`), `image apply writes no colour under fully transparent pixels`
-  (`packages/cli/tests/image-trial-fixes.test.ts`).
+  (`packages/cli/tests/image-trial-fixes.test.ts`), `a picture's page keeps no colour under
+fully transparent pixels` (`apps/pdf/tests/engine/convert.test.ts`).
 - **Never a wrong label** (2026-11-12): a format is offered for saving only where it can
   really be written. Safari's canvas cannot encode WebP (it hands back PNG data), so there
   WebP is not offered and a .webp file saves as PNG beside it, counted as unsaved, as for

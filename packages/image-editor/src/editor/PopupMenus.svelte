@@ -2,7 +2,7 @@
 <script lang="ts">
   import { platformShortcuts } from '@gladoffice/i18n'
   import { menuAt } from '@gladoffice/ui/menu-position'
-  import Icon from '../Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { lateText } from '../late/strings.svelte'
   import { captureSelection, choose, layersModel, selectLayer } from './commands'
   import { smartUpscale } from './actions'

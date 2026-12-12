@@ -3,7 +3,7 @@
   import type { Snippet } from 'svelte'
   import { Redo2, Undo2 } from './vendor/lucide/late-icons'
   import Question from './Question.svelte'
-  import Icon from './Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { decode, encode } from './codec'
   import { docFrom, type PictureDoc } from './doc'
   import { en, stringsFor, text, uiLang, type Key, type Strings } from './i18n'

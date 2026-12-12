@@ -172,6 +172,7 @@
         "no-accompaniment": "switch",
         "no-captions": "switch",
         "no-sound": "switch",
+        "ocr-lang": "value",
         "out": "value",
         "page-size": "value",
         "pages": "value",
@@ -179,6 +180,7 @@
         "quality": "value",
         "region": "value",
         "resolution": "value",
+        "run-code": "switch",
         "scale": "value",
         "seconds-per-page": "value",
         "sheet": "value",
@@ -191,7 +193,7 @@
         "transparent": "switch",
         "width": "value"
       },
-      "usage": "convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--force] [--embed-fonts all|<family>,…] [--password <pw>] [--sheet <name>] [--markup all|none] [--scale 1|2|3] [--dpi <n>] [--page-size fit|a4|letter] [--html-format folder|single] [--exact] [--pages <range>] [--transparent] [--seconds-per-page <s>] [--text embed|outline|names][--time <ms>] [--width <px>] [--height <px>] [--background #rrggbb|none] [--max-bytes <n>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--srt] [--lossless] [--colors <n>] [--dither] [--bits 16|24] [--bitrate kbps] [--start s] [--end s] [--no-accompaniment]"
+      "usage": "convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--force] [--embed-fonts all|<family>,…] [--password <pw>] [--ocr-lang <codes>|none] [--sheet <name>] [--markup all|none] [--scale 1|2|3] [--dpi <n>] [--page-size fit|a4|letter] [--html-format folder|single] [--exact] [--pages <range>] [--transparent] [--seconds-per-page <s>] [--text embed|outline|names][--time <ms>] [--width <px>] [--height <px>] [--background #rrggbb|none] [--max-bytes <n>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--srt] [--run-code] [--lossless] [--colors <n>] [--dither] [--bits 16|24] [--bitrate kbps] [--start s] [--end s] [--no-accompaniment]"
     },
     "create": {
       "options": {
@@ -313,6 +315,7 @@
         "no-accompaniment": "switch",
         "no-captions": "switch",
         "no-sound": "switch",
+        "ocr-lang": "value",
         "out": "value",
         "page": "value",
         "page-size": "value",
@@ -323,6 +326,7 @@
         "resolution": "value",
         "ruler-grid": "switch",
         "rulers": "switch",
+        "run-code": "switch",
         "scale": "value",
         "seconds-per-page": "value",
         "sheet": "value",
@@ -378,13 +382,15 @@
         "force": "switch",
         "lossless": "switch",
         "mode": "value",
+        "ocr": "switch",
+        "ocr-lang": "value",
         "ops": "value",
         "out": "value",
         "part": "value",
         "preview": "value",
         "quality": "value"
       },
-      "usage": "image read <file> [--part layers|selection|history|pixels|preview] [--preview <file.png>] | image apply <file> [--ops <file|->] [--dry-run] [--out <path>] [--quality n] [--lossless] [--colors n] [--dither] [--force]"
+      "usage": "image read <file> [--part layers|selection|history|pixels|preview] [--preview <file.png>] [--ocr [--ocr-lang <codes>]] | image apply <file> [--ops <file|->] [--dry-run] [--out <path>] [--quality n] [--lossless] [--colors n] [--dither] [--force]"
     },
     "info": {
       "options": {
@@ -425,7 +431,7 @@
         "out": "value",
         "split": "switch"
       },
-      "usage": "merge <template.docx|pptx|xlsx> --data <json-file|inline-json|-> --out <path> [--split] [--force] [--on-missing keep|error]"
+      "usage": "merge <template.docx|pptx|xlsx> --data <json-file|csv-file|inline-json|-> --out <path> [--split] [--force] [--on-missing keep|error]"
     },
     "model3d": {
       "options": {
@@ -516,11 +522,13 @@
         "cols": "value",
         "every": "value",
         "grid": "switch",
+        "markup": "value",
         "out": "value",
         "page": "value",
         "password": "value",
         "ruler-grid": "switch",
         "rulers": "switch",
+        "run-code": "switch",
         "scale": "value",
         "span": "value",
         "step": "value",
@@ -528,7 +536,7 @@
         "time": "value",
         "transitions": "switch"
       },
-      "usage": "render <file.pdf|.pptx|.glad|.docx|.xlsx> --out <dir> [--page n] [--time ms | --every ms | --around ms [--step ms] [--span ms]] [--scale n] [--grid [--cols n] [--tile px]] [--rulers [--ruler-grid]] [--password <pw>]"
+      "usage": "render <file.pdf|.pptx|.glad|.docx|.xlsx> --out <dir> [--page n] [--time ms | --every ms | --around ms [--step ms] [--span ms]] [--run-code] [--scale n] [--grid [--cols n] [--tile px]] [--rulers [--ruler-grid]] [--password <pw>] [--markup all|none]"
     },
     "setup": {
       "options": {
@@ -1064,6 +1072,13 @@
       "grid": {
         "type": "boolean"
       },
+      "markup": {
+        "enum": [
+          "all",
+          "none"
+        ],
+        "type": "string"
+      },
       "out": {
         "type": "string"
       },
@@ -1079,6 +1094,9 @@
         "type": "boolean"
       },
       "rulers": {
+        "type": "boolean"
+      },
+      "run_code": {
         "type": "boolean"
       },
       "scale": {
@@ -3205,7 +3223,8 @@
           "brightness": {
             "maximum": 200,
             "minimum": 0,
-            "type": "number"
+            "type": "number",
+            "unit": "%"
           },
           "id": {
             "required": true,
@@ -3488,6 +3507,69 @@
           }
         },
         "group": "tables"
+      },
+      "addCode": {
+        "fields": {
+          "height": {
+            "type": "number",
+            "unit": "px"
+          },
+          "id": {
+            "type": "string"
+          },
+          "index": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer",
+            "unit": "0-based"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "required": true,
+            "unit": "0-based"
+          },
+          "params": {
+            "type": "object"
+          },
+          "posterTime": {
+            "minimum": 0,
+            "type": "number",
+            "unit": "seconds"
+          },
+          "runtime": {
+            "enum": [
+              "canvas2d",
+              "webgl2"
+            ],
+            "type": "string"
+          },
+          "script": {
+            "required": true,
+            "type": "string"
+          },
+          "width": {
+            "type": "number",
+            "unit": "px"
+          },
+          "x": {
+            "type": "number",
+            "unit": "px"
+          },
+          "y": {
+            "type": "number",
+            "unit": "px"
+          }
+        },
+        "group": "code"
       },
       "addComment": {
         "fields": {
@@ -4603,12 +4685,14 @@
           "lat": {
             "maximum": 90,
             "minimum": -90,
-            "type": "number"
+            "type": "number",
+            "unit": "degrees"
           },
           "lon": {
             "maximum": 180,
             "minimum": -180,
-            "type": "number"
+            "type": "number",
+            "unit": "degrees"
           },
           "name": {
             "required": true,
@@ -7549,6 +7633,33 @@
           }
         },
         "group": "tables"
+      },
+      "setCode": {
+        "fields": {
+          "id": {
+            "required": true,
+            "type": "string"
+          },
+          "params": {
+            "type": "object"
+          },
+          "posterTime": {
+            "minimum": 0,
+            "type": "number",
+            "unit": "seconds"
+          },
+          "runtime": {
+            "enum": [
+              "canvas2d",
+              "webgl2"
+            ],
+            "type": "string"
+          },
+          "script": {
+            "type": "string"
+          }
+        },
+        "group": "code"
       },
       "setConstraints": {
         "fields": {
@@ -16284,8 +16395,7 @@
             "unit": "px"
           }
         },
-        "group": "paint",
-        "needs": "app"
+        "group": "paint"
       },
       "threshold": {
         "fields": {
@@ -21418,6 +21528,54 @@
           }
         },
         "group": "markup"
+      },
+      "pdf_ocr": {
+        "fields": {
+          "languages": {
+            "items": {
+              "enum": [
+                "eng",
+                "chi_sim",
+                "chi_tra",
+                "jpn",
+                "kor",
+                "fra",
+                "deu",
+                "spa",
+                "por",
+                "ita",
+                "nld",
+                "pol",
+                "ces",
+                "rus",
+                "ara",
+                "heb",
+                "hin",
+                "tha",
+                "vie",
+                "ind",
+                "msa"
+              ],
+              "type": "string"
+            },
+            "maxItems": 3,
+            "minItems": 1,
+            "type": "array"
+          },
+          "pages": {
+            "items": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "maxItems": 1000,
+            "minItems": 1,
+            "type": "array"
+          },
+          "skipPagesWithText": {
+            "type": "boolean"
+          }
+        },
+        "group": "document"
       },
       "pdf_page_numbers_add": {
         "aliases": [
@@ -32102,6 +32260,9 @@
         "no_sound": {
           "type": "boolean"
         },
+        "ocr_lang": {
+          "type": "string"
+        },
         "out": {
           "type": "string"
         },
@@ -32121,6 +32282,9 @@
         },
         "resolution": {
           "type": "string"
+        },
+        "run_code": {
+          "type": "boolean"
         },
         "scale": {
           "type": "number"
@@ -33151,6 +33315,12 @@
           "required": true,
           "type": "string"
         },
+        "ocr": {
+          "type": "boolean"
+        },
+        "ocr_lang": {
+          "type": "string"
+        },
         "part": {
           "enum": [
             "layers",
@@ -33756,6 +33926,13 @@
         "grid": {
           "type": "boolean"
         },
+        "markup": {
+          "enum": [
+            "all",
+            "none"
+          ],
+          "type": "string"
+        },
         "out": {
           "required": true,
           "type": "string"
@@ -33772,6 +33949,9 @@
           "type": "boolean"
         },
         "rulers": {
+          "type": "boolean"
+        },
+        "run_code": {
           "type": "boolean"
         },
         "scale": {
@@ -34550,9 +34730,11 @@
     "array_formulas_not_recomputed",
     "audio_opus",
     "audit_failed",
+    "code_not_run",
     "command_not_on_path",
     "conversion_note",
     "csv_truncated",
+    "cta_no_target",
     "diagrams_kept_as_code",
     "editor_notice",
     "elements_skipped",
@@ -34566,6 +34748,7 @@
     "fonts_not_embedded",
     "form_fields_flattened",
     "form_scripts_not_run",
+    "form_unsent",
     "formatting_dropped",
     "formula_error",
     "formula_values_kept",

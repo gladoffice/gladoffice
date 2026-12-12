@@ -4,7 +4,7 @@
   import { untrack } from 'svelte'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'
-  import Icon from '../../Icon.svelte'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { ArrowLeftRight } from '../../vendor/lucide/icons'
   import type { ToolOptionsProps } from '../context'
   import { ASPECTS, type Aspect, type CropHandler } from '../crop.svelte'

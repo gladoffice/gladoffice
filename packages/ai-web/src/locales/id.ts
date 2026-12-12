@@ -206,4 +206,8 @@ export default {
   copyPromptProvider: 'Salin prompt ke alat AI saya (melalui MCP)',
   help_prompt:
     'Tidak ada yang dikirim dari sini. Setiap tindakan AI menyalin prompt. Tempel prompt itu ke alat AI Anda sendiri yang terhubung ke server MCP GladOffice. Alat tersebut akan mengedit dokumen yang terbuka. Siapkan koneksi dengan menjalankan perintah “npx gladoffice setup”.',
+  problem_offline:
+    'Opsi Bekerja sepenuhnya luring aktif di Pengaturan, jadi tidak ada yang dikirim. Nonaktifkan opsi ini untuk menggunakan penyedia ini.',
+  acpProblem_offline:
+    'Opsi Bekerja sepenuhnya luring aktif di Pengaturan, jadi agen lokal tidak dijalankan. Nonaktifkan opsi ini untuk menggunakan agen lokal.',
 } satisfies AiPanelStrings

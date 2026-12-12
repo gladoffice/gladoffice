@@ -101,7 +101,7 @@ faces that are loading`, `the PDF copy stops waiting for a face that never settl
   drawn small, at a quarter of the picture's resolution, until two drawings agree, so
   the picture's web fonts have loaded; then the page is drawn once at full size). The SVG
   holds the copy's own markup, styled by the editor document's stylesheets
-  (`page-svg.ts`): their rules are read once per export, `@media` blocks decided in the
+  (`@gladoffice/pdf-text/page-svg`, which Sheets' Export PDF uses too): their rules are read once per export, `@media` blocks decided in the
   editor's window (the picture's own viewport is the page) and `@font-face` rules left
   out (the picture carries its own faces, Faces below). Each page carries only the rules
   whose last compound's classes, ids and element name all occur on that page (about 50 of
@@ -435,8 +435,10 @@ comment highlight`, `apps/docs/tests/track-changes-views-css.test.ts`).
   preview laid out in another view, switches the view, exports and puts the view back;
   without `markup` the export keeps the view the editor shows. It is not one of the `pdf`
   group's Batch convert settings.
-- The CLI's `convert --to pdf` of a `.docx` takes `--markup all|none` (MCP `convert`:
-  `markup`). The default is `all`, so a PDF made for review hides nothing: in the editor
+- The CLI's `convert --to pdf` and `render` of a `.docx` take `--markup all|none` (MCP
+  `convert` and `render`: `markup`), so the pages an agent checks are the PDF's; another
+  file given `--markup` is a usage error (`packages/cli/tests/render-markup.test.ts`: `render
+passes --markup to a Word file's PDF and refuses it elsewhere`). The default is `all`, so a PDF made for review hides nothing: in the editor
   that is Review › All Markup, then Print or Export PDF (in Print Layout the comments and
   deletions print as balloons in the markup strip, insertions underlined in the text, as
   Word prints All Markup). A document with tracked changes opens in Simple Markup, as in
@@ -449,8 +451,23 @@ comment highlight`, `apps/docs/tests/track-changes-views-css.test.ts`).
   Carlito, no longer matched the text drawn over it: table fills and borders sat half a row
   to a row above their text, and revision marks and comment highlights landed on the wrong
   words (trial of 2026-12-11).
+- The CJK and Arabic fallbacks the editors bundle (the Noto Sans and Serif CJK SC, Noto
+  Sans Arabic and Noto Naskh Arabic subsets, megabytes the page does not carry) lay out on
+  the CLI's page in the GladOffice family of the same design, served at `/fonts/` like any
+  GladOffice font: the bundle points each of their `@font-face` rules at the family's face
+  list (`/fonts/<slug>/faces.json`), and the page, before the editor opens, turns it into
+  one rule per slice of Noto Sans SC, Noto Serif SC, Noto Sans Arabic or Noto Naskh
+  Arabic, keeping its descriptors and its own unicode-range (written into the bundle, the
+  rules took 400 KB of the office pages). Without the hosted fonts the CLI serves the families its bundle
+  carries (Noto Sans SC, Noto Sans Arabic, Noto Naskh Arabic and the other script fallbacks,
+  fonts.md, Script fallback); Noto Serif SC then falls back to the system's fonts. Until 2026-12-12 these faces failed as the metric ones did,
+  and CJK and Arabic text laid out in the system's fonts. The page pictures cut a Noto
+  Sans or Serif SC slice from the shared CJK subsets, as they do a large CJK face (Faces).
 - Acceptance (`packages/cli/tests/office-page.test.ts`): `office pages' stylesheets load the
-faces the page ships from the CLI`; (`packages/cli/tests/office-export.test.ts`, each
+faces the page ships from the CLI`, `office pages' CJK and Arabic fallbacks lay out in the
+GladOffice fonts`, `the page draws a face list in a rule per slice, inside the rule’s own
+range`; (`apps/docs/tests/docs-pdf-export.test.ts`): `a page picture draws a
+GladOffice Noto Sans SC slice from the shared CJK subsets`; (`packages/cli/tests/office-export.test.ts`, each
   skips without a local browser): `a table's header fill lies behind its header text`,
   `revision and comment marks fall on the changed words`, `convert --markup none writes the
 final text without the comment pane`; (`apps/docs/tests/docs-pdf-export.test.ts`): `the

@@ -5,6 +5,7 @@
  * (file-executor.ts), the command line on its own document (src/headless).
  */
 import type { Bookmark } from '../../engine/pdfium/bookmarks';
+import { PDF_OCR_CODES } from '../../engine/ocr/languages';
 import { PdfAgentFailure } from './agent-failure';
 import { opTool, pageIndex, schema, type SharedPdfOp } from './ops';
 import { MAX_LIST_ITEMS, type FlatBookmark } from './read-lists';
@@ -78,4 +79,25 @@ export const PDF_COMPRESS_TOOL = opTool(
     flattenAnnotations: { type: 'boolean' },
   },
   ['removeMetadata', 'flattenAnnotations'],
+);
+
+export const PDF_OCR_TOOL = opTool(
+  'pdf_ocr',
+  "Recognize the text of scanned pages and add it as an invisible, selectable text layer, like Convert > OCR. Takes several seconds per page. By default it recognizes every page that has no text yet, in English plus the user's interface language; give languages (Tesseract codes) for another language. For a long document, recognize up to about 30 pages per call.",
+  {
+    pages: { ...schema.pages(1000), description: 'One-based page numbers; default all.' },
+    languages: {
+      type: 'array',
+      items: { type: 'string', enum: [...PDF_OCR_CODES] },
+      minItems: 1,
+      maxItems: 3,
+      uniqueItems: true,
+      description: 'Tesseract language codes, such as eng, deu or chi_sim.',
+    },
+    skipPagesWithText: {
+      type: 'boolean',
+      description: 'Leave pages that already have text alone (default true).',
+    },
+  },
+  ['pages', 'languages', 'skipPagesWithText'],
 );

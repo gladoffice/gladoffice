@@ -45,7 +45,7 @@ describe('the IPC gate', () => {
     await expect(call(editor, 'read_file', { path: '/a' })).resolves.toEqual([
       'read_file',
       '/a',
-      null,
+      2 ** 31,
     ])
     await expect(call(editor, 'keychain_get', { name: 'ai-configuration' })).rejects.toThrow(
       /shell's alone/,
@@ -65,6 +65,17 @@ describe('the IPC gate', () => {
     await expect(
       call(top, 'read_file_range', { length: 10, offset: 4, path: '/a' }),
     ).resolves.toEqual(['read_file_range', '/a', 4, 10])
+    // a whole-file read has a ceiling too
+    await expect(call(top, 'read_file', { path: '/a' })).resolves.toEqual([
+      'read_file',
+      '/a',
+      2 ** 31,
+    ])
+    await expect(call(top, 'read_file', { path: '/a', max: 10 })).resolves.toEqual([
+      'read_file',
+      '/a',
+      10,
+    ])
     await expect(call(top, 'pick_folder', { currentPath: '/d/x.docx' })).resolves.toEqual([
       'electron',
       '/d/x.docx',
@@ -96,6 +107,7 @@ describe('the IPC gate', () => {
       ['read_file', { path: '/a', max: -1 }],
       ['read_file', { path: '/a', max: 1.5 }],
       ['read_file', { path: '/a', max: '10' }],
+      ['read_file', { path: '/a', max: 2 ** 31 + 1 }],
       ['read_file_range', { path: '/a', offset: 0, length: 2 ** 31 }],
       ['read_file_range', { path: '/a', offset: Number.NaN, length: 1 }],
       ['remove_path', { path: '/a', kind: 'symlink' }],

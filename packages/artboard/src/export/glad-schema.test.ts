@@ -19,6 +19,7 @@ import {
   createText,
 } from '../utils/factory'
 import { createTable } from '../utils/table'
+import { textureSpec } from '../textures'
 import { createMedia } from '../media/media'
 import { createModel3d } from '../model3d/camera'
 import { isFontFamilyName, isPlainColor } from '../text/runs'
@@ -156,7 +157,7 @@ describe('.glad JSON Schema values', () => {
   })
 
   it('the JSON Schema accepts an element of an unknown type and keeps known types strict', () => {
-    const el = { ...box(), type: 'code', extra: true, poster: 'media/0123456789abcdef.png' }
+    const el = { ...box(), type: 'hologram', extra: true, poster: 'media/0123456789abcdef.png' }
     const valid = (element: object) => pageFile({ id: 'p', elements: [element] })
     expect(valid(el)).toBe(true)
     expect(valid({ ...el, width: '1' })).toBe(false)
@@ -202,6 +203,21 @@ describe('.glad JSON Schema values', () => {
       expect(notes.resets, what).not.toEqual([])
       expect(schemaErrors(bytes), what).not.toEqual([])
     }
+  })
+
+  it('a texture seed above 9999, a library template number, reads back and passes the schema', async () => {
+    const doc = createDocument({ name: 'Seed', width: 800, height: 600 })
+    doc.pages[0]!.backgroundImage = {
+      src: PNG,
+      mode: 'tile',
+      texture: textureSpec('paper', '#f4efe6', { seed: 33686 }),
+    }
+    const bytes = await writeGlad(doc)
+    const notes = newNotes()
+    const back = await readGlad(bytes, notes)
+    expect(notes.resets).toEqual([])
+    expect(back.pages[0]!.backgroundImage?.texture?.seed).toBe(33686)
+    expect(schemaErrors(bytes)).toEqual([])
   })
 
   it('the colour and font family patterns take what the reader takes', () => {

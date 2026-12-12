@@ -64,7 +64,10 @@ describe('the built package', () => {
     const chunks = readdirSync(dist).filter((n) => n.endsWith('.mjs'))
     const cjsOnly = chunks.filter((n) => {
       const text = readFileSync(join(dist, n), 'utf8')
-      return /^export default require_\w+\(\);?$/m.test(text) && !/^export \{/m.test(text)
+      // regenerator-runtime is imported only to set its global (pdf-text loadFontkit)
+      return (
+        /^export default require_(?!runtime\()\w+\(\);?$/m.test(text) && !/^export \{/m.test(text)
+      )
     })
     const dynamic = chunks.flatMap((n) => {
       const text = readFileSync(join(dist, n), 'utf8')

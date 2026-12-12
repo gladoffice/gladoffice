@@ -67,7 +67,7 @@ describe('slides apply batches', () => {
           catAxisTitle: 'Quarter',
           fontSise: 18,
         },
-        { op: 'setTransition', target: { slide: 1 }, kind: 'push', duration: 600 },
+        { op: 'setTransition', target: { slide: 1 }, kind: 'push', durationMs: 600 },
         {
           op: 'addChart',
           target: { slide: 4 },
@@ -90,7 +90,7 @@ describe('slides apply batches', () => {
       expect(chart.message).toContain('"fontSise" (did you mean "fontSize"?)')
       expect(chart.message).not.toContain('"legend"')
       expect(transition).toMatchObject({ index: 1 })
-      expect(transition.message).toMatch(/unknown field "duration"/)
+      expect(transition.message).toMatch(/unknown field "durationMs"/)
       expect(misspelt.message).toContain('"colorSheme" (did you mean "colorScheme"?)')
       expect(readFileSync(file).equals(before)).toBe(true)
     },

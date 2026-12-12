@@ -81,6 +81,13 @@ describe('data conversions', () => {
     expect(JSON.parse(await convertText('a\tb\n1\tx\n', 'tsv', 'json'))).toEqual([{ a: 1, b: 'x' }])
   })
 
+  it('CSV numbers that would not write back the same stay text', async () => {
+    const csv = 'name,postcode,fee,n,big\nA,01067,980.00,-0.5,1e3\n'
+    expect(JSON.parse(await convertText(csv, 'csv', 'json'))).toEqual([
+      { name: 'A', postcode: '01067', fee: '980.00', n: -0.5, big: '1e3' },
+    ])
+  })
+
   it('data that does not fit CSV or TOML is refused with a reason', async () => {
     await expect(convertText('{"a":1}', 'json', 'csv')).rejects.toMatchObject({
       code: 'csvRecords',

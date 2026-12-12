@@ -102,6 +102,8 @@ export const EXCLUDED_KEYS: readonly Key[] = [
   'gladoffice.ai.connectHosts',
   // which AI this browser uses follows the key and the connector it holds (ai.md, One AI at a time)
   'gladoffice.ai.inUse',
+  // trust given on this device only: scripts of code elements (code-layer.md 4)
+  'gladoffice.code.trusted',
   // private records: signatures, trusted certificates, reading positions
   'gladoffice.pdf.signatures',
   'gladoffice.pdf.trustedCertificates',

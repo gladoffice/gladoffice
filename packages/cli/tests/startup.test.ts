@@ -300,14 +300,17 @@ describe('startup', () => {
     // holds the copies build.mjs ships (docs/spec/scene3d.md, CLI packaging)
     expect(existsSync(join(dist, 'draco', 'draco_decoder.wasm'))).toBe(true)
     // the model3d command is there only in a build with the 3D switch on (docs/spec/scene3d.md,
-    // Feature switch); an off build refuses it as an unknown command
+    // Feature switch); an off build keeps only model3d search
     const on = readdirSync(dist).some(
       (f) =>
         f.endsWith('.mjs') && readFileSync(join(dist, f), 'utf8').includes('FEATURE_3D = true'),
     )
     if (!on) {
       const off = await start(['model3d', 'read', 'x.glb', '--json'])
-      expect(JSON.parse(off.stdout).code).toBe('unknown_command')
+      expect(JSON.parse(off.stdout)).toMatchObject({
+        code: 'invalid_argument',
+        detail: { supported: ['search'] },
+      })
       return
     }
     const fixture = resolve(here, '../scene3d-core/tests/fixtures/box-draco.glb')

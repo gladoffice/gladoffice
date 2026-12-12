@@ -208,4 +208,8 @@ export default {
   copyPromptProvider: '自分のAIツールにプロンプトをコピー（MCP経由）',
   help_prompt:
     'ここからは何も送信されません。AI機能を使うたびにプロンプトがコピーされます。GladOfficeのMCPサーバーに接続したご自身のAIツールに貼り付けてください。そのツールが、現在開いているドキュメントを編集します。接続を設定するには「npx gladoffice setup」を実行してください。',
+  problem_offline:
+    '設定で「完全にオフラインで作業」がオンのため、何も送信していません。このプロバイダーを使うにはオフにしてください。',
+  acpProblem_offline:
+    '設定で「完全にオフラインで作業」がオンのため、ローカルエージェントは起動しません。使用するにはオフにしてください。',
 } satisfies AiPanelStrings

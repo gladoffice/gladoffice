@@ -9,6 +9,7 @@
 import { CHART_TYPES } from '../chart/data'
 import { FORM_CONTROLS } from '../types'
 import { GLB_DATA_URL } from '../model3d/glb-url'
+import { CODE_SRC } from '../code/glad'
 import { COMMON_ELEMENT_FIELDS, DOC_FIELDS, ELEMENT_FIELDS, PAGE_FIELDS } from './glad-fields'
 import {
   APP_ELEMENT_RULES,
@@ -41,6 +42,7 @@ export const GLAD_ELEMENT_TYPES = [
   'form',
   'model3d',
   'lightfield',
+  'code',
 ] as const
 export const GLAD_DOC_KINDS = ['deck', 'site', 'app', 'design', 'video'] as const
 export const GLAD_MEDIA_KINDS = ['video', 'audio'] as const
@@ -344,6 +346,17 @@ export function gladSchema(id?: string): Record<string, unknown> {
                 required: ['layers'],
                 properties: { layers: { type: 'array', minItems: 1, maxItems: 8 } },
               },
+            },
+          }),
+          when('code', {
+            description:
+              'a code element (docs/spec/code-layer.md): src is its script as a media/ .js file (or a text/javascript data URL), runtime canvas2d or webgl2 (another name is kept and never run), params the values the script reads, seek true when it draws any moment on request, posterTime the seconds its poster shows; it runs sandboxed with no network, and its poster stands in wherever it cannot',
+            required: ['src', 'runtime'],
+            properties: {
+              src: {
+                anyOf: [{ type: 'string', pattern: flaglessPattern(CODE_SRC) }, mediaPath(['js'])],
+              },
+              runtime: { type: 'string' },
             },
           }),
           when('form', {

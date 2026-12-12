@@ -625,6 +625,7 @@ export async function insertAiChartVisual(
     title: op.title,
     anchorCell: op.anchorCell,
     values,
+    columnWidthPx: (column) => target.getColumnWidth(column),
   })
   assertCurrent?.()
   pushVisualAddUndo(ctx, runtime, state, visual)

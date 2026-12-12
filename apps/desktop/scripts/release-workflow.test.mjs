@@ -72,6 +72,37 @@ test('a release publishes SHA256SUMS over its final assets, after the signing', 
   assert.match(updates, /sha256sum GladOffice-\* latest\*\.yml \*\.minisig > SHA256SUMS/)
   assert.match(updates, /gh release upload "\$GITHUB_REF_NAME" SHA256SUMS --clobber/)
   before(updates, 'release-assets/latest*.yml --clobber', 'sha256sum GladOffice-*')
+  // signed with the updater key and checked against the app's public key before it goes up
+  assert.match(
+    updates,
+    /node \.\.\/apps\/desktop\/scripts\/release-assets\.mjs --sign \. SHA256SUMS/,
+  )
+  assert.match(
+    updates,
+    /minisign -V -P "\$\(node \.\.\/apps\/desktop\/scripts\/release-assets\.mjs --app-key\)" -m SHA256SUMS -x SHA256SUMS\.minisig/,
+  )
+  assert.match(
+    updates,
+    /gh release upload "\$GITHUB_REF_NAME" SHA256SUMS SHA256SUMS\.minisig --clobber/,
+  )
+  before(updates, 'latest*.yml *.minisig > SHA256SUMS', '--sign . SHA256SUMS')
+  before(updates, '--sign . SHA256SUMS', '-m SHA256SUMS -x SHA256SUMS.minisig')
+  before(updates, '-m SHA256SUMS -x SHA256SUMS.minisig', 'SHA256SUMS SHA256SUMS.minisig --clobber')
+})
+
+test('a release attests the build provenance of its packages', () => {
+  assert.match(
+    updates,
+    /permissions:\s+attestations: write\s+contents: write\s+id-token: write\s+steps:/,
+  )
+  assert.match(
+    updates,
+    /uses: actions\/attest-build-provenance@[0-9a-f]{40} # v4\.\d+\.\d+\s+with:\s+subject-path: release-assets\/GladOffice-\*/,
+  )
+  before(updates, 'download-artifact', 'attest-build-provenance')
+  before(updates, 'attest-build-provenance', 'release-assets.mjs --sign')
+  // only the job that attests asks for an identity token
+  assert.doesNotMatch(pkg, /id-token|attestations/)
 })
 
 test('a release signs each package its feeds name with minisign before the feeds go up', () => {

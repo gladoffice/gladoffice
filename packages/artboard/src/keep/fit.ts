@@ -88,8 +88,26 @@ export function textLayout(
 }
 
 /**
- * The shrink step the box's text needs to fit `room` px: null when it fits at full size,
- * else the largest step that fits (the smallest when none does).
+ * Whether every word fits the box's width on a line of its own: a word that does is never
+ * broken inside (trial 2026-12-11, "Loaml|y"), so the box shrinks first. CJK text breaks
+ * between characters and has no such words.
+ */
+export function wordsFit(el: TextElement, m: LineMeasurer): boolean {
+  if (!m.width || el.wrap === false || el.vertical) return true
+  const paragraphs = textParagraphs(el).flatMap((p) =>
+    p.runs.flatMap((r) =>
+      r.text
+        .split(/\s+/)
+        .filter((word) => word && !CJK_CHAR.test(word))
+        .map((word) => ({ ...p, runs: [{ ...r, text: word }] })),
+    ),
+  )
+  return !paragraphs.length || textLayout({ ...el, paragraphs }, m).width <= el.width + 0.5
+}
+
+/**
+ * The shrink step the box's text needs to fit `room` px with no word broken inside: null
+ * when it fits at full size, else the largest step that fits (the smallest when none does).
  */
 export function shrinkStep(
   el: TextElement,
@@ -98,7 +116,8 @@ export function shrinkStep(
 ): { fontScale: number; lnSpcReduction: number } | null {
   for (const [i, [fontScale, lnSpcReduction]] of SHRINK_STEPS.entries()) {
     const at: TextElement = { ...el, autofit: 'shrink', fontScale, lnSpcReduction }
-    if (textHeight(at, m) <= room + 0.5) return i === 0 ? null : { fontScale, lnSpcReduction }
+    if (textHeight(at, m) <= room + 0.5 && wordsFit(at, m))
+      return i === 0 ? null : { fontScale, lnSpcReduction }
   }
   const [fontScale, lnSpcReduction] = SHRINK_STEPS[SHRINK_STEPS.length - 1]!
   return { fontScale, lnSpcReduction }
@@ -146,8 +165,7 @@ export const estimateMeasurer: LineMeasurer = {
         if (ch === '\n') {
           widest = Math.max(widest, x)
           x = 0
-        } else
-          x += (CJK_CHAR.test(ch) ? 1 : ARABIC.test(ch) ? 0.5 : 0.6) * size + r.letterSpacing
+        } else x += (CJK_CHAR.test(ch) ? 1 : ARABIC.test(ch) ? 0.5 : 0.6) * size + r.letterSpacing
       }
     }
     return Math.max(widest, x)

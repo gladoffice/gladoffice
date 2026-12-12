@@ -136,13 +136,14 @@ export async function onWindowCloseRequested(
         console.error('GladOffice could not ask about unsaved changes', error)
         return true
       })
+      // a close asked for while the window waits to close starts no second question, whose
+      // Cancel could not stop this close
       .then((close) => {
-        asking = false
-        if (!close) return
+        if (!close) return void (asking = false)
         const limit = new Promise((resolve) => setTimeout(resolve, CLOSE_WAIT_MS))
-        return Promise.race([prepare().catch(() => undefined), limit]).then(() =>
-          invoke('close_window_now'),
-        )
+        return Promise.race([prepare().catch(() => undefined), limit])
+          .then(() => invoke('close_window_now'))
+          .catch(() => void (asking = false))
       })
   })
   await invoke('close_guard_arm')
@@ -450,9 +451,11 @@ export const desktopFetch: typeof fetch = async (input, init: RequestInit = {}) 
   try {
     const request = { id, url, method, headers: [...new Headers(init.headers).entries()] }
     head = await invoke<FetchHead>('fetch_send', { request }, bytes)
-  } catch {
+  } catch (error) {
     finish()
-    throw signal?.aborted ? aborted() : unreachable()
+    if (signal?.aborted) throw aborted()
+    // Work fully offline refused it (docs/spec/desktop.md, Offline mode): the AI panel says so
+    throw error === 'offline' ? new TypeError('offline') : unreachable()
   }
   const redirected = head.status >= 300 && head.status < 400
   if (head.status < 200 || (redirected && init.redirect === 'error')) {

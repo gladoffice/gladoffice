@@ -116,11 +116,41 @@ is one tagged history entry like the tools above.
   from at least 2), `pdf_textbox_add` (FreeText; with `pointTo` a callout whose
   line runs from that point to a knee 20 points left of the box, as the Callout
   tool draws it) and `pdf_stamp_add` (text stamp) create the same annotations as
-  the drawing tools;
+  the drawing tools. A FreeText (text box or callout) has a fill and a stroke colour
+  like the other shapes, in the engine (`AnnotationInfo`, `AnnotationSpec`,
+  `AnnotationPatch`: `interiorColor` is the fill, `color` the stroke), in the properties
+  panel's Fill and Stroke and in `pdf_annotation_update`'s `fill` and `color`. In the
+  file the fill is `/C` (what PDFium fills a FreeText with) and the same
+  colour as `/IC`; `/DA` keeps the text colour (`rg`), and a stroke colour of its own is
+  `/DA`'s `RG`, which draws no text. Without `RG` the border and a callout's line take
+  the text colour. The appearance stream (`/AP`) is PDFium's own: for a callout it draws
+  the text in `/TextColor` and the border and line in `/DA`'s fill colour, so while it is
+  drawn `/DA` holds the stroke colour, and afterwards the text colour again; other
+  viewers show that `/AP`. A viewer that regenerates the appearance instead draws the
+  border in `/C`, so the callout's stroke colour is lost there. Only a callout has a stroke colour of its own: without a
+  callout line PDFium draws the text and the border both in `/DA`'s colour, and an `/AP`
+  of our own would need our own text layout, since `FPDFAnnot_SetAP` writes no font
+  resources. So a plain text box's border takes the text colour, the properties panel
+  shows no Stroke for it, and `pdf_annotation_update` refuses its `color`; `color` reads
+  back as the text colour. The Text box and Callout tools write the style panel's fill,
+  and no fill without one (a clear box); the Callout tool also writes its stroke colour.
+  `pdf_textbox_add`'s callout is a clear box whose border and line take the text colour.
+  Until 2026-12-12 the panel's Stroke edited `/C` (the fill) and its Fill `/IC` (not
+  drawn), and no stroke colour could be drawn
+  (`apps/pdf/tests/app/cov-review-tools.test.ts`: `callout tool draws a box in the
+picked fill and stroke with a leader line`, `text box tool places a default-size box with
+the style fill and opens its editor`; `apps/pdf/tests/app/cov-review-style.test.ts`:
+  `annotation properties change a callout's fill and stroke; a text box has no stroke`;
+  `apps/pdf/tests/engine/freetext-callout-colors.test.ts`: `a FreeText callout draws its
+fill, its stroke on the border and line, and its text colour`, `editing a FreeText
+callout's fill and stroke redraws them and keeps the text colour in /DA`, `a FreeText
+without a callout line draws its fill and keeps its border in the text colour`;
+  `apps/pdf/tests/app/pdf-agent-markup.test.ts`: `PDF agent changes a callout's stroke
+colour through the annotation command`);
   `pdf_annotation_remove` deletes one named, unlocked annotation that is not a
   form widget, link, popup or redaction mark. `pdf_annotation_update` changes
   such an annotation as the annotation properties panel does
-  (`annotationActions.update`): stroke `color` (not on notes and stamps), `fill`
+  (`annotationActions.update`): stroke `color` (not on notes, stamps and text boxes without a callout line), `fill`
   or `clearFill` (rectangles, ellipses, polygons, lines and text boxes), `width`
   in points (rectangles, ellipses, lines, polygons, polylines, ink and text
   boxes, 0 to 40), `opacity` in percent (5 to 100) and `fontSize` (text boxes, 4
@@ -526,7 +556,16 @@ under its own name`.
   (`applyRedactions`, not rasterized); `pdf_redactions_apply {rasterizePages?}` applies the
   Redact marks already saved in the file (drawn in the editor and saved, or by another
   program) and refuses when there are none. Text and area redaction refuse a file with saved
-  marks (apply them first), as the app refuses pending marks. All three need the modify and
+  marks (apply them first), as the app refuses pending marks. Every applied redaction, in the
+  app and in a batch, leaves the usual black box over each region it removed (trial,
+  2026-12-11; `applyRedactions`), so a reader sees that something was taken out; there is no
+  option to leave the space blank. A phrase `pdf_redact_text` cannot find names itself and
+  the page and says why: not in the page's text, in the value of a named form field (a filled
+  value is not page text: flatten the form first, `pdf_fields_flatten`, or redact the field's
+  area, `pdf_redact_area`), or found more than once (give more of the text around it). Tests
+  (`apps/pdf/tests/engine/page-tools-redaction.test.ts`): `exact text redaction leaves a black
+box where the text was`, `exact text redaction names a phrase it cannot find, and a form
+field that holds it`. All three need the modify and
   copy permissions, as the in-app tools do, and refuse a signed source (a signature with
   contents: `countSignatures`; a blank signature field signs nothing): removing content
   rewrites the file and breaks the signatures. The batch stays atomic: a refused redaction
@@ -542,19 +581,79 @@ under its own name`.
 
 - **Not headless yet.** The in-app ops the command line does not run yet are the `pdf:`
   entries of `packages/cli/tests/headless-parity.json`, each with its reason (Headless
-  parity in agent-editors.md). OCR and the image cut-out (owner correction, 2026-12-07: both
-  are offered to AI) run in the app and through the live connection (`live_tab_execute` with
-  the tool `pdf_ocr` or `pdf_image_cutout`); `pdf apply` refuses them as `unavailable`
-  (`detail.needs: "app"`, `run_in: "live_tab_execute"`) with "needs the app's browser
-  runtime; offered through the live connection" for OCR and "needs the editor's page-image
-  session (P4); offered through the live connection" for the cut-out (a colour edit of a page
-  image, like opacity and crop), and the guide says where they run
-  (`pdf apply refuses pdf_ocr and pdf_image_cutout and names the live connection`,
-  `packages/cli/tests/image-ml.test.ts`). `guide pdf` says it once, in its overview (not
-  above every group), and the topic `guide pdf ocr` gives the route for a scanned PDF (OCR
-  needs the GladOffice app open with the PDF in a tab), so `guide search "ocr scanned pdf"`
-  finds it (trial, 2026-12-11; `the PDF guide names OCR once and guide search finds the OCR
-route`, `packages/cli/tests/guide-search.test.ts`).
+  parity in agent-editors.md). The image cut-out (owner correction, 2026-12-07: offered to
+  AI) runs in the app and through the live connection (`live_tab_execute` with the tool
+  `pdf_image_cutout`); `pdf apply` refuses it as `unavailable` (`detail.needs: "app"`,
+  `run_in: "live_tab_execute"`) with "needs the editor's page-image session (P4); offered
+  through the live connection" (a colour edit of a page image, like opacity and crop), and
+  the guide says where it runs (`pdf apply refuses pdf_image_cutout and names the live
+connection`, `packages/cli/tests/image-ml.test.ts`). `guide pdf` names OCR once, in its
+  overview (not above every group), and the topic `guide pdf ocr` gives the route for a
+  scanned PDF (below), so `guide search "ocr scanned pdf"` finds it (trial, 2026-12-11; `the
+PDF guide names OCR once and guide search finds the OCR route`,
+  `packages/cli/tests/guide-search.test.ts`).
+
+- **OCR without the app** (owner decision, Alpha, 2026-12-11: OCR works headless in the
+  command line and MCP, in Node, with no app and no browser). One recognizer for all of it:
+  `@gladoffice/ocr` (tesseract.js on Node's worker threads, with the app's worker options
+  and language codes), the pages drawn by the PDFium WebAssembly the command line already
+  ships, through the editor's own `ocrPages` (`apps/pdf/src/engine/ocr`).
+  - `pdf_ocr` is a headless op (group `document`, needs modify) with the in-app tool's
+    fields (`pages`, `languages`: at most three of the 21 codes, `skipPagesWithText`): it
+    adds the invisible text layer placed by word boxes, as Convert › OCR does, so the PDF
+    becomes searchable. Without `languages` it reads English (the command line has no
+    interface language). When every page already has text nothing changes and the op says
+    so, without loading language data. `pdf apply` and MCP `pdf_apply` run it. Language data
+    that cannot be had rejects that `pdf_ocr` op as `unavailable` with the offline advice,
+    so `--mode best-effort` still applies the batch's other ops.
+  - `convert` of a PDF to `docx`, `pptx` and `txt` first recognizes, on a copy, the pages
+    that have a picture and no text, as the app's Convert does (pdf-office-ocr.md,
+    `prepareOfficePdf`; the same page check, which also finds a picture inside a form
+    XObject), and loads language data only when it finds such a page. `--ocr-lang <codes>` (MCP `ocr_lang`) picks the languages (codes
+    joined by `+` or `,`; default `eng`); `--ocr-lang none` converts without OCR. A page
+    OCR finds nothing on still warns `no_text_layer` to `txt`.
+  - `image read <picture> --ocr [--ocr-lang <codes>]` (MCP `image_read` with `ocr: true`)
+    gives the picture's text and its words, each with its box in the picture's pixels
+    (origin top left), confidence, block and line, read in the best orientation
+    (`recognizeBestOrientation`). The picture becomes a one-page PDF (`imagesToPdf`; PDFium
+    decodes a JPEG) drawn by PDFium like a page, so JPEG, PNG, GIF, TIFF, PSD and TGA need
+    no browser; WebP, BMP and AVIF are decoded as `image read` decodes them.
+  - **Language data** (`<lang>.traineddata.gz`, 0.4–3.0 MB each, 26 MB for all 21) is not
+    in the npm package. On first use of a language it is downloaded from our own site, at the
+    path the app uses (`https://gladoffice.com/pdf/tessdata/<hash>/<lang>.traineddata.gz`),
+    checked against the SHA-256 pinned in the shipped code (`@gladoffice/ocr/tessdata`; a
+    test keeps the pins equal to `apps/pdf/assets/tessdata` and its folder hash), and kept
+    in the command line's cache folder under `tessdata/<hash>/` (`GLADOFFICE_CACHE_DIR`,
+    else `$XDG_CACHE_HOME/gladoffice`, `~/Library/Caches/gladoffice` or
+    `%LOCALAPPDATA%\gladoffice\Cache`). A redirect is refused, never followed. Each download
+    is written to its own temporary file and renamed, so parallel conversions never share a
+    half-written file. A file whose hash differs is refused as `unavailable` and not kept. A
+    tesseract.js worker whose language data cannot be read is terminated, so the process
+    still exits. Offline, `GLADOFFICE_TESSDATA_DIR` names a folder of
+    `.traineddata.gz` files, read as they are, and nothing is downloaded; a checkout reads
+    `apps/pdf/assets/tessdata`. No other host is ever asked.
+  - The bundle ships tesseract.js's Node worker and one core in `dist/ocr/` (the SIMD LSTM
+    build, as the app ships one).
+
+  Acceptance (`packages/cli/tests/ocr-node.test.ts`):
+  `pdf apply pdf_ocr makes a scanned PDF searchable without the app`,
+  `convert reads a scanned PDF to text and Word through OCR`,
+  `image read --ocr gives the words of a JPEG with their boxes`,
+  `language data is downloaded from our own site, checked and cached`,
+  `parallel downloads of one language each write their own file and leave no part behind`,
+  `language data whose SHA-256 differs is refused and not kept`,
+  `GLADOFFICE_TESSDATA_DIR reads the language data offline`,
+  `pdf_ocr on a PDF that already has text needs no language data`,
+  `best-effort keeps the other ops when the OCR language data cannot be had`;
+  `a worker whose language data cannot be read is terminated`
+  (`packages/ocr/tests/start-failure.test.ts`);
+  `a picture inside a form XObject makes a page without text a scan`
+  (`apps/pdf/tests/engine/scanned-pages.test.ts`);
+  `OCR runs after the Docs ops installed a DOM in the same process` (`ocr-node-dom.test.ts`:
+  tesseract.js takes itself for a browser when it loads beside a `document`, so the command
+  line loads it with that global out of sight);
+  `the pinned language data hashes match the shipped files`
+  (`apps/pdf/tests/engine/tessdata-pins.test.ts`).
 
 **Info** (owner decision, 2026-12-03; [document-info.md](document-info.md), Agents): the
 common metadata's PDF form, the same in the app and on the command line.

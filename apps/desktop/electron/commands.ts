@@ -36,6 +36,14 @@ const optional =
   (value, name) =>
     value === undefined || value === null ? null : check(value, name)
 
+/** a number up to `max`, and `max` when absent */
+const atMost =
+  (max: number): Check =>
+  (value, name) =>
+    value === undefined || value === null ? max : whole(max)(value, name)
+
+const READ_CEILING = 2 ** 31
+
 const list =
   (check: Check, max: number): Check =>
   (value, name) =>
@@ -102,7 +110,8 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
     electron: true,
     args: { suggestedName: optional(text(1024)), currentPath: optional(path), filters },
   },
-  read_file: { args: { path, max: optional(whole(Number.MAX_SAFE_INTEGER)) } },
+  // the whole file is held in the main process on its way to the page
+  read_file: { args: { path, max: atMost(READ_CEILING) } },
   write_file: { args: { path }, body: true },
   file_size: { args: { path } },
   read_file_range: {
@@ -139,8 +148,10 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
   keychain_get: { ...shell, args: { name: text(128) } },
   keychain_set: { ...shell, args: { name: text(128), secret: text(4096) } },
   keychain_delete: { ...shell, args: { name: text(128) } },
-  // fetch (the core checks the URL's scheme and every header again)
+  // fetch (the core checks the URL's scheme and every header again; the main process holds
+  // it while offline, agent-guard.ts)
   fetch_send: {
+    electron: true,
     args: {
       request: record({
         id,
@@ -180,8 +191,9 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
   bridge_send: { ...shell, body: true },
   // local agents (the core admits only an agent the user's settings tick)
   agent_probe: { ...shell },
-  agent_start: { ...shell, args: { entry: text(256) } },
-  agent_send: { ...shell, args: { agent: id, line: text(64 * 1024 * 1024) } },
+  // the main process asks the user before the addon starts or answers (agent-guard.ts)
+  agent_start: { ...shell, electron: true, args: { entry: text(256) } },
+  agent_send: { ...shell, electron: true, args: { agent: id, line: text(16 * 1024 * 1024) } },
   agent_stop: { ...shell, args: { agent: id } },
   agent_settings_get: { ...shell },
   agent_settings_set: {

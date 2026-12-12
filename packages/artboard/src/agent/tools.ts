@@ -57,7 +57,7 @@ export function artboardGuideTopics(): GuideTopic[] {
   topics ??= [
     ...designGuideTopics(),
     { name: 'fonts', summary: 'the self-hosted font families by script', text: fontGuide },
-    { name: 'check', summary: 'design_check issues and fixes', text: () => CRITIC_GUIDE },
+    { name: 'check', summary: 'issues and fixes', text: () => CRITIC_GUIDE },
   ]
   return topics
 }
@@ -201,12 +201,12 @@ export function artboardTools(): ArtboardTools {
   const svgAssets: AgentToolCapability[] = [
     SVG_ASSET_SEARCH_TOOL,
     svgAssetInsertTool(
-      'Insert an SVG asset (an id from svg_asset_search) as an SVG picture: into the image element id (cropped to its frame), else as a new picture on the current page, width px wide (default 40 % of the page), its top left at x, y (default centred). One undo step.',
+      'Insert an SVG asset (an id from svg_asset_search) as an SVG picture: into the image element id (cropped to its frame), else as a new picture on the current page: width px (default 40 % of the page), top left at x, y (default centred). One undo step.',
       {
-        id: { type: 'string', description: 'an image element to put it in' },
-        width: { type: 'number', description: 'px, a new picture only' },
-        x: { type: 'number', description: 'px, a new picture only' },
-        y: { type: 'number', description: 'px, a new picture only' },
+        id: { type: 'string' },
+        width: { type: 'number' },
+        x: { type: 'number' },
+        y: { type: 'number' },
       },
     ),
   ]

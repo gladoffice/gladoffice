@@ -666,7 +666,8 @@ paragraph id (`w14:paraId`), and the docs ops take it as a target.
   new paragraph the id of a paragraph the opened file had (one the save removed, such as
   the blocks a cover page replaced): an agent may still hold it. An id two paragraphs
   share (from the file, or a copied raw block) stays with the first; a save gives every
-  later copy a new one.
+  later copy a new one. A new id is also none of the headers' and footers' paragraph ids
+  (Word wants one id per paragraph in the whole file).
 - **Ids where an index is taken.** In `docs apply` (CLI and MCP) every op field
   `blockIndex` also comes as `blockId` and every `afterBlockIndex` as `afterBlockId`
   (`addComment`, `insertFootnote`, `insertChart`, `insertPicture` and the rest), resolved
@@ -697,7 +698,8 @@ Acceptance:
   (`packages/cli/tests/docx-block-ids.test.ts`)
 - `a regenerated table keeps the id of its first paragraph`,
   `a new paragraph never gets the id of a paragraph the save removed`,
-  `a save gives every copy of a duplicated id after the first a new one`
+  `a save gives every copy of a duplicated id after the first a new one`,
+  `a new paragraph id is none of the headers' and footers' ids`
   (`packages/docx-engine/tests/para-id.test.ts`)
 - `track changes finds how to make tracked changes, not only how to accept them`
   (`packages/cli/tests/guide-search.test.ts`)
@@ -1158,8 +1160,14 @@ reading order as one hive, in one undo step`, `Honeycomb takes two elements`;
     `parent` puts it inside a group, at `index` of its children (default: last); in a layout
     frame it joins the flow there, so a form field sits in its section's column instead of
     over it; without `parent` on a page laid out by auto layout it joins the page's flow at
-    `index`. Either way the stored design is relaid at once, so the CLI saves it as the app
-    does. A new number input starts at 0, or at its nearest bound when 0 is outside `min` and
+    `index`, unless it is given `x` or `y`: then it stays where it was put, out of the flow
+    (`layout.absolute`; trial 2026-12-11, controls at x 840 drew at x 0). Either way the
+    stored design is relaid at once, so the CLI saves it as the app does. The batch is judged
+    by what it touched (the elements its ops name and create, and their children): an error
+    the relayout leaves on an untouched sibling (a heading a row squeezed to no width) does
+    not refuse it; a batch with an op on a whole page or the document is judged whole
+    (`a batch is refused only for errors in what it touched: a sibling its layout squeezed is
+no reason`). A new number input starts at 0, or at its nearest bound when 0 is outside `min` and
     `max`. `setFormControl {id, set}` changes the same fields of an existing control.
     Each field is checked as the form toolbar checks it, and a field the control does not
     have is refused with the fields it has: `placeholder` only on text, email, number and
@@ -1182,6 +1190,7 @@ reading order as one hive, in one undo step`, `Honeycomb takes two elements`;
     (`agent/form-ops.test.ts`: "addFormControl adds every control a website offers, as
     Elements does", "addFormControl puts a control into a layout frame's flow",
     "addFormControl takes its place in a laid-out page's flow and the saved design follows",
+    "addFormControl placed with x and y on a laid-out page stays where it was put",
     "design read shows a number input as form too, with its calculator settings (it starts
     at its nearest bound)",
     "setFormControl changes settings and style, one undo step", "form ops refuse fields a
@@ -1241,6 +1250,18 @@ reading order as one hive, in one undo step`, `Honeycomb takes two elements`;
     CLI as in the app", "each layout op is one undo step"). The prompt of a website or an
     app says to adjust a laid-out page with these ops, not with `move`, `resize` or
     `fixPositions`, which work against the layout (guide layout).
+    Boxes on a laid-out page are reported as its layout places them (`relaidOut`, the
+    editor's layout pass, which the HTML export's CSS reproduces), not as stored, which an
+    older save can leave stale; a read of one page lays out that page only. A batch lays
+    out every laid-out page of the document before its first op, so a position taken from
+    `design_read` (the CLI, MCP and the in-app agent alike) lands where it was read, and
+    stale boxes on pages the batch does not touch are refreshed too; `addFormControl`
+    with `x` or `y` and no `parent` there stays where it was put (`layout.absolute`) (trial
+    2026-12-11: stored boxes 640 px below the layout put a form below its section; CLI
+    `design-read-layout.test.ts`: "a form control placed at a y inside the section design
+    read reports lands in that section", "an element placed at a y inside the section design
+    read reports lands in that section"; `describe-design-layout.test.ts`: "with one page
+    named, lays out that page only").
 
   - **Page structures** (Alpha borrow round, owner-approved 2026-12-02): `guide layout`
     ends with the bones of common pages, independent of the page's style (colour, type and

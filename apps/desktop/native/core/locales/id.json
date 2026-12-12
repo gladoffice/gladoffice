@@ -4,5 +4,6 @@
   "warning": "Program tersebut akan berjalan menggunakan akun Anda dan dapat mengubah dokumen Anda. Izinkan hanya program yang Anda percayai.",
   "allow": "Izinkan",
   "cancel": "Batal",
-  "customAgent": "Agen kustom"
+  "customAgent": "Agen kustom",
+  "projectFolder": "GladOffice tidak menggunakan folder beranda Anda, folder mana pun yang memuat folder beranda tersebut, atau folder tersembunyi. Pilih folder proyek."
 }

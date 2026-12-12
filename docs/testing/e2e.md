@@ -135,6 +135,12 @@ GLADOFFICE_HARNESS_CHECK=1 GLADOFFICE_TEST_URL=http://127.0.0.1:4174 \
   (`sheets-large-csv.spec.ts`), can trip it when the machine is busy. It is load-sensitive:
   CI runs it alone after the shards, and locally it runs alone too
   ([`ci.md`](ci.md), Full tier › Load-sensitive specs).
+- `context.setOffline(true)` does not reach a service worker's own requests in Playwright's
+  Firefox (it marks the page's browsing context offline, and a service worker has none): a
+  request the service worker passes on still succeeds, while `navigator.onLine` says false
+  (2026-12-12, Playwright 1.62; Chromium and WebKit fail it as a browser offline does). A
+  spec that needs such a request to fail offline blocks service workers in Firefox
+  (`test.use({ serviceWorkers })` by `browserName`, as `tts-download.spec.ts`).
 
 ## This Linux box
 

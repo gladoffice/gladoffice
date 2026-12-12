@@ -2,12 +2,20 @@
 // The full map (docs/spec/map-element.md, 7): camera, vehicles, route styles, values.
 import { describe, expect, it } from 'vitest'
 import { createDocument } from '../utils/factory'
-import type { CanvasElement, GroupElement, ImageElement, ShapeElement } from '../types'
-import { createMap, rebuildMap } from './build'
+import type { CanvasElement, GroupElement, ImageElement, ShapeElement, TextElement } from '../types'
+import { createMap, mapColors, rebuildMap } from './build'
 import { GEO } from './fixtures/geo'
 import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
 import { themeOf } from '../utils/theme'
-import { mixColors } from '../utils/color'
+import { contrastRatio, mixColors } from '../utils/color'
+import { buildTimeline } from '../animation/timeline-build'
+import { sampleTimeline } from '../animation/sample'
+
+const framesOf = (map: GroupElement, t: number) => {
+  const doc = createDocument({ width: 1000, height: 500 })
+  doc.pages[0]!.elements = [map]
+  return sampleTimeline(buildTimeline(doc.pages[0]!), t)
+}
 
 const all = (g: GroupElement): CanvasElement[] =>
   g.children.flatMap((c) => (c.type === 'group' && c.name === 'View' ? [c, ...c.children] : [c]))
@@ -102,6 +110,127 @@ describe('the full map', () => {
     expect(part(map, 'Vehicle: Paris → Rome').animation!.params).toBeUndefined()
   })
 
+  it('markers, labels, arrows and vehicles keep their size on screen while the camera zooms', () => {
+    const map = trip({
+      routes: [{ from: 'Paris', to: 'Rome', vehicle: 'plane', arrow: true }],
+      camera: [{ view: 'world' }, { view: { lat: 41.9, lon: 12.5, zoom: 6 }, at: 3500 }],
+    })
+    const view = map.children[0] as GroupElement
+    const kf = JSON.parse(view.animation!.params!.kf as string) as { scale: number }[]
+    const most = Math.max(...kf.map((k) => k.scale))
+    expect(most).toBeGreaterThan(5)
+    // the end's label still waits for its marker, not for the camera's step on it
+    expect(framesOf(map, 100).get(part(map, 'Label: Rome').id)!.visible).toBe(false)
+    const names = ['Marker: Rome', 'Label: Rome', 'Arrow: Paris → Rome', 'Vehicle: Paris → Rome']
+    for (const t of [3500, 4000, 4600, 5200, 7000]) {
+      const at = framesOf(map, t)
+      const s = at.get(view.id)?.scale ?? 1
+      for (const name of names) {
+        const own = at.get(part(map, name).id)?.scale ?? 1
+        expect(s * own, `${name} at ${t}`).toBeCloseTo(1, 2)
+      }
+      // the label scales about its marker, so it stays beside it
+      const label = part(map, 'Label: Rome')
+      const marker = part(map, 'Marker: Rome')
+      const st = at.get(label.id)!
+      const [lx, ly] = [label.x + label.width / 2, label.y + label.height / 2]
+      const [mx, my] = [marker.x + marker.width / 2, marker.y + marker.height / 2]
+      const k = st.scale ?? 1
+      expect(lx + k * (mx - lx) + (st.x ?? 0)).toBeCloseTo(mx, 0)
+      expect(ly + k * (my - ly) + (st.y ?? 0)).toBeCloseTo(my, 0)
+    }
+    // strokes cannot follow: the route's width is divided by the zoom's square root
+    const route = part(map, 'Route: Paris → Rome') as ShapeElement
+    expect(route.strokeWidth).toBeCloseTo(4 / Math.sqrt(most), 1)
+    // so do the hairlines, never under half a pixel, the states' half-width ones too
+    expect((part(map, 'Land') as ShapeElement).strokeWidth).toBe(0.5)
+    const states = trip({ states: true, highlights: ['FRA'], camera: map.map!.camera })
+    expect((part(states, 'States') as ShapeElement).strokeWidth).toBe(0.5)
+    // thinned by the scale the eased keyframes reach, not only the stops' (an overshoot)
+    const bouncy = trip({
+      camera: [
+        { view: 'world' },
+        { view: { lat: 41.9, lon: 12.5, zoom: 6 }, easing: 'spring-bouncy' },
+      ],
+    })
+    const peak = Math.max(
+      ...JSON.parse((bouncy.children[0] as GroupElement).animation!.params!.kf as string).map(
+        (k: { scale: number }) => k.scale,
+      ),
+    )
+    expect(peak).toBeGreaterThan(6.5)
+    const thinned = (part(bouncy, 'Route: Paris → Rome') as ShapeElement).strokeWidth!
+    expect(thinned).toBeCloseTo(4 / Math.sqrt(peak), 2)
+    // a rebuild makes the steps again, never twice
+    rebuildMap({}, map, GEO)
+    expect(part(map, 'Marker: Rome').animations).toHaveLength(1)
+    // without the camera, they are dropped
+    delete map.map!.camera
+    rebuildMap({}, map, GEO)
+    for (const name of names)
+      expect(part(map, name).animations?.filter((a) => a.effect === 'keyframes') ?? []).toEqual([])
+  })
+
+  it('a vehicle is five widths of its route as drawn while the route plays', () => {
+    const camera = [{ view: 'world' }, { view: { lat: 41.9, lon: 12.5, zoom: 6 }, at: 3500 }]
+    const map = trip({ routes: [{ from: 'Paris', to: 'Rome', vehicle: 'plane' }], camera })
+    const view = map.children[0] as GroupElement
+    const kf = JSON.parse(view.animation!.params!.kf as string) as { scale: number }[]
+    const thin = Math.sqrt(Math.max(...kf.map((k) => k.scale)))
+    const width = (part(map, 'Route: Paris → Rome') as ShapeElement).strokeWidth! * thin
+    // before the dive, on the whole map: 5 widths of 4 px, at least 24 px on screen
+    expect(part(map, 'Vehicle: Paris → Rome').width).toBe(24)
+    // after it, zoomed in: the route's width times the camera's scale
+    map.map!.routes![0]!.delay = 5000
+    rebuildMap({}, map, GEO)
+    const plane = part(map, 'Vehicle: Paris → Rome')
+    expect(plane.width).toBeCloseTo(5 * width * thin, 0)
+    // still centred on the route's start
+    const paris = part(map, 'Marker: Paris')
+    expect(plane.x + plane.width / 2).toBeCloseTo(paris.x + paris.width / 2, -1)
+    // the route starts where playback puts it: after the label's synced 150 ms, so a zoom
+    // that ends just after 1500 ms comes while a 1200 ms route plays
+    const late = trip({
+      routes: [{ from: 'Paris', to: 'Rome', vehicle: 'plane', duration: 1200 }],
+      camera: [
+        { view: 'world' },
+        { view: { lat: 41.9, lon: 12.5, zoom: 6 }, at: 1550, duration: 50 },
+      ],
+    })
+    const doc = createDocument({ width: 1000, height: 500 })
+    doc.pages[0]!.elements = [late]
+    const route = part(late, 'Route: Paris → Rome')
+    let start = 0
+    for (const s of buildTimeline(doc.pages[0]!).auto) {
+      start += s.delay
+      if (s.id === route.id) break
+    }
+    expect(start).toBe(450)
+    const drawn = (route as ShapeElement).strokeWidth! * thin
+    expect(part(late, 'Vehicle: Paris → Rome').width).toBeCloseTo(5 * drawn * thin, 0)
+  })
+
+  it('a vehicle is hidden until its route starts', () => {
+    const map = trip({ routes: [{ from: 'Paris', to: 'Rome', vehicle: 'ship', delay: 1500 }] })
+    const ship = part(map, 'Vehicle: Paris → Rome')
+    expect(framesOf(map, 100).get(ship.id)!.visible).toBe(false)
+    expect(framesOf(map, 8000).get(ship.id)!.visible).toBe(true)
+    // under a camera too, and at the route's very start it has not faded in yet
+    const zoomed = trip({
+      routes: [{ from: 'Paris', to: 'Rome', vehicle: 'ship', delay: 1500 }],
+      camera: [{ view: 'world' }, { view: { lat: 41.9, lon: 12.5, zoom: 6 }, at: 500 }],
+    })
+    const own = part(zoomed, 'Vehicle: Paris → Rome')
+    const route = part(zoomed, 'Route: Paris → Rome')
+    let start = 0
+    while (!framesOf(zoomed, start).get(route.id)!.visible) start += 25
+    expect(start).toBeGreaterThan(1000)
+    expect(framesOf(zoomed, start - 25).get(own.id)!.visible).toBe(false)
+    expect(framesOf(zoomed, start).get(own.id)!.opacity ?? 0).toBeLessThan(0.2)
+    const later = framesOf(zoomed, start + 400).get(own.id)!
+    expect([later.visible, later.opacity ?? 1]).toEqual([true, 1])
+  })
+
   it('a route keeps its own colour, width, dashes, arrow and timing', () => {
     const map = trip({
       places: [
@@ -140,7 +269,9 @@ describe('the full map', () => {
     const c = themeOf({}).colors
     const lowest = part(map, 'Values 1') as ShapeElement
     const highest = part(map, `Values ${names.filter((n) => n?.startsWith('Values ')).length}`)
-    expect(lowest.fill).toBe(mixColors(c.accent1, c.lt1, 0.8))
+    // towards the land colour, lowered until it stands out (the test below)
+    expect(lowest.fill).not.toBe(c.accent1)
+    expect(lowest.fill).not.toBe(mixColors(c.accent1, c.lt1, 0.8))
     expect((highest as ShapeElement).fill).toBe(c.accent1)
     expect(lowest.animation).toMatchObject({ effect: 'fade' })
     const legend = part(map, 'Legend') as GroupElement
@@ -183,5 +314,176 @@ describe('the full map', () => {
     doc.pages[0]!.elements = [map]
     const back = parseGladOfficeFile(serializeDoc(doc)).pages[0]!.elements[0] as GroupElement
     expect((part(back, 'Land') as ShapeElement).path).toBe(land.path)
+  })
+})
+
+describe('map layout', () => {
+  const box = { x: 100, y: 50, width: 1000, height: 500 }
+  const texts = (g: GroupElement) => all(g).filter((c) => c.name?.startsWith('Label: '))
+
+  it("a rebuild keeps the map's box", () => {
+    const map = createMap({}, GEO, { region: 'world' }, box)
+    map.map!.region = { country: 'FRA' }
+    map.map!.places = [{ name: 'Paris', lat: 48.86, lon: 2.35 }]
+    rebuildMap({}, map, GEO)
+    expect({ x: map.x, y: map.y, width: map.width, height: map.height }).toEqual(box)
+    // France's frame widened to the box's aspect, centred: Paris well inside
+    const paris = part(map, 'Marker: Paris')
+    expect(paris.x).toBeGreaterThan(300)
+    expect(paris.x).toBeLessThan(700)
+    expect(paris.y).toBeGreaterThan(0)
+    expect(paris.y).toBeLessThan(250)
+  })
+
+  it("a map's font is one we ship", () => {
+    const font = (doc: Parameters<typeof createMap>[0]) => {
+      const places = [{ name: 'Paris', lat: 48.86, lon: 2.35 }]
+      const map = createMap(doc, GEO, { region: 'world', places }, box)
+      return (part(map, 'Label: Paris') as TextElement).fontFamily
+    }
+    // Office's minor font is Calibri, which we neither serve nor embed
+    expect(themeOf({}).fonts.minor).toBe('Calibri')
+    expect(font({})).toBe('Inter')
+    const theme = structuredClone(themeOf({}))
+    theme.fonts.minor = 'Noto Sans'
+    expect(font({ theme })).toBe('Noto Sans')
+    expect(
+      font({
+        fonts: {
+          embed: true,
+          files: [{ family: 'Calibri', style: 'regular', src: 'data:font/ttf;base64,' }],
+        },
+      }),
+    ).toBe('Calibri')
+  })
+
+  it('the lowest value step stands out from water and land', () => {
+    const map = trip({ values: { FRA: 10, ITA: 50, BRA: 30 } })
+    const colors = mapColors({}, map.map!)
+    const lowest = (part(map, 'Values 1') as ShapeElement).fill as string
+    expect(contrastRatio(lowest, colors.water)).toBeGreaterThanOrEqual(1.25)
+    expect(contrastRatio(lowest, colors.land)).toBeGreaterThanOrEqual(1.25)
+    expect((part(map, 'Values 3') as ShapeElement).fill).toBe(colors.highlight)
+  })
+
+  it("a video legend keeps the motion checker's label size", () => {
+    const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'video' as const }
+    const map = createMap(doc, GEO, { region: 'world', values: { FRA: 1, ITA: 2 } }, box)
+    const legend = part(map, 'Legend') as GroupElement
+    const sizes = legend.children.flatMap((c) => (c.type === 'text' ? [c.fontSize] : []))
+    expect(Math.min(...sizes)).toBeGreaterThanOrEqual(28)
+    // rows do not overlap
+    const ys = legend.children.filter((c) => c.type === 'text').map((c) => [c.y, c.y + c.height])
+    ys.sort((a, b) => a[0]! - b[0]!)
+    for (let i = 1; i < ys.length; i++) expect(ys[i]![0]).toBeGreaterThanOrEqual(ys[i - 1]![1]!)
+    expect(legend.y + legend.height).toBeLessThanOrEqual(map.height)
+  })
+
+  it('labels that would overlap move aside or drop, their markers kept', () => {
+    // Lyon first in the list, but Paris is the larger city: Paris keeps its place
+    const map = createMap(
+      {},
+      GEO,
+      {
+        region: 'world',
+        places: [
+          { name: 'Lyon', lat: 45.76, lon: 4.84 },
+          { name: 'Paris', lat: 48.86, lon: 2.35 },
+          { name: 'Versailles', lat: 48.8, lon: 2.13 },
+        ],
+      },
+      box,
+    )
+    for (const name of ['Lyon', 'Paris', 'Versailles'])
+      expect(part(map, `Marker: ${name}`)).toBeDefined()
+    // Paris is placed first; the smaller places make way or lose their labels
+    expect(part(map, 'Label: Paris')).toBeDefined()
+    const labels = texts(map)
+    expect(labels.length).toBeLessThan(3)
+    for (const a of labels)
+      for (const b of labels) {
+        if (a === b) continue
+        const apart =
+          a.x + a.width <= b.x ||
+          b.x + b.width <= a.x ||
+          a.y + a.height <= b.y ||
+          b.y + b.height <= a.y
+        expect(apart, `${a.name} and ${b.name}`).toBe(true)
+      }
+  })
+
+  it('labels are judged at the closest the camera comes to their places', () => {
+    const places = [
+      { name: 'Paris', lat: 48.86, lon: 2.35 },
+      { name: 'Versailles', lat: 48.8, lon: 2.13 },
+      { name: 'Saint-Denis', lat: 48.94, lon: 2.36 },
+    ]
+    const world = createMap({}, GEO, { region: 'world', places }, box)
+    expect(texts(world)).toHaveLength(2)
+    const camera = [{ view: 'world' as const }, { view: { lat: 48.86, lon: 2.35, zoom: 30 } }]
+    const map = createMap({}, GEO, { region: 'world', places, camera }, box)
+    const view = map.children[0] as GroupElement
+    const kf = JSON.parse(view.animation!.params!.kf as string) as { scale: number }[]
+    const s = kf.at(-1)!.scale
+    // on screen in the close-up, each label scaled by 1 / s about its marker
+    const screen = texts(map).map((t) => {
+      const m = part(map, t.name!.replace('Label', 'Marker'))
+      const [mx, my] = [m.x + m.width / 2, m.y + m.height / 2]
+      return [mx + (t.x - mx) / s, my + (t.y - my) / s, t.width / s, t.height / s] as const
+    })
+    expect(screen).toHaveLength(3)
+    for (const a of screen)
+      for (const b of screen) {
+        if (a === b) continue
+        const apart =
+          a[0] + a[2] <= b[0] || b[0] + b[2] <= a[0] || a[1] + a[3] <= b[1] || b[1] + b[3] <= a[1]
+        expect(apart).toBe(true)
+      }
+    // a label the close-up makes room for keeps it through a rebuild
+    rebuildMap({}, map, GEO)
+    expect(texts(map)).toHaveLength(3)
+    // near the close-up's edge, the label goes to the side that stays in its view
+    const bristol = createMap(
+      {},
+      GEO,
+      {
+        region: 'world',
+        projection: 'mercator',
+        places: [{ name: 'London', lat: 51.51, lon: -0.13 }],
+        camera: [{ view: 'world' }, { view: { lat: 51.45, lon: -2.59, zoom: 95 } }],
+      },
+      box,
+    )
+    const last = JSON.parse(
+      (bristol.children[0] as GroupElement).animation!.params!.kf as string,
+    ).at(-1) as { scale: number; x: number }
+    const marker = part(bristol, 'Marker: London')
+    const label = part(bristol, 'Label: London')
+    const mx = marker.x + marker.width / 2
+    const sx = box.width / 2 + last.scale * (mx - box.width / 2) + last.x
+    expect(sx).toBeGreaterThan(900)
+    expect(sx).toBeLessThan(box.width)
+    expect(sx + label.x - mx).toBeGreaterThanOrEqual(0)
+    expect(sx + label.x + label.width - mx).toBeLessThanOrEqual(box.width)
+  })
+
+  it('labels keep a font we ship and follow the theme from the fallback', () => {
+    const places = [{ name: 'Paris', lat: 48.86, lon: 2.35 }]
+    const map = createMap({}, GEO, { region: 'world', places }, box)
+    const label = () => part(map, 'Label: Paris') as TextElement
+    const theme = structuredClone(themeOf({}))
+    theme.fonts.minor = 'Noto Sans'
+    // Inter is the fallback for Calibri: the theme's later font takes its place
+    expect(label().fontFamily).toBe('Inter')
+    rebuildMap({ theme }, map, GEO)
+    expect(label().fontFamily).toBe('Noto Sans')
+    // a font we ship is the labels' own (a template's)
+    label().fontFamily = 'Lora'
+    rebuildMap({ theme }, map, GEO)
+    expect(label().fontFamily).toBe('Lora')
+    // one we do not ship (a map from before the font rule) is replaced
+    label().fontFamily = 'Calibri'
+    rebuildMap({ theme }, map, GEO)
+    expect(label().fontFamily).toBe('Noto Sans')
   })
 })

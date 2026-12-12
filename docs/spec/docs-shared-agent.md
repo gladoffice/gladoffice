@@ -199,10 +199,13 @@ repeatHeaderRows?}`, `splitTable {row}` and `setTableCellFormat`'s `textDirectio
     later ones too. A definition a style links to is saved even when no list item uses it.
     There is one such list per set of heading styles: when a list is already linked to the
     Heading 1 style (the file's own heading numbering, or an earlier `defineList headings`),
-    its levels are rewritten instead of a second list being made.
+    its levels are rewritten instead of a second list being made: all nine, the ones not
+    given continuing the last given one, so a Word heading list of more levels changes on
+    every level (each keeps its own linked style).
     Acceptance (`packages/cli/tests/docx-heading-numbering.test.ts`):
     `defineList headings numbers Heading 1-3 through a multilevel list linked to the styles`,
     `defineList headings twice, in one batch or on a file already numbered, keeps one list`,
+    `defineList headings rewrites every level of a heading list with more levels`,
     `defineList refuses headings with a target`.
   - `editListLevel {target, level?, format?, text?, start?, indentLeft?, hanging?}`: Adjust
     List Indents and Define on an existing list: one level (default: the first targeted

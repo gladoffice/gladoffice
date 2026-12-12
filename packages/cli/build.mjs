@@ -7,7 +7,7 @@
 // It writes the MCP tools' typed op schemas, the guide search lexicon, the chunk inputs
 // (dist/build-meta.json, for tests/startup.test.ts) and copies the runtime assets beside it: the PDFium and
 // spreadsheet WASM binaries, onnxruntime-web's runtime (speech and the cut-out model), the
-// cut-out model, the Draco decoder, the music
+// cut-out model, the Draco decoder, tesseract.js's OCR worker and core (ocr/), the music
 // MP3 encoder and synthesizer data, the agent skills, the design catalog, the page script
 // that draws diagrams in a local browser (diagram-page.mjs), the one that draws designs and
 // decks with the canvas's renderer (design-page.mjs), the website runtimes its HTML export
@@ -33,8 +33,9 @@ import { brotliCompressSync, constants as zlib } from 'node:zlib'
 import { loadCatalog } from '@gladoffice/templates/validate-core'
 import { requireLicense, rustComponents } from '../../tools/gen-web-notices.mjs'
 import { bundleDiagramPage } from './diagram-page.mjs'
-import { bundleDesignPage, bundleSiteRuntime } from './design-page.mjs'
+import { bundleCodePage, bundleDesignPage, bundleSiteRuntime } from './design-page.mjs'
 import { bundleOfficePages, FEATURE_DEFINES } from './office-page.mjs'
+import { PDF_FALLBACK_FAMILIES } from './src/bundled-font-families.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const repo = resolve(here, '..', '..')
@@ -180,13 +181,10 @@ function requireFontInput(file) {
 }
 
 /**
- * The GladOffice families the bundle carries in pdf-fonts/ (src/resources.ts,
- * PDF_FALLBACK_FAMILIES, reads them there when no hosted fonts are installed).
+ * Files copied next to the bundle: [source, path under dist/]. A release build (`--clean`,
+ * prepack) needs every carried font family; a dev build goes on without one.
  */
-const PDF_FALLBACK_FAMILIES = ['notosanssc', 'heebo', 'notosansarabic', 'sourceserif4']
-
-/** Files copied next to the bundle: [source, path under dist/]. */
-export function assets(hosted = hostedFonts) {
+export function assets(hosted = hostedFonts, release = process.argv.includes('--clean')) {
   requireFontInput(join(hosted, 'manifest.json'))
   const require = createRequire(join(here, 'package.json'))
   const ttsRequire = createRequire(join(repo, 'packages/tts/package.json'))
@@ -202,6 +200,9 @@ export function assets(hosted = hostedFonts) {
     ],
     // Trace image's curve tracer, for svg apply's traceImage (src/resources.ts)
     [join(repo, 'packages/trace-wasm/generated/trace.wasm'), 'trace.wasm'],
+    // resvg, which draws image apply's text op (src/resources.ts; MPL-2.0, its licence in
+    // THIRD-PARTY-LICENSES.txt with the bundled JavaScript)
+    [require.resolve('@resvg/resvg-wasm/index_bg.wasm'), 'resvg.wasm'],
     // the agent skills `skill install` and `setup` copy (docs/spec/ai.md, The design skill)
     ...['gladoffice', 'gladoffice-design'].flatMap((skill) =>
       readdirSync(join(repo, 'skills', skill)).map((name) => [
@@ -250,12 +251,13 @@ export function assets(hosted = hostedFonts) {
     ...['NotoSans-Regular.ttf', 'RareHan.ttf.gz', 'NotoSans-OFL.txt', 'Hanazono-LICENSE.txt'].map(
       (name) => [join(repo, 'apps/pdf/assets/fonts', name), `pdf-fonts/${name}`],
     ),
-    // the CJK, Hebrew, Arabic and Source Serif 4 GladOffice faces (SIL OFL 1.1, OFL.txt
-    // beside them): the CJK fallback, and the music score PDF's shaped words offline. The
+    // the script fallbacks and Source Serif 4 (SIL OFL 1.1, OFL.txt beside them): a face for
+    // every script of the UI languages, and the music score PDF's shaped words offline. The
     // hosted pack's Source Serif 4 licence lacks Adobe's copyright line and Reserved Font
     // Name, which OFL 2 needs with every copy: the package carries the complete text
     ...PDF_FALLBACK_FAMILIES.flatMap((slug) => {
       const dir = join(hosted, slug)
+      if (release) requireFontInput(dir)
       return (existsSync(dir) ? readdirSync(dir) : []).map((name) => [
         slug === 'sourceserif4' && name === 'OFL.txt'
           ? join(here, 'licenses/sourceserif4-OFL.txt')
@@ -452,6 +454,8 @@ async function bundle() {
   // (src/formats/design-render.ts)
   const designPage = await bundleDesignPage()
   writeFileSync(join(dist, 'design-page.js'), designPage.code)
+  // the code layer's page, which that page frames for --run-code (src/code-page.ts)
+  writeFileSync(join(dist, 'code-page.js'), await bundleCodePage())
   // the website runtimes that page names: the fly-through runtimes and the 3D model viewer, one
   // self-contained module each, which the HTML export writes into a site (src/resources.ts)
   const runtimes = join(dist, 'site-runtimes')
@@ -480,6 +484,7 @@ async function bundle() {
       writeFileSync(join(officeFiles, name), bytes)
   }
   const officeInputs = office.metafile.inputs
+  const ocrInputs = await bundleOcrWorker()
   writeFileSync(
     join(dist, 'THIRD-PARTY-LICENSES.txt'),
     thirdPartyLicenses({
@@ -489,11 +494,53 @@ async function bundle() {
         ...designPage.metafile.inputs,
         ...runtimeInputs,
         ...officeInputs,
+        ...ocrInputs,
         // harfbuzz-subset.wasm, copied beside the bundle
         [relative(here, join(repo, 'node_modules/harfbuzzjs/package.json'))]: {},
       },
     }),
   )
+}
+
+/**
+ * tesseract.js's Node worker as one script in dist/ocr/ with one core beside it, the SIMD LSTM
+ * build the app ships (src/resources.ts, ocrWorkerPath): the package's worker picks a core
+ * at run time from node_modules, which the published package does not have.
+ */
+async function bundleOcrWorker() {
+  const ocrRequire = createRequire(join(repo, 'packages/ocr/package.json'))
+  const core = 'tesseract.js-core/tesseract-core-simd-lstm'
+  const out = join(dist, 'ocr')
+  rmSync(out, { recursive: true, force: true })
+  mkdirSync(out, { recursive: true })
+  // the core finds its .wasm beside the script that holds it (emscripten's __dirname)
+  cpSync(ocrRequire.resolve(`${core}.wasm`), join(out, 'tesseract-core-simd-lstm.wasm'))
+  const { metafile } = await build({
+    entryPoints: [ocrRequire.resolve('tesseract.js/src/worker-script/node/index.js')],
+    bundle: true,
+    platform: 'node',
+    format: 'cjs',
+    minify: true,
+    legalComments: 'none',
+    metafile: true,
+    absWorkingDir: here,
+    // Node has fetch; the fallback is never loaded
+    external: ['node-fetch'],
+    outfile: join(out, 'worker.cjs'),
+    plugins: [
+      {
+        name: 'one-ocr-core',
+        setup(b) {
+          b.onLoad({ filter: /worker-script[\\/]node[\\/]getCore\.js$/ }, () => ({
+            contents: `module.exports = async () => require(${JSON.stringify(core)})`,
+            loader: 'js',
+            resolveDir: dirname(ocrRequire.resolve('tesseract.js/package.json')),
+          }))
+        },
+      },
+    ],
+  })
+  return metafile.inputs
 }
 
 /** the file names the build before this one wrote (dist/build-meta.json), if any */

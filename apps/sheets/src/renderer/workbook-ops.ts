@@ -664,6 +664,7 @@ export function pivotConfigToOpParts(
         field: label,
         agg: v.agg,
         ...(v.showDataAs !== undefined ? { showDataAs: v.showDataAs } : {}),
+        ...(v.numFmt !== undefined ? { numFmt: v.numFmt } : {}),
       }
     })
   } catch (error) {

@@ -748,7 +748,9 @@ selectLyricVersion are checked as the file is`.
   E, F, F♯, G, A♭, A, B♭, B in major and C, C♯, D, E♭, E, F, F♯, G, G♯, A, B♭, B in minor.
   Auto tracks follow the chords. A note moved outside MIDI 0–127 rejects the batch. A title
   that names the old key ("Minuet in G minor", "Sonata in E♭ major", "in Bb") names the
-  new one ("in A minor"); a title without it stays as it is.
+  new one ("in A minor"); a title without it stays as it is. Section names follow the same
+  rule (trial, 2026-12-11: the printed section label of a library piece repeats its title;
+  `music ops transposePiece renames the key in a section name that states it`).
 - `setGlobal {bpm}` scales the written tempos (owner decision, 2026-12-03; until then it
   set the song's tempo only): every bar `tempo`, ramp target (`ramp.bpm`) and mid-bar
   tempo (`tempoAt`) in every section becomes tempo × new ÷ old, rounded to the nearest

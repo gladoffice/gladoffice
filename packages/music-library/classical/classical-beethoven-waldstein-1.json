@@ -3,6 +3,7 @@
   "id": "classical-beethoven-waldstein-1",
   "name": "Waldstein Sonata — Piano Sonata No. 21, Op. 53, I",
   "popularity": 58,
+  "verification": "single-source",
   "work": "Piano Sonata No.21 Waldstein, Op.53 — I",
   "composer": "Ludwig van Beethoven",
   "description": "This opening sonata movement sends the solo piano forward at a brisk pace. Its bright C major energy suits an upbeat trailer or a fast-moving game.",
@@ -11,5 +12,5 @@
   "moods": ["energetic", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/beethoven-waldstein-1.gladmusic"
+  "from": "reimport-b/beethoven-waldstein-1.gladmusic"
 }

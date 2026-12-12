@@ -49,6 +49,7 @@ import { sanitizeMap } from '../map/glad'
 import { sanitizeSlot } from '../media/slot'
 import { sanitizeLiving } from '../animation/living'
 import { sanitizeModel3d } from '../model3d/glad'
+import { sanitizeCode } from '../code/glad'
 import { sanitizeLightFields } from '../lightfield/glad'
 import { prunedFlyThroughs, sanitizeFlyThroughs } from './glad-fly-through'
 import { flyThroughElements } from '../fly-through/edit'
@@ -68,7 +69,7 @@ import { infoEntry, sanitizeInfo } from './glad-info'
 import { nestApp, resetsOf, type GladReadNotes } from './glad-files'
 import { unknownNestedKeys } from './glad-nested'
 import { formatGladJson } from './glad-json'
-import { sanitizeMediaFrame } from '../video/media-frame'
+import { sanitizeMediaFrame } from '../media/frame'
 
 /** a built-in sound's id, one this version does not know (kept: a name), or an imported sound */
 const keptSound = (v: unknown) => isEffectSound(v) || isCatalogName(v)
@@ -384,7 +385,8 @@ function validTexture(v: unknown): boolean {
     !!t &&
     (TEXTURE_KINDS as readonly unknown[]).includes(t.kind) &&
     Number.isInteger(t.seed) &&
-    within(t.seed, 0, 9999) &&
+    // Shuffle draws 0–9999, but a library template's seed is its number (g33686; glad.md)
+    within(t.seed, 0, 2 ** 32 - 1) &&
     within(t.scale, 0.25, 4) &&
     within(t.contrast, 0, 1) &&
     within(t.opacity, 0, 1) &&
@@ -803,6 +805,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
       if (el.type === 'media') sanitizeMedia(el)
       if (el.type === 'embed') sanitizeEmbed(el)
       if (el.type === 'model3d') sanitizeModel3d(el)
+      if (el.type === 'code') sanitizeCode(el)
       if (el.type === 'group' && el.map !== undefined) sanitizeMap(el)
       if (el.type === 'form') sanitizeForm(el)
       const e = el as unknown as Record<string, unknown>

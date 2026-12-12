@@ -15,6 +15,7 @@ import {
 } from '../formats/render'
 import { DESIGN_RENDERABLE, renderDesignToPngs } from '../formats/design-render'
 import { missingFontWarning } from '../formats/design-fonts'
+import { markupFlag } from '../exports/office-routes'
 import type { CommandDef } from '../registry'
 import { PNG } from 'pngjs'
 import { withRulers } from '@gladoffice/platform/rulers'
@@ -29,6 +30,7 @@ export const run: CommandDef['run'] = async (args, ctx) => {
   // slides_read count from 0, pdf_read from 1
   const base = design ? 0 : 1
   const options = {
+    ...markupFlag(args, extension(path)),
     outDir,
     scale: parseScale(flagString(args, 'scale')),
     only: pageIndex(flagString(args, 'page'), base),
@@ -36,6 +38,7 @@ export const run: CommandDef['run'] = async (args, ctx) => {
     ...timeFlag(flagString(args, 'time'), design),
     ...framesFlag(args, design),
     ...transitionsFlag(args),
+    ...(flagBool(args, 'run-code') ? { runCode: true } : {}),
     log: ctx.log,
   }
   const drawn = design ? await renderDesignToPngs(path, ctx, options) : undefined

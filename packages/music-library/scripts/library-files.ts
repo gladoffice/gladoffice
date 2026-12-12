@@ -21,6 +21,7 @@ import {
   withShardSearch,
   withShards,
 } from '../src/catalog'
+import type { ComposerRegistry } from '../src/composers'
 import { moodTags, pieceMoods } from '../src/moods'
 import { pieceTags } from '../src/tags'
 import { LICENSE, PACKAGE, namesFiles } from './names'
@@ -83,6 +84,16 @@ export function withTags(piece: LibraryPiece): LibraryPiece {
 
 const size = (text: string): Size => ({ raw: Buffer.byteLength(text), brotli: brotli(text) })
 
+/** The registry's composer ids by canonical name and alias (Composer names). */
+function composerIdsByName(): Map<string, string> {
+  const registry = JSON.parse(
+    readFileSync(join(PACKAGE, 'composers', 'composers.json'), 'utf8'),
+  ) as ComposerRegistry
+  return new Map(
+    registry.composers.flatMap((c) => [c.name, ...(c.aliases ?? [])].map((name) => [name, c.id])),
+  )
+}
+
 /**
  * One folder's `catalog.json`, `search.json` and `i18n/<lang>.json`: `pieces` in display
  * order with their tags, their authors (names) listed in sort order.
@@ -96,6 +107,8 @@ function writeFolder(
 ): FolderSizes {
   mkdirSync(folder, { recursive: true })
   const authors = [...new Set(pieces.map(({ author }) => author))].sort()
+  const ids = composerIdsByName()
+  const composerIds = authors.map((author) => ids.get(author) ?? '')
   const names = namesFiles(
     new Map(
       pieces.map(({ piece }) => [
@@ -109,6 +122,7 @@ function writeFolder(
       license: LICENSE,
       version: 1,
       authors,
+      ...(composerIds.some(Boolean) ? { composerIds } : {}),
       nameLangs: [...names.keys()],
       ...(shards.length ? { shards } : {}),
       styles,

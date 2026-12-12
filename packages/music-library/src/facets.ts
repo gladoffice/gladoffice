@@ -45,12 +45,65 @@ export const FACETS = [
 export type Facet = (typeof FACETS)[number]
 export type Selection = Partial<Record<Facet, readonly string[]>>
 
+/**
+ * A classical composer with at least this many pieces is an Author value of its own; the
+ * others share `other-classical`, so the list stays about 20 names long (owner, 2026-12-12).
+ */
+export const COMPOSER_MIN_PIECES = 20
+export const OTHER_CLASSICAL = 'other-classical'
+
+type Authored = Pick<LibraryCatalog, 'authors' | 'composerIds' | 'pieces'>
+const NO_AUTHORS: Authored = { authors: [], pieces: [] }
+const composerOf = (catalog: Authored, piece: LibraryPiece) =>
+  catalog.composerIds?.[piece.author] || catalog.authors[piece.author]!
+
+interface AuthorGroups {
+  /** the classical composers listed on their own, most pieces first */
+  listed: string[]
+  /** every classical composer */
+  composers: Set<string>
+  /** every model */
+  models: Set<string>
+}
+const groupsOf = new WeakMap<readonly LibraryPiece[], AuthorGroups>()
+
+/** The Author filter's values by group (Author filter). */
+export function authorGroups(catalog: Authored): AuthorGroups {
+  const known = groupsOf.get(catalog.pieces)
+  if (known) return known
+  const counts = new Map<string, number>()
+  const models = new Set<string>()
+  for (const piece of catalog.pieces)
+    if (piece.collection === 'classical') {
+      const composer = composerOf(catalog, piece)
+      counts.set(composer, (counts.get(composer) ?? 0) + 1)
+    } else models.add(modelOf(catalog.authors[piece.author]!))
+  const listed = [...counts]
+    .filter(([, count]) => count >= COMPOSER_MIN_PIECES)
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([composer]) => composer)
+  const groups = { listed, composers: new Set(counts.keys()), models }
+  groupsOf.set(catalog.pieces, groups)
+  return groups
+}
+
+/**
+ * The Author values `word` names: `human` every classical value, `ai` every model, anything
+ * else itself as its model (a model with its effort reads as the model).
+ */
+export function authorWords(catalog: Authored, word: string): string[] {
+  const groups = authorGroups(catalog)
+  if (word === 'human') return [...groups.listed, OTHER_CLASSICAL]
+  if (word === 'ai') return [...groups.models]
+  return [modelOf(word)]
+}
+
 /** A piece's values for one facet. */
 export function valuesOf(
   piece: LibraryPiece,
   facet: Facet,
   styles: ReadonlyMap<string, LibraryStyle>,
-  authors: readonly string[] = [],
+  catalog: Authored = NO_AUTHORS,
 ): readonly string[] {
   switch (facet) {
     case 'style':
@@ -73,9 +126,15 @@ export function valuesOf(
       return piece.loop ? ['loop'] : []
     case 'collection':
       return piece.collection ? [piece.collection] : []
-    case 'author':
+    case 'author': {
       // one value per model, whatever effort it ran at (Author filter)
-      return [piece.collection === 'classical' ? 'not-ai' : modelOf(authors[piece.author]!)]
+      if (piece.collection !== 'classical') return [modelOf(catalog.authors[piece.author]!)]
+      // a composer outside the list keeps its own value too, for its row's link
+      const composer = composerOf(catalog, piece)
+      return authorGroups(catalog).listed.includes(composer)
+        ? [composer]
+        : [composer, OTHER_CLASSICAL]
+    }
   }
 }
 
@@ -98,14 +157,14 @@ function matchesExcept(
   piece: LibraryPiece,
   selection: Selection,
   styles: ReadonlyMap<string, LibraryStyle>,
-  authors: readonly string[],
+  catalog: Authored,
   except?: Facet,
 ): boolean {
   for (const facet of FACETS) {
     if (facet === except) continue
     const chosen = selection[facet]
     if (!chosen?.length) continue
-    const values = valuesOf(piece, facet, styles, authors)
+    const values = valuesOf(piece, facet, styles, catalog)
     if (!chosen.some((value) => values.includes(value))) return false
   }
   return true
@@ -118,7 +177,7 @@ export function filterPieces(
   pieces: readonly LibraryPiece[] = catalog.pieces,
 ): LibraryPiece[] {
   const styles = styleMap(catalog)
-  return pieces.filter((piece) => matchesExcept(piece, selection, styles, catalog.authors))
+  return pieces.filter((piece) => matchesExcept(piece, selection, styles, catalog))
 }
 
 /**
@@ -134,8 +193,8 @@ export function facetCounts(
   const styles = styleMap(catalog)
   const counts = new Map<string, number>()
   for (const piece of pieces) {
-    if (!matchesExcept(piece, selection, styles, catalog.authors, facet)) continue
-    for (const value of valuesOf(piece, facet, styles, catalog.authors))
+    if (!matchesExcept(piece, selection, styles, catalog, facet)) continue
+    for (const value of valuesOf(piece, facet, styles, catalog))
       counts.set(value, (counts.get(value) ?? 0) + 1)
   }
   return counts

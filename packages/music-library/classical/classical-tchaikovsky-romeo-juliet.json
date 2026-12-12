@@ -3,6 +3,7 @@
   "id": "classical-tchaikovsky-romeo-juliet",
   "name": "Romeo and Juliet Overture-Fantasy (1880 version)",
   "popularity": 87,
+  "verification": "single-source",
   "work": "Romeo and Juliet Overture-Fantasy (1880 version)",
   "composer": "Pyotr Ilyich Tchaikovsky",
   "description": "Harp and timpani join strings, woodwinds and brass in this F-sharp minor overture-fantasy. Its brisk pulse and reflective mood suit a long game scene or a trailer.",
@@ -11,6 +12,6 @@
   "moods": ["energetic", "reflective"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/tchaikovsky-romeo-juliet.gladmusic",
+  "from": "reimport-b/tchaikovsky-romeo-juliet.gladmusic",
   "key": "F# minor"
 }

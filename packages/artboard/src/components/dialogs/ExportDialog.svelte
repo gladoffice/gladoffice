@@ -402,17 +402,22 @@
         notice = 'Exported. Not embedded, so other devices may show another font: {fonts}'
       } else if (format === 'video' || format === 'gif') {
         // the encoder and its worker load on demand
-        const [{ exportVideo }] = await Promise.all([
+        const [{ exportVideo }, { trustedCode }] = await Promise.all([
           import('../../export/video'),
+          import('../../code/trust.svelte'),
           // Sound's default reads the planner: an export started before it loaded keeps it
           loadAudioPlan(),
         ])
         videoAbort = new AbortController()
         frames = { done: 0, total: summary?.frames ?? 0, realtime: false }
-        const out = await exportVideo(doc, videoOptions, {
-          signal: videoAbort.signal,
-          onProgress: (done, total, realtime) => (frames = { done, total, realtime }),
-        })
+        const out = await exportVideo(
+          doc,
+          { ...videoOptions, runCode: trustedCode },
+          {
+            signal: videoAbort.signal,
+            onProgress: (done, total, realtime) => (frames = { done, total, realtime }),
+          },
+        )
         saved = await save(out.blob, `${name}.${out.ext}`)
         // the captions as a subtitle file beside it (docs/spec/video.md, 10)
         if (saved && format === 'video' && hasCaptions && subtitleFile) {

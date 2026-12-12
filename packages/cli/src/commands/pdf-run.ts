@@ -1,11 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { basename, dirname, join } from 'node:path'
-import { pathToFileURL } from 'node:url'
 import { PNG } from 'pngjs'
 import { flagBool, flagString } from '../args'
 import { pictureBrowser, type PictureBrowser } from '../formats/image-browser'
-import { engineLoadError, loadPdfium, pdfLoadCliError, pdfText } from '../formats/pdf'
+import { nodeOcrAssets } from '../formats/ocr-node'
+import {
+  configurePdfFonts,
+  engineLoadError,
+  loadPdfium,
+  pdfLoadCliError,
+  pdfText,
+} from '../formats/pdf'
 import { PDF_DEFAULT_PAGES, PDF_PAGE_PREVIEW_CHARS } from './pdf'
 import {
   absolutePath,
@@ -19,12 +25,11 @@ import {
   writeOutput,
 } from '../fs'
 import { runApplyBatch } from '../batch'
-import { APP_RUNTIME, opSuggestion, PAGE_IMAGE_SESSION } from '../op-errors'
+import { opSuggestion, PAGE_IMAGE_SESSION } from '../op-errors'
 import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
 import { previewChars } from '../preview'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult } from '../result'
-import { configureLocalFontFiles, pdfFallbackFontsDir } from '../resources'
 
 export const run: CommandDef['run'] = async (args, ctx) => {
   const [verb, file] = args.positionals
@@ -42,7 +47,6 @@ export const run: CommandDef['run'] = async (args, ctx) => {
 }
 
 type Args = Parameters<CommandDef['run']>[0]
-let fontsConfigured = false
 
 function pdfPath(file: string | undefined, ctx: CommandContext): string {
   const path = resolveInput(file, ctx)
@@ -59,10 +63,7 @@ function pdfPath(file: string | undefined, ctx: CommandContext): string {
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 
 /** the PDF assistant's ops that run only in the app, with the reason tests/headless-parity.json gives */
-const APP_OPS = new Map([
-  ['pdf_ocr', APP_RUNTIME],
-  ['pdf_image_cutout', PAGE_IMAGE_SESSION],
-])
+const APP_OPS = new Map([['pdf_image_cutout', PAGE_IMAGE_SESSION]])
 
 async function read(
   file: string | undefined,
@@ -204,17 +205,8 @@ async function apply(
     })
   // the engine's PDFium is configured before the editor's code opens a document
   await loadPdfium()
-  const { applyPdfOps, configureFallbackFonts } = await import('@gladoffice/pdf/headless')
-  // the fallback fonts of decorations in any script, read from the package
-  if (!fontsConfigured) {
-    configureLocalFontFiles()
-    const fonts = pdfFallbackFontsDir()
-    configureFallbackFonts(
-      { url: pathToFileURL(join(fonts, 'NotoSans-Regular.ttf')).href },
-      { url: pathToFileURL(join(fonts, 'RareHan.ttf.gz')).href },
-    )
-    fontsConfigured = true
-  }
+  const { applyPdfOps } = await import('@gladoffice/pdf/headless')
+  await configurePdfFonts()
   const bytes = fresh ? null : readInput(path)
   const pictures = pdfPictures(ctx)
   const author = flagString(args, 'author')
@@ -230,7 +222,15 @@ async function apply(
     readAttachment: (other: string) => readInput(resolveInput(other, ctx)),
     readPicture: pictures.read,
     encodeJpeg: pictures.encodeJpeg,
+    // language data that cannot be had rejects its pdf_ocr op with the CLI's own message and advice
+    ocrAssets: (langs: string[]) =>
+      nodeOcrAssets(langs, ctx).catch((err: unknown) => {
+        if (err instanceof CliError) ocrMissing = err
+        throw err
+      }),
   }
+  let ocrMissing: CliError | undefined
+  let ocrAdvice: string | undefined
   // every attempt starts from the unchanged bytes (batch.ts, runApplyBatch)
   const {
     outcome: result,
@@ -261,14 +261,20 @@ async function apply(
         throw pdfLoadCliError(engineLoadError(err), password)
       }
       if (!r.ok && pictures.missing) throw pictures.missing
+      if (!r.ok && ocrMissing) {
+        ocrAdvice = ocrMissing.suggestion
+        ocrMissing = undefined
+        return { failure: { ...r.failure, reason: 'unavailable' } }
+      }
       return r.ok ? { ok: r } : { failure: r.failure }
     },
     (f) =>
-      f.code === 'unavailable'
+      (f.op === 'pdf_ocr' && f.code === 'unavailable' ? ocrAdvice : undefined) ??
+      (f.code === 'unavailable'
         ? 'with the PDF open in a GladOffice tab, connect with live_connect and run the op there with live_tab_execute, or leave it out of the batch'
         : ops.length === 1 && f.code === 'unknown_op'
           ? 'No supported op with this name. See `guide pdf` for valid operations.'
-          : opSuggestion(f, 'pdf'),
+          : opSuggestion(f, 'pdf')),
   ).finally(() => pictures.close())
   const dry = flagBool(args, 'dry-run')
   const target = out === undefined ? path : absolutePath(out, ctx)

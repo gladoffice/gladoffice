@@ -6,6 +6,7 @@ import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platfo
 import { readWav, writeWav } from '@gladoffice/audio-core'
 import { withTags } from '@gladoffice/audio-core/tags'
 import { readSoundTags } from '@gladoffice/audio-core/tags-file'
+import { encodeFlacFile } from '@gladoffice/audio-core/flac'
 import { mountEditor } from '../src/index'
 import { SAVE_THROUGH_WORKSPACE } from '@gladoffice/platform/agent-surface'
 
@@ -288,8 +289,8 @@ describe('audio agent', () => {
     await agent.endRun({ runId: 'r1' })
   })
 
-  it('saving a sound file whose only change is its Info rewrites its tags in place and keeps every other byte', async () => {
-    // review r6 P1: a float WAV's 1.25 was clipped by an encode, its ISFT dropped
+  it('saving a sound file whose only change is its Info encodes it again, every float sample kept', async () => {
+    // review r6 P1: a float WAV's 1.25 was clipped by an encode
     const bytes = floatWav()
     const host = document.body.appendChild(document.createElement('div'))
     handle = await mountEditor(host, context({ ...wavFile(), name: 'float.wav', bytes }))
@@ -302,18 +303,14 @@ describe('audio agent', () => {
     expect(set.isError, set.output).toBeFalsy()
     await agent.endRun({ runId: 'r1' })
     const saved = (await handle.save()).bytes
-    // the samples and the chunks before the tags are the very bytes; the other tag is kept
-    expect([...saved.subarray(8, 60)]).toEqual([...bytes.subarray(8, 60)])
-    const text = new TextDecoder('latin1').decode(saved)
-    expect(text).toMatch(/ISFT.{4}Rec/s)
-    expect(text).toMatch(/INAM.{4}Take/s)
-    expect(new DataView(saved.buffer, saved.byteOffset).getUint32(4, true)).toBe(saved.length - 8)
+    // tags are never rewritten in place: the whole file is written, float as float
+    expect(readSoundTags(saved).meta).toEqual({ title: 'Take' })
     expect(readWav(saved).channels[0]).toEqual(Float32Array.of(0.5, 1.25, -1.5, 0))
   })
 
-  it('Save As in the same format copies the file when its Info fits; another format or option encodes and names what it cannot hold', async () => {
-    // review r7: Save As FLAC lost the keywords; review r8: a same-format destination is
-    // another file, retagged as a copy, and an encoding option is checked by its output
+  it('Save As and an export encode and name what the format cannot hold', async () => {
+    // review r7: Save As FLAC lost the keywords; review r8: an encoding option is checked by
+    // its output
     const bytes = floatWav()
     const host = document.body.appendChild(document.createElement('div'))
     const h = (handle = await mountEditor(
@@ -345,7 +342,7 @@ describe('audio agent', () => {
     const exported = await h.exportAs!('flac')
     expect(readSoundTags(exported.bytes).meta).toEqual({ title: 'Take' })
     expect(exported.infoDropped).toEqual(['keywords'])
-    // Save: the file itself with its tags rewritten, no sample encoded
+    // Save: the file itself encoded again in its own encoding, every float sample kept
     const saved = (await h.save()).bytes
     expect(new TextDecoder('latin1').decode(saved)).toMatch(/IKEY.{4}radio/s)
     expect(readWav(saved).channels[0]).toEqual(Float32Array.of(0.5, 1.25, -1.5, 0))
@@ -397,8 +394,46 @@ describe('audio agent', () => {
     expect(readSoundTags(saved).meta).toEqual({ title: 'Take' })
   })
 
+  it('a FLAC with cover art keeps its picture blocks through a sound edit, Save and Save As FLAC', async () => {
+    const left = Float32Array.from({ length: RATE }, (_, i) => 0.25 * Math.sin(i / 3))
+    const plain = encodeFlacFile([left], RATE, 16)
+    const picture = Uint8Array.from({ length: 200 }, (_, i) => (i * 13) & 0xff)
+    const bytes = new Uint8Array(plain.length + 4 + picture.length)
+    // a picture block right after STREAMINFO, last when STREAMINFO was
+    bytes.set(plain.subarray(0, 42))
+    bytes[4] = 0
+    bytes.set([6 | (plain[4]! & 0x80), 0, 0, picture.length], 42)
+    bytes.set(picture, 46)
+    bytes.set(plain.subarray(42), 46 + picture.length)
+    // the browser's decoder
+    vi.stubGlobal(
+      'OfflineAudioContext',
+      class {
+        decodeAudioData = async () => ({
+          numberOfChannels: 1,
+          sampleRate: RATE,
+          getChannelData: () => left,
+        })
+      },
+    )
+    const host = document.body.appendChild(document.createElement('div'))
+    const name = 'cover.flac'
+    const h = (handle = await mountEditor(host, context({ ...wavFile(), name, bytes })))
+    flushSync()
+    const agent = h.agent!
+    await agent.beginRun({ runId: 'r1', attachmentIds: [] })
+    const gain = await call(agent, 'audio_apply', { ops: [{ op: 'gain', db: -1 }] })
+    expect(gain.isError, gain.output).toBeFalsy()
+    await agent.endRun({ runId: 'r1' })
+    const has = (saved: Uint8Array) =>
+      Buffer.from(saved).includes(Buffer.from(picture)) &&
+      new TextDecoder('latin1').decode(saved.subarray(0, 4)) === 'fLaC'
+    expect(has((await h.save()).bytes)).toBe(true)
+    expect(has((await h.save({ format: 'flac24' })).bytes)).toBe(true)
+  })
+
   it('review r10: a plain Save writes the encoding the bytes are, whatever the name says, float unclipped', async () => {
-    // a float WAV named take.flac: a title-only Save retags it, a sound edit writes float WAV
+    // a float WAV named take.flac: a title-only Save and a sound edit both write float WAV
     const bytes = floatWav()
     const host = document.body.appendChild(document.createElement('div'))
     const h = (handle = await mountEditor(
@@ -415,7 +450,8 @@ describe('audio agent', () => {
     }
     await run([{ op: 'setDocumentInfo', title: 'Take' }])
     const titled = (await h.save()).bytes
-    expect([...titled.subarray(8, 60)]).toEqual([...bytes.subarray(8, 60)])
+    expect(new TextDecoder('latin1').decode(titled.subarray(0, 4))).toBe('RIFF')
+    expect(readWav(titled).channels[0]).toEqual(Float32Array.of(0.5, 1.25, -1.5, 0))
     expect(readSoundTags(titled).meta).toEqual({ title: 'Take' })
     await run([{ op: 'setTrack', mute: false }])
     const edited = (await h.save()).bytes
@@ -455,7 +491,7 @@ describe('audio agent', () => {
     expect(ctx.request).toHaveBeenCalledWith('save-as')
   })
 
-  it('review r11: an Info-only Save of an 8-bit WAV rewrites its tags, every sample byte as it was', async () => {
+  it('review r11: an Info edit of an 8-bit WAV is refused at once: no writer here saves it', async () => {
     const head = new Uint8Array(44)
     const v = new DataView(head.buffer)
     const samples = Uint8Array.from({ length: RATE }, (_, i) => 128 + Math.round(60 * Math.sin(i)))
@@ -481,12 +517,9 @@ describe('audio agent', () => {
     const agent = h.agent!
     await agent.beginRun({ runId: 'r1', attachmentIds: [] })
     const r = await call(agent, 'audio_apply', { ops: [{ op: 'setDocumentInfo', title: 'Eight' }] })
-    expect(r.isError, r.output).toBeFalsy()
+    expect(r.isError).toBeTruthy()
+    expect(r.output).toContain('8-bit WAV is not written here')
     await agent.endRun({ runId: 'r1' })
-    const saved = (await h.save()).bytes
-    expect(readSoundTags(saved).meta).toEqual({ title: 'Eight' })
-    expect(new DataView(saved.buffer, saved.byteOffset).getUint16(34, true)).toBe(8)
-    expect([...saved.subarray(44, 44 + samples.length)]).toEqual([...samples])
   })
 
   it('review r11: after a save the Info saved is what the file holds, so the next export and Save name the dropped field again', async () => {
@@ -531,7 +564,7 @@ describe('audio agent', () => {
     expect(saved.infoDropped).toEqual(['language'])
   })
 
-  it('a save reads back the whole Info of the document, not only what changed since the open', async () => {
+  it('a save writes the whole Info of the document, not only what changed since the open', async () => {
     // review r8: radio → news (saved) → radio, then Save As FLAC: no field differed from
     // the open, and the FLAC held no keyword
     const file = wavFile()

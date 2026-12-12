@@ -2,7 +2,7 @@
   "869691e28981532a": "Điền, đặt lại và chuyển trường biểu mẫu thành nội dung tĩnh",
   "a3566d35a11f2c00": "Xoay, xóa và đổi thứ tự trang (pages)",
   "bc8d7d4dc153954c": "chèn trang của PDF khác (ghép), thay trang hiện có bằng các trang đó, trích xuất trang, tách thành nhiều tệp, xén",
-  "abbdd85663e1a577": "Điền một trường có sẵn và cho phép chỉnh sửa trong biểu mẫu. Cung cấp số trang tính từ 1, chỉ số chú thích fieldIndex tính từ 0 và tên chính xác. Dùng các tập lệnh và cơ chế xác thực thông thường của biểu mẫu; không bao giờ ký tài liệu. pdf_fields_list không bao giờ trả về giá trị của trường mật khẩu.",
+  "8942ebf89b3f593c": "Điền một trường có sẵn và cho phép chỉnh sửa trong biểu mẫu. Cung cấp số trang tính từ 1, chỉ số chú thích fieldIndex tính từ 0 và tên chính xác. Các tập lệnh tính toán và xác thực của biểu mẫu chỉ chạy trong ứng dụng sau khi người dùng cho phép; ở nơi khác, kết quả cảnh báo những trường nào có tập lệnh chưa chạy. Không bao giờ ký tài liệu. pdf_fields_list không bao giờ trả về giá trị của trường mật khẩu.",
   "b6b0992ea95cc688": "Xóa nội dung mọi trường biểu mẫu (form), làm trống văn bản và bỏ dấu tích, như lệnh Đặt lại biểu mẫu.",
   "0a017d1afb5af8ce": "Làm phẳng biểu mẫu như lệnh Làm phẳng: các trường và mọi chú giải khác trở thành nội dung cố định trên trang, không thể chỉnh sửa riêng được nữa.",
   "2dc9ea01eae5ab6c": "Xoay các trang (pages) nêu rõ, đếm từ một, theo số phần tư vòng khác không. Số dương xoay theo chiều kim đồng hồ, số âm xoay ngược lại.",

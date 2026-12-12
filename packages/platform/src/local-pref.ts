@@ -11,10 +11,10 @@
  */
 const visit = new Map<string, [value: string | null, over: string | null | undefined]>()
 
-// A blocked storage throws on the global's read, a missing one on the call.
+// A blocked storage throws on the global's read; a missing one is undefined.
 function stored(key: string): string | null | undefined {
   try {
-    return localStorage.getItem(key)
+    return typeof localStorage === 'undefined' ? undefined : localStorage.getItem(key)
   } catch {
     return undefined
   }
@@ -31,6 +31,7 @@ export function readLocalPref(key: string): string | null {
 
 function put(key: string, value: string | null) {
   try {
+    if (typeof localStorage === 'undefined') throw new Error('no storage')
     if (value === null) localStorage.removeItem(key)
     else localStorage.setItem(key, value)
     visit.delete(key)

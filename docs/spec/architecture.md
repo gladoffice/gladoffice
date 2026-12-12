@@ -597,7 +597,9 @@ read is read by fflate`.
     picture no decoder can draw. An opaque PNG stays a PNG unless the JPEG is at most half
     its size (line art and screenshots blur as JPEG). A JPEG with an Exif orientation is
     drawn upright (the turn baked in, since not every reader of the Word file applies it),
-    sized by its turned sides.
+    sized by its turned sides, a small one too. Where nothing can draw it (the CLI without a
+    local browser), its Exif orientation is set to upright and the drawing's `a:xfrm` turns
+    and flips it instead, so it still shows upright with its turned sides.
     PDF exports already embed only JPEG page pictures and decoded
     bitmaps (Docs, Design, Sheets, the PDF editor's Insert image); exported websites
     keep WebP, which every browser shows. Acceptance
@@ -610,7 +612,10 @@ more than twice its displayed size`; CLI
 saves it as PNG or JPEG`, `a WebP picture goes into a Word file and a workbook as PNG
 or JPEG`, `docs insertPicture draws a large picture at twice its displayed size, a JPEG when
 opaque and a PNG when transparent`, `docs insertPicture keeps a picture no larger than twice
-its displayed size`, `docs insertPicture turns an Exif-rotated JPEG upright and keeps its shape`; Docs (`apps/docs/tests/insert-image-session.test.ts`): `a WebP picture goes
+its displayed size`, `docs insertPicture turns an Exif-rotated JPEG upright and keeps its shape`,
+    `docs insertPicture without a browser turns an Exif-rotated JPEG by its drawing`
+    (`packages/cli/tests/picture-exif.test.ts`); in-app (`packages/docs-core/tests/picture-exif.test.ts`):
+    `insert_picture draws a small Exif-rotated JPEG upright`; Docs (`apps/docs/tests/insert-image-session.test.ts`): `a WebP picture goes
 into the document as a JPEG or PNG, ready for the Word file`.
 - **Not repaired** (no real file needed it yet): attribute values and enums, required
   attributes, charts and themes.
@@ -1183,12 +1188,15 @@ nor offers a reload`.
         after Preview), `present` (Present for websites and apps), `svg-run` (Run script
         preview), `lottie` (Preview original animation, lottie-web inlined) and
         `measure-hyperframes` (the HyperFrames import's layout and measuring, our measuring
-        script bundled in by the build; video.md, 5, An untrusted file). Each page is
+        script bundled in by the build; video.md, 5, An untrusted file) and `code` (a code
+        element's script on the host's clock, the bootstrap bundled in by the build, the
+        script as a `blob:` script, messages over a port the app sends; code-layer.md, 2). Each page is
         content-named (`show.<hash>.html`, cached for a year: offline it comes from the
         browser's cache, in the desktop app from the binary), and is written into
         `dist-usercontent/` beside `dist/` by the build.
       - Each page's policy: `default-src 'none'`, its scripts by hash (plus `'unsafe-inline'`
-        for `svg-run` and `embed`, `https:` for `embed`, `'unsafe-eval'` for `lottie` only),
+        for `svg-run` and `embed`, `https:` for `embed`, `'unsafe-eval'` for `lottie` only,
+        `blob:` for `present` and `code`),
         nothing loaded but `data:`/`blob:` (an embed: `https:`), `connect-src 'none'` but
         for an embed, `base-uri 'none'`, `frame-ancestors` the app's origin, and `sandbox
 allow-scripts` (with popups for `show` and `embed`): an opaque origin however it is

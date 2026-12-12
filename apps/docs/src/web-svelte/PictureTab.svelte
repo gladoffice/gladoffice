@@ -39,6 +39,10 @@
     void ribbonState.revision
     return disabled || !actions.canAlign()
   })
+  const alignment = $derived.by(() => {
+    void ribbonState.revision
+    return actions.alignment()
+  })
   function model3dCommand(command: Model3dCommand) {
     if (actions.canEdit()) props.onModel3d?.(command)
   }
@@ -209,8 +213,8 @@
       {#each aligns as [value, icon, label]}
         <button
           class="table-tool-button"
-          class:active={(props.formatState.imageAlign ?? 'left') === value}
-          aria-pressed={(props.formatState.imageAlign ?? 'left') === value}
+          class:active={alignment === value}
+          aria-pressed={alignment === value}
           disabled={alignDisabled}
           data-tip={t(label)}
           aria-label={t(label)}

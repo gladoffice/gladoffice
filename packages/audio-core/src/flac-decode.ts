@@ -350,21 +350,6 @@ function decodeBlocks(
 }
 
 /**
- * The audio frames, every one decoded and checked as decodeFlac does but no sample kept:
- * how many, and where the last ends (less than the file's length when zero padding or an
- * ID3v1 tag follows).
- */
-export function flacFrames(file: Uint8Array): { end: number; frames: number } {
-  const { end, frames } = decodeBlocks(
-    file,
-    {},
-    () => {},
-    () => {},
-  )
-  return { end, frames }
-}
-
-/**
  * A FLAC file as float channels (-1 to 1), like `readWav`; with `mono`, one channel mixed
  * block by block, so no copy of every channel is ever held.
  */

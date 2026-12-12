@@ -177,6 +177,23 @@ describe('Sheets workspace control hooks', () => {
     })
   })
 
+  it('a PDF of a workbook without formulas prints at once, with no recalculation to wait for', async () => {
+    vi.stubGlobal('document', {})
+    const f = fixture()
+    f.workbook.getSheetBySheetId('total')!.getRange('A1').setValue(4)
+    // a recalculation that never reports would hold the export for 30 seconds
+    f.formula.onCalculationResultApplied.mockReturnValue(new Promise<void>(() => {}))
+    const hooks = sheetsControlHooks(
+      () => appActions(f),
+      writer,
+      () => false,
+    )
+    const pdf = await hooks.exportAs('pdf')
+    expect(pdf.notices).toBeUndefined()
+    expect(f.formula.executeCalculation).not.toHaveBeenCalled()
+    expect(f.formula.onCalculationResultApplied).not.toHaveBeenCalled()
+  })
+
   it('a PDF whose formulas do not settle in 30 seconds prints what there is and says so', async () => {
     vi.stubGlobal('document', {})
     const f = fixture()

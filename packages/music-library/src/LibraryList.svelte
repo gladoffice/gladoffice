@@ -98,6 +98,12 @@
         {@const styleText = rowStyleName(piece)}
         {@const author = catalog.authors[piece.author] ?? ''}
         {@const composer = composerName(author, composers)}
+        {@const authorView = valueView(
+          'author',
+          piece.collection === 'classical'
+            ? catalog.composerIds?.[piece.author] || author
+            : modelOf(author),
+        )}
         {@const active = player.current === piece.id}
         {@const state = active
           ? player.status === 'loading'
@@ -158,21 +164,16 @@
           <span class="ml-col-num" title={t('bpmValue', { n: number.format(piece.bpm) })}
             >{number.format(piece.bpm)}</span
           >
-          {#if piece.collection}
-            <!-- a composer is not a filter value -->
-            <!-- the short name where space is tight; the full one on hover and for readers -->
-            <span class="ml-col-author" title={composer}
-              ><span aria-hidden="true">{composerName(author, composers, { short: true })}</span
-              ><span class="ml-sr">{composer}</span></span
-            >
-          {:else}
-            <a
-              class="ml-col-author"
-              href={href(valueView('author', modelOf(author)))}
-              title={author}
-              onclick={(event) => follow(event, valueView('author', modelOf(author)))}>{author}</a
-            >
-          {/if}
+          <!-- a composer's short name where space is tight; the full one on hover and for readers -->
+          <a
+            class="ml-col-author"
+            href={href(authorView)}
+            title={composer}
+            onclick={(event) => follow(event, authorView)}
+            >{#if piece.collection}<span aria-hidden="true"
+                >{composerName(author, composers, { short: true })}</span
+              ><span class="ml-sr">{composer}</span>{:else}{author}{/if}</a
+          >
           <button
             type="button"
             class="ml-open"

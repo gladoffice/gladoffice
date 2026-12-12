@@ -1,0 +1,86 @@
+[
+  {
+    "template": "presentation-uzor-kits-seed-pitch-g31497",
+    "page": 5,
+    "layout": "zigzag-team",
+    "size": [1920, 1080],
+    "slots": {
+      "picture": [
+        { "id": "m-pic0", "box": [120, 270, 320, 320] },
+        { "id": "m-pic1", "box": [560, 330, 320, 320] },
+        { "id": "m-pic2", "box": [1000, 270, 320, 320] },
+        { "id": "m-pic3", "box": [1440, 330, 320, 320] }
+      ],
+      "name": [
+        { "id": "m-name0", "box": [120, 650, 380, 50] },
+        { "id": "m-name1", "box": [560, 710, 380, 50] },
+        { "id": "m-name2", "box": [1000, 650, 380, 50] },
+        { "id": "m-name3", "box": [1440, 710, 380, 50] }
+      ],
+      "role-title": [
+        { "id": "m-role0", "box": [120, 700, 360, 80] },
+        { "id": "m-role1", "box": [560, 760, 360, 80] },
+        { "id": "m-role2", "box": [1000, 700, 360, 80] },
+        { "id": "m-role3", "box": [1440, 760, 360, 80] }
+      ]
+    },
+    "order": {
+      "picture": ["m-pic0", "m-pic1", "m-pic2", "m-pic3"],
+      "name": ["m-name0", "m-name1", "m-name2", "m-name3"],
+      "role-title": ["m-role0", "m-role1", "m-role2", "m-role3"]
+    }
+  },
+  {
+    "template": "presentation-black-river-market-hall-g30338",
+    "page": 6,
+    "layout": "zigzag-team",
+    "size": [1920, 1080],
+    "slots": {
+      "label": [
+        { "id": "p0-text", "box": [120, 330, 240, 280] },
+        { "id": "p1-text", "box": [480, 450, 240, 280] },
+        { "id": "p2-text", "box": [840, 330, 240, 280] },
+        { "id": "p3-text", "box": [1200, 450, 240, 280] },
+        { "id": "p4-text", "box": [1560, 330, 240, 280] }
+      ],
+      "name": [
+        { "id": "nm0", "box": [70, 626, 340, 40] },
+        { "id": "nm1", "box": [430, 746, 340, 40] },
+        { "id": "nm2", "box": [790, 626, 340, 40] },
+        { "id": "nm3", "box": [1150, 746, 340, 40] },
+        { "id": "nm4", "box": [1510, 626, 340, 40] }
+      ],
+      "role-title": [
+        { "id": "rl0", "box": [70, 672, 340, 70] },
+        { "id": "rl1", "box": [430, 792, 340, 70] },
+        { "id": "rl2", "box": [790, 672, 340, 70] },
+        { "id": "rl3", "box": [1150, 792, 340, 70] },
+        { "id": "rl4", "box": [1510, 672, 340, 70] }
+      ]
+    },
+    "order": {
+      "label": ["p0-text", "p1-text", "p2-text", "p3-text", "p4-text"],
+      "name": ["nm0", "nm1", "nm2", "nm3", "nm4"],
+      "role-title": ["rl0", "rl1", "rl2", "rl3", "rl4"]
+    }
+  },
+  {
+    "template": "presentation-munich-first-chair-report-g30332",
+    "page": 2,
+    "layout": "zigzag-team",
+    "size": [1920, 1080],
+    "slots": {
+      "name": [
+        { "id": "namea", "box": [110, 380, 570, 70] },
+        { "id": "nameb", "box": [1280, 470, 540, 70] },
+        { "id": "namec", "box": [110, 800, 650, 70] }
+      ],
+      "role-title": [
+        { "id": "rolea", "box": [110, 485, 570, 60] },
+        { "id": "roleb", "box": [1280, 575, 540, 60] },
+        { "id": "rolec", "box": [110, 905, 650, 60] }
+      ]
+    },
+    "order": { "name": ["namea", "nameb", "namec"], "role-title": ["rolea", "roleb", "rolec"] }
+  }
+]

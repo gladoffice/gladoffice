@@ -1,0 +1,641 @@
+[
+  {
+    "template": "presentation-shelf-beside-kettle-g30967",
+    "page": 1,
+    "layout": "grid",
+    "size": [1920, 1080],
+    "slots": {
+      "stat": [
+        { "id": "place-no0", "box": [130, 445, 80, 60] },
+        { "id": "place-no1", "box": [570, 445, 80, 60] },
+        { "id": "place-no2", "box": [1010, 445, 80, 60] },
+        { "id": "place-no3", "box": [1450, 445, 80, 60] },
+        { "id": "place-no4", "box": [130, 635, 80, 60] },
+        { "id": "place-no5", "box": [570, 635, 80, 60] },
+        { "id": "place-no6", "box": [1010, 635, 80, 60] },
+        { "id": "place-no7", "box": [1450, 635, 80, 60] }
+      ],
+      "body": [
+        { "id": "intro", "box": [110, 245, 1670, 70] },
+        { "id": "state0", "box": [235, 457, 240, 45] },
+        { "id": "state1", "box": [675, 457, 240, 45] },
+        { "id": "state2", "box": [1115, 457, 240, 45] },
+        { "id": "state3", "box": [1555, 457, 240, 45] },
+        { "id": "state4", "box": [235, 647, 240, 45] },
+        { "id": "state5", "box": [675, 647, 240, 45] },
+        { "id": "state6", "box": [1115, 647, 240, 45] },
+        { "id": "state7", "box": [1555, 647, 240, 45] },
+        { "id": "note", "box": [110, 930, 1670, 45] }
+      ]
+    },
+    "order": {
+      "stat": [
+        "place-no0",
+        "place-no1",
+        "place-no2",
+        "place-no3",
+        "place-no4",
+        "place-no5",
+        "place-no6",
+        "place-no7"
+      ],
+      "body": [
+        "intro",
+        "state0",
+        "state1",
+        "state2",
+        "state3",
+        "state4",
+        "state5",
+        "state6",
+        "state7",
+        "note"
+      ]
+    }
+  },
+  {
+    "template": "presentation-borrowed-weather-g32500",
+    "page": 6,
+    "layout": "offset-grid",
+    "size": [1920, 1080],
+    "slots": {
+      "heading": [
+        { "id": "late-heading", "box": [120, 333, 790, 280] },
+        { "id": "broken-heading", "box": [1010, 285, 790, 280] },
+        { "id": "empty-heading", "box": [120, 680, 790, 280] },
+        { "id": "lost-heading", "box": [1010, 632, 790, 280] }
+      ],
+      "body": [
+        { "id": "late-body", "box": [120, 333, 790, 280] },
+        { "id": "broken-body", "box": [1010, 285, 790, 280] },
+        { "id": "empty-body", "box": [120, 680, 790, 280] },
+        { "id": "lost-body", "box": [1010, 632, 790, 280] }
+      ]
+    },
+    "order": {
+      "heading": ["late-heading", "broken-heading", "empty-heading", "lost-heading"],
+      "body": ["late-body", "broken-body", "empty-body", "lost-body"]
+    }
+  },
+  {
+    "template": "presentation-local1000-product-roadmap-hand-drawn-g20365",
+    "page": 2,
+    "layout": "grid",
+    "size": [1920, 1080],
+    "slots": {
+      "label": [
+        { "id": "p2-m2-n", "box": [1315, 105, 447, 54] },
+        { "id": "p2-m3-n", "box": [756, 524, 447, 54] },
+        { "id": "p2-m4-n", "box": [1315, 524, 447, 54] }
+      ],
+      "heading": [
+        { "id": "p2-m1-h", "box": [756, 196, 449, 83] },
+        { "id": "p2-m2-h", "box": [1315, 196, 449, 83] },
+        { "id": "p2-m3-h", "box": [756, 615, 449, 83] },
+        { "id": "p2-m4-h", "box": [1315, 615, 449, 83] }
+      ],
+      "body": [
+        { "id": "p2-m1-b", "box": [756, 312, 447, 158] },
+        { "id": "p2-m2-b", "box": [1315, 312, 447, 158] },
+        { "id": "p2-m3-b", "box": [756, 731, 447, 158] },
+        { "id": "p2-m4-b", "box": [1315, 731, 447, 158] }
+      ]
+    },
+    "order": {
+      "label": ["p2-m2-n", "p2-m3-n", "p2-m4-n"],
+      "heading": ["p2-m1-h", "p2-m2-h", "p2-m3-h", "p2-m4-h"],
+      "body": ["p2-m1-b", "p2-m2-b", "p2-m3-b", "p2-m4-b"]
+    }
+  },
+  {
+    "template": "website-altkey-cyber-monday-g35373",
+    "page": 0,
+    "layout": "shop-grid",
+    "size": [1440, 900],
+    "slots": {
+      "name": [
+        { "id": "home-card-headphones-name", "box": [120, 1354, 246, 28] },
+        { "id": "home-card-ereader-name", "box": [438, 1354, 246, 28] },
+        { "id": "home-card-speaker-name", "box": [756, 1354, 246, 28] },
+        { "id": "home-card-storage-name", "box": [1074, 1354, 246, 28] },
+        { "id": "home-soft-cloud-name", "box": [128, 2124, 336, 28] },
+        { "id": "home-soft-notes-name", "box": [552, 2124, 336, 28] },
+        { "id": "home-soft-tune-name", "box": [976, 2124, 336, 28] }
+      ],
+      "price": [
+        { "id": "home-card-headphones-price", "box": [120, 1466, 120, 40] },
+        { "id": "home-card-headphones-was", "box": [232, 1476, 100, 22] },
+        { "id": "home-card-ereader-price", "box": [438, 1466, 120, 40] },
+        { "id": "home-card-ereader-was", "box": [550, 1476, 100, 22] },
+        { "id": "home-card-speaker-price", "box": [756, 1466, 120, 40] },
+        { "id": "home-card-speaker-was", "box": [868, 1476, 100, 22] },
+        { "id": "home-card-storage-price", "box": [1074, 1466, 120, 40] },
+        { "id": "home-card-storage-was", "box": [1186, 1476, 100, 22] },
+        { "id": "home-soft-cloud-price", "box": [128, 2232, 150, 40] },
+        { "id": "home-soft-cloud-was", "box": [286, 2242, 80, 22] },
+        { "id": "home-soft-notes-price", "box": [552, 2232, 150, 40] },
+        { "id": "home-soft-notes-was", "box": [710, 2242, 80, 22] },
+        { "id": "home-soft-tune-price", "box": [976, 2232, 150, 40] },
+        { "id": "home-soft-tune-was", "box": [1134, 2242, 80, 22] }
+      ],
+      "picture": [
+        { "id": "home-hero-picture", "box": [744, 136, 600, 400] },
+        { "id": "home-card-headphones-picture", "box": [108, 1060, 270, 270] },
+        { "id": "home-card-ereader-picture", "box": [426, 1060, 270, 270] },
+        { "id": "home-card-speaker-picture", "box": [744, 1060, 270, 270] },
+        { "id": "home-card-storage-picture", "box": [1062, 1060, 270, 270] },
+        { "id": "home-why-picture", "box": [96, 2496, 600, 420] }
+      ],
+      "heading": [
+        { "id": "home-deals-title", "box": [96, 950, 700, 56] },
+        { "id": "home-soft-title", "box": [96, 1828, 1100, 56] },
+        { "id": "home-why-title", "box": [768, 2504, 576, 112] },
+        { "id": "home-why-01-head", "box": [768, 2660, 576, 28] },
+        { "id": "home-why-02-head", "box": [768, 2752, 576, 28] },
+        { "id": "home-why-03-head", "box": [768, 2844, 576, 28] },
+        { "id": "home-signup-title", "box": [96, 3100, 760, 56] }
+      ]
+    },
+    "order": {
+      "name": [
+        "home-card-headphones-name",
+        "home-card-ereader-name",
+        "home-card-speaker-name",
+        "home-card-storage-name",
+        "home-soft-cloud-name",
+        "home-soft-notes-name",
+        "home-soft-tune-name"
+      ],
+      "price": [
+        "home-card-headphones-price",
+        "home-card-headphones-was",
+        "home-card-ereader-price",
+        "home-card-ereader-was",
+        "home-card-speaker-price",
+        "home-card-speaker-was",
+        "home-card-storage-price",
+        "home-card-storage-was",
+        "home-soft-cloud-price",
+        "home-soft-cloud-was",
+        "home-soft-notes-price",
+        "home-soft-notes-was",
+        "home-soft-tune-price",
+        "home-soft-tune-was"
+      ],
+      "picture": [
+        "home-hero-picture",
+        "home-card-headphones-picture",
+        "home-card-ereader-picture",
+        "home-card-speaker-picture",
+        "home-card-storage-picture",
+        "home-why-picture"
+      ],
+      "heading": [
+        "home-deals-title",
+        "home-soft-title",
+        "home-why-title",
+        "home-why-01-head",
+        "home-why-02-head",
+        "home-why-03-head",
+        "home-signup-title"
+      ]
+    }
+  },
+  {
+    "template": "website-blue-morpho-listening-room-g30089",
+    "page": 1,
+    "layout": "grid",
+    "size": [1440, 900],
+    "slots": {
+      "date": [
+        { "id": "month-name-0", "box": [60, 590, 420, 329] },
+        { "id": "month-name-1", "box": [510, 590, 420, 329] },
+        { "id": "month-name-2", "box": [960, 590, 420, 329] },
+        { "id": "month-name-3", "box": [60, 960, 420, 329] },
+        { "id": "month-name-4", "box": [510, 960, 420, 329] },
+        { "id": "month-name-5", "box": [960, 960, 420, 329] },
+        { "id": "month-name-6", "box": [60, 1330, 420, 329] },
+        { "id": "month-name-7", "box": [510, 1330, 420, 329] },
+        { "id": "month-name-8", "box": [960, 1330, 420, 329] },
+        { "id": "month-name-9", "box": [60, 1700, 420, 329] },
+        { "id": "month-name-10", "box": [510, 1700, 420, 329] },
+        { "id": "month-name-11", "box": [960, 1700, 420, 329] },
+        { "id": "thursday-time", "box": [1050, 2350, 330, 37] }
+      ],
+      "heading": [
+        { "id": "month-title-0", "box": [60, 590, 420, 329] },
+        { "id": "month-title-1", "box": [510, 590, 420, 329] },
+        { "id": "month-title-2", "box": [960, 590, 420, 329] },
+        { "id": "month-title-3", "box": [60, 960, 420, 329] },
+        { "id": "month-title-4", "box": [510, 960, 420, 329] },
+        { "id": "month-title-5", "box": [960, 960, 420, 329] },
+        { "id": "month-title-6", "box": [60, 1330, 420, 329] },
+        { "id": "month-title-7", "box": [510, 1330, 420, 329] },
+        { "id": "month-title-8", "box": [960, 1330, 420, 329] },
+        { "id": "month-title-9", "box": [60, 1700, 420, 329] },
+        { "id": "month-title-10", "box": [510, 1700, 420, 329] },
+        { "id": "month-title-11", "box": [960, 1700, 420, 329] },
+        { "id": "thursday-title", "box": [60, 2160, 982, 56] }
+      ],
+      "body": [
+        { "id": "month-copy-0", "box": [60, 590, 420, 329] },
+        { "id": "month-copy-1", "box": [510, 590, 420, 329] },
+        { "id": "month-copy-2", "box": [960, 590, 420, 329] },
+        { "id": "month-copy-3", "box": [60, 960, 420, 329] },
+        { "id": "month-copy-4", "box": [510, 960, 420, 329] },
+        { "id": "month-copy-5", "box": [960, 960, 420, 329] },
+        { "id": "month-copy-6", "box": [60, 1330, 420, 329] },
+        { "id": "month-copy-7", "box": [510, 1330, 420, 329] },
+        { "id": "month-copy-8", "box": [960, 1330, 420, 329] },
+        { "id": "month-copy-9", "box": [60, 1700, 420, 329] },
+        { "id": "month-copy-10", "box": [510, 1700, 420, 329] },
+        { "id": "month-copy-11", "box": [960, 1700, 420, 329] },
+        { "id": "thursday-copy", "box": [60, 2350, 850, 46] }
+      ],
+      "nav": [
+        { "id": "nav-home", "box": [770, 55, 142, 16] },
+        { "id": "nav-programme", "box": [920, 55, 142, 16] },
+        { "id": "nav-room", "box": [1070, 55, 142, 16] },
+        { "id": "nav-reserve", "box": [1220, 55, 145, 16] }
+      ]
+    },
+    "order": {
+      "date": [
+        "month-name-0",
+        "month-name-1",
+        "month-name-2",
+        "month-name-3",
+        "month-name-4",
+        "month-name-5",
+        "month-name-6",
+        "month-name-7",
+        "month-name-8",
+        "month-name-9",
+        "month-name-10",
+        "month-name-11",
+        "thursday-time"
+      ],
+      "heading": [
+        "month-title-0",
+        "month-title-1",
+        "month-title-2",
+        "month-title-3",
+        "month-title-4",
+        "month-title-5",
+        "month-title-6",
+        "month-title-7",
+        "month-title-8",
+        "month-title-9",
+        "month-title-10",
+        "month-title-11",
+        "thursday-title"
+      ],
+      "body": [
+        "month-copy-0",
+        "month-copy-1",
+        "month-copy-2",
+        "month-copy-3",
+        "month-copy-4",
+        "month-copy-5",
+        "month-copy-6",
+        "month-copy-7",
+        "month-copy-8",
+        "month-copy-9",
+        "month-copy-10",
+        "month-copy-11",
+        "thursday-copy"
+      ],
+      "nav": ["nav-home", "nav-programme", "nav-room", "nav-reserve"]
+    }
+  },
+  {
+    "template": "calendar-prairie-cash-month-g8548",
+    "page": 0,
+    "layout": "calendar-grid",
+    "size": [1123, 794],
+    "slots": {
+      "date": [
+        { "id": "g8548-p1-e15", "box": [446, 256, 88, 33] },
+        { "id": "g8548-p1-e17", "box": [544, 256, 88, 33] },
+        { "id": "g8548-p1-e19", "box": [642, 256, 88, 33] },
+        { "id": "g8548-p1-e21", "box": [54, 338, 88, 33] },
+        { "id": "g8548-p1-e23", "box": [152, 338, 88, 33] },
+        { "id": "g8548-p1-e25", "box": [250, 338, 88, 33] },
+        { "id": "g8548-p1-e27", "box": [348, 338, 88, 33] },
+        { "id": "g8548-p1-e29", "box": [446, 338, 88, 33] },
+        { "id": "g8548-p1-e31", "box": [544, 338, 88, 33] },
+        { "id": "g8548-p1-e33", "box": [642, 338, 88, 33] },
+        { "id": "g8548-p1-e35", "box": [54, 420, 88, 33] },
+        { "id": "g8548-p1-e37", "box": [152, 420, 88, 33] },
+        { "id": "g8548-p1-e39", "box": [250, 420, 88, 33] },
+        { "id": "g8548-p1-e41", "box": [348, 420, 88, 33] },
+        { "id": "g8548-p1-e43", "box": [446, 420, 88, 33] },
+        { "id": "g8548-p1-e45", "box": [544, 420, 88, 33] },
+        { "id": "g8548-p1-e47", "box": [642, 420, 88, 33] },
+        { "id": "g8548-p1-e49", "box": [54, 502, 88, 33] },
+        { "id": "g8548-p1-e51", "box": [152, 502, 88, 33] },
+        { "id": "g8548-p1-e53", "box": [250, 502, 88, 33] },
+        { "id": "g8548-p1-e55", "box": [348, 502, 88, 33] },
+        { "id": "g8548-p1-e57", "box": [446, 502, 88, 33] },
+        { "id": "g8548-p1-e59", "box": [544, 502, 88, 33] },
+        { "id": "g8548-p1-e61", "box": [642, 502, 88, 33] },
+        { "id": "g8548-p1-e63", "box": [54, 584, 88, 33] },
+        { "id": "g8548-p1-e65", "box": [152, 584, 88, 33] },
+        { "id": "g8548-p1-e67", "box": [250, 584, 88, 33] },
+        { "id": "g8548-p1-e69", "box": [348, 584, 88, 33] },
+        { "id": "g8548-p1-e71", "box": [446, 584, 88, 33] },
+        { "id": "g8548-p1-e73", "box": [544, 584, 88, 33] },
+        { "id": "g8548-p1-e75", "box": [642, 584, 88, 33] },
+        { "id": "g8548-p1-e76", "box": [789, 346, 282, 25] },
+        { "id": "g8548-p1-e79", "box": [789, 435, 282, 25] },
+        { "id": "g8548-p1-e82", "box": [789, 524, 282, 25] },
+        { "id": "g8548-p1-e85", "box": [789, 613, 282, 25] }
+      ],
+      "label": [
+        { "id": "g8548-p1-e7", "box": [54, 224, 91, 26] },
+        { "id": "g8548-p1-e8", "box": [152, 224, 91, 26] },
+        { "id": "g8548-p1-e9", "box": [250, 224, 91, 26] },
+        { "id": "g8548-p1-e10", "box": [348, 224, 91, 26] },
+        { "id": "g8548-p1-e11", "box": [446, 224, 91, 26] },
+        { "id": "g8548-p1-e12", "box": [544, 224, 91, 26] },
+        { "id": "g8548-p1-e13", "box": [642, 224, 91, 26] }
+      ],
+      "heading": [
+        { "id": "g8548-p1-e77", "box": [789, 371, 282, 45] },
+        { "id": "g8548-p1-e80", "box": [789, 460, 282, 45] },
+        { "id": "g8548-p1-e83", "box": [789, 549, 282, 45] },
+        { "id": "g8548-p1-e86", "box": [789, 638, 282, 45] }
+      ],
+      "caption": [
+        { "id": "g8548-p1-e78", "box": [789, 396, 282, 38] },
+        { "id": "g8548-p1-e81", "box": [789, 485, 282, 38] },
+        { "id": "g8548-p1-e84", "box": [789, 574, 282, 38] },
+        { "id": "g8548-p1-e87", "box": [789, 663, 282, 38] }
+      ]
+    },
+    "order": {
+      "date": [
+        "g8548-p1-e15",
+        "g8548-p1-e17",
+        "g8548-p1-e19",
+        "g8548-p1-e21",
+        "g8548-p1-e23",
+        "g8548-p1-e25",
+        "g8548-p1-e27",
+        "g8548-p1-e29",
+        "g8548-p1-e31",
+        "g8548-p1-e33",
+        "g8548-p1-e35",
+        "g8548-p1-e37",
+        "g8548-p1-e39",
+        "g8548-p1-e41",
+        "g8548-p1-e43",
+        "g8548-p1-e45",
+        "g8548-p1-e47",
+        "g8548-p1-e49",
+        "g8548-p1-e51",
+        "g8548-p1-e53",
+        "g8548-p1-e55",
+        "g8548-p1-e57",
+        "g8548-p1-e59",
+        "g8548-p1-e61",
+        "g8548-p1-e63",
+        "g8548-p1-e65",
+        "g8548-p1-e67",
+        "g8548-p1-e69",
+        "g8548-p1-e71",
+        "g8548-p1-e73",
+        "g8548-p1-e75",
+        "g8548-p1-e76",
+        "g8548-p1-e79",
+        "g8548-p1-e82",
+        "g8548-p1-e85"
+      ],
+      "label": [
+        "g8548-p1-e7",
+        "g8548-p1-e8",
+        "g8548-p1-e9",
+        "g8548-p1-e10",
+        "g8548-p1-e11",
+        "g8548-p1-e12",
+        "g8548-p1-e13"
+      ],
+      "heading": ["g8548-p1-e77", "g8548-p1-e80", "g8548-p1-e83", "g8548-p1-e86"],
+      "caption": ["g8548-p1-e78", "g8548-p1-e81", "g8548-p1-e84", "g8548-p1-e87"]
+    }
+  },
+  {
+    "template": "presentation-cool-without-current-thesis-g30659",
+    "page": 1,
+    "layout": "grid",
+    "size": [1920, 1080],
+    "slots": {
+      "date": [
+        { "id": "month0", "box": [145, 395, 180, 55] },
+        { "id": "month1", "box": [720, 395, 180, 55] },
+        { "id": "month2", "box": [1295, 395, 180, 55] },
+        { "id": "month3", "box": [145, 695, 180, 55] },
+        { "id": "month4", "box": [720, 695, 180, 55] },
+        { "id": "month5", "box": [1295, 695, 180, 55] }
+      ],
+      "heading": [
+        { "id": "phase0", "box": [145, 460, 430, 70] },
+        { "id": "phase1", "box": [720, 460, 430, 70] },
+        { "id": "phase2", "box": [1295, 460, 430, 70] },
+        { "id": "phase3", "box": [145, 760, 430, 70] },
+        { "id": "phase4", "box": [720, 760, 430, 70] },
+        { "id": "phase5", "box": [1295, 760, 430, 70] }
+      ],
+      "body": [
+        { "id": "method-sub", "box": [115, 245, 1650, 60] },
+        { "id": "phase-copy0", "box": [145, 540, 440, 50] },
+        { "id": "phase-copy1", "box": [720, 540, 440, 50] },
+        { "id": "phase-copy2", "box": [1295, 540, 440, 50] },
+        { "id": "phase-copy3", "box": [145, 840, 440, 50] },
+        { "id": "phase-copy4", "box": [720, 840, 440, 50] },
+        { "id": "phase-copy5", "box": [1295, 840, 440, 50] }
+      ]
+    },
+    "order": {
+      "date": ["month0", "month1", "month2", "month3", "month4", "month5"],
+      "heading": ["phase0", "phase1", "phase2", "phase3", "phase4", "phase5"],
+      "body": [
+        "method-sub",
+        "phase-copy0",
+        "phase-copy1",
+        "phase-copy2",
+        "phase-copy3",
+        "phase-copy4",
+        "phase-copy5"
+      ]
+    }
+  },
+  {
+    "template": "presentation-fern-switch-skills-g34249",
+    "page": 4,
+    "layout": "grid",
+    "size": [1920, 1080],
+    "slots": {
+      "heading": [
+        { "id": "kit-0-name", "box": [116, 370, 514, 230] },
+        { "id": "kit-1-name", "box": [680, 370, 514, 230] },
+        { "id": "kit-2-name", "box": [1244, 370, 514, 230] },
+        { "id": "kit-3-name", "box": [116, 640, 514, 230] },
+        { "id": "kit-4-name", "box": [680, 640, 514, 230] },
+        { "id": "kit-5-name", "box": [1244, 640, 514, 230] }
+      ],
+      "body": [
+        { "id": "kit-0-copy", "box": [116, 370, 514, 230] },
+        { "id": "kit-1-copy", "box": [680, 370, 514, 230] },
+        { "id": "kit-2-copy", "box": [1244, 370, 514, 230] },
+        { "id": "kit-3-copy", "box": [116, 640, 514, 230] },
+        { "id": "kit-4-copy", "box": [680, 640, 514, 230] },
+        { "id": "kit-5-copy", "box": [1244, 640, 514, 230] }
+      ]
+    },
+    "order": {
+      "heading": [
+        "kit-0-name",
+        "kit-1-name",
+        "kit-2-name",
+        "kit-3-name",
+        "kit-4-name",
+        "kit-5-name"
+      ],
+      "body": ["kit-0-copy", "kit-1-copy", "kit-2-copy", "kit-3-copy", "kit-4-copy", "kit-5-copy"]
+    }
+  },
+  {
+    "template": "infographic-coffee-two-cloths-g7143",
+    "page": 0,
+    "layout": "comparison-table",
+    "size": [800, 2000],
+    "slots": {
+      "label": [
+        { "id": "text5", "box": [58, 814, 316, 65] },
+        { "id": "text6", "box": [422, 814, 320, 65] },
+        { "id": "text7", "box": [57, 951, 685, 33] },
+        { "id": "text11", "box": [57, 1109, 685, 33] },
+        { "id": "text23", "box": [57, 1583, 685, 33] }
+      ],
+      "heading": [
+        { "id": "text8", "box": [57, 991, 316, 62] },
+        { "id": "text9", "box": [422, 991, 322, 62] },
+        { "id": "text20", "box": [57, 1465, 316, 62] },
+        { "id": "text21", "box": [422, 1465, 322, 62] }
+      ],
+      "stat": [
+        { "id": "text12", "box": [57, 1149, 316, 62] },
+        { "id": "text13", "box": [422, 1149, 322, 62] },
+        { "id": "text16", "box": [57, 1307, 316, 62] },
+        { "id": "text17", "box": [422, 1307, 322, 62] },
+        { "id": "text24", "box": [57, 1623, 316, 62] },
+        { "id": "text25", "box": [422, 1623, 322, 62] }
+      ],
+      "stat-label": [
+        { "id": "text15", "box": [57, 1267, 685, 33] },
+        { "id": "text19", "box": [57, 1425, 685, 33] }
+      ]
+    },
+    "order": {
+      "label": ["text5", "text6", "text7", "text11", "text23"],
+      "heading": ["text8", "text9", "text20", "text21"],
+      "stat": ["text12", "text13", "text16", "text17", "text24", "text25"],
+      "stat-label": ["text15", "text19"]
+    }
+  },
+  {
+    "template": "presentation-maru-pottery-autumn-lookbook-g39801",
+    "page": 5,
+    "layout": "table",
+    "size": [1920, 1080],
+    "slots": {
+      "label": [
+        { "id": "running-label", "box": [128, 70, 768, 41] },
+        { "id": "table-head-code", "box": [332, 295, 167, 42] },
+        { "id": "table-head-piece", "box": [525, 295, 376, 42] },
+        { "id": "table-head-wholesale", "box": [916, 295, 193, 42] },
+        { "id": "table-head-retail", "box": [1158, 295, 190, 42] },
+        { "id": "table-head-case", "box": [1394, 295, 193, 42] },
+        { "id": "table-code-1", "box": [332, 364, 167, 51] },
+        { "id": "table-code-2", "box": [332, 436, 167, 51] },
+        { "id": "table-code-3", "box": [332, 508, 167, 51] },
+        { "id": "table-code-4", "box": [332, 580, 167, 51] },
+        { "id": "table-code-5", "box": [332, 652, 167, 51] },
+        { "id": "table-code-6", "box": [332, 724, 167, 51] }
+      ],
+      "body": [
+        { "id": "table-piece-1", "box": [525, 364, 376, 51] },
+        { "id": "table-case-1", "box": [1394, 364, 193, 51] },
+        { "id": "table-piece-2", "box": [525, 436, 376, 51] },
+        { "id": "table-case-2", "box": [1394, 436, 193, 51] },
+        { "id": "table-piece-3", "box": [525, 508, 376, 51] },
+        { "id": "table-case-3", "box": [1394, 508, 193, 51] },
+        { "id": "table-piece-4", "box": [525, 580, 376, 51] },
+        { "id": "table-case-4", "box": [1394, 580, 193, 51] },
+        { "id": "table-piece-5", "box": [525, 652, 376, 51] },
+        { "id": "table-case-5", "box": [1394, 652, 193, 51] },
+        { "id": "table-piece-6", "box": [525, 724, 376, 51] },
+        { "id": "table-case-6", "box": [1394, 724, 193, 51] }
+      ],
+      "price": [
+        { "id": "table-wholesale-1", "box": [916, 364, 193, 51] },
+        { "id": "table-retail-1", "box": [1158, 364, 190, 51] },
+        { "id": "table-wholesale-2", "box": [916, 436, 193, 51] },
+        { "id": "table-retail-2", "box": [1158, 436, 190, 51] },
+        { "id": "table-wholesale-3", "box": [916, 508, 193, 51] },
+        { "id": "table-retail-3", "box": [1158, 508, 190, 51] },
+        { "id": "table-wholesale-4", "box": [916, 580, 193, 51] },
+        { "id": "table-retail-4", "box": [1158, 580, 190, 51] },
+        { "id": "table-wholesale-5", "box": [916, 652, 193, 51] },
+        { "id": "table-retail-5", "box": [1158, 652, 190, 51] },
+        { "id": "table-wholesale-6", "box": [916, 724, 193, 51] },
+        { "id": "table-retail-6", "box": [1158, 724, 190, 51] }
+      ]
+    },
+    "order": {
+      "label": [
+        "running-label",
+        "table-head-code",
+        "table-head-piece",
+        "table-head-wholesale",
+        "table-head-retail",
+        "table-head-case",
+        "table-code-1",
+        "table-code-2",
+        "table-code-3",
+        "table-code-4",
+        "table-code-5",
+        "table-code-6"
+      ],
+      "body": [
+        "table-piece-1",
+        "table-case-1",
+        "table-piece-2",
+        "table-case-2",
+        "table-piece-3",
+        "table-case-3",
+        "table-piece-4",
+        "table-case-4",
+        "table-piece-5",
+        "table-case-5",
+        "table-piece-6",
+        "table-case-6"
+      ],
+      "price": [
+        "table-wholesale-1",
+        "table-retail-1",
+        "table-wholesale-2",
+        "table-retail-2",
+        "table-wholesale-3",
+        "table-retail-3",
+        "table-wholesale-4",
+        "table-retail-4",
+        "table-wholesale-5",
+        "table-retail-5",
+        "table-wholesale-6",
+        "table-retail-6"
+      ]
+    }
+  }
+]

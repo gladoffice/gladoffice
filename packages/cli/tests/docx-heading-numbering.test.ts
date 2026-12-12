@@ -12,7 +12,8 @@ async function created(): Promise<string> {
   const md = join(dir, 'in.md')
   writeFileSync(md, '# One\n\nText\n\n## One one\n\n### Deep\n\n# Two\n')
   const out = join(dir, 'doc.docx')
-  expect((await run(['create', '--type', 'docx', '--from', md, '--out', out])).code).toBe(0)
+  const r = await run(['create', '--type', 'docx', '--from', md, '--out', out])
+  expect(r.code, r.stderr).toBe(0)
   return out
 }
 
@@ -86,6 +87,19 @@ it('defineList headings twice, in one batch or on a file already numbered, keeps
   expect(count).toBe(1)
   expect(numbering).toContain('<w:lvlText w:val="Chapter %1"/>')
   expect(numbering).not.toContain('<w:lvlText w:val="Part %1"/>')
+})
+
+it('defineList headings rewrites every level of a heading list with more levels', async () => {
+  const doc = await created()
+  const six = Array.from({ length: 6 }, (_, i) => ({ format: 'decimal', text: `Old %${i + 1}` }))
+  const r = await apply(doc, [{ op: 'defineList', headings: true, levels: six }])
+  expect(r.code, r.stdout + r.stderr).toBe(0)
+  const r2 = await apply(doc, [{ op: 'defineList', headings: true, levels: LEVELS }])
+  expect(r2.code, r2.stdout + r2.stderr).toBe(0)
+  const { count, numbering } = await headingLists(doc)
+  expect(count).toBe(1)
+  expect(numbering).not.toContain('Old')
+  expect(numbering).toContain('<w:pStyle w:val="Heading6"/>')
 })
 
 it('defineList refuses headings with a target', async () => {

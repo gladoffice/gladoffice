@@ -205,7 +205,6 @@ export default {
   ok: 'OK',
   history: 'Lịch sử',
   // image library
-  libraryOpen: 'Mới từ thư viện ảnh',
   libraryInsert: 'Chèn từ thư viện ảnh',
   libraryButton: 'Thư viện ảnh',
   menuBar: 'Menu ảnh',
@@ -409,7 +408,6 @@ export default {
   delayMs: 'Độ trễ',
   frameNumber: 'Khung hình {n}',
   skipFrame: 'Bỏ qua khung hình',
-  playFrame: 'Phát khung hình',
   flattenFrames: 'Chuyển khung hình thành lớp',
   closeFrames: 'Đóng khung hình',
   stepFrameDelay: 'Độ trễ khung hình',

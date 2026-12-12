@@ -7,6 +7,7 @@ import { PdfLoadError } from '@gladoffice/pdf2docx'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import { csvChoiceFlags, csvToXlsx, sheetNameFromStem } from '../formats/csv'
 import { convertPdf, pdfLoadCliError, pdfLossWarnings, type PdfTarget } from '../formats/pdf'
+import { ocrForConversion } from '../formats/ocr-node'
 import { convertLegacyWorkbook, sheetToCsv } from '../formats/xlsx'
 import {
   htmlToMarkdown,
@@ -425,7 +426,9 @@ async function produce(
   if (isViewerRoute(from, to)) return convertViewer(input, from, to, ctx)
   if (from === 'pdf') {
     try {
-      const bytes = readInput(input)
+      const read = readInput(input)
+      // Excel keeps its conversion as the app's does (pdf-office-ocr.md)
+      const bytes = to === 'xlsx' ? read : await ocrForConversion(read, password, args, ctx)
       const r = await convertPdf(bytes, to as PdfTarget, {
         password,
         onProgress: (page, total) => ctx.log(`page ${page}/${total}`),

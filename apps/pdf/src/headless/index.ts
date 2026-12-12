@@ -22,6 +22,7 @@ export {
   openPdfForExport,
   pdfConversionLosses,
   pdfDocumentText,
+  pdfHasScannedPages,
   pdfPagePixels,
   type ImageInput,
   type PagePixels,

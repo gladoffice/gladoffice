@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 import { createHash } from 'node:crypto'
-import { existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterAll, describe, expect, it } from 'vitest'
+import { afterAll, describe, expect, it, vi } from 'vitest'
 import {
   OfflineStore,
   essential,
@@ -85,8 +85,22 @@ describe('offline mode (docs/spec/desktop.md, Offline mode)', () => {
     expect(readdirSync(join(base, 'tampered')).filter((name) => name.endsWith('.part'))).toEqual([])
   })
 
+  it('a download is streamed to disk and stops once it outgrows its pin', async () => {
+    const endless = new ReadableStream<Uint8Array>({
+      pull: (controller) => controller.enqueue(new Uint8Array(1 << 20)),
+    })
+    const fetcher = (async () => new Response(endless)) as typeof fetch
+    const offline = new OfflineStore({ dir: join(base, 'endless'), list, fetcher })
+    const answer = await offline.serve(
+      new Request('gladoffice-offline://img0.gladoffice.com/cat.webp'),
+    )
+    expect(answer.status).toBe(502)
+    expect(readdirSync(join(base, 'endless'))).toEqual([])
+  })
+
   it('a download skips kept files and stops when paused', async () => {
     const { asked, offline } = store('download')
+    await offline.ready
     expect(offline.status().essentials).toEqual({ bytes: 23, kept: 0 })
     const essentials = await offline.download('essentials')
     expect(essentials).toEqual({ done: 3, failed: 0, paused: false })
@@ -123,6 +137,62 @@ describe('offline mode (docs/spec/desktop.md, Offline mode)', () => {
     expect(font.status).toBe(503)
     expect(asked).toEqual([])
     await expect(offline.download('essentials')).rejects.toThrow(/offline/)
+  })
+
+  it('Remove offline copy deletes only files named by a SHA-256', async () => {
+    const dir = join(base, 'remove')
+    mkdirSync(dir)
+    writeFileSync(join(dir, 'notes.txt'), 'mine')
+    const { offline } = store('remove')
+    await offline.download('essentials')
+    await offline.remove()
+    expect(readdirSync(dir)).toEqual(['notes.txt'])
+  })
+
+  it('a kept file cut short is fetched again', async () => {
+    const dir = join(base, 'short')
+    mkdirSync(dir)
+    writeFileSync(join(dir, sha('<svg/>')), '<sv')
+    const { asked, offline } = store('short')
+    const url = 'gladoffice-offline://tmpl0.gladoffice.com/svg/library/star.svg'
+    expect(await (await offline.serve(new Request(url))).text()).toBe('<svg/>')
+    expect(asked).toEqual(['https://tmpl0.gladoffice.com/svg/library/star.svg'])
+  })
+
+  it('a request for a file a paused download was fetching still gets it', async () => {
+    const asked: string[] = []
+    const slow = 'https://img0.gladoffice.com/cat.webp'
+    const fetcher = (async (url: string, init?: RequestInit) => {
+      asked.push(url)
+      if (url === slow && init?.signal)
+        return new Promise<Response>((_, reject) =>
+          init.signal!.addEventListener('abort', () => reject(new Error('aborted'))),
+        )
+      return new Response(BODIES[url])
+    }) as typeof fetch
+    const offline = new OfflineStore({ dir: join(base, 'paused'), list, fetcher })
+    const run = offline.download('everything')
+    await vi.waitFor(() => expect(asked).toContain(slow))
+    const answer = offline.serve(new Request('gladoffice-offline://img0.gladoffice.com/cat.webp'))
+    offline.pause()
+    expect((await run).paused).toBe(true)
+    expect(await (await answer).text()).toBe('full picture')
+  })
+
+  it('the list is taken without blocking and the start waits only for the switch', async () => {
+    const dir = join(base, 'late-list')
+    mkdirSync(dir)
+    writeFileSync(join(dir, 'settings.json'), '{"noNetwork":true}')
+    let give!: (value: OfflineList) => void
+    const late = new Promise<OfflineList>((resolve) => (give = resolve))
+    const fetcher = (async () => new Response(null, { status: 404 })) as typeof fetch
+    const offline = new OfflineStore({ dir, list: late, fetcher })
+    await offline.switchRead
+    expect(offline.noNetwork).toBe(true)
+    expect(offline.status().essentials).toEqual({ bytes: 0, kept: 0 })
+    give(list)
+    await offline.ready
+    expect(offline.status().essentials).toEqual({ bytes: 23, kept: 0 })
   })
 
   it('the no-network switch survives a restart', async () => {

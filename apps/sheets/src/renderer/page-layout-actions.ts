@@ -8,7 +8,7 @@
  * page-layout view), everything lands in the saved file.
  */
 import { mediaDataUrl } from './media-data-url'
-import type { DesktopApi, WorkbookExportPdfRequest } from '../shared/desktop-api'
+import type { DesktopApi, PdfExportRequest, WorkbookExportPdfRequest } from '../shared/desktop-api'
 import type { WorkbookOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 
 import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
@@ -34,7 +34,7 @@ import type { LazyWorkbookState, UniverRuntime, UniverWorksheet } from './univer
 
 import type { PageLayoutContext } from './header-footer-apply'
 import { applyWorkbookTheme } from './workbook-theme'
-import { calculateNow, isManualCalculation } from './calc-options'
+import { calculateNow, hasFormulas, isManualCalculation } from './calc-options'
 // the context and Header & Footer's OK, which the chrome calls at once (header-footer-apply.ts)
 export type { PageLayoutContext } from './header-footer-apply'
 export { handleApplyHeaderFooter } from './header-footer-apply'
@@ -421,9 +421,6 @@ export async function activeSheetPdfRequest(
   }
 }
 
-/// A PDF request; `formulasPending`: the recalculation had not finished in SETTLE_MS.
-export type PdfExportRequest = WorkbookExportPdfRequest & { formulasPending?: boolean }
-
 /// How long an export waits for the recalculation before it prints what there is.
 const SETTLE_MS = 30_000
 /// The runtimes whose export recalculation has applied its results: recalculated once each,
@@ -439,6 +436,8 @@ const pendingRuntimes = new WeakMap<UniverRuntime, Promise<boolean>>()
 /// False when the results were not applied in time.
 async function settleFormulas(runtime: UniverRuntime): Promise<boolean> {
   if (settledRuntimes.has(runtime) || isManualCalculation(runtime)) return true
+  // nothing to compute: Univer starts no calculation, and its wait only ends on a watchdog
+  if (!hasFormulas(runtime)) return true
   let pending = pendingRuntimes.get(runtime)
   if (!pending) {
     const applied = runtime.univerAPI.getFormula().onCalculationResultApplied()

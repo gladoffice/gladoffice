@@ -64,6 +64,18 @@ describe('music ops transposePiece', () => {
     expect(title('A major', 'Dancing in A Dream')).toBe('Dancing in A Dream')
   })
 
+  it('music ops transposePiece renames the key in a section name that states it', () => {
+    const doc = sample()
+    const [first, second] = doc.sections
+    first!.name = 'Minuet in G minor, BWV 842'
+    const out = undoable(doc, [
+      { op: 'setGlobal', key: 'G minor' },
+      { op: 'transposePiece', semitones: 2 },
+    ])
+    expect(out.sections[0]!.name).toBe('Minuet in A minor, BWV 842')
+    if (second) expect(out.sections[1]!.name).toBe(second.name)
+  })
+
   it('music ops transposePiece leaves drum-voice notes tracks and rejects pitches out of range', () => {
     const doc = undoable(newScore(), [
       { op: 'addTrack', kind: 'notes', preset: 'kick', id: 'kit' },

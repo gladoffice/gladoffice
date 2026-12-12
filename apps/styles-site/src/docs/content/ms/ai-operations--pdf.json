@@ -2,7 +2,7 @@
   "869691e28981532a": "mengisi, menetapkan semula dan menukar medan borang kepada kandungan halaman yang tetap",
   "a3566d35a11f2c00": "memutar, memadam dan menyusun semula halaman (pages)",
   "bc8d7d4dc153954c": "sisipkan halaman PDF lain (gabung), gunakannya untuk menggantikan halaman, ekstrak halaman, pecahkan kepada beberapa fail dan pangkas",
-  "abbdd85663e1a577": "Isi satu medan borang sedia ada yang boleh disunting. Berikan nombor halamannya bermula dari 1, indeks anotasi fieldIndex bermula dari 0 dan nama yang tepat. Menggunakan skrip dan pengesahan borang biasa; tidak akan menandatangani dokumen. pdf_fields_list tidak pernah memberikan nilai medan kata laluan.",
+  "8942ebf89b3f593c": "Isi satu medan borang sedia ada yang boleh disunting. Berikan nombor halamannya bermula dari 1, indeks anotasi fieldIndex bermula dari 0 dan nama yang tepat. Skrip pengiraan dan pengesahan borang hanya dijalankan dalam aplikasi selepas pengguna membenarkannya; dalam persekitaran lain, hasilnya menyatakan medan yang mempunyai skrip yang tidak dijalankan. Dokumen tidak akan ditandatangani. pdf_fields_list tidak pernah memberikan nilai medan kata laluan.",
   "b6b0992ea95cc688": "Kosongkan semua medan borang (form) seperti arahan Tetapkan semula borang: teks dikosongkan dan tanda dalam kotak pilihan dibuang.",
   "0a017d1afb5af8ce": "Ratakan borang seperti arahan Ratakan: medan dan semua anotasi lain menjadi kandungan tetap halaman yang tidak boleh disunting lagi.",
   "2dc9ea01eae5ab6c": "Putar halaman (pages) yang dinyatakan (penomboran bermula dari 1) dalam suku pusingan mengikut arah jam. Bilangan pusingan tidak boleh sifar; nilai negatif memutar lawan arah jam.",

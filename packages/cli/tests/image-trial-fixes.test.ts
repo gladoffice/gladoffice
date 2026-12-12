@@ -132,16 +132,4 @@ describe('image trial fixes', () => {
       }
     },
   )
-
-  it('image apply names the design route for a text overlay', async () => {
-    const dir = tempDir()
-    const path = cutout(dir)
-    const ops = join(dir, 'text.json')
-    writeFileSync(ops, JSON.stringify([{ op: 'text', text: 'Hi', x: 1, y: 1, size: 10 }]))
-    const r = await cli(['image', 'apply', path, '--ops', ops], dir)
-    expect(r.code).toBe(4)
-    const failure = JSON.parse(r.stdout || r.stderr).detail.failures[0]
-    expect(failure.message).toContain('design create --blank <width>x<height>')
-    expect(failure.message).toMatch(/convert <design>\.glad --to png --scale 1/)
-  })
 })

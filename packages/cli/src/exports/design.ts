@@ -13,6 +13,7 @@ import { PNG } from 'pngjs'
 import { exportsToSlides } from '@gladoffice/artboard/export/formats'
 import { writeGlad } from '@gladoffice/artboard/export/glad-package'
 import { resolveKind } from '@gladoffice/artboard/export/html/kind'
+import { pageDeadEnds } from '@gladoffice/artboard/agent/site-dead-ends'
 import { captionsFile } from '@gladoffice/artboard/video/subtitles'
 import { flagBool, flagString } from '../args'
 import { resolveOutput } from '../fs'
@@ -271,8 +272,14 @@ async function html({ input, output, args, ctx }: ExportCall): Promise<Produced>
       suggestion:
         'pass --html-format folder (the website folder as a zip) or --html-format single (one file)',
     })
-  const kind = resolveKind(await openDesign(input))
+  const doc = await openDesign(input)
+  const kind = resolveKind(doc)
   const format = raw ?? (kind === 'site' || kind === 'app' ? 'folder' : 'single')
+  // what design check names as dead ends, said where the site is made (website-app.md, Dead ends)
+  doc.pages.forEach((page, i) => {
+    for (const d of pageDeadEnds(doc, page))
+      ctx.warn({ code: d.code, message: `page ${i}: ${d.message}`, suggestion: d.fix })
+  })
   const { bytes, made, fonts } = await headlessExport<{ bytes: number; missingFonts: string[] }>(
     input,
     ctx,
@@ -521,6 +528,8 @@ export const DESIGN_EXPORTS_WARNING_CODES = [
   'fonts_in_picture',
   'fonts_not_embedded',
   'html_folder',
+  'form_unsent',
+  'cta_no_target',
   'option_ignored',
   'pictures_not_converted',
   'fly_through_not_in_pptx',

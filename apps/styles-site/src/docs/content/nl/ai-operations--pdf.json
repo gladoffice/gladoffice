@@ -2,7 +2,7 @@
   "869691e28981532a": "formuliervelden invullen, terugzetten en omzetten in vaste pagina-inhoud",
   "a3566d35a11f2c00": "pagina’s (pages) draaien, verwijderen en herschikken",
   "bc8d7d4dc153954c": "pagina’s uit een andere PDF invoegen (samenvoegen) of daarmee pagina’s vervangen, pagina’s extraheren, opsplitsen in bestanden en bijsnijden",
-  "abbdd85663e1a577": "Vult één bestaand bewerkbaar formulierveld in op basis van het paginanummer vanaf één, de annotatie-index (fieldIndex) vanaf nul en de exacte naam. Gebruikt de normale formulierscripts en validatie en ondertekent nooit een document. pdf_fields_list geeft nooit de waarde van een wachtwoordveld terug.",
+  "8942ebf89b3f593c": "Vult één bestaand bewerkbaar formulierveld in op basis van het paginanummer vanaf één, de annotatie-index (fieldIndex) vanaf nul en de exacte naam. Berekenings- en validatiescripts van het formulier worden alleen in de app uitgevoerd nadat de gebruiker toestemming heeft gegeven. Elders waarschuwt het resultaat bij welke velden scripts niet zijn uitgevoerd. Ondertekent nooit een document. pdf_fields_list geeft nooit de waarde van een wachtwoordveld terug.",
   "b6b0992ea95cc688": "Zet alle formuliervelden (form) terug, zoals de opdracht Formulier terugzetten: tekst wordt gewist en vinkjes uit selectievakjes worden verwijderd.",
   "0a017d1afb5af8ce": "Zet het formulier om in vaste pagina-inhoud zoals de opdracht Afvlakken. De velden en alle andere annotaties zijn daarna niet meer te bewerken.",
   "2dc9ea01eae5ab6c": "Draait de expliciet aangegeven pagina’s (pages), geteld vanaf één, over een niet-nul aantal kwartslagen met de klok mee. Negatieve waarden draaien tegen de klok in.",

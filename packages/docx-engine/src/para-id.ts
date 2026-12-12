@@ -65,7 +65,7 @@ function declareW14(xml: string): string {
  * Gives every paragraph of the main document part that has no w14:paraId, or one an earlier
  * paragraph already has, a new one: 8 upper-case hex
  * digits, above 0 and below 0x80000000, unique among the part's ids and `reserved` (the
- * comments'). Each is derived from the paragraph's place and XML, so a save is repeatable.
+ * comments', headers' and footers'). Each is derived from the paragraph's place and XML, so a save is repeatable.
  */
 export async function assignParaIds(
   documentXml: string,

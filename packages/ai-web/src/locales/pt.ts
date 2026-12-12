@@ -208,4 +208,8 @@ export default {
   copyPromptProvider: 'Copiar o prompt para minha ferramenta de IA (via MCP)',
   help_prompt:
     'Nada é enviado daqui. Cada ação de IA copia um prompt. Cole o prompt na sua própria ferramenta de IA conectada ao servidor MCP do GladOffice. A ferramenta vai editar o documento aberto. Configure a conexão com o comando “npx gladoffice setup”.',
+  problem_offline:
+    'A opção “Trabalhar totalmente offline” está ativada nas configurações. Por isso, nada foi enviado. Desative-a para usar este provedor.',
+  acpProblem_offline:
+    'A opção “Trabalhar totalmente offline” está ativada nas configurações. Por isso, os agentes locais não são iniciados. Desative-a para usar um agente local.',
 } satisfies AiPanelStrings

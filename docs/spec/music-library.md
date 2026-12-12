@@ -328,6 +328,22 @@ meter and form shape (bar count, length within 5 %, an intro and ending or the l
 are new. None of the eight is used by a template or a video plan.
 A description that no longer fits was rewritten, and its translations come with the next
 translation batch; the names stay.
+Eight more, the next of the same ranking, followed on 2026-12-11 (owner request):
+`game-racing-05` "Licorice Hairpin", `tango-08` "Threads in Blue", `pastoral-12` "Copper
+Weathercock Refrain", `solo-keys-05` "Honey on Oak", `neo-soul-19` "Kite Above Rooftops",
+`neo-soul-13` "Stillwater Letter", `funk-05` "Velvet Overpass" and `synthwave-20` "Obsidian
+Marble Run". These keep every metadata field, the description and instruments included, so
+their translations stay valid; only the notes are new.
+Six more were composed again by GPT 6.3 Astra max (author "GPT 6.3 Astra max", one job each,
+`dot-astra63-<id>`, owner request 2026-12-11, delivered by Dot) and replace the GPT 6.2 Astra max
+pieces through the same `--add`: `house-07` "Iron Halo", `funk-14` "Rubber Rocket",
+`meditation-04` "Linen Keepsake", `game-battle-10` "Saffron Fireworks", `samba-05` "Paper
+Pinwheels" and `reggae-02` "Postcard Radio". Every metadata field is kept and the notes are new;
+none is used by a template or a video plan.
+All the other GPT 6.2 Astra max pieces were composed again by GPT 6.3 Astra max (author "GPT 6.3
+Astra max", jobs `dot-mus2-<id>`, owner request 2026-12-12, delivered by Dot in six lanes of
+batches of ten): every metadata field kept, the notes new. The pieces that a template, a video
+plan, a test or a doc depends on by id stay by GPT 6.2 Astra max.
 
 **Video scores (owner decision, 2026-11-25).** A piece whose meta says `"collection":
 "video-score"` is a video score (Collections, Video scores): the soundtracks composed for the
@@ -355,6 +371,12 @@ source folder (default `classical/` in that import source folder,
 outside the repository; `--source <dir>`); `classical/<id>.repairs.json` is its repair
 record, the file `meta.transcription.record` links to. Ids start with `classical-`
 (`classical-pachelbel-canon`).
+
+No AI reads printed scores (owner decision, 2026-12-11; any model or agent, no exceptions):
+a new classical piece comes only from an existing digital encoding (PDMX, OpenScore,
+Hauptstimme, Mutopia, MusicXML), imported and cross-checked by scripts, and a piece with no
+digital encoding is not in the library. The pieces an AI already read follow AI-transcribed
+pieces below.
 
 - **Gate.** The score passes `parseMusicFile` and `checkScore` with no issue, has
   a source (`meta.source`) under CC0 or in the public domain, as are its other sources
@@ -513,6 +535,20 @@ as they were (a script compares each library file with the one before). Every ot
 unchanged: notes that differ (class B, 43, listed in `TODO.md` for the owner), marks or bar fields
 that differ (37), a changed tempo or track (A!, 5), words that are not lyrics (Ave verum's stray
 dots), and Happy Birthday (no raw source).
+
+Class B (owner decision, 2026-12-12): a class-B piece takes the current importer's notes from the
+same recorded encoding when a script shows, against the notes read straight from that encoding
+(MusicXML or MIDI, digital data only), that the new import loses no note the library score had and
+every difference is one of the importer's improvements: notes it used to drop (more than four
+voices, arpeggios, notes past a padded bar), pickups and irregular bars as long as the source
+writes them, tuplet and tie lengths, and kept words. The library score's tracks (names,
+instruments, mix), master and meta stay; the source score is
+`<classical source>/reimport-b/<id>.gladmusic` and the record's `review` follows its report. The
+five pieces with an owner percussion override (Beethoven 9/IV, Carmen, Jupiter, William Tell,
+Danse macabre) take the import plus the same `corrected` record, re-applied by script: the
+corrected track must equal the library's and every other track the import's. A piece whose new
+import drops a note the library has (a nested tuplet, a silenced placeholder note) keeps its
+score, as does the Canon (its library score is a restoration from three encodings, not an import).
 
 When the check's ranges reached the instruments' standard ranges (music/format-ops.md, Check), 32
 ready-encoding records' `review.scoreIssues` were refreshed to what `checkScore` now finds: the same
@@ -771,15 +807,17 @@ export of the `.gladmusic`:
   composition. Encoding: <source licence>, <source URL>. Changes by GladOffice: CC0 1.0." and
   `encoding` with `software` GladOffice, the date of the pack and `encoding-description`
   naming the source (archive path or file) and what changed. Nothing else in the file
-  changes. `scripts/classical-scores.ts` writes `scores/<id>.mxl` and the whole pack
-  `scores/gladoffice-classical-musicxml.zip` (the `.mxl` files and a `README.txt` with the
-  licence and the list of pieces and sources) under `packages/music-library/library/`, and
-  their list, `classical/scores.json` (per piece id its bytes, SHA-256 and route), in git.
+  changes. `scripts/classical-scores.ts` writes `scores/<id>.mxl` and beside them
+  `scores/README.txt` (the licence and the list of pieces) under
+  `packages/music-library/library/`, and their list, `classical/scores.json` (per piece id
+  its bytes, SHA-256 and route), in git. There is no zip of the whole set (owner decision,
+  2026-12-12): whoever wants every score takes the `music-scores` pack from the GitHub
+  release.
 - **Same notes.** Importing a piece's `.mxl` gives exactly the notes of its library piece:
   every bar of every track, note for note (`every classical score file imports to the notes of
 its library piece`, `tests/classical-bulk.test.ts`; words aside, whose lyric versions are the
   library's).
-- **Outside git.** The `.mxl` files and the zip are a packed group, `music-scores`
+- **Outside git.** The `.mxl` files and the README are a packed group, `music-scores`
   (`packages/music-library/library/scores/`; architecture.md, Large files outside git),
   optional until its pack is published: fetched by `bun run assets:fetch` and copied by the
   build with the rest of the library, so they are served from the library's `scores/` folder
@@ -812,15 +850,15 @@ rows): Enter, Space or ↓ opens it with its first row focused, ↑ and ↓ (Hom
 closes it and returns the focus to the button without closing the library, a press outside
 or Tab closes it; its rows show the pointer cursor. The file is handed to the host
 (`onDownload`), which saves it as every export (a save picker where the browser has one, else
-a download); its name is the piece's shown name. The Classical masterpieces category (and each
-of its periods) shows one more link, **All classical scores (MusicXML, .zip)**, to the whole
-pack, `scores/gladoffice-classical-musicxml.zip`, once a piece has a score. The CLI writes
+a download); its name is the piece's shown name. The library offers no bulk download of the
+scores (owner decision, 2026-12-12): every piece has only its own Download menu, and the
+whole set is the `music-scores` pack of the GitHub release. The CLI writes
 either format: `music open <id> --out <file>` writes `.gladmusic`, or with an `.mxl` path the
 piece as MusicXML, chosen as the menu does; MCP `music_library_open` the same. Acceptance
 (`tests/view.test.ts`): `a piece downloads as .gladmusic or as its MusicXML score from the row's
 menu`, `a piece without a packed score downloads as MusicXML exported from the piece`,
-`Classical masterpieces links the
-whole MusicXML pack`; (`tests/catalog.test.ts`) `a piece's MusicXML score is read from the
+`Classical masterpieces offers no bulk score download, only each piece’s own`;
+(`tests/catalog.test.ts`) `a piece's MusicXML score is read from the
 library's scores folder`; (`packages/ui/tests/menu-button.test.ts`) `the menu button opens
 with the keyboard, moves through its rows and gives the focus back on Escape`; (`packages/cli/tests/music-library.test.ts`) `music open writes the
 library piece as .gladmusic or MusicXML`.
@@ -840,7 +878,9 @@ Owner, 2026-10-31. The library shows a classical composer in the interface langu
   interface language but English (the source) and zh-TW, which is generated from zh by
   the interface's converter (`bun run --filter @gladoffice/music-library composers`;
   in a transliterated name the converter's "inside" character for the sound li is put
-  back). Each language uses its established form (Beethoven in Chinese, Japanese and
+  back; where Taiwan's usual transliteration differs, an override of `tools/zh-tw.mjs`
+  limited to `composers/` gives it, as for Pachelbel, Pa-he-bei-er in zh and Pa-hai-bei-er in
+  zh-TW, owner 2026-12-12). Each language uses its established form (Beethoven in Chinese, Japanese and
   Korean characters, Tchaikovsky in Cyrillic, Tschaikowski in German); a non-Latin
   script never falls back to the Latin name. Translators follow the repository's rule
   (AGENTS.md, Who does what).
@@ -899,23 +939,28 @@ remain visible in LTR and RTL. The full path is also available in the style tool
 Computed at import into the catalogue, or from catalogue fields with the same functions
 the browser uses:
 
-| Facet            | Values                                                                                                                      |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| style            | the style id (the five classical periods plus original styles)                                                              |
-| group            | `classical`, `background`, `other`, `game`, `world` (from the style)                                                        |
-| author           | `not-ai` for human composers (classical imports); otherwise the catalogue author's model without its effort (Author filter) |
-| region           | the style's region as a slug (`east-asia`, `europe`, …), world and game styles only                                         |
-| place            | countries and cultures of a style (`src/places.ts`), for world styles and a few others                                      |
-| mood             | the meta's moods through the mood vocabulary (Moods): old words become their mood, words of a tag that tag                  |
-| use              | the meta's uses as slugs; `social` → `social-media`, `product` and `demo` → `product-demo`, `work` → `study`                |
-| instrument       | the presets of the score's tracks; `kick`, `snare` and `hat` are one value, `drums`                                         |
-| loop             | the meta's `loopable`                                                                                                       |
-| tempo            | `slow` below 80 BPM, `medium` 80–119, `fast` from 120                                                                       |
-| length           | `short` below 30 s, `medium` 30–60 s, `long` over 60 s up to 3 min, `extended` over 3 min                                   |
-| key, mode, meter | from the score: "C minor", `minor`, "4/4"                                                                                   |
-| bpm              | the main tempo: the BPM (a whole number) that holds for the most beats of the form                                          |
-| seconds          | the form's length through the tempo map (bar tempos, ramps, mid-bar changes, fermatas; no reverb tail), to 0.1 s            |
-| collection       | `classical` for the Classical masterpieces, `video-score` for the Video scores, else none                                   |
+| Facet            | Values                                                                                                                                                                               |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| style            | the style id (the five classical periods plus original styles)                                                                                                                       |
+| group            | `classical`, `background`, `other`, `game`, `world` (from the style)                                                                                                                 |
+| author           | a classical piece's composer id (`bach`), plus `other-classical` for a composer with fewer than 20 pieces; otherwise the catalogue author's model without its effort (Author filter) |
+| region           | the style's region as a slug (`east-asia`, `europe`, …), world and game styles only                                                                                                  |
+| place            | countries and cultures of a style (`src/places.ts`), for world styles and a few others                                                                                               |
+| mood             | the meta's moods through the mood vocabulary (Moods): old words become their mood, words of a tag that tag                                                                           |
+| use              | the meta's uses as slugs; `social` → `social-media`, `product` and `demo` → `product-demo`, `work` → `study`                                                                         |
+| instrument       | the presets of the score's tracks; `kick`, `snare` and `hat` are one value, `drums`                                                                                                  |
+| loop             | the meta's `loopable`                                                                                                                                                                |
+| tempo            | `slow` below 80 BPM, `medium` 80–119, `fast` from 120                                                                                                                                |
+| length           | `short` below 30 s, `medium` 30–60 s, `long` over 60 s up to 3 min, `extended` over 3 min                                                                                            |
+| key, mode, meter | from the score: "C minor", `minor`, "4/4"                                                                                                                                            |
+| bpm              | the main tempo: the BPM (a whole number) that holds for the most beats of the form                                                                                                   |
+| seconds          | the form's length through the tempo map (bar tempos, ramps, mid-bar changes, fermatas; no reverb tail), to 0.1 s                                                                     |
+| collection       | `classical` for the Classical masterpieces, `video-score` for the Video scores, else none                                                                                            |
+
+The tempo and length chips write their bands with symbols (owner decision, 2026-12-12):
+"Slow (<80 BPM)", "Medium (80–119 BPM)", "Fast (≥120 BPM)", "<30 s", "30 s – 1 min",
+"1 – 3 min", ">3 min"; every language the same way with its own words and units. Acceptance
+(`tests/view.test.ts`): `the tempo and length chips are labelled with symbols`.
 
 **Places.** Searches like "Chinese", "Japanese", "Korean", "Irish" or "Brazilian" must find
 music (owner). Every world style names its places, each with a name and the word for its
@@ -1054,6 +1099,35 @@ of its own, loaded on first open; nothing of it is in the initial shell.
   `the author facet groups a model's efforts into one value`, `an address naming an author with
 its effort keeps the model's filter`, `an agent search by an author with or without its effort
 finds every effort's pieces`.
+- **Author groups (owner, 2026-12-12).** The classical pieces are no longer one "Not AI" value.
+  Every classical composer with at least `COMPOSER_MIN_PIECES` (20) pieces in the library is a
+  value of its own, counted from the catalogue (20 composers in December 2026, Bach to Kinkel),
+  shown by its short name in the interface language and listed by piece count; all other
+  classical composers share **Other classical composers** (`other-classical`); the models stay
+  as they are. A composer's value is its id in `composers/composers.json` (`bach`), which the
+  catalogue holds per author (`composerIds`, written by `writeIndex`). A composer outside the
+  list keeps its own value too, though the list does not show it: a row's composer is a link to
+  that composer's filter (`author=pachelbel`), as a model's is. Above the values, the group
+  buttons **Classical** (every listed composer and Other classical composers) and **AI** (every
+  model) choose all their values, or, when all are chosen, none; a button is pressed
+  (`aria-pressed`) exactly while every value of its group is chosen, however they were chosen.
+  A group is the whole catalogue's, whatever the left column or the other filters show, so a
+  group chosen in Baroque stays whole in All music. A composer outside the list that is chosen
+  (from a row's link) stays in the list with its count.
+  An address or an agent search names the groups as `author=human` and `author=ai`; the old
+  `not-ai` is not read any more (owner, 2026-12-12). The view's address writes a whole group as
+  its word and a partial one as its values (`author=bach,handel`). The CLI's `music search --author` and MCP
+  `music_library_search`'s `author` take the same values. Acceptance: (`tests/facets.test.ts`)
+  `the Author filter lists composers with at least 20 pieces and groups the rest as
+other-classical`, `the served catalogue lists every classical composer with at least 20
+pieces`; (`tests/url.test.ts`) `author=human and author=ai choose every classical value and
+every model`, `a whole author group is written as human or ai and a partial one as its
+values`; (`tests/view.test.ts`) `the Classical and AI buttons choose their groups and
+light up only while all their values are chosen`, `a group chosen under one style stays whole
+under All music`, `an address with author=human or author=ai
+opens with its group lit and every value chosen`, `a row's composer links to that composer's
+own filter` (with its count in the Author list); (`tests/catalog.test.ts`) `the agent search's author takes composer ids,
+other-classical and the groups human and ai`.
 - **Sort:** a single-choice dropdown using the filter buttons and popover style, with
   Default, Popularity, Name, Composer / author, Length and Tempo. A new viewer starts
   on Popularity, so All music opens with the best-known pieces first (owner, 2026-10-26).
@@ -1085,10 +1159,12 @@ finds every effort's pieces`.
   time as the list scrolls. Header and rows share one desktop column template, including
   fixed widths for length, BPM, author and Open. Numbers align to the inline end with
   tabular numerals; RTL mirrors the columns. The phone's `ml-phone-meta` layout stays.
-- **Author:** the localized title and **Not AI** label, plus one untranslated option
-  per model name found among piece authors, each with its count. No model allowlist:
-  a newly imported author appears automatically. Counts follow search and the other
-  filters; multiple authors combine with OR, and this facet combines with others with AND.
+- **Author:** the localized title; the group buttons **Classical** and **AI**; then the
+  classical composers with at least 20 pieces (their short names in the interface language),
+  **Other classical composers**, and one untranslated option per model name found among piece
+  authors, each with its count (Author groups, below). No model or composer allowlist: a newly
+  imported author appears automatically. Counts follow search and the other filters; multiple
+  authors combine with OR, and this facet combines with others with AND.
 - **Filters** combine with AND across facets and OR within one; the style column is one
   more facet. A value's count is the number of pieces it would show with the other
   facets as they are.
@@ -1201,8 +1277,8 @@ Links (owner, 2026-10-29; the template library follows the same rule, shell.md):
   does.
 - A row's metadata that is a filter value links to the library on that value alone
   (keeping only the sort): the style (`style=<id>`), each mood tag (`mood=<value>`) and
-  the author of a piece that is not a Classical masterpiece (`author=<model name>`; a
-  composer is not a filter value and stays text).
+  the author: a model's (`author=<model name>`) or a Classical masterpiece's composer
+  (`author=<composer id>`, `author=pachelbel`, also for a composer outside the Author list).
 - Multi-select chips (the filter lists, Tempo, Length, Loops), the chosen chips' ✕ and
   Clear filters change the view in place and stay buttons. Rows do not navigate (a piece
   has no address of its own; Open makes a tab), so a row is not a link.

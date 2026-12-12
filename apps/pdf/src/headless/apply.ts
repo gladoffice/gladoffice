@@ -6,6 +6,7 @@
  * failure and nothing else.
  */
 import { didYouMean, unknownFieldOf, type OpFailure } from '@gladoffice/platform/op-catalog';
+import type { OcrAssets } from '@gladoffice/ocr';
 import { saveDocument } from '../app/document/saveDocument';
 import { fieldFillProblem } from '../app/ai/form-fill';
 import { schemaProblem } from '../app/ai/op-schema';
@@ -20,6 +21,7 @@ import { COMPRESS_PRESETS } from '../app/document/compress-presets';
 import { compressDocument, type JpegEncoder } from '../engine/pdfium/compress';
 import { createBlankDocument } from '../engine/pdfium/create';
 import { PdfDocument } from '../engine/pdfium/document';
+import { pageHasText } from '../engine/pdfium/page-content';
 import type { ImageSource } from '../engine/pdfium/objects';
 import { canModifyDocument, userPermissions } from '../engine/pdfium/security';
 import {
@@ -80,6 +82,8 @@ export interface PdfApplyEnv {
   encodeJpeg?: JpegEncoder;
   /** The author of new notes, markup and replies; "AI" when absent. */
   author?: string;
+  /** `pdf_ocr`'s recognizer files for `langs`, fetched on first use; absent, the op is refused. */
+  ocrAssets?(langs: string[]): Promise<OcrAssets>;
 }
 
 /** The fields whose scripts a headless fill leaves unrun, as `name (calculation)`. */
@@ -262,6 +266,24 @@ const EXECUTORS: Partial<Record<string, Executor>> = {
       message: `op ${out.index}: the compressed PDF was not smaller; kept it as it was`,
     });
     return `kept the PDF (${before.length} bytes): compressing did not make it smaller`;
+  },
+  async pdf_ocr(input, state, env) {
+    if (!env.ocrAssets) throw new Rejected('text recognition is not available here');
+    const langs = (input.languages as string[] | undefined) ?? ['eng'];
+    const pages = input.pages
+      ? indexes(input.pages as number[], state.doc.pageCount)
+      : Array.from({ length: state.doc.pageCount }, (_, i) => i);
+    const skip = input.skipPagesWithText !== false;
+    const todo = skip ? pages.filter((page) => !pageHasText(state.doc, page)) : pages;
+    const skipped = pages.length - todo.length;
+    // language data is fetched only for a page to read: a PDF with text needs none
+    if (!todo.length) return `nothing changed: ${plural(skipped, 'page')} already had text`;
+    // the caller may load the recognizer its own way first (the command line under jsdom)
+    const assets = await env.ocrAssets(langs);
+    const { ocrPages } = await import('../engine/ocr');
+    const r = await ocrPages(state.doc, todo, { assets, langs, skipPagesWithText: false });
+    state.edited = true;
+    return `recognized ${plural(r.words, 'word')} on ${plural(r.pagesProcessed, 'page')}${skipped ? `; ${plural(skipped, 'page')} already had text` : ''}${r.pagesFailed ? `; ${plural(r.pagesFailed, 'page')} could not be read` : ''}`;
   },
   async pdf_pages_insert_file(input, state, env) {
     const { doc } = state;

@@ -15,7 +15,14 @@ import {
   type ElementRole,
   type PageRole,
 } from '../roles'
-import type { ArtboardDocument, DocKind, GroupElement, Page, TextElement } from '../types'
+import type {
+  ArtboardDocument,
+  DocKind,
+  ElementLink,
+  GroupElement,
+  Page,
+  TextElement,
+} from '../types'
 import { createPage, createText } from '../utils/factory'
 import { uid } from '../utils/id'
 import { fitScriptFonts } from './script-fonts'
@@ -36,7 +43,10 @@ export interface ContentSlide {
   body?: string
   bullets?: string[]
   cta?: string
-  /** where the cta goes: a URL (https:, mailto:, tel:) or `page:N`, the N-th page given (from 0) */
+  /**
+   * where the cta goes: a URL (https:, mailto:, tel:), `page:N`, the N-th page given (from
+   * 0), `#anchor` on its own page or `page:N#anchor`: an element id or a section (`form`, `cta`)
+   */
   ctaLink?: string
   price?: string
   quote?: string
@@ -53,6 +63,8 @@ type Pages = Pick<ArtboardDocument, 'width' | 'height' | 'pages'>
 
 const MAX_SLIDES = 60
 const MAX_ENTRIES = 12
+/** a button's page target: `page:N`, `#anchor` (its own page) or `page:N#anchor` */
+const CTA_TARGET = /^(?=.)(?:page:(\d+))?(?:#([^\s#]+))?$/
 const MAX_CHARS = 4000
 
 const str = { type: 'string' } as const
@@ -63,7 +75,7 @@ const CONTENT_SLIDE_SCHEMA = {
     role: {
       enum: [...PAGE_ROLES],
       description:
-        'of the document’s kind: slide (title, content, stats, closing…), website page (home, about, contact…) or app screen (onboarding, list, detail…); none for a design; leave it out to let GladOffice decide',
+        'of the document’s kind: slide (title, stats…), website page (home, contact…) or app screen (list, detail…); none for a design; leave it out to let GladOffice decide',
     },
     brand: { ...str, description: 'website or app: the name in the header' },
     nav: { type: 'array', items: str, description: 'website: navigation link labels' },
@@ -74,11 +86,12 @@ const CONTENT_SLIDE_SCHEMA = {
     time: str,
     location: str,
     body: { ...str, description: 'a paragraph (or a few, separated by \\n)' },
-    bullets: { type: 'array', items: str, description: 'one entry per bullet' },
+    bullets: { type: 'array', items: str },
     cta: { ...str, description: 'a button’s text' },
     ctaLink: {
       ...str,
-      description: 'its target: an https:, mailto: or tel: URL, or page:N (0-based)',
+      description:
+        'its target: an https:, mailto: or tel: URL, page:N (0-based), #<section or element id> on its page, or page:N#<id>',
     },
     price: str,
     quote: str,
@@ -278,10 +291,15 @@ export function parseContent(
       delete slide.ctaLink
     }
     const to = slide.ctaLink
-    const target = to && /^page:(\d+)$/.exec(to)
-    if (to && !(target ? Number(target[1]) < pages.length : /^(https?:|mailto:|tel:)/.test(to)))
+    const target = to && CTA_TARGET.exec(to)
+    if (
+      to &&
+      !(target
+        ? target[1] === undefined || Number(target[1]) < pages.length
+        : /^(https?:|mailto:|tel:)/.test(to))
+    )
       errors.push(
-        `${where}: ctaLink must be an https:, mailto: or tel: address, or page:N (0 to ${pages.length - 1})`,
+        `${where}: ctaLink must be an https:, mailto: or tel: address, page:N (0 to ${pages.length - 1}), #<section or element id> on this page or page:N#<section or element id>`,
       )
     for (const list of STRING_LISTS) {
       const value = raw[list]
@@ -636,8 +654,13 @@ export function contentDeck(
     add('body', slide.body)
     if (slide.bullets) add('list', slide.bullets.join('\n'), { listStyle: 'bullet' })
     // a page:N target becomes the written page's id once every page has one (below)
-    const to = slide.ctaLink
-    add('cta', slide.cta, to ? { link: to.startsWith('page:') ? { page: to } : { url: to } } : {})
+    const to = slide.ctaLink && CTA_TARGET.exec(slide.ctaLink)
+    const link: ElementLink | undefined = to
+      ? { page: `page:${to[1] ?? i}`, ...(to[2] ? { element: to[2] } : {}) }
+      : slide.ctaLink
+        ? { url: slide.ctaLink }
+        : undefined
+    add('cta', slide.cta, link ? { link } : {})
     add('price', slide.price)
     add('quote', slide.quote)
     add('attribution', slide.attribution)
@@ -666,7 +689,7 @@ export function contentDeck(
   })
   for (const el of pages.flatMap((p) => p.elements)) {
     const n = el.link && 'page' in el.link ? /^page:(\d+)$/.exec(el.link.page)?.[1] : undefined
-    if (n !== undefined) el.link = { page: pages[Number(n)]!.id }
+    if (n !== undefined && el.link && 'page' in el.link) el.link.page = pages[Number(n)]!.id
   }
   return { width: size.width, height: size.height, pages }
 }
@@ -742,8 +765,10 @@ function splitSlides(
   })
   // a page:N target follows its page to its new place
   const moved = out.map((s) => {
-    const n = s.ctaLink && /^page:(\d+)$/.exec(s.ctaLink)?.[1]
-    return n ? { ...s, ctaLink: `page:${from.indexOf(Number(n))}` } : s
+    const to = s.ctaLink && CTA_TARGET.exec(s.ctaLink)
+    return to?.[1]
+      ? { ...s, ctaLink: `page:${from.indexOf(Number(to[1]))}${to[2] ? `#${to[2]}` : ''}` }
+      : s
   })
   return split && out.length <= MAX_SLIDES ? { slides: moved, roles: outRoles, from, split } : null
 }

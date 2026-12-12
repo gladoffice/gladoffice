@@ -64,10 +64,10 @@ export function tagItems(meta: SoundTags, kind: Kind): Items {
   return items
 }
 
-export const utf8 = (s: string): Uint8Array => new TextEncoder().encode(s)
+const utf8 = (s: string): Uint8Array => new TextEncoder().encode(s)
 export const ascii = (b: Uint8Array, at: number, n = 4): string =>
   String.fromCharCode(...b.subarray(at, at + n))
-export const le32 = (n: number): Uint8Array => {
+const le32 = (n: number): Uint8Array => {
   const b = new Uint8Array(4)
   new DataView(b.buffer).setUint32(0, n, true)
   return b
@@ -93,7 +93,7 @@ export function concat(parts: Uint8Array[]): Uint8Array {
 }
 
 /** a LIST INFO item: the id, the size, the text with its NUL, and a pad byte to an even size */
-export function infoItem(id: string, value: string): Uint8Array {
+function infoItem(id: string, value: string): Uint8Array {
   const text = utf8(value)
   const size = text.length + 1
   const item = new Uint8Array(8 + size + (size % 2))
@@ -113,7 +113,7 @@ function wavTags(wav: Uint8Array, tags: SoundTags): Uint8Array {
 }
 
 /** a Vorbis comment item, its length first */
-export const commentItem = (id: string, value: string): Uint8Array => {
+const commentItem = (id: string, value: string): Uint8Array => {
   const text = utf8(`${id}=${value}`)
   return concat([le32(text.length), text])
 }
@@ -131,16 +131,16 @@ function vorbisComments(tags: SoundTags): Uint8Array {
 }
 
 /** the most a FLAC metadata block holds: its length has 24 bits (RFC 9639, 8.1) */
-export const FLAC_BLOCK_MAX = 0xffffff
+const FLAC_BLOCK_MAX = 0xffffff
 
-/** the PADDING a FLAC export gets after its comments, so later Info fits without moving audio */
+/** the PADDING a FLAC export gets after its comments, so another tagger need not move audio */
 const FLAC_PADDING = 8192
 
 /**
- * FLAC: a VORBIS_COMMENT block right after STREAMINFO, in place of the encoder's, and a
- * PADDING block when the file has none
+ * FLAC: a VORBIS_COMMENT block right after STREAMINFO, in place of the encoder's, the
+ * `pictures` carried from the source after it, and a PADDING block when the file has none
  */
-function flacTags(flac: Uint8Array, tags: SoundTags): Uint8Array {
+function flacTags(flac: Uint8Array, tags: SoundTags, pictures: readonly Uint8Array[]): Uint8Array {
   const blocks: { type: number; body: Uint8Array }[] = []
   let at = 4
   for (;;) {
@@ -155,9 +155,10 @@ function flacTags(flac: Uint8Array, tags: SoundTags): Uint8Array {
   const comments = vorbisComments(tags)
   if (comments.length > FLAC_BLOCK_MAX)
     throw new Error('FLAC: the tags pass 16 MiB, the most a metadata block holds')
-  blocks.splice(1, 0, { type: 4, body: comments })
+  const carried = pictures.map((body) => ({ type: 6, body }))
+  blocks.splice(1, 0, { type: 4, body: comments }, ...carried)
   if (!blocks.some((block) => block.type === 1))
-    blocks.splice(2, 0, { type: 1, body: new Uint8Array(FLAC_PADDING) })
+    blocks.splice(2 + carried.length, 0, { type: 1, body: new Uint8Array(FLAC_PADDING) })
   const parts = [flac.subarray(0, 4)]
   blocks.forEach((block, i) => {
     const size = block.body.length
@@ -234,14 +235,19 @@ function id3Tags(mp3: Uint8Array, tags: SoundTags): Uint8Array {
 /**
  * The sound file our encoders wrote, with the tags written in its own format's way; unchanged
  * with no tag, but a FLAC, which always gets a comment block and PADDING. A file it cannot
- * tag as asked throws, never comes back untagged.
+ * tag as asked throws, never comes back untagged. A FLAC also gets the PICTURE block bodies
+ * `pictures` (tags-file.ts, flacPictures).
  */
-export function withTags(given: Uint8Array, tags: SoundTags | undefined): Uint8Array {
+export function withTags(
+  given: Uint8Array,
+  tags: SoundTags | undefined,
+  pictures: readonly Uint8Array[] = [],
+): Uint8Array {
   if (given.length < 12) return given
   const bytes = plainBytes(given)
   const head = ascii(bytes, 0)
   // a FLAC always gets its comment block and PADDING, tags or not
-  if (head === 'fLaC') return flacTags(bytes, tags ?? {})
+  if (head === 'fLaC') return flacTags(bytes, tags ?? {}, pictures)
   if (!tags) return given
   const has = (kind: Kind) => tagItems(tags, kind).length > 0
   if ((head === 'RIFF' || head === 'RF64' || head === 'BW64') && ascii(bytes, 8) === 'WAVE')

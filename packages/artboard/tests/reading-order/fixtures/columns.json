@@ -1,0 +1,571 @@
+[
+  {
+    "template": "presentation-bangkok-small-court-season-g31105",
+    "page": 2,
+    "layout": "diagram-and-column",
+    "size": [1920, 1080],
+    "slots": {
+      "heading": [
+        { "id": "play-a-title", "box": [195, 460, 420, 110] },
+        { "id": "play-b-title", "box": [725, 460, 410, 110] },
+        { "id": "walk-title", "box": [165, 735, 990, 65] },
+        { "id": "promise-a", "box": [1340, 310, 440, 120] },
+        { "id": "promise-b", "box": [1340, 655, 440, 130] }
+      ]
+    },
+    "order": { "heading": ["play-a-title", "play-b-title", "walk-title", "promise-a", "promise-b"] }
+  },
+  {
+    "template": "presentation-suong-mai-studio-roadmap-g11299",
+    "page": 4,
+    "layout": "panel-and-column",
+    "size": [1920, 1080],
+    "slots": {
+      "heading": [
+        { "id": "person1", "box": [151, 392, 689, 152] },
+        { "id": "person2", "box": [978, 351, 786, 66] },
+        { "id": "person3", "box": [978, 683, 786, 66] }
+      ],
+      "body": [
+        { "id": "person1b", "box": [157, 729, 678, 97] },
+        { "id": "person2b", "box": [982, 495, 779, 90] },
+        { "id": "person3b", "box": [982, 823, 779, 90] }
+      ]
+    },
+    "order": {
+      "heading": ["person1", "person2", "person3"],
+      "body": ["person1b", "person2b", "person3b"]
+    }
+  },
+  {
+    "template": "website-cobalt-letter-club-g30107",
+    "page": 1,
+    "layout": "two-column-list",
+    "size": [1440, 900],
+    "slots": {
+      "date": [
+        { "id": "calendar-date-1", "box": [110, 950, 245, 25] },
+        { "id": "calendar-date-2", "box": [110, 1120, 245, 25] },
+        { "id": "calendar-date-3", "box": [110, 1290, 245, 25] },
+        { "id": "calendar-date-4", "box": [110, 1460, 245, 25] },
+        { "id": "calendar-date-5", "box": [110, 1630, 245, 25] },
+        { "id": "calendar-date-6", "box": [110, 1800, 245, 25] },
+        { "id": "calendar-date-7", "box": [770, 950, 245, 25] },
+        { "id": "calendar-date-8", "box": [770, 1120, 245, 25] },
+        { "id": "calendar-date-9", "box": [770, 1290, 245, 25] },
+        { "id": "calendar-date-10", "box": [770, 1460, 245, 25] },
+        { "id": "calendar-date-11", "box": [770, 1630, 245, 25] },
+        { "id": "calendar-date-12", "box": [770, 1800, 245, 25] }
+      ],
+      "label": [
+        { "id": "calendar-type-1", "box": [375, 954, 290, 20] },
+        { "id": "calendar-type-2", "box": [375, 1124, 290, 20] },
+        { "id": "calendar-type-3", "box": [375, 1294, 290, 20] },
+        { "id": "calendar-type-4", "box": [375, 1464, 290, 20] },
+        { "id": "calendar-type-5", "box": [375, 1634, 290, 20] },
+        { "id": "calendar-type-6", "box": [375, 1804, 290, 20] },
+        { "id": "calendar-type-7", "box": [1035, 954, 290, 20] },
+        { "id": "calendar-type-8", "box": [1035, 1124, 290, 20] },
+        { "id": "calendar-type-9", "box": [1035, 1294, 290, 20] },
+        { "id": "calendar-type-10", "box": [1035, 1464, 290, 20] },
+        { "id": "calendar-type-11", "box": [1035, 1634, 290, 20] },
+        { "id": "calendar-type-12", "box": [1035, 1804, 290, 20] }
+      ],
+      "time": [
+        { "id": "calendar-time-1", "box": [375, 1007, 290, 19] },
+        { "id": "calendar-time-2", "box": [375, 1177, 290, 19] },
+        { "id": "calendar-time-3", "box": [375, 1347, 290, 19] },
+        { "id": "calendar-time-4", "box": [375, 1517, 290, 19] },
+        { "id": "calendar-time-5", "box": [375, 1687, 290, 19] },
+        { "id": "calendar-time-6", "box": [375, 1857, 290, 19] },
+        { "id": "calendar-time-7", "box": [1035, 1007, 290, 19] },
+        { "id": "calendar-time-8", "box": [1035, 1177, 290, 19] },
+        { "id": "calendar-time-9", "box": [1035, 1347, 290, 19] },
+        { "id": "calendar-time-10", "box": [1035, 1517, 290, 19] },
+        { "id": "calendar-time-11", "box": [1035, 1687, 290, 19] },
+        { "id": "calendar-time-12", "box": [1035, 1857, 290, 19] }
+      ]
+    },
+    "order": {
+      "date": [
+        "calendar-date-1",
+        "calendar-date-2",
+        "calendar-date-3",
+        "calendar-date-4",
+        "calendar-date-5",
+        "calendar-date-6",
+        "calendar-date-7",
+        "calendar-date-8",
+        "calendar-date-9",
+        "calendar-date-10",
+        "calendar-date-11",
+        "calendar-date-12"
+      ],
+      "label": [
+        "calendar-type-1",
+        "calendar-type-2",
+        "calendar-type-3",
+        "calendar-type-4",
+        "calendar-type-5",
+        "calendar-type-6",
+        "calendar-type-7",
+        "calendar-type-8",
+        "calendar-type-9",
+        "calendar-type-10",
+        "calendar-type-11",
+        "calendar-type-12"
+      ],
+      "time": [
+        "calendar-time-1",
+        "calendar-time-2",
+        "calendar-time-3",
+        "calendar-time-4",
+        "calendar-time-5",
+        "calendar-time-6",
+        "calendar-time-7",
+        "calendar-time-8",
+        "calendar-time-9",
+        "calendar-time-10",
+        "calendar-time-11",
+        "calendar-time-12"
+      ]
+    }
+  },
+  {
+    "template": "website-six-cookie-club-g33626",
+    "page": 1,
+    "layout": "two-card-lists",
+    "size": [1440, 900],
+    "slots": {
+      "heading": [
+        { "id": "recipe-heading", "box": [80, 630, 1000, 60] },
+        { "id": "recipe-sub-0", "box": [80, 792, 620, 450] },
+        { "id": "recipe-sub-1", "box": [740, 792, 620, 450] },
+        { "id": "method-title", "box": [80, 1388, 1280, 59] },
+        { "id": "step-heading-0", "box": [80, 1485, 1270, 50] },
+        { "id": "step-heading-1", "box": [80, 1617, 1270, 39] },
+        { "id": "step-heading-2", "box": [80, 1749, 1270, 50] },
+        { "id": "icing-heading", "box": [80, 2003, 1280, 55] },
+        { "id": "closing-title-bake", "box": [80, 2310, 1280, 62] }
+      ],
+      "label": [
+        { "id": "qty-0-0", "box": [108, 892, 562, 28] },
+        { "id": "qty-0-1", "box": [108, 941, 562, 28] },
+        { "id": "qty-0-2", "box": [108, 990, 562, 28] },
+        { "id": "qty-0-3", "box": [108, 1039, 562, 28] },
+        { "id": "qty-0-4", "box": [108, 1088, 562, 28] },
+        { "id": "qty-0-5", "box": [108, 1137, 562, 28] },
+        { "id": "qty-1-0", "box": [768, 892, 562, 28] },
+        { "id": "qty-1-1", "box": [768, 941, 562, 28] },
+        { "id": "qty-1-2", "box": [768, 990, 562, 28] },
+        { "id": "qty-1-3", "box": [768, 1039, 562, 28] },
+        { "id": "step-number-0", "box": [80, 1485, 1270, 50] },
+        { "id": "step-number-1", "box": [80, 1617, 1270, 39] },
+        { "id": "step-number-2", "box": [80, 1749, 1270, 50] }
+      ],
+      "footer": [
+        { "id": "footer-about-bake", "box": [80, 2713, 560, 39] },
+        { "id": "footer-home-bake", "box": [850, 2647, 300, 20] },
+        { "id": "footer-bake-bake", "box": [850, 2683, 300, 20] },
+        { "id": "footer-gather-bake", "box": [850, 2719, 300, 20] },
+        { "id": "footer-bottom-bake", "box": [80, 2834, 800, 17] },
+        { "id": "footer-note-bake", "box": [1020, 2834, 340, 17] },
+        { "id": "footer-credit", "box": [80, 2867, 1280, 17] }
+      ]
+    },
+    "order": {
+      "heading": [
+        "recipe-heading",
+        "recipe-sub-0",
+        "recipe-sub-1",
+        "method-title",
+        "step-heading-0",
+        "step-heading-1",
+        "step-heading-2",
+        "icing-heading",
+        "closing-title-bake"
+      ],
+      "label": [
+        "qty-0-0",
+        "qty-0-1",
+        "qty-0-2",
+        "qty-0-3",
+        "qty-0-4",
+        "qty-0-5",
+        "qty-1-0",
+        "qty-1-1",
+        "qty-1-2",
+        "qty-1-3",
+        "step-number-0",
+        "step-number-1",
+        "step-number-2"
+      ],
+      "footer": [
+        "footer-about-bake",
+        "footer-home-bake",
+        "footer-bake-bake",
+        "footer-gather-bake",
+        "footer-bottom-bake",
+        "footer-note-bake",
+        "footer-credit"
+      ]
+    }
+  },
+  {
+    "template": "website-hantan-river-listening-g32887",
+    "page": 2,
+    "layout": "intro-and-column",
+    "size": [1440, 900],
+    "slots": {
+      "heading": [
+        { "id": "walk-details-title", "box": [80, 1220, 670, 135] },
+        { "id": "walk-detail-heading-0", "box": [850, 1220, 510, 39] },
+        { "id": "walk-detail-heading-1", "box": [850, 1360, 510, 39] },
+        { "id": "walk-detail-heading-2", "box": [850, 1500, 510, 39] },
+        { "id": "pack-title", "box": [80, 1770, 710, 146] },
+        { "id": "book-title", "box": [80, 2344, 932, 70] }
+      ],
+      "body": [
+        { "id": "walk-intro", "box": [80, 421, 982, 27] },
+        { "id": "walk-details-body", "box": [80, 1435, 620, 51] },
+        { "id": "walk-detail-copy-0", "box": [850, 1272, 510, 24] },
+        { "id": "walk-detail-copy-1", "box": [850, 1412, 510, 24] },
+        { "id": "walk-detail-copy-2", "box": [850, 1552, 510, 24] },
+        { "id": "book-copy", "box": [80, 2455, 820, 49] }
+      ],
+      "caption": [
+        { "id": "nav-note-walk", "box": [1000, 120, 360, 19] },
+        { "id": "walk-caption", "box": [80, 1114, 1280, 19] },
+        { "id": "pack-stone-caption", "box": [940, 2185, 420, 19] }
+      ],
+      "footer": [
+        { "id": "footer-description-walk", "box": [80, 2790, 650, 20] },
+        { "id": "footer-link-home-walk", "box": [860, 2740, 150, 20] },
+        { "id": "footer-link-fieldbook-walk", "box": [1030, 2740, 150, 20] },
+        { "id": "footer-link-walk-walk", "box": [1200, 2740, 150, 20] },
+        { "id": "footer-credit", "box": [80, 2914, 1280, 18] }
+      ]
+    },
+    "order": {
+      "heading": [
+        "walk-details-title",
+        "walk-detail-heading-0",
+        "walk-detail-heading-1",
+        "walk-detail-heading-2",
+        "pack-title",
+        "book-title"
+      ],
+      "body": [
+        "walk-intro",
+        "walk-details-body",
+        "walk-detail-copy-0",
+        "walk-detail-copy-1",
+        "walk-detail-copy-2",
+        "book-copy"
+      ],
+      "caption": ["nav-note-walk", "walk-caption", "pack-stone-caption"],
+      "footer": [
+        "footer-description-walk",
+        "footer-link-home-walk",
+        "footer-link-fieldbook-walk",
+        "footer-link-walk-walk",
+        "footer-credit"
+      ]
+    }
+  },
+  {
+    "template": "menu-cafe-brunch-bifold",
+    "page": 0,
+    "layout": "two-column-list",
+    "size": [1100, 1400],
+    "slots": {
+      "heading": [
+        { "id": "p1-name", "box": [62, 436, 824, 47] },
+        { "id": "p2-name", "box": [62, 539, 824, 47] },
+        { "id": "p3-name", "box": [62, 642, 824, 47] },
+        { "id": "p4-name", "box": [62, 745, 824, 47] },
+        { "id": "c1-name", "box": [64, 973, 351, 43] },
+        { "id": "c2-name", "box": [64, 1034, 351, 43] },
+        { "id": "c3-name", "box": [64, 1095, 351, 43] },
+        { "id": "c4-name", "box": [573, 973, 351, 43] },
+        { "id": "c5-name", "box": [573, 1034, 351, 43] },
+        { "id": "c6-name", "box": [573, 1095, 351, 43] }
+      ],
+      "price": [
+        { "id": "p1-price", "box": [911, 436, 126, 47] },
+        { "id": "p2-price", "box": [911, 539, 126, 47] },
+        { "id": "p3-price", "box": [911, 642, 126, 47] },
+        { "id": "p4-price", "box": [911, 745, 126, 47] },
+        { "id": "c1-price", "box": [419, 973, 95, 43] },
+        { "id": "c2-price", "box": [419, 1034, 95, 43] },
+        { "id": "c3-price", "box": [419, 1095, 95, 43] },
+        { "id": "c4-price", "box": [928, 973, 95, 43] },
+        { "id": "c5-price", "box": [928, 1034, 95, 43] },
+        { "id": "c6-price", "box": [928, 1095, 95, 43] }
+      ],
+      "body": [
+        { "id": "p1-desc", "box": [64, 484, 973, 48] },
+        { "id": "p2-desc", "box": [64, 587, 973, 48] },
+        { "id": "p3-desc", "box": [64, 690, 973, 48] },
+        { "id": "p4-desc", "box": [64, 793, 973, 48] }
+      ]
+    },
+    "order": {
+      "heading": [
+        "p1-name",
+        "p2-name",
+        "p3-name",
+        "p4-name",
+        "c1-name",
+        "c2-name",
+        "c3-name",
+        "c4-name",
+        "c5-name",
+        "c6-name"
+      ],
+      "price": [
+        "p1-price",
+        "p2-price",
+        "p3-price",
+        "p4-price",
+        "c1-price",
+        "c2-price",
+        "c3-price",
+        "c4-price",
+        "c5-price",
+        "c6-price"
+      ],
+      "body": ["p1-desc", "p2-desc", "p3-desc", "p4-desc"]
+    }
+  },
+  {
+    "template": "resume-colour-classroom-g33100",
+    "page": 0,
+    "layout": "resume-sidebar",
+    "size": [900, 1273],
+    "slots": {
+      "heading": [
+        { "id": "experience-heading", "box": [54, 440, 516, 32] },
+        { "id": "toolkit-heading", "box": [641, 465, 183, 33] },
+        { "id": "languages-heading", "box": [641, 690, 183, 30] },
+        { "id": "learning-heading", "box": [54, 850, 792, 32] },
+        { "id": "projects-heading", "box": [54, 960, 605, 29] }
+      ],
+      "body": [
+        { "id": "profile", "box": [55, 370, 791, 60] },
+        { "id": "job-one-body", "box": [54, 580, 516, 77] },
+        { "id": "job-two-body", "box": [54, 764, 516, 77] },
+        { "id": "languages-body", "box": [641, 729, 183, 59] },
+        { "id": "degree-details", "box": [54, 930, 410, 26] },
+        { "id": "training-details", "box": [503, 930, 343, 26] }
+      ],
+      "caption": [
+        { "id": "project-one-name", "box": [54, 1158, 244, 24] },
+        { "id": "project-one-detail", "box": [54, 1183, 250, 20] },
+        { "id": "project-two-name", "box": [328, 1158, 244, 24] },
+        { "id": "project-two-detail", "box": [328, 1183, 244, 20] },
+        { "id": "project-three-name", "box": [602, 1158, 244, 24] },
+        { "id": "project-three-detail", "box": [602, 1183, 244, 20] }
+      ],
+      "role-title": [
+        { "id": "professional-title", "box": [55, 276, 790, 37] },
+        { "id": "job-one-title", "box": [54, 515, 516, 31] },
+        { "id": "job-two-title", "box": [54, 699, 516, 31] },
+        { "id": "degree-title", "box": [54, 897, 405, 28] },
+        { "id": "training-title", "box": [503, 897, 343, 28] }
+      ],
+      "picture": [
+        { "id": "pocket-parks", "box": [54, 1005, 244, 145] },
+        { "id": "tiny-giants", "box": [328, 1005, 244, 145] },
+        { "id": "story-seats", "box": [602, 1005, 244, 145] }
+      ]
+    },
+    "order": {
+      "heading": [
+        "experience-heading",
+        "toolkit-heading",
+        "languages-heading",
+        "learning-heading",
+        "projects-heading"
+      ],
+      "body": [
+        "profile",
+        "job-one-body",
+        "job-two-body",
+        "languages-body",
+        "degree-details",
+        "training-details"
+      ],
+      "caption": [
+        "project-one-name",
+        "project-one-detail",
+        "project-two-name",
+        "project-two-detail",
+        "project-three-name",
+        "project-three-detail"
+      ],
+      "role-title": [
+        "professional-title",
+        "job-one-title",
+        "job-two-title",
+        "degree-title",
+        "training-title"
+      ],
+      "picture": ["pocket-parks", "tiny-giants", "story-seats"]
+    }
+  },
+  {
+    "template": "website-agua-de-pantalla-g8722",
+    "page": 0,
+    "layout": "two-up-sections",
+    "size": [1440, 900],
+    "slots": {
+      "heading": [
+        { "id": "section0-title", "box": [80, 1700, 560, 216] },
+        { "id": "section2-title", "box": [790, 1700, 565, 216] },
+        { "id": "section1-title", "box": [80, 2330, 750, 126] },
+        { "id": "section3-title", "box": [950, 2310, 400, 163] }
+      ],
+      "nav": [
+        { "id": "nav-0-home", "box": [825, 44, 175, 19] },
+        { "id": "nav-1-home", "box": [1010, 44, 175, 19] },
+        { "id": "nav-2-home", "box": [1195, 44, 175, 19] },
+        { "id": "footer-0-home", "box": [825, 2669, 175, 18] },
+        { "id": "footer-1-home", "box": [1010, 2669, 175, 18] },
+        { "id": "footer-2-home", "box": [1195, 2669, 175, 18] }
+      ]
+    },
+    "order": {
+      "heading": ["section0-title", "section2-title", "section1-title", "section3-title"],
+      "nav": [
+        "nav-0-home",
+        "nav-1-home",
+        "nav-2-home",
+        "footer-0-home",
+        "footer-1-home",
+        "footer-2-home"
+      ]
+    }
+  },
+  {
+    "template": "brochure-veranda-clara-courtyard-g31803",
+    "page": 1,
+    "layout": "brochure-panels",
+    "size": [1123, 794],
+    "slots": {
+      "heading": [
+        { "id": "process-heading", "box": [418, 59, 286, 75] },
+        { "id": "process-label-0", "box": [472, 239, 232, 28] },
+        { "id": "process-label-1", "box": [472, 376, 232, 28] },
+        { "id": "process-label-2", "box": [472, 513, 232, 28] },
+        { "id": "material-heading", "box": [790, 59, 286, 73] },
+        { "id": "material-limewash", "box": [790, 521, 286, 27] },
+        { "id": "material-timber", "box": [790, 616, 286, 27] }
+      ],
+      "body": [
+        { "id": "project-story", "box": [48, 449, 274, 158] },
+        { "id": "process-lead", "box": [418, 156, 286, 47] },
+        { "id": "process-body-0", "box": [472, 293, 232, 65] },
+        { "id": "process-body-1", "box": [472, 430, 232, 65] },
+        { "id": "process-body-2", "box": [472, 567, 232, 65] },
+        { "id": "material-limewash-body", "box": [790, 550, 286, 48] },
+        { "id": "material-timber-body", "box": [790, 646, 286, 48] }
+      ],
+      "stat": [
+        { "id": "project-area", "box": [48, 641, 274, 64] },
+        { "id": "process-number-0", "box": [418, 235, 40, 47] },
+        { "id": "process-number-1", "box": [418, 372, 40, 47] },
+        { "id": "process-number-2", "box": [418, 509, 40, 47] }
+      ],
+      "caption": [
+        { "id": "scene-caption", "box": [48, 288, 274, 19] },
+        { "id": "process-note", "box": [418, 694, 286, 36] },
+        { "id": "sample-caption", "box": [790, 460, 286, 19] }
+      ],
+      "picture": [
+        { "id": "cape-courtyard", "box": [48, 58, 274, 216] },
+        { "id": "shutter-sample", "box": [847, 169, 172, 277] }
+      ]
+    },
+    "order": {
+      "heading": [
+        "process-heading",
+        "process-label-0",
+        "process-label-1",
+        "process-label-2",
+        "material-heading",
+        "material-limewash",
+        "material-timber"
+      ],
+      "body": [
+        "project-story",
+        "process-lead",
+        "process-body-0",
+        "process-body-1",
+        "process-body-2",
+        "material-limewash-body",
+        "material-timber-body"
+      ],
+      "stat": ["project-area", "process-number-0", "process-number-1", "process-number-2"],
+      "caption": ["scene-caption", "process-note", "sample-caption"],
+      "picture": ["cape-courtyard", "shutter-sample"]
+    }
+  },
+  {
+    "template": "resume-jeju-field-research-cv-g8328",
+    "page": 0,
+    "layout": "resume-sidebar",
+    "size": [816, 1056],
+    "slots": {
+      "heading": [
+        { "id": "skills-heading", "box": [32, 470, 210, 40] },
+        { "id": "summary-heading", "box": [305, 45, 475, 45] },
+        { "id": "experience-heading", "box": [305, 270, 475, 45] },
+        { "id": "education-label", "box": [305, 765, 150, 35] },
+        { "id": "education-heading", "box": [475, 765, 305, 35] },
+        { "id": "project-label", "box": [305, 900, 150, 35] },
+        { "id": "project-heading", "box": [475, 900, 305, 35] }
+      ],
+      "body": [
+        { "id": "summary", "box": [305, 105, 475, 135] },
+        { "id": "body-0", "box": [305, 460, 475, 88] },
+        { "id": "body-1", "box": [305, 670, 475, 88] },
+        { "id": "education-body", "box": [475, 805, 305, 75] },
+        { "id": "project-body", "box": [305, 945, 475, 70] }
+      ],
+      "label": [
+        { "id": "skill-0", "box": [32, 525, 210, 35] },
+        { "id": "skill-1", "box": [32, 560, 210, 35] },
+        { "id": "skill-2", "box": [32, 595, 210, 35] },
+        { "id": "skill-3", "box": [32, 630, 210, 35] },
+        { "id": "org-0", "box": [305, 382, 475, 36] },
+        { "id": "org-1", "box": [305, 592, 475, 36] }
+      ],
+      "date": [
+        { "id": "date-0", "box": [305, 422, 475, 28] },
+        { "id": "date-1", "box": [305, 632, 475, 28] },
+        { "id": "education-date", "box": [305, 810, 150, 30] }
+      ],
+      "role-title": [
+        { "id": "job-title", "box": [32, 265, 210, 60] },
+        { "id": "role-0", "box": [305, 330, 475, 40] },
+        { "id": "role-1", "box": [305, 540, 475, 40] }
+      ]
+    },
+    "order": {
+      "heading": [
+        "skills-heading",
+        "summary-heading",
+        "experience-heading",
+        "education-label",
+        "education-heading",
+        "project-label",
+        "project-heading"
+      ],
+      "body": ["summary", "body-0", "body-1", "education-body", "project-body"],
+      "label": ["skill-0", "skill-1", "skill-2", "skill-3", "org-0", "org-1"],
+      "date": ["date-0", "date-1", "education-date"],
+      "role-title": ["job-title", "role-0", "role-1"]
+    }
+  }
+]

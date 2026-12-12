@@ -7,7 +7,7 @@
   import { mediaIsStill, mediaUi, players, showMedia } from '../../media/playing.svelte'
   import { canvasHost } from './host'
   import { clipSettings, isVideo } from '../../video/model'
-  import { mediaFrameCss } from '../../video/media-frame'
+  import { mediaFrameCss } from '../../media/frame'
 
   /**
    * A video or audio clip (docs/spec/editors.md, Video and audio): its poster with a play

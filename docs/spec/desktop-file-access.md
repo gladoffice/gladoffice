@@ -50,6 +50,16 @@ start, so a file opened earlier can still be saved in place after a restart
 The list is bounded: it keeps at least the 1000 most recent grants. Paths restored by the
 page are not granted again: only the Rust record counts.
 
+A folder picked in the folder dialog (`pick_folder`: a document folder's Save As, a git
+folder) is granted with everything below it and kept across restarts, as git folders
+need. So the main process refuses, before the grant, the file system's root, the home
+folder and every folder above it, and a hidden folder (a name starting with `.`, or
+`AppData` and `Library` in the home folder) or any folder inside one, compared after links
+are resolved (security review, 2026-12-11). It says so in a native message, "Pick a
+project folder instead" (the dialog words' `projectFolder`), and answers as a cancelled
+pick. The folder granted, and answered to the page, is the resolved one that was checked,
+so a link pointed at home later moves nothing.
+
 The folder a dialog starts in is not a grant: the page's hint for a Save As and the last
 folder kept in `last-folder.json` only place the dialog
 ([desktop.md](desktop.md#dialog-start-folder)).
@@ -104,4 +114,6 @@ connector sidecar before launch-file handling and opens no window
 - `system_and_launch_files_deliver_code_and_extensionless_text`
 - `launch files queue only until the page drains them`
 - `a page load queues again without replaying earlier files`
+- `a picked folder is refused when it is the root, home or above it, or hidden` (`apps/desktop/electron/dialogs.test.ts`)
+- `a picked folder is granted as the folder it leads to, as checked` (`apps/desktop/electron/dialogs.test.ts`)
 - `desktop pickers ask the native commands, not the dialog plugin`

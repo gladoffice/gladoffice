@@ -83,7 +83,7 @@
   "829caab403856f1f": "Formatta i paragrafi di una casella di testo: allineamento, spaziatura prima e dopo, livello dell’elenco e direzione del testo. null ripristina per un campo il valore ereditato dalla casella.",
   "e35e46256528640d": "Imposta larghezze delle colonne e altezze delle righe di una tabella; le dimensioni della tabella sono le rispettive somme.",
   "270e1f5b95e6aeff": "Imposta i bordi di un intervallo di celle: tutti, esterni, interni, un solo lato o diagonale.",
-  "7f48e59b3a48792d": "Durata di riproduzione di una scena (500-600000 ms; l’intero video dura al massimo 30 min).",
+  "575e50de03594bf7": "Durata di riproduzione di una scena (500-600000 ms; l’intero video dura al massimo 30 min): specifica la durata con length oppure usa clip per far terminare la scena insieme alla clip indicata",
   "891d8e1214b85674": "Stabilisce quando un elemento è visibile sulla scala temporale della scena; i suoi effetti si contano a partire da start. Senza start né end, è visibile per l’intera scena.",
   "e3bd8b38e3bf60b2": "Sposta un passaggio «Con la pagina» a un istante iniziale assoluto o ne modifica la durata; gli altri passaggi conservano l’istante iniziale.",
   "5b05290062b3a265": "Inserisce un suono su una traccia audio (lane): specifica uno solo fra sound, piece e file. L’inizio predefinito è 0 e la durata (duration) è quella della sorgente. Un suono in ripetizione (loop) arriva fino alla fine del video; lo stesso vale per un suono con suffisso -loop, ripetuto a meno che loop non sia false. Restituisce l’ID della clip.",
@@ -133,5 +133,18 @@
   "76b7aefe0046777b": "Animazione automatica (pannello Anima): assegna agli elementi della pagina animazioni di entrata adatte al documento (presentazione, video, sito o app); sostituisce le animazioni della pagina. Una scena video può allungarsi per contenerle",
   "25eac2371b58a526": "WordArt in una casella di testo: uno stile della raccolta, una deformazione del testo o entrambi",
   "5c48e61dda563d90": "Inserisci › SmartArt: inserisce un layout come gruppo di forme e caselle di testo modificabili (predefinito: centrato, con una larghezza del 60 % della pagina). Restituisce l’ID del gruppo e quelli dei testi",
-  "d917c8309247664a": "Pannello Ricolora: applica una tavolozza all’intero design mantenendo leggibile il testo; restituisce changed (colori rimappati) e fonts (caselle di testo con carattere modificato)"
+  "d917c8309247664a": "Pannello Ricolora: applica una tavolozza all’intero design mantenendo leggibile il testo; restituisce changed (colori rimappati) e fonts (caselle di testo con carattere modificato)",
+  "c7bb4312062c3508": "mappe: luoghi, percorsi, paesi, camera",
+  "9449c65b5cdbb03b": "Aggiunge una mappa, cioè un gruppo di acque, terre emerse, luoghi, percorsi e parti evidenziate, disegnati usando i dati offline di Natural Earth. Se non specifichi x/y/width, è centrata e occupa l’80% della larghezza della pagina; l’altezza dipende dalla regione. Restituisce il nuovo id",
+  "56d091ad3fb48ee8": "Modifica la regione, la proiezione, i confini degli stati o i colori della mappa (i componenti vengono ricostruiti)",
+  "bbaaf49aeca601bd": "Aggiunge un luogo alla mappa facendo apparire il marcatore e la sua etichetta; restituisce il luogo trovato",
+  "a5a2ef89b7c2400b": "Rimuove un luogo dalla mappa insieme ai suoi percorsi",
+  "6c929743b2c0059f": "Aggiunge un percorso che si disegna da un luogo all’altro; all’arrivo il punto finale appare con uno scatto",
+  "ccbcbee35de3d8fa": "Modifica colore, larghezza, tratteggio, freccia, tempi o veicolo di un percorso (null: usa il veicolo della mappa)",
+  "25a3facb7567bbf1": "Imposta la vista iniziale della mappa conservando i movimenti; se view è null, rimuove la camera",
+  "6b86204ba5469b58": "Sorvola la mappa: la camera ingrandisce e si sposta verso un paese, un luogo o un riquadro (mondo → paese → città)",
+  "3d6ac35b8d3a3796": "Colora i paesi in base al valore usando una scala di colori del tema, con legenda",
+  "ff9607ae597e1b56": "Rimuove un percorso dalla mappa",
+  "8df41227a1dde530": "Riempie i paesi con il colore di evidenziazione della mappa; il colore appare gradualmente",
+  "5109251837a53f53": "Riempie lo sfondo della scena dietro un video (ad esempio una clip verticale in una scena orizzontale) con una copia del video senza audio, sfocata e scurita. La copia copre l’intera scena con gli stessi tempi e lo stesso intervallo ritagliato. Ne restituisce l’id"
 }

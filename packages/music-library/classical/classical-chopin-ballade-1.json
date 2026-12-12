@@ -3,6 +3,7 @@
   "id": "classical-chopin-ballade-1",
   "name": "Ballade No. 1, Op. 23",
   "popularity": 80,
+  "verification": "single-source",
   "work": "Ballade No.1, Op.23",
   "composer": "Frédéric Chopin",
   "description": "Chopin's G minor piano ballade has both drive and a reflective streak. At nearly nine minutes, it has room to carry an extended game or video sequence.",
@@ -11,6 +12,6 @@
   "moods": ["energetic", "reflective"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/chopin-ballade-1.gladmusic",
+  "from": "reimport-b/chopin-ballade-1.gladmusic",
   "key": "G minor"
 }

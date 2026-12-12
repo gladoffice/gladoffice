@@ -373,7 +373,7 @@ Every element has these fields:
 
 | Field      | Required | Meaning |
 | ---------- | -------- | ------- |
-| `type`     | yes | a string. Known types are `text`, `image`, `shape`, `line`, `group`, `table`, `chart`, `media`, `embed`, `form`, `model3d` or `lightfield` |
+| `type`     | yes | a string. Known types are `text`, `image`, `shape`, `line`, `group`, `table`, `chart`, `media`, `embed`, `form`, `model3d`, `lightfield` or `code` |
 | `x`, `y`, `width`, `height` | yes | its box in px from the page's top left (in a group, from the group's) |
 | `id`       | written | a string, unique in the document |
 | `rotation` | default | degrees clockwise around the centre; 0 |
@@ -410,6 +410,7 @@ Each type adds its own fields. The required ones decide whether the file opens:
 | `form`       | `control`, `label` | ([docs/spec/editors/website-app.md](../spec/editors/website-app.md)) |
 | `model3d`    | `src` (a GLB file, from the package: a `.glad` always carries the model itself, never a library reference), `camera` (`azimuth`, `elevation`, `distance`, `fov`, `target`) | `poster` ([docs/spec/scene3d-embed.md](../spec/scene3d-embed.md)) |
 | `lightfield` | `field` with 1 to 8 `layers` | `poster` ([docs/spec/video.md](../spec/video.md), 14) |
+| `code`       | `src` (the script, a `media/` `.js` file), `runtime` | `poster`, `params`, `seek`, `posterTime`, `posterOf` (The code element, below) |
 
 An element that misses a required field, or whose `type` is not a string, makes the whole
 file refused with the page and the element named ("Not a valid .glad design file: page 2,
@@ -463,24 +464,33 @@ reader that does not know the type, at any minor version, does not drop the elem
 - Exports (PNG, PDF, PPTX, HTML, SVG, video) draw the poster or the box.
 - `gladoffice design check` warns (`unknown_element`) and never fails on it.
 
-The type name `code` is reserved for the code layer, a sandboxed canvas element planned for
-Beta ([docs/spec/editors/design-animation.md](../spec/editors/design-animation.md)). It is not
-implemented: this version treats it like any unknown type, shows its `poster` and **never
-runs its code**; a writer must not use the name for anything else. Its reserved shape:
+### The code element
+
+The type `code` is the code layer ([docs/spec/code-layer.md](../spec/code-layer.md); owner
+decision 2026-12-12, implemented in Alpha as reserved before the format freeze, plus two
+optional fields): a box whose own script draws on a canvas, run by GladOffice in a sandboxed
+frame with no network, on the host's clock, and only once this device trusts the script. A
+reader that does not run code (an older GladOffice among them) draws its `poster`.
 
 ```json
 {"type": "code", "x": 0, "y": 0, "width": 1080, "height": 1080,
  "poster": "media/<16 hex>.webp", "src": "media/<16 hex>.js",
- "runtime": "canvas2d", "params": {"speed": 1}, "seek": true}
+ "runtime": "canvas2d", "params": {"speed": 1}, "seek": true, "posterTime": 2}
 ```
 
-- `poster` (required): a static picture of the element, what a reader that does not run the
-  code draws and exports.
-- `src`: the script, a `media/<16 hex>.js` file of the package, never a URL.
-- `runtime`: which sandboxed runtime runs it, a name from a list Beta defines.
+- `poster`: a static picture of the element, what a reader that does not run the code draws
+  and exports. A writer MUST write it (Element types added later); GladOffice's reader still
+  opens a code element without one and draws a neutral box labelled "Code" instead.
+- `src` (required): the script, a `media/<16 hex>.js` file of the package (UTF-8), never a
+  URL; a `data:text/javascript;base64,` URL in a JSON that leaves media inline.
+- `runtime` (required): `canvas2d` or `webgl2`. Another name is kept and saved back, and the
+  element shows its poster (a later version may add runtimes).
 - `params` (optional): the values the script reads, an object of the author's own.
 - `seek: true`: the script draws any moment of the page's clock on request, so a video
-  export and a scrub draw the same frame as playing does.
+  export and a scrub draw the same frame as playing does. GladOffice writes it; a code
+  element without it is never run.
+- `posterTime` (optional, new): seconds on the page clock the poster shows; absent 0.
+- `posterOf` (optional, new): what the poster was drawn from, as a light field's.
 
 ### App fields
 
@@ -885,7 +895,11 @@ another program's (the worked example uses `"com.example.planner"`).
   the same code: `gladoffice design read file.glad --json` refuses a file the app would
   refuse, with the same reason, and `gladoffice design check file.glad --json` also runs
   the design checks GladOffice's own templates are held to (an unknown field is one of its
-  errors) and warns about every value the reader reset (`value_reset`), every key inside a
+  errors) and warns about every value the reader reset (`value_reset`; an override that
+  holds nothing, such as `"responsive": {"tablet": {}}`, is dropped without one; a document
+  made from a library template reads back with none: a texture's `seed` is any integer
+  0–4294967295, as a fly-through's, because Shuffle draws 0–9999 but a library template's
+  seed is its number: `a website template reads back with no value_reset`), every key inside a
   field the format does not define (`unknown_field`, Unknown keys inside a field), every
   entry that is not part of the package (`unknown_entry`: a file someone put in the folder,
   a media file nothing uses; a save leaves it out) and about a newer minor (`newer_minor`).

@@ -5,6 +5,10 @@ import type { RibbonFormatState } from './components/ribbon-format-state'
 import { getActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
 import { imageSizeOf } from '@gladoffice/docs-core/editor/image-actions'
 import { selectedPicture } from '@gladoffice/docs-core/editor/run-picture'
+import {
+  alignRunPicture,
+  runPictureAlignment,
+} from '@gladoffice/docs-core/editor/extensions/run-picture-move'
 import { capturePictureTarget } from '../web-svelte/picture-edit-target'
 import { twipsToPx } from './units'
 import { WRAP_OPTIONS } from './wrap-options'
@@ -97,13 +101,24 @@ export function createPictureTabActions(context: () => PictureTabProps) {
       const key = axis === 'h' ? 'imageFlipH' : 'imageFlipV'
       return target.update({ [key]: !attrs[key] })
     },
-    // alignment is a block picture's paragraph alignment (docs-picture-tab-ui.md)
+    // a block picture's paragraph alignment, or a floating run picture's place in its
+    // paragraph (docs-picture-tab-ui.md)
     canAlign() {
-      return selectedPicture(context().mainEditor.state)?.node.type.name === 'docProtected'
+      const node = selectedPicture(context().mainEditor.state)?.node
+      return node?.type.name === 'docProtected' || !!node?.attrs.wrap
+    },
+    alignment(): string {
+      const { mainEditor, formatState } = context()
+      return selectedPicture(mainEditor.state)?.node.attrs.wrap
+        ? (runPictureAlignment(mainEditor.view) ?? '')
+        : (formatState.imageAlign ?? 'left')
     },
     align(value: 'left' | 'center' | 'right') {
       if (!this.canAlign()) return false
-      return capture().update({ imageAlign: value === 'left' ? null : value })
+      const target = capture()
+      if (selectedPicture(target.editor.state)?.node.type.name === 'docInlineImage')
+        return target.canApply() && alignRunPicture(target.editor.view, value)
+      return target.update({ imageAlign: value === 'left' ? null : value })
     },
     wrap(value: string, target = capture()) {
       if (!WRAP_OPTIONS.some((option) => (option.value ?? '') === value)) return false

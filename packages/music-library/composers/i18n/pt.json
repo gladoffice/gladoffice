@@ -51,6 +51,7 @@
     "converse": ["Charles Crozat Converse", "Converse"],
     "cornelius": ["Peter Cornelius", "Cornelius"],
     "coste": ["Napoléon Coste", "Coste"],
+    "cottrau": ["Teodoro Cottrau", "Cottrau"],
     "couperin": ["François Couperin", "Couperin"],
     "czerny": ["Carl Czerny", "Czerny"],
     "debussy": ["Claude Debussy", "Debussy"],
@@ -70,6 +71,7 @@
     "farrenc": ["Louise Farrenc", "Farrenc"],
     "faure": ["Gabriel Fauré", "Fauré"],
     "field": ["John Field", "Field"],
+    "foster": ["Stephen Foster", "Foster"],
     "franz": ["Robert Franz", "R. Franz"],
     "frescobaldi": ["Girolamo Frescobaldi", "Frescobaldi"],
     "froberger": ["Johann Jakob Froberger", "Froberger"],
@@ -98,6 +100,7 @@
     "humfrey": ["Pelham Humfrey", "Humfrey"],
     "hunter": ["Charles Hunter", "Hunter"],
     "jaell": ["Marie Jaëll", "Jaëll"],
+    "james-scott": ["James Scott", "Scott"],
     "johnson": ["Charles L. Johnson", "C. L. Johnson"],
     "joplin": ["Scott Joplin", "Joplin"],
     "joseph-bologne-chevalier-de-saint-georges": [
@@ -179,6 +182,7 @@
     "smetana": ["Bedřich Smetana", "Smetana"],
     "sor": ["Fernando Sor", "Sor"],
     "sousa": ["John Philip Sousa", "Sousa"],
+    "stainer": ["John Stainer", "Stainer"],
     "stanford": ["Charles Villiers Stanford", "Stanford"],
     "stanley": ["John Stanley", "Stanley"],
     "stenhammar": ["Wilhelm Stenhammar", "Stenhammar"],
@@ -205,6 +209,7 @@
     "willis": ["Richard Storrs Willis", "Willis"],
     "wolf": ["Hugo Wolf", "Wolf"],
     "wood": ["Charles Wood", "Wood"],
+    "work": ["Henry Clay Work", "Work"],
     "zemlinsky": ["Alexander Zemlinsky", "Zemlinsky"],
     "zumsteeg": ["Emilie Zumsteeg", "E. Zumsteeg"]
   }

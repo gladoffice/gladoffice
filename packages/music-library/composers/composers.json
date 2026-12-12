@@ -1098,9 +1098,7 @@
       "id": "rimsky-korsakov",
       "name": "Nikolai Rimsky-Korsakov",
       "short": "Rimsky-Korsakov",
-      "aliases": [
-        "Nikolay Rimsky-Korsakov"
-      ],
+      "aliases": ["Nikolay Rimsky-Korsakov"],
       "born": "1844-03-18",
       "died": "1908-06-21"
     },

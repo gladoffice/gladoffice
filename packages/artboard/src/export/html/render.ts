@@ -15,7 +15,7 @@ import { isResult } from '../../calc/model'
 import { calcModule } from '../../calc/load'
 import { sanitizeField } from '../../lightfield/params'
 import type { FlyThroughShot } from '../../fly-through/shot'
-import { mediaFrameCss } from '../../video/media-frame'
+import { mediaFrameCss } from '../../media/frame'
 
 /** the element's layer name, or a readable stand-in */
 function layerName(el: CanvasElement): string {
@@ -108,6 +108,8 @@ export function renderPageMarkup(
   fileFor: (url: string) => string = (url) => url,
   /** the fly-through behind the page, its still made (docs/spec/fly-through.md, 5) */
   flyThrough?: FlyThroughShot,
+  /** the export's running code: each element's `data-code-run` by id (code/site-text.ts) */
+  code?: ReadonlyMap<string, string>,
 ): string {
   const page = doc.pages[pageIndex]
   const host = document.createElement('div')
@@ -152,6 +154,10 @@ export function renderPageMarkup(
       node
         .querySelector(':scope > [data-lightfield]')
         ?.setAttribute('data-field', JSON.stringify(field))
+    // trusted code runs in the page, over its poster, which the drawn document holds in the
+    // code element's place under its id (code-layer.md, 5 and 7)
+    const run = code?.get(el.id)
+    if (run) node.setAttribute('data-code-run', run)
   }
   // a tiled rectangle (a texture on a frame or section): its tiles are the box's CSS
   // background, which keeps their size when a flow page resizes the box; the SVG keeps the

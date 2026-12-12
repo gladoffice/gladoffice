@@ -208,4 +208,8 @@ export default {
   copyPromptProvider: 'Kopiuj polecenie do mojego narzędzia AI (przez MCP)',
   help_prompt:
     'Stąd nic nie jest wysyłane. Każda akcja AI kopiuje polecenie. Wklej je do swojego narzędzia AI połączonego z serwerem MCP GladOffice. Narzędzie edytuje wtedy otwarty dokument. Skonfiguruj połączenie poleceniem „npx gladoffice setup”.',
+  problem_offline:
+    'W ustawieniach włączono opcję „Pracuj całkowicie offline”, więc nic nie wysłano. Wyłącz ją, aby skorzystać z tego dostawcy.',
+  acpProblem_offline:
+    'W ustawieniach włączono opcję „Pracuj całkowicie offline”, więc lokalni agenci się nie uruchamiają. Wyłącz ją, aby skorzystać z agenta.',
 } satisfies AiPanelStrings

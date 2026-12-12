@@ -12,6 +12,11 @@ import { createRequire } from 'node:module'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { buildSync } from 'esbuild'
+import {
+  CODE_PAGE_POLICY,
+  CODE_PAGE_SHOW,
+  contentReceiver,
+} from '@gladoffice/artboard/code/page-policy.mjs'
 
 const SOURCE = resolve(dirname(fileURLToPath(import.meta.url)), '../usercontent')
 const require = createRequire(import.meta.url)
@@ -28,7 +33,7 @@ export const DESKTOP_APP_ORIGINS = [
 
 /** the pages, by the name the app asks for */
 export type ContentPage =
-  'show' | 'embed' | 'present' | 'svg-run' | 'lottie' | 'measure-hyperframes'
+  'show' | 'embed' | 'present' | 'svg-run' | 'lottie' | 'measure-hyperframes' | 'code'
 
 const write =
   'function (data) { document.open(); document.write(String(data.html)); document.close() }'
@@ -36,27 +41,63 @@ const playLottie =
   'function (data) { document.body.style.margin = 0; lottie.loadAnimation({ container: document.body,' +
   " renderer: 'svg', loop: true, autoplay: true, animationData: data.animation }) }"
 
-/**
- * The HyperFrames import's measuring script (packages/artboard, export/hyperframes/measure.ts)
- * as one inline script that defines `gladofficeMeasure`; built once per process
- */
-let measuring: string | undefined
-function measuringScript(): string {
-  measuring ??= buildSync({
-    entryPoints: [require.resolve('@gladoffice/artboard/export/hyperframes/measure')],
-    bundle: true,
-    write: false,
-    format: 'iife',
-    globalName: 'gladofficeMeasure',
-    platform: 'browser',
-    target: 'es2022',
-    minify: true,
-    legalComments: 'none',
-    logLevel: 'silent',
-  }).outputFiles[0]!.text.trim()
-  return measuring
+/** a module of ours as one script that defines `globalName`; built once per process */
+const bundles = new Map<string, string>()
+function bundle(
+  module: string,
+  globalName: string,
+  extra: { define?: Record<string, string>; footer?: string } = {},
+): string {
+  let text = bundles.get(module)
+  if (text === undefined) {
+    text = buildSync({
+      entryPoints: [require.resolve(module)],
+      bundle: true,
+      write: false,
+      format: 'iife',
+      globalName,
+      platform: 'browser',
+      target: 'es2022',
+      minify: true,
+      legalComments: 'none',
+      logLevel: 'silent',
+      define: extra.define,
+      footer: extra.footer ? { js: extra.footer } : undefined,
+    }).outputFiles[0]!.text.trim()
+    bundles.set(module, text)
+  }
+  return text
 }
+
+/** the HyperFrames import's measuring script (packages/artboard, export/hyperframes/measure.ts) */
+const measuringScript = () =>
+  bundle('@gladoffice/artboard/export/hyperframes/measure', 'gladofficeMeasure')
 const measure = 'function (data) { gladofficeMeasure.answerParent(data) }'
+
+/**
+ * The code page (docs/spec/code-layer.md, 2): its window's script, carrying as text the
+ * worker that runs the author's script
+ */
+export const codeWorkerScript = () =>
+  bundle('@gladoffice/artboard/code/bootstrap', 'gladofficeCode', {
+    footer: 'gladofficeCode.listen(self)',
+  })
+const codePageScript = () =>
+  bundle('@gladoffice/artboard/code/frame', 'gladofficeCode', {
+    define: { GLADOFFICE_CODE_WORKER: JSON.stringify(codeWorkerScript()) },
+  })
+
+/**
+ * the hash of an exported page's code frame script (docs/spec/code-layer.md, 7): Present
+ * shows the exported pages, and their srcdoc code frames inherit its policy too
+ */
+export const codeFrameHash = () =>
+  /^\/\/ frame script (sha256-[A-Za-z0-9+/]+=*)$/m.exec(
+    readFileSync(
+      resolve(dirname(require.resolve('@gladoffice/artboard/code/site')), 'site.gen.js'),
+      'utf8',
+    ),
+  )![1]!
 
 /** what may stay in every page's policy */
 const COMMON = "base-uri 'none'; form-action 'none'"
@@ -75,13 +116,6 @@ interface PageSource {
   isolated: boolean
 }
 
-function receiver(appOrigins: readonly string[], show: string): string {
-  return readFileSync(resolve(SOURCE, 'receive.js'), 'utf8')
-    .replace(/^\/\/.*\n/gm, '')
-    .replace('__GLADOFFICE_APP_ORIGINS__', JSON.stringify(appOrigins))
-    .replace('__GLADOFFICE_SHOW__', show)
-}
-
 /** a library inlined into a page: nothing in it may close the script element */
 const inline = (code: string) => code.replace(/<\/(script)/gi, '<\\/$1')
 
@@ -94,14 +128,14 @@ function pageSources(appOrigins: readonly string[]): Record<ContentPage, PageSou
   return {
     // e-mail, HTML and Markdown previews, notebook outputs: no script but ours
     show: {
-      scripts: [receiver(appOrigins, write)],
+      scripts: [contentReceiver(appOrigins, write)],
       policy: `default-src 'none'; style-src 'unsafe-inline'; ${LOCAL_FILES}; ${COMMON}`,
       sandbox: 'allow-scripts allow-popups allow-popups-to-escape-sandbox',
       isolated: true,
     },
     // a script snippet the user added, after Preview (editors/design-objects.md, Embeds)
     embed: {
-      scripts: [receiver(appOrigins, write)],
+      scripts: [contentReceiver(appOrigins, write)],
       scriptSources: "https: 'unsafe-inline'",
       policy:
         "default-src 'none'; style-src https: 'unsafe-inline'; img-src https: data: blob:; " +
@@ -113,14 +147,14 @@ function pageSources(appOrigins: readonly string[]): Record<ContentPage, PageSou
     // Present for websites and apps: the export's pages, their scripts as blob: scripts
     present: {
       scripts: [presentScript],
-      scriptSources: 'blob:',
+      scriptSources: `'${codeFrameHash()}' blob:`,
       policy: `default-src 'none'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data: blob:; ${COMMON}`,
       sandbox: 'allow-scripts',
       isolated: true,
     },
     // an SVG's own scripts, on Run script preview (svg-editor.md, Import safety)
     'svg-run': {
-      scripts: [receiver(appOrigins, write)],
+      scripts: [contentReceiver(appOrigins, write)],
       scriptSources: "'unsafe-inline'",
       policy: `default-src 'none'; style-src 'unsafe-inline'; ${LOCAL_FILES}; ${COMMON}`,
       sandbox: 'allow-scripts',
@@ -130,7 +164,7 @@ function pageSources(appOrigins: readonly string[]): Record<ContentPage, PageSou
     lottie: {
       scripts: [
         inline(readFileSync(require.resolve('lottie-web/build/player/lottie.min.js'), 'utf8')),
-        receiver(appOrigins, playLottie),
+        contentReceiver(appOrigins, playLottie),
       ],
       scriptSources: "'unsafe-eval'",
       policy: `default-src 'none'; style-src 'unsafe-inline'; ${LOCAL_FILES}; ${COMMON}`,
@@ -141,8 +175,18 @@ function pageSources(appOrigins: readonly string[]): Record<ContentPage, PageSou
     // measuring script only; the composition, cleaned, becomes the page's own document and
     // runs nothing (a frame of this sandboxed page would get an origin our script cannot read)
     'measure-hyperframes': {
-      scripts: [inline(measuringScript()), receiver(appOrigins, measure)],
+      scripts: [inline(measuringScript()), contentReceiver(appOrigins, measure)],
       policy: `default-src 'none'; style-src 'unsafe-inline'; ${LOCAL_FILES}; ${COMMON}`,
+      sandbox: 'allow-scripts',
+      isolated: true,
+    },
+    // a code element's script on the host's clock (docs/spec/code-layer.md, 2): our scripts
+    // by hash; the worker and the author's script are blob: scripts, which inherit this
+    // policy; no network
+    code: {
+      scripts: [inline(codePageScript()), contentReceiver(appOrigins, CODE_PAGE_SHOW)],
+      scriptSources: 'blob:',
+      policy: CODE_PAGE_POLICY,
       sandbox: 'allow-scripts',
       isolated: true,
     },

@@ -6070,6 +6070,220 @@
         }
       }
     },
+    "type-code": {
+      "type": "object",
+      "properties": {
+        "animation": {
+          "$ref": "#/$defs/element-animation"
+        },
+        "animations": {
+          "$ref": "#/$defs/element-animations"
+        },
+        "blend": {
+          "$ref": "#/$defs/element-blend"
+        },
+        "chrome": {
+          "$ref": "#/$defs/element-chrome"
+        },
+        "clipShape": {
+          "$ref": "#/$defs/element-clipShape"
+        },
+        "depth": {
+          "$ref": "#/$defs/element-depth"
+        },
+        "extensions": {
+          "type": "object"
+        },
+        "height": true,
+        "hidden": {
+          "$ref": "#/$defs/element-hidden"
+        },
+        "id": {
+          "$ref": "#/$defs/element-id"
+        },
+        "layout": {
+          "$ref": "#/$defs/element-layout"
+        },
+        "link": {
+          "$ref": "#/$defs/element-link"
+        },
+        "locked": {
+          "$ref": "#/$defs/element-locked"
+        },
+        "master": {
+          "$ref": "#/$defs/element-master"
+        },
+        "motionBlur": {
+          "$ref": "#/$defs/element-motionBlur"
+        },
+        "name": {
+          "$ref": "#/$defs/element-name"
+        },
+        "opacity": {
+          "$ref": "#/$defs/element-opacity"
+        },
+        "params": {
+          "type": "object"
+        },
+        "poster": {
+          "$ref": "#/$defs/element-poster"
+        },
+        "posterOf": {
+          "type": "string"
+        },
+        "posterTime": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1.7976931348623157e308
+        },
+        "responsive": {
+          "$ref": "#/$defs/element-responsive"
+        },
+        "reveal": true,
+        "rotation": {
+          "$ref": "#/$defs/element-rotation"
+        },
+        "runtime": true,
+        "seek": {
+          "const": true
+        },
+        "src": true,
+        "time": {
+          "$ref": "#/$defs/element-time"
+        },
+        "type": true,
+        "width": true,
+        "x": true,
+        "y": true,
+        "app": {
+          "description": "GladOffice's own fields (template and style semantics, editor settings)",
+          "type": "object",
+          "properties": {
+            "custom": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-zA-Z]{1,32}$"
+              },
+              "minItems": 1,
+              "maxItems": 64,
+              "uniqueItems": true
+            },
+            "deco": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+              "examples": [
+                "ground",
+                "accent",
+                "card",
+                "divider",
+                "border",
+                "ornament-line",
+                "connector",
+                "ornament",
+                "texture",
+                "drawing"
+              ]
+            },
+            "ornamentKind": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+              "examples": ["corner", "divider", "sticker", "edge", "frame"]
+            },
+            "role": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+              "examples": [
+                "title",
+                "subtitle",
+                "eyebrow",
+                "heading",
+                "body",
+                "list",
+                "quote",
+                "attribution",
+                "stat",
+                "stat-label",
+                "date",
+                "time",
+                "location",
+                "cta",
+                "caption",
+                "label",
+                "nav",
+                "brand",
+                "contact",
+                "footer",
+                "price",
+                "name",
+                "role-title",
+                "page-number",
+                "blank",
+                "tag",
+                "author",
+                "lead",
+                "legal",
+                "picture",
+                "logo",
+                "icon",
+                "chart",
+                "table",
+                "video",
+                "qr",
+                "collection",
+                "item",
+                "section"
+              ]
+            },
+            "section": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$",
+              "examples": [
+                "nav",
+                "hero",
+                "features",
+                "gallery",
+                "testimonial",
+                "pricing",
+                "team",
+                "faq",
+                "cta",
+                "contact",
+                "footer",
+                "intro",
+                "posts",
+                "article",
+                "newsletter"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "dependentSchemas": {
+            "section": {
+              "required": ["role"],
+              "properties": {
+                "role": {
+                  "const": "section"
+                }
+              }
+            },
+            "deco": {
+              "properties": {
+                "role": false
+              }
+            },
+            "ornamentKind": {
+              "required": ["deco"],
+              "properties": {
+                "deco": {
+                  "const": "ornament"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "type-embed": {
       "type": "object",
       "properties": {
@@ -9119,7 +9333,7 @@
                 "seed": {
                   "type": "integer",
                   "minimum": 0,
-                  "maximum": 9999
+                  "maximum": 4294967295
                 },
                 "scale": {
                   "type": "number",
@@ -10907,7 +11121,7 @@
                 "seed": {
                   "type": "integer",
                   "minimum": 0,
-                  "maximum": 9999
+                  "maximum": 4294967295
                 },
                 "scale": {
                   "type": "number",
@@ -14928,7 +15142,8 @@
                     "embed",
                     "form",
                     "model3d",
-                    "lightfield"
+                    "lightfield",
+                    "code"
                   ]
                 }
               }
@@ -15117,6 +15332,18 @@
           },
           "then": {
             "$ref": "#/$defs/type-chart"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "code"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/type-code"
           }
         },
         {
@@ -15520,6 +15747,36 @@
                     "maxItems": 8
                   }
                 }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "code"
+              }
+            }
+          },
+          "then": {
+            "description": "a code element (docs/spec/code-layer.md): src is its script as a media/ .js file (or a text/javascript data URL), runtime canvas2d or webgl2 (another name is kept and never run), params the values the script reads, seek true when it draws any moment on request, posterTime the seconds its poster shows; it runs sandboxed with no network, and its poster stands in wherever it cannot",
+            "required": ["src", "runtime"],
+            "properties": {
+              "src": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^data:text\\/javascript;base64,[A-Za-z0-9+/]*={0,2}$"
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^media/[0-9a-f]{16}\\.(js)$"
+                  }
+                ]
+              },
+              "runtime": {
+                "type": "string"
               }
             }
           }

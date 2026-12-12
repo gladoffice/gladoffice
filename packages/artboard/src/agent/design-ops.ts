@@ -14,6 +14,7 @@ import {
 import { listedSteps } from '../animation/timeline'
 import { soundSummary } from '../sound/sounds'
 import { sectionRanges } from '../sections/sections'
+import { relaidOut } from '../store/relaid-out'
 import type {
   ArtboardDocument,
   CanvasElement,
@@ -62,6 +63,7 @@ import {
   pageIndex,
   pageRef,
   paragraphs,
+  relayIn,
   type OpContext,
   type OpRecord,
 } from './op-common'
@@ -74,6 +76,7 @@ import { MODEL3D_OP_SCHEMAS, applyModel3dOp } from './model3d-ops'
 import { MAP_OP_SCHEMAS, applyMapOp } from './map-ops'
 import { MASTER_OP_SCHEMAS, applyMasterOp } from './master-ops'
 import { TABLE_OP_SCHEMAS, applyTableOp } from './table-ops'
+import { CODE_NOTES, CODE_OP_SCHEMAS, applyCodeOp } from './code-ops'
 import * as more from './more-ops'
 import {
   beforeOp,
@@ -172,6 +175,12 @@ interface DesignSummary {
 }
 
 export function describeDesign(doc: ArtboardDocument, only?: number): DesignSummary {
+  // boxes as the editor's layout pass places them: stored ones on a laid-out page can be
+  // stale, and a position read from them lands elsewhere (agent-editors.md, Layout ops)
+  doc = doc.pages.reduce(
+    (d, p, i) => (p.autoLayout && (only === undefined || i === only) ? relaidOut(d, i) : d),
+    doc,
+  )
   let elementCount = 0
   const count = (els: CanvasElement[]) => {
     for (const el of els) {
@@ -409,6 +418,7 @@ const OP_SCHEMAS = {
   ...SLIDE_OP_SCHEMAS,
   ...more.MORE_OP_SCHEMAS,
   ...MASTER_OP_SCHEMAS,
+  ...CODE_OP_SCHEMAS,
 } as const
 
 type DesignOpName = keyof typeof OP_SCHEMAS
@@ -529,6 +539,7 @@ export function designGuideTopics(): GuideTopic[] {
       (kind) => `${kind} page roles: ${PAGE_ROLES_BY_KIND[kind].join(', ')}.`,
     ),
     tables: more.TABLE_SIZE_NOTES,
+    code: CODE_NOTES,
     ...more.MORE_NOTES,
     ...notes,
   }
@@ -803,9 +814,9 @@ function applyOne(doc: ArtboardDocument, op: Op, context: OpContext): DesignOpRe
     default:
       if (op.op in ARRANGE_OP_SCHEMAS) return applyArrangeOp(doc, op as never) as DesignOpRecord
       if (op.op in MODEL3D_OP_SCHEMAS) return applyModel3dOp(doc, op as never) as DesignOpRecord
-      if (op.op in MAP_OP_SCHEMAS)
-        return applyMapOp(doc, op as never, context) as DesignOpRecord
+      if (op.op in MAP_OP_SCHEMAS) return applyMapOp(doc, op as never, context) as DesignOpRecord
       if (op.op in TABLE_OP_SCHEMAS) return applyTableOp(doc, op as never) as DesignOpRecord
+      if (op.op in CODE_OP_SCHEMAS) return applyCodeOp(doc, op as never) as DesignOpRecord
       if (op.op in more.MORE_OP_SCHEMAS)
         return more.applyMoreOp(doc, op as never, context) as DesignOpRecord
       if (op.op in MASTER_OP_SCHEMAS)
@@ -860,6 +871,8 @@ export function applyDesignOpsInPlace(
 ): { records: DesignOpRecord[]; sectioned: Sectioned[] } | { failure: OpFailure } {
   const records: DesignOpRecord[] = []
   const placing: Placing = new Map()
+  // the boxes `describeDesign` reported, so a position read there lands in the same section
+  for (const page of doc.pages) if (page.autoLayout) relayIn(doc, page)
   for (let index = 0; index < rawOps.length; index++) {
     const raw = rawOps[index]
     const name = String((raw as { op?: unknown } | null)?.op ?? '?')
@@ -902,7 +915,7 @@ export function applyDesignOpsInPlace(
  * design invalid, but may leave the errors it found. Page numbers are ignored, since a
  * batch may add or remove pages before an old error.
  */
-export function newErrors(before: string[], after: string[]): string[] {
+export function newErrors(before: string[], after: string[], touched?: Set<string>): string[] {
   // an error quoting a value (an invalid animation) is the same error after an op renumbers it
   const key = (e: string) => e.replace(/\bpage ?\d+/g, 'page').replace(/ \{.*\}$/, ' {…}')
   const left = new Map<string, number>()
@@ -910,8 +923,29 @@ export function newErrors(before: string[], after: string[]): string[] {
   return after.filter((e) => {
     const n = left.get(key(e)) ?? 0
     left.set(key(e), n - 1)
-    return n <= 0
+    if (n > 0) return false
+    // an element's error counts when the batch touched it or a group it sits in; a sibling
+    // a layout frame squeezed is the layout's to report, not the batch's (trial 2026-12-11)
+    const path = /^(page\d+(?:#[^\s#:]+)+): /.exec(e)?.[1]
+    return !touched || !path || path.split('#').some((id) => touched.has(id))
   })
+}
+
+/**
+ * The elements a batch touched: those its ops name by `id` or `ids` and those its records
+ * created or changed; undefined when an op changed a page or the document as a whole.
+ */
+export function touchedIds(ops: unknown[], records: OpRecord[]): Set<string> | undefined {
+  const out = new Set<string>()
+  for (const r of records) {
+    if (!r.id && !r.created && !r.ids?.length) return undefined
+    for (const id of [r.id, r.created, ...(r.ids ?? [])]) if (id) out.add(id)
+  }
+  for (const op of ops as { id?: unknown; ids?: unknown }[]) {
+    if (typeof op?.id === 'string') out.add(op.id)
+    if (Array.isArray(op?.ids)) for (const id of op.ids) if (typeof id === 'string') out.add(id)
+  }
+  return out
 }
 
 /**

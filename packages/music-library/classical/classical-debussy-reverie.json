@@ -3,6 +3,7 @@
   "id": "classical-debussy-reverie",
   "name": "Rêverie, L. 68",
   "popularity": 77,
+  "verification": "single-source",
   "work": "Rêverie, L.68",
   "composer": "Claude Debussy",
   "description": "A flowing piano solo in F major, this musical daydream keeps an easy four-beat pulse. It makes a bright backdrop for a slideshow or a study session.",
@@ -11,5 +12,5 @@
   "moods": ["flowing", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/debussy-reverie.gladmusic"
+  "from": "reimport-b/debussy-reverie.gladmusic"
 }

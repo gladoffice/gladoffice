@@ -54,8 +54,6 @@ export function capturePictureTarget(
       return !applying && update(changes)
     },
     dataUrl,
-    /** a picture in a line of text: the linked tab saves back only to a picture block */
-    run: node?.type.name === 'docInlineImage',
     svg,
     canApply,
     dispose() {

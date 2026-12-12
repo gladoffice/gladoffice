@@ -256,7 +256,7 @@ export async function encodePicture(
    */
   source: Uint8Array,
 ): Promise<Uint8Array> {
-  const flat = (await import('@gladoffice/image-editor/pixels')).withoutHiddenColour(doc.flatten())
+  const flat = (await import('@gladoffice/cutout/colour')).withoutHiddenColour(doc.flatten())
   switch (target) {
     case 'png': {
       const png = flags.colors

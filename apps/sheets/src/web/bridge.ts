@@ -550,14 +550,22 @@ export async function createSheetsBridge(
       const s = sessionFor(request.sessionId)
       // the archive reader and its part parsers load with the first pivot read, out of
       // Sheets' first open (the save loads them in engine-tasks.ts)
-      const [{ browserEntrySource }, { parsePivotDefinition }] = await Promise.all([
+      const [{ browserEntrySource }, { parsePivotDefinition }, ids] = await Promise.all([
         import('./archive-source'),
         import('@gladoffice/xlsx-gateway/gateway/xlsx-pivot'),
+        import('@gladoffice/sheets-core/number-format-ids'),
       ])
       const source = await browserEntrySource(client, s.file.bytes)
+      const pivotXml = await source.readText(request.path)
+      // Edit PivotTable keeps a data field's format (sheets-agent.md, Pivot number format)
+      const styles =
+        /<dataField\b[^>]*\bnumFmtId="[1-9]/.test(pivotXml) && (await source.has('xl/styles.xml'))
+          ? ids.stylesNumberFormats(await source.readText('xl/styles.xml'))
+          : new Map<number, string>()
       return parsePivotDefinition(
-        await source.readText(request.path),
+        pivotXml,
         await source.readText(request.cachePath),
+        (id) => styles.get(id) ?? ids.builtinNumberFormat(id),
       )
     },
     saveWorkbookEdits: write,

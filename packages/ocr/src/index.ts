@@ -116,8 +116,38 @@ async function createWasmWorker(
   if (assets.workerPath) options.workerPath = assets.workerPath
   if (assets.corePath) options.corePath = assets.corePath
   if (assets.cacheMethod) options.cacheMethod = assets.cacheMethod
-  const worker = await Promise.race([createWorker(langs, OEM.LSTM_ONLY, options), startFailed])
-  return Object.assign(worker, { died: deathOf((worker as { worker?: unknown }).worker) })
+  const started = nodeThreadOf(() => createWorker(langs, OEM.LSTM_ONLY, options))
+  try {
+    const worker = await Promise.race([started.value, startFailed])
+    return Object.assign(worker, { died: deathOf((worker as { worker?: unknown }).worker) })
+  } catch (err) {
+    // the thread of a start that never settles keeps Node running
+    void started.thread?.terminate()
+    throw err
+  }
+}
+
+type DiagnosticsChannel = typeof import('node:diagnostics_channel')
+type NodeThread = { terminate(): Promise<number> }
+
+/**
+ * `start()`'s value, and in Node the worker thread it spawned: tesseract.js hands its thread
+ * out only once the start succeeded. createWorker spawns it synchronously, so the thread
+ * created while `start` runs is its own.
+ */
+function nodeThreadOf<T>(start: () => T): { value: T; thread?: NodeThread | undefined } {
+  const dc = (
+    globalThis as { process?: { getBuiltinModule?(id: string): unknown } }
+  ).process?.getBuiltinModule?.('node:diagnostics_channel') as DiagnosticsChannel | undefined
+  if (!dc) return { value: start() }
+  let thread: NodeThread | undefined
+  const spawned = (message: unknown) => (thread ??= (message as { worker: NodeThread }).worker)
+  dc.subscribe('worker_threads', spawned)
+  try {
+    return { value: start(), thread }
+  } finally {
+    dc.unsubscribe('worker_threads', spawned)
+  }
 }
 
 /**

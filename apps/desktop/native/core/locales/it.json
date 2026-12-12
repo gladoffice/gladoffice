@@ -4,5 +4,6 @@
   "warning": "Questi programmi vengono eseguiti con il tuo account e possono modificare i tuoi documenti. Consenti l’esecuzione solo dei programmi di cui ti fidi.",
   "allow": "Consenti",
   "cancel": "Annulla",
-  "customAgent": "Agente personalizzato"
+  "customAgent": "Agente personalizzato",
+  "projectFolder": "GladOffice non usa la tua cartella home, le cartelle che la contengono o le cartelle nascoste. Scegli invece una cartella di progetto."
 }

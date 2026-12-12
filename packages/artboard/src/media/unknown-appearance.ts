@@ -1,5 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { ArtboardDocument, CanvasElement, GroupElement, ImageElement, Page } from '../types'
+import type {
+  ArtboardDocument,
+  CanvasElement,
+  CodeElement,
+  ElementBase,
+  GroupElement,
+  ImageElement,
+  Page,
+} from '../types'
 import type { UnknownElement } from '../types-unknown'
 import { createImage, createShape, createText } from '../utils/factory'
 
@@ -18,10 +26,42 @@ export function unknownAppearance(
     type: _kind,
     ...box
   } = el
-  if (poster) return createImage({ ...box, src: poster, stretch: { l: 0, t: 0, r: 0, b: 0 } })
+  return standIn(box, poster, label, editing)
+}
+
+/**
+ * A code element where its code does not run (docs/spec/code-layer.md, 5): its poster, or
+ * the neutral box labelled `label`.
+ */
+export function codeAppearance(
+  el: CodeElement,
+  label: string,
+  editing = false,
+): ImageElement | GroupElement {
+  const {
+    src: _src,
+    runtime: _runtime,
+    params: _params,
+    seek: _seek,
+    posterTime: _at,
+    posterOf: _of,
+    poster,
+    type: _kind,
+    ...box
+  } = el
+  return standIn(box, poster, label, editing)
+}
+
+function standIn(
+  el: Omit<ElementBase, 'poster'>,
+  poster: string | undefined,
+  label: string,
+  editing: boolean,
+): ImageElement | GroupElement {
+  if (poster) return createImage({ ...el, src: poster, stretch: { l: 0, t: 0, r: 0, b: 0 } })
   const bounds = { x: 0, y: 0, width: el.width, height: el.height }
   return {
-    ...box,
+    ...el,
     type: 'group',
     children: [
       createShape({
@@ -46,9 +86,15 @@ export function unknownAppearance(
 }
 
 /** Model-based exports walk the same appearance as the DOM renderer, including in masters. */
-export function drawableDocument(doc: ArtboardDocument, label: string): ArtboardDocument {
+export function drawableDocument(
+  doc: ArtboardDocument,
+  label: string,
+  codeLabel = label,
+): ArtboardDocument {
   const draw = (el: CanvasElement): CanvasElement => {
     if (el.type === 'unknown') return unknownAppearance(el, label)
+    // a code element's frames are drawn by the exports that run code (code-layer.md, 7)
+    if (el.type === 'code') return codeAppearance(el, codeLabel)
     if (el.type !== 'group') return el
     const children = el.children.map(draw)
     return children.some((child, i) => child !== el.children[i]) ? { ...el, children } : el

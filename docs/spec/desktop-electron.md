@@ -331,7 +331,9 @@ same-origin`, `Referrer-Policy: no-referrer` and the web's `Permissions-Policy`.
   any http(s) or WebSocket request to a site that is not our own (the https origins the CSP
   names), from Chromium itself, the app page or its workers. Only a frame of another origin
   may reach its own site: an embed the user added, which the page frames only after Preview
-  (CSP `frame-src https:`), and what that frame loads. The in-app AI's requests go through the
+  (CSP `frame-src https:`), and what that frame loads. The guard does not know which embeds
+  were previewed: Preview is kept by the page alone, and a sub-frame of another origin
+  passes (security review P3-3, 2026-12-11). The in-app AI's requests go through the
   addon, not Chromium; electron-updater uses Chromium's network in a session of its own,
   guarded as Updates says. Acceptance (`e2e/desktop/no-third-party.spec.ts`): `the app
 idle on Home for 15 s makes no request to a third party` (from Chromium's net log, refused
@@ -371,9 +373,13 @@ agree:
   origin is `app://gladoffice` (the top frame or an editor frame; a content frame, and a
   sandboxed frame, whose origin is opaque, are refused); the command is in `COMMANDS`; a
   top-frame-only command (`keychain_*`, `agent_*`, `bridge_*`, `clear_app_data`: the
-  shell's, ai.md, Keys stay in the shell) comes from the top frame; `args` has only the
+  shell's, ai.md, Keys stay in the shell) comes from the top frame. This is no boundary
+  between frames of the app's origin: the preload runs in the top frame only, so an editor
+  frame calls through `window.top` and its calls arrive as the top frame's (security
+  review P3-1, 2026-12-11); the boundary is the origin. `args` has only the
   command's keys, each of its type and within its bound (a path at most 32,768
-  characters; every text, list and number bounded per argument); `body` is there exactly
+  characters; every text, list and number bounded per argument; `read_file` without `max`
+  reads at most 2 GiB); `body` is there exactly
   when the command takes bytes. Paths are not resolved here: the addon checks each against
   the grants, as the Tauri commands did. `updates_check`, `updates_install` and
   `updates_open_download` are the main process's, `updates_skip` the addon's (step 7); `native_*` go over the compute port
@@ -429,9 +435,34 @@ maximized, fullScreen }`, the normal bounds, written whenever the window is aske
   (Tests: `Update now with an unsaved tab asks first: Cancel keeps the app, Discard changes
 installs`; `a question that cannot be asked closes the window, whose recovery copies keep
 the changes`).
+- **A save that never ends** (review of the Electron app, 2026-12-12). A save that has been
+  working for 10 s without ending, the tab's own or the Save chosen in the question, would
+  hold the close for good, so the window asks instead ("“{name}” has not finished saving.
+  If you close the window now, changes since its last recovery copy can be lost.", Close
+  anyway, Cancel; the one new string, English until the translators' next batch). Close
+  anyway leaves that save unfinished and goes on to the next unsaved tab; Cancel keeps the
+  window, and a save that ends later does not close its tab. A save that ends while the
+  question shows takes it back. The time counts only while the user is not choosing: no
+  dialog of the app is open and the window has the focus (a native file picker takes it).
+  Once the close is decided, a further close request asks nothing until the window is gone
+  or the close fails. A pending git version already waits at most 10 s. Tests
+  (`apps/web/tests/close-window.test.ts`): `a save that never ends asks before the window
+closes: Close anyway closes, Cancel keeps it`, `a save that ends while the question shows
+takes it back and the window closes`, `the time counts only while the user is not choosing:
+a question or a native picker`; (`packages/platform/tests/desktop-close.test.ts`): `a close
+asked for while the window waits for a pending version asks nothing more`.
 - **Agent confirmation** (step 6). The addon's `confirm({ title, message, allow, cancel })`
   is `dialog.showMessageBox` on the main window with those two buttons, Cancel the default
   and the Escape answer; only Allow answers true.
+- **Held commands** (security review, 2026-12-11; `electron/agent-guard.ts`). `fetch_send`,
+  `agent_start` and `agent_send` are served by the main process, which applies Work fully
+  offline (desktop.md, Offline mode), an agent's first start in a run and recent user input
+  for permissions (ai-acp.md) before it calls the addon's function of that name. It sees a
+  permission question in the agent's `agent-message` events on their way to the page, and
+  turning Work fully offline on stops the agents it started.
+- **Downloads.** Chromium saves only the page's own downloads (`blob:app://gladoffice/…`,
+  `downloadFile`); any other download, from an embed or a content frame, is cancelled
+  (`will-download`). Test: `only the app's own downloads are saved` (`policy.test.ts`).
 
 Acceptance (Vitest, `apps/desktop/electron/*.test.ts`): `an unknown command is refused`,
 `a frame of another origin is refused`, `an editor frame may call, but not a top-frame-only
@@ -583,7 +614,11 @@ domain" for this request, and AGENTS.md says so.
   `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`, as today; prehashed, as minisign signs by
   default). Its trusted comment names the release's version (`version:<version>`, from
   `apps/desktop/package.json`), so an older signed package offered as a newer version is
-  refused. After electron-updater's download, the main process fetches
+  refused, and the package's file name (`file:<name>`), which must be the release asset of
+  the installed package (`release-assets.json`: the AppImage's for an AppImage, the Windows
+  installer's for an NSIS install), whatever name the feed gave the download: another signed
+  package of the same version (the Windows installer or the `.deb` for an AppImage) is refused
+  too. After electron-updater's download, the main process fetches
   `<package URL>.minisig` and the addon checks the downloaded file against the public key
   compiled into it and the version the feed offered (`updatesVerify`, `minisign-verify`);
   only a valid signature leads to an install. A signature left from an earlier run is deleted
@@ -603,7 +638,7 @@ domain" for this request, and AGENTS.md says so.
   answers the status the page gets) and each later status (`updatesStatus`), and opens
   `updatesDownloadUrl` in the browser for `updates_open_download`. `GLADOFFICE_UPDATE_URL`
   names a local feed for tests (electron-updater's generic provider), with the same
-  signature check.
+  signature check, in a development run only; a packaged app ignores it.
 - **Which package this is.** An AppImage is known by the `APPIMAGE` variable its runtime
   sets; a packaged Windows app is the NSIS install (the core tells a Store install from its
   app package); a packaged Linux app whose electron-builder `package-type` file says `deb` is

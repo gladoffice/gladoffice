@@ -28,6 +28,10 @@ interface CanvasEditor {
   readonly zoom: number
   /** rewrite the document in one undo step (or none, with `noHistory`) */
   mapDocument(fn: (doc: ArtboardDocument) => void, opts?: CanvasUpdateOpts): void
+  /** the undo states before the open one */
+  readonly past: readonly ArtboardDocument[]
+  /** amend `base` and every state after it, as part of the step that made `base` */
+  amendFrom(base: ArtboardDocument, fn: (doc: ArtboardDocument) => void): boolean
   /** the element being cropped, and ending the crop */
   readonly croppingId: string | null
   stopCrop(): void
@@ -55,6 +59,15 @@ export const canvasHost = {
   zoom: (): number => editor?.zoom ?? 1,
   mapDocument: (fn: (doc: ArtboardDocument) => void, opts?: CanvasUpdateOpts): void =>
     editor?.mapDocument(fn, opts),
+  /**
+   * Rewrite every state of the history, undo and redo included, without an undo step but
+   * as an unsaved change; false, changing nothing, once `since` has left the history
+   * (another document came in).
+   */
+  amendHistory: (since: ArtboardDocument, fn: (doc: ArtboardDocument) => void): boolean =>
+    !!editor &&
+    (editor.doc === since || editor.past.includes(since)) &&
+    editor.amendFrom(editor.past[0] ?? editor.doc, fn),
   croppingId: (): string | null => editor?.croppingId ?? null,
   stopCrop: (): void => editor?.stopCrop(),
   editingTextId: (): string | null => editor?.editingTextId ?? null,

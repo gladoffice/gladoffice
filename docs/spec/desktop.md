@@ -133,14 +133,34 @@ file the app takes from our sites (`tmpl0`, `img0`–`img2`, `font0`, `font1` an
   Download shows progress and can be paused; downloading again resumes, as each kept file is
   skipped. Before it starts the app checks the free disk space against what is missing. Files go
   one by one from the sites, six at a time, through a session of their own that reaches only the
-  list's sites. A file that does not match its pin is discarded and the count is shown.
-  **Remove offline copy** deletes the kept files (the switch stays); **Clear all data**
+  list's sites. A file that cannot be downloaded or does not match its pin is discarded and the
+  count is shown. A stop says why in the page's own words (`settingsOfflineStopped`, and
+  `settingsOfflineNoSpace` with the size missing); the main process answers codes
+  (`no-space:<bytes>`), never text for the user. A page request for a file that a paused
+  download was fetching downloads it again instead of failing.
+  **Remove offline copy** deletes the kept files, only those named by their SHA-256 (64 hex
+  digits), so nothing else in the folder goes (the switch stays); **Clear all data**
   ([Updates and storage](#updates-and-storage)) deletes them and turns the switch off.
 - **Work fully offline (no network)**, a switch beside them, kept in
   `<userData>/offline/settings.json`: no request leaves the app (the guard cancels every http(s)
   and ws request that is not answered from disk), update checks included. A full-size picture
   that is not on disk is answered with its thumbnail when that is kept, scaled up by the page as
   any picture; otherwise the request fails and the editor shows its usual missing picture.
+  The addon's own requests stop too (security review, 2026-12-11): the main process refuses
+  `fetch_send` unless its URL is on this computer (`localhost`, `127.0.0.1`, `[::1]`: a local
+  model), and refuses `agent_start`, as a local agent's own traffic is outside the app. Both
+  answer `offline`, and the AI panel says that Work fully offline is on (`problem_offline`,
+  `acpProblem_offline`). Turning the switch on stops the local agents already running. A local
+  AI provider on this computer keeps working, as its requests go through `fetch_send`, not
+  Chromium.
+- **The start.** Only the switch (`settings.json`) is read before the window opens. The pinned
+  list (about 10 MB) is read without blocking, and a request for one of our sites that comes
+  before it is read waits for it; the stale-file prune runs after the window opened, and
+  every kept-file answer and download waits for it. Only files named by a SHA-256 count as
+  kept, and a kept file whose size no longer matches its pin is dropped and fetched again
+  when asked for.
+- **Downloads are streamed** to `<sha256>.part` and hashed on the way, never held in memory
+  whole; the file is kept (renamed) only when its size and SHA-256 match.
 - **A new version** pins a new list: files whose SHA-256 no longer appears are deleted at start
   (`staleFiles`), and the next download takes only what is missing.
 - **Agents.** The desktop app has no agent connector yet ([Agent connector](#agent-connector),
@@ -151,7 +171,14 @@ Acceptance: (`apps/desktop/electron/offline.test.ts`) `a pinned URL maps to its 
 and an unpinned one goes to the network`, `a tampered file is discarded and never kept`,
 `Essentials leaves out only full-size pictures`, `a download skips kept files and stops when
 paused`, `files no longer pinned are stale`, `without network a missing picture is answered
-with its kept thumbnail`; (`apps/desktop/scripts/offline-list.test.mjs`) `the offline list pins
+with its kept thumbnail`, `Remove offline copy deletes only files named by a SHA-256`, `a kept
+file cut short is fetched again`, `a request for a file a paused download was fetching still
+gets it`, `the list is taken without blocking and the start waits only for the switch`;
+(`apps/web/tests/components/offline-settings.test.ts`) `a stopped download says why in the
+page's words`; (`apps/desktop/electron/agent-guard.test.ts`) `with no network an
+AI request is refused, except to this computer`, `with no network no local agent starts`;
+(`apps/web` AI panel) `the offline refusals have their own problem text`;
+(`apps/desktop/scripts/offline-list.test.mjs`) `the offline list pins
 every served file of the sites and the models with size and SHA-256`; end to end
 (`e2e/desktop/offline.spec.ts`) `after a download a font, a template picture and an SVG load
 with the network switched off`.
@@ -682,6 +709,25 @@ The Store's MSIX is not a release asset (nobody can install it unsigned); its na
 `GladOffice-windows-x64.msix`, is `asset` in `apps/desktop/store.json`
 ([Microsoft Store package](#microsoft-store-package-msix)).
 
+### Verifying a download
+
+Every release carries `SHA256SUMS` (the packages, and the feeds and `.minisig` files when
+signed); a release built with the updater key also carries `SHA256SUMS.minisig` (signed with it, the key the app checks updates
+with) and a GitHub build provenance attestation for each package (supply-chain audit,
+2026-12-11). A user checks a download in the folder that holds it:
+
+```bash
+minisign -Vm SHA256SUMS -P RWSpLtj/OvPnSY3ouW8O4rpXPK96si55ScG8nNb6ZG+FBELukGGQ1KRN
+sha256sum -c --ignore-missing SHA256SUMS
+gh attestation verify GladOffice-linux-amd64.deb -R gladoffice/gladoffice \
+  --signer-workflow gladoffice/gladoffice/.github/workflows/desktop-release.yml   # optional
+```
+
+The public key is `PUBLIC_KEY` in `native/core/src/updates.rs` (`release-assets.mjs
+--app-key` prints it); minisign verifies the signature's trusted comment and prints it: compare the
+`version:` it names with the release's tag, so an older signed `SHA256SUMS` is not taken for this one. On Windows, `Get-FileHash <file>` gives the SHA-256 to
+compare with the file's line in `SHA256SUMS`.
+
 ## Release workflow
 
 `.github/workflows/desktop-release.yml` runs on tags `v*` (and by hand): a Linux job
@@ -693,8 +739,9 @@ and the packages with `scripts/package.mjs`, inspect the `.deb` (`verify-deb.mjs
 the packages with `release-assets.mjs` and attach them to the tag's GitHub Release. With the
 updater key each update package also gets its minisign signature (`<asset>.minisig`, so a
 pull request build needs no key) and the release carries electron-updater's feed files; an
-`updates` job builds the signed apt repository into the workflow artifact
-`gladoffice-apt-repository`. The `.deb` gets its debconf question (`deb-apt-source.mjs`,
+`updates` job attests the packages (`actions/attest-build-provenance`), publishes
+`SHA256SUMS` and its `.minisig` ([Verifying a download](#verifying-a-download)) and builds the
+signed apt repository into the workflow artifact `gladoffice-apt-repository`. The `.deb` gets its debconf question (`deb-apt-source.mjs`,
 through `package.mjs`) before `verify-deb.mjs`. The Windows job also
 stages the Store layout from the unpacked app (`scripts/msix.mjs`), packs it with
 `makeappx` and keeps it as the workflow artifact `gladoffice-store-msix` (not on the
@@ -782,6 +829,9 @@ Scripts (`node --test apps/desktop/scripts/*.test.mjs`):
 (`tools/ci/tests/release-check.test.mjs`) `a version the Store package cannot carry is refused before anything is built`,
 `a build copies its packages, their signatures and the update feeds`,
 `a feed naming another file, or no package at all, fails`,
+`the release checksum file is signed with the updater key too`,
+`a release publishes SHA256SUMS over its final assets, after the signing`,
+`a release attests the build provenance of its packages`,
 `the Install dialog's download links name exactly the release assets`,
 `the Linux package is named gladoffice and its launcher shows GladOffice`,
 `the installers and packages carry the owner's copyright line` (`© 2026 Tom Chen & GladOffice

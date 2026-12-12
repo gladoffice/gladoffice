@@ -1531,6 +1531,25 @@ Native is 2.7 times faster than JSC and 3.3 times faster than V8 (earlier the sa
 load 33: 7.7 s native against 20.4 s in V8), so MP3 runs natively. The samples' trip to the app costs
 one copy of 106 MB (about 70 ms, IPC throughput above), small beside the encode.
 
+#### Measured in the app (AVIF, Trace image, MP3; 2026-12-12)
+
+The three paths above, measured in the Electron app itself (build b40, release addon): the
+page calls the compute process through the compute port, against the app's own WebAssembly
+worker chunks from the same build; the same release addon called in plain Node on the same
+inputs gives the compute alone. Medians of three runs at load 6–10 on 20 cores
+(`../tmp/native-rtt/measure.sh`; inputs as above: the 20 photos at 1200 × 900, the 12 MP photo
+at High, the 5-minute stereo track). Milliseconds:
+
+| path                     | native in the app | of which the port | addon in Node | WASM in the app |
+| ------------------------ | ----------------- | ----------------- | ------------- | --------------- |
+| AVIF, 20 photos          | 20,865            | 614               | 17,468        | 79,253          |
+| Trace image, whole trace | 12,804            | 102               | 645           | 15,106          |
+| MP3, 5-minute track      | 11,713            | 776               | 8,772         | 22,360          |
+
+AVIF is 3.8 times faster natively, MP3 1.9 times. Of the trace, the native call takes 996 ms
+(the core 645 ms) and the rest is the worker's JavaScript steps, so the whole trace gains
+15 %. The port's share is 1–7 % in all three; the MP3's page-side interleave adds 1,037 ms.
+
 ### Tiled models (Smart Upscale and Smart Denoise)
 
 The image editor's tiled models (docs/spec/image-editor.md, Smart Upscale & Enhance and Smart

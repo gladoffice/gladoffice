@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The SVG of a page picture (docs/spec/docs-pdf-export.md, Pages): the sheet copy's own
- * markup in a foreignObject, styled by the editor document's stylesheets, which go in
+ * The SVG of a page picture (docs/spec/docs-pdf-export.md, Pages; Sheets' Export PDF): the
+ * page's own markup in a foreignObject, styled by its document's stylesheets, which go in
  * once per export. Copying each element's computed style instead (modern-screenshot)
  * read hundreds of properties per element of every page: most of the export's time.
  */
 
-import { HIDDEN_TEXT } from '@gladoffice/pdf-text'
+import { blobToDataUrl } from '@gladoffice/platform/base64'
 import { escapeMarkup } from '@gladoffice/platform/escape'
+import { HIDDEN_TEXT } from './words'
 
 const SVG_NS = 'http://www.w3.org/2000/svg'
 const XHTML_NS = 'http://www.w3.org/1999/xhtml'
@@ -222,7 +223,8 @@ export function pageCss(rules: readonly PictureRule[], tokens: ReadonlySet<strin
 function absoluteUrls(css: string, base: string): string {
   if (!css.includes('url(')) return css
   return css.replace(CSS_URL, (whole, _quote: string, url: string) => {
-    if (url.startsWith('data:')) return whole
+    // `#id` points into the picture itself (a clip path, a mask, a gradient)
+    if (url.startsWith('data:') || url.startsWith('#')) return whole
     try {
       return `url("${new URL(url, base).href}")`
     } catch {
@@ -235,7 +237,9 @@ function absoluteUrls(css: string, base: string): string {
 async function embedUrls(css: string, inline: (url: string) => Promise<string>): Promise<string> {
   if (!css.includes('url(')) return css
   const urls = [...css.matchAll(CSS_URL)].map((match) => match[2]!)
-  const data = await Promise.all(urls.map((url) => (url.startsWith('data:') ? url : inline(url))))
+  const data = await Promise.all(
+    urls.map((url) => (url.startsWith('data:') || url.startsWith('#') ? url : inline(url))),
+  )
   let i = 0
   return css.replace(CSS_URL, () => `url("${data[i++] ?? ''}")`)
 }
@@ -312,4 +316,17 @@ async function embedResources(
       )
   }
   await Promise.all(tasks)
+}
+
+/**
+ * A picture of our own origin (or a blob: or data: URL) as a data URL; anything else
+ * stays out of the page picture: no third-party requests.
+ */
+export async function ownOriginDataUrl(url: string): Promise<string> {
+  const target = new URL(url, document.baseURI)
+  if (target.protocol === 'data:') return url
+  if (target.protocol !== 'blob:' && target.origin !== location.origin) return ''
+  const response = await fetch(target)
+  if (!response.ok) return ''
+  return await blobToDataUrl(await response.blob())
 }
