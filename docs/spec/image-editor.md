@@ -3823,14 +3823,14 @@ fills exact colour without anti-aliasing`, `imageSize with nearest makes no new 
   `system-ui` draw in Noto Sans, `serif` in Source Serif 4, and characters a family lacks in
   the GladOffice fallback for their script (the app's canvas takes a device font there). A
   family that is not here is rejected, naming it (`image apply rejects a text font that is
-  not here`). Vertical text, `editText` and text with a character no GladOffice font here has
+not here`). Vertical text, `editText` and text with a character no GladOffice font here has
   (an emoji) stay the app's (`unavailable`, with `needs: app` and `run_in: live_tab_execute`;
   the refusal names the characters; `image apply leaves vertical text to the app`, `image
-  apply refuses characters no GladOffice font has`). Against the app's canvas in Chromium, a line of the same GladOffice font lands on
+apply refuses characters no GladOffice font has`). Against the app's canvas in Chromium, a line of the same GladOffice font lands on
   the same baseline and width within a pixel, the differences being antialiasing; generic
   families differ where the app draws them in a device font (`image apply draws a text layer
-  headless`, `image apply draws CJK text headless`, `image apply wraps paragraph text with
-  the stroke and keeps it a text layer`).
+headless`, `image apply draws CJK text headless`, `image apply wraps paragraph text with
+the stroke and keeps it a text layer`).
   The guide's note of an op whose model runs here says so ("needs the cut-out model, which runs here, on this
   machine"), not where the app runs it (`guide image says the cut-out model runs on this
 machine`).
