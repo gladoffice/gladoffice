@@ -101,7 +101,7 @@ faces that are loading`, `the PDF copy stops waiting for a face that never settl
   drawn small, at a quarter of the picture's resolution, until two drawings agree, so
   the picture's web fonts have loaded; then the page is drawn once at full size). The SVG
   holds the copy's own markup, styled by the editor document's stylesheets
-  (`page-svg.ts`): their rules are read once per export, `@media` blocks decided in the
+  (`@gladoffice/pdf-text/page-svg`, which Sheets' Export PDF uses too): their rules are read once per export, `@media` blocks decided in the
   editor's window (the picture's own viewport is the page) and `@font-face` rules left
   out (the picture carries its own faces, Faces below). Each page carries only the rules
   whose last compound's classes, ids and element name all occur on that page (about 50 of

@@ -9,7 +9,6 @@
   "apps/pdf/src/engine/text/commands/EditTextCommand.ts": 1674,
   "apps/pdf/src/engine/text/commands/editTextHelpers.ts": 1756,
   "apps/pdf/src/engine/text/commands/partialEdit.ts": 1737,
-  "apps/sheets/src/renderer/print-html.ts": 1118,
   "apps/sheets/src/renderer/styles.css": 4543,
   "apps/styles-site/src/help/styles/help.css": 1548,
   "apps/styles-site/src/styles/site.css": 3515,

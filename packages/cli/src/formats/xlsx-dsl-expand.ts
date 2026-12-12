@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 // Expanding and normalizing workbook DSL ops: payload sheets, convert-to-values, formula sort, field checks (xlsx-dsl.ts).
 import {
+  columnLabel,
   formatAddress,
   parseAddress,
   parseRange,
@@ -365,7 +366,7 @@ export function normalizeOp(
     return id
   }
   // a range on another sheet names it in the range itself (Expenses!A1:E10), as in the app
-  if (op.op === 'addPivot' || op.op === 'setDataValidation') {
+  if (op.op === 'addPivot' || op.op === 'addChart' || op.op === 'setDataValidation') {
     const own = typeof op.sheet === 'string' ? resolve(op.sheet) : op.sheetId
     let resolved: Record<string, unknown>
     try {
@@ -557,6 +558,7 @@ export async function chartOverFormulas(
       title: op.title,
       anchorCell: op.anchorCell,
       values,
+      columnWidthPx: (column) => sheet.colWidths?.[columnLabel(column)] ?? 64,
     })
   } catch (error) {
     return reject(describeError(error))

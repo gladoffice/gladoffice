@@ -462,32 +462,36 @@ export async function pagesToPdf(
   const frame = await preparePrintFrame(request)
   try {
     // loaded only when someone exports
-    const [{ domToForeignObjectSvg }, { PDFDocument }, text, { pdfFaces }, { pictureFonts }] =
-      await Promise.all([
-        import('modern-screenshot'),
-        import('pdf-lib'),
-        import('@gladoffice/pdf-text'),
-        import('./pdf-fonts'),
-        import('@gladoffice/fonts/picture'),
-      ])
+    const [
+      { PDFDocument },
+      text,
+      { ownOriginDataUrl, pagePictures },
+      { pdfFaces },
+      { pictureFonts },
+    ] = await Promise.all([
+      import('pdf-lib'),
+      import('@gladoffice/pdf-text'),
+      import('@gladoffice/pdf-text/page-svg'),
+      import('./pdf-fonts'),
+      import('@gladoffice/fonts/picture'),
+    ])
     const { paper } = geometry(request)
     const size: [number, number] = [paper.width * POINTS_PER_INCH, paper.height * POINTS_PER_INCH]
     const pdf = await PDFDocument.create({ updateMetadata: false })
     pdf.registerFontkit(await text.loadFontkit())
-    const pages = Array.from(
-      frame.contentDocument?.querySelectorAll<HTMLElement>('.sheet-page') ?? [],
-    )
+    const doc = frame.contentDocument
+    if (!doc) throw new Error('The print layout could not be prepared.')
+    const pages = Array.from(doc.querySelectorAll<HTMLElement>('.sheet-page'))
     // the fonts' bytes first: a face must be known before the words are read
-    const { choose, load, substituted } = await pdfFaces(
-      pages,
-      frame.contentDocument?.documentElement.lang ?? '',
-    )
-    // the font slices each picture draws, each file fetched once (docs/spec/fonts.md, Exports)
-    const pictureFont = pictureFonts()
+    const { choose, load, substituted } = await pdfFaces(pages, doc.documentElement.lang)
+    // the font slices the pictures draw, for all pages at once (docs/spec/fonts.md, Exports)
+    const font = await pictureFonts()(doc.body)
+    const pictures = pagePictures(doc.body, font ? font.cssText : '', ownOriginDataUrl)
     const drawn = []
     for (const page of pages) {
-      const words = await text.readWords(page, choose, load)
-      const svg = await domToForeignObjectSvg(page, { font: await pictureFont(page) })
+      let hidden: Text[] = []
+      const words = await text.readWords(page, choose, load, (nodes) => (hidden = nodes))
+      const svg = await pictures.svg(page, hidden)
       const jpeg = await pdf.embedJpg(await text.pagePicture(page, svg))
       const out = pdf.addPage(size)
       out.drawImage(jpeg, { x: 0, y: 0, width: size[0], height: size[1] })

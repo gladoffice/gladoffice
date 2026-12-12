@@ -1545,11 +1545,22 @@ Excel PDF holds every visible sheet in order, and --sheet one`.
   open app change once at most) and waits at most 30 seconds: then it prints what the grid
   has and says so (`notices` of `exportAs`, an `editor_notice` warning in the CLI). Until
   that recalculation has applied its results, a later sheet or export waits for the same one
-  (again at most 30 seconds, again with the notice) and starts no other. Tests
+  (again at most 30 seconds, again with the notice) and starts no other. A workbook without
+  a formula is neither recalculated nor waited for (Univer starts no calculation then, and its
+  wait ended only on its own half-second watchdog). Tests
   (`office-export.test.ts`): `an Excel PDF exported twice prints the same formula results`;
   (`apps/sheets/tests/control-hooks.test.ts`): `a PDF of a named sheet makes it the active
-one and recalculates before the layout`, `a PDF whose formulas do not settle in 30 seconds
+one and recalculates before the layout`, `a PDF of a workbook without formulas prints at
+once, with no recalculation to wait for`, `a PDF whose formulas do not settle in 30 seconds
 prints what there is and says so`.
+- **Page pictures from the layout's markup (trial, 2026-12-12).** Measured in the CLI, the
+  recalculation took under a second per workbook; most of an Excel PDF's time was the page
+  pictures: modern-screenshot read every element's computed style (a table cell, a chart's
+  SVG node) for each page, 1–4 s a page under load. Sheets' Export PDF now draws each page
+  from the print frame's own markup and stylesheets (`@gladoffice/pdf-text/page-svg`, as the
+  Docs PDF does, docs-pdf-export.md, Pages), with the text read as PDF text hidden in that
+  copy, not on the laid-out page: about 10 ms a page instead, the pages the same picture
+  (a three-sheet budget with a chart: 42 s before, about 20 s after, under load 16).
 - **Charts on the page (trial, 2026-12-11).** A page break, down or across, that would cut a
   floating chart or picture moves to before it when the visual fits on one page (Excel splits
   it; a chart read in halves is no use), so it prints whole; a visual larger than a page is
@@ -1560,7 +1571,15 @@ kept chart adds`). The legend keeps its swatches and the gap between entries in 
   copies the legend's layout rules with the chart (`print-visuals.ts`), and its text reads
   `Planned Actual`, not `PlannedActual`. Tests (`apps/sheets/tests/print-pages.test.ts`):
   `a page break moves before a chart that fits on one page`, `a chart larger than a page is
-still cut`.
+still cut`. A new chart (`addChart`, the in-app agent's too) is 448 px wide (seven default
+  columns) whatever the widths of the columns under it, as Excel's new chart has one size
+  (second trial, 2026-12-11): it spanned seven columns, 770 px over 110 px columns, wider
+  than a portrait page, so the rule above could not keep it whole. Test
+  (`packages/xlsx-gateway/tests/chart-visual-size.test.ts`): `a new chart is as wide over wide
+columns as over default ones`. The printed range covers a visual up to the last column
+  it draws on: an anchor that ends where a column starts names that column, which holds
+  nothing of it, and counted it printed as a blank page across (the budget's last page). Test
+  (`apps/sheets/tests/print-pages.test.ts`): `columns with nothing to print make no page`.
 - `render report.docx` and `render book.xlsx` make that PDF in memory and rasterize its
   pages with PDFium as for a PDF (agent-editors.md, Render); `render report.docx` takes
   `--markup all|none` (MCP `markup`) as `convert` does.

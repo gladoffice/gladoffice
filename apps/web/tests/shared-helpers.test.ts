@@ -461,6 +461,12 @@ describe("PDF's idle part", () => {
     expect(sharedLibraryChunk('/repo/packages/fonts/src/index.ts')).not.toBe('pdf-idle')
   })
 
+  it('the page pictures Docs and Sheets export with join pdf-text, never docs-print or pdf-idle', () => {
+    for (const file of ['index', 'words', 'pdf', 'picture', 'faces', 'shaped-font', 'page-svg'])
+      expect(sharedLibraryChunk(`/repo/packages/pdf-text/src/${file}.ts`), file).toBe('pdf-text')
+    expect(sharedLibraryChunk('/repo/packages/pdf-text/src/shaping.ts')).toBeUndefined()
+  })
+
   it('Docs draws a chart and opens a text file without pdf-lib in the chunk', () => {
     // docs/spec/docs-word-fidelity.md, Budgets (bundle regroup): the chart drawing, the
     // text-file parts and the HTML export are `docs-text`; only the PDF export is `docs-print`

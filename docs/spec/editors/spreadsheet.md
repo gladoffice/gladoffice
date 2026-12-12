@@ -247,6 +247,18 @@ sheets` and the agent skill point to. `ironcalc_base` was kept unvendored on 202
   | `REGEXTEST(text, pattern, [case_sensitivity])`     | added (`formula-extra-functions.ts`) | added               |
   | `SUMPRODUCT(array1, …)`                            | Univer                               | added               |
   | `XIRR`, `IRR`, `MIRR`, `XNPV` over array constants | Univer                               | fixed (was #VALUE!) |
+  | `INDEX(array, 0)`, `MATCH(x, array, 0)`            | Univer                               | fixed (was #VALUE!) |
+  - **INDEX takes an array (second trial, 2026-12-11).** Excel reads INDEX's first argument
+    as an array, so `IFERROR(INDEX(A2:A13, MATCH(TRUE, INDEX(F2:F13>0, 0), 0)), "none")`
+    finds the first month with a profit in a plain formula. IronCalc refused row 0 with
+    `#VALUE!`, so IFERROR answered "none" where the editor, the PDF and LibreOffice give the
+    month. The headless engine now computes an operator over ranges in INDEX's first argument
+    element by element, takes row or column 0 as the whole column, row or range, and MATCH
+    finds an exact match in such an array (match type 1 or -1 there is not computed).
+    `src/functions/gladoffice/index_array.rs`; acceptance: Rust
+    `index_zero_and_match_over_an_array_find_the_first_month`, and
+    `packages/cli/tests/xlsx-trial-ops.test.ts › the break-even INDEX/MATCH formula reads the
+first month`.
   - **Headless engine.** `ironcalc_base` 0.7.1 is vendored in
     `packages/xlsx-wasm/vendor/ironcalc_base` and applied through `[patch.crates-io]`; the
     vendor README lists every change. The added functions live in
@@ -1300,8 +1312,8 @@ workspace control waits for the full load` (`apps/sheets/tests/control-hooks.tes
       sent.
     - File › Export PDF writes the same pages with real text (`packages/pdf-text`,
       shared with Docs; `pdf-lib`, loaded only when the user exports). Each page is a
-      picture of everything but the text (`modern-screenshot`'s foreignObject SVG,
-      drawn at twice the CSS pixel density into a JPEG in the app's own document by
+      picture of everything but the text (`@gladoffice/pdf-text/page-svg`: the print
+      frame's markup and stylesheets in a foreignObject SVG, drawn at twice the CSS pixel density into a JPEG in the app's own document by
       `pagePicture`, shared with Docs: fills, borders, gridlines, charts and pictures
       stay exact), with the text drawn
       over it as PDF text in the fonts the sheet uses: selectable, searchable and sharp

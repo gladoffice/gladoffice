@@ -407,3 +407,35 @@ fn text_formats_with_the_host_formatter() {
     assert_eq!(model._get_text("A2"), *"abc");
     assert_eq!(model._get_text("A3"), *"TRUE");
 }
+
+#[test]
+fn index_zero_and_match_over_an_array_find_the_first_month() {
+    let mut model = new_empty_model();
+    model.add_sheet("Forecast").unwrap();
+    for (row, (month, profit)) in [("Jan", "-5"), ("Feb", "0"), ("Mar", "7"), ("Apr", "9")]
+        .iter()
+        .enumerate()
+    {
+        model._set(&format!("Forecast!A{}", row + 2), month);
+        model._set(&format!("Forecast!F{}", row + 2), profit);
+    }
+    model._set(
+        "A1",
+        "=IFERROR(INDEX(Forecast!A2:A5,MATCH(TRUE,INDEX(Forecast!F2:F5>0,0),0)),\"not reached\")",
+    );
+    model._set(
+        "A2",
+        "=IFERROR(INDEX(Forecast!A2:A5,MATCH(TRUE,INDEX(Forecast!F2:F5>100,0),0)),\"not reached\")",
+    );
+    model._set("A3", "=INDEX(Forecast!F2:F5>0,4)");
+    model._set("A4", "=SUM(INDEX(Forecast!F2:F5,0))");
+    model._set("A5", "=INDEX(Forecast!F2:F5>0,5)");
+    model._set("A6", "=MATCH(1,INDEX(Forecast!F2:F5>0,0),1)");
+    model.evaluate();
+    assert_eq!(model._get_text("A1"), *"Mar");
+    assert_eq!(model._get_text("A2"), *"not reached");
+    assert_eq!(model._get_text("A3"), *"TRUE");
+    assert_eq!(model._get_text("A4"), *"11");
+    assert_eq!(model._get_text("A5"), *"#REF!");
+    assert_eq!(model._get_text("A6"), *NOT_COMPUTED);
+}

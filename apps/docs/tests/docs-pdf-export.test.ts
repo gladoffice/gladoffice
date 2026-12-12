@@ -31,7 +31,7 @@ import {
   sheetNodes,
   sheetPoints,
 } from '../src/web/pdf-export/sheets'
-import { documentRules, pageCss, pagePictures, selectorKeys } from '../src/web/pdf-export/page-svg'
+import { documentRules, pageCss, pagePictures, selectorKeys } from '@gladoffice/pdf-text/page-svg'
 import { isStrutFace, pictureFace, pictureFaces } from '../src/web/pdf-export/picture-fonts'
 import { ommlToMathML } from '@gladoffice/docx-engine'
 import { HIDDEN_TEXT } from '@gladoffice/pdf-text'
@@ -359,6 +359,22 @@ describe('Docs PDF pages', () => {
       expect(svg).not.toContain('blob:')
       expect(svg).not.toContain('srcset')
     }
+  })
+
+  it('a page picture keeps a fragment url(#id) as it is and fetches nothing for it', async () => {
+    const style = document.head.appendChild(document.createElement('style'))
+    style.textContent = '.pic-clip { clip-path: url(#clip-a) }'
+    const holder = createHolder(document.body)
+    const fetchUrl = vi.fn(async (_url: string) => 'data:image/png;base64,AAAA')
+    const pictures = pagePictures(holder, '', fetchUrl)
+    const sheet = holder.appendChild(document.createElement('div'))
+    sheet.className = 'pv-page'
+    sheet.innerHTML = '<p class="pic-clip"></p><div style="mask: url(#mask-b)"></div>'
+    const svg = await pictures.svg(sheet)
+    style.remove()
+    expect(fetchUrl).not.toHaveBeenCalled()
+    expect(svg).toMatch(/clip-path: url\((?:&quot;)?#clip-a(?:&quot;)?\)/)
+    expect(svg).toMatch(/mask: url\((?:&quot;)?#mask-b(?:&quot;)?\)/)
   })
 
   // docs/spec/docs-pdf-export.md, Speed: each sheet of a 38-page report held the whole

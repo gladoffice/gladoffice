@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * Ranges an op may qualify with a sheet name (docs/spec/sheets-agent.md, Pivot cells, sheet
- * references and op errors): `addPivot.sourceRange` and a `listRef` rule's `range`. The CLI
+ * references and op errors): `addPivot.sourceRange`, `addChart.dataRange` and a `listRef`
+ * rule's `range`. The CLI
  * and the in-app agent both resolve them here, before the workbook DSL validates the op.
  */
 import { didYouMean } from '@gladoffice/platform/op-catalog'
@@ -70,16 +71,22 @@ export function resolveSheetRanges<T extends Record<string, unknown>>(
   sheets: readonly SheetRef[],
 ): T {
   const name = typeof op.op === 'string' ? sheetOpName(op.op) : ''
-  if (name === 'addPivot' && typeof op.sourceRange === 'string') {
-    const hit = qualified(op.sourceRange, 'sourceRange', sheets)
+  const field = name === 'addPivot' ? 'sourceRange' : name === 'addChart' ? 'dataRange' : null
+  const ref = field ? op[field] : undefined
+  if (field && typeof ref === 'string') {
+    if (field === 'dataRange' && ref.includes(','))
+      throw new SheetRefError(
+        `dataRange: a chart reads one block of cells, got "${ref}"; add it from one block (A1:B5), then point series at the other columns with editChart seriesData`,
+      )
+    const hit = qualified(ref, field, sheets)
     if (!hit) return op
     if (typeof op.sheetId === 'string' && op.sheetId !== hit.sheet.id) {
       const own = sheets.find((s) => s.id === op.sheetId)?.name ?? op.sheetId
       throw new SheetRefError(
-        `sourceRange names sheet ${hit.sheet.name} but the op's sheet is ${own}; leave out one of them`,
+        `${field} names sheet ${hit.sheet.name} but the op's sheet is ${own}; leave out one of them`,
       )
     }
-    return { ...op, sheetId: hit.sheet.id, sourceRange: hit.range }
+    return { ...op, sheetId: hit.sheet.id, [field]: hit.range }
   }
   const rule = name === 'setDataValidation' ? (op.validation as Record<string, unknown>) : null
   if (rule?.kind === 'listRef' && typeof rule.range === 'string') {

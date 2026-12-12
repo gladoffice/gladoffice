@@ -12,6 +12,7 @@
 
 mod arrays;
 pub(crate) use arrays::{refuse_large_range, refuse_large_text};
+mod index_array;
 mod regex_subset;
 
 #[cfg(feature = "use_regex_lite")]

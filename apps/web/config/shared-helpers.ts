@@ -379,6 +379,18 @@ export const pdfIdle =
   /\/(?:packages\/pdf-text\/src\/subset|apps\/pdf\/src\/engine\/pdfium\/worker-client)\.ts$/
 
 /**
+ * `@gladoffice/pdf-text` without the subsetter (`pdf-idle`) and the shaper: ONE chunk,
+ * `pdf-text`, which every PDF export loads (Docs' `docs-print`, Sheets' print pages, the
+ * artboard's, the e-book's and the email viewer's). Rollup leaves it unnamed; it is named here
+ * so the page pictures (`page-svg.ts`), which only Docs' export and Sheets' print pages use,
+ * join it instead of being a request of their own, and never `docs-print`, which would have
+ * Sheets fetch Docs' export. Not `pdf-idle` either: PDF's idle fetch would then wait for this
+ * chunk and pdf-lib through `page-svg.ts`'s import of the words.
+ */
+export const pdfText =
+  /\/packages\/pdf-text\/src\/(?:index|faces|pdf|picture|shaped-font|words|page-svg)\.ts$/
+
+/**
  * Docs' PDF export (`apps/docs/src/web/pdf-export/`), which imports pdf-lib and its fonts
  * statically: ONE chunk, `docs-print`, that the opened editor fetches while idle
  * (shell-registry.ts, `likelyAfterOpen`) for Print and Export as PDF. Nothing else joins it:
