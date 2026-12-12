@@ -338,15 +338,20 @@ export const lightfieldEdit =
   /\/packages\/artboard\/src\/lightfield\/(?:LightFieldControls\.svelte|presets\.ts|insert\.ts)(?:\?|$)/
 
 /**
- * The code layer's running and editing parts (docs/spec/code-layer.md, 9): the frame and its
- * runner, the trust record, the script helpers and starters, the canvas's code clock, the
- * Code popover and Insert › Code, as ONE lazy chunk, `code-layer`, loaded when a code element
- * is drawn where it may run, selected or inserted; in no first open. `CodeBody.svelte`,
- * `context.ts` and the reader's `glad.ts` stay with the editor: they are what a page with a
- * code element draws and opens with.
+ * The code layer (docs/spec/code-layer.md, 9), in two lazy chunks and in no first open.
+ * `code-layer`: what runs a code element (the frame and its runner, the trust record, the
+ * script helpers, the canvas's code clock), loaded when one is drawn where it may run, also
+ * outside the editor (the show, a thumbnail's page). `code-layer-edit`: the Code popover and
+ * Insert › Code, loaded when one is selected or inserted. Kept apart because the popover
+ * imports the editor's store and toolbar parts: in one chunk with the running part, Rollup
+ * moved those out of the editor's first-open chunk into a shared one (one more request and
+ * more first-open CSS). `CodeBody.svelte`, `context.ts` and the reader's `glad.ts` stay with
+ * the editor: they are what a page with a code element draws and opens with.
  */
 export const codeLayer =
-  /\/packages\/artboard\/src\/code\/(?:CodeLive\.svelte|CodeControls\.svelte|runner\.ts|protocol\.ts|trust\.svelte\.ts|model\.ts|ui\.svelte\.ts|insert\.ts)(?:\?|$)/
+  /\/packages\/artboard\/src\/code\/(?:CodeLive\.svelte|runner\.ts|protocol\.ts|trust\.svelte\.ts|model\.ts|ui\.svelte\.ts)(?:\?|$)/
+export const codeLayerEdit =
+  /\/packages\/artboard\/src\/code\/(?:CodeControls\.svelte|insert\.ts)(?:\?|$)/
 
 /**
  * Music's Transpose dialog with the `stretchRhythm` engine it loads (docs/spec/music/editor.md,
