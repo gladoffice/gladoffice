@@ -186,14 +186,16 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
   // wild bytes. Word paints by the raw value, so rewriting ONE anchor to the
   // base+rank encoding while wild siblings survive would invert the saved
   // paint order. Once any wrap/z-order edit exists, every normalized anchor is
-  // rewritten to base+rank, run pictures included; untouched documents still keep their bytes.
+  // rewritten to base+rank, run pictures and text boxes included; untouched documents still keep
+  // their bytes.
   const hasZOrderEdit = (nodes: PmNode[] | undefined): boolean => {
     for (const n of nodes ?? []) {
       if (n.type === 'docInlineImage' && n.attrs?.zNormalized === false) return true
-      if (n.type === 'docProtected' && n.attrs?.blockType === 'image') {
-        const idx = n.attrs.docxIndex as number | null | undefined
+      if (n.type === 'docProtected') {
+        const idx = n.attrs?.docxIndex as number | null | undefined
         const orig = idx !== null && idx !== undefined ? originalByIndex.get(idx) : undefined
-        if (orig) {
+        if (orig && shapeWrapPatchOf(n, orig).length > 0) return true
+        if (orig && n.attrs?.blockType === 'image') {
           const wrap = (n.attrs.imageWrap as ImageWrap | null) ?? null
           const z = n.attrs.imageZOrder != null ? Number(n.attrs.imageZOrder) : undefined
           if (wrap !== (orig.imageWrap ?? null) || (z !== undefined && z !== orig.imageZOrder))
@@ -204,7 +206,9 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
     }
     return false
   }
-  const harmonizeZOrders = hasZOrderEdit(zoteroDoc.content)
+  // the walk only for a re-ranked file: a stepped save must not walk the whole document first
+  const harmonizeZOrders =
+    originalBlocks.some((b) => b.zOrderNormalized) && hasZOrderEdit(zoteroDoc.content)
   const reRanked = (n: PmNode): PmNode =>
     n.type === 'docInlineImage' && n.attrs?.zNormalized === true
       ? {
@@ -219,6 +223,19 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
         ? { ...n, content: n.content.map(reRanked) }
         : n
   const doc = harmonizeZOrders ? reRanked(zoteroDoc) : zoteroDoc
+  // the re-ranked text boxes of a block whose own rank edits (`ranked`) are already written
+  const reRankBoxes = (
+    xml: string,
+    original: Block,
+    ranked: ReturnType<typeof shapeWrapPatchOf>,
+  ): string =>
+    (original.textboxes ?? []).reduceRight(
+      (out, box, i) =>
+        box.zNormalized && !ranked.some((c) => c.index === i && c.zChanged)
+          ? applyShapeZOrderAt(out, { shapeId: box.shapeId, boxIndex: i }, box.z ?? 0)
+          : out,
+      xml,
+    )
 
   // Multi-block sdt groups (one w:sdt split into N blocks): the shell open/close
   // bytes live on the first/last member. Track which surviving member emits
@@ -482,11 +499,6 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
             const zOrder = imagePatch.zOrder
             xml = onPicture(xml, original.imageRId, (run) => applyImageZOrder(run, zOrder))
           } else if (
-            imagePatch &&
-            (imagePatch.posOffsetX !== undefined || imagePatch.posOffsetY !== undefined)
-          ) {
-            // posOffset changed without wrap change: patchImageParagraphXml already rewrote it
-          } else if (
             harmonizeZOrders &&
             original.type === 'image' &&
             original.imageZOrderNormalized &&
@@ -541,6 +553,7 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
               xml = applyShapeZOrderAt(xml, location, change.z ?? 0)
             }
           }
+          if (harmonizeZOrders) xml = reRankBoxes(xml, original, shapeWrapChanges)
           if (textboxPositionChanged) {
             const firstBox = (node.attrs?.textboxes as TextboxDisplay[] | undefined)?.[0]
             const wrap =
@@ -592,6 +605,13 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
             kind: 'xml',
             xml: applyImageZOrder(original.originalXml, original.imageZOrder),
           })
+        } else if (
+          harmonizeZOrders &&
+          original.textboxes?.some((box) => box.zNormalized) &&
+          original.originalXml
+        ) {
+          changedCount++
+          pushBlock({ kind: 'xml', xml: reRankBoxes(original.originalXml, original, []) })
         } else {
           pushBlock({ kind: 'original', docxIndex: idx })
         }

@@ -137,43 +137,52 @@ export function blockRunGroups(blocks: Block[]): Array<Run[] | undefined> {
 
 export function normalizeImageZOrders(blocks: Block[]): void {
   // images and floating shapes share Word's z space: rank them together so
-  // cross-type overlaps (photo over a background shape) keep their order
+  // cross-type overlaps (photo over a background shape) keep their order. An
+  // anchor at the base itself has no parsed rank but still takes its place (0)
+  // among a producer's own values
   const anchored: Array<{ get: () => number; set: (rank: number) => void }> = []
   for (const b of blocks) {
-    if (b.imageZOrder !== undefined) {
+    if (b.imageZOrder !== undefined || (b.type === 'image' && b.imageWrap)) {
       anchored.push({
-        get: () => b.imageZOrder!,
+        get: () => b.imageZOrder ?? 0,
         set: (rank) => {
           if (rank === 0) delete b.imageZOrder
           else b.imageZOrder = rank
           // raw XML still carries the wild value; flag for save-time harmonization
           b.imageZOrderNormalized = true
+          b.zOrderNormalized = true
         },
       })
     }
     for (const box of b.textboxes ?? []) {
-      if (box.z !== undefined) {
+      const floats =
+        box.floating || box.wrapSides || box.bandBottomPx != null || box.pageBandYPx !== undefined
+      if (box.z !== undefined || floats) {
         anchored.push({
-          get: () => box.z!,
-          // display-only: the box's XML keeps its raw relativeHeight
-          set: (rank) => (box.z = rank),
+          get: () => box.z ?? 0,
+          set: (rank) => {
+            box.z = rank
+            box.zNormalized = true
+            b.zOrderNormalized = true
+          },
         })
       }
     }
-  }
-  // run pictures too: the drawing XML keeps its raw value until a rank is written
-  for (const runs of blockRunGroups(blocks)) {
-    for (const run of runs ?? []) {
-      const image = run.image
-      if (image?.z === undefined) continue
-      anchored.push({
-        get: () => image.z!,
-        set: (rank) => {
-          if (rank === 0) delete image.z
-          else image.z = rank
-          image.zNormalized = true
-        },
-      })
+    // run pictures too: the drawing XML keeps its raw value until a rank is written
+    for (const runs of blockRunGroups([b])) {
+      for (const run of runs ?? []) {
+        const image = run.image
+        if (!image || (image.z === undefined && !image.wrap)) continue
+        anchored.push({
+          get: () => image.z ?? 0,
+          set: (rank) => {
+            if (rank === 0) delete image.z
+            else image.z = rank
+            image.zNormalized = true
+            b.zOrderNormalized = true
+          },
+        })
+      }
     }
   }
   if (!anchored.some((e) => Math.abs(e.get()) > 10000)) return

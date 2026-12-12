@@ -38,6 +38,7 @@ import {
 } from '../text-effects'
 import type { Run, TextboxDisplay, TextboxParaDisplay } from '@gladoffice/docx-engine'
 import type { DomSpec } from '../extensions/block-attrs'
+import { floatZIndex } from '../extensions/pictures'
 import { runStrutHalfPoints, runsDeclaredFontFamily } from './table'
 
 /** rendering of an anchored textbox (code box / callout card); text is editable in place */
@@ -162,9 +163,9 @@ export function textboxBoxStyle(box: TextboxDisplay, opts?: { inCell?: boolean }
     // behind and front drawings keep the split); the relativeHeight rank
     // orders overlapping floats within each band like the image z bands
     box.behind
-      ? `z-index:${Math.min(-1, -1000 + (box.z ?? 0))}`
-      : box.floating && box.z !== undefined
-        ? `z-index:${Math.max(1, 2 + box.z)}`
+      ? `z-index:${floatZIndex('behind', box.z ?? 0)}`
+      : box.floating
+        ? `z-index:${floatZIndex('front', box.z ?? 0)}`
         : '',
     // WordArt strings never wrap; spill instead of clipping when the
     // font-size approximation runs slightly wide

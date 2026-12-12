@@ -446,14 +446,18 @@ export function imageResizePlugin(): Plugin {
 
 export const EMU_PER_PX = 9525
 
+/** ranks stay well inside this: wilder ones are re-ranked from 0 on opening (normalizeImageZOrders) */
+const Z_BAND = 20000
+
 /**
- * The z-index of a front or behind picture, block or run, of stacking rank `z`: behind-text
- * pictures stay under the body text and front ones over it, the rank ordering them within each
- * band. The floor keeps the band, so the wrap always wins over the rank. No ceiling: the
- * editor content root is isolated (styles.css), so no rank climbs above the editor chrome.
+ * The z-index of a front or behind picture or text box of stacking rank `z`: behind-text
+ * objects stay under the body text and front ones over it, the rank ordering them within each
+ * band, below 0 (Send to Back) as above Word's usual steps of 1024. The clamp keeps the band, so
+ * the wrap always wins over the rank. No ceiling: the editor content root is isolated
+ * (styles.css), so no rank climbs above the editor chrome.
  */
 export const floatZIndex = (wrap: 'front' | 'behind', z: number): number =>
-  Math.round(wrap === 'behind' ? Math.min(-1, -1000 + z) : Math.max(1, 2 + z))
+  Math.round(wrap === 'behind' ? Math.min(-1, z - Z_BAND) : Math.max(1, z + Z_BAND))
 
 /**
  * Drag floating images and textbox shapes (wp:anchor) to update posOffset.

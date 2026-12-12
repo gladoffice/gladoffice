@@ -1673,6 +1673,9 @@ export interface Block {
    * inverts (save-time harmonization; untouched documents keep their bytes).
    */
   imageZOrderNormalized?: boolean
+  /** an anchor of this block (its picture, a text box or a run picture) was re-ranked like
+   *  imageZOrderNormalized, so saving checks the document for rank edits */
+  zOrderNormalized?: boolean
   /**
    * Horizontal/vertical posOffset (in EMU) of a floating image (wp:anchor
    * with wp:positionH/V using posOffset, not align). Used for free-position
@@ -1890,6 +1893,8 @@ export interface TextboxDisplay {
   noWrap?: boolean
   /** wp:anchor relativeHeight rank (display-only): paint order among overlapping floats */
   z?: number
+  /** z was re-ranked from a producer's own relativeHeight, which the XML still holds */
+  zNormalized?: boolean
   /** first-page page-anchored cover art: offsets are raw page coordinates and
    *  the box positions against the page box, not the anchor paragraph */
   pagePinned?: boolean
