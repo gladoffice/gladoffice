@@ -66,9 +66,7 @@ patch, so the other cells keep their bytes (bookmarks included). Edit Picture in
 a run picture too: the linked tab's Save replaces the picture it opened, wherever the
 document's changes have moved it, as one undo step. Display-only, as the editor cannot yet
 show or save them: the Position gallery (a square float the editor cannot draw at a page or
-margin position: its Y starts at the anchor line), run pictures in text boxes and headers (the
-ribbon, the handles and the picture commands follow the main editor's selection only), and VML
-run pictures.
+margin position: its Y starts at the anchor line) and VML run pictures.
 
 Run pictures stack with picture blocks and text boxes in one rank space (2026-12-12): a
 floating picture's rank is its `wp:anchor` `relativeHeight` less Word's base 251658240. When a
@@ -96,6 +94,23 @@ the editor's order. A file that opening did not re-rank saves without looking fo
 - `an anchor at Word's base rank is re-ranked with a producer's own ranks`
 - `front and behind ranks map to z-index in rank order, the same for pictures and text boxes`
 - `Docs Send Backward puts a run picture behind an overlapping block picture, and it saves and reopens so`
+
+A run picture in a text box, a header or a footer is edited in that box's or strip's own
+editor, as in the body: its eight handles, a drag and the arrow keys, and the Image Format tab,
+which acts on the picture selected in the open text box or header editor. The edit is written
+into the picture's drawing in that editor's paragraphs, so the save writes it into the box's
+`w:txbxContent` or the header part, every other byte of the drawing kept; a rewritten header
+part keeps its root's namespace declarations. The commands that write new picture bytes
+(Remove Background, Crop, Replace Picture, Edit Picture and Edit Picture in New Tab) stay with
+body pictures: a text box's paragraphs are written back into the shape's XML, which has no way
+to add picture bytes, and a header's editor closes when the user leaves it for a dialog or a
+tab, so the result would have nothing to land in.
+
+- `a run picture in a text box resizes in its sub-editor and saves into the text box's XML`
+- `a run picture in a header resizes in its editor and saves into the header part`
+- `the Image Format tab follows a picture selected in a text box or header editor`
+- `a picture in a text box or header offers no command that needs new picture bytes`
+- `Docs a picture in a header and in a text box resizes with its handles, saves and reopens at its new size`
 
 - `Docs run pictures show a selection frame and a behind-text picture selects where no text is hit`
 - `Docs right click on an unselected picture selects it and opens an active menu`

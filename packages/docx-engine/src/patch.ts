@@ -2501,30 +2501,30 @@ function headerFooterPartXml(
         /<w:drawing[\s>]|<w:pict[\s>]|<w:object[\s>]/.test(xml) && !isHfPictureLine(xml)
       const isTextPara = (c: { name: string; xml: string }) =>
         c.name === 'w:p' && !isWatermarkChild(c) && !isProtectedPara(c.xml)
-      if (children.some((c) => !isTextPara(c))) {
-        const parts: string[] = []
-        let injected = false
-        for (const c of children) {
-          if (isTextPara(c)) {
-            if (!injected) {
-              parts.push(body)
-              injected = true
-            }
-          } else if (isWatermarkChild(c) && watermarkXml !== undefined) {
-            // superseded by the watermark in body (or removed)
-          } else {
-            parts.push(c.xml)
+      // even with only text paragraphs: a picture line written from the model needs the
+      // part's own root namespace declarations (a:, pic: and the like)
+      const parts: string[] = []
+      let injected = false
+      for (const c of children) {
+        if (isTextPara(c)) {
+          if (!injected) {
+            parts.push(body)
+            injected = true
           }
+        } else if (isWatermarkChild(c) && watermarkXml !== undefined) {
+          // superseded by the watermark in body (or removed)
+        } else {
+          parts.push(c.xml)
         }
-        if (!injected) parts.unshift(body)
-        let rootOpen = watermarkXml ? withWatermarkNs(open) : open
-        // a picture added here (embedHfPictures) is a wp:inline drawing
-        if (body.includes('<wp:') && !rootOpen.includes('xmlns:wp='))
-          rootOpen = rootOpen.replace(/>$/, `${WP_NS}>`)
-        if (body.includes(' r:embed=') && !rootOpen.includes('xmlns:r='))
-          rootOpen = rootOpen.replace(/>$/, `${R_NS}>`)
-        return `${originalXml.slice(0, openIdx)}${rootOpen}${parts.join('')}</${root}>`
       }
+      if (!injected) parts.unshift(body)
+      let rootOpen = watermarkXml ? withWatermarkNs(open) : open
+      // a picture added here (embedHfPictures) is a wp:inline drawing
+      if (body.includes('<wp:') && !rootOpen.includes('xmlns:wp='))
+        rootOpen = rootOpen.replace(/>$/, `${WP_NS}>`)
+      if (body.includes(' r:embed=') && !rootOpen.includes('xmlns:r='))
+        rootOpen = rootOpen.replace(/>$/, `${R_NS}>`)
+      return `${originalXml.slice(0, openIdx)}${rootOpen}${parts.join('')}</${root}>`
     }
   }
   return (

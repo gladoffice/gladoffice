@@ -334,7 +334,7 @@ export async function closeActive(page: Page): Promise<void> {
 export async function dropFile(
   page: Page,
   name: string,
-  bytes: Buffer,
+  bytes: Uint8Array,
   mimeType: string,
 ): Promise<void> {
   const data = await page.evaluateHandle(

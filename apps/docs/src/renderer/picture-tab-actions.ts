@@ -55,6 +55,8 @@ export type Model3dCommand =
 /** A field or menu retains its opening target; each immediate command captures afresh. */
 export function createPictureTabActions(context: () => PictureTabProps) {
   let disposed = false
+  // a text box or header editor in use holds the selected picture (docs-picture-tab-ui.md)
+  const editing = () => getActiveSubEditor() ?? context().mainEditor
   function capture() {
     const initial = context()
     const owner = initial.mainEditor
@@ -69,8 +71,7 @@ export function createPictureTabActions(context: () => PictureTabProps) {
           current.canEdit &&
           current.documentKey === documentKey &&
           current.formatState.imageSelected &&
-          !getActiveSubEditor() &&
-          owner.state.selection.from === current.formatState.imageKey
+          editing().state.selection.from === current.formatState.imageKey
         )
       },
     })
@@ -82,6 +83,11 @@ export function createPictureTabActions(context: () => PictureTabProps) {
     capture,
     canEdit() {
       return !disposed && !context().mainEditor.isDestroyed && capture().canApply()
+    },
+    /** Remove Background, Crop and Replace Picture write new picture bytes */
+    canReplace() {
+      const target = capture()
+      return target.canApply() && target.newBytes
     },
     dispose() {
       disposed = true
@@ -104,14 +110,14 @@ export function createPictureTabActions(context: () => PictureTabProps) {
     // a block picture's paragraph alignment, or a floating run picture's place in its
     // paragraph (docs-picture-tab-ui.md)
     canAlign() {
-      const node = selectedPicture(context().mainEditor.state)?.node
+      const node = selectedPicture(editing().state)?.node
       return node?.type.name === 'docProtected' || !!node?.attrs.wrap
     },
     alignment(): string {
-      const { mainEditor, formatState } = context()
-      return selectedPicture(mainEditor.state)?.node.attrs.wrap
-        ? (runPictureAlignment(mainEditor.view) ?? '')
-        : (formatState.imageAlign ?? 'left')
+      const editor = editing()
+      return selectedPicture(editor.state)?.node.attrs.wrap
+        ? (runPictureAlignment(editor.view) ?? '')
+        : (context().formatState.imageAlign ?? 'left')
     },
     align(value: 'left' | 'center' | 'right') {
       if (!this.canAlign()) return false

@@ -13,10 +13,10 @@ export function capturePictureTarget(
   const editor = getActiveSubEditor() ?? owner
   const initial = editor.state
   const selection = initial.selection
-  // a run picture in a text box or header stays display-only (docs-picture-tab-ui.md)
-  const found = selectedPicture(initial)
-  const picture =
-    found && (editor === owner || found.node.type.name === 'docProtected') ? found : null
+  const picture = selectedPicture(initial)
+  /** new picture bytes only in the body: a text box's XML cannot take them, and a header's
+   *  editor closes when a picture dialog takes the focus (docs-picture-tab-ui.md) */
+  const newBytes = editor === owner
   const node = picture?.node ?? null
   const attrs = picture?.attrs
   const dataUrl: string | null = typeof attrs?.imageDataUrl === 'string' ? attrs.imageDataUrl : null
@@ -55,12 +55,13 @@ export function capturePictureTarget(
     },
     dataUrl,
     svg,
+    newBytes,
     canApply,
     dispose() {
       disposed = true
     },
     async apply(replacement: string): Promise<boolean> {
-      if (!canApply() || applying || !attrs) return false
+      if (!newBytes || !canApply() || applying || !attrs) return false
       const match = /^data:(image\/(?:png|jpeg|gif));base64,(.*)$/s.exec(replacement)
       if (!match) return false
       applying = true

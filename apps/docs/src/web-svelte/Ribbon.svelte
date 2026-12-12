@@ -133,7 +133,7 @@
     )
   })
   const dropdown = $derived(props.dropdown === undefined ? internalDropdown : props.dropdown)
-  const inImage = $derived(!fs.sub && fs.imageSelected)
+  const inImage = $derived(fs.imageSelected)
   const tabs = $derived<Tab[]>([
     ...regularTabs,
     ...(fs.inTable ? (['tableDesign', 'tableLayout'] as const) : []),
@@ -499,7 +499,7 @@
   }
   function openPictureDialog(kind: 'crop' | 'cutout' | 'edit') {
     const session = capturePicture()
-    if (!session.canApply() || !session.dataUrl) return
+    if (!session.canApply() || !session.dataUrl || !session.newBytes) return
     if (kind === 'crop') {
       pictureDialog = kind
       return
@@ -544,7 +544,7 @@
     from?: { blob: Blob; unsaved?: boolean },
   ) {
     const openLinked = linkHost.openLinked
-    if (!openLinked || !session.dataUrl) return
+    if (!openLinked || !session.dataUrl || !session.newBytes) return
     const key = props.documentKey
     const { openLinkedPicture } = await import('./linked-picture')
     await openLinkedPicture({
