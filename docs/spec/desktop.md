@@ -711,20 +711,21 @@ The Store's MSIX is not a release asset (nobody can install it unsigned); its na
 
 ### Verifying a download
 
-Every release also carries `SHA256SUMS` (the packages, and the feeds and `.minisig` files when
-signed), `SHA256SUMS.minisig` (signed with the updater key, the key the app checks updates
+Every release carries `SHA256SUMS` (the packages, and the feeds and `.minisig` files when
+signed); a release built with the updater key also carries `SHA256SUMS.minisig` (signed with it, the key the app checks updates
 with) and a GitHub build provenance attestation for each package (supply-chain audit,
 2026-12-11). A user checks a download in the folder that holds it:
 
 ```bash
 minisign -Vm SHA256SUMS -P RWSpLtj/OvPnSY3ouW8O4rpXPK96si55ScG8nNb6ZG+FBELukGGQ1KRN
 sha256sum -c --ignore-missing SHA256SUMS
-gh attestation verify GladOffice-linux-amd64.deb -R gladoffice/gladoffice   # optional
+gh attestation verify GladOffice-linux-amd64.deb -R gladoffice/gladoffice \
+  --signer-workflow gladoffice/gladoffice/.github/workflows/desktop-release.yml   # optional
 ```
 
 The public key is `PUBLIC_KEY` in `native/core/src/updates.rs` (`release-assets.mjs
---app-key` prints it); minisign also checks the signature's trusted comment, which names
-`SHA256SUMS` and the release's version. On Windows, `Get-FileHash <file>` gives the SHA-256 to
+--app-key` prints it); minisign verifies the signature's trusted comment and prints it: compare the
+`version:` it names with the release's tag, so an older signed `SHA256SUMS` is not taken for this one. On Windows, `Get-FileHash <file>` gives the SHA-256 to
 compare with the file's line in `SHA256SUMS`.
 
 ## Release workflow

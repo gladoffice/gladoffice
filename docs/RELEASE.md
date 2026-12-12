@@ -105,7 +105,9 @@ build's dist>` must say every model piece is on gladoffice.com (the apps downloa
    gh release download <tag> -R gladoffice/gladoffice --dir check && cd check
    minisign -Vm SHA256SUMS -P "$(node ../apps/desktop/scripts/release-assets.mjs --app-key)"  # signed with the updater key
    sha256sum -c SHA256SUMS                                                                       # every asset it lists
-   gh attestation verify GladOffice-linux-amd64.deb -R gladoffice/gladoffice                     # built by desktop-release.yml from the tag
+   gh attestation verify GladOffice-linux-amd64.deb -R gladoffice/gladoffice \
+     --signer-workflow gladoffice/gladoffice/.github/workflows/desktop-release.yml \
+     --source-ref refs/tags/<tag>                                                              # built by desktop-release.yml from the tag
    ```
 
 ## The web build's manifest and provenance
