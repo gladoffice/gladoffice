@@ -49,4 +49,35 @@ describe('bookmark range', () => {
     expect(enclosed(xml, 'tbl_costs')).toBe('Table 1')
     expect(xml).toContain('Five-year cost')
   })
+
+  it('a caption under a comment keeps one comment range', () => {
+    const xml = generateParagraphXml(
+      {
+        type: 'paragraph',
+        bookmarks: ['tbl_costs'],
+        runs: [
+          { text: 'Table ', commentIds: ['7'] },
+          { text: '1', instrField: 'SEQ Table \\* ARABIC', commentIds: ['7'] },
+          { text: '. Costs.', commentIds: ['7'] },
+        ],
+      },
+      CTX,
+    )
+    expect(enclosed(xml, 'tbl_costs')).toBe('Table 1')
+    expect(xml.match(/<w:commentRangeStart w:id="7"\/>/g)).toHaveLength(1)
+    expect(xml.match(/<w:commentRangeEnd w:id="7"\/>/g)).toHaveLength(1)
+  })
+
+  it("Word's heading bookmarks enclose the whole heading, past a hidden SEQ", () => {
+    const xml = generateParagraphXml(
+      {
+        type: 'heading',
+        level: 1,
+        hiddenBookmarks: ['_Toc123'],
+        runs: [{ text: '', instrField: 'SEQ Figure \\h \\r 0' }, { text: 'Results' }],
+      },
+      CTX,
+    )
+    expect(enclosed(xml, '_Toc123')).toBe('Results')
+  })
 })
