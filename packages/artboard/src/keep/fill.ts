@@ -350,7 +350,7 @@ function portraitsOfNobody(slots: Slot[], used: Set<Slot>): Slot[] {
 
 /**
  * The shapes framing a removed picture, once its texts are gone too: half of each lies under
- * it or it is the card the picture sat on, and nothing else is on it.
+ * it or it is the card the picture sat on, and nothing but shapes is on it.
  */
 function removeFrameShapes(list: CanvasElement[], at: Box) {
   const overlap = (b: Box) =>
@@ -360,7 +360,14 @@ function removeFrameShapes(list: CanvasElement[], at: Box) {
   for (const el of [...list]) {
     if (el.type !== 'shape' || el.master) continue
     const b = elementAabb(el)
-    const card = cx >= b.x && cx <= right(b) && cy >= b.y && cy <= bottom(b)
+    // a ground or panel larger than a card stays, as for a text's backing
+    const card =
+      (!el.deco || el.deco === 'card') &&
+      b.width * b.height <= 4 * at.width * at.height &&
+      cx >= b.x &&
+      cx <= right(b) &&
+      cy >= b.y &&
+      cy <= bottom(b)
     if (!card && overlap(b) < b.width * b.height * 0.5) continue
     const alone = list.every((o) => {
       if (o === el || o.type === 'shape') return true

@@ -1596,7 +1596,8 @@ a word breaks inside`). A compound joined by a hyphen or slash before a letter m
     (`write_content lets a compound break at its hyphen`).
   - **No portrait of nobody.** A sample picture whose name slot right under it goes unused
     (a team of three on a page of four) goes too, with the shapes framing it and the card
-    it sat on once nothing else is left on that card
+    it sat on (an untagged or `card` shape up to four times its size, never a ground)
+    once nothing but shapes is left on that card
     (`write_content keeps no sample portrait beyond the people given`).
   - Acceptance: `write_content splits a page whose entries outnumber the template's
 slots`, `write_content fills a template page's collection with the page's items`, `write_content lists the text that found no slot`, `write_content gives

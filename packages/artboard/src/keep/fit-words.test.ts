@@ -91,7 +91,11 @@ describe('writing content into a template', () => {
         width: 380,
       }),
     ]
-    const tpl = { ...SIZE, pages: [page([0, 1, 2, 3].flatMap(member))] }
+    // behind the fourth: a ground, and a panel too large for a card; both stay
+    const ground = createShape({ x: 1400, y: 200, width: 500, height: 600 })
+    ground.deco = 'ground'
+    const panel = createShape({ x: 1380, y: 100, width: 540, height: 900 })
+    const tpl = { ...SIZE, pages: [page([ground, panel, ...[0, 1, 2, 3].flatMap(member)])] }
     const people = ['Inês Marques', 'Tomás Rey', 'Lea Brun'].map((name, i) =>
       createText({ role: 'name', text: name, x: 100 + 500 * i, y: 600 }),
     )
@@ -101,7 +105,7 @@ describe('writing content into a template', () => {
     expect(pictures).toEqual([0, 1, 2].map((i) => `asset:sample-${i}.webp`))
     // a card is 420 px wide, a frame 300
     expect(out.elements.flatMap((e) => (e.type === 'shape' ? [e.width] : []))).toEqual([
-      420, 300, 420, 300, 420, 300,
+      500, 540, 420, 300, 420, 300, 420, 300,
     ])
   })
 })
