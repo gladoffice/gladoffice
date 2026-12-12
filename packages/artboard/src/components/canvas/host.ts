@@ -59,15 +59,15 @@ export const canvasHost = {
   zoom: (): number => editor?.zoom ?? 1,
   mapDocument: (fn: (doc: ArtboardDocument) => void, opts?: CanvasUpdateOpts): void =>
     editor?.mapDocument(fn, opts),
+  /** false once `doc` has left the history (another document came in) */
+  inHistory: (doc: ArtboardDocument): boolean =>
+    !!editor && (editor.doc === doc || editor.past.includes(doc)),
   /**
    * Rewrite every state of the history, undo and redo included, without an undo step but
-   * as an unsaved change; false, changing nothing, once `since` has left the history
-   * (another document came in).
+   * as an unsaved change; false, changing nothing, once `since` has left the history.
    */
   amendHistory: (since: ArtboardDocument, fn: (doc: ArtboardDocument) => void): boolean =>
-    !!editor &&
-    (editor.doc === since || editor.past.includes(since)) &&
-    editor.amendFrom(editor.past[0] ?? editor.doc, fn),
+    canvasHost.inHistory(since) && editor!.amendFrom(editor!.past[0] ?? editor!.doc, fn),
   croppingId: (): string | null => editor?.croppingId ?? null,
   stopCrop: (): void => editor?.stopCrop(),
   editingTextId: (): string | null => editor?.editingTextId ?? null,

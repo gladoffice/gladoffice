@@ -78,6 +78,30 @@ describe('the code poster', () => {
     expect(editor.dirty).toBe(false)
   })
 
+  it('a new document draws its poster while the last one is still capturing', async () => {
+    const el = current()
+    let release!: (b: ImageBitmap) => void
+    const first = drawPoster(
+      el,
+      DIGEST,
+      () => new Promise<ImageBitmap>((r) => (release = r)),
+      async () => POSTER,
+    )
+    const doc = createDocument({ width: 1280, height: 720 })
+    doc.pages[0]!.elements = [{ ...el }]
+    editor.loadDoc(doc)
+    await drawPoster(
+      current(),
+      DIGEST,
+      async () => bitmap(),
+      async () => POSTER,
+    )
+    expect(current().poster).toBe(POSTER)
+    release(bitmap())
+    await first
+    expect(current().poster).toBe(POSTER)
+  })
+
   it('a capture for an element changed meanwhile is dropped', async () => {
     const el = current()
     await drawPoster(
