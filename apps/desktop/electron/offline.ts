@@ -30,7 +30,7 @@ export interface OfflineList {
   files: Record<string, [number, string]>
 }
 
-export interface OfflineStatus {
+interface OfflineStatus {
   essentials: { bytes: number; kept: number }
   everything: { bytes: number; kept: number }
   noNetwork: boolean

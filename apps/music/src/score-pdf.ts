@@ -515,7 +515,7 @@ async function drawShapes(page: PDFPage, placed: Placed): Promise<void> {
 }
 
 /** Where the score's parts go on its pages, in points with y down from a page's top. */
-export interface PageLayout {
+interface PageLayout {
   size: readonly [number, number]
   /** system px to points */
   scale: number
