@@ -231,6 +231,39 @@ describe('relayout round trip over a pivot the gateway built', () => {
     )
   })
 
+  it('refuses a header caption that names a field other than its axis field', async () => {
+    const initial = await fixture()
+    const addPlan = await planAdd(initial, ADDITION)
+    const cachePath = [...addPlan.added.keys()].find((path) =>
+      /^xl\/pivotCache\/pivotCacheDefinition[^/]*\.xml$/.test(path),
+    )!
+    const zip = await JSZip.loadAsync(await materialize(initial, addPlan))
+    const tablePath = Object.keys(zip.files).find((path) =>
+      /^xl\/pivotTables\/[^/]+\.xml$/.test(path),
+    )!
+    const table = await zip.file(tablePath)!.async('string')
+    zip.file(tablePath, table.replace('rowHeaderCaption="Region"', 'rowHeaderCaption="Product"'))
+    const edited = await zip.generateAsync({ type: 'nodebuffer' })
+    await expect(planRelayout(edited, relayout(cachePath, 1, ['A', 'B']))).rejects.toThrow(
+      /rowHeaderCaption of its own/,
+    )
+  })
+
+  it('accepts the header caption GladOffice wrote after a source header is renamed', async () => {
+    const initial = await fixture()
+    const addPlan = await planAdd(initial, ADDITION)
+    const cachePath = [...addPlan.added.keys()].find((path) =>
+      /^xl\/pivotCache\/pivotCacheDefinition[^/]*\.xml$/.test(path),
+    )!
+    const withPivot = await materialize(initial, addPlan)
+    const update = relayout(cachePath, 1, ['A', 'B'])
+    const plan = await planRelayout(withPivot, {
+      ...update,
+      relayout: { ...update.relayout!, fieldNames: ['Area', 'Product', 'Amount'] },
+    })
+    expect([...plan.replaced.keys()].some((path) => /^xl\/pivotTables\//.test(path))).toBe(true)
+  })
+
   it('reuses a <numFmt> styles.xml already has for the same format code', async () => {
     const zip = await JSZip.loadAsync(await fixture())
     zip.file(

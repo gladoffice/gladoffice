@@ -410,7 +410,7 @@ export const DocInlineImage = Node.create({
       if (wrap.endsWith('-right') && (left != null || qt)) margin.left = px((left ?? 12) - qt)
       if (wrap.endsWith('-left') && (right != null || qt)) margin.right = px((right ?? 12) - qt)
       if (tx != null && wrap !== 'topBottom') {
-        sliverGuard = wrapSliverGuardCss(wrap, tx + qt, qt ? h : w, right, qt)
+        sliverGuard = wrapSliverGuardCss(wrap, tx + qt, qt ? h : w, right, qt, pageX)
       }
       // paragraph-relative posOffset Y: the float (and its text exclusion)
       // starts that far below the anchor line; position wins over distT. A

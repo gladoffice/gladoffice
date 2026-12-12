@@ -597,7 +597,8 @@ read is read by fflate`.
     picture no decoder can draw. An opaque PNG stays a PNG unless the JPEG is at most half
     its size (line art and screenshots blur as JPEG). A JPEG with an Exif orientation is
     drawn upright (the turn baked in, since not every reader of the Word file applies it),
-    sized by its turned sides, a small one too. Where nothing can draw it (the CLI without a
+    sized by its turned sides, a small one too; so is one the user inserts, pastes or drops
+    in Docs (`rasterPictureAttrs`), which is not fitted otherwise. Where nothing can draw it (the CLI without a
     local browser), its Exif orientation is set to upright and the drawing's `a:xfrm` turns
     and flips it instead, so it still shows upright with its turned sides.
     PDF exports already embed only JPEG page pictures and decoded
@@ -614,8 +615,11 @@ or JPEG`, `docs insertPicture draws a large picture at twice its displayed size,
 opaque and a PNG when transparent`, `docs insertPicture keeps a picture no larger than twice
 its displayed size`, `docs insertPicture turns an Exif-rotated JPEG upright and keeps its shape`,
     `docs insertPicture without a browser turns an Exif-rotated JPEG by its drawing`
-    (`packages/cli/tests/picture-exif.test.ts`); in-app (`packages/docs-core/tests/picture-exif.test.ts`):
-    `insert_picture draws a small Exif-rotated JPEG upright`; Docs (`apps/docs/tests/insert-image-session.test.ts`): `a WebP picture goes
+    (`packages/cli/tests/picture-exif.test.ts`); `jpegUpright turns each Exif orientation by
+its drawing and sets the bytes upright` (`packages/ooxml-repair/tests/jpeg-upright.test.ts`); in-app (`packages/docs-core/tests/picture-exif.test.ts`):
+    `insert_picture draws a small Exif-rotated JPEG upright`, `insert_image draws a small
+Exif-rotated JPEG upright`, `the user's Insert, paste and drop draw an Exif-rotated JPEG upright`,
+    `insert_picture loads the Exif reader for a JPEG only`; Docs (`apps/docs/tests/insert-image-session.test.ts`): `a WebP picture goes
 into the document as a JPEG or PNG, ready for the Word file`.
 - **Not repaired** (no real file needed it yet): attribute values and enums, required
   attributes, charts and themes.

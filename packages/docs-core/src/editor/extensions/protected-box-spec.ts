@@ -203,6 +203,8 @@ export function wrapSliverGuardCss(
   distRightPx: number | null,
   /** run images carry the guard on the unrotated img box; the block wrapper already shrink-wraps the turned picture */
   quarterTurnInsetPx = 0,
+  /** ' + var(--doc-margin-left,0px)' when `txPx` is from the page edge (a left float's guard) */
+  pageX = '',
 ): string | null {
   if (!(wPx > 0)) return null
   if (wrap.endsWith('-right')) {
@@ -213,7 +215,7 @@ export function wrapSliverGuardCss(
   }
   if (!wrap.endsWith('-left')) return null
   const keep = ((distRightPx && distRightPx > 0 ? distRightPx : 12) - quarterTurnInsetPx).toFixed(1)
-  const avail = `100% - ${(txPx + wPx).toFixed(1)}px`
+  const avail = `100% - ${(txPx + wPx).toFixed(1)}px${pageX}`
   return (
     `margin-right:clamp(${keep}px, (${MIN_WRAP_SLIVER_PX}px - (${avail})) * 999, ` +
     `max(${keep}px, ${avail}))`

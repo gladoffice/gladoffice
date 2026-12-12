@@ -11,12 +11,14 @@
  * their TrueType files (`trueTypeSibling`); other WOFF2 faces (which hb-subset cannot read)
  * are left out unless they draw non-Latin characters, and the large CJK ones and the slices
  * of the GladOffice Noto Sans and Serif SC are replaced by subsets of the GladOffice Noto
- * Sans SC, one rule per subset with the characters it draws as its unicode-range.
+ * Sans SC (Noto Serif SC for a serif face), one rule per subset with the characters it draws
+ * as its unicode-range.
  * A face whose unicode-range holds none of the document's characters is never read.
  */
-import { MATH_FAMILY, inRange, type SfntFace } from '@gladoffice/fonts'
+import { MATH_FAMILY, inRange } from '@gladoffice/fonts'
 import type { FaceLoader, Subsetter } from '@gladoffice/pdf-text'
 import { toBase64 } from '@gladoffice/platform/base64'
+import type { CjkFallback } from './export-fonts'
 import { trueTypeSibling } from './faces'
 import { sheetNodes } from './sheets'
 
@@ -51,7 +53,7 @@ export async function pictureFontCss(
   sheets: readonly HTMLElement[],
   load: FaceLoader,
   subset: Subsetter,
-  cjk: (text: string) => Promise<SfntFace[] | null>,
+  cjk: CjkFallback,
 ): Promise<string> {
   const doc = sheets[0]?.ownerDocument
   const view = doc?.defaultView
@@ -124,7 +126,7 @@ export function pictureFaces(
   text: string[],
   load: FaceLoader,
   subset: Subsetter,
-  cjk: (text: string) => Promise<SfntFace[] | null>,
+  cjk: CjkFallback,
 ): (url: string, math?: boolean) => Promise<PictureSource[]> {
   const cut = new Map<string, Promise<PictureSource[]>>()
   return (url, math = false) => {
@@ -149,7 +151,7 @@ export async function pictureFace(
   text: string[],
   load: FaceLoader,
   subset: Subsetter,
-  cjk: (text: string) => Promise<SfntFace[] | null>,
+  cjk: CjkFallback,
   math = false,
 ): Promise<PictureSource[]> {
   const face = await load({ url, bold: false, italic: false })
@@ -160,10 +162,14 @@ export async function pictureFace(
     return [{ src: truetype(await subset.subset(face.bytes, covered.join(''))) }]
   if (!math && !covered.some((char) => char.codePointAt(0)! >= 0x250)) return []
   if (face.bytes.length >= LARGE_FACE || NOTO_SC_SLICE.test(url)) {
-    const faces = await cjk(covered.join(''))
-    const drawn = new Set(faces?.flatMap((f) => [...f.text]))
-    if (faces && covered.every((char) => drawn.has(char)))
-      return faces.map((f) => ({ src: truetype(f.bytes), range: unicodeRange(f.text) }))
+    // text that stays in the picture (vertical text) keeps its design: a serif face is cut
+    // from Noto Serif SC, and from Noto Sans SC only when that cannot be read
+    for (const serif of /serif/i.test(url) ? [true, false] : [false]) {
+      const faces = await cjk(covered.join(''), serif)
+      const drawn = new Set(faces?.flatMap((f) => [...f.text]))
+      if (faces && covered.every((char) => drawn.has(char)))
+        return faces.map((f) => ({ src: truetype(f.bytes), range: unicodeRange(f.text) }))
+    }
   }
   return [{ src: wholeFace(face.bytes) }]
 }
