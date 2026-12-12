@@ -1,51 +1,59 @@
 // SPDX-License-Identifier: Apache-2.0
-use std::fs::{File, OpenOptions};
+use std::ffi::OsString;
+use std::fs::File;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
+
+use crate::folder::{Folder, Kind};
 
 static NEXT_TEMPORARY: AtomicU64 = AtomicU64::new(0);
 const MAX_TEMPORARY_ATTEMPTS: usize = 128;
 
 /// An invocation owns a path only after create_new has exclusively created it.
 /// Close the handle before removal or replacement, including on Windows.
+/// Every step after the folder is opened works in `dir` by name (desktop-file-access.md,
+/// Checked, then used).
 struct TemporaryFile {
+    dir: Folder,
+    name: OsString,
+    target: OsString,
     path: PathBuf,
     file: Option<File>,
     owned: bool,
 }
 
 impl TemporaryFile {
-    fn create(destination: &Path, sequence: &AtomicU64, create: Option<NewFile>) -> Result<Self, String> {
+    /// `checked`: the destination is a resolved path a grant check allowed, its folder opened
+    /// refusing links; otherwise the app's own file, its folder opened as it is.
+    fn create(destination: &Path, sequence: &AtomicU64, checked: bool) -> Result<Self, String> {
+        let failed = |error: io::Error| format!("Cannot write {}: {error}", destination.display());
         let parent = destination.parent().unwrap_or_else(|| Path::new("."));
+        let target = destination.file_name().ok_or_else(|| failed(io::ErrorKind::InvalidInput.into()))?.to_owned();
+        let dir = if checked { Folder::open_checked(parent) } else { Folder::open(parent) }.map_err(failed)?;
+        // replacing a file: owner-only until its permissions are copied, before any byte is
+        // written, so a private file's bytes are never readable by others meanwhile; a new file
+        // takes the system's default, as it ends up with
+        let mode = if dir.stat(&target).is_ok_and(|stat| stat.kind == Kind::File) { 0o600 } else { 0o666 };
         for _ in 0..MAX_TEMPORARY_ATTEMPTS {
             // A bounded basename also supports destinations near NAME_MAX. The
             // sequence avoids sharing names between simultaneous saves; create_new
             // is the ownership check for stale files, other processes and symlinks.
-            let path = parent.join(format!(
+            let name = OsString::from(format!(
                 ".gladoffice-save-{}-{}.tmp",
                 std::process::id(),
                 sequence.fetch_add(1, Ordering::Relaxed)
             ));
-            if path.file_name() == destination.file_name() {
+            if name == target {
                 continue;
             }
-            // replacing a file: owner-only until its permissions are copied, before any
-            // byte is written, so a private file's bytes are never readable by others
-            // meanwhile; a new file takes the system's default, as it ends up with
-            let mode = if destination.is_file() { 0o600 } else { 0o666 };
-            let opened = if let Some(create) = create {
-                create(&path, mode)
-            } else {
-                let mut options = OpenOptions::new();
-                options.write(true).create_new(true);
-                #[cfg(unix)]
-                std::os::unix::fs::OpenOptionsExt::mode(&mut options, mode);
-                options.open(&path)
-            };
-            match opened {
+            let path = dir.path().join(&name);
+            match dir.create_new(&name, mode) {
                 Ok(file) => {
                     return Ok(Self {
+                        dir,
+                        name,
+                        target,
                         path,
                         file: Some(file),
                         owned: true,
@@ -98,9 +106,10 @@ impl TemporaryFile {
                 }
             }
         }
-        // std::fs::rename replaces existing files on Unix and Windows. Never
+        // A rename replaces existing files on Unix and Windows. Never
         // remove the destination first or fall back to a non-atomic copy.
-        std::fs::rename(&self.path, destination)
+        self.dir
+            .rename(&self.name, &self.target)
             .map_err(|error| format!("Cannot replace {}: {error}", destination.display()))?;
         self.owned = false;
         Ok(())
@@ -271,7 +280,7 @@ impl Drop for TemporaryFile {
     fn drop(&mut self) {
         drop(self.file.take());
         if self.owned {
-            let _ = std::fs::remove_file(&self.path);
+            let _ = self.dir.remove(&self.name, false);
         }
     }
 }
@@ -279,21 +288,18 @@ impl Drop for TemporaryFile {
 /// Publish complete bytes by replacing the destination with an owned sibling.
 /// Failure before replacement leaves the previous destination untouched.
 pub fn write_atomically(path: &Path, bytes: &[u8]) -> Result<(), String> {
-    write_with(path, None, |file| file.write_all(bytes))
+    write_with(path, false, |file| file.write_all(bytes))
 }
 
-/// Creates the temporary file new, with the Unix mode given, in place of `create_new`.
-pub(crate) type NewFile = fn(&Path, u32) -> io::Result<File>;
-
-/// `write_atomically` with the temporary file created by `create` (package_folders.rs: refusing
-/// a link anywhere in a granted path), which keeps this helper free of dependencies.
-pub(crate) fn write_atomically_with(path: &Path, bytes: &[u8], create: NewFile) -> Result<(), String> {
-    write_with(path, Some(create), |file| file.write_all(bytes))
+/// `write_atomically` for a resolved path a grant check allowed: its folder is opened refusing
+/// links and every step works in it (desktop-file-access.md, Checked, then used).
+pub(crate) fn write_checked(path: &Path, bytes: &[u8]) -> Result<(), String> {
+    write_with(path, true, |file| file.write_all(bytes))
 }
 
-fn write_with(path: &Path, create: Option<NewFile>, write: impl FnOnce(&mut File) -> io::Result<()>) -> Result<(), String> {
-    let mut temporary = TemporaryFile::create(path, &NEXT_TEMPORARY, create)?;
-    keep_permissions(temporary.file.as_ref().expect("new temporary file has an open handle"), path);
+fn write_with(path: &Path, checked: bool, write: impl FnOnce(&mut File) -> io::Result<()>) -> Result<(), String> {
+    let mut temporary = TemporaryFile::create(path, &NEXT_TEMPORARY, checked)?;
+    temporary.keep_permissions(path);
     write(
         temporary
             .file
@@ -304,16 +310,28 @@ fn write_with(path: &Path, create: Option<NewFile>, write: impl FnOnce(&mut File
     temporary.replace(path)
 }
 
-/// The replacement takes the destination's permissions, so a private (0600) file
-/// stays private and a script stays executable. Best effort: a file system without
-/// permission bits keeps its defaults. Windows only has the read-only attribute, and
-/// a read-only destination refuses the replacement anyway; a read-only temporary
-/// file could then not be removed, so it is left writable.
-fn keep_permissions(file: &File, destination: &Path) {
-    let Ok(metadata) = std::fs::metadata(destination) else { return };
-    let permissions = metadata.permissions();
-    if metadata.is_file() && !(cfg!(windows) && permissions.readonly()) {
-        let _ = file.set_permissions(permissions);
+// The replacement takes the destination's permissions, so a private (0600) file
+// stays private and a script stays executable. Best effort: a file system without
+// permission bits keeps its defaults. Windows only has the read-only attribute, and
+// a read-only destination refuses the replacement anyway; a read-only temporary
+// file could then not be removed, so it is left writable.
+impl TemporaryFile {
+    #[cfg(unix)]
+    fn keep_permissions(&self, _destination: &Path) {
+        use std::os::unix::fs::PermissionsExt;
+        let (Ok(stat), Some(file)) = (self.dir.stat(&self.target), &self.file) else { return };
+        if stat.kind == Kind::File {
+            let _ = file.set_permissions(std::fs::Permissions::from_mode(stat.mode & 0o7777));
+        }
+    }
+
+    #[cfg(not(unix))]
+    fn keep_permissions(&self, destination: &Path) {
+        let (Ok(metadata), Some(file)) = (std::fs::metadata(destination), &self.file) else { return };
+        let permissions = metadata.permissions();
+        if metadata.is_file() && !permissions.readonly() {
+            let _ = file.set_permissions(permissions);
+        }
     }
 }
 
@@ -526,7 +544,7 @@ mod tests {
     fn a_temporary_file_that_cannot_be_renamed_in_after_the_destination_went_is_kept() {
         let scratch = Scratch::new();
         let path = scratch.path("document.txt");
-        let mut temporary = TemporaryFile::create(&path, &AtomicU64::new(0), None).unwrap();
+        let mut temporary = TemporaryFile::create(&path, &AtomicU64::new(0), false).unwrap();
         temporary.file.as_mut().unwrap().write_all(b"saved").unwrap();
         let kept = temporary.path.clone();
         let error = temporary
@@ -536,7 +554,7 @@ mod tests {
         assert!(error.contains(&kept.display().to_string()), "{error}");
         assert_eq!(std::fs::read(&kept).unwrap(), b"saved");
         // and when the rename works, the save is complete with nothing left behind
-        let temporary = TemporaryFile::create(&path, &AtomicU64::new(0), None).unwrap();
+        let temporary = TemporaryFile::create(&path, &AtomicU64::new(0), false).unwrap();
         std::fs::write(&temporary.path, b"second").unwrap();
         temporary.finish_after_removal(&path, |from, to| std::fs::rename(from, to)).unwrap();
         assert_eq!(std::fs::read(&path).unwrap(), b"second");
@@ -552,13 +570,58 @@ mod tests {
         std::fs::write(&path, b"original").unwrap();
         std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600)).unwrap();
         let mut seen = None;
-        write_with(&path, None, |file| {
+        write_with(&path, false, |file| {
             seen = Some(file.metadata()?.permissions().mode() & 0o777);
             file.write_all(b"saved")
         })
         .unwrap();
         assert_eq!(seen, Some(0o600));
         assert_eq!(std::fs::read(&path).unwrap(), b"saved");
+    }
+
+    /// a checked save works in the folder it opened: a folder swapped for a link while the
+    /// bytes are written gets neither the rename nor the cleanup
+    #[cfg(unix)]
+    #[test]
+    fn a_checked_save_stays_in_the_folder_it_opened() {
+        use std::os::unix::fs::PermissionsExt;
+        let scratch = Scratch::new();
+        let root = std::fs::canonicalize(&scratch.0).unwrap();
+        let (folder, outside) = (root.join("folder"), root.join("outside"));
+        std::fs::create_dir(&folder).unwrap();
+        std::fs::create_dir(&outside).unwrap();
+        std::fs::write(folder.join("a.txt"), b"mine").unwrap();
+        std::fs::set_permissions(folder.join("a.txt"), std::fs::Permissions::from_mode(0o640)).unwrap();
+        std::fs::write(outside.join("a.txt"), b"theirs").unwrap();
+        let swap = |moved: &str| {
+            std::fs::rename(&folder, root.join(moved)).unwrap();
+            std::os::unix::fs::symlink(&outside, &folder).unwrap();
+        };
+        write_with(&folder.join("a.txt"), true, |file| {
+            swap("moved");
+            file.write_all(b"saved")
+        })
+        .unwrap();
+        assert_eq!(std::fs::read(root.join("moved/a.txt")).unwrap(), b"saved");
+        let mode = std::fs::metadata(root.join("moved/a.txt")).unwrap().permissions().mode() & 0o7777;
+        assert_eq!(mode, 0o640);
+        // a write that fails after the swap removes its temporary file from the folder it opened
+        std::fs::remove_file(&folder).unwrap();
+        std::fs::create_dir(&folder).unwrap();
+        let error = write_with(&folder.join("a.txt"), true, |_| {
+            swap("moved-again");
+            Err(io::Error::other("injected"))
+        })
+        .unwrap_err();
+        assert!(error.contains("injected"), "{error}");
+        assert_eq!(std::fs::read_dir(root.join("moved-again")).unwrap().count(), 0);
+        let mut left: Vec<_> = std::fs::read_dir(&outside).unwrap().map(|entry| entry.unwrap().file_name()).collect();
+        left.sort();
+        assert_eq!(left, ["a.txt"]);
+        assert_eq!(std::fs::read(outside.join("a.txt")).unwrap(), b"theirs");
+        // and a checked save refuses a folder that is a link when it starts
+        assert!(write_checked(&folder.join("b.txt"), b"x").is_err());
+        assert!(!outside.join("b.txt").exists());
     }
 
     #[test]
@@ -613,7 +676,7 @@ mod tests {
         let second = scratch.path(&format!(".gladoffice-save-{}-1.tmp", std::process::id()));
         std::fs::write(&first, b"unrelated").unwrap();
         std::fs::create_dir(&second).unwrap();
-        let temporary = TemporaryFile::create(&scratch.path("document.txt"), &AtomicU64::new(0), None).unwrap();
+        let temporary = TemporaryFile::create(&scratch.path("document.txt"), &AtomicU64::new(0), false).unwrap();
         assert_ne!(temporary.path, first);
         assert_ne!(temporary.path, second);
         let owned_path = temporary.path.clone();
@@ -631,7 +694,7 @@ mod tests {
         let candidate = scratch.path(&format!(".gladoffice-save-{}-0.tmp", std::process::id()));
         std::fs::write(&target, b"unrelated").unwrap();
         std::os::unix::fs::symlink(&target, &candidate).unwrap();
-        let temporary = TemporaryFile::create(&scratch.path("document.txt"), &AtomicU64::new(0), None).unwrap();
+        let temporary = TemporaryFile::create(&scratch.path("document.txt"), &AtomicU64::new(0), false).unwrap();
         assert_ne!(temporary.path, candidate);
         drop(temporary);
         assert!(std::fs::symlink_metadata(candidate).unwrap().is_symlink());
@@ -643,7 +706,7 @@ mod tests {
         let scratch = Scratch::new();
         let path = scratch.path("document.txt");
         std::fs::write(&path, b"original").unwrap();
-        let error = write_with(&path, None, |file| {
+        let error = write_with(&path, false, |file| {
             file.write_all(b"partial")?;
             Err(io::Error::other("injected disk write failure"))
         })
@@ -677,7 +740,7 @@ mod tests {
     fn destination_is_never_used_as_its_own_temporary_file() {
         let scratch = Scratch::new();
         let path = scratch.path(&format!(".gladoffice-save-{}-0.tmp", std::process::id()));
-        let temporary = TemporaryFile::create(&path, &AtomicU64::new(0), None).unwrap();
+        let temporary = TemporaryFile::create(&path, &AtomicU64::new(0), false).unwrap();
         assert_ne!(temporary.path, path);
         assert!(!path.exists());
         drop(temporary);
@@ -691,7 +754,7 @@ mod tests {
             let path = scratch.path(&format!(".gladoffice-save-{}-{sequence}.tmp", std::process::id()));
             std::fs::write(path, b"unrelated").unwrap();
         }
-        let result = TemporaryFile::create(&scratch.path("document.txt"), &AtomicU64::new(0), None);
+        let result = TemporaryFile::create(&scratch.path("document.txt"), &AtomicU64::new(0), false);
         assert!(result.is_err());
         assert_eq!(scratch.entries().len(), MAX_TEMPORARY_ATTEMPTS);
         for entry in std::fs::read_dir(&scratch.0).unwrap() {

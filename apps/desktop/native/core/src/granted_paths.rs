@@ -37,15 +37,32 @@ fn resolve_folder(path: &Path) -> Option<PathBuf> {
     Some(std::fs::canonicalize(path.parent()?).ok()?.join(path.file_name()?))
 }
 
+/// The path a command checks and then uses, from one resolution (desktop-file-access.md,
+/// Checked, then used): a link by what it leads to now, never by its own name (a granted file
+/// that became a link names its target, and a link that leads nowhere names nothing); anything
+/// else by its own name in its resolved folder.
+fn resolve_once(given: &Path) -> Option<PathBuf> {
+    let link = std::fs::symlink_metadata(given).is_ok_and(|meta| meta.file_type().is_symlink());
+    if link {
+        std::fs::canonicalize(given).ok()
+    } else {
+        resolve_folder(given)
+    }
+}
+
 /// Whether `path` is one of `dirs` or inside one, as given or resolved (symbolic links and
 /// dot segments), the folders compared as given and resolved too. Letter case counts only
 /// where file names are case-sensitive by default (not on Windows or macOS).
 pub fn inside(path: &str, dirs: &[PathBuf]) -> bool {
     let given = Path::new(path);
-    let forms: Vec<PathBuf> = std::iter::once(given.to_path_buf()).chain(resolve(given)).collect();
-    let roots: Vec<PathBuf> =
-        dirs.iter().flat_map(|dir| std::iter::once(dir.clone()).chain(std::fs::canonicalize(dir).ok())).collect();
-    forms.iter().any(|form| roots.iter().any(|root| starts_with(form, root, FOLD)))
+    std::iter::once(given.to_path_buf()).chain(resolve(given)).any(|form| under(&form, dirs))
+}
+
+/// `inside` for a path already resolved, which is not resolved again.
+pub fn under(path: &Path, dirs: &[PathBuf]) -> bool {
+    dirs.iter()
+        .flat_map(|dir| std::iter::once(dir.clone()).chain(std::fs::canonicalize(dir).ok()))
+        .any(|root| starts_with(path, &root, FOLD))
 }
 
 /// Whether `path` is `dir` or inside it, both resolved (symbolic links and dot segments): a
@@ -165,17 +182,8 @@ impl GrantedPaths {
         if !given.is_absolute() {
             return None;
         }
-        // a link counts only by what it leads to now, never by its own name: a granted file
-        // that became a link names its target, and a link that leads nowhere names nothing
-        let link = std::fs::symlink_metadata(given).map(|meta| meta.file_type().is_symlink()).unwrap_or(false);
-        let forms = if link {
-            [std::fs::canonicalize(given).ok(), None]
-        } else {
-            [resolve(given), resolve_folder(given)]
-        };
-        forms.into_iter().flatten().find(|form| {
-            self.in_folder(form) || form.to_str().is_some_and(|text| self.contains(text))
-        })
+        let form = resolve_once(given)?;
+        (self.in_folder(&form) || form.to_str().is_some_and(|text| self.contains(text))).then_some(form)
     }
 
     /// Whether this exact path was granted, as a file or as a package folder itself (not
@@ -190,18 +198,16 @@ impl GrantedPaths {
         if !given.is_absolute() {
             return None;
         }
-        let link = std::fs::symlink_metadata(given).is_ok_and(|meta| meta.file_type().is_symlink());
-        let resolved = if link { std::fs::canonicalize(given).ok() } else { resolve(given) }?;
+        let resolved = resolve_once(given)?;
         self.in_folder(&resolved).then_some(resolved)
     }
 
-    /// Whether this path is a granted folder itself.
-    pub fn is_folder(&self, path: &str) -> bool {
-        let Some(resolved) = resolve(Path::new(path)) else { return false };
-        self.entries
-            .iter()
-            .filter_map(|entry| entry.strip_prefix(FOLDER))
-            .any(|folder| resolved == Path::new(folder))
+    /// An entry inside a granted folder by its own name in its resolved folder, so a link is
+    /// the link itself, never what it leads to; never a granted folder itself.
+    pub fn entry_in_folder(&self, path: &str) -> Option<PathBuf> {
+        let entry = resolve_folder(Path::new(path))?;
+        let granted = self.entries.iter().filter_map(|entry| entry.strip_prefix(FOLDER)).any(|folder| entry == Path::new(folder));
+        (!granted && self.in_folder(&entry)).then_some(entry)
     }
 
     /// A resolved path inside a granted folder: a link inside it that leads out is not, and a
@@ -381,8 +387,8 @@ mod tests {
         }
         let restored = GrantedPaths::new(granted.entries().to_vec());
         assert!(restored.allows(&folder.join("body.gdt").to_string_lossy()));
-        assert!(restored.is_folder(&folder.to_string_lossy()));
-        assert!(!restored.is_folder(&folder.join("media").to_string_lossy()));
+        assert!(restored.entry_in_folder(&folder.to_string_lossy()).is_none(), "the folder itself");
+        assert!(restored.entry_in_folder(&folder.join("media").to_string_lossy()).is_some());
         assert!(restored.granted_in_folder(&folder.join("media").to_string_lossy()).is_some());
         // a file granted alone is not a folder's inside
         let report = scratch.file("report.docx");

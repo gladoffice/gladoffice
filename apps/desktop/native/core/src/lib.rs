@@ -30,6 +30,7 @@ pub use launch_files::{openable_files, openable_paths, LaunchQueue, Opened};
 pub mod granted_paths;
 pub mod grants;
 pub use grants::Grants;
+mod folder;
 pub mod package_folders;
 // git folders (docs/spec/git-folder.md): the interface, and gitoxide behind it on the desktop
 pub mod git_folder;
