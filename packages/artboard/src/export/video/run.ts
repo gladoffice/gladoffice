@@ -359,7 +359,13 @@ export async function runFrames(
           const frame = reader ? await reader.frame(op.clip) : null
           if (!frame)
             hooks.onNote?.(
-              layer.living ? 'living-still' : layer.artwork ? 'artwork-still' : 'poster',
+              layer.living
+                ? 'living-still'
+                : layer.code
+                  ? 'code-not-run'
+                  : layer.artwork
+                    ? 'artwork-still'
+                    : 'poster',
             )
           page.drawn.clips!.set(id, frame)
         }

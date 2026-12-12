@@ -33,7 +33,7 @@ import { brotliCompressSync, constants as zlib } from 'node:zlib'
 import { loadCatalog } from '@gladoffice/templates/validate-core'
 import { requireLicense, rustComponents } from '../../tools/gen-web-notices.mjs'
 import { bundleDiagramPage } from './diagram-page.mjs'
-import { bundleDesignPage, bundleSiteRuntime } from './design-page.mjs'
+import { bundleCodePage, bundleDesignPage, bundleSiteRuntime } from './design-page.mjs'
 import { bundleOfficePages, FEATURE_DEFINES } from './office-page.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -455,6 +455,8 @@ async function bundle() {
   // (src/formats/design-render.ts)
   const designPage = await bundleDesignPage()
   writeFileSync(join(dist, 'design-page.js'), designPage.code)
+  // the code layer's page, which that page frames for --run-code (src/code-page.ts)
+  writeFileSync(join(dist, 'code-page.js'), await bundleCodePage())
   // the website runtimes that page names: the fly-through runtimes and the 3D model viewer, one
   // self-contained module each, which the HTML export writes into a site (src/resources.ts)
   const runtimes = join(dist, 'site-runtimes')

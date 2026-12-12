@@ -217,6 +217,8 @@ interface Unit {
   clock?: number
   /** an animated SVG editor picture, drawn at its clock (docs/spec/svg-editor.md) */
   artwork?: true
+  /** a code element's frames (code.ts) */
+  code?: true
   /** a living picture, its frames from the Living Photo runtime (living-photo.md, 5) */
   living?: true
   /** opted out of motion blur, itself or a group around it (motion/film-post.md, 11.1) */
@@ -274,6 +276,8 @@ export function splitLayers(
   reveal: readonly string[] = [],
   /** the APNG, GIF and animated WebP pictures (animated-picture.ts), played as artwork */
   animated: ReadonlySet<string> = new Set(),
+  /** the code elements that run (code.ts), each a picture by now (drawableDocument) */
+  code: ReadonlySet<string> = new Set(),
 ): {
   meta: PageMeta
   units: Unit[][]
@@ -370,7 +374,9 @@ export function splitLayers(
         el.opacity >= 1 &&
         !(el.borderWidth && el.borderColor) &&
         !partsOf.get(el.id)?.length
-      const artwork = (!!art?.animated && art.sampled) || plays
+      // running code draws the page's moment, not one from its own start (code-layer.md, 6)
+      const runs = code.has(el.id) && el.type === 'image'
+      const artwork = (!!art?.animated && art.sampled) || plays || runs
       const lives = el.type === 'image' && living.has(el.id)
       const media =
         (el.type === 'media' && el.kind === 'video' && clips.has(el.id)) ||
@@ -434,9 +440,10 @@ export function splitLayers(
           el,
           ...mark,
           ...(media ? { media: el.id } : {}),
-          ...(model || artwork ? { clock: start } : {}),
+          ...(model || artwork ? { clock: runs ? 0 : start } : {}),
           ...(lives ? { clock: living.get(el.id)!, living: true as const } : {}),
           ...(artwork ? { artwork: true as const } : {}),
+          ...(runs ? { code: true as const } : {}),
         })
     }
   }
@@ -470,6 +477,7 @@ export function splitLayers(
     ...(g[0]?.media && g[0].el.type === 'media' ? mediaFrame(g[0].el) : {}),
     ...(g[0]?.clock !== undefined ? { clock: g[0].clock } : {}),
     ...(g[0]?.artwork ? { artwork: true as const } : {}),
+    ...(g[0]?.code ? { code: true as const } : {}),
     ...(g[0]?.living ? { living: true as const } : {}),
     ...(g[0]?.still ? { still: true as const } : {}),
     ...(g[0]?.pixelated ? { pixelated: true as const } : {}),

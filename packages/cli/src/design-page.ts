@@ -61,7 +61,7 @@ import { fontStack } from '@gladoffice/fonts/fallback'
 import { useArtboardCss } from './design-page-css'
 // the MP4 export (convert --to mp4) and the Export dialog's other exports (convert --to
 // pdf, png, jpg, pptx, html) add their own functions to the page
-import './design-page-video'
+import { drawCode } from './design-page-video'
 import './design-page-files'
 // so do the SVG editor's video, GIF and frame exports (svg export, convert .svg)
 import './design-page-svg'
@@ -146,7 +146,7 @@ async function renderFrame(
   doc: ArtboardDocument,
   index: number,
   t: number,
-): Promise<{ width: number; height: number }> {
+): Promise<{ width: number; height: number; idle?: boolean }> {
   const size = await renderPage(doc, index)
   const page = doc.pages[index]!
   const timeline: Timeline = buildTimeline(page, pageContext(doc, page))
@@ -159,6 +159,7 @@ async function renderFrame(
     elementShown(el, t) ? (clipState(timeline, [], el.id, t)?.seconds ?? null) : null,
   )
   await drawModels(doc, index, t)
+  const idle = await drawCode(shown!.host, page, t)
   // the light fields at their clocks, as the stage and the export draw them (video.md, 14)
   const fields = stageLightFields()
   fields.sync(shown!.host, page, t, 1)
@@ -167,7 +168,7 @@ async function renderFrame(
   await drawCaption(doc, index, t)
   flushSync()
   await new Promise((resolve) => setTimeout(resolve, 50))
-  return size
+  return idle ? { ...size, idle } : size
 }
 
 /**

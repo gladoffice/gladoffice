@@ -2210,6 +2210,8 @@ export default {
   'An animated {format} has no sound.': 'Un {format} animé n’a pas de son.',
   'An animated picture from another app is shown still in the video.':
     'Une image animée provenant d’une autre application s’affiche en image fixe dans la vidéo.',
+  'Some code did not run, so its poster is shown.':
+    'Some code did not run, so its poster is shown.',
   'Some sounds could not be read and are left out: {names}':
     'Certains sons n’ont pas pu être lus et sont ignorés : {names}',
   'Some motion is simplified in video: {effects}':

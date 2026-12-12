@@ -517,6 +517,22 @@ export function designPageScript(): Promise<string> {
   return designPage
 }
 
+let codePage: Promise<string> | undefined
+
+/** the code layer page's script: `dist/code-page.js`, or a checkout's built in memory (design-page.mjs) */
+export function codePageScript(): Promise<string> {
+  codePage ??= (async () => {
+    const bundled = firstExisting([join(scriptDir(), 'code-page.js')])
+    if (bundled) return readFileSync(bundled, 'utf8')
+    const builder = pathToFileURL(join(packageRoot(), 'design-page.mjs')).href
+    return (
+      (await import(/* @vite-ignore */ builder)) as { bundleCodePage(): Promise<string> }
+    ).bundleCodePage()
+  })()
+  codePage.catch(() => (codePage = undefined))
+  return codePage
+}
+
 /**
  * A website runtime the design page's HTML export fetches by name (`fly-through-strip`'s
  * `strip.js`, the 3D viewer's `viewer.js`; design-page.mjs, `siteRuntimes`):

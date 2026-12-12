@@ -104,6 +104,8 @@ export interface LayerMeta {
   clock?: number
   /** an animated SVG editor picture: its frames are drawn on the page (svg-editor.md) */
   artwork?: true
+  /** an artwork whose frames a code element draws (code.ts): one it cannot draw shows the poster */
+  code?: true
   /** a living picture: its frames come from the Living Photo runtime (living-photo.md, 5) */
   living?: true
   /**

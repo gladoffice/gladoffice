@@ -5,7 +5,11 @@
 // WebP writers, sound mix, caption burn-in) with the Export dialog's start values, run by
 // formats/design-export.ts through the headless export (design-page-export.ts,
 // formats/headless-export.ts).
-import type { ArtboardDocument } from '@gladoffice/artboard/types'
+import type { ArtboardDocument, CodeElement, Page } from '@gladoffice/artboard/types'
+import { codeFrames } from '@gladoffice/artboard/export/video/code'
+import { runnable } from '@gladoffice/artboard/code/model'
+import { forEachElement } from '@gladoffice/artboard/utils/pages'
+import { elementShown } from '@gladoffice/artboard/video/model'
 import { exportSettingsFor, type VideoQuality } from '@gladoffice/platform/export-settings'
 import { exportVideo } from '@gladoffice/artboard/export/video/index'
 import { planAudio } from '@gladoffice/artboard/export/video/audio-plan'
@@ -32,6 +36,8 @@ interface MotionOptions {
   sound: boolean
   /** the captions burned in, when the document has any */
   captions: boolean
+  /** `--run-code`: every code element that can run does (docs/spec/code-layer.md, 8) */
+  runCode?: boolean
 }
 
 /** Exports `doc` as a video or an animated picture (or the export's fallback); what was written, the bytes kept. */
@@ -65,6 +71,7 @@ async function exportMotion(doc: ArtboardDocument, o: MotionOptions) {
       sound,
       captions,
       ...(o.quality && !picture ? { quality: o.quality } : {}),
+      ...(o.runCode ? { runCode: () => true } : {}),
     },
     { onProgress: exportProgress },
   )
@@ -82,6 +89,39 @@ async function exportMotion(doc: ArtboardDocument, o: MotionOptions) {
     audio: out.notes.includes('no-sound') ? null : audio,
     captions,
   }
+}
+
+/**
+ * With `--run-code` (`gladofficeRunCode`), the code elements of `page` shown at `t` ms drawn
+ * by their own code in place of their posters (docs/spec/code-layer.md, 8); true when one
+ * kept its poster.
+ */
+export async function drawCode(host: HTMLElement, page: Page, t: number): Promise<boolean> {
+  if ((globalThis as { gladofficeRunCode?: boolean }).gladofficeRunCode !== true) return false
+  const shown: CodeElement[] = []
+  forEachElement(page, (el) => void (el.type === 'code' && elementShown(el, t) && shown.push(el)))
+  let idle = false
+  for (const el of shown) {
+    const node = host.querySelector(`[data-el-id="${CSS.escape(el.id)}"]`)
+    const canvas = document.createElement('canvas')
+    const frames = codeFrames(el, 2, async (image) => {
+      canvas.width = image.width
+      canvas.height = image.height
+      canvas.getContext('2d')!.drawImage(image, 0, 0)
+      return { image, rect: { x: 0, y: 0, w: el.width, h: el.height } }
+    })
+    const drawn = node && runnable(el) ? await frames.draw(t / 1000) : null
+    frames.close()
+    if (!drawn) {
+      idle = true
+      continue
+    }
+    // the code's see-through parts show what is under the element, not its poster
+    for (const child of node!.children) (child as HTMLElement).style.visibility = 'hidden'
+    canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'
+    node!.append(canvas)
+  }
+  return idle
 }
 
 Object.assign(globalThis, { gladofficeExportMotion: exportMotion })
