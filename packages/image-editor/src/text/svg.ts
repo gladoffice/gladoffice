@@ -19,9 +19,9 @@ export { runsOf, type Measure, type RunStyle, type TextSpec }
 /** what draws the SVG: the families a run's font draws in (first its own), their measure, the rasteriser */
 export interface SvgText {
   families(font: string): string[]
-  /** the text in runs the rasteriser shapes on their own (one face and script each), with the face's family */
+  /** the text in runs the rasteriser shapes on their own (one face, and one script where scripts shape differently), with the face's family */
   faces(text: string, style: RunStyle): { text: string; family: string }[]
-  /** the font has no italic face: its italic is the upright one slanted, as browsers do */
+  /** the font (or a run's face family) has no italic face: its italic is the upright one slanted, as browsers do */
   slanted(font: string): boolean
   measure: Measure
   raster(svg: string, width: number, height: number): Promise<Pixels>
@@ -68,9 +68,10 @@ export function textSvg(
     for (const line of drawnLines(runs, spec.x, spec.y, using.measure, baseStyle(spec), spec.frame))
       for (const p of line.pieces) {
         const u = underline(p.style.size)
-        // Chromium's synthetic italic: a skew of a quarter about the baseline
-        const slant =
-          p.style.italic && using.slanted(p.style.font)
+        // Chromium's synthetic italic, for each face without italics: a skew of a quarter about
+        // the baseline
+        const slant = (family: string) =>
+          p.style.italic && using.slanted(family)
             ? ` transform="matrix(1 0 -0.25 1 ${p.baseline / 4} 0)"`
             : ''
         // a text per run, placed by the measure: resvg shapes a text in its first letter's
@@ -85,7 +86,7 @@ export function textSvg(
           x += using.measure(text, p.style).width
           shapes.push(
             (paint) =>
-              `<text xml:space="preserve" x="${at}" y="${p.baseline}"${slant} ${look(p.style, family)}${paint(p.style)}>${escapeMarkup(text)}</text>`,
+              `<text xml:space="preserve" x="${at}" y="${p.baseline}"${slant(family ?? p.style.font)} ${look(p.style, family)}${paint(p.style)}>${escapeMarkup(text)}</text>`,
           )
         }
         if (p.style.underline)

@@ -152,6 +152,8 @@ describe('image apply text without the app', () => {
     }
     for (const [syllable, font] of [
       ['कि', undefined],
+      // a conjunct in a family whose Latin is another slice of it
+      ['क्षि', 'Noto Sans Devanagari'],
       ['কি', 'Noto Sans Bengali'],
       ['கெ', 'Noto Sans Tamil'],
     ] as const) {
@@ -160,6 +162,20 @@ describe('image apply text without the app', () => {
       const off = [...alone].filter((k) => !near(after, k)).length
       expect(off / alone.size, syllable).toBeLessThan(0.05)
     }
+  }, 60_000)
+
+  it('image apply slants an italic fallback face that has no italics', async () => {
+    // Alegreya has italics, its Devanagari fallback has none
+    const png: Buffer[] = []
+    for (const italic of [false, true]) {
+      const dir = tempDir()
+      const r = await apply(dir, [
+        { op: 'text', text: 'कि', x: 10, y: 20, size: 48, font: 'Alegreya', italic },
+      ])
+      expect(r.code, r.stdout + r.stderr).toBe(0)
+      png.push(readFileSync(join(dir, 'out.png')))
+    }
+    expect(png[1]!.equals(png[0]!)).toBe(false)
   }, 60_000)
 
   it('image apply wraps paragraph text with the stroke and keeps it a text layer', async () => {

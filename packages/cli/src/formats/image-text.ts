@@ -87,7 +87,11 @@ async function faceOf(family: string, bold: boolean, italic: boolean, text: stri
   else {
     // the space too: its slice gives the face's metrics when the text is all fallback
     const got = await sfntBytes(family, bold ? 700 : 400, `${text} `, { italic })
-    if (got.ok && got.faces.length) bytes = mergeSlices(got.faces.map((f) => f.bytes))
+    // the merged face shapes with its first slice's tables: a script with rules of its own
+    // first, or "A क्षि" in Noto Sans Devanagari drew the conjunct with the Latin slice's
+    const shaped = (f: { text: string }) => SHAPED.some((re) => re.test(f.text))
+    const slices = got.ok ? [...got.faces].sort((a, b) => +shaped(b) - +shaped(a)) : []
+    if (slices.length) bytes = mergeSlices(slices.map((f) => f.bytes))
   }
   if (!bytes) return null
   const fontkit = (await loadFontkit()) as unknown as { create(b: Uint8Array): Font }
@@ -140,8 +144,8 @@ export async function headlessText(doc: PictureDoc, spec: TextSpec): Promise<voi
       const face = faces.get(`${family}|${style.bold}|${style.italic}`)
       return face ? [{ ...face, family }] : []
     })
-  // the text in runs of one face and one script (resvg shapes a text in its first letter's
-  // script and falls back to other fonts in it): each character in the first face that has
+  // the text in runs of one face, cut also where a script of `SHAPED` starts or ends (resvg
+  // shapes a text in its first letter's script and falls back to other fonts in it): each character in the first face that has
   // it, a mark or joiner in its base's, as a browser keeps a cluster in one font
   const byFace = (text: string, style: { font: string; bold: boolean; italic: boolean }) => {
     const stack = stackOf(style)

@@ -3835,12 +3835,15 @@ fills exact colour without anti-aliasing`, `imageSize with nearest makes no new 
 hosted fonts`). `sans-serif` and
   `system-ui` draw in Noto Sans, `serif` in Source Serif 4, and characters a family lacks in
   the GladOffice fallback for their script (the app's canvas takes a device font there). Each
-  piece goes into the SVG as one `<text>` per run of one face and one script (a mark or joiner
-  stays with its base), placed by the measure: resvg shapes a text in the script of its first
-  letter, so a Devanagari, Bengali or Tamil syllable after another word drew its pre-base
-  vowel sign (ि, ি, ெ) after its consonant (`image apply draws a pre-base vowel sign before
-its consonant headless`). A piece with right-to-left text stays one `<text>`, which resvg
-  orders. A
+  piece goes into the SVG as one `<text>` per run of one face, cut also where a script with
+  shaping rules of its own (the Indic scripts, Thai, Lao, Tibetan, Myanmar, Khmer) starts or
+  ends (a mark or joiner stays with its base), placed by the measure: resvg shapes a text in
+  the script of its first letter, so a Devanagari, Bengali or Tamil syllable after another
+  word drew its pre-base vowel sign (ि, ি, ெ) after its consonant (`image apply draws a
+pre-base vowel sign before its consonant headless`). A face cut from several slices of its
+  family shapes with the tables of the slice for such a script, so a conjunct after a Latin
+  word holds too. A run of a face without italics is slanted on its own. A piece with
+  right-to-left text stays one `<text>`, which resvg orders. A
   family that is not here is rejected, naming it (`image apply rejects a text font that is
 not here`). Vertical text, `editText` and text with a character no GladOffice font here has
   (an emoji) stay the app's (`unavailable`, with `needs: app` and `run_in: live_tab_execute`;
