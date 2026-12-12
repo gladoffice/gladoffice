@@ -797,7 +797,16 @@ export function normalizeVoice(
       !r.ratio &&
       plainRest(r) &&
       r.start < cursor - 1e-6 &&
-      raw.slice(i + 1).some((n) => !n.event.grace && n.start < r.start + r.ticks - 1e-6)
+      // a sounding note (a cue is a rest by now) in what is left of the rest after the cursor
+      raw
+        .slice(i + 1)
+        .some(
+          (n) =>
+            n.event.pitch !== null &&
+            !n.event.grace &&
+            n.start < r.start + r.ticks - 1e-6 &&
+            n.start + n.ticks > cursor + 1e-6,
+        )
     ) {
       report('approximated', 'rest over notes in one voice left out')
       i++
