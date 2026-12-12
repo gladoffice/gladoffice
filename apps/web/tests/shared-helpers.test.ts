@@ -440,6 +440,11 @@ describe('the image editor on use', () => {
   it('the long actions, the Ellipse and Feather masks and the shortcuts list keys are one chunk; the first open keeps its own', () => {
     for (const file of [
       'editor/long-actions.ts',
+      'editor/modal-answer.ts',
+      'paste.ts',
+      'cutout.ts',
+      'formats/PdfPage.svelte',
+      'formats/PdfPage.svelte?svelte&type=style&lang.css',
       'selection-shapes.ts',
       'frame-reach.ts',
       'key-sections.ts',
@@ -447,8 +452,22 @@ describe('the image editor on use', () => {
       expect(sharedLibraryChunk(`/repo/packages/image-editor/src/${file}`), file).toBe(
         'long-actions',
       )
-    for (const file of ['selection.ts', 'keys.ts', 'editor/pointer.ts', 'shortcut-list.ts'])
+    for (const file of [
+      'selection.ts',
+      'keys.ts',
+      'editor/pointer.ts',
+      'editor/context.ts',
+      'shortcut-list.ts',
+    ])
       expect(sharedLibraryChunk(`/repo/packages/image-editor/src/${file}`), file).toBeUndefined()
+  })
+
+  it('each language of the late strings is a chunk of its own; English stays with its importer', () => {
+    const late = (lang: string) =>
+      sharedLibraryChunk(`/repo/packages/image-editor/src/late/locales/${lang}.ts`)
+    expect([late('de'), late('zh-TW')]).toEqual(['image-late-de', 'image-late-zh-TW'])
+    expect(late('en')).toBeUndefined()
+    expect(sharedLibraryChunk('/repo/packages/image-editor/src/locales/de.ts')).toBeUndefined()
   })
 })
 

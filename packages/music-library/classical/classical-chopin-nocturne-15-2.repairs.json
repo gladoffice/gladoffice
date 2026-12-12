@@ -51,24 +51,14 @@
     "ownerDecision": "2026-10-26",
     "batch": "top500",
     "status": "pending",
-    "scoreIssues": [
-      {
-        "severity": "warning",
-        "code": "slur-open",
-        "message": "slur 2 has no end",
-        "track": "track1",
-        "note": 1,
-        "value": 2,
-        "section": "score",
-        "bar": 61
-      }
-    ],
+    "scoreIssues": [],
     "deviations": [
       {
-        "kind": "approximated",
+        "kind": "dropped",
         "part": "鋼琴",
         "measure": 8,
-        "what": "cue note retained as an ordinary note"
+        "what": "cue note (silent in MusicXML) left out",
+        "explained": "harmless by rule: MusicXML defines a cue note as silent (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
@@ -76,12 +66,19 @@
         "measure": 8,
         "what": "mid-bar tempo moved to next bar start"
       },
-      { "kind": "dropped", "part": "鋼琴", "measure": 8, "what": "bracket" },
       {
-        "kind": "approximated",
+        "kind": "kept",
+        "part": "鋼琴",
+        "measure": 8,
+        "what": "bracket",
+        "explained": "harmless by rule: a bracket line is not sound (owner decision, 2026-12-11)"
+      },
+      {
+        "kind": "dropped",
         "part": "鋼琴",
         "measure": 9,
-        "what": "cue note retained as an ordinary note"
+        "what": "cue note (silent in MusicXML) left out",
+        "explained": "harmless by rule: MusicXML defines a cue note as silent (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
@@ -90,12 +87,12 @@
         "what": "duration 3.4 ticks disagrees with written value 3.4285714285714284; written value used"
       },
       {
-        "kind": "dropped",
+        "kind": "kept",
         "part": "鋼琴",
-        "measure": 14,
-        "what": "sound dynamics without a written dynamic"
+        "measure": 15,
+        "what": "bracket",
+        "explained": "harmless by rule: a bracket line is not sound (owner decision, 2026-12-11)"
       },
-      { "kind": "dropped", "part": "鋼琴", "measure": 15, "what": "bracket" },
       {
         "kind": "approximated",
         "part": "鋼琴",
@@ -106,20 +103,22 @@
         "kind": "dropped",
         "part": "鋼琴",
         "measure": 20,
-        "what": "sound dynamics 60.00 disagrees with pp"
+        "what": "sound dynamics 60.00 disagrees with pp",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
-      { "kind": "dropped", "part": "鋼琴", "measure": 24, "what": "bracket" },
+      {
+        "kind": "kept",
+        "part": "鋼琴",
+        "measure": 24,
+        "what": "bracket",
+        "explained": "harmless by rule: a bracket line is not sound (owner decision, 2026-12-11)"
+      },
       {
         "kind": "dropped",
         "part": "鋼琴",
         "measure": 46,
-        "what": "sound dynamics 60.00 disagrees with pp"
-      },
-      {
-        "kind": "dropped",
-        "part": "鋼琴",
-        "measure": 48,
-        "what": "sound dynamics without a written dynamic"
+        "what": "sound dynamics 60.00 disagrees with pp",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
@@ -131,15 +130,29 @@
         "kind": "dropped",
         "part": "鋼琴",
         "measure": 58,
-        "what": "sound dynamics 60.00 disagrees with pp"
+        "what": "sound dynamics 60.00 disagrees with pp",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
-      { "kind": "dropped", "part": "鋼琴", "measure": 60, "what": "bracket" },
-      { "kind": "dropped", "part": "鋼琴", "measure": 61, "what": "bracket" },
+      {
+        "kind": "kept",
+        "part": "鋼琴",
+        "measure": 60,
+        "what": "bracket",
+        "explained": "harmless by rule: a bracket line is not sound (owner decision, 2026-12-11)"
+      },
+      {
+        "kind": "kept",
+        "part": "鋼琴",
+        "measure": 61,
+        "what": "bracket",
+        "explained": "harmless by rule: a bracket line is not sound (owner decision, 2026-12-11)"
+      },
       {
         "kind": "approximated",
         "part": "鋼琴",
         "measure": 9,
-        "what": "conflicting tempo; first part's value used"
+        "what": "conflicting tempo; first part's value used",
+        "explained": "harmless by rule: parts give different tempos at one place: the first part's plays (owner decision, 2026-12-11: notes exact, playback marks approximated)"
       },
       {
         "kind": "approximated",
@@ -157,247 +170,246 @@
         "kind": "approximated",
         "part": "鋼琴",
         "measure": 7,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "鋼琴",
         "measure": 8,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "鋼琴",
         "measure": 8,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "鋼琴",
         "measure": 9,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "鋼琴",
         "measure": 11,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "鋼琴",
         "measure": 11,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "鋼琴",
         "measure": 15,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "鋼琴",
         "measure": 18,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "鋼琴",
         "measure": 18,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "鋼琴",
         "measure": 20,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "鋼琴",
         "measure": 20,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "鋼琴",
         "measure": 24,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "鋼琴",
         "measure": 24,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "鋼琴",
         "measure": 27,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "鋼琴",
         "measure": 27,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "鋼琴",
         "measure": 28,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "鋼琴",
         "measure": 28,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "鋼琴",
         "measure": 31,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "鋼琴",
         "measure": 31,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "鋼琴",
         "measure": 36,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "鋼琴",
         "measure": 36,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "鋼琴",
         "measure": 42,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "鋼琴",
         "measure": 45,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "鋼琴",
         "measure": 45,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "鋼琴",
         "measure": 48,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "鋼琴",
         "measure": 51,
-        "what": "unsupported or incomplete tuplet flattened to notation grid"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "鋼琴",
         "measure": 51,
-        "what": "event timing rounded or clipped to notation grid"
-      },
-      {
-        "kind": "approximated",
-        "part": "鋼琴",
-        "measure": 51,
-        "what": "overlapping events in one voice moved after the preceding event"
-      },
-      {
-        "kind": "dropped",
-        "part": "鋼琴",
-        "measure": 51,
-        "what": "event with no duration remaining in the bar"
-      },
-      {
-        "kind": "approximated",
-        "part": "鋼琴",
-        "measure": 51,
-        "what": "voice gap filled with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "鋼琴",
-        "measure": 51,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "鋼琴",
         "measure": 55,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "鋼琴",
         "measure": 56,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "鋼琴",
         "measure": 56,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "鋼琴",
         "measure": 57,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "鋼琴",
         "measure": 60,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "鋼琴",
         "measure": 60,
-        "what": "voice gap filled with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "鋼琴",
-        "measure": 28,
-        "what": "direction moved to nearest following voice event"
-      },
-      {
-        "kind": "approximated",
-        "part": "鋼琴",
-        "measure": 36,
-        "what": "direction moved to nearest following voice event"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "鋼琴",
         "measure": 39,
-        "what": "colliding hairpin; last mark used"
+        "what": "colliding hairpin; last mark used",
+        "explained": "harmless by rule: two dynamics or hairpins at one note: the last plays (owner decision, 2026-12-11: notes exact, playback marks approximated)"
       },
       {
         "kind": "approximated",
         "part": "鋼琴",
         "measure": 40,
-        "what": "colliding hairpin; last mark used"
+        "what": "colliding hairpin; last mark used",
+        "explained": "harmless by rule: two dynamics or hairpins at one note: the last plays (owner decision, 2026-12-11: notes exact, playback marks approximated)"
       }
     ]
   },

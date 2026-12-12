@@ -58,9 +58,21 @@ describe('writing content into a template', () => {
     expect(out.height).toBe(148)
   })
 
+  it('write_content lets a compound break at its hyphen', () => {
+    const box = (text: string) =>
+      Object.assign(createText({ text, x: 0, y: 0, width: 450 }), { fontSize: 160 })
+    // each part is at most 400 px at 160 px, the whole over 640
+    expect(wordsFit(box('Loam-Rise'), measurer)).toBe(true)
+    expect(wordsFit(box('Loam/Rise'), measurer)).toBe(true)
+    expect(wordsFit(box('Loamrise'), measurer)).toBe(false)
+    // a browser does not break between digits
+    expect(wordsFit(box('1999-2024'), measurer)).toBe(false)
+  })
+
   it('write_content keeps no sample portrait beyond the people given', () => {
     const member = (i: number) => [
-      createShape({ id: `frame${i}`, x: 150 + 440 * i, y: 300, width: 300, height: 300 }),
+      createShape({ x: 100 + 440 * i, y: 250, width: 420, height: 480 }),
+      createShape({ x: 150 + 440 * i, y: 300, width: 300, height: 300 }),
       createImage({
         id: `pic${i}`,
         role: 'picture',
@@ -79,7 +91,11 @@ describe('writing content into a template', () => {
         width: 380,
       }),
     ]
-    const tpl = { ...SIZE, pages: [page([0, 1, 2, 3].flatMap(member))] }
+    // behind the fourth: a ground, and a panel too large for a card; both stay
+    const ground = createShape({ x: 1400, y: 200, width: 500, height: 600 })
+    ground.deco = 'ground'
+    const panel = createShape({ x: 1380, y: 100, width: 540, height: 900 })
+    const tpl = { ...SIZE, pages: [page([ground, panel, ...[0, 1, 2, 3].flatMap(member)])] }
     const people = ['Inês Marques', 'Tomás Rey', 'Lea Brun'].map((name, i) =>
       createText({ role: 'name', text: name, x: 100 + 500 * i, y: 600 }),
     )
@@ -87,6 +103,9 @@ describe('writing content into a template', () => {
     expect(texts(out).map((t) => t.text)).toEqual(['Inês Marques', 'Tomás Rey', 'Lea Brun'])
     const pictures = out.elements.flatMap((e) => (e.type === 'image' ? [e.src] : []))
     expect(pictures).toEqual([0, 1, 2].map((i) => `asset:sample-${i}.webp`))
-    expect(out.elements.filter((e) => e.type === 'shape')).toHaveLength(3)
+    // a card is 420 px wide, a frame 300
+    expect(out.elements.flatMap((e) => (e.type === 'shape' ? [e.width] : []))).toEqual([
+      500, 540, 420, 300, 420, 300, 420, 300,
+    ])
   })
 })

@@ -25,7 +25,12 @@
 // Scratches & Dust's edge rule (+122 B), the longer removeBackground note in the assistant
 // catalog (+54 B) and the lazy loader of inert-except that took it out of the first open (+143
 // B net), all after the pixels.ts colour helper moved out to @gladoffice/cutout
-export const IMAGE_EDITOR_BROTLI = 289 * 1024 + 200
+// 2026-12-12 (296,136 → 287,400 B, lowered; measured 287,033 B on fix/image-chunks-1212): a
+// measurement correction, not room to grow. The image library's 20 locale chunks had all been
+// counted (9,684 B), though only one loads; the paste, Remove Background's merge and the PDF
+// page picker, hidden in a shared chunk before, now count in `long-actions` (+926 B with the
+// late strings' largest locale). The headroom stays what it was.
+export const IMAGE_EDITOR_BROTLI = 287_400
 /**
  * docs/spec/image-editor.md (Full image editor, Budgets): the image editor's first open
  * (`editor-preload.json` → `opening.image`), Brotli: its size at the end of the tools series
@@ -72,19 +77,19 @@ export const PICTURE_FIRST_OPEN_BROTLI = 100_864
 const PICTURE_PATCH_BROTLI = 20 * 1024
 const pictureModule = /packages\/image-editor\/src\//
 const patchModule = /packages\/image-editor\/src\/patch(?:match|\.worker)\.ts/
-const localeModule = /packages\/image-editor\/src\/locales\/[\w-]+\.ts$/
+const localeModule = /packages\/image-editor\/src\/((?:library\/|late\/)?)locales\/[\w-]+\.ts$/
 
 /**
  * The image editor (image-editor.md, Budgets): its own page chunks together within
- * 260 KiB Brotli, counting one locale chunk, the largest, since only one loads (owner
- * decision, 2026-11-19); the patch worker within 20 KiB; `sizes` for the build's summary.
+ * `IMAGE_EDITOR_BROTLI`, counting one locale chunk of each string set, the largest, since only one
+ * loads (owner decision, 2026-11-19); the patch worker within 20 KiB; `sizes` for the build's summary.
  */
 export function imageEditorChecks(report) {
   const errors = []
   const size = new Map((report.sizes ?? []).map((entry) => [entry.file, entry]))
   let editor = 0
   let patch = 0
-  let locale = 0
+  const locale = new Map()
   for (const [chunk, modules] of Object.entries(report.modules)) {
     const ids = modules.map((id) => id.replaceAll('\\', '/'))
     if (!ids.some((id) => pictureModule.test(id))) continue
@@ -96,12 +101,16 @@ export function imageEditorChecks(report) {
     }
     if (ids.some((id) => patchModule.test(id)))
       errors.push(`${chunk} bundles the patch fill on the page; it belongs in its worker`)
-    // a chunk of one language's strings: only one of them loads
-    if (ids.every((id) => localeModule.test(id))) locale = Math.max(locale, brotli)
+    // a chunk of one language's strings: only one of each set (the editor's, the library's,
+    // the late strings') loads
+    const sets = new Set(ids.map((id) => localeModule.exec(id)?.[1]))
+    const [set] = sets
+    if (sets.size === 1 && set !== undefined)
+      locale.set(set, Math.max(locale.get(set) ?? 0, brotli))
     // the editor's own chunks: mostly its modules (a shared chunk is counted elsewhere)
     else if (ids.filter((id) => pictureModule.test(id)).length * 2 >= ids.length) editor += brotli
   }
-  editor += locale
+  for (const largest of locale.values()) editor += largest
   if (editor > IMAGE_EDITOR_BROTLI)
     errors.push(
       `The image editor is ${(editor / 1024).toFixed(1)} KiB Brotli, over its budget of ${IMAGE_EDITOR_BROTLI / 1024} KiB.`,
@@ -111,6 +120,51 @@ export function imageEditorChecks(report) {
       `The picture patch worker is ${(patch / 1024).toFixed(1)} KiB Brotli, over its budget of ${PICTURE_PATCH_BROTLI / 1024} KiB.`,
     )
   return { errors, sizes: { editor, patch } }
+}
+
+// a module itself, not a part of it with a query (a component's stylesheet)
+const imageSource = /packages\/image-editor\/src\/([^?]+)$/
+const longActionsChunk = /(?:^|\/)long-actions(?:-[\w-]+)?\.js$/
+const LONG_ACTIONS = [
+  'editor/long-actions.ts',
+  'editor/modal-answer.ts',
+  'paste.ts',
+  'cutout.ts',
+  'formats/PdfPage.svelte',
+]
+
+/**
+ * Where the image editor's chunk rules (apps/web/config/shared-helpers.ts, imageOnUse and
+ * imageLateLocale) put its modules, checked in the built graph, since a rule that names no
+ * chunk leaves the place to Rollup: `editor/context.ts` in the first open, the long actions in
+ * one chunk, and each late-strings language of `late` (every one but English) alone in a chunk.
+ */
+export function imageChunkErrors(report, late) {
+  const errors = []
+  const firstOpen = new Set(report.firstOpen?.image ?? [])
+  const chunksOf = new Map()
+  for (const [chunk, modules] of Object.entries(report.modules)) {
+    const own = new Set(modules.map((id) => imageSource.exec(id.replaceAll('\\', '/'))?.[1]))
+    for (const name of own) if (name) chunksOf.set(name, [...(chunksOf.get(name) ?? []), chunk])
+    for (const lang of late)
+      if (own.has(`late/locales/${lang}.ts`) && modules.length > 1)
+        errors.push(`late/locales/${lang}.ts shares its chunk ${chunk}`)
+  }
+  if (!(chunksOf.get('editor/context.ts') ?? []).some((chunk) => firstOpen.has(chunk)))
+    errors.push("editor/context.ts is not in the image editor's first open")
+  const [longActions, ...more] = chunksOf.get(LONG_ACTIONS[0]) ?? []
+  // a shared chunk holding them all would leave the whole editor's budget (imageEditorChecks)
+  if (!longActions || !longActionsChunk.test(longActions))
+    errors.push(`${LONG_ACTIONS[0]} is not in the long-actions chunk`)
+  for (const name of LONG_ACTIONS.slice(1)) {
+    const chunks = chunksOf.get(name) ?? []
+    if (more.length || chunks.length !== 1 || chunks[0] !== longActions)
+      errors.push(`${name} is not in the long-actions chunk`)
+  }
+  for (const lang of late)
+    if (!chunksOf.has(`late/locales/${lang}.ts`))
+      errors.push(`late/locales/${lang}.ts is in no chunk`)
+  return errors
 }
 
 /** the image editor's first open in Brotli bytes, and an error when it is over `cap` */

@@ -330,6 +330,7 @@ export function rustComponents(root, manifests) {
           : spdx(pkg),
       source: repository(pkg),
       texts,
+      directory,
       description:
         'Locked wasm32 dependency or build/code-generation dependency. Original license texts retain upstream ownership.',
     })

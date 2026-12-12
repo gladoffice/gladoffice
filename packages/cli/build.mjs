@@ -200,8 +200,8 @@ export function assets(hosted = hostedFonts, release = process.argv.includes('--
     ],
     // Trace image's curve tracer, for svg apply's traceImage (src/resources.ts)
     [join(repo, 'packages/trace-wasm/generated/trace.wasm'), 'trace.wasm'],
-    // resvg, which draws image apply's text op (src/resources.ts; MPL-2.0, its licence in
-    // THIRD-PARTY-LICENSES.txt with the bundled JavaScript)
+    // resvg, which draws image apply's text op (src/resources.ts; MPL-2.0, its licence and its
+    // Rust crates' in THIRD-PARTY-LICENSES.txt with the bundled JavaScript)
     [require.resolve('@resvg/resvg-wasm/index_bg.wasm'), 'resvg.wasm'],
     // the agent skills `skill install` and `setup` copy (docs/spec/ai.md, The design skill)
     ...['gladoffice', 'gladoffice-design'].flatMap((skill) =>

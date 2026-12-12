@@ -3340,9 +3340,16 @@ with a permissive licence); load everything on use.
   `src/formats/save-options.ts` and its asking into `src/formats/ask-options.ts` (in the card's
   own chunk, which now loads beside the options' on a Save As that may ask), and the frame strip's and Batch convert's close icon (X) into
   `vendor/lucide/late-icons.ts`.
+- Every web build checks where those rules put the modules in the built graph, not the rules
+  alone (`imageChunkErrors`, tools/check-web-build.mjs): `src/editor/context.ts` is in the first
+  open, the paste, Remove Background's merge (`src/cutout.ts`), the PDF page picker and
+  `src/editor/modal-answer.ts` are in the `long-actions` chunk with the long actions, and each
+  late-strings language but English is a chunk of its own (2026-12-12).
 - The next feature added to the image editor first moves other code out to a later tier to make
   room: neither budget below is raised for it (owner decision, 2026-12-10, with the last raise).
-- The whole editor with every module loaded may reach 289 KiB + 200 B Brotli (289 KiB until
+- The whole editor with every module loaded may reach 287,400 B Brotli (289 KiB + 200 B until
+  the image library's locale chunks were counted one, not all 20, and the parts the long
+  actions load left a shared chunk for `long-actions`, 2026-12-12, lowered; 289 KiB until
   Remove Scratches & Dust's edge rule, a longer assistant catalog note and the lazy inert-except
   loader, owner-approved 2026-12-11; 272 KiB until the Beta
   photo and Move batch moved into Alpha, owner decision 2026-12-10, all of it on use; 264 KiB until the
@@ -3362,8 +3369,9 @@ with a permissive licence); load everything on use.
   are needed at first open"; 96 KiB until the shared Select of the Layers blend mode, which is on
   the open screen, coordinator 2026-12-07, with the time budget 860 → 866 ms, measured on build 35, then 99,300 B until hashes were normalised); `tools/check-web-build.mjs` checks both, and every final report gives both
   sizes. The format modules are counted apart, as before. The whole-editor total counts
-  one locale chunk, the largest, since only one loads (owner decision, 2026-11-19); English
-  is counted with the editor's own code.
+  one locale chunk, the largest, since only one loads (owner decision, 2026-11-19), and the
+  same for each other string set, the image library's and the late strings'; English is
+  counted with the editor's own code.
 
 ### Off the page (worker audit, 2026-11-24)
 

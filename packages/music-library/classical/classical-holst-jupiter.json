@@ -3,6 +3,7 @@
   "id": "classical-holst-jupiter",
   "name": "Jupiter — The Planets, Op. 32, IV",
   "popularity": 81,
+  "verification": "single-source",
   "work": "The Planets, Op.32 — IV Jupiter",
   "composer": "Gustav Holst",
   "description": "Brass, strings, harp and glockenspiel fill out the orchestra in this fourth movement of The Planets. Its bright C major sound and brisk pace bring energy to a trailer or game.",
@@ -17,5 +18,5 @@
     "track30": "Tambourine",
     "track32": "Bass drum"
   },
-  "from": "top200/holst-jupiter.gladmusic"
+  "from": "reimport-f/holst-jupiter.gladmusic"
 }

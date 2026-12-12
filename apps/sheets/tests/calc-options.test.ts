@@ -1,13 +1,15 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { LifecycleService, LifecycleStages } from '@univerjs/core'
 import { describe, expect, it, vi } from 'vitest'
 
 import {
-  calculateNowApplied,
   calculateSheet,
   isManualCalculation,
   resetCalculationMode,
   setManualCalculation,
 } from '../src/renderer/calc-options'
+import { calculateNowApplied } from '../src/renderer/calc-settle'
 import type { UniverRuntime } from '../src/renderer/univer-state'
 
 const START = 'formula.mutation.set-formula-calculation-start'
