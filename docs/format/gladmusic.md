@@ -209,7 +209,8 @@ number      = [ "-" ] whole-digits [ "." digit { digit } ] [ ( "e" | "E" ) [ "+"
 
 mark        = tuplet | slur | articulation | dynamic | grace | technique
             | "blend" | "dashes" | name-mark ;
-tuplet      = positive ":" positive "/" base ;  (* n : m / unit, on the group's first event *)
+tuplet      = positive ":" positive "/" base ;  (* n : m / unit, on the group's first event;
+                                                  2 <= n <= 64, 1 <= m <= 64, n <> m *)
 slur        = "(" positive | positive ")" ;     (* (1 starts slur 1, 1) ends it *)
 articulation = "staccato" | "accent" | "tenuto" | "fermata" | "staccatissimo" | "marcato" ;
 dynamic     = "pppp" | "ppp" | "pp" | "p" | "mp" | "mf" | "f" | "ff" | "fff" | "ffff"
@@ -670,7 +671,8 @@ file (`sections[0].bars[3].melody`) and the token. It refuses:
   and an auto track without them or with a `clef` (a parameter name a known preset does not
   have opens: it is kept, does not play, and the checker reports it);
 - a duration outside the allowed set (one dot on whole to 32nd, two dots on whole to
-  16th), a tuplet group that does not close or nests, a grace note that is a rest, tied or
+  16th), a tuplet whose `n` is outside 2 to 64, whose `m` is outside 1 to 64 or equals `n`,
+  a tuplet group that does not close or nests, a grace note that is a rest, tied or
   starts a tuplet, a tie on a rest, an ornament without the auxiliary its type needs, `hairpinText`
   without a starting hairpin, a tremolo on a rest or a grace note, a two-note tremolo with
   no following note in its voice, a tie naming a pitch the event does not have, a chord on

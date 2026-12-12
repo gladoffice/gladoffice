@@ -1361,6 +1361,71 @@ describe('MusicXML import fidelity (schema 4)', () => {
     full(doc)
   })
 
+  it('musicxml keeps a marked rest over a tuplet in one voice', async () => {
+    const xml = cadenza(
+      run(['C4', 'D4'], 160, 'eighth', '3:2', { stop: false }) +
+        '<backup><duration>80</duration></backup><note><rest/><duration>240</duration><voice>1</voice><type>eighth</type><notations><fermata/></notations></note><backup><duration>160</duration></backup>' +
+        run(['E4'], 160, 'eighth', '3:2', { start: false }),
+    )
+    const { doc, report } = await importMusicXml(xml)
+    expect(report.map((r) => r.what)).not.toContain(
+      "rest over a tuplet's notes in one voice left out",
+    )
+    expect(track(doc, 0).some((e) => e.pitch === null && e.art?.includes('fermata'))).toBe(true)
+  })
+
+  it('musicxml keeps a grace note before a cross-staff tuplet that opens with a rest', async () => {
+    // a 5:2 group of 64ths, marked on the lower staff; the upper staff's part starts off the grid
+    const staffOf = [2, 2, 1, 1, 2]
+    const notes = run(['C3', 'D3', 'E5', 'F5', 'G3'], 12, '64th', '5:2', {
+      staff: (i) => staffOf[i]!,
+    }).split('</note>')
+    const grace = `<note><grace slash="yes"/>${pitch('D', 5)}<voice>1</voice><type>32nd</type><staff>1</staff></note>`
+    const xml = cadenza(
+      `<attributes><staves>2</staves></attributes>${notes.slice(0, 2).join('</note>')}</note>${grace}${notes.slice(2).join('</note>')}`,
+    )
+    const { doc } = await importMusicXml(xml)
+    const kinds = track(doc, 0).map((e) =>
+      e.grace ? 'grace' : e.pitch === null ? 'rest' : e.pitch,
+    )
+    expect(kinds.slice(0, 4)).toEqual(['rest', 'grace', 76, 77])
+    expect(checkScore(doc).filter((i) => /grace/.test(i.code))).toEqual([])
+    full(doc)
+  })
+
+  it('musicxml keeps a written rest of a tuplet shorter than half a tick', async () => {
+    // 40:4 64ths last 0.3 ticks each; the twelfth is written on the other staff
+    const steps = Array.from({ length: 40 }, (_, i) => `${'CDEFGAB'[i % 7]}5`)
+    const xml = cadenza(
+      `<attributes><staves>2</staves></attributes>${run(steps, 3, '64th', '40:4', { staff: (i) => (i === 11 ? 2 : 1) })}`,
+    )
+    const { doc, report } = await importMusicXml(xml)
+    expect(report.filter((r) => r.kind === 'dropped' || /flattened/.test(r.what))).toEqual([])
+    expect(pitches(doc, 0)).toHaveLength(39)
+    expect(pitches(doc, 1)).toHaveLength(1)
+    full(doc)
+  })
+
+  it('musicxml keeps a triplet whose notes slip by less than half a tick, either way', async () => {
+    // eighth triplets at 480 divisions; 5 divisions are half a tick
+    const triplet = (move: string) =>
+      cadenza(
+        `${run(['C4'], 160, 'eighth', '3:2', { stop: false })}${move}${run(['D4', 'E4'], 160, 'eighth', '3:2', { start: false })}`,
+      )
+    for (const [move, kept] of [
+      ['<backup><duration>4</duration></backup>', true],
+      ['<backup><duration>5</duration></backup>', false],
+      ['<backup><duration>6</duration></backup>', false],
+      ['<forward><duration>4</duration></forward>', true],
+      ['<forward><duration>5</duration></forward>', false],
+      ['<forward><duration>6</duration></forward>', false],
+    ] as const) {
+      const { doc, report } = await importMusicXml(triplet(move))
+      expect([move, !!track(doc, 0)[0]!.tuplet]).toEqual([move, kept])
+      expect(report.some((r) => /flattened/.test(r.what))).toBe(!kept)
+    }
+  })
+
   it('musicxml keeps a triplet whose third note is marked as a new start', async () => {
     // Cádiz bar 56 as transcribed: the triplet's marks read start, stop, start
     const n = (step: string, alter: number, d: number, type: string, more = '') =>

@@ -461,9 +461,12 @@ piano, on two staves`. One section `score`, form
   of the group (a forward of 71 of 480 in a 63:16 run) takes the nearest one where that
   moves the notes after it by less than half a tick (reported as
   `event timing rounded or clipped to notation grid`), and a rest the source stacks over
-  the group's notes in their own voice is left out (reported as
-  `rest over a tuplet's notes in one voice left out`), so the cadenzas of Liszt's
-  Hungarian Rhapsody No. 2 keep every note
+  the group's notes in their own voice and inside its span, and carries no mark, is left out
+  (reported as `rest over a tuplet's notes in one voice left out`; a marked rest, such as one
+  with a fermata, is kept as before: `musicxml keeps a marked rest over a tuplet in one voice`).
+  Grace notes before the group's first note stay right before it, after any rest that opens
+  the group (`musicxml keeps a grace note before a cross-staff tuplet that opens with a rest`).
+  So the cadenzas of Liszt's Hungarian Rhapsody No. 2 keep every note
   (`musicxml keeps a 59:16 run of 32nds note for note`,
   `musicxml keeps a 40:8 run of 32nds that alternates between the staves`,
   `musicxml keeps a cross-staff 63:16 run whose gap has no written value`,
@@ -472,10 +475,14 @@ piano, on two staves`. One section `score`, form
   marked `stop` or `start` only where its notes fill a whole span of one of their values
   (without `normal-type` each note counts in its own value, so a quarter and an eighth
   under 3:2 close a span of eighths); a mark before then does not cut it (a triplet
-  marked start, stop, start keeps its third note). A gap or overlap of less than a tick
-  between a group's notes is the rounding of the source's divisions and does not break the
+  marked start, stop, start keeps its third note). A gap or overlap of less than half a tick
+  between a group's notes that is no written value of the group (a gap of one written value
+  is a rest of the group however short: a 64th of 40:4 lasts 0.3 ticks) is the rounding of the
+  source's divisions and does not break the
   group, at its end too, and its notes keep their written places (a backup or a forward of 2
-  of 480 before a triplet's last note). A group never covers a note of
+  of 480 before a triplet's last note; half a tick either way breaks it:
+  `musicxml keeps a triplet whose notes slip by less than half a tick, either way`,
+  `musicxml keeps a written rest of a tuplet shorter than half a tick`). A group never covers a note of
   its voice that is not one of its own with a closing rest (a tuplet nested in its span flattens
   instead, keeping every note). Nested groups and groups that still cannot close
   flatten with a report, and so does a group whose written values do not fill its span (a

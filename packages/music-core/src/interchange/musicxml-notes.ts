@@ -608,6 +608,8 @@ function tupletGroup(
   i: number,
   cursor: number,
   length: number,
+  /** the grace notes before `raw[i]`: they stay with it, after any rest that opens the group */
+  lead: NoteEvent[],
 ): TupletGroup | undefined {
   const t = raw[i]!.ratio!
   const spanOf = (unit: number) => (192 * t.m) / unit
@@ -616,7 +618,7 @@ function tupletGroup(
   if (!(t.n >= 2 && t.n <= MAX_TUPLET && t.m >= 1 && t.m <= MAX_TUPLET && t.n !== t.m))
     return undefined
   const members: RawNote[] = []
-  let stacked = 0
+  const stacked: RawNote[] = []
   let end = i
   let last: RawNote | undefined
   let groupStart = raw[i]!.begin ? raw[i]!.start : undefined
@@ -641,9 +643,16 @@ function tupletGroup(
       continue
     }
     // a rest the source stacks over the group's notes in their own voice (Liszt's 17:7 run in
-    // the Hungarian Rhapsody No. 2, bar 25) sounds nothing: the group passes over it
-    if (last && !c.ratio && c.event.pitch === null && c.start < last.start + last.ticks - SLIP) {
-      stacked++
+    // the Hungarian Rhapsody No. 2, bar 25) sounds nothing: the group passes over it, unless the
+    // rest carries a mark (a fermata)
+    if (
+      last &&
+      !c.ratio &&
+      c.event.pitch === null &&
+      Object.keys(c.event).every((k) => k === 'pitch' || k === 'dur') &&
+      c.start < last.start + last.ticks - SLIP
+    ) {
+      stacked.push(c)
       end++
       continue
     }
@@ -661,7 +670,7 @@ function tupletGroup(
   // stacked over it
   while (raw[end - 1] !== last) {
     if (raw[end - 1]!.event.grace) members.pop()
-    else stacked--
+    else stacked.pop()
     end--
   }
   const lastEnd = last.start + last.ticks
@@ -682,7 +691,8 @@ function tupletGroup(
     groupStart < cursor - 1e-6 ||
     !onGrid(groupStart) ||
     lastEnd > groupStart + span + SLIP ||
-    groupStart + span > length + 1e-6
+    groupStart + span > length + 1e-6 ||
+    stacked.some((s) => s.start + s.ticks > groupStart! + span + SLIP)
   )
     return undefined
   groupStart = Math.round(groupStart / 3) * 3
@@ -691,15 +701,17 @@ function tupletGroup(
   let at = groupStart
   let padded = false
   let rounded = false
-  let graces: NoteEvent[] = []
+  let graces = [...lead]
   // `at` is where the group's written values have reached, so a slip never moves a note
   const rest = (to: number) => {
-    if (to - at < SLIP) return true
+    // a gap of a written value is a rest even when it lasts less than a slip (a 64th of 40:4)
+    const exact = to - at > 1e-6 && onGrid((to - at) * scale)
+    if (!exact && to - at < SLIP) return true
     // a gap of no written value (a forward of 71 of 480 in the rhapsody's 63:16 run) takes the
     // nearest one where that moves the notes after it by less than a slip
     const written = Math.round(((to - at) * scale) / 3) * 3
     if (Math.abs(written / scale - (to - at)) >= SLIP) return false
-    if (!close(written / scale, to - at)) rounded = true
+    if (!exact) rounded = true
     for (const dur of fillTicks(written)) events.push({ pitch: null, dur })
     padded = true
     at += written / scale
@@ -710,7 +722,7 @@ function tupletGroup(
       graces.push(m.event)
       continue
     }
-    if (m.start < at - SLIP || !rest(m.start)) return undefined
+    if (m.start <= at - SLIP || !rest(m.start)) return undefined
     events.push(...graces, m.event)
     graces = []
     at += m.ticks
@@ -719,7 +731,16 @@ function tupletGroup(
   // a slip may hide a member with no written value (a 1024th of 2/480 read as a quarter)
   const written = events.reduce((sum, e) => sum + (e.grace ? 0 : durationTicks(e.dur)), 0)
   if (!close(written, span * scale)) return undefined
-  return { start: groupStart, length: span, events, end, padded, rounded, stacked, unit }
+  return {
+    start: groupStart,
+    length: span,
+    events,
+    end,
+    padded,
+    rounded,
+    stacked: stacked.length,
+    unit,
+  }
 }
 
 export function normalizeVoice(
@@ -734,9 +755,13 @@ export function normalizeVoice(
     out.push({ ...event, ...(voice > 1 ? { voice: voice as Exclude<VoiceNo, 1> } : {}) })
   for (let i = 0; i < raw.length;) {
     const r = raw[i]!
+    let head = i
+    while (raw[head]?.event.grace) head++
+    const h = raw[head]
     // A supported tuplet may have fractional internal offsets, but closes on the grid.
-    if (r.ratio && !r.nested && !r.event.grace) {
-      const group = tupletGroup(raw, i, cursor, length)
+    if (h?.ratio && !h.nested) {
+      const lead = raw.slice(i, head).map((n) => n.event)
+      const group = tupletGroup(raw, head, cursor, length, lead)
       if (group) {
         if (group.start > cursor + 1e-6) {
           for (const e of fragments({ pitch: null, dur: { base: 4 } }, group.start - cursor))
@@ -745,7 +770,7 @@ export function normalizeVoice(
         }
         let first = true
         for (const e of group.events) {
-          push(first && !e.grace ? { ...e, tuplet: { ...r.ratio, unit: group.unit } } : e)
+          push(first && !e.grace ? { ...e, tuplet: { ...h.ratio, unit: group.unit } } : e)
           if (!e.grace) first = false
         }
         if (group.padded) report('approximated', 'voice gap filled with rests')
