@@ -31,6 +31,12 @@ export default defineConfig({
       name: 'chromium',
       use: {
         ...devices['Desktop Chrome'],
+        // Without snapshots the trace records no network: Chrome Headless Shell 151 (revision
+        // 1234) crashes when the recorder asks for the body of a request of a service worker
+        // that is gone (Chromium change 8582503, Playwright issue 43374), which a test that
+        // closes while the app's service worker installs triggers. Drop this once the
+        // Playwright browser has that fix (docs/testing/e2e.md, Chromium service-worker crash).
+        trace: { mode: 'retain-on-failure', snapshots: false },
         launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH },
       },
     },

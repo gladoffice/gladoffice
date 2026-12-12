@@ -10,18 +10,12 @@
 // GLADOFFICE_CONVERT_DIR and run one after another (each loads a LibreOffice module of
 // tens of MB); slow cases (video, Design exports) run unless GLADOFFICE_MATRIX_QUICK is set.
 import { test } from '@playwright/test'
-import { converterAvailable, fallbackFileApis } from './helpers'
+import { converterManifest, fallbackFileApis } from './helpers'
 import { reopen } from './conversion-matrix/actions'
 import { checkOutput } from './conversion-matrix/checks'
 import { sections } from './conversion-matrix/index'
 
 test.describe.configure({ mode: 'default', timeout: 420_000 })
-
-test.beforeEach(async ({ page }) => {
-  page.setDefaultTimeout(60_000)
-  await fallbackFileApis(page)
-  await page.goto('/')
-})
 
 for (const [section, cases] of Object.entries(sections))
   test.describe(section, () => {
@@ -29,15 +23,25 @@ for (const [section, cases] of Object.entries(sections))
       test(
         matrixCase.name,
         { tag: matrixCase.converter ? '@converter' : matrixCase.slow ? '@slow' : [] },
-        async ({ page, browserName }, info) => {
+        async ({ page, request, browserName }, info) => {
+          // every skip that can be decided without the app comes before it loads
+          // (docs/testing/e2e.md, Chromium service-worker crash)
           const limit = matrixCase.skipIn?.[browserName]
           test.skip(!!limit, limit)
           if (matrixCase.converter)
-            test.skip(!(await converterAvailable(page)), 'built without GLADOFFICE_CONVERT_DIR')
+            test.skip(!(await converterManifest(request)), 'built without GLADOFFICE_CONVERT_DIR')
           test.skip(
             !!matrixCase.slow && !!process.env.GLADOFFICE_MATRIX_QUICK,
             'GLADOFFICE_MATRIX_QUICK leaves out the slow cases',
           )
+          page.setDefaultTimeout(60_000)
+          await fallbackFileApis(page)
+          await page.goto('/')
+          if (matrixCase.converter)
+            test.skip(
+              !(await page.evaluate(() => crossOriginIsolated)),
+              'not cross-origin isolated',
+            )
           // a known failure another line fixes: this test flags when that fix lands
           if (matrixCase.expectedFailure) test.fail(true, matrixCase.expectedFailure)
           const files = await matrixCase.run(page, info)
