@@ -16,6 +16,7 @@ import {
   type StereoBuffer,
 } from '../src'
 import { lossyHeadroom } from '../src/synth/master'
+import { truePeak } from '../src/true-peak'
 
 const SR = 44_100
 const BAR = 2 // seconds: 4/4 at 120 BPM
@@ -217,8 +218,24 @@ describe('music master compression', () => {
     const right = Float32Array.from([-1, 0, 0, 0])
     lossyHeadroom(left, right)
     for (const x of [...left, ...right]) expect(Math.abs(x)).toBeLessThanOrEqual(ceiling)
-    // louder stays louder, and a sample under the knee is unchanged
     expect(left[0]).toBeGreaterThan(left[2]!)
-    expect(left[3]).toBe(Math.fround(quiet))
+    // an export whose true peak is under the ceiling keeps its samples
+    const alone = Float32Array.from([quiet, -quiet / 2])
+    lossyHeadroom(alone, new Float32Array(2))
+    expect([...alone]).toEqual([Math.fround(quiet), Math.fround(-quiet / 2)])
+  })
+
+  it('a lossy export keeps its true peak under -2.5 dBTP', () => {
+    // a quarter of the sample rate at 45°: every sample at ±0.8, the wave between them √2 higher
+    const wave = () =>
+      Float32Array.from(
+        { length: 4000 },
+        (_, i) => 0.8 * Math.SQRT2 * Math.sin((Math.PI / 2) * i + Math.PI / 4),
+      )
+    const left = wave()
+    const right = wave()
+    expect(truePeak([left, right])).toBeGreaterThan(1)
+    lossyHeadroom(left, right)
+    expect(truePeak([left, right])).toBeLessThanOrEqual(10 ** (-2.5 / 20) + 1e-6)
   })
 })

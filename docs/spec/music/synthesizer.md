@@ -46,12 +46,19 @@ Pure TypeScript into `Float32Array`s at 44,100 Hz, ported from the reference
   `× driveDb`, then `tanh` when `limiter` is on, then `× gainDb`. No normalizing, so
   partial renders match full ones. A lossy export (MP3, M4A, Ogg), with the limiter on or
   off, bends every sample above −3.5 dBFS softly under a −1.5 dBFS ceiling before it is
-  encoded (`lossyHeadroom`, per sample, so a part's export still equals the slice of the
-  whole): the encoders overshoot sample peaks, and the file's true peak stays under about
-  −1 dBTP (trial, 2026-12-11: the MP3 of a loud nocturne, limiter off, peaked at +0.1 dBFS;
-  a lossy file has no room above full scale, so the decoder would clip it). WAV and FLAC
-  keep the chain's samples. Test (`packages/music-core/tests/master.test.ts`): `a lossy
-export keeps its samples under -1.5 dBFS, with the limiter on or off`. Preview, playback, WAV/MP3/Ogg export and the
+  encoded (`lossyHeadroom`, per sample), then, when the true peak (ITU-R BS.1770, 4×
+  oversampled) is above −2.5 dBTP, turns the whole export down to it; only then does a
+  part's export differ from the slice of the whole. A hard-driven mix holds several dB
+  between its samples (a pop starter at +12 dB, limiter off: +4.9 dBTP from samples under
+  −1.5 dBFS), and the MP3 encoder's coding noise adds up to about 1.4 dB more, so the
+  decoded file stays under −1 dBTP. The file is not decoded to measure it: no MP3 decoder
+  runs in the core or the CLI (trial, 2026-12-11: the MP3 of a loud nocturne, limiter off,
+  peaked at +0.1 dBFS; a lossy file has no room above full scale, so the decoder would clip
+  it). WAV and FLAC keep the chain's samples. Tests (`packages/music-core/tests/master.test.ts`):
+  `a lossy export keeps its samples under -1.5 dBFS, with the limiter on or off`, `a lossy
+export keeps its true peak under -2.5 dBTP`; (`packages/cli/tests/music-lossy-peak.test.ts`,
+  with FFmpeg) `a loud score exports an MP3 whose decoded true peak stays under -1 dBTP`.
+  Preview, playback, WAV/MP3/Ogg export and the
   library's preview Worker all render through this one chain (`renderScore` or
   `MusicRenderer`).
 - A render lasts until the last event's release ends plus the impulse length.
