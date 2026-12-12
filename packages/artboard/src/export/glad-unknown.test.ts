@@ -19,7 +19,7 @@ const asset = pathOf(payload, 'future')
 const future = {
   zeta: { zoom: 2, anchor: 7, files: [asset] },
   id: 'future',
-  type: 'code',
+  type: 'hologram',
   opacity: 1,
   ...box,
   children: [{ type: 'text', unfamiliar: true }],
@@ -59,7 +59,7 @@ it('an unknown element type shows its poster and survives a save', async () => {
   const el = group.children[0]!
   if (el.type !== 'unknown') throw new Error('expected unknown element')
   const src = `data:image/png;base64,${png.toString('base64')}`
-  expect(el).toMatchObject({ originalType: 'code', poster: src })
+  expect(el).toMatchObject({ originalType: 'hologram', poster: src })
   expect(unknownAppearance(el, 'Needs a newer GladOffice')).toMatchObject({
     type: 'image',
     src,

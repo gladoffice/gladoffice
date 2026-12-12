@@ -53,6 +53,8 @@ const GLAD_MEDIA: readonly (readonly [type: string, ext: string])[] = [
   ['font/ttf', 'ttf'],
   ['font/otf', 'otf'],
   ['application/vnd.gladoffice.music+json', 'gladmusic'],
+  // a code element's script (docs/spec/code-layer.md, 1)
+  ['text/javascript', 'js'],
 ]
 const EXT_OF = new Map(GLAD_MEDIA.map(([type, ext]) => [type, ext]))
 const TYPE_OF = new Map(GLAD_MEDIA.map(([type, ext]) => [ext, type]))

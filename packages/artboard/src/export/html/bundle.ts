@@ -193,7 +193,7 @@ export function buildHtmlFiles(
   stills?: Map<string, FlyThroughShot>,
   semanticLabels?: SemanticLabels,
 ): Map<string, string | Uint8Array> {
-  source = drawableDocument(source, t('Needs a newer GladOffice'))
+  source = drawableDocument(source, t('Needs a newer GladOffice'), t('Code'))
   const { doc, files: assets, fileFor } = extractAssets(source)
   const files = new Map<string, string | Uint8Array>()
   const fonts = usedFonts(doc)

@@ -90,6 +90,10 @@ export interface ElementSummary {
   camera?: unknown
   /** a 3D clip's turn, degrees a second (docs/spec/video.md, 12) */
   turn?: number
+  /** a code element's runtime, params and poster time (docs/spec/code-layer.md, 8) */
+  runtime?: string
+  params?: Record<string, unknown>
+  posterTime?: number
   /** a light field's layers: their kinds and forms ("strands ribbon", "dust sphere", "glow") */
   layers?: string[]
   speed?: number
@@ -238,6 +242,13 @@ export function summarize(el: CanvasElement): ElementSummary {
       out.src = srcSummary(el.src)
       out.camera = el.camera
       if (el.turn) out.turn = el.turn
+      break
+    case 'code':
+      // the script as its size (docs/spec/code-layer.md, 8: its text comes with the read's scripts)
+      out.src = srcSummary(el.src)
+      out.runtime = el.runtime
+      if (el.params) out.params = el.params
+      if (el.posterTime) out.posterTime = el.posterTime
       break
     case 'lightfield':
       if (el.field.speed !== undefined && el.field.speed !== 1) out.speed = el.field.speed
