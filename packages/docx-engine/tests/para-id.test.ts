@@ -132,6 +132,43 @@ describe('w14:paraId', () => {
     expect(ids.every(isWordId)).toBe(true)
   })
 
+  it("a new paragraph id is none of the headers' and footers' ids", async () => {
+    const save = async (part?: 'header1' | 'footer2', id?: string) => {
+      const root = part === 'header1' ? 'w:hdr' : 'w:ftr'
+      const xml = `<${root} xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" ${W14}>${para(id!, 'story')}</${root}>`
+      const kind = part?.slice(0, 6)
+      const parsed = await parseDocx(
+        await buildDocx({
+          bodyXml: BODY,
+          docRootExtraAttrs: W14,
+          ...(part
+            ? {
+                extraParts: [
+                  {
+                    path: `word/${part}.xml`,
+                    xml,
+                    contentType: `application/vnd.openxmlformats-officedocument.wordprocessingml.${kind}+xml`,
+                  },
+                ],
+              }
+            : {}),
+        }),
+      )
+      return paraIds(
+        await saveDocx(parsed, [{ kind: 'original', docxIndex: 0 }, edited('new'), edited('next')]),
+      )
+    }
+    const plain = await save()
+    const fresh = plain.slice(1)
+    expect(fresh).toHaveLength(2)
+    // the ids a save gives are repeatable, so a header holding them must push them aside
+    const withHeader = await save('header1', fresh[0])
+    const withFooter = await save('footer2', fresh[1])
+    expect(withHeader).not.toContain(fresh[0])
+    expect(withFooter).not.toContain(fresh[1])
+    expect(withHeader.every(isWordId)).toBe(true)
+  })
+
   it('a part without w14 gets it declared and the edited paragraph keeps its id', async () => {
     const parsed = await parseDocx(await buildDocx({ bodyXml: BODY }))
     const saved = await saveDocx(parsed, [

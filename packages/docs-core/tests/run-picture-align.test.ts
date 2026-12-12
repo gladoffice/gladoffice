@@ -3,10 +3,14 @@
 // Align Left, Center and Right on a floating run picture (docs/spec/docs-picture-tab-ui.md).
 import { afterEach, expect, it, vi } from 'vitest'
 import { Editor } from '@tiptap/core'
-import { NodeSelection } from '@tiptap/pm/state'
+import { NodeSelection, TextSelection } from '@tiptap/pm/state'
 import { drawingRunImage } from '@gladoffice/docx-engine'
 import { editorExtensions } from '../src/editor/extensions'
-import { alignRunPicture, runPictureAlignment } from '../src/editor/extensions/run-picture-move'
+import {
+  alignRunPicture,
+  moveBy,
+  runPictureAlignment,
+} from '../src/editor/extensions/run-picture-move'
 
 const drawing = (placement: string) =>
   `<w:drawing>${placement}<wp:extent cx="1905000" cy="952500"/><a:graphic><a:graphicData>` +
@@ -81,6 +85,53 @@ it('Align Center and Right place a floating run picture in its paragraph and kee
   expect(picture(editor).attrs.offsetXEmu).toBe(1905000)
   editor.commands.undo()
   expect(String(picture(editor).attrs.xml)).toBe(FLOATING)
+})
+
+it('Align Left on a page-relative run picture writes its page offset and draws it there', () => {
+  const editor = pictureEditor(FLOATING.replace('relativeFrom="margin"', 'relativeFrom="page"'))
+  // the page starts 100 px left of the paragraph, as one margin
+  const paper = document.createElement('div')
+  paper.className = 'page-wrap'
+  const host = editor.view.dom.parentElement!
+  host.replaceWith(paper)
+  paper.append(host)
+  vi.mocked(HTMLElement.prototype.getBoundingClientRect).mockImplementation(function (
+    this: HTMLElement,
+  ) {
+    const [left, width] = this.matches('img') ? [150, 200] : this === paper ? [0, 800] : [100, 600]
+    return { left, width, top: 50, height: 100, right: left + width, bottom: 150 } as DOMRect
+  })
+  expect(alignRunPicture(editor.view, 'left')).toBe(true)
+  expect(String(picture(editor).attrs.xml)).toContain(
+    '<wp:positionH relativeFrom="page"><wp:posOffset>952500</wp:posOffset></wp:positionH>',
+  )
+  // drawn from the page edge: one margin back from the paragraph's start
+  const style = String(editor.view.dom.querySelector('img')!.getAttribute('style'))
+  // (jsdom joins the margins into one shorthand; the left one is last)
+  expect(style).toMatch(/margin: [^;]* calc\(100\.0px - var\(--doc-margin-left,0px\)\);/)
+})
+
+it('a late drag moves the picture that was dragged, and nothing once the document changed', () => {
+  const editor = pictureEditor(FLOATING)
+  const dragged = { pos: 6, node: picture(editor) }
+  // another selection meanwhile does not take the move
+  editor.view.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 2)))
+  expect(moveBy(editor.view, 10, 0, true, dragged)).toBe(true)
+  expect(picture(editor).attrs.offsetXEmu).toBe(95250)
+  // the picture was changed since: the stale move does nothing
+  expect(moveBy(editor.view, 10, 0, true, dragged)).toBe(false)
+  expect(picture(editor).attrs.offsetXEmu).toBe(95250)
+})
+
+it("an arrow key is the editor's when the selected picture is not drawn", () => {
+  const editor = pictureEditor(FLOATING)
+  const key = () =>
+    editor.view.someProp('handleKeyDown', (f) =>
+      f(editor.view, new KeyboardEvent('keydown', { key: 'ArrowRight' })),
+    ) ?? false
+  expect(key()).toBe(true)
+  vi.spyOn(editor.view, 'nodeDOM').mockReturnValue(null)
+  expect(key()).toBe(false)
 })
 
 it('a run picture in line with text has no alignment', () => {

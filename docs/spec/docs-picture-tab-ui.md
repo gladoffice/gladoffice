@@ -86,7 +86,14 @@ behind-text picture is grabbed where no glyph is hit), or nudge it with the arro
 drawing changes. A paragraph-relative picture dropped beside another paragraph moves its
 anchor to the start of that paragraph and its vertical offset counts from there, as Word
 re-anchors. One drag or one nudge is one undo step. A picture in line with text does not
-drag.
+drag. The move is the picture's that was dragged or nudged, even when its code loads only
+after the user has selected another picture; when the document changed under it meanwhile,
+nothing moves. An arrow key on a selected picture that is not drawn on the page is left to
+the editor. A move to another paragraph tells the picture's linked tab its new place, so the
+tab's Save still replaces it. A square, tight or through picture positioned from the page
+(`relativeFrom="page"`) is drawn from the page's edge, as Word shows it, so a drop or an
+alignment shows where it saves. A paragraph's indent still counts in the drawing and the
+offset written for a column or margin position (TODO.md).
 
 Align Left, Center and Right on a floating run picture place it at the left of its paragraph,
 centred in it or at its right: a horizontal move written like a drag's, with its anchor and
@@ -102,6 +109,11 @@ line with text has no alignment, as in Word.
 - `a run picture is a picture target in the document and for the linked tab`
 - `Docs a run picture saved from the linked tab replaces it as one undoable change`
 - `Align Center and Right place a floating run picture in its paragraph and keep its vertical position`
+- `Align Left on a page-relative run picture writes its page offset and draws it there`
+- `a late drag moves the picture that was dragged, and nothing once the document changed`
+- `an arrow key is the editor's when the selected picture is not drawn`
+- `Docs a run picture's linked tab follows it when a move takes it to another paragraph`
+- `Docs a deleted linked picture is gone even when another picture takes its place`
 - `Docs Align Left and Center place a floating run picture in its paragraph, and it saves and reopens there`
 
 The tab uses shared wrap choices, the existing Svelte dropdown and LengthInput,

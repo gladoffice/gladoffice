@@ -3986,7 +3986,10 @@ Save writes back into the host document (shell.md, Linked tabs).
   ask for a file"), drops the link and becomes an ordinary unsaved Image tab.
 - **The picture is gone** (deleted, or its slide or page): Save says "The picture is no
   longer in <document>" and offers Save As; undoing the deletion in the host makes Save
-  work again (the link is to the element's id, not its position).
+  work again (the link is to the element's id, not its position). Docs pictures have no
+  id, so the link follows the picture's place: another picture that comes to that place
+  after the deletion is not the linked one, and only the undo that puts the picture back
+  makes Save work again.
 - **The host was edited meanwhile:** nothing special; Save replaces the picture as it is
   then (same element, its current frame and crop kept), one undo step on top of the host's
   history. Replacing the picture in the host by other means does not break the link.

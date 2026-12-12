@@ -31,9 +31,10 @@ export const imgAt = (view: EditorView, pos: number) => {
   return dom.matches('img') ? dom : dom.querySelector<HTMLElement>('img')
 }
 
-function moveBy(view: EditorView, dx: number, dy: number) {
+// the picture is taken now: by the time the move loads, another may be selected
+function moveBy(view: EditorView, dx: number, dy: number, target: { pos: number; node: PmNode }) {
   import('./run-picture-move').then(
-    (m) => void (view.isDestroyed || m.moveBy(view, dx, dy)),
+    (m) => void (view.isDestroyed || m.moveBy(view, dx, dy, false, target)),
     () => {},
   )
 }
@@ -69,9 +70,10 @@ export function runPicturePlugin(): Plugin {
       handleKeyDown(view, event) {
         const step = ARROWS[event.key]
         if (!step || event.ctrlKey || event.metaKey || event.shiftKey) return false
-        if (!floatingRunPicture(selectedPicture(view.state)?.node)) return false
+        const picture = selectedPicture(view.state)
+        if (!picture || !floatingRunPicture(picture.node) || !imgAt(view, picture.pos)) return false
         const px = (event.altKey ? 1 : NUDGE_PX) * zoomOf(view.dom)
-        moveBy(view, step[0] * px, step[1] * px)
+        moveBy(view, step[0] * px, step[1] * px, picture)
         return true
       },
       handleDOMEvents: {
@@ -105,8 +107,10 @@ export function runPicturePlugin(): Plugin {
             window.removeEventListener('mousemove', onMove)
             window.removeEventListener('mouseup', onUp)
             img.style.transform = prior
-            if (Math.abs(e.clientX - x0) + Math.abs(e.clientY - y0) > 3)
-              moveBy(view, e.clientX - x0, e.clientY - y0)
+            const at = runPicturePos(view, img)
+            const dragged = at < 0 ? null : view.state.doc.nodeAt(at)
+            if (dragged && Math.abs(e.clientX - x0) + Math.abs(e.clientY - y0) > 3)
+              moveBy(view, e.clientX - x0, e.clientY - y0, { pos: at, node: dragged })
           }
           window.addEventListener('mousemove', onMove)
           window.addEventListener('mouseup', onUp)

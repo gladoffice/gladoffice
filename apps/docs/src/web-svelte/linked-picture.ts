@@ -15,6 +15,7 @@ import { openLinkedPicture as openPictureTab } from '@gladoffice/ui/linked-pictu
 import { imageSizeOf, replacedPictureAttrs } from '@gladoffice/docs-core/editor/image-actions'
 import {
   isEditableRunPicture,
+  PICTURE_MOVED,
   runPictureView,
   setPictureAttrs,
 } from '@gladoffice/docs-core/editor/run-picture'
@@ -82,14 +83,25 @@ const isPicture = (node: PmNode | null | undefined): node is PmNode =>
 /** the picture (block or run) at a place that follows every change of the document */
 function followPicture(editor: Editor, position: number) {
   let at = position
+  let gone = false
   // text typed right before the picture goes in front of it, so its start maps forward; once
-  // the picture is deleted, assoc -1 keeps its old place, where undo brings it back
+  // the picture is deleted, assoc -1 keeps its old place, where undo brings it back, and until
+  // then a picture sliding into that place is not the one opened
   const follow = ({ transaction }: { transaction: Transaction }) => {
-    const { mapping, before } = transaction
+    const { mapping, before, doc } = transaction
+    const moved = transaction.getMeta(PICTURE_MOVED) as { from: number; to: number } | undefined
+    if (!gone && moved?.from === at) {
+      at = moved.to
+      return
+    }
     const node = before.nodeAt(at)
     const start = mapping.map(at, 1)
-    const kept = isPicture(node) && mapping.map(at + node.nodeSize, -1) - start === node.nodeSize
-    at = kept ? start : mapping.map(at, -1)
+    const kept =
+      !gone && isPicture(node) && mapping.map(at + node.nodeSize, -1) - start === node.nodeSize
+    const back = mapping.map(at, -1)
+    if (gone) gone = !(start > back && isPicture(doc.nodeAt(back)))
+    else gone = !kept
+    at = kept ? start : back
   }
   editor.on('transaction', follow)
   editor.on('destroy', () => editor.off('transaction', follow))
@@ -98,7 +110,7 @@ function followPicture(editor: Editor, position: number) {
       return at
     },
     node() {
-      if (editor.isDestroyed) return null
+      if (editor.isDestroyed || gone) return null
       const node = editor.state.doc.nodeAt(at)
       return isPicture(node) ? node : null
     },

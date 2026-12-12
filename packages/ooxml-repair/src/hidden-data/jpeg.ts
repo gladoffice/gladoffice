@@ -58,7 +58,13 @@ const kindOf = (b: Uint8Array, s: Segment): 'Exif' | 'XMP' | 'IPTC' | 'comment' 
 function readExif(
   b: Uint8Array,
   s: Segment,
-): { orientation?: number; gps: boolean; onlyOrientation: boolean } {
+): {
+  orientation?: number
+  orientationAt?: number
+  little?: boolean
+  gps: boolean
+  onlyOrientation: boolean
+} {
   const tiff = s.start + 10
   if (tiff + 8 > s.end) return { gps: false, onlyOrientation: false }
   const little = b[tiff] === 0x49
@@ -68,20 +74,24 @@ function readExif(
   const ifd = tiff + u32(tiff + 4)
   if (ifd + 2 > s.end) return { gps: false, onlyOrientation: false }
   let orientation: number | undefined
+  let orientationAt: number | undefined
   let gps = false
   const count = u16(ifd)
   for (let i = 0; i < count; i++) {
     const entry = ifd + 2 + i * 12
     if (entry + 12 > s.end) break
     const tag = u16(entry)
-    if (tag === 0x0112) orientation = u16(entry + 8)
+    if (tag === 0x0112) {
+      orientationAt = entry + 8
+      orientation = u16(orientationAt)
+    }
     if (tag === 0x8825) gps = true
   }
   const next = ifd + 2 + count * 12
   // what stripping leaves (orientationExif): nothing to report
   const onlyOrientation =
     count === 1 && orientation !== undefined && next + 4 <= s.end && u32(next) === 0
-  return { orientation, gps, onlyOrientation }
+  return { orientation, orientationAt, little, gps, onlyOrientation }
 }
 
 /** The metadata a JPEG carries; null for none (or not a JPEG). */
@@ -111,6 +121,40 @@ export function jpegOrientation(b: Uint8Array): number {
   for (const s of segments(b)?.list ?? [])
     if (kindOf(b, s) === 'Exif') return readExif(b, s).orientation ?? 1
   return 1
+}
+
+// the a:xfrm turn that shows the stored pixels as Exif orientation n does (index n - 1):
+// DrawingML flips first, then turns clockwise
+const EXIF_TURNS = [
+  [0, false, false],
+  [0, true, false],
+  [180, false, false],
+  [0, false, true],
+  [270, true, false],
+  [90, false, false],
+  [90, true, false],
+  [270, false, false],
+] as const
+
+/**
+ * A JPEG turned by its Exif orientation as bytes that read upright (only the orientation
+ * value changes) and the DrawingML turn that shows them as the orientation did; null when
+ * it is upright already.
+ */
+export function jpegUpright(
+  b: Uint8Array,
+): { bytes: Uint8Array; rotDeg: number; flipH: boolean; flipV: boolean } | null {
+  for (const s of segments(b)?.list ?? []) {
+    if (kindOf(b, s) !== 'Exif') continue
+    const { orientation, orientationAt, little } = readExif(b, s)
+    const turn = orientation && orientation > 1 ? EXIF_TURNS[orientation - 1] : undefined
+    if (!turn || orientationAt === undefined) return null
+    const bytes = b.slice()
+    bytes[orientationAt] = little ? 1 : 0
+    bytes[orientationAt + 1] = little ? 0 : 1
+    return { bytes, rotDeg: turn[0], flipH: turn[1], flipV: turn[2] }
+  }
+  return null
 }
 
 /** A minimal big-endian Exif segment holding only the orientation. */

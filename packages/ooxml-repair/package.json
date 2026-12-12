@@ -10,6 +10,7 @@
     "./has-macros": "./src/has-macros.ts",
     "./order.json": "./src/order.json",
     "./hidden-data": "./src/hidden-data/index.ts",
+    "./jpeg": "./src/hidden-data/jpeg.ts",
     "./doc-info": "./src/doc-info.ts",
     "./doc-info-fields": "./src/doc-info-fields.ts",
     "./doc-info-write": "./src/doc-info-write.ts",

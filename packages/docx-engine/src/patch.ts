@@ -1851,10 +1851,16 @@ export async function saveDocx(
   }
 
   // every body paragraph has an id once the body is written, as after Word's first save; the
-  // ids of paragraphs this save removed are not given again (an agent may still hold them)
+  // ids of paragraphs this save removed are not given again (an agent may still hold them);
+  // Word wants an id once in the whole file, so the headers' and footers' count too
+  const storyXml = await Promise.all(
+    zip.file(/^word\/(?:header|footer)\d*\.xml$/).map((file) => file.async('string')),
+  )
   newDocumentXml = await assignParaIds(newDocumentXml, [
     ...(options.comments ?? parsed.comments).flatMap((c) => (c.paraId ? [c.paraId] : [])),
-    ...[...documentXml.matchAll(/\sw14:paraId="([0-9A-Fa-f]{8})"/g)].map((m) => m[1]!),
+    ...[documentXml, ...storyXml, ...hfParts.map((p) => p.xml)].flatMap((xml) =>
+      [...xml.matchAll(/\sw14:paraId="([0-9A-Fa-f]{8})"/g)].map((m) => m[1]!),
+    ),
   ])
 
   // note ids follow the references (LibreOffice pairs by id rank), and a part whose notes
