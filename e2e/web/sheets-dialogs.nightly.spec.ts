@@ -61,8 +61,11 @@ test('Sheets Replace changes the current match only', async ({ page }) => {
   await (await ribbonControl(frame, 'ribbon.replace')).click()
   await frame.locator('[data-command="find.query"]').fill('apple')
   await frame.locator('[data-command="find.replace-with"]').fill('plum')
-  await frame.locator('[data-command="find.step-next"]').click()
+  // Replace mode searches as you type after a debounce (replace-autosearch.ts); wait
+  // for it to land, or a Find Next click races it and lands on A1 or A3 by timing.
   await expect.poll(() => currentMatch(frame)).toBe('A1')
+  await frame.locator('[data-command="find.step-next"]').click()
+  await expect.poll(() => currentMatch(frame)).toBe('A3')
   await frame.locator('[data-command="find.onReplace"]').click()
   await expect
     .poll(() =>
@@ -71,7 +74,7 @@ test('Sheets Replace changes the current match only', async ({ page }) => {
         "return api.getActiveWorkbook().getActiveSheet().getRange('A1:A3').getValues()",
       ),
     )
-    .toEqual([['plum'], ['pear'], ['apple']])
+    .toEqual([['apple'], ['pear'], ['plum']])
 })
 
 test('Sheets ribbon Reset Zoom sets the sheet back to 100 %', async ({ page }) => {
