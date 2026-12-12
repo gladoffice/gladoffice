@@ -19,10 +19,19 @@ vi.mock('../src/web/print-pages', () => ({
 }))
 vi.mock('modern-screenshot', () => ({ domToForeignObjectSvg: vi.fn(async () => '<svg/>') }))
 vi.mock('@gladoffice/pdf-text', () => ({ pagePicture: vi.fn(async () => new Uint8Array([1, 2])) }))
-vi.mock('@gladoffice/fonts/picture', () => ({ pictureFonts: () => async () => undefined }))
+vi.mock('@gladoffice/pdf-text/page-svg', () => ({
+  ownOriginDataUrl: async () => '',
+  pagePictures: vi.fn(() => ({ svg: async () => '<svg id="page"/>' })),
+}))
+vi.mock('@gladoffice/fonts/picture', () => ({
+  pictureFonts: () => async () => ({ cssText: '@font-face{}' }),
+}))
 
 const { renderSheet } = await import('../src/renderer/ai/render')
 const { sheetPrintPayload } = await import('../src/renderer/page-layout-actions')
+const { domToForeignObjectSvg } = await import('modern-screenshot')
+const { pagePictures } = await import('@gladoffice/pdf-text/page-svg')
+const { pagePicture } = await import('@gladoffice/pdf-text')
 
 afterEach(() => vi.clearAllMocks())
 
@@ -50,4 +59,14 @@ it('a background tab renders its active sheet as printed instead of refusing', a
   expect(result.images).toHaveLength(1)
   expect(result.output).toMatch(/^This tab is in the background/)
   expect(result.output).toContain('Rendered 1 printed page(s) of sheet "Sheet1".')
+})
+
+it("printed render pictures come from the print frame's markup, as Export PDF's do", async () => {
+  const canvas = document.createElement('canvas')
+  const result = await renderSheet(context(canvas), { print: true })
+  expect(result.images).toHaveLength(1)
+  expect(pagePictures).toHaveBeenCalledOnce()
+  expect(vi.mocked(pagePictures).mock.calls[0]![1]).toBe('@font-face{}')
+  expect(vi.mocked(pagePicture).mock.calls[0]![1]).toBe('<svg id="page"/>')
+  expect(domToForeignObjectSvg).not.toHaveBeenCalled()
 })
