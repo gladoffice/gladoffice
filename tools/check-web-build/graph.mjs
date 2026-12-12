@@ -115,7 +115,7 @@ const docsOtherLanguage =
   /packages\/docs-core\/src\/i18n\/(?:ai|app|ribbon)\/(?!en\.ts$)[\w-]+\.ts$/
 
 const sheetsDeferred =
-  /@univerjs\/sheets-formula\/lib\/(?:es|cjs)\/locale\/en-US\.js|packages\/ui\/src\/shape-library\.ts$|apps\/sheets\/src\/renderer\/(?:shape-draw|plan-operations|plan-operations\/[\w-]+|op-executor|op-executor\/[\w-]+|print-html|print-visuals|table-export|WorkbookVisuals|workbook-visuals\/[\w-]+|ai\/(?:app-agent|shared-agent|tools|tools\/[\w-]+|workbook-skill|workbook-readers|workbook-search|formula-audit|aggregate-range))\.tsx?$|apps\/sheets\/src\/shared\/json-table\.ts$/
+  /@univerjs\/sheets-formula\/lib\/(?:es|cjs)\/locale\/en-US\.js|packages\/ui\/src\/shape-library\.ts$|apps\/sheets\/src\/renderer\/(?:calc-settle|shape-draw|plan-operations|plan-operations\/[\w-]+|op-executor|op-executor\/[\w-]+|print-html|print-visuals|table-export|WorkbookVisuals|workbook-visuals\/[\w-]+|ai\/(?:app-agent|shared-agent|tools|tools\/[\w-]+|workbook-skill|workbook-readers|workbook-search|formula-audit|aggregate-range))\.tsx?$|apps\/sheets\/src\/shared\/json-table\.ts$/
 
 /**
  * Each static-assets Worker's folder (`dist`, `dist-styles`, `dist-help`, `dist-docs`): Cloudflare

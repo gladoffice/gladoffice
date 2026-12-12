@@ -1545,7 +1545,7 @@ Excel PDF holds every visible sheet in order, and --sheet one`.
   export (`exportAs`) now, after the full load and in Automatic calculation, recalculates the
   workbook and waits until the results are applied, then lays the sheet out; in Manual
   calculation it prints what the grid shows, as Excel does. The wait follows the engine's own
-  events, never a timer (`calculateNowApplied`, `calc-options.ts`): Univer creates its
+  events, never a timer (`calculateNowApplied`, `calc-settle.ts`): Univer creates its
   calculation trigger only at its Rendered stage, which a headless page reaches after the
   workbook is open, so the export first waits for that stage (a Calculate Now asked earlier
   went nowhere); then it asks for the recalculation and waits for the end of a forced
