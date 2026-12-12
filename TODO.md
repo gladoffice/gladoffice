@@ -83,6 +83,8 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 
 ### Not started
 
+- [ ] P3 E2E helper (2026-12-12; review of test/desktop-ocr-e2e-1212, ../tmp/reviews/desktop-ocr-e2e-astra.md): e2e/desktop/ocr.spec.ts makes its text PNG and drops it like e2e/web/image-ocr.spec.ts; share one helper.
+
 - [ ] Strings for Dot (next package; fix/maps-offpage-1212, 2026-12-12): artboard `The map reaches off the page; move or resize it` (packages/artboard/src/i18n), English in every dictionary until then.
 
 - [x] P3 test depth from the fix/p3-left-1212b review (2026-12-12; ../tmp/reviews/p3-left-1212b-astra.md): editor-panel-file-menu.test.ts mounts EditorPanel without App.svelte, so an App-wide offer broadcast coming back would pass; add a test with the shell effect running. The FLAC cue-sheet tests check bytes and audio decode only (readFlac skips metadata bodies); parse the saved CUESHEET block and assert its tracks and lead-out. Done on test/depth-1212: file-menu.spec.ts counts the offers the real shell posts to each editor's port (one each after a second editor opens; fails with the old App-wide effect restored, alone or beside the panel's); packages/audio-core/tests/flac-cue-sheet.ts parses the saved CUESHEET record by record, and tags-file.test.ts and the CLI's audio-meta.test.ts assert its tracks, index points and lead-out.
