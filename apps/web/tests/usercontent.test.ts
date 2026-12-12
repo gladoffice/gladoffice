@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest'
 import { headersForPath, parseStaticHeaders } from '../config/static-headers'
 import {
   DESKTOP_APP_ORIGINS,
+  codeWorkerScript,
   contentSite,
   writeContentSite,
   type ContentPage,
@@ -214,8 +215,9 @@ describe('the content site', () => {
     expect(run('null')).toEqual([])
   })
 
-  it('the code page runs only its bootstrap and blob scripts, loads nothing and connects nowhere', () => {
-    // docs/spec/code-layer.md, 2: our two scripts by hash, the author's as a blob: script
+  it('the code page runs only its own and blob scripts, loads nothing and connects nowhere', () => {
+    // docs/spec/code-layer.md, 2: our two scripts by hash; the worker and the author's
+    // script are blob: scripts, which inherit this policy
     const scripts = scriptsOf('code')
     expect(scripts).toHaveLength(2)
     const policy = policyOf('code')
@@ -230,11 +232,23 @@ describe('the content site', () => {
     expect(site.headers(site.pages.code, [APP])['Cross-Origin-Embedder-Policy']).toBe(
       'require-corp',
     )
-    // the bootstrap only defines its entry; the receiver hands it the app's port, from the
-    // app that framed the page alone
+    // no worker-src or child-src of its own: a worker falls back to script-src
+    expect(policy.has('worker-src') || policy.has('child-src')).toBe(false)
+    // the page's script only defines its entry and carries the worker as text; the worker
+    // only waits for the page's one message; the receiver hands the page the app's port,
+    // from the app that framed the page alone
     const page: Record<string, unknown> = {}
     runInNewContext(scripts[0]!, page)
     expect(typeof (page.gladofficeCode as { answerParent?: unknown }).answerParent).toBe('function')
+    expect(codeWorkerScript()).toMatch(/gladofficeCode\.listen\(self\)$/)
+    expect(scripts[0]).toContain('gladofficeCode.listen(self)')
+    const heard: string[] = []
+    const worker: Record<string, unknown> = {
+      addEventListener: (type: string) => heard.push(type),
+    }
+    worker.self = worker
+    runInNewContext(codeWorkerScript(), worker)
+    expect(heard).toEqual(['message'])
     const run = (origin: string) => {
       const taken: unknown[][] = []
       const listeners: ((event: unknown) => void)[] = []

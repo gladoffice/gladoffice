@@ -74,11 +74,14 @@
       const started = startCode(target, codeInit(el, ratio()), {
         onError: (message) => (codeErrors[id] = message),
       })
+      let current = true
       started.ready.then(
         () => (runner = started),
-        () => (failed = true),
+        // close() rejects it too, after the next frame has started
+        () => current && (failed = true),
       )
       return () => {
+        current = false
         started.close()
         if (runner === started) runner = null
       }
@@ -91,13 +94,15 @@
     untrack(() => runner?.resize(width, height, ratio()))
   })
 
-  // a frame that failed shows the poster until one draws again
-  const markDrawn = () => {
+  // a frame that failed shows the poster until one draws again; a runner closed meanwhile
+  // (a new script) says nothing
+  const markDrawn = (r: CodeRunner) => () => {
+    if (runner !== r) return
     drawn = true
     failed = false
   }
-  const markFailed = () => {
-    failed = true
+  const markFailed = (r: CodeRunner) => () => {
+    if (runner === r) failed = true
   }
 
   $effect(() => {
@@ -113,8 +118,9 @@
     else if (codeClock.playing) at = (now) => clockTime(now) ?? 0
     else at = codeClock.at ?? rest
     return untrack(() => {
+      const [ok, bad] = [markDrawn(r), markFailed(r)]
       if (typeof at === 'number') {
-        void r.render(at).then(markDrawn, markFailed)
+        void r.render(at).then(ok, bad)
         return
       }
       const moment = at
@@ -124,7 +130,7 @@
         if (stopped) return
         void r
           .render(moment(performance.now()))
-          .then(markDrawn, markFailed)
+          .then(ok, bad)
           .finally(() => {
             if (!stopped) raf = requestAnimationFrame(tick)
           })

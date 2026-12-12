@@ -1,18 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The code page's side of the seek contract (docs/spec/code-layer.md, 3): the canvas, its
- * context, the `glad` object and the page clock, then the author's script, then the port's
- * requests. Bundled into the content origin's `code` page by apps/web/config/usercontent.ts;
- * the app never loads it.
+ * The code page's worker (docs/spec/code-layer.md, 2 and 3): the context, the `glad` object
+ * and the page clock, then the author's script, then the port's requests. The script runs
+ * here and nowhere else: a worker cannot navigate, has no document and no WebRTC. Bundled
+ * into the content origin's `code` page as text by apps/web/config/usercontent.ts (frame.ts
+ * starts it); the app never loads it.
  */
 import { mulberry32 } from '../animation/random'
 import {
-  MAX_CANVAS_SIDE,
+  canvasSize,
   type CodeInfo,
-  type CodeInit,
   type CodePointer,
   type HostMessage,
   type PageMessage,
+  type WorkerStart,
 } from './protocol'
 
 /** what `Date.now()` says at the page clock's 0: 2000-01-01T00:00:00Z */
@@ -20,8 +21,8 @@ const EPOCH = 946_684_800_000
 
 /** what the script sees as the global `glad` */
 export interface Glad {
-  canvas: HTMLCanvasElement
-  ctx?: CanvasRenderingContext2D
+  canvas: OffscreenCanvas
+  ctx?: OffscreenCanvasRenderingContext2D
   gl?: WebGL2RenderingContext
   width: number
   height: number
@@ -34,43 +35,21 @@ export interface Glad {
   pointer?: (p: CodePointer) => unknown
 }
 
-/** runs the author's script in the page (tests run it in place) */
-type RunScript = (script: string, win: Window) => Promise<void>
+/** the worker's globals (the DOM typings stand in for the worker's; tests pass their own) */
+export type CodeScope = typeof globalThis & { importScripts?: (...urls: string[]) => void }
 
-/**
- * As a `blob:` script of the page, which its policy allows: errors thrown while it runs reach
- * the window's `error` event before its `load`.
- */
-const runAsScript: RunScript = (script, win) =>
-  new Promise((resolve, reject) => {
-    const doc = win.document
-    const url = URL.createObjectURL(new Blob([script], { type: 'text/javascript' }))
-    let thrown: unknown
-    let failed = false
-    const onError = (event: ErrorEvent) => {
-      if (failed) return
-      failed = true
-      thrown = event.error ?? event.message
-    }
-    win.addEventListener('error', onError)
-    const tag = doc.createElement('script')
-    tag.src = url
-    const done = () => {
-      win.removeEventListener('error', onError)
-      URL.revokeObjectURL(url)
-      tag.remove()
-    }
-    tag.onload = () => {
-      done()
-      if (failed) reject(thrown)
-      else resolve()
-    }
-    tag.onerror = () => {
-      done()
-      reject(new Error('The script could not be loaded'))
-    }
-    doc.body.append(tag)
-  })
+/** runs the author's script in the worker (tests run it in place) */
+type RunScript = (script: string, scope: CodeScope) => void | Promise<void>
+
+/** a `blob:` script, which the inherited policy allows; its exception is thrown here */
+const importScript: RunScript = (script, scope) => {
+  const url = URL.createObjectURL(new Blob([script], { type: 'text/javascript' }))
+  try {
+    scope.importScripts!(url)
+  } finally {
+    URL.revokeObjectURL(url)
+  }
+}
 
 const messageOf = (error: unknown): string =>
   error instanceof Error ? `${error.name}: ${error.message}` : String(error)
@@ -79,32 +58,17 @@ const messageOf = (error: unknown): string =>
 export const momentSeed = (seed: number, t: number): number =>
   (seed ^ Math.imul(Math.round(t * 1000) | 0, 0x9e3779b1)) >>> 0
 
-/** canvas pixels for a box, at most MAX_CANVAS_SIDE a side */
-export function canvasSize(width: number, height: number, pixelRatio: number) {
-  const w = Math.max(1, width * pixelRatio)
-  const h = Math.max(1, height * pixelRatio)
-  const k = Math.min(1, MAX_CANVAS_SIDE / Math.max(w, h))
-  return { width: Math.max(1, Math.round(w * k)), height: Math.max(1, Math.round(h * k)) }
-}
-
 /**
- * Sets the page up for `init` and answers `port`. Returns once the script has run (the
- * host has its `ready` or `error` then).
+ * Sets the worker up for `init`, draws on `canvas` and answers `port`. Returns once the
+ * script has run (the host has its `ready` or `error` then).
  */
 export async function start(
-  init: CodeInit,
-  port: MessagePort,
-  win: Window & typeof globalThis = window,
-  run: RunScript = runAsScript,
+  { init, port, canvas }: WorkerStart,
+  scope: CodeScope = globalThis as CodeScope,
+  run: RunScript = importScript,
 ): Promise<void> {
   const post = (message: PageMessage, transfer: Transferable[] = []) =>
     port.postMessage(message, transfer)
-  const doc = win.document
-  doc.documentElement.style.cssText = 'margin:0;height:100%;overflow:hidden;background:transparent'
-  doc.body.style.cssText = 'margin:0;height:100%;overflow:hidden'
-  const canvas = doc.createElement('canvas')
-  canvas.style.cssText = 'display:block;width:100%;height:100%'
-  doc.body.append(canvas)
 
   const glad: Glad = {
     canvas,
@@ -115,7 +79,8 @@ export async function start(
     seed: init.seed >>> 0,
     random: () => 0,
   }
-  const fit = () => Object.assign(canvas, canvasSize(glad.width, glad.height, glad.pixelRatio))
+  const size = () => canvasSize(glad.width, glad.height, glad.pixelRatio)
+  const fit = () => Object.assign(canvas, size())
   fit()
   if (init.runtime === 'webgl2') {
     glad.gl =
@@ -127,17 +92,17 @@ export async function start(
   let now = 0
   let random = mulberry32(glad.seed)
   glad.random = () => random()
-  win.Math.random = glad.random
-  Object.defineProperty(win.performance, 'now', { configurable: true, value: () => now })
-  win.Date.now = () => EPOCH + now
+  scope.Math.random = glad.random
+  Object.defineProperty(scope.performance, 'now', { configurable: true, value: () => now })
+  scope.Date.now = () => EPOCH + now
   let nextFrame = 0
   let frames = new Map<number, FrameRequestCallback>()
-  win.requestAnimationFrame = (callback) => {
+  scope.requestAnimationFrame = (callback) => {
     frames.set(++nextFrame, callback)
     return nextFrame
   }
-  win.cancelAnimationFrame = (id) => void frames.delete(id)
-  ;(win as unknown as { glad: Glad }).glad = glad
+  scope.cancelAnimationFrame = (id) => void frames.delete(id)
+  ;(scope as unknown as { glad: Glad }).glad = glad
 
   const draw = async (t: number, info: CodeInfo = {}) => {
     if (typeof glad.render !== 'function') throw new Error('glad.render is not a function')
@@ -170,18 +135,20 @@ export async function start(
     }
     try {
       await draw(message.t, message.info)
-      if (message.op === 'render') post({ op: 'rendered', id: message.id })
-      else {
-        const bitmap = await win.createImageBitmap(canvas)
-        post({ op: 'captured', id: message.id, bitmap }, [bitmap])
-      }
+      if (message.op === 'render') return post({ op: 'rendered', id: message.id })
+      // the host takes only a bitmap of the size it asked for, and holds no bigger one
+      const expected = size()
+      if (canvas.width !== expected.width || canvas.height !== expected.height)
+        throw new Error('the script changed the canvas size')
+      const bitmap = await scope.createImageBitmap(canvas)
+      post({ op: 'captured', id: message.id, bitmap }, [bitmap])
     } catch (error) {
       post({ op: 'error', id: message.id, message: messageOf(error) })
     }
   }
 
   try {
-    await run(init.script, win)
+    await run(init.script, scope)
     if (typeof glad.render !== 'function') throw new Error('glad.render is not a function')
     post({ op: 'ready' })
   } catch (error) {
@@ -193,13 +160,16 @@ export async function start(
     queue = queue.then(() => handle(message)).catch(() => {})
   }
   // a later error of the script's own (a timer, a rejected promise of its own)
-  win.addEventListener('error', (event) =>
+  scope.addEventListener('error', (event) =>
     post({ op: 'error', message: messageOf(event.error ?? event.message) }),
   )
 }
 
-/** the content page's entry: receive.js calls it with the app's message and its port */
-export function answerParent(init: CodeInit, ports: readonly MessagePort[]): void {
-  const port = ports[0]
-  if (port) void start(init, port)
+/** the worker's entry: the first message is the page's start; nothing else is heard */
+export function listen(scope: CodeScope = globalThis as CodeScope): void {
+  const take = (event: MessageEvent<WorkerStart>) => {
+    scope.removeEventListener('message', take)
+    void start(event.data, scope)
+  }
+  scope.addEventListener('message', take)
 }

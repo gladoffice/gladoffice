@@ -18,15 +18,16 @@ const INIT: CodeInit = {
 const cleanup: (() => void)[] = []
 afterEach(() => {
   for (const done of cleanup.splice(0)) done()
+  vi.unstubAllGlobals()
   document.body.replaceChildren()
 })
 
 /** a frame whose page the test plays: it gets the init and the port the app sends */
-function framed(timeout?: number) {
+function framed(timeouts: { timeout?: number; startTimeout?: number } = {}) {
   const frame = document.createElement('iframe')
   document.body.append(frame)
   const errors: string[] = []
-  const runner = startCode(frame, INIT, { onError: (m) => errors.push(m), timeout })
+  const runner = startCode(frame, INIT, { onError: (m) => errors.push(m), ...timeouts })
   cleanup.push(() => runner.close())
   // the window of the page the runner's address loaded
   const win = frame.contentWindow!
@@ -106,12 +107,97 @@ describe('the code runner', () => {
   })
 
   it('a frame that never answers times out', async () => {
-    const { runner, errors, play } = framed(30)
+    const { frame, runner, errors, play } = framed({ timeout: 30 })
     play(() => {})
     await runner.ready
-    await expect(runner.render(1)).rejects.toThrow('The code stopped responding')
+    const waiting = [runner.render(1), runner.capture(2)]
+    for (const request of waiting)
+      await expect(request).rejects.toThrow('The code stopped responding')
     expect(errors).toEqual(['The code stopped responding'])
+    // the page and its worker are ended, so a script stuck in a loop stops too
+    expect(frame.getAttribute('src')).toBe('about:blank')
     await expect(runner.render(2)).rejects.toThrow()
+  })
+
+  it('a page that never loads or a setup that never ends times out and stops the frame', async () => {
+    // never loads: no ready from the page
+    const quiet = framed({ startTimeout: 30 })
+    await expect(quiet.runner.ready).rejects.toThrow('The code stopped responding')
+    expect(quiet.errors).toEqual(['The code stopped responding'])
+    expect(quiet.frame.getAttribute('src')).toBe('about:blank')
+    // loads, takes the port, and its setup never ends
+    const stuck = framed({ startTimeout: 30 })
+    stuck.fromFrame({ type: 'gladoffice-content-ready' })
+    expect(stuck.sent).toHaveLength(1)
+    await expect(stuck.runner.ready).rejects.toThrow('The code stopped responding')
+    await expect(stuck.runner.capture(1)).rejects.toThrow('The code stopped responding')
+    expect(stuck.frame.getAttribute('src')).toBe('about:blank')
+    // close() is the same teardown, without an error
+    const closed = framed()
+    closed.runner.close()
+    await expect(closed.runner.ready).rejects.toThrow('closed')
+    expect(closed.errors).toEqual([])
+    expect(closed.frame.getAttribute('src')).toBe('about:blank')
+  })
+
+  it('a reply of the wrong kind or a bitmap of the wrong size answers nothing and is closed', async () => {
+    // messages passed as they are, so the stand-in bitmaps keep their class
+    class Port {
+      other!: Port
+      onmessage: ((event: { data: unknown }) => void) | null = null
+      postMessage(data: unknown) {
+        queueMicrotask(() => this.other.onmessage?.({ data }))
+      }
+      close() {}
+    }
+    class Channel {
+      port1 = new Port()
+      port2 = new Port()
+      constructor() {
+        this.port1.other = this.port2
+        this.port2.other = this.port1
+      }
+    }
+    class Bitmap {
+      closed = false
+      constructor(
+        public width: number,
+        public height: number,
+      ) {}
+      close() {
+        this.closed = true
+      }
+    }
+    vi.stubGlobal('MessageChannel', Channel)
+    vi.stubGlobal('ImageBitmap', Bitmap)
+    const bitmaps: Bitmap[] = []
+    const bitmap = (width: number, height: number) => {
+      bitmaps.push(new Bitmap(width, height))
+      return bitmaps.at(-1)
+    }
+    const { runner, play } = framed()
+    play((m, port) => {
+      if (m.op === 'render') {
+        // a capture's reply to a render is not its answer
+        port.postMessage({ op: 'captured', id: m.id, bitmap: bitmap(100, 50) })
+        port.postMessage({ op: 'rendered', id: m.id })
+      } else if (m.op === 'capture' && m.id === 2) {
+        port.postMessage({ op: 'rendered', id: m.id })
+        port.postMessage({ op: 'captured', id: m.id, bitmap: bitmap(100, 50) })
+        // a second answer, and one for no request
+        port.postMessage({ op: 'captured', id: m.id, bitmap: bitmap(100, 50) })
+        port.postMessage({ op: 'captured', id: 99, bitmap: bitmap(100, 50) })
+      } else if (m.op === 'capture') {
+        port.postMessage({ op: 'captured', id: m.id, bitmap: bitmap(4000, 50) })
+      }
+    })
+    await runner.ready
+    await runner.render(1)
+    const captured = await runner.capture(2)
+    expect(captured).toBe(bitmaps[1])
+    await expect(runner.capture(3)).rejects.toThrow('The capture has the wrong size')
+    await vi.waitFor(() => expect(bitmaps).toHaveLength(5))
+    expect(bitmaps.map((b) => b.closed)).toEqual([true, false, true, true, true])
   })
 
   it('a script that fails its setup rejects ready and says why', async () => {

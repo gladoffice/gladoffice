@@ -49,3 +49,18 @@ export type PageMessage =
 
 /** the most device pixels a side of a code element's canvas */
 export const MAX_CANVAS_SIDE = 4096
+
+/** canvas pixels for a box, at most MAX_CANVAS_SIDE a side: the page sizes, the host checks */
+export function canvasSize(width: number, height: number, pixelRatio: number) {
+  const w = Math.max(1, width * pixelRatio)
+  const h = Math.max(1, height * pixelRatio)
+  const k = Math.min(1, MAX_CANVAS_SIDE / Math.max(w, h))
+  return { width: Math.max(1, Math.round(w * k)), height: Math.max(1, Math.round(h * k)) }
+}
+
+/** what the page hands its worker (docs/spec/code-layer.md, 2) */
+export interface WorkerStart {
+  init: CodeInit
+  port: MessagePort
+  canvas: OffscreenCanvas
+}

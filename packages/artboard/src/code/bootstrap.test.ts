@@ -1,47 +1,42 @@
 // SPDX-License-Identifier: Apache-2.0
-// @vitest-environment jsdom
-// docs/spec/code-layer.md, 3: the code page's side of the seek contract, with the page's
-// globals stood in for (the real page runs the script as a blob: script)
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { canvasSize, start, type Glad } from './bootstrap'
-import type { CodeInit, HostMessage, PageMessage } from './protocol'
+// docs/spec/code-layer.md, 3: the code page's worker side of the seek contract, with the
+// worker's globals and its offscreen canvas stood in for (the real worker imports the
+// script as a blob: script)
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { start, type CodeScope, type Glad } from './bootstrap'
+import { canvasSize, type CodeInit, type HostMessage, type PageMessage } from './protocol'
 
-type Win = Window & typeof globalThis
-
-function fakeWindow(): Win {
+function fakeScope(): CodeScope {
   return Object.assign(new EventTarget(), {
-    document,
     performance: { now: () => 123 },
     Date: { now: () => 1 },
     Math: { random: () => 0.5 },
     createImageBitmap: async () => new ArrayBuffer(8),
-  }) as unknown as Win
+  }) as unknown as CodeScope
 }
 
-/** runs the script with the page's globals as the real page gives them */
-const runIn = async (script: string, win: Window) => {
-  const w = win as unknown as Record<string, unknown> & { glad: Glad }
+/** runs the script with the worker's globals as the real worker gives them */
+const runIn = (script: string, scope: CodeScope) => {
+  const w = scope as unknown as Record<string, unknown> & { glad: Glad }
   new Function('glad', 'performance', 'Date', 'Math', 'requestAnimationFrame', script)(
     w.glad,
     w.performance,
     w.Date,
     w.Math,
-    (callback: FrameRequestCallback) => win.requestAnimationFrame(callback),
+    (callback: FrameRequestCallback) => scope.requestAnimationFrame(callback),
   )
 }
 
 const ports: MessagePort[] = []
-// jsdom has no canvas: no context unless a test gives one
-beforeEach(() => {
-  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
-})
 afterEach(() => {
   for (const port of ports.splice(0)) port.close()
-  vi.restoreAllMocks()
-  document.body.replaceChildren()
 })
 
-async function page(script: string, init: Partial<CodeInit> = {}) {
+/** an offscreen canvas without a context unless a test gives one */
+const fakeCanvas = (ctx: unknown = null) =>
+  ({ width: 0, height: 0, getContext: () => ctx }) as unknown as OffscreenCanvas
+
+async function page(script: string, init: Partial<CodeInit> = {}, canvas = fakeCanvas()) {
   const { port1, port2 } = new MessageChannel()
   ports.push(port1, port2)
   const inbox: PageMessage[] = []
@@ -54,19 +49,22 @@ async function page(script: string, init: Partial<CodeInit> = {}) {
     while (!inbox.length) await new Promise<void>((resolve) => (wake = resolve))
     return inbox.shift()!
   }
-  const win = fakeWindow()
+  const win = fakeScope()
   await start(
     {
-      script,
-      runtime: 'canvas2d',
-      params: { speed: 2 },
-      seed: 42,
-      width: 200,
-      height: 100,
-      pixelRatio: 1,
-      ...init,
+      init: {
+        script,
+        runtime: 'canvas2d',
+        params: { speed: 2 },
+        seed: 42,
+        width: 200,
+        height: 100,
+        pixelRatio: 1,
+        ...init,
+      },
+      port: port1,
+      canvas,
     },
-    port1,
     win,
     runIn,
   )
@@ -134,10 +132,11 @@ describe('the code page', () => {
 
   it('the 2D context draws in the element px', async () => {
     const ctx = { setTransform: vi.fn() }
-    vi.mocked(HTMLCanvasElement.prototype.getContext).mockReturnValue(
-      ctx as unknown as CanvasRenderingContext2D,
+    const { glad, next, send } = await page(
+      'glad.render = () => {}',
+      { pixelRatio: 2 },
+      fakeCanvas(ctx),
     )
-    const { glad, next, send } = await page('glad.render = () => {}', { pixelRatio: 2 })
     await next()
     expect([glad.canvas.width, glad.canvas.height]).toEqual([400, 200])
     expect(glad.ctx).toBe(ctx)
@@ -190,5 +189,16 @@ describe('the code page', () => {
     expect(answer.id).toBe(4)
     expect((answer.bitmap as unknown as ArrayBuffer).byteLength).toBe(8)
     expect(glad.drawn).toBe(3)
+  })
+
+  it('a capture of a canvas the script resized is refused', async () => {
+    const { next, send } = await page('glad.render = () => { glad.canvas.width = 8000 }')
+    await next()
+    send({ op: 'capture', id: 5, t: 0 })
+    expect(await next()).toEqual({
+      op: 'error',
+      id: 5,
+      message: 'Error: the script changed the canvas size',
+    })
   })
 })

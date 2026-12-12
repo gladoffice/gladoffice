@@ -100,40 +100,71 @@ valid code element` (the last checks it against the generated JSON Schema too).
 
 ## 2. Sandbox
 
-The code runs in the content origin's **`code` page** ([architecture.md](architecture.md),
-Outside content): one more page beside `show`, `embed`, `present`, `svg-run`, `lottie` and
-`measure-hyperframes`, written by `apps/web/config/usercontent.ts`, content-named and cached.
+The code runs in a **dedicated worker** that the content origin's **`code` page** starts
+([architecture.md](architecture.md), Outside content): one more page beside `show`, `embed`,
+`present`, `svg-run`, `lottie` and `measure-hyperframes`, written by
+`apps/web/config/usercontent.ts`, content-named and cached. The page's window runs only our
+scripts (by hash); the author's script never runs there. A window can navigate its own frame,
+open WebRTC connections and add elements that load or prefetch, and no policy shuts all of
+those (no CSP directive stops a frame navigating itself, and the app's `frame-src https:`
+allows the address for embeds); a worker has none of them (security review 2026-12-12).
 
-- **Policy**: `default-src 'none'; script-src 'sha256-<bootstrap>' blob:; style-src
-'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data: blob:;
+- **Policy**: `default-src 'none'; script-src 'sha256-<page>' 'sha256-<receiver>' blob:;
+style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data: blob:;
 connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors <app>; sandbox
 allow-scripts`, isolated (COEP `require-corp`, CORP `cross-origin`). No `allow-same-origin`:
   the page has an opaque origin however it is opened, so it reads no storage, cookie or
   page of the app, no other document and no AI key (they live on the app's origin). No
-  `connect-src`: no `fetch`, XHR, WebSocket, EventSource or beacon. Nothing is loaded from
-  anywhere but `data:` and `blob:`; the script itself arrives as text and runs as a `blob:`
-  script the page makes. No `'unsafe-eval'` and no `'wasm-unsafe-eval'` (a later runtime may
-  add the latter if it needs it). WebRTC has no switch in a policy; the page is no worse than
-  `svg-run` there, and the trust rule keeps others' code from running unasked.
+  `'unsafe-eval'` and no `'wasm-unsafe-eval'` (a later runtime may add the latter if it
+  needs it). The worker is made from a `blob:` URL of the page, so it inherits this policy
+  and the page's opaque origin (HTML: a worker from a local-scheme URL takes its creator's
+  policy container).
+- **Two parts.** The page (`packages/artboard/src/code/frame.ts`) makes the canvas, hands its
+  drawing to an `OffscreenCanvas` (`transferControlToOffscreen`), starts the worker from the
+  worker bundle it carries as text, and transfers to it the init, the app's port and the
+  offscreen canvas; it listens to nothing from the worker and does nothing after. The worker
+  (`packages/artboard/src/code/bootstrap.ts`) makes the context, the `glad` object and the
+  clock, runs the author's script (`importScripts` of a `blob:` URL it makes), and answers the
+  port. The build bundles both into the page; the app never loads them.
+- **Every way out, shut** (the author's script runs in the worker only):
+
+  | Channel                                                          | Shut by                                                                                       |
+  | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+  | `fetch`, XHR, WebSocket, EventSource, WebTransport               | `connect-src 'none'` (inherited)                                                              |
+  | `importScripts`, `import()`, a nested `Worker`                   | `script-src` (`worker-src` falls back to it): our hashes, which name no URL, and `blob:` only |
+  | `FontFace` from a URL, a picture or file fetched for a bitmap    | `font-src` `data:` `blob:` only; `connect-src 'none'`                                         |
+  | navigating itself, its parent or the top (`location = …`)        | a worker's `location` is read-only, and it has no `window`, `parent` or `top`                 |
+  | WebRTC (STUN, TURN)                                              | `RTCPeerConnection` is not exposed in workers                                                 |
+  | frames, forms, links, prefetch, DNS prefetch, pictures, CSS URLs | a worker has no document; the page's document runs only our code                              |
+  | `window.open`, downloads, top navigation                         | no `window`; the sandbox has no `allow-popups`, `allow-downloads` or `allow-top-navigation`   |
+  | `sendBeacon`                                                     | not in workers (and `connect-src 'none'`)                                                     |
+  | storage, cookies, caches, IndexedDB                              | the opaque origin (they throw)                                                                |
+  | the app                                                          | the worker has only the port; the app takes only the replies it asked for (section 3)         |
+
 - **One port**: the page says `gladoffice-content-ready` to its parent; the app answers that
   frame only (origin `null`, its `source`) with `{type: 'gladoffice-content', …init}` and a
   `MessagePort`; the page takes it only from its parent, only from the app's origins, and
-  only once (the checks of `receive.js`). Everything after goes over that port: the script
-  can post to its parent window, and the app ignores every window message from it.
-- **Bootstrap** (`packages/artboard/src/code/bootstrap.ts`, bundled into the page as one
-  inline script by the build, as the HyperFrames measuring script is): makes the canvas,
-  the context, the `glad` object and the clock, runs the script, and answers the port.
-  The app never loads it.
-- **Off the app's thread**: a frame of another site runs in its own process (Chromium,
-  Firefox), so a script stuck in a loop does not stop the editor; the host gives up a frame
-  after 5 s (`timeout`), shows the poster and says "The code stopped responding".
+  only once (the checks of `receive.js`), and transfers it to the worker. Everything after
+  goes over that port; the app ignores every other window message from the frame.
+- **Off the app's thread**: the script runs on the worker's thread, so a script stuck in a
+  loop stops neither the editor nor the page's window. The host's **watchdog** starts when it
+  sets the frame's address: the page must load and the script finish its setup within 15 s
+  (`startTimeout`), and every render or capture must answer within 5 s (`timeout`). When
+  either runs out, or the setup fails, the host stops the code for good in one place: it
+  rejects every request still waiting, closes the port and points the frame at `about:blank`,
+  which ends the page and its worker, so a runaway script stops using CPU; the element shows
+  its poster and the Code popover "The code stopped responding" (or the script's error).
 - **Size**: the canvas is the element's box times the device pixel ratio (the export's scale
-  in an export), at most 4096 px a side.
+  in an export), at most 4096 px a side (`canvasSize` in `protocol.ts`, used by both ends).
 
-Acceptance (`apps/web/tests/usercontent.test.ts`): `the code page runs only its bootstrap
-and blob scripts, loads nothing and connects nowhere`; (`code/runner.test.ts`) `the host
-talks to the code frame over its own port only`; E2E (`e2e/web/code-layer.spec.ts`,
-Chromium): `a code element plays and seeks on the canvas, with no network and no access to the app`.
+Acceptance (`apps/web/tests/usercontent.test.ts`): `the code page runs only its own and blob
+scripts, loads nothing and connects nowhere`; (`code/frame.test.ts`) `the page gives the
+worker only the init, the port and the offscreen canvas`; (`code/runner.test.ts`) `the host
+talks to the code frame over its own port only`, `a page that never loads or a setup that
+never ends times out and stops the frame`, `a frame that never answers times out`; E2E
+(`e2e/web/code-layer.spec.ts`, Chromium): `a code element plays and seeks on the canvas, with
+no network and no access to the app` (in the worker, fetching, importing, starting a worker
+and navigating make no request, and there is no document and no `RTCPeerConnection`).
 
 ## 3. The seek contract
 
@@ -151,7 +182,7 @@ glad.render = (t, info) => {
 
 | `glad.`                                 | What                                                                                                                                                                                                                                                         |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `canvas`                                | the canvas, filling the element's box                                                                                                                                                                                                                        |
+| `canvas`                                | the `OffscreenCanvas` the page shows, filling the element's box (the script runs in a worker: no `document`, `window` or DOM; libraries that draw on an `OffscreenCanvas` work)                                                                              |
 | `ctx` / `gl`                            | the `canvas2d` runtime's 2D context (its transform scaled by `pixelRatio` before every render, so the script draws in the element's px) / the `webgl2` runtime's context (`preserveDrawingBuffer: true`; the viewport set to the canvas before every render) |
 | `width`, `height`, `pixelRatio`         | the box in the element's px, and device pixels per px                                                                                                                                                                                                        |
 | `params`                                | a frozen copy of the element's `params` (`{}` without)                                                                                                                                                                                                       |
@@ -175,7 +206,13 @@ glad.render = (t, info) => {
   with the message) when `render` has returned and its promise settled. The host sends the
   next only after that, and a host that asked again meanwhile sends only the latest moment.
   A **capture** is a render followed by the canvas as an `ImageBitmap`, transferred back
-  (`captured`): what posters (B), thumbnails and the MP4 export (A) take.
+  (`captured`): what posters (B), thumbnails and the MP4 export (A) take. The canvas must
+  still have the size the page gave it (`canvasSize`; a script that resized it gets an
+  error), and the host takes a bitmap only of that size.
+- **Replies.** The host keeps, per request id, the reply it expects (`rendered` for a render,
+  `captured` with a bitmap of the canvas's size for a capture); any other reply is not an
+  answer, a wrong-size capture fails its request, and a bitmap the host does not keep is
+  closed at once.
 - **Errors**: an exception in setup or a render, or a script that sets no `glad.render`
   (`render is not a function`), is reported over the port; the element shows its poster and
   the Code popover shows the message.
@@ -199,7 +236,7 @@ interface CodeRunner {
   capture(t: number, info?: CodeInfo): Promise<ImageBitmap> // for posters and exports
   resize(width: number, height: number, pixelRatio: number): void
   pointer(p: CodePointer): void
-  close(): void
+  close(): void // stops the code: the same teardown as a timeout, without an error
 }
 ```
 
@@ -207,10 +244,11 @@ Acceptance (`packages/artboard/src/code/bootstrap.test.ts`): `the page clock is 
 being drawn, not the wall clock`, `animation frames wait for the next render`, `random numbers
 in a render depend only on the seed and the moment`, `the 2D context draws in the element
 px`, `a render answers when its promise settles`, `a script without render reports it`, `a
-capture returns the frame drawn`; (`code/runner.test.ts`) `the host talks to the code frame over
-its own port only`, `renders asked while one is drawn
-are coalesced to the latest`, `a frame that never answers times out`, `a script that fails its
-setup rejects ready and says why`.
+capture returns the frame drawn`, `a capture of a canvas the script resized is refused`;
+(`code/runner.test.ts`) `the host talks to the code frame over its own port only`, `renders
+asked while one is drawn are coalesced to the latest`, `a frame that never answers times
+out`, `a script that fails its setup rejects ready and says why`, `a reply of the wrong kind
+or a bitmap of the wrong size answers nothing and is closed`.
 
 ## 4. Trust
 
