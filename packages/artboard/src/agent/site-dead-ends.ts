@@ -15,24 +15,30 @@ const linked = (el: CanvasElement): boolean =>
 
 /**
  * A website page's dead ends (docs/spec/editors/website-app.md, Form submission and Dead
- * ends), which `design check` and the HTML export both name: form controls while the site
- * has no form address, and a button (role cta) that goes nowhere.
+ * ends), which `design check` and the HTML export both name: form controls with a button
+ * control while the site has no form address, and a button (role cta) that goes nowhere.
  */
 export function pageDeadEnds(doc: ArtboardDocument, page: Page): DeadEnd[] {
   if ((doc.kind ?? 'design') !== 'site') return []
   const forms: string[] = []
+  let sends = false
   const buttons: CanvasElement[] = []
   const walk = (els: CanvasElement[], inLink: boolean) => {
     for (const el of els) {
       if (!el || el.hidden) continue
-      if (el.type === 'form') forms.push(el.id)
+      if (el.type === 'form') {
+        forms.push(el.id)
+        sends ||= el.control === 'button'
+      }
       if (el.role === 'cta' && !inLink && !linked(el)) buttons.push(el)
       else if (el.type === 'group') walk(el.children, inLink || !!el.link)
     }
   }
   walk(page.elements, false)
   const out: DeadEnd[] = []
-  if (forms.length && !doc.site?.form?.action)
+  // only a button control sends (the export makes it the submit), so a page of inputs and
+  // results alone, such as a calculator, never meant to send
+  if (sends && !doc.site?.form?.action)
     out.push({
       code: 'form_unsent',
       ids: forms,

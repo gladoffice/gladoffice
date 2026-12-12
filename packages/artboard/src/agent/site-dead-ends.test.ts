@@ -11,6 +11,7 @@ function site(): ArtboardDocument {
   doc.kind = 'site'
   const go = createText({ id: 'go', role: 'cta', text: 'Save my seat', x: 80, y: 80 })
   const field = Object.assign(createFormControl('email', { label: 'Email' }), { id: 'mail' })
+  const send = Object.assign(createFormControl('button', { label: 'Send' }), { id: 'send' })
   const form: GroupElement = {
     id: 'signup',
     type: 'group',
@@ -22,7 +23,7 @@ function site(): ArtboardDocument {
     height: 400,
     rotation: 0,
     opacity: 1,
-    children: [field],
+    children: [field, send],
   }
   doc.pages[0]!.elements = [go, form]
   return doc
@@ -57,5 +58,14 @@ describe('website dead ends', () => {
     doc.kind = 'deck'
     doc.site = undefined
     expect(codes(doc)).toEqual([])
+  })
+
+  it('a calculator without a button control sends nothing and is no dead end', () => {
+    const doc = site()
+    const form = doc.pages[0]!.elements[1] as GroupElement
+    const qty = Object.assign(createFormControl('number', { label: 'Guests' }), { id: 'qty' })
+    const total = createText({ id: 'total', text: '0', x: 80, y: 200 })
+    form.children = [qty, total]
+    expect(codes(doc)).toEqual(['cta_no_target'])
   })
 })

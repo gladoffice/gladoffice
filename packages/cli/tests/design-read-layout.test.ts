@@ -50,6 +50,48 @@ describe('design read on a laid-out page', () => {
     }))
   }, 60_000)
 
+  it("the trial's five-control form placed by design read's boxes lands in the signup section, none at y 0", async () => {
+    const file = join(tempDir(), 'event.glad')
+    copyFileSync(EVENT, file)
+    const signup = (await read(file)).find((el) => el.id === SIGNUP)!
+    // the trial's batch (2026-12-11), its y measured from the section's top
+    const rows: [string, string, number, number, number][] = [
+      ['fName', 'text', 100, 440, 64],
+      ['fEmail', 'email', 184, 440, 64],
+      ['fRole', 'select', 268, 440, 64],
+      ['fNews', 'checkbox', 352, 440, 32],
+      ['fGo', 'button', 400, 220, 56],
+    ]
+    const ops = join(tempDir(), 'ops.json')
+    writeFileSync(
+      ops,
+      JSON.stringify(
+        rows.map(([id, control, dy, width, height]) => ({
+          op: 'addFormControl',
+          page: 0,
+          control,
+          id,
+          label: id,
+          ...(control === 'select' ? { options: ['A', 'B'] } : {}),
+          x: 840,
+          y: signup.y + dy,
+          width,
+          height,
+        })),
+      ),
+    )
+    const r = await run(['design', 'apply', file, '--ops', ops, '--json'])
+    expect(r.code, r.stdout).toBe(0)
+    const page = await read(file)
+    const after = page.find((el) => el.id === SIGNUP)!
+    expect(page.map((el) => el.id)).toEqual((await read(EVENT)).map((el) => el.id))
+    for (const [id, , dy] of rows) {
+      const c = after.children!.find((el) => el.id === id)
+      expect(c, id).toBeDefined()
+      expect(after.y + c!.y, id).toBe(signup.y + dy)
+    }
+  }, 60_000)
+
   it('an element placed at a y inside the section design read reports lands in that section', async () => {
     await placedInSignup((y) => ({
       op: 'addElement',
