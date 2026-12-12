@@ -36,26 +36,31 @@ const TAPS = 12
 export function truePeak(channels: Channels): number {
   const [h0, h1, h2, h3] = PHASES as [Float64Array, Float64Array, Float64Array, Float64Array]
   let max = 0
+  // the last 12 input samples as a ring written twice, so recent[at + k] is x[j - k] with no
+  // wrap; the signal has 11 zeros before and after, so every output point sums 12 taps, and
+  // no copy of a long export is held in memory
+  const recent = new Float64Array(2 * TAPS)
   for (const x of channels) {
     const n = x.length
-    // the signal with 11 zeros before and after, so every output point sums 12 taps
-    const padded = new Float64Array(n + 2 * (TAPS - 1))
-    padded.set(x, TAPS - 1)
-    // output point i (each phase p) sums x[i - k] * h_p[k], k = 0..11
-    for (let i = TAPS - 1; i < padded.length; i++) {
+    recent.fill(0)
+    let at = 0
+    // output point j (each phase p) sums x[j - k] * h_p[k], k = 0..11
+    for (let j = 0; j < n + TAPS - 1; j++) {
+      at = at === 0 ? TAPS - 1 : at - 1
+      recent[at] = recent[at + TAPS] = j < n ? x[j]! : 0
       let s0 = 0
       let s1 = 0
       let s2 = 0
       let s3 = 0
       for (let k = 0; k < TAPS; k++) {
-        const v = padded[i - k]!
+        const v = recent[at + k]!
         s0 += v * h0[k]!
         s1 += v * h1[k]!
         s2 += v * h2[k]!
         s3 += v * h3[k]!
       }
       const m = Math.max(
-        Math.abs(padded[i]!),
+        Math.abs(recent[at]!),
         Math.abs(s0),
         Math.abs(s1),
         Math.abs(s2),

@@ -2,9 +2,6 @@
 // A lossy music export keeps its decoded true peak under -1 dBTP (docs/spec/music/
 // synthesizer.md, Master).
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
 import { expect, it } from 'vitest'
 import { newSong, renderMusic } from '../src/formats/music'
 
@@ -13,12 +10,22 @@ const hasFfmpeg = spawnSync('ffmpeg', ['-version'], { stdio: 'ignore' }).status 
 // FFmpeg's decode resampled four times over: its sample peak is the true peak within a
 // fraction of a dB (ITU-R BS.1770's oversampling)
 function decodedTruePeakDb(bytes: Uint8Array): number {
-  const path = join(mkdtempSync(join(tmpdir(), 'gladoffice-mp3-peak-')), 'loud.mp3')
-  writeFileSync(path, bytes)
   const result = spawnSync(
     'ffmpeg',
-    ['-v', 'error', '-i', path, '-af', 'aresample=176400', '-f', 'f32le', 'pipe:1'],
-    { maxBuffer: 256 * 1024 * 1024 },
+    [
+      '-v',
+      'error',
+      '-f',
+      'mp3',
+      '-i',
+      'pipe:0',
+      '-af',
+      'aresample=176400',
+      '-f',
+      'f32le',
+      'pipe:1',
+    ],
+    { input: bytes, maxBuffer: 256 * 1024 * 1024 },
   )
   expect(result.status, result.stderr?.toString()).toBe(0)
   const samples = new Float32Array(Uint8Array.from(result.stdout).buffer)

@@ -19,8 +19,10 @@ class FakeWorker {
   constructor() {
     workers.push(this)
   }
-  postMessage() {
-    queueMicrotask(() => this.onmessage?.({ data: { bytes: new Uint8Array([7]) } }))
+  // the Worker masters a lossy export first; for the native encoder it only masters
+  postMessage(message: { buffer: unknown; masterOnly?: boolean }) {
+    const data = message.masterOnly ? { buffer: message.buffer } : { bytes: new Uint8Array([7]) }
+    queueMicrotask(() => this.onmessage?.({ data }))
   }
   terminate() {}
 }
@@ -46,21 +48,21 @@ afterEach(() => {
 it('Music’s MP3 export encodes natively in the desktop app at 192 kbit/s', async () => {
   invokeNative.mockResolvedValue(new Uint8Array([1, 2]))
   expect(await encodeAudio(song(), 'mp3')).toEqual(new Uint8Array([1, 2]))
-  expect(workers).toHaveLength(0)
+  expect(workers).toHaveLength(1)
   const [command, pcm, meta] = invokeNative.mock.calls[0]!
   expect(command).toBe('native_mp3_encode')
   expect([...new Float32Array((pcm as Uint8Array).buffer)]).toEqual([0.5, 0.25, -0.5, 0])
   expect(meta).toEqual({ rate: 44100, kbps: 192 })
 })
 
-it('a Cancel during the native encode ends the export at once, without the Worker', async () => {
+it('a Cancel during the native encode ends the export at once, without the encoding Worker', async () => {
   const cancel = new AbortController()
   invokeNative.mockReturnValue(new Promise(() => {}))
   const exporting = encodeAudio(song(), 'mp3', { signal: cancel.signal })
   await vi.waitFor(() => expect(invokeNative).toHaveBeenCalled())
   cancel.abort()
   await expect(exporting).rejects.toThrow()
-  expect(workers).toHaveLength(0)
+  expect(workers).toHaveLength(1)
 })
 
 it('a failed native encode, the browser and other formats use the Worker', async () => {
@@ -70,5 +72,6 @@ it('a failed native encode, the browser and other formats use the Worker', async
   caps.value = null
   expect(await encodeAudio(song(), 'mp3')).toEqual(new Uint8Array([7]))
   expect(invokeNative).toHaveBeenCalledTimes(1)
-  expect(workers).toHaveLength(3)
+  // the failed native encode: one Worker mastered, one encoded
+  expect(workers).toHaveLength(4)
 })
