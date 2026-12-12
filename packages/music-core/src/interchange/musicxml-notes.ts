@@ -114,8 +114,11 @@ export function silenceCues(measure: Xml, report: Report) {
   const leading = new Set<Xml>()
   const graces = new Map<string, Xml[]>()
   for (const node of measure.children) {
+    // after a backup the next note is earlier, so the graces before it lead into nothing
+    if (node.name === 'backup') graces.clear()
     if (node.name !== 'note') continue
-    const voice = value(node, 'voice') || '1'
+    // the voice is the staff's own: a piano's two staves both use voice 1 (assignVoices)
+    const voice = `${value(node, 'staff') || '1'}:${value(node, 'voice') || '1'}`
     if (child(node, 'grace')) graces.set(voice, [...(graces.get(voice) ?? []), node])
     else if (!child(node, 'chord')) {
       if (child(node, 'cue')) for (const g of graces.get(voice) ?? []) leading.add(g)
@@ -583,7 +586,11 @@ interface TupletGroup {
   unit: Tuplet['unit']
 }
 const onGrid = (ticks: number) => close(ticks, Math.round(ticks / 3) * 3)
-/** less than a tick a source's rounded divisions put between a tuplet's notes (a backup of 2/480) */
+/**
+ * Less than a tick, in performed ticks, that a source's rounded divisions put between a
+ * tuplet's notes either way (a backup or forward of 2 at 480 divisions): the group keeps its
+ * notes at their written places.
+ */
 const SLIP = 0.5
 /**
  * The tuplet group that starts at `raw[i]` (docs/spec/music.md, MusicXML): its notes of one
@@ -630,7 +637,7 @@ function tupletGroup(
     if (!c.ratio || c.ratio.n !== t.n || c.ratio.m !== t.m || c.nested) break
     if (last && c.start < last.start + last.ticks - SLIP) break
     if (last && c.begin && closes(last.start + last.ticks)) break
-    if (groupStart !== undefined && c.start + c.ticks > groupStart + span + 1e-6) break
+    if (groupStart !== undefined && c.start + c.ticks > groupStart + span + SLIP) break
     members.push(c)
     last = c
     end++
@@ -651,7 +658,7 @@ function tupletGroup(
   if (
     groupStart < cursor - 1e-6 ||
     !onGrid(groupStart) ||
-    lastEnd > groupStart + span + 1e-6 ||
+    lastEnd > groupStart + span + SLIP ||
     groupStart + span > length + 1e-6
   )
     return undefined
@@ -661,12 +668,10 @@ function tupletGroup(
   let at = groupStart
   let padded = false
   let graces: NoteEvent[] = []
+  // `at` is where the group's written values have reached, so a slip never moves a note
   const rest = (to: number) => {
+    if (to - at < SLIP) return true
     const written = (to - at) * scale
-    if (written < SLIP) {
-      at = Math.max(at, to)
-      return true
-    }
     if (!onGrid(written)) return false
     for (const dur of fillTicks(Math.round(written))) events.push({ pitch: null, dur })
     padded = true
@@ -681,7 +686,7 @@ function tupletGroup(
     if (m.start < at - SLIP || !rest(m.start)) return undefined
     events.push(...graces, m.event)
     graces = []
-    at = m.start + m.ticks
+    at += m.ticks
   }
   if (!rest(groupStart + span)) return undefined
   return { start: groupStart, length: span, events, end, padded, unit }

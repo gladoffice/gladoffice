@@ -16,7 +16,7 @@ import { describe, expect, it } from 'vitest'
 import { importMusicXml as importWithMix, exportMusicXml } from '../src/interchange/musicxml'
 import { children, child, number, value } from '../src/interchange/musicxml-xml'
 import { musicXmlText, readXml } from '../src/interchange/musicxml-xml'
-import { playOrder } from '../src/arrange'
+import { arrange, playOrder } from '../src/arrange'
 import { checkScore } from '../src/check'
 import { explainHarmless } from '../src/interchange/report'
 import { MAX_BARS, MAX_TRACKS, parseMusicFile } from '../src/file'
@@ -386,6 +386,26 @@ describe('MusicXML', () => {
     expect(checkScore(doc)).toEqual([])
   })
 
+  it('musicxml leaves the after-grace of one staff sounding when the other staff has a cue note', async () => {
+    const piano = (body: string) =>
+      score(body).replace(attrs, attrs.replace('</attributes>', '<staves>2</staves></attributes>'))
+    const at = (step: string, staff: number, extra = '') =>
+      `<note>${extra}<pitch><step>${step}</step><octave>${staff === 1 ? 5 : 3}</octave></pitch>${extra.includes('grace') ? '' : '<duration>12</duration>'}<voice>1</voice><type>quarter</type><staff>${staff}</staff></note>`
+    // staff 1 ends on an after-grace; staff 2, voice 1 too, starts on a cue note
+    const measure = (cue: boolean) =>
+      piano(
+        `<measure number="1">${attrs}${at('C', 1)}${at('D', 1)}${at('E', 1)}${at('F', 1)}${at('G', 1, '<grace/>')}<backup><duration>48</duration></backup>${cue ? at('C', 2, '<cue/>') : '<note><rest/><duration>12</duration><voice>1</voice><type>quarter</type><staff>2</staff></note>'}${at('D', 2)}${at('E', 2)}${at('F', 2)}</measure>`,
+      )
+    const played = async (cue: boolean) =>
+      arrange((await importMusicXml(measure(cue))).doc).tracks.map((t) =>
+        t.events.map((e) => [e.pitches, e.start, e.dur]),
+      )
+    const withCue = await played(true)
+    expect(withCue).toEqual(await played(false))
+    // the after-grace sounds at the end of the F, which it shortens
+    expect(withCue[0]!.map(([pitches]) => pitches)).toEqual([[72], [74], [76], [77], [79]])
+  })
+
   it('musicxml closes a hairpin left open at the end and leaves out a slur start with no stop', async () => {
     const piano = (body: string) =>
       score(body).replace(attrs, attrs.replace('</attributes>', '<staves>2</staves></attributes>'))
@@ -414,6 +434,16 @@ describe('MusicXML', () => {
     expect(whats).toContain("hairpin with no end closed at the part's last event")
     expect(explainHarmless(report).filter((r) => !r.explained)).toEqual([])
     expect(checkScore(doc)).toEqual([])
+    // it played to the end of the score, now it reaches its level at the last note, as if the
+    // source wrote its stop there (Playback marks approximated)
+    const stopped = await importMusicXml(
+      xml.replace(
+        `${on('G', 1, '', 'half')}${wedge('stop')}`,
+        `${wedge('stop')}${on('G', 1, '', 'half')}`,
+      ),
+    )
+    const velocities = (d: typeof doc) => arrange(d).tracks.map((t) => t.events.map((e) => e.vel))
+    expect(velocities(doc)).toEqual(velocities(stopped.doc))
     // a hairpin on the part's very last event has nothing to end on and stays open
     const last = await importMusicXml(
       score(
@@ -533,6 +563,35 @@ describe('MusicXML', () => {
     ])
     expect(events[0]!.tuplet).toMatchObject({ n: 3, m: 2 })
     expect(slip.report.filter((r) => r.kind === 'dropped')).toEqual([])
+    // either way, early or late by 2 of 480, the triplet plays in exact thirds of a quarter
+    for (const shift of [
+      '<backup><duration>2</duration></backup>',
+      '<forward><duration>2</duration></forward>',
+    ]) {
+      const back = shift.startsWith('<backup')
+        ? '<forward><duration>2</duration></forward>'
+        : '<backup><duration>2</duration></backup>'
+      const { doc } = await importMusicXml(
+        at(
+          480,
+          pitched('A', 160, 'eighth', ratio(3, 2), tuplet('start:1')) +
+            pitched('B', 160, 'eighth', ratio(3, 2)) +
+            shift +
+            pitched('C', 160, 'eighth', ratio(3, 2), tuplet('stop:1')) +
+            back +
+            pitched('D', 1440, 'half', '', '<dot/>'),
+        ),
+      )
+      expect(
+        arrange(doc).tracks[0]!.events.map((e) => [e.start, e.dur]),
+        shift,
+      ).toEqual([
+        [0, 1 / 3],
+        [1 / 3, 1 / 3],
+        [2 / 3, 1 / 3],
+        [1, 3],
+      ])
+    }
   })
 
   it('musicxml reads timewise scores and guarded MXL containers', async () => {

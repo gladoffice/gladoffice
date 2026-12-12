@@ -238,7 +238,7 @@ export const HARMLESS: readonly {
     id: 'hairpin-closed',
     kind: 'approximated',
     what: /^hairpin with no end closed at the part's last event$/,
-    reason: 'a hairpin with no end ends at the last note, as it played before',
+    reason: 'a hairpin with no end reaches its level at the last note, not at the end of the score',
     rule: PLAYBACK_RULE,
   },
   {

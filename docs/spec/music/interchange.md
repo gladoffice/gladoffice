@@ -218,7 +218,9 @@ moved …` or `ornament accidental moved …` and is not on the list).
   - `unsupported metronome relation`;
   - `barline fermata`;
   - `direction after final voice event`;
-  - `hairpin with no end closed at the part's last event` (coordinator, 2026-12-12).
+  - `hairpin with no end closed at the part's last event` (coordinator, 2026-12-12): it played
+    on to the end of the score and now reaches its level at the onset of the last note, so
+    that note plays a little louder or softer.
 
   Added by the coordinator, 2026-12-12, under the 2026-10-24 rule (nothing that sounds
   changes): `cue note (silent in MusicXML) left out` (MusicXML defines a cue note as silent)
@@ -460,7 +462,8 @@ piano, on two staves`. One section `score`, form
   under 3:2 close a span of eighths); a mark before then does not cut it (a triplet
   marked start, stop, start keeps its third note). A gap or overlap of less than a tick
   between a group's notes is the rounding of the source's divisions and does not break the
-  group (a backup of 2 of 480 before a triplet's last chord). A group never covers a note of
+  group, at its end too, and its notes keep their written places (a backup or a forward of 2
+  of 480 before a triplet's last note). A group never covers a note of
   its voice that is not one of its own with a closing rest (a tuplet nested in its span flattens
   instead, keeping every note). Nested groups and groups that still cannot close
   flatten with a report. Unwritable timing rounds to the
@@ -475,7 +478,7 @@ piano, on two staves`. One section `score`, form
   note is cut or dropped. Cue notes (`<cue/>`) are silent in MusicXML (2026-12-12; until
   then they played as ordinary notes): a cue note becomes a rest of its length, a cue grace
   note or cue chord member is left out, and so are the graces that lead into a cue note in their
-  voice (MuseScore anchors a grace on a hidden cue note; with the note silent the grace would dangle) (reported once per measure: `cue note (silent in
+  staff and voice (MuseScore anchors a grace on a hidden cue note; with the note silent the grace would dangle) (reported once per measure: `cue note (silent in
 MusicXML) left out`); the small notes themselves are not kept. Multiple-rest
   layout is ignored when underlying measures exist; absent measures are reported.
 - **Mark placeholders** (owner report, 2026-11-02: the Emperor Quartet's turns sounded
