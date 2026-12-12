@@ -56,7 +56,7 @@ test('desktop CI builds each system with electron-builder, macOS on Apple silico
       '-p gladoffice-desktop-node -p gladoffice-desktop-core --target ${{ matrix.target }}',
     ) < position('scripts/package.mjs'),
   )
-  for (const library of ['onnxruntime', 'tesseract', 'pdfium'])
+  for (const library of ['onnxruntime', 'tesseract'])
     assert.match(
       desktop,
       new RegExp(

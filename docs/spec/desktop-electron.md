@@ -20,15 +20,15 @@ keeps its behaviour and its spec.
 
 ## Process model
 
-| Process        | Runs                                                                         | Holds                                                                                                                                                                                                                                               |
-| -------------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Main (Node)    | `apps/desktop/electron/main.ts`, bundled to one file                         | the window, the `app://` and `gladoffice-content://` protocols, the IPC gate, the addon's app functions (files, grants, git, keychain, fetch, agents, bridge, updates, storage), native dialogs, single instance, window state, the close guard     |
-| Preload        | `preload.ts`, `contextIsolation: true`, `sandbox: true`, no Node integration | one frozen object, `window.gladofficeDesktop`, through `contextBridge`: `invoke(command, args, body?)`, `on(event, listener)`, `pathOf(file)`, `computePort(request)`; never `ipcRenderer` itself                                                   |
-| Renderer       | the web build, as on the web                                                 | the shell and editors; `@gladoffice/platform` picks the desktop transport when `gladofficeDesktop` exists in its own or the top window                                                                                                              |
-| Native compute | one `utilityProcess` (`compute.ts`), started on the first `native_*` call    | the addon's `native_*` functions (ONNX Runtime, OCR, PDFium, AVIF, trace, MP3, LibreOffice, the sheets bridge). The page talks to it over a `MessagePort` the main process hands over; bytes are cloned once, never copied through the main process |
-| Sheets engine  | `gladoffice-engine`, a small Rust binary from the same crate                 | the spreadsheet engine's process, as `sheets_process.rs` runs it today (the Electron binary cannot re-run itself as the engine, as the Tauri binary did)                                                                                            |
+| Process        | Runs                                                                         | Holds                                                                                                                                                                                                                                           |
+| -------------- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Main (Node)    | `apps/desktop/electron/main.ts`, bundled to one file                         | the window, the `app://` and `gladoffice-content://` protocols, the IPC gate, the addon's app functions (files, grants, git, keychain, fetch, agents, bridge, updates, storage), native dialogs, single instance, window state, the close guard |
+| Preload        | `preload.ts`, `contextIsolation: true`, `sandbox: true`, no Node integration | one frozen object, `window.gladofficeDesktop`, through `contextBridge`: `invoke(command, args, body?)`, `on(event, listener)`, `pathOf(file)`, `computePort(request)`; never `ipcRenderer` itself                                               |
+| Renderer       | the web build, as on the web                                                 | the shell and editors; `@gladoffice/platform` picks the desktop transport when `gladofficeDesktop` exists in its own or the top window                                                                                                          |
+| Native compute | one `utilityProcess` (`compute.ts`), started on the first `native_*` call    | the addon's `native_*` functions (ONNX Runtime, OCR, AVIF, trace, MP3, LibreOffice, the sheets bridge). The page talks to it over a `MessagePort` the main process hands over; bytes are cloned once, never copied through the main process     |
+| Sheets engine  | `gladoffice-engine`, a small Rust binary from the same crate                 | the spreadsheet engine's process, as `sheets_process.rs` runs it today (the Electron binary cannot re-run itself as the engine, as the Tauri binary did)                                                                                        |
 
-- **Why a utility process for compute.** A C library (Tesseract, PDFium, ONNX Runtime, an
+- **Why a utility process for compute.** A C library (Tesseract, ONNX Runtime, an
   installed LibreOffice) can still crash its process ([native-compute.md](native-compute.md),
   A panic is an error). In Tauri that closed the app with every open document; here it ends
   only the compute process: the pending calls reject, the page runs the WASM path
@@ -52,8 +52,7 @@ The Tauri crate splits in two; the files move with `git mv` so their history and
   module except `lib.rs`'s Tauri glue, `linux_webview.rs`, `usercontent.rs` and `mobile.rs`.
   `tauri::State`, `AppHandle` and `emit` give way to one context, `Host`: the app's folders
   (config, data, cache, resources), an `emit(event, json)` callback and the main window's
-  language. `current_exe()` lookups for bundled libraries (`ocr.rs`, `onnx.rs`,
-  `pdf_render.rs`) take `Host::resources` instead.
+  language. `current_exe()` lookups for bundled libraries (`ocr.rs`, `onnx.rs`) take `Host::resources` instead.
 - `apps/desktop/native/node` (`gladoffice-desktop-node`, a `cdylib` built with napi-rs): one
   exported function per command, each a few lines that parse arguments and call the core.
   `emit` is a napi `ThreadsafeFunction` into the main process, which forwards it to the
@@ -735,7 +734,7 @@ and refuses a file with a bad signature`.
 
 Built with electron-builder, at build time only (owner decision, 2026-12-10). The app is `app.asar` plus `resources/` beside it: the addon
 (`gladoffice-desktop-node.node`, `asarUnpack`), `gladoffice-engine`, and the staged
-`onnxruntime/`, `tesseract/`, `pdfium/` folders as today. Electron's `locales/` keep only our
+`onnxruntime/` and `tesseract/` folders as today. Electron's `locales/` keep only our
 21 languages. Version, identifier `com.gladoffice.app`, product name, icons, the
 `fileAssociations` list and the descriptions move from `tauri.conf.json` to
 `apps/desktop/electron-builder.json` unchanged.
@@ -766,8 +765,8 @@ Built with electron-builder, at build time only (owner decision, 2026-12-10). Th
 hands electron-builder the configuration below; `--dist` and `--content` name the web build
 (the app build of `scripts/app-web.mjs --desktop`) and `dist-usercontent/`,
 `--cargo-target` the folder whose `release/` holds the addon and the engine (`cargo build
---release` of `native/`), `--libraries` the staged `onnxruntime/`, `tesseract/` and `pdfium/`
-(`scripts/{onnxruntime,tesseract,pdfium}.mjs`; a missing one fails unless
+--release` of `native/`), `--libraries` the staged `onnxruntime/` and `tesseract/`
+(`scripts/{onnxruntime,tesseract}.mjs`; a missing one fails unless
 `--without-libraries`). The packages are the system's own architecture unless `--arch x64`
 or `--arch arm64` names one, with the addon and libraries built for it (`--cargo-target
 native/target/<triple>`). Alpha CI builds no macOS x64 package, as ONNX Runtime publishes no Intel
@@ -792,7 +791,7 @@ gladoffice.desktop`, so Electron's `WM_CLASS` matches the desktop file), `out/ma
   `native/gladoffice-desktop-node.node`, unpacked to `app.asar.unpacked/native/`. Beside the
   asar in `resources/` (`process.resourcesPath`, the folder the main process hands the addon
   as `resources` and `engine`): `gladoffice-engine` (`.exe` on Windows), `onnxruntime/`,
-  `tesseract/`, `pdfium/` and `licenses/` (`LICENSE.electron.txt`, `LICENSES.chromium.html`,
+  `tesseract/` and `licenses/` (`LICENSE.electron.txt`, `LICENSES.chromium.html`,
   `THIRD-PARTY-NATIVE-NOTICES.txt`, `native-inventory.json`). The `.deb` also
   installs the web build's notices in `/usr/share/doc/gladoffice/licenses`, the native ones in
   `…/native-licenses`, the apt key in `/usr/share/gladoffice/gladoffice.gpg` and the MIME
@@ -911,8 +910,11 @@ commands' `permissions/`, one `tauri.conf.json` (the old Android and iOS overlay
 and `gen/android`. The mobile app loses the Tauri content origin with `usercontent.rs`
 (mobile.md, Remaining).
 
-Left for later: the native OCR pages' PNG route (Owner decisions, 9) and the top bar's
-`data-tauri-drag-region` marks, which nothing reads now (the bar drags by `app-region`).
+Deleted after step 9 (2026-12-12): the native OCR pages' PNG route with all of native PDF
+rendering (Owner decisions, 9: `pdf_render.rs`, the `native_pdf_*` commands and `pdfRender`
+caps part, pdfium-render, the staged `pdfium/` library and its script, notices and tests;
+the page's `nativeOcr.ts`), and the top bar's `data-tauri-drag-region` marks, which nothing
+read (the bar drags by `app-region`).
 
 ## Mobile
 
@@ -1156,7 +1158,8 @@ Research pages (`docs/research/beta-plans/cloud-storage.md` 146, 267; `speech-to
    OCR pages' PNG in `native_pdf_render`, 87 ms a 300 dpi page against Chromium's 126 ms (under
    1 % of a page's OCR, files 2.2× larger), so step 9 deletes it and the native OCR render
    route it justified, and the page encodes OCR pages with `convertToBlob` instead of
-   `encodeRgbaAsPng` (212 ms), on the web too.
+   `encodeRgbaAsPng` (212 ms), on the web too. Done 2026-12-12 (native-compute.md, PDF
+   rendering).
 10. The shell-frame-only commands (`keychain_*`, `agent_*`, `bridge_*`, `clear_app_data`; IPC
     calls) are confirmed: an editor frame never calls them, as AI keys stay in the shell (ai.md).
 11. Packages: the Alpha update ships the `.dmg`, `.deb`, AppImage and the Windows installer, and

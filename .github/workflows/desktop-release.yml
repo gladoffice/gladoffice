@@ -112,7 +112,7 @@ jobs:
       - name: Spreadsheet engine WASM
         uses: ./.github/actions/wasm
       # the native libraries the packages carry beside the app (docs/spec/native-compute.md:
-      # ONNX Runtime, OCR built from pinned sources, PDF rendering)
+      # ONNX Runtime, OCR built from pinned sources)
       - name: Native libraries
         shell: bash
         run: |
@@ -120,7 +120,6 @@ jobs:
           host=$(rustc -vV | sed -n 's/^host: //p')
           node apps/desktop/scripts/onnxruntime.mjs stage "$host" .cache/desktop-libraries/onnxruntime
           node apps/desktop/scripts/tesseract.mjs build "$host" .cache/desktop-libraries/tesseract
-          node apps/desktop/scripts/pdfium.mjs stage "$host" .cache/desktop-libraries/pdfium
       # the web build the app carries, with the converter (scripts/app-web.mjs)
       - name: Web build for the app
         run: node apps/desktop/scripts/app-web.mjs --desktop

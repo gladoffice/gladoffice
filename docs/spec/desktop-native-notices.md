@@ -126,39 +126,6 @@ Acceptance criteria (`apps/desktop/scripts/tesseract.test.mjs`):
 - `a download whose hash differs is refused`
 - `the bundles ship the built folder where the app looks for it`
 
-## PDFium and pdfium-render
-
-Native PDF page rendering ([native-compute.md](native-compute.md), PDF rendering; owner,
-2026-12-10) adds:
-
-- **pdfium-render 0.9.7** (MIT OR Apache-2.0, Alastair Carey) and the crates it brings
-  into the locked Linux graph (itertools, either, maybe-owned, utf16string, vecmath,
-  piston-float; console_log and console_error_panic_hook are WASM-only and not built for
-  the desktop): Cargo crates, listed by the generator above with their own licence files.
-  Licence note: pdfium-render's crate (and its repository at the published revision
-  723d9cee72697f0863d6b0c28ecf53a9000013d9) carries only `LICENSE.md`, which names MIT OR
-  Apache-2.0 and points to `LICENSE-APACHE` and `LICENSE-APACHE` files it does not ship, and
-  states no copyright line. The generator takes `LICENSE.md` as found; the copyright holder
-  (Alastair Carey, the crate's author) is named in `NOTICE`. No licence text is written for
-  it here, since the rules above forbid a guessed copyright. Before a release, the notice
-  review decides between asking upstream to ship the two files and a reviewed supplement
-  from an upstream source (`native-notices/provenance.json`); until then this entry is a
-  known gap in the native notices.
-- **PDFium chromium/8179**, the prebuilt shared library of bblanchon/pdfium-binaries: not a
-  crate, staged by `apps/desktop/scripts/pdfium.mjs` (pinned SHA-256) into
-  `/usr/lib/gladoffice/pdfium/` (macOS `Resources/pdfium`, Windows `pdfium\` beside the
-  executable) together with the archive's own `LICENSE` (the packaging, MIT) and each file of
-  its `licenses/` folder as `LICENSE-<name>` (PDFium itself, BSD-3-Clause and Apache-2.0, and
-  the code built into it), unchanged; those files are its notice in every package.
-
-Acceptance criteria (`apps/desktop/scripts/pdfium.test.mjs`):
-
-- `each desktop target stages a pinned PDFium build from pdfium-binaries`
-- `the staged library names are the ones the app opens, at the API pdfium-render binds`
-- `a download whose hash differs is refused`
-- `the library and every licence are staged from the release archive`
-- `the bundles ship the staged folder where the app looks for it`
-
 The standalone generation is not native compile, package, installation or GUI
 acceptance. That the Windows and macOS packages carry the payload is checked on their own
 package builds (step 10 of [desktop-electron.md](desktop-electron.md)).

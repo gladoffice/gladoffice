@@ -52,7 +52,6 @@ async function fakeOverlay(page: Page): Promise<void> {
 test('in a browser tab the top bar has no window buttons and no drag region', async ({ page }) => {
   await start(page)
   await expect(page.locator('.window-controls')).toHaveCount(0)
-  await expect(page.locator('[data-tauri-drag-region="deep"]')).toHaveCount(0)
   expect(await page.evaluate(() => document.documentElement.dataset.titleBarOverlay)).toBe(
     undefined,
   )
@@ -155,7 +154,7 @@ test('the desktop window buttons end the bar in both themes and text directions'
     await start(page, theme, lang)
     const rtl = lang === 'ar'
     await expect(page.locator('html')).toHaveAttribute('data-window-frame', 'own')
-    await expect(page.locator('.shell-bar')).toHaveAttribute('data-tauri-drag-region', 'deep')
+    expect(await appRegion(page, '.shell-bar')).toBe('drag')
     const buttons = page.locator('.window-control')
     await expect(buttons).toHaveCount(3)
     const bar = await box(page, '.shell-bar')

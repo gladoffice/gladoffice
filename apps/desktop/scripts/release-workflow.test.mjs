@@ -31,7 +31,7 @@ test('the release workflow builds Linux and Windows with electron-builder on rel
   before(pkg, 'scripts/app-web.mjs --desktop', 'scripts/package.mjs')
   // the addon and the engine, and the libraries the packages carry
   before(pkg, '-p gladoffice-desktop-node -p gladoffice-desktop-core', 'scripts/package.mjs')
-  for (const library of ['onnxruntime', 'tesseract', 'pdfium'])
+  for (const library of ['onnxruntime', 'tesseract'])
     before(pkg, `.cache/desktop-libraries/${library}`, 'scripts/package.mjs')
   assert.match(
     pkg,
