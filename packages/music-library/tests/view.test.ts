@@ -15,7 +15,7 @@ import { modelOf } from '@gladoffice/platform/author-model'
 import MusicLibrary from '../src/MusicLibrary.svelte'
 import type { LibraryCatalog } from '../src/catalog'
 import { LibraryFiles } from '../src/files'
-import { lengthBand, tempoBand } from '../src/facets'
+import { authorGroups, lengthBand, tempoBand } from '../src/facets'
 import { sortPieces } from '../src/sort'
 import { FakePlayer } from './fake-player.svelte'
 import {
@@ -249,22 +249,39 @@ describe('library view', () => {
     )
   })
 
+  it('the tempo and length chips are labelled with symbols', async () => {
+    await mount()
+    const chips = [...document.querySelectorAll<HTMLButtonElement>('.ml-chip')].map((b) =>
+      b.textContent!.trim(),
+    )
+    for (const label of [
+      'Slow (<80 BPM)',
+      'Medium (80–119 BPM)',
+      'Fast (≥120 BPM)',
+      '<30 s',
+      '30 s – 1 min',
+      '1 – 3 min',
+      '>3 min',
+    ])
+      expect(chips).toContain(label)
+  })
+
   it('the tempo and length chips filter by their bands and combine', async () => {
     await mount()
     // browsing lists the main library's pieces (a shard's stay in its own category)
     const browsed = catalog.pieces
-    await fireEvent.click(button('Slow (under 80 BPM)'))
+    await fireEvent.click(button('Slow (<80 BPM)'))
     const slow = browsed.filter((p) => tempoBand(p.bpm) === 'slow')
     await waitFor(() =>
       expect(count()).toMatch(new RegExp(`^${slow.length.toLocaleString('en')} of`)),
     )
-    expect(button('Slow (under 80 BPM)').getAttribute('aria-pressed')).toBe('true')
-    await fireEvent.click(button('1 to 3 min'))
+    expect(button('Slow (<80 BPM)').getAttribute('aria-pressed')).toBe('true')
+    await fireEvent.click(button('1 – 3 min'))
     const slowLong = slow.filter((p) => lengthBand(p.seconds) === 'long')
     await waitFor(() =>
       expect(count()).toMatch(new RegExp(`^${slowLong.length.toLocaleString('en')} of`)),
     )
-    await fireEvent.click(button('Slow (under 80 BPM)'))
+    await fireEvent.click(button('Slow (<80 BPM)'))
     const long = browsed.filter((p) => lengthBand(p.seconds) === 'long')
     await waitFor(() =>
       expect(count()).toMatch(new RegExp(`^${long.length.toLocaleString('en')} of`)),
@@ -398,28 +415,43 @@ describe('library view', () => {
     }
   })
 
+  /** the Author list's value chips, the group buttons left out */
+  const choices = () => [
+    ...document.querySelectorAll<HTMLButtonElement>(
+      '.ml-popover .ml-popover-chips:not(.ml-author-groups) .ml-chip',
+    ),
+  ]
+  const choiceLabels = () => choices().map((b) => b.textContent!.replace(/ [\d,]+$/, ''))
+  const registry = JSON.parse(
+    readFileSync(join(import.meta.dirname, '..', 'composers', 'composers.json'), 'utf8'),
+  ) as { composers: { id: string; short: string }[] }
+  const shortName = (id: string) => registry.composers.find((c) => c.id === id)!.short
+
   it('Author filters human and model pieces together with search and other filters', async () => {
     const view = await mount()
     await fireEvent.click(button('Author'))
-    const choices = () => [...document.querySelectorAll<HTMLButtonElement>('.ml-popover .ml-chip')]
     const authors = new Set(
       catalog.pieces.filter((p) => !p.collection).map((p) => catalog.authors[p.author]!),
     )
     const models = [...new Set([...authors].map(modelOf))]
     expect(models.length).toBeLessThan(authors.size)
-    // one chip per model, its effort left out (Author filter)
+    // the composers with 20 pieces or more by count, Other classical composers, then one chip
+    // per model, its effort left out (Author filter)
+    const { listed } = authorGroups(catalog)
+    await waitFor(() =>
+      expect(choiceLabels().slice(0, listed.length + 1)).toEqual([
+        ...listed.map(shortName),
+        'Other classical composers',
+      ]),
+    )
     expect(
-      choices()
-        .map((b) => b.textContent!.replace(/ [\d,]+$/, ''))
-        .filter((text) => text !== 'Not AI')
+      choiceLabels()
+        .slice(listed.length + 1)
         .sort(),
     ).toEqual([...models].sort())
-    expect(choices().some((b) => b.textContent?.includes('Johann Pachelbel'))).toBe(false)
-    await fireEvent.click(button(/^Not AI [\d,]+$/))
+    expect(choiceLabels()).not.toContain('Pachelbel')
+    await fireEvent.click(button(/^Other classical composers [\d,]+$/))
     await waitFor(() => expect(rows()).toHaveLength(60))
-    expect(rows()[0]!.querySelector('.ml-col-author')!.getAttribute('title')).toBe(
-      catalog.authors[popular[0]!.author],
-    )
     await fireEvent.click(button('Done'))
     const search = document.querySelector<HTMLInputElement>('input[type="search"]')!
     await fireEvent.input(search, { target: { value: 'Pachelbel' } })
@@ -428,7 +460,9 @@ describe('library view', () => {
     await waitFor(() => expect(rows()).toHaveLength(2))
     await fireEvent.input(search, { target: { value: 'Irish' } })
     await waitFor(() => expect(rows()).toHaveLength(0))
-    await fireEvent.click(document.querySelector('[aria-label="Remove filter: Not AI"]')!)
+    await fireEvent.click(
+      document.querySelector('[aria-label="Remove filter: Other classical composers"]')!,
+    )
     await waitFor(() => expect(rows().length).toBeGreaterThan(0))
     await fireEvent.click(button('Clear filters'))
     await fireEvent.input(search, { target: { value: '' } })
@@ -445,7 +479,116 @@ describe('library view', () => {
       expect(document.querySelector('[data-facet-button="author"]')!.textContent).toContain('作者'),
     )
     await fireEvent.click(button('清除筛选'))
-    await waitFor(() => expect(choices().some((b) => b.textContent?.startsWith('非AI'))).toBe(true))
+    await waitFor(() => expect(choiceLabels()).toContain('其他古典作曲家'))
+  })
+
+  it('the Classical and AI buttons choose their groups and light up only while all their values are chosen', async () => {
+    await mount()
+    await fireEvent.click(button('Author'))
+    const group = (key: 'classical' | 'ai') =>
+      document.querySelector<HTMLButtonElement>(`[data-author-group="author_group_${key}"]`)!
+    const pressed = (key: 'classical' | 'ai') => group(key).getAttribute('aria-pressed')
+    const chip = (label: string) =>
+      choices().find((b) => b.textContent!.replace(/ [\d,]+$/, '') === label)!
+    const { listed, models } = authorGroups(catalog)
+    expect(group('classical').textContent).toBe('Classical')
+    expect(group('ai').textContent).toBe('AI')
+    expect(pressed('classical')).toBe('false')
+    await fireEvent.click(group('classical'))
+    expect(pressed('classical')).toBe('true')
+    expect(pressed('ai')).toBe('false')
+    const badge = () => document.querySelector('[data-facet-button="author"] .ml-badge')
+    expect(badge()!.textContent).toBe(String(listed.length + 1))
+    // the highlight follows the values: one dropped turns it off, chosen again turns it on
+    await fireEvent.click(chip('Other classical composers'))
+    expect(pressed('classical')).toBe('false')
+    await fireEvent.click(chip('Other classical composers'))
+    expect(pressed('classical')).toBe('true')
+    await fireEvent.click(group('classical'))
+    expect(pressed('classical')).toBe('false')
+    expect(badge()).toBeNull()
+    // the models listed, the video scores' too once their shard is in
+    const listedModels = choices().length - listed.length - 1
+    expect(listedModels).toBeGreaterThanOrEqual(models.size)
+    await fireEvent.click(group('ai'))
+    expect(pressed('ai')).toBe('true')
+    // the video scores' models count once their shard is in
+    await waitFor(() =>
+      expect(badge()!.textContent).toBe(String(choices().length - listed.length - 1)),
+    )
+    await fireEvent.click(group('ai'))
+    expect(pressed('ai')).toBe('false')
+  })
+
+  it('a group chosen under one style stays whole under All music', async () => {
+    const { onParamsChange } = await mount()
+    const { listed } = authorGroups(catalog)
+    await fireEvent.click(button('Baroque (c.'))
+    await fireEvent.click(button('Author'))
+    // Baroque lists only a few of the listed composers
+    await waitFor(() => expect(choices().length).toBeLessThan(listed.length + 1))
+    const classical = () =>
+      document.querySelector<HTMLButtonElement>('[data-author-group="author_group_classical"]')!
+    await fireEvent.click(classical())
+    expect(classical().getAttribute('aria-pressed')).toBe('true')
+    const badge = () => document.querySelector('[data-facet-button="author"] .ml-badge')
+    expect(badge()!.textContent).toBe(String(listed.length + 1))
+    await waitFor(() =>
+      expect(onParamsChange).toHaveBeenLastCalledWith('style=classical:baroque&author=human'),
+    )
+    await fireEvent.click(button('Done'))
+    await fireEvent.click(button('All music'))
+    await waitFor(() => expect(onParamsChange).toHaveBeenLastCalledWith('author=human'))
+    await fireEvent.click(button('Author'))
+    expect(classical().getAttribute('aria-pressed')).toBe('true')
+    expect(choices().filter((b) => b.getAttribute('aria-pressed') === 'true')).toHaveLength(
+      listed.length + 1,
+    )
+  })
+
+  it('an address with author=human or author=ai opens with its group lit and every value chosen', async () => {
+    const { listed } = authorGroups(catalog)
+    const human = [...listed.map(shortName), 'Other classical composers']
+    const chosen = (value: boolean) =>
+      choiceLabels().filter((_, at) => choices()[at]!.getAttribute('aria-pressed') === `${value}`)
+    for (const [word, key] of [
+      ['human', 'classical'],
+      ['ai', 'ai'],
+    ] as const) {
+      const { onParamsChange } = await mount(vi.fn(), `author=${word}`)
+      await fireEvent.click(button('Author'))
+      await waitFor(() =>
+        expect(
+          document
+            .querySelector(`[data-author-group="author_group_${key}"]`)
+            ?.getAttribute('aria-pressed'),
+        ).toBe('true'),
+      )
+      // exactly the group's values are chosen
+      await waitFor(() => expect(word === 'human' ? chosen(true) : chosen(false)).toEqual(human))
+      expect(choices().length).toBeGreaterThan(human.length)
+      // the address keeps its group word
+      expect(onParamsChange).not.toHaveBeenCalled()
+      cleanup()
+    }
+  })
+
+  it("a row's composer links to that composer's own filter", async () => {
+    await mount()
+    const search = document.querySelector<HTMLInputElement>('input[type="search"]')!
+    await fireEvent.input(search, { target: { value: 'Pachelbel' } })
+    await waitFor(() => expect(rows()).toHaveLength(2))
+    const link = rows()[0]!.querySelector<HTMLAnchorElement>('a.ml-col-author')!
+    expect(link.getAttribute('href')).toMatch(/author=pachelbel(&|$)/)
+    await fireEvent.click(link)
+    await waitFor(() =>
+      expect(document.querySelector('[aria-label="Remove filter: Pachelbel"]')).not.toBeNull(),
+    )
+    // listed in the Author list with its pieces, though it has fewer than 20
+    await fireEvent.click(button('Author'))
+    const chip = () => choices().find((b) => b.textContent!.startsWith('Pachelbel '))
+    await waitFor(() => expect(chip()?.textContent).toBe('Pachelbel 2'))
+    expect(chip()!.getAttribute('aria-pressed')).toBe('true')
   })
 
   it('▶ previews a row and another row switches the preview', async () => {
@@ -484,7 +627,7 @@ describe('library view', () => {
   })
 
   /** the package's files with Für Elise's score in the MusicXML pack (MusicXML pack) */
-  function scored(withScore = true) {
+  function scored() {
     const fetched: string[] = []
     const served = new LibraryFiles(async (url) => {
       const path = decodeURIComponent(url.split('/library/')[1]!)
@@ -492,17 +635,17 @@ describe('library view', () => {
       if (path === 'scores/classical-beethoven-fur-elise.mxl')
         return new Response(new Uint8Array([80, 75, 3, 4]))
       if (path !== 'classical/catalog.json') return new Response(readFileSync(join(root, path)))
-      // only Für Elise has a score (or none, before the pack is published)
+      // only Für Elise has a score
       const shard = JSON.parse(readFileSync(join(root, path), 'utf8')) as LibraryCatalog
       for (const piece of shard.pieces) delete piece.score
       for (const piece of shard.pieces)
-        if (withScore && piece.id === 'classical-beethoven-fur-elise') piece.score = 1
+        if (piece.id === 'classical-beethoven-fur-elise') piece.score = 1
       return new Response(JSON.stringify(shard))
     })
     return { served, fetched }
   }
-  async function mountScored(withScore = true) {
-    const { served, fetched } = scored(withScore)
+  async function mountScored() {
+    const { served, fetched } = scored()
     const onDownload = vi.fn()
     render(MusicLibrary, {
       props: {
@@ -573,26 +716,19 @@ describe('library view', () => {
     expect(back.doc.tracks.length).toBe(original.tracks.length)
   }, 60_000)
 
-  it('Classical masterpieces links the whole MusicXML pack', async () => {
+  it('Classical masterpieces offers no bulk score download, only each piece’s own', async () => {
     await mountScored()
-    const pack = () => document.querySelector<HTMLAnchorElement>('.ml-pack a')
-    expect(pack()).toBeNull()
-    await fireEvent.click(button('Classical masterpieces'))
-    await waitFor(() => expect(pack()).not.toBeNull())
-    expect(pack()!.textContent).toBe('All classical scores (MusicXML, .zip)')
-    expect(pack()!.href).toMatch(/\/library\/scores\/gladoffice-classical-musicxml\.zip$/)
-    expect(pack()!.hasAttribute('download')).toBe(true)
-    // and each of its periods
-    await fireEvent.click(button(/^Classical era/))
-    expect(pack()).not.toBeNull()
-    await fireEvent.click(button('All music'))
-    await waitFor(() => expect(pack()).toBeNull())
-    cleanup()
-    // before the pack is published no piece has a score, and there is no link
-    await mountScored(false)
     await fireEvent.click(button('Classical masterpieces'))
     await waitFor(() => expect(rows()[0]!.querySelector('.ml-name-text')!.textContent).toMatch(/./))
-    expect(pack()).toBeNull()
+    const bulk = () =>
+      [...document.querySelectorAll<HTMLAnchorElement>('a[href]')].filter((a) =>
+        /\.zip$|\/scores\/?$/.test(a.getAttribute('href')!),
+      )
+    expect(bulk()).toEqual([])
+    expect(document.body.textContent).not.toMatch(/All classical scores/)
+    expect(rows()[0]!.querySelector('.ml-download')).not.toBeNull()
+    await fireEvent.click(button(/^Classical era/))
+    expect(bulk()).toEqual([])
   })
 
   it('a library that could not load says so, and Try again loads it', async () => {
@@ -776,10 +912,12 @@ describe('library links (docs/spec/music-library.md, Links)', () => {
     expect(author.getAttribute('href')).toBe(
       `#/music-lib?author=${encodeURIComponent(modelOf(catalog.authors[piece.author]!)).replace(/%20/g, '+')}&sort=name`,
     )
-    // a composer is not a filter value
+    // a composer links to its own filter, by its registry id (Author groups)
     await fireEvent.input(search(), { target: { value: 'Pachelbel' } })
     await waitFor(() => expect(rows().length).toBeGreaterThan(0))
-    expect(rows()[0]!.querySelector('a.ml-col-author')).toBeNull()
+    expect(rows()[0]!.querySelector('a.ml-col-author')!.getAttribute('href')).toBe(
+      '#/music-lib?author=pachelbel&sort=name',
+    )
     expect(rows()[0]!.querySelector('.ml-col-author')!.getAttribute('title')).toBe(
       'Johann Pachelbel',
     )
