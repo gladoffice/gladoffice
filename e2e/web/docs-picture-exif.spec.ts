@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // A JPEG turned by its Exif orientation is drawn upright when it goes into a document
 // (docs/spec/architecture.md, Office compatibility on save, pictures): dropped by the user or
-// inserted by the agent, each of the eight orientations shows the same wide picture in the
+// inserted by the agent, each of the eight orientations shows a wide four-colour picture in the
 // editor, and the saved docx holds upright pixels, since not every reader of a Word file
 // applies the orientation. The fixtures are our own (e2e/web/fixtures/exif/make.mjs).
 import { readFileSync } from 'node:fs'
@@ -62,16 +62,22 @@ function sample(page: Page, dataUrl: string): Promise<Seen> {
   }, dataUrl)
 }
 
-/** Every picture in the editor: the sides of its box on the page, and its pixels. */
+/** each fixture's upright width (make.mjs), which tells the pictures apart */
+const WIDTHS = ORIENTATIONS.map((orientation) => 48 + 8 * orientation)
+const sorted = (widths: number[]) => [...widths].sort((a, b) => a - b)
+
+/** Every picture in the editor, as the page shows it: its sides and its colours. */
 async function expectEditorUpright(page: Page, docs: FrameLocator) {
   const pictures = docs.locator('.editor-scroll .tiptap img[src^="data:image/"]')
   await expect(pictures).toHaveCount(ORIENTATIONS.length, { timeout: 60_000 })
+  const widths: number[] = []
   for (const [i, picture] of (await pictures.all()).entries()) {
-    const what = `picture ${i + 1} in the editor`
-    const box = (await picture.boundingBox())!
-    expect(box.width, `${what}: box wider than tall`).toBeGreaterThan(box.height)
-    expectUpright(await sample(page, (await picture.getAttribute('src'))!), what)
+    const shown = (await picture.screenshot()).toString('base64')
+    expectUpright(await sample(page, `data:image/png;base64,${shown}`), `picture ${i + 1} shown`)
+    widths.push(await picture.evaluate((image: HTMLImageElement) => image.naturalWidth))
   }
+  // every fixture once: none of them came in twice in place of another
+  expect(sorted(widths)).toEqual(WIDTHS)
 }
 
 /** The pictures of a saved docx in document order: their frames and stored bytes. */
@@ -100,6 +106,7 @@ async function expectSavedUpright(page: Page, testInfo: TestInfo) {
   const { bytes } = await saveDownload(page, testInfo, 'exif.docx')
   const pictures = await docxPictures(bytes)
   expect(pictures).toHaveLength(ORIENTATIONS.length)
+  const widths: number[] = []
   for (const [i, picture] of pictures.entries()) {
     const what = `picture ${i + 1} in the docx`
     // upright pixels: no orientation left to apply and no turn or flip on the frame
@@ -108,8 +115,11 @@ async function expectSavedUpright(page: Page, testInfo: TestInfo) {
     expect(picture.cx, `${what}: frame wider than tall`).toBeGreaterThan(picture.cy)
     const type = picture.media[0] === 0xff ? 'jpeg' : 'png'
     const base64 = picture.media.toString('base64')
-    expectUpright(await sample(page, `data:image/${type};base64,${base64}`), what)
+    const seen = await sample(page, `data:image/${type};base64,${base64}`)
+    expectUpright(seen, what)
+    widths.push(seen.width)
   }
+  expect(sorted(widths)).toEqual(WIDTHS)
 }
 
 test.beforeEach(async ({ page }) => {

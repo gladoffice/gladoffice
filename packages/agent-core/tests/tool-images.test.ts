@@ -160,6 +160,36 @@ describe('tool result images', () => {
     )
   })
 
+  it('of two renders in one turn, the later one is the newest', async () => {
+    // one page, then four pages in the same turn: the four reach the model
+    const transport = recordingTransport([
+      (cb) => {
+        cb.onToolCall({ id: 'one', name: 'render', input: { pages: 1 } })
+        cb.onToolCall({ id: 'four', name: 'render', input: { pages: 4 } })
+        cb.onDone()
+      },
+      (cb) => {
+        cb.onDelta('Seen.')
+        cb.onDone()
+      },
+    ])
+    const loop = new AgentLoop({
+      transport,
+      skill: {
+        ...skillReturning(() => ({ output: '', summary: '' })),
+        executeTool: (call) => {
+          const pages = Number(call.input.pages)
+          const images = Array.from({ length: pages }, () => png())
+          return { output: `${pages} pages`, summary: 'Rendered', images }
+        },
+      },
+    })
+    loop.run('look at both')
+    await flush()
+    const tool = transport.requests[1]!.messages.at(-1)!
+    expect(tool.role === 'tool' && tool.results.map((r) => r.images?.length ?? 0)).toEqual([0, 4])
+  })
+
   it('real-size render pictures do not fill the compaction budget', async () => {
     // two 400 KB pictures: over the default 256 KB budget by base64 length, but each
     // counts for its token cost, so none is squashed out of the run

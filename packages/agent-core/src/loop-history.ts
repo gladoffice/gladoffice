@@ -67,24 +67,23 @@ export function withoutImages(r: AgentToolResult): AgentToolResult {
 }
 
 /**
- * Keep the newest MAX_HISTORY_IMAGES tool-result pictures; older ones leave the
- * conversation (each resent picture costs the full image tokens on every turn). The newest
- * result keeps all its pictures, or a render of four pages would reach the model as none.
+ * Keep the newest MAX_HISTORY_IMAGES tool-result pictures, newest result first; older ones
+ * leave the conversation (each resent picture costs the full image tokens on every turn). The
+ * newest result keeps all its pictures, or a render of four pages would reach the model as none.
  */
 export function capHistoryImages(messages: AgentMessage[]): void {
   let kept = 0
   for (let i = messages.length - 1; i >= 0; i--) {
     const m = messages[i]!
     if (m.role !== 'tool' || !m.results.some((r) => r.images?.length)) continue
-    const results = m.results.map((r) => {
-      const count = r.images?.length ?? 0
-      if (!count) return r
-      if (kept === 0 || kept + count <= MAX_HISTORY_IMAGES) {
-        kept += count
-        return r
-      }
-      return withoutImages(r)
-    })
+    // a turn's results are in call order: the last one is the newest
+    const results = [...m.results]
+    for (let j = results.length - 1; j >= 0; j--) {
+      const count = results[j]!.images?.length ?? 0
+      if (!count) continue
+      if (kept === 0 || kept + count <= MAX_HISTORY_IMAGES) kept += count
+      else results[j] = withoutImages(results[j]!)
+    }
     if (results.some((r, index) => r !== m.results[index])) m.results = results
   }
 }

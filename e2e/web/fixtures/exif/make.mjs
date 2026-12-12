@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-// Writes orientation-1.jpg … orientation-8.jpg next to this file: one 64 × 32 picture of our
-// own (red top left, green top right, blue bottom left, yellow bottom right), stored turned
-// or mirrored so that each file shows that same picture once its Exif orientation is applied.
+// Writes orientation-1.jpg … orientation-8.jpg next to this file: a picture of our own (red
+// top left, green top right, blue bottom left, yellow bottom right), 32 px tall and
+// 48 + 8 × orientation px wide, so each file is told apart by its width, stored turned or
+// mirrored so that it shows upright once its Exif orientation is applied.
 // Headless Chromium encodes the pixels; the orientation goes into a minimal Exif segment.
 //   node e2e/web/fixtures/exif/make.mjs
 import { writeFileSync } from 'node:fs'
@@ -9,7 +10,6 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from '@playwright/test'
 
-const WIDTH = 64
 const HEIGHT = 32
 const here = dirname(fileURLToPath(import.meta.url))
 
@@ -66,7 +66,7 @@ try {
         context.putImageData(image, 0, 0)
         return canvas.toDataURL('image/jpeg', 0.95).split(',')[1]
       },
-      { orientation, W: WIDTH, H: HEIGHT },
+      { orientation, W: 48 + 8 * orientation, H: HEIGHT },
     )
     const jpeg = Buffer.from(base64, 'base64')
     // the Exif segment right after the start of image, before Chromium's JFIF segment

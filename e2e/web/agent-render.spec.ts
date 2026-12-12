@@ -133,9 +133,13 @@ async function measure(page: Page, image: { media_type: string; data: string }) 
     context.drawImage(picture, 0, 0)
     const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data
     let ink = 0
-    for (let i = 0; i < pixels.length; i += 4)
+    let level = 0
+    for (let i = 0; i < pixels.length; i += 4) {
       if (pixels[i]! < 200 || pixels[i + 1]! < 200 || pixels[i + 2]! < 200) ink++
-    return { width: canvas.width, height: canvas.height, ink: ink / (pixels.length / 4) }
+      level += pixels[i]! + pixels[i + 1]! + pixels[i + 2]!
+    }
+    const count = pixels.length / 4
+    return { width: canvas.width, height: canvas.height, ink: ink / count, level: level / count }
   }, image)
 }
 
@@ -301,19 +305,42 @@ test('render shows the AI a range laid out as printed', async ({ page }) => {
   picture.forEach((count, i) => expect(count, `the picture's quadrant ${i}`).toBeGreaterThan(50))
 })
 
-// four pages at most, each drawn with the fonts of its own text (sheets-agent.md, Render)
+// four pages at most, each drawn with the fonts of its own text (sheets-agent.md, Render);
+// the rows darken in bands of 20, so each page is darker than the one before
 test('render shows the AI the first four pages of a longer range', async ({ page }) => {
   const requests = await mockRender(page, { range: 'A1:A400' })
   const sheets = await newDocument(page, 'New Sheet', 'sheets')
   await expect(sheets.locator('canvas').first()).toBeVisible()
   const rows = Array.from({ length: 400 }, (_, i) => [`Printed row ${i + 1}`])
   await fillCells(sheets, 'A1:A400', rows)
+  await sheets.locator('body').evaluate(() => {
+    type Api = {
+      getActiveWorkbook(): {
+        getActiveSheet(): { getRange(range: string): { setBackgroundColor(color: string): void } }
+      }
+    }
+    const sheet = (window as Window & { __gladofficeDebug?: { univerAPI?: Api } })
+      .__gladofficeDebug!.univerAPI!.getActiveWorkbook()
+      .getActiveSheet()
+    for (let band = 0; band < 20; band++) {
+      const grey = (250 - band * 12).toString(16).padStart(2, '0')
+      sheet
+        .getRange(`A${band * 20 + 1}:A${band * 20 + 20}`)
+        .setBackgroundColor(`#${grey.repeat(3)}`)
+    }
+  })
   const printed = await render(page, requests)
   expect(printed.text).toMatch(
     /^Rendered the first 4 of ([5-9]|\d\d+) printed pages of A1:A400 on sheet "Sheet1"\.$/,
   )
   expect(printed.images).toHaveLength(4)
-  for (const image of printed.images) await expectPicture(page, image)
+  const levels: number[] = []
+  for (const image of printed.images) {
+    await expectPicture(page, image)
+    levels.push((await measure(page, image)).level)
+  }
+  // the pages in order, none of them twice
+  for (let i = 1; i < levels.length; i++) expect(levels[i]).toBeLessThan(levels[i - 1]!)
 })
 
 test('render shows the AI Docs pages from the page preview', async ({ page }) => {
