@@ -91,12 +91,12 @@ impl Grants {
         }
     }
 
-    /// A path inside a granted package folder, for the folder commands.
-    pub(crate) fn check_folder(&self, path: &str) -> Result<(), String> {
-        if !self.private(path) && self.paths.lock().unwrap().allows_in_folder(path) {
-            Ok(())
-        } else {
-            Err("GladOffice can only use folders you opened or saved with it. Open the folder again.".into())
+    /// A path inside a granted package folder, for the folder commands, as resolved when it
+    /// was checked: the command uses that, not `path` (desktop-file-access.md, Checked, then used).
+    pub(crate) fn check_folder(&self, path: &str) -> Result<PathBuf, String> {
+        match self.paths.lock().unwrap().granted_in_folder(path) {
+            Some(resolved) if !self.private(path) => Ok(resolved),
+            _ => Err("GladOffice can only use folders you opened or saved with it. Open the folder again.".into()),
         }
     }
 
@@ -109,11 +109,11 @@ impl Grants {
         self.paths.lock().unwrap().is_folder(path)
     }
 
-    pub(crate) fn check(&self, path: &str) -> Result<(), String> {
-        if !self.private(path) && self.paths.lock().unwrap().allows(path) {
-            Ok(())
-        } else {
-            Err("GladOffice can only use files you opened or saved with it. Open the file again.".into())
+    /// A granted file as resolved when it was checked, which the command then uses.
+    pub(crate) fn check(&self, path: &str) -> Result<PathBuf, String> {
+        match self.paths.lock().unwrap().granted(path) {
+            Some(resolved) if !self.private(path) => Ok(resolved),
+            _ => Err("GladOffice can only use files you opened or saved with it. Open the file again.".into()),
         }
     }
 }

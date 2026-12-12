@@ -155,9 +155,15 @@ impl GrantedPaths {
     /// Whether the native commands may read or write this path, compared as it resolves now:
     /// a path whose folder link has since been pointed elsewhere names another file.
     pub fn allows(&self, path: &str) -> bool {
+        self.granted(path).is_some()
+    }
+
+    /// The path as it resolved when it was allowed, for the command to use instead of the
+    /// path as given (desktop-file-access.md, Checked, then used).
+    pub fn granted(&self, path: &str) -> Option<PathBuf> {
         let given = Path::new(path);
         if !given.is_absolute() {
-            return false;
+            return None;
         }
         // a link counts only by what it leads to now, never by its own name: a granted file
         // that became a link names its target, and a link that leads nowhere names nothing
@@ -167,12 +173,9 @@ impl GrantedPaths {
         } else {
             [resolve(given), resolve_folder(given)]
         };
-        self.in_folder(given)
-            || forms
-                .into_iter()
-                .flatten()
-                .filter_map(|p| p.into_os_string().into_string().ok())
-                .any(|form| self.contains(&form))
+        forms.into_iter().flatten().find(|form| {
+            self.in_folder(form) || form.to_str().is_some_and(|text| self.contains(text))
+        })
     }
 
     /// Whether this exact path was granted, as a file or as a package folder itself (not
@@ -181,10 +184,15 @@ impl GrantedPaths {
         self.contains(path) || self.contains(&format!("{FOLDER}{path}"))
     }
 
-    /// Whether this path is inside a granted folder (or is one), compared resolved.
-    pub fn allows_in_folder(&self, path: &str) -> bool {
+    /// The path as it resolved when it was allowed inside a granted folder (or as one).
+    pub fn granted_in_folder(&self, path: &str) -> Option<PathBuf> {
         let given = Path::new(path);
-        given.is_absolute() && self.in_folder(given)
+        if !given.is_absolute() {
+            return None;
+        }
+        let link = std::fs::symlink_metadata(given).is_ok_and(|meta| meta.file_type().is_symlink());
+        let resolved = if link { std::fs::canonicalize(given).ok() } else { resolve(given) }?;
+        self.in_folder(&resolved).then_some(resolved)
     }
 
     /// Whether this path is a granted folder itself.
@@ -196,17 +204,14 @@ impl GrantedPaths {
             .any(|folder| resolved == Path::new(folder))
     }
 
-    /// Inside a granted folder, compared resolved: a link inside it that leads out is not, and
-    /// a link that leads nowhere is nothing (never its own name in its folder).
-    fn in_folder(&self, given: &Path) -> bool {
-        let link = std::fs::symlink_metadata(given).is_ok_and(|meta| meta.file_type().is_symlink());
-        let resolved = if link { std::fs::canonicalize(given).ok() } else { resolve(given) };
-        let Some(resolved) = resolved else { return false };
+    /// A resolved path inside a granted folder: a link inside it that leads out is not, and a
+    /// link that leads nowhere is nothing (never its own name in its folder).
+    fn in_folder(&self, resolved: &Path) -> bool {
         self.entries
             .iter()
             .filter_map(|entry| entry.strip_prefix(FOLDER))
             .map(Path::new)
-            .any(|folder| starts_with(&resolved, folder, FOLD) && !hidden_below(&resolved, folder))
+            .any(|folder| starts_with(resolved, folder, FOLD) && !hidden_below(resolved, folder))
     }
 
     fn contains(&self, path: &str) -> bool {
@@ -378,11 +383,11 @@ mod tests {
         assert!(restored.allows(&folder.join("body.gdt").to_string_lossy()));
         assert!(restored.is_folder(&folder.to_string_lossy()));
         assert!(!restored.is_folder(&folder.join("media").to_string_lossy()));
-        assert!(restored.allows_in_folder(&folder.join("media").to_string_lossy()));
+        assert!(restored.granted_in_folder(&folder.join("media").to_string_lossy()).is_some());
         // a file granted alone is not a folder's inside
         let report = scratch.file("report.docx");
         granted.grant(&report);
-        assert!(!granted.allows_in_folder(&report));
+        assert!(granted.granted_in_folder(&report).is_none());
     }
 
     #[test]
@@ -399,7 +404,7 @@ mod tests {
         assert!(granted.allows(&folder.join("site/a.b.png").to_string_lossy()));
         for hidden in [".git/hooks/pre-commit", ".git", ".envrc", "site/.vscode/x.json", "site/../.envrc"] {
             let path = folder.join(hidden).to_string_lossy().into_owned();
-            assert!(!granted.allows(&path) && !granted.allows_in_folder(&path), "{hidden}");
+            assert!(!granted.allows(&path) && granted.granted_in_folder(&path).is_none(), "{hidden}");
         }
     }
 
