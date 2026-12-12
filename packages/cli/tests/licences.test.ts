@@ -85,4 +85,19 @@ describe('third-party licences', () => {
     expect(crates.length).toBeGreaterThan(10)
     for (const section of crates) expect(section, section.split('\n')[0]).toMatch(/^--- \S.* ---$/m)
   }, 60_000)
+
+  it('the licence list carries the Rust crates inside resvg.wasm', () => {
+    // index_bg.wasm (shipped as resvg.wasm) is resvg-js's Rust build; the crate licences are
+    // a reviewed supplement (tools/web-notices/resvg-crates.mjs, NOTICE, resvg)
+    const text = thirdPartyLicenses({
+      inputs: { '../../node_modules/@resvg/resvg-wasm/index.mjs': {} },
+    })
+    expect(text).toMatch(/^@resvg\/resvg-wasm@2\.6\.2 /m)
+    expect(text).toContain('9ca058462ac529120c8cc84ddcd6fef644cc5406')
+    for (const crate of ['usvg@0.34', 'resvg@0.34', 'rustybuzz@0.7.0', 'fontdb@0.14.1'])
+      expect(text).toMatch(new RegExp(`^${crate.replace(/\./g, '\\.')}[.\\d]* \\(`, 'm'))
+    expect(text).toMatch(/^tiny-skia@0\.10\.0 \(BSD-3-Clause\)$/m)
+    expect(text).toMatch(/^ttf-parser@0\.18\.1 /m)
+    expect(text).toContain('Redistribution and use in source and binary forms')
+  })
 })

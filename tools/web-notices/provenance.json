@@ -357,6 +357,11 @@
         "file": "licenses/resvg-js-LICENSE.txt",
         "source": "https://github.com/thx/resvg-js/blob/v2.6.2/LICENSE (commit 9ca058462ac529120c8cc84ddcd6fef644cc5406); the npm package ships no licence file",
         "sha256": "4b89d4518bd135ab4ee154a7bce722246b57a98c3d7efc1a09409898160c2bd1"
+      },
+      {
+        "file": "licenses/resvg-js-crates-LICENSES.txt",
+        "source": "the Rust crates compiled into the package's index_bg.wasm (sha256 22bf6e9f9a100d972da0411a69c5ba504367fc1fa87b3b64e3f35e53926d2d70), from resvg-js commit 9ca058462ac529120c8cc84ddcd6fef644cc5406 with the graph in resvg-js-2.6.2-Cargo.lock; written by resvg-crates.mjs",
+        "sha256": "7a127c950f20bd91e2a26d4601aae304d103242d8935ca8434dc0825677a8f68"
       }
     ]
   }
