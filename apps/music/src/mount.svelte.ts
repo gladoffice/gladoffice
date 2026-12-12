@@ -29,7 +29,7 @@ import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { playbackReporter } from '@gladoffice/platform/playback'
 import { untilAborted, wholePercents } from '@gladoffice/platform/worker-task'
 import MusicEditor from './MusicEditor.svelte'
-import { audioExportFormats, encodeAudio, type AudioFormat } from './audio-encode'
+import { audioExportFormats, type AudioFormat } from './audio-formats'
 import { createLazyMusicAgentSurface, type LazyMusicAgentSurface } from './agent/lazy'
 import { isSilent, starterScore } from './starter'
 import { MusicController } from './controller.svelte'
@@ -305,6 +305,8 @@ export async function mountEditor(
       } else {
         step?.('encoding')
         await nextPaint()
+        // on use, like the WAV writer
+        const { encodeAudio } = await untilAborted(import('./audio-encode'), signal)
         bytes = await encodeAudio(buffer, format as AudioFormat, {
           ...(signal ? { signal } : {}),
           progress: (share) => step?.({ encoded: share }),

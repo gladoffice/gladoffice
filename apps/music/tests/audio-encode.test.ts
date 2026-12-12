@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, expect, it, vi } from 'vitest'
-import { MP3_EXPORT_ENABLED, audioExportFormats, encodeAudio } from '../src/audio-encode'
+import { encodeAudio } from '../src/audio-encode'
+import { MP3_EXPORT_ENABLED, audioExportFormats } from '../src/audio-formats'
 import { encodeOpus } from '@gladoffice/audio-core/encoders/opus'
 import { supportsOpus } from '@gladoffice/audio-core/encoders/opus-config'
 import { truePeak } from '@gladoffice/music-core/true-peak'

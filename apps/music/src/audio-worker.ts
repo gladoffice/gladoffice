@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { StereoBuffer } from '@gladoffice/music-core'
 import { lossyHeadroom } from '@gladoffice/music-core/synth/lossy-headroom'
-import type { AudioFormat } from './audio-encode'
+import type { AudioFormat } from './audio-formats'
 import { encodeOpus } from '@gladoffice/audio-core/encoders/opus'
 import { wholePercents } from '@gladoffice/platform/worker-task'
 

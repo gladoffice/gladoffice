@@ -809,6 +809,10 @@ export const kindBuild = {
         why: 'the WAV writer, which Export as WAV loads (music/synthesizer.md, Synthesizer), so a first offline WAV export finds it',
       },
       {
+        module: /\/apps\/music\/src\/audio-encode\.ts$/,
+        why: 'the compressed audio encoder that starts the audio-export Worker, which Export as MP3, Ogg, M4A or FLAC loads (music/interchange.md), so a first offline audio export finds it',
+      },
+      {
         module: /\/packages\/music-core\/src\/file-package\.ts$/,
         why: 'the reader of a .gladmusic package with samples (format-ops.md, Kept instrument sounds), so a first offline open finds it',
       },

@@ -37,6 +37,7 @@ const audio = vi.hoisted(() => ({
   ),
 }))
 vi.mock('../src/audio-encode', () => audio)
+vi.mock('../src/audio-formats', () => audio)
 const scoreExport = vi.hoisted(() => ({
   exportScore: vi.fn(async () => new Uint8Array([37])),
   scorePagePngs: vi.fn(async () => [new Uint8Array([137, 80, 78, 71])]),
