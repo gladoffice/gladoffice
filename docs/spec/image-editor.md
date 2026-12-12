@@ -3819,10 +3819,13 @@ fills exact colour without anti-aliasing`, `imageSize with nearest makes no new 
   rasterises it into a new text layer that keeps its source, as the Text tool's commit does;
   a warp then bends the lettering with the editor's warp code. Fonts are GladOffice fonts
   only, never the system's: the hosted fonts the CLI reads (`GLADOFFICE_FONTS_DIR` or the
-  checkout's `packages/fonts/hosted`), else the faces the package ships beside the bundle
-  (the hosted pack's variable Noto Sans, so bold draws bold there too, `image apply draws
-bold sans-serif bold without the hosted fonts`; Noto Sans SC, Noto Sans Arabic, Heebo, Source
-  Serif 4). `sans-serif` and
+  checkout's `packages/fonts/hosted`), else the families the package ships beside the bundle
+  (fonts.md, Script fallback, The CLI's npm package; its variable Noto Sans draws bold bold,
+  `image apply draws bold sans-serif bold without the hosted fonts`). Behind Noto Sans
+  comes the package's static Noto Sans Regular (`pdf-fonts/NotoSans-Regular.ttf`), for the
+  characters the hosted slices lack, such as ₂ and Kazakh Қ, and in their place when they
+  cannot be read (`image apply draws the package Noto Sans Regular characters without the
+hosted fonts`). `sans-serif` and
   `system-ui` draw in Noto Sans, `serif` in Source Serif 4, and characters a family lacks in
   the GladOffice fallback for their script (the app's canvas takes a device font there). A
   family that is not here is rejected, naming it (`image apply rejects a text font that is

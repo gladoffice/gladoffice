@@ -6,6 +6,7 @@
  * GladOffice fonts only, never the system's.
  */
 import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { HOSTED } from '@gladoffice/fonts/hosted'
 import type { PictureDoc } from '@gladoffice/image-editor/doc'
 import {
@@ -15,7 +16,12 @@ import {
   type TextSpec,
 } from '@gladoffice/image-editor/text/svg'
 import { OpError, type OpFailure, type OpFailureReason } from '@gladoffice/platform/op-catalog'
-import { configureLocalFontFiles, hostedFontsDir, resvgWasmPath } from '../resources'
+import {
+  configureLocalFontFiles,
+  hostedFontsDir,
+  pdfFallbackFontsDir,
+  resvgWasmPath,
+} from '../resources'
 
 /** the GladOffice family a generic family draws in */
 const GENERIC: Record<string, string> = {
@@ -43,6 +49,11 @@ const resvg = () =>
     return m
   }))
 
+// The PDF editor's static Noto Sans Regular, behind Noto Sans in every stack: it has
+// characters the hosted slices lack (U+2082, Kazakh Қ), and draws when they cannot be read.
+// Its name is "Noto Sans" inside, so resvg finds it by that family.
+const PACKAGED_NOTO = '\u0000package Noto Sans Regular'
+
 /** a family's face at a weight and style, cut to `text` (one face of its slices), or null when it is not here */
 async function faceOf(family: string, bold: boolean, italic: boolean, text: string) {
   configureLocalFontFiles()
@@ -51,10 +62,15 @@ async function faceOf(family: string, bold: boolean, italic: boolean, text: stri
     import('@gladoffice/fonts/embed'),
     import('@gladoffice/pdf-text/faces'),
   ])
-  // the space too: its slice gives the face's metrics when the text is all fallback
-  const got = await sfntBytes(family, bold ? 700 : 400, `${text} `, { italic })
-  if (!got.ok || !got.faces.length) return null
-  const bytes = mergeSlices(got.faces.map((f) => f.bytes))
+  let bytes: Uint8Array | null = null
+  if (family === PACKAGED_NOTO)
+    bytes = new Uint8Array(readFileSync(join(pdfFallbackFontsDir(), 'NotoSans-Regular.ttf')))
+  else {
+    // the space too: its slice gives the face's metrics when the text is all fallback
+    const got = await sfntBytes(family, bold ? 700 : 400, `${text} `, { italic })
+    if (got.ok && got.faces.length) bytes = mergeSlices(got.faces.map((f) => f.bytes))
+  }
+  if (!bytes) return null
   const fontkit = (await loadFontkit()) as unknown as { create(b: Uint8Array): Font }
   return { bytes, font: fontkit.create(bytes) } satisfies Face
 }
@@ -82,7 +98,9 @@ export async function headlessText(doc: PictureDoc, spec: TextSpec): Promise<voi
   const stacks = new Map<string, string[]>()
   const wanted = new Map<string, { family: string; bold: boolean; italic: boolean; text: string }>()
   for (const { text, style } of runsOf(spec)) {
-    const stack = [own(style.font), ...fallbackFamilies(own(style.font), text)]
+    const stack = [own(style.font), ...fallbackFamilies(own(style.font), text)].flatMap((f) =>
+      f === 'Noto Sans' ? [f, PACKAGED_NOTO] : [f],
+    )
     stacks.set(style.font, [...new Set([...(stacks.get(style.font) ?? []), ...stack])])
     for (const family of stack) {
       const key = `${family}|${style.bold}|${style.italic}`
@@ -96,7 +114,7 @@ export async function headlessText(doc: PictureDoc, spec: TextSpec): Promise<voi
   for (const [key, { family, bold, italic, text }] of wanted) {
     const face = await faceOf(family, bold, italic, text)
     if (face) faces.set(key, face)
-    else if (primaries.has(family)) throw notHere(family)
+    else if (primaries.has(family) && family !== 'Noto Sans') throw notHere(family)
   }
   const stackOf = (style: { font: string; bold: boolean; italic: boolean }) =>
     (stacks.get(style.font) ?? []).flatMap((family) => {
@@ -144,7 +162,7 @@ export async function headlessText(doc: PictureDoc, spec: TextSpec): Promise<voi
   }
   const { Resvg } = await resvg()
   await commitSvgText(doc, spec, {
-    families: (font) => stacks.get(font) ?? [own(font)],
+    families: (font) => (stacks.get(font) ?? [own(font)]).filter((f) => f !== PACKAGED_NOTO),
     slanted: (font) => !HOSTED[own(font)]?.italic,
     measure,
     raster: async (svg, width, height) => {

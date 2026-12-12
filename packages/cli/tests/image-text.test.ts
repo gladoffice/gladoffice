@@ -28,6 +28,19 @@ async function apply(dir: string, ops: unknown[], out = 'out.png') {
   return r
 }
 
+/** an empty fonts folder for this test: only the faces the npm package carries */
+function withoutHostedFonts() {
+  const fonts = tempDir()
+  writeFileSync(join(fonts, 'manifest.json'), '{"families":{}}')
+  // the font core reads the folder from the process, not from run()'s env
+  const before = process.env.GLADOFFICE_FONTS_DIR
+  process.env.GLADOFFICE_FONTS_DIR = fonts
+  onTestFinished(() => {
+    if (before === undefined) delete process.env.GLADOFFICE_FONTS_DIR
+    else process.env.GLADOFFICE_FONTS_DIR = before
+  })
+}
+
 /** the pixels of `box` [x0, y0, x1, y1] that are near `rgb`, and those that are not white */
 function count(path: string, box: number[], rgb: number[]) {
   const p = PNG.sync.read(readFileSync(path))
@@ -60,42 +73,34 @@ describe('image apply text without the app', () => {
   }, 60_000)
 
   it('image apply draws bold sans-serif bold without the hosted fonts', async () => {
-    // an empty fonts folder: only the faces the npm package carries
-    const fonts = tempDir()
-    writeFileSync(join(fonts, 'manifest.json'), '{"families":{}}')
-    // the font core reads the folder from the process, not from run()'s env
-    const before = process.env.GLADOFFICE_FONTS_DIR
-    process.env.GLADOFFICE_FONTS_DIR = fonts
-    onTestFinished(() => {
-      if (before === undefined) delete process.env.GLADOFFICE_FONTS_DIR
-      else process.env.GLADOFFICE_FONTS_DIR = before
-    })
+    withoutHostedFonts()
     const inked: number[] = []
     for (const bold of [false, true]) {
       const dir = tempDir()
-      writeFileSync(
-        join(dir, 'ops.json'),
-        JSON.stringify([
-          { op: 'text', text: 'Hello', x: 20, y: 20, size: 40, font: 'sans-serif', bold },
-        ]),
-      )
-      const r = await run(
-        [
-          'image',
-          'apply',
-          white(dir),
-          '--ops',
-          join(dir, 'ops.json'),
-          '--out',
-          join(dir, 'out.png'),
-          '--json',
-        ],
-        { cwd: dir, env },
-      )
+      const r = await apply(dir, [
+        { op: 'text', text: 'Hello', x: 20, y: 20, size: 40, font: 'sans-serif', bold },
+      ])
       expect(r.code, r.stdout + r.stderr).toBe(0)
       inked.push(count(join(dir, 'out.png'), [0, 0, 240, 120], [0, 0, 0]).inked)
     }
     expect(inked[1]!).toBeGreaterThan(inked[0]! * 1.25)
+  }, 60_000)
+
+  it('image apply draws the package Noto Sans Regular characters without the hosted fonts', async () => {
+    withoutHostedFonts()
+    // U+2082 and Kazakh Қ, қ: in NotoSans-Regular.ttf, not in the hosted slices; a
+    // character no face has is refused, so success means a face drew each
+    for (const bold of [false, true])
+      for (const text of ['H₂O', 'Қазақ', '₂', 'Қ']) {
+        const dir = tempDir()
+        const r = await apply(dir, [{ op: 'text', text, x: 10, y: 20, size: 30, bold }])
+        expect(r.code, r.stdout + r.stderr).toBe(0)
+        // and resvg drew it
+        expect(
+          count(join(dir, 'out.png'), [0, 0, 240, 120], [0, 0, 0]).inked,
+          text,
+        ).toBeGreaterThan(20)
+      }
   }, 60_000)
 
   it('image apply draws CJK text headless', async () => {
