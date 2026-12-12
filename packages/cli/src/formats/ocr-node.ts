@@ -4,8 +4,8 @@
  * our own site, checked against the pins and cached, or from a local folder; the recognizer
  * is `@gladoffice/ocr` through the PDF editor's code (`@gladoffice/pdf/ocr`, its headless ops).
  */
-import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { createHash, randomUUID } from 'node:crypto'
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { OcrAssets } from '@gladoffice/ocr'
 import { TESSDATA_FOLDER, TESSDATA_SHA256 } from '@gladoffice/ocr/tessdata'
@@ -17,7 +17,7 @@ import type { CommandContext } from '../registry'
 import { CliError, EXIT } from '../result'
 import { checkoutTessdataDir, ocrWorkerPath } from '../resources'
 import type { PictureBrowser } from './image-browser'
-import { assertPdfExportable, configurePdfFonts, loadPdfium, pdfText } from './pdf'
+import { assertPdfExportable, configurePdfFonts, engineLoadError, loadPdfium } from './pdf'
 
 /** the app's origin: the only host the language data comes from */
 const SITE = 'https://gladoffice.com/'
@@ -86,7 +86,8 @@ export async function tessdataDir(
     source.log?.(`downloading the OCR language data ${fileOf(lang)} from gladoffice.com`)
     let bytes: Uint8Array
     try {
-      const response = await source.fetch(url)
+      // a redirect would reach another host before the hash check
+      const response = await source.fetch(url, { redirect: 'error' })
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
       bytes = new Uint8Array(await response.arrayBuffer())
     } catch (err) {
@@ -98,10 +99,14 @@ export async function tessdataDir(
         'try again later; set GLADOFFICE_TESSDATA_DIR to a folder with checked copies to work offline',
       )
     mkdirSync(dir, { recursive: true })
-    // written whole, then renamed: another process never reads half a file
-    const part = `${path}.${process.pid}.part`
-    writeFileSync(part, bytes)
-    renameSync(part, path)
+    // written whole, then renamed: no other process or parallel conversion reads half a file
+    const part = `${path}.${randomUUID()}.part`
+    try {
+      writeFileSync(part, bytes)
+      renameSync(part, path)
+    } finally {
+      rmSync(part, { force: true })
+    }
   }
   return dir
 }
@@ -186,8 +191,12 @@ export async function ocrForConversion(
   const value = flagString(args, 'ocr-lang')
   if (value === 'none') return bytes
   const langs = ocrLanguages(value)
-  const read = await pdfText(bytes, { password, maxChars: 0, select: (count) => [1, count] })
-  if (!read.pages_read.some((p) => p.empty_reason === 'scan')) return bytes
+  await loadPdfium()
+  const { pdfHasScannedPages } = await import('@gladoffice/pdf/headless')
+  const scanned = await pdfHasScannedPages(bytes, password).catch((err: unknown) => {
+    throw engineLoadError(err)
+  })
+  if (!scanned) return bytes
   // the recognized copy is saved without security: the copy permission is checked first
   await assertPdfExportable(bytes, password)
   const assets = await nodeOcrAssets(langs, ctx)

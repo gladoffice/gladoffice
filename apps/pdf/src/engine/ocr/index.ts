@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /** OCR: render → recognise → invisible text layer. */
 import type { PdfDocument, Rotation } from '../pdfium/document';
-import { extractPageText } from '../pdfium/text';
+import { pageHasText } from '../pdfium/page-content';
 import { ensureFallbackFontBytes } from '../pdfium/objects';
 import { createOcrRenderer, type OcrRenderer } from './rasterClient';
 import {
@@ -19,6 +19,7 @@ import { addInvisibleText } from './textLayer';
 import { ocrScale } from './raster';
 
 export { type OcrAssets } from '@gladoffice/ocr';
+export { pageHasText } from '../pdfium/page-content';
 export { createOcrRenderer, workerOcrRenderer, type OcrRenderer } from './rasterClient';
 
 export interface OcrOptions {
@@ -57,15 +58,6 @@ export interface OcrResult {
   /** pages that could not be read, left without text */
   pagesFailed: number;
   words: number;
-}
-
-/** True when the page has enough real text to count as "not scanned". */
-export function pageHasText(doc: PdfDocument, pageIndex: number, threshold = 10): boolean {
-  try {
-    return extractPageText(doc, pageIndex).replace(/\s+/g, '').length >= threshold;
-  } catch {
-    return false;
-  }
 }
 
 /**

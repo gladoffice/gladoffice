@@ -2,13 +2,20 @@
 // OCR without the app (docs/spec/pdf-agent.md, OCR without the app): the real recognizer on
 // small fixtures, the language data from the checkout, and the download with a stub fetch.
 import { createHash } from 'node:crypto'
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs'
 import { join, resolve } from 'node:path'
 import { TESSDATA_FOLDER, TESSDATA_SHA256 } from '@gladoffice/ocr/tessdata'
 import { describe, expect, it } from 'vitest'
 import { tessdataDir } from '../src/formats/ocr-node'
 import { CliError } from '../src/result'
-import { run, tempDir } from './helpers'
+import { run, tempDir, writeMinimalPdf } from './helpers'
 
 const FIXTURES = resolve(__dirname, 'fixtures/ocr')
 const SHIPPED = resolve(__dirname, '../../../apps/pdf/assets/tessdata')
@@ -91,7 +98,9 @@ describe('OCR without the app', () => {
 
   const served = (body: (lang: string) => Uint8Array) => {
     const asked: string[] = []
-    const fetch = (async (url: string) => {
+    const fetch = (async (url: string, init?: RequestInit) => {
+      // a redirect is refused, never followed to another host
+      expect(init?.redirect).toBe('error')
       asked.push(url)
       const lang = /\/([a-z_]+)\.traineddata\.gz$/.exec(url)![1]!
       return new Response(body(lang) as Uint8Array<ArrayBuffer>)
@@ -116,6 +125,17 @@ describe('OCR without the app', () => {
     expect(site.asked).toHaveLength(2)
   })
 
+  it('parallel downloads of one language each write their own file and leave no part behind', async () => {
+    const cache = tempDir()
+    const env = { GLADOFFICE_CACHE_DIR: cache }
+    const site = served((lang) => readFileSync(join(SHIPPED, `${lang}.traineddata.gz`)))
+    const dirs = await Promise.all(
+      [1, 2, 3].map(() => tessdataDir(['eng'], env, { fetch: site.fetch, checkout: null })),
+    )
+    expect(site.asked).toHaveLength(3)
+    expect(readdirSync(dirs[0]!)).toEqual(['eng.traineddata.gz'])
+  })
+
   it('language data whose SHA-256 differs is refused and not kept', async () => {
     const cache = tempDir()
     const site = served(() => new TextEncoder().encode('<html>not the file</html>'))
@@ -132,6 +152,50 @@ describe('OCR without the app', () => {
     expect(
       existsSync(join(cache, TESSDATA_FOLDER.replace(/^pdf\//, ''), 'fra.traineddata.gz')),
     ).toBe(false)
+  })
+
+  // an empty offline folder: any attempt to load language data is refused as unavailable
+  const noLanguageData = () => ({ ...process.env, GLADOFFICE_TESSDATA_DIR: tempDir() })
+
+  it('pdf_ocr on a PDF that already has text needs no language data', async () => {
+    const dir = tempDir()
+    const pdf = writeMinimalPdf(join(dir, 'text.pdf'), 'Plenty of real text here')
+    writeFileSync(join(dir, 'ops.json'), JSON.stringify([{ op: 'pdf_ocr' }]))
+    const r = await run(['pdf', 'apply', pdf, '--ops', join(dir, 'ops.json'), '--json'], {
+      env: noLanguageData(),
+    })
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+    expect(r.stdout).toContain('nothing changed: 1 page already had text')
+  })
+
+  it('best-effort keeps the other ops when the OCR language data cannot be had', async () => {
+    const dir = tempDir()
+    const pdf = join(dir, 'scan.pdf')
+    copyFileSync(join(FIXTURES, 'scan.pdf'), pdf)
+    const ops = join(dir, 'ops.json')
+    writeFileSync(
+      ops,
+      JSON.stringify([{ op: 'pdf_ocr' }, { op: 'pdf_metadata_set', title: 'Kept' }]),
+    )
+    const env = noLanguageData()
+    const strict = await run(['pdf', 'apply', pdf, '--ops', ops, '--json'], { env })
+    expect(strict.json()).toMatchObject({
+      code: 'unavailable',
+      suggestion: expect.stringContaining('GLADOFFICE_TESSDATA_DIR'),
+    })
+    const best = await run(['pdf', 'apply', pdf, '--ops', ops, '--mode', 'best-effort', '--json'], {
+      env,
+    })
+    expect(best.code, best.stdout + best.stderr).toBe(0)
+    expect(best.json()).toMatchObject({
+      status: 'partial',
+      detail: {
+        batch: { total: 2, applied: 1, failed: 1 },
+        failures: [{ index: 0, op: 'pdf_ocr', code: 'unavailable' }],
+      },
+    })
+    const info = (await run(['pdf', 'read', pdf, '--json'])).json()
+    expect(JSON.stringify(info.detail)).toContain('Kept')
   })
 
   it('GLADOFFICE_TESSDATA_DIR reads the language data offline', async () => {

@@ -568,10 +568,13 @@ PDF guide names OCR once and guide search finds the OCR route`,
     adds the invisible text layer placed by word boxes, as Convert › OCR does, so the PDF
     becomes searchable. Without `languages` it reads English (the command line has no
     interface language). When every page already has text nothing changes and the op says
-    so. `pdf apply` and MCP `pdf_apply` run it.
+    so, without loading language data. `pdf apply` and MCP `pdf_apply` run it. Language data
+    that cannot be had rejects that `pdf_ocr` op as `unavailable` with the offline advice,
+    so `--mode best-effort` still applies the batch's other ops.
   - `convert` of a PDF to `docx`, `pptx` and `txt` first recognizes, on a copy, the pages
     that have a picture and no text, as the app's Convert does (pdf-office-ocr.md,
-    `prepareOfficePdf`). `--ocr-lang <codes>` (MCP `ocr_lang`) picks the languages (codes
+    `prepareOfficePdf`; the same page check, which also finds a picture inside a form
+    XObject), and loads language data only when it finds such a page. `--ocr-lang <codes>` (MCP `ocr_lang`) picks the languages (codes
     joined by `+` or `,`; default `eng`); `--ocr-lang none` converts without OCR. A page
     OCR finds nothing on still warns `no_text_layer` to `txt`.
   - `image read <picture> --ocr [--ocr-lang <codes>]` (MCP `image_read` with `ocr: true`)
@@ -587,8 +590,11 @@ PDF guide names OCR once and guide search finds the OCR route`,
     test keeps the pins equal to `apps/pdf/assets/tessdata` and its folder hash), and kept
     in the command line's cache folder under `tessdata/<hash>/` (`GLADOFFICE_CACHE_DIR`,
     else `$XDG_CACHE_HOME/gladoffice`, `~/Library/Caches/gladoffice` or
-    `%LOCALAPPDATA%\gladoffice\Cache`). A file whose hash differs is refused as
-    `unavailable` and not kept. Offline, `GLADOFFICE_TESSDATA_DIR` names a folder of
+    `%LOCALAPPDATA%\gladoffice\Cache`). A redirect is refused, never followed. Each download
+    is written to its own temporary file and renamed, so parallel conversions never share a
+    half-written file. A file whose hash differs is refused as `unavailable` and not kept. A
+    tesseract.js worker whose language data cannot be read is terminated, so the process
+    still exits. Offline, `GLADOFFICE_TESSDATA_DIR` names a folder of
     `.traineddata.gz` files, read as they are, and nothing is downloaded; a checkout reads
     `apps/pdf/assets/tessdata`. No other host is ever asked.
   - The bundle ships tesseract.js's Node worker and one core in `dist/ocr/` (the SIMD LSTM
@@ -599,8 +605,15 @@ PDF guide names OCR once and guide search finds the OCR route`,
   `convert reads a scanned PDF to text and Word through OCR`,
   `image read --ocr gives the words of a JPEG with their boxes`,
   `language data is downloaded from our own site, checked and cached`,
+  `parallel downloads of one language each write their own file and leave no part behind`,
   `language data whose SHA-256 differs is refused and not kept`,
-  `GLADOFFICE_TESSDATA_DIR reads the language data offline`;
+  `GLADOFFICE_TESSDATA_DIR reads the language data offline`,
+  `pdf_ocr on a PDF that already has text needs no language data`,
+  `best-effort keeps the other ops when the OCR language data cannot be had`;
+  `a worker whose language data cannot be read is terminated`
+  (`packages/ocr/tests/start-failure.test.ts`);
+  `a picture inside a form XObject makes a page without text a scan`
+  (`apps/pdf/tests/engine/scanned-pages.test.ts`);
   `OCR runs after the Docs ops installed a DOM in the same process` (`ocr-node-dom.test.ts`:
   tesseract.js takes itself for a browser when it loads beside a `document`, so the command
   line loads it with that global out of sight);

@@ -9,6 +9,7 @@ import { documentText } from '../engine/convert/text';
 import { annotTypeName, readAnnotations } from '../engine/pdfium/annots';
 import { PdfDocument } from '../engine/pdfium/document';
 import { allFields } from '../engine/pdfium/forms';
+import { scannedPages } from '../engine/pdfium/page-content';
 import { assertCopyAllowed } from '../engine/pdfium/security';
 
 export { imagesToPdf, jpegSize, type ImageInput } from '../engine/convert/imagesToPdf';
@@ -93,6 +94,16 @@ export function pdfConversionLosses(
     const fields = new Set(allFields(doc).map(({ field }) => field.name)).size;
     return { annotations, fields };
   });
+}
+
+/** Whether Convert recognizes any page before an Office or text export (pdf-office-ocr.md). */
+export async function pdfHasScannedPages(bytes: Uint8Array, password?: string): Promise<boolean> {
+  const doc = await PdfDocument.open(bytes, password);
+  try {
+    return scannedPages(doc).length > 0;
+  } finally {
+    doc.dispose();
+  }
 }
 
 /** The text of every page, pages split by a form feed (Convert › To Text). */

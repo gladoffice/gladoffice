@@ -268,6 +268,22 @@ licences (tesseract-LICENSE, leptonica-LICENSE). Without it the app may use a Te
 5 already installed on the user's system. The language data are the same tessdata_fast files
 the web app serves (Apache-2.0).
 
+Text recognition in the web app and the npm package
+
+The web app and the gladoffice npm package (packages/cli, in ocr/) ship tesseract.js 7.0.0
+(https://github.com/naptha/tesseract.js, Apache-2.0) and the SIMD LSTM WebAssembly core of
+tesseract.js-core 7.0.0 (https://github.com/naptha/tesseract.js-core, Apache-2.0). The core
+is unmodified; the npm package's ocr/worker.cjs is tesseract.js's Node worker bundled by
+packages/cli/build.mjs, modified by GladOffice to load the one core shipped beside it
+instead of choosing one at run time. The core is built with Emscripten 4.0.15 from a modified Tesseract 5.1.0 (the
+fork https://github.com/Balearica/tesseract, Apache-2.0, Copyright the Tesseract OCR authors)
+and contains Leptonica (BSD-2-Clause, Copyright (C) 2001-2020 Leptonica), the Independent
+JPEG Group's libjpeg 9a (this software is based in part on the work of the Independent JPEG
+Group), libpng 1.6.38, zlib 1.2.12, libtiff, libwebp, giflib and OpenLibm. Their full licences
+are in licenses/THIRD-PARTY-NOTICES.txt of the web build and in the npm package's
+THIRD-PARTY-LICENSES.txt (texts reviewed in tools/web-notices/provenance.json). The npm package
+does not ship language data: it downloads it from gladoffice.com, or reads a local folder.
+
 Desktop PDF page rendering
 
 The desktop app (apps/desktop) draws PDF pages natively with PDFium chromium/8179

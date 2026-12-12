@@ -20,6 +20,25 @@ export function pageHasImage(doc: PdfDocument, index: number): boolean {
   return hasImage(doc, doc.page(index), false);
 }
 
+/** True when the page has enough real text to count as "not scanned". */
+export function pageHasText(doc: PdfDocument, pageIndex: number, threshold = 10): boolean {
+  try {
+    return extractPageText(doc, pageIndex).replace(/\s+/g, '').length >= threshold;
+  } catch {
+    return false;
+  }
+}
+
+/** The pages Convert recognizes before an Office or text export: a picture and no text. */
+export function scannedPages(doc: PdfDocument): number[] {
+  const pages: number[] = [];
+  for (let page = 0; page < doc.pageCount; page++) {
+    if (!extractPageText(doc, page).trim() && pageHasImage(doc, page)) pages.push(page);
+    doc.releasePage(page);
+  }
+  return pages;
+}
+
 /**
  * A PDF that looks scanned: none of its first `pages` pages has text, and one of them
  * has a picture (docs/spec/editors.md, PDF ribbon and adding pages).

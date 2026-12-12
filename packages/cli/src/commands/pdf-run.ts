@@ -222,7 +222,7 @@ async function apply(
     readAttachment: (other: string) => readInput(resolveInput(other, ctx)),
     readPicture: pictures.read,
     encodeJpeg: pictures.encodeJpeg,
-    // language data that cannot be had is the batch's answer, not an op's rejection
+    // language data that cannot be had rejects its pdf_ocr op with the CLI's own message and advice
     ocrAssets: (langs: string[]) =>
       nodeOcrAssets(langs, ctx).catch((err: unknown) => {
         if (err instanceof CliError) ocrMissing = err
@@ -230,6 +230,7 @@ async function apply(
       }),
   }
   let ocrMissing: CliError | undefined
+  let ocrAdvice: string | undefined
   // every attempt starts from the unchanged bytes (batch.ts, runApplyBatch)
   const {
     outcome: result,
@@ -260,15 +261,20 @@ async function apply(
         throw pdfLoadCliError(engineLoadError(err), password)
       }
       if (!r.ok && pictures.missing) throw pictures.missing
-      if (!r.ok && ocrMissing) throw ocrMissing
+      if (!r.ok && ocrMissing) {
+        ocrAdvice = ocrMissing.suggestion
+        ocrMissing = undefined
+        return { failure: { ...r.failure, reason: 'unavailable' } }
+      }
       return r.ok ? { ok: r } : { failure: r.failure }
     },
     (f) =>
-      f.code === 'unavailable'
+      (f.op === 'pdf_ocr' && f.code === 'unavailable' ? ocrAdvice : undefined) ??
+      (f.code === 'unavailable'
         ? 'with the PDF open in a GladOffice tab, connect with live_connect and run the op there with live_tab_execute, or leave it out of the batch'
         : ops.length === 1 && f.code === 'unknown_op'
           ? 'No supported op with this name. See `guide pdf` for valid operations.'
-          : opSuggestion(f, 'pdf'),
+          : opSuggestion(f, 'pdf')),
   ).finally(() => pictures.close())
   const dry = flagBool(args, 'dry-run')
   const target = out === undefined ? path : absolutePath(out, ctx)

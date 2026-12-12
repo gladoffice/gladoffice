@@ -21,6 +21,7 @@ import { COMPRESS_PRESETS } from '../app/document/compress-presets';
 import { compressDocument, type JpegEncoder } from '../engine/pdfium/compress';
 import { createBlankDocument } from '../engine/pdfium/create';
 import { PdfDocument } from '../engine/pdfium/document';
+import { pageHasText } from '../engine/pdfium/page-content';
 import type { ImageSource } from '../engine/pdfium/objects';
 import { canModifyDocument, userPermissions } from '../engine/pdfium/security';
 import {
@@ -272,18 +273,17 @@ const EXECUTORS: Partial<Record<string, Executor>> = {
     const pages = input.pages
       ? indexes(input.pages as number[], state.doc.pageCount)
       : Array.from({ length: state.doc.pageCount }, (_, i) => i);
+    const skip = input.skipPagesWithText !== false;
+    const todo = skip ? pages.filter((page) => !pageHasText(state.doc, page)) : pages;
+    const skipped = pages.length - todo.length;
+    // language data is fetched only for a page to read: a PDF with text needs none
+    if (!todo.length) return `nothing changed: ${plural(skipped, 'page')} already had text`;
     // the caller may load the recognizer its own way first (the command line under jsdom)
     const assets = await env.ocrAssets(langs);
     const { ocrPages } = await import('../engine/ocr');
-    const r = await ocrPages(state.doc, pages, {
-      assets,
-      langs,
-      skipPagesWithText: input.skipPagesWithText !== false,
-    });
-    if (!r.pagesProcessed)
-      return `nothing changed: ${plural(r.pagesSkipped, 'page')} already had text`;
+    const r = await ocrPages(state.doc, todo, { assets, langs, skipPagesWithText: false });
     state.edited = true;
-    return `recognized ${plural(r.words, 'word')} on ${plural(r.pagesProcessed, 'page')}${r.pagesSkipped ? `; ${plural(r.pagesSkipped, 'page')} already had text` : ''}${r.pagesFailed ? `; ${plural(r.pagesFailed, 'page')} could not be read` : ''}`;
+    return `recognized ${plural(r.words, 'word')} on ${plural(r.pagesProcessed, 'page')}${skipped ? `; ${plural(skipped, 'page')} already had text` : ''}${r.pagesFailed ? `; ${plural(r.pagesFailed, 'page')} could not be read` : ''}`;
   },
   async pdf_pages_insert_file(input, state, env) {
     const { doc } = state;
