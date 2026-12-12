@@ -372,6 +372,12 @@ outside the repository; `--source <dir>`); `classical/<id>.repairs.json` is its 
 record, the file `meta.transcription.record` links to. Ids start with `classical-`
 (`classical-pachelbel-canon`).
 
+No AI reads printed scores (owner decision, 2026-12-11; any model or agent, no exceptions):
+a new classical piece comes only from an existing digital encoding (PDMX, OpenScore,
+Hauptstimme, Mutopia, MusicXML), imported and cross-checked by scripts, and a piece with no
+digital encoding is not in the library. The pieces an AI already read follow AI-transcribed
+pieces below.
+
 - **Gate.** The score passes `parseMusicFile` and `checkScore` with no issue, has
   a source (`meta.source`) under CC0 or in the public domain, as are its other sources
   (`meta.transcription.others`), and has no deviation without
