@@ -61,6 +61,10 @@ test('a local agent turned on in the AI settings answers in the AI panel', async
     ).toBeVisible({ timeout: 90_000 })
 
     // the agent's permission question is asked in the app's own dialog, which answers Reject
+    // (an Allow the settings did not take would answer it first)
+    await app.evaluate(() => {
+      ;(globalThis as { e2eDialogs?: { answers: unknown[] } }).e2eDialogs!.answers.length = 0
+    })
     await answerDialogs(app, 2)
     const asked = (await dialogsAsked(app)).length
     await composer.fill('permission Edit the heading')

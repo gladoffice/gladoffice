@@ -70,25 +70,26 @@ function parse(line: string): Line | undefined {
 
 // a mode or an option can skip the questions; the panel sends none of these
 const SETTINGS_METHODS = ['session/set_mode', 'session/set_model', 'session/set_config_option']
+const CANCELLED = { outcome: 'cancelled' }
 
 export function guardedCommands(options: GuardOptions) {
   const { addon } = options
   const confirmed = new Set<string>()
   /** each running agent's name in the dialogs ('' for the custom agent) */
   const running = new Map<string, string>()
-  /** the permission questions (agent and request id) the dialog has not answered yet */
-  const open = new Set<string>()
+  /** the permission questions not answered yet, by agent and request id: their agent and id */
+  const open = new Map<string, { agent: string; id: unknown }>()
   // one dialog at a time, in the order the questions came
   let asking = Promise.resolve()
   const question = (agent: string, id: unknown) => `${agent}\n${JSON.stringify(id)}`
+  const answer = (agent: string, id: unknown, outcome: object) =>
+    addon.agent_send(agent, JSON.stringify({ jsonrpc: '2.0', id, result: { outcome } }))
   const stopAgents = () => {
     for (const agent of running.keys()) addon.agent_stop(agent)
     running.clear()
   }
 
-  async function ask(agent: string, id: unknown, params: unknown): Promise<void> {
-    const name = running.get(agent)
-    if (name === undefined) return
+  async function ask(name: string, params: unknown): Promise<object> {
     const word = words(options.language())
     const { toolCall, options: offered } = (params ?? {}) as {
       toolCall?: { title?: unknown }
@@ -104,7 +105,7 @@ export function guardedCommands(options: GuardOptions) {
       ).slice(0, 80),
     )
     // Escape and the default pick the agent's own Reject, else a Cancel of ours
-    let cancelId = choices.findIndex((option) => String(option.kind).startsWith('reject'))
+    let cancelId = choices.findIndex((option) => /^reject_(once|always)$/.test(String(option.kind)))
     if (cancelId < 0) cancelId = buttons.push(word('cancel')) - 1
     const title = typeof toolCall?.title === 'string' ? visible(toolCall.title).slice(0, 1000) : ''
     const picked = await options.choose({
@@ -113,13 +114,8 @@ export function guardedCommands(options: GuardOptions) {
       buttons,
       cancelId,
     })
-    // it may have stopped while the user was choosing
-    if (!running.has(agent)) return
     const option = choices[picked]
-    const outcome = option
-      ? { outcome: 'selected', optionId: option.optionId }
-      : { outcome: 'cancelled' }
-    addon.agent_send(agent, JSON.stringify({ jsonrpc: '2.0', id, result: { outcome } }))
+    return option ? { outcome: 'selected', optionId: option.optionId } : CANCELLED
   }
 
   const commands = {
@@ -160,12 +156,20 @@ export function guardedCommands(options: GuardOptions) {
       if (SETTINGS_METHODS.includes(message?.method as string)) throw new Error('refused')
       // only the dialog answers a permission question: a script in the page could answer
       // for the user (ai-acp.md, Permissions need the user)
-      const answer = message && message.method === undefined
+      // (an agent may take a line with a null method as an answer)
       if (
-        answer &&
-        (message.result?.outcome !== undefined || open.has(question(agent, message.id)))
+        message?.result?.outcome !== undefined ||
+        (message && typeof message.method !== 'string' && open.has(question(agent, message.id)))
       )
         return undefined
+      // the agent's open questions are answered cancelled, as ACP asks of a client that
+      // cancels, and an answer the user gives later is not sent
+      if (message?.method === 'session/cancel')
+        for (const [key, asked] of open)
+          if (asked.agent === agent) {
+            open.delete(key)
+            answer(agent, asked.id, CANCELLED)
+          }
       return addon.agent_send(agent, line)
     },
   }
@@ -179,23 +183,32 @@ export function guardedCommands(options: GuardOptions) {
       // most lines are not questions: parsed only when they may be one
       if (event !== 'agent-message' || typeof agent !== 'string' || typeof message !== 'string')
         return
-      if (!message.includes('session/request_permission')) return
+      // without the slash, which JSON may escape
+      if (!message.includes('request_permission')) return
       const { line } = (parse(message) ?? {}) as { line?: unknown }
       const asked = typeof line === 'string' ? parse(line) : undefined
       if (asked?.method !== 'session/request_permission') return
-      const key = question(agent, asked.id)
+      const { id } = asked
+      const key = question(agent, id)
       if (open.has(key)) return
-      open.add(key)
-      asking = asking.then(async () => {
-        try {
-          await ask(agent, asked.id, asked.params)
-        } catch (error) {
-          console.error('GladOffice: a permission question was not answered', error)
-        } finally {
-          open.delete(key)
-          options.answered(agent, asked.id)
-        }
-      })
+      open.set(key, { agent, id })
+      asking = asking
+        .then(async () => {
+          let outcome: object = CANCELLED
+          try {
+            const name = running.get(agent)
+            if (open.has(key) && name !== undefined) outcome = await ask(name, asked.params)
+          } catch (error) {
+            console.error('GladOffice: the permission dialog failed', error)
+          }
+          try {
+            // not when it was cancelled or stopped while the user was choosing
+            if (open.delete(key) && running.has(agent)) answer(agent, id, outcome)
+          } finally {
+            options.answered(agent, id)
+          }
+        })
+        .catch(() => undefined)
     },
   }
 }

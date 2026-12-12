@@ -209,14 +209,18 @@ switch and the list of programs live outside the page.
   title "Allow this agent action?", the lead "A local AI agent asks for permission:", then
   the agent's name and the tool call's title (control and bidirectional characters shown
   as `\u{…}`), with one button per option the agent offers, named by the agent. The
-  agent's first `reject_*` option is the default and the Escape answer; without one, a
-  Cancel of ours is added, which answers `cancelled`. Questions are asked one at a time,
-  in the order they came; an agent stopped while the user chooses gets no answer. The
-  main process then sends the agent that answer itself and tells the page
-  (`agent-permission-answered`, `{ agent, id }`). Every answer the page sends to a
-  permission question (a line with `result.outcome`, or any answer while the dialog is
-  open) stops in the main process, so a script running in the page (an XSS) cannot
-  answer for the user. The panel shows no Allow or Deny in the desktop app, only that the
+  agent's first `reject_once` or `reject_always` option is the default and the Escape
+  answer; without one, a Cancel of ours is added, which answers `cancelled`. Questions
+  are asked one at a time, in the order they came; an agent stopped while the user
+  chooses gets no answer, and a dialog that fails answers `cancelled`. The page's
+  `session/cancel` answers that agent's open questions `cancelled` at once (as ACP asks
+  of a client that cancels); a choice made after it is not sent, and a question still
+  queued is not asked. The main process sends the agent the answer itself and tells the
+  page (`agent-permission-answered`, `{ agent, id }`). Every line of the page's with a
+  `result.outcome`, whatever its `method`, and any other answer to an open question stops
+  in the main process, so a script running in the page (an XSS) cannot answer for the
+  user. The AI settings' notice still says page code can answer permission requests: true
+  of the web, and the owner chose one notice for both (2026-11-22). The panel shows no Allow or Deny in the desktop app, only that the
   agent waits for the user's answer in the dialog (`AgentHost.asksPermissions`; The
   session, Permission). On the web the panel asks as before.
 - **No setting changes from the page (desktop).** `session/set_mode`,
@@ -578,6 +582,7 @@ Desktop main process (`apps/desktop/electron/agent-guard.test.ts`):
 - `an agent's first start in a run asks, and a changed command line asks again`
 - `a permission question is asked in the app's dialog, and only the dialog's choice reaches the agent`
 - `permission questions are asked one at a time, and a stopped agent gets no answer`
+- `a cancelled prompt or a failed dialog answers the question cancelled, once`
 - `other events and lines ask nothing, and other lines pass as they are`
 - `the page cannot change the agent's mode, model or options`
 - `going offline stops every running agent and one still starting`

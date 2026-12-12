@@ -109,6 +109,13 @@ describe('local agents need the user', () => {
     // the page answers before the user does: a script could
     commands.agent_send('a-codex', selected(7, 'yes'))
     commands.agent_send('a-codex', JSON.stringify({ jsonrpc: '2.0', id: 7, error: { code: 1 } }))
+    // a null method is an answer to some agents
+    const outcome = { outcome: 'selected', optionId: 'yes' }
+    for (const method of [null, 'session/prompt'])
+      commands.agent_send(
+        'a-codex',
+        JSON.stringify({ jsonrpc: '2.0', id: 7, method, result: { outcome } }),
+      )
     expect(addon.agent_send).not.toHaveBeenCalled()
     state.pick = 2
     await vi.waitFor(() => expect(answered).toHaveBeenCalledWith('a-codex', 7))
@@ -166,6 +173,44 @@ describe('local agents need the user', () => {
     await vi.waitFor(() => expect(answered).toHaveBeenCalledWith('a-codex', 3))
     expect(choose).toHaveBeenCalledTimes(3)
     expect(addon.agent_send).not.toHaveBeenCalled()
+  })
+
+  it('a cancelled prompt or a failed dialog answers the question cancelled, once', async () => {
+    const { state, addon, choose, answered, guard, commands } = setup()
+    await commands.agent_start('codex')
+    const cancelled = (id: number) =>
+      JSON.stringify({ jsonrpc: '2.0', id, result: { outcome: { outcome: 'cancelled' } } })
+    let pick!: (index: number) => void
+    choose.mockImplementationOnce(() => new Promise((resolve) => (pick = resolve)))
+    ask(guard, 'a-codex', 1, { options })
+    // JSON may escape the slash
+    const line = '{"jsonrpc":"2.0","id":2,"method":"session\\/request_permission","params":{}}'
+    guard.heard('agent-message', { agent: 'a-codex', index: 2, message: JSON.stringify({ line }) })
+    await vi.waitFor(() => expect(choose).toHaveBeenCalledTimes(1))
+    const cancel = '{"jsonrpc":"2.0","method":"session/cancel","params":{"sessionId":"s"}}'
+    commands.agent_send('a-codex', cancel)
+    expect(addon.agent_send.mock.calls).toEqual([
+      ['a-codex', cancelled(1)],
+      ['a-codex', cancelled(2)],
+      ['a-codex', cancel],
+    ])
+    // the user's later Allow is not sent, and the second question is not asked
+    pick(0)
+    await vi.waitFor(() => expect(answered).toHaveBeenCalledWith('a-codex', 2))
+    expect(choose).toHaveBeenCalledTimes(1)
+    expect(addon.agent_send).toHaveBeenCalledTimes(3)
+    // a dialog that fails answers cancelled, and the next question is still asked
+    addon.agent_send.mockClear()
+    choose.mockRejectedValueOnce(new Error('no window'))
+    vi.spyOn(console, 'error').mockImplementationOnce(() => undefined)
+    ask(guard, 'a-codex', 3, { options })
+    state.pick = 0
+    ask(guard, 'a-codex', 4, { options })
+    await vi.waitFor(() => expect(answered).toHaveBeenCalledWith('a-codex', 4))
+    expect(addon.agent_send.mock.calls).toEqual([
+      ['a-codex', cancelled(3)],
+      ['a-codex', selected(4, 'yes')],
+    ])
   })
 
   it('other events and lines ask nothing, and other lines pass as they are', () => {
