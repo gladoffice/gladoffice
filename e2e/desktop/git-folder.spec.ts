@@ -3,13 +3,12 @@
 // (docs/spec/git-folder.md, Turning it on, Saving in a git folder, Version history in a git
 // folder; desktop-electron.md, Tests).
 import { execFileSync } from 'node:child_process'
-import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
-import { dirname, join, parse, relative, sep } from 'node:path'
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import { expect, test } from '@playwright/test'
 import { editor, fileMenuItem } from '../web/helpers'
 import { launchApp } from './electron'
-import { answerDialogs, homeReady, openText, stubDialogs } from './desktop-helpers'
+import { answerDialogs, homeReady, openText, pickableTemp, stubDialogs } from './desktop-helpers'
 
 const git = (folder: string, ...args: string[]) =>
   execFileSync('git', ['-C', folder, ...args], { encoding: 'utf8', stdio: 'pipe' }).trim()
@@ -23,29 +22,8 @@ const subjects = (folder: string) => {
   }
 }
 
-/**
- * A new folder for the test that no dot folder holds: the folder dialog refuses a hidden
- * folder (dialogs.ts, refusedFolder), and a TMPDIR such as ~/.cache/… is one: then the
- * nearest writable folder above the first hidden one is used.
- */
-async function visibleTemp(): Promise<string> {
-  const real = await realpath(tmpdir())
-  const { root } = parse(real)
-  const names = relative(root, real).split(sep)
-  const hidden = names.findIndex((name) => name.startsWith('.'))
-  let base = hidden < 0 ? real : join(root, ...names.slice(0, hidden))
-  for (;;) {
-    try {
-      return await mkdtemp(join(base, 'gladoffice-git-'))
-    } catch (error) {
-      if (dirname(base) === base) throw error
-      base = dirname(base)
-    }
-  }
-}
-
 test('Version history turns on a git folder, Save with note makes a version, and its Preview shows the saved text', async () => {
-  const root = await visibleTemp()
+  const root = await pickableTemp('gladoffice-git-')
   try {
     const folder = join(root, 'project')
     await mkdir(folder)
