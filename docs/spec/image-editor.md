@@ -3840,10 +3840,18 @@ hosted fonts`). `sans-serif` and
   ends (a mark or joiner stays with its base), placed by the measure: resvg shapes a text in
   the script of its first letter, so a Devanagari, Bengali or Tamil syllable after another
   word drew its pre-base vowel sign (ि, ি, ெ) after its consonant (`image apply draws a
-pre-base vowel sign before its consonant headless`). A face cut from several slices of its
-  family shapes with the tables of the slice for such a script, so a conjunct after a Latin
-  word holds too. A run of a face without italics is slanted on its own. A piece with
-  right-to-left text stays one `<text>`, which resvg orders. A
+pre-base vowel sign before its consonant headless`). In such a script each cluster (Unicode
+  15.1's, which keeps a conjunct whole) is a run of its own: resvg moved the cluster after one
+  with a spacing vowel sign (ा, ா, া) back by that sign's advance, over it (`image apply
+places a syllable after a spacing vowel sign headless`). A face cut from several slices of
+  its family shapes with the tables of the slice for such a script or a right-to-left one, so a
+  conjunct, or Arabic, after a Latin word holds too, and it holds the parts a two-part vowel
+  sign splits into (கொ is ெ and ா; `image apply draws a two-part vowel sign around its
+consonant headless`). A run of a face without italics is slanted on its own. A right-to-left
+  stretch (from a right-to-left letter to the last one, digit or mark before a left-to-right
+  letter) is one `<text>`, which resvg orders and shapes in its script; the stretches and the
+  runs between them keep their order, as in a left-to-right line, the app's with an interface
+  in a left-to-right language (`image apply joins Arabic after a Latin word headless`). A
   family that is not here is rejected, naming it (`image apply rejects a text font that is
 not here`). Vertical text, `editText` and text with a character no GladOffice font here has
   (an emoji) stay the app's (`unavailable`, with `needs: app` and `run_in: live_tab_execute`;

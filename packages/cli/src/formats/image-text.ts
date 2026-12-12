@@ -49,6 +49,16 @@ const SHAPED = [
   'Khmer',
 ].map((s) => new RegExp(`\\p{Script=${s}}`, 'u'))
 
+// Unicode 15.1's clusters keep a conjunct (क्ष) whole
+const CLUSTERS = new Intl.Segmenter('und', { granularity: 'grapheme' })
+
+const RTL =
+  '[\\p{Script=Hebrew}\\p{Script=Arabic}\\p{Script=Syriac}\\p{Script=Thaana}\\p{Script=Nko}\\p{Script=Adlam}]'
+const RTL_LETTER = new RegExp(RTL, 'u')
+const LTR = `(?:(?!${RTL})\\p{L})`
+/** a right-to-left stretch: from a right-to-left letter to the last one, digit or mark before a left-to-right letter */
+const RIGHT_TO_LEFT = new RegExp(`${RTL}(?:(?:(?!${LTR})[^])*(?:${RTL}|\\p{Nd}|\\p{M}))?`, 'gu')
+
 interface Font {
   unitsPerEm: number
   ascent: number
@@ -85,11 +95,16 @@ async function faceOf(family: string, bold: boolean, italic: boolean, text: stri
   if (family === PACKAGED_NOTO)
     bytes = new Uint8Array(readFileSync(join(pdfFallbackFontsDir(), 'NotoSans-Regular.ttf')))
   else {
-    // the space too: its slice gives the face's metrics when the text is all fallback
-    const got = await sfntBytes(family, bold ? 700 : 400, `${text} `, { italic })
+    // the space too: its slice gives the face's metrics when the text is all fallback; and
+    // the parts the shaper splits a two-part vowel sign into (கொ is ெ and ா), or it found
+    // neither in the cut face and drew a broken syllable
+    const got = await sfntBytes(family, bold ? 700 : 400, `${text} ${text.normalize('NFD')}`, {
+      italic,
+    })
     // the merged face shapes with its first slice's tables: a script with rules of its own
-    // first, or "A क्षि" in Noto Sans Devanagari drew the conjunct with the Latin slice's
-    const shaped = (f: { text: string }) => SHAPED.some((re) => re.test(f.text))
+    // first, or "A क्षि" in Noto Sans Devanagari drew the conjunct with the Latin slice's,
+    // and "Hi مرحبا" its Arabic unjoined
+    const shaped = (f: { text: string }) => [...SHAPED, RTL_LETTER].some((re) => re.test(f.text))
     const slices = got.ok ? [...got.faces].sort((a, b) => +shaped(b) - +shaped(a)) : []
     if (slices.length) bytes = mergeSlices(slices.map((f) => f.bytes))
   }
@@ -145,7 +160,9 @@ export async function headlessText(doc: PictureDoc, spec: TextSpec): Promise<voi
       return face ? [{ ...face, family }] : []
     })
   // the text in runs of one face, cut also where a script of `SHAPED` starts or ends (resvg
-  // shapes a text in its first letter's script and falls back to other fonts in it): each character in the first face that has
+  // shapes a text in its first letter's script and falls back to other fonts in it), and
+  // in such a script at each cluster (resvg moved the cluster after one with a spacing vowel
+  // sign such as ा back by that sign's advance): each character in the first face that has
   // it, a mark or joiner in its base's, as a browser keeps a cluster in one font
   const byFace = (text: string, style: { font: string; bold: boolean; italic: boolean }) => {
     const stack = stackOf(style)
@@ -163,8 +180,16 @@ export async function headlessText(doc: PictureDoc, spec: TextSpec): Promise<voi
       if (last?.face === face && last.script === script) last.text += ch
       else runs.push({ text: ch, face, script })
     }
-    return runs
+    return runs.flatMap((run) =>
+      run.script < 0
+        ? [run]
+        : [...CLUSTERS.segment(run.text)].map(({ segment }) => ({ ...run, text: segment })),
+    )
   }
+  const named = (text: string, face: { family: string }) => ({
+    text,
+    family: face.family === PACKAGED_NOTO ? 'Noto Sans' : face.family,
+  })
   // resvg draws nothing for a character no face has (an emoji: no GladOffice font has one)
   const missing = new Set<string>()
   for (const { text, style } of runsOf(spec)) {
@@ -195,11 +220,18 @@ export async function headlessText(doc: PictureDoc, spec: TextSpec): Promise<voi
   const { Resvg } = await resvg()
   await commitSvgText(doc, spec, {
     families: (font) => (stacks.get(font) ?? [own(font)]).filter((f) => f !== PACKAGED_NOTO),
-    faces: (text, style) =>
-      byFace(text, style).map(({ text: piece, face }) => ({
-        text: piece,
-        family: face.family === PACKAGED_NOTO ? 'Noto Sans' : face.family,
-      })),
+    // a right-to-left stretch stays one run, which resvg orders and shapes in its script; the
+    // stretches keep their order, as in a left-to-right line
+    faces: (text, style) => {
+      const runs = (part: string) => byFace(part, style).map((r) => named(r.text, r.face))
+      const out: { text: string; family: string }[] = []
+      let at = 0
+      for (const { 0: stretch, index } of text.matchAll(RIGHT_TO_LEFT)) {
+        out.push(...runs(text.slice(at, index)), named(stretch, byFace(stretch, style)[0]!.face))
+        at = index + stretch.length
+      }
+      return [...out, ...runs(text.slice(at))]
+    },
     slanted: (font) => !HOSTED[own(font)]?.italic,
     measure,
     raster: async (svg, width, height) => {
