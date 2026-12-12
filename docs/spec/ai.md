@@ -1523,7 +1523,17 @@ that does not, and takes ctaLink`).
     widest gap between the boxes (a card's slots by the card's box), across or down,
     top part before bottom, left before right. The user's own page, when a template
     is applied to it, is always read by XY-cut: its element order is paint order, and
-    bringing a box to front must not move its text. Of 62 hand-labelled library pages in 11
+    bringing a box to front must not move its text. Visible numbers come before all of
+    this (coordinator decision, 2026-12-12): a role whose slots are texts that are
+    exactly the numbers 1…n (`01`, `2.` count) is read in their numbers' order,
+    whatever the geometry, when each of those numbers sits in a card of its own; the
+    other roles' slots in those cards follow the cards' numbers too, in the places they
+    take in their role's queue (a U-shaped route of steps, a map's numbered zones;
+    `numbered cards read in their numbers’ order whatever the geometry`). Numbers
+    outside cards (counts) and cards that already read n…1 (a countdown, the 3-2-1
+    backup rule) keep the geometric rule. Across the library it changes 8 pages: the
+    three above, and five website pages whose numbered cards (a calendar's days,
+    rounds, steps) sit in columns or a staggered grid. Of 62 hand-labelled library pages in 11
     layout families (`packages/artboard/tests/reading-order/fixtures/`, scored by
     `packages/artboard/tools/reading-order-score.ts score`) the old rule (rows joined on
     any vertical overlap) read 23 exactly, row and column rules and XY-cut alone 7 to

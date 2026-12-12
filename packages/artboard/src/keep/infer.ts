@@ -119,7 +119,7 @@ export function xyCut<T>(list: T[], boxOf: (t: T) => Box): T[] {
  * order given) is read by the gaps between its boxes, so that bringing a box to front
  * does not move its text.
  */
-function readingQueues<T extends { role: ElementRole; box: Box; item?: Box }>(
+function readingQueues<T extends { el: CanvasElement; role: ElementRole; box: Box; item?: Box }>(
   slots: T[],
   inElementOrder?: T[],
 ): T[] {
@@ -128,7 +128,37 @@ function readingQueues<T extends { role: ElementRole; box: Box; item?: Box }>(
   const boxOf = (s: T) => s.item ?? s.box
   for (const [role, list] of queues)
     if (!inElementOrder || stepsBack(list.map(boxOf))) queues.set(role, xyCut(list, boxOf))
+  const numbers = [...queues.values()].map(cardNumbers).find((m) => m)
+  if (numbers)
+    for (const list of queues.values()) {
+      // the role's slots in numbered cards take its places in those cards' order
+      const carded = list.filter((s) => s.item && numbers.has(s.item))
+      carded.sort((a, b) => numbers.get(a.item!)! - numbers.get(b.item!)!)
+      list.forEach((s, i) => {
+        if (s.item && numbers.has(s.item)) list[i] = carded.shift()!
+      })
+    }
   return slots.map((s) => queues.get(s.role)!.shift()!)
+}
+
+/**
+ * Cards numbered 1…n, one number text in each, are read in their numbers' order
+ * whatever the geometry (a U-shaped route of steps); numbers outside cards (counts)
+ * and cards that already read n…1 keep the geometric rule.
+ */
+function cardNumbers(list: { el: CanvasElement; item?: Box }[]): Map<Box, number> | undefined {
+  const out = new Map<Box, number>()
+  for (const s of list) {
+    if (s.el.type !== 'text' || !s.item || out.has(s.item)) return undefined
+    const n = /^\s*(\d{1,2})\.?\s*$/.exec(s.el.text)
+    if (!n) return undefined
+    out.set(s.item, Number(n[1]))
+  }
+  const read = [...out.values()]
+  const sorted = [...read].sort((a, b) => a - b)
+  // a countdown already read n…1 (the 3-2-1 backup rule) stays as it is
+  const countdown = read.every((v, i) => v === read.length - i)
+  return out.size > 1 && !countdown && sorted.every((v, i) => v === i + 1) ? out : undefined
 }
 
 /**
