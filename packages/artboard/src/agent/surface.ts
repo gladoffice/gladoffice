@@ -65,6 +65,8 @@ import {
   touchedIds,
 } from './design-ops'
 import { readMasters } from './master-ops'
+import { codeScripts } from './code-ops'
+import { codeSrc } from '../code/model'
 import { ui, type ExportPreset } from '../components/uiState.svelte'
 import { DESIGN_GUIDE } from './design-guide'
 import { DESIGN_RULES } from './design-rules'
@@ -948,6 +950,12 @@ export function createArtboardAgentSurface(
           const lowContrast = lowContrastTexts(next).filter((low) => !unreadable.has(low.id))
           // text the batch hid under a new card or shape ("look more modern" covered slides)
           const hidden = hiddenTexts(next, store.doc)
+          // code the user's own AI wrote runs, as the user's own does (code-layer.md, 4)
+          const scripts = codeScripts(ops)
+          if (scripts.length) {
+            const { trustScript } = await import('../code/trust.svelte')
+            await Promise.all(scripts.map((script) => trustScript(codeSrc(script))))
+          }
           edit(run.id, () => install(next, true))
           return edited(
             {

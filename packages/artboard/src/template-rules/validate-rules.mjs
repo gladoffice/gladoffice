@@ -13,7 +13,7 @@ import { fullWidthFindings } from './fill-full-width-core.mjs'
 import { textOverlapFindings } from './no-negative-text-gap-core.mjs'
 import { PARALLAX_MIN_RATE, parallaxRates } from '../animation/parallax-rate.mjs'
 import { elementKind, isDecorative } from './decorative.mjs'
-import { lightFieldErrors, mediaErrors, model3dErrors } from './embedded-rules.mjs'
+import { EMBEDDED_ERRORS, mediaErrors } from './embedded-rules.mjs'
 import { strokeFieldErrors } from './stroke-rules.mjs'
 import {
   filmProblems,
@@ -1074,11 +1074,10 @@ function checkElement(errors, el, W, H, path, cat) {
       break
     case 'form': // a form control (website-app.md; a deck's number input): checked above
       break
-    case 'model3d': // its GLB and its picture (embedded-rules.mjs)
-      model3dErrors(errors, el, where)
-      break
-    case 'lightfield': // its field and its picture
-      lightFieldErrors(errors, el, where)
+    case 'model3d': // its GLB, field or script, and its picture (embedded-rules.mjs)
+    case 'lightfield':
+    case 'code':
+      EMBEDDED_ERRORS[el.type](errors, el, where)
       break
     case 'group': {
       if (!Array.isArray(el.children) || !el.children.length)

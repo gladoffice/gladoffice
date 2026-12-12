@@ -14,6 +14,7 @@ import { clipSettings, isVideo } from '../../video/model'
 import { isResult } from '../../calc/model'
 import { calcModule } from '../../calc/load'
 import { sanitizeField } from '../../lightfield/params'
+import { codeRun } from '../../code/site-text'
 import type { FlyThroughShot } from '../../fly-through/shot'
 import { mediaFrameCss } from '../../media/frame'
 
@@ -152,6 +153,10 @@ export function renderPageMarkup(
       node
         .querySelector(':scope > [data-lightfield]')
         ?.setAttribute('data-field', JSON.stringify(field))
+    // trusted code runs in the page, over its poster, which the drawn document holds in the
+    // code element's place under its id (code-layer.md, 5 and 7)
+    const run = codeRun(el.id)
+    if (run) node.setAttribute('data-code-run', run)
   }
   // a tiled rectangle (a texture on a frame or section): its tiles are the box's CSS
   // background, which keeps their size when a flow page resizes the box; the SVG keeps the

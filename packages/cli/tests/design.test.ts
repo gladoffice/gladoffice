@@ -880,3 +880,18 @@ describe('design interactive elements', () => {
     expect(broken.stdout).toMatch(/unknown name \\"n\\".*price, qty/)
   })
 })
+
+describe('design code elements', () => {
+  it('design apply runs addCode and the guide describes it', async () => {
+    // docs/spec/code-layer.md, 8
+    const file = await blank(tempDir())
+    const script = 'glad.render = (t) => glad.ctx.fillRect(0, 0, t, t)'
+    const result = await apply(file, [{ op: 'addCode', page: 0, id: 'c', script }])
+    expect(result.code, result.stdout).toBe(0)
+    const el = (await read(file)).pages[0].elements[0] as Record<string, unknown>
+    expect(el).toMatchObject({ id: 'c', type: 'code', runtime: 'canvas2d', script })
+    const guide = await run(['guide', 'design', 'code', '--json'])
+    expect(guide.code, guide.stdout).toBe(0)
+    expect(guide.stdout).toContain('glad.render')
+  })
+})

@@ -71,6 +71,7 @@ import type { FontEmbedScope } from '@gladoffice/platform/font-embed'
 import { hasResults } from '../../calc/model'
 import { loadCalc } from '../../calc/load'
 import { hasLightField, loadLightFieldRuntime } from '../../lightfield/runtime-text'
+import { loadCodeSite } from '../../code/site-text'
 
 export { resolveKind }
 
@@ -561,6 +562,8 @@ export async function exportHtmlFiles(
   // a light field plays through a runtime of its own; its text loads only for one
   // (docs/spec/editors/design-objects.md, Light fields)
   if (hasLightField(doc)) await loadLightFieldRuntime()
+  // trusted code runs in the pages (docs/spec/code-layer.md, 7)
+  await loadCodeSite(doc)
   const inlined = await inlineBlobImages(doc)
   // a website's or app's hovers never make a text less readable (docs/spec/motion.md, 9.32)
   const ready =

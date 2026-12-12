@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest'
 import { headersForPath, parseStaticHeaders } from '../config/static-headers'
 import {
   DESKTOP_APP_ORIGINS,
+  codeFrameHash,
   codeWorkerScript,
   contentSite,
   writeContentSite,
@@ -213,6 +214,17 @@ describe('the content site', () => {
     expect(run(APP)).toHaveLength(1)
     expect(run('https://attacker.example')).toEqual([])
     expect(run('null')).toEqual([])
+  })
+
+  it("the present page allows the code frame's script", () => {
+    // docs/spec/code-layer.md, 7: an exported page's srcdoc code frame inherits Present's
+    // policy (tools/tests/code-site-runtime.test.mjs checks the hash names that script)
+    expect(codeFrameHash()).toMatch(/^sha256-[A-Za-z0-9+/]{43}=$/)
+    expect(policyOf('present').get('script-src')!.split(' ')).toEqual([
+      `'sha256-${createHash('sha256').update(scriptsOf('present')[0]!).digest('base64')}'`,
+      `'${codeFrameHash()}'`,
+      'blob:',
+    ])
   })
 
   it('the code page runs only its own and blob scripts, loads nothing and connects nowhere', () => {

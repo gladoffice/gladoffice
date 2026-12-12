@@ -431,6 +431,9 @@ export function runSitePage(
     lastScroll = scroll
     const moving = performance.now() - movedAt < 150
     const t = scrollT(track, scroll, tops, ends)
+    // the page's code elements read the position on the path, 0–1 (code-layer.md, 7)
+    const last = Math.min(tops.length, track.stops.length) - 1
+    ;(win as { gladofficeFlight?: number }).gladofficeFlight = last > 0 ? t / last : 0
     layer.draw(t, moving)
     if (layout) layout.draw(kind.planes(track, t))
     boards?.lay(kind.planes(track, t), scroll)

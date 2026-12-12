@@ -334,8 +334,7 @@ know `code`, and while the frame loads.
 - **Video**: on the preview stage the code draws the stage's moment: each seek and each
   playing step is a render at the scene's local time (`provideCodeClock` in
   `StageScene.svelte`); the element's `time` hides it outside its span as any element.
-- **Website & App Present** and the exported site: unit D (below). Until it lands both show
-  the poster.
+- **Website & App Present** and the exported site: section 7, Websites.
 - **Names**: the Layers list shows "Code" in the UI language for an unnamed code element.
 
 Acceptance (`code/CodeBody.test.ts`): `a trusted code element runs in a frame that takes no
@@ -358,34 +357,82 @@ element runs in Slides, Website & App and Video`.
 | HTML page, website and app; Website & App Present (D) | the same sandbox in the exported page, off until the viewer agrees (below)                                                                                                                                                                                                                                             |
 | Remotion and HyperFrames project export               | the poster (their own code models are out of scope)                                                                                                                                                                                                                                                                    |
 
-**Websites (D).** The exported page carries the bootstrap once (as the light field runtime
-is carried, only when a page has a code element) and frames each code element in an
-`<iframe sandbox="allow-scripts">` whose document is the bootstrap page with the same policy
-as a `<meta http-equiv="Content-Security-Policy">` (opaque origin, no network). It starts
-nothing until the viewer agrees: the poster shows with a small "This page has animated code.
-Play" control; the choice holds for the visit (`sessionStorage` of the site). Then each frame
-gets `render(t, {scroll, flight})`: `t` the page's clock, `scroll` the page's scroll progress
-0–1, `flight` a fly-through's position (fly-through.md), through the same port protocol
-(the controlled channel: plain numbers, nothing of the page). Reduced motion: `posterTime`
-once. Website & App Present (the content origin's `present` page) shows the exported site,
-so it gets the same.
+**Websites (D).** A code element runs in an exported page (HTML page, website, app, the
+single file) and in Website & App Present (the content origin's `present` page shows the
+exported pages, so it gets the same) when its script is trusted on the exporting device and
+this version runs it (`runnable`); else the export carries its poster. The CLI's export
+consults no trust record, so it writes posters. The site's author published the code, so a
+visitor is not asked (no Play prompt: it would need text in every export language, and the
+code is sandboxed with no network): it runs as any site script does.
+
+- **Carried only where used** (as the light field runtime): `code/site-text.ts` works out,
+  before the pages are rendered, which elements run and loads the runtime's text
+  (`code/site.gen.js`, bundled by `tools/build-code-site-runtime.mjs` from `code/site.ts`,
+  the runner and the code page's two parts; checked in, read with `?raw`). Each running
+  element's node gets `data-code-run` (its `CodeInit` and `posterTime` as JSON, an attribute
+  value, never markup); a page whose markup has one carries the runtime once.
+- **The same sandbox, in the page.** The runtime frames each element in
+  `<iframe sandbox="allow-scripts" srcdoc=…>` (`aria-hidden`, no pointer events, filling the
+  element's box): an opaque origin whose document is the code page's window script under a
+  `<meta http-equiv="Content-Security-Policy">` with section 2's policy (that script by
+  hash, `blob:`, `connect-src 'none'`). The worker starts from a `blob:` URL there and
+  inherits that policy. The frame takes its init and port only from its parent, once, and
+  the page drives it with `startCode` (section 3: the same watchdog, coalescing and replies).
+  The `present` page's policy allows that script's hash too (a `srcdoc` frame also inherits
+  its parent's policy).
+- **The clock and the channel.** `t` is seconds since the runtime started; each render
+  carries `{scroll, flight}`: `scroll` the page's scroll progress 0–1 (0 on a page that does
+  not scroll), `flight` a website fly-through's position on its path 0–1 while one plays
+  (its runtime keeps it in `window.gladofficeFlight`). Plain numbers, nothing of the page.
+  An element renders only while it is on screen (`IntersectionObserver`), the next frame
+  once the last is drawn; its poster hides after the first frame and shows again if the code
+  stops. A pointer over it reaches `glad.pointer`.
+- **Reduced motion**: under a page motion level other than full (`MOTION`, which follows
+  `prefers-reduced-motion`), one render at `posterTime`, no loop.
+- **Layout stays CSS**: the frame and its canvas fill the element's box by CSS, so a
+  responsive page reflows them like any box; the canvas keeps the element's design size times
+  the device pixel ratio.
+
+Acceptance (`export/html/code-site.test.ts`): `a trusted code element runs in the export and
+an untrusted one stays its poster`, `the runtime is carried only by pages with running code`,
+`the script is an attribute value, never markup`; (`code/site.test.ts`) `each element gets a
+sandboxed srcdoc frame under the code policy`, `renders carry the scroll and the flight`,
+`reduced motion renders the poster time once`; (`tools/tests/code-site-runtime.test.mjs`) the
+checked-in runtime is the current sources' bundle; (`apps/web/tests/usercontent.test.ts`)
+`the present page allows the code frame's script`; E2E (`e2e/web/code-site.spec.ts`,
+Chromium): `an exported page runs its code with no outside request`, also under a parent
+policy like the `present` page's.
 
 ## 8. AI, the CLI and MCP (E)
 
-Ops in the design catalog (`packages/artboard/src/agent/`, group `elements`), the CLI's
-`design apply` and MCP's `design_apply`, and the guide's `code` group:
+Ops in the design catalog (`packages/artboard/src/agent/code-ops.ts`, group `code`), so the
+in-app agent's `design_apply`, the CLI's `design apply` and MCP's `design_apply` all run them
+as one undoable batch, and `guide design code` describes them:
 
 | Op        | Fields                                                                                                                                      | Does                                                                      |
 | --------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
 | `addCode` | `page`, `script` (the JavaScript text), `runtime?` (`canvas2d`), `params?`, `posterTime?`, `id?`, `x?`, `y?`, `width?`, `height?`, `index?` | adds a code element; in the app its script is trusted (the user's own AI) |
 | `setCode` | `id`, `script?`, `runtime?`, `params?` (replaces the object), `posterTime?`                                                                 | changes it; a new script is trusted in the app                            |
 
-- `design read` shows a code element's `src` as its size and digest (`text/javascript, 2.1 KB,
-sha256 3f9a…`), with `runtime`, `params` and `posterTime`; `design read --scripts` (MCP
-  `design_read` `scripts: true`) adds each script's text.
+- A script is at most 256 KB of text; `runtime` is `canvas2d` or `webgl2`; `params` is a JSON
+  object; the box defaults to half the page, centred. Both ops set `seek: true` and drop a
+  stale poster (`poster`, `posterOf`) when the script, runtime or params change.
+- **Trust** (section 4): the in-app agent's batch trusts the scripts its `addCode` and
+  `setCode` ops wrote, once the batch has passed its checks and before it is installed. A
+  file the CLI or MCP wrote trusts nothing: the app treats it as a file from others.
+- `design read` (every surface) shows a code element's `src` as its size, with `runtime`,
+  `params`, `posterTime`, and its script's text as `script` (at most its first 16,000
+  characters, then `…`), so an agent can change a script it did not write.
 - The guide's `code` group states the contract (section 3), the rules (no network, no wall
   clock, seeded random, no GSAP; any seekable library the author carries inside the script)
-  and two short examples (Canvas 2D, WebGL 2).
+  and a short example.
+
+Acceptance (`agent/code-ops.test.ts`): `addCode adds a runnable code element with its
+script`, `setCode changes the script and drops a stale poster`, `a script over 256 KB or an
+unknown runtime is refused`, `design read shows the script`, `the in-app agent's addCode
+trusts its script`; the CLI (`packages/cli/tests/design.test.ts`):
+`design apply runs addCode and the guide describes it`.
+
 - Headless rendering (A): `gladoffice export file.glad --to mp4 --run-code` and `render`
   draw code elements through the same bootstrap page in the CLI's headless browser,
   served from memory with the same policy; without `--run-code`, posters and a

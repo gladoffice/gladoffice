@@ -68,6 +68,11 @@ export const DESIGN_OP_GROUPS = [
     ],
   },
   {
+    name: 'code',
+    summary: 'code elements: a script that draws on a canvas',
+    ops: ['addCode', 'setCode'],
+  },
+  {
     name: 'maps',
     summary: 'places, routes, countries, camera',
     ops: [
