@@ -21,6 +21,8 @@
     "./score-text": "./src/score-text.ts",
     "./conform": "./src/conform.ts",
     "./synth/master": "./src/synth/master.ts",
+    "./synth/lossy-headroom": "./src/synth/lossy-headroom.ts",
+    "./wav": "./src/wav.ts",
     "./synth/prng": "./src/synth/prng.ts",
     "./true-peak": "./src/true-peak.ts",
     "./file-text": "./src/file-text.ts",

@@ -4,7 +4,6 @@ import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
 import {
   MUSIC_EXTENSION,
   MUSIC_MIME,
-  encodeWav,
   groupReport,
   isMusicPackage,
   measureRanges,
@@ -299,8 +298,11 @@ export async function mountEditor(
         ).exportWithReference(reference, buffer, player.referenceMix)
         signal?.throwIfAborted()
       }
-      if (format === 'wav') bytes = encodeWav([buffer.left, buffer.right], buffer.sampleRate, bits)
-      else {
+      if (format === 'wav') {
+        // on use, never in the first open (kindBuild music, onUseAfterOpen)
+        const { encodeWav } = await import('@gladoffice/music-core/wav')
+        bytes = encodeWav([buffer.left, buffer.right], buffer.sampleRate, bits)
+      } else {
         step?.('encoding')
         await nextPaint()
         bytes = await encodeAudio(buffer, format as AudioFormat, {

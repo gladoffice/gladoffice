@@ -805,6 +805,10 @@ export const kindBuild = {
         why: 'the check of kept instrument sounds, which opening a song that keeps them loads (music.md, Instrument sounds as data), so a first offline open finds it',
       },
       {
+        module: /\/packages\/music-core\/src\/wav\.ts$/,
+        why: 'the WAV writer, which Export as WAV loads (music/synthesizer.md, Synthesizer), so a first offline WAV export finds it',
+      },
+      {
         module: /\/packages\/music-core\/src\/file-package\.ts$/,
         why: 'the reader of a .gladmusic package with samples (format-ops.md, Kept instrument sounds), so a first offline open finds it',
       },
