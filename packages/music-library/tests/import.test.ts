@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The import's rules (docs/spec/music-library.md, Import) on small scores.
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -31,7 +31,7 @@ import {
 } from '../scripts/import-core'
 import { readIndex, writeIndex } from '../scripts/library-files'
 import { libraryBudget } from '../scripts/budgets.mjs'
-import type { LibraryCatalog } from '../src/catalog'
+import { SHARD_PIECES, type LibraryCatalog } from '../src/catalog'
 
 const quarter = (pitch: number | null): NoteEvent => ({ pitch, dur: { base: 4 } })
 
@@ -544,6 +544,50 @@ describe('import', () => {
       rmSync(library, { recursive: true, force: true })
     }
   })
+
+  it('writeIndex makes as many classical shards as SHARD_PIECES need and refuses a full video shard', () => {
+    const { catalog, descriptions } = readIndex()
+    const clones = (collection: string, n: number) => {
+      const model = catalog.pieces.find((piece) => piece.collection === collection)!
+      return Array.from({ length: n }, (_, i) => ({ ...model, id: `${model.id}-${i}` }))
+    }
+    const others = catalog.pieces.filter((piece) => piece.collection !== 'classical')
+    const library = mkdtempSync(join(tmpdir(), 'gladoffice-shards-'))
+    const read = (path: string) => readFileSync(join(library, path), 'utf8')
+    try {
+      for (const [n, sizes] of [
+        [2400, [1200, 1200]],
+        [2401, [1200, 1200, 1]],
+      ] as const) {
+        writeIndex(
+          { ...catalog, pieces: [...others, ...clones('classical', n)] },
+          descriptions,
+          library,
+        )
+        const refs = (JSON.parse(read('catalog.json')) as LibraryCatalog).shards!.filter(
+          (shard) => shard.collection === 'classical',
+        )
+        expect(refs.map((ref) => ref.pieces)).toEqual(sizes)
+        // the folders of the previous generation are gone
+        expect(
+          readdirSync(library)
+            .filter((name) => name.startsWith('classical'))
+            .sort(),
+        ).toEqual(refs.map((ref) => ref.path.slice(0, -1)).sort())
+      }
+      const before = read('catalog.json')
+      expect(() =>
+        writeIndex(
+          { ...catalog, pieces: [...catalog.pieces, ...clones('video-score', SHARD_PIECES + 1)] },
+          descriptions,
+          library,
+        ),
+      ).toThrow(`video/: more than ${SHARD_PIECES} pieces`)
+      expect(read('catalog.json')).toBe(before)
+    } finally {
+      rmSync(library, { recursive: true, force: true })
+    }
+  }, 300_000)
 
   it("a full import keeps the shard's pieces its jobs do not have", () => {
     const lofi = { id: 'lofi', name: 'Lo-fi', group: 'background' }

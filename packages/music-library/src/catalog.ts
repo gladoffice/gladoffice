@@ -14,19 +14,18 @@ export const COLLECTIONS = ['classical', 'video-score'] as const
 export type Collection = (typeof COLLECTIONS)[number]
 /**
  * The collections served in a shard of their own and listed under their own entry, each its
- * folders below `library/` (Video scores), filled in turn (`SHARD_PIECES`).
+ * folder below `library/` (Video scores), of at most `SHARD_PIECES`.
  */
-export const SHARDS: Partial<Record<Collection, string[]>> = { 'video-score': ['video/'] }
+export const SHARDS: Partial<Record<Collection, string>> = { 'video-score': 'video/' }
 /**
  * Collections served in a shard of their own but listed with the main pieces, so their shard
  * loads with the main catalogue (Served files, Classical shard): the main catalogue alone
- * would outgrow its budget.
+ * would outgrow its budget. Each is the start of its folders' names below `library/`,
+ * `classical-<n>-<generation>/`, as many as `SHARD_PIECES` need (Classical shards).
  */
-export const LISTED_SHARDS: Partial<Record<Collection, string[]>> = {
-  classical: ['classical/', 'classical-2/'],
-}
+export const LISTED_SHARDS: Partial<Record<Collection, string>> = { classical: 'classical' }
 /**
- * The pieces of one shard folder before the next takes over, the last taking the rest: about
+ * The most pieces one shard folder holds before the next takes over: about
  * 1,200 classical pieces fill 64 KiB of catalogue to some 43 KiB (Served files, Classical shards).
  */
 export const SHARD_PIECES = 1200

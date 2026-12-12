@@ -188,6 +188,17 @@ describe('mcp music workflow', () => {
     expect(JSON.stringify(doc.meta)).not.toMatch(/GPT|Astra|xhigh|Claude|Opus|Sonnet/i)
     const read = await ok('music_read', { file: out })
     expect(read.detail.key).toBe('C# minor')
+    // a piece of the last classical shard folder is found and opened the same way
+    const library = join(import.meta.dirname, '..', '..', 'music-library', 'library')
+    const shards = JSON.parse(readFileSync(join(library, 'catalog.json'), 'utf8')).shards
+    const last = shards.filter((s: { collection: string }) => s.collection === 'classical').at(-1)
+    const piece = JSON.parse(readFileSync(join(library, last.path, 'catalog.json'), 'utf8'))
+      .pieces[0]
+    const hit = await ok('music_library_search', { query: piece.name, limit: 50 })
+    expect(hit.detail.pieces.map((p: { id: string }) => p.id)).toContain(piece.id)
+    const other = join(dir, 'other.gladmusic')
+    await ok('music_library_open', { id: piece.id, out: other })
+    expect(parseMusicFile(readFileSync(other)).meta.title).toBe(piece.name)
   })
 
   it('mcp music_conform plans and applies over the protocol', async () => {

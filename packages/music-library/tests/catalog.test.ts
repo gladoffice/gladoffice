@@ -18,7 +18,7 @@ import { LibraryFiles, musicLibraryUrl } from '../src/files'
 import { filterPieces } from '../src/facets'
 import { queryLibrary } from '../src/query'
 import { sortPieces } from '../src/sort'
-import { servedCatalog } from './served'
+import { diskFiles, servedCatalog, servedSearch } from './served'
 
 const root = join(import.meta.dirname, '..', 'library')
 const at = (path: string) => join(root, path)
@@ -256,26 +256,51 @@ describe('library files', () => {
     expect(names?.pieces['classical-pachelbel-canon']?.[0]).toBeTruthy()
   })
 
-  it('the classical pieces fill their shards in turn, SHARD_PIECES each', () => {
-    const paths = LISTED_SHARDS.classical!
+  it('the classical pieces fill their shards in turn, SHARD_PIECES each', async () => {
     const refs = served.shards!.filter((shard) => shard.collection === 'classical')
-    // every folder in order, each full but the last, which takes the rest
-    expect(refs.map((ref) => ref.path)).toEqual(paths.slice(0, refs.length))
+    // numbered folders in order, each named for what it holds, each full but the last
     expect(refs.length).toBeGreaterThan(1)
     refs.forEach((ref, i) => {
+      expect(ref.path).toMatch(new RegExp(`^${LISTED_SHARDS.classical}-${i + 1}-[0-9a-f]{8}/$`))
       const part = folders.find(({ path }) => path === ref.path)!.catalog
       expect(part.pieces).toHaveLength(ref.pieces)
       if (i < refs.length - 1) expect(ref.pieces).toBe(SHARD_PIECES)
-      else
-        expect(ref.pieces).toBeLessThanOrEqual(
-          paths.length === refs.length ? Infinity : SHARD_PIECES,
-        )
+      else expect(ref.pieces).toBeLessThanOrEqual(SHARD_PIECES)
     })
-    // the view and every reader find a piece of any folder by id
-    const ids = new Set(catalog.pieces.map((piece) => piece.id))
-    for (const ref of refs)
-      for (const piece of folders.find(({ path }) => path === ref.path)!.catalog.pieces)
-        expect(ids.has(piece.id), piece.id).toBe(true)
+    // every reader finds, searches and opens a piece of each folder
+    const files = diskFiles()
+    const search = await files.search()
+    for (const ref of refs) {
+      const { id } = folders.find(({ path }) => path === ref.path)!.catalog.pieces.at(-1)!
+      expect((await files.find(id))?.piece.id).toBe(id)
+      expect(search.descriptions[id], id).toBeTruthy()
+      expect(parseMusicFile(await files.piece(id)).tracks.length, id).toBeGreaterThan(0)
+    }
+  })
+
+  it('a new generation of the classical shards never reads an older one cached beside it', async () => {
+    // the service worker refreshes each file on its own, so the unsplit shard an older main
+    // catalogue named may still be cached; this one's folders have other names
+    const classical = catalog.pieces.filter((piece) => piece.collection === 'classical')
+    const older = new Map<string, unknown>(
+      ['catalog.json', 'search.json', 'i18n/fr.json'].map((file) => [
+        `classical/${file}`,
+        { ...served, pieces: classical, descriptions: {}, license: '' },
+      ]),
+    )
+    const fetched: string[] = []
+    const files = new LibraryFiles(async (url) => {
+      const path = url.split('/library/')[1]!
+      fetched.push(path)
+      return new Response(
+        older.has(path) ? JSON.stringify(older.get(path)) : readFileSync(at(path)),
+      )
+    })
+    const ids = (await files.catalog()).pieces.map((piece) => piece.id)
+    expect(ids).toEqual(catalog.pieces.map((piece) => piece.id))
+    expect(await files.search()).toEqual(servedSearch())
+    expect((await files.names('fr', catalog.nameLangs))?.pieces[classical[0]!.id]).toBeTruthy()
+    expect(fetched.filter((path) => older.has(path))).toEqual([])
   })
 
   it("a piece's MusicXML score is read from the library's scores folder", async () => {

@@ -645,7 +645,7 @@ describe('library view', () => {
       fetched.push(path)
       if (path === 'scores/classical-beethoven-fur-elise.mxl')
         return new Response(new Uint8Array([80, 75, 3, 4]))
-      if (!/^classical(?:-\d+)?\/catalog\.json$/.test(path))
+      if (!/^classical-\d+-[0-9a-f]{8}\/catalog\.json$/.test(path))
         return new Response(readFileSync(join(root, path)))
       // only Für Elise has a score
       const shard = JSON.parse(readFileSync(join(root, path), 'utf8')) as LibraryCatalog

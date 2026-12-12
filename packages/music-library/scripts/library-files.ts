@@ -4,7 +4,8 @@
  * catalogue, the search data and the names files of the current translations, the main
  * library's and each shard's (`video/`). The import and `translations.ts apply` both end here.
  */
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { brotliCompressSync, constants } from 'node:zlib'
 import {
@@ -195,17 +196,38 @@ export function writeIndex(
   const shards: LibraryShardRef[] = []
   const shardSizes: IndexSizes['shards'] = []
   const served = { ...LISTED_SHARDS, ...SHARDS }
-  for (const [collection, paths] of Object.entries(served) as [Collection, string[]][]) {
-    const own = pieces.filter(({ piece }) => piece.collection === collection)
-    paths.forEach((path, i) => {
-      rmSync(join(library, path), { recursive: true, force: true })
-      const last = i === paths.length - 1
-      const part = own.slice(i * SHARD_PIECES, last ? undefined : (i + 1) * SHARD_PIECES)
-      if (!part.length) return
-      const ref = { collection, path, pieces: part.length }
-      shards.push(ref)
-      shardSizes.push({ ...ref, ...writeFolder(join(library, path), part, [], descriptions) })
+  const own = (collection: string) => pieces.filter(({ piece }) => piece.collection === collection)
+  for (const [collection, path] of Object.entries(SHARDS))
+    if (own(collection).length > SHARD_PIECES)
+      throw new Error(`${path}: more than ${SHARD_PIECES} pieces`)
+  const parts = Object.entries(served).flatMap(([collection, name]) => {
+    const all = own(collection)
+    const folders = Array.from({ length: Math.ceil(all.length / SHARD_PIECES) }, (_, i) =>
+      all.slice(i * SHARD_PIECES, (i + 1) * SHARD_PIECES),
+    )
+    if (!(collection in LISTED_SHARDS))
+      return folders.map((part) => ({ collection, path: name, part }))
+    const older = new RegExp(`^${name}(-\\d+(-[0-9a-f]{8})?)?$`)
+    for (const old of readdirSync(library))
+      if (older.test(old)) rmSync(join(library, old), { recursive: true, force: true })
+    // a folder's name changes with what it holds, so a cached older one is never read beside a
+    // newer main catalogue (the service worker refreshes each file on its own)
+    return folders.map((part, i) => {
+      const generation = createHash('sha256')
+        .update(
+          JSON.stringify(part.map(({ piece, author }) => [piece, author, descriptions[piece.id]])),
+        )
+        .digest('hex')
+        .slice(0, 8)
+      return { collection, path: `${name}-${i + 1}-${generation}/`, part }
     })
+  })
+  for (const path of Object.values(SHARDS))
+    rmSync(join(library, path), { recursive: true, force: true })
+  for (const { collection, path, part } of parts) {
+    const ref = { collection: collection as Collection, path, pieces: part.length }
+    shards.push(ref)
+    shardSizes.push({ ...ref, ...writeFolder(join(library, path), part, [], descriptions) })
   }
   const main = pieces.filter(({ piece }) => !piece.collection || !(piece.collection in served))
   const sizes = writeFolder(library, main, catalog.styles, descriptions, shards)
