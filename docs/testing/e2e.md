@@ -142,6 +142,26 @@ GLADOFFICE_HARNESS_CHECK=1 GLADOFFICE_TEST_URL=http://127.0.0.1:4174 \
   spec that needs such a request to fail offline blocks service workers in Firefox
   (`test.use({ serviceWorkers })` by `browserName`, as `tts-download.spec.ts`).
 
+## Chromium service-worker crash
+
+- Chrome Headless Shell 151.0.7922.34 (Playwright 1.62's revision 1234) can crash with
+  `SEGV_MAPERR 0000000001b0` when a context closes while the app's service worker is still
+  installing; the next test then fails at `browser.newContext` within about 10 ms. Chrome
+  looks up a service worker version that is already gone and does not check it
+  (`ServiceWorkerDevToolsAgentHost`, fixed upstream in Chromium change 8582503; Playwright
+  issue 43374). The lookup comes from the trace's network recorder, which runs when a trace
+  keeps snapshots. A test that loads the app and ends within a second, such as one that
+  skips because the build has no converter, triggers it: 14 of 120 such tests crashed the
+  browser, and none did with `--trace off` or without snapshots (2026-12-12). It is not
+  memory: the browser's processes peaked at 1.2 GB during the matrix's MP4 and PowerPoint
+  exports, with 31 GB free.
+- Workaround: the Chromium project traces without snapshots (`playwright.config.ts`), and the
+  converter specs ask `converterManifest(request)` before they load the app, so they skip
+  without starting the service worker. Drop `snapshots: false` once Playwright's Chromium
+  includes the fix: run the two first Docs cases of `conversion-matrix.spec.ts` against the
+  old order (load the app, then skip) with `--repeat-each 30` and the default trace, and
+  expect no crash. Keep the skips before loading the app; they save the load.
+
 ## This Linux box
 
 - WebKit on this Linux box needs

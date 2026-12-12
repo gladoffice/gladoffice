@@ -26,12 +26,12 @@ const MIME = {
 } as const
 const OLE2 = [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]
 
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ page, request }) => {
+  test.skip(!(await converterManifest(request)), 'built without GLADOFFICE_CONVERT_DIR')
   // conversions outlast the default action and expect timeouts
   page.setDefaultTimeout(SLOW)
   await fallbackFileApis(page)
   await page.goto('/')
-  test.skip(!(await converterManifest(page)), 'built without GLADOFFICE_CONVERT_DIR')
   expect(await page.evaluate(() => crossOriginIsolated)).toBe(true)
 })
 

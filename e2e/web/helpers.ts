@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import {
   expect,
+  type APIRequestContext,
   type BrowserContext,
   type Download,
   type FrameLocator,
@@ -288,22 +289,31 @@ export async function saveDownload(
  * The office converter's manifest when this build carries it (GLADOFFICE_CONVERT_DIR), else
  * null: a build without it lists no modules (docs/spec/architecture.md, Deploying the
  * converter), and a static host may answer a missing file with the app shell (non-JSON).
+ * Asked through `request`, a test can skip before it loads the app: Chromium crashes when a
+ * context closes while the app's service worker is still installing (docs/testing/e2e.md,
+ * Chromium service-worker crash).
  */
 export async function converterManifest(
-  page: Page,
+  from: Page | APIRequestContext,
 ): Promise<{ modules: Record<string, string> } | null> {
-  return page.evaluate(async () => {
-    const response = await fetch('convert/manifest.json')
-    if (!response.ok) return null
-    try {
-      const manifest = (await response.json()) as { modules?: Record<string, string> }
-      return Object.keys(manifest.modules ?? {}).length
-        ? (manifest as { modules: Record<string, string> })
-        : null
-    } catch {
-      return null
-    }
-  })
+  const text =
+    'evaluate' in from
+      ? await from.evaluate(async () => {
+          const response = await fetch('convert/manifest.json')
+          return response.ok ? response.text() : null
+        })
+      : await from
+          .get('convert/manifest.json')
+          .then((response) => (response.ok() ? response.text() : null))
+  if (text === null) return null
+  try {
+    const manifest = JSON.parse(text) as { modules?: Record<string, string> }
+    return Object.keys(manifest.modules ?? {}).length
+      ? (manifest as { modules: Record<string, string> })
+      : null
+  } catch {
+    return null
+  }
 }
 
 /** Whether Docs can convert here, as `available()` decides: deployed and isolated. */
