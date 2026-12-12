@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // The desktop window's close (docs/spec/desktop-electron.md, Unsaved changes on close): loaded
 // only when the window is asked to close, so the web app's first open carries none of it.
-import { askConfirm } from '../dialogs.svelte'
+import { anyOpen, askConfirmAnswer, dialogs } from '../dialogs.svelte'
 import { t } from '../../i18n/runtime.svelte'
 import { closeTab } from './tabs'
 import { findTab, prepareReload, workspace, type Tab } from './state.svelte'
 
-/** A save writing this long without ending asks before the close goes on (A save that never ends). */
+/** How long a save may work unwatched before the close asks (A save that never ends). */
 const SAVE_WAIT_MS = 10_000
 
 /**
@@ -16,13 +16,21 @@ const SAVE_WAIT_MS = 10_000
 export async function closeUnsavedTabs(): Promise<boolean> {
   for (const tab of workspace.tabs.filter((tab) => tab.dirty)) {
     // closeTab refuses a tab whose save is running, without a word: the close would do nothing
-    if (!(await untilSaveEnds(tab, () => !tab.saveRunning))) return closeWhileSaving(tab)
-    if (!tab.dirty) continue
-    const closing = closeTab(tab)
+    const before = await waitForSave(tab, () => !tab.saveRunning)
+    if (before === 'cancel') return false
+    if (before === 'skip' || !tab.dirty) continue
+    let given = false
     let settled = false
+    const closing = closeTab(tab, { canClose: () => !given })
     const settle = () => (settled = true)
     closing.then(settle, settle)
-    if (!(await untilSaveEnds(tab, () => settled))) return closeWhileSaving(tab)
+    const during = await waitForSave(tab, () => settled)
+    if (during !== 'done') {
+      // a save that ends after the user answered never closes the tab behind their back
+      given = true
+      if (during === 'cancel') return false
+      continue
+    }
     await closing
     if (findTab(tab.id)) return false
   }
@@ -31,24 +39,32 @@ export async function closeUnsavedTabs(): Promise<boolean> {
 }
 
 /**
- * True once `done()` holds; false once the tab has been writing for SAVE_WAIT_MS in a row.
- * Only `saving` counts: a Save As dialog or file picker open (`saveOpen`) waits for the user.
+ * Until `done()`: 'done'. A save that has worked SAVE_WAIT_MS with no dialog of ours open and
+ * the window focused (a native file picker takes the focus) asks; Close anyway is 'skip', no
+ * is 'cancel', and a save that ends first takes the question back.
  */
-async function untilSaveEnds(tab: Tab, done: () => boolean): Promise<boolean> {
+async function waitForSave(tab: Tab, done: () => boolean): Promise<'done' | 'skip' | 'cancel'> {
   let since = Date.now()
+  let question: { answer?: boolean; withdraw(): void } | undefined
   while (!done()) {
-    if (!tab.saving) since = Date.now()
-    else if (Date.now() - since >= SAVE_WAIT_MS) return false
+    if (question?.answer !== undefined) return question.answer ? 'skip' : 'cancel'
+    if (!question && (!tab.saveRunning || anyOpen() || !document.hasFocus())) since = Date.now()
+    else if (!question && Date.now() - since >= SAVE_WAIT_MS) question = askCloseWhileSaving(tab)
     await new Promise((resolve) => setTimeout(resolve, 100))
   }
-  return true
+  question?.withdraw()
+  return 'done'
 }
 
-async function closeWhileSaving(tab: Tab): Promise<boolean> {
-  const close = await askConfirm({
+function askCloseWhileSaving(tab: Tab): { answer?: boolean; withdraw(): void } {
+  const question: { answer?: boolean; withdraw(): void } = { withdraw: () => {} }
+  void askConfirmAnswer({
     message: t('closeWindowSaveStuck', { name: tab.title }),
     confirm: t('linkedCloseAnyway'),
-  })
-  if (close) await prepareReload()
-  return close
+  }).then((answer) => (question.answer = answer === true))
+  const shown = dialogs.confirm?.answer
+  question.withdraw = () => {
+    if (shown && dialogs.confirm?.answer === shown) shown(undefined)
+  }
+  return question
 }

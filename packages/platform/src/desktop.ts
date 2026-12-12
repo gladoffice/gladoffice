@@ -136,13 +136,14 @@ export async function onWindowCloseRequested(
         console.error('GladOffice could not ask about unsaved changes', error)
         return true
       })
+      // a close asked for while the window waits to close starts no second question, whose
+      // Cancel could not stop this close
       .then((close) => {
-        asking = false
-        if (!close) return
+        if (!close) return void (asking = false)
         const limit = new Promise((resolve) => setTimeout(resolve, CLOSE_WAIT_MS))
-        return Promise.race([prepare().catch(() => undefined), limit]).then(() =>
-          invoke('close_window_now'),
-        )
+        return Promise.race([prepare().catch(() => undefined), limit])
+          .then(() => invoke('close_window_now'))
+          .catch(() => void (asking = false))
       })
   })
   await invoke('close_guard_arm')

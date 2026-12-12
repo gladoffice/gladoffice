@@ -436,15 +436,21 @@ maximized, fullScreen }`, the normal bounds, written whenever the window is aske
 installs`; `a question that cannot be asked closes the window, whose recovery copies keep
 the changes`).
 - **A save that never ends** (review of the Electron app, 2026-12-12). A save that has been
-  writing for 10 s without ending, the tab's own or the Save chosen in the question, would
+  working for 10 s without ending, the tab's own or the Save chosen in the question, would
   hold the close for good, so the window asks instead ("“{name}” has not finished saving.
   If you close the window now, changes since its last recovery copy can be lost.", Close
   anyway, Cancel; the one new string, English until the translators' next batch). Close
-  anyway goes on with the close as when every tab is handled, and the save is left
-  unfinished; Cancel keeps the window. A Save As dialog or file picker the user has open is
-  no save that hangs: it waits for the user without a limit. A pending git version already
-  waits at most 10 s (Test, `apps/web/tests/close-window.test.ts`: `a save that never ends
-asks before the window closes: Close anyway closes, Cancel keeps it`).
+  anyway leaves that save unfinished and goes on to the next unsaved tab; Cancel keeps the
+  window, and a save that ends later does not close its tab. A save that ends while the
+  question shows takes it back. The time counts only while the user is not choosing: no
+  dialog of the app is open and the window has the focus (a native file picker takes it).
+  Once the close is decided, a further close request asks nothing until the window is gone
+  or the close fails. A pending git version already waits at most 10 s. Tests
+  (`apps/web/tests/close-window.test.ts`): `a save that never ends asks before the window
+closes: Close anyway closes, Cancel keeps it`, `a save that ends while the question shows
+takes it back and the window closes`, `the time counts only while the user is not choosing:
+a question or a native picker`; (`packages/platform/tests/desktop-close.test.ts`): `a close
+asked for while the window waits for a pending version asks nothing more`.
 - **Agent confirmation** (step 6). The addon's `confirm({ title, message, allow, cancel })`
   is `dialog.showMessageBox` on the main window with those two buttons, Cancel the default
   and the Escape answer; only Allow answers true.
