@@ -2919,7 +2919,7 @@
       "tests": [
         "apps/pdf/tests/app/pdf-agent-image.test.ts › uses real commands and saves exact pixels",
         "apps/web/tests/control.test.ts › a bridge caller reaches the editors' OCR and cut-out ops, which the command line refuses",
-        "packages/cli/tests/image-ml.test.ts › pdf apply refuses pdf_ocr and pdf_image_cutout and names the live connection"
+        "packages/cli/tests/image-ml.test.ts › pdf apply refuses pdf_image_cutout and names the live connection"
       ],
       "status": "covered",
       "note": "Tool name is built as pdf_image_${kind} in an it.each, so a plain grep misses it. The CLI refuses it (headless-parity.json); outside agents run it through the live connection."
@@ -3273,10 +3273,10 @@
         "apps/pdf/tests/app/pdf-agent-ocr.test.ts › PDF agent recognizes scanned pages, reports each page and undoes them with the run",
         "apps/pdf/tests/app/pdf-agent-ocr.test.ts › PDF agent OCR leaves pages with text alone",
         "apps/web/tests/control.test.ts › a bridge caller reaches the editors' OCR and cut-out ops, which the command line refuses",
-        "packages/cli/tests/image-ml.test.ts › pdf apply refuses pdf_ocr and pdf_image_cutout and names the live connection"
+        "packages/cli/tests/ocr-node.test.ts › pdf apply pdf_ocr makes a scanned PDF searchable without the app"
       ],
       "status": "covered",
-      "note": "The OCR engine (ocrPages) is mocked; the tool path, text layer write and undo are real. The CLI refuses it (headless-parity.json); outside agents run it through the live connection."
+      "note": "The OCR engine (ocrPages) is mocked in the app tests; the tool path, text layer write and undo are real. The CLI runs it without the app (tesseract.js in Node)."
     },
     {
       "id": "ai.pdf_field_create",
@@ -4673,6 +4673,17 @@
       "defined": "apps/pdf/src/headless/catalog.ts",
       "tests": [
         "packages/cli/tests/pdf-apply.test.ts › pdf apply fills text, checkbox, radio and choice fields and flattens them"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "headless.pdf_ocr",
+      "surface": "cli-op",
+      "defined": "apps/pdf/src/headless/catalog.ts",
+      "tests": [
+        "packages/cli/tests/ocr-node.test.ts › pdf apply pdf_ocr makes a scanned PDF searchable without the app",
+        "packages/cli/tests/ocr-node.test.ts › pdf_ocr on a PDF that already has text needs no language data",
+        "packages/cli/tests/ocr-node.test.ts › best-effort keeps the other ops when the OCR language data cannot be had"
       ],
       "status": "covered"
     },
