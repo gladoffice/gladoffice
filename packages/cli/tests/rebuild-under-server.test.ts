@@ -18,7 +18,7 @@ describe('a rebuild under a running server', () => {
     expect(paths).toContain('pdf-fonts/NotoSans-Regular.ttf')
     expect(paths.some((to: string) => to.startsWith('pdf-fonts/notosanssc/'))).toBe(false)
     // a release build (prepack) never ships without a carried family
-    expect(() => assets(hosted, true)).toThrow('notosanssc')
+    expect(() => assets(hosted, true)).toThrow(`Missing ${join(hosted, 'notosans')}.`)
     // the Hebrew and Arabic faces travel with the bundle for score PDFs offline
     for (const slug of ['heebo', 'notosansarabic', 'sourceserif4']) {
       mkdirSync(join(hosted, slug))

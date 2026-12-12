@@ -169,7 +169,8 @@ describe('gladoffice mcp --http', () => {
     const pdf = await PDFDocument.create()
     for (let i = 0; i < 4; i++) pdf.addPage([200, 200])
     const url = await upload('plan.pdf', Buffer.from(await pdf.save()))
-    writeFileSync(join(dir, 'secret-nup.pdf'), 'not for the client')
+    // a batch whose only output is one new PDF writes it to out exactly
+    writeFileSync(join(dir, 'secret.pdf'), 'not for the client')
     const r = await call('pdf_apply', {
       file: url,
       out: join(dir, 'secret.pdf'),
@@ -178,7 +179,7 @@ describe('gladoffice mcp --http', () => {
     })
     expect(r.isError, r.text).toBe(false)
     const [output] = r.json().detail.outputs as { path: string; url?: string }[]
-    expect(output!.path).toBe(join(dir, 'secret-nup.pdf'))
+    expect(output!.path).toBe(join(dir, 'secret.pdf'))
     expect(output!.url).toBeUndefined()
     expect(r.text).not.toContain('/files/')
   })

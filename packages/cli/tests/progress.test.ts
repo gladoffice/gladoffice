@@ -94,12 +94,12 @@ describe('export progress', () => {
         { onprogress: (p) => seen.push(p) },
       )
       expect(result.isError ?? false, JSON.stringify(result.content)).toBe(false)
-      expect(seen.map((p) => [p.progress, p.total])).toEqual([
-        [1, 3],
-        [2, 3],
-        [3, 3],
-      ])
-      expect(seen[2]!.message).toBe('frame 3/3')
+      // at most one notification a second, the first and the last count always (throttled)
+      const counts = seen.map((p) => [p.progress, p.total])
+      expect(counts[0]).toEqual([1, 3])
+      expect(counts.at(-1)).toEqual([3, 3])
+      expect(counts.map(([n]) => n)).toEqual([...new Set(counts.map(([n]) => n))].sort())
+      expect(seen.at(-1)!.message).toBe('frame 3/3')
       // without a token the call answers as before
       const plain = await client.callTool({
         name: 'convert',
