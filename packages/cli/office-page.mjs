@@ -112,6 +112,21 @@ export const FEATURE_DEFINES = {
 const UNSHIPPED_WORKER =
   /[\\/](markdown-docx[\\/]src[\\/]markup-worker|docs[\\/]src[\\/]renderer[\\/]docx-build\.worker)\.ts$/
 
+/**
+ * The script fallbacks Docs and Sheets bundle (CJK and Arabic subsets, megabytes the pages
+ * do not carry), by file: the GladOffice family drawn in their place, from the CLI's /fonts/
+ * as any GladOffice font (exports/office.ts). A <style> could not load the bundled file, so
+ * the editor laid CJK and Arabic out in the system's fonts while the PDF drew Noto Sans SC.
+ * The rule names the family's face list, which the page turns into a rule per slice
+ * (src/office-page.ts, hostedScriptFaces): written here, they took 400 KB of the pages.
+ */
+const SCRIPT_FACES = {
+  'NotoSansCJKsc-Regular-subset.woff2': 'notosanssc',
+  'NotoSerifCJKsc-Regular-subset.woff2': 'notoserifsc',
+  'NotoSansArabic-Regular-subset.woff2': 'notosansarabic',
+  'NotoNaskhArabic-Regular-subset.woff2': 'notonaskharabic',
+}
+
 /** the page module of `kind`'s editor, under ASSET (exports/office.ts) */
 const officeEntry = (kind) => `office-page-${kind}.js`
 
@@ -135,6 +150,8 @@ function bundle(entry, files, format) {
         } catch {
           return { path: args.path, external: true }
         }
+        const hosted = SCRIPT_FACES[basename(path)]
+        if (hosted) return { path: `/fonts/${hosted}/faces.json`, external: true }
         // a metric face: the PDF embeds its TrueType sibling, so the page ships it anyway
         const metric = dirname(path) === UI_FONTS && existsSync(path.replace(/\.woff2$/, '.ttf'))
         return { path: metric ? serve(path) : args.path, external: true }

@@ -7,6 +7,7 @@ import { createRequire } from 'node:module'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { loadFontkit } from '@gladoffice/pdf-text/faces'
 import { officeAssets } from '../src/exports/office'
+import { scriptFaceRules } from '../src/office-script-faces'
 
 interface PageFile {
   path?: string
@@ -127,6 +128,51 @@ describe('office page modules', () => {
     expect(shipped).toContain('/asset/Carlito-Regular.woff2')
     expect(shipped).toContain('/asset/LiberationSerif-BoldItalic.woff2')
     expect(shipped.filter((url) => !url.startsWith('/asset/'))).toEqual([])
+  })
+
+  it("office pages' CJK and Arabic fallbacks lay out in the GladOffice fonts", () => {
+    // the bundled script subsets are megabytes the pages do not carry: a <style> could not
+    // load them and the editor laid CJK and Arabic out in the system's fonts
+    const scripts = [...files.values()].map((file) => file.text ?? '').join('\n')
+    expect(scripts).not.toMatch(/(CJKsc|Arabic)-Regular-subset\.woff2/)
+    // besides the metric faces some of these families borrow superscript digits from
+    const rules = (family: string) =>
+      [...scripts.matchAll(/@font-face\{[^}]*\}/g)]
+        .map((match) => match[0])
+        .filter((rule) => new RegExp(`font-family:\\\\?"?${family}\\\\?"?[;}]`).test(rule))
+        .filter((rule) => !rule.includes('/asset/'))
+    for (const [family, slug] of [
+      ['Noto Sans CJK GO', 'notosanssc'],
+      ['Noto Sans CJK SC', 'notosanssc'],
+      ['Noto Serif CJK SC', 'notoserifsc'],
+      ['Noto Sans Arabic', 'notosansarabic'],
+      ['Noto Naskh Arabic', 'notonaskharabic'],
+    ] as const) {
+      const own = rules(family)
+      expect(own.length, family).toBeGreaterThan(0)
+      for (const rule of own)
+        expect(rule, family).toMatch(new RegExp(`url\\(\\\\?"?/fonts/${slug}/faces\\.json`))
+    }
+  })
+
+  it('the page draws a face list in a rule per slice, inside the rule’s own range', () => {
+    const list = {
+      ranges: ['U+0000-00FF, U+2018-201D', 'U+4E00-9FFF'],
+      faces: [
+        { weight: [100, 900] as [number, number], file: 'latin.woff2', sha256: '', r: 0 },
+        { weight: [100, 900] as [number, number], file: 'han.woff2', sha256: '', r: 1 },
+        { weight: [100, 900] as [number, number], italic: true, file: 'i.woff2', sha256: '', r: 1 },
+      ],
+    }
+    const rule = (range: string) =>
+      `@font-face { font-family: "Noto Sans CJK GO"; src: url("/fonts/notosanssc/faces.json") format("woff2");${range} font-weight: normal; }`
+    // the CJK-only view: no slice draws Latin quotes in it
+    expect(
+      scriptFaceRules(rule(' unicode-range: U+2E80-303F, U+4E00-9FFF;'), 'notosanssc', list),
+    ).toEqual([
+      '@font-face { font-family: "Noto Sans CJK GO"; src: url("/fonts/notosanssc/han.woff2") format("woff2"); font-weight: normal; unicode-range: U+4e00-9fff; }',
+    ])
+    expect(scriptFaceRules(rule(''), 'notosanssc', list)).toHaveLength(2)
   })
 
   it('a TrueType face the PDF asks for is unpacked from its WOFF2', async () => {
