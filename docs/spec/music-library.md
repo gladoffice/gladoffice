@@ -1047,6 +1047,17 @@ dist-music, else beside the template files`, `apps/web/tests/template-site.test.
   opens, and its search data and names with the main ones; nothing a reader sees changes.
   Acceptance: `the classical pieces are served from their own shard and listed first as before`
   (`tests/catalog.test.ts`).
+- **Classical shards (coordinator, 2026-12-12).** With bulk10 (2,017 classical pieces)
+  `classical/catalog.json` reached 71.3 KiB, past its 64 KiB, and budgets are split, never
+  raised. A collection may therefore have several folders (`LISTED_SHARDS`, `SHARDS`: a list
+  each): its pieces, in catalogue order, fill them in turn, `SHARD_PIECES` (1,200) each, the
+  rest in the last; a folder left empty is not written. Classical has `classical/` and
+  `classical-2/`. The main catalogue names every folder written (one `shards` entry each, the
+  same collection twice), and every reader already reads every folder it names: the view
+  (`LibraryFiles`), `readIndex`, the CLI and MCP `music` library search and open, and the
+  template tools. Acceptance (`tests/catalog.test.ts`): `the classical pieces fill their
+shards in turn, SHARD_PIECES each` and `library files stay within their Brotli budgets` (each
+  shard's files alone).
 - **Lookup by id.** `LibraryFiles.find(id)` (`src/files.ts`) is the one way a piece id becomes
   its catalogue entry: the main catalogue first, the shard's only when the id is not there.
   The library view, Home's piece links, the workspace control tool, the video editor's template

@@ -11,6 +11,7 @@ import {
   COLLECTIONS,
   LISTED_SHARDS,
   SHARDS,
+  SHARD_PIECES,
   type Collection,
   type LibraryCatalog,
   type LibraryPiece,
@@ -194,13 +195,17 @@ export function writeIndex(
   const shards: LibraryShardRef[] = []
   const shardSizes: IndexSizes['shards'] = []
   const served = { ...LISTED_SHARDS, ...SHARDS }
-  for (const [collection, path] of Object.entries(served) as [Collection, string][]) {
+  for (const [collection, paths] of Object.entries(served) as [Collection, string[]][]) {
     const own = pieces.filter(({ piece }) => piece.collection === collection)
-    rmSync(join(library, path), { recursive: true, force: true })
-    if (!own.length) continue
-    const ref = { collection, path, pieces: own.length }
-    shards.push(ref)
-    shardSizes.push({ ...ref, ...writeFolder(join(library, path), own, [], descriptions) })
+    paths.forEach((path, i) => {
+      rmSync(join(library, path), { recursive: true, force: true })
+      const last = i === paths.length - 1
+      const part = own.slice(i * SHARD_PIECES, last ? undefined : (i + 1) * SHARD_PIECES)
+      if (!part.length) return
+      const ref = { collection, path, pieces: part.length }
+      shards.push(ref)
+      shardSizes.push({ ...ref, ...writeFolder(join(library, path), part, [], descriptions) })
+    })
   }
   const main = pieces.filter(({ piece }) => !piece.collection || !(piece.collection in served))
   const sizes = writeFolder(library, main, catalog.styles, descriptions, shards)

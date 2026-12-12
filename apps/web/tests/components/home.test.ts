@@ -67,13 +67,18 @@ import { ui } from '../../src/lib/ui.svelte'
 import { libraries } from '../../src/lib/libraries.svelte'
 
 const catalogue = await readFile('../../packages/music-library/library/catalog.json', 'utf8')
-// the classical pieces' shard loads with the main catalogue (music-library.md, Classical shard)
-const classicalCatalogue = await readFile(
-  '../../packages/music-library/library/classical/catalog.json',
-  'utf8',
+// the classical pieces' shards load with the main catalogue (music-library.md, Classical shards)
+const classicalParts = await Promise.all(
+  (JSON.parse(catalogue).shards as { collection: string; path: string }[])
+    .filter((shard) => shard.collection === 'classical')
+    .map((shard) =>
+      readFile(`../../packages/music-library/library/${shard.path}catalog.json`, 'utf8'),
+    ),
 )
-const pieceCount = (JSON.parse(catalogue).pieces.length +
-  JSON.parse(classicalCatalogue).pieces.length) as number
+const pieceCount = [catalogue, ...classicalParts].reduce(
+  (n, text) => n + (JSON.parse(text).pieces.length as number),
+  0,
+)
 const pictureCount = Object.keys(
   JSON.parse(await readFile('../../packages/templates/assets/library.json', 'utf8')).pictures,
 ).length

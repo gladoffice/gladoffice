@@ -46,10 +46,14 @@ export function readAuthors(root = repoRoot) {
     if (composer) add('music', f.slice(0, -10), JSON.parse(`"${composer[1]}"`))
   }
   // a catalogue's authors list holds names, not pieces: each piece is checked by its id
+  // the main catalogue and every shard it names (music-library.md, Served files)
+  const library = 'packages/music-library/library/'
+  const main = existsSync(join(root, library, 'catalog.json'))
+    ? readJson(root, `${library}catalog.json`)
+    : { shards: [] }
   for (const rel of [
-    'packages/music-library/library/catalog.json',
-    'packages/music-library/library/classical/catalog.json',
-    'packages/music-library/library/video/catalog.json',
+    `${library}catalog.json`,
+    ...(main.shards ?? []).map((shard) => `${library}${shard.path}catalog.json`),
   ]) {
     if (!existsSync(join(root, rel))) continue
     const { authors, pieces: entries } = readJson(root, rel)
