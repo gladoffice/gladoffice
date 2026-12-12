@@ -63,6 +63,8 @@ export interface PivotValueSpec {
   readonly agg: 'sum' | 'count' | 'average' | 'max' | 'min'
   /// "Show values as" mode; undefined = normal (show the aggregate directly).
   readonly showDataAs?: PivotShowDataAsOption | undefined
+  /// The existing field's number format, carried through Edit PivotTable so OK keeps it.
+  readonly numFmt?: string | undefined
   /// Calculated field: name + formula (basic arithmetic over other field names,
   /// e.g. Revenue-Cost).
   readonly calcName?: string | undefined

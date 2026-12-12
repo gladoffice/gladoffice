@@ -323,6 +323,11 @@ styles.xml has`). A layout edit rebuilds the data fields the same way, so a cust
   in Excel (`packages/xlsx-gateway/tests/pivot-relayout-roundtrip.test.ts`: `keeps a custom
 data-field number format through a layout edit`, `reuses a <numFmt> styles.xml already has
 for the same format code`, `refuses a layout edit over a header caption typed in Excel`).
+  Edit PivotTable opens with each value field's format (its `numFmtId` read through
+  `xl/styles.xml`, or a built-in id's own pattern) and keeps it on OK; until 2026-12-12 the
+  dialog dropped it and the edit saved the field as General
+  (`apps/sheets/tests/pivot-dialog-panels.test.ts`: `Edit PivotTable keeps a value field's
+number format`).
 - **References to another sheet.** `addPivot.sourceRange` and a `listRef` data validation's
   `range` take `Sheet!A1:E10` and `'Sheet name'!A1:E10`. The pivot reads its source from that
   sheet (a sheet named both ways must agree with the op's `sheet`); the list keeps the sheet in
