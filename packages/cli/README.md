@@ -65,6 +65,7 @@ gladoffice convert deck.pptx --to handouts                   # a deck's slide pi
 gladoffice convert clip.glad --to hyperframes                # a HyperFrames video composition (alias --to zip), not a website
 gladoffice convert clip.glad --to mp4 --srt                 # the app's MP4 export in a local Chrome: sound, burned captions, .srt beside
 gladoffice convert clip.glad --to mp4 --fps 60 --resolution 720 --quality very-high --no-sound --no-captions
+gladoffice convert clip.glad --to mp4 --run-code            # code elements you trust drawn frame by frame (sandboxed, offline); else posters
 gladoffice convert deck.pptx --to gif                       # also webm, apng, webp, svg, docx, html, hyperframes, zip (slide PNGs)
 gladoffice convert voice.wav --to mp3 --bitrate 128          # and wav/flac→wav/flac/mp3 [--bits 24], as `audio render` writes them
 gladoffice convert song.gladmusic --to pdf --no-accompaniment   # and gladmusic→wav/mp3/flac/pdf/svg/png [--start 0 --end 30], as `music render` writes them
@@ -203,6 +204,7 @@ gladoffice render clip.glad --out shots/ --time 2500   # one frame of a video at
 gladoffice render clip.glad --out shots/ --every 500   # a frame every 0.5 s and a contact sheet labelled with the times
 gladoffice render clip.glad --out shots/ --around 2600 --step 100 --span 600   # an action strip around 2.6 s
 gladoffice render clip.glad --out shots/ --every 250 --transitions   # frames inside a transition show it (default: each scene at rest)
+gladoffice render clip.glad --out shots/ --time 1500 --run-code      # code elements drawn by their code at that moment (else posters)
 
 gladoffice skill list
 gladoffice skill install --dir ./skills --force

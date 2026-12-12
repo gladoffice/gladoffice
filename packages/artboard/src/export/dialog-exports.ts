@@ -289,10 +289,11 @@ export async function motionExport(
   // the dialog does not offer it, instead of failing on the first frame
   if (format === 'webp' && !(await (await import('./video/webp-probe')).canEncodeWebpFrames()))
     throw new AgentSurfaceError('unsupported', 'This browser cannot write animated WebP.')
-  const [{ exportVideo }, { planAudio }, { planVideo }] = await Promise.all([
+  const [{ exportVideo }, { planAudio }, { planVideo }, { trustedCode }] = await Promise.all([
     import('./video'),
     import('./video/audio-plan'),
     import('./video/plan'),
+    import('../code/trust.svelte'),
   ])
   const perPage = settings.perPage! * 1000
   const plan = planVideo(doc, { pages, perPage })
@@ -313,6 +314,7 @@ export async function motionExport(
       sound: !picture && defaults.sound,
       captions: defaults.captions,
       ...(!picture && settings.videoQuality ? { quality: settings.videoQuality } : {}),
+      runCode: trustedCode,
     },
     { onProgress: (done, total) => onProgress(done, total), ...(signal ? { signal } : {}) },
   )

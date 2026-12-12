@@ -2190,6 +2190,8 @@ export default {
   'An animated {format} has no sound.': '{format} animasi tidak memiliki suara.',
   'An animated picture from another app is shown still in the video.':
     'Gambar beranimasi dari aplikasi lain ditampilkan diam di dalam video.',
+  'Some code did not run, so its poster is shown.':
+    'Some code did not run, so its poster is shown.',
   'Some sounds could not be read and are left out: {names}':
     'Beberapa suara tidak dapat dibaca dan dilewati: {names}',
   'Some motion is simplified in video: {effects}':

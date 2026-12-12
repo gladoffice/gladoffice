@@ -180,6 +180,7 @@
         "quality": "value",
         "region": "value",
         "resolution": "value",
+        "run-code": "switch",
         "scale": "value",
         "seconds-per-page": "value",
         "sheet": "value",
@@ -192,7 +193,7 @@
         "transparent": "switch",
         "width": "value"
       },
-      "usage": "convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--force] [--embed-fonts all|<family>,…] [--password <pw>] [--ocr-lang <codes>|none] [--sheet <name>] [--markup all|none] [--scale 1|2|3] [--dpi <n>] [--page-size fit|a4|letter] [--html-format folder|single] [--exact] [--pages <range>] [--transparent] [--seconds-per-page <s>] [--text embed|outline|names][--time <ms>] [--width <px>] [--height <px>] [--background #rrggbb|none] [--max-bytes <n>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--srt] [--lossless] [--colors <n>] [--dither] [--bits 16|24] [--bitrate kbps] [--start s] [--end s] [--no-accompaniment]"
+      "usage": "convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--force] [--embed-fonts all|<family>,…] [--password <pw>] [--ocr-lang <codes>|none] [--sheet <name>] [--markup all|none] [--scale 1|2|3] [--dpi <n>] [--page-size fit|a4|letter] [--html-format folder|single] [--exact] [--pages <range>] [--transparent] [--seconds-per-page <s>] [--text embed|outline|names][--time <ms>] [--width <px>] [--height <px>] [--background #rrggbb|none] [--max-bytes <n>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--srt] [--run-code] [--lossless] [--colors <n>] [--dither] [--bits 16|24] [--bitrate kbps] [--start s] [--end s] [--no-accompaniment]"
     },
     "create": {
       "options": {
@@ -325,6 +326,7 @@
         "resolution": "value",
         "ruler-grid": "switch",
         "rulers": "switch",
+        "run-code": "switch",
         "scale": "value",
         "seconds-per-page": "value",
         "sheet": "value",
@@ -526,6 +528,7 @@
         "password": "value",
         "ruler-grid": "switch",
         "rulers": "switch",
+        "run-code": "switch",
         "scale": "value",
         "span": "value",
         "step": "value",
@@ -533,7 +536,7 @@
         "time": "value",
         "transitions": "switch"
       },
-      "usage": "render <file.pdf|.pptx|.glad|.docx|.xlsx> --out <dir> [--page n] [--time ms | --every ms | --around ms [--step ms] [--span ms]] [--scale n] [--grid [--cols n] [--tile px]] [--rulers [--ruler-grid]] [--password <pw>] [--markup all|none]"
+      "usage": "render <file.pdf|.pptx|.glad|.docx|.xlsx> --out <dir> [--page n] [--time ms | --every ms | --around ms [--step ms] [--span ms]] [--run-code] [--scale n] [--grid [--cols n] [--tile px]] [--rulers [--ruler-grid]] [--password <pw>] [--markup all|none]"
     },
     "setup": {
       "options": {
@@ -1091,6 +1094,9 @@
         "type": "boolean"
       },
       "rulers": {
+        "type": "boolean"
+      },
+      "run_code": {
         "type": "boolean"
       },
       "scale": {
@@ -32187,6 +32193,9 @@
         "resolution": {
           "type": "string"
         },
+        "run_code": {
+          "type": "boolean"
+        },
         "scale": {
           "type": "number"
         },
@@ -33852,6 +33861,9 @@
         "rulers": {
           "type": "boolean"
         },
+        "run_code": {
+          "type": "boolean"
+        },
         "scale": {
           "type": "number"
         },
@@ -34628,6 +34640,7 @@
     "array_formulas_not_recomputed",
     "audio_opus",
     "audit_failed",
+    "code_not_run",
     "command_not_on_path",
     "conversion_note",
     "csv_truncated",

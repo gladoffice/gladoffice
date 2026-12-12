@@ -33,6 +33,7 @@ import { flyThroughOf } from '@gladoffice/artboard/fly-through/edit'
 import { forEachElement } from '@gladoffice/artboard/utils/pages'
 import { DiagramBrowser, fileType, findBrowser, localFile, type PageFiles } from './diagrams'
 import type { RenderedFile, RenderOptions } from './render'
+import { codePage } from '../code-page'
 
 /**
  * Drawn by the editor's renderer in a local browser: a design, and the PowerPoint files the
@@ -88,9 +89,13 @@ export async function renderDesignToPngs(
       },
     )
   }
-  // a video's clips are decoded as the MP4 export decodes them: WebCodecs needs a secure page
-  const { browser, fonts } = await openBrowser(doc, path, ctx, find, hasVideoClips(doc))
+  // a video's clips are decoded as the MP4 export decodes them: WebCodecs needs a secure page;
+  // code runs in the code page that only a secure page frames (code-page.ts)
+  const runCode = !!opts.runCode && (opts.time !== undefined || !!opts.frames)
+  const { browser, fonts } = await openBrowser(doc, path, ctx, find, hasVideoClips(doc) || runCode)
+  let idle = !runCode && hasCode(doc, opts.only)
   try {
+    if (runCode) await browser.evaluate('globalThis.gladofficeRunCode = true')
     mkdirSync(opts.outDir, { recursive: true })
     const stem = basename(path, extname(path))
     // a frame at a time, or frames over time (docs/spec/video.md, 6): pages at their moments
@@ -118,7 +123,11 @@ export async function renderDesignToPngs(
               ? `gladofficeRenderFrame(globalThis.gladofficeDoc, ${index}, ${local})`
               : `gladofficeRenderPage(globalThis.gladofficeDoc, ${index})`,
         ),
-      )) as { width: number; height: number }
+        // code that stops answers by its watchdogs (code/runner.ts: 15 s to start, 5 s a
+        // frame), for the page and the one under it in a transition, before the picture is taken
+        runCode ? 90_000 : undefined,
+      )) as { width: number; height: number; idle?: boolean }
+      idle ||= !!size.idle
       const png = await browser.screenshot(size.width, size.height, opts.scale)
       const name =
         time !== undefined
@@ -135,6 +144,7 @@ export async function renderDesignToPngs(
         ...(opts.frames && time !== undefined ? { at: time } : {}),
       })
     }
+    if (idle) ctx.warn?.(codeNotRun(runCode))
     return { files, fonts: fonts.report }
   } finally {
     await browser.close()
@@ -142,7 +152,36 @@ export async function renderDesignToPngs(
 }
 
 /** Every warning code the design renderer adds (docs/spec/agent-connector.md). */
-export const DESIGN_RENDER_WARNING_CODES = ['stand_in'] as const
+export const DESIGN_RENDER_WARNING_CODES = ['stand_in', 'code_not_run'] as const
+
+/** a page (`only`, else any) with a code element */
+function hasCode(doc: Awaited<ReturnType<typeof openDesign>>, only?: number): boolean {
+  let found = false
+  doc.pages.forEach((page, i) => {
+    if (only === undefined || only === i)
+      forEachElement(page, (el) => void (found ||= el.type === 'code'))
+  })
+  return found
+}
+
+/**
+ * The code that showed its poster (docs/spec/code-layer.md, 8): never run without
+ * `--run-code`; with it, code that is not `seek`, of an unknown runtime, or stopped.
+ */
+export function codeNotRun(asked: boolean) {
+  return {
+    code: 'code_not_run',
+    message: asked
+      ? 'some code did not run (stopped, failed, or not written for this version): its poster is shown'
+      : 'code elements show their poster: their code runs only with --run-code',
+    ...(asked
+      ? {}
+      : {
+          suggestion:
+            'pass --run-code if you trust the code in this file (it runs sandboxed, offline)',
+        }),
+  }
+}
 
 /**
  * A 3D model whose poster could not be drawn, and a video without a poster outside a video
@@ -243,6 +282,7 @@ export async function openBrowser(
   const browser = await DiagramBrowser.launch(executable, designPageScript, {
     secure,
     files,
+    ...(secure ? { content: codePage } : {}),
   }).catch((err) => {
     throw new CliError(
       EXIT.conversion,

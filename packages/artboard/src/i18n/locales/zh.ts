@@ -2113,6 +2113,8 @@ export default {
   'An animated {format} has no sound.': '动画{format}没有声音。',
   'An animated picture from another app is shown still in the video.':
     '来自其他应用的动画图片在视频中以静态形式显示。',
+  'Some code did not run, so its poster is shown.':
+    'Some code did not run, so its poster is shown.',
   'Some sounds could not be read and are left out: {names}': '部分声音无法读取，已略过：{names}',
   'Some motion is simplified in video: {effects}': '视频中部分动效已简化：{effects}',
   'Exported. {notes}': '已导出。{notes}',

@@ -38,6 +38,7 @@ export const run: CommandDef['run'] = async (args, ctx) => {
     ...timeFlag(flagString(args, 'time'), design),
     ...framesFlag(args, design),
     ...transitionsFlag(args),
+    ...(flagBool(args, 'run-code') ? { runCode: true } : {}),
     log: ctx.log,
   }
   const drawn = design ? await renderDesignToPngs(path, ctx, options) : undefined
