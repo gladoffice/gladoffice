@@ -95,9 +95,9 @@ identifier beyond the app's version in the User-Agent.
   ending in `.localhost`, `127.0.0.0/8`, `0.0.0.0/8`, `[::1]`, `[::]` and an IPv4-mapped
   `127.x` address. A public name whose DNS answer is a loopback address is not caught; it can
   only use HTTPS, which local services seldom speak. Tests (`agent-guard.test.ts`): `a request
-  to this computer goes only to an origin the user allowed in this run`, `a refused origin is
-  asked again, and only one question is open at a time`, `a request cancelled while its
-  question is open is never sent`, `every spelling of this computer counts as this computer`.
+to this computer goes only to an origin the user allowed in this run`, `a refused origin is
+asked again, and only one question is open at a time`, `a request cancelled while its
+question is open is never sent`, `every spelling of this computer counts as this computer`.
 - **Editor frames.** An editor frame of the app's own origin reaches the app through the
   top window's `gladofficeDesktop` (`isDesktopFrame()`): its platform
   gets `network.fetch`, and nothing else (no keychain: only the shell reads and writes
