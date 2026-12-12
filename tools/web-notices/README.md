@@ -101,6 +101,16 @@ SHA-256 of the saved legal file. Changing a dependency version requires review.
   The follow-up review also includes Anti-Grain Geometry 2.3 (`copying`), fast_float
   7.0.0 (`LICENSE-MIT`) and Abseil (`LICENSE`, Apache-2.0). Their exact dependency
   revisions and saved legal texts are bound in `provenance.json`.
+- `@resvg/resvg-wasm` 2.6.2 (the CLI's `resvg.wasm`) ships no licence for the Rust crates
+  in its `index_bg.wasm`. resvg-js keeps no Cargo.lock, so `resvg-js-2.6.2-Cargo.lock`
+  records the graph: crates.io versions as published before the v2.6.2 commit
+  (2024-03-26), the patched resvg and woff2 git crates at the revisions the binary names;
+  every registry crate path inside the binary matches it. `resvg-crates.mjs` writes
+  `licenses/resvg-js-crates-LICENSES.txt` from that graph (the run's header says how): each
+  crate's licence files, the notices of other copyright holders inside its source files
+  (Google's in brotli and tiny-skia, Dmitry Vyukov's in futures-channel…), and the Rust
+  standard library of the rustc revision the binary names (a 2023 nightly, not the active
+  toolchain the CLI's own inventory comes from).
 
 ### PDFium's enabled native code (reviewed 2026-10-25)
 

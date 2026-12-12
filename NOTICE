@@ -94,11 +94,16 @@ The command line and MCP server (packages/cli) draw the image editor's text op w
 resvg-js's WebAssembly build, @resvg/resvg-wasm 2.6.2 (https://github.com/thx/resvg-js),
 Copyright (c) yisibl and contributors, under the Mozilla Public License 2.0 (MPL-2.0). The
 package carries its JavaScript bundled and its index_bg.wasm as dist/resvg.wasm, both
-unmodified; their Source Code Form is available at that address (tag v2.6.2) and from the
-npm package @resvg/resvg-wasm@2.6.2. The WebAssembly module is built from resvg 0.34
-(https://github.com/RazrFalcon/resvg, MPL-2.0 at that version) and its Rust dependencies,
-among them usvg, rustybuzz, tiny-skia, fontdb and ttf-parser. The package's
-THIRD-PARTY-LICENSES.txt holds the MPL-2.0 text.
+unmodified. Their Source Code Form is resvg-js commit
+9ca058462ac529120c8cc84ddcd6fef644cc5406 (tag v2.6.2) at that address, which takes resvg and
+usvg 0.34 from https://github.com/zimond/resvg at 3495d8705b302d6d266748516973606ca9657906
+(a fork of https://github.com/RazrFalcon/resvg, MPL-2.0 at that version) and woff2 from
+https://github.com/yisibl/woff2-rs at 88cce4cd07da2c3f35839068c6f73672700cfc8b, with their
+Rust dependencies, among them rustybuzz, tiny-skia (BSD-3-Clause), fontdb and ttf-parser.
+resvg-js keeps no Cargo.lock, so the crate graph is reconstructed in
+tools/web-notices/resvg-js-2.6.2-Cargo.lock and checked against the crate paths inside the
+shipped module. The package's THIRD-PARTY-LICENSES.txt holds the MPL-2.0 text and the full
+licence of every one of those crates and of the Rust standard library that built it.
 
 3D models
 
