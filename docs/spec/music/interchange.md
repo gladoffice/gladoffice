@@ -488,7 +488,11 @@ piano, on two staves`. One section `score`, form
   flatten with a report, and so does a group whose written values do not fill its span (a
   1024th of 2 of 480, which has no written value, in the Emperor Concerto, II, bar 47). Unwritable timing rounds to the
   nearest 3-tick writable boundary outside supported tuplets; ties split durations,
-  gaps become rests and overlaps are reported. Tuplets retain fractional internal
+  gaps become rests and overlaps are reported. A rest with no mark that the source writes
+  back over its voice's notes, so that moved after the note before it it would leave the
+  notes after it no time, is left out instead (Holst, Jupiter, bar 316; reported as
+  `rest over notes in one voice left out`; a marked rest is moved as before:
+  `musicxml keeps the notes a rest is stacked over in one voice`). Tuplets retain fractional internal
   offsets exactly when their group closes on the grid.
   Every voice fills its bar. A measure whose notes (in any part, by their source
   `<duration>`s) run past its time signature by a 64th or more lasts as long as they do
