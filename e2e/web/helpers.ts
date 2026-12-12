@@ -303,7 +303,7 @@ export async function converterManifest(
           return response.ok ? response.text() : null
         })
       : await from
-          .get('convert/manifest.json')
+          .get('/convert/manifest.json')
           .then((response) => (response.ok() ? response.text() : null))
   if (text === null) return null
   try {

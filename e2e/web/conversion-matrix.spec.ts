@@ -24,8 +24,8 @@ for (const [section, cases] of Object.entries(sections))
         matrixCase.name,
         { tag: matrixCase.converter ? '@converter' : matrixCase.slow ? '@slow' : [] },
         async ({ page, request, browserName }, info) => {
-          // every skip that can be decided without the app comes before it loads
-          // (docs/testing/e2e.md, Chromium service-worker crash)
+          // closing a page while its service worker installs can crash Chromium, so a case
+          // that will skip never loads the app (docs/testing/e2e.md, Chromium service-worker crash)
           const limit = matrixCase.skipIn?.[browserName]
           test.skip(!!limit, limit)
           if (matrixCase.converter)
