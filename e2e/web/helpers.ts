@@ -373,7 +373,6 @@ export async function dropOn(
   )
 }
 
-/** Black words on a white PNG, made in the page and dropped in the middle of `target`. */
 export async function dropTextPicture(target: Locator, text: string): Promise<void> {
   await target.evaluate(async (element, text) => {
     const c = new OffscreenCanvas(480, 120)

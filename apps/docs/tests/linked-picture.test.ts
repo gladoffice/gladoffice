@@ -223,7 +223,8 @@ it('Docs a deleted linked picture is gone even when another picture takes its pl
   expect(dataUrls(editor)).toEqual(['data:image/png;base64,AQID', 'data:image/png;base64,two'])
 })
 
-/** a floating run picture in the first of two paragraphs, opened in a tab, and dragged down */
+/** a floating run picture beside another in the first of two paragraphs, opened in a tab, and
+ *  dragged down through the run picture plugin's mousedown and mouseup */
 async function draggedPicture() {
   const xml =
     '<w:drawing><wp:anchor distT="0" distB="0" distL="114300" distR="114300" simplePos="0" ' +
@@ -244,6 +245,10 @@ async function draggedPicture() {
           content: [
             { type: 'text', text: 'Logo ' },
             { type: 'docInlineImage', attrs: drawingRunImage(xml, 'data:image/png;base64,run') },
+            {
+              type: 'docInlineImage',
+              attrs: { dataUrl: 'data:image/png;base64,two', widthPx: 20, heightPx: 20 },
+            },
           ],
         },
         { type: 'docParagraph', content: [{ type: 'text', text: 'Next' }] },
@@ -268,7 +273,6 @@ async function draggedPicture() {
   } as DOMRect)
   const next = editor.state.doc.firstChild!.nodeSize
   vi.spyOn(editor.view, 'posAtCoords').mockReturnValue({ pos: next + 2, inside: -1 })
-  // pressed and let go 200 px lower, through the run picture plugin
   const img = editor.view.dom.querySelector('img')!
   // jsdom has no hit testing (the behind-text picture search asks it)
   Object.assign(document, { caretRangeFromPoint: () => null, elementsFromPoint: () => [] })
@@ -277,13 +281,14 @@ async function draggedPicture() {
   delete (document as { elementsFromPoint?: unknown }).elementsFromPoint
   window.dispatchEvent(new MouseEvent('mouseup', { clientX: 0, clientY: 200 }))
   await vi.dynamicImportSettled()
-  // where the picture is: 'first' or 'next' paragraph, and whether Save replaced it
+  // each picture's paragraph ('first' or 'next') and name, 'saved' once Save replaced it
   const where = () => {
     const out: string[] = []
     editor.state.doc.forEach((paragraph, _, index) =>
       paragraph.forEach((child) => {
-        if (child.type.name === 'docInlineImage')
-          out.push(`${index ? 'next' : 'first'}${child.attrs.replace ? ' saved' : ''}`)
+        if (child.type.name !== 'docInlineImage') return
+        const name = child.attrs.replace ? 'saved' : String(child.attrs.dataUrl).split(',')[1]
+        out.push(`${index ? 'next' : 'first'} ${name}`)
       }),
     )
     return out
@@ -292,19 +297,19 @@ async function draggedPicture() {
   return { editor, where, save: () => link.save({ ...file, bytes: new Uint8Array([1, 2, 3]) }) }
 }
 
-it("Docs a run picture's linked tab follows it when a drag takes it to another paragraph", async () => {
+it("Docs a run picture's linked tab follows it when a move takes it to another paragraph", async () => {
   const { where, save } = await draggedPicture()
-  expect(where()).toEqual(['next'])
+  expect(where()).toEqual(['first two', 'next run'])
   expect(await save()).toBe('saved')
-  expect(where()).toEqual(['next saved'])
+  expect(where()).toEqual(['first two', 'next saved'])
 })
 
 it("Docs a run picture's linked tab follows it when its drag is undone", async () => {
   const { editor, where, save } = await draggedPicture()
-  expect(where()).toEqual(['next'])
+  expect(where()).toEqual(['first two', 'next run'])
   expect(editor.commands.undo()).toBe(true)
   expect(await save()).toBe('saved')
-  expect(where()).toEqual(['first saved'])
+  expect(where()).toEqual(['first saved', 'first two'])
 })
 
 it("Docs a run picture's linked tab follows it when its drag is undone and redone", async () => {
@@ -312,7 +317,7 @@ it("Docs a run picture's linked tab follows it when its drag is undone and redon
   expect(editor.commands.undo()).toBe(true)
   expect(editor.commands.redo()).toBe(true)
   expect(await save()).toBe('saved')
-  expect(where()).toEqual(['next saved'])
+  expect(where()).toEqual(['first two', 'next saved'])
 })
 
 it('Docs a deleted linked picture stays gone when another picture is pasted at its place', async () => {

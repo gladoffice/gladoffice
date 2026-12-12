@@ -114,8 +114,7 @@ it('Align Left on a page-relative run picture writes its page offset and draws i
   expect(style).toMatch(/100% - [\d.]+px \+ var\(--doc-margin-left,0px\)/)
 })
 
-/** the picture pressed and let go (dx, dy) pixels away, as the run picture plugin sees it;
- *  `meanwhile` runs between the mouseup and the lazy move */
+// `meanwhile` runs after the mouseup and before the lazily loaded move
 async function drag(editor: Editor, dx: number, dy: number, meanwhile = () => {}) {
   const img = editor.view.dom.querySelector('img')!
   // jsdom has no hit testing (the behind-text picture search asks it)
@@ -138,7 +137,7 @@ it('a drag takes its picture at mouseup, before the move loads', async () => {
   expect(picture(editor).attrs.offsetXEmu).toBe(95250)
 })
 
-it('a drag into another paragraph tells the linked tab where the picture went', async () => {
+it('a move into another paragraph tells the linked tab where the picture went', async () => {
   const editor = pictureEditor(FLOATING)
   editor.commands.insertContentAt(editor.state.doc.content.size, {
     type: 'docParagraph',

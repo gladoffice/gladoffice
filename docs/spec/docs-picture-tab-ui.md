@@ -113,6 +113,7 @@ line with text has no alignment, as in Word.
 - `a late drag moves the picture that was dragged, and nothing once the document changed`
 - `a drag takes its picture at mouseup, before the move loads`
 - `a move into another paragraph tells the linked tab where the picture went`
+- `a nudge within its paragraph is no move for the linked tab`
 - `an arrow key is the editor's when the selected picture is not drawn`
 - `Docs a run picture's linked tab follows it when a move takes it to another paragraph`
 - `Docs a deleted linked picture is gone even when another picture takes its place`
