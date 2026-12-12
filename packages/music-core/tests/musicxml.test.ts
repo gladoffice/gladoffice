@@ -1361,6 +1361,36 @@ describe('MusicXML import fidelity (schema 4)', () => {
     full(doc)
   })
 
+  it('musicxml keeps the notes a rest is stacked over in one voice', async () => {
+    // Holst, Jupiter, bar 316: a 7:8 run, a 32nd, a quarter rest written back over the
+    // run's second half in the same voice, then that half's seven 32nds
+    const plain = (steps: string[]) =>
+      steps
+        .map(
+          (s) =>
+            `<note>${pitch(s[0]!, Number(s[1]))}<duration>60</duration><voice>1</voice><type>32nd</type></note>`,
+        )
+        .join('')
+    const rest = (mark = '') =>
+      `<backup><duration>60</duration></backup><note><rest/><duration>480</duration><voice>1</voice><type>quarter</type>${mark}</note><backup><duration>420</duration></backup>`
+    const bar = (mark = '') =>
+      cadenza(
+        run(['D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5'], 69, '32nd', '7:8') +
+          plain(['D5']) +
+          rest(mark) +
+          plain(['E5', 'F5', 'G5', 'A5', 'B5', 'C6', 'D6']),
+      )
+    const { doc, report } = await importMusicXml(bar())
+    expect(report.filter((r) => r.kind === 'dropped')).toEqual([])
+    expect(pitches(doc, 0)).toEqual([62, 64, 65, 67, 69, 71, 72, 74, 76, 77, 79, 81, 83, 84, 86])
+    full(doc)
+    // a rest with a mark is not left out
+    const marked = await importMusicXml(bar('<notations><fermata/></notations>'))
+    expect(track(marked.doc, 0).some((e) => e.pitch === null && e.art?.includes('fermata'))).toBe(
+      true,
+    )
+  })
+
   it('musicxml keeps a marked rest over a tuplet in one voice', async () => {
     const xml = cadenza(
       run(['C4', 'D4'], 160, 'eighth', '3:2', { stop: false }) +

@@ -590,6 +590,9 @@ interface TupletGroup {
   unit: Tuplet['unit']
 }
 const onGrid = (ticks: number) => close(ticks, Math.round(ticks / 3) * 3)
+/** a rest with no mark (a fermata makes it one to keep) */
+const plainRest = (n: RawNote) =>
+  n.event.pitch === null && Object.keys(n.event).every((k) => k === 'pitch' || k === 'dur')
 /**
  * Less than a tick, in performed ticks, that a source's rounded divisions put between a
  * tuplet's notes either way (a backup or forward of 2 at 480 divisions): the group keeps its
@@ -645,13 +648,7 @@ function tupletGroup(
     // a rest the source stacks over the group's notes in their own voice (Liszt's 17:7 run in
     // the Hungarian Rhapsody No. 2, bar 25) sounds nothing: the group passes over it, unless the
     // rest carries a mark (a fermata)
-    if (
-      last &&
-      !c.ratio &&
-      c.event.pitch === null &&
-      Object.keys(c.event).every((k) => k === 'pitch' || k === 'dur') &&
-      c.start < last.start + last.ticks - SLIP
-    ) {
+    if (last && !c.ratio && plainRest(c) && c.start < last.start + last.ticks - SLIP) {
       stacked.push(c)
       end++
       continue
@@ -791,6 +788,18 @@ export function normalizeVoice(
     }
     if (r.event.grace) {
       push(r.event)
+      i++
+      continue
+    }
+    // a rest the source stacks back over the voice's notes (Holst, Jupiter, bar 316) sounds
+    // nothing: moved after the note before it, it would leave the notes after it no time
+    if (
+      !r.ratio &&
+      plainRest(r) &&
+      r.start < cursor - 1e-6 &&
+      raw.slice(i + 1).some((n) => !n.event.grace && n.start < r.start + r.ticks - 1e-6)
+    ) {
+      report('approximated', 'rest over notes in one voice left out')
       i++
       continue
     }
