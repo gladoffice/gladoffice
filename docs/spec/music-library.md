@@ -460,7 +460,9 @@ record, the file `meta.transcription.record` links to. Ids start with `classical
   the old and new name and why, so the record shows it is not a note change. A
   `trackNames` override is also how a name is chosen on purpose, and the part-name rules
   never rewrite or number it (`partNames` keeps a track marked `fixed` as it is, and a
-  name of the form "Piano (Violin I)", a part played on another instrument, stays). The
+  name of the form "Piano (Violin I)", a part played on another instrument, stays; where both
+  names are the same part, "Singstimme (Voice)", it is the part named in two languages and
+  becomes the part's name, "Voice"). The
   Canon's first track, the Violin I part played on piano, is "Piano (Violin I)" and its
   one section, "Canon in D restored" in the restoration, is "Canon" (owner, 2026-10-25;
   the 2026-11-02 pass had wrongly made it "Violin I", restored the same day). The 2026-11-02 pass

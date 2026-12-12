@@ -379,6 +379,13 @@ describe('classical pieces', () => {
         ['Basso', 'cello'],
       ]),
     ).toEqual(['Violin I', 'Basso'])
+    // the part named in two languages (OpenScore Lieder, Greisengesang) is not another instrument
+    expect(
+      named([
+        ['Singstimme (Voice)', 'choir'],
+        ['Piano', 'piano'],
+      ]),
+    ).toEqual(['Voice', 'Piano'])
     // a name that says nothing of a part is left for trackNames
     expect(
       named([
