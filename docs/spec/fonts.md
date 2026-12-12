@@ -847,6 +847,13 @@ score PDF refuses Hindi lyrics the shaper cannot lay out`.
   with `bidi-js` for each laid-out line, and shapes directional runs with the existing
   `@pdf-lib/fontkit` OpenType engine. Arabic, Persian and Urdu keep their contextual
   forms and mark positions; Hebrew, numbers and punctuation keep their bidi order.
+  Indic scripts and those of the Universal Shaping Engine (Devanagari, Bengali, Tamil,
+  Khmer, …) are reordered by fontkit's shapers, whose published build needs the global
+  `regeneratorRuntime`: `loadFontkit` (`@gladoffice/pdf-text/faces`, the one way every
+  editor and the CLI load fontkit) loads `regenerator-runtime` with it, in the browser and
+  in Node. Acceptance:
+  `a fontkit layout of Devanagari reorders the vowel sign i before its consonant`,
+  `music render PDF shapes Devanagari lyrics: the vowel sign i drawn before its consonant`.
   Browser line breaks, alignment and fallback-face geometry remain authoritative.
   DOM measurement reads the union bounds of complete grapheme clusters: Firefox may give a base letter
   a zero-width range while its following mark carries the cluster width. Neither

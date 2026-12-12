@@ -73,6 +73,15 @@ describe('image apply text without the app', () => {
       )
   }, 60_000)
 
+  it('image apply measures Devanagari text with the Indic shaper headless', async () => {
+    const dir = tempDir()
+    const r = await apply(dir, [
+      { op: 'text', text: 'नमस्ते दुनिया', x: 10, y: 30, size: 28, color: '#0000ff' },
+    ])
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+    expect(count(join(dir, 'out.png'), [10, 30, 230, 90], [0, 0, 255]).near).toBeGreaterThan(200)
+  }, 60_000)
+
   it('image apply wraps paragraph text with the stroke and keeps it a text layer', async () => {
     const dir = tempDir()
     const r = await apply(

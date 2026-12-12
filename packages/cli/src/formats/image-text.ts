@@ -36,7 +36,6 @@ interface Font {
   descent: number
   hasGlyphForCodePoint(cp: number): boolean
   layout(text: string): { advanceWidth: number }
-  glyphForCodePoint(cp: number): { advanceWidth: number }
 }
 interface Face {
   bytes: Uint8Array
@@ -69,16 +68,8 @@ async function faceOf(family: string, bold: boolean, italic: boolean, text: stri
   return { bytes, font: fontkit.create(bytes) } satisfies Face
 }
 
-/** a piece's advance in font units, shaped; fontkit's Indic shaper throws in Node (it needs regeneratorRuntime), so there the glyphs' own advances */
-function advance(font: Font, text: string): number {
-  try {
-    return font.layout(text).advanceWidth
-  } catch {
-    let sum = 0
-    for (const ch of text) sum += font.glyphForCodePoint(ch.codePointAt(0)!).advanceWidth
-    return sum
-  }
-}
+/** a piece's advance in font units, shaped */
+const advance = (font: Font, text: string): number => font.layout(text).advanceWidth
 
 const notHere = (font: string) =>
   new OpError(

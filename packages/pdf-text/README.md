@@ -21,12 +21,13 @@ Exports `.`, `./subset` and `./page-svg`:
 - `embedFaces`, `drawWords`: embed the faces and draw the words with pdf-lib.
 - `subsetter`, `fetchSubsetWasm` (`./subset`): HarfBuzz's hb-subset
   (harfbuzzjs' `harfbuzz-subset.wasm`) cuts a face to the characters drawn.
-- `faceLoader`, `loadFontkit`: fontkit loads on use.
+- `faceLoader`, `loadFontkit`: fontkit loads on use, with the `regenerator-runtime` global
+  its Indic and Universal shapers need; load fontkit only through `loadFontkit`.
 
 ## Layout
 
 - `src/`: one file per step; `shaping.ts` and `shaped-font.ts` for bidi and shaped scripts.
-- `tests/`: the writer, the page DOM reader, right-to-left text.
+- `tests/`: the writer, the page DOM reader, right-to-left text, Indic shaping.
 
 ## Test
 
