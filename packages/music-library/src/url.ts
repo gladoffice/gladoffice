@@ -5,7 +5,7 @@
  */
 import { modelOf } from '@gladoffice/platform/author-model'
 import type { LibraryCatalog } from './catalog'
-import { LENGTH_BANDS, TEMPO_BANDS, styleMap, valuesOf } from './facets'
+import { LENGTH_BANDS, TEMPO_BANDS, authorWords, styleMap, valuesOf } from './facets'
 import { MOOD_TAGS, canonicalMood } from './moods'
 import { TAGS } from './tags'
 import { LIBRARY_SORTS, type LibrarySort } from './sort'
@@ -38,8 +38,13 @@ export const DEFAULT_VIEW: Readonly<LibraryView> = Object.freeze({
   sort: 'popularity',
 })
 
-/** The values a catalogue has, so an address cannot name anything else. */
-type LibraryValues = Record<'style' | Exclude<ListFacet, 'tempo' | 'length'>, Set<string>>
+/**
+ * The values a catalogue has, so an address cannot name anything else; `human` and `ai`
+ * name the Author filter's groups (`authorWords`).
+ */
+type LibraryValues = Record<'style' | Exclude<ListFacet, 'tempo' | 'length'>, Set<string>> & {
+  authorWords: (word: string) => string[]
+}
 
 export function libraryValues(catalog: LibraryCatalog): LibraryValues {
   const styles = styleMap(catalog)
@@ -56,10 +61,11 @@ export function libraryValues(catalog: LibraryCatalog): LibraryValues {
     instrument: new Set(),
     place: new Set(),
     author: new Set(),
+    authorWords: (word) => authorWords(catalog, word),
   }
   for (const piece of catalog.pieces)
     for (const facet of ['mood', 'use', 'instrument', 'place', 'author'] as const)
-      for (const value of valuesOf(piece, facet, styles, catalog.authors)) values[facet].add(value)
+      for (const value of valuesOf(piece, facet, styles, catalog)) values[facet].add(value)
   return values
 }
 
@@ -117,7 +123,9 @@ export function decodeLibraryView(params: string, known?: LibraryValues): Librar
         .map(decode)
         .filter((value): value is string => !!value)
       const add = (facet: ListFacet, values: string[]) => {
-        const allowed = fixed[facet] ?? (known ? known[facet as keyof LibraryValues] : undefined)
+        const allowed =
+          fixed[facet] ??
+          (known ? known[facet as Exclude<keyof LibraryValues, 'authorWords'>] : undefined)
         const kept = values.filter((value) => !allowed || allowed.has(value))
         view[facet] = [...new Set([...view[facet], ...kept])].sort()
       }
@@ -130,7 +138,9 @@ export function decodeLibraryView(params: string, known?: LibraryValues): Librar
           'tag',
           words.flatMap((word) => MOOD_TAGS[word] ?? []),
         )
-      } else if (name === 'author') add('author', words.map(modelOf))
+      } else if (name === 'author')
+        // before the catalogue is in, `human` and `ai` wait as they are
+        add('author', known ? words.flatMap((word) => known.authorWords(word)) : words.map(modelOf))
       else add(name as ListFacet, words)
     }
   }

@@ -11,7 +11,15 @@
     LibraryTerms,
   } from './catalog'
   import { SHARDS, STYLE_GROUPS, isShardPiece, withSearchTags } from './catalog'
-  import { facetCounts, filterPieces, resolveStyles, type Facet, type Selection } from './facets'
+  import {
+    OTHER_CLASSICAL,
+    authorGroups,
+    facetCounts,
+    filterPieces,
+    resolveStyles,
+    type Facet,
+    type Selection,
+  } from './facets'
   import { LibraryFiles } from './files'
   import type { ComposerNames } from './composers'
   import { loadComposerNames } from './load-composers'
@@ -87,6 +95,10 @@
   let strings = $state.raw<LibraryStrings>(en)
   let names = $state.raw<Record<string, [string, string]> | null>(null)
   let composers = $state.raw<ComposerNames | null>(null)
+  /** a composer's Author filter value is its registry id */
+  const composerById = $derived(
+    new Map([...(composers?.values() ?? [])].map((shown) => [shown.composer.id, shown])),
+  )
   /** search words and tag labels: English's, then the interface language's */
   let terms = $state.raw<(LibraryTerms | null)[]>([])
   // the address's view until the catalogue checks its values (docs/spec/music-library.md, Links)
@@ -212,7 +224,13 @@
   }
   const valueLabel = (facet: Exclude<Facet, 'style' | 'collection'>, value: string): string => {
     if (facet === 'loop') return t('loopsOnly')
-    if (facet === 'author') return value === 'not-ai' ? t('author_not-ai') : value
+    if (facet === 'author') {
+      if (value === OTHER_CLASSICAL) return t('author_other-classical')
+      // an address's group before the catalogue is in
+      if (value === 'human') return t('author_group_classical')
+      if (value === 'ai') return t('author_group_ai')
+      return composerById.get(value)?.short ?? value
+    }
     // a tag's label is the first word of its terms, the interface language's first
     if (facet === 'tag')
       return (
@@ -358,6 +376,13 @@
     // the Games filter lists game scenes and genres; other tags come from searches and links
     if (facet === 'tag')
       for (const value of counts.keys()) if (!isGameTag(value)) counts.delete(value)
+    // the listed composers, Other classical composers, then the models (Author filter)
+    const groups = authorGroups(catalog)
+    const rank = (value: string) =>
+      facet !== 'author' ? 0 : groups.listed.includes(value) ? 0 : value === OTHER_CLASSICAL ? 1 : 2
+    if (facet === 'author')
+      for (const value of counts.keys())
+        if (groups.composers.has(value) && !groups.listed.includes(value)) counts.delete(value)
     for (const value of selection[facet]) if (!counts.has(value)) counts.set(value, 0)
     const order = [...TAGS.keys()]
     return [...counts]
@@ -365,9 +390,21 @@
       .sort((a, b) =>
         facet === 'tag'
           ? order.indexOf(a.value) - order.indexOf(b.value)
-          : b.count - a.count ||
+          : rank(a.value) - rank(b.value) ||
+            b.count - a.count ||
             valueLabel(facet, a.value).localeCompare(valueLabel(facet, b.value)),
       )
+  }
+  /** whether an Author value is in the Classical group; the others are in AI (Author filter) */
+  function isHuman(value: string): boolean {
+    return value === OTHER_CLASSICAL || (!!catalog && authorGroups(catalog).composers.has(value))
+  }
+  /** chooses every one of `values`, or, when all are chosen, none of them */
+  function toggleAll(facet: Exclude<Facet, 'style' | 'collection'>, values: string[]): void {
+    const all = values.every((value) => selection[facet].includes(value))
+    selection[facet] = all
+      ? selection[facet].filter((value) => !values.includes(value))
+      : [...new Set([...selection[facet], ...values])]
   }
   function toggle(facet: Exclude<Facet, 'style' | 'collection'>, value: string): void {
     const values = selection[facet]
@@ -634,6 +671,8 @@
     {facetValues}
     {valueLabel}
     {toggle}
+    {isHuman}
+    {toggleAll}
     {clearFilters}
   />
 

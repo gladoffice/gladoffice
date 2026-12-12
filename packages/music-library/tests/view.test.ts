@@ -15,7 +15,7 @@ import { modelOf } from '@gladoffice/platform/author-model'
 import MusicLibrary from '../src/MusicLibrary.svelte'
 import type { LibraryCatalog } from '../src/catalog'
 import { LibraryFiles } from '../src/files'
-import { lengthBand, tempoBand } from '../src/facets'
+import { authorGroups, lengthBand, tempoBand } from '../src/facets'
 import { sortPieces } from '../src/sort'
 import { FakePlayer } from './fake-player.svelte'
 import {
@@ -415,28 +415,43 @@ describe('library view', () => {
     }
   })
 
+  /** the Author list's value chips, the group buttons left out */
+  const choices = () => [
+    ...document.querySelectorAll<HTMLButtonElement>(
+      '.ml-popover .ml-popover-chips:not(.ml-author-groups) .ml-chip',
+    ),
+  ]
+  const choiceLabels = () => choices().map((b) => b.textContent!.replace(/ [\d,]+$/, ''))
+  const registry = JSON.parse(
+    readFileSync(join(import.meta.dirname, '..', 'composers', 'composers.json'), 'utf8'),
+  ) as { composers: { id: string; short: string }[] }
+  const shortName = (id: string) => registry.composers.find((c) => c.id === id)!.short
+
   it('Author filters human and model pieces together with search and other filters', async () => {
     const view = await mount()
     await fireEvent.click(button('Author'))
-    const choices = () => [...document.querySelectorAll<HTMLButtonElement>('.ml-popover .ml-chip')]
     const authors = new Set(
       catalog.pieces.filter((p) => !p.collection).map((p) => catalog.authors[p.author]!),
     )
     const models = [...new Set([...authors].map(modelOf))]
     expect(models.length).toBeLessThan(authors.size)
-    // one chip per model, its effort left out (Author filter)
+    // the composers with 20 pieces or more by count, Other classical composers, then one chip
+    // per model, its effort left out (Author filter)
+    const { listed } = authorGroups(catalog)
+    await waitFor(() =>
+      expect(choiceLabels().slice(0, listed.length + 1)).toEqual([
+        ...listed.map(shortName),
+        'Other classical composers',
+      ]),
+    )
     expect(
-      choices()
-        .map((b) => b.textContent!.replace(/ [\d,]+$/, ''))
-        .filter((text) => text !== 'Not AI')
+      choiceLabels()
+        .slice(listed.length + 1)
         .sort(),
     ).toEqual([...models].sort())
-    expect(choices().some((b) => b.textContent?.includes('Johann Pachelbel'))).toBe(false)
-    await fireEvent.click(button(/^Not AI [\d,]+$/))
+    expect(choiceLabels()).not.toContain('Pachelbel')
+    await fireEvent.click(button(/^Other classical composers [\d,]+$/))
     await waitFor(() => expect(rows()).toHaveLength(60))
-    expect(rows()[0]!.querySelector('.ml-col-author')!.getAttribute('title')).toBe(
-      catalog.authors[popular[0]!.author],
-    )
     await fireEvent.click(button('Done'))
     const search = document.querySelector<HTMLInputElement>('input[type="search"]')!
     await fireEvent.input(search, { target: { value: 'Pachelbel' } })
@@ -445,7 +460,9 @@ describe('library view', () => {
     await waitFor(() => expect(rows()).toHaveLength(2))
     await fireEvent.input(search, { target: { value: 'Irish' } })
     await waitFor(() => expect(rows()).toHaveLength(0))
-    await fireEvent.click(document.querySelector('[aria-label="Remove filter: Not AI"]')!)
+    await fireEvent.click(
+      document.querySelector('[aria-label="Remove filter: Other classical composers"]')!,
+    )
     await waitFor(() => expect(rows().length).toBeGreaterThan(0))
     await fireEvent.click(button('Clear filters'))
     await fireEvent.input(search, { target: { value: '' } })
@@ -462,7 +479,80 @@ describe('library view', () => {
       expect(document.querySelector('[data-facet-button="author"]')!.textContent).toContain('作者'),
     )
     await fireEvent.click(button('清除筛选'))
-    await waitFor(() => expect(choices().some((b) => b.textContent?.startsWith('非AI'))).toBe(true))
+    await waitFor(() => expect(choiceLabels()).toContain('其他古典作曲家'))
+  })
+
+  it('the Classical and AI buttons choose their groups and light up only while all their values are chosen', async () => {
+    await mount()
+    await fireEvent.click(button('Author'))
+    const group = (key: 'classical' | 'ai') =>
+      document.querySelector<HTMLButtonElement>(`[data-author-group="author_group_${key}"]`)!
+    const pressed = (key: 'classical' | 'ai') => group(key).getAttribute('aria-pressed')
+    const chip = (label: string) =>
+      choices().find((b) => b.textContent!.replace(/ [\d,]+$/, '') === label)!
+    const { listed, models } = authorGroups(catalog)
+    expect(group('classical').textContent).toBe('Classical')
+    expect(group('ai').textContent).toBe('AI')
+    expect(pressed('classical')).toBe('false')
+    await fireEvent.click(group('classical'))
+    expect(pressed('classical')).toBe('true')
+    expect(pressed('ai')).toBe('false')
+    const badge = () => document.querySelector('[data-facet-button="author"] .ml-badge')
+    expect(badge()!.textContent).toBe(String(listed.length + 1))
+    // the highlight follows the values: one dropped turns it off, chosen again turns it on
+    await fireEvent.click(chip('Other classical composers'))
+    expect(pressed('classical')).toBe('false')
+    await fireEvent.click(chip('Other classical composers'))
+    expect(pressed('classical')).toBe('true')
+    await fireEvent.click(group('classical'))
+    expect(pressed('classical')).toBe('false')
+    expect(badge()).toBeNull()
+    // the models listed, the video scores' too once their shard is in
+    const listedModels = choices().length - listed.length - 1
+    expect(listedModels).toBeGreaterThanOrEqual(models.size)
+    await fireEvent.click(group('ai'))
+    expect(pressed('ai')).toBe('true')
+    expect(badge()!.textContent).toBe(String(listedModels))
+    await fireEvent.click(group('ai'))
+    expect(pressed('ai')).toBe('false')
+  })
+
+  it('an address with author=human or author=ai opens with its group lit and every value chosen', async () => {
+    const { listed } = authorGroups(catalog)
+    const human = [...listed.map(shortName), 'Other classical composers']
+    const chosen = (value: boolean) =>
+      choiceLabels().filter((_, at) => choices()[at]!.getAttribute('aria-pressed') === `${value}`)
+    for (const [word, key] of [
+      ['human', 'classical'],
+      ['ai', 'ai'],
+    ] as const) {
+      await mount(vi.fn(), `author=${word}`)
+      await fireEvent.click(button('Author'))
+      await waitFor(() =>
+        expect(
+          document
+            .querySelector(`[data-author-group="author_group_${key}"]`)
+            ?.getAttribute('aria-pressed'),
+        ).toBe('true'),
+      )
+      // exactly the group's values are chosen
+      await waitFor(() => expect(word === 'human' ? chosen(true) : chosen(false)).toEqual(human))
+      expect(choices().length).toBeGreaterThan(human.length)
+      cleanup()
+    }
+  })
+
+  it("a row's composer links to that composer's own filter", async () => {
+    await mount()
+    const search = document.querySelector<HTMLInputElement>('input[type="search"]')!
+    await fireEvent.input(search, { target: { value: 'Pachelbel' } })
+    await waitFor(() => expect(rows()).toHaveLength(2))
+    const link = rows()[0]!.querySelector<HTMLAnchorElement>('a.ml-col-author')!
+    expect(link.getAttribute('href')).toMatch(/author=pachelbel(&|$)/)
+    await fireEvent.click(link)
+    await waitFor(() =>
+      expect(document.querySelector('[aria-label="Remove filter: Pachelbel"]')).not.toBeNull(),
+    )
   })
 
   it('▶ previews a row and another row switches the preview', async () => {
@@ -786,10 +876,12 @@ describe('library links (docs/spec/music-library.md, Links)', () => {
     expect(author.getAttribute('href')).toBe(
       `#/music-lib?author=${encodeURIComponent(modelOf(catalog.authors[piece.author]!)).replace(/%20/g, '+')}&sort=name`,
     )
-    // a composer is not a filter value
+    // a composer links to its own filter, by its registry id (Author groups)
     await fireEvent.input(search(), { target: { value: 'Pachelbel' } })
     await waitFor(() => expect(rows().length).toBeGreaterThan(0))
-    expect(rows()[0]!.querySelector('a.ml-col-author')).toBeNull()
+    expect(rows()[0]!.querySelector('a.ml-col-author')!.getAttribute('href')).toBe(
+      '#/music-lib?author=pachelbel&sort=name',
+    )
     expect(rows()[0]!.querySelector('.ml-col-author')!.getAttribute('title')).toBe(
       'Johann Pachelbel',
     )

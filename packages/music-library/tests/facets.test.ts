@@ -3,6 +3,10 @@
 import { describe, expect, it } from 'vitest'
 import { styleLabelKey, type LibraryCatalog, type LibraryPiece } from '../src/catalog'
 import {
+  COMPOSER_MIN_PIECES,
+  OTHER_CLASSICAL,
+  authorGroups,
+  authorWords,
   facetCounts,
   filterPieces,
   formatLength,
@@ -134,33 +138,51 @@ describe('facets', () => {
     })
   })
 
-  it('Author discovers model names and groups human composers with counts following other filters', () => {
+  it('the Author filter lists composers with at least 20 pieces and groups the rest as other-classical', () => {
+    const classical = (id: string, author: number) =>
+      piece(id, { author, collection: 'classical', moods: ['calm'] })
     const data: LibraryCatalog = {
       ...catalog,
-      authors: ['New Model xhigh', 'A Human', 'Another Model', 'Another Human'],
+      authors: ['New Model xhigh', 'Johann Sebastian Bach', 'Johann Pachelbel', 'Another Model'],
+      composerIds: ['', 'bach', 'pachelbel', ''],
       pieces: [
         piece('a', { author: 0, moods: ['calm'] }),
-        piece('b', { author: 1, collection: 'classical', moods: ['calm'] }),
-        piece('c', { author: 2, moods: ['bright'] }),
-        piece('d', { author: 3, collection: 'classical', moods: ['bright'] }),
+        ...Array.from({ length: COMPOSER_MIN_PIECES }, (_, n) => classical(`bach-${n}`, 1)),
+        ...Array.from({ length: COMPOSER_MIN_PIECES - 1 }, (_, n) => classical(`p-${n}`, 2)),
+        piece('c', { author: 3, moods: ['bright'] }),
       ],
     }
+    expect(authorGroups(data).listed).toEqual(['bach'])
+    // a composer outside the list counts under its own id too, for its row's link
     expect(Object.fromEntries(facetCounts(data, {}, 'author'))).toEqual({
       'New Model': 1,
-      'not-ai': 2,
+      bach: COMPOSER_MIN_PIECES,
+      pachelbel: COMPOSER_MIN_PIECES - 1,
+      [OTHER_CLASSICAL]: COMPOSER_MIN_PIECES - 1,
       'Another Model': 1,
     })
-    const selected = { author: ['not-ai', 'New Model'], mood: ['calm'] }
-    expect(ids(filterPieces(data, selected))).toEqual(['a', 'b'])
-    expect(Object.fromEntries(facetCounts(data, selected, 'author'))).toEqual({
-      'New Model': 1,
-      'not-ai': 1,
-    })
-    expect(ids(filterPieces(data, selected, data.pieces.slice(1)))).toEqual(['b'])
-    expect(Object.fromEntries(facetCounts(data, {}, 'author', data.pieces.slice(2)))).toEqual({
-      'Another Model': 1,
-      'not-ai': 1,
-    })
+    expect(ids(filterPieces(data, { author: [OTHER_CLASSICAL] }))).toEqual(
+      data.pieces.filter((p) => p.author === 2).map((p) => p.id),
+    )
+    expect(filterPieces(data, { author: ['pachelbel'] })).toHaveLength(COMPOSER_MIN_PIECES - 1)
+    const selected = { author: ['bach', 'New Model'], mood: ['calm'] }
+    expect(filterPieces(data, selected)).toHaveLength(COMPOSER_MIN_PIECES + 1)
+    expect(facetCounts(data, selected, 'author').get('Another Model')).toBeUndefined()
+    expect(authorWords(data, 'human')).toEqual(['bach', OTHER_CLASSICAL])
+    expect(authorWords(data, 'ai')).toEqual(['New Model', 'Another Model'])
+    expect(authorWords(data, 'Another Model high')).toEqual(['Another Model'])
+  })
+
+  it('the served catalogue lists every classical composer with at least 20 pieces', () => {
+    const counts = new Map<number, number>()
+    for (const p of real.pieces)
+      if (p.collection === 'classical') counts.set(p.author, (counts.get(p.author) ?? 0) + 1)
+    const expected = [...counts]
+      .filter(([, n]) => n >= COMPOSER_MIN_PIECES)
+      .map(([author]) => real.composerIds![author])
+    expect(new Set(authorGroups(real).listed)).toEqual(new Set(expected))
+    expect(authorGroups(real).listed.slice(0, 3)).toEqual(['bach', 'haydn', 'mozart'])
+    expect(authorGroups(real).listed).toContain('kinkel')
   })
 
   it("the author facet groups a model's efforts into one value", () => {

@@ -2,6 +2,7 @@
 // The library's view parameters (docs/spec/music-library.md, Links).
 import { describe, expect, it } from 'vitest'
 import { servedCatalog } from './served'
+import { OTHER_CLASSICAL, authorGroups } from '../src/facets'
 import { DEFAULT_VIEW, decodeLibraryView, encodeLibraryView, libraryValues } from '../src/url'
 
 const catalog = servedCatalog()
@@ -13,7 +14,7 @@ describe('library view parameters', () => {
       q: 'rain & thunder, 100%',
       style: 'world',
       mood: ['dark', 'calm'],
-      author: ['not-ai'],
+      author: ['bach'],
       tempo: ['slow'],
       length: ['short', 'long'],
       loop: true,
@@ -21,7 +22,7 @@ describe('library view parameters', () => {
     }
     const params = encodeLibraryView(view)
     expect(params).toBe(
-      'q=rain+%26+thunder%2C+100%25&style=world&mood=calm,dark&author=not-ai&tempo=slow&length=long,short&loop=1&sort=name',
+      'q=rain+%26+thunder%2C+100%25&style=world&mood=calm,dark&author=bach&tempo=slow&length=long,short&loop=1&sort=name',
     )
     expect(decodeLibraryView(params)).toEqual({
       ...view,
@@ -54,13 +55,28 @@ describe('library view parameters', () => {
     const style = catalog.styles[0]!.id
     expect(
       decodeLibraryView(
-        `style=nowhere&mood=${mood},glum-ish&author=not-ai,nobody&instrument=theremin-x`,
+        `style=nowhere&mood=${mood},glum-ish&author=bach,not-ai,nobody&instrument=theremin-x`,
         known,
       ),
-    ).toEqual({ ...DEFAULT_VIEW, mood: [mood], author: ['not-ai'] })
+    ).toEqual({ ...DEFAULT_VIEW, mood: [mood], author: ['bach'] })
     expect(decodeLibraryView(`style=${style}`, known).style).toBe(style)
     expect(decodeLibraryView('style=world', known).style).toBe('world')
     expect(decodeLibraryView('style=europe', known).style).toBe('europe')
+  })
+
+  it('author=human and author=ai choose every classical value and every model', () => {
+    const known = libraryValues(catalog)
+    const groups = authorGroups(catalog)
+    const human = decodeLibraryView('author=human', known).author
+    expect(human).toEqual([...groups.listed, OTHER_CLASSICAL].sort())
+    expect(human).toContain('bach')
+    const ai = decodeLibraryView('author=ai', known).author
+    expect(ai).toEqual([...groups.models].sort())
+    expect(ai).toContain('Claude Opus 5.5')
+    // a composer outside the list keeps its own link value
+    expect(decodeLibraryView('author=pachelbel', known).author).toEqual(['pachelbel'])
+    // before the catalogue is in, the group waits as it is
+    expect(decodeLibraryView('author=human').author).toEqual(['human'])
   })
 
   it("an address naming an author with its effort keeps the model's filter", () => {

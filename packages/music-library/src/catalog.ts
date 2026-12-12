@@ -91,6 +91,11 @@ export interface LibraryCatalog {
   version: 1
   /** "GPT 6 Astra high", … as templates write `author` */
   authors: string[]
+  /**
+   * per author, its id in `composers/composers.json` ('' for an author that is no composer
+   * there), the composer's Author filter value; absent where no author is a composer
+   */
+  composerIds?: string[]
   /** the languages with an `i18n/<lang>.json` of names and descriptions */
   nameLangs: string[]
   /** the shards beside the main files; absent when there is none, and in a shard's own file */
@@ -138,7 +143,7 @@ export const isListedShard = (shard: Pick<LibraryShardRef, 'collection'>): boole
  */
 export function withListedShards(
   served: LibraryCatalog,
-  listed: readonly Pick<LibraryCatalog, 'authors' | 'nameLangs' | 'pieces'>[],
+  listed: readonly Pick<LibraryCatalog, 'authors' | 'composerIds' | 'nameLangs' | 'pieces'>[],
 ): LibraryCatalog {
   if (!listed.length) return served
   const { shards: _, pieces, ...rest } = withShards(served, listed)
@@ -152,18 +157,27 @@ export function withListedShards(
 /** The main catalogue joined with its shards' (each shard's authors added after its own). */
 export function withShards(
   main: LibraryCatalog,
-  shards: readonly Pick<LibraryCatalog, 'authors' | 'nameLangs' | 'pieces'>[],
+  shards: readonly Pick<LibraryCatalog, 'authors' | 'composerIds' | 'nameLangs' | 'pieces'>[],
 ): LibraryCatalog {
   const authors = [...main.authors]
+  const composerIds = main.authors.map((_, at) => main.composerIds?.[at] ?? '')
   const pieces = [...main.pieces]
   for (const shard of shards)
     for (const piece of shard.pieces) {
       const name = shard.authors[piece.author]!
-      const at = authors.indexOf(name)
-      pieces.push({ ...piece, author: at >= 0 ? at : authors.push(name) - 1 })
+      let at = authors.indexOf(name)
+      if (at < 0) at = authors.push(name) - 1
+      composerIds[at] ||= shard.composerIds?.[piece.author] ?? ''
+      pieces.push({ ...piece, author: at })
     }
   const nameLangs = [...new Set([main.nameLangs, ...shards.map((s) => s.nameLangs)].flat())]
-  return { ...main, authors, nameLangs, pieces }
+  return {
+    ...main,
+    authors,
+    ...(composerIds.some(Boolean) ? { composerIds } : {}),
+    nameLangs,
+    pieces,
+  }
 }
 
 /** The main search data joined with its shards'. */

@@ -848,7 +848,9 @@ Owner, 2026-10-31. The library shows a classical composer in the interface langu
   interface language but English (the source) and zh-TW, which is generated from zh by
   the interface's converter (`bun run --filter @gladoffice/music-library composers`;
   in a transliterated name the converter's "inside" character for the sound li is put
-  back). Each language uses its established form (Beethoven in Chinese, Japanese and
+  back; where Taiwan's usual transliteration differs, an override of `tools/zh-tw.mjs`
+  limited to `composers/` gives it, as for Pachelbel, Pa-he-bei-er in zh and Pa-hai-bei-er in
+  zh-TW, owner 2026-12-12). Each language uses its established form (Beethoven in Chinese, Japanese and
   Korean characters, Tchaikovsky in Cyrillic, Tschaikowski in German); a non-Latin
   script never falls back to the Latin name. Translators follow the repository's rule
   (AGENTS.md, Who does what).
@@ -907,23 +909,23 @@ remain visible in LTR and RTL. The full path is also available in the style tool
 Computed at import into the catalogue, or from catalogue fields with the same functions
 the browser uses:
 
-| Facet            | Values                                                                                                                      |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| style            | the style id (the five classical periods plus original styles)                                                              |
-| group            | `classical`, `background`, `other`, `game`, `world` (from the style)                                                        |
-| author           | `not-ai` for human composers (classical imports); otherwise the catalogue author's model without its effort (Author filter) |
-| region           | the style's region as a slug (`east-asia`, `europe`, …), world and game styles only                                         |
-| place            | countries and cultures of a style (`src/places.ts`), for world styles and a few others                                      |
-| mood             | the meta's moods through the mood vocabulary (Moods): old words become their mood, words of a tag that tag                  |
-| use              | the meta's uses as slugs; `social` → `social-media`, `product` and `demo` → `product-demo`, `work` → `study`                |
-| instrument       | the presets of the score's tracks; `kick`, `snare` and `hat` are one value, `drums`                                         |
-| loop             | the meta's `loopable`                                                                                                       |
-| tempo            | `slow` below 80 BPM, `medium` 80–119, `fast` from 120                                                                       |
-| length           | `short` below 30 s, `medium` 30–60 s, `long` over 60 s up to 3 min, `extended` over 3 min                                   |
-| key, mode, meter | from the score: "C minor", `minor`, "4/4"                                                                                   |
-| bpm              | the main tempo: the BPM (a whole number) that holds for the most beats of the form                                          |
-| seconds          | the form's length through the tempo map (bar tempos, ramps, mid-bar changes, fermatas; no reverb tail), to 0.1 s            |
-| collection       | `classical` for the Classical masterpieces, `video-score` for the Video scores, else none                                   |
+| Facet            | Values                                                                                                                                                                               |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| style            | the style id (the five classical periods plus original styles)                                                                                                                       |
+| group            | `classical`, `background`, `other`, `game`, `world` (from the style)                                                                                                                 |
+| author           | a classical piece's composer id (`bach`), plus `other-classical` for a composer with fewer than 20 pieces; otherwise the catalogue author's model without its effort (Author filter) |
+| region           | the style's region as a slug (`east-asia`, `europe`, …), world and game styles only                                                                                                  |
+| place            | countries and cultures of a style (`src/places.ts`), for world styles and a few others                                                                                               |
+| mood             | the meta's moods through the mood vocabulary (Moods): old words become their mood, words of a tag that tag                                                                           |
+| use              | the meta's uses as slugs; `social` → `social-media`, `product` and `demo` → `product-demo`, `work` → `study`                                                                         |
+| instrument       | the presets of the score's tracks; `kick`, `snare` and `hat` are one value, `drums`                                                                                                  |
+| loop             | the meta's `loopable`                                                                                                                                                                |
+| tempo            | `slow` below 80 BPM, `medium` 80–119, `fast` from 120                                                                                                                                |
+| length           | `short` below 30 s, `medium` 30–60 s, `long` over 60 s up to 3 min, `extended` over 3 min                                                                                            |
+| key, mode, meter | from the score: "C minor", `minor`, "4/4"                                                                                                                                            |
+| bpm              | the main tempo: the BPM (a whole number) that holds for the most beats of the form                                                                                                   |
+| seconds          | the form's length through the tempo map (bar tempos, ramps, mid-bar changes, fermatas; no reverb tail), to 0.1 s                                                                     |
+| collection       | `classical` for the Classical masterpieces, `video-score` for the Video scores, else none                                                                                            |
 
 The tempo and length chips write their bands with symbols (owner decision, 2026-12-12):
 "Slow (<80 BPM)", "Medium (80–119 BPM)", "Fast (≥120 BPM)", "<30 s", "30 s – 1 min",
@@ -1067,6 +1069,29 @@ of its own, loaded on first open; nothing of it is in the initial shell.
   `the author facet groups a model's efforts into one value`, `an address naming an author with
 its effort keeps the model's filter`, `an agent search by an author with or without its effort
 finds every effort's pieces`.
+- **Author groups (owner, 2026-12-12).** The classical pieces are no longer one "Not AI" value.
+  Every classical composer with at least `COMPOSER_MIN_PIECES` (20) pieces in the library is a
+  value of its own, counted from the catalogue (20 composers in December 2026, Bach to Kinkel),
+  shown by its short name in the interface language and listed by piece count; all other
+  classical composers share **Other classical composers** (`other-classical`); the models stay
+  as they are. A composer's value is its id in `composers/composers.json` (`bach`), which the
+  catalogue holds per author (`composerIds`, written by `writeIndex`). A composer outside the
+  list keeps its own value too, though the list does not show it: a row's composer is a link to
+  that composer's filter (`author=pachelbel`), as a model's is. Above the values, the group
+  buttons **Classical** (every listed composer and Other classical composers) and **AI** (every
+  model) choose all their values, or, when all are chosen, none; a button is pressed
+  (`aria-pressed`) exactly while every value of its group is chosen, however they were chosen.
+  An address or an agent search names the groups as `author=human` and `author=ai`; the old
+  `not-ai` is not read any more (owner, 2026-12-12). The CLI's `music search --author` and MCP
+  `music_library_search`'s `author` take the same values. Acceptance: (`tests/facets.test.ts`)
+  `the Author filter lists composers with at least 20 pieces and groups the rest as
+other-classical`, `the served catalogue lists every classical composer with at least 20
+pieces`; (`tests/url.test.ts`) `author=human and author=ai choose every classical value and
+every model`; (`tests/view.test.ts`) `the Classical and AI buttons choose their groups and
+light up only while all their values are chosen`, `an address with author=human or author=ai
+opens with its group lit and every value chosen`, `a row's composer links to that composer's
+own filter`; (`tests/catalog.test.ts`) `the agent search's author takes composer ids,
+other-classical and the groups human and ai`.
 - **Sort:** a single-choice dropdown using the filter buttons and popover style, with
   Default, Popularity, Name, Composer / author, Length and Tempo. A new viewer starts
   on Popularity, so All music opens with the best-known pieces first (owner, 2026-10-26).
@@ -1098,10 +1123,12 @@ finds every effort's pieces`.
   time as the list scrolls. Header and rows share one desktop column template, including
   fixed widths for length, BPM, author and Open. Numbers align to the inline end with
   tabular numerals; RTL mirrors the columns. The phone's `ml-phone-meta` layout stays.
-- **Author:** the localized title and **Not AI** label, plus one untranslated option
-  per model name found among piece authors, each with its count. No model allowlist:
-  a newly imported author appears automatically. Counts follow search and the other
-  filters; multiple authors combine with OR, and this facet combines with others with AND.
+- **Author:** the localized title; the group buttons **Classical** and **AI**; then the
+  classical composers with at least 20 pieces (their short names in the interface language),
+  **Other classical composers**, and one untranslated option per model name found among piece
+  authors, each with its count (Author groups, below). No model or composer allowlist: a newly
+  imported author appears automatically. Counts follow search and the other filters; multiple
+  authors combine with OR, and this facet combines with others with AND.
 - **Filters** combine with AND across facets and OR within one; the style column is one
   more facet. A value's count is the number of pieces it would show with the other
   facets as they are.

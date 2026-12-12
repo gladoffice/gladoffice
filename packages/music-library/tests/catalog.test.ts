@@ -61,11 +61,24 @@ describe('library files', () => {
     expect(found.total).toBe(all.length)
     expect(found.pieces.map((piece) => piece.id)).toEqual(all.map((piece) => piece.id))
     expect(found.pieces[0]!.styleName).toBe('Baroque (c. 1600–1750)')
-    const human = await queryLibrary(files, 'en', { author: ['not-ai'], query: 'Pachelbel' })
-    expect(human.pieces.map((piece) => piece.id)).toEqual([
-      'classical-pachelbel-canon',
-      'classical-pachelbel-magnificat-primi-toni-11',
-    ])
+    // the agent search's author takes composer ids, other-classical and the groups human and ai
+    for (const author of ['human', 'other-classical', 'pachelbel']) {
+      const human = await queryLibrary(files, 'en', { author: [author], query: 'Pachelbel' })
+      expect(human.pieces.map((piece) => piece.id)).toEqual([
+        'classical-pachelbel-canon',
+        'classical-pachelbel-magnificat-primi-toni-11',
+      ])
+    }
+    const bach = await queryLibrary(files, 'en', { author: ['bach'], limit: all.length })
+    expect(bach.total).toBeGreaterThanOrEqual(20)
+    expect(new Set(bach.pieces.map((piece) => piece.author))).toEqual(
+      new Set(['Johann Sebastian Bach']),
+    )
+    const ai = await queryLibrary(files, 'en', { author: ['ai'], limit: all.length })
+    expect(ai.pieces.some((piece) => piece.collection === 'classical')).toBe(false)
+    expect(ai.total + (await queryLibrary(files, 'en', { author: ['human'] })).total).toBe(
+      all.length,
+    )
     // an agent search by an author with or without its effort finds every effort's pieces
     const authorOf = new Map([
       ...expected.map((piece) => [piece.id, catalog.authors[piece.author]!] as const),
