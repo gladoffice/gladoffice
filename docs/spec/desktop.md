@@ -709,6 +709,24 @@ The Store's MSIX is not a release asset (nobody can install it unsigned); its na
 `GladOffice-windows-x64.msix`, is `asset` in `apps/desktop/store.json`
 ([Microsoft Store package](#microsoft-store-package-msix)).
 
+### Verifying a download
+
+Every release also carries `SHA256SUMS` (the packages, and the feeds and `.minisig` files when
+signed), `SHA256SUMS.minisig` (signed with the updater key, the key the app checks updates
+with) and a GitHub build provenance attestation for each package (supply-chain audit,
+2026-12-11). A user checks a download in the folder that holds it:
+
+```bash
+minisign -Vm SHA256SUMS -P RWSpLtj/OvPnSY3ouW8O4rpXPK96si55ScG8nNb6ZG+FBELukGGQ1KRN
+sha256sum -c --ignore-missing SHA256SUMS
+gh attestation verify GladOffice-linux-amd64.deb -R gladoffice/gladoffice   # optional
+```
+
+The public key is `PUBLIC_KEY` in `native/core/src/updates.rs` (`release-assets.mjs
+--app-key` prints it); minisign also checks the signature's trusted comment, which names
+`SHA256SUMS` and the release's version. On Windows, `Get-FileHash <file>` gives the SHA-256 to
+compare with the file's line in `SHA256SUMS`.
+
 ## Release workflow
 
 `.github/workflows/desktop-release.yml` runs on tags `v*` (and by hand): a Linux job
@@ -720,8 +738,9 @@ and the packages with `scripts/package.mjs`, inspect the `.deb` (`verify-deb.mjs
 the packages with `release-assets.mjs` and attach them to the tag's GitHub Release. With the
 updater key each update package also gets its minisign signature (`<asset>.minisig`, so a
 pull request build needs no key) and the release carries electron-updater's feed files; an
-`updates` job builds the signed apt repository into the workflow artifact
-`gladoffice-apt-repository`. The `.deb` gets its debconf question (`deb-apt-source.mjs`,
+`updates` job attests the packages (`actions/attest-build-provenance`), publishes
+`SHA256SUMS` and its `.minisig` ([Verifying a download](#verifying-a-download)) and builds the
+signed apt repository into the workflow artifact `gladoffice-apt-repository`. The `.deb` gets its debconf question (`deb-apt-source.mjs`,
 through `package.mjs`) before `verify-deb.mjs`. The Windows job also
 stages the Store layout from the unpacked app (`scripts/msix.mjs`), packs it with
 `makeappx` and keeps it as the workflow artifact `gladoffice-store-msix` (not on the
@@ -809,6 +828,9 @@ Scripts (`node --test apps/desktop/scripts/*.test.mjs`):
 (`tools/ci/tests/release-check.test.mjs`) `a version the Store package cannot carry is refused before anything is built`,
 `a build copies its packages, their signatures and the update feeds`,
 `a feed naming another file, or no package at all, fails`,
+`the release checksum file is signed with the updater key too`,
+`a release publishes SHA256SUMS over its final assets, after the signing`,
+`a release attests the build provenance of its packages`,
 `the Install dialog's download links name exactly the release assets`,
 `the Linux package is named gladoffice and its launcher shows GladOffice`,
 `the installers and packages carry the owner's copyright line` (`© 2026 Tom Chen & GladOffice
