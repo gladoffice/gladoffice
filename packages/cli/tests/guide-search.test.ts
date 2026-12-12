@@ -143,3 +143,9 @@ it('guide search finds a command by its summary', async () => {
   })
   expect(matches[0].summary).toMatch(/placeholders/)
 })
+
+it('guide search finds a command by its options', async () => {
+  const { matches } = await search('tsv')
+  const merge = matches.find((m: { guide: string }) => m.guide === 'gladoffice merge --help')
+  expect(merge).toMatchObject({ domain: 'command', summary: expect.stringMatching(/placeholders/) })
+})

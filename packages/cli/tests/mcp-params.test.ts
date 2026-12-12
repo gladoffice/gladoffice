@@ -8,6 +8,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { defaultRegistry } from '../src/cli'
 import { createContext, disposeContext, throttled, type McpContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'
+import { envelopeArgumentErrors } from '../src/mcp/strict'
 import { buildArgv, resolveTools } from '../src/mcp/tools'
 import { commandHelp } from '../src/registry'
 import { readFileSync, writeFileSync } from 'node:fs'
@@ -251,4 +252,9 @@ describe('mcp tool parameters', () => {
     for (const name of ['docs_read', 'slides_read', 'design_templates', 'music_harmonize'])
       expect(tools.get(name)?.readOnly, name).toBe(true)
   })
+})
+
+it('refuses to start when the SDK no longer has the call steps it overrides', () => {
+  const server = { validateToolInput: async () => undefined }
+  expect(() => envelopeArgumentErrors(server as never)).toThrow(/executeToolHandler/)
 })

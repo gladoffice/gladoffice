@@ -71,6 +71,9 @@ interface CallSteps {
  */
 export function envelopeArgumentErrors(server: McpServer): void {
   const steps = server as unknown as CallSteps
+  for (const step of ['validateToolInput', 'executeToolHandler'] as const)
+    if (typeof steps[step] !== 'function')
+      throw new Error(`the MCP SDK has no McpServer.${step}: update envelopeArgumentErrors`)
   const validate = steps.validateToolInput.bind(server)
   const execute = steps.executeToolHandler.bind(server)
   steps.validateToolInput = async (tool, args, name) => {
