@@ -217,7 +217,10 @@ the host already unpacked (Content-Encoding: gzip) as it is`.
   them a year's immutable caching (as `/cutout/*`).
 - **First use:** a dialog says what will be downloaded and its size, with a progress bar
   and Cancel; Cancel stops the download and keeps nothing partial; a failed download says
-  so and offers Retry.
+  so and offers Retry. End to end (`e2e/web/tts-download.spec.ts`): `Cancel during the speech
+download keeps the dialog as it was`, `a failed download › says so, and Retry downloads and
+finishes` (offline; Firefox runs it without the service worker, which Playwright's offline
+  does not reach there: docs/testing/e2e.md, Firefox under Playwright).
 - **The desktop app** (and the mobile app, mobile.md) carries the speech files and the runtime
   in its embedded build (desktop.md, What the app carries) and no service worker keeps
   them, so nothing downloads there:

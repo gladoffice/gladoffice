@@ -23,7 +23,7 @@ async function openSpeechDialog(page: Page) {
   return dialog
 }
 
-test('the speech download can be cancelled and retried', async ({ page }) => {
+async function openForDownload(page: Page) {
   const dialog = await openSpeechDialog(page)
   test.skip(
     await dialog.locator('[data-speech-missing]').isVisible(),
@@ -32,22 +32,40 @@ test('the speech download can be cancelled and retried', async ({ page }) => {
   // a fresh browser has nothing stored: the size is given before anything downloads
   await expect(dialog.locator('[data-speech-download]')).toContainText(/MB/)
   await dialog.locator('[data-speech-text]').fill('Hello.')
+  return dialog
+}
 
-  // Cancel during the download: the dialog stays as it was, still asking to download
+test('Cancel during the speech download keeps the dialog as it was', async ({ page }) => {
+  const dialog = await openForDownload(page)
   await dialog.locator('[data-speech-generate]').click()
   await expect(dialog.locator('[data-speech-step="downloading"]')).toBeVisible()
   await dialog.locator('[data-speech-cancel]').click()
   await expect(dialog.locator('[data-speech-step="idle"]')).toBeAttached()
   await expect(dialog.locator('[data-speech-download]')).toBeVisible()
+})
 
-  // a failed download says so; Retry tries again and finishes
-  // offline: the speech worker's requests (through the service worker) fail too, which a
-  // page route would not catch
-  await page.context().setOffline(true)
-  await dialog.locator('[data-speech-generate]').click()
-  await expect(dialog.locator('[data-speech-failure="download"]')).toBeVisible({ timeout: 60_000 })
-  await page.context().setOffline(false)
-  await dialog.locator('[data-speech-retry]').click()
-  await expect(dialog.locator('[data-speech-progress]')).toBeVisible()
-  await expect(dialog).toHaveCount(0, { timeout: 240_000 })
+test.describe('a failed download', () => {
+  // Offline must reach the speech worker's requests, which go through the service worker.
+  // Playwright's Firefox applies setOffline to the page's browsing context only, so the
+  // service worker's own fetches still reach the network there and the download succeeds
+  // (checked 2026-12-12, Playwright 1.62; Chromium and WebKit honour it). Firefox runs this
+  // one without the service worker, so the worker's requests go out themselves and fail; the
+  // Cancel test keeps the service worker in every browser.
+  test.use({
+    serviceWorkers: async ({ browserName }, use) =>
+      use(browserName === 'firefox' ? 'block' : 'allow'),
+  })
+
+  test('says so, and Retry downloads and finishes', async ({ page }) => {
+    const dialog = await openForDownload(page)
+    await page.context().setOffline(true)
+    await dialog.locator('[data-speech-generate]').click()
+    await expect(dialog.locator('[data-speech-failure="download"]')).toBeVisible({
+      timeout: 60_000,
+    })
+    await page.context().setOffline(false)
+    await dialog.locator('[data-speech-retry]').click()
+    await expect(dialog.locator('[data-speech-progress]')).toBeVisible()
+    await expect(dialog).toHaveCount(0, { timeout: 240_000 })
+  })
 })
