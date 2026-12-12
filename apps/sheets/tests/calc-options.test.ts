@@ -228,8 +228,12 @@ describe('Calculate Now applied', () => {
     engine.end(STOP_EXECUTION)
     expect(await done(applied)).toBe(false)
     engine.start(true)
+    // Univer reports the stop a second time, after the restart has begun
+    engine.end(STOP_EXECUTION)
+    expect(await done(applied)).toBe(false)
     engine.end(SUCCESS)
     expect(await done(applied)).toBe(true)
+    expect(engine.listenerCount()).toBe(0)
     expect(engine.executeCalculation).toHaveBeenCalledTimes(1)
   })
 })

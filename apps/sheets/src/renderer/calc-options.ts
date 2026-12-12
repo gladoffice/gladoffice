@@ -145,9 +145,8 @@ export async function calculateNowApplied(runtime: UniverRuntime): Promise<void>
       if (command.id !== NOTIFICATION_MUTATION || !forced) return
       const state = (command.params as { functionsExecutedState?: number } | undefined)
         ?.functionsExecutedState
-      if (state === undefined) return
-      forced = false
-      if (state === STOP_EXECUTION) return
+      // Univer reports a stop twice, the second time after the restart has begun
+      if (state === undefined || state === STOP_EXECUTION) return
       // the engine applies the results to the cells before it sends this notification
       listener.dispose()
       resolve()
