@@ -44,9 +44,13 @@ Part of [music.md](../music.md).
   when it differs from the last tempo shown by at least 8 % and holds for at least a bar
   (the next written tempo is a bar's length or more away); the rubato of a performance
   imported from MIDI or MusicXML (a tempo for every few beats) shows only its lasting
-  changes. Test
+  changes. A ramp's target counts as shown once the ramp reaches it; a written tempo inside
+  the ramp cancels it, as in playback (Arranger), so the target is never assumed. The
+  opening mark (Show tempo on the score) is the tempo the piece starts at, the first bar's
+  own `tempo` when it has one, and later changes are measured from it. Tests
   (`apps/music/tests/schema2-notation.test.ts`): `music notation prints only the tempo
-changes a player needs`. Ramps show rit. or accel. with a dashed line,
+changes a player needs`, `music notation opens with the tempo the piece starts at`, `music
+notation shows a change after a ramp that a written tempo cut short`. Ramps show rit. or accel. with a dashed line,
   continued over system breaks. Dynamics sit below; staccato, staccatissimo, accent and
   tenuto on the notehead's side away from the stem, in the first space the head leaves
   free (inside the staff when that space is), or at the stem's end on a staff of several

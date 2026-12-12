@@ -7,7 +7,7 @@ import { PdfDocument } from '@/engine/pdfium/document';
 import { searchPage } from '@/engine/pdfium/textsel';
 import { extractPageText } from '@/engine/pdfium/text';
 import { ANNOT, createAnnotation, readAnnotations } from '@/engine/pdfium/annots';
-import { markAreaRedaction } from '@/engine/pdfium/redact';
+import { applyRedactions, markAreaRedaction } from '@/engine/pdfium/redact';
 import { createField, FIELD } from '@/engine/pdfium/forms';
 import { renderPage } from '@/engine/pdfium/render';
 import { encryptDocument, isEncrypted } from '@/engine/pdfium/security';
@@ -81,6 +81,25 @@ it('exact text redaction leaves a black box where the text was', async () => {
     const y = Math.round(height - (box.bottom + box.top) / 2);
     const i = (y * bitmap.width + x) * 4;
     expect([...bitmap.data.slice(i, i + 3)]).toEqual([0, 0, 0]);
+  } finally {
+    doc.dispose();
+  }
+});
+
+it('two nearby area redactions keep the unselected gap between them', async () => {
+  const doc = await PdfDocument.open(await makeFixture('blank'));
+  try {
+    markAreaRedaction(doc, 0, { left: 100, bottom: 390, right: 150, top: 430 });
+    markAreaRedaction(doc, 0, { left: 170, bottom: 390, right: 220, top: 430 });
+    expect(applyRedactions(doc, { rasterizePages: true, dpi: 72 })).toBe(1);
+    const bitmap = renderPage(doc, 0, { scale: 1 });
+    const pixel = (x: number, y: number) => {
+      const i = ((842 - y) * bitmap.width + x) * 4;
+      return [...bitmap.data.slice(i, i + 3)];
+    };
+    expect(pixel(125, 410)).toEqual([0, 0, 0]);
+    expect(pixel(195, 410)).toEqual([0, 0, 0]);
+    expect(pixel(160, 410)).toEqual([255, 255, 255]);
   } finally {
     doc.dispose();
   }

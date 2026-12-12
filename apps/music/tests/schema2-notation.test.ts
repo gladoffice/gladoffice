@@ -12,7 +12,7 @@ import {
   type NoteEvent,
 } from '@gladoffice/music-core'
 import { fullScore, layoutScore } from '../src/full-score'
-import { cursorX } from '../src/layout'
+import { cursorX, sectionNotation } from '../src/layout'
 import { barsAt, loopRange, playbackAt } from '../src/loop'
 import { drawSystem, staveNotes } from '../src/notation'
 import { fromNote } from '../src/staff-events'
@@ -228,6 +228,41 @@ describe('schema 2 notation', () => {
       ])
       expect(specs.flatMap((b) => b.marks?.tempoAt ?? [])).toEqual([])
     })
+  })
+  it('music notation opens with the tempo the piece starts at', () => {
+    const doc = score([
+      bar([n(60, 1)], { tempo: 114 }),
+      bar([n(60, 1)], { tempo: 120 }),
+      bar([n(60, 1)], { tempo: 100 }),
+    ])
+    const tempos = (tempo: boolean) =>
+      sectionNotation(doc, doc.sections[0]!, tempo).map((b) => b.marks.tempo)
+    expect(tempos(true)).toEqual([114, undefined, 100])
+    expect(tempos(false)).toEqual([undefined, undefined, 100])
+  })
+  it('music notation shows a change after a ramp that a written tempo cut short', () => {
+    const doc = score([
+      bar([n(60, 1)], { ramp: { bpm: 60, bars: 4 } }),
+      bar([n(60, 1)]),
+      bar([n(60, 1)], { tempo: 90 }),
+      bar([n(60, 1)]),
+      bar([n(60, 1)], { tempo: 60 }),
+      bar([n(60, 1)], { ramp: { bpm: 40, bars: 2 } }),
+      bar([n(60, 1)]),
+      bar([n(60, 1)], { tempo: 40 }),
+      bar([n(60, 1)], { tempo: 60 }),
+    ])
+    expect(sectionNotation(doc, doc.sections[0]!).map((b) => b.marks.tempo)).toEqual([
+      undefined,
+      undefined,
+      90,
+      undefined,
+      60,
+      undefined,
+      undefined,
+      undefined,
+      60,
+    ])
   })
   it('music notation draws voltas and repeat barlines', () => {
     const doc = score([

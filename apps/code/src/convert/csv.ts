@@ -16,6 +16,11 @@ export function csvToValue(
 ): Record<string, unknown>[] {
   const rows = parseRows(text.replace(/^\ufeff/, ''), delimiter)
   const header = rows.shift() ?? []
+  const twice = [...new Set(header.filter((key, index) => key && header.indexOf(key) < index))]
+  if (twice.length)
+    throw new ConvertError('parse', {
+      reason: `More than one column is named ${twice.map((key) => `"${key}"`).join(', ')}; rename them so each name is used once`,
+    })
   const cell = typed ? typedCell : (text: string) => text
   return rows.map((row) =>
     Object.fromEntries(header.map((key, index) => [key, cell(row[index] ?? '')])),

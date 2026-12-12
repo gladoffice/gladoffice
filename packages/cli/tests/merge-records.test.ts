@@ -88,6 +88,18 @@ describe('gladoffice merge with records', () => {
     expect(text).toContain('Fee: 1e3')
   })
 
+  it('a CSV file with two columns of one name is refused', async () => {
+    const dir = tempDir()
+    const docx = await template(dir, '# {{name}} {{amount}}\n')
+    const csv = join(dir, 'records.csv')
+    writeFileSync(csv, 'name,amount,,amount,\nA,12,,13,\n')
+    const out = join(dir, 'letters.docx')
+    const r = await run(['merge', docx, '--data', csv, '--out', out, '--json'])
+    expect(r.code).not.toBe(0)
+    expect(r.json().message).toMatch(/named "amount";/)
+    expect(existsSync(out)).toBe(false)
+  })
+
   it('--split writes one file per record named by {n} or a field', async () => {
     const dir = tempDir()
     const docx = await template(dir, LETTER)

@@ -6,6 +6,7 @@ import {
   VOICE_NUMBERS,
   parseKey,
   sectionContexts,
+  sectionTempo,
   shownLyrics,
   spell,
   trackClef,
@@ -79,31 +80,41 @@ const TEMPO_CHANGE = 0.08
 /**
  * The written tempos a player needs, as `bar:tick` keys (a bar's own tempo at tick 0): a
  * change of at least TEMPO_CHANGE that holds a bar or to the section's end, so the rubato
- * of an imported performance does not print a mark every beat. A ramp's target is the
- * tempo a following mark is measured against, so an "a tempo" after a rit. shows.
+ * of an imported performance does not print a mark every beat. A ramp's target, once
+ * playback reaches it (a written tempo cuts a ramp short), is the tempo a following mark is
+ * measured against, so an "a tempo" after a rit. shows. `opening`: the section's first
+ * written tempo at its start always shows, as the opening mark must match what plays.
  */
-function shownTempos(section: Section, contexts: { ticks: number }[], start: number) {
+function shownTempos(
+  doc: MusicDoc,
+  section: Section,
+  contexts: { ticks: number }[],
+  opening: boolean,
+) {
   const written: { key: string; tick: number; bpm: number; length: number }[] = []
-  const ramps: { end: number; bpm: number }[] = []
+  const reached: { tick: number; bpm: number }[] = []
+  const pieces = sectionTempo(doc, section)
   let tick = 0
   section.bars.forEach((bar, i) => {
     const length = contexts[i]!.ticks
     if (bar.tempo) written.push({ key: `${i}:0`, tick, bpm: bar.tempo, length })
     for (const t of bar.tempoAt ?? [])
       written.push({ key: `${i}:${t.at}`, tick: tick + t.at, bpm: t.bpm, length })
-    if (bar.ramp) {
-      const span = contexts.slice(i, i + bar.ramp.bars).reduce((sum, c) => sum + c.ticks, 0)
-      ramps.push({ end: tick + span, bpm: bar.ramp.bpm })
-    }
+    for (const p of pieces[i]!)
+      if (p.reached)
+        reached.push({ tick: tick + Math.round(p.until * TICKS_PER_QUARTER), bpm: p.to })
     tick += length
   })
   written.sort((a, b) => a.tick - b.tick)
   const shown = new Set<string>()
-  let last = start
+  let last = doc.global.bpm
   written.forEach((w, k) => {
-    while (ramps.length && ramps[0]!.end <= w.tick) last = ramps.shift()!.bpm
+    while (reached.length && reached[0]!.tick <= w.tick) last = reached.shift()!.bpm
     const next = written[k + 1]?.tick ?? Infinity
-    if (Math.abs(w.bpm - last) >= TEMPO_CHANGE * last && next - w.tick >= w.length) {
+    if (
+      (opening && w.tick === 0) ||
+      (Math.abs(w.bpm - last) >= TEMPO_CHANGE * last && next - w.tick >= w.length)
+    ) {
       shown.add(w.key)
       last = w.bpm
     }
@@ -115,7 +126,7 @@ function shownTempos(section: Section, contexts: { ticks: number }[], start: num
 /** `tempo`: the opening tempo mark at each section's start (Tempo in the transport). */
 export function sectionNotation(doc: MusicDoc, section: Section, tempo = false) {
   const contexts = sectionContexts(doc, section)
-  const shown = shownTempos(section, contexts, doc.global.bpm)
+  const shown = shownTempos(doc, section, contexts, tempo)
   const ramps: (RampSpan | undefined)[] = []
   let bpm = doc.global.bpm
   let beat = 0
