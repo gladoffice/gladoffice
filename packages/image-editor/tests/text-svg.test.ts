@@ -21,6 +21,7 @@ describe('text as an SVG', () => {
     // each character 30 px wide: the second would end 60 px along a 47 px path
     const svg = textSvg(spec, 100, 100, {
       families: (font) => [font],
+      faces: (text, style) => [{ text, family: style.font }],
       slanted: () => false,
       measure: (text, style) => ({
         width: 30 * [...text].length,
