@@ -115,7 +115,10 @@ with their original instructions and cached results.
   the bookmarks in its original XML. An entry without a hyperlink anchor (`insertToc`
   writes the entry text and a tab, for Word to fill on open) takes the page of the next
   heading with its text, in document order (trial fix, 2026-12-11: such a TOC printed
-  without page numbers).
+  without page numbers). Each table of contents (a run of adjacent entry paragraphs)
+  matches from the start of the document, and an entry with an anchor moves the match on
+  past its heading, so with two headings of the same title no entry takes one an earlier
+  entry of its table already took (2026-12-12).
 - **TIME, DATE** and the other document fields keep their cached results (Word refreshes
   TIME when it prints; we do not).
 
@@ -124,7 +127,9 @@ Acceptance:
 - `STYLEREF follows the headings page by page` (`packages/docs-core/tests/layout-fields.test.ts`)
 - `STYLEREF falls back to the last heading before the page, then the first after it`
 - `PAGEREF resolves bookmarks to formatted page numbers`
-- `an entry without an anchor takes the page of the heading with its text`
+- `an entry without an anchor takes the page of the heading with its text`,
+  `an anchored entry moves the heading match past its heading`,
+  `each table of contents matches headings from the start`
   (`apps/docs/tests/toc-entry-pages.test.ts`)
 - `keeps a STYLEREF field in a header as an instrField run` (docx-engine)
 - `reads a whole field from one run and keeps the text after it` (docx-engine)

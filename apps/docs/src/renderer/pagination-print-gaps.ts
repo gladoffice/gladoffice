@@ -903,13 +903,17 @@ export function tocEntryTops(
   const topByIdx = new Map<number, number>()
   for (const b of blocks) if (b.docxIndex != null) topByIdx.set(b.docxIndex, b.top)
   // a TOC written without hyperlinks (insertToc: entry text and a tab) has no anchor:
-  // its entries take the page of the next heading with the same text, in order
+  // its entries take the page of the next heading with the same text, in order; each
+  // table of contents (adjacent entry paragraphs) starts again from the first heading
   const headings = blocks.filter((b) => b.el?.matches('h1,h2,h3,h4,h5,h6'))
   let nextHeading = 0
-  return tocLines.map((el) => {
+  return tocLines.map((el, k) => {
+    if (k > 0 && !nextSibling(tocLines[k - 1]!, el)) nextHeading = 0
     const anchor = el.getAttribute('data-toc-anchor')
     if (anchor !== null) {
       const idx = anchorIdx.get(anchor)
+      const h = headings.findIndex((b, j) => j >= nextHeading && b.docxIndex === idx)
+      if (idx !== undefined && h >= 0) nextHeading = h + 1
       return idx === undefined ? undefined : topByIdx.get(idx)
     }
     const title = (el.getAttribute('data-toc-title') ?? '').trim()
@@ -918,4 +922,10 @@ export function tocEntryTops(
     nextHeading = i + 1
     return headings[i]!.top
   })
+}
+
+function nextSibling(a: HTMLElement, b: HTMLElement): boolean {
+  let n: HTMLElement | null = a
+  while (n && !n.parentElement?.contains(b)) n = n.parentElement
+  return !!n?.nextElementSibling?.contains(b)
 }
