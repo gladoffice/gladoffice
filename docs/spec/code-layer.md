@@ -316,7 +316,9 @@ know `code`, and while the frame loads.
   brings back a missing or stale poster), as an unsaved change with a new revision stamp.
   `posterKey` is the script's digest (16 hex), runtime, params, the element's seed (a pasted
   copy draws its own), `posterTime` and the rounded size; a capture for an element changed
-  meanwhile, or one that ends after another document came in, is dropped. An untrusted element keeps
+  meanwhile, or one that ends after another document came in, is dropped. A capture under way
+  is not started again for the same element and key in the same document; one under way in a
+  document since replaced does not hold back the new document's. An untrusted element keeps
   its poster as read (never redrawn: that would run the code).
 - **Model-based exports** draw `drawableDocument` (`media/unknown-appearance.ts`), which
   maps a code element to its poster as a picture, or the stand-in box labelled "Code";
@@ -326,7 +328,9 @@ know `code`, and while the frame loads.
 
 Acceptance (`packages/artboard/src/code/poster.test.ts`): `the poster key follows the script,
 runtime, params, poster time and size`, `a missing or stale poster is drawn without an undo
-step`, `a capture for an element changed meanwhile is dropped`; (`code/CodeBody.test.ts`) `a
+step`, `a capture for an element changed meanwhile is dropped`, `a new document draws its
+poster while the last one is still capturing`, `a capture under way is not repeated after an
+undo`, `two elements of one document both get their posters`; (`code/CodeBody.test.ts`) `a
 trusted element on the editing canvas draws its stale poster`, `the show never draws a
 poster`.
 
