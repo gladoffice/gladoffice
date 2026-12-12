@@ -104,8 +104,12 @@ export interface LayerMeta {
   clock?: number
   /** an animated SVG editor picture: its frames are drawn on the page (svg-editor.md) */
   artwork?: true
-  /** an artwork whose frames a code element draws (code.ts): one it cannot draw shows the poster */
-  code?: true
+  /**
+   * an artwork whose frames a code element draws (code.ts), each at `alpha`: the opacity of
+   * it and its groups that no step sets, which its still picture has and a frame has not;
+   * a frame it cannot draw shows the poster
+   */
+  code?: { alpha: number }
   /** a living picture: its frames come from the Living Photo runtime (living-photo.md, 5) */
   living?: true
   /**
@@ -656,8 +660,17 @@ export interface PageInput {
   meta: PageMeta
 }
 
-/** the draw list of planned page `i` at `local` ms on its clock */
-export function sampleAt(plan: VideoPlan, i: number, input: PageInput, local: number): PageDraw {
+/**
+ * the draw list of planned page `i` at `local` ms on its clock; code draws the frame's `own`
+ * moment where `local` holds the page's end (plan.ts `videoAt`)
+ */
+export function sampleAt(
+  plan: VideoPlan,
+  i: number,
+  input: PageInput,
+  local: number,
+  own = local,
+): PageDraw {
   const p = plan.pages[i]!
   const states = sampleTimeline(p.timeline, local, { clicks: p.clicks })
   const clips = new Map<string, number | null>()
@@ -665,11 +678,13 @@ export function sampleAt(plan: VideoPlan, i: number, input: PageInput, local: nu
     if (layer.media)
       clips.set(
         layer.media,
-        layer.clock !== undefined
-          ? local >= layer.clock
-            ? (local - layer.clock) / 1000
-            : null
-          : clipTime(p.timeline, p.clicks, layer.media, local),
+        layer.code
+          ? own / 1000
+          : layer.clock !== undefined
+            ? local >= layer.clock
+              ? (local - layer.clock) / 1000
+              : null
+            : clipTime(p.timeline, p.clicks, layer.media, local),
       )
   const draw: PageDraw = { page: i, ops: pageOps(input.meta, states, clips, local) }
   // the page moves with every shake (the player adds them on the page's root)
@@ -710,7 +725,7 @@ export function frameScene(
   const out: PageDraw[] = []
   if (at.previous && (!flat || at.transition))
     out.push(sampleAt(plan, at.previous.index, input(at.previous.index), at.previous.local))
-  const current = sampleAt(plan, at.current, input(at.current), at.local)
+  const current = sampleAt(plan, at.current, input(at.current), at.local, at.own)
   if (at.transition) {
     current.transition = transitionFrame(
       at.transition.effect,

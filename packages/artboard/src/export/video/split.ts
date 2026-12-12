@@ -217,8 +217,8 @@ interface Unit {
   clock?: number
   /** an animated SVG editor picture, drawn at its clock (docs/spec/svg-editor.md) */
   artwork?: true
-  /** a code element's frames (code.ts) */
-  code?: true
+  /** a code element's frames (code.ts), at the opacity no step sets */
+  code?: { alpha: number }
   /** a living picture, its frames from the Living Photo runtime (living-photo.md, 5) */
   living?: true
   /** opted out of motion blur, itself or a group around it (motion/film-post.md, 11.1) */
@@ -286,6 +286,8 @@ export function splitLayers(
 } {
   const { targets, clips } = animatedTargets(timeline)
   for (const id of reveal) targets.add(id)
+  // the targets whose opacity the frames set (a clip's or blend's target, added below, has none)
+  const moved = new Set(targets)
   const steps = allSteps(timeline)
   // the pictures in a plain frame, which move inside it from one picture of them
   const plain = new Set<string>()
@@ -347,6 +349,9 @@ export function splitLayers(
     from = 0,
     quiet = false,
     faded = false,
+    // the opacity of the groups around them that no step moves: baked into still pictures,
+    // not into a live frame
+    fade = 1,
   ) => {
     for (const el of els) {
       if (el.hidden) continue
@@ -374,8 +379,9 @@ export function splitLayers(
         el.opacity >= 1 &&
         !(el.borderWidth && el.borderColor) &&
         !partsOf.get(el.id)?.length
-      // running code draws the page's moment, not one from its own start (code-layer.md, 6)
-      const runs = code.has(el.id) && el.type === 'image'
+      // running code (its poster, or the stand-in box when it has none) draws the page's
+      // moment, not one from its own start (code-layer.md, 6)
+      const runs = code.has(el.id)
       const artwork = (!!art?.animated && art.sampled) || plays || runs
       const lives = el.type === 'image' && living.has(el.id)
       const media =
@@ -399,8 +405,16 @@ export function splitLayers(
           ...(el.type === 'group' && el.assetFrame ? { rest: el.opacity } : {}),
         }
       const own = targets.has(el.id) ? [...chain, el.id] : chain
-      if (el.type === 'group') {
-        walk(el.children, own, box, start, still, faded || el.opacity < 1)
+      if (el.type === 'group' && !runs) {
+        walk(
+          el.children,
+          own,
+          box,
+          start,
+          still,
+          faded || el.opacity < 1,
+          moved.has(el.id) ? fade : fade * el.opacity,
+        )
         continue
       }
       const paras = [...measured.entries()]
@@ -443,7 +457,7 @@ export function splitLayers(
           ...(model || artwork ? { clock: runs ? 0 : start } : {}),
           ...(lives ? { clock: living.get(el.id)!, living: true as const } : {}),
           ...(artwork ? { artwork: true as const } : {}),
-          ...(runs ? { code: true as const } : {}),
+          ...(runs ? { code: { alpha: moved.has(el.id) ? fade : fade * el.opacity } } : {}),
         })
     }
   }
@@ -477,7 +491,7 @@ export function splitLayers(
     ...(g[0]?.media && g[0].el.type === 'media' ? mediaFrame(g[0].el) : {}),
     ...(g[0]?.clock !== undefined ? { clock: g[0].clock } : {}),
     ...(g[0]?.artwork ? { artwork: true as const } : {}),
-    ...(g[0]?.code ? { code: true as const } : {}),
+    ...(g[0]?.code ? { code: g[0].code } : {}),
     ...(g[0]?.living ? { living: true as const } : {}),
     ...(g[0]?.still ? { still: true as const } : {}),
     ...(g[0]?.pixelated ? { pixelated: true as const } : {}),

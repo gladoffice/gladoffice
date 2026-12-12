@@ -180,7 +180,7 @@ async function renderFrame(
 async function renderMoment(
   doc: ArtboardDocument,
   time: number,
-): Promise<{ width: number; height: number; index: number; local: number }> {
+): Promise<{ width: number; height: number; index: number; local: number; idle?: boolean }> {
   const size = await drawMoment(doc, time)
   // black where no page or fill paints, as the export's frame (fly-through.md, 5, render)
   document.body.style.background = '#000'
@@ -190,7 +190,7 @@ async function renderMoment(
 async function drawMoment(
   doc: ArtboardDocument,
   time: number,
-): Promise<{ width: number; height: number; index: number; local: number }> {
+): Promise<{ width: number; height: number; index: number; local: number; idle?: boolean }> {
   const plan = planVideo(doc, { pages: doc.pages.map((_, i) => i), perPage: PER_PAGE_MS })
   const at = videoAt(plan, time)
   const index = plan.pages[at.current]!.index
@@ -212,6 +212,7 @@ async function drawMoment(
   player.reset()
   void player.playAuto()
   player.seek(at.previous.local)
+  const idle = (await drawCode(host, before, at.previous.local)) || size.idle
   shown.under = {
     player,
     dispose: () => {
@@ -222,7 +223,7 @@ async function drawMoment(
   shown.host.style.zIndex = '1'
   flushSync()
   await new Promise((resolve) => setTimeout(resolve, 50))
-  return { ...size, index, local: at.local }
+  return { ...size, index, local: at.local, ...(idle ? { idle } : {}) }
 }
 
 function placeTransition(
@@ -253,7 +254,7 @@ async function renderFlyThroughMove(
   doc: ArtboardDocument,
   plan: VideoPlan,
   at: ReturnType<typeof videoAt>,
-): Promise<{ width: number; height: number; index: number; local: number }> {
+): Promise<{ width: number; height: number; index: number; local: number; idle?: boolean }> {
   const vs = plan.flyThrough!
   const mode = slidesOf(vs.flyThrough)
   const { t, u } = flyThroughDrive(
@@ -327,6 +328,7 @@ async function renderFlyThroughMove(
   player.reset()
   void player.playAuto()
   player.seek(at.previous!.local)
+  const idle = (await drawCode(underHost, page, at.previous!.local)) || size.idle
   place(underHost, 1)
   const style = at.transition && placeTransition(shown!.host, at.transition)
   shown!.under = {
@@ -360,7 +362,7 @@ async function renderFlyThroughMove(
   }
   flushSync()
   await new Promise((resolve) => setTimeout(resolve, 50))
-  return { ...size, index, local: at.local }
+  return { ...size, index, local: at.local, ...(idle ? { idle } : {}) }
 }
 
 /**

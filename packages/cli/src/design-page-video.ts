@@ -100,28 +100,31 @@ export async function drawCode(host: HTMLElement, page: Page, t: number): Promis
   if ((globalThis as { gladofficeRunCode?: boolean }).gladofficeRunCode !== true) return false
   const shown: CodeElement[] = []
   forEachElement(page, (el) => void (el.type === 'code' && elementShown(el, t) && shown.push(el)))
-  let idle = false
-  for (const el of shown) {
-    const node = host.querySelector(`[data-el-id="${CSS.escape(el.id)}"]`)
-    const canvas = document.createElement('canvas')
-    const frames = codeFrames(el, 2, async (image) => {
-      canvas.width = image.width
-      canvas.height = image.height
-      canvas.getContext('2d')!.drawImage(image, 0, 0)
-      return { image, rect: { x: 0, y: 0, w: el.width, h: el.height } }
-    })
-    const drawn = node && runnable(el) ? await frames.draw(t / 1000) : null
-    frames.close()
-    if (!drawn) {
-      idle = true
-      continue
-    }
-    // the code's see-through parts show what is under the element, not its poster
-    for (const child of node!.children) (child as HTMLElement).style.visibility = 'hidden'
-    canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'
-    node!.append(canvas)
-  }
-  return idle
+  // side by side: each element's own watchdog, not their sum, bounds the wait
+  const drawn = await Promise.all(
+    shown.map(async (el) => {
+      const node = host.querySelector(`[data-el-id="${CSS.escape(el.id)}"]`)
+      if (!node || !runnable(el)) return false
+      const frames = codeFrames(el, 2)
+      try {
+        const frame = await frames.draw(t / 1000)
+        if (!frame) return false
+        const canvas = document.createElement('canvas')
+        canvas.width = frame.image.width
+        canvas.height = frame.image.height
+        canvas.getContext('2d')!.drawImage(frame.image, 0, 0)
+        frame.image.close()
+        // the code's see-through parts show what is under the element, not its poster
+        for (const child of node.children) (child as HTMLElement).style.visibility = 'hidden'
+        canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'
+        node.append(canvas)
+        return true
+      } finally {
+        frames.close()
+      }
+    }),
+  )
+  return drawn.includes(false)
 }
 
 Object.assign(globalThis, { gladofficeExportMotion: exportMotion })

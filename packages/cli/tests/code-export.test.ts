@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { PNG } from 'pngjs'
 import { describe, expect, it } from 'vitest'
-import { createDocument } from '@gladoffice/artboard/utils/factory'
+import { createDocument, createPage } from '@gladoffice/artboard/utils/factory'
 import { codeSrc, createCode } from '@gladoffice/artboard/code/model'
 import { findBrowser } from '../src/formats/diagrams'
 import { run, tempDir, writeGladFile } from './helpers'
@@ -105,19 +105,43 @@ describe.skipIf(!findBrowser())('code elements in headless exports', () => {
   it('render --time --run-code draws the code at that moment', async () => {
     const dir = tempDir()
     const file = await codeFile(dir)
-    const middle = async (time: number) => {
-      const out = join(dir, `t${time}`)
-      const r = await run(
-        ['render', file, '--time', String(time), '--run-code', '--out', out, '--json'],
-        { cwd: dir },
-      )
-      expect(r.code, r.stdout + r.stderr).toBe(0)
-      const path = (r.json().detail.files as { path: string }[])[0]!.path
-      const png = PNG.sync.read(readFileSync(path))
-      const i = (Math.round(png.height / 2) * png.width + Math.round((png.width * 3) / 4)) * 4
-      return [...png.data.subarray(i, i + 3)]
-    }
-    expect(red(await middle(200))).toBe(true)
-    expect(blue(await middle(800))).toBe(true)
+    expect(red((await rendered(dir, file, 200)).pixel)).toBe(true)
+    expect(blue((await rendered(dir, file, 800)).pixel)).toBe(true)
+  }, 120_000)
+
+  it('render --transitions --run-code draws the outgoing scene by its code too', async () => {
+    const dir = tempDir()
+    const doc = { ...createDocument({ name: 'Code', width: 160, height: 90 }), kind: 'video' }
+    const scene = createPage()
+    doc.pages[0]!.elements = [
+      { ...createCode({ width: 160, height: 90 }), id: 'code1', src: codeSrc(SCRIPT) },
+    ]
+    doc.pages = [
+      { ...doc.pages[0]!, advanceAfter: 1000 },
+      { ...scene, advanceAfter: 1000, transition: { effect: 'fade', duration: 600 } },
+    ]
+    const file = await writeGladFile(join(dir, 'scenes.glad'), doc)
+    // early in the fade: the white scene over the first one's code, blue by then
+    const { pixel, warnings } = await rendered(dir, file, 1100, ['--transitions'])
+    expect(warnings).not.toContainEqual(expect.objectContaining({ code: 'code_not_run' }))
+    expect(pixel[2]!).toBeGreaterThan(200)
+    expect(pixel[0]!).toBeLessThan(200)
   }, 120_000)
 })
+
+/** `render --time --run-code`: a pixel right of the middle, and the warnings */
+async function rendered(dir: string, file: string, time: number, extra: string[] = []) {
+  const out = join(dir, `t${time}`)
+  const r = await run(
+    ['render', file, '--time', String(time), '--run-code', '--out', out, '--json', ...extra],
+    { cwd: dir },
+  )
+  expect(r.code, r.stdout + r.stderr).toBe(0)
+  const path = (r.json().detail.files as { path: string }[])[0]!.path
+  const png = PNG.sync.read(readFileSync(path))
+  const i = (Math.round(png.height / 2) * png.width + Math.round((png.width * 3) / 4)) * 4
+  return {
+    pixel: [...png.data.subarray(i, i + 3)],
+    warnings: (r.json().warnings ?? []) as { code: string }[],
+  }
+}

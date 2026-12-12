@@ -17,7 +17,7 @@ it("the CLI's code page runs only its own and blob scripts and connects nowhere"
   expect(csp).toContain('frame-ancestors https://page.gladoffice.invalid;')
   expect(csp).toMatch(/sandbox allow-scripts$/)
   // the receiver takes the port from the CLI's page only
-  expect(scripts[1]).toContain('event.origin !== "https://page.gladoffice.invalid"')
+  expect(scripts[1]).toContain('var APP = ["https://page.gladoffice.invalid"]')
   expect(page.headers!['Cross-Origin-Embedder-Policy']).toBe('require-corp')
   expect(await codePage('/other.html')).toBeUndefined()
 })

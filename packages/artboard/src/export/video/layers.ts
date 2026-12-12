@@ -17,6 +17,7 @@ import type { FlyThroughShot } from '../../fly-through/shot'
 import type { Options } from 'modern-screenshot'
 import type { CanvasElement, CodeElement, ImageElement, MediaElement, Page } from '../../types'
 import { codeFrames } from './code'
+import { canvasSize } from '../../code/protocol'
 import type { Timeline } from '../../animation/timeline'
 import { artboardPlayer, type Player } from '../../animation/player'
 import { livePieces } from '../../animation/pieces'
@@ -147,22 +148,24 @@ export async function openArtwork(
   for (const layer of meta.layers) {
     if (!layer.artwork || !layer.media) continue
     const el = findElement(page.elements, layer.media)?.el
-    if (el?.type !== 'image') continue
-    const w = Math.max(1, el.width * scale)
-    const h = Math.max(1, el.height * scale)
-    const down = Math.min(1, 4096 / Math.max(w, h))
-    const size = { width: Math.round(w * down), height: Math.round(h * down) }
-    const script = layer.code ? code.get(el.id) : undefined
+    // a code element's poster or stand-in box, its frames drawn by its code
+    const script = layer.code && code.get(layer.media)
     if (script) {
-      const frames = codeFrames(script, scale, (image) => paintArtwork(image, el, size))
+      const frames = codeFrames(script, scale, layer.code!.alpha)
+      const size = canvasSize(script.width, script.height, scale)
       out.push({
-        clip: { id: el.id, blob: new Blob(), loop: false, artwork: { duration: Infinity } },
+        clip: { id: script.id, blob: new Blob(), loop: false, artwork: { duration: Infinity } },
         size,
         draw: (ms) => frames.draw(ms / 1000),
         close: frames.close,
       })
       continue
     }
+    if (el?.type !== 'image') continue
+    const w = Math.max(1, el.width * scale)
+    const h = Math.max(1, el.height * scale)
+    const down = Math.min(1, 4096 / Math.max(w, h))
+    const size = { width: Math.round(w * down), height: Math.round(h * down) }
     const frames = pictures.get(el.id)
     if (frames) {
       const clock = pictureClock(frames)

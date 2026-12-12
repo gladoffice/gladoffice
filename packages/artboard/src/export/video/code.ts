@@ -29,14 +29,16 @@ export async function codeToRun(
 
 /**
  * One code element's frames at `scale` output px per page px: `t` seconds on the page clock
- * captured and handed to `paint`; null once the code has stopped (its poster shows then).
- * The frame is started on the first draw, off screen, and ended by `close`.
+ * captured in its box at `alpha`, the caller's to close; null once the code has stopped (its
+ * poster or stand-in shows then). The frame is started on the first draw, off screen, and
+ * ended by `close`.
  */
 export function codeFrames(
   code: CodeElement,
   scale: number,
-  paint: (image: ImageBitmap) => Promise<Picture | null>,
-): { draw(t: number): Promise<Picture | null>; close(): void } {
+  alpha = 1,
+): { draw(t: number): Promise<(Picture & { image: ImageBitmap }) | null>; close(): void } {
+  const rect = { x: 0, y: 0, w: code.width, h: code.height }
   let runner: CodeRunner | undefined
   let frame: HTMLIFrameElement | undefined
   return {
@@ -49,9 +51,16 @@ export function codeFrames(
         document.body.append(frame)
       }
       const image = await runner.capture(t).catch(() => null)
-      if (!image) return null
+      if (!image || alpha >= 1) return image && { image, rect }
       try {
-        return await paint(image)
+        const canvas = document.createElement('canvas')
+        canvas.width = image.width
+        canvas.height = image.height
+        const ctx = canvas.getContext('2d')
+        if (!ctx) return null
+        ctx.globalAlpha = alpha
+        ctx.drawImage(image, 0, 0)
+        return { image: await createImageBitmap(canvas), rect }
       } finally {
         image.close()
       }

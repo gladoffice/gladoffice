@@ -11,10 +11,6 @@ import type {
 import type { UnknownElement } from '../types-unknown'
 import { createImage, createShape, createText } from '../utils/factory'
 
-/** a transparent 1 × 1 PNG */
-const CLEAR_PIXEL =
-  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='
-
 /** One drawable object with the original id and transform. Group opacity applies once. */
 export function unknownAppearance(
   el: UnknownElement,
@@ -94,17 +90,11 @@ export function drawableDocument(
   doc: ArtboardDocument,
   label: string,
   codeLabel = label,
-  running: ReadonlySet<string> = new Set(),
 ): ArtboardDocument {
   const draw = (el: CanvasElement): CanvasElement => {
     if (el.type === 'unknown') return unknownAppearance(el, label)
-    // a code element's frames are drawn by the exports that run code (code-layer.md, 7); one
-    // that runs is a picture for them to draw in, see-through until its first frame
-    if (el.type === 'code')
-      return codeAppearance(
-        running.has(el.id) ? { ...el, poster: el.poster ?? CLEAR_PIXEL } : el,
-        codeLabel,
-      )
+    // a code element's frames are drawn by the exports that run code (code-layer.md, 7)
+    if (el.type === 'code') return codeAppearance(el, codeLabel)
     if (el.type !== 'group') return el
     const children = el.children.map(draw)
     return children.some((child, i) => child !== el.children[i]) ? { ...el, children } : el
