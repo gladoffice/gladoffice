@@ -456,7 +456,7 @@ export async function renderMusic(
       options.reference.mix,
       options.start,
     )
-  if (format === 'mp3' || format === 'm4a') lossyHeadroom(doc.master, buffer.left, buffer.right)
+  if (format === 'mp3' || format === 'm4a') lossyHeadroom(buffer.left, buffer.right)
   let peak = 0
   let sum = 0
   for (const ch of [buffer.left, buffer.right])

@@ -135,13 +135,10 @@ export function applyMaster(
 const LOSSY_CEILING = 10 ** (-1.5 / 20)
 const LOSSY_KNEE = 10 ** (-3.5 / 20)
 
-/**
- * Before a lossy encode, with the limiter on: every sample above the knee bends softly
- * under the ceiling, louder staying louder. Per sample, so a part's export equals the slice
- * of the whole one.
- */
-export function lossyHeadroom(master: Master, left: Float32Array, right: Float32Array): void {
-  if (!master.limiter) return
+// Whatever the limiter setting: a lossy file has no room above full scale, so a louder
+// sample would clip in every player's decoder. Per sample, so a part's export equals the
+// slice of the whole one.
+export function lossyHeadroom(left: Float32Array, right: Float32Array): void {
   const room = LOSSY_CEILING - LOSSY_KNEE
   for (const channel of [left, right])
     for (let i = 0; i < channel.length; i++) {

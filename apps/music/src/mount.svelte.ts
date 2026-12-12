@@ -307,7 +307,7 @@ export async function mountEditor(
         if (format !== 'flac') {
           // a copy: the player keeps its buffer (synthesizer.md, Master)
           const [left, right] = [buffer.left.slice(), buffer.right.slice()]
-          lossyHeadroom(controller.doc.master, left, right)
+          lossyHeadroom(left, right)
           buffer = { ...buffer, left, right }
         }
         bytes = await encodeAudio(buffer, format as AudioFormat, {

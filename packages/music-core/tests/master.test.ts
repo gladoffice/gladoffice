@@ -210,18 +210,15 @@ describe('music master compression', () => {
     ).toBe(true)
   })
 
-  it('a lossy export with the limiter on keeps its samples under -1.5 dBFS', () => {
+  it('a lossy export keeps its samples under -1.5 dBFS, with the limiter on or off', () => {
     const ceiling = 10 ** (-1.5 / 20)
     const quiet = 10 ** (-6 / 20)
-    const make = () => [Float32Array.from([1, -0.99, 0.9, quiet]), Float32Array.from([-1, 0, 0, 0])]
-    const [left, right] = make()
-    lossyHeadroom({ ...newScore().master, limiter: true }, left!, right!)
-    for (const x of [...left!, ...right!]) expect(Math.abs(x)).toBeLessThanOrEqual(ceiling)
+    const left = Float32Array.from([1.05, -0.99, 0.9, quiet])
+    const right = Float32Array.from([-1, 0, 0, 0])
+    lossyHeadroom(left, right)
+    for (const x of [...left, ...right]) expect(Math.abs(x)).toBeLessThanOrEqual(ceiling)
     // louder stays louder, and a sample under the knee is unchanged
-    expect(left![0]).toBeGreaterThan(left![2]!)
-    expect(left![3]).toBe(Math.fround(quiet))
-    const [rawLeft, rawRight] = make()
-    lossyHeadroom({ ...newScore().master, limiter: false }, rawLeft!, rawRight!)
-    expect(rawLeft![0]).toBe(1)
+    expect(left[0]).toBeGreaterThan(left[2]!)
+    expect(left[3]).toBe(Math.fround(quiet))
   })
 })
