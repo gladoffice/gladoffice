@@ -180,4 +180,16 @@ describe('map ops', () => {
     )
     for (const rec of off.records) expect(rec.warnings?.join(' ')).toContain('reaches off the page')
   })
+
+  it('a map that covers the whole page does not warn', () => {
+    const r = ok(
+      run([
+        { op: 'addMap', page: 0, id: 'm', x: -240, y: -40, width: 2400 },
+        { op: 'addMapPlace', id: 'm', name: 'Paris' },
+      ]),
+    )
+    const map = mapIn(r)
+    expect(map.y + map.height).toBeGreaterThan(1080)
+    expect(r.records.every((rec) => !rec.warnings)).toBe(true)
+  })
 })

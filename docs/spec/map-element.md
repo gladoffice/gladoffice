@@ -110,7 +110,8 @@ interface MapSpec {
   aspect. A rebuild (a region change, any map op) never moves or resizes the box: the
   region's frame is widened to the box's aspect, centred, so the whole region shows inside
   it. An op that leaves a map's box partly off its page succeeds with a warning in its
-  record (`the map … reaches off the page`). A
+  record (`the map … reaches off the page`), unless the box covers the whole page (a
+  full-bleed map, the Journey template's). A
   country region is the box of its rings near its largest one (within that ring's span, at
   least 15°: France without its overseas regions), longitudes taken across the antimeridian
   when that is narrower (Russia, Fiji), 8 % larger on each side.
@@ -120,15 +121,22 @@ interface MapSpec {
   towards `lt1`, land
   `lt1`, border a mix of `dk2` and `lt1`, highlight `accent1`, route `accent2`, marker
   `accent2`, label `dk1`; `colors` overrides. The label font is the labels' own once they have
-  one (a restyle's or a template's); else the label and legend font is the theme's minor
+  one (a restyle's or a template's) when it is a GladOffice font or one the document embeds,
+  and not Inter; else the label and legend font is the theme's minor
   font when it is a GladOffice font (hosted) or one the document embeds, else Inter (the
   default text font), so a map never asks for a font we do not ship (Calibri on a blank
-  design).
+  design, or on the labels of a map made before this rule). Inter is the fallback, so labels
+  in Inter take a later theme font we ship on the next rebuild.
 - **Labels.** A label goes right of its marker, else left, above or below: the first place
   where it overlaps no label already placed and no other marker, preferring places inside
   the box. Labels are placed in priority order: the larger city first (its row in the
   places data, most populous first; a place not in the data after those), then the order
-  of `places`. A label with no free place is left out; its marker stays.
+  of `places`. A label with no free place is left out; its marker stays. Under a camera
+  (section 7) labels and markers keep their size on screen, so each label is judged at the
+  largest scale of a camera stop whose frame holds its marker: a label the close-up has room
+  for is kept (Kyoto beside Ōsaka), though it may overlap its neighbour on the whole map.
+  "Inside the box" is then inside what each of those stops shows (the window its scale fits
+  to the map round its centre), else inside the closest one's.
 - **Animations** (the existing motion model; the Animate panel and the timeline edit them
   as any element's): a new map's parts get automatic steps, chained by `order` and
   `delay`: each highlight `fade` (600 ms, 150 apart); each place not on a route `scale-in`
@@ -257,12 +265,17 @@ interface MapRoute {
   marker's and a vehicle's centre, a label's marker, an arrow's tip). A rebuild makes these
   steps again. Strokes cannot follow (a group's scale scales its parts' strokes in every
   output), so with a camera the routes' widths and the land's, states', values' and
-  highlights' hairlines are divided by the square root of the camera's largest scale: a
-  little thinner on the whole map, a little thicker zoomed in, never the full zoom.
+  highlights' hairlines are divided by the square root of the largest scale the camera's
+  keyframes reach (an easing's overshoot past a stop included): a little thinner on the whole
+  map, a little thicker zoomed in, never the full zoom. A hairline stays at least 0.5 px, the
+  states' half-width one too.
 - **Vehicles along a route.** A route's `vehicle` is a library icon (Lucide's `plane`,
   `rocket`, `car`, `ship`; an image part with `generated.kind` `icon`, in the route's colour)
-  named `Vehicle: <from> → <to>`, 5 route widths wide (under a camera, times the square
-  root of its largest scale, the route's width zoomed in), centred on the route's start, with a
+  named `Vehicle: <from> → <to>`, 5 route widths wide and at least 24 px and a marker's
+  width (under a camera, which it keeps on screen, 5 widths of the route as drawn at the
+  largest scale the camera reaches while the route plays: the camera's and the route's starts
+  where the map's own steps play them, synced steps' delays counted), centred on the route's
+  start, with a
   `path` step along the route synced to the route's `route-draw`, with its duration and its
   easing, so it rides the head; the plane and the rocket turn with the path (`orient`,
   `facing` -45°, the way their drawings point), the car and the ship stay upright. The
@@ -306,14 +319,17 @@ duration?, easing? }` appends a move (a map without a camera starts from its who
 Acceptance (`packages/artboard/src/map/build-full.test.ts`): `a camera puts the parts in a
 clipped View group that zooms to its stops`, `a vehicle rides its route with a synced path
 step`, `markers, labels, arrows and vehicles keep their size on screen while the camera
-zooms`, `a vehicle is hidden until its route starts`, `a route keeps its own colour, width, dashes, arrow and timing`, `values fill the
+zooms`, `a vehicle is five widths of its route as drawn while the route plays`, `a vehicle is
+hidden until its route starts`, `labels are judged at the closest the camera comes to their
+places`, `labels keep a font we ship and follow the theme from the fallback`, `a route keeps its own colour, width, dashes, arrow and timing`, `values fill the
 countries on the theme's scale with a legend`, `the lowest value step stands out from water
 and land`, `a video legend keeps the motion checker's label size`, `labels that would
 overlap move aside or drop, their markers kept`, `a map's font is one we ship`, `a rebuild
 keeps the map's box`, `a full map survives save and reopen`, `a world map's land keeps its long path through save
 and reopen`;
 (`packages/artboard/src/agent/map-ops.test.ts`): `camera, route style and value ops change
-the spec`, `a map op that leaves the box off the page warns`;
+the spec`, `a map op that leaves the box off the page warns`, `a map that covers the whole
+page does not warn`;
 (`packages/artboard/src/video/motion-check.test.ts`): `a map's camera move counts as a
 camera move`; (`packages/cli/tests/design-map.test.ts`): `the CLI flies the camera and renders
 a vehicle`.

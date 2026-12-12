@@ -23,13 +23,21 @@ import type {
   ShapeElement,
 } from '../types'
 import type { MapCameraStop, MapVehicle } from '../types-map'
-import { createImage, createShape, createText } from '../utils/factory'
+import { createImage, createPage, createShape, createText } from '../utils/factory'
+import { buildTimeline } from '../animation/timeline-build'
 import { themeOf } from '../utils/theme'
 import { mixColors } from '../utils/color'
 import { uid } from '../utils/id'
 import { iconSrc } from '../utils/generated-icon'
 import { lucideMarkup } from '../icons/lucide-markup'
-import { cameraScales, cameraStep, counterStep, type Rect } from './camera'
+import {
+  cameraMostBetween,
+  cameraScales,
+  cameraShots,
+  cameraStep,
+  counterStep,
+  type Rect,
+} from './camera'
 import { fitBounds, mapFont, placeLabels, stepColors, videoTextFloor } from './layout'
 import { Car, Plane, Rocket, Ship, type IconNode } from 'lucide'
 
@@ -314,11 +322,11 @@ export function rebuildMap(doc: MapDoc, group: GroupElement, geo: GeoData) {
   const f = frameOf(spec, geo.countries, w, h)
   const colors = mapColors(doc, spec)
   const whole: Box = { x: 0, y: 0, width: w, height: h }
-  const camera = spec.camera?.length
-    ? cameraStep(spec.camera, (v) => cameraFrame(f, v, geo.countries), w, h)
-    : undefined
-  // strokes scale with the camera: thinned by its zoom's square root (map-element.md, 7)
-  const thin = camera ? Math.sqrt(Math.max(1, ...cameraScales(camera).map((k) => k.scale))) : 1
+  const shots = cameraShots(spec.camera ?? [], (v) => cameraFrame(f, v, geo.countries), w, h)
+  const camera = shots.length ? cameraStep(spec.camera!, shots, w, h) : undefined
+  // strokes scale with the camera: thinned by the square root of the largest scale its eased
+  // keyframes reach, which an overshoot puts past the stops' (map-element.md, 7)
+  const thin = Math.sqrt(Math.max(1, ...(camera ? cameraScales(camera) : []).map((k) => k.scale)))
   /** a part's point that stays put while the camera's scale is undone round it */
   const anchors = new Map<CanvasElement, Pt>()
   const parts: CanvasElement[] = []
@@ -337,7 +345,7 @@ export function rebuildMap(doc: MapDoc, group: GroupElement, geo: GeoData) {
           ] as Pt[],
         ]
   shape('Water', whole, pathIn(edge, whole, true), { fill: colors.water })
-  const hair = Math.round((Math.max(0.5, Math.round((w / 1200) * 10) / 10) / thin) * 100) / 100
+  const hair = Math.round(Math.max(0.5, Math.round((w / 1200) * 10) / 10 / thin) * 100) / 100
   shape(
     'Land',
     whole,
@@ -382,7 +390,7 @@ export function rebuildMap(doc: MapDoc, group: GroupElement, geo: GeoData) {
       shape('States', whole, pathIn(lines, whole, true), {
         fill: 'transparent',
         stroke: colors.border,
-        strokeWidth: hair / 2,
+        strokeWidth: Math.max(0.5, Math.round(hair * 50) / 100),
       })
   }
   for (const id of spec.highlights ?? []) {
@@ -397,7 +405,10 @@ export function rebuildMap(doc: MapDoc, group: GroupElement, geo: GeoData) {
       fillRule: 'evenodd',
     })
   }
-  const vehicles: CanvasElement[] = []
+  const radius = Math.max(5, Math.round(w / 130))
+  /** a vehicle's least size on screen: 24 px, never smaller than a marker */
+  const least = Math.max(24, radius * 2)
+  const vehicles = new Map<CanvasElement, number>()
   for (const r of spec.routes ?? []) {
     const lines = routeLines(f, spec, r)
     if (!lines.length) continue
@@ -429,8 +440,8 @@ export function rebuildMap(doc: MapDoc, group: GroupElement, geo: GeoData) {
       anchors.set(parts.at(-1)!, tri[0]!)
     }
     if (r.vehicle) {
-      // under a camera, sized to the route as it is drawn zoomed in (it keeps its size)
-      const size = Math.max(24, width * 5) * thin
+      // its size without a camera; under one, sizeVehicles sets it once the steps are known
+      const size = Math.max(least, width * 5)
       const [sx, sy] = lines[0]![0]!
       const d = lines
         .map((line) =>
@@ -452,17 +463,15 @@ export function rebuildMap(doc: MapDoc, group: GroupElement, geo: GeoData) {
         generated: icon,
       })
       vehicle.animation = step('path', 0, { path: d })
-      vehicles.push(vehicle)
+      vehicles.set(vehicle, width)
       anchors.set(vehicle, [sx, sy])
     }
   }
-  const radius = Math.max(5, Math.round(w / 130))
   const fontSize = Math.max(12, Math.round(w / 48))
-  // a map's own label font (a template's) wins on a rebuild; a new map takes mapFont's choice
   const label = [...group.children, ...group.children.flatMap(viewChildren)].find(
     (c) => c.type === 'text' && c.name?.startsWith('Label: '),
   )
-  const font = label?.type === 'text' ? label.fontFamily : mapFont(doc)
+  const font = mapFont(doc, label?.type === 'text' ? label.fontFamily : undefined)
   for (const p of spec.places ?? []) {
     const [cx, cy] = f.px([p.lon, p.lat])
     parts.push(
@@ -477,12 +486,24 @@ export function rebuildMap(doc: MapDoc, group: GroupElement, geo: GeoData) {
     )
     anchors.set(parts.at(-1)!, [cx, cy])
   }
-  const labels = (spec.places ?? []).map((p) => ({
-    ...p,
-    at: f.px([p.lon, p.lat]),
-    w: Math.ceil(p.name.length * fontSize * 0.62) + fontSize,
-    h: Math.round(fontSize * 1.3),
-  }))
+  const labels = (spec.places ?? []).map((p) => {
+    const at = f.px([p.lon, p.lat])
+    const [x, y] = at
+    // a stop shows the window round its centre that its scale fits to the map, beyond its frame
+    const views = shots
+      .filter(({ frame: [x0, y0, x1, y1] }) => x >= x0 && x <= x1 && y >= y0 && y <= y1)
+      .map(({ s, cx, cy }) => ({
+        s,
+        rect: [cx - w / 2 / s, cy - h / 2 / s, cx + w / 2 / s, cy + h / 2 / s] as Rect,
+      }))
+    return {
+      ...p,
+      at,
+      w: Math.ceil(p.name.length * fontSize * 0.62) + fontSize,
+      h: Math.round(fontSize * 1.3),
+      views,
+    }
+  })
   const spots = placeLabels(labels, radius, f, geo.places)
   labels.forEach((p, i) => {
     const spot = spots[i]
@@ -500,7 +521,7 @@ export function rebuildMap(doc: MapDoc, group: GroupElement, geo: GeoData) {
     )
     anchors.set(parts.at(-1)!, p.at)
   })
-  parts.push(...vehicles)
+  parts.push(...vehicles.keys())
   if (scale.length) parts.push(legendOf(scale, fontSize, font, colors, h, videoTextFloor(doc)))
   const old = [...group.children, ...group.children.flatMap(viewChildren)]
   keepAndAnimate(old, parts, spec)
@@ -526,10 +547,6 @@ export function rebuildMap(doc: MapDoc, group: GroupElement, geo: GeoData) {
   // last in order, so a step synced to the part finds its own steps first; the sync starts
   // it with the camera all the same
   const last = Math.max(...orders) + 1
-  for (const [p, [ax, ay]] of anchors) {
-    const origin: [number, number] = [((ax - p.x) / p.width) * 100, ((ay - p.y) / p.height) * 100]
-    p.animations = [...(p.animations ?? []), { ...counterStep(cam, viewId, origin), order: last }]
-  }
   const view: GroupElement = {
     id: viewId,
     type: 'group',
@@ -540,8 +557,45 @@ export function rebuildMap(doc: MapDoc, group: GroupElement, geo: GeoData) {
     children: parts.filter((p) => p.name !== 'Legend'),
     animation: cam,
   }
+  sizeVehicles({ ...view, children: parts }, vehicles, anchors, thin, least)
+  for (const [p, [ax, ay]] of anchors) {
+    const origin: [number, number] = [((ax - p.x) / p.width) * 100, ((ay - p.y) / p.height) * 100]
+    p.animations = [...(p.animations ?? []), { ...counterStep(cam, viewId, origin), order: last }]
+  }
   group.clipShape = { inset: [0, 0, 0, 0] }
   group.children = [view, ...parts.filter((p) => p.name === 'Legend'), ...extra]
+}
+
+/**
+ * Under a camera a vehicle keeps its size on screen, so it is 5 route widths of the route as
+ * drawn at the closest the camera comes while the route plays (map-element.md, 7, Vehicles).
+ * The camera's and the route's starts are the playback's, on a page of the map alone: steps
+ * of other elements between the map's are not counted.
+ */
+function sizeVehicles(
+  map: GroupElement,
+  vehicles: Map<CanvasElement, number>,
+  anchors: Map<CanvasElement, Pt>,
+  thin: number,
+  least: number,
+) {
+  const starts = new Map<string, number>()
+  let t = 0
+  for (const s of buildTimeline({ ...createPage(), elements: [map] }).auto) {
+    t += s.delay
+    if (s.index === undefined && !starts.has(s.id)) starts.set(s.id, t)
+  }
+  const camera = map.animation!
+  const zero = starts.get(map.id) ?? 0
+  const byId = new Map(map.children.map((p) => [p.id, p]))
+  for (const [vehicle, width] of vehicles) {
+    const route = byId.get(vehicle.animation?.sync ?? '')
+    const from = (starts.get(route?.id ?? '') ?? zero) - zero
+    const s = cameraMostBetween(camera, from, from + (route?.animation?.duration ?? 0))
+    const size = Math.max(least, (width * 5 * s) / thin)
+    const [x, y] = anchors.get(vehicle)!
+    Object.assign(vehicle, round({ x: x - size / 2, y: y - size / 2, width: size, height: size }))
+  }
 }
 
 const viewChildren = (c: CanvasElement) =>

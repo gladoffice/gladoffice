@@ -250,6 +250,8 @@ function offPage(doc: ArtboardDocument, map: GroupElement): { warnings?: string[
   const h = pageHeight(doc, at.page)
   const { x, y, width, height } = map
   if (x >= -1 && y >= -1 && x + width <= doc.width + 1 && y + height <= h + 1) return {}
+  // a map that covers the whole page bleeds on purpose (the Journey template's)
+  if (x <= 1 && y <= 1 && x + width >= doc.width - 1 && y + height >= h - 1) return {}
   return {
     warnings: [
       `the map ${map.id} reaches off the page (x ${x}, y ${y}, ${width}×${height} on a ${doc.width}×${h} page); move or resize it`,
