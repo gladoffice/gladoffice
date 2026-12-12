@@ -35,6 +35,7 @@ import { requireLicense, rustComponents } from '../../tools/gen-web-notices.mjs'
 import { bundleDiagramPage } from './diagram-page.mjs'
 import { bundleDesignPage, bundleSiteRuntime } from './design-page.mjs'
 import { bundleOfficePages, FEATURE_DEFINES } from './office-page.mjs'
+import { PDF_FALLBACK_FAMILIES } from './src/bundled-font-families.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const repo = resolve(here, '..', '..')
@@ -179,12 +180,6 @@ function requireFontInput(file) {
     )
 }
 
-/**
- * The GladOffice families the bundle carries in pdf-fonts/ (src/resources.ts,
- * PDF_FALLBACK_FAMILIES, reads them there when no hosted fonts are installed).
- */
-const PDF_FALLBACK_FAMILIES = ['notosanssc', 'heebo', 'notosansarabic', 'sourceserif4']
-
 /** Files copied next to the bundle: [source, path under dist/]. */
 export function assets(hosted = hostedFonts) {
   requireFontInput(join(hosted, 'manifest.json'))
@@ -250,8 +245,8 @@ export function assets(hosted = hostedFonts) {
     ...['NotoSans-Regular.ttf', 'RareHan.ttf.gz', 'NotoSans-OFL.txt', 'Hanazono-LICENSE.txt'].map(
       (name) => [join(repo, 'apps/pdf/assets/fonts', name), `pdf-fonts/${name}`],
     ),
-    // the CJK, Hebrew, Arabic and Source Serif 4 GladOffice faces (SIL OFL 1.1, OFL.txt
-    // beside them): the CJK fallback, and the music score PDF's shaped words offline. The
+    // the script fallbacks and Source Serif 4 (SIL OFL 1.1, OFL.txt beside them): a face for
+    // every script of the UI languages, and the music score PDF's shaped words offline. The
     // hosted pack's Source Serif 4 licence lacks Adobe's copyright line and Reserved Font
     // Name, which OFL 2 needs with every copy: the package carries the complete text
     ...PDF_FALLBACK_FAMILIES.flatMap((slug) => {

@@ -458,8 +458,8 @@ passes --markup to a Word file's PDF and refuses it elsewhere`). The default is 
   one rule per slice of Noto Sans SC, Noto Serif SC, Noto Sans Arabic or Noto Naskh
   Arabic, keeping its descriptors and its own unicode-range (written into the bundle, the
   rules took 400 KB of the office pages). Without the hosted fonts the CLI serves the families its bundle
-  carries (Noto Sans SC, Noto Sans Arabic); Noto Serif SC and Noto Naskh Arabic then fall
-  back to the system's fonts. Until 2026-12-12 these faces failed as the metric ones did,
+  carries (Noto Sans SC, Noto Sans Arabic, Noto Naskh Arabic and the other script fallbacks,
+  fonts.md, Script fallback); Noto Serif SC then falls back to the system's fonts. Until 2026-12-12 these faces failed as the metric ones did,
   and CJK and Arabic text laid out in the system's fonts. The page pictures cut a Noto
   Sans or Serif SC slice from the shared CJK subsets, as they do a large CJK face (Faces).
 - Acceptance (`packages/cli/tests/office-page.test.ts`): `office pages' stylesheets load the

@@ -7,6 +7,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { brotliDecompressSync } from 'node:zlib'
 import { DENOISE_MODEL_FILE, MODEL_FILE } from '@gladoffice/cutout/folder'
+import { PDF_FALLBACK_FAMILIES } from './bundled-font-families.mjs'
 
 /**
  * Two layouts. The published package: the chunks in `dist/` (entry `dist/gladoffice.mjs`)
@@ -95,6 +96,18 @@ export function pdfFallbackFontsDir(): string {
   return root ? join(root, 'apps', 'pdf', 'assets', 'fonts') : join(scriptDir(), 'pdf-fonts')
 }
 
+/**
+ * The folder holding `slug`'s face folder when the package carries that family
+ * (bundled-font-families.mjs), else null: pdf-fonts/ beside the bundle, or in a checkout
+ * the hosted fonts build.mjs copies them from, so the sources with an empty
+ * GLADOFFICE_FONTS_DIR draw what the npm package draws.
+ */
+export function bundledFontsDir(slug: string): string | null {
+  if (!PDF_FALLBACK_FAMILIES.includes(slug)) return null
+  const root = workspaceRoot()
+  return root ? join(root, 'packages', 'fonts', 'hosted') : join(scriptDir(), 'pdf-fonts')
+}
+
 /** The spreadsheet engine (packages/xlsx-wasm, built by `bun run build:wasm`). */
 export function xlsxWasmPath(): string | null {
   if (process.env.GLADOFFICE_XLSX_WASM) return process.env.GLADOFFICE_XLSX_WASM
@@ -155,13 +168,6 @@ export function subsetWasmPath(): string | null {
   ])
 }
 
-/**
- * The GladOffice families the bundle carries in pdf-fonts/ (build.mjs), read there when no
- * hosted fonts are installed: the CJK fallback, and the Hebrew, Arabic and text (Source
- * Serif 4) faces the music score PDF shapes its right-to-left and CJK words in.
- */
-const PDF_FALLBACK_FAMILIES = ['notosanssc', 'heebo', 'notosansarabic', 'sourceserif4']
-
 let localFiles = false
 /**
  * The font core, reading the GladOffice fonts and the subsetter from disk: it fetches
@@ -187,10 +193,9 @@ export function configureLocalFontFiles(): void {
       try {
         return new Response(await readFile(local ?? path))
       } catch {
-        if (hosted && PDF_FALLBACK_FAMILIES.includes(hosted[1]!)) {
-          const bytes = await readFile(join(pdfFallbackFontsDir(), hosted[1]!, hosted[2]!)).catch(
-            () => null,
-          )
+        const bundled = hosted && bundledFontsDir(hosted[1]!)
+        if (bundled) {
+          const bytes = await readFile(join(bundled, hosted[1]!, hosted[2]!)).catch(() => null)
           if (bytes) return new Response(bytes)
         }
         return new Response(null, { status: 404 })
