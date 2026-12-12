@@ -3,6 +3,7 @@
   "id": "classical-chopin-heroic-polonaise",
   "name": "Heroic Polonaise — Op. 53",
   "popularity": 82,
+  "verification": "single-source",
   "work": "Polonaise Heroic, Op.53",
   "composer": "Frédéric Chopin",
   "description": "A stately polonaise for solo piano in A-flat major, with a flowing three-beat rhythm that suits a ceremonial entrance or an event slideshow.",
@@ -11,5 +12,5 @@
   "moods": ["flowing", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/chopin-heroic-polonaise.gladmusic"
+  "from": "reimport-b/chopin-heroic-polonaise.gladmusic"
 }

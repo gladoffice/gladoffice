@@ -704,6 +704,8 @@ export default {
   linkedHostClosed: '{document} byl zavřen: Uložit vyžádá soubor',
   linkedCloseHost: '{name} obsahuje změny, které nejsou uloženy do {document}.',
   linkedCloseAnyway: 'Přesto zavřít',
+  closeWindowSaveStuck:
+    '“{name}” has not finished saving. If you close the window now, changes since its last recovery copy can be lost.',
   linkedUndo: 'Zpět',
   assetCount: 'Grafiky: {n}',
   openSvgAssets: 'Otevřít knihovnu grafiky SVG',

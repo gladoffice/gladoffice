@@ -698,6 +698,8 @@ export default {
   linkedHostClosed: '{document} बंद हो गया: सहेजने पर फ़ाइल पूछी जाएगी',
   linkedCloseHost: '{name} में ऐसे बदलाव हैं जो {document} में सहेजे नहीं गए हैं।',
   linkedCloseAnyway: 'फिर भी बंद करें',
+  closeWindowSaveStuck:
+    '“{name}” has not finished saving. If you close the window now, changes since its last recovery copy can be lost.',
   linkedUndo: 'पूर्ववत करें',
   assetCount: '{n} एसेट',
   openSvgAssets: 'SVG एसेट लाइब्रेरी खोलें',

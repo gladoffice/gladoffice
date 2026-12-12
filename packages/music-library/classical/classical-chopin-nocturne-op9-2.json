@@ -3,6 +3,7 @@
   "id": "classical-chopin-nocturne-op9-2",
   "name": "Nocturne in E-flat, Op. 9 No. 2",
   "popularity": 93,
+  "verification": "single-source",
   "work": "Nocturne in E-flat, Op.9 No.2",
   "composer": "Frédéric Chopin",
   "description": "This piano nocturne in E-flat major has a gentle 12/8 lilt. Its unhurried pace and bright tone make a calm backdrop for study or an evening slideshow.",
@@ -11,5 +12,5 @@
   "moods": ["calm", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/chopin-nocturne-op9-2.gladmusic"
+  "from": "reimport-b/chopin-nocturne-op9-2.gladmusic"
 }

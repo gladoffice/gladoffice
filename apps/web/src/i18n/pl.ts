@@ -709,6 +709,8 @@ export default {
   linkedHostClosed: 'Zamknięto {document}: Zapisz zapyta o plik',
   linkedCloseHost: '{name} ma zmiany niezapisane w {document}.',
   linkedCloseAnyway: 'Zamknij mimo to',
+  closeWindowSaveStuck:
+    '“{name}” has not finished saving. If you close the window now, changes since its last recovery copy can be lost.',
   linkedUndo: 'Cofnij',
   assetCount: 'Zasoby: {n}',
   openSvgAssets: 'Otwórz bibliotekę zasobów SVG',

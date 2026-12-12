@@ -713,6 +713,8 @@ export default {
   linkedHostClosed: '{document} закрыт: при сохранении будет запрошен файл',
   linkedCloseHost: 'В {name} есть изменения, не сохранённые в {document}.',
   linkedCloseAnyway: 'Всё равно закрыть',
+  closeWindowSaveStuck:
+    '“{name}” has not finished saving. If you close the window now, changes since its last recovery copy can be lost.',
   linkedUndo: 'Отменить',
   assetCount: 'Ресурсов: {n}',
   openSvgAssets: 'Открыть библиотеку ресурсов SVG',

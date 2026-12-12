@@ -542,6 +542,20 @@ unchanged: notes that differ (class B, 43, listed in `TODO.md` for the owner), m
 that differ (37), a changed tempo or track (A!, 5), words that are not lyrics (Ave verum's stray
 dots), and Happy Birthday (no raw source).
 
+Class B (owner decision, 2026-12-12): a class-B piece takes the current importer's notes from the
+same recorded encoding when a script shows, against the notes read straight from that encoding
+(MusicXML or MIDI, digital data only), that the new import loses no note the library score had and
+every difference is one of the importer's improvements: notes it used to drop (more than four
+voices, arpeggios, notes past a padded bar), pickups and irregular bars as long as the source
+writes them, tuplet and tie lengths, and kept words. The library score's tracks (names,
+instruments, mix), master and meta stay; the source score is
+`<classical source>/reimport-b/<id>.gladmusic` and the record's `review` follows its report. The
+five pieces with an owner percussion override (Beethoven 9/IV, Carmen, Jupiter, William Tell,
+Danse macabre) take the import plus the same `corrected` record, re-applied by script: the
+corrected track must equal the library's and every other track the import's. A piece whose new
+import drops a note the library has (a nested tuplet, a silenced placeholder note) keeps its
+score, as does the Canon (its library score is a restoration from three encodings, not an import).
+
 When the check's ranges reached the instruments' standard ranges (music/format-ops.md, Check), 32
 ready-encoding records' `review.scoreIssues` were refreshed to what `checkScore` now finds: the same
 notes, range warnings gone or naming the new range; a script refused any issue at a note the record
