@@ -11,8 +11,10 @@
     retryTab,
     mountInPage,
     downloadCaption,
+    fileMenuState,
     type Tab,
   } from '../lib/workspace.svelte'
+  import type { ShellToEditor } from '../protocol'
 
   let { tab }: { tab: Tab } = $props()
   // A panel never changes its tab or kind.
@@ -26,6 +28,13 @@
   $effect(() => {
     const container = page
     if (load && container) untrack(() => void mountInPage(tab, container, load))
+  })
+  // Each frame hears its own tab's File menu offer (docs/spec/shell.md, New and Open with),
+  // here per panel so a change to one tab resends only that tab's offer.
+  $effect(() => {
+    if (!tab.mounted) return
+    const message: ShellToEditor = { type: 'file-menu', ...fileMenuState(tab) }
+    untrack(() => tab.send(message))
   })
 </script>
 
