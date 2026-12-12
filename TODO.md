@@ -325,6 +325,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 - [ ] CLI trial-2 review P3s (2026-12-12; fix/trial2-fix-cli review): check at runtime that the overridden MCP SDK methods exist; the orphaned doc comments at `op-errors.ts:56` and `resources.ts:47`; `didYouMean` is called twice.
 - [ ] Docs trial 2 follow-ups (P3s of the fix/trial2b-docs review, 2026-12-12): a Word-to-PDF TOC without hyperlinks matches its entries to headings with one cursor that an anchored entry does not advance and that runs across separate TOCs, so with duplicate titles an entry can take a used heading (`tocEntryTops`, apps/docs/src/renderer/pagination-print-gaps.ts); tests still missing for a bookmark around a move range and nested content controls, for each bookmark exception alone, and a Chromium PDF check of raised marks, TOC page numbers and No Markup comment shading.
 - [ ] Music import fixes for the held classical pieces (2026-12-12; branch music/classical-held-1212 127192372b, on int/b41-stage, not merged, not READY yet): cue notes silent, after-graces, open hairpins and slurs closed at the end, al Fine with its Fine bar, slur starts that check finds open left out, a hairpin ending on a rest.
+- [ ] OCR page PNG through the real encoder (fix/desktop-ocr-png-route Codex review P3, 2026-12-12): `apps/pdf/tests/engine/ocr-raster.test.ts` stubs `convertToBlob`; add a Chromium test that decodes the PNG the page really makes and compares its size and RGBA pixels with the PDFium raster.
 
 ### In progress
 
