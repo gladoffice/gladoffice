@@ -1,5 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // The third-party licence list the CLI build writes (build.mjs, THIRD-PARTY-LICENSES.txt).
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { thirdPartyLicenses } from '../build.mjs'
 
@@ -94,10 +98,49 @@ describe('third-party licences', () => {
     })
     expect(text).toMatch(/^@resvg\/resvg-wasm@2\.6\.2 /m)
     expect(text).toContain('9ca058462ac529120c8cc84ddcd6fef644cc5406')
-    for (const crate of ['usvg@0.34', 'resvg@0.34', 'rustybuzz@0.7.0', 'fontdb@0.14.1'])
-      expect(text).toMatch(new RegExp(`^${crate.replace(/\./g, '\\.')}[.\\d]* \\(`, 'm'))
-    expect(text).toMatch(/^tiny-skia@0\.10\.0 \(BSD-3-Clause\)$/m)
-    expect(text).toMatch(/^ttf-parser@0\.18\.1 /m)
-    expect(text).toContain('Redistribution and use in source and binary forms')
+    const section = (heading: RegExp) => {
+      const found = text.split(`\n${'-'.repeat(72)}\n`).find((s) => heading.test(s.trim()))
+      expect(found, String(heading)).toBeDefined()
+      return found ?? ''
+    }
+    for (const [heading, notices] of [
+      [
+        /^usvg@0\.34\.1 \(MPL-2\.0\)\nSource: https:\/\/github\.com\/zimond\/resvg at 3495d87/,
+        ['Mozilla Public License Version 2.0'],
+      ],
+      [/^rustybuzz@0\.7\.0 /, ['Permission is hereby granted']],
+      [/^fontdb@0\.14\.1 /, ['Permission is hereby granted']],
+      [/^ttf-parser@0\.18\.1 /, ['Apache License', 'Permission is hereby granted']],
+      [
+        /^tiny-skia@0\.10\.0 \(BSD-3-Clause\)/,
+        ['Copyright (c) 2011 Google Inc.', 'Redistribution and use in source and binary forms'],
+      ],
+      // a Google-copyright source file under MIT inside Dropbox's BSD crate
+      [
+        /^brotli-decompressor@2\.5\.1 /,
+        ['Dropbox, Inc.', 'Copyright 2013 Google Inc.', 'Permission is hereby granted'],
+      ],
+      // COPYING only names the licences; their texts come from the same repository
+      [/^siphasher@0\.3\.11 /, ['Frank Denis', 'Apache License', 'Permission is hereby granted']],
+      [
+        /^Rust standard library: rustc d86d65bbc19b928387f68427fcc3a0da498d8a19 /,
+        ['Apache License', 'Permission is hereby granted'],
+      ],
+    ] as const) {
+      const body = section(heading)
+      for (const notice of notices) expect(body, `${heading}: ${notice}`).toContain(notice)
+    }
+  })
+
+  it('the resvg crate licences match the WebAssembly the CLI ships', () => {
+    // a new @resvg/resvg-wasm build needs resvg-crates.mjs run again (tools/web-notices/README.md)
+    const wasm = readFileSync(
+      createRequire(import.meta.url).resolve('@resvg/resvg-wasm/index_bg.wasm'),
+    )
+    const provenance = readFileSync(
+      fileURLToPath(new URL('../../../tools/web-notices/provenance.json', import.meta.url)),
+      'utf8',
+    )
+    expect(provenance).toContain(createHash('sha256').update(wasm).digest('hex'))
   })
 })

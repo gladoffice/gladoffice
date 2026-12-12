@@ -360,8 +360,8 @@
       },
       {
         "file": "licenses/resvg-js-crates-LICENSES.txt",
-        "source": "the Rust crates compiled into the package's index_bg.wasm (sha256 22bf6e9f9a100d972da0411a69c5ba504367fc1fa87b3b64e3f35e53926d2d70), from resvg-js commit 9ca058462ac529120c8cc84ddcd6fef644cc5406 with the graph in resvg-js-2.6.2-Cargo.lock; written by resvg-crates.mjs",
-        "sha256": "7a127c950f20bd91e2a26d4601aae304d103242d8935ca8434dc0825677a8f68"
+        "source": "the Rust crates compiled into the package's index_bg.wasm (sha256 22bf6e9f9a100d972da0411a69c5ba504367fc1fa87b3b64e3f35e53926d2d70), from resvg-js commit 9ca058462ac529120c8cc84ddcd6fef644cc5406 with the graph reconstructed in resvg-js-2.6.2-Cargo.lock, and the Rust standard library of the rustc revision the module names; written by resvg-crates.mjs",
+        "sha256": "be382bf07b569173c8fbb2e8f59ea677c04607dd87ccce7c8e262db63810c1dd"
       }
     ]
   }
