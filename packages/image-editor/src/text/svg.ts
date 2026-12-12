@@ -19,11 +19,16 @@ export { runsOf, type Measure, type RunStyle, type TextSpec }
 /** what draws the SVG: the families a run's font draws in (first its own), their measure, the rasteriser */
 export interface SvgText {
   families(font: string): string[]
+  /** the text in runs the rasteriser shapes on their own (one face and script each), with the face's family */
+  faces(text: string, style: RunStyle): { text: string; family: string }[]
   /** the font has no italic face: its italic is the upright one slanted, as browsers do */
   slanted(font: string): boolean
   measure: Measure
   raster(svg: string, width: number, height: number): Promise<Pixels>
 }
+
+const RTL =
+  /[\p{Script=Hebrew}\p{Script=Arabic}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Nko}\p{Script=Adlam}]/u
 
 /** the fill attribute of a run, or none (the stroke pass) */
 type Paint = (style: RunStyle) => string
@@ -37,12 +42,9 @@ export function textSvg(
 ): string {
   const extra = textExtra(spec.box.extra)
   const runs = runsOf(spec)
-  const look = (s: RunStyle) =>
+  const look = (s: RunStyle, first?: string) =>
     `font-family="${escapeMarkup(
-      using
-        .families(s.font)
-        .map((f) => `'${f}'`)
-        .join(', '),
+      [...new Set([first ?? [], using.families(s.font)].flat())].map((f) => `'${f}'`).join(', '),
     )}" font-size="${s.size}" font-weight="${s.bold ? 700 : 400}" font-style="${s.italic ? 'italic' : 'normal'}"`
   const shapes: ((paint: Paint) => string)[] = []
   let defs = ''
@@ -71,13 +73,26 @@ export function textSvg(
           p.style.italic && using.slanted(p.style.font)
             ? ` transform="matrix(1 0 -0.25 1 ${p.baseline / 4} 0)"`
             : ''
-        shapes.push(
-          (paint) =>
-            `<text xml:space="preserve" x="${p.x}" y="${p.baseline}"${slant} ${look(p.style)}${paint(p.style)}>${escapeMarkup(p.text)}</text>` +
-            (p.style.underline
-              ? `<rect x="${p.x}" y="${p.baseline + u.offset}" width="${p.width}" height="${u.thickness}"${paint(p.style)}/>`
-              : ''),
-        )
+        // a text per run, placed by the measure: resvg shapes a text in its first letter's
+        // script, so a syllable after another word drew its pre-base vowel sign (ि) after its
+        // consonant; right-to-left text stays one text, which resvg orders
+        const pieces = RTL.test(p.text)
+          ? [{ text: p.text, family: undefined }]
+          : using.faces(p.text, p.style)
+        let x = p.x
+        for (const { text, family } of pieces) {
+          const at = x
+          x += using.measure(text, p.style).width
+          shapes.push(
+            (paint) =>
+              `<text xml:space="preserve" x="${at}" y="${p.baseline}"${slant} ${look(p.style, family)}${paint(p.style)}>${escapeMarkup(text)}</text>`,
+          )
+        }
+        if (p.style.underline)
+          shapes.push(
+            (paint) =>
+              `<rect x="${p.x}" y="${p.baseline + u.offset}" width="${p.width}" height="${u.thickness}"${paint(p.style)}/>`,
+          )
       }
   // the canvas strokes every piece first at twice the width, then fills them all over it
   const stroke =

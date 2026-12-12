@@ -3823,8 +3823,7 @@ fills exact colour without anti-aliasing`, `imageSize with nearest makes no new 
   are left out (`the SVG of text on a path holds only the characters that fit`); italic in a family without
   italic faces slanted a quarter, as Chromium does), and resvg's WebAssembly build
   (`@resvg/resvg-wasm` 2.6.2, resvg 0.34, shaping with rustybuzz: CJK, and Arabic joined and
-  right to left; its Devanagari keeps a pre-base vowel sign such as ि after its consonant)
-  rasterises it into a new text layer that keeps its source, as the Text tool's commit does;
+  right to left) rasterises it into a new text layer that keeps its source, as the Text tool's commit does;
   a warp then bends the lettering with the editor's warp code. Fonts are GladOffice fonts
   only, never the system's: the hosted fonts the CLI reads (`GLADOFFICE_FONTS_DIR` or the
   checkout's `packages/fonts/hosted`), else the families the package ships beside the bundle
@@ -3835,7 +3834,13 @@ fills exact colour without anti-aliasing`, `imageSize with nearest makes no new 
   cannot be read (`image apply draws the package Noto Sans Regular characters without the
 hosted fonts`). `sans-serif` and
   `system-ui` draw in Noto Sans, `serif` in Source Serif 4, and characters a family lacks in
-  the GladOffice fallback for their script (the app's canvas takes a device font there). A
+  the GladOffice fallback for their script (the app's canvas takes a device font there). Each
+  piece goes into the SVG as one `<text>` per run of one face and one script (a mark or joiner
+  stays with its base), placed by the measure: resvg shapes a text in the script of its first
+  letter, so a Devanagari, Bengali or Tamil syllable after another word drew its pre-base
+  vowel sign (ि, ি, ெ) after its consonant (`image apply draws a pre-base vowel sign before
+its consonant headless`). A piece with right-to-left text stays one `<text>`, which resvg
+  orders. A
   family that is not here is rejected, naming it (`image apply rejects a text font that is
 not here`). Vertical text, `editText` and text with a character no GladOffice font here has
   (an emoji) stay the app's (`unavailable`, with `needs: app` and `run_in: live_tab_execute`;

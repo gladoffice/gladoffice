@@ -126,6 +126,42 @@ describe('image apply text without the app', () => {
     expect(count(join(dir, 'out.png'), [10, 30, 230, 90], [0, 0, 255]).near).toBeGreaterThan(200)
   }, 60_000)
 
+  it('image apply draws a pre-base vowel sign before its consonant headless', async () => {
+    // after another word, resvg shaped the syllable in that word's script, its vowel sign after
+    // the consonant: the syllable must draw alike alone and after "A ", its inked pixels
+    // counted from the last inked column, within a column of each other (antialiasing)
+    const ink = async (text: string, font?: string) => {
+      const dir = tempDir()
+      const r = await apply(dir, [
+        { op: 'text', text, x: 10, y: 20, size: 48, color: '#000000', ...(font && { font }) },
+      ])
+      expect(r.code, r.stdout + r.stderr).toBe(0)
+      const p = PNG.sync.read(readFileSync(join(dir, 'out.png')))
+      const dark = (x: number, y: number) => p.data[(y * p.width + x) * 4]! < 128
+      let right = 0
+      for (let y = 0; y < p.height; y++)
+        for (let x = 0; x < p.width; x++) if (dark(x, y)) right = Math.max(right, x)
+      const inked = new Set<string>()
+      for (let y = 0; y < p.height; y++)
+        for (let x = 0; x <= right; x++) if (dark(x, y)) inked.add(`${right - x},${y}`)
+      return inked
+    }
+    const near = (set: Set<string>, key: string) => {
+      const [x, y] = key.split(',').map(Number)
+      return [-1, 0, 1].some((d) => set.has(`${x! + d},${y}`))
+    }
+    for (const [syllable, font] of [
+      ['कि', undefined],
+      ['কি', 'Noto Sans Bengali'],
+      ['கெ', 'Noto Sans Tamil'],
+    ] as const) {
+      const alone = await ink(syllable, font)
+      const after = await ink(`A ${syllable}`, font)
+      const off = [...alone].filter((k) => !near(after, k)).length
+      expect(off / alone.size, syllable).toBeLessThan(0.05)
+    }
+  }, 60_000)
+
   it('image apply wraps paragraph text with the stroke and keeps it a text layer', async () => {
     const dir = tempDir()
     const r = await apply(

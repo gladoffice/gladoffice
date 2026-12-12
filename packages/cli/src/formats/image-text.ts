@@ -30,6 +30,25 @@ const GENERIC: Record<string, string> = {
   serif: 'Source Serif 4',
 }
 
+/** the scripts rustybuzz shapes with rules of their own (reordering, clusters), left to right */
+const SHAPED = [
+  'Devanagari',
+  'Bengali',
+  'Gurmukhi',
+  'Gujarati',
+  'Oriya',
+  'Tamil',
+  'Telugu',
+  'Kannada',
+  'Malayalam',
+  'Sinhala',
+  'Thai',
+  'Lao',
+  'Tibetan',
+  'Myanmar',
+  'Khmer',
+].map((s) => new RegExp(`\\p{Script=${s}}`, 'u'))
+
 interface Font {
   unitsPerEm: number
   ascent: number
@@ -119,8 +138,29 @@ export async function headlessText(doc: PictureDoc, spec: TextSpec): Promise<voi
   const stackOf = (style: { font: string; bold: boolean; italic: boolean }) =>
     (stacks.get(style.font) ?? []).flatMap((family) => {
       const face = faces.get(`${family}|${style.bold}|${style.italic}`)
-      return face ? [face] : []
+      return face ? [{ ...face, family }] : []
     })
+  // the text in runs of one face and one script (resvg shapes a text in its first letter's
+  // script and falls back to other fonts in it): each character in the first face that has
+  // it, a mark or joiner in its base's, as a browser keeps a cluster in one font
+  const byFace = (text: string, style: { font: string; bold: boolean; italic: boolean }) => {
+    const stack = stackOf(style)
+    const runs: { text: string; face: (typeof stack)[number]; script: number }[] = []
+    for (const ch of text) {
+      const last = runs.at(-1)
+      const joins = last && /[\p{M}\p{Default_Ignorable_Code_Point}]/u.test(ch)
+      const face = joins
+        ? last.face
+        : (stack.find((f) => f.font.hasGlyphForCodePoint(ch.codePointAt(0)!)) ?? stack[0]!)
+      const script =
+        joins || /\p{Script=Common}/u.test(ch)
+          ? (last?.script ?? -1)
+          : SHAPED.findIndex((re) => re.test(ch))
+      if (last?.face === face && last.script === script) last.text += ch
+      else runs.push({ text: ch, face, script })
+    }
+    return runs
+  }
   // resvg draws nothing for a character no face has (an emoji: no GladOffice font has one)
   const missing = new Set<string>()
   for (const { text, style } of runsOf(spec)) {
@@ -141,28 +181,21 @@ export async function headlessText(doc: PictureDoc, spec: TextSpec): Promise<voi
         .join(', ')}; the app draws it in a device font`,
     )
   const measure: Measure = (text, style) => {
-    const stack = stackOf(style)
-    const primary = stack[0]!
+    const primary = stackOf(style)[0]!
     let width = 0
-    let piece = ''
-    let at = primary
-    const flush = () => {
-      if (piece) width += (at.font.layout(piece).advanceWidth / at.font.unitsPerEm) * style.size
-      piece = ''
-    }
-    for (const ch of text) {
-      const face = stack.find((f) => f.font.hasGlyphForCodePoint(ch.codePointAt(0)!)) ?? primary
-      if (face !== at) flush()
-      at = face
-      piece += ch
-    }
-    flush()
+    for (const { text: piece, face } of byFace(text, style))
+      width += (face.font.layout(piece).advanceWidth / face.font.unitsPerEm) * style.size
     const em = style.size / primary.font.unitsPerEm
     return { width, ascent: primary.font.ascent * em, descent: -primary.font.descent * em }
   }
   const { Resvg } = await resvg()
   await commitSvgText(doc, spec, {
     families: (font) => (stacks.get(font) ?? [own(font)]).filter((f) => f !== PACKAGED_NOTO),
+    faces: (text, style) =>
+      byFace(text, style).map(({ text: piece, face }) => ({
+        text: piece,
+        family: face.family === PACKAGED_NOTO ? 'Noto Sans' : face.family,
+      })),
     slanted: (font) => !HOSTED[own(font)]?.italic,
     measure,
     raster: async (svg, width, height) => {
