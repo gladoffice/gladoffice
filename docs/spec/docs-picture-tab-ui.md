@@ -116,8 +116,10 @@ line with text has no alignment, as in Word.
 - `an arrow key is the editor's when the selected picture is not drawn`
 - `Docs a run picture's linked tab follows it when a move takes it to another paragraph`
 - `Docs a deleted linked picture is gone even when another picture takes its place`
-- `Docs a run picture's linked tab follows it back when its move is undone`
+- `Docs a run picture's linked tab follows it when its drag is undone`
+- `Docs a run picture's linked tab follows it when its drag is undone and redone`
 - `Docs a deleted linked picture stays gone when another picture is pasted at its place`
+- `Docs a deleted linked picture stays gone when an identical copy is pasted at its place`
 - `Docs Align Left and Center place a floating run picture in its paragraph, and it saves and reopens there`
 
 The tab uses shared wrap choices, the existing Svelte dropdown and LengthInput,

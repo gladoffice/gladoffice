@@ -70,7 +70,14 @@ async function insert(orientation: number, bytes = jpeg(orientation)) {
 // first in the file: the module stays loaded once a JPEG has loaded it
 it('insert_picture loads the Exif reader for a JPEG only', async () => {
   expect(await insert(1, PNG)).toContain(Buffer.from(PNG).toString('base64'))
+  // a WebP the user inserts comes back from the converter as a JPEG, with no Exif to read
+  const webp = await rasterPictureAttrs('data:image/webp;base64,UklGRg==', 'Picture', {
+    width: 40,
+    height: 80,
+  })
+  expect(webp?.imageDataUrl).toBe(`data:image/jpeg;base64,${Buffer.from(DRAWN).toString('base64')}`)
   expect(jpegLoaded).not.toHaveBeenCalled()
+  convert.mockClear()
 })
 
 it('insert_picture draws a small Exif-rotated JPEG upright', async () => {

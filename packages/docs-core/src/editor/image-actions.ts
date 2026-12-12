@@ -170,6 +170,8 @@ export async function rasterPictureAttrs(
   const m = /^data:([^;]+);base64,(.*)$/s.exec(dataUrl)
   if (!m) return null
   let [mime, base64] = [m[1], m[2]]
+  // a converted WebP or AVIF has no Exif to read
+  const jpeg = mime === 'image/jpeg'
   if (mime === 'image/webp' || mime === 'image/avif') {
     // Word files hold PNG or JPEG (docs/spec/architecture.md, Office compatibility on save)
     const converted = await officeDataUrl(base64, mime)
@@ -178,7 +180,7 @@ export async function rasterPictureAttrs(
   }
   if (!/^image\/(png|jpeg|gif)$/.test(mime)) return null
   const natural = size ?? (await imageSizeOf(dataUrl))
-  if (mime === 'image/jpeg') {
+  if (jpeg) {
     const upright = await uprightJpeg(base64, natural)
     if (upright) ({ dataUrl, mime, base64 } = upright)
   }
