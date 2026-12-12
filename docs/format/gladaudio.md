@@ -314,7 +314,8 @@ with its own encoding's writer (lossless), so the edit is refused at once when t
 has no writer here (an 8-bit WAV, a 32-bit FLAC) or a field does not fit (`infoFault`). A
 FLAC's PICTURE blocks (cover art) are carried, byte for byte and after the new
 VORBIS_COMMENT, into every FLAC its document is saved as: an Info edit or a sound edit saved
-into it, the editor's Save As and exports, and `audio apply` with or without `--out`. A FLAC with a cue sheet or application block is locked for Info editing, as a WAV
+into it, the editor's Save As and exports, `audio apply` with or without `--out`, and
+`audio render` (CLI and MCP `audio_render`). A FLAC with a cue sheet or application block is locked for Info editing, as a WAV
 with a chunk the reader does not know is: their meaning depends on the audio, so the encode
 does not carry them and an Info edit would drop them without a word. Tags
 read but not editable stay the document's `meta`: they are carried into every save and export
