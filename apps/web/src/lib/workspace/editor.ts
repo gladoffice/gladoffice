@@ -43,7 +43,6 @@ import {
   beginRename,
   createTab,
   fileMenuNew,
-  fileMenuState,
   openInspectDocument,
   openVersionHistory,
   openWith,
@@ -95,7 +94,7 @@ function receive(tab: Tab, data: EditorToShell): void {
     // opened behind waits until it comes to the front (activate; Background tabs rest)
     if (workspace.active === tab.id) void prefetchEditor(tab.kind)
     if (tab.renamed) tab.send({ type: 'rename', name: stemOf(tab.title, tab.named) })
-    tab.send({ type: 'file-menu', ...fileMenuState(tab) })
+    // its File menu offer comes from its EditorPanel once `mounted` is set
     // a file in a git folder offers Save with note… (docs/spec/git-folder.md)
     if (platform.gitFolder && tab.file)
       void import('../../git-folder/shell').then((git) => git.planGitSave(tab))
