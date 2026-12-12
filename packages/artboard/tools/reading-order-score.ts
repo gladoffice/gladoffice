@@ -245,7 +245,7 @@ function elementIndex(page: Page) {
 }
 
 /** each role with two or more slots: its slots in infer.ts's order */
-function queues(t: Template, p: number): Map<string, Entry[]> {
+function queues(t: Template, p: number, singles = false): Map<string, Entry[]> {
   const page = t.pages[p]!
   const index = elementIndex(page)
   const size = { width: t.width, height: t.height }
@@ -260,7 +260,7 @@ function queues(t: Template, p: number): Map<string, Entry[]> {
     }
     out.set(s.role, [...(out.get(s.role) ?? []), e])
   }
-  for (const [role, list] of out) if (list.length < 2) out.delete(role)
+  if (!singles) for (const [role, list] of out) if (list.length < 2) out.delete(role)
   return out
 }
 
@@ -277,6 +277,21 @@ function slots(id: string, p: number) {
 }
 
 /** pages the old rule read in another order, and pages that throw */
+/**
+ * Whether infer.ts reads a role of the page in another order than the old rule, replayed
+ * as it ran: every slot in element order, sorted together by slotOrder (not
+ * transitive, so not the same as sorting each role alone), then rows per role
+ */
+export function readsOtherwise(t: Template, p: number): boolean {
+  const lists = [...queues(t, p, true).entries()]
+  const all = lists
+    .flatMap(([role, l]) => l.map((e) => ({ ...e, role })))
+    .sort((a, b) => a.index - b.index)
+    .sort((a, b) => slotOrder(a.slot!, b.slot!))
+  const key = (l: Entry[]) => l.map((e) => e.id).join()
+  return lists.some(([role, l]) => key(anyOverlap(all.filter((e) => e.role === role))) !== key(l))
+}
+
 function changed() {
   let pages = 0
   let differ = 0
@@ -290,12 +305,8 @@ function changed() {
     for (let p = 0; p < t.pages.length; p++) {
       pages++
       try {
-        const lists = [...queues(t, p).values()]
-        const key = (l: Entry[]) => l.map((e) => e.id).join()
-        // the old rule ran on slots pre-sorted by slotOrder, so ties kept that order
-        const old = (l: Entry[]) => anyOverlap([...l].sort((a, b) => slotOrder(a.slot!, b.slot!)))
-        if (lists.some((l) => key(old(l)) !== key(l))) differ++
-        if (lists.some((l) => stepsBack(elementOrder(l)))) cut++
+        if (readsOtherwise(t, p)) differ++
+        if ([...queues(t, p).values()].some((l) => stepsBack(elementOrder(l)))) cut++
       } catch (err) {
         failed++
         console.error(`${id} ${p}: ${err}`)
@@ -334,8 +345,10 @@ function numbered() {
 }
 
 const [cmd, a, b] = process.argv.slice(2)
-if (cmd === 'score') score()
-else if (cmd === 'slots') slots(a!, Number(b ?? 0))
-else if (cmd === 'changed') changed()
-else if (cmd === 'numbered') numbered()
-else console.error('usage: score [--wrong] | slots <id> <page> | changed | numbered')
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  if (cmd === 'score') score()
+  else if (cmd === 'slots') slots(a!, Number(b ?? 0))
+  else if (cmd === 'changed') changed()
+  else if (cmd === 'numbered') numbered()
+  else console.error('usage: score [--wrong] | slots <id> <page> | changed | numbered')
+}

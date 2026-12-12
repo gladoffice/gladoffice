@@ -1531,7 +1531,7 @@ that does not, and takes ctaLink`).
     chosen). Its two misses are written out of reading order without stepping back up a
     column: a wine list whose description comes before the price on its line, and a
     price table written after the steps beside it (`miss` in the fixtures). Across the
-    library (12,303 templates, 40,447 pages) it reads 6,379 pages in another order than
+    library (12,303 templates, 40,447 pages) it reads 6,381 pages in another order than
     the old rule and falls back to XY-cut for a role on 690. A template whose numbered
     cards are written in reverse, or column by column while numbered row by row, fills
     them out of their numbers' order, so such a template's data is fixed: its cards
