@@ -212,6 +212,44 @@ it('annotation properties change stroke, fill, no fill, width and opacity with u
   expect(rgbToHex(live()[0]!.color)).toBe('#ff0000');
 });
 
+it("annotation properties change a callout's fill and stroke; a text box has no stroke", async () => {
+  await open('blank');
+  await annotationActions.create(0, {
+    subtype: ANNOT.FREETEXT,
+    rect: { left: 200, bottom: 600, right: 380, top: 660 },
+    contents: 'Callout',
+    fontSize: 12,
+    textColor: { r: 0, g: 0, b: 128 },
+    strokeWidth: 2,
+    callout: [
+      { x: 140, y: 560 },
+      { x: 200, y: 630 },
+    ],
+  });
+  renderSvelte(AnnotationProperties, {});
+  await pickColor(command('annot-props.fill'), 'Yellow');
+  await committed(2);
+  await pickColor(command('annot-props.color'), 'Green');
+  await committed(3);
+  const [callout] = await saved();
+  expect(rgbToHex(callout!.interiorColor)).toBe('#ffff00');
+  expect(rgbToHex(callout!.color)).toBe('#00b050');
+  const bytes = new TextDecoder('latin1').decode(documentStore.getState().file!.bytes);
+  // /C is what PDFium and Acrobat fill a FreeText with; /DA keeps the text colour
+  expect(bytes).toMatch(/\/C\[ 1 1 0\]/);
+  expect(bytes).toMatch(/\/DA\([\d. ]+ RG 0 0 \.50196081 rg /);
+
+  await annotationActions.create(0, {
+    subtype: ANNOT.FREETEXT,
+    rect: { left: 50, bottom: 600, right: 150, top: 650 },
+    contents: 'Box',
+    fontSize: 12,
+  });
+  flushSync();
+  expect(queryCommand('annot-props.fill')).not.toBeNull();
+  expect(queryCommand('annot-props.color')).toBeNull();
+});
+
 it('annotation properties change a text box font size with undo', async () => {
   await open('blank');
   await annotationActions.create(0, {

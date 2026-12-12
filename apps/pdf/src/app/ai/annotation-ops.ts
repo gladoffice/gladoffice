@@ -326,8 +326,7 @@ export const PDF_ANNOTATION_OPS: readonly AnnotationOp[] = [
                 Math.hypot(b.x - to.x, b.y - to.y) < Math.hypot(a.x - to.x, a.y - to.y) ? b : a,
               ),
             ],
-            // a FreeText's /C is its fill, not its border: none, so the box stays clear and
-            // its border and line take the text colour
+            // no fill and no stroke colour: a clear box whose border and line take the text colour
             strokeWidth: Math.max(1, style.strokeWidth),
           }
         : { strokeWidth: 0 };
@@ -430,7 +429,7 @@ export const PDF_ANNOTATION_OPS: readonly AnnotationOp[] = [
   {
     tool: opTool(
       'pdf_annotation_update',
-      'Change an annotation. One named, unlocked annotation, as its properties panel and the page do: stroke color (not notes or stamps), fill or clearFill (rectangles, ellipses, polygons, lines, text boxes), width in points (rectangles, ellipses, lines, polygons, polylines, ink, text boxes), opacity in percent, fontSize (text boxes); contents, the text of a note, text box or comment; translate moves it by dx, dy points (not text markup or links); rect gives a rectangle, ellipse, text box or stamp a new rectangle in native PDF points. Give translate or rect, not both. Names and rectangles come from pdf_notes_list.',
+      'Change an annotation. One named, unlocked annotation, as its properties panel and the page do: stroke color (not notes, stamps or text boxes without a callout line), fill or clearFill (rectangles, ellipses, polygons, lines, text boxes), width in points (rectangles, ellipses, lines, polygons, polylines, ink, text boxes), opacity in percent, fontSize (text boxes); contents, the text of a note, text box or comment; translate moves it by dx, dy points (not text markup or links); rect gives a rectangle, ellipse, text box or stamp a new rectangle in native PDF points. Give translate or rect, not both. Names and rectangles come from pdf_notes_list.',
       {
         page: schema.page,
         name: schema.text(512),
@@ -474,6 +473,11 @@ export const PDF_ANNOTATION_OPS: readonly AnnotationOp[] = [
         if (kinds && !kinds.includes(target.subtype))
           throw new PdfAgentFailure('invalid', `This kind of annotation has no ${key}.`);
       }
+      if (input.color !== undefined && target.subtype === ANNOT.FREETEXT && !target.callout)
+        throw new PdfAgentFailure(
+          'invalid',
+          'A text box without a callout line draws its border in the text colour; it has no stroke color.',
+        );
       if (input.fill !== undefined && input.clearFill)
         throw new PdfAgentFailure('invalid', 'Give fill or clearFill, not both.');
       if (input.translate !== undefined && input.rect !== undefined)

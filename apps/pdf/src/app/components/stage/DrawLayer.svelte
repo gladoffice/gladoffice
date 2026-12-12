@@ -187,10 +187,8 @@
         rect,
         fontSize: style.fontSize,
         textColor: hexToRgb(style.textColor),
-        // PDFium fills a FreeText with its /C and ignores /IC, and draws the border and a
-        // callout's line in the text colour: the picked fill goes in both, no stroke colour
-        // can be drawn (pdf-agent.md)
-        color: style.fillColor ? hexToRgb(style.fillColor) : undefined,
+        // a text box without a callout line draws its border in the text colour (pdf-agent.md)
+        color: tool === 'callout' ? hexToRgb(style.strokeColor) : undefined,
         interiorColor: style.fillColor ? hexToRgb(style.fillColor) : null,
         strokeWidth: tool === 'callout' ? Math.max(1, style.strokeWidth) : style.fillColor ? 1 : 0,
         opacity: style.opacity,
