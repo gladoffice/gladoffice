@@ -68,9 +68,6 @@ async function faceOf(family: string, bold: boolean, italic: boolean, text: stri
   return { bytes, font: fontkit.create(bytes) } satisfies Face
 }
 
-/** a piece's advance in font units, shaped */
-const advance = (font: Font, text: string): number => font.layout(text).advanceWidth
-
 const notHere = (font: string) =>
   new OpError(
     `font "${font}" is not a GladOffice font here: the text op draws only in GladOffice fonts, never the system's; use sans-serif, serif or a GladOffice family${hostedFontsDir() ? '' : ' (set GLADOFFICE_FONTS_DIR to the GladOffice fonts for more than the ones the package carries)'}`,
@@ -141,7 +138,7 @@ export async function headlessText(doc: PictureDoc, spec: TextSpec): Promise<voi
     let piece = ''
     let at = primary
     const flush = () => {
-      if (piece) width += (advance(at.font, piece) / at.font.unitsPerEm) * style.size
+      if (piece) width += (at.font.layout(piece).advanceWidth / at.font.unitsPerEm) * style.size
       piece = ''
     }
     for (const ch of text) {

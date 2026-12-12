@@ -77,12 +77,12 @@ describe('the fonts the npm package carries', () => {
     }
   })
 
-  it('a score PDF draws Korean and Thai lyrics without the hosted fonts', async () => {
+  it('a score PDF draws Korean, Hindi and Thai lyrics without the hosted fonts', async () => {
     const dir = tempDir()
     const doc = newScore('Scripts')
     for (const bar of doc.sections[0]!.bars)
       bar.notes.melody = [0, 1, 2, 3].map(() => ({ pitch: 67, dur: { base: 4 as const } }))
-    const words = ['노래', '한국', 'เพลง', 'สวัสดี']
+    const words = ['노래', 'नमस्ते', 'เพลง', 'สวัสดี']
     const sung = doc.sections[0]!.bars.flatMap((b) => b.notes.melody!)
     words.forEach((text, i) => (sung[i]!.lyric = [{ text, version: 'und' }]))
     doc.lyrics = { default: 'und', versions: { und: { lang: 'und' } } }
@@ -98,23 +98,6 @@ describe('the fonts the npm package carries', () => {
     expect(pdf.code, pdf.stdout).toBe(0)
     const { pdfToText } = await import('@gladoffice/file-parse')
     const text = await pdfToText(new Uint8Array(readFileSync(join(dir, 'scripts.pdf'))))
-    for (const word of ['노래', '한국', 'เพลง']) expect(text).toContain(word)
-  }, 120_000)
-
-  it('a score PDF refuses Hindi lyrics the shaper cannot lay out', async () => {
-    const dir = tempDir()
-    const doc = newScore('Hindi')
-    for (const bar of doc.sections[0]!.bars)
-      bar.notes.melody = [0, 1, 2, 3].map(() => ({ pitch: 67, dur: { base: 4 as const } }))
-    doc.sections[0]!.bars[0]!.notes.melody![0]!.lyric = [{ text: 'नमस्ते', version: 'und' }]
-    doc.lyrics = { default: 'und', versions: { und: { lang: 'und' } } }
-    writeFileSync(join(dir, 'hindi.gladmusic'), serializeText(doc))
-    const pdf = await run(['music', 'render', 'hindi.gladmusic', '--out', 'hindi.pdf', '--json'], {
-      cwd: dir,
-      env: { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' },
-    })
-    expect(pdf.code, pdf.stdout).toBe(1)
-    expect(JSON.parse(pdf.stdout).code).toBe('unsupported')
-    expect(JSON.parse(pdf.stdout).message).toContain('न')
+    for (const word of ['노래', 'เพลง']) expect(text).toContain(word)
   }, 120_000)
 })

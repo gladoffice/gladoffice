@@ -827,13 +827,10 @@ and in every export alike:
   exports and headless text through the font core, the office pages' `/fonts/` route). In
   a checkout the same families are read from `packages/fonts/hosted`, so an empty
   `GLADOFFICE_FONTS_DIR` draws what the package draws. Noto Sans JP (kana) and Noto Serif
-  SC stay in the hosted pack. A score PDF cannot draw Hindi yet: fontkit's Indic shaper
-  fails in it, so its Devanagari words are listed as missing and `music render` refuses them
-  (`unsupported`), as it does a character no face draws. Acceptance
+  SC stay in the hosted pack. Acceptance
   (`packages/cli/tests/bundled-fonts.test.ts`): `the package carries a face for every script
 of the UI languages except kana`, `the font core loads Korean, Hindi and Thai faces without
-the hosted fonts`, `a score PDF draws Korean and Thai lyrics without the hosted fonts`, `a
-score PDF refuses Hindi lyrics the shaper cannot lay out`.
+the hosted fonts`, `a score PDF draws Korean, Hindi and Thai lyrics without the hosted fonts`.
 - **Screen:** the CSS `font-family` of a run in a GladOffice family is the family, then
   the fallbacks in the order Noto Sans, Noto Sans Arabic, Heebo, Noto Sans Thai, Noto
   Sans Devanagari, Noto Sans SC, Noto Sans JP, Noto Sans KR, then `sans-serif`

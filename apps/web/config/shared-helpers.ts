@@ -391,8 +391,8 @@ export const pdfText =
   /\/packages\/pdf-text\/src\/(?:index|faces|pdf|picture|shaped-font|words|page-svg)\.ts$/
 
 /**
- * tesseract.js's page side with `regenerator-runtime`: ONE chunk, `tesseract`, as Rollup cut it
- * before `loadFontkit` also loaded the runtime (fontkit's Indic shapers need its global;
+ * tesseract.js's page side with `regenerator-runtime`: ONE chunk, `tesseract`, though
+ * `loadFontkit` loads the runtime too (fontkit's Indic shapers need its global;
  * docs/spec/fonts.md, Script fallback). The runtime stays here instead of a 7 KB chunk of its
  * own (AGENTS.md pitfall 9): fontkit's loads fetch tesseract's few KiB of page code with it,
  * where joining fontkit's or pdf-text's chunk would have every OCR fetch 700 KB of fontkit or
