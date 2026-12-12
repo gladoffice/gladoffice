@@ -3,6 +3,7 @@
 import {
   AppWindow,
   Box,
+  Braces,
   ChartColumnBig,
   Film,
   Group,
@@ -32,6 +33,7 @@ const ICONS: Record<CanvasElement['type'], IconNode> = {
   embed: AppWindow,
   model3d: Box,
   lightfield: Orbit,
+  code: Braces,
   form: Type,
 }
 
@@ -55,6 +57,7 @@ export function labelOf(el: CanvasElement): string {
   if (el.type === 'embed') return el.host || t('Embed')
   if (el.type === 'model3d') return t('3D model')
   if (el.type === 'lightfield') return t('Light field')
+  if (el.type === 'code') return t('Code')
   if (el.type === 'form') return el.label || t('Form control')
   return t('Group')
 }

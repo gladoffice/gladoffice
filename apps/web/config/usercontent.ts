@@ -28,7 +28,7 @@ export const DESKTOP_APP_ORIGINS = [
 
 /** the pages, by the name the app asks for */
 export type ContentPage =
-  'show' | 'embed' | 'present' | 'svg-run' | 'lottie' | 'measure-hyperframes'
+  'show' | 'embed' | 'present' | 'svg-run' | 'lottie' | 'measure-hyperframes' | 'code'
 
 const write =
   'function (data) { document.open(); document.write(String(data.html)); document.close() }'
@@ -36,27 +36,52 @@ const playLottie =
   'function (data) { document.body.style.margin = 0; lottie.loadAnimation({ container: document.body,' +
   " renderer: 'svg', loop: true, autoplay: true, animationData: data.animation }) }"
 
-/**
- * The HyperFrames import's measuring script (packages/artboard, export/hyperframes/measure.ts)
- * as one inline script that defines `gladofficeMeasure`; built once per process
- */
-let measuring: string | undefined
-function measuringScript(): string {
-  measuring ??= buildSync({
-    entryPoints: [require.resolve('@gladoffice/artboard/export/hyperframes/measure')],
-    bundle: true,
-    write: false,
-    format: 'iife',
-    globalName: 'gladofficeMeasure',
-    platform: 'browser',
-    target: 'es2022',
-    minify: true,
-    legalComments: 'none',
-    logLevel: 'silent',
-  }).outputFiles[0]!.text.trim()
-  return measuring
+/** a module of ours as one script that defines `globalName`; built once per process */
+const bundles = new Map<string, string>()
+function bundle(
+  module: string,
+  globalName: string,
+  extra: { define?: Record<string, string>; footer?: string } = {},
+): string {
+  let text = bundles.get(module)
+  if (text === undefined) {
+    text = buildSync({
+      entryPoints: [require.resolve(module)],
+      bundle: true,
+      write: false,
+      format: 'iife',
+      globalName,
+      platform: 'browser',
+      target: 'es2022',
+      minify: true,
+      legalComments: 'none',
+      logLevel: 'silent',
+      define: extra.define,
+      footer: extra.footer ? { js: extra.footer } : undefined,
+    }).outputFiles[0]!.text.trim()
+    bundles.set(module, text)
+  }
+  return text
 }
+
+/** the HyperFrames import's measuring script (packages/artboard, export/hyperframes/measure.ts) */
+const measuringScript = () =>
+  bundle('@gladoffice/artboard/export/hyperframes/measure', 'gladofficeMeasure')
 const measure = 'function (data) { gladofficeMeasure.answerParent(data) }'
+
+/**
+ * The code page (docs/spec/code-layer.md, 2): its window's script, carrying as text the
+ * worker that runs the author's script
+ */
+export const codeWorkerScript = () =>
+  bundle('@gladoffice/artboard/code/bootstrap', 'gladofficeCode', {
+    footer: 'gladofficeCode.listen(self)',
+  })
+const codePageScript = () =>
+  bundle('@gladoffice/artboard/code/frame', 'gladofficeCode', {
+    define: { GLADOFFICE_CODE_WORKER: JSON.stringify(codeWorkerScript()) },
+  })
+const runCode = 'function (data, ports) { gladofficeCode.answerParent(data, ports) }'
 
 /** what may stay in every page's policy */
 const COMMON = "base-uri 'none'; form-action 'none'"
@@ -142,6 +167,16 @@ function pageSources(appOrigins: readonly string[]): Record<ContentPage, PageSou
     // runs nothing (a frame of this sandboxed page would get an origin our script cannot read)
     'measure-hyperframes': {
       scripts: [inline(measuringScript()), receiver(appOrigins, measure)],
+      policy: `default-src 'none'; style-src 'unsafe-inline'; ${LOCAL_FILES}; ${COMMON}`,
+      sandbox: 'allow-scripts',
+      isolated: true,
+    },
+    // a code element's script on the host's clock (docs/spec/code-layer.md, 2): our scripts
+    // by hash; the worker and the author's script are blob: scripts, which inherit this
+    // policy; no network
+    code: {
+      scripts: [inline(codePageScript()), receiver(appOrigins, runCode)],
+      scriptSources: 'blob:',
       policy: `default-src 'none'; style-src 'unsafe-inline'; ${LOCAL_FILES}; ${COMMON}`,
       sandbox: 'allow-scripts',
       isolated: true,

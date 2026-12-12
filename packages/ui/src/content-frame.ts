@@ -12,10 +12,11 @@ import { appIpc } from '@gladoffice/platform/desktop-window'
 
 /** the content site's pages (config/usercontent.ts) */
 export type ContentPage =
-  'show' | 'embed' | 'present' | 'svg-run' | 'lottie' | 'measure-hyperframes'
+  'show' | 'embed' | 'present' | 'svg-run' | 'lottie' | 'measure-hyperframes' | 'code'
 
 /** the sandbox each page is framed with; its own policy carries the same */
 export const CONTENT_SANDBOX: Readonly<Record<ContentPage, string>> = {
+  code: 'allow-scripts',
   show: 'allow-scripts allow-popups allow-popups-to-escape-sandbox',
   embed: 'allow-scripts allow-popups allow-popups-to-escape-sandbox',
   present: 'allow-scripts',

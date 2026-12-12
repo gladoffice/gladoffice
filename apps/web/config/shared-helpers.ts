@@ -338,6 +338,21 @@ export const lightfieldEdit =
   /\/packages\/artboard\/src\/lightfield\/(?:LightFieldControls\.svelte|presets\.ts|insert\.ts)(?:\?|$)/
 
 /**
+ * The code layer's leaf modules (docs/spec/code-layer.md, 9): the runner, the protocol, the
+ * trust record, the script helpers and the canvas's code clock, as ONE lazy chunk,
+ * `code-layer`, beside the components that load it on use (`CodeLive.svelte` when a code
+ * element is drawn where it may run, `CodeControls.svelte` and `insert.ts` when one is
+ * selected or inserted); in no first open. Only these leaves: with the components in the
+ * named chunk too, what they import (the editor's store, toolbar parts, the light field's
+ * live state) changed Rollup's chunk graph so far that the editor's lazy panels shared a
+ * chunk with the home page's entry and the Elements panel no longer loaded in the editor
+ * frame. `CodeBody.svelte`, `context.ts` and the reader's `glad.ts` stay with the editor:
+ * they are what a page with a code element draws and opens with.
+ */
+export const codeLayer =
+  /\/packages\/artboard\/src\/code\/(?:runner\.ts|protocol\.ts|trust\.svelte\.ts|model\.ts|ui\.svelte\.ts)(?:\?|$)/
+
+/**
  * Music's Transpose dialog with the `stretchRhythm` engine it loads (docs/spec/music/editor.md,
  * Transpose) as ONE lazy chunk, `music-note-values`, on first use; in no first open (Music's
  * is at its budget). Without this the engine, which music-core loads on use and the AI panel

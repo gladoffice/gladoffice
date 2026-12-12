@@ -2639,6 +2639,14 @@ export default {
   'Edit image in a new tab': 'Chỉnh sửa hình ảnh trong thẻ mới',
   'Edit in the Music editor': 'Chỉnh sửa trong trình chỉnh sửa nhạc',
   // ── 3D models (English until translated)
+  // ── the code layer: English until the translators run
+  Code: 'Code',
+  'Insert code': 'Insert code',
+  'This code came from another file and has not run.':
+    'This code came from another file and has not run.',
+  'Run code': 'Run code',
+  Runtime: 'Runtime',
+  'Poster time': 'Poster time',
   '3D models': 'Mô hình 3D',
   '3D model': 'Mô hình 3D',
   'Light field': 'Vệt sáng',

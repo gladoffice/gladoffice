@@ -38,7 +38,7 @@ import { withPageNumber } from '../text/field'
 import { BEVEL_LIGHT, gradientSvgCoords, gradientSvgStops, isGradient } from '../utils/fills'
 import { PATTERN_CELL, patternPath } from '../utils/patterns'
 import { t } from '../i18n'
-import { drawableDocument, unknownAppearance } from '../media/unknown-appearance'
+import { codeAppearance, drawableDocument, unknownAppearance } from '../media/unknown-appearance'
 import { pageHeight } from '../utils/pages'
 import { pageShot } from '../fly-through/shot'
 import { pageSlugs } from './html/assets'
@@ -838,6 +838,7 @@ function formSvg(el: FormControlElement, defs: Defs, opts: SvgOptions): string {
 function elementSvg(el: CanvasElement, defs: Defs, opts: SvgOptions): string {
   if (el.hidden) return ''
   if (el.type === 'unknown') el = unknownAppearance(el, t('Needs a newer GladOffice'))
+  if (el.type === 'code') el = codeAppearance(el, t('Code'))
   let body = ''
   if (el.type === 'shape') body = shapeSvg(el, defs)
   else if (el.type === 'image') body = imageSvg(el, defs)
@@ -930,7 +931,7 @@ export async function exportSvg(
   // over a hand-drawn fill (docs/spec/motion.md, 9.14)
   const { withShaderStills } = await import('../animation/shader-still')
   const ready = await inlineBlobImages(
-    withShaderStills(drawableDocument(doc, t('Needs a newer GladOffice'))),
+    withShaderStills(drawableDocument(doc, t('Needs a newer GladOffice'), t('Code'))),
   )
   if (pageIndexes.some((i) => hasChart(ready.pages[i]?.elements ?? []))) await loadChartRenderer()
   const missing = new Set<string>()

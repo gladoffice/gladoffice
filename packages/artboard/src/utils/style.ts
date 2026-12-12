@@ -32,6 +32,7 @@ const STYLE_KEYS: Record<Exclude<ElementType, 'group'>, string[]> = {
   model3d: [],
   // a light field's look is its field (its content)
   lightfield: [],
+  code: [],
   embed: [],
   unknown: [],
   form: [

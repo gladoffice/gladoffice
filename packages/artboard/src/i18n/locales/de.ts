@@ -2686,6 +2686,14 @@ export default {
   'Edit image in a new tab': 'Bild in neuem Tab bearbeiten',
   'Edit in the Music editor': 'Im Musik-Editor bearbeiten',
   // ── 3D models (English until translated)
+  // ── the code layer: English until the translators run
+  Code: 'Code',
+  'Insert code': 'Insert code',
+  'This code came from another file and has not run.':
+    'This code came from another file and has not run.',
+  'Run code': 'Run code',
+  Runtime: 'Runtime',
+  'Poster time': 'Poster time',
   '3D models': '3D-Modelle',
   '3D model': '3D-Modell',
   'Light field': 'Lichtfeld',

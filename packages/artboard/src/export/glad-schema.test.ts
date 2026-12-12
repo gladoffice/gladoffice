@@ -157,7 +157,7 @@ describe('.glad JSON Schema values', () => {
   })
 
   it('the JSON Schema accepts an element of an unknown type and keeps known types strict', () => {
-    const el = { ...box(), type: 'code', extra: true, poster: 'media/0123456789abcdef.png' }
+    const el = { ...box(), type: 'hologram', extra: true, poster: 'media/0123456789abcdef.png' }
     const valid = (element: object) => pageFile({ id: 'p', elements: [element] })
     expect(valid(el)).toBe(true)
     expect(valid({ ...el, width: '1' })).toBe(false)

@@ -2633,6 +2633,14 @@ export default {
   'Edit image in a new tab': '이미지를 새 탭에서 편집',
   'Edit in the Music editor': '음악 편집기에서 편집',
   // ── 3D models (English until translated)
+  // ── the code layer: English until the translators run
+  Code: 'Code',
+  'Insert code': 'Insert code',
+  'This code came from another file and has not run.':
+    'This code came from another file and has not run.',
+  'Run code': 'Run code',
+  Runtime: 'Runtime',
+  'Poster time': 'Poster time',
   '3D models': '3D 모델',
   '3D model': '3D 모델',
   'Light field': '빛의 궤적',

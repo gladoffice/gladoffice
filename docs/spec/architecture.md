@@ -1188,12 +1188,15 @@ nor offers a reload`.
         after Preview), `present` (Present for websites and apps), `svg-run` (Run script
         preview), `lottie` (Preview original animation, lottie-web inlined) and
         `measure-hyperframes` (the HyperFrames import's layout and measuring, our measuring
-        script bundled in by the build; video.md, 5, An untrusted file). Each page is
+        script bundled in by the build; video.md, 5, An untrusted file) and `code` (a code
+        element's script on the host's clock, the bootstrap bundled in by the build, the
+        script as a `blob:` script, messages over a port the app sends; code-layer.md, 2). Each page is
         content-named (`show.<hash>.html`, cached for a year: offline it comes from the
         browser's cache, in the desktop app from the binary), and is written into
         `dist-usercontent/` beside `dist/` by the build.
       - Each page's policy: `default-src 'none'`, its scripts by hash (plus `'unsafe-inline'`
-        for `svg-run` and `embed`, `https:` for `embed`, `'unsafe-eval'` for `lottie` only),
+        for `svg-run` and `embed`, `https:` for `embed`, `'unsafe-eval'` for `lottie` only,
+        `blob:` for `present` and `code`),
         nothing loaded but `data:`/`blob:` (an embed: `https:`), `connect-src 'none'` but
         for an embed, `base-uri 'none'`, `frame-ancestors` the app's origin, and `sandbox
 allow-scripts` (with popups for `show` and `embed`): an opaque origin however it is

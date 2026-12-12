@@ -4,6 +4,7 @@ import {
   artboardShared,
   audioEffectParts,
   audioModelParts,
+  codeLayer,
   commandSearch,
   codeDiff,
   cutoutClient,
@@ -92,6 +93,8 @@ export function sharedLibraryChunk(id: string): string | undefined {
   if (fileLock.test(path)) return 'file-lock'
   // the light field's popover, presets and insert: one chunk on first use (config/shared-helpers.ts)
   if (lightfieldEdit.test(path)) return 'lightfield-edit'
+  // the code layer's runner, trust record and helpers as one chunk (config/shared-helpers.ts)
+  if (codeLayer.test(path)) return 'code-layer'
   // Music's Transpose dialog with the stretchRhythm engine, on first use (config/shared-helpers.ts)
   if (musicNoteValues.test(path)) return 'music-note-values'
   // PDF's idle part: the font subsetter with the PDFium worker's client (config/shared-helpers.ts)

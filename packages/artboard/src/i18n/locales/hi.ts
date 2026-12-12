@@ -2643,6 +2643,14 @@ export default {
   'Edit image in a new tab': 'इमेज को नए टैब में संपादित करें',
   'Edit in the Music editor': 'संगीत संपादक में संपादित करें',
   // ── 3D models (English until translated)
+  // ── the code layer: English until the translators run
+  Code: 'Code',
+  'Insert code': 'Insert code',
+  'This code came from another file and has not run.':
+    'This code came from another file and has not run.',
+  'Run code': 'Run code',
+  Runtime: 'Runtime',
+  'Poster time': 'Poster time',
   '3D models': '3D मॉडल',
   '3D model': '3D मॉडल',
   'Light field': 'रोशनी की लकीरें',

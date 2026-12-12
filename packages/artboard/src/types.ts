@@ -29,6 +29,8 @@ import type { FormControlElement, TextCalc } from './types-form'
 export { FORM_CONTROLS, type FormControlElement, type TextCalc } from './types-form'
 export type * from './types-video'
 import type { LightFieldElement } from './types-lightfield'
+import type { CodeElement } from './types-code'
+export type * from './types-code'
 import type { FlyThrough, FlyThroughHolder } from './types-fly-through'
 export type * from './types-lightfield'
 import type { ImageFilters, ImageRecolor, ImageZoom, PictureLook } from './types-image'
@@ -1485,6 +1487,7 @@ export type CanvasElement =
   | UnknownElement
   | MediaElement
   | LightFieldElement
+  | CodeElement
   | EmbedElement
   | FormControlElement
   | TextElement

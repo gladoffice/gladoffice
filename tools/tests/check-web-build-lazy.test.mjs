@@ -30,6 +30,7 @@ import {
   decoderErrors,
   model3dLazyErrors,
   lightfieldLazyErrors,
+  codeLayerLazyErrors,
   model3dViewerChecks,
   videoFirstOpenErrors,
   svgArtworkErrors,
@@ -1435,6 +1436,31 @@ test("a light field's drawing stays out of every first open", () => {
   assert.deepEqual(video, [
     "A part of the light field's drawing loaded on use entered video: /r/packages/artboard/src/lightfield/draw.ts",
   ])
+})
+
+test('the code layer loads on use: only its body is in a first open', () => {
+  const report = {
+    modules: {
+      'assets/artboard.js': [
+        '/r/packages/artboard/src/code/CodeBody.svelte',
+        '/r/packages/artboard/src/code/context.ts',
+        '/r/packages/artboard/src/code/glad.ts',
+      ],
+      'assets/code-layer.js': [
+        '/r/packages/artboard/src/code/CodeLive.svelte',
+        '/r/packages/artboard/src/code/runner.ts',
+        '/r/packages/artboard/src/code/trust.svelte.ts',
+      ],
+    },
+    firstOpen: { design: ['assets/artboard.js'], slides: ['assets/artboard.js'], docs: [] },
+  }
+  assert.deepEqual(codeLayerLazyErrors(report), [])
+  const errors = codeLayerLazyErrors({
+    ...report,
+    firstOpen: { ...report.firstOpen, slides: ['assets/artboard.js', 'assets/code-layer.js'] },
+  })
+  assert.equal(errors.length, 3)
+  assert.match(errors[0], /the code layer loaded on use entered slides: .*CodeLive\.svelte/)
 })
 
 test('the fly-through modules are imported only on use', () => {

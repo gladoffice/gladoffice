@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest'
 import { headersForPath, parseStaticHeaders } from '../config/static-headers'
 import {
   DESKTOP_APP_ORIGINS,
+  codeWorkerScript,
   contentSite,
   writeContentSite,
   type ContentPage,
@@ -210,6 +211,65 @@ describe('the content site', () => {
       return taken
     }
     expect(run(APP)).toHaveLength(1)
+    expect(run('https://attacker.example')).toEqual([])
+    expect(run('null')).toEqual([])
+  })
+
+  it('the code page runs only its own and blob scripts, loads nothing and connects nowhere', () => {
+    // docs/spec/code-layer.md, 2: our two scripts by hash; the worker and the author's
+    // script are blob: scripts, which inherit this policy
+    const scripts = scriptsOf('code')
+    expect(scripts).toHaveLength(2)
+    const policy = policyOf('code')
+    expect(policy.get('script-src')!.split(' ')).toEqual([
+      ...scripts.map((s) => `'sha256-${createHash('sha256').update(s).digest('base64')}'`),
+      'blob:',
+    ])
+    expect(policy.get('sandbox')).toBe('allow-scripts')
+    expect(policy.get('connect-src')).toBe("'none'")
+    policy.delete('frame-ancestors')
+    expect([...policy.values()].join(' ')).not.toMatch(/https?:|unsafe-eval|\*/)
+    expect(site.headers(site.pages.code, [APP])['Cross-Origin-Embedder-Policy']).toBe(
+      'require-corp',
+    )
+    // no worker-src or child-src of its own: a worker falls back to script-src
+    expect(policy.has('worker-src') || policy.has('child-src')).toBe(false)
+    // the page's script only defines its entry and carries the worker as text; the worker
+    // only waits for the page's one message; the receiver hands the page the app's port,
+    // from the app that framed the page alone
+    const page: Record<string, unknown> = {}
+    runInNewContext(scripts[0]!, page)
+    expect(typeof (page.gladofficeCode as { answerParent?: unknown }).answerParent).toBe('function')
+    expect(codeWorkerScript()).toMatch(/gladofficeCode\.listen\(self\)$/)
+    expect(scripts[0]).toContain('gladofficeCode.listen(self)')
+    const heard: string[] = []
+    const worker: Record<string, unknown> = {
+      addEventListener: (type: string) => heard.push(type),
+    }
+    worker.self = worker
+    runInNewContext(codeWorkerScript(), worker)
+    expect(heard).toEqual(['message'])
+    const run = (origin: string) => {
+      const taken: unknown[][] = []
+      const listeners: ((event: unknown) => void)[] = []
+      const parent = { postMessage: () => undefined }
+      runInNewContext(scripts[1]!, {
+        location: { hostname: 'usercontent.gladoffice.com', port: '' },
+        parent,
+        self: {},
+        addEventListener: (_: string, listener: (event: unknown) => void) =>
+          listeners.push(listener),
+        removeEventListener: () => undefined,
+        gladofficeCode: { answerParent: (...args: unknown[]) => taken.push(args) },
+      })
+      const data = { type: 'gladoffice-content', script: 'glad.render = () => {}' }
+      const ports = ['port']
+      for (const listener of listeners) listener({ source: parent, origin, data, ports })
+      return taken
+    }
+    expect(run(APP)).toEqual([
+      [expect.objectContaining({ script: 'glad.render = () => {}' }), ['port']],
+    ])
     expect(run('https://attacker.example')).toEqual([])
     expect(run('null')).toEqual([])
   })

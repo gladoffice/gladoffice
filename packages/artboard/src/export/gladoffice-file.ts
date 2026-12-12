@@ -49,6 +49,7 @@ import { sanitizeMap } from '../map/glad'
 import { sanitizeSlot } from '../media/slot'
 import { sanitizeLiving } from '../animation/living'
 import { sanitizeModel3d } from '../model3d/glad'
+import { sanitizeCode } from '../code/glad'
 import { sanitizeLightFields } from '../lightfield/glad'
 import { prunedFlyThroughs, sanitizeFlyThroughs } from './glad-fly-through'
 import { flyThroughElements } from '../fly-through/edit'
@@ -804,6 +805,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
       if (el.type === 'media') sanitizeMedia(el)
       if (el.type === 'embed') sanitizeEmbed(el)
       if (el.type === 'model3d') sanitizeModel3d(el)
+      if (el.type === 'code') sanitizeCode(el)
       if (el.type === 'group' && el.map !== undefined) sanitizeMap(el)
       if (el.type === 'form') sanitizeForm(el)
       const e = el as unknown as Record<string, unknown>

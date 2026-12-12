@@ -764,7 +764,10 @@ Video).
   has no editor and no formatting controls, and a content edit through the AI or the command
   line reports the unknown type. Saving keeps the original JSON in its key order, with the
   media files it refers to, changing only the common fields the person changed; an unknown
-  type alone leaves the file editable. The type name `code` is reserved (not implemented).
+  type alone leaves the file editable. The type `code` is the code layer
+  ([code-layer.md](../code-layer.md)): an element whose own script draws on a canvas in a
+  sandboxed frame, in Design, Slides, Website & App and Video; Insert › Code in the Elements
+  panel, the Code button in the context toolbar; its poster wherever the code does not run.
   - `an unknown element type shows its poster and survives a save`
   - `an unknown element without a poster shows the newer-version placeholder`
   - `an unknown element can be moved and deleted but not edited`

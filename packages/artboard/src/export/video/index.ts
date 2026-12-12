@@ -181,7 +181,7 @@ export async function exportVideo(
   opts: VideoExportOptions,
   hooks: VideoExportHooks,
 ): Promise<VideoExportResult> {
-  doc = drawableDocument(doc, t('Needs a newer GladOffice'))
+  doc = drawableDocument(doc, t('Needs a newer GladOffice'), t('Code'))
   const plan = planVideo(doc, { pages: opts.pages, perPage: opts.perPage })
   if (!plan.pages.length) throw new Error('There are no pages to export')
   const size = outputSize(doc.width, doc.height, opts.resolution)
