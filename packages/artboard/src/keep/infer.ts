@@ -128,31 +128,42 @@ function readingQueues<T extends { el: CanvasElement; role: ElementRole; box: Bo
   const boxOf = (s: T) => s.item ?? s.box
   for (const [role, list] of queues)
     if (!inElementOrder || stepsBack(list.map(boxOf))) queues.set(role, xyCut(list, boxOf))
-  const numbers = [...queues.values()].map(cardNumbers).find((m) => m)
-  if (numbers)
-    for (const list of queues.values()) {
-      // the role's slots in numbered cards take its places in those cards' order
-      const carded = list.filter((s) => s.item && numbers.has(s.item))
-      carded.sort((a, b) => numbers.get(a.item!)! - numbers.get(b.item!)!)
+  // a card holding more than one number text (a step number and a count) is ambiguous
+  const numbered = new Map<Box, number>()
+  for (const s of slots)
+    if (s.item && numberIn(s.el) !== undefined)
+      numbered.set(s.item, (numbered.get(s.item) ?? 0) + 1)
+  // each numbered set of cards on its own: a role's slots in those cards take the
+  // role's places they hold, in the cards' order
+  const sets = [...queues.values()].map((l) => cardNumbers(l, numbered))
+  for (const numbers of sets)
+    for (const list of numbers ? queues.values() : []) {
+      const at = (s: T) => (s.item ? numbers!.get(s.item) : undefined)
+      const carded = list.filter((s) => at(s) !== undefined).sort((a, b) => at(a)! - at(b)!)
       list.forEach((s, i) => {
-        if (s.item && numbers.has(s.item)) list[i] = carded.shift()!
+        if (at(s) !== undefined) list[i] = carded.shift()!
       })
     }
   return slots.map((s) => queues.get(s.role)!.shift()!)
 }
+
+const numberIn = (el: CanvasElement) =>
+  el.type === 'text' ? /^\s*(\d{1,2})\.?\s*$/.exec(el.text)?.[1] : undefined
 
 /**
  * Cards numbered 1…n, one number text in each, are read in their numbers' order
  * whatever the geometry (a U-shaped route of steps); numbers outside cards (counts)
  * and cards that already read n…1 keep the geometric rule.
  */
-function cardNumbers(list: { el: CanvasElement; item?: Box }[]): Map<Box, number> | undefined {
+function cardNumbers(
+  list: { el: CanvasElement; item?: Box }[],
+  numbered: Map<Box, number>,
+): Map<Box, number> | undefined {
   const out = new Map<Box, number>()
   for (const s of list) {
-    if (s.el.type !== 'text' || !s.item || out.has(s.item)) return undefined
-    const n = /^\s*(\d{1,2})\.?\s*$/.exec(s.el.text)
-    if (!n) return undefined
-    out.set(s.item, Number(n[1]))
+    const n = numberIn(s.el)
+    if (n === undefined || !s.item || numbered.get(s.item) !== 1) return undefined
+    out.set(s.item, Number(n))
   }
   const read = [...out.values()]
   const sorted = [...read].sort((a, b) => a - b)

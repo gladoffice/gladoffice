@@ -1529,9 +1529,13 @@ that does not, and takes ctaLink`).
     whatever the geometry, when each of those numbers sits in a card of its own; the
     other roles' slots in those cards follow the cards' numbers too, in the places they
     take in their role's queue (a U-shaped route of steps, a map's numbered zones;
-    `numbered cards read in their numbers’ order whatever the geometry`). Numbers
-    outside cards (counts) and cards that already read n…1 (a countdown, the 3-2-1
-    backup rule) keep the geometric rule. Across the library it changes 8 pages: the
+    `numbered cards read in their numbers’ order whatever the geometry`). Each such set
+    of cards on a page is read on its own. Numbers outside cards (counts), cards that
+    hold more than one number text across all roles (a step and a count: which one
+    orders them is unclear) and cards that already read n…1 (a countdown, the 3-2-1
+    backup rule) keep the geometric rule (`numbered cards that carry two numbers each
+keep the geometric rule`, `numbered cards that already read n…1 stay a
+countdown`). Across the library it changes 8 pages: the
     three above, and five website pages whose numbered cards (a calendar's days,
     rounds, steps) sit in columns or a staggered grid. Of 62 hand-labelled library pages in 11
     layout families (`packages/artboard/tests/reading-order/fixtures/`, scored by
@@ -1541,13 +1545,13 @@ that does not, and takes ctaLink`).
     chosen). Its two misses are written out of reading order without stepping back up a
     column: a wine list whose description comes before the price on its line, and a
     price table written after the steps beside it (`miss` in the fixtures). Across the
-    library (12,303 templates, 40,447 pages) it reads 6,381 pages in another order than
-    the old rule and falls back to XY-cut for a role on 690. A template whose numbered
-    cards are written in reverse, or column by column while numbered row by row, fills
-    them out of their numbers' order, so such a template's data is fixed: its cards
-    reordered, or, where groups lay out the columns, its numbers renumbered down the
-    columns (`reading-order-score.ts numbered` lists them; the countdowns, counts,
-    lanes and calendars it also lists are meant that way) (`reading order
+    library (12,303 templates, 40,447 pages) it reads 6,379 pages in another order than
+    the old rule and falls back to XY-cut for a role on 690. Numbers the card rule
+    above leaves alone (number texts outside cards, cards holding two numbers) still
+    fill in the template's own order, so where they are written out of their numbers'
+    order the template's data is fixed (`reading-order-score.ts numbered` lists them;
+    the countdowns, counts, lanes and calendars it also lists are meant that way)
+    (`reading order
 matches the labelled template pages, one family at a time`, `the numbered cards of
 library pages read in their numbers’ order`, `write_content fills
 staggered figures and roadmap steps in reading order`, `write_content fills a card
