@@ -56,6 +56,41 @@ function count(path: string, box: number[], rgb: number[]) {
   return { near, inked }
 }
 
+/** the black text's inked pixels, counted from its last inked column, and its inked width */
+async function ink(text: string, font?: string) {
+  const dir = tempDir()
+  const r = await apply(dir, [
+    { op: 'text', text, x: 10, y: 20, size: 48, color: '#000000', ...(font && { font }) },
+  ])
+  expect(r.code, r.stdout + r.stderr).toBe(0)
+  const p = PNG.sync.read(readFileSync(join(dir, 'out.png')))
+  const dark = (x: number, y: number) => p.data[(y * p.width + x) * 4]! < 128
+  let left = p.width
+  let right = 0
+  for (let y = 0; y < p.height; y++)
+    for (let x = 0; x < p.width; x++)
+      if (dark(x, y)) [left, right] = [Math.min(left, x), Math.max(right, x)]
+  const pixels = new Set<string>()
+  for (let y = 0; y < p.height; y++)
+    for (let x = 0; x <= right; x++) if (dark(x, y)) pixels.add(`${right - x},${y}`)
+  return Object.assign(pixels, { width: right - left + 1 })
+}
+
+/** the share of `a`'s inked pixels `b` lacks, within a column (antialiasing) */
+function apart(a: Set<string>, b: Set<string>) {
+  const off = [...a].filter((k) => {
+    const [x, y] = k.split(',').map(Number)
+    return ![-1, 0, 1].some((d) => b.has(`${x! + d},${y}`))
+  })
+  return off.length / a.size
+}
+
+/** the blank columns inside the ink */
+function gaps(pixels: Set<string> & { width: number }) {
+  const columns = new Set([...pixels].map((k) => k.split(',')[0]))
+  return pixels.width - columns.size
+}
+
 describe('image apply text without the app', () => {
   it('image apply draws a text layer headless', async () => {
     const dir = tempDir()
@@ -128,28 +163,7 @@ describe('image apply text without the app', () => {
 
   it('image apply draws a pre-base vowel sign before its consonant headless', async () => {
     // after another word, resvg shaped the syllable in that word's script, its vowel sign after
-    // the consonant: the syllable must draw alike alone and after "A ", its inked pixels
-    // counted from the last inked column, within a column of each other (antialiasing)
-    const ink = async (text: string, font?: string) => {
-      const dir = tempDir()
-      const r = await apply(dir, [
-        { op: 'text', text, x: 10, y: 20, size: 48, color: '#000000', ...(font && { font }) },
-      ])
-      expect(r.code, r.stdout + r.stderr).toBe(0)
-      const p = PNG.sync.read(readFileSync(join(dir, 'out.png')))
-      const dark = (x: number, y: number) => p.data[(y * p.width + x) * 4]! < 128
-      let right = 0
-      for (let y = 0; y < p.height; y++)
-        for (let x = 0; x < p.width; x++) if (dark(x, y)) right = Math.max(right, x)
-      const inked = new Set<string>()
-      for (let y = 0; y < p.height; y++)
-        for (let x = 0; x <= right; x++) if (dark(x, y)) inked.add(`${right - x},${y}`)
-      return inked
-    }
-    const near = (set: Set<string>, key: string) => {
-      const [x, y] = key.split(',').map(Number)
-      return [-1, 0, 1].some((d) => set.has(`${x! + d},${y}`))
-    }
+    // the consonant: the syllable must draw alike alone and after "A "
     for (const [syllable, font] of [
       ['कि', undefined],
       // a conjunct in a family whose Latin is another slice of it
@@ -159,9 +173,64 @@ describe('image apply text without the app', () => {
     ] as const) {
       const alone = await ink(syllable, font)
       const after = await ink(`A ${syllable}`, font)
-      const off = [...alone].filter((k) => !near(after, k)).length
-      expect(off / alone.size, syllable).toBeLessThan(0.05)
+      expect(apart(alone, after), syllable).toBeLessThan(0.05)
     }
+  }, 60_000)
+
+  it('image apply draws a two-part vowel sign around its consonant headless', async () => {
+    // the face cut to கொ lacked ெ and ா, which the shaper splits it into: a dotted circle
+    // stood beside a broken syllable; it must draw as its parts written out (Thai ำ is a
+    // compatibility decomposition, ํ and า)
+    for (const [syllable, font] of [
+      ['கொ', 'Noto Sans Tamil'],
+      ['কো', 'Noto Sans Bengali'],
+      ['กำ', undefined],
+    ] as const) {
+      const whole = await ink(syllable, font)
+      const parts = await ink(syllable.normalize('NFKD'), font)
+      expect(apart(parts, whole), syllable).toBeLessThan(0.05)
+    }
+  }, 60_000)
+
+  it('image apply places a syllable after a spacing vowel sign headless', async () => {
+    // resvg moved the cluster after one with a spacing vowel sign (ा, ா, া) back by that
+    // sign's advance, over it: the syllable twice is about twice as wide
+    for (const [syllable, font] of [
+      ['का', undefined],
+      ['கா', 'Noto Sans Tamil'],
+      ['কা', 'Noto Sans Bengali'],
+    ] as const) {
+      const once = (await ink(syllable, font)).width
+      const twice = (await ink(syllable.repeat(2), font)).width
+      expect(twice / once, syllable).toBeGreaterThan(1.85)
+    }
+  }, 60_000)
+
+  it('image apply keeps a conjunct across a virama in one run headless', async () => {
+    // a cluster ends at a Tamil virama, but க்ஷ is one ligature: it draws narrower than
+    // the two forms a zero width non-joiner keeps apart
+    const conjunct = (await ink('க்ஷ', 'Noto Sans Tamil')).width
+    const apartForms = (await ink('க்‌ஷ', 'Noto Sans Tamil')).width
+    expect(conjunct / apartForms).toBeLessThan(0.9)
+  }, 60_000)
+
+  it('image apply joins Arabic after a Latin word headless', async () => {
+    // the merged Arabic face took the Latin slice's tables, so the Arabic after "Hi " drew
+    // unjoined: it must draw as it does alone, and with a tatweel (a letter of no script)
+    // as one stretch, its letters joined without a gap
+    const alone = await ink('مرحبا')
+    const after = await ink('Hi مرحبا')
+    expect(apart(alone, after)).toBeLessThan(0.05)
+    expect(gaps(await ink('بـيـت'))).toBe(0)
+  }, 60_000)
+
+  it('image apply leaves text mixing two right-to-left scripts to the app', async () => {
+    const dir = tempDir()
+    const r = await apply(dir, [{ op: 'text', text: 'אב مرحبا', x: 10, y: 10, size: 24 }])
+    expect(r.code).toBe(4)
+    const failure = JSON.parse(r.stdout || r.stderr).detail.failures[0]
+    expect(failure).toMatchObject({ code: 'unavailable', needs: 'app' })
+    expect(failure.message).toMatch(/right-to-left scripts/)
   }, 60_000)
 
   it('image apply slants an italic fallback face that has no italics', async () => {

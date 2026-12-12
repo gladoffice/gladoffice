@@ -19,16 +19,13 @@ export { runsOf, type Measure, type RunStyle, type TextSpec }
 /** what draws the SVG: the families a run's font draws in (first its own), their measure, the rasteriser */
 export interface SvgText {
   families(font: string): string[]
-  /** the text in runs the rasteriser shapes on their own (one face, and one script where scripts shape differently), with the face's family */
+  /** the text in runs the rasteriser draws right on their own, in visual order, each with the family of its first face */
   faces(text: string, style: RunStyle): { text: string; family: string }[]
   /** the font (or a run's face family) has no italic face: its italic is the upright one slanted, as browsers do */
   slanted(font: string): boolean
   measure: Measure
   raster(svg: string, width: number, height: number): Promise<Pixels>
 }
-
-const RTL =
-  /[\p{Script=Hebrew}\p{Script=Arabic}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Nko}\p{Script=Adlam}]/u
 
 /** the fill attribute of a run, or none (the stroke pass) */
 type Paint = (style: RunStyle) => string
@@ -74,19 +71,15 @@ export function textSvg(
           p.style.italic && using.slanted(family)
             ? ` transform="matrix(1 0 -0.25 1 ${p.baseline / 4} 0)"`
             : ''
-        // a text per run, placed by the measure: resvg shapes a text in its first letter's
-        // script, so a syllable after another word drew its pre-base vowel sign (ि) after its
-        // consonant; right-to-left text stays one text, which resvg orders
-        const pieces = RTL.test(p.text)
-          ? [{ text: p.text, family: undefined }]
-          : using.faces(p.text, p.style)
+        // a text per run, placed by the measure: the rasteriser's own runs went wrong
+        // (docs/spec/image-editor.md, Text without the app)
         let x = p.x
-        for (const { text, family } of pieces) {
+        for (const { text, family } of using.faces(p.text, p.style)) {
           const at = x
           x += using.measure(text, p.style).width
           shapes.push(
             (paint) =>
-              `<text xml:space="preserve" x="${at}" y="${p.baseline}"${slant(family ?? p.style.font)} ${look(p.style, family)}${paint(p.style)}>${escapeMarkup(text)}</text>`,
+              `<text xml:space="preserve" x="${at}" y="${p.baseline}"${slant(family)} ${look(p.style, family)}${paint(p.style)}>${escapeMarkup(text)}</text>`,
           )
         }
         if (p.style.underline)
