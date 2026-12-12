@@ -3458,4 +3458,6 @@ export default {
   'Car|map vehicle': 'Voiture',
   'Ship|map vehicle': 'Navire',
   'Zoom to a country or place': 'Zoomer sur un pays ou un lieu',
+  'The map reaches off the page; move or resize it':
+    'The map reaches off the page; move or resize it',
 } satisfies Record<keyof typeof en, string>

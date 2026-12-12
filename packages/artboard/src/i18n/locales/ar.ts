@@ -3341,4 +3341,6 @@ export default {
   'Car|map vehicle': 'سيارة',
   'Ship|map vehicle': 'سفينة',
   'Zoom to a country or place': 'التكبير إلى بلد أو مكان',
+  'The map reaches off the page; move or resize it':
+    'The map reaches off the page; move or resize it',
 } satisfies Record<keyof typeof en, string>

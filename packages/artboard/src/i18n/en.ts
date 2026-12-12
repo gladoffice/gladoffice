@@ -3433,6 +3433,8 @@ export const en = {
   'Car|map vehicle': 'Car|map vehicle',
   'Ship|map vehicle': 'Ship|map vehicle',
   'Zoom to a country or place': 'Zoom to a country or place',
+  'The map reaches off the page; move or resize it':
+    'The map reaches off the page; move or resize it',
 }
 
 export type MessageKey = keyof typeof en

@@ -3436,4 +3436,6 @@ export default {
   'Car|map vehicle': 'Kereta',
   'Ship|map vehicle': 'Kapal',
   'Zoom to a country or place': 'Zum ke negara atau tempat',
+  'The map reaches off the page; move or resize it':
+    'The map reaches off the page; move or resize it',
 } satisfies Record<keyof typeof en, string>

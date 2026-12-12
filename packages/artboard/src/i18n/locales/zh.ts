@@ -3280,4 +3280,6 @@ export default {
   'Car|map vehicle': '汽车',
   'Ship|map vehicle': '轮船',
   'Zoom to a country or place': '缩放至国家或地点',
+  'The map reaches off the page; move or resize it':
+    'The map reaches off the page; move or resize it',
 } satisfies Record<keyof typeof en, string>

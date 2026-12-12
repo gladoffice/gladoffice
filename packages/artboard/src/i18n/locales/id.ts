@@ -3427,4 +3427,6 @@ export default {
   'Car|map vehicle': 'Mobil',
   'Ship|map vehicle': 'Kapal',
   'Zoom to a country or place': 'Perbesar tampilan negara atau tempat',
+  'The map reaches off the page; move or resize it':
+    'The map reaches off the page; move or resize it',
 } satisfies Record<keyof typeof en, string>

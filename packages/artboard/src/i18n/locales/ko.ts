@@ -3383,4 +3383,6 @@ export default {
   'Car|map vehicle': '자동차',
   'Ship|map vehicle': '배',
   'Zoom to a country or place': '국가 또는 장소 확대',
+  'The map reaches off the page; move or resize it':
+    'The map reaches off the page; move or resize it',
 } satisfies Record<keyof typeof en, string>

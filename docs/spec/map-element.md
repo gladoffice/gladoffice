@@ -111,7 +111,9 @@ interface MapSpec {
   region's frame is widened to the box's aspect, centred, so the whole region shows inside
   it. An op that leaves a map's box partly off its page succeeds with a warning in its
   record (`the map … reaches off the page`), unless the box covers the whole page (a
-  full-bleed map, the Journey template's). A
+  full-bleed map, the Journey template's). The map's panel shows the same warning as a
+  toast (`The map reaches off the page; move or resize it`) after a change of its own to a
+  map that is partly off its page (the user dragged it there). A
   country region is the box of its rings near its largest one (within that ring's span, at
   least 15°: France without its overseas regions), longitudes taken across the antimeridian
   when that is narrower (Russia, Fiji), 8 % larger on each side.
@@ -329,7 +331,8 @@ keeps the map's box`, `a full map survives save and reopen`, `a world map's land
 and reopen`;
 (`packages/artboard/src/agent/map-ops.test.ts`): `camera, route style and value ops change
 the spec`, `a map op that leaves the box off the page warns`, `a map that covers the whole
-page does not warn`;
+page does not warn`; (`packages/artboard/src/map/MapControls.test.ts`): `the map panel warns
+when its change leaves the map off the page`;
 (`packages/artboard/src/video/motion-check.test.ts`): `a map's camera move counts as a
 camera move`; (`packages/cli/tests/design-map.test.ts`): `the CLI flies the camera and renders
 a vehicle`.

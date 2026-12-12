@@ -43,10 +43,12 @@
     busy = true
     try {
       const data = await ensure('states' in op && op.states === true ? true : undefined)
+      let offPage = false
       // a refused op throws out of the edit, which then changes nothing
       editor.mapDocument((doc) => {
-        applyMapOp(doc, { ...op, id: el.id } as MapOp, { geo: data })
+        offPage = !!applyMapOp(doc, { ...op, id: el.id } as MapOp, { geo: data }).warnings
       })
+      if (offPage) toast(t('The map reaches off the page; move or resize it'))
       return true
     } catch (error) {
       if (error instanceof OpError) toast(error.message)
