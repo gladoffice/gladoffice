@@ -30,6 +30,48 @@ describe('keep-with-next chain fit (docs-word-fidelity 4)', () => {
     expect(slices.map((s) => s.start)).toEqual([0, 40, 220])
   })
 
+  it("a heading keeps with an anchor whose first lines' footnote turns the page", () => {
+    const before = block(0, 130)
+    const heading = lineBlock(130, [20], { keepNext: true })
+    // two lines, the second referencing a 30 px footnote (folded into the height)
+    const anchor = lineBlock(150, [20, 20], {
+      height: 70,
+      footnoteExtraPx: 30,
+      noteBands: [{ offset: 25, height: 30 }],
+    })
+    const slices = computeSectionedSlicesF2([before, heading, anchor], geoms1, 220)
+    expect(slices.map((s) => s.start)).toEqual([0, 130])
+  })
+
+  it("a heading keeps with a single-line anchor whose footnote's separator turns the page", () => {
+    const before = block(0, 120)
+    const heading = lineBlock(120, [20], { keepNext: true })
+    const anchor = block(140, 50, { footnoteExtraPx: 30 })
+    const slices = computeSectionedSlicesF2([before, heading, anchor], geoms1, 190)
+    expect(slices.map((s) => s.start)).toEqual([0, 120])
+  })
+
+  it("a heading keeps with a keepLines anchor whose footnote's separator turns the page", () => {
+    const before = block(0, 120)
+    const heading = lineBlock(120, [20], { keepNext: true })
+    const anchor = lineBlock(140, [10, 10], {
+      keepLines: true,
+      height: 50,
+      footnoteExtraPx: 30,
+      noteBands: [{ offset: 5, height: 30 }],
+    })
+    const slices = computeSectionedSlicesF2([before, heading, anchor], geoms1, 190)
+    expect(slices.map((s) => s.start)).toEqual([0, 120])
+  })
+
+  it('a heading keeps with a three-line anchor that widow control moves whole', () => {
+    const before = block(0, 140)
+    const heading = lineBlock(140, [20], { keepNext: true })
+    const anchor = lineBlock(160, [15, 15, 15])
+    const slices = computeSectionedSlicesF2([before, heading, anchor], geoms1, 205)
+    expect(slices.map((s) => s.start)).toEqual([0, 140])
+  })
+
   it('a keepNext chain fits with a single-line anchor whose space after spills', () => {
     const authors = block(0, 100)
     const logos = block(100, 70, { keepNext: true })

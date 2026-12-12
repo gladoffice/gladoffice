@@ -4,7 +4,7 @@
 // options reach the saved Word file through docs apply.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { strFromU8, unzipSync } from 'fflate'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import { run, tempDir } from './helpers'
 
@@ -154,6 +154,112 @@ describe('docs apply dialog fields', () => {
       const r = await apply(dir, docx, [{ op: 'deleteBookmark', name: 'Results' }])
       expect(r.code, r.stdout).toBe(0)
       expect(documentXml(docx)).not.toContain('w:name="Results"')
+    },
+    T,
+  )
+
+  it(
+    'insertBookmark on a caption saves a bookmark around its label and number, and check finds it',
+    async () => {
+      const dir = tempDir()
+      const docx = await docxFrom(dir, 'See table .\n\nTable . Five-year cost.\n')
+      const r = await apply(dir, docx, [
+        {
+          op: 'insertField',
+          target: { blockIndexes: [1] },
+          type: 'SEQ',
+          args: 'Table \\* ARABIC',
+          afterText: 'Table ',
+        },
+        { op: 'insertBookmark', target: { blockIndexes: [1] }, name: 'tbl_costs' },
+        {
+          op: 'insertField',
+          target: { blockIndexes: [0] },
+          type: 'REF',
+          args: 'tbl_costs \\h',
+          afterText: 'See table ',
+        },
+      ])
+      expect(r.code, r.stdout).toBe(0)
+      const xml = documentXml(docx)
+      const id = /<w:bookmarkStart w:id="(\d+)" w:name="tbl_costs"\/>/.exec(xml)?.[1]
+      const inside = xml.slice(
+        xml.indexOf('w:name="tbl_costs"'),
+        xml.indexOf(`<w:bookmarkEnd w:id="${id}"/>`),
+      )
+      const text = [...inside.matchAll(/<w:t\b[^>]*>([^<]*)<\/w:t>/g)].map((m) => m[1]).join('')
+      expect(text).toBe('Table 1')
+      expect(xml).toMatch(/REF tbl_costs[\s\S]*?<w:t[^>]*>Table 1<\/w:t>/)
+      const check = await run(['docs', 'check', docx, '--json'])
+      const codes = (check.json().detail.issues as { code: string }[]).map((i) => i.code)
+      expect(codes).not.toContain('broken_ref')
+    },
+    T,
+  )
+
+  it(
+    "a REF's saved text is the text its bookmark encloses: Word's _Ref past a visible SEQ, a user bookmark past a hidden one",
+    async () => {
+      const dir = tempDir()
+      const docx = await docxFrom(dir, '# Chapter Results\n\nFigure shows it.\n\nSee  and .\n')
+      // Word's own cross-reference bookmark on the heading
+      const files = unzipSync(new Uint8Array(readFileSync(docx)))
+      const xml = strFromU8(files['word/document.xml']!).replace(
+        /(<w:p\b(?:(?!<\/w:p>)[\s\S])*?)(<w:r\b(?:(?!<\/w:p>)[\s\S])*?Chapter Results)/,
+        '$1<w:bookmarkStart w:id="90" w:name="_Ref123"/><w:bookmarkEnd w:id="90"/>$2',
+      )
+      expect(xml).toContain('_Ref123')
+      files['word/document.xml'] = strToU8(xml)
+      writeFileSync(docx, zipSync(files))
+      const r = await apply(dir, docx, [
+        {
+          op: 'insertField',
+          target: { blockIndexes: [0] },
+          type: 'SEQ',
+          args: 'Chapter',
+          afterText: 'Chapter ',
+        },
+        {
+          op: 'insertField',
+          target: { blockIndexes: [1] },
+          type: 'SEQ',
+          args: 'Figure \\h',
+          afterText: 'Figure ',
+        },
+        { op: 'insertBookmark', target: { blockIndexes: [1] }, name: 'fig_shows' },
+        {
+          op: 'insertField',
+          target: { blockIndexes: [2] },
+          type: 'REF',
+          args: '_Ref123 \\h',
+          afterText: 'See ',
+        },
+        {
+          op: 'insertField',
+          target: { blockIndexes: [2] },
+          type: 'REF',
+          args: 'fig_shows \\h',
+          afterText: ' and ',
+        },
+      ])
+      expect(r.code, r.stdout).toBe(0)
+      const saved = documentXml(docx)
+      const texts = (part: string) =>
+        [...part.matchAll(/<w:t\b[^>]*>([^<]*)<\/w:t>/g)].map((m) => m[1]).join('')
+      for (const name of ['_Ref123', 'fig_shows']) {
+        const id = new RegExp(`<w:bookmarkStart w:id="(\\d+)" w:name="${name}"/>`).exec(saved)?.[1]
+        const enclosed = texts(
+          saved.slice(
+            saved.indexOf(`w:name="${name}"`),
+            saved.indexOf(`<w:bookmarkEnd w:id="${id}"/>`),
+          ),
+        ).trim()
+        expect(enclosed.length, name).toBeGreaterThan(0)
+        const ref = new RegExp(
+          `REF ${name}[\\s\\S]*?separate[\\s\\S]*?<w:t[^>]*>([^<]*)</w:t>`,
+        ).exec(saved)?.[1]
+        expect(ref, name).toBe(enclosed)
+      }
     },
     T,
   )

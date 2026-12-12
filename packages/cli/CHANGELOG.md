@@ -6,6 +6,7 @@
 
 ### Breaking
 
+- `docs read` (MCP `docs_read`): a block's text marks tracked changes, `[+inserted+]` and `[-deleted-]`; it ran the deleted and inserted text together.
 - `music render --out x.png` writes the PDF's pages, one PNG a page at 2× the paper in points (1190 × 1682 px on A4, 1224 × 1584 px on Letter), instead of one tall image: a score of one page writes `x.png`, a longer one `x-1.png`, `x-2.png`, … beside it, `output_path` names `x-1.png`, and `detail.files` lists every file written (`detail.pages` the score's pages). Files of an earlier, longer render are not removed.
 - `sheet read --json` and MCP `sheet_read`: `detail.features.conditionalFormats` lists each rule as `{ range, type, operator?, formulas?, text?, colors?, iconSet?, style? }` (`style` in the words `--formats` uses); it was the number of rules (now its `length`).
 - `sheet apply` `addPivot` with a column field writes the caption row Excel draws above the column items (`Sum of …`, the column field names), so the pivot's cells and its location are one row taller and the data starts a row lower; a refresh in Excel or LibreOffice no longer moves them.
@@ -273,6 +274,8 @@
 
 ### Changed
 
+- `docs apply` `insertBookmark` encloses its paragraph's text (on a caption, its label and number, as Word's caption bookmarks), so a REF to it in Word shows that text; it was an empty bookmark, which Word's REF shows blank.
+- `docs check` (MCP `docs_check`) no longer reports `broken_ref` for a REF to a bookmark on a caption kept as Word wrote it.
 - Text in scripts fontkit shapes with its Indic or Universal shaper (Devanagari, Bengali, Tamil, Khmer, …) no longer fails with `regeneratorRuntime is not defined`: `music render` to PDF with Hindi lyrics, PDF exports with such text, and `image apply`'s `text` op, which measured it unshaped.
 - `design read` (MCP `design_read`) reports the boxes of a page with auto layout as its layout places them, not as stored: on a file saved by an older version the `y` values (and sizes) of its sections and their contents can differ from before. `design apply` (MCP `design_apply`) lays out the document's auto-layout pages before its first op, so a position taken from `design read` lands where it was read; `addFormControl` with `x` or `y` and no `parent` on such a page stays where it was put.
 - `convert x.docx --to pdf` and `convert x.xlsx --to pdf` lay Chinese, Japanese and Arabic text out in the GladOffice fonts the editors draw it in (Noto Sans or Serif SC, Noto Sans or Naskh Arabic), not the system's fonts, so the page picture and the text drawn over it match. Noto Serif SC needs the GladOffice fonts installed; the bundle carries Noto Sans SC, Noto Sans Arabic and Noto Naskh Arabic.
