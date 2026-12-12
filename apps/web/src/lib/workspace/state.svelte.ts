@@ -296,8 +296,11 @@ export class Tab {
   compareExtensions?: string[]
   /** the file id a record of this tab succeeded for: its saves need not read what they replace */
   versionKept?: string
-  /** its file is in a git folder: saves are versions there (docs/spec/git-folder.md) */
-  inGitFolder = false
+  /**
+   * its file is in a git folder: saves are versions there (docs/spec/git-folder.md); state, so
+   * a page editor's File menu offers Save with note once history is turned on
+   */
+  inGitFolder = $state(false)
   /**
    * The copy the first save of a file replaced, read before that save wrote it, held until a
    * record of that file succeeds, so a failed first record can be retried with it
