@@ -183,15 +183,8 @@
     untrack(() => broadcast(message))
   })
 
-  // What each File menu offers (docs/spec/shell.md, New and Open with): every editor frame
-  // hears its own tab's; the editors in this page share one File menu state, the active tab's.
-  $effect(() => {
-    for (const tab of workspace.tabs) {
-      if (!tab.mounted) continue
-      const message: ShellToEditor = { type: 'file-menu', ...fileMenuState(tab) }
-      untrack(() => tab.send(message))
-    }
-  })
+  // What each File menu offers (docs/spec/shell.md, New and Open with): each frame hears its own
+  // tab's from its EditorPanel; the editors in this page share one state, the active tab's.
   $effect(() => {
     const tab = activeTab()
     const offer = tab ? fileMenuState(tab) : { fromTemplate: false, openWith: [] }
