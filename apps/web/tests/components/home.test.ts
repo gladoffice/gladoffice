@@ -68,12 +68,13 @@ import { libraries } from '../../src/lib/libraries.svelte'
 
 const catalogue = await readFile('../../packages/music-library/library/catalog.json', 'utf8')
 // the classical pieces' shards load with the main catalogue (music-library.md, Classical shards)
+const classicalPaths = (JSON.parse(catalogue).shards as { collection: string; path: string }[])
+  .filter((shard) => shard.collection === 'classical')
+  .map((shard) => shard.path)
 const classicalParts = await Promise.all(
-  (JSON.parse(catalogue).shards as { collection: string; path: string }[])
-    .filter((shard) => shard.collection === 'classical')
-    .map((shard) =>
-      readFile(`../../packages/music-library/library/${shard.path}catalog.json`, 'utf8'),
-    ),
+  classicalPaths.map((path) =>
+    readFile(`../../packages/music-library/library/${path}catalog.json`, 'utf8'),
+  ),
 )
 const pieceCount = [catalogue, ...classicalParts].reduce(
   (n, text) => n + (JSON.parse(text).pieces.length as number),
@@ -194,13 +195,14 @@ it("Home takes its scrollbar's room off the inline-end gutter, so the create row
 })
 
 it('Home lazily shows the catalogue piece count, switches its language and opens the music library', async () => {
-  let respond!: (response: Response) => void
+  const pending = new Map<string, (response: Response) => void>()
   const fetcher = vi.fn(
-    (_url: string) =>
+    (url: string) =>
       new Promise<Response>((resolve) => {
-        respond = resolve
+        pending.set(url.split('/library/')[1]!, resolve)
       }),
   )
+  const respond = (path: string, text: string) => pending.get(path)!(new Response(text))
   vi.stubGlobal('fetch', fetcher)
   workspace.active = 'doc-1'
   const target = showHome()
@@ -219,10 +221,10 @@ it('Home lazily shows the catalogue piece count, switches its language and opens
   expect(fetcher.mock.calls[0]?.[0]).toMatch(/\/music-library\/library\/catalog\.json$/)
   expect(badge()?.textContent).toBe('Music library')
 
-  respond(new Response(catalogue))
-  await vi.waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2))
-  expect(fetcher.mock.calls[1]?.[0]).toMatch(/\/library\/classical\/catalog\.json$/)
-  respond(new Response(classicalCatalogue))
+  respond('catalog.json', catalogue)
+  // the classical shards load together, after the main catalogue names them
+  await vi.waitFor(() => expect(fetcher).toHaveBeenCalledTimes(1 + classicalParts.length))
+  classicalPaths.forEach((path, i) => respond(`${path}catalog.json`, classicalParts[i]!))
   await vi.waitFor(() =>
     expect(badge()?.textContent).toBe(
       `${new Intl.NumberFormat('en-US').format(pieceCount)} pieces`,
@@ -234,7 +236,8 @@ it('Home lazily shows the catalogue piece count, switches its language and opens
   await setLanguage('zh-TW')
   flushSync()
   expect(badge()?.textContent).toBe(`${new Intl.NumberFormat('zh-TW').format(pieceCount)}首樂曲`)
-  expect(fetcher).toHaveBeenCalledTimes(2)
+  // a language switch fetches nothing again
+  expect(fetcher).toHaveBeenCalledTimes(1 + classicalParts.length)
 
   const button = within(target).getByRole('link', { name: badge()!.textContent! })
   expect(button.getAttribute('href')).toBe('#/music-lib')
