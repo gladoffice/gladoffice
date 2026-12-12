@@ -390,7 +390,7 @@ mod tests {
         let scratch = Scratch::new();
         let folder = scratch.0.join(".work").join("Projects");
         std::fs::create_dir_all(folder.join(".git/hooks")).unwrap();
-        std::fs::create_dir_all(folder.join("site")).unwrap();
+        std::fs::create_dir_all(folder.join("site/.vscode")).unwrap();
         let mut granted = GrantedPaths::default();
         assert!(granted.grant_folder(&folder.to_string_lossy()));
         // a hidden name above the folder is the user's own pick
