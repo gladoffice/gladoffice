@@ -7,6 +7,7 @@
   import { lightFieldUi, showLightFields } from '../lightfield/live.svelte'
   import { codeStageClock } from './context'
   import { codeInit, runnable } from './model'
+  import { drawPoster, isPosterStale } from './poster'
   import { startCode, type CodeRunner } from './runner'
   import { codeDigest, isTrusted } from './trust.svelte'
   import { clockTime, codeClock, codeErrors } from './ui.svelte'
@@ -16,7 +17,8 @@
    * script is trusted on this device, started again when the script, runtime or params
    * change, and drawn at the moment its place gives: the video stage's time, the show's
    * clock from the page's start, the page preview's, the editing canvas's code clock, or at
-   * rest its poster time. `onstate` says what the element shows.
+   * rest its poster time; outside the show it captures its poster when that is missing or
+   * stale. `onstate` says what the element shows.
    */
   let { el, onstate }: { el: CodeElement; onstate: (state: string) => void } = $props()
 
@@ -24,10 +26,15 @@
   const stage = codeStageClock()
   const shownAt = performance.now()
   const ratio = () => globalThis.devicePixelRatio || 1
+  /** a drag or typing settles before the poster is drawn, ms */
+  const POSTER_DELAY = 500
 
+  // the string, not the element: a new element object with the same script (its poster
+  // written, a move) must not restart the frame
+  const script = $derived(el.src)
   let digest = $state<string | null>(null)
   $effect(() => {
-    const src = el.src
+    const src = script
     let gone = false
     digest = null
     void codeDigest(src).then((d) => {
@@ -105,6 +112,25 @@
     if (runner === r) failed = true
   }
 
+  /** a capture drew the poster's moment on show: the moment at rest is drawn again */
+  let captured = $state(0)
+
+  // a missing or stale poster, once the element settles; never in the show (code-layer.md, 5)
+  $effect(() => {
+    const [r, d] = [runner, digest]
+    if (!r || !d || show || !isPosterStale(el, d)) return
+    const timer = setTimeout(
+      () =>
+        void drawPoster(el, d, (t) => r.capture(t)).then(
+          () => runner === r && captured++,
+          // the frame's own failure shows on the element
+          () => {},
+        ),
+      POSTER_DELAY,
+    )
+    return () => clearTimeout(timer)
+  })
+
   $effect(() => {
     const r = runner
     if (!r) return
@@ -117,6 +143,7 @@
     else if (lightFieldUi.preview && motionLevel() === 'full') at = (now) => (now - started) / 1000
     else if (codeClock.playing) at = (now) => clockTime(now) ?? 0
     else at = codeClock.at ?? rest
+    if (typeof at === 'number') void captured
     return untrack(() => {
       const [ok, bad] = [markDrawn(r), markFailed(r)]
       if (typeof at === 'number') {
