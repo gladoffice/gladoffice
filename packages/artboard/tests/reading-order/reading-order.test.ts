@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // The reading order of a template's slots against hand-labelled library pages
 // (docs/spec/ai.md, Writing it out, Reading order): one test per layout family.
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { pageRoles } from '../../src/keep/infer'
+import type { Template } from '../../src/types'
+import { readsOtherwise } from '../../tools/reading-order-score'
 import { readingOrderPage, type ReadingOrderLabel } from './fixtures'
 
 const families = Object.entries(
@@ -46,5 +49,45 @@ describe('reading order matches the labelled template pages, one family at a tim
   it.each(families)('%s', (_, labels) => {
     for (const l of labels)
       expect(readsRight(l), `${l.template} page ${l.page} (${l.layout})`).toBe(!l.miss)
+  })
+})
+
+// the scorer replays the old rule over all slots at once; sorting each role alone
+// missed these pages
+it.each([
+  ['presentation-preorder-edition-g34118', 'calendar'],
+  ['presentation-lagoon-loom-dive-g34223', 'stages'],
+])('the reading-order scorer counts %s page %s as read in another order', (id, pageId) => {
+  const file = new URL(`../../../templates/templates/${id}.json`, import.meta.url)
+  const t = JSON.parse(readFileSync(file, 'utf8')) as Template
+  expect(
+    readsOtherwise(
+      t,
+      t.pages.findIndex((q) => q.id === pageId),
+    ),
+  ).toBe(true)
+})
+
+// pages `reading-order-score.ts numbered` listed whose cards were written out of their
+// numbers' order, fixed in the template data
+describe('the numbered cards of library pages read in their numbers’ order', () => {
+  const two = (n: number) => Array.from({ length: n }, (_, i) => String(i + 1).padStart(2, '0'))
+  it.each([
+    ['presentation-a-cooler-lace-g32652', 'p7', two(3)],
+    ['website-small-good-wellington-g33551', 'plan', ['1', '2', '3']],
+    ['website-talat-noi-herbal-steam-g30647', 'herbs', two(9)],
+    ['website-tamarind-court-common-ground-g30477', 'spaces', two(12).map((n) => String(+n))],
+    ['website-after-the-pour-g32214', 'menu', two(6)],
+    ['website-casa-sombra-black-cats-g33655', 'care', two(4)],
+  ] as const)('%s page %s', (id, pageId, want) => {
+    const file = new URL(`../../../templates/templates/${id}.json`, import.meta.url)
+    const t = JSON.parse(readFileSync(file, 'utf8')) as Template
+    const p = t.pages.findIndex((page) => page.id === pageId)
+    const size = { width: t.width, height: t.height }
+    const { slots } = pageRoles(t.pages[p]!, size, 'template', p, t.pages.length)
+    const labels = slots
+      .filter((s) => s.role === 'label' && s.el.type === 'text')
+      .map((s) => (s.el.type === 'text' ? s.el.text.trim() : ''))
+    expect(labels).toEqual(want)
   })
 })
