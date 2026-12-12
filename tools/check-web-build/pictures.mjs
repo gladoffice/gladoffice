@@ -25,7 +25,12 @@
 // Scratches & Dust's edge rule (+122 B), the longer removeBackground note in the assistant
 // catalog (+54 B) and the lazy loader of inert-except that took it out of the first open (+143
 // B net), all after the pixels.ts colour helper moved out to @gladoffice/cutout
-export const IMAGE_EDITOR_BROTLI = 289 * 1024 + 200
+// 2026-12-12 (296,136 → 287,400 B, lowered; measured 287,033 B on fix/image-chunks-1212): a
+// measurement correction, not room to grow. The image library's 20 locale chunks had all been
+// counted (9,684 B), though only one loads; the paste, Remove Background's merge and the PDF
+// page picker, hidden in a shared chunk before, now count in `long-actions` (+926 B with the
+// late strings' largest locale). The headroom stays what it was.
+export const IMAGE_EDITOR_BROTLI = 287_400
 /**
  * docs/spec/image-editor.md (Full image editor, Budgets): the image editor's first open
  * (`editor-preload.json` → `opening.image`), Brotli: its size at the end of the tools series
@@ -72,19 +77,19 @@ export const PICTURE_FIRST_OPEN_BROTLI = 100_864
 const PICTURE_PATCH_BROTLI = 20 * 1024
 const pictureModule = /packages\/image-editor\/src\//
 const patchModule = /packages\/image-editor\/src\/patch(?:match|\.worker)\.ts/
-const localeModule = /packages\/image-editor\/src\/locales\/[\w-]+\.ts$/
+const localeModule = /packages\/image-editor\/src\/((?:library\/|late\/)?)locales\/[\w-]+\.ts$/
 
 /**
  * The image editor (image-editor.md, Budgets): its own page chunks together within
- * 260 KiB Brotli, counting one locale chunk, the largest, since only one loads (owner
- * decision, 2026-11-19); the patch worker within 20 KiB; `sizes` for the build's summary.
+ * 260 KiB Brotli, counting one locale chunk of each string set, the largest, since only one
+ * loads (owner decision, 2026-11-19); the patch worker within 20 KiB; `sizes` for the build's summary.
  */
 export function imageEditorChecks(report) {
   const errors = []
   const size = new Map((report.sizes ?? []).map((entry) => [entry.file, entry]))
   let editor = 0
   let patch = 0
-  let locale = 0
+  const locale = new Map()
   for (const [chunk, modules] of Object.entries(report.modules)) {
     const ids = modules.map((id) => id.replaceAll('\\', '/'))
     if (!ids.some((id) => pictureModule.test(id))) continue
@@ -96,12 +101,16 @@ export function imageEditorChecks(report) {
     }
     if (ids.some((id) => patchModule.test(id)))
       errors.push(`${chunk} bundles the patch fill on the page; it belongs in its worker`)
-    // a chunk of one language's strings: only one of them loads
-    if (ids.every((id) => localeModule.test(id))) locale = Math.max(locale, brotli)
+    // a chunk of one language's strings: only one of each set (the editor's, the library's,
+    // the late strings') loads
+    const sets = new Set(ids.map((id) => localeModule.exec(id)?.[1]))
+    const [set] = sets
+    if (sets.size === 1 && set !== undefined)
+      locale.set(set, Math.max(locale.get(set) ?? 0, brotli))
     // the editor's own chunks: mostly its modules (a shared chunk is counted elsewhere)
     else if (ids.filter((id) => pictureModule.test(id)).length * 2 >= ids.length) editor += brotli
   }
-  editor += locale
+  for (const largest of locale.values()) editor += largest
   if (editor > IMAGE_EDITOR_BROTLI)
     errors.push(
       `The image editor is ${(editor / 1024).toFixed(1)} KiB Brotli, over its budget of ${IMAGE_EDITOR_BROTLI / 1024} KiB.`,

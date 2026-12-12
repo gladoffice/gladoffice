@@ -688,8 +688,8 @@ test("the full image editor's lazy parts stay out of the first open", () => {
   }
 })
 
-test("the image editor's first open keeps its cap and the whole editor 289 KiB + 200 B", () => {
-  assert.equal(IMAGE_EDITOR_BROTLI, 289 * 1024 + 200)
+test("the image editor's first open keeps its cap and the whole editor 287,400 B", () => {
+  assert.equal(IMAGE_EDITOR_BROTLI, 287_400)
   const sizes = [
     { file: 'assets/picture.js', brotli: 60 * 1024 },
     { file: 'assets/ui.js', brotli: 20 * 1024 },
@@ -717,7 +717,7 @@ test("the image editor's first open keeps its cap and the whole editor 289 KiB +
     ...report,
     sizes: [...sizes.slice(0, 2), { file: 'assets/layers.js', brotli: 250 * 1024 }],
   })
-  assert.match(big.errors.join(), /over its budget of 289\.\d+ KiB/)
+  assert.match(big.errors.join(), /over its budget of 280\.\d+ KiB/)
 })
 
 test("the image editor's whole total counts one locale chunk, the largest", () => {
@@ -742,6 +742,26 @@ test("the image editor's whole total counts one locale chunk, the largest", () =
     },
   }
   assert.equal(imageEditorChecks(report).sizes.editor, (200 + 10 + 12) * 1024)
+})
+
+test("the image library's and the late strings' locale chunks count one each, the largest", () => {
+  const chunk = (dir, lang, brotli) => ({
+    file: `assets/${dir}-${lang}.js`,
+    brotli,
+    module: `/r/packages/image-editor/src/${dir}/locales/${lang}.ts`,
+  })
+  const chunks = [
+    { file: 'assets/picture.js', brotli: 1000, module: '/r/packages/image-editor/src/doc.ts' },
+    chunk('library', 'de', 500),
+    chunk('library', 'ja', 600),
+    chunk('late', 'de', 1500),
+    chunk('late', 'ja', 1400),
+  ]
+  const report = {
+    sizes: chunks.map(({ file, brotli }) => ({ file, brotli })),
+    modules: Object.fromEntries(chunks.map(({ file, module }) => [file, [module]])),
+  }
+  assert.equal(imageEditorChecks(report).sizes.editor, 1000 + 600 + 1500)
 })
 
 test("three.js and the 3D model element's lazy parts stay out of Design's and Slides' first open", () => {

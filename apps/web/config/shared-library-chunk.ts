@@ -42,6 +42,7 @@ import {
   unitFields,
   uiShapes,
   upscaleParts,
+  imageLateLocale,
   imageOnUse,
   versionHistory,
 } from './shared-helpers'
@@ -114,6 +115,9 @@ export function sharedLibraryChunk(id: string): string | undefined {
   if (cutoutClient.test(path)) return 'cutout-client'
   // the image editor's long actions and the small on-use parts with them (config/shared-helpers.ts)
   if (imageOnUse.test(path)) return 'long-actions'
+  // one chunk per language of the image editor's late strings (config/shared-helpers.ts)
+  const lateLocale = imageLateLocale.exec(path)?.[1]
+  if (lateLocale) return `image-late-${lateLocale}`
   // Audio's effect dialog with the effect runner, on the first effect opened (config/shared-helpers.ts)
   if (audioEffectParts.test(path)) return 'effect-run'
   // Code & Text's and Audio's Keyboard shortcuts lists, on first use (config/shared-helpers.ts)
