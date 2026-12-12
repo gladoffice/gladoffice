@@ -2129,6 +2129,8 @@ export default {
   'An animated {format} has no sound.': 'ל-{format} מונפש אין סאונד.',
   'An animated picture from another app is shown still in the video.':
     'תמונה מונפשת מאפליקציה אחרת מוצגת בווידאו כתמונה סטטית.',
+  'Some code did not run, so its poster is shown.':
+    'Some code did not run, so its poster is shown.',
   'Some sounds could not be read and are left out: {names}':
     'לא ניתן היה לקרוא חלק מהצלילים והם הושמטו: {names}',
   'Some motion is simplified in video: {effects}': 'חלק מהתנועות מפושטות בווידאו: {effects}',

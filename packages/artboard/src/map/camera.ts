@@ -8,7 +8,7 @@ import { MAX_KEYFRAMES } from '../animation/effects/keyframes'
 
 /** a frame in the map's px: [x0, y0, x1, y1] */
 export type Rect = [number, number, number, number]
-export interface Shot {
+interface Shot {
   s: number
   cx: number
   cy: number

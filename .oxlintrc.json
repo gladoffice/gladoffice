@@ -273,7 +273,6 @@
     {
       "files": [
         "apps/web/site/*.js",
-        "apps/web/usercontent/receive.js",
         "apps/styles-site/src/**/*.client.js",
         "packages/ui/src/convert-map-core.js",
         "tools/svg-assets/pixel/editor.js"
@@ -292,13 +291,6 @@
       "files": ["apps/web/site/theme.js"],
       "globals": {
         "revealTheme": "readonly"
-      }
-    },
-    {
-      "files": ["apps/web/usercontent/receive.js"],
-      "globals": {
-        "__GLADOFFICE_APP_ORIGINS__": "readonly",
-        "__GLADOFFICE_SHOW__": "readonly"
       }
     },
     {

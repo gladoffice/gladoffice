@@ -144,7 +144,8 @@ allow-scripts`, isolated (COEP `require-corp`, CORP `cross-origin`). No `allow-s
 - **One port**: the page says `gladoffice-content-ready` to its parent; the app answers that
   frame only (origin `null`, its `source`) with `{type: 'gladoffice-content', …init}` and a
   `MessagePort`; the page takes it only from its parent, only from the app's origins, and
-  only once (the checks of `receive.js`), and transfers it to the worker. Everything after
+  only once (`contentReceiver` in `code/page-policy.ts`, every content page's receiver; its
+  policy is `CODE_PAGE_POLICY` there, shared with the CLI's code page), and transfers it to the worker. Everything after
   goes over that port; the app ignores every other window message from the frame.
 - **Off the app's thread**: the script runs on the worker's thread, so a script stuck in a
   loop stops neither the editor nor the page's window. The host's **watchdog** starts when it
@@ -369,14 +370,14 @@ element runs in Slides, Website & App and Video`.
 
 ## 7. Exports
 
-| Export                                                | Code element                                                                                                                                                                                                                                                                                                           |
-| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.glad`                                               | the script as `media/<hex>.js`, the poster as `media/<hex>.webp`                                                                                                                                                                                                                                                       |
-| PNG, JPEG, PDF, SVG, print, thumbnails                | the poster (stand-in box without one)                                                                                                                                                                                                                                                                                  |
-| PPTX                                                  | the poster as a picture (B)                                                                                                                                                                                                                                                                                            |
-| MP4, WebM, GIF (A)                                    | every frame rendered through the seek contract at the frame's time on the scene clock, captured and drawn in the element's place in the stack, under its opacity, transform, clip and effects as the export draws a picture there; untrusted code draws its poster (the export dialog says which elements did not run) |
-| HTML page, website and app; Website & App Present (D) | the same sandbox in the exported page, off until the viewer agrees (below)                                                                                                                                                                                                                                             |
-| Remotion and HyperFrames project export               | the poster (their own code models are out of scope)                                                                                                                                                                                                                                                                    |
+| Export                                                | Code element                                                                                                                                                                                                                                                                                                                   |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `.glad`                                               | the script as `media/<hex>.js`, the poster as `media/<hex>.webp`                                                                                                                                                                                                                                                               |
+| PNG, JPEG, PDF, SVG, print, thumbnails                | the poster (stand-in box without one)                                                                                                                                                                                                                                                                                          |
+| PPTX                                                  | the poster as a picture (B)                                                                                                                                                                                                                                                                                                    |
+| MP4, WebM, GIF (A)                                    | every frame rendered through the seek contract at the frame's time on the scene clock, captured and drawn in the element's place in the stack, under its opacity, transform, clip and effects as the export draws a picture there; untrusted code draws its poster (the export's notice says some code did not run; section 8) |
+| HTML page, website and app; Website & App Present (D) | the same sandbox in the exported page, off until the viewer agrees (below)                                                                                                                                                                                                                                                     |
+| Remotion and HyperFrames project export               | the poster (their own code models are out of scope)                                                                                                                                                                                                                                                                            |
 
 **Websites (D).** The exported page carries the bootstrap once (as the light field runtime
 is carried, only when a page has a code element) and frames each code element in an
@@ -406,10 +407,48 @@ sha256 3f9a…`), with `runtime`, `params` and `posterTime`; `design read --scri
 - The guide's `code` group states the contract (section 3), the rules (no network, no wall
   clock, seeded random, no GSAP; any seekable library the author carries inside the script)
   and two short examples (Canvas 2D, WebGL 2).
-- Headless rendering (A): `gladoffice export file.glad --to mp4 --run-code` and `render`
-  draw code elements through the same bootstrap page in the CLI's headless browser,
-  served from memory with the same policy; without `--run-code`, posters and a
-  `code_not_run` warning.
+- Headless rendering (A): `gladoffice export file.glad --to mp4 --run-code` (and `convert`,
+  every video and animated picture format; MCP `convert` `run_code: true`) and
+  `render --time … --run-code` (MCP `render` `run_code: true`) draw code elements through
+  the same bootstrap page in the CLI's headless browser; without `--run-code`, posters and
+  a `code_not_run` warning. The CLI's page (`https://page.gladoffice.invalid/`, answered by
+  the CLI itself) frames `code.html` of its content origin
+  (`https://usercontent.page.gladoffice.invalid/`, what `contentOrigin()` names for that
+  host), which the CLI also answers from memory: the same two bundles (`frame.ts` with
+  `bootstrap.ts` inside), the same policy and receiver (`code/page-policy.ts`, with the
+  CLI's page as the one app and frame ancestor). Every other address is refused and the
+  browser's network goes to a dead proxy, so the code reaches nothing there either. A
+  timed render draws every code element shown, the outgoing scene's too in a transition or
+  a fly-through's move, each at its own moment, side by side (each under its own watchdog).
+  An MCP value that starts with `-` never becomes a switch: an option's is joined to it
+  (`--out=-x`), a file's is refused (give it as `./-x`).
+
+**The video export (A).** `exportVideo` runs the code elements its caller names (`runCode`:
+the app passes the trust record, `trustedCode` in `trust.svelte.ts`; the CLI every runnable
+element with `--run-code`, none without). Each one that runs is a clip of its page
+(`export/video/layers.ts`) on the page clock: frame `n` of a page captures `t = n / fps`
+seconds into the page (its `time` hides it outside its span, as any element), at the
+export's scale, through one runner per page, closed with the page. Same file, same frames:
+the seed comes from the element's id and every frame is a capture at its moment (the
+frame's own moment, also on a page's last frame, which shows the page's end pose). A frame
+is drawn at the opacity of the element and its groups that no step sets (what the still
+picture has; a step's opacity is applied as for any layer), each once. A code
+element that does not run (untrusted, not `seek`, an unknown runtime) and a frame whose
+capture fails (the code stopped or threw) show the poster (the stand-in box without one),
+and the export's notice says
+"Some code did not run, so its poster is shown." (note `code-not-run`; the CLI's
+`code_not_run`).
+
+Acceptance (`export/video/code.test.ts`): `code that runs becomes a clip on the page clock`,
+`the last frame's code draws that frame's moment, not the page's end`, `a code frame keeps
+the opacity of the element and its groups`, `code that does not run keeps its poster and is
+noted`; (`packages/cli/tests/code-export.test.ts`, a local Chrome) `--run-code exports the
+code's own frames, the same each time`, `without --run-code the export shows the poster and
+warns code_not_run`, `render --time --run-code draws the code at that moment`, `render
+--transitions --run-code draws the outgoing scene by its code too`;
+(`packages/cli/tests/code-page.test.ts`) `the CLI's code page runs only its own and blob
+scripts and connects nowhere`; (`packages/cli/tests/mcp-params.test.ts`) `a value that looks
+like a switch never becomes one`.
 
 ## 9. Budgets and lazy tiers
 

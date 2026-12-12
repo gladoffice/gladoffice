@@ -142,6 +142,7 @@ const ALLOWED_SUBPATHS = new Set([
   '@gladoffice/fonts/fallback',
   '@gladoffice/fonts/scripts',
   '@gladoffice/fonts/hosted/manifest.json',
+  '@gladoffice/fonts/hosted',
   // OpenType table lookups over bytes, no imports and no globals (a docx font's charset)
   '@gladoffice/fonts/sfnt',
   '@gladoffice/platform/yield-to-main',

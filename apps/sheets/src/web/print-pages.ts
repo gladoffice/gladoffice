@@ -365,6 +365,39 @@ export function officeAliasRules(baseUri: string): string {
   ).join('\n')
 }
 
+/** The subsets the grid appends to its canvas fonts (lazy-fonts.ts), last in the print stack. */
+const SCRIPT_FALLBACKS = ['Noto Sans CJK GO', 'Noto Sans Arabic'] as const
+const SCRIPT_FALLBACK_RULE = new RegExp(
+  `^@font-face\\s*\\{\\s*font-family:\\s*["']?(?:${SCRIPT_FALLBACKS.join('|')})["']?;`,
+)
+
+/**
+ * The editor page's rules for the script fallbacks, URLs made absolute: the frame is a
+ * document of its own, and the CLI's office page has replaced the bundled rules with
+ * GladOffice slices (packages/cli/src/office-script-faces.ts).
+ */
+export function scriptFallbackRules(sheets: Iterable<CSSStyleSheet>, baseUri: string): string[] {
+  const rules: string[] = []
+  for (const sheet of sheets) {
+    let list: CSSRuleList
+    try {
+      list = sheet.cssRules
+    } catch {
+      continue // a cross-origin sheet hides its rules
+    }
+    const base = sheet.href ?? baseUri
+    for (const { cssText } of list)
+      if (SCRIPT_FALLBACK_RULE.test(cssText))
+        rules.push(
+          cssText.replace(
+            /url\(\s*["']?([^"')]+)["']?\s*\)/g,
+            (_, url: string) => `url("${new URL(url, base).href}")`,
+          ),
+        )
+  }
+  return rules
+}
+
 /** Waits for the GladOffice faces the frame's text needs, at regular and bold weight. */
 async function loadFrameFonts(doc: Document, families: readonly string[]): Promise<void> {
   const text = doc.body?.textContent ?? ''
@@ -422,13 +455,17 @@ async function layOut(request: PrintRequest, className: string): Promise<HTMLIFr
   try {
     const { HOSTED } = await import('@gladoffice/fonts')
     const families = gladofficeFamilies(request.html, HOSTED)
-    const rules = `${officeAliasRules(document.baseURI)}\n${await fontFaceRules(families)}`
+    const rules = [
+      officeAliasRules(document.baseURI),
+      ...scriptFallbackRules(document.styleSheets, document.baseURI),
+      await fontFaceRules(families),
+    ].join('\n')
     // the rules travel to the pages document with the source's head
     const html = request.html.replace(
       /<\/head>/i,
       `<style data-gladoffice-fonts>${rules}</style></head>`,
     )
-    const loaded = [...OFFICE_ALIASES, ...families]
+    const loaded = [...OFFICE_ALIASES, ...SCRIPT_FALLBACKS, ...families]
     const source = await load(frame, html)
     await loadFrameFonts(source, loaded)
     const pages = await load(frame, buildPrintPages(source, request))

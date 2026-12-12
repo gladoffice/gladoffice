@@ -20,7 +20,7 @@ const SOURCE_SUFFIX = /\.(?:docx|docm|dotx|dotm|gladdoc|md|markdown|txt|html?|do
 export const fileStem = (name: string) => name.replace(SOURCE_SUFFIX, '')
 
 /** One export's owner: false once the editor closed or another document replaced this one. */
-export function exportOwner(editor: Editor | null): () => boolean {
+function exportOwner(editor: Editor | null): () => boolean {
   const lifecycle = fileLifecycle(editor)
   const generation = lifecycle.docGeneration
   const openGeneration = lifecycle.openGeneration

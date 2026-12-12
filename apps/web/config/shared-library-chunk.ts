@@ -24,6 +24,7 @@ import {
   opCatalog,
   pdfIdle,
   pdfText,
+  ocrRuntime,
   playbackReport,
   platformBasics,
   renderToolEntry,
@@ -100,6 +101,8 @@ export function sharedLibraryChunk(id: string): string | undefined {
   if (pdfIdle.test(path)) return 'pdf-idle'
   // pdf-text with the page pictures Docs' and Sheets' PDF exports share (config/shared-helpers.ts)
   if (pdfText.test(path)) return 'pdf-text'
+  // tesseract.js's page side with the runtime fontkit needs too (config/shared-helpers.ts)
+  if (ocrRuntime.test(path)) return 'tesseract'
   // the LaTeX parser, loaded after Docs opens and by the equation dialogs (config/shared-helpers.ts)
   if (latexParser.test(path)) return 'latex-parser'
   // Inspect document, one chunk on first use (config/shared-helpers.ts)

@@ -68,6 +68,10 @@ One number formatter for the grid and the text), the formatter the grid's
   `dropEmptyCurrency`, `patternSections`, `patternType`, `isCalendarDatePattern`,
   `DATE_1904_OFFSET`; `numfmt-dbnum`'s `chineseNumerals`.
 
+`@gladoffice/sheets-core/number-format-ids`, used by the CLI's sheet check and Sheets' pivot
+reader: `builtinNumberFormat(id)` (Excel's built-in ids), `stylesNumberFormats(stylesXml)` (the
+`<numFmt>` entries by id) and `unescapeXml`.
+
 `@gladoffice/sheets-core/formula-functions`, used by the editor's keep-the-cached-value rule
 (`univer-sync/formula-cache.ts`) and by the harness: `extractFunctionNames(formula)` lists the
 functions a formula calls, canonical and deduplicated (`_xlfn.` and `_xlws.` markers stripped; names

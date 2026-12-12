@@ -10,9 +10,18 @@
     LibraryStyle,
     LibraryTerms,
   } from './catalog'
-  import { SCORES_ZIP, SHARDS, STYLE_GROUPS, isShardPiece, withSearchTags } from './catalog'
-  import { facetCounts, filterPieces, resolveStyles, type Facet, type Selection } from './facets'
-  import { LibraryFiles, musicLibraryUrl } from './files'
+  import { SHARDS, STYLE_GROUPS, isShardPiece, withSearchTags } from './catalog'
+  import {
+    OTHER_CLASSICAL,
+    authorGroups,
+    authorWords,
+    facetCounts,
+    filterPieces,
+    resolveStyles,
+    type Facet,
+    type Selection,
+  } from './facets'
+  import { LibraryFiles } from './files'
   import type { ComposerNames } from './composers'
   import { loadComposerNames } from './load-composers'
   import { PreviewPlayer, type PreviewControl } from './preview.svelte'
@@ -87,6 +96,10 @@
   let strings = $state.raw<LibraryStrings>(en)
   let names = $state.raw<Record<string, [string, string]> | null>(null)
   let composers = $state.raw<ComposerNames | null>(null)
+  /** a composer's Author filter value is its registry id */
+  const composerById = $derived(
+    new Map([...(composers?.values() ?? [])].map((shown) => [shown.composer.id, shown])),
+  )
   /** search words and tag labels: English's, then the interface language's */
   let terms = $state.raw<(LibraryTerms | null)[]>([])
   // the address's view until the catalogue checks its values (docs/spec/music-library.md, Links)
@@ -212,7 +225,13 @@
   }
   const valueLabel = (facet: Exclude<Facet, 'style' | 'collection'>, value: string): string => {
     if (facet === 'loop') return t('loopsOnly')
-    if (facet === 'author') return value === 'not-ai' ? t('author_not-ai') : value
+    if (facet === 'author') {
+      if (value === OTHER_CLASSICAL) return t('author_other-classical')
+      // an address's group before the catalogue is in
+      if (value === 'human') return t('author_group_classical')
+      if (value === 'ai') return t('author_group_ai')
+      return composerById.get(value)?.short ?? value
+    }
     // a tag's label is the first word of its terms, the interface language's first
     if (facet === 'tag')
       return (
@@ -358,6 +377,18 @@
     // the Games filter lists game scenes and genres; other tags come from searches and links
     if (facet === 'tag')
       for (const value of counts.keys()) if (!isGameTag(value)) counts.delete(value)
+    // the listed composers, Other classical composers, then the models (Author filter)
+    const groups = authorGroups(catalog)
+    const rank = (value: string) =>
+      facet !== 'author' ? 0 : groups.composers.has(value) ? 0 : value === OTHER_CLASSICAL ? 1 : 2
+    if (facet === 'author')
+      for (const value of counts.keys())
+        if (
+          groups.composers.has(value) &&
+          !groups.listed.includes(value) &&
+          !selection.author.includes(value)
+        )
+          counts.delete(value)
     for (const value of selection[facet]) if (!counts.has(value)) counts.set(value, 0)
     const order = [...TAGS.keys()]
     return [...counts]
@@ -365,9 +396,20 @@
       .sort((a, b) =>
         facet === 'tag'
           ? order.indexOf(a.value) - order.indexOf(b.value)
-          : b.count - a.count ||
+          : rank(a.value) - rank(b.value) ||
+            b.count - a.count ||
             valueLabel(facet, a.value).localeCompare(valueLabel(facet, b.value)),
       )
+  }
+  /** a group's values over the whole catalogue, not only the listed ones (Author groups) */
+  const authorGroup = (word: 'human' | 'ai'): string[] =>
+    catalog ? authorWords(catalog, word) : []
+  /** chooses every one of `values`, or, when all are chosen, none of them */
+  function toggleAll(facet: Exclude<Facet, 'style' | 'collection'>, values: string[]): void {
+    const all = values.every((value) => selection[facet].includes(value))
+    selection[facet] = all
+      ? selection[facet].filter((value) => !values.includes(value))
+      : [...new Set([...selection[facet], ...values])]
   }
   function toggle(facet: Exclude<Facet, 'style' | 'collection'>, value: string): void {
     const values = selection[facet]
@@ -394,9 +436,9 @@
     loop: selection.loop.length > 0,
     sort,
   })
-  const address = $derived(encodeLibraryView(view))
   // an address's values are checked once the shards it needs are in
   const known = $derived(plain && !needShards ? libraryValues(plain) : undefined)
+  const address = $derived(encodeLibraryView(view, known))
   function applyView(next: LibraryView): void {
     query = next.q
     scope = next.style
@@ -429,14 +471,17 @@
     if (current.params !== published) published = current.params
     const next = decodeLibraryView(current.params, current.known)
     untrack(() => {
+      // compared value by value: the address writes `author=human` for the whole group, and
+      // so for the group word itself before the catalogue is in
+      const shown = encodeLibraryView(view)
       // only the catalogue arrived: a view changed since the address was read (a sort
       // chosen while it loaded) stays, and becomes the address
       if (
         current.params === before.params &&
-        encodeLibraryView(decodeLibraryView(before.params, before.known)) !== address
+        encodeLibraryView(decodeLibraryView(before.params, before.known)) !== shown
       )
         return
-      if (encodeLibraryView(next) !== address) applyView(next)
+      if (encodeLibraryView(next) !== shown) applyView(next)
     })
   })
   // every change of the view becomes the address
@@ -447,7 +492,7 @@
     untrack(() => onParamsChange?.(current))
   })
   const href = (next: LibraryView): string => {
-    const query = encodeLibraryView(next)
+    const query = encodeLibraryView(next, known)
     return query ? `${base}?${query}` : base
   }
   /** the link to the library on one row value alone, keeping the sort */
@@ -557,11 +602,6 @@
       })
     }
   }
-  /** the whole MusicXML pack's link, in Classical masterpieces once a piece has a score */
-  const packLink = $derived(
-    (scope === 'classical' || !!scope?.startsWith('classical:')) &&
-      !!catalog?.pieces.some((piece) => piece.score === 1),
-  )
 
   function facetKeydown(event: KeyboardEvent, facet: Listed | 'sort'): void {
     if (event.key !== 'Escape' || openFacet !== facet) return
@@ -639,15 +679,12 @@
     {facetValues}
     {valueLabel}
     {toggle}
+    {authorGroup}
+    {toggleAll}
     {clearFilters}
   />
 
   {#if message}<p class="ml-message" role="alert">{message}</p>{/if}
-  {#if packLink}
-    <p class="ml-pack">
-      <a href={musicLibraryUrl(SCORES_ZIP)} download>{t('allClassicalScores')}</a>
-    </p>
-  {/if}
 
   <div class="ml-body">
     {#if failure}
@@ -801,13 +838,6 @@
   }
   .ml-text-button:hover {
     background: var(--hover);
-  }
-  .ml-pack {
-    margin: 10px 20px 0;
-  }
-  .ml-pack a {
-    color: var(--kind-music-accent);
-    font-weight: 600;
   }
   .ml-message {
     margin: 10px 20px 0;

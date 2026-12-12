@@ -21,7 +21,7 @@ import { woff2ToSfntWith } from '@gladoffice/fonts/woff2'
 import type { PdfMarkup } from '@gladoffice/platform/export-settings'
 import { loadFontkit } from '@gladoffice/pdf-text/faces'
 import { runPageExport } from '../formats/headless-export'
-import { hostedFontsDir, officePageFiles } from '../resources'
+import { bundledFontsDir, hostedFontsDir, officePageFiles } from '../resources'
 import { CliError, EXIT, type Warning, unavailable, BROWSER_INSTALL_HINT } from '../result'
 import { markupFlag, OFFICE_PDF_EDITOR } from './office-routes'
 import type { ExportCall, Produced } from './types'
@@ -197,8 +197,11 @@ export async function pagePdf<T extends { bytes?: number }>(
       return bytes ? { bytes, type: fileType(name) } : undefined
     }
     // the GladOffice fonts: /fonts/<family slug>/<file>, the editor's font site
-    const font = /^\/fonts\/([\w-]+\/[\w.-]+)$/.exec(at)
-    return font ? localFile(fonts, font[1]!) : undefined
+    const font = /^\/fonts\/(([\w-]+)\/[\w.-]+)$/.exec(at)
+    // without the hosted fonts, the script fallbacks the package carries itself
+    return font
+      ? (localFile(fonts, font[1]!) ?? localFile(bundledFontsDir(font[2]!), font[1]!))
+      : undefined
   }
   const browser = await DiagramBrowser.launch(executable, async () => '', {
     secure: true,

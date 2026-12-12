@@ -2171,6 +2171,8 @@ export default {
   'An animated {format} has no sound.': 'एनिमेटेड {format} में ध्वनि नहीं होती।',
   'An animated picture from another app is shown still in the video.':
     'दूसरे ऐप की एनिमेटेड इमेज वीडियो में स्थिर दिखाई जाती है।',
+  'Some code did not run, so its poster is shown.':
+    'Some code did not run, so its poster is shown.',
   'Some sounds could not be read and are left out: {names}':
     'कुछ ध्वनियाँ पढ़ी नहीं जा सकीं और छोड़ दी गईं: {names}',
   'Some motion is simplified in video: {effects}': 'वीडियो में कुछ गति सरल कर दी गई है: {effects}',

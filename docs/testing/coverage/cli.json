@@ -318,6 +318,16 @@
       "status": "covered"
     },
     {
+      "id": "cli.ocr-lang",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/convert.ts",
+      "tests": [
+        "packages/cli/tests/ocr-node.test.ts › convert reads a scanned PDF to text and Word through OCR"
+      ],
+      "status": "covered",
+      "note": "The --ocr-lang option of convert (the source pattern reads it as a command name)."
+    },
+    {
       "id": "cli.export",
       "surface": "command",
       "defined": "packages/cli/src/commands/export.ts",

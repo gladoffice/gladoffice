@@ -30,6 +30,8 @@ export interface RenderOptions {
   frames?: { every: number } | { around: number; step: number; span: number }
   /** a .glad video's frames on its clock: a frame inside a transition draws it */
   transitions?: boolean
+  /** a .glad's code elements drawn by their own code at the moment (code-layer.md, 8) */
+  runCode?: boolean
   /** a .docx's comments and revisions (docs-pdf-export.md, Markup) */
   markup?: PdfMarkup
   log: (message: string) => void

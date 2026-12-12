@@ -38,12 +38,23 @@ it('the Home music draw is weighted by popularity with Für Elise the likeliest 
   const average = ninety.reduce((sum, id) => sum + count(id), 0) / ninety.length
   expect(average / elise).toBeGreaterThan(0.35)
   expect(average / elise).toBeLessThan(0.7)
-  // only classical pieces, and the well-known ones dominate a draw
-  const items = homeMusicItems(catalog, seededRandom(1))
-  expect(items).toHaveLength(HOME_MUSIC_COUNT)
-  for (const item of items)
-    expect(classical.find((piece) => piece.id === item.id)?.popularity ?? 0).toBeGreaterThan(40)
-})
+  // only classical pieces, and the well-known ones dominate the draws: over a thousand pieces
+  // at 40 or less carry about a tenth of the weight, so one can still be drawn now and then
+  const popularity = new Map(classical.map((piece) => [piece.id, piece.popularity ?? 0]))
+  let drawn = 0
+  let known = 0
+  for (let seed = 1; seed <= 50; seed++) {
+    const items = homeMusicItems(catalog, seededRandom(seed))
+    expect(items).toHaveLength(HOME_MUSIC_COUNT)
+    for (const item of items) {
+      expect(popularity.has(item.id)).toBe(true)
+      drawn++
+      if (popularity.get(item.id)! > 40) known++
+    }
+  }
+  expect(known / drawn).toBeGreaterThan(0.85)
+  // 20,000 weighted draws over some 1,600 pieces
+}, 120_000)
 
 it('the Home music draw repeats with the same seed and never repeats a piece', () => {
   const draw = (seed: number) => pickHomeMusic(classical, 10, seededRandom(seed)).map((p) => p.id)

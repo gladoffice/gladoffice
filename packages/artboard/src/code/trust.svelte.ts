@@ -55,6 +55,10 @@ export function trust(digests: readonly string[]): void {
   record.revision++
 }
 
+/** whether this device trusts the element's script: an export runs only such code */
+export const trustedCode = async (el: { src: string }): Promise<boolean> =>
+  isTrusted(await codeDigest(el.src))
+
 /** Trusts the script of `src`, which the user or their own AI just wrote. */
 export async function trustScript(src: string): Promise<void> {
   trust([await codeDigest(src)])

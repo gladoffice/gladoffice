@@ -94,6 +94,12 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       { key: 'no_sound', option: 'no-sound', kind: 'boolean', description: 'mp4/webm' },
       { key: 'no_captions', option: 'no-captions', kind: 'boolean', description: 'video' },
       { key: 'srt', kind: 'boolean', description: 'mp4: also an .srt' },
+      {
+        key: 'run_code',
+        option: 'run-code',
+        kind: 'boolean',
+        description: 'video/gif: run the .glad code you trust (sandboxed); else posters',
+      },
     ],
   },
   {
@@ -515,6 +521,12 @@ export const OFFICE_TOOLS: ToolSpec[] = [
         kind: 'boolean',
         description:
           ".glad video frames (or a fly-through deck's, on its video clock): draw transitions and fly-through moves (default at rest)",
+      },
+      {
+        key: 'run_code',
+        option: 'run-code',
+        kind: 'boolean',
+        description: '.glad frames: run the code you trust (sandboxed); else posters',
       },
       { key: 'step', kind: 'integer', description: 'ms apart (100)' },
       { key: 'span', kind: 'integer', description: 'ms (600)' },

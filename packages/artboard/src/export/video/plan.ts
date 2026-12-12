@@ -151,6 +151,8 @@ interface VideoMoment {
   /** the plan's page showing, and ms on its clock */
   current: number
   local: number
+  /** the frame's own ms on that clock, where `local` holds the page's end: what code draws */
+  own?: number
   /** in a transition: the page before (plan index) and ms on its clock, drawn under */
   previous?: { index: number; local: number }
   transition?: {
@@ -191,6 +193,7 @@ export function videoAt(
       local = Math.max(local, page.duration - LAST)
   }
   const out: VideoMoment = { current, local }
+  if (local !== t - page.start) out.own = t - page.start
   const tr = page.transition
   if (tr && current > 0 && local < tr.duration) {
     out.previous = { index: current - 1, local: t - plan.pages[current - 1]!.start }

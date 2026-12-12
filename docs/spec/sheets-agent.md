@@ -317,7 +317,17 @@ From the documents-and-sheets trial (2026-12-11). No feature switch: these fix e
   `xl/styles.xml` (or finds there), so Excel's refresh keeps it; until 2026-12-11 the
   accounting format named id 164 with no such entry, and other formats fell back to General
   (`packages/cli/tests/xlsx-trial-ops.test.ts`: `addPivot's data field names a number format
-styles.xml has`).
+styles.xml has`). A layout edit rebuilds the data fields the same way, so a custom format
+  survives it; until 2026-12-12 it fell back to General there. A layout edit also accepts the
+  row and column header captions the builder writes (the field's name) and refuses one typed
+  in Excel (`packages/xlsx-gateway/tests/pivot-relayout-roundtrip.test.ts`: `keeps a custom
+data-field number format through a layout edit`, `reuses a <numFmt> styles.xml already has
+for the same format code`, `refuses a layout edit over a header caption typed in Excel`).
+  Edit PivotTable opens with each value field's format (its `numFmtId` read through
+  `xl/styles.xml`, or a built-in id's own pattern) and keeps it on OK; until 2026-12-12 the
+  dialog dropped it and the edit saved the field as General
+  (`apps/sheets/tests/pivot-dialog-panels.test.ts`: `Edit PivotTable keeps a value field's
+number format`).
 - **References to another sheet.** `addPivot.sourceRange` and a `listRef` data validation's
   `range` take `Sheet!A1:E10` and `'Sheet name'!A1:E10`. The pivot reads its source from that
   sheet (a sheet named both ways must agree with the op's `sheet`); the list keeps the sheet in

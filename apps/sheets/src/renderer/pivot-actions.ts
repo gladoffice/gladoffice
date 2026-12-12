@@ -439,6 +439,7 @@ export function pivotEditTarget(
           fieldIndex: dataField.field,
           agg: dataField.subtotal as 'sum' | 'count' | 'average' | 'max' | 'min',
           ...(dataField.showDataAs !== undefined ? { showDataAs: dataField.showDataAs } : {}),
+          ...(dataField.numFmt !== undefined ? { numFmt: dataField.numFmt } : {}),
         })),
         targetCell: `${columnLabel(bounds.startColumn)}${bounds.startRow + 1}`,
       },

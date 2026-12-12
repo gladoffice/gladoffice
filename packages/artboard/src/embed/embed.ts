@@ -261,7 +261,7 @@ export function sanitizeEmbed(el: EmbedElement) {
   delete el.aspect
 }
 
-export function refreshEmbed(el: EmbedElement): boolean {
+function refreshEmbed(el: EmbedElement): boolean {
   const parsed = embedOf(el)
   if (!parsed) return false
   el.kind = parsed.kind

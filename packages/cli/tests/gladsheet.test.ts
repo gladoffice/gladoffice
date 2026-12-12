@@ -80,7 +80,24 @@ describe('gladoffice and .gladsheet', () => {
     expect((await run(['convert', zip, csv])).code).toBe(0)
     const fromXlsx = join(dir, 'from-xlsx.csv')
     expect((await run(['convert', XLSX, fromXlsx])).code).toBe(0)
-    expect(readFileSync(csv, 'utf-8')).toBe(readFileSync(fromXlsx, 'utf-8'))
+    // the xlsx's own cached results against results computed from the .gladsheet: sums may
+    // differ in the last bits of a double (Excel's order of addition)
+    const fields = (file: string) =>
+      readFileSync(file, 'utf-8')
+        .split('\n')
+        .map((line) => line.split(','))
+    const ours = fields(csv)
+    const theirs = fields(fromXlsx)
+    expect(ours.map((row) => row.length)).toEqual(theirs.map((row) => row.length))
+    ours.forEach((row, r) =>
+      row.forEach((field, c) => {
+        const other = theirs[r]![c]!
+        const [x, y] = [Number(field), Number(other)]
+        if (field !== '' && other !== '' && Number.isFinite(x) && Number.isFinite(y))
+          expect(Math.abs(x - y), `${r},${c}`).toBeLessThanOrEqual(Math.abs(y) * 1e-12)
+        else expect(field).toBe(other)
+      }),
+    )
   })
 
   it('a gladsheet with macros converts to xlsm with them and to xlsx without them', async () => {

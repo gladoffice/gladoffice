@@ -2166,6 +2166,8 @@ export default {
   'An animated {format} has no sound.': '{format} động không có âm thanh.',
   'An animated picture from another app is shown still in the video.':
     'Hình ảnh động từ ứng dụng khác được hiển thị dưới dạng hình tĩnh trong video.',
+  'Some code did not run, so its poster is shown.':
+    'Some code did not run, so its poster is shown.',
   'Some sounds could not be read and are left out: {names}':
     'Một số âm thanh không đọc được và đã bị bỏ qua: {names}',
   'Some motion is simplified in video: {effects}':

@@ -12,6 +12,11 @@ import { createRequire } from 'node:module'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { buildSync } from 'esbuild'
+import {
+  CODE_PAGE_POLICY,
+  CODE_PAGE_SHOW,
+  contentReceiver,
+} from '@gladoffice/artboard/code/page-policy'
 
 const SOURCE = resolve(dirname(fileURLToPath(import.meta.url)), '../usercontent')
 const require = createRequire(import.meta.url)
@@ -81,7 +86,6 @@ const codePageScript = () =>
   bundle('@gladoffice/artboard/code/frame', 'gladofficeCode', {
     define: { GLADOFFICE_CODE_WORKER: JSON.stringify(codeWorkerScript()) },
   })
-const runCode = 'function (data, ports) { gladofficeCode.answerParent(data, ports) }'
 
 /** what may stay in every page's policy */
 const COMMON = "base-uri 'none'; form-action 'none'"
@@ -100,13 +104,6 @@ interface PageSource {
   isolated: boolean
 }
 
-function receiver(appOrigins: readonly string[], show: string): string {
-  return readFileSync(resolve(SOURCE, 'receive.js'), 'utf8')
-    .replace(/^\/\/.*\n/gm, '')
-    .replace('__GLADOFFICE_APP_ORIGINS__', JSON.stringify(appOrigins))
-    .replace('__GLADOFFICE_SHOW__', show)
-}
-
 /** a library inlined into a page: nothing in it may close the script element */
 const inline = (code: string) => code.replace(/<\/(script)/gi, '<\\/$1')
 
@@ -119,14 +116,14 @@ function pageSources(appOrigins: readonly string[]): Record<ContentPage, PageSou
   return {
     // e-mail, HTML and Markdown previews, notebook outputs: no script but ours
     show: {
-      scripts: [receiver(appOrigins, write)],
+      scripts: [contentReceiver(appOrigins, write)],
       policy: `default-src 'none'; style-src 'unsafe-inline'; ${LOCAL_FILES}; ${COMMON}`,
       sandbox: 'allow-scripts allow-popups allow-popups-to-escape-sandbox',
       isolated: true,
     },
     // a script snippet the user added, after Preview (editors/design-objects.md, Embeds)
     embed: {
-      scripts: [receiver(appOrigins, write)],
+      scripts: [contentReceiver(appOrigins, write)],
       scriptSources: "https: 'unsafe-inline'",
       policy:
         "default-src 'none'; style-src https: 'unsafe-inline'; img-src https: data: blob:; " +
@@ -145,7 +142,7 @@ function pageSources(appOrigins: readonly string[]): Record<ContentPage, PageSou
     },
     // an SVG's own scripts, on Run script preview (svg-editor.md, Import safety)
     'svg-run': {
-      scripts: [receiver(appOrigins, write)],
+      scripts: [contentReceiver(appOrigins, write)],
       scriptSources: "'unsafe-inline'",
       policy: `default-src 'none'; style-src 'unsafe-inline'; ${LOCAL_FILES}; ${COMMON}`,
       sandbox: 'allow-scripts',
@@ -155,7 +152,7 @@ function pageSources(appOrigins: readonly string[]): Record<ContentPage, PageSou
     lottie: {
       scripts: [
         inline(readFileSync(require.resolve('lottie-web/build/player/lottie.min.js'), 'utf8')),
-        receiver(appOrigins, playLottie),
+        contentReceiver(appOrigins, playLottie),
       ],
       scriptSources: "'unsafe-eval'",
       policy: `default-src 'none'; style-src 'unsafe-inline'; ${LOCAL_FILES}; ${COMMON}`,
@@ -166,7 +163,7 @@ function pageSources(appOrigins: readonly string[]): Record<ContentPage, PageSou
     // measuring script only; the composition, cleaned, becomes the page's own document and
     // runs nothing (a frame of this sandboxed page would get an origin our script cannot read)
     'measure-hyperframes': {
-      scripts: [inline(measuringScript()), receiver(appOrigins, measure)],
+      scripts: [inline(measuringScript()), contentReceiver(appOrigins, measure)],
       policy: `default-src 'none'; style-src 'unsafe-inline'; ${LOCAL_FILES}; ${COMMON}`,
       sandbox: 'allow-scripts',
       isolated: true,
@@ -175,9 +172,9 @@ function pageSources(appOrigins: readonly string[]): Record<ContentPage, PageSou
     // by hash; the worker and the author's script are blob: scripts, which inherit this
     // policy; no network
     code: {
-      scripts: [inline(codePageScript()), receiver(appOrigins, runCode)],
+      scripts: [inline(codePageScript()), contentReceiver(appOrigins, CODE_PAGE_SHOW)],
       scriptSources: 'blob:',
-      policy: `default-src 'none'; style-src 'unsafe-inline'; ${LOCAL_FILES}; ${COMMON}`,
+      policy: CODE_PAGE_POLICY,
       sandbox: 'allow-scripts',
       isolated: true,
     },

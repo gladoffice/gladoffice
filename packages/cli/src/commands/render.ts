@@ -11,7 +11,7 @@ export const renderCommand: CommandDef = {
   summary:
     "One PNG per page or slide: the picture an agent looks at to check its work. A PDF is rasterized with PDFium; a PowerPoint deck (.pptx, .pptm, .ppsx, .potx) or a GladOffice design (.glad) is drawn by the editor's renderer in a local Chrome, Chromium or Edge; a Word or Excel file is laid out by its GladOffice editor there and its PDF rasterized.",
   usage:
-    'render <file.pdf|.pptx|.glad|.docx|.xlsx> --out <dir> [--page n] [--time ms | --every ms | --around ms [--step ms] [--span ms]] [--scale n] [--grid [--cols n] [--tile px]] [--rulers [--ruler-grid]] [--password <pw>] [--markup all|none]',
+    'render <file.pdf|.pptx|.glad|.docx|.xlsx> --out <dir> [--page n] [--time ms | --every ms | --around ms [--step ms] [--span ms]] [--run-code] [--scale n] [--grid [--cols n] [--tile px]] [--rulers [--ruler-grid]] [--password <pw>] [--markup all|none]',
   options: [
     { name: 'out', value: 'dir', description: 'directory for the PNGs (<stem>-NN.png; required)' },
     { name: 'password', value: 'pw', description: 'password for an encrypted .docx' },
@@ -49,6 +49,11 @@ export const renderCommand: CommandDef = {
       name: 'transitions',
       description:
         ".glad video with --time, --every or --around (or a deck with a fly-through, with --time on its video export's clock): a frame inside a scene's transition or a fly-through's move draws it, as the export does (default: each scene at rest)",
+    },
+    {
+      name: 'run-code',
+      description:
+        '.glad with --time, --every or --around: run the code elements you trust (sandboxed, offline) and draw their moment; else their posters',
     },
     { name: 'step', value: 'ms', description: '--around: ms between frames (default 100)' },
     { name: 'span', value: 'ms', description: '--around: ms of the strip (default 600)' },

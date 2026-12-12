@@ -351,8 +351,11 @@ export function buildArgv(tool: ResolvedTool, args: Record<string, unknown>): Bu
       if (!p.optional) throw new Error(`missing ${p.key}`)
       continue
     }
-    if (Array.isArray(v)) argv.push(...v.map(String))
-    else argv.push(String(v))
+    const values = Array.isArray(v) ? v.map(String) : [String(v)]
+    // the parser would read it as a switch (`--run-code` among the files turns code on)
+    const flag = values.find((s) => s.startsWith('-'))
+    if (flag) throw new Error(`${p.key}: ${flag} starts with "-"; give such a path as ./${flag}`)
+    argv.push(...values)
   }
   const inline: InlineFile[] = []
   for (const p of tool.params) {
@@ -376,7 +379,10 @@ export function buildArgv(tool: ResolvedTool, args: Record<string, unknown>): Bu
       continue
     }
     // a list becomes one comma-separated value (`--ids a,b`)
-    argv.push(`--${p.option}`, Array.isArray(v) ? v.join(',') : String(v))
+    const value = Array.isArray(v) ? v.join(',') : String(v)
+    // a value that starts with "-" is joined to its option, so it is never a switch of its own
+    if (value.startsWith('-')) argv.push(`--${p.option}=${value}`)
+    else argv.push(`--${p.option}`, value)
   }
   return { argv, inline }
 }
