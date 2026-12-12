@@ -43,10 +43,12 @@ mod unix {
     use std::os::fd::{AsRawFd, FromRawFd, IntoRawFd, OwnedFd};
     use std::os::unix::ffi::OsStrExt;
 
-    // O_PATH: a folder the user may pass through but not list (0711) still opens
+    // O_PATH, O_SEARCH: a folder the user may pass through but not list (0711) still opens
     #[cfg(any(target_os = "linux", target_os = "android"))]
     const FOLDER: libc::c_int = libc::O_DIRECTORY | libc::O_PATH | libc::O_CLOEXEC;
-    #[cfg(not(any(target_os = "linux", target_os = "android")))]
+    #[cfg(target_os = "macos")]
+    const FOLDER: libc::c_int = libc::O_DIRECTORY | libc::O_SEARCH | libc::O_CLOEXEC;
+    #[cfg(not(any(target_os = "linux", target_os = "android", target_os = "macos")))]
     const FOLDER: libc::c_int = libc::O_DIRECTORY | libc::O_RDONLY | libc::O_CLOEXEC;
 
     fn c_name(name: &OsStr) -> io::Result<CString> {
@@ -71,17 +73,15 @@ mod unix {
         Ok(unsafe { OwnedFd::from_raw_fd(fd) })
     }
 
-    /// An absolute path opened refusing a symbolic link anywhere in it: `openat2` with
+    /// An absolute folder path opened refusing a symbolic link anywhere in it: `openat2` with
     /// `RESOLVE_NO_SYMLINKS` on Linux, a walk from the root where the kernel lacks it or a
     /// sandbox blocks it, `O_NOFOLLOW_ANY` on macOS.
-    pub(crate) fn open_no_links(path: &Path, flags: libc::c_int, mode: u32) -> io::Result<OwnedFd> {
+    fn open_no_links(path: &Path) -> io::Result<OwnedFd> {
         #[cfg(target_os = "macos")]
         {
             let name = c_name(path.as_os_str())?;
             // SAFETY: as in `open_at`
-            let fd = unsafe {
-                libc::open(name.as_ptr(), flags | libc::O_NOFOLLOW_ANY | libc::O_CLOEXEC, mode as libc::c_uint)
-            };
+            let fd = unsafe { libc::open(name.as_ptr(), FOLDER | libc::O_NOFOLLOW_ANY) };
             if fd < 0 {
                 return Err(io::Error::last_os_error());
             }
@@ -90,22 +90,21 @@ mod unix {
         #[cfg(not(target_os = "macos"))]
         {
             #[cfg(target_os = "linux")]
-            match openat2_no_links(path, flags, mode) {
+            match openat2_no_links(path) {
                 // ENOSYS: a kernel before 5.6; EPERM: a seccomp filter that does not know the call
                 Err(error) if matches!(error.raw_os_error(), Some(libc::ENOSYS | libc::EPERM)) => {}
                 opened => return opened,
             }
-            open_walking(path, flags, mode)
+            open_walking(path)
         }
     }
 
     #[cfg(target_os = "linux")]
-    fn openat2_no_links(path: &Path, flags: libc::c_int, mode: u32) -> io::Result<OwnedFd> {
+    fn openat2_no_links(path: &Path) -> io::Result<OwnedFd> {
         let name = c_name(path.as_os_str())?;
         // SAFETY: open_how is plain integers, for which zero is valid
         let mut how: libc::open_how = unsafe { std::mem::zeroed() };
-        how.flags = (flags | libc::O_CLOEXEC) as u64;
-        how.mode = u64::from(mode);
+        how.flags = FOLDER as u64;
         how.resolve = libc::RESOLVE_NO_SYMLINKS;
         // SAFETY: `name` is NUL-terminated and `how` complete, both alive for the call; a returned
         // descriptor is owned by the OwnedFd alone
@@ -119,20 +118,18 @@ mod unix {
     }
 
     /// From the root down, each folder opened relative to the one above without following a
-    /// link, then the last part in the last one.
+    /// link.
     #[cfg(not(target_os = "macos"))]
-    pub(crate) fn open_walking(path: &Path, flags: libc::c_int, mode: u32) -> io::Result<OwnedFd> {
+    pub(crate) fn open_walking(path: &Path) -> io::Result<OwnedFd> {
         use std::path::Component;
         let mut parts = path.components();
-        let (Some(Component::RootDir), Some(Component::Normal(last))) = (parts.next(), parts.next_back()) else {
-            return Err(io::ErrorKind::InvalidInput.into());
-        };
+        let Some(Component::RootDir) = parts.next() else { return Err(io::ErrorKind::InvalidInput.into()) };
         let mut dir = open_at(libc::AT_FDCWD, OsStr::new("/"), FOLDER, 0)?;
         for part in parts {
             let Component::Normal(part) = part else { return Err(io::ErrorKind::InvalidInput.into()) };
             dir = open_at(dir.as_raw_fd(), part, FOLDER, 0)?;
         }
-        open_at(dir.as_raw_fd(), last, flags, mode)
+        Ok(dir)
     }
 
     // st_mode is a u16 on macOS
@@ -163,7 +160,7 @@ mod unix {
         /// path; on Linux its handle's real path must still be that path, or the folder moved
         /// while it was opened.
         pub fn open_checked(path: &Path) -> io::Result<Self> {
-            let folder = Self { path: path.to_path_buf(), fd: open_no_links(path, FOLDER, 0)? };
+            let folder = Self { path: path.to_path_buf(), fd: open_no_links(path)? };
             #[cfg(any(target_os = "linux", target_os = "android"))]
             if std::fs::read_link(format!("/proc/self/fd/{}", folder.fd.as_raw_fd()))? != path {
                 return Err(io::Error::new(io::ErrorKind::PermissionDenied, "the folder moved while it was opened"));
@@ -183,12 +180,20 @@ mod unix {
             open_at(self.fd.as_raw_fd(), name, flags, mode).map(File::from)
         }
 
-        pub fn stat(&self, name: &OsStr) -> io::Result<Stat> {
+        /// A file in this folder opened for reading, never through a link and never waiting (a
+        /// pipe put where a file was).
+        pub fn open_read(&self, name: &OsStr) -> io::Result<File> {
+            open_at(self.fd.as_raw_fd(), name, libc::O_RDONLY | libc::O_NONBLOCK, 0).map(File::from)
+        }
+
+        /// The entry itself, or with `follow` what a link in its place leads to.
+        pub fn stat(&self, name: &OsStr, follow: bool) -> io::Result<Stat> {
             let name = c_name(name)?;
+            let flags = if follow { 0 } else { libc::AT_SYMLINK_NOFOLLOW };
             // SAFETY: stat is plain integers, for which zero is valid
             let mut st: libc::stat = unsafe { std::mem::zeroed() };
             // SAFETY: `name` and `st` are alive and valid for the call
-            done(unsafe { libc::fstatat(self.fd.as_raw_fd(), name.as_ptr(), &mut st, libc::AT_SYMLINK_NOFOLLOW) })?;
+            done(unsafe { libc::fstatat(self.fd.as_raw_fd(), name.as_ptr(), &mut st, flags) })?;
             Ok(stat_of(&st))
         }
 
@@ -261,8 +266,9 @@ mod unix {
                     let error = io::Error::last_os_error();
                     return (error.raw_os_error() != Some(0)).then_some(Err(error));
                 }
-                // SAFETY: readdir's entry is valid until the next call on this stream
-                let name = unsafe { CStr::from_ptr((*entry).d_name.as_ptr()) }.to_bytes();
+                // SAFETY: readdir's entry is valid until the next call on this stream; its name is
+                // read through a raw pointer, as a record may be shorter than `d_name` declares
+                let name = unsafe { CStr::from_ptr((&raw const (*entry).d_name).cast()) }.to_bytes();
                 if name != b"." && name != b".." {
                     return Some(Ok(OsStr::from_bytes(name).to_owned()));
                 }
@@ -278,8 +284,6 @@ mod unix {
     }
 }
 
-#[cfg(unix)]
-pub(crate) use unix::open_no_links;
 #[cfg(all(test, unix, not(target_os = "macos")))]
 pub(crate) use unix::open_walking;
 
@@ -297,7 +301,7 @@ impl Folder {
 
     pub fn folder(&self, name: &OsStr) -> io::Result<Self> {
         let path = self.path.join(name);
-        match self.stat(name)?.kind {
+        match self.stat(name, false)?.kind {
             Kind::Folder => Ok(Self { path }),
             _ => Err(io::ErrorKind::NotADirectory.into()),
         }
@@ -307,8 +311,13 @@ impl Folder {
         std::fs::OpenOptions::new().write(true).create_new(true).open(self.path.join(name))
     }
 
-    pub fn stat(&self, name: &OsStr) -> io::Result<Stat> {
-        let meta = std::fs::symlink_metadata(self.path.join(name))?;
+    pub fn open_read(&self, name: &OsStr) -> io::Result<File> {
+        File::open(self.path.join(name))
+    }
+
+    pub fn stat(&self, name: &OsStr, follow: bool) -> io::Result<Stat> {
+        let path = self.path.join(name);
+        let meta = if follow { std::fs::metadata(path) } else { std::fs::symlink_metadata(path) }?;
         let kind = if meta.is_file() {
             Kind::File
         } else if meta.is_dir() {

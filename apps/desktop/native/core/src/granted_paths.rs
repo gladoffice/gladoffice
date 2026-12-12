@@ -40,11 +40,14 @@ fn resolve_folder(path: &Path) -> Option<PathBuf> {
 /// The path a command checks and then uses, from one resolution (desktop-file-access.md,
 /// Checked, then used): a link by what it leads to now, never by its own name (a granted file
 /// that became a link names its target, and a link that leads nowhere names nothing); anything
-/// else by its own name in its resolved folder.
+/// else by its own name in its resolved folder. Windows resolves the whole path, as before: an
+/// 8.3 short name there resolves to the long one (Windows still goes by path, TODO.md, Alpha).
 fn resolve_once(given: &Path) -> Option<PathBuf> {
     let link = std::fs::symlink_metadata(given).is_ok_and(|meta| meta.file_type().is_symlink());
     if link {
         std::fs::canonicalize(given).ok()
+    } else if cfg!(windows) {
+        resolve(given)
     } else {
         resolve_folder(given)
     }
@@ -206,8 +209,20 @@ impl GrantedPaths {
     /// the link itself, never what it leads to; never a granted folder itself.
     pub fn entry_in_folder(&self, path: &str) -> Option<PathBuf> {
         let entry = resolve_folder(Path::new(path))?;
-        let granted = self.entries.iter().filter_map(|entry| entry.strip_prefix(FOLDER)).any(|folder| entry == Path::new(folder));
-        (!granted && self.in_folder(&entry)).then_some(entry)
+        // Windows: judged on the whole resolved path too, as before (an 8.3 short name may
+        // drop a hidden name's dot); what is removed is still the entry itself
+        let judged = if cfg!(windows) { vec![resolve_once(Path::new(path))?, entry.clone()] } else { vec![entry.clone()] };
+        judged.iter().all(|form| self.in_folder(form) && !self.is_folder(form)).then_some(entry)
+    }
+
+    /// A granted folder itself, letter case as `in_folder` compares it.
+    fn is_folder(&self, path: &Path) -> bool {
+        let depth = path.components().count();
+        self.entries
+            .iter()
+            .filter_map(|entry| entry.strip_prefix(FOLDER))
+            .map(Path::new)
+            .any(|folder| folder.components().count() == depth && starts_with(path, folder, FOLD))
     }
 
     /// A resolved path inside a granted folder: a link inside it that leads out is not, and a

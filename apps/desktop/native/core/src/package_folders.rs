@@ -31,11 +31,11 @@ pub fn list_dir(grants: &Grants, path: String, limit: Option<usize>) -> Result<V
 
 /// A checked path's folder, opened refusing links (desktop-file-access.md, Checked, then used),
 /// and the path's own name in it.
-fn open_parent(resolved: &Path, failed: impl Fn(std::io::Error) -> String) -> Result<(Folder, &OsStr), String> {
+fn open_parent(resolved: &Path) -> std::io::Result<(Folder, &OsStr)> {
     let (Some(parent), Some(name)) = (resolved.parent(), resolved.file_name()) else {
-        return Err(failed(std::io::ErrorKind::InvalidInput.into()));
+        return Err(std::io::ErrorKind::InvalidInput.into());
     };
-    Ok((Folder::open_checked(parent).map_err(failed)?, name))
+    Ok((Folder::open_checked(parent)?, name))
 }
 
 /// A folder's entries, refused past `limit` while it is read: a package holds at most that
@@ -53,19 +53,18 @@ fn entries_of(folder: &Folder, limit: Option<usize>) -> Result<Vec<Entry>, Strin
             return Err(format!("{path} holds more entries than a document folder may."));
         }
         let entry = entry.map_err(|error| format!("Cannot list {path}: {error}"))?;
-        let stat = folder.stat(&entry);
-        let (name, odd) = match entry.into_string() {
-            Ok(name) => (name, false),
-            Err(name) => (name.to_string_lossy().into_owned(), true),
-        };
         // a hidden entry is not granted (desktop-file-access.md, Granted paths), but the
         // package code counts it for its limit and so as not to take the folder for empty
-        if name.starts_with('.') {
+        if entry.to_string_lossy().starts_with('.') {
             entries.push(Entry { name: ".".into(), kind: "other", size: None });
             continue;
         }
-        let (kind, size) = match stat {
-            _ if odd => ("other", None),
+        let Some(name) = entry.to_str() else {
+            entries.push(Entry { name: entry.to_string_lossy().into_owned(), kind: "other", size: None });
+            continue;
+        };
+        let name = name.to_owned();
+        let (kind, size) = match folder.stat(&entry, false) {
             Ok(stat) if stat.kind == Kind::Folder => ("directory", Some(0)),
             // the size lets the package reader refuse a file over its limits unread
             Ok(stat) if stat.kind == Kind::File => ("file", Some(stat.len)),
@@ -85,8 +84,8 @@ pub fn file_size(grants: &Grants, path: String) -> Result<Option<u64>, String> {
 /// The entry itself, a link not followed: one that a link replaced after the check is no file.
 fn measure(path: &Path) -> Result<Option<u64>, String> {
     let failed = |error: std::io::Error| format!("Cannot read {}: {error}", path.display());
-    let (folder, name) = open_parent(path, failed)?;
-    match folder.stat(name) {
+    let (folder, name) = open_parent(path).map_err(failed)?;
+    match folder.stat(name, false) {
         Ok(stat) if stat.kind == Kind::File => Ok(Some(stat.len)),
         Ok(_) => Err(format!("{} is not a file.", path.display())),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(None),
@@ -109,18 +108,12 @@ pub fn write_file(grants: &Grants, path: String, bytes: &[u8]) -> Result<(), Str
     crate::atomic_save::write_checked(&grants.check(&path)?, bytes)
 }
 
-/// Opens a resolved path for reading, refusing a symbolic link anywhere in it, so a folder
-/// swapped for a link after the grant check fails the open (desktop-file-access.md, Checked,
-/// then used). It never waits (a pipe put where a file was). Windows refuses no link here.
+/// Opens a resolved path for reading in its folder, opened as every command opens it, so a
+/// folder swapped for a link after the grant check fails the open (desktop-file-access.md,
+/// Checked, then used). It never waits (a pipe put where a file was).
 fn open_for_reading(path: &Path) -> std::io::Result<std::fs::File> {
-    #[cfg(unix)]
-    {
-        crate::folder::open_no_links(path, libc::O_RDONLY | libc::O_NONBLOCK, 0).map(std::fs::File::from)
-    }
-    #[cfg(not(unix))]
-    {
-        std::fs::File::open(path)
-    }
+    let (folder, name) = open_parent(path)?;
+    folder.open_read(name)
 }
 
 /// Opened as `read_at_most` opens, and read only when it is a regular file.
@@ -146,9 +139,9 @@ fn read_range(path: &Path, offset: u64, length: u64) -> Result<Vec<u8>, String> 
 pub fn make_dir(grants: &Grants, path: String) -> Result<(), String> {
     let failed = |error: std::io::Error| format!("Cannot make {path}: {error}");
     let resolved = grants.check_folder(&path)?;
-    let (folder, name) = open_parent(&resolved, failed)?;
+    let (folder, name) = open_parent(&resolved).map_err(failed)?;
     match folder.make_dir(name) {
-        Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => match folder.stat(name) {
+        Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => match folder.stat(name, false) {
             Ok(stat) if stat.kind == Kind::Folder => Ok(()),
             _ => Err(failed(error)),
         },
@@ -169,21 +162,24 @@ pub fn remove_path(grants: &Grants, path: String, kind: Option<String>, root: Op
     let entry = grants.check_entry(&path)?;
     let failed = |error: std::io::Error| format!("Cannot remove {path}: {error}");
     let (folder, name) = match &root {
-        None => open_parent(&entry, failed)?,
+        None => open_parent(&entry).map_err(failed)?,
         Some(root) => {
             let start = grants.check_folder(root)?;
-            let given = Path::new(&path);
-            let (Some(between), Some(name)) =
-                (given.parent().and_then(|parent| parent.strip_prefix(root).ok()), entry.file_name())
-            else {
-                return Err(format!("{path} is not inside {root}."));
-            };
+            let outside = || format!("{path} is not inside {root}.");
+            let between = Path::new(&path).parent().and_then(|parent| parent.strip_prefix(root).ok()).ok_or_else(outside)?;
+            let name = entry.file_name().ok_or_else(outside)?;
+            // the walk below must name the entry that was checked: a folder between that was a
+            // link when it was checked resolved elsewhere, so the entry is left
+            if start.join(between).join(name) != entry {
+                return Ok(());
+            }
             let mut folder = Folder::open_checked(&start).map_err(failed)?;
             for part in between.components() {
-                let std::path::Component::Normal(part) = part else { return Err(format!("{path} is not inside {root}.")) };
+                let std::path::Component::Normal(part) = part else { return Err(outside()) };
                 match folder.folder(part) {
                     Ok(inner) => folder = inner,
-                    Err(_) => return Ok(()),
+                    Err(error) if not_a_folder(&error) => return Ok(()),
+                    Err(error) => return Err(failed(error)),
                 }
             }
             (folder, name)
@@ -192,10 +188,19 @@ pub fn remove_path(grants: &Grants, path: String, kind: Option<String>, root: Op
     remove_entry(&folder, name, kind.as_deref()).map_err(failed)
 }
 
+/// Gone, no folder, or a link refused: what a sync client or another program may have left.
+fn not_a_folder(error: &std::io::Error) -> bool {
+    #[cfg(unix)]
+    if error.raw_os_error() == Some(libc::ELOOP) {
+        return true;
+    }
+    matches!(error.kind(), std::io::ErrorKind::NotFound | std::io::ErrorKind::NotADirectory)
+}
+
 /// `kind` (`file`, `directory`): the entry is looked at again and removed only when it still
 /// is a regular file (never a link) or a folder; anything else, or nothing there, is left.
 fn remove_entry(folder: &Folder, name: &OsStr, kind: Option<&str>) -> std::io::Result<()> {
-    let stat = match folder.stat(name) {
+    let stat = match folder.stat(name, false) {
         Err(error) if kind.is_some() && error.kind() == std::io::ErrorKind::NotFound => return Ok(()),
         stat => stat?,
     };
@@ -407,12 +412,12 @@ mod tests {
         std::fs::create_dir_all(outside.join("old")).unwrap();
         let grants = Grants::default();
         grants.grant_folder(&package.to_string_lossy());
-        let file = grants.check(&package.join("media/a.png").to_string_lossy()).unwrap();
+        let media = grants.check_folder(&package.join("media").to_string_lossy()).unwrap();
         // the walk taken where openat2 is missing or blocked
         #[cfg(not(target_os = "macos"))]
-        let walk = |path: &Path| crate::folder::open_walking(path, libc::O_RDONLY, 0);
+        let walk = |path: &Path| crate::folder::open_walking(path);
         #[cfg(not(target_os = "macos"))]
-        assert!(walk(&file).is_ok());
+        assert!(walk(&media).is_ok());
         // every command, with media/ swapped for a link to `outside` between its check and its use
         let swap = || {
             let (package, dir, outside) = (package.clone(), dir.clone(), outside.clone());
@@ -452,11 +457,37 @@ mod tests {
             assert!(package.join("media").is_symlink(), "{command}: swapped");
         }
         #[cfg(not(target_os = "macos"))]
-        assert!(walk(&file).is_err());
+        assert!(walk(&media).is_err());
         let mut left: Vec<_> = std::fs::read_dir(&outside).unwrap().map(|entry| entry.unwrap().file_name()).collect();
         left.sort();
         assert_eq!(left, ["a.png", "old"], "nothing made or removed outside");
         assert_eq!(std::fs::read(outside.join("a.png")).unwrap(), b"theirs");
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// a hidden folder that was a link to a granted one when the entry was checked, and is a
+    /// real folder again when the walk from the root would open it, keeps what it holds
+    #[cfg(unix)]
+    #[test]
+    fn a_rooted_removal_only_removes_the_entry_that_was_checked() {
+        let dir = temp("rooted");
+        let package = dir.join("Book.gladdoc");
+        std::fs::create_dir_all(package.join("media")).unwrap();
+        std::fs::create_dir_all(dir.join("hidden")).unwrap();
+        std::fs::write(package.join("media/x.png"), b"package").unwrap();
+        std::fs::write(dir.join("hidden/x.png"), b"secret").unwrap();
+        std::os::unix::fs::symlink(package.join("media"), package.join(".hooks")).unwrap();
+        let grants = Grants::default();
+        grants.grant_folder(&package.to_string_lossy());
+        let (hooks, hidden) = (package.join(".hooks"), dir.join("hidden"));
+        grants.after_check(move || {
+            std::fs::remove_file(&hooks).unwrap();
+            std::fs::rename(&hidden, &hooks).unwrap();
+        });
+        let path = package.join(".hooks/x.png").to_string_lossy().into_owned();
+        remove_path(&grants, path, Some("file".into()), Some(package.to_string_lossy().into_owned())).unwrap();
+        assert_eq!(std::fs::read(package.join(".hooks/x.png")).unwrap(), b"secret");
+        assert_eq!(std::fs::read(package.join("media/x.png")).unwrap(), b"package");
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

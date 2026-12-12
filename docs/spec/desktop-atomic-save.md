@@ -61,10 +61,13 @@ read-only destination refuses the replacement, so the temporary file stays writa
 can be removed. The Windows code needs the `windows` crate.
 
 On Unix every step after the destination's folder is opened works relative to that folder's
-handle (`folder.rs`): the temporary file is made with `openat`, the permissions read with
-`fstatat`, the rename is `renameat` and the cleanup `unlinkat`. A save of a granted file opens
-that folder refusing links (desktop-file-access.md, Checked, then used); the app's own files
-open it as it is. Windows works by path.
+handle (`folder.rs`): the destination is looked at once with `fstatat` (for the temporary
+file's mode and the permissions it takes), the temporary file is made with `openat`, the
+rename is `renameat` and the cleanup `unlinkat`. A save of a granted file opens that folder
+refusing links and never follows a link in the destination's place (desktop-file-access.md,
+Checked, then used); the app's own files open it as it is, and a destination that is a link
+takes the permissions of the file it leads to (`an app file that is a link to a private file
+stays private`). Windows works by path.
 
 The production helper (`apps/desktop/native/core/src/atomic_save.rs`, called through the
 addon) runs with the crate's tests (`cargo test -p gladoffice-desktop-core atomic_save`).
@@ -94,6 +97,7 @@ Acceptance criteria:
 - `destination is never used as its own temporary file`
 - `exhausted collisions leave every unowned file unchanged`
 - `a checked save stays in the folder it opened` (Unix)
+- `an app file that is a link to a private file stays private` (Unix)
 
 Focused command:
 

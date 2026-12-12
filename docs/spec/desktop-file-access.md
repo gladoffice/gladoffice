@@ -81,8 +81,8 @@ return it). A save through a granted link therefore writes the file it leads to.
 folders are judged on the same resolved path, not resolved again
 (`the app's own folders are refused on the resolved path`).
 
-The resolved path holds no link, so a file is read refusing a symbolic link anywhere in its
-path, and every other command opens the resolved folder it works in the same way: `openat2`
+The resolved path holds no link, so every command opens the resolved folder it works in
+refusing a symbolic link anywhere in its path: `openat2`
 with `RESOLVE_NO_SYMLINKS` on Linux, and where the kernel lacks it (before 5.6) or a sandbox
 blocks it, a walk from the root that opens each folder relative to the one above with
 `O_NOFOLLOW`; `O_NOFOLLOW_ANY` on macOS. On Linux the folder handle's real path
@@ -90,6 +90,8 @@ blocks it, a walk from the root that opens each folder relative to the one above
 to the handle (`folder.rs`), so a folder above it renamed or swapped for a link later moves
 nothing:
 
+- `read_file` and `read_file_range`: `openat` with `O_NOFOLLOW | O_NONBLOCK`, read only when
+  the opened file is a regular one;
 - a save: its temporary file is made with `openat` (`O_CREAT | O_EXCL | O_NOFOLLOW`), the
   replaced file's permissions are read with `fstatat`, the file is renamed into place with
   `renameat`, and a failed save's temporary file is removed with `unlinkat`, all in the folder
@@ -100,16 +102,21 @@ nothing:
 - `remove_path`: the entry is taken by its own name in its resolved folder, never as
   resolved, so an entry that became a link is left (with `kind`) or removed as the link
   itself, never its target (`remove path leaves an entry that became a link and its target`).
-  With the package root, the folders between the root and the entry are opened from the root
-  one at a time with `O_NOFOLLOW`, and a link there leaves the entry
-  (`a removal below a folder that became a link is skipped`). It looks at the entry with
-  `fstatat` and removes it with `unlinkat`.
+  With the package root, the resolved root and the names between it and the entry must give
+  the entry that was checked, or the entry is left (`a rooted removal only removes the entry
+  that was checked`); those folders are then opened from the root one at a time with
+  `O_NOFOLLOW`, and one that is gone, no folder or a link leaves the entry
+  (`a removal below a folder that became a link is skipped`), while any other failure fails
+  the removal. It looks at the entry with `fstatat` and removes it with `unlinkat`. A granted
+  folder itself is never removed, its name compared in letter case as the grants compare it.
 
 A folder swapped for a link between the check and the use then fails the command, or leaves
 the entry, instead of reaching another place (`a folder swapped for a link after the check is
 not followed`, which swaps one for every command).
 
-Windows still goes by path after the check: every open there follows links and junctions.
+Windows still goes by path after the check: every open there follows links and junctions, and
+the check resolves an existing path whole, as before, so an 8.3 short name is judged by its
+long one.
 Only a process that can already write in the granted folder can race it (the page cannot make
 a link through the app), and the desktop app ships after Alpha web. The planned Windows
 follow-up (TODO.md, Alpha), none of it written before Windows CI can run it:

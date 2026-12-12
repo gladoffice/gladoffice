@@ -17,7 +17,7 @@ pub struct Grants {
     #[cfg(test)]
     pub(crate) saves: std::sync::atomic::AtomicUsize,
     /// run once after the next check, for the tests that swap a folder between check and use
-    #[cfg(test)]
+    #[cfg(all(test, unix))]
     after_check: Mutex<Option<Box<dyn FnOnce() + Send>>>,
 }
 
@@ -123,14 +123,14 @@ impl Grants {
     /// The app's own folders are judged on the path the grant check resolved, not resolved again.
     fn not_private(&self, resolved: Option<PathBuf>) -> Option<PathBuf> {
         let resolved = resolved.filter(|resolved| !granted_paths::under(resolved, &self.private.lock().unwrap()));
-        #[cfg(test)]
+        #[cfg(all(test, unix))]
         if let Some(hook) = self.after_check.lock().unwrap().take() {
             hook();
         }
         resolved
     }
 
-    #[cfg(test)]
+    #[cfg(all(test, unix))]
     pub(crate) fn after_check(&self, hook: impl FnOnce() + Send + 'static) {
         *self.after_check.lock().unwrap() = Some(Box::new(hook));
     }

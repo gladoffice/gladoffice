@@ -33,8 +33,10 @@ impl TemporaryFile {
         let dir = if checked { Folder::open_checked(parent) } else { Folder::open(parent) }.map_err(failed)?;
         // replacing a file: owner-only until its permissions are copied, before any byte is
         // written, so a private file's bytes are never readable by others meanwhile; a new file
-        // takes the system's default, as it ends up with
-        let mode = if dir.stat(&target).is_ok_and(|stat| stat.kind == Kind::File) { 0o600 } else { 0o666 };
+        // takes the system's default, as it ends up with. The app's own file may be a link to the
+        // file it replaces; a checked destination is resolved and never followed.
+        let replaced = dir.stat(&target, !checked).ok().filter(|stat| stat.kind == Kind::File);
+        let mode = if replaced.is_some() { 0o600 } else { 0o666 };
         for _ in 0..MAX_TEMPORARY_ATTEMPTS {
             // A bounded basename also supports destinations near NAME_MAX. The
             // sequence avoids sharing names between simultaneous saves; create_new
@@ -50,6 +52,12 @@ impl TemporaryFile {
             let path = dir.path().join(&name);
             match dir.create_new(&name, mode) {
                 Ok(file) => {
+                    // the replaced file's permissions, from the same look as the mode above
+                    #[cfg(unix)]
+                    if let Some(replaced) = &replaced {
+                        use std::os::unix::fs::PermissionsExt;
+                        let _ = file.set_permissions(std::fs::Permissions::from_mode(replaced.mode & 0o7777));
+                    }
                     return Ok(Self {
                         dir,
                         name,
@@ -299,6 +307,7 @@ pub(crate) fn write_checked(path: &Path, bytes: &[u8]) -> Result<(), String> {
 
 fn write_with(path: &Path, checked: bool, write: impl FnOnce(&mut File) -> io::Result<()>) -> Result<(), String> {
     let mut temporary = TemporaryFile::create(path, &NEXT_TEMPORARY, checked)?;
+    #[cfg(not(unix))]
     temporary.keep_permissions(path);
     write(
         temporary
@@ -312,20 +321,11 @@ fn write_with(path: &Path, checked: bool, write: impl FnOnce(&mut File) -> io::R
 
 // The replacement takes the destination's permissions, so a private (0600) file
 // stays private and a script stays executable. Best effort: a file system without
-// permission bits keeps its defaults. Windows only has the read-only attribute, and
-// a read-only destination refuses the replacement anyway; a read-only temporary
-// file could then not be removed, so it is left writable.
+// permission bits keeps its defaults. On Unix `TemporaryFile::create` copies them. Windows
+// only has the read-only attribute, and a read-only destination refuses the replacement
+// anyway; a read-only temporary file could then not be removed, so it is left writable.
+#[cfg(not(unix))]
 impl TemporaryFile {
-    #[cfg(unix)]
-    fn keep_permissions(&self, _destination: &Path) {
-        use std::os::unix::fs::PermissionsExt;
-        let (Ok(stat), Some(file)) = (self.dir.stat(&self.target), &self.file) else { return };
-        if stat.kind == Kind::File {
-            let _ = file.set_permissions(std::fs::Permissions::from_mode(stat.mode & 0o7777));
-        }
-    }
-
-    #[cfg(not(unix))]
     fn keep_permissions(&self, destination: &Path) {
         let (Ok(metadata), Some(file)) = (std::fs::metadata(destination), &self.file) else { return };
         let permissions = metadata.permissions();
@@ -577,6 +577,21 @@ mod tests {
         .unwrap();
         assert_eq!(seen, Some(0o600));
         assert_eq!(std::fs::read(&path).unwrap(), b"saved");
+    }
+
+    /// the app's own file may be a link to a private file: the save keeps it private
+    #[cfg(unix)]
+    #[test]
+    fn an_app_file_that_is_a_link_to_a_private_file_stays_private() {
+        use std::os::unix::fs::PermissionsExt;
+        let scratch = Scratch::new();
+        let (private, link) = (scratch.path("private.json"), scratch.path("link.json"));
+        std::fs::write(&private, b"original").unwrap();
+        std::fs::set_permissions(&private, std::fs::Permissions::from_mode(0o600)).unwrap();
+        std::os::unix::fs::symlink(&private, &link).unwrap();
+        write_atomically(&link, b"saved").unwrap();
+        assert_eq!(std::fs::read(&link).unwrap(), b"saved");
+        assert_eq!(std::fs::symlink_metadata(&link).unwrap().permissions().mode() & 0o7777, 0o600);
     }
 
     /// a checked save works in the folder it opened: a folder swapped for a link while the
