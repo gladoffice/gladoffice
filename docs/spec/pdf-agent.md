@@ -120,13 +120,14 @@ is one tagged history entry like the tools above.
   like the other shapes, in the engine (`AnnotationInfo`, `AnnotationSpec`,
   `AnnotationPatch`: `interiorColor` is the fill, `color` the stroke), in the properties
   panel's Fill and Stroke and in `pdf_annotation_update`'s `fill` and `color`. In the
-  file the fill is `/C` (what Acrobat and PDFium fill a FreeText with) and the same
+  file the fill is `/C` (what PDFium fills a FreeText with) and the same
   colour as `/IC`; `/DA` keeps the text colour (`rg`), and a stroke colour of its own is
   `/DA`'s `RG`, which draws no text. Without `RG` the border and a callout's line take
   the text colour. The appearance stream (`/AP`) is PDFium's own: for a callout it draws
   the text in `/TextColor` and the border and line in `/DA`'s fill colour, so while it is
   drawn `/DA` holds the stroke colour, and afterwards the text colour again; other
-  viewers show that `/AP`. Only a callout has a stroke colour of its own: without a
+  viewers show that `/AP`. A viewer that regenerates the appearance instead draws the
+  border in `/C`, so the callout's stroke colour is lost there. Only a callout has a stroke colour of its own: without a
   callout line PDFium draws the text and the border both in `/DA`'s colour, and an `/AP`
   of our own would need our own text layout, since `FPDFAnnot_SetAP` writes no font
   resources. So a plain text box's border takes the text colour, the properties panel
@@ -143,7 +144,9 @@ the style fill and opens its editor`; `apps/pdf/tests/app/cov-review-style.test.
   `apps/pdf/tests/engine/freetext-callout-colors.test.ts`: `a FreeText callout draws its
 fill, its stroke on the border and line, and its text colour`, `editing a FreeText
 callout's fill and stroke redraws them and keeps the text colour in /DA`, `a FreeText
-without a callout line draws its fill and keeps its border in the text colour`);
+without a callout line draws its fill and keeps its border in the text colour`;
+  `apps/pdf/tests/app/pdf-agent-markup.test.ts`: `PDF agent changes a callout's stroke
+colour through the annotation command`);
   `pdf_annotation_remove` deletes one named, unlocked annotation that is not a
   form widget, link, popup or redaction mark. `pdf_annotation_update` changes
   such an annotation as the annotation properties panel does

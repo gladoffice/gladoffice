@@ -1284,7 +1284,7 @@
       "surface": "ribbon",
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
       "tests": [
-        "apps/pdf/tests/app/cov-review-tools.test.ts › callout tool draws a clear box with a dark border and a leader line"
+        "apps/pdf/tests/app/cov-review-tools.test.ts › callout tool draws a box in the picked fill and stroke with a leader line"
       ],
       "status": "covered"
     },

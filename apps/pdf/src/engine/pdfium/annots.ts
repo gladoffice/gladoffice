@@ -3,8 +3,20 @@
 /** Annotations: read, create (with appearance streams), update, delete, reply. */
 import { PdfError } from '../errors';
 import type { PdfDocument } from './document';
-import { free, readF32, readI32, readUtf16, withAlloc, withUtf16, writeF32 } from './memory';
+import { free, readF32, readI32, withAlloc, writeF32 } from './memory';
 import { readAnnotRect, writeAnnotRect, type Rect } from './links';
+import {
+  COLOR_INTERIOR,
+  COLOR_STROKE,
+  COLOR_TEXT,
+  defaultAppearance,
+  readColor,
+  setColor,
+  setStr,
+  str,
+  type RGB,
+} from './annot-fields';
+import { drawFreeText, freeTextStroke } from './freetext-da';
 import {
   createImageObject,
   createRectObject,
@@ -51,10 +63,6 @@ const ANNOT_SPELLING: Record<string, string> = {
   STRIKEOUT: 'StrikeOut',
 };
 
-/** EPDF colour slots. */
-const COLOR_STROKE = 0;
-const COLOR_INTERIOR = 1;
-const COLOR_TEXT = 3;
 /** /F flags. */
 const FLAG_PRINT = 4;
 const FLAG_HIDDEN = 2;
@@ -87,11 +95,7 @@ export interface Point {
   x: number;
   y: number;
 }
-export interface RGB {
-  r: number;
-  g: number;
-  b: number;
-}
+export type { RGB };
 
 export interface AnnotationInfo {
   index: number;
@@ -189,81 +193,6 @@ export function newAnnotName(): string {
       .toString(16)
       .padStart(8, '0');
   return `otp-${hex()}-${hex()}`;
-}
-
-function str(doc: PdfDocument, annot: number, key: string): string {
-  const m = doc.m;
-  return readUtf16(m, (buf, len) => m.FPDFAnnot_GetStringValue(annot, key, buf, len));
-}
-
-function setStr(doc: PdfDocument, annot: number, key: string, value: string): void {
-  withUtf16(doc.m, value, (ptr) => doc.m.FPDFAnnot_SetStringValue(annot, key, ptr));
-}
-
-function readColor(doc: PdfDocument, annot: number, slot: number): RGB | null {
-  const m = doc.m;
-  return withAlloc(m, 16, (p) => {
-    if (!m.EPDFAnnot_GetColor(annot, slot, p, p + 4, p + 8)) return null;
-    const r = readI32(m, p);
-    const g = readI32(m, p + 4);
-    const b = readI32(m, p + 8);
-    return { r, g, b };
-  });
-}
-
-function setColor(doc: PdfDocument, annot: number, slot: number, c: RGB | null | undefined): void {
-  if (c === undefined) return;
-  if (c === null) {
-    doc.m.EPDFAnnot_ClearColor(annot, slot);
-    return;
-  }
-  doc.m.EPDFAnnot_SetColor(annot, slot, c.r & 255, c.g & 255, c.b & 255);
-}
-
-function defaultAppearance(doc: PdfDocument, annot: number) {
-  const m = doc.m;
-  return withAlloc(m, 20, (p) =>
-    m.EPDFAnnot_GetDefaultAppearance(annot, p, p + 4, p + 8, p + 12, p + 16)
-      ? {
-          font: readI32(m, p),
-          size: readF32(m, p + 4),
-          color: { r: readI32(m, p + 8), g: readI32(m, p + 12), b: readI32(m, p + 16) },
-        }
-      : null,
-  );
-}
-
-const NUM = String.raw`[-+]?(?:\d+\.?\d*|\.\d+)\s+`;
-const DA_STROKE = new RegExp(`(${NUM})(${NUM})(${NUM})RG\\b\\s*`);
-const DA_FILL = new RegExp(`${NUM}(?:g|(?:${NUM}){2}rg|(?:${NUM}){3}k)\\b\\s*`, 'g');
-const pdfColor = (c: RGB) => [c.r, c.g, c.b].map((v) => +((v & 255) / 255).toFixed(4)).join(' ');
-
-/** A FreeText callout's stroke colour of its own: /DA's RG, which draws no text (pdf-agent.md). */
-function freeTextStroke(doc: PdfDocument, annot: number): RGB | null {
-  const found = DA_STROKE.exec(str(doc, annot, 'DA'));
-  if (!found) return null;
-  const [r, g, b] = found.slice(1, 4).map((v) => Math.round(parseFloat(v) * 255));
-  return { r: r!, g: g!, b: b! };
-}
-
-/**
- * PDFium draws a callout's text in /TextColor and its border and line in /DA's fill colour,
- * so /DA holds the stroke colour while the appearance is drawn; afterwards /DA gets back the
- * text colour other readers lay the text out in, with the stroke as RG. Without a callout line
- * PDFium draws text and border both in /DA's colour, and an /AP of our own would lose its font
- * resources (FPDFAnnot_SetAP writes none), so a plain text box has no stroke colour.
- */
-function drawFreeText(doc: PdfDocument, annot: number, stroke: RGB | null): void {
-  const m = doc.m;
-  const da = str(doc, annot, 'DA').replace(new RegExp(DA_STROKE.source, 'g'), '').trim();
-  if (m.EPDFAnnot_GetCalloutLineCount(annot) === 0) stroke = null;
-  if (stroke && da) {
-    if (!readColor(doc, annot, COLOR_TEXT))
-      setColor(doc, annot, COLOR_TEXT, defaultAppearance(doc, annot)?.color ?? null);
-    setStr(doc, annot, 'DA', `${pdfColor(stroke)} rg ${da.replace(DA_FILL, '')}`);
-  }
-  m.EPDFAnnot_GenerateAppearance(annot);
-  if (da) setStr(doc, annot, 'DA', stroke ? `${pdfColor(stroke)} RG ${da}` : da);
 }
 
 function readOpacity(doc: PdfDocument, annot: number): number {
@@ -457,8 +386,9 @@ export function readAnnotation(doc: PdfDocument, pageIndex: number, index: numbe
       if (da) info.fontSize = da.size;
       // /C fills a FreeText; without a stroke colour of its own the border takes the text's
       info.interiorColor = info.color;
-      info.color = freeTextStroke(doc, annot) ?? da?.color ?? null;
       if (m.EPDFAnnot_GetCalloutLineCount(annot) > 0) info.callout = true;
+      // an RG another program left in a plain text box's /DA is never drawn, so it is not reported
+      info.color = (info.callout && freeTextStroke(doc, annot)) || da?.color || null;
     }
     return info;
   });

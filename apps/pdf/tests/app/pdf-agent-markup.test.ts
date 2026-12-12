@@ -232,6 +232,25 @@ it('PDF agent draws polygons, polylines and callouts through the annotation comm
   expect(annotations(0)[0]!.vertices).toHaveLength(3);
 });
 
+it("PDF agent changes a callout's stroke colour through the annotation command", async () => {
+  agent = await openAgent(await textPdf());
+  await send(agent, 'draw', [
+    call('pdf_textbox_add', {
+      page: 1,
+      rect: { left: 300, bottom: 500, right: 450, top: 540 },
+      text: 'Look here',
+      pointTo: { x: 250, y: 450 },
+    }),
+  ]);
+  const callout = annotations(0)[0]!;
+  expect(callout.callout).toBe(true);
+  const [reply] = await send(agent, 'change', [
+    call('pdf_annotation_update', { page: 1, name: callout.name, color: '#ff0000' }),
+  ]);
+  expect(reply!.ok).toBe(true);
+  expect(annotations(0)[0]!.color).toEqual({ r: 255, g: 0, b: 0 });
+});
+
 it('PDF agent moves, resizes and retypes an annotation through the annotation command', async () => {
   agent = await openAgent(await textPdf());
   const { square, box, stamp } = await drawn();
