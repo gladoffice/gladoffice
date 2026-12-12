@@ -180,8 +180,11 @@ function requireFontInput(file) {
     )
 }
 
-/** Files copied next to the bundle: [source, path under dist/]. */
-export function assets(hosted = hostedFonts) {
+/**
+ * Files copied next to the bundle: [source, path under dist/]. A release build (`--clean`,
+ * prepack) needs every carried font family; a dev build goes on without one.
+ */
+export function assets(hosted = hostedFonts, release = process.argv.includes('--clean')) {
   requireFontInput(join(hosted, 'manifest.json'))
   const require = createRequire(join(here, 'package.json'))
   const ttsRequire = createRequire(join(repo, 'packages/tts/package.json'))
@@ -251,6 +254,7 @@ export function assets(hosted = hostedFonts) {
     // Name, which OFL 2 needs with every copy: the package carries the complete text
     ...PDF_FALLBACK_FAMILIES.flatMap((slug) => {
       const dir = join(hosted, slug)
+      if (release) requireFontInput(dir)
       return (existsSync(dir) ? readdirSync(dir) : []).map((name) => [
         slug === 'sourceserif4' && name === 'OFL.txt'
           ? join(here, 'licenses/sourceserif4-OFL.txt')

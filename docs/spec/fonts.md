@@ -812,7 +812,7 @@ and in every export alike:
   before it, and punctuation, spaces and digits shared by all scripts (`Common`) stay in
   the box's own family. The fallbacks are sans faces whatever the family's category.
 - **The CLI's npm package** carries, without the hosted fonts pack, a face for every script
-  of the 21 UI languages (owner decision, 2026-12-12; about 4.2 MB more): Noto Sans SC, Noto
+  of the 21 UI languages except kana (owner decision, 2026-12-12; about 4.0 MB more): Noto Sans SC, Noto
   Sans KR (sliced like Noto Sans SC), Heebo, Noto Sans Arabic, Noto Naskh Arabic, Noto Sans
   Devanagari, Noto Sans Thai, and Source Serif 4 for the music score PDF's words, in
   `pdf-fonts/<slug>/` with each family's OFL.txt. One list names them
@@ -821,10 +821,13 @@ and in every export alike:
   exports and headless text through the font core, the office pages' `/fonts/` route). In
   a checkout the same families are read from `packages/fonts/hosted`, so an empty
   `GLADOFFICE_FONTS_DIR` draws what the package draws. Noto Sans JP (kana) and Noto Serif
-  SC stay in the hosted pack. Acceptance (`packages/cli/tests/bundled-fonts.test.ts`): `the
-package carries a face for every script of the UI languages`, `the font core loads Korean,
-Hindi and Thai faces without the hosted fonts`, `a score PDF draws Korean and Thai lyrics
-without the hosted fonts`.
+  SC stay in the hosted pack. A score PDF cannot draw Hindi yet: fontkit's Indic shaper
+  fails in it, so its Devanagari words are listed as missing and `music render` refuses them
+  (`unsupported`), as it does a character no face draws. Acceptance
+  (`packages/cli/tests/bundled-fonts.test.ts`): `the package carries a face for every script
+of the UI languages except kana`, `the font core loads Korean, Hindi and Thai faces without
+the hosted fonts`, `a score PDF draws Korean and Thai lyrics without the hosted fonts`, `a
+score PDF refuses Hindi lyrics the shaper cannot lay out`.
 - **Screen:** the CSS `font-family` of a run in a GladOffice family is the family, then
   the fallbacks in the order Noto Sans, Noto Sans Arabic, Heebo, Noto Sans Thai, Noto
   Sans Devanagari, Noto Sans SC, Noto Sans JP, Noto Sans KR, then `sans-serif`

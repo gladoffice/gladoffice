@@ -23,7 +23,7 @@ afterAll(() => {
 })
 
 describe('the fonts the npm package carries', () => {
-  it('the package carries a face for every script of the UI languages', () => {
+  it('the package carries a face for every script of the UI languages except kana', () => {
     expect([...PDF_FALLBACK_FAMILIES].sort()).toEqual(
       [
         'heebo',
@@ -99,5 +99,22 @@ describe('the fonts the npm package carries', () => {
     const { pdfToText } = await import('@gladoffice/file-parse')
     const text = await pdfToText(new Uint8Array(readFileSync(join(dir, 'scripts.pdf'))))
     for (const word of ['노래', '한국', 'เพลง']) expect(text).toContain(word)
+  }, 120_000)
+
+  it('a score PDF refuses Hindi lyrics the shaper cannot lay out', async () => {
+    const dir = tempDir()
+    const doc = newScore('Hindi')
+    for (const bar of doc.sections[0]!.bars)
+      bar.notes.melody = [0, 1, 2, 3].map(() => ({ pitch: 67, dur: { base: 4 as const } }))
+    doc.sections[0]!.bars[0]!.notes.melody![0]!.lyric = [{ text: 'नमस्ते', version: 'und' }]
+    doc.lyrics = { default: 'und', versions: { und: { lang: 'und' } } }
+    writeFileSync(join(dir, 'hindi.gladmusic'), serializeText(doc))
+    const pdf = await run(['music', 'render', 'hindi.gladmusic', '--out', 'hindi.pdf', '--json'], {
+      cwd: dir,
+      env: { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' },
+    })
+    expect(pdf.code, pdf.stdout).toBe(1)
+    expect(JSON.parse(pdf.stdout).code).toBe('unsupported')
+    expect(JSON.parse(pdf.stdout).message).toContain('न')
   }, 120_000)
 })
