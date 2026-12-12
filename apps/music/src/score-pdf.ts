@@ -806,13 +806,19 @@ async function setShapedText(
           clip: null,
         }
       const font = await pdf.embedFont(slice.bytes, { subset: false })
-      const shapes = await embedShapedFont(
-        pdf,
-        font,
-        slice.bytes,
-        pieces.map((piece) => piece.word!),
-      )
-      faces.set(slice.url, { font, baseline: 0, shapes })
+      try {
+        const shapes = await embedShapedFont(
+          pdf,
+          font,
+          slice.bytes,
+          pieces.map((piece) => piece.word!),
+        )
+        faces.set(slice.url, { font, baseline: 0, shapes })
+      } catch {
+        // fontkit's Indic shaper (Devanagari) calls a global regeneratorRuntime that nothing
+        // defines: the face's words are listed as missing instead of failing the export
+        for (const piece of pieces) for (const c of piece.text) if (c.trim()) missing.add(c)
+      }
     }
   // each word's pieces from its anchor, left to right in visual order (in right-to-left
   // text, start is the right end), and written in that order: PDF readers then keep the
