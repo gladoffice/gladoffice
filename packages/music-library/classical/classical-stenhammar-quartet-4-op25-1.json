@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-stenhammar-quartet-4-op25-1",
+  "name": "String Quartet No. 4 in A minor, Op. 25, I Allegro ma non troppo",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "String Quartet No. 4 in A minor, Op. 25, I Allegro ma non troppo",
+  "composer": "Wilhelm Stenhammar",
+  "description": "An Allegro ma non troppo opening movement for string quartet in A minor. Good for concert-style listening or study.",
+  "sourceNote": "String Quartet No. 4 in A minor, Op. 25, I Allegro ma non troppo. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Stenhammar,_Wilhelm/String_Quartet_No.4/sq26531671.mxl (CC0).",
+  "style": "romantic",
+  "key": "A minor",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/stenhammar-quartet-4-op25-1.gladmusic"
+}

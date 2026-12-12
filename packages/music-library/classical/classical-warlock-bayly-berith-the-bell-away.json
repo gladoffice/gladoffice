@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-warlock-bayly-berith-the-bell-away",
+  "name": "The Bayly Berith the Bell Away",
+  "popularity": 15,
+  "verification": "curated",
+  "work": "The Bayly Berith the Bell Away",
+  "composer": "Peter Warlock",
+  "description": "An English song for solo voice and piano on an old anonymous text, with the words left out. Suited to song study or a vivid background.",
+  "sourceNote": "The Bayly Berith the Bell Away. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Warlock,_Peter/Songs/06_The_bayly_berith_the_bell_away/lc6196980.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/warlock-bayly-berith-the-bell-away.gladmusic"
+}

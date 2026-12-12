@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bizet-feuilles-d-album-1-a-une-fleur",
+  "name": "Feuilles d’album, No. 1 À une Fleur",
+  "popularity": 18,
+  "verification": "curated",
+  "work": "Feuilles d’album, No. 1 À une Fleur",
+  "composer": "Georges Bizet",
+  "description": "A long French mélodie for solo voice and piano, the first of the Feuilles d’album set, with a tender, flowing line. Suited to song study or a gentle background.",
+  "sourceNote": "Feuilles d’album, No. 1 À une Fleur. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Bizet,_Georges/Feuilles_d’album/1_À_une_Fleur/lc5079494.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/bizet-feuilles-d-album-1-a-une-fleur.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-quartet-k428-1",
+  "name": "String Quartet No. 16 in E-flat major, K. 428, I Allegro non troppo",
+  "popularity": 28,
+  "verification": "curated",
+  "work": "String Quartet No. 16 in E-flat major, K. 428, I Allegro non troppo",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "An Allegro non troppo opening movement for string quartet in E-flat major. Good for concert-style listening or study.",
+  "sourceNote": "String Quartet No. 16 in E-flat major, K. 428, I Allegro non troppo. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Mozart,_Wolfgang_Amadeus/String_Quartet_No.16_in_E-flat_major,_K.428421b_(Op._10,_No._4)/sq7302710.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/mozart-quartet-k428-1.gladmusic"
+}

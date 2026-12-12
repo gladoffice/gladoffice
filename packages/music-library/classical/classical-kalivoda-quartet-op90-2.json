@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-kalivoda-quartet-op90-2",
+  "name": "String Quartet No. 3, Op. 90, II Scherzo: Vivace",
+  "popularity": 4,
+  "verification": "curated",
+  "work": "String Quartet No. 3, Op. 90, II Scherzo: Vivace",
+  "composer": "Jan Václav Kalivoda",
+  "description": "A quick Scherzo for string quartet, marked Vivace. Good for light listening or study.",
+  "sourceNote": "String Quartet No. 3, Op. 90, II Scherzo: Vivace. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Kalliwoda,_Johann_Wenzel/String_Quartet_No.3,_Op.90/sq7384409.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/kalivoda-quartet-op90-2.gladmusic"
+}

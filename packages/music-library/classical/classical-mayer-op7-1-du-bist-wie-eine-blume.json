@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mayer-op7-1-du-bist-wie-eine-blume",
+  "name": "3 Lieder, Op. 7, No. 1 Du bist wie eine Blume",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "3 Lieder, Op. 7, No. 1 Du bist wie eine Blume",
+  "composer": "Emilie Mayer",
+  "description": "A short German art song for voice and piano, from a set of three. Good for song study or quiet listening.",
+  "sourceNote": "3 Lieder, Op. 7, No. 1 Du bist wie eine Blume. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Mayer,_Emilie/3_Lieder,_Op.7/1_Du_bist_wie_eine_Blume/lc5840527.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/mayer-op7-1-du-bist-wie-eine-blume.gladmusic"
+}

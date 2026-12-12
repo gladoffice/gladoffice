@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-quartet-d36-3",
+  "name": "String Quartet No. 3 in B-flat major, D. 36, III Menuetto: Allegro ma non troppo",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "String Quartet No. 3 in B-flat major, D. 36, III Menuetto: Allegro ma non troppo",
+  "composer": "Franz Schubert",
+  "description": "A Menuetto movement from an early string quartet in B-flat major for two violins, viola and cello. Good for chamber-music study or light listening.",
+  "sourceNote": "String Quartet No. 3 in B-flat major, D. 36, III Menuetto: Allegro ma non troppo. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Schubert,_Franz/String_Quartet_in_B-flat_major,_D.36,_No.3/sq30897104.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/schubert-quartet-d36-3.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-boulanger-clairieres-10-deux-ancolies",
+  "name": "Clairières dans le ciel, No. 10 Deux ancolies",
+  "popularity": 22,
+  "verification": "curated",
+  "work": "Deux ancolies, Clairières dans le ciel No. 10",
+  "composer": "Lili Boulanger",
+  "description": "A short French mélodie for voice and piano from a song cycle, setting a poem by Francis Jammes. Suits recitals and voice study.",
+  "sourceNote": "Deux ancolies, Clairières dans le ciel No. 10. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Boulanger,_Lili/Clairières_dans_le_ciel/10_Deux_ancolies/lc5887314.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/boulanger-clairieres-10-deux-ancolies.gladmusic"
+}

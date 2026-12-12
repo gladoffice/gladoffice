@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-clara-schumann-op13-2-sie-liebten-sich-beide",
+  "name": "6 Lieder, Op. 13, No. 2 Sie liebten sich beide",
+  "popularity": 14,
+  "verification": "curated",
+  "work": "Sie liebten sich beide, 6 Lieder Op. 13 No. 2",
+  "composer": "Clara Schumann",
+  "description": "A short German Lied for voice and piano setting a poem by Heinrich Heine. Suits recitals and voice study.",
+  "sourceNote": "Sie liebten sich beide, 6 Lieder Op. 13 No. 2. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Schumann,_Clara/6_Lieder,_Op.13/2_Sie_liebten_sich_beide/lc5125680.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/clara-schumann-op13-2-sie-liebten-sich-beide.gladmusic"
+}

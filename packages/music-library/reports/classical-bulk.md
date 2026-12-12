@@ -23,6 +23,7 @@ re-import comparison and their class A adoption first (Re-import with the curren
 - bulk7: OpenScore Lieder, OpenScore String Quartets (one row per movement) and Hauptstimme: every candidate (More sources): 1694 rows; 797 imported, 843 held, 54 rejected
 - bulk8: PDMX tail, tiers A and B: every candidate cluster (More sources): 1483 rows; 179 imported, 534 held, 770 rejected
 - bulk9: Mutopia Public Domain entries, converted with python-ly and checked against LilyPond's own MIDI (More sources): 475 rows; 4 imported, 471 held, 0 rejected
+- bulk10: the 607 bulk7 rows held for open hairpins and slurs, cue notes, dangling grace notes and al Fine, again through the gate after the importer learnt those marks (More sources, Held rows, second pass; listed under bulk7 too, as first held): 381 imported, 212 held, 14 rejected
 
 ## bulk1
 
@@ -6375,3 +6376,615 @@ Source · piece · status · id or reason.
 - mutopia · H. Worrall: Spanish Fandango (Mutopia 2036) · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounde
 - mutopia · J. Wyeth: Netteton (hymntune) (Mutopia 1282) · held · approximated: backup before measure start clamped; approximated: overfull measure lengthened to # ticks to keep its; python-ly conversion differs from
 - mutopia · Yaniewicz: Les Lanciers (Mutopia 681) · held · approximated: backup before measure start clamped; approximated: overfull measure lengthened to # ticks to keep its; approximated: two backward repeat
+
+## bulk10
+
+Source · piece · status · id or reason.
+
+- lieder · Augusta Holmès: Charme-du-jour · imported · `classical-holmes-charme-du-jour` (curated)
+- lieder · Augusta Holmès: À Trianon · imported · `classical-holmes-a-trianon` (curated)
+- lieder · Augusta Holmès: Viens! · imported · `classical-holmes-viens` (curated)
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.14 in G major, K.387 (Op. 10, No. 1), movement 4 · imported · `classical-mozart-quartet-k387-4` (curated)
+- lieder · Franz Schubert: Schwanengesang, D.957 No. 1 Liebesbotschaft · imported · `classical-schubert-schwanengesang-1-liebesbotschaft` (curated)
+- lieder · Franz Schubert: Schwanengesang, D.957 No. 3 Frühlingssehnsucht · imported · `classical-schubert-schwanengesang-d957-3` (curated)
+- lieder · Franz Schubert: Schwanengesang, D.957 No. 6 In der Ferne · held · check hairpin-open
+- lieder · Franz Schubert: Schwanengesang, D.957 No. 10 Das Fischermädchen · imported · `classical-schubert-schwanengesang-d957-10` (curated)
+- lieder · Franz Schubert: Schwanengesang, D.957 No. 11 Die Stadt · imported · `classical-schubert-schwanengesang-d957-11` (curated)
+- lieder · Franz Schubert: Schwanengesang, D.957 No. 12 Am Meer · imported · `classical-schubert-schwanengesang-d957-12-am-meer` (curated)
+- lieder · Franz Schubert: Schwanengesang, D.957 No. 14 Die Taubenpost · imported · `classical-schubert-schwanengesang-14-die-taubenpost` (curated)
+- quartets · Bedřich Smetana: String Quartet No.1, movement 1 · held · kept: soft-accent
+- quartets · Bedřich Smetana: String Quartet No.1, movement 3 · imported · `classical-smetana-quartet-1-3` (curated)
+- quartets · Bedřich Smetana: String Quartet No.1, movement 4 · imported · `classical-smetana-quartet-1-4` (curated)
+- lieder · Josephine Lang: Auf der Reise, Op.22 · held · approximated: event timing rounded or clipped to notation grid; approximated: unsupported or incomplete tuplet flattened to nota
+- lieder · Clémence de Grandval: Le bohémien · imported · `classical-grandval-le-bohemien` (curated)
+- lieder · Clémence de Grandval: Sacrifice · imported · `classical-grandval-sacrifice` (curated)
+- lieder · Ruggero Leoncavallo: Mattinata · rejected · parts are not voice and piano: the voice line is a Flute part
+- quartets · Leoš Janáček: String Quartet No.1 “Kreutzer Sonata”, movement 1 · held · check hairpin-open
+- quartets · Leoš Janáček: String Quartet No.1 “Kreutzer Sonata”, movement 2 · imported · `classical-janacek-quartet-1-2` (curated)
+- quartets · Leoš Janáček: String Quartet No.1 “Kreutzer Sonata”, movement 4 · held · approximated: unsupported meter rounded to supported time signat; check hairpin-open
+- lieder · Franz Schubert: Winterreise, D.911 No. 1 Gute Nacht · rejected · already in the library
+- lieder · Franz Schubert: Winterreise, D.911 No. 4 Erstarrung · held · approximated: placeholder note without a notehead silenced; its
+- lieder · Franz Schubert: Winterreise, D.911 No. 8 Rückblick · imported · `classical-schubert-winterreise-8-ruckblick` (curated)
+- lieder · Franz Schubert: Winterreise, D.911 No. 12 Einsamkeit (Urspruengliche Fassung) · imported · `classical-schubert-winterreise-12-einsamkeit` (curated)
+- lieder · Franz Schubert: Winterreise, D.911 No. 15 Die Kraehe · imported · `classical-schubert-winterreise-d911-15` (curated)
+- lieder · Franz Schubert: Winterreise, D.911 No. 19 Täuschung · imported · `classical-schubert-winterreise-d911-19` (curated)
+- quartets · Leoš Janáček: String Quartet No.2 “Intimate Letters”, movement 2 · held · check hairpin-open; kept: harmonic
+- quartets · Leoš Janáček: String Quartet No.2 “Intimate Letters”, movement 4 · held · approximated: conflicting timeSig; first part's value used; approximated: duration without a supported type quantized; approximated: rit./accel. defau
+- quartets · Hugo Wolf: Italian Serenade, movement 1 · imported · `classical-wolf-italian-serenade-1` (curated)
+- lieder · Robert Schumann: Dichterliebe, Op.48 No. 7 Ich grolle nicht · imported · `classical-schumann-dichterliebe-7-ich-grolle-nicht` (curated)
+- quartets · Alexander Borodin: String Quartet No.1, movement 1 · held · approximated: colliding ottava; last mark used; approximated: trill wavy line past its note's end drawn over the; check out-of-range; kept: detached-l
+- quartets · Franz Schubert: String Quartet in E major, D.353, No.11, movement 2 · imported · `classical-schubert-quartet-d353-2` (curated)
+- quartets · Franz Schubert: String Quartet in E major, D.353, No.11, movement 3 · imported · `classical-schubert-quartet-d353-3` (curated)
+- lieder · Gustav Mahler: Lieder eines fahrenden Gesellen No. 1 Wenn mein Schatz Hochzeit macht · held · approximated: backup before measure start clamped; approximated: conflicting timeSig; first part's value used; approximated: trill wavy line past its
+- lieder · Franz Schubert: Die schöne Müllerin, D.795 No. 2 Wohin · imported · `classical-schubert-schone-mullerin-2-wohin` (curated)
+- lieder · Franz Schubert: Die schöne Müllerin, D.795 No. 3 Halt! · imported · `classical-schubert-schone-mullerin-3-halt` (curated)
+- lieder · Franz Schubert: Die schöne Müllerin, D.795 No. 4 Danksagung an den Bach · held · approximated: placeholder note without a notehead silenced; its
+- lieder · Franz Schubert: Die schöne Müllerin, D.795 No. 9 Des Müllers Blumen · imported · `classical-schubert-schone-mullerin-9-des-mullers-blumen` (curated)
+- lieder · Franz Schubert: Die schöne Müllerin, D.795 No. 15 Eifersucht und Stolz · imported · `classical-schubert-schone-mullerin-15-eifersucht-und-stolz` (curated)
+- lieder · Franz Schubert: Die schöne Müllerin, D.795 No. 18 Trockne Blumen · imported · `classical-schubert-schone-mullerin-18-trockne-blumen` (curated)
+- lieder · Franz Schubert: 4 Lieder, Op.96 No. 3 Wandrers Nachtlied, D.768 · imported · `classical-schubert-op96-3-wandrers-nachtlied-d768` (curated)
+- lieder · Augusta Holmès: 20 Mélodies No. 9 Garci Perez · imported · `classical-holmes-melodies-9-garci-perez` (curated)
+- lieder · Edward Elgar: Is She Not Passing Fair · imported · `classical-elgar-is-she-not-passing-fair` (curated)
+- lieder · Charles Ives: 114 Songs No. 108 Songs My Mother Taught Me · imported · `classical-ives-114-songs-108-songs-my-mother-taught-me` (curated)
+- quartets · Antonín Dvořák: Echo of Songs, B.152, movement 1 · held · approximated: placeholder note without a notehead silenced; its
+- quartets · Emilie Mayer: String Quartet in G minor, Op.14, movement 1 · imported · `classical-mayer-quartet-op14-1` (curated)
+- lieder · Clara Schumann: 6 Lieder, Op.13 No. 1 Ich stand in dunklen Träumen · imported · `classical-clara-schumann-op13-1` (curated)
+- lieder · Robert Schumann: Dichterliebe, Op.48 No. 1 Im wunderschönen Monat Mai · held · approximated: placeholder note without a notehead silenced; its
+- lieder · Fanny Mendelssohn: 6 Lieder, Op.1 No. 6 Gondellied · imported · `classical-fanny-mendelssohn-op1-6-gondellied` (curated)
+- lieder · Franz Schubert: 4 Gesänge aus „Wilhelm Meister“, D.877 No. 1 Mignon und der Harfner · imported · `classical-schubert-wilhelm-meister-d877-1` (curated)
+- lieder · Clara Schumann: Lieder, Op.12 No. 2 Er ist gekommen in Sturm und Regen · held · approximated: placeholder note without a notehead silenced; its
+- lieder · Robert Schumann: Liederkreis, Op.39 No. 1 In der Fremde [I] · imported · `classical-schumann-liederkreis-op39-1-in-der-fremde-i` (curated)
+- quartets · Joseph Haydn: String Quartet in G major, Hob.III:75, Op.76 No.1, movement 4 · held · kept: accidental words without an ornament
+- lieder · Johannes Brahms: 4 Songs, Op.43 No. 1 Von ewiger Liebe · imported · `classical-brahms-op43-1-von-ewiger-liebe` (curated)
+- quartets · Felix Mendelssohn: String Quartet No.3, Op.44 No.1, movement 2 · imported · `classical-mendelssohn-quartet-op44-1-2` (curated)
+- quartets · Felix Mendelssohn: String Quartet No.3, Op.44 No.1, movement 3 · held · kept: soft-accent
+- lieder · Clara Schumann: Lieder, Op.12 No. 11 Warum willst du And’re fragen · imported · `classical-clara-schumann-op12-11-warum-willst-du-andre-fragen` (curated)
+- lieder · Gabriel Fauré: Cinq Mélodies, Op.58 No. 1 Mandoline · held · approximated: placeholder note without a notehead silenced; its
+- lieder · Robert Schumann: Liederkreis, Op.39 No. 3 Waldesgespräch · held · check grace-dangling; kept: other-notation
+- lieder · Johannes Brahms: Marienlieder, Op.22 No. 2 Marias Kirchgang · held · kept: lyric on a rest or grace note
+- lieder · Robert Schumann: Frauenliebe und Leben, Op.42 No. 2 Er, der Herrlichste von allen · imported · `classical-schumann-frauenliebe-op42-2` (curated)
+- lieder · Clara Schumann: 6 Lieder, Op.13 No. 4 Der Mond kommt still gegangen · imported · `classical-clara-schumann-op13-4` (curated)
+- lieder · Johannes Brahms: 8 Lieder and Romances, Op.14 No. 5 Trennung · held · approximated: placeholder note without a notehead silenced; its ; kept: other-direction
+- lieder · Robert Schumann: Frauenliebe und Leben, Op.42 No. 4 Du Ring an meinem Finger · imported · `classical-schumann-frauenliebe-op42-4-du-ring-an-meinem-finger` (curated)
+- lieder · Johannes Brahms: 4 Songs, Op.43 No. 2 Die Mainacht · imported · `classical-brahms-op43-2-die-mainacht` (curated)
+- lieder · Gustav Mahler: Lieder eines fahrenden Gesellen No. 4 Die zwei blauen Augen von meinem Schatz · imported · `classical-mahler-fahrender-gesell-4-zwei-blauen-augen` (curated)
+- lieder · Ludwig van Beethoven: 6 Lieder, Op.48 No. 1 Bitten · imported · `classical-beethoven-gellert-lieder-op48-1` (curated)
+- lieder · Fanny Mendelssohn: 6 Lieder, Op.1 No. 3 Warum sind denn die Rosen so blass · imported · `classical-fanny-mendelssohn-op1-3-warum-sind-denn-die-rosen-so-blass` (curated)
+- lieder · Robert Schumann: Dichterliebe, Op.48 No. 2 Aus meinen Tränen sprießen · imported · `classical-schumann-dichterliebe-2-aus-meinen-tranen` (curated)
+- lieder · Robert Schumann: Dichterliebe, Op.48 No. 6 Im Rhein, im heiligen Strome · imported · `classical-schumann-dichterliebe-6-im-rhein` (curated)
+- lieder · Robert Schumann: Dichterliebe, Op.48 No. 12 Am leuchtenden Sommermorgen · imported · `classical-schumann-dichterliebe-12-am-leuchtenden-sommermorgen` (curated)
+- lieder · Samuel Coleridge-Taylor: 6 Sorrow Songs, Op.57 No. 2 When I am dead, my dearest · imported · `classical-coleridge-taylor-sorrow-songs-2-when-i-am-dead-my-dearest` (curated)
+- lieder · Johannes Brahms: 2 Gesänge, Op.91 No. 2 Geistliches Wiegenlied · held · check hairpin-open
+- lieder · Robert Schumann: Dichterliebe, Op.48 No. 4 Wenn ich in deine Augen seh’ · imported · `classical-schumann-dichterliebe-4` (curated)
+- lieder · Clara Schumann: 6 Lieder, Op.13 No. 2 Sie liebten sich beide · imported · `classical-clara-schumann-op13-2-sie-liebten-sich-beide` (curated)
+- lieder · Johannes Brahms: 2 Gesänge, Op.91 No. 1 Gestillte Sehnsucht · held · approximated: event timing rounded or clipped to notation grid; approximated: overlapping events in one voice moved after the pr; approximated: unsupp
+- lieder · Ernest Chausson: 7 Mélodies, Op.2 No. 6 Hébé · held · approximated: placeholder note without a notehead silenced; its
+- lieder · Gabriel Fauré: Cinq Mélodies, Op.58 No. 2 En sourdine · held · approximated: placeholder note without a notehead silenced; its
+- lieder · Robert Schumann: Liederkreis, Op.39 No. 9 Wehmuth · held · check grace-dangling; kept: other-direction; kept: other-notation
+- lieder · Charles Gounod: 6 Mélodies No. 2 O Ma Belle Rebelle! · imported · `classical-gounod-six-melodies-2-o-ma-belle-rebelle` (curated)
+- lieder · Johannes Brahms: 4 Gesänge, Op.46 No. 4 An die Nachtigall · held · kept: other-direction
+- lieder · Gustav Mahler: Lieder eines fahrenden Gesellen No. 3 Ich hab’ ein glühend Messer · held · approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounded or clipped to notation grid; dropped: event with
+- lieder · Robert Schumann: Dichterliebe, Op.48 No. 8 Und wüssten’s die Blumen · imported · `classical-schumann-dichterliebe-8-und-wussten-s-die-blumen` (curated)
+- lieder · Robert Schumann: Liederkreis, Op.39 No. 11 Im Walde · imported · `classical-schumann-liederkreis-op39-11-im-walde` (curated)
+- lieder · Gustav Mahler: Lieder eines fahrenden Gesellen No. 2 Gieng heut morgen übers Feld · held · kept: accidental words without an ornament
+- lieder · Robert Schumann: Liederkreis, Op.39 No. 4 Die Stille · imported · `classical-schumann-liederkreis-op39-4-die-stille` (curated)
+- lieder · Pauline Viardot: 6 Mélodies, VWV 1133-11371176 No. 6 Les filles de Cadix, VWV 1135 · held · kept: lyric on a rest or grace note
+- lieder · Richard Wagner: 5 Gedichte für eine Frauenstimme (Wesendonck-Lieder), WWV 91 No. 5 Träume · imported · `classical-wagner-wesendonck-lieder-5` (curated)
+- lieder · Gabriel Fauré: 4 Songs, Op.51 No. 3 Spleen · imported · `classical-faure-op51-3-spleen` (curated)
+- lieder · Johannes Brahms: 5 Lieder, Op.49 No. 1 Am Sonntag Morgen · imported · `classical-brahms-op49-1-am-sonntag-morgen` (curated)
+- lieder · Josephine Lang: 2 Lieder, Op.28 No. 1 Traumbild · rejected · parts include a cello besides voice and piano (brief rule: voice(s) and piano/keyboard)
+- lieder · Gustav Mahler: Kindertotenlieder No. 2 Nun seh’ ich wohl, warum so dunkle Flammen · imported · `classical-mahler-kindertotenlieder-2` (curated)
+- lieder · Louise Reichardt: 12 Gesänge No. 6 Unruhiger Schlaf · imported · `classical-reichardt-gesaenge-6-unruhiger-schlaf` (curated)
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.21 in D major, K.575, movement 4 · imported · `classical-mozart-quartet-k575-4` (curated)
+- lieder · Gustav Mahler: Kindertotenlieder No. 5 In diesem Wetter · held · approximated: event timing rounded or clipped to notation grid; approximated: overlapping events in one voice moved after the pr; approximated: two-no
+- lieder · Clara Schumann: 6 Lieder, Op.23 No. 2 An einem lichten Morgen · imported · `classical-clara-schumann-op23-2-an-einem-lichten-morgen` (curated)
+- lieder · Lili Boulanger: Attente · imported · `classical-boulanger-attente` (curated)
+- lieder · Frank Bridge: H.40 No. 1 Lament · held · check hairpin-open
+- lieder · Frank Bridge: Adoration, H.57 · imported · `classical-bridge-adoration-h57` (curated)
+- lieder · Frank Bridge: Come to Me in my Dreams, H.71 · imported · `classical-bridge-come-to-me-in-my-dreams-h71` (curated)
+- lieder · Frank Bridge: Love went a-riding, H.114 · imported · `classical-bridge-love-went-a-riding-h114` (curated)
+- lieder · Frank Bridge: Thy Hand in Mine, H.124 · imported · `classical-bridge-thy-hand-in-mine-h124` (curated)
+- lieder · Frank Bridge: Blow, Blow Thou Winter Wind, H.33 · imported · `classical-bridge-blow-blow-thou-winter-wind-h33` (curated)
+- lieder · Emmanuel Chabrier: Chanson pour Jeanne · imported · `classical-chabrier-chanson-pour-jeanne` (curated)
+- quartets · Wilhelm Stenhammar: String Quartet No.4, movement 1 · imported · `classical-stenhammar-quartet-4-op25-1` (curated)
+- quartets · Wilhelm Stenhammar: String Quartet No.4, movement 2 · held · approximated: event timing rounded or clipped to notation grid; approximated: nested tuplets flattened to notation grid; approximated: overlapping eve
+- quartets · Wilhelm Stenhammar: String Quartet No.4, movement 3 · held · approximated: technique mark moved to nearest following voice ev
+- quartets · Wilhelm Stenhammar: String Quartet No.4, movement 4 · held · approximated: conflicting timeSig; first part's value used; approximated: event timing rounded or clipped to notation grid; approximated: technique ma
+- lieder · Josephine Lang: 6 Lieder, Op.25 No. 1 Frühlings-Glaube · imported · `classical-lang-op25-1-fruhlings-glaube` (curated)
+- lieder · Johannes Brahms: 8 Lieder und Gesänge, Op.57 No. 8 Unbewegte laue Luft · imported · `classical-brahms-op57-8-unbewegte-laue-luft` (curated)
+- lieder · Claude Debussy: Cinq Poëmes de Baudelaire No. 2 Harmonie du Soir · imported · `classical-debussy-baudelaire-2-harmonie-du-soir` (curated)
+- lieder · Robert Schumann: Frauenliebe und Leben, Op.42 No. 5 Helft mir, ihr Schwestern · held · kept: other-notation
+- lieder · Richard Wagner: 5 Gedichte für eine Frauenstimme (Wesendonck-Lieder), WWV 91 No. 2 Stehe still! · held · kept: other-notation
+- lieder · Johannes Brahms: 8 Lieder und Gesänge, Op.57 No. 4 Ach, wende diesen Blick · imported · `classical-brahms-op57-4-ach-wende-diesen-blick` (curated)
+- lieder · Claude Debussy: Trois Chansons de Bilitis No. 3 Le Tombeau des Naïades · held · check hairpin-open
+- lieder · Johannes Brahms: 6 Songs, Op.7 No. 1 Treue Liebe · imported · `classical-brahms-op7-1-treue-liebe` (curated)
+- lieder · Fanny Mendelssohn: 6 Lieder, Op.1 No. 4 Mayenlied · imported · `classical-fanny-mendelssohn-op1-4-mayenlied` (curated)
+- lieder · Claude Debussy: Cinq Poëmes de Baudelaire No. 1 Le Balcon · held · approximated: event timing rounded or clipped to notation grid; approximated: overlapping events in one voice moved after the pr; kept: other-directio
+- lieder · Louise Reichardt: 12 Gesänge, Op.3 No. 3 Die Blume der Blumen · imported · `classical-reichardt-op3-3-blume-der-blumen` (curated)
+- lieder · Johannes Brahms: 6 Songs, Op.3 No. 3 Liebe und Frühling II · imported · `classical-brahms-op3-3-liebe-und-fruhling-ii` (curated)
+- lieder · Claude Debussy: Cinq Poëmes de Baudelaire No. 3 Le Jet d’Eau · held · approximated: conflicting timeSig; first part's value used; approximated: duration # ticks disagrees with written value #; w; approximated: event timi
+- lieder · Georges Bizet: 20 Mélodies, Op.21 No. 13 Absence · imported · `classical-bizet-op21-13-absence` (curated)
+- lieder · Johannes Brahms: 6 Songs, Op.3 No. 2 Liebe und Frühling I · imported · `classical-brahms-op3-2-liebe-und-fruhling-i` (curated)
+- lieder · Hugo Wolf: Eichendorff-Lieder No. 19 Die Nacht · imported · `classical-wolf-eichendorff-lieder-19-die-nacht` (curated)
+- lieder · Fanny Mendelssohn: 6 Lieder, Op.9 No. 4 Die frühen Gräber · imported · `classical-fanny-mendelssohn-op9-4-die-fruhen-graber` (curated)
+- quartets · Edvard Grieg: String Quartet No.1, Op.27, movement 2 · held · check out-of-range; kept: soft-accent
+- quartets · Edvard Grieg: String Quartet No.1, Op.27, movement 3 · held · dropped: al Fine text; requires a separate Fine mark; kept: harmonic; kept: slide
+- quartets · Edvard Grieg: String Quartet No.1, Op.27, movement 4 · held · approximated: event timing rounded or clipped to notation grid
+- lieder · Johannes Brahms: 5 Poems, Op.19 No. 4 Der Schmied · imported · `classical-brahms-op19-4-der-schmied` (curated)
+- lieder · Gabriel Fauré: Cinq Mélodies, Op.58 No. 4 A Clymène · held · approximated: placeholder note without a notehead silenced; its
+- lieder · Georges Bizet: Feuilles d’album No. 1 À une Fleur · imported · `classical-bizet-feuilles-d-album-1-a-une-fleur` (curated)
+- lieder · Ernest Chausson: 7 Mélodies, Op.2 No. 1 Nanny · imported · `classical-chausson-op2-1-nanny` (curated)
+- lieder · Georges Bizet: Feuilles d’album No. 5 Rose d’Amour · held · kept: other-direction
+- lieder · Charles Gounod: 6 Mélodies No. 4 Chant d’automne · imported · `classical-gounod-six-melodies-4-chant-d-automne` (curated)
+- lieder · Lili Boulanger: Clairières dans le ciel No. 1 Elle était descendue au bas de la prairie · imported · `classical-boulanger-clairieres-1-elle-etait-descendue` (curated)
+- lieder · Johannes Brahms: 4 Songs, Op.43 No. 3 Ich schell mein Horn ins Jammertal · imported · `classical-brahms-op43-3-ich-schell-mein-horn` (curated)
+- lieder · Lili Boulanger: Clairières dans le ciel No. 9 Les lilas qui avaient fleuri · held · approximated: duration # ticks disagrees with written value #; w; approximated: duration without a supported type quantized; approximated: event timin
+- lieder · Johannes Brahms: 5 Poems, Op.19 No. 5 An eine Äolsharfe · imported · `classical-brahms-op19-5-an-eine-aeolsharfe` (curated)
+- lieder · Hugo Wolf: Eichendorff-Lieder No. 17 Seemans Abschied · imported · `classical-wolf-eichendorff-lieder-17-seemans-abschied` (curated)
+- lieder · Augusta Holmès: Mélodies pour piano et chant No. 1 Noël · imported · `classical-holmes-melodies-piano-chant-1-noel` (curated)
+- lieder · Johannes Brahms: 6 Songs, Op.7 No. 5 Die Trauernde · held · approximated: placeholder note without a notehead silenced; its
+- lieder · George Butterworth: Bredon Hill and Other Songs No. 1 Bredon Hill · imported · `classical-butterworth-bredon-hill-1-bredon-hill` (curated)
+- lieder · Josephine Lang: 6 Lieder, Op.25 No. 5 Die Wolken · imported · `classical-lang-op25-5-die-wolken` (curated)
+- lieder · Johannes Brahms: 9 Lieder und Gesänge, Op.63 No. 9 Heimweh III · imported · `classical-brahms-op63-9-heimweh-iii` (curated)
+- lieder · Emilie Mayer: 3 Lieder, Op.7 No. 1 Du bist wie eine Blume · imported · `classical-mayer-op7-1-du-bist-wie-eine-blume` (curated)
+- lieder · Franz Schubert: Op.60 No. 1 Greisengesang, D.778 · imported · `classical-schubert-greisengesang-d778` (curated)
+- lieder · Pauline Viardot: 6 Mélodies, VWV 1133-11371176 No. 4 Sérénade à Rosine, VWV 1137 · imported · `classical-viardot-six-melodies-4-serenade-a-rosine` (curated)
+- lieder · Johannes Brahms: 6 Songs, Op.3 No. 4 Lied aus dem Gedicht „Ivan“ · held · check hairpin-open
+- lieder · Samuel Coleridge-Taylor: 6 Sorrow Songs, Op.57 No. 6 Too late for love · imported · `classical-coleridge-taylor-sorrow-songs-op57-6` (curated)
+- lieder · Hugo Wolf: Eichendorff-Lieder No. 7 Die Zigeunerin · imported · `classical-wolf-eichendorff-lieder-7-die-zigeunerin` (curated)
+- lieder · Johannes Brahms: 4 Gesänge, Op.46 No. 1 Die Kränze · imported · `classical-brahms-op46-1-die-kranze` (curated)
+- lieder · Robert Franz: 12 Gesänge, Op.1 No. 3 Die Lotosblume · imported · `classical-franz-op1-3-die-lotosblume` (curated)
+- lieder · Johannes Brahms: 9 Lieder und Gesänge, Op.63 No. 8 Heimweh II · imported · `classical-brahms-op63-8-heimweh-ii` (curated)
+- lieder · Georges Bizet: Feuilles d’album No. 2 Adieux à Suzon · imported · `classical-bizet-feuilles-d-album-2-adieux-a-suzon` (curated)
+- lieder · Lili Boulanger: Clairières dans le ciel No. 5 Au pied de mon lit · imported · `classical-boulanger-clairieres-5-au-pied-de-mon-lit` (curated)
+- lieder · Johannes Brahms: 9 Lieder und Gesänge, Op.32 No. 8 So stehn wir, ich und meine Weide · imported · `classical-brahms-op32-8-so-stehn-wir-ich-und-meine-weide` (curated)
+- lieder · Johannes Brahms: 8 Lieder und Gesänge, Op.59 No. 7 Mein wundes Herz · imported · `classical-brahms-op59-7-mein-wundes-herz` (curated)
+- lieder · Johannes Brahms: 8 Lieder und Gesänge, Op.58 No. 3 Die Spröde · held · approximated: event timing rounded or clipped to notation grid; approximated: overlapping events in one voice moved after the pr; approximated: unsupp
+- lieder · Johannes Brahms: 4 Gesänge, Op.46 No. 3 Die Schale der Vergessenheit · imported · `classical-brahms-op46-3-die-schale-der-vergessenheit` (curated)
+- lieder · Johannes Brahms: 6 Songs, Op.6 No. 5 Wie die Wolke nach der Sonne · imported · `classical-brahms-op6-5-wie-die-wolke` (curated)
+- lieder · Robert Franz: 12 Gesänge, Op.1 No. 12 In meinem Garten die Nelken · held · approximated: placeholder note without a notehead silenced; its
+- lieder · Josephine Lang: 6 Lieder, Op.13 No. 5 An die Entfernte · imported · `classical-lang-op13-5-an-die-entfernte` (curated)
+- lieder · Johannes Brahms: 5 Poems, Op.19 No. 1 Der Kuss · imported · `classical-brahms-op19-1-der-kuss` (curated)
+- lieder · Lili Boulanger: Clairières dans le ciel No. 10 Deux ancolies · imported · `classical-boulanger-clairieres-10-deux-ancolies` (curated)
+- lieder · Lili Boulanger: Clairières dans le ciel No. 3 Parfois, je suis triste · imported · `classical-boulanger-clairieres-3-parfois-je-suis-triste` (curated)
+- lieder · Johannes Brahms: 8 Lieder and Romances, Op.14 No. 2 Vom verwundeten Knaben · imported · `classical-brahms-op14-2-vom-verwundeten-knaben` (curated)
+- lieder · Hugo Wolf: Eichendorff-Lieder No. 15 Unfall · imported · `classical-wolf-eichendorff-lieder-15-unfall` (curated)
+- lieder · Hugo Wolf: Eichendorff-Lieder No. 20 Waldmädchen · held · approximated: unsupported meter rounded to supported time signat
+- lieder · Lili Boulanger: Clairières dans le ciel No. 6 Si tout ceci n’est qu’un pauvre rêve · imported · `classical-boulanger-clairieres-6-si-tout-ceci` (curated)
+- lieder · Johannes Brahms: 5 Lieder, Op.49 No. 3 Sehnsucht · held · kept: other-notation
+- quartets · Ludwig van Beethoven: String Quartet No.9, Op.59 No.3, movement 1 · held · kept: accidental words without an ornament
+- quartets · Ludwig van Beethoven: String Quartet No.9, Op.59 No.3, movement 3 · rejected · several movements in one cut: the Menuetto and the Finale that follows without a break
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.16 in E-flat major, K.428/421b (Op. 10, No. 4), movement 1 · imported · `classical-mozart-quartet-k428-1` (curated)
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.16 in E-flat major, K.428/421b (Op. 10, No. 4), movement 2 · imported · `classical-mozart-quartet-k428-2` (curated)
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.16 in E-flat major, K.428/421b (Op. 10, No. 4), movement 4 · imported · `classical-mozart-quartet-k428-4` (curated)
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.8 in F major, K.168, movement 3 · imported · `classical-mozart-quartet-k168-3` (curated)
+- lieder · Johanna Kinkel: 6 Lieder, Op.19 No. 6 Turm und Flut · imported · `classical-kinkel-op19-6-turm-und-flut` (curated)
+- lieder · Franz Schubert: Op.52 No. 7 Lied des gefangenen Jägers, D.843 · imported · `classical-schubert-lied-des-gefangenen-jagers-d843` (curated)
+- lieder · Johannes Brahms: 9 Lieder und Gesänge, Op.63 No. 6 Junge Lieder II · imported · `classical-brahms-op63-6-junge-lieder-ii` (curated)
+- lieder · Lili Boulanger: Clairières dans le ciel No. 2 Elle est gravement gaie · imported · `classical-boulanger-clairieres-2-elle-est-gravement-gaie` (curated)
+- lieder · Augusta Holmès: 20 Mélodies No. 8 L’éternelle idole · imported · `classical-holmes-20-melodies-8-eternelle-idole` (curated)
+- lieder · Johanna Kinkel: 6 Gedichte, Op.8 No. 1 Der spanische Zitherknabe · imported · `classical-kinkel-op8-1-der-spanische-zitherknabe` (curated)
+- lieder · Ernest Chausson: Serres chaudes, Op.24 No. 4 Fauves las · held · approximated: placeholder note without a notehead silenced; its
+- lieder · Louise Reichardt: 12 Gesänge, Op.3 No. 1 Frühlingsblumen · imported · `classical-reichardt-op3-1-fruhlingsblumen` (curated)
+- lieder · Johannes Brahms: 6 Songs, Op.3 No. 6 Lied · imported · `classical-brahms-op3-6-lied` (curated)
+- lieder · Louise Reichardt: 12 Deutsche und Italiänische Romantische Gesänge No. 8 Poesie von Tieck · imported · `classical-reichardt-romantische-gesange-8-poesie-von-tieck` (curated)
+- lieder · Josephine Lang: 3 Lieder, Op.8 No. 2 In die Ferne · held · kept: soft-accent
+- lieder · Josephine Lang: 6 Lieder, Op.26 No. 1 Wiegenlied · imported · `classical-lang-op26-1-wiegenlied` (curated)
+- lieder · Gabriel Fauré: 4 Songs, Op.51 No. 1 Larmes · held · approximated: placeholder note without a notehead silenced; its ; check grace-dangling
+- lieder · Josephine Lang: 6 Lieder, Op.26 No. 6 Schilflied · held · kept: soft-accent
+- lieder · Augusta Holmès: 20 Mélodies No. 19 Coucher de soleil · imported · `classical-holmes-melodies-19-coucher-de-soleil` (curated)
+- lieder · Louise Reichardt: 12 Gesänge, Op.3 No. 12 Duettino · imported · `classical-reichardt-op3-12-duettino` (curated)
+- lieder · Robert Franz: 6 Gesänge, Op.14 No. 3 Waldfahrt · imported · `classical-franz-op14-3-waldfahrt` (curated)
+- lieder · Johannes Brahms: 8 Lieder und Gesänge, Op.57 No. 1 Von waldbekränzter Höhe · imported · `classical-brahms-op57-1-von-waldbekranzter-hohe` (curated)
+- lieder · George Butterworth: 6 Songs from A Shropshire Lad No. 4 Think no more, lad · imported · `classical-butterworth-shropshire-lad-4-think-no-more-lad` (curated)
+- lieder · Ernest Chausson: Serres chaudes, Op.24 No. 1 Serre chaude · held · approximated: placeholder note without a notehead silenced; its
+- lieder · Franz Schubert: Op.52 No. 1 Ellens Gesang I, D.837 · held · approximated: placeholder note without a notehead silenced; its
+- lieder · Augusta Holmès: 20 Mélodies No. 20 Le fil des cœurs · imported · `classical-holmes-melodies-20-fil-des-coeurs` (curated)
+- lieder · Lili Boulanger: Clairières dans le ciel No. 7 Nous nous aimerons tant · imported · `classical-boulanger-clairieres-7-nous-nous-aimerons-tant` (curated)
+- lieder · Johannes Brahms: 5 Poems, Op.19 No. 3 In der Ferne · imported · `classical-brahms-op19-3-in-der-ferne` (curated)
+- lieder · Robert Franz: 6 Gesänge, Op.6 No. 4 Die Liebe hat gelogen! · imported · `classical-franz-op6-4-die-liebe-hat-gelogen` (curated)
+- lieder · Johannes Brahms: 8 Lieder und Gesänge, Op.57 No. 6 Strahlt zuweilen auch ein mildes Licht · imported · `classical-brahms-op57-6-strahlt-zuweilen` (curated)
+- lieder · Johanna Kinkel: 6 Lieder, Op.6 No. 5 Verlornes Glück · imported · `classical-kinkel-op6-5-verlornes-gluck` (curated)
+- lieder · Robert Franz: 12 Gesänge, Op.1 No. 2 Nachtlied · imported · `classical-franz-op1-2-nachtlied` (curated)
+- lieder · Augusta Holmès: 20 Mélodies No. 12 Évocation d’amour · imported · `classical-holmes-20-melodies-12-evocation-d-amour` (curated)
+- lieder · Peter Cornelius: 6 Lieder, Op.1 No. 6 Denkst du an mich · imported · `classical-cornelius-op1-6-denkst-du-an-mich` (curated)
+- lieder · Johanna Kinkel: 6 Lieder, Op.7 No. 3 Vorüberfahrt · imported · `classical-kinkel-op7-3-voruberfahrt` (curated)
+- lieder · Johanna Kinkel: 6 Lieder, Op.19 No. 4 Beduinen-Romanze · held · approximated: placeholder note without a notehead silenced; its
+- lieder · Josephine Lang: 6 Lieder, Op.12 No. 2 Nachts · imported · `classical-lang-op12-2-nachts` (curated)
+- lieder · Robert Franz: 6 Gesänge, Op.14 No. 6 Frage nicht · imported · `classical-franz-op14-6-frage-nicht` (curated)
+- lieder · Lili Boulanger: Clairières dans le ciel No. 4 Un poète disait · imported · `classical-boulanger-clairieres-4-un-poete-disait` (curated)
+- lieder · Augusta Holmès: Contes divins No. 1 L’aubépine de Saint Patrick · held · kept: lyric on a rest or grace note; kept: other-notation
+- lieder · Johanna Kinkel: 6 Lieder, Op.15 No. 1 Römische Nacht · imported · `classical-kinkel-op15-1-romische-nacht` (curated)
+- lieder · Pauline Viardot: 6 Mélodies, VWV 1133-11371176 No. 2 Belle Yoli, VWV 1134 · held · approximated: off-beat harmony rounded to nearest whole beat; approximated: placeholder note without a notehead silenced; its ; check unknown-chord
+- lieder · Josephine Lang: 6 Lieder, Op.13 No. 1 Abschied · imported · `classical-lang-op13-1-abschied` (curated)
+- lieder · Luise Adolpha Le Beau: 2 Duette, Op.6 No. 2 Abendlied · imported · `classical-le-beau-op6-2-abendlied` (curated)
+- lieder · Josephine Lang: 3 Lieder, Op.36 No. 3 Seid mir gegrüsst · imported · `classical-lang-op36-3-seid-mir-gegrusst` (curated)
+- lieder · Johannes Brahms: 8 Lieder und Gesänge, Op.58 No. 6 In der Gasse · imported · `classical-brahms-op58-6-in-der-gasse` (curated)
+- lieder · Johanna Kinkel: 6 Lieder, Op.15 No. 3 Wiegenlied · imported · `classical-kinkel-op15-3-wiegenlied` (curated)
+- lieder · Johanna Kinkel: 6 Lieder, Op.7 No. 2 Wunsch · imported · `classical-kinkel-op7-2-wunsch` (curated)
+- lieder · Liza Lehmann: 5 Little Love Songs No. 5 Clasp mine closer, little dear white hand · imported · `classical-lehmann-little-love-songs-5-clasp-mine-closer` (curated)
+- lieder · Josephine Lang: 3 Lieder, Op.8 No. 1 Schmetterling · held · approximated: event timing rounded or clipped to notation grid; approximated: unsupported or incomplete tuplet flattened to nota
+- lieder · Johanna Kinkel: 6 Gedichte, Op.8 No. 5 Trennung · imported · `classical-kinkel-op8-5-trennung` (curated)
+- lieder · Peter Cornelius: 6 Lieder, Op.5 No. 3 Auf eine Unbekannte · held · kept: other-direction
+- lieder · Augusta Holmès: Mélodies pour piano et chant No. 15 Le retour du paladin · imported · `classical-holmes-melodies-piano-chant-15-retour-du-paladin` (curated)
+- lieder · Josephine Lang: 6 Lieder, Op.10 No. 1 Gedenkst du mein · imported · `classical-lang-op10-1-gedenkst-du-mein` (curated)
+- lieder · Josephine Lang: 6 Lieder, Op.12 No. 6 Die wandernde Wolke · held · approximated: event timing rounded or clipped to notation grid; approximated: overlapping events in one voice moved after the pr; approximated: unsupp
+- lieder · Peter Cornelius: 6 Lieder, Op.5 No. 2 Auf ein schlummerndes Kind · imported · `classical-cornelius-op5-2-auf-ein-schlummerndes-kind` (curated)
+- lieder · Marie Jaëll: 4 Mélodies No. 4 Le bonheur s’effeuille et passe · imported · `classical-jaell-melodies-4-bonheur-s-effeuille` (curated)
+- lieder · Johanna Kinkel: 6 Lieder, Op.19 No. 1 Die Mandoline · held · approximated: placeholder note without a notehead silenced; its
+- lieder · Peter Cornelius: Liebeslieder, Op.4 No. 1 In Lust und Schmerzen · imported · `classical-cornelius-liebeslieder-op4-1-in-lust-und-schmerzen` (curated)
+- lieder · Liza Lehmann: 5 Little Love Songs No. 3 Just a multitude of curls · held · approximated: placeholder note without a notehead silenced; its ; kept: lyric on a rest or grace note
+- lieder · Peter Warlock: Songs No. 13 Lullaby · imported · `classical-warlock-lullaby` (curated)
+- lieder · Marie Jaëll: 4 Mélodies No. 3 Les petits oiseaux · held · approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounded or clipped to notation grid; approximated: overfu
+- lieder · Augusta Holmès: Contes divins No. 2 Les lys bleus · held · check out-of-range; kept: other-notation
+- lieder · Josephine Lang: 3 Lieder, Op.23 No. 1 In Welschland · held · approximated: placeholder note without a notehead silenced; its ; approximated: simultaneous hairpin marks; last used; check grace-dangling
+- lieder · Josephine Lang: 6 Lieder, Op.26 No. 4 Frühes Sterben · imported · `classical-lang-op26-4-fruhes-sterben` (curated)
+- lieder · Emilie Zumsteeg: 6 Lieder, Op.4 No. 6 Lied in der Ferne · imported · `classical-zumsteeg-op4-6-lied-in-der-ferne` (curated)
+- lieder · Josephine Lang: Lieder des Leids, Op.29 No. 3 Gib dich dahin in Gottes Sinn · held · approximated: placeholder note without a notehead silenced; its
+- lieder · Josephine Lang: 6 Lieder, Op.26 No. 2 Bei Nacht und Nebel · imported · `classical-lang-op26-2-bei-nacht-und-nebel` (curated)
+- lieder · Johanna Kinkel: 6 Lieder, Op.10 No. 1 Nachgefühl · held · kept: second lyric of a verse
+- lieder · Johanna Kinkel: 6 Gedichte, Op.8 No. 2 Rheinsage · held · approximated: placeholder note without a notehead silenced; its
+- lieder · Johanna Kinkel: 6 Gedichte, Op.8 No. 3 Gondellied · imported · `classical-kinkel-op8-3-gondellied` (curated)
+- lieder · Johanna Kinkel: 6 Lieder, Op.6 No. 1 Sehnsucht nach Griechenland · held · check grace-dangling; kept: lyric on a rest or grace note
+- lieder · Thomas Arne: Blow, Blow, Thou Winter Wind · imported · `classical-arne-blow-blow-thou-winter-wind` (curated)
+- lieder · Thomas Arne: Celia’s Complaint · imported · `classical-arne-celias-complaint` (curated)
+- lieder · Charlotte Alington Barnard: Farewell to Erin · held · kept: other-notation
+- lieder · Charlotte Alington Barnard: Five o’clock in the morning · imported · `classical-barnard-five-oclock-in-the-morning` (curated)
+- lieder · Charlotte Alington Barnard: Milly’s Faith · imported · `classical-barnard-millys-faith` (curated)
+- lieder · Hector Berlioz: Les nuits d’été, Op.7 No. 4 Absence · imported · `classical-berlioz-nuits-dete-op7-4-absence` (curated)
+- lieder · Henry Bishop: Sappho at her Loom · held · approximated: event timing rounded or clipped to notation grid; approximated: unsupported or incomplete tuplet flattened to nota; check grace-dangling
+- lieder · Georges Bizet: 20 Mélodies, Op.21 No. 2 Le matin · imported · `classical-bizet-op21-2-le-matin` (curated)
+- lieder · Georges Bizet: 20 Mélodies, Op.21 No. 3 Vieille chanson · imported · `classical-bizet-op21-3-vieille-chanson` (curated)
+- lieder · Georges Bizet: 20 Mélodies, Op.21 No. 4 Adieux de l’hôtesse arabe · held · dropped: chord member with incompatible duration or missing
+- lieder · Georges Bizet: 20 Mélodies, Op.21 No. 6 J’aime l’amour · imported · `classical-bizet-op21-6-j-aime-l-amour` (curated)
+- lieder · Georges Bizet: 20 Mélodies, Op.21 No. 19 L’esprit saint · imported · `classical-bizet-op21-19-lesprit-saint` (curated)
+- lieder · Georges Bizet: 20 Mélodies, Op.21 No. 20 Tarentelle · held · approximated: trill wavy line past its note's end drawn over the
+- lieder · Georges Bizet: Feuilles d’album No. 6 Le grillon · held · approximated: conflicting key; first part's value used; approximated: trill wavy line past its note's end drawn over the; dropped: chord member with i
+- lieder · Lili Boulanger: Clairières dans le ciel No. 11 Par ce que j’ai souffert · imported · `classical-boulanger-clairieres-11-par-ce-que-j-ai-souffert` (curated)
+- lieder · Lili Boulanger: Clairières dans le ciel No. 13 Demain fera un an · held · approximated: colliding ottava; last mark used; kept: accidental words without an ornament; kept: other-notation
+- lieder · Johannes Brahms: 4 Serious Songs, Op.121 No. 2 Ich wandte mich und sahe · imported · `classical-brahms-ernste-gesaenge-op121-2` (curated)
+- lieder · Johannes Brahms: 5 Lieder, Op.47 No. 5 Die Liebende schreibt · imported · `classical-brahms-op47-5-die-liebende-schreibt` (curated)
+- lieder · Augusta Browne: Forever Thine · held · approximated: overfull measure lengthened to # ticks to keep its
+- lieder · Augusta Browne: The Reply of the Messenger Bird · held · dropped: expression words beyond # at one note
+- lieder · Augusta Browne: The Song of the Skylark · imported · `classical-browne-song-of-the-skylark` (curated)
+- lieder · George Butterworth: 6 Songs from A Shropshire Lad No. 1 Loveliest of trees, the Cherry now · imported · `classical-butterworth-shropshire-lad-1-loveliest-of-trees` (curated)
+- lieder · George Butterworth: Love blows as the wind blows · rejected · title is the whole four-song cycle (259 bars, no number): several songs in one file
+- lieder · Alfred Cellier: Oh! Woman, Sweet Woman · imported · `classical-cellier-oh-woman-sweet-woman` (curated)
+- lieder · Samuel Coleridge-Taylor: 6 Sorrow Songs, Op.57 No. 5 Unmindful of the Roses · imported · `classical-coleridge-taylor-sorrow-songs-op57-5` (curated)
+- lieder · Claude Debussy: 2 Romances No. 1 L’âme évaporée · imported · `classical-debussy-romances-1-ame-evaporee` (curated)
+- lieder · Claude Debussy: Ariettes oubliées No. 6 Aquarelles II. Spleen · imported · `classical-debussy-ariettes-oubliees-6-spleen` (curated)
+- lieder · Ellen Dickson: Drifting · imported · `classical-dickson-drifting` (curated)
+- lieder · Pauline Duchambge: Guitare · imported · `classical-duchambge-guitare` (curated)
+- lieder · Gabriel Fauré: 3 Songs, Op.7 No. 2 Hymne · imported · `classical-faure-op7-2-hymne` (curated)
+- lieder · Gabriel Fauré: 4 Songs, Op.51 No. 4 La rose · held · approximated: placeholder note without a notehead silenced; its
+- lieder · Gabriel Fauré: Poème d’un jour, Op.21 No. 2 Toujours · held · approximated: event timing rounded or clipped to notation grid; approximated: unsupported or incomplete tuplet flattened to nota
+- lieder · Gabriel Fauré: Vocalise-étude · held · check out-of-range
+- lieder · Gabrielle Ferrari: Le Sommeil · held · kept: other-direction
+- lieder · Ange Flégier: Le cor · rejected · voice part on a horn sound (not voice and piano)
+- lieder · Robert Franz: 6 Gesänge, Op.16 No. 5 Weisst du noch · held · approximated: placeholder note without a notehead silenced; its ; check hairpin-open; kept: soft-accent
+- lieder · Robert Franz: 6 Gesänge, Op.26 No. 5 Vom Auge zum Herzen · imported · `classical-franz-op26-5-vom-auge-zum-herzen` (curated)
+- lieder · Robert Franz: 6 Gesänge, Op.26 No. 6 An den Wind · imported · `classical-franz-op26-6-an-den-wind` (curated)
+- lieder · Robert Franz: 6 Lieder, Op.25 No. 3 Ich hab’ im Traum geweinet · imported · `classical-franz-op25-3-ich-hab-im-traum-geweinet` (curated)
+- lieder · Virginia Gabriel: Only · held · kept: lyric on a rest or grace note
+- lieder · Clémence de Grandval: 6 Nouvelles mélodies No. 1 Les clochettes · held · approximated: conflicting ending; first part's value used; approximated: duration # ticks disagrees with written value #; w; approximated: overfull me
+- lieder · Clémence de Grandval: 6 Nouvelles mélodies No. 4 Mignonne · imported · `classical-grandval-nouvelles-melodies-4-mignonne` (curated)
+- lieder · Clémence de Grandval: 6 Nouvelles mélodies No. 6 Chrysa · held · check hairpin-open
+- lieder · Clémence de Grandval: Les lucioles · imported · `classical-grandval-les-lucioles` (curated)
+- lieder · Clémence de Grandval: L’absence · imported · `classical-grandval-l-absence` (curated)
+- lieder · Clémence de Grandval: Villanelle · held · approximated: trill wavy line past its note's end drawn over the
+- lieder · Jane Mary Guest: Marion, or Will ye gang to the burn side · imported · `classical-guest-marion-will-ye-gang-to-the-burn-side` (curated)
+- lieder · Joseph Haydn: 10 Canzonets No. 10 Recollection, Hob.XXVIa26 · imported · `classical-haydn-canzonet-recollection-hobxxvia26` (curated)
+- lieder · Fanny Mendelssohn: 6 Lieder, Op.7 No. 1 Nachtwanderer · imported · `classical-fanny-mendelssohn-op7-1-nachtwanderer` (curated)
+- lieder · Augusta Holmès: Contes divins No. 5 La légende de Saint Amour · imported · `classical-holmes-contes-divins-5-legende-de-saint-amour` (curated)
+- lieder · Augusta Holmès: Les Heures No. 1 L’Heure Rose · imported · `classical-holmes-heures-1-heure-rose` (curated)
+- lieder · Augusta Holmès: Les Heures No. 2 L’Heure d’Or · imported · `classical-holmes-heures-2-heure-d-or` (curated)
+- lieder · Augusta Holmès: Les Sept Ivresses No. 2 Le Vin · imported · `classical-holmes-sept-ivresses-2-le-vin` (curated)
+- lieder · Augusta Holmès: Les Sept Ivresses No. 4 La Haine · imported · `classical-holmes-sept-ivresses-4-la-haine` (curated)
+- lieder · Augusta Holmès: Les Sérénades No. 2 Sérénade d’été · imported · `classical-holmes-les-serenades-2-serenade-d-ete` (curated)
+- lieder · Augusta Holmès: Mélodies pour piano et chant No. 3 Les griffes d’or · imported · `classical-holmes-melodies-piano-chant-3-griffes-dor` (curated)
+- lieder · Augusta Holmès: Mélodies pour piano et chant No. 7 Chanson catalane · held · kept: lyric extend stop
+- lieder · Augusta Holmès: Paysages d’amour No. 2 Sous les orangers · held · check grace-dangling
+- lieder · Amy Elsie Horrocks: The Bird and the Rose · imported · `classical-horrocks-the-bird-and-the-rose` (curated)
+- lieder · Marie Jaëll: La mer No. 3 Les papillons · imported · `classical-jaell-la-mer-3-les-papillons` (curated)
+- lieder · Marie Jaëll: Les Orientales No. 1 Rêverie · held · approximated: event timing rounded or clipped to notation grid; approximated: overlapping events in one voice moved after the pr; approximated: unsupp
+- lieder · Marie Jaëll: Les Orientales No. 7 Le voile · held · kept: sound instrument-change
+- lieder · Johanna Kinkel: 6 Gedichte, Op.8 No. 4 Abendfeier · held · kept: lyric without text
+- lieder · Johanna Kinkel: 6 Lieder, Op.10 No. 3 So wahr die Sonne scheinet · held · check grace-dangling
+- lieder · Johanna Kinkel: 6 Lieder, Op.15 No. 2 Du nah’st! · held · approximated: placeholder note without a notehead silenced; its
+- lieder · Johanna Kinkel: 6 Lieder, Op.7 No. 4 Die Lorelei · held · approximated: placeholder note without a notehead silenced; its
+- lieder · Josephine Lang: 3 Lieder, Op.36 No. 1 Es sang vor langen Jahren wohl auch die Nachtigall · imported · `classical-lang-op36-1-es-sang-vor-langen-jahren` (curated)
+- lieder · Josephine Lang: 6 Deutsche Lieder, Op.11 No. 5 Sängers Trost · imported · `classical-lang-op11-5-sangers-trost` (curated)
+- lieder · Josephine Lang: 6 Deutsche Lieder, Op.11 No. 6 Im Herbst · imported · `classical-lang-op11-6-im-herbst` (curated)
+- lieder · Josephine Lang: 6 Lieder, Op.12 No. 3 Abermals am See · held · approximated: placeholder note without a notehead silenced; its
+- lieder · Josephine Lang: 6 Lieder, Op.12 No. 4 O wärst du da · imported · `classical-lang-op12-4-o-warst-du-da` (curated)
+- lieder · Josephine Lang: 6 Lieder, Op.13 No. 2 Der Wanderer an die Quellen · imported · `classical-lang-op13-2-wanderer-an-die-quellen` (curated)
+- lieder · Josephine Lang: 6 Lieder, Op.13 No. 6 Namenlos · held · approximated: event timing rounded or clipped to notation grid; approximated: unsupported or incomplete tuplet flattened to nota
+- lieder · Luise Adolpha Le Beau: 5 Lieder, Op.7 No. 3 Juchhe · imported · `classical-le-beau-op7-3-juchhe` (curated)
+- lieder · Amelia Lehmann: Bouton de Rose · imported · `classical-lehmann-bouton-de-rose` (curated)
+- lieder · Amelia Lehmann: Wisdom and Love · imported · `classical-amelia-lehmann-wisdom-and-love` (curated)
+- lieder · Liza Lehmann: 2 Seal Songs No. 1 The Mother Seal’s Lullaby · imported · `classical-lehmann-seal-songs-1-mother-seals-lullaby` (curated)
+- lieder · Liza Lehmann: 2 Seal Songs No. 2 You mustn’t swim till you’re six weeks old · held · check grace-dangling
+- lieder · Liza Lehmann: 5 Little Love Songs No. 1 There’s a bird beneath your window · imported · `classical-lehmann-little-love-songs-1-bird-beneath-your-window` (curated)
+- lieder · Liza Lehmann: 5 Little Love Songs No. 2 Along the sunny lane · imported · `classical-lehmann-little-love-songs-2-along-the-sunny-lane` (curated)
+- lieder · Liza Lehmann: 5 Little Love Songs No. 4 If I were a bird, I would sing all day · imported · `classical-lehmann-little-love-songs-4-if-i-were-a-bird` (curated)
+- lieder · Liza Lehmann: Bird Songs No. 1 The Woodpigeon · imported · `classical-lehmann-bird-songs-1-woodpigeon` (curated)
+- lieder · Liza Lehmann: Bird Songs No. 2 The Starling · imported · `classical-lehmann-bird-songs-2-starling` (curated)
+- lieder · Liza Lehmann: Bird Songs No. 4 The Wren · held · approximated: overfull measure lengthened to # ticks to keep its; kept: lyric extend stop
+- lieder · Liza Lehmann: Bird Songs No. 5 The Owl · imported · `classical-lehmann-bird-songs-5-the-owl` (curated)
+- lieder · Liza Lehmann: Songs of Love and Spring No. 1 Sir Spring · imported · `classical-lehmann-songs-of-love-and-spring-1-sir-spring` (curated)
+- lieder · Liza Lehmann: Songs of Love and Spring No. 2 When Young Love Comes Knocking · imported · `classical-lehmann-songs-of-love-and-spring-2-when-young-love-comes-knocking` (curated)
+- lieder · Liza Lehmann: Songs of Love and Spring No. 3 In April Mood · held · check grace-dangling; kept: accidental words without an ornament
+- lieder · Liza Lehmann: Songs of Love and Spring No. 4 Dawning Love · held · kept: accidental words without an ornament
+- lieder · Liza Lehmann: Songs of Love and Spring 06b A Dream of Violets · imported · `classical-lehmann-songs-of-love-and-spring-6b-dream-of-violets` (curated)
+- lieder · Liza Lehmann: Songs of Love and Spring No. 7 Star Fancies · imported · `classical-lehmann-songs-of-love-and-spring-7-star-fancies` (curated)
+- lieder · Liza Lehmann: Songs of Love and Spring No. 8 Love’s Emblems · imported · `classical-lehmann-songs-of-love-and-spring-8-loves-emblems` (curated)
+- lieder · Liza Lehmann: Songs of Love and Spring No. 9 My Secret · held · approximated: duration without a supported type quantized; approximated: event timing rounded or clipped to notation grid; approximated: overlapping e
+- lieder · Liza Lehmann: Songs of Love and Spring No. 10 The Sapphire · held · check grace-dangling
+- lieder · Liza Lehmann: Songs of Love and Spring No. 11 Love Enthroned · held · approximated: placeholder note without a notehead silenced; its ; kept: second lyric of a verse
+- lieder · Liza Lehmann: Songs of a “Flapper” No. 1 In the garden · held · approximated: trill wavy line past its note's end drawn over the
+- lieder · Liza Lehmann: Songs of a “Flapper” No. 2 This beautiful world · imported · `classical-lehmann-flapper-songs-2-this-beautiful-world` (curated)
+- lieder · Liza Lehmann: Songs of a “Flapper” No. 3 My sister Nell · held · kept: other-notation
+- lieder · Liza Lehmann: Songs of a “Flapper” No. 4 The ball · held · approximated: placeholder note without a notehead silenced; its
+- lieder · Liza Lehmann: Songs of a “Flapper” No. 5 Good-night little stars · imported · `classical-lehmann-songs-of-a-flapper-5-good-night-little-stars` (curated)
+- lieder · Gustav Mahler: Kindertotenlieder No. 1 Nun will die Sonn’ so hell aufgeh’n · imported · `classical-mahler-kindertotenlieder-1` (curated)
+- lieder · Florence Ashton Marshall: Behold the Sun in gold descending · imported · `classical-marshall-behold-the-sun-in-gold-descending` (curated)
+- lieder · Emilie Mayer: 3 Lieder, Op.7 No. 2 O lass mich dein gedenken · held · kept: other-notation
+- lieder · Emilie Mayer: Der Erlkönig · held · dropped: two-note tremolo without its second note
+- lieder · Felix Mendelssohn: 6 Duets, Op.63 No. 2 Abschiedslied der Zugvögel, MWV J 9 · imported · `classical-mendelssohn-duets-op63-2` (curated)
+- lieder · Felix Mendelssohn: 6 Duets, Op.63 No. 3 Gruss, MWV J 8 · imported · `classical-mendelssohn-duets-op63-3-gruss` (curated)
+- lieder · Felix Mendelssohn: 6 Gesänge, Op.86 No. 4 Allnächtlich im Traume seh’ ich dich, MWV K 78 · imported · `classical-mendelssohn-op86-4-allnachtlich-im-traume` (curated)
+- lieder · Ann Mounsey: Songs of Remembrance No. 1 If love be life, I long to die · imported · `classical-mounsey-remembrance-1-if-love-be-life` (curated)
+- lieder · Ann Mounsey: Songs of Remembrance No. 3 I can bid thee now, Farewell! · held · approximated: placeholder note without a notehead silenced; its
+- lieder · Ann Mounsey: Songs of Remembrance 6a Song of the Summer Winds · rejected · already in the library
+- lieder · Helena Munktell: 10 Songs No. 1 Sérénade · imported · `classical-munktell-10-songs-1-serenade` (curated)
+- lieder · Helena Munktell: 10 Songs No. 2 Dans le lointain des bois · held · check hairpin-open
+- lieder · Helena Munktell: 10 Songs No. 4 D’un berceau · held · approximated: placeholder note without a notehead silenced; its
+- lieder · Helena Munktell: 10 Songs No. 5 Cantilène · held · approximated: placeholder note without a notehead silenced; its ; dropped: chord member with incompatible duration or missing
+- lieder · Helena Munktell: 10 Songs No. 6 Fascination · held · approximated: event timing rounded or clipped to notation grid; approximated: overlapping events in one voice moved after the pr; approximated: unsupp
+- lieder · Helena Munktell: 10 Songs No. 8 Exil d’Amour · imported · `classical-munktell-10-songs-8-exil-d-amour` (curated)
+- lieder · Helena Munktell: 10 Songs No. 9 Si tu le voulais · held · dropped: chord member with incompatible duration or missing
+- lieder · Helena Munktell: Fjerran på enslig stig · held · check hairpin-open
+- lieder · Laura Netzel: 3 Lieder, Op.44 No. 3 Gruss · imported · `classical-netzel-op44-3-gruss` (curated)
+- lieder · Laura Netzel: 4 Songs, Op.46 No. 3 Rêve encore! · imported · `classical-netzel-op46-3-reve-encore` (curated)
+- lieder · Laura Netzel: 4 Songs, Op.46 No. 4 Je pense à toi! · imported · `classical-netzel-op46-4-je-pense-a-toi` (curated)
+- lieder · Émile Paladilhe: Psyché · held · check out-of-range
+- lieder · Maria Theresia Paradis: 12 Lieder, 1786 No. 9 Vaterlandslied · imported · `classical-paradis-12-lieder-9-vaterlandslied` (curated)
+- lieder · Walter Parratt: Choral Songs in Honour of Her Majesty Queen Victoria No. 2 Out in the windy West · rejected · choral song for seven voices with a piano line marked for practice only, not an original accompaniment; composer of this number not established
+- lieder · Walter Parratt: Choral Songs in Honour of Her Majesty Queen Victoria No. 6 Who can dwell with greatness · rejected · a cappella part-song; the piano is for practice only, not an accompaniment
+- lieder · Hubert Parry: 3 Songs, Op.12 No. 1 The Poet‘s Song · held · approximated: overfull measure lengthened to # ticks to keep its
+- lieder · Hubert Parry: 3 Songs, Op.12 No. 2 More Fond than Cushat Dove · imported · `classical-parry-op12-2-more-fond-than-cushat-dove` (curated)
+- lieder · Hubert Parry: English Lyrics (1st Set) No. 2 Good night · imported · `classical-parry-english-lyrics-1-2-good-night` (curated)
+- lieder · Hubert Parry: English Lyrics (1st Set) No. 3 Where shall the lover rest · imported · `classical-parry-english-lyrics-1-3-where-shall-the-lover-rest` (curated)
+- lieder · Hubert Parry: English Lyrics (1st Set) No. 4 Willow song · imported · `classical-parry-english-lyrics-1-4-willow-song` (curated)
+- lieder · Loïsa Puget: Adieu, cousine · rejected · parts are voice and guitar, not voice and piano
+- lieder · Loïsa Puget: La dot d’Auvergne · imported · `classical-puget-la-dot-d-auvergne` (curated)
+- lieder · Louise Reichardt: 12 Gesänge No. 12 Aus Novalis Hymnen an die Nacht · held · approximated: event timing rounded or clipped to notation grid; approximated: nested tuplets flattened to notation grid; approximated: overlapping eve
+- lieder · Erik Satie: 4 Petites mélodies No. 2 Danseuse · imported · `classical-satie-petites-melodies-2-danseuse` (curated)
+- lieder · Erik Satie: 4 Petites mélodies No. 4 Adieu · imported · `classical-satie-petites-melodies-4-adieu` (curated)
+- lieder · Erik Satie: L’omnibus automobile · imported · `classical-satie-l-omnibus-automobile` (curated)
+- lieder · Erik Satie: Tendrement · held · approximated: event timing rounded or clipped to notation grid; approximated: overlapping events in one voice moved after the pr; dropped: event with
+- lieder · Franz Schubert: Op.52 No. 4 Coronach, D.836 · imported · `classical-schubert-coronach-d836` (curated)
+- lieder · Franz Schubert: Op.52 No. 5 Normans Gesang, D.846 · imported · `classical-schubert-normans-gesang-d846` (curated)
+- lieder · Franz Schubert: Liebesrausch, D.179 · imported · `classical-schubert-liebesrausch-d179` (curated)
+- lieder · Robert Schumann: 5 Lieder und Gesänge, Op.127 No. 1 Sängers Trost · imported · `classical-schumann-op127-1-sangers-trost` (curated)
+- lieder · Robert Schumann: 5 Lieder und Gesänge, Op.127 No. 3 Es leuchtet meine Liebe · imported · `classical-schumann-op127-3-es-leuchtet-meine-liebe` (curated)
+- lieder · Robert Schumann: 5 Lieder und Gesänge, Op.127 No. 5 Schlusslied des Narren · imported · `classical-schumann-op127-5-schlusslied-des-narren` (curated)
+- lieder · Robert Schumann: Lieder und Gesänge, Vol.IV, Op.96 No. 2 Schneeglöckchen · held · approximated: backup before measure start clamped; approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounde
+- lieder · Robert Schumann: Lieder und Gesänge, Vol.IV, Op.96 No. 3 Ihre Stimme · imported · `classical-schumann-op96-3-ihre-stimme` (curated)
+- lieder · Robert Schumann: Lieder und Gesänge, Vol.IV, Op.96 No. 5 Himmel und Erde · held · kept: soft-accent
+- lieder · Robert Schumann: Myrthen, Op.25 No. 3 Der Nussbaum · imported · `classical-schumann-myrthen-3-der-nussbaum` (curated)
+- lieder · Robert Schumann: Myrthen, Op.25 No. 8 Talismane · imported · `classical-schumann-myrthen-8-talismane` (curated)
+- lieder · Robert Schumann: Myrthen, Op.25 No. 9 Lied der Suleika · held · approximated: placeholder note without a notehead silenced; its ; check grace-dangling
+- lieder · Robert Schumann: Myrthen, Op.25 No. 10 Die Hochländer-Witwe · held · approximated: unsupported meter rounded to supported time signat
+- lieder · Robert Schumann: Myrthen, Op.25 No. 11 Lieder der Braut I (Mutter! Mutter!) · imported · `classical-schumann-myrthen-11-lieder-der-braut-1` (curated)
+- lieder · Robert Schumann: Myrthen, Op.25 No. 14 Hochländisches Wiegenlied · held · approximated: placeholder note without a notehead silenced; its
+- lieder · Robert Schumann: Myrthen, Op.25 No. 17 Zwei venetianische Lieder I (Leis’ rudern hin) · imported · `classical-schumann-myrthen-17-venetianische-lieder-1` (curated)
+- lieder · Robert Schumann: Myrthen, Op.25 No. 25 Aus den östlichen Rosen · imported · `classical-schumann-myrthen-25-aus-den-ostlichen-rosen` (curated)
+- lieder · Charles Villiers Stanford: A Cycle of Songs, Op.68 No. 2 Sweet and low · imported · `classical-stanford-cycle-of-songs-op68-2-sweet-and-low` (curated)
+- lieder · Charles Villiers Stanford: A Cycle of Songs, Op.68 No. 4 Tears, idle tears · imported · `classical-stanford-cycle-of-songs-op68-4-tears-idle-tears` (curated)
+- lieder · Charles Villiers Stanford: A Cycle of Songs, Op.68 No. 5 O swallow, swallow · imported · `classical-stanford-cycle-of-songs-op68-5` (curated)
+- lieder · Charles Villiers Stanford: Songs of a Roving Celt, Op.157 No. 1 The Pibroch · imported · `classical-stanford-roving-celt-op157-1-pibroch` (curated)
+- lieder · Charles Villiers Stanford: Songs of a Roving Celt, Op.157 No. 2 Assynt of the Shadows · imported · `classical-stanford-roving-celt-op157-2-assynt-of-the-shadows` (curated)
+- lieder · Charles Villiers Stanford: Songs of a Roving Celt, Op.157 No. 3 The Sobbing of the Spey · imported · `classical-stanford-roving-celt-op157-3-sobbing-of-the-spey` (curated)
+- lieder · Charles Villiers Stanford: Songs of a Roving Celt, Op.157 No. 4 No More · imported · `classical-stanford-roving-celt-op157-4-no-more` (curated)
+- lieder · Charles Villiers Stanford: Songs of a Roving Celt, Op.157 No. 5 The Call · imported · `classical-stanford-roving-celt-op157-5-the-call` (curated)
+- lieder · Charles Villiers Stanford: Songs of the Fleet (Piano), Op.117 No. 2 The Song of The Sou’wester · rejected · choral work with orchestra reduced to piano; solo on a viola sound
+- lieder · Charles Villiers Stanford: Songs of the Fleet (Piano), Op.117 No. 5 Fare Well · rejected · arrangement: a piano vocal-score reduction of a work for baritone, chorus and orchestra, not a song for voice and piano
+- lieder · Pauline-Marie-Elisa Thys: Petit nègre · held · dropped: al Fine text; requires a separate Fine mark
+- lieder · Francesco Paolo Tosti: Ideale · imported · `classical-tosti-ideale` (curated)
+- lieder · Giuseppe Verdi: 6 Romanze No. 3 In solitaria stanza · imported · `classical-verdi-sei-romanze-3-in-solitaria-stanza` (curated)
+- lieder · Pauline Viardot: 6 Mélodies, VWV 1133-11371176 No. 5 Madrid, VWV 1136 · imported · `classical-viardot-six-melodies-5-madrid` (curated)
+- lieder · Pauline Viardot: 6 Mélodies et une havanaise No. 1 La main · imported · `classical-viardot-havanaise-melodies-1-la-main` (curated)
+- lieder · Pauline Viardot: 6 Mélodies et une havanaise No. 2 Dernier aveu · imported · `classical-viardot-havanaise-melodies-2-dernier-aveu` (curated)
+- lieder · Pauline Viardot: 6 Mélodies et une havanaise 3b J’en mourrai · imported · `classical-viardot-melodies-havanaise-3b-j-en-mourrai` (curated)
+- lieder · Pauline Viardot: 6 Mélodies et une havanaise No. 4 Hai Luli ! · held · approximated: placeholder note without a notehead silenced; its ; kept: other-direction; kept: second lyric of a verse
+- lieder · Pauline Viardot: 6 Mélodies et une havanaise No. 5 Gentilles hirondelles · held · kept: lyric on a rest or grace note
+- lieder · Pauline Viardot: 6 Mélodies et une havanaise 7c Havanaise · held · dropped: chord member with incompatible duration or missing
+- lieder · Pauline Viardot: Bonjour mon cœur!, VWV 1072 · imported · `classical-viardot-bonjour-mon-coeur-vwv1072` (curated)
+- lieder · Pauline Viardot: Désespoir, VWV 1138 · imported · `classical-viardot-desespoir-vwv1138` (curated)
+- lieder · Pauline Viardot: Le chêne et le roseau, VWV 1036 · imported · `classical-viardot-le-chene-et-le-roseau-vwv1036` (curated)
+- lieder · Pauline Viardot: Le rêve de Jésus, VWV 1074 · held · approximated: colliding ottava; last mark used; dropped: two-note tremolo without its second note; kept: accidental words without an ornament
+- lieder · Pauline Viardot: Les Attraits, VWV 1852 · held · approximated: overfull measure lengthened to # ticks to keep its
+- lieder · Pauline Viardot: Rossignol, rossignolet, VWV 1071 · imported · `classical-viardot-rossignol-rossignolet-vwv1071` (curated)
+- lieder · Peter Warlock: Peterisms, Set 1 No. 3 Rutterkin · imported · `classical-warlock-peterisms-1-3-rutterkin` (curated)
+- lieder · Peter Warlock: Peterisms, Set 2 No. 1 Roister Doister · held · approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounded or clipped to notation grid; check grace-dangling
+- lieder · Peter Warlock: Saudades No. 2 Take, o take those lips away · imported · `classical-warlock-saudades-2-take-o-take-those-lips-away` (curated)
+- lieder · Peter Warlock: Songs No. 5 The Jolly Shepherd · imported · `classical-warlock-the-jolly-shepherd` (curated)
+- lieder · Peter Warlock: Songs No. 6 The bayly berith the bell away · imported · `classical-warlock-bayly-berith-the-bell-away` (curated)
+- lieder · Hugo Wolf: Eichendorff-Lieder No. 10 Der Glücksritter · imported · `classical-wolf-eichendorff-lieder-10-der-glucksritter` (curated)
+- lieder · Hugo Wolf: Mörike-Lieder No. 15 Auf einer Wanderung · rejected · parts are not voice and piano: the voice line is an Oboe part
+- lieder · Emilie Zumsteeg: 5 Lieder No. 5 Sehnsucht der Liebe · imported · `classical-zumsteeg-5-lieder-5-sehnsucht-der-liebe` (curated)
+- lieder · Emilie Zumsteeg: 6 Lieder, Op.4 No. 4 An meine Zither · held · kept: second ornament inverted-mordent
+- quartets · Juan Crisóstomo de Arriaga: String Quartet No.1 in D minor, movement 3 · imported · `classical-arriaga-quartet-1-3` (curated)
+- quartets · Juan Crisóstomo de Arriaga: String Quartet No.3 in E-flat Major, movement 3 · held · kept: harmonic
+- quartets · Juan Crisóstomo de Arriaga: String Quartet No.3 in E-flat Major, movement 4 · imported · `classical-arriaga-quartet-3-4` (curated)
+- quartets · Ludwig van Beethoven: String Quartet No.1, Op.18 No.1, movement 1 · imported · `classical-beethoven-quartet-op18-1-1` (curated)
+- quartets · Ludwig van Beethoven: String Quartet No.1, Op.18 No.1, movement 3 · imported · `classical-beethoven-quartet-op18-1-3` (curated)
+- quartets · Ludwig van Beethoven: String Quartet No.12, Op.127, movement 1 · imported · `classical-beethoven-quartet-op127-1` (curated)
+- quartets · Ludwig van Beethoven: String Quartet No.12, Op.127, movement 2 · held · kept: soft-accent
+- quartets · Ludwig van Beethoven: String Quartet No.12, Op.127, movement 3 · imported · `classical-beethoven-quartet-op127-3` (curated)
+- quartets · Ludwig van Beethoven: String Quartet No.13 in B♭ major, Op.130, movement 3 · held · approximated: duration # ticks disagrees with written value #; w; approximated: overfull measure lengthened to # ticks to keep its
+- quartets · Ludwig van Beethoven: String Quartet No.13 in B♭ major, Op.130, movement 6 · imported · `classical-beethoven-quartet-op130-6` (curated)
+- quartets · Ludwig van Beethoven: String Quartet No.16 in F major, Op.135, movement 4 · held · kept: other-articulation
+- quartets · Ludwig van Beethoven: String Quartet No.2, Op.18 No.2, movement 1 · imported · `classical-beethoven-quartet-op18-2-1` (curated)
+- quartets · Ludwig van Beethoven: String Quartet No.2, Op.18 No.2, movement 2 · held · kept: soft-accent
+- quartets · Ludwig van Beethoven: String Quartet No.2, Op.18 No.2, movement 3 · imported · `classical-beethoven-quartet-op18-2-3` (curated)
+- quartets · Ludwig van Beethoven: String Quartet No.2, Op.18 No.2, movement 4 · imported · `classical-beethoven-quartet-op18-2-4` (curated)
+- quartets · Ludwig van Beethoven: String Quartet No.3, Op.18 No.3, movement 4 · imported · `classical-beethoven-quartet-op18-3-4` (curated)
+- quartets · Ludwig van Beethoven: String Quartet No.4, Op.18 No.4, movement 1 · imported · `classical-beethoven-quartet-op18-4-1` (curated)
+- quartets · Ludwig van Beethoven: String Quartet No.4, Op.18 No.4, movement 2 · imported · `classical-beethoven-quartet-op18-4-2` (curated)
+- quartets · Ludwig van Beethoven: String Quartet No.4, Op.18 No.4, movement 3 · imported · `classical-beethoven-quartet-op18-4-3` (curated)
+- quartets · Ludwig van Beethoven: String Quartet No.5, Op.18 No.5, movement 3 · held · approximated: trill wavy line past its note's end drawn over the
+- quartets · Ludwig van Beethoven: String Quartet No.6, Op.18 No.6, movement 1 · imported · `classical-beethoven-quartet-op18-6-1` (curated)
+- quartets · Luigi Boccherini: String Quartet in A major, G.213 (Op.39), movement 2 · imported · `classical-boccherini-quartet-g213-2` (curated)
+- quartets · Luigi Boccherini: String Quartet in A major, G.213 (Op.39), movement 4 · imported · `classical-boccherini-quartet-g213-4` (curated)
+- quartets · Johannes Brahms: String Quartet No.2, Op.51 No.2, movement 1 · held · approximated: duration # ticks disagrees with written value #; w; approximated: unsupported written duration rounded to the notati; kept: soft-accent
+- quartets · Johannes Brahms: String Quartet No.2, Op.51 No.2, movement 2 · held · check hairpin-open; kept: soft-accent
+- quartets · Johannes Brahms: String Quartet No.2, Op.51 No.2, movement 3 · imported · `classical-brahms-quartet-op51-2-3` (curated)
+- quartets · Johannes Brahms: String Quartet No.3, Op.67, movement 2 · imported · `classical-brahms-quartet-op67-2` (curated)
+- quartets · Ferruccio Busoni: String Quartet No.2, Op.26, BV 225, movement 1 · held · kept: open
+- quartets · Ferruccio Busoni: String Quartet No.2, Op.26, BV 225, movement 2 · held · kept: detached-legato
+- quartets · Ferruccio Busoni: String Quartet No.2, Op.26, BV 225, movement 4 · held · approximated: rit./accel. default amount limited to the tempo ra; kept: other-articulation
+- quartets · Luigi Cherubini: String Quartet No.1, movement 2 · imported · `classical-cherubini-quartet-1-2` (curated)
+- quartets · Luigi Cherubini: String Quartet No.1, movement 3 · imported · `classical-cherubini-quartet-1-3` (curated)
+- quartets · Claude Debussy: String Quartet in G minor, Op.10, movement 1 · held · approximated: trill wavy line past its note's end drawn over the
+- quartets · Claude Debussy: String Quartet in G minor, Op.10, movement 2 · imported · `classical-debussy-quartet-op10-2` (curated)
+- quartets · Claude Debussy: String Quartet in G minor, Op.10, movement 4 · held · approximated: duration # ticks disagrees with written value #; w; approximated: event timing rounded or clipped to notation grid; approximated: nested
+- quartets · Karl Ditters von Dittersdorf: String Quartet in G major, Kr.193, movement 2 · imported · `classical-dittersdorf-quartet-kr193-2` (curated)
+- quartets · Antonín Dvořák: String Quartet No.11, Op.61, movement 1 · held · approximated: technique mark moved to nearest following voice ev
+- quartets · Antonín Dvořák: String Quartet No.11, Op.61, movement 3 · held · approximated: technique mark moved to nearest following voice ev; dropped: al Fine text; requires a separate Fine mark; kept: harmonic; kept: open
+- quartets · Antonín Dvořák: String Quartet No.14, Op.105, movement 3 · held · kept: other-articulation
+- quartets · Antonín Dvořák: String Quartet No.8, Op.80, movement 1 · held · kept: harmonic
+- quartets · Antonín Dvořák: String Quartet No.8, Op.80, movement 2 · held · kept: harmonic
+- quartets · Antonín Dvořák: String Quartet No.8, Op.80, movement 3 · held · dropped: al Fine text; requires a separate Fine mark; kept: harmonic
+- quartets · Antonín Dvořák: String Quartet No.9, Op.34, movement 2 · imported · `classical-dvorak-quartet-op34-2` (curated)
+- quartets · Antonín Dvořák: String Quartet No.9, Op.34, movement 3 · held · approximated: technique mark moved to nearest following voice ev; check hairpin-open
+- quartets · François-Joseph Gossec: String Quartet in C minor, RH 189, movement 1 · imported · `classical-gossec-quartet-c-minor-rh189-1` (curated)
+- quartets · François-Joseph Gossec: String Quartet in C minor, RH 189, movement 2 · held · dropped: al Fine text; requires a separate Fine mark; kept: open
+- quartets · Charles Gounod: String Quartet No.3 in A minor, movement 2 · imported · `classical-gounod-quartet-3-2` (curated)
+- quartets · Joseph Haydn: String Quartet in A major, Hob.III:24, Op.9 No.6, movement 2 · imported · `classical-haydn-quartet-op9-6-2` (curated)
+- quartets · Joseph Haydn: String Quartet in A major, Hob.III:36, Op.20 No.6, movement 2 · held · approximated: overfull measure lengthened to # ticks to keep its
+- quartets · Joseph Haydn: String Quartet in A major, Hob.III:36, Op.20 No.6, movement 3 · imported · `classical-haydn-quartet-hob3-36-3` (curated)
+- quartets · Joseph Haydn: String Quartet in A major, Hob.III:36, Op.20 No.6, movement 4 · imported · `classical-haydn-quartet-hob3-36-4` (curated)
+- quartets · Joseph Haydn: String Quartet in B-flat major, Hob.III:12, Op.2 No.6, movement 2 · imported · `classical-haydn-quartet-hob3-12-2` (curated)
+- quartets · Joseph Haydn: String Quartet in B-flat major, Hob.III:12, Op.2 No.6, movement 3 · imported · `classical-haydn-quartet-hob3-12-3` (curated)
+- quartets · Joseph Haydn: String Quartet in B-flat major, Hob.III:12, Op.2 No.6, movement 4 · imported · `classical-haydn-quartet-hob3-12-4` (curated)
+- quartets · Joseph Haydn: String Quartet in B-flat major, Hob.III:23, Op.9 No.5, movement 2 · held · approximated: conflicting timeSig; first part's value used; approximated: event timing rounded or clipped to notation grid; dropped: event with no dur
+- quartets · Joseph Haydn: String Quartet in B-flat major, Hob.III:67, Op.64 No.3, movement 4 · imported · `classical-haydn-quartet-op64-3-4` (curated)
+- quartets · Joseph Haydn: String Quartet in B-flat major, Hob.III:78, Op.76 No.4, movement 1 · imported · `classical-haydn-quartet-hob-iii-78-1` (curated)
+- quartets · Joseph Haydn: String Quartet in B-flat major, Hob.III:78, Op.76 No.4, movement 2 · held · kept: soft-accent
+- quartets · Joseph Haydn: String Quartet in B-flat major, Hob.III:78, Op.76 No.4, movement 3 · imported · `classical-haydn-quartet-op76-4-3` (curated)
+- quartets · Joseph Haydn: String Quartet in B-flat major, Hob.III:78, Op.76 No.4, movement 4 · imported · `classical-haydn-quartet-op76-4-4` (curated)
+- quartets · Joseph Haydn: String Quartet in B minor, Hob.III:68, Op.64 No.2, movement 2 · imported · `classical-haydn-quartet-op64-2-2` (curated)
+- quartets · Joseph Haydn: String Quartet in C major, Hob.III:6, Op.1 No.6, movement 2 · imported · `classical-haydn-quartet-op1-6-2` (curated)
+- quartets · Joseph Haydn: String Quartet in C major, Hob.III:6, Op.1 No.6, movement 4 · imported · `classical-haydn-quartet-hob-iii-6-4` (curated)
+- quartets · Joseph Haydn: String Quartet in C major, Hob.III:65, Op.64 No.1, movement 2 · imported · `classical-haydn-quartet-hob-iii-65-2` (curated)
+- quartets · Joseph Haydn: String Quartet in C major, Hob.III:72, Op.74 No.1, movement 1 · imported · `classical-haydn-quartet-op74-1-1` (curated)
+- quartets · Joseph Haydn: String Quartet in C major, Hob.III:72, Op.74 No.1, movement 3 · held · dropped: al Fine text; requires a separate Fine mark
+- quartets · Joseph Haydn: String Quartet in C major, Hob.III:77, Op.76 No.3, movement 2 · held · approximated: placeholder note without a notehead silenced; its ; check hairpin-open
+- quartets · Joseph Haydn: String Quartet in D major, Hob.III:3, Op.1 No.3, movement 2 · imported · `classical-haydn-quartet-op1-3-2` (curated)
+- quartets · Joseph Haydn: String Quartet in D major, Hob.III:3, Op.1 No.3, movement 3 · imported · `classical-haydn-quartet-hob-iii-3-3` (curated)
+- quartets · Joseph Haydn: String Quartet in D major, Hob.III:3, Op.1 No.3, movement 4 · imported · `classical-haydn-quartet-op1-3-4` (curated)
+- quartets · Joseph Haydn: String Quartet in D major, Hob.III:63, Op.64 No.5, movement 3 · imported · `classical-haydn-quartet-op64-5-3` (curated)
+- quartets · Joseph Haydn: String Quartet in D major, Hob.III:79, Op.76 No.5, movement 3 · rejected · already in the library
+- quartets · Joseph Haydn: String Quartet in D minor, Hob.III:22, Op.9 No.4, movement 1 · imported · `classical-haydn-quartet-hob3-22-1` (curated)
+- quartets · Joseph Haydn: String Quartet in D minor, Hob.III:22, Op.9 No.4, movement 2 · imported · `classical-haydn-quartet-hob3-22-2` (curated)
+- quartets · Joseph Haydn: String Quartet in E-flat major, Hob.III:2, Op.1 No.2, movement 2 · imported · `classical-haydn-quartet-hob-iii-2-2` (curated)
+- quartets · Joseph Haydn: String Quartet in E-flat major, Hob.III:2, Op.1 No.2, movement 4 · imported · `classical-haydn-quartet-op1-2-4` (curated)
+- quartets · Joseph Haydn: String Quartet in E-flat major, Hob.III:20, Op.9 No.2, movement 1 · imported · `classical-haydn-quartet-hob-iii-20-1` (curated)
+- quartets · Joseph Haydn: String Quartet in E-flat major, Hob.III:20, Op.9 No.2, movement 2 · imported · `classical-haydn-quartet-hob3-20-2` (curated)
+- quartets · Joseph Haydn: String Quartet in E-flat major, Hob.III:20, Op.9 No.2, movement 3 · imported · `classical-haydn-quartet-hob3-20-3` (curated)
+- quartets · Joseph Haydn: String Quartet in E-flat major, Hob.III:20, Op.9 No.2, movement 4 · imported · `classical-haydn-quartet-op9-2-4` (curated)
+- quartets · Joseph Haydn: String Quartet in E-flat major, Hob.III:64, Op.64 No.6, movement 3 · imported · `classical-haydn-quartet-op64-6-3` (curated)
+- quartets · Joseph Haydn: String Quartet in E-flat major, Hob.III:80, Op.76 No.6, movement 3 · imported · `classical-haydn-quartet-hob-iii-80-3` (curated)
+- quartets · Joseph Haydn: String Quartet in E-flat major, Hob.III:9, Op.2 No.3, movement 2 · imported · `classical-haydn-quartet-op2-3-2` (curated)
+- quartets · Joseph Haydn: String Quartet in E-flat major, Hob.III:9, Op.2 No.3, movement 4 · imported · `classical-haydn-quartet-hob3-9-4` (curated)
+- quartets · Joseph Haydn: String Quartet in F major, Hob.III:73, Op.74 No.2, movement 3 · imported · `classical-haydn-quartet-hob3-73-3` (curated)
+- quartets · Joseph Haydn: String Quartet in F minor, Hob.III:35, Op.20 No.5, movement 1 · imported · `classical-haydn-quartet-hob3-35-1` (curated)
+- quartets · Joseph Haydn: String Quartet in F minor, Hob.III:35, Op.20 No.5, movement 2 · imported · `classical-haydn-quartet-op20-5-2` (curated)
+- quartets · Joseph Haydn: String Quartet in F minor, Hob.III:35, Op.20 No.5, movement 4 · imported · `classical-haydn-quartet-hob-iii-35-4` (curated)
+- quartets · Joseph Haydn: String Quartet in G major, Hob.III:21, Op.9 No.3, movement 2 · imported · `classical-haydn-quartet-hob-iii-21-2` (curated)
+- quartets · Joseph Haydn: String Quartet in G major, Hob.III:4, Op.1 No.4, movement 1 · imported · `classical-haydn-quartet-hob3-4-1` (curated)
+- quartets · Joseph Haydn: String Quartet in G major, Hob.III:4, Op.1 No.4, movement 2 · imported · `classical-haydn-quartet-op1-4-2` (curated)
+- quartets · Joseph Haydn: String Quartet in G major, Hob.III:4, Op.1 No.4, movement 4 · imported · `classical-haydn-quartet-hob-iii-4-4` (curated)
+- quartets · Joseph Haydn: String Quartet in G major, Hob.III:4, Op.1 No.4, movement 5 · imported · `classical-haydn-quartet-op1-4-5` (curated)
+- quartets · Joseph Haydn: String Quartet in G minor, Hob.III:74, Op.74 No.3 (The Horseman), movement 3 · imported · `classical-haydn-quartet-op74-3-3` (curated)
+- quartets · Fanny Mendelssohn: String Quartet in E-flat major, Op. 277, movement 3 · held · check hairpin-open
+- quartets · Franz Anton Hoffmeister: String Quartet No.9 in D major, movement 2 · imported · `classical-hoffmeister-quartet-9-2` (curated)
+- quartets · Jan Václav Kalivoda: String Quartet No.3, Op.90, movement 1 · held · kept: harmonic
+- quartets · Jan Václav Kalivoda: String Quartet No.3, Op.90, movement 2 · imported · `classical-kalivoda-quartet-op90-2` (curated)
+- quartets · Jan Václav Kalivoda: String Quartet No.3, Op.90, movement 3 · held · approximated: two-note tremolo without a #:# time modification d
+- quartets · Jan Václav Kalivoda: String Quartet No.3, Op.90, movement 4 · held · kept: harmonic
+- quartets · Edouard Lalo: String Quartet, Op.19, movement 1 · held · kept: harmonic; kept: open
+- quartets · Edouard Lalo: String Quartet, Op.19, movement 2 · held · kept: open
+- quartets · Edouard Lalo: String Quartet, Op.19, movement 4 · held · kept: open
+- quartets · Amanda Röntgen-Maier: String Quartet in A major, movement 2 · imported · `classical-rontgen-maier-quartet-a-major-2` (curated)
+- quartets · Emilie Mayer: String Quartet in A Major, movement 1 · imported · `classical-mayer-quartet-a-major-1` (curated)
+- quartets · Emilie Mayer: String Quartet in A Major, movement 2 · imported · `classical-mayer-quartet-a-major-2` (curated)
+- quartets · Emilie Mayer: String Quartet in A Major, movement 3 · imported · `classical-mayer-quartet-a-major-3` (curated)
+- quartets · Emilie Mayer: String Quartet in D Major, movement 1 · held · dropped: expression words beyond # at one note
+- quartets · Emilie Mayer: String Quartet in D Major, movement 3 · imported · `classical-mayer-quartet-d-major-3` (curated)
+- quartets · Emilie Mayer: String Quartet in D Major, movement 4 · held · approximated: trill wavy line past its note's end drawn over the
+- quartets · Emilie Mayer: String Quartet in D Minor, movement 1 · held · approximated: placeholder note without a notehead silenced; its
+- quartets · Emilie Mayer: String Quartet in D Minor, movement 2 · held · approximated: placeholder note without a notehead silenced; its
+- quartets · Emilie Mayer: String Quartet in D Minor, movement 4 · imported · `classical-mayer-quartet-d-minor-4` (curated)
+- quartets · Emilie Mayer: String Quartet in E minor, movement 1 · imported · `classical-mayer-quartet-e-minor-1` (curated)
+- quartets · Emilie Mayer: String Quartet in E minor, movement 3 · imported · `classical-mayer-quartet-e-minor-3` (curated)
+- quartets · Emilie Mayer: String Quartet in F Major, movement 1 · held · approximated: trill wavy line past its note's end drawn over the
+- quartets · Emilie Mayer: String Quartet in F Major, movement 2 · held · approximated: conflicting ending; first part's value used; approximated: placeholder note without a notehead silenced; its ; approximated: unsupported
+- quartets · Emilie Mayer: String Quartet in F Major, movement 3 · imported · `classical-mayer-quartet-f-major-3` (curated)
+- quartets · Felix Mendelssohn: String Quartet No.1, Op.12, movement 3 · held · check hairpin-open
+- quartets · Felix Mendelssohn: String Quartet No.1, Op.12, movement 4 · held · kept: soft-accent
+- quartets · Felix Mendelssohn: String Quartet No.2, Op.13, movement 1 · held · kept: harmonic; kept: soft-accent
+- quartets · Felix Mendelssohn: String Quartet No.2, Op.13, movement 4 · held · kept: soft-accent
+- quartets · Felix Mendelssohn: String Quartet No.4 in E minor, Op.44 No.2, movement 1 · held · approximated: duration # ticks disagrees with written value #; w; approximated: unsupported written duration rounded to the notati; kept: soft-accent
+- quartets · Wolfgang Amadeus Mozart: String Quartet in C major, K.170, movement 1 · imported · `classical-mozart-quartet-k170-1` (curated)
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.20 in D major, K.499, movement 1 · imported · `classical-mozart-quartet-k499-1` (curated)
+- quartets · Wolfgang Amadeus Mozart: String Quartet No.20 in D major, K.499, movement 3 · held · approximated: placeholder note without a notehead silenced; its
+- quartets · George Onslow: String Quartet No.28 in E-flat major, Op.54, movement 2 · imported · `classical-onslow-quartet-op54-2` (curated)
+- quartets · Max Reger: String Quartet No.1, Op.54 No.1, movement 1 · held · approximated: duration # ticks disagrees with written value #; w; approximated: unsupported written duration rounded to the notati
+- quartets · Max Reger: String Quartet No.1, Op.54 No.1, movement 2 · held · kept: harmonic
+- quartets · Max Reger: String Quartet No.1, Op.54 No.1, movement 3 · held · approximated: duration # ticks disagrees with written value #; w; approximated: unsupported written duration rounded to the notati; kept: soft-accent
+- quartets · Max Reger: String Quartet No.1, Op.54 No.1, movement 4 · held · check param-range
+- quartets · Max Reger: String Quartet No.2, Op.54 No.2, movement 1 · held · approximated: placeholder note without a notehead silenced; its ; kept: accidental words without an ornament
+- quartets · Max Reger: String Quartet No.2, Op.54 No.2, movement 2 · held · check param-range; kept: accidental words without an ornament; kept: soft-accent
+- quartets · Max Reger: String Quartet No.2, Op.54 No.2, movement 3 · held · approximated: duration # ticks disagrees with written value #; w; approximated: duration without a supported type quantized; approximated: event timin
+- quartets · Max Reger: String Quartet No.3, Op.74, movement 1 · held · kept: harmonic
+- quartets · Max Reger: String Quartet No.3, Op.74, movement 3 · held · approximated: placeholder note without a notehead silenced; its ; approximated: technique mark moved to nearest following voice ev; kept: harmonic; ke
+- quartets · Max Reger: String Quartet No.3, Op.74, movement 4 · held · approximated: technique mark moved to nearest following voice ev; kept: harmonic
+- quartets · Max Reger: String Quartet No.4, Op.109, movement 1 · held · approximated: trill wavy line past its note's end drawn over the; kept: harmonic; kept: soft-accent; kept: sound play
+- quartets · Max Reger: String Quartet No.4, Op.109, movement 3 · held · approximated: technique mark moved to nearest following voice ev
+- quartets · Max Reger: String Quartet No.4, Op.109, movement 4 · held · approximated: technique mark moved to nearest following voice ev; kept: harmonic
+- quartets · Max Reger: String Quartet No.5, Op.121, movement 1 · held · approximated: technique mark moved to nearest following voice ev; kept: harmonic
+- quartets · Max Reger: String Quartet No.5, Op.121, movement 3 · held · approximated: rit./accel. default amount limited to the tempo ra; kept: harmonic; kept: soft-accent
+- quartets · Max Reger: String Quartet No.5, Op.121, movement 4 · held · approximated: technique mark moved to nearest following voice ev; kept: harmonic
+- quartets · Chevalier de Saint-Georges: String Quartet in D major, Op.1 No.6, movement 2 · imported · `classical-saint-georges-quartet-op1-6-2` (curated)
+- quartets · Chevalier de Saint-Georges: String Quartet in E-flat major, Op.1 No.2, movement 1 · imported · `classical-saint-georges-quartet-op1-2-1` (curated)
+- quartets · Chevalier de Saint-Georges: String Quartet in E-flat major, Op.1 No.2, movement 2 · imported · `classical-saint-georges-quartet-op1-2-2` (curated)
+- quartets · Chevalier de Saint-Georges: String Quartet in G minor, Op.1 No.3, movement 2 · imported · `classical-saint-georges-quartet-op1-3-2` (curated)
+- quartets · Franz Schubert: String Quartet in A minor, D.804, No.13, movement 1 · imported · `classical-schubert-quartet-d804-1` (curated)
+- quartets · Franz Schubert: String Quartet in A minor, D.804, No.13, movement 2 · held · approximated: placeholder note without a notehead silenced; its
+- quartets · Franz Schubert: String Quartet in B-flat major, D.36, No.3, movement 3 · imported · `classical-schubert-quartet-d36-3` (curated)
+- quartets · Franz Schubert: String Quartet in G major, D.887, No.15, movement 3 · held · kept: other-articulation
+- quartets · Robert Schumann: String Quartet No.1, Op.41 No.1, movement 1 · imported · `classical-schumann-quartet-op41-1-1` (curated)
+- quartets · Robert Schumann: String Quartet No.1, Op.41 No.1, movement 3 · held · approximated: duration # ticks disagrees with written value #; w; approximated: trill wavy line past its note's end drawn over the; approximated: unsu
+- quartets · Robert Schumann: String Quartet No.1, Op.41 No.1, movement 4 · held · check param-range; kept: harmonic
+- quartets · Robert Schumann: String Quartet No.2, Op.41 No.2, movement 4 · imported · `classical-schumann-quartet-op41-2-4` (curated)
+- quartets · Louis Spohr: String Quartet No.1, Op.4 No.1, movement 1 · held · approximated: placeholder note without a notehead silenced; its ; kept: harmonic; kept: open
+- quartets · Louis Spohr: String Quartet No.1, Op.4 No.1, movement 2 · imported · `classical-spohr-quartet-op4-1-2` (curated)
+- quartets · Louis Spohr: String Quartet No.1, Op.4 No.1, movement 3 · held · approximated: placeholder note without a notehead silenced; its ; approximated: trill wavy line past its note's end drawn over the; kept: harmonic
+- quartets · Louis Spohr: String Quartet No.1, Op.4 No.1, movement 4 · held · approximated: ornament accidental moved to nearest following voi; approximated: placeholder note without a notehead silenced; its ; kept: accidental w
+- quartets · Charles Villiers Stanford: String Quartet No.1, Op.44, movement 1 · imported · `classical-stanford-quartet-op44-1` (curated)
+- quartets · Charles Villiers Stanford: String Quartet No.1, Op.44, movement 2 · held · approximated: colliding tech; last mark used
+- quartets · Charles Villiers Stanford: String Quartet No.1, Op.44, movement 3 · held · check hairpin-open
+- quartets · Charles Villiers Stanford: String Quartet No.1, Op.44, movement 4 · imported · `classical-stanford-quartet-op44-4` (curated)
+- quartets · Wilhelm Stenhammar: String Quartet No.1, Op.2, movement 1 · imported · `classical-stenhammar-quartet-1-op2-1` (curated)
+- quartets · Wilhelm Stenhammar: String Quartet No.1, Op.2, movement 2 · held · check hairpin-open
+- quartets · Wilhelm Stenhammar: String Quartet No.1, Op.2, movement 4 · held · approximated: conflicting timeSig; first part's value used; approximated: overfull measure lengthened to # ticks to keep its
+- quartets · Pyotr Ilyich Tchaikovsky: String Quartet No.1, Op.11, movement 2 · held · approximated: technique mark moved to nearest following voice ev; kept: sound play
+- quartets · Pyotr Ilyich Tchaikovsky: String Quartet No.1, Op.11, movement 3 · imported · `classical-tchaikovsky-quartet-1-op11-3` (curated)
+- quartets · Henri Vieuxtemps: String Quartet No.1, Op.44, movement 2 · held · kept: open
+- quartets · Henri Vieuxtemps: String Quartet No.1, Op.44, movement 3 · held · kept: harmonic
+- quartets · Henri Vieuxtemps: String Quartet No.1, Op.44, movement 4 · held · approximated: ornament accidental moved to nearest following voi; approximated: placeholder note without a notehead silenced; its ; kept: accidental w
+- quartets · Giovanni Battista Viotti: String Quartet in G minor, W 2a.1, movement 1 · imported · `classical-viotti-quartet-g-minor-w2a1-1` (curated)
+- quartets · Giovanni Battista Viotti: String Quartet in G minor, W 2a.1, movement 3 · imported · `classical-viotti-quartet-g-minor-w2a1-3` (curated)

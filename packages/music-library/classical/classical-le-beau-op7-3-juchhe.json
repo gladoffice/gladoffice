@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-le-beau-op7-3-juchhe",
+  "name": "5 Lieder, Op. 7, No. 3 Juchhe",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "5 Lieder, Op. 7, No. 3 Juchhe",
+  "composer": "Luise Adolpha Le Beau",
+  "description": "A German art song for voice and piano, to words by Robert Reinick, from a set of five. Good for song study or light listening.",
+  "sourceNote": "5 Lieder, Op. 7, No. 3 Juchhe. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Le_Beau,_Luise_Adolpha/5_Lieder,_Op.7/3_Juchhe/lc6576011.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/le-beau-op7-3-juchhe.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-quartet-op74-3-3",
+  "name": "Rider Quartet — String Quartet in G minor, Hob. III:74, Op. 74 No. 3, III Menuetto: Allegretto",
+  "popularity": 25,
+  "verification": "curated",
+  "work": "Rider Quartet — String Quartet in G minor, Hob. III:74, Op. 74 No. 3, III Menuetto: Allegretto",
+  "composer": "Joseph Haydn",
+  "description": "A moderately quick minuet movement for string quartet (two violins, viola and cello) from the Rider Quartet, in G minor. Firm and dance-like; suits chamber study or a period-style background.",
+  "sourceNote": "Rider Quartet — String Quartet in G minor, Hob. III:74, Op. 74 No. 3, III Menuetto: Allegretto. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Haydn,_Joseph/String_Quartet_in_G_minor,_Hob.III74,_Op.74_No.3_(The_Horseman)/sq10313029.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/haydn-quartet-op74-3-3.gladmusic"
+}

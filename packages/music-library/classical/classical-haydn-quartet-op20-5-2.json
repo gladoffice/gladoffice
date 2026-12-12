@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-quartet-op20-5-2",
+  "name": "String Quartet in F minor, Hob. III:35, Op. 20 No. 5, II Menuetto",
+  "popularity": 22,
+  "verification": "curated",
+  "work": "String Quartet in F minor, Hob. III:35, Op. 20 No. 5, II Menuetto",
+  "composer": "Joseph Haydn",
+  "description": "A minor-key minuet movement for string quartet (two violins, viola and cello) in F minor, firm and a little stern. Suited to chamber study or a serious period-style background.",
+  "sourceNote": "String Quartet in F minor, Hob. III:35, Op. 20 No. 5, II Menuetto. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Haydn,_Joseph/String_Quartet_in_F_minor,_Hob.III35,_Op.20_No.5/sq8807040.mxl (CC0).",
+  "style": "classical-era",
+  "key": "F minor",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/haydn-quartet-op20-5-2.gladmusic"
+}

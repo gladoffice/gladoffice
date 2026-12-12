@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-wagner-wesendonck-lieder-5",
+  "name": "Wesendonck-Lieder, WWV 91, No. 5 Träume",
+  "popularity": 45,
+  "verification": "curated",
+  "work": "Wesendonck-Lieder, WWV 91, No. 5 Träume",
+  "composer": "Richard Wagner",
+  "description": "A rapt German song for voice and piano, to words by Mathilde Wesendonck, the last of five Wesendonck songs. Good for song study or dreamy listening.",
+  "sourceNote": "Wesendonck-Lieder, WWV 91, No. 5 Träume. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Wagner,_Richard/5_Gedichte_für_eine_Frauenstimme_(Wesendonck-Lieder),_WWV_91/5_Träume/lc5026092.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/wagner-wesendonck-lieder-5.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-schwanengesang-1-liebesbotschaft",
+  "name": "Schwanengesang, D. 957, No. 1 Liebesbotschaft",
+  "popularity": 45,
+  "verification": "curated",
+  "work": "Schwanengesang, D. 957, No. 1 Liebesbotschaft",
+  "composer": "Franz Schubert",
+  "description": "A German art song for voice and piano, to words by Ludwig Rellstab, from a song collection. Good for song study or quiet listening.",
+  "sourceNote": "Schwanengesang, D. 957, No. 1 Liebesbotschaft. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Schubert,_Franz/Schwanengesang,_D.957/01_Liebesbotschaft/lc5077744.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/schubert-schwanengesang-1-liebesbotschaft.gladmusic"
+}

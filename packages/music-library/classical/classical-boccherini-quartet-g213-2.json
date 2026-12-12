@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-boccherini-quartet-g213-2",
+  "name": "String Quartet in A major, G. 213 (Op. 39), II Allegretto",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "String Quartet in A major, G. 213 (Op. 39), II Allegretto",
+  "composer": "Luigi Boccherini",
+  "description": "An Allegretto movement for string quartet in A major. Good for light listening or study.",
+  "sourceNote": "String Quartet in A major, G. 213 (Op. 39), II Allegretto. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Boccherini,_Luigi/String_Quartet_in_A_major,_G.213_(Op.39)/sq8454356.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/boccherini-quartet-g213-2.gladmusic"
+}

@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-quartet-op51-2-3",
+  "name": "String Quartet No. 2 in A minor, Op. 51 No. 2, III Quasi Minuetto, moderato",
+  "popularity": 28,
+  "verification": "curated",
+  "work": "String Quartet No. 2 in A minor, Op. 51 No. 2, III Quasi Minuetto, moderato",
+  "composer": "Johannes Brahms",
+  "description": "A moderate, minuet-like third movement for string quartet (two violins, viola and cello) in A minor. Suits chamber study or a thoughtful background.",
+  "sourceNote": "String Quartet No. 2 in A minor, Op. 51 No. 2, III Quasi Minuetto, moderato. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Brahms,_Johannes/String_Quartet_No.2,_Op.51_No.2/sq7302602.mxl (CC0).",
+  "style": "romantic",
+  "key": "A minor",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/brahms-quartet-op51-2-3.gladmusic"
+}

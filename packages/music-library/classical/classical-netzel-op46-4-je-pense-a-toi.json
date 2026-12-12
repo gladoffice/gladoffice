@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-netzel-op46-4-je-pense-a-toi",
+  "name": "4 Songs, Op. 46, No. 4 Je pense à toi!",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "4 Songs, Op. 46, No. 4 Je pense à toi!",
+  "composer": "Laura Netzel",
+  "description": "A short French song for solo voice and piano, the last of four, with a warm, devoted mood. Suited to song study or a gentle background.",
+  "sourceNote": "4 Songs, Op. 46, No. 4 Je pense à toi!. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Netzel,_Laura/4_Songs,_Op.46/4_Je_pense_à_toi!/lc6661685.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/netzel-op46-4-je-pense-a-toi.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-quartet-k387-4",
+  "name": "String Quartet No. 14 in G major, K. 387, IV Molto allegro",
+  "popularity": 45,
+  "verification": "curated",
+  "work": "String Quartet No. 14 in G major, K. 387, IV",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "A fast finale of a string quartet for two violins, viola and cello. Suits chamber-music listening and study.",
+  "sourceNote": "String Quartet No. 14 in G major, K. 387, IV. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Mozart,_Wolfgang_Amadeus/String_Quartet_No.14_in_G_major,_K.387_(Op._10,_No._1)/sq7103818.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/mozart-quartet-k387-4.gladmusic"
+}

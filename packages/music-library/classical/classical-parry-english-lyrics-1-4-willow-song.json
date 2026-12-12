@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-parry-english-lyrics-1-4-willow-song",
+  "name": "English Lyrics, First Set, No. 4 Willow Song",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "English Lyrics, First Set, No. 4 Willow Song",
+  "composer": "Hubert Parry",
+  "description": "An English art song for voice and piano, to words by William Shakespeare, from the first set of English Lyrics. Good for song study or quiet listening.",
+  "sourceNote": "English Lyrics, First Set, No. 4 Willow Song. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Parry,_Hubert/English_Lyrics_(1st_Set)/4_Willow_song/lc6425475.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/parry-english-lyrics-1-4-willow-song.gladmusic"
+}

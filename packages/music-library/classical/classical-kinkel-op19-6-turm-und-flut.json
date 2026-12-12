@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-kinkel-op19-6-turm-und-flut",
+  "name": "6 Lieder, Op. 19, No. 6 Turm und Flut",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "Turm und Flut, 6 Lieder Op. 19 No. 6",
+  "composer": "Johanna Kinkel",
+  "description": "A short German Lied for voice and piano, with words by Gottfried Kinkel. Suits recitals and voice study.",
+  "sourceNote": "Turm und Flut, 6 Lieder Op. 19 No. 6. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Kinkel,_Johanna/6_Lieder,_Op.19/6_Turm_und_Flut/lc5989459.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/kinkel-op19-6-turm-und-flut.gladmusic"
+}

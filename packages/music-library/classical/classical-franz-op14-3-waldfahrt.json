@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-franz-op14-3-waldfahrt",
+  "name": "6 Gesänge, Op. 14, No. 3 Waldfahrt",
+  "popularity": 15,
+  "verification": "curated",
+  "work": "6 Gesänge, Op. 14, No. 3 Waldfahrt",
+  "composer": "Robert Franz",
+  "description": "A German Lied for solo voice and piano about a ride through the forest. Suited to song study or a pastoral background.",
+  "sourceNote": "6 Gesänge, Op. 14, No. 3 Waldfahrt. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Franz,_Robert/6_Gesänge,_Op.14/3_Waldfahrt/lc5118339.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/franz-op14-3-waldfahrt.gladmusic"
+}

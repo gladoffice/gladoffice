@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-quartet-d353-3",
+  "name": "String Quartet No. 11 in E major, D. 353, III Menuetto: Allegro vivace",
+  "popularity": 15,
+  "verification": "curated",
+  "work": "String Quartet No. 11 in E major, D. 353, III Menuetto: Allegro vivace",
+  "composer": "Franz Schubert",
+  "description": "A quick minuet movement for string quartet (two violins, viola and cello) in E major. Bright and dance-like, it suits chamber study or a lively background.",
+  "sourceNote": "String Quartet No. 11 in E major, D. 353, III Menuetto: Allegro vivace. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Schubert,_Franz/String_Quartet_in_E_major,_D.353,_No.11/sq27306670.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/schubert-quartet-d353-3.gladmusic"
+}

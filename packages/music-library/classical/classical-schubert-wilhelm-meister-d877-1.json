@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-wilhelm-meister-d877-1",
+  "name": "4 Gesänge aus „Wilhelm Meister“, D. 877, No. 1 Mignon und der Harfner",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "4 Gesänge aus „Wilhelm Meister“, D. 877, No. 1 Mignon und der Harfner",
+  "composer": "Franz Schubert",
+  "description": "A German duet for two voices, Mignon and the Harper, with piano, to words by Goethe, from a set of four Wilhelm Meister songs. Good for duet singing or study.",
+  "sourceNote": "4 Gesänge aus „Wilhelm Meister“, D. 877, No. 1 Mignon und der Harfner. Mignon, Harfner, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Schubert,_Franz/4_Gesänge_aus_„Wilhelm_Meister“,_D.877/1_Mignon_und_der_Harfner/lc5093434.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/schubert-wilhelm-meister-d877-1.gladmusic"
+}

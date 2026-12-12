@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mendelssohn-duets-op63-2",
+  "name": "6 Duets, Op. 63, No. 2 Abschiedslied der Zugvögel, MWV J 9",
+  "popularity": 22,
+  "verification": "curated",
+  "work": "6 Duets, Op. 63, No. 2 Abschiedslied der Zugvögel, MWV J 9",
+  "composer": "Felix Mendelssohn",
+  "description": "A German duet for two sopranos and piano, to words by Hoffmann von Fallersleben, a farewell song of migrating birds. Good for duet singing or study.",
+  "sourceNote": "6 Duets, Op. 63, No. 2 Abschiedslied der Zugvögel, MWV J 9. Soprano I., Soprano II., Piano 1, Piano 2. From OpenScore Lieder; scores/Mendelssohn,_Felix/6_Duets,_Op.63/2_Abschiedslied_der_Zugvögel,_MWV_J_9/lc7076589.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/mendelssohn-duets-op63-2.gladmusic"
+}

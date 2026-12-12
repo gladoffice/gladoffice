@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-op63-6-junge-lieder-ii",
+  "name": "9 Lieder und Gesänge, Op. 63, No. 6 Junge Lieder II",
+  "popularity": 14,
+  "verification": "curated",
+  "work": "9 Lieder und Gesänge, Op. 63, No. 6 Junge Lieder II",
+  "composer": "Johannes Brahms",
+  "description": "A short German art song for voice and piano, to words by Felix Schumann, from a set of nine songs. Good for song study or quiet listening.",
+  "sourceNote": "9 Lieder und Gesänge, Op. 63, No. 6 Junge Lieder II. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Brahms,_Johannes/9_Lieder_und_Gesänge,_Op.63/6_Junge_Lieder_II/lc5098728.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/brahms-op63-6-junge-lieder-ii.gladmusic"
+}

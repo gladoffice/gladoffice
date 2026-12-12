@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-quartet-hob-iii-21-2",
+  "name": "String Quartet in G major, Hob. III:21, Op. 9 No. 3, II Menuetto: Allegretto",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "String Quartet in G major, Hob. III:21, Op. 9 No. 3, II Menuetto: Allegretto",
+  "composer": "Joseph Haydn",
+  "description": "A brief Menuetto from a string quartet in G major for two violins, viola and cello. Good for chamber-music study or light background listening.",
+  "sourceNote": "String Quartet in G major, Hob. III:21, Op. 9 No. 3, II Menuetto: Allegretto. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Haydn,_Joseph/String_Quartet_in_G_major,_Hob.III21,_Op.9_No.3/sq10381459.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/haydn-quartet-hob-iii-21-2.gladmusic"
+}

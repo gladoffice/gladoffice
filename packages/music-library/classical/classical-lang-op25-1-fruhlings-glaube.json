@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-lang-op25-1-fruhlings-glaube",
+  "name": "6 Lieder, Op. 25, No. 1 Frühlings-Glaube",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "Frühlings-Glaube, 6 Lieder Op. 25 No. 1",
+  "composer": "Josephine Lang",
+  "description": "A long German Lied for voice and piano setting a poem by Ludwig Uhland. Suits recitals and voice study.",
+  "sourceNote": "Frühlings-Glaube, 6 Lieder Op. 25 No. 1. Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Lang,_Josephine/6_Lieder,_Op.25/1_Frühlings-Glaube/lc5105407.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/lang-op25-1-fruhlings-glaube.gladmusic"
+}

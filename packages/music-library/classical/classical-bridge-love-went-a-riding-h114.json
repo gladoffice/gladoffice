@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bridge-love-went-a-riding-h114",
+  "name": "Love went a-riding, H. 114",
+  "popularity": 22,
+  "verification": "curated",
+  "work": "Love went a-riding, H. 114",
+  "composer": "Frank Bridge",
+  "description": "A lively English song for voice and piano, setting a poem by Mary Elizabeth Coleridge. Good for song study or energetic listening.",
+  "sourceNote": "Love went a-riding, H. 114. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Bridge,_Frank/_/Love_went_a-riding,_H.114/lc6476797.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/bridge-love-went-a-riding-h114.gladmusic"
+}

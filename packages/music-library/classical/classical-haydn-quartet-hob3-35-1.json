@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-quartet-hob3-35-1",
+  "name": "String Quartet in F minor, Hob. III:35, Op. 20 No. 5, I Allegro moderato",
+  "popularity": 18,
+  "verification": "curated",
+  "work": "String Quartet in F minor, Hob. III:35, Op. 20 No. 5, I Allegro moderato",
+  "composer": "Joseph Haydn",
+  "description": "An Allegro moderato opening movement for string quartet in F minor. Good for concert-style listening or study.",
+  "sourceNote": "String Quartet in F minor, Hob. III:35, Op. 20 No. 5, I Allegro moderato. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Haydn,_Joseph/String_Quartet_in_F_minor,_Hob.III35,_Op.20_No.5/sq8807040.mxl (CC0).",
+  "style": "classical-era",
+  "key": "F minor",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/haydn-quartet-hob3-35-1.gladmusic"
+}

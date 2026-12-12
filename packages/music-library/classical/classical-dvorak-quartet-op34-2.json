@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-dvorak-quartet-op34-2",
+  "name": "String Quartet No. 9 in D minor, Op. 34, II Alla Polka: Allegretto scherzando",
+  "popularity": 25,
+  "verification": "curated",
+  "work": "String Quartet No. 9 in D minor, Op. 34, II Alla Polka: Allegretto scherzando",
+  "composer": "Antonín Dvořák",
+  "description": "A playful polka-style scherzo movement for string quartet (two violins, viola and cello). Light and rhythmic, it suits chamber study or a lively background.",
+  "sourceNote": "String Quartet No. 9 in D minor, Op. 34, II Alla Polka: Allegretto scherzando. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Dvořák,_Antonín/String_Quartet_No.9,_Op.34/sq28001095.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/dvorak-quartet-op34-2.gladmusic"
+}

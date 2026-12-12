@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-op3-2-liebe-und-fruhling-i",
+  "name": "Sechs Gesänge, Op. 3, No. 2 Liebe und Frühling I",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "Sechs Gesänge, Op. 3, No. 2 Liebe und Frühling I",
+  "composer": "Johannes Brahms",
+  "description": "A German art song for voice and piano, to words by Hoffmann von Fallersleben, from a set of six. Good for song study or quiet listening.",
+  "sourceNote": "Sechs Gesänge, Op. 3, No. 2 Liebe und Frühling I. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Brahms,_Johannes/6_Songs,_Op.3/2_Liebe_und_Frühling_I/lc4904021.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/brahms-op3-2-liebe-und-fruhling-i.gladmusic"
+}

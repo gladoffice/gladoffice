@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-arne-celias-complaint",
+  "name": "Celia’s Complaint",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "Celia’s Complaint",
+  "composer": "Thomas Arne",
+  "description": "An English song for voice and piano. Good for song study or light listening.",
+  "sourceNote": "Celia’s Complaint. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Arne,_Thomas/_/Celia’s_Complaint/lc8859729.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/arne-celias-complaint.gladmusic"
+}

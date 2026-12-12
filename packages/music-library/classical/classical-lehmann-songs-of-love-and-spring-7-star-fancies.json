@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-lehmann-songs-of-love-and-spring-7-star-fancies",
+  "name": "Songs of Love and Spring, No. 7 Star Fancies",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "Star Fancies, Songs of Love and Spring No. 7",
+  "composer": "Liza Lehmann",
+  "description": "An English song for contralto and piano setting a poem by Emanuel Geibel. Suits recitals and voice study.",
+  "sourceNote": "Star Fancies, Songs of Love and Spring No. 7. Contralto, Piano 1, Piano 2. From OpenScore Lieder; scores/Lehmann,_Liza/Songs_of_Love_and_Spring/07_Star_Fancies/lc6765984.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/lehmann-songs-of-love-and-spring-7-star-fancies.gladmusic"
+}

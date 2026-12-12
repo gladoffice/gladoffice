@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-lehmann-bird-songs-1-woodpigeon",
+  "name": "Bird Songs, No. 1 The Woodpigeon",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "Bird Songs, No. 1 The Woodpigeon",
+  "composer": "Liza Lehmann",
+  "description": "An English bird song for two voices and piano, the first of a set. Good for duet singing or light listening.",
+  "sourceNote": "Bird Songs, No. 1 The Woodpigeon. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Lehmann,_Liza/Bird_Songs/1_The_Woodpigeon/lc6420897.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/lehmann-bird-songs-1-woodpigeon.gladmusic"
+}

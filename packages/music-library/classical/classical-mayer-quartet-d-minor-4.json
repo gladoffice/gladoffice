@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mayer-quartet-d-minor-4",
+  "name": "String Quartet in D minor, IV Fuga: Alla breve",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "String Quartet in D minor, IV Fuga: Alla breve",
+  "composer": "Emilie Mayer",
+  "description": "A fugal finale for string quartet (two violins, viola and cello) in D minor, with the voices entering in turn. Strict and driving; suited to chamber study or a focused background.",
+  "sourceNote": "String Quartet in D minor, IV Fuga: Alla breve. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Mayer,_Emilie/String_Quartet_in_D_Minor/sq7643891.mxl (CC0).",
+  "style": "romantic",
+  "key": "D minor",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/mayer-quartet-d-minor-4.gladmusic"
+}

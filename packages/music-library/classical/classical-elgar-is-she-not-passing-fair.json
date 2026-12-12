@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-elgar-is-she-not-passing-fair",
+  "name": "Is She Not Passing Fair",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "Is She Not Passing Fair",
+  "composer": "Edward Elgar",
+  "description": "An English love song for voice and piano, setting a poem by Louisa Stuart Costello. Good for song study or gentle listening.",
+  "sourceNote": "Is She Not Passing Fair. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Elgar,_Edward/_/Is_She_Not_Passing_Fair/lc6546527.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/elgar-is-she-not-passing-fair.gladmusic"
+}

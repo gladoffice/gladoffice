@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mayer-quartet-op14-1",
+  "name": "String Quartet in G minor, Op. 14, I Allegro appassionato",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "String Quartet in G minor, Op. 14, I Allegro appassionato",
+  "composer": "Emilie Mayer",
+  "description": "An impassioned opening Allegro for string quartet in G minor. Good for concert-style listening or study.",
+  "sourceNote": "String Quartet in G minor, Op. 14, I Allegro appassionato. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Mayer,_Emilie/String_Quartet_in_G_minor,_Op.14/sq7236909.mxl (CC0).",
+  "style": "romantic",
+  "key": "G minor",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/mayer-quartet-op14-1.gladmusic"
+}

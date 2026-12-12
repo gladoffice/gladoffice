@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-boulanger-clairieres-2-elle-est-gravement-gaie",
+  "name": "Clairières dans le ciel, No. 2 Elle est gravement gaie",
+  "popularity": 18,
+  "verification": "curated",
+  "work": "Clairières dans le ciel, No. 2 Elle est gravement gaie",
+  "composer": "Lili Boulanger",
+  "description": "A short French mélodie for voice and piano, to a poem by Francis Jammes, from a song cycle. Good for song study or reflective listening.",
+  "sourceNote": "Clairières dans le ciel, No. 2 Elle est gravement gaie. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Boulanger,_Lili/Clairières_dans_le_ciel/02_Elle_est_gravement_gaie/lc5854283.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/boulanger-clairieres-2-elle-est-gravement-gaie.gladmusic"
+}

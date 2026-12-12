@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-stanford-roving-celt-op157-4-no-more",
+  "name": "Songs of a Roving Celt, Op. 157, No. 4 No More",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "Songs of a Roving Celt, Op. 157, No. 4 No More",
+  "composer": "Charles Villiers Stanford",
+  "description": "A melancholy English song for voice and piano, from a cycle of Celtic songs. Good for song study or reflective listening.",
+  "sourceNote": "Songs of a Roving Celt, Op. 157, No. 4 No More. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Stanford,_Charles_Villiers/Songs_of_a_Roving_Celt,_Op.157/4_No_More/lc6548281.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/stanford-roving-celt-op157-4-no-more.gladmusic"
+}

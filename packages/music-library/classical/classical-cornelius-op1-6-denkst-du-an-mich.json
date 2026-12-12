@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-cornelius-op1-6-denkst-du-an-mich",
+  "name": "6 Lieder, Op. 1, No. 6 Denkst du an mich",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "6 Lieder, Op. 1, No. 6 Denkst du an mich",
+  "composer": "Peter Cornelius",
+  "description": "A brief German art song for voice and piano, to words by the composer, closing a set of six. Good for song study or gentle listening.",
+  "sourceNote": "6 Lieder, Op. 1, No. 6 Denkst du an mich. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Cornelius,_Peter/6_Lieder,_Op.1/6_Denkst_du_an_mich/lc5124429.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/cornelius-op1-6-denkst-du-an-mich.gladmusic"
+}

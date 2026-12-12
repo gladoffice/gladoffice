@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-grandval-l-absence",
+  "name": "L’absence",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "L’absence",
+  "composer": "Clémence de Grandval",
+  "description": "A long French mélodie for solo voice and piano with the words kept. Sustained and expressive; suited to song study or a reflective background.",
+  "sourceNote": "L’absence. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Grandval,_Clémence_de/_/L’absence/lc6624112.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/grandval-l-absence.gladmusic"
+}

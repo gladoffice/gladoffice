@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-stanford-cycle-of-songs-op68-4-tears-idle-tears",
+  "name": "A Cycle of Songs, Op. 68, No. 4 Tears, idle tears",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "A Cycle of Songs, Op. 68, No. 4 Tears, idle tears",
+  "composer": "Charles Villiers Stanford",
+  "description": "An English song for four solo voices (soprano, alto, tenor, bass) with piano accompaniment. Slow and sorrowful in mood; suited to ensemble study or a still background.",
+  "sourceNote": "A Cycle of Songs, Op. 68, No. 4 Tears, idle tears. Soprano, Alto, Tenor, Bass, Piano 1, Piano 2. From OpenScore Lieder; scores/Stanford,_Charles_Villiers/A_Cycle_of_Songs,_Op.68/4_Tears,_idle_tears/lc6788555.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/stanford-cycle-of-songs-op68-4-tears-idle-tears.gladmusic"
+}

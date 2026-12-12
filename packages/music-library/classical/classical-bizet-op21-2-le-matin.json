@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bizet-op21-2-le-matin",
+  "name": "20 Mélodies, Op. 21, No. 2 Le matin",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "20 Mélodies, Op. 21, No. 2 Le matin",
+  "composer": "Georges Bizet",
+  "description": "A French mélodie for voice and piano, from a set of twenty songs. Good for song study or quiet listening.",
+  "sourceNote": "20 Mélodies, Op. 21, No. 2 Le matin. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Bizet,_Georges/20_Mélodies,_Op.21/02_Le_matin/lc6877530.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/bizet-op21-2-le-matin.gladmusic"
+}

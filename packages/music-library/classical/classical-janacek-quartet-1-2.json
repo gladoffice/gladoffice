@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-janacek-quartet-1-2",
+  "name": "Kreutzer Sonata Quartet — String Quartet No. 1, II Con moto",
+  "popularity": 14,
+  "verification": "curated",
+  "work": "Kreutzer Sonata Quartet — String Quartet No. 1, II Con moto",
+  "composer": "Leoš Janáček",
+  "description": "A Con moto movement for string quartet, from the quartet titled Kreutzer Sonata. Good for concert-style listening or study.",
+  "sourceNote": "Kreutzer Sonata Quartet — String Quartet No. 1, II Con moto. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Janáček,_Leoš/String_Quartet_No.1_“Kreutzer_Sonata”/sq7158117.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/janacek-quartet-1-2.gladmusic"
+}

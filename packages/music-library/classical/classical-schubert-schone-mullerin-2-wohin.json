@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-schone-mullerin-2-wohin",
+  "name": "Die schöne Müllerin, D. 795, No. 2 Wohin",
+  "popularity": 42,
+  "verification": "curated",
+  "work": "Die schöne Müllerin, D. 795, No. 2 Wohin",
+  "composer": "Franz Schubert",
+  "description": "A German art song for voice and piano, to words by Wilhelm Müller, from a song cycle. Good for song study or reflective listening.",
+  "sourceNote": "Die schöne Müllerin, D. 795, No. 2 Wohin. Singstimme, Piano, Pianoforte. From OpenScore Lieder; scores/Schubert,_Franz/Die_schöne_Müllerin,_D.795/02_Wohin/lc4982535.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/schubert-schone-mullerin-2-wohin.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-le-beau-op6-2-abendlied",
+  "name": "2 Duette, Op. 6, No. 2 Abendlied",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "Abendlied, 2 Duette Op. 6 No. 2",
+  "composer": "Luise Adolpha Le Beau",
+  "description": "A German duet for two sopranos and piano setting a poem by Konrad Hofmann. Suits recitals and voice study.",
+  "sourceNote": "Abendlied, 2 Duette Op. 6 No. 2. Soprano 1, Soprano 2, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Le_Beau,_Luise_Adolpha/2_Duette,_Op.6/2_Abendlied/lc5883655.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/le-beau-op6-2-abendlied.gladmusic"
+}

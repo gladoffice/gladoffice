@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-franz-op26-6-an-den-wind",
+  "name": "6 Gesänge, Op. 26, No. 6 An den Wind",
+  "popularity": 15,
+  "verification": "curated",
+  "work": "6 Gesänge, Op. 26, No. 6 An den Wind",
+  "composer": "Robert Franz",
+  "description": "A short German Lied for solo voice and piano addressed to the wind, light and murmuring in mood. Suited to song study or a soft background.",
+  "sourceNote": "6 Gesänge, Op. 26, No. 6 An den Wind. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Franz,_Robert/6_Gesänge,_Op.26/6_An_den_Wind/lc6806187.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/franz-op26-6-an-den-wind.gladmusic"
+}

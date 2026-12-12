@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-butterworth-shropshire-lad-4-think-no-more-lad",
+  "name": "Six Songs from A Shropshire Lad, No. 4 Think no more, lad",
+  "popularity": 22,
+  "verification": "curated",
+  "work": "Think no more, lad, Six Songs from A Shropshire Lad No. 4",
+  "composer": "George Butterworth",
+  "description": "An English song for voice and piano setting a poem by A. E. Housman, from a six-song cycle. Suits recitals and voice study.",
+  "sourceNote": "Think no more, lad, Six Songs from A Shropshire Lad No. 4. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Butterworth,_George/6_Songs_from_A_Shropshire_Lad/4_Think_no_more,_lad/lc6214846.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/butterworth-shropshire-lad-4-think-no-more-lad.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-grandval-sacrifice",
+  "name": "Sacrifice",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "Sacrifice",
+  "composer": "Clémence de Grandval",
+  "description": "A short French mélodie for solo voice and piano with the words kept. Concise and earnest; fits song study or a quiet background.",
+  "sourceNote": "Sacrifice. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Grandval,_Clémence_de/_/Sacrifice/lc6626922.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/grandval-sacrifice.gladmusic"
+}

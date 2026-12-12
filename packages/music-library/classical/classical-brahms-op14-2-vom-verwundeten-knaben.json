@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-op14-2-vom-verwundeten-knaben",
+  "name": "8 Lieder und Romanzen, Op. 14, No. 2 Vom verwundeten Knaben",
+  "popularity": 20,
+  "verification": "curated",
+  "work": "Vom verwundeten Knaben, 8 Lieder und Romanzen Op. 14 No. 2",
+  "composer": "Johannes Brahms",
+  "description": "A German ballad-like Lied for voice and piano setting a text collected by Johann Gottfried Herder. Suits recitals and voice study.",
+  "sourceNote": "Vom verwundeten Knaben, 8 Lieder und Romanzen Op. 14 No. 2. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Brahms,_Johannes/8_Lieder_and_Romances,_Op.14/2_Vom_verwundeten_Knaben/lc5695728.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/brahms-op14-2-vom-verwundeten-knaben.gladmusic"
+}

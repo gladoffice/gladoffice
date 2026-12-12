@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-schone-mullerin-18-trockne-blumen",
+  "name": "Die schöne Müllerin, D. 795, No. 18 Trockne Blumen",
+  "popularity": 40,
+  "verification": "curated",
+  "work": "Trockne Blumen, Die schöne Müllerin D. 795 No. 18",
+  "composer": "Franz Schubert",
+  "description": "A German Lied for voice and piano from a song cycle, setting a poem by Wilhelm Müller. Suits recitals and voice study.",
+  "sourceNote": "Trockne Blumen, Die schöne Müllerin D. 795 No. 18. Singstimme, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Schubert,_Franz/Die_schöne_Müllerin,_D.795/18_Trockne_Blumen/lc4985949.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/schubert-schone-mullerin-18-trockne-blumen.gladmusic"
+}

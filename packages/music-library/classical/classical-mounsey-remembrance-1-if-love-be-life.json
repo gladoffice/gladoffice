@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mounsey-remembrance-1-if-love-be-life",
+  "name": "Songs of Remembrance, No. 1 If love be life, I long to die",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "Songs of Remembrance, No. 1 If love be life, I long to die",
+  "composer": "Ann Mounsey",
+  "description": "An English art song for voice and piano, the first of a set of songs of remembrance. Good for song study or reflective listening.",
+  "sourceNote": "Songs of Remembrance, No. 1 If love be life, I long to die. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Mounsey_Bartholomew,_Ann/Songs_of_Remembrance/1_If_love_be_life,_I_long_to_die/lc6646808.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/mounsey-remembrance-1-if-love-be-life.gladmusic"
+}

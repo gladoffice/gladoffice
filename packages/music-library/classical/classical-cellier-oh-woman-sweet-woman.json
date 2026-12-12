@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-cellier-oh-woman-sweet-woman",
+  "name": "Oh! Woman, Sweet Woman",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "Oh! Woman, Sweet Woman",
+  "composer": "Alfred Cellier",
+  "description": "An English song for solo voice with a piano accompaniment of two staves, with the words kept. A gentle, singing piece for song study or a light background.",
+  "sourceNote": "Oh! Woman, Sweet Woman. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Cellier,_Alfred/_/Oh!_Woman,_Sweet_Woman/lc6480111.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/cellier-oh-woman-sweet-woman.gladmusic"
+}

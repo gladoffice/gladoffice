@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-holmes-a-trianon",
+  "name": "À Trianon",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "À Trianon",
+  "composer": "Augusta Holmès",
+  "description": "A single French mélodie for voice and piano. Good for song study or quiet listening.",
+  "sourceNote": "À Trianon. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Holmès,_Augusta_Mary_Anne/_/À_Trianon/lc5930707.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/holmes-a-trianon.gladmusic"
+}

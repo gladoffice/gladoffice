@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-tosti-ideale",
+  "name": "Ideale",
+  "popularity": 40,
+  "verification": "curated",
+  "work": "Ideale",
+  "composer": "Francesco Paolo Tosti",
+  "description": "An Italian art song for solo voice and piano in a warm, romantic mood, with the words kept. Suited to recital study or a tender background.",
+  "sourceNote": "Ideale. Canto, Piano 1, Piano 2. From OpenScore Lieder; scores/Tosti,_Francesco_Paolo/_/Ideale/lc29381987.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/tosti-ideale.gladmusic"
+}

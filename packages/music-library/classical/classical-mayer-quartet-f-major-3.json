@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mayer-quartet-f-major-3",
+  "name": "String Quartet in F major, IV Finale: Allegretto",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "String Quartet in F major, IV Finale: Allegretto",
+  "composer": "Emilie Mayer",
+  "description": "A relaxed Allegretto finale for string quartet in F major. Good for light listening or study.",
+  "sourceNote": "String Quartet in F major, IV Finale: Allegretto. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Mayer,_Emilie/String_Quartet_in_F_Major/sq8915514.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/mayer-quartet-f-major-3.gladmusic"
+}

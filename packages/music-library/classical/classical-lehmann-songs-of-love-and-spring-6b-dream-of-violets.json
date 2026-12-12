@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-lehmann-songs-of-love-and-spring-6b-dream-of-violets",
+  "name": "Songs of Love and Spring, No. 6b A Dream of Violets",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "Songs of Love and Spring, No. 6b A Dream of Violets",
+  "composer": "Liza Lehmann",
+  "description": "A short English song for baritone and piano, part of the Songs of Love and Spring, dreamy in mood. Suited to song study or a soft background.",
+  "sourceNote": "Songs of Love and Spring, No. 6b A Dream of Violets. Baritone, Piano 1, Piano 2. From OpenScore Lieder; scores/Lehmann,_Liza/Songs_of_Love_and_Spring/06b_A_Dream_of_Violets/lc6761202.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/lehmann-songs-of-love-and-spring-6b-dream-of-violets.gladmusic"
+}

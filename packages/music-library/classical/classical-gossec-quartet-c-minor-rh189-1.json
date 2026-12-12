@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-gossec-quartet-c-minor-rh189-1",
+  "name": "String Quartet in C minor, RH 189, I Allegretto",
+  "popularity": 4,
+  "verification": "curated",
+  "work": "String Quartet in C minor, RH 189, I Allegretto",
+  "composer": "François-Joseph Gossec",
+  "description": "The Allegretto opening of a string quartet in C minor for two violins, viola and cello. Good for chamber-music study or light listening.",
+  "sourceNote": "String Quartet in C minor, RH 189, I Allegretto. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Gossec,_François_Joseph/String_Quartet_in_C_minor,_RH_189/sq27571393.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/gossec-quartet-c-minor-rh189-1.gladmusic"
+}

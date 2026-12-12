@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-lang-op12-2-nachts",
+  "name": "6 Lieder, Op. 12, No. 2 Nachts",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "6 Lieder, Op. 12, No. 2 Nachts",
+  "composer": "Josephine Lang",
+  "description": "A night song for voice and piano in German, to words by Christian Reinhold Köstlin, from a set of six. Good for song study or atmospheric listening.",
+  "sourceNote": "6 Lieder, Op. 12, No. 2 Nachts. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Lang,_Josephine/6_Lieder,_Op.12/2_Nachts/lc6060726.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/lang-op12-2-nachts.gladmusic"
+}

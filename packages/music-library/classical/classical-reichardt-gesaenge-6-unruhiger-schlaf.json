@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-reichardt-gesaenge-6-unruhiger-schlaf",
+  "name": "12 Gesänge, No. 6 Unruhiger Schlaf",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "12 Gesänge, No. 6 Unruhiger Schlaf",
+  "composer": "Louise Reichardt",
+  "description": "A short German art song for voice and piano, to words by Achim von Arnim, from a set of twelve songs. Good for song study or quiet listening.",
+  "sourceNote": "12 Gesänge, No. 6 Unruhiger Schlaf. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Reichardt,_Louise/12_Gesänge/06_Unruhiger_Schlaf/lc5001911.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/reichardt-gesaenge-6-unruhiger-schlaf.gladmusic"
+}

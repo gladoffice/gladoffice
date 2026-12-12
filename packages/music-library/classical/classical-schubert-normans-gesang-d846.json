@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-normans-gesang-d846",
+  "name": "Normans Gesang, D. 846",
+  "popularity": 22,
+  "verification": "curated",
+  "work": "Normans Gesang, D. 846",
+  "composer": "Franz Schubert",
+  "description": "A long German Lied for solo voice and piano on a narrative text. Suited to song study or a vigorous background.",
+  "sourceNote": "Normans Gesang, D. 846. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Schubert,_Franz/Op.52/5_Normans_Gesang,_D.846/lc6182173.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/schubert-normans-gesang-d846.gladmusic"
+}

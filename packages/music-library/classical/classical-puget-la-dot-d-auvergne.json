@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-puget-la-dot-d-auvergne",
+  "name": "La dot d’Auvergne",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "La dot d’Auvergne",
+  "composer": "Loïsa Puget",
+  "description": "A French romance for voice and piano, to words by Gustave Lemoine. Good for song study or light listening.",
+  "sourceNote": "La dot d’Auvergne. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Puget,_Loïsa/_/La_dot_d’Auvergne/lc6667483.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/puget-la-dot-d-auvergne.gladmusic"
+}

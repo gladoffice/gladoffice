@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-schwanengesang-d957-3",
+  "name": "Schwanengesang, D. 957, No. 3 Frühlingssehnsucht",
+  "popularity": 38,
+  "verification": "curated",
+  "work": "Schwanengesang, D. 957, No. 3 Frühlingssehnsucht",
+  "composer": "Franz Schubert",
+  "description": "A longer German Lied for solo voice and piano, restless and eager in mood with a driving accompaniment. Suited to song study or an energetic background.",
+  "sourceNote": "Schwanengesang, D. 957, No. 3 Frühlingssehnsucht. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Schubert,_Franz/Schwanengesang,_D.957/03_Frühlingssehnsucht/lc4985999.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/schubert-schwanengesang-d957-3.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-fanny-mendelssohn-op1-4-mayenlied",
+  "name": "6 Lieder, Op. 1, No. 4 Mayenlied",
+  "popularity": 18,
+  "verification": "curated",
+  "work": "6 Lieder, Op. 1, No. 4 Mayenlied",
+  "composer": "Fanny Mendelssohn",
+  "description": "A German May song for solo voice and piano, bright and springlike in character. Good for song study or a fresh, light background.",
+  "sourceNote": "6 Lieder, Op. 1, No. 4 Mayenlied. Gesang Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Hensel,_Fanny/6_Lieder,_Op.1/4_Mayenlied/lc5101299.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/fanny-mendelssohn-op1-4-mayenlied.gladmusic"
+}

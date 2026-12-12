@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-fanny-mendelssohn-op7-1-nachtwanderer",
+  "name": "6 Lieder, Op. 7, No. 1 Nachtwanderer",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "Nachtwanderer, 6 Lieder Op. 7 No. 1",
+  "composer": "Fanny Mendelssohn",
+  "description": "A short German Lied for voice and piano setting a poem by Joseph von Eichendorff. Suits recitals and voice study.",
+  "sourceNote": "Nachtwanderer, 6 Lieder Op. 7 No. 1. Gesang Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Hensel,_Fanny/6_Lieder,_Op.7/1_Nachtwanderer/lc5987757.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/fanny-mendelssohn-op7-1-nachtwanderer.gladmusic"
+}

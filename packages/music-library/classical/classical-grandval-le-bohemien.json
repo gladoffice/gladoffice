@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-grandval-le-bohemien",
+  "name": "Le bohémien",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "Le bohémien",
+  "composer": "Clémence de Grandval",
+  "description": "A French song for voice and piano about a wanderer, to words by Michel Carré. Good for song study or characterful listening.",
+  "sourceNote": "Le bohémien. CHANT, PIANO. 1, PIANO. 2. From OpenScore Lieder; scores/Grandval,_Clémence_de/_/Le_bohémien/lc6239101.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/grandval-le-bohemien.gladmusic"
+}

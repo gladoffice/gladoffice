@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-beethoven-quartet-op18-4-3",
+  "name": "String Quartet No. 4 in C minor, Op. 18 No. 4, III Menuetto: Allegretto",
+  "popularity": 28,
+  "verification": "curated",
+  "work": "String Quartet No. 4 in C minor, Op. 18 No. 4, III Menuetto: Allegretto",
+  "composer": "Ludwig van Beethoven",
+  "description": "A moderately quick minuet movement for string quartet (two violins, viola and cello) in C minor, serious and sharply accented. Suits chamber study or a dramatic background.",
+  "sourceNote": "String Quartet No. 4 in C minor, Op. 18 No. 4, III Menuetto: Allegretto. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Beethoven,_Ludwig_van/String_Quartet_No.4,_Op.18_No.4/sq8913219.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/beethoven-quartet-op18-4-3.gladmusic"
+}

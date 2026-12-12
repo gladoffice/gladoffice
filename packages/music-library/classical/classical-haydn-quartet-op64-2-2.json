@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-quartet-op64-2-2",
+  "name": "String Quartet in B minor, Hob. III:68, Op. 64 No. 2, II Adagio ma non troppo",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "String Quartet in B minor, Hob. III:68, Op. 64 No. 2, II Adagio ma non troppo",
+  "composer": "Joseph Haydn",
+  "description": "A slow Adagio ma non troppo for string quartet in B minor, played softly. Good for quiet listening or study.",
+  "sourceNote": "String Quartet in B minor, Hob. III:68, Op. 64 No. 2, II Adagio ma non troppo. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Haydn,_Joseph/String_Quartet_in_B_minor,_Hob.III68,_Op.64_No.2/sq7114183.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/haydn-quartet-op64-2-2.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-quartet-d353-2",
+  "name": "String Quartet No. 11 in E major, D. 353, II Andante",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "String Quartet No. 11 in E major, D. 353, II Andante",
+  "composer": "Franz Schubert",
+  "description": "A slow, songlike Andante for string quartet in E major. Good for quiet listening or study.",
+  "sourceNote": "String Quartet No. 11 in E major, D. 353, II Andante. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Schubert,_Franz/String_Quartet_in_E_major,_D.353,_No.11/sq27306670.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/schubert-quartet-d353-2.gladmusic"
+}

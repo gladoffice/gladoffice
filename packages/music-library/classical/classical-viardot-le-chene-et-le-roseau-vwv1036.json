@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-viardot-le-chene-et-le-roseau-vwv1036",
+  "name": "Le chêne et le roseau, VWV 1036",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "Le chêne et le roseau, VWV 1036",
+  "composer": "Pauline Viardot",
+  "description": "A long French song for voice and piano setting a fable by Jean de La Fontaine. Suits recitals and voice study.",
+  "sourceNote": "Le chêne et le roseau, VWV 1036. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Viardot,_Pauline/_/Le_chêne_et_le_roseau,_VWV_1036/lc6575283.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/viardot-le-chene-et-le-roseau-vwv1036.gladmusic"
+}

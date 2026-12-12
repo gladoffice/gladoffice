@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-op43-3-ich-schell-mein-horn",
+  "name": "4 Gesänge, Op. 43, No. 3 Ich schell mein Horn ins Jammertal",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "4 Gesänge, Op. 43, No. 3 Ich schell mein Horn ins Jammertal",
+  "composer": "Johannes Brahms",
+  "description": "A German art song for voice and piano on an old German text, from a set of four songs. Good for song study or characterful listening.",
+  "sourceNote": "4 Gesänge, Op. 43, No. 3 Ich schell mein Horn ins Jammertal. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Brahms,_Johannes/4_Songs,_Op.43/3_Ich_schell_mein_Horn_ins_Jammertal/lc5067677.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/brahms-op43-3-ich-schell-mein-horn.gladmusic"
+}

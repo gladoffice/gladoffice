@@ -140,6 +140,13 @@
       "died": "1922-04-07"
     },
     {
+      "id": "berlioz",
+      "name": "Hector Berlioz",
+      "short": "Berlioz",
+      "born": "1803-12-11",
+      "died": "1869-03-08"
+    },
+    {
       "id": "bianchi",
       "name": "Jane Bianchi",
       "short": "Bianchi"
@@ -182,6 +189,20 @@
       "short": "Brahms",
       "born": "1833-05-07",
       "died": "1897-04-03"
+    },
+    {
+      "id": "bridge",
+      "name": "Frank Bridge",
+      "short": "Bridge",
+      "born": "1879-02-26",
+      "died": "1941-01-10"
+    },
+    {
+      "id": "browne",
+      "name": "Augusta Browne",
+      "short": "Browne",
+      "born": "1820-01-01",
+      "died": "1882-01-11"
     },
     {
       "id": "bruckner",
@@ -244,6 +265,13 @@
       "short": "Cavallini",
       "born": "1807-08-30",
       "died": "1874-01-07"
+    },
+    {
+      "id": "cellier",
+      "name": "Alfred Cellier",
+      "short": "Cellier",
+      "born": "1844-12-01",
+      "died": "1891-12-28"
     },
     {
       "id": "cervantes",
@@ -539,6 +567,13 @@
       "died": "1857-02-15"
     },
     {
+      "id": "gossec",
+      "name": "François-Joseph Gossec",
+      "short": "Gossec",
+      "born": "1734-01-17",
+      "died": "1829-02-16"
+    },
+    {
       "id": "gounod",
       "name": "Charles Gounod",
       "short": "Gounod",
@@ -635,6 +670,13 @@
       "died": "1916-06-05"
     },
     {
+      "id": "hoffmeister",
+      "name": "Franz Anton Hoffmeister",
+      "short": "Hoffmeister",
+      "born": "1754-05-12",
+      "died": "1812-02-09"
+    },
+    {
       "id": "holmes",
       "name": "Augusta Holmès",
       "short": "Holmès",
@@ -670,6 +712,13 @@
       "died": "1906-01-23"
     },
     {
+      "id": "ives",
+      "name": "Charles Ives",
+      "short": "Ives",
+      "born": "1874-10-20",
+      "died": "1954-05-19"
+    },
+    {
       "id": "jaell",
       "name": "Marie Jaëll",
       "short": "Jaëll",
@@ -682,6 +731,13 @@
       "short": "Scott",
       "born": "1885-02-12",
       "died": "1938-08-30"
+    },
+    {
+      "id": "janacek",
+      "name": "Leoš Janáček",
+      "short": "Janáček",
+      "born": "1854-07-03",
+      "died": "1928-08-12"
     },
     {
       "id": "johnson",
@@ -700,6 +756,13 @@
       "id": "joseph-bologne-chevalier-de-saint-georges",
       "name": "Joseph Bologne, Chevalier de Saint-Georges",
       "short": "Saint-Georges"
+    },
+    {
+      "id": "kalivoda",
+      "name": "Jan Václav Kalivoda",
+      "short": "Kalivoda",
+      "born": "1801-02-21",
+      "died": "1866-12-03"
     },
     {
       "id": "kapsberger",
@@ -1110,6 +1173,13 @@
       "died": "1948-04-25"
     },
     {
+      "id": "rontgen-maier",
+      "name": "Amanda Röntgen-Maier",
+      "short": "Röntgen-Maier",
+      "born": "1853-02-20",
+      "died": "1894-06-15"
+    },
+    {
       "id": "rossini",
       "name": "Gioachino Rossini",
       "short": "Rossini",
@@ -1208,6 +1278,13 @@
       "name": "John Philip Sousa",
       "short": "Sousa",
       "died": "1932-03-06"
+    },
+    {
+      "id": "spohr",
+      "name": "Louis Spohr",
+      "short": "Spohr",
+      "born": "1784-04-05",
+      "died": "1859-10-22"
     },
     {
       "id": "stainer",

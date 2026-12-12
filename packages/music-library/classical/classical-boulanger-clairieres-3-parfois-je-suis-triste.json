@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-boulanger-clairieres-3-parfois-je-suis-triste",
+  "name": "Clairières dans le ciel, No. 3 Parfois, je suis triste",
+  "popularity": 18,
+  "verification": "curated",
+  "work": "Parfois, je suis triste, Clairières dans le ciel No. 3",
+  "composer": "Lili Boulanger",
+  "description": "A French mélodie for voice and piano from a song cycle, setting a poem by Francis Jammes. Suits recitals and voice study.",
+  "sourceNote": "Parfois, je suis triste, Clairières dans le ciel No. 3. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Boulanger,_Lili/Clairières_dans_le_ciel/03_Parfois,_je_suis_triste/lc5855622.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/boulanger-clairieres-3-parfois-je-suis-triste.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-lang-op11-6-im-herbst",
+  "name": "6 Deutsche Lieder, Op. 11, No. 6 Im Herbst",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "6 Deutsche Lieder, Op. 11, No. 6 Im Herbst",
+  "composer": "Josephine Lang",
+  "description": "A short German Lied for solo voice and piano, the last of six, with an autumnal, wistful mood. Suited to song study or a quiet background.",
+  "sourceNote": "6 Deutsche Lieder, Op. 11, No. 6 Im Herbst. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Lang,_Josephine/6_Deutsche_Lieder,_Op.11/6_Im_Herbst/lc6577737.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/lang-op11-6-im-herbst.gladmusic"
+}

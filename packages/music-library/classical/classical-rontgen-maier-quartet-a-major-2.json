@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-rontgen-maier-quartet-a-major-2",
+  "name": "String Quartet in A major, III Allegro non troppo",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "String Quartet in A major, III",
+  "composer": "Amanda Röntgen-Maier",
+  "description": "A movement of a string quartet for two violins, viola and cello, marked Allegro non troppo. Suits chamber-music listening and study.",
+  "sourceNote": "String Quartet in A major, III. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Maier,_Amanda/String_Quartet_in_A_major/sq7551068.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/rontgen-maier-quartet-a-major-2.gladmusic"
+}

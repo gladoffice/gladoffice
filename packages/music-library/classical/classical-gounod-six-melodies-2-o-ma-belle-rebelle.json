@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-gounod-six-melodies-2-o-ma-belle-rebelle",
+  "name": "6 Mélodies, No. 2 O ma belle rebelle!",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "O ma belle rebelle!, 6 Mélodies No. 2",
+  "composer": "Charles Gounod",
+  "description": "A French mélodie for voice and piano setting a poem by Jean-Antoine de Baïf, from a set of six. Suits recitals and voice study.",
+  "sourceNote": "O ma belle rebelle!, 6 Mélodies No. 2. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Gounod,_Charles/6_Mélodies/2_O_Ma_Belle_Rebelle!/lc5079373.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/gounod-six-melodies-2-o-ma-belle-rebelle.gladmusic"
+}

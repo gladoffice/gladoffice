@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-holmes-charme-du-jour",
+  "name": "Charme-du-jour",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "Charme-du-jour",
+  "composer": "Augusta Holmès",
+  "description": "A French mélodie for voice and piano with a floral title. Good for song study or quiet listening.",
+  "sourceNote": "Charme-du-jour. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Holmès,_Augusta_Mary_Anne/_/Charme-du-jour/lc5946761.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/holmes-charme-du-jour.gladmusic"
+}

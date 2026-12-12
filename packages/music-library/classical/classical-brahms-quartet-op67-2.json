@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-quartet-op67-2",
+  "name": "String Quartet No. 3 in B-flat major, Op. 67, II Andante",
+  "popularity": 18,
+  "verification": "curated",
+  "work": "String Quartet No. 3 in B-flat major, Op. 67, II Andante",
+  "composer": "Johannes Brahms",
+  "description": "The Andante slow movement of a string quartet in B-flat major for two violins, viola and cello. Good for chamber-music study or calm listening.",
+  "sourceNote": "String Quartet No. 3 in B-flat major, Op. 67, II Andante. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Brahms,_Johannes/String_Quartet_No.3,_Op.67/sq8928855.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/brahms-quartet-op67-2.gladmusic"
+}

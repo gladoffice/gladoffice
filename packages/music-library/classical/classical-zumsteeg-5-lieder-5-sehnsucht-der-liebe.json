@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-zumsteeg-5-lieder-5-sehnsucht-der-liebe",
+  "name": "5 Lieder, No. 5 Sehnsucht der Liebe",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "5 Lieder, No. 5 Sehnsucht der Liebe",
+  "composer": "Emilie Zumsteeg",
+  "description": "A short German Lied for solo voice with guitar accompaniment, the fifth of five songs. Plain and songlike; suits song study or a gentle background.",
+  "sourceNote": "5 Lieder, No. 5 Sehnsucht der Liebe. Stimme Voice, Guitarre. From OpenScore Lieder; scores/Zumsteeg,_Emilie/5_Lieder/5_Sehnsucht_der_Liebe/lc6163298.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/zumsteeg-5-lieder-5-sehnsucht-der-liebe.gladmusic"
+}

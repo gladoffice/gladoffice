@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-beethoven-quartet-op130-6",
+  "name": "String Quartet No. 13 in B-flat major, Op. 130, VI Finale: Allegro",
+  "popularity": 24,
+  "verification": "curated",
+  "work": "String Quartet No. 13 in B-flat major, Op. 130, VI Finale: Allegro",
+  "composer": "Ludwig van Beethoven",
+  "description": "A spirited Allegro finale for string quartet in B-flat major, the closing movement of the work. Good for concert-style listening or study.",
+  "sourceNote": "String Quartet No. 13 in B-flat major, Op. 130, VI Finale: Allegro. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Beethoven,_Ludwig_van/String_Quartet_No.13_in_B♭_major,_Op.130/sq11539384.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/beethoven-quartet-op130-6.gladmusic"
+}

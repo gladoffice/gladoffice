@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schumann-dichterliebe-2-aus-meinen-tranen",
+  "name": "Dichterliebe, Op. 48, No. 2 Aus meinen Tränen sprießen",
+  "popularity": 42,
+  "verification": "curated",
+  "work": "Dichterliebe, Op. 48, No. 2 Aus meinen Tränen sprießen",
+  "composer": "Robert Schumann",
+  "description": "A very short German Lied for solo voice and piano, the second of Dichterliebe, with a delicate, flowering accompaniment. Suited to song study or a tender background.",
+  "sourceNote": "Dichterliebe, Op. 48, No. 2 Aus meinen Tränen sprießen. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Schumann,_Robert/Dichterliebe,_Op.48/02_Aus_meinen_Tränen_sprießen/lc4976769.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/schumann-dichterliebe-2-aus-meinen-tranen.gladmusic"
+}

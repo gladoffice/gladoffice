@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-lehmann-little-love-songs-4-if-i-were-a-bird",
+  "name": "5 Little Love Songs, No. 4 If I were a bird, I would sing all day",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "5 Little Love Songs, No. 4 If I were a bird, I would sing all day",
+  "composer": "Liza Lehmann",
+  "description": "An English song for voice and piano, to words by Cora Randall Fabbri, from a set of five. Good for song study or light listening.",
+  "sourceNote": "5 Little Love Songs, No. 4 If I were a bird, I would sing all day. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Lehmann,_Liza/5_Little_Love_Songs/4_If_I_were_a_bird,_I_would_sing_all_day/lc6209607.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/lehmann-little-love-songs-4-if-i-were-a-bird.gladmusic"
+}

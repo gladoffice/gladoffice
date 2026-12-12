@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schumann-dichterliebe-7-ich-grolle-nicht",
+  "name": "Dichterliebe, Op. 48, No. 7 Ich grolle nicht",
+  "popularity": 52,
+  "verification": "curated",
+  "work": "Dichterliebe, Op. 48, No. 7 Ich grolle nicht",
+  "composer": "Robert Schumann",
+  "description": "A German art song for voice and piano, to words by Heinrich Heine, from a song cycle. Good for song study or recital listening.",
+  "sourceNote": "Dichterliebe, Op. 48, No. 7 Ich grolle nicht. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Schumann,_Robert/Dichterliebe,_Op.48/07_Ich_grolle_nicht/lc4978382.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/schumann-dichterliebe-7-ich-grolle-nicht.gladmusic"
+}

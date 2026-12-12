@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-beethoven-quartet-op127-1",
+  "name": "String Quartet No. 12 in E-flat major, Op. 127, I Maestoso: Allegro",
+  "popularity": 24,
+  "verification": "curated",
+  "work": "String Quartet No. 12 in E-flat major, Op. 127, I Maestoso: Allegro",
+  "composer": "Ludwig van Beethoven",
+  "description": "The opening movement of a string quartet in E-flat major for two violins, viola and cello, starting with a stately Maestoso. Good for chamber-music study or serious listening.",
+  "sourceNote": "String Quartet No. 12 in E-flat major, Op. 127, I Maestoso: Allegro. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Beethoven,_Ludwig_van/String_Quartet_No.12,_Op.127/sq10527526.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/beethoven-quartet-op127-1.gladmusic"
+}

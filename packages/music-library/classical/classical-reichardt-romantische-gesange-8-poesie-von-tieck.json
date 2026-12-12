@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-reichardt-romantische-gesange-8-poesie-von-tieck",
+  "name": "12 Deutsche und Italiänische Romantische Gesänge, No. 8 Poesie von Tieck",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "12 Deutsche und Italiänische Romantische Gesänge, No. 8 Poesie von Tieck",
+  "composer": "Louise Reichardt",
+  "description": "A short German song for solo voice and piano, the eighth of twelve romantic songs, simple and songlike. Suited to song study or a quiet background.",
+  "sourceNote": "12 Deutsche und Italiänische Romantische Gesänge, No. 8 Poesie von Tieck. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Reichardt,_Louise/12_Deutsche_und_Italiänische_Romantische_Gesänge/08_Poesie_von_Tieck/lc5002096.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/reichardt-romantische-gesange-8-poesie-von-tieck.gladmusic"
+}

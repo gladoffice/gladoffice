@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-satie-l-omnibus-automobile",
+  "name": "L’omnibus automobile",
+  "popularity": 20,
+  "verification": "curated",
+  "work": "L’omnibus automobile",
+  "composer": "Erik Satie",
+  "description": "A very short French song for solo voice and piano with the words kept. Suited to song study, as a curiosity or a light background.",
+  "sourceNote": "L’omnibus automobile. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Satie,_Erik/_/L’omnibus_automobile/lc6987889.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/satie-l-omnibus-automobile.gladmusic"
+}

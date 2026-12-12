@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-op57-8-unbewegte-laue-luft",
+  "name": "8 Lieder und Gesänge, Op. 57, No. 8 Unbewegte laue Luft",
+  "popularity": 18,
+  "verification": "curated",
+  "work": "8 Lieder und Gesänge, Op. 57, No. 8 Unbewegte laue Luft",
+  "composer": "Johannes Brahms",
+  "description": "A tender German art song for voice and piano, to words by Georg Friedrich Daumer, closing a set of eight songs. Good for song study or calm listening.",
+  "sourceNote": "8 Lieder und Gesänge, Op. 57, No. 8 Unbewegte laue Luft. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Brahms,_Johannes/8_Lieder_und_Gesänge,_Op.57/8_Unbewegte_laue_Luft/lc5155459.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/brahms-op57-8-unbewegte-laue-luft.gladmusic"
+}

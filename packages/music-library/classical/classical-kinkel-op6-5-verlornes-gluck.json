@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-kinkel-op6-5-verlornes-gluck",
+  "name": "6 Lieder, Op. 6, No. 5 Verlornes Glück",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "6 Lieder, Op. 6, No. 5 Verlornes Glück",
+  "composer": "Johanna Kinkel",
+  "description": "A short German art song for voice and piano, to the composer's own words, from a set of six. Good for song study or quiet listening.",
+  "sourceNote": "6 Lieder, Op. 6, No. 5 Verlornes Glück. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Kinkel,_Johanna/6_Lieder,_Op.6/5_Verlornes_Glück/lc6248304.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/kinkel-op6-5-verlornes-gluck.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-quartet-op1-4-2",
+  "name": "String Quartet in G major, Hob. III:4, Op. 1 No. 4, II Menuetto",
+  "popularity": 15,
+  "verification": "curated",
+  "work": "String Quartet in G major, Hob. III:4, Op. 1 No. 4, II Menuetto",
+  "composer": "Joseph Haydn",
+  "description": "A short minuet movement for string quartet (two violins, viola and cello) in G major. Light and dance-like; suits chamber study or a gentle period-style background.",
+  "sourceNote": "String Quartet in G major, Hob. III:4, Op. 1 No. 4, II Menuetto. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Haydn,_Joseph/String_Quartet_in_G_major,_Hob.III4,_Op.1_No.4/sq8807667.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/haydn-quartet-op1-4-2.gladmusic"
+}

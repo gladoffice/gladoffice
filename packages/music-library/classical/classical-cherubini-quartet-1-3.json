@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-cherubini-quartet-1-3",
+  "name": "String Quartet No. 1 in E-flat major, III Scherzo: Allegretto moderato",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "String Quartet No. 1 in E-flat major, III Scherzo",
+  "composer": "Luigi Cherubini",
+  "description": "A moderate scherzo, the third movement of a string quartet for two violins, viola and cello. Suits chamber-music listening and study.",
+  "sourceNote": "String Quartet No. 1 in E-flat major, III Scherzo. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Cherubini,_Luigi/String_Quartet_No.1/sq11164006.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/cherubini-quartet-1-3.gladmusic"
+}

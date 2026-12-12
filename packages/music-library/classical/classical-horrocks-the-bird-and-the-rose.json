@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-horrocks-the-bird-and-the-rose",
+  "name": "The Bird and the Rose",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "The Bird and the Rose",
+  "composer": "Amy Elsie Horrocks",
+  "description": "An English song for voice and piano, to words by Robert Smythe Hichens. Good for song study or quiet listening.",
+  "sourceNote": "The Bird and the Rose. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Horrocks,_Amy_Elsie/_/The_Bird_and_the_Rose/lc6636096.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/horrocks-the-bird-and-the-rose.gladmusic"
+}

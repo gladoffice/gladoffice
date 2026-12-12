@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-warlock-the-jolly-shepherd",
+  "name": "The Jolly Shepherd",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "The Jolly Shepherd",
+  "composer": "Peter Warlock",
+  "description": "An English song for voice and piano. Suits recitals and voice study.",
+  "sourceNote": "The Jolly Shepherd. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Warlock,_Peter/Songs/05_The_Jolly_Shepherd/lc6196859.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/warlock-the-jolly-shepherd.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-op58-6-in-der-gasse",
+  "name": "8 Lieder und Gesänge, Op. 58, No. 6 In der Gasse",
+  "popularity": 16,
+  "verification": "curated",
+  "work": "In der Gasse, 8 Lieder und Gesänge Op. 58 No. 6",
+  "composer": "Johannes Brahms",
+  "description": "A German Lied for voice and piano setting a poem by Friedrich Hebbel. Suits recitals and voice study.",
+  "sourceNote": "In der Gasse, 8 Lieder und Gesänge Op. 58 No. 6. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Brahms,_Johannes/8_Lieder_und_Gesänge,_Op.58/6_In_der_Gasse/lc5098685.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/brahms-op58-6-in-der-gasse.gladmusic"
+}

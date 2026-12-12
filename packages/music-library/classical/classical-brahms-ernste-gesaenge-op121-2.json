@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-ernste-gesaenge-op121-2",
+  "name": "Vier ernste Gesänge, Op. 121, No. 2 Ich wandte mich und sahe an alle",
+  "popularity": 32,
+  "verification": "curated",
+  "work": "Vier ernste Gesänge, Op. 121, No. 2 Ich wandte mich und sahe an alle",
+  "composer": "Johannes Brahms",
+  "description": "A grave German song for voice and piano on a Biblical text, from a set of four serious songs. Good for song study or solemn listening.",
+  "sourceNote": "Vier ernste Gesänge, Op. 121, No. 2 Ich wandte mich und sahe an alle. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Brahms,_Johannes/4_Serious_Songs,_Op.121/2_Ich_wandte_mich_und_sahe/lc6686901.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/brahms-ernste-gesaenge-op121-2.gladmusic"
+}

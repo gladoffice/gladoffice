@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-warlock-saudades-2-take-o-take-those-lips-away",
+  "name": "Saudades, No. 2 Take, o take those lips away",
+  "popularity": 18,
+  "verification": "curated",
+  "work": "Saudades, No. 2 Take, o take those lips away",
+  "composer": "Peter Warlock",
+  "description": "An English song for voice and piano, setting a text by William Shakespeare, from a set of three called Saudades. Good for song study or reflective listening.",
+  "sourceNote": "Saudades, No. 2 Take, o take those lips away. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Warlock,_Peter/Saudades/2_Take,_o_take_those_lips_away/lc6439639.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/warlock-saudades-2-take-o-take-those-lips-away.gladmusic"
+}

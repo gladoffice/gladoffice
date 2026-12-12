@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-holmes-melodies-9-garci-perez",
+  "name": "20 Mélodies, No. 9 Garci Perez",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "Garci Perez, 20 Mélodies No. 9",
+  "composer": "Augusta Holmès",
+  "description": "A French mélodie for voice and piano, one of the longer songs in a set of twenty. Suits recitals and voice study.",
+  "sourceNote": "Garci Perez, 20 Mélodies No. 9. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Holmès,_Augusta_Mary_Anne/20_Mélodies/09_Garci_Perez/lc5866060.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/holmes-melodies-9-garci-perez.gladmusic"
+}

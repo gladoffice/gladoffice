@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-stanford-roving-celt-op157-2-assynt-of-the-shadows",
+  "name": "Songs of a Roving Celt, Op. 157, No. 2 Assynt of the Shadows",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "Songs of a Roving Celt, Op. 157, No. 2 Assynt of the Shadows",
+  "composer": "Charles Villiers Stanford",
+  "description": "An English song for voice and piano, from the set Songs of a Roving Celt. Good for song study or quiet listening.",
+  "sourceNote": "Songs of a Roving Celt, Op. 157, No. 2 Assynt of the Shadows. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Stanford,_Charles_Villiers/Songs_of_a_Roving_Celt,_Op.157/2_Assynt_of_the_Shadows/lc6547240.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/stanford-roving-celt-op157-2-assynt-of-the-shadows.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-viardot-havanaise-melodies-1-la-main",
+  "name": "6 Mélodies et une havanaise, No. 1 La main",
+  "popularity": 15,
+  "verification": "curated",
+  "work": "6 Mélodies et une havanaise, No. 1 La main",
+  "composer": "Pauline Viardot",
+  "description": "A short French mélodie for solo voice and piano, the first of the set, with the words kept. Suited to song study or a light background.",
+  "sourceNote": "6 Mélodies et une havanaise, No. 1 La main. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Viardot,_Pauline/6_Mélodies_et_une_havanaise/1_La_main/lc6634152.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/viardot-havanaise-melodies-1-la-main.gladmusic"
+}

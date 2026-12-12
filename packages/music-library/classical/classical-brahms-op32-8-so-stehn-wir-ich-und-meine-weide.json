@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-op32-8-so-stehn-wir-ich-und-meine-weide",
+  "name": "9 Lieder und Gesänge, Op. 32, No. 8 So stehn wir, ich und meine Weide",
+  "popularity": 14,
+  "verification": "curated",
+  "work": "So stehn wir, ich und meine Weide, 9 Lieder und Gesänge Op. 32 No. 8",
+  "composer": "Johannes Brahms",
+  "description": "A German Lied for voice and piano setting a poem by Georg Friedrich Daumer. Suits recitals and voice study.",
+  "sourceNote": "So stehn wir, ich und meine Weide, 9 Lieder und Gesänge Op. 32 No. 8. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Brahms,_Johannes/9_Lieder_und_Gesänge,_Op.32/8_So_stehn_wir,_ich_und_meine_Weide/lc5098645.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/brahms-op32-8-so-stehn-wir-ich-und-meine-weide.gladmusic"
+}
