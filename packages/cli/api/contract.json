@@ -3508,6 +3508,69 @@
         },
         "group": "tables"
       },
+      "addCode": {
+        "fields": {
+          "height": {
+            "type": "number",
+            "unit": "px"
+          },
+          "id": {
+            "type": "string"
+          },
+          "index": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer",
+            "unit": "0-based"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "required": true,
+            "unit": "0-based"
+          },
+          "params": {
+            "type": "object"
+          },
+          "posterTime": {
+            "minimum": 0,
+            "type": "number",
+            "unit": "seconds"
+          },
+          "runtime": {
+            "enum": [
+              "canvas2d",
+              "webgl2"
+            ],
+            "type": "string"
+          },
+          "script": {
+            "required": true,
+            "type": "string"
+          },
+          "width": {
+            "type": "number",
+            "unit": "px"
+          },
+          "x": {
+            "type": "number",
+            "unit": "px"
+          },
+          "y": {
+            "type": "number",
+            "unit": "px"
+          }
+        },
+        "group": "code"
+      },
       "addComment": {
         "fields": {
           "author": {
@@ -7570,6 +7633,33 @@
           }
         },
         "group": "tables"
+      },
+      "setCode": {
+        "fields": {
+          "id": {
+            "required": true,
+            "type": "string"
+          },
+          "params": {
+            "type": "object"
+          },
+          "posterTime": {
+            "minimum": 0,
+            "type": "number",
+            "unit": "seconds"
+          },
+          "runtime": {
+            "enum": [
+              "canvas2d",
+              "webgl2"
+            ],
+            "type": "string"
+          },
+          "script": {
+            "type": "string"
+          }
+        },
+        "group": "code"
       },
       "setConstraints": {
         "fields": {
