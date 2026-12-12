@@ -5,5 +5,5 @@
   "allow": "Cho phép",
   "cancel": "Hủy",
   "customAgent": "Tác nhân tùy chỉnh",
-  "projectFolder": "GladOffice does not use your home folder, a folder above it, or a hidden folder. Pick a project folder instead."
+  "projectFolder": "GladOffice không dùng thư mục chính của bạn, bất kỳ thư mục nào chứa thư mục đó hay thư mục ẩn. Hãy chọn một thư mục dự án."
 }

@@ -2,7 +2,7 @@
   "869691e28981532a": "Rellenar, restablecer y convertir los campos de formulario en contenido fijo de la página.",
   "a3566d35a11f2c00": "Girar, eliminar y reordenar páginas (pages).",
   "bc8d7d4dc153954c": "insertar páginas de otro PDF (combinar), sustituir páginas por las de ese PDF, extraer páginas, dividir en archivos y recortar",
-  "abbdd85663e1a577": "Rellena un campo de formulario (form) existente y editable mediante su número de página contado desde 1, su índice de anotación fieldIndex contado desde 0 y su nombre exacto. Ejecuta los scripts y la validación habituales del formulario, pero nunca firma un documento. pdf_fields_list nunca devuelve el valor de un campo de contraseña.",
+  "8942ebf89b3f593c": "Rellena un campo de formulario existente y editable mediante su número de página contado desde 1, su índice de anotación fieldIndex contado desde 0 y su nombre exacto. Los scripts de cálculo y validación del formulario solo se ejecutan en la aplicación y con permiso del usuario; en otros entornos, el resultado indica qué campos contienen scripts que no se ejecutaron. Nunca firma un documento. pdf_fields_list nunca devuelve el valor de un campo de contraseña.",
   "b6b0992ea95cc688": "Vacía los campos de formulario (form) como el comando Restablecer formulario: borra el texto y desmarca las casillas.",
   "0a017d1afb5af8ce": "Acopla el formulario como el comando Acoplar: los campos y las demás anotaciones pasan a ser contenido fijo de la página y dejan de ser editables.",
   "2dc9ea01eae5ab6c": "Gira las páginas (pages) indicadas, numeradas desde 1, un número distinto de cero de cuartos de vuelta. Los giros positivos son horarios y los negativos, antihorarios.",

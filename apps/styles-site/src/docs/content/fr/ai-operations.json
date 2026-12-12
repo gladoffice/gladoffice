@@ -91,5 +91,6 @@
   "3d7b04fe0c906898": "filigranes, en-têtes et pieds de page, numéros de page, numérotation Bates, arrière-plans ; suppression d’un élément d’habillage",
   "476c0e61e73901c9": "informations du document (définir le titre, les auteurs, la description, les mots-clés, la langue, le créateur ou effacer ces informations), arborescence des signets, compression ; ajout, enregistrement et suppression des pièces jointes ; extraction des images",
   "2f0afe64cec87dbe": "suppression définitive d’un texte exact, de zones ou du contenu visé par les marques de caviardage enregistrées dans le fichier (opération refusée sur les PDF signés)",
-  "0854fcbb6a486765": "supprimer ou flouter l’arrière-plan, agrandir ou améliorer, appliquer le débruitage intelligent, insérer une image comme calque, reconnaître le texte (OCR)"
+  "0854fcbb6a486765": "supprimer ou flouter l’arrière-plan, agrandir ou améliorer, appliquer le débruitage intelligent, insérer une image comme calque, reconnaître le texte (OCR)",
+  "c7bb4312062c3508": "cartes : lieux, itinéraires, pays, caméra"
 }

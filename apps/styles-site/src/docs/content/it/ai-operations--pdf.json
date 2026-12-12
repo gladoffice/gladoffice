@@ -2,7 +2,7 @@
   "869691e28981532a": "compilare e reimpostare i campi dei moduli e convertirli in contenuto fisso della pagina",
   "a3566d35a11f2c00": "ruotare, eliminare e riordinare le pagine (pages)",
   "bc8d7d4dc153954c": "inserire pagine di un altro PDF (unione), usarle per sostituire pagine, estrarre pagine, suddividere in file, ritagliare",
-  "abbdd85663e1a577": "Compila un campo di modulo esistente e modificabile usando la pagina numerata da uno, l’indice di annotazione (fieldIndex) numerato da zero e il nome esatto. Usa i normali script e la convalida del modulo; non firma mai un documento. pdf_fields_list non restituisce mai il valore di un campo password.",
+  "8942ebf89b3f593c": "Compila un campo di modulo esistente e modificabile usando la pagina numerata da uno, l’indice di annotazione (fieldIndex) numerato da zero e il nome esatto. Gli script di calcolo e convalida del modulo vengono eseguiti solo nell’app, dopo l’autorizzazione dell’utente. Altrove il risultato segnala i campi i cui script non sono stati eseguiti. Non firma mai un documento. pdf_fields_list non restituisce mai il valore di un campo password.",
   "b6b0992ea95cc688": "Azzera tutti i campi del modulo (form), svuotando i campi di testo e deselezionando le caselle, come il comando Reimposta modulo.",
   "0a017d1afb5af8ce": "Appiattisce il modulo come il comando Appiattisci: i campi e tutte le altre annotazioni diventano contenuto fisso della pagina e non sono più modificabili.",
   "2dc9ea01eae5ab6c": "Ruota le pagine (pages) esplicitamente indicate, numerate da uno, di un numero non nullo di quarti di giro in senso orario. Valori negativi ruotano in senso antiorario.",

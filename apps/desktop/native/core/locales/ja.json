@@ -5,5 +5,5 @@
   "allow": "許可",
   "cancel": "キャンセル",
   "customAgent": "カスタムエージェント",
-  "projectFolder": "GladOffice does not use your home folder, a folder above it, or a hidden folder. Pick a project folder instead."
+  "projectFolder": "GladOfficeではホームフォルダー、その上位のフォルダー、隠しフォルダーは使用できません。代わりにプロジェクトフォルダーを選んでください。"
 }

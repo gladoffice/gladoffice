@@ -211,7 +211,7 @@ export default {
   help_prompt:
     'Desde aquí no se envía nada. Cada acción de IA copia una instrucción. Pégala en tu propia herramienta de IA conectada al servidor MCP de GladOffice. La herramienta editará el documento abierto. Configura la conexión con el comando «npx gladoffice setup».',
   problem_offline:
-    'Work fully offline is on in Settings, so nothing was sent. Turn it off to use this provider.',
+    'La opción «Trabajar totalmente sin conexión» está activada en Configuración, así que no se ha enviado nada. Desactívala para usar este proveedor.',
   acpProblem_offline:
-    'Work fully offline is on in Settings, so local agents do not start. Turn it off to use one.',
+    'La opción «Trabajar totalmente sin conexión» está activada en Configuración, así que los agentes locales no se inician. Desactívala para usar uno.',
 } satisfies AiPanelStrings

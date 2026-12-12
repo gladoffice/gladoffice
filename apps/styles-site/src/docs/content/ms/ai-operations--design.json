@@ -83,7 +83,7 @@
   "829caab403856f1f": "Formatkan perenggan kotak teks: penjajaran, jarak sebelum dan selepas perenggan, aras senarai dan arah teks; null mengembalikan sifat tersebut kepada nilai kotak",
   "e35e46256528640d": "Menetapkan lebar lajur dan tinggi baris jadual. Lebar dan tinggi jadual masing-masing menjadi jumlah ukuran berkenaan.",
   "270e1f5b95e6aeff": "Menetapkan sempadan julat sel jadual: semua, luar, dalam, satu sisi atau pepenjuru.",
-  "7f48e59b3a48792d": "Menetapkan tempoh main balik adegan (500-600000 ms; seluruh video tidak melebihi 30 minit).",
+  "575e50de03594bf7": "Menetapkan tempoh main balik adegan (500-600000 ms; seluruh video tidak melebihi 30 min): length menetapkan tempoh, atau gunakan clip supaya adegan tamat bersama klip itu",
   "891d8e1214b85674": "Menetapkan waktu unsur kelihatan pada garis masa adegan; masa kesannya dikira dari start. Tanpa start dan end, unsur kelihatan sepanjang adegan.",
   "e3bd8b38e3bf60b2": "Mengalihkan langkah “Bersama halaman” ke waktu mula mutlak atau menukar tempohnya. Waktu mula setiap langkah lain tidak berubah.",
   "5b05290062b3a265": "Meletakkan bunyi pada lorong audio (lane). Berikan satu sahaja daripada sound, piece atau file. Waktu mula lalai ialah 0 dan tempoh (duration) mengikut sumber. Bunyi bergelung (loop) berterusan hingga akhir video; begitu juga bunyi dengan akhiran -loop, yang diulang melainkan loop bernilai false. Mengembalikan ID klip.",
@@ -133,5 +133,18 @@
   "76b7aefe0046777b": "Animasi automatik (panel Animasi): berikan unsur halaman animasi masuk yang sesuai dengan dokumen (persembahan, video, laman web atau aplikasi). Menggantikan animasi halaman; tempoh babak video boleh dilanjutkan agar muat",
   "25eac2371b58a526": "WordArt pada kotak teks: gunakan gaya daripada galeri, lenturkan teks atau gunakan kedua-duanya",
   "5c48e61dda563d90": "Sisip › SmartArt: sisipkan susun atur sebagai kumpulan bentuk dan kotak teks yang boleh disunting (lalai: di tengah, selebar 60% daripada halaman). Mengembalikan ID kumpulan dan ID teksnya",
-  "d917c8309247664a": "Panel Warna Semula: padankan keseluruhan reka bentuk dengan palet sambil memastikan teks boleh dibaca. Mengembalikan changed (warna yang ditukar) dan fonts (kotak teks yang fonnya ditukar)"
+  "d917c8309247664a": "Panel Warna Semula: padankan keseluruhan reka bentuk dengan palet sambil memastikan teks boleh dibaca. Mengembalikan changed (warna yang ditukar) dan fonts (kotak teks yang fonnya ditukar)",
+  "c7bb4312062c3508": "peta: tempat, laluan, negara, kamera",
+  "9449c65b5cdbb03b": "Tambah peta (kumpulan yang memaparkan kawasan air, daratan, tempat, laluan dan kawasan yang diserlahkan berdasarkan data Natural Earth luar talian). Lebar peta ialah 80% daripada lebar halaman dan kedudukannya di tengah melainkan x/y/width diberikan; ketinggiannya mengikut rantau. Mengembalikan id baharu",
+  "56d091ad3fb48ee8": "Ubah rantau, unjuran, sempadan negeri atau warna peta (bahagiannya dibina semula)",
+  "bbaaf49aeca601bd": "Tambah tempat pada peta: penanda dan labelnya muncul dengan animasi ringkas. Mengembalikan tempat yang ditemui",
+  "a5a2ef89b7c2400b": "Alih keluar tempat daripada peta bersama-sama laluannya",
+  "6c929743b2c0059f": "Tambah laluan yang dilukis secara beransur-ansur dari satu tempat ke tempat lain; hujungnya muncul dengan animasi apabila sampai",
+  "ccbcbee35de3d8fa": "Ubah warna, lebar, corak sengkang, anak panah, masa animasi atau kenderaan laluan (null: gunakan kenderaan peta)",
+  "25a3facb7567bbf1": "Tetapkan paparan awal peta tanpa mengubah pergerakan kameranya; nilai null untuk view mengalih keluar kamera",
+  "6b86204ba5469b58": "Terbang merentasi peta: kamera mengezum dan beralih ke negara, tempat atau kawasan segi empat tepat (dunia → negara → bandar)",
+  "3d6ac35b8d3a3796": "Warnakan negara mengikut nilainya dengan skala warna daripada tema, berserta petunjuk",
+  "ff9607ae597e1b56": "Alih keluar laluan daripada peta",
+  "8df41227a1dde530": "Warnakan negara pada peta dengan warna serlahan peta; warnanya muncul secara beransur-ansur",
+  "5109251837a53f53": "Isi latar adegan di belakang video (misalnya klip potret dalam adegan landskap) dengan salinan video yang dibisukan, dikaburkan dan dimalapkan sehingga meliputi seluruh adegan, dengan masa main balik dan pemangkasan yang sama. Mengembalikan id salinan"
 }

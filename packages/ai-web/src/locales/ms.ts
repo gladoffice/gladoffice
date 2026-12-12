@@ -208,7 +208,7 @@ export default {
   help_prompt:
     'Tiada apa-apa dihantar dari sini. Setiap tindakan AI menyalin prom. Tampal prom itu ke dalam alat AI anda sendiri yang disambungkan ke pelayan MCP GladOffice. Alat itu akan menyunting dokumen yang terbuka. Sediakan sambungan dengan menjalankan arahan “npx gladoffice setup”.',
   problem_offline:
-    'Work fully offline is on in Settings, so nothing was sent. Turn it off to use this provider.',
+    'Pilihan Bekerja sepenuhnya di luar talian dihidupkan dalam Tetapan, jadi tiada apa-apa dihantar. Matikan pilihan itu untuk menggunakan penyedia ini.',
   acpProblem_offline:
-    'Work fully offline is on in Settings, so local agents do not start. Turn it off to use one.',
+    'Pilihan Bekerja sepenuhnya di luar talian dihidupkan dalam Tetapan, jadi ejen setempat tidak dimulakan. Matikan pilihan itu untuk menggunakan ejen setempat.',
 } satisfies AiPanelStrings

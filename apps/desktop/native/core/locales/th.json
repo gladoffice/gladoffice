@@ -5,5 +5,5 @@
   "allow": "อนุญาต",
   "cancel": "ยกเลิก",
   "customAgent": "เอเจนต์แบบกำหนดเอง",
-  "projectFolder": "GladOffice does not use your home folder, a folder above it, or a hidden folder. Pick a project folder instead."
+  "projectFolder": "GladOffice ไม่ใช้โฟลเดอร์บ้านของคุณ โฟลเดอร์ที่อยู่เหนือโฟลเดอร์บ้าน หรือโฟลเดอร์ที่ซ่อนอยู่ โปรดเลือกโฟลเดอร์โปรเจกต์แทน"
 }

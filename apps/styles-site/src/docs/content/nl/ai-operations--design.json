@@ -83,7 +83,7 @@
   "829caab403856f1f": "Maakt de alinea’s van een tekstvak op: uitlijning, ruimte vóór en na, lijstniveau en tekstrichting. Met null erft een veld weer de waarde van het tekstvak.",
   "e35e46256528640d": "Stelt de kolombreedten en rijhoogten van een tabel in; de afmetingen van de tabel zijn de respectieve sommen.",
   "270e1f5b95e6aeff": "Stelt de randen van een celbereik in: alle randen, buitenranden, binnenranden, één zijde of diagonaal.",
-  "7f48e59b3a48792d": "Afspeelduur van een scène (500-600000 ms; de hele video duurt hoogstens 30 minuten).",
+  "575e50de03594bf7": "Afspeelduur van een scène (500-600000 ms; de hele video duurt hoogstens 30 min). Geef de duur op met length of gebruik clip om de scène tegelijk met die clip te laten eindigen",
   "891d8e1214b85674": "Bepaalt wanneer een element zichtbaar is op de tijdlijn van zijn scène; de effecten worden vanaf start geteld. Zonder start en end blijft het element de hele scène zichtbaar.",
   "e3bd8b38e3bf60b2": "Verplaatst een stap van het type ‘Met de pagina’ naar een absoluut begintijdstip of wijzigt de duur ervan. Elke andere stap behoudt zijn begintijdstip.",
   "5b05290062b3a265": "Plaatst een geluid op een audiobaan (lane). Geef precies één van sound, piece of file op. De standaardstart is 0 en de duur (duration) is die van de bron. Een geluid in een lus (loop) loopt tot het einde van de video. Hetzelfde geldt voor een geluid met het achtervoegsel -loop, dat wordt herhaald tenzij loop op false staat. Geeft de clip-ID terug.",
@@ -133,5 +133,18 @@
   "76b7aefe0046777b": "Automatisch animeren (paneel Animeren): geeft de elementen op een pagina ingangsanimaties die passen bij het document (presentatie, video, website of app); vervangt de pagina-animaties. Een videoscène kan langer worden om de animaties te laten passen",
   "25eac2371b58a526": "WordArt op een tekstvak: een stijl uit de galerie, een tekstvervorming of beide",
   "5c48e61dda563d90": "Invoegen › SmartArt: voegt een indeling in als groep bewerkbare vormen en tekstvakken (standaard gecentreerd, 60 % van de paginabreedte). Geeft de groeps-ID en de tekst-ID’s terug",
-  "d917c8309247664a": "Paneel Opnieuw kleuren: zet het hele ontwerp om naar een palet en houdt de tekst leesbaar; geeft changed (omgezette kleuren) en fonts (tekstvakken met een gewijzigd lettertype) terug"
+  "d917c8309247664a": "Paneel Opnieuw kleuren: zet het hele ontwerp om naar een palet en houdt de tekst leesbaar; geeft changed (omgezette kleuren) en fonts (tekstvakken met een gewijzigd lettertype) terug",
+  "c7bb4312062c3508": "kaarten: plaatsen, routes, landen, camera",
+  "9449c65b5cdbb03b": "Voegt een kaart toe: een groep met water, land, plaatsen, routes en markeringen, getekend met offlinegegevens van Natural Earth. Zonder x/y/width wordt de kaart gecentreerd op 80% van de paginabreedte; de hoogte hangt af van het gebied. Geeft de nieuwe ID terug",
+  "56d091ad3fb48ee8": "Wijzigt het gebied, de projectie, de grenzen van deelstaten of de kleuren van een kaart (de onderdelen worden opnieuw opgebouwd)",
+  "bbaaf49aeca601bd": "Voegt een plaats toe aan een kaart: de markering en het bijschrift springen in beeld. Geeft de gevonden plaats terug",
+  "a5a2ef89b7c2400b": "Verwijdert een plaats en de bijbehorende routes van een kaart",
+  "6c929743b2c0059f": "Voegt een route toe die zich van de ene plaats naar de andere aftekent; bij aankomst springt het eindpunt in beeld",
+  "ccbcbee35de3d8fa": "Wijzigt de kleur, breedte, streepjes, pijl, timing of het voertuig van een route (null: het voertuig van de kaart)",
+  "25a3facb7567bbf1": "Stelt de beginweergave van de kaart in en behoudt de camerabewegingen; met null als view wordt de camera verwijderd",
+  "6b86204ba5469b58": "Vliegt over de kaart: de camera zoomt in en schuift naar een land, plaats of rechthoekig gebied (wereld → land → stad)",
+  "3d6ac35b8d3a3796": "Kleurt landen in volgens hun waarde op een kleurenschaal uit het thema, met een legenda",
+  "ff9607ae597e1b56": "Verwijdert een route van een kaart",
+  "8df41227a1dde530": "Vult landen met de markeringskleur van de kaart; de kleur wordt geleidelijk zichtbaar",
+  "5109251837a53f53": "Vult de scène achter een video (bijvoorbeeld een staande clip in een liggende scène) met een gedempte, vervaagde en donkerder gemaakte kopie die de hele scène vult. De kopie speelt op hetzelfde moment en gebruikt hetzelfde bijgesneden fragment. Geeft de ID van de kopie terug"
 }

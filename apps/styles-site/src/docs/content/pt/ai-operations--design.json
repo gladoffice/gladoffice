@@ -83,7 +83,7 @@
   "829caab403856f1f": "Formata os parágrafos (paragraphs) de uma caixa de texto: alinhamento, espaços antes e depois, nível de lista e direção do texto. null restaura a herança do campo a partir da caixa.",
   "e35e46256528640d": "Define as larguras das colunas e as alturas das linhas de uma tabela; as dimensões da tabela são as somas respectivas.",
   "270e1f5b95e6aeff": "Define as bordas de um intervalo de células: todas, externas, internas, um só lado ou diagonal.",
-  "7f48e59b3a48792d": "Duração de reprodução da cena (500-600000 ms; o vídeo pode ter no máximo 30 min).",
+  "575e50de03594bf7": "Duração de reprodução da cena (500-600000 ms; o vídeo pode ter no máximo 30 min): use length para indicar a duração ou clip para encerrar a cena junto com um clipe",
   "891d8e1214b85674": "Define quando o elemento aparece no relógio da cena; seus efeitos são contados a partir de start. Sem start nem end, o elemento fica visível durante a cena inteira.",
   "e3bd8b38e3bf60b2": "Move uma etapa “Com a página” para um instante inicial absoluto ou altera sua duração. As demais etapas mantêm seus instantes iniciais.",
   "5b05290062b3a265": "Insere um som em uma faixa de áudio (lane). Informe apenas um destes campos: sound, piece ou file. O início padrão é 0; a duração (duration) é a da fonte. Um som em repetição (loop) vai até o fim do vídeo; o mesmo vale para um som com sufixo -loop, que se repete a menos que loop seja false. Retorna o ID do clipe.",
@@ -133,5 +133,18 @@
   "76b7aefe0046777b": "Animação automática (painel Animar): atribui aos elementos da página animações de entrada adequadas ao documento (apresentação, vídeo, site ou aplicativo); substitui as animações da página. Uma cena de vídeo pode ser prolongada para acomodá-las",
   "25eac2371b58a526": "WordArt em uma caixa de texto: estilo da galeria, transformação do texto ou ambos",
   "5c48e61dda563d90": "Inserir › SmartArt: insere um layout como grupo de formas e caixas de texto editáveis (por padrão, centralizado e com 60 % da largura da página). Retorna o ID do grupo e os IDs dos textos",
-  "d917c8309247664a": "Painel Recolorir: aplica uma paleta a todo o design mantendo o texto legível; retorna changed (cores remapeadas) e fonts (caixas de texto com fonte alterada)"
+  "d917c8309247664a": "Painel Recolorir: aplica uma paleta a todo o design mantendo o texto legível; retorna changed (cores remapeadas) e fonts (caixas de texto com fonte alterada)",
+  "c7bb4312062c3508": "Mapas: lugares, rotas, países e câmera",
+  "9449c65b5cdbb03b": "Adiciona um mapa: um grupo com água, terra, lugares, rotas e destaques, desenhados a partir dos dados offline da Natural Earth. Sem x/y/width, fica centralizado e ocupa 80% da largura da página; a altura depende da região. Retorna o novo id",
+  "56d091ad3fb48ee8": "Altera a região, a projeção, as divisas estaduais ou as cores de um mapa; seus componentes são reconstruídos",
+  "bbaaf49aeca601bd": "Adiciona um lugar ao mapa com um marcador e um rótulo que aparecem com uma breve animação; retorna o lugar encontrado",
+  "a5a2ef89b7c2400b": "Remove um lugar do mapa junto com suas rotas",
+  "6c929743b2c0059f": "Adiciona uma rota que se desenha de um lugar a outro; ao chegar, o ponto final surge com uma animação de destaque",
+  "ccbcbee35de3d8fa": "Altera a cor, largura, padrão de traços, seta, tempo da animação ou veículo de uma rota (null: usa o veículo do mapa)",
+  "25a3facb7567bbf1": "Define a vista inicial do mapa, preservando os movimentos da câmera; definir view como null remove a câmera",
+  "6b86204ba5469b58": "Sobrevoa o mapa: a câmera combina zoom e deslocamento para enquadrar um país, um lugar ou uma área retangular (mundo → país → cidade)",
+  "3d6ac35b8d3a3796": "Preenche os países conforme os valores, usando uma escala de cores do tema e uma legenda",
+  "ff9607ae597e1b56": "Remove uma rota do mapa",
+  "8df41227a1dde530": "Preenche países com a cor de destaque do mapa; o preenchimento aparece gradualmente",
+  "5109251837a53f53": "Preenche o fundo de um vídeo (por exemplo, um clipe vertical em uma cena horizontal) com uma cópia sem som, desfocada e escurecida, que cobre toda a cena e usa o mesmo trecho do clipe e o reproduz no mesmo intervalo de tempo. Retorna o id da cópia"
 }
