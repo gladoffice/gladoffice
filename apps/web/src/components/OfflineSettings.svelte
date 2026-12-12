@@ -37,7 +37,12 @@
   async function download(tier: Tier): Promise<void> {
     stopped = ''
     await appCommand('offline_download', { tier }).catch((error: unknown) => {
-      stopped = s('settingsOfflineStopped', { reason: String(error) })
+      // the main process answers codes, never words for the user
+      const code = error instanceof Error ? error.message : String(error)
+      const space = /^no-space:(\d+)$/.exec(code)
+      stopped = space
+        ? s('settingsOfflineNoSpace', { size: size(Number(space[1])) })
+        : s('settingsOfflineStopped')
     })
   }
 </script>

@@ -3,7 +3,17 @@
 // pinned in the app and kept by content in `<userData>/offline/`. Plain Node and fetch types,
 // so the tests run without Electron.
 import { createHash } from 'node:crypto'
-import { mkdir, open, readFile, readdir, rename, statfs, unlink, writeFile } from 'node:fs/promises'
+import {
+  mkdir,
+  open,
+  readFile,
+  readdir,
+  rename,
+  stat,
+  statfs,
+  unlink,
+  writeFile,
+} from 'node:fs/promises'
 import { join } from 'node:path'
 import { contentType } from '@gladoffice/web/config/static-headers'
 import { fileResponse } from './serve'
@@ -72,19 +82,26 @@ function thumbnailOf(list: OfflineList, key: string): string | null {
   )
 }
 
+// only files named by their content count: anything else in the folder is not ours to serve
+// or delete
+const KEPT_NAME = /^[0-9a-f]{64}$/
+
 /** Kept files this list no longer pins (an earlier version's), and unfinished ones. */
 export function staleFiles(list: OfflineList, names: readonly string[]): string[] {
   const pinned = new Set(Object.values(list.files).map(([, sha]) => sha))
   return names.filter(
-    (name) => name.endsWith('.part') || (/^[0-9a-f]{64}$/.test(name) && !pinned.has(name)),
+    (name) => name.endsWith('.part') || (KEPT_NAME.test(name) && !pinned.has(name)),
   )
 }
 
 class Mismatch extends Error {}
 
+const EMPTY: OfflineList = { version: 1, pictures: [], files: {} }
+
 interface Options {
   dir: string
-  list: OfflineList
+  /** read while the window opens: the start waits only for the switch */
+  list: OfflineList | Promise<OfflineList>
   fetcher: typeof fetch
   /** where a pinned URL is downloaded from: the site itself but in a test */
   source?: (key: string) => string
@@ -93,9 +110,15 @@ interface Options {
 
 export class OfflineStore {
   noNetwork = false
+  /** the no-network switch is read: requests may go */
+  readonly switchRead: Promise<void>
+  /** the list is read and the stale files are gone */
   readonly ready: Promise<void>
+  list: OfflineList = EMPTY
   private readonly kept = new Set<string>()
-  private readonly pending = new Map<string, Promise<void>>()
+  private readonly pending = new Map<string, { job: Promise<void>; signal?: AbortSignal }>()
+  // each pin's size, content and tier, found once: status() runs every 250 ms while downloading
+  private entries: { size: number; sha: string; essential: boolean }[] = []
   private controller: AbortController | undefined
   private running: Tier | null = null
   private received = 0
@@ -104,6 +127,7 @@ export class OfflineStore {
   private told = 0
 
   constructor(private readonly options: Options) {
+    this.switchRead = this.readSwitch()
     this.ready = this.load()
   }
 
@@ -111,7 +135,7 @@ export class OfflineStore {
     return this.options.dir
   }
 
-  private async load(): Promise<void> {
+  private async readSwitch(): Promise<void> {
     await mkdir(this.dir, { recursive: true })
     try {
       const settings = JSON.parse(await readFile(join(this.dir, SETTINGS), 'utf8'))
@@ -119,21 +143,30 @@ export class OfflineStore {
     } catch {
       // none yet
     }
+  }
+
+  private async load(): Promise<void> {
+    const [list] = await Promise.all([this.options.list, this.switchRead])
     const names = await readdir(this.dir)
     // a build without the list (no sites) must not take an earlier copy for stale
-    const pinned = Object.keys(this.options.list.files).length > 0
-    const stale = new Set(pinned ? staleFiles(this.options.list, names) : [])
+    const pinned = Object.keys(list.files).length > 0
+    const stale = new Set(pinned ? staleFiles(list, names) : [])
     await Promise.all([...stale].map((name) => unlink(join(this.dir, name)).catch(() => {})))
-    for (const name of names) if (!stale.has(name) && name !== SETTINGS) this.kept.add(name)
+    for (const name of names) if (!stale.has(name) && KEPT_NAME.test(name)) this.kept.add(name)
+    this.entries = Object.entries(list.files).map(([key, [size, sha]]) => ({
+      size,
+      sha,
+      essential: essential(list, key),
+    }))
+    this.list = list
+    this.changed(true)
   }
 
   status(): OfflineStatus {
     const tiers = { essentials: { bytes: 0, kept: 0 }, everything: { bytes: 0, kept: 0 } }
-    for (const [key, [size, sha]] of Object.entries(this.options.list.files)) {
+    for (const { size, sha, essential } of this.entries) {
       const kept = this.kept.has(sha) ? size : 0
-      for (const tier of essential(this.options.list, key)
-        ? [tiers.essentials, tiers.everything]
-        : [tiers.everything]) {
+      for (const tier of essential ? [tiers.essentials, tiers.everything] : [tiers.everything]) {
         tier.bytes += size
         tier.kept += kept
       }
@@ -151,14 +184,21 @@ export class OfflineStore {
 
   /** `key`'s file on disk: kept already, or downloaded, checked and kept now. */
   private keep(key: string, signal?: AbortSignal): Promise<void> {
-    const [size, sha] = this.options.list.files[key]!
+    const [size, sha] = this.list.files[key]!
     if (this.kept.has(sha)) return Promise.resolve()
-    let job = this.pending.get(sha)
-    if (!job) {
-      job = this.fetchFile(key, size, sha, signal).finally(() => this.pending.delete(sha))
-      this.pending.set(sha, job)
+    let running = this.pending.get(sha)
+    if (!running) {
+      const job = this.fetchFile(key, size, sha, signal).finally(() => this.pending.delete(sha))
+      running = { job, signal }
+      this.pending.set(sha, running)
     }
-    return job
+    const shared = running
+    // a page waiting on a paused download's file still wants it
+    if (signal || !shared.signal) return shared.job
+    return shared.job.catch((error: unknown) => {
+      if (!shared.signal?.aborted) throw error
+      return this.keep(key)
+    })
   }
 
   private async fetchFile(key: string, size: number, sha: string, signal?: AbortSignal) {
@@ -194,13 +234,21 @@ export class OfflineStore {
     this.kept.add(sha)
   }
 
+  /** A kept file is not hashed again when served; a size that no longer matches is gone. */
+  private async dropCutShort([size, sha]: [number, string]): Promise<void> {
+    if (!this.kept.has(sha)) return
+    const found = await stat(join(this.dir, sha)).catch(() => undefined)
+    if (found?.size !== size) this.kept.delete(sha)
+  }
+
   /** A request to `gladoffice-offline://<host>/<path>`. */
   async serve(request: Request): Promise<Response> {
     await this.ready
-    const { list } = this.options
+    const { list } = this
     let key = pinKey(siteUrl(request.url))
     let pin = key ? list.files[key] : undefined
     if (!key || !pin) return new Response(null, { status: 404 })
+    await this.dropCutShort(pin)
     if (this.noNetwork && !this.kept.has(pin[1])) {
       const thumb = thumbnailOf(list, key)
       pin = thumb ? list.files[thumb] : undefined
@@ -224,7 +272,8 @@ export class OfflineStore {
 
   /** Every file of `tier` not kept yet; a paused download ends early and can start again. */
   download(tier: Tier): Promise<{ done: number; failed: number; paused: boolean }> {
-    if (this.controller) return Promise.reject(new Error('A download is running.'))
+    // codes, never text: the page says it in the user's language
+    if (this.controller) return Promise.reject(new Error('running'))
     const controller = (this.controller = new AbortController())
     return this.run(tier, controller.signal).finally(() => {
       this.controller = undefined
@@ -235,16 +284,15 @@ export class OfflineStore {
 
   private async run(tier: Tier, signal: AbortSignal) {
     await this.ready
-    if (this.noNetwork) throw new Error('Working offline: turn off Work fully offline to download.')
-    const { list } = this.options
+    if (this.noNetwork) throw new Error('offline')
+    const { list } = this
     const keys = Object.keys(list.files).filter(
       (key) =>
         (tier === 'everything' || essential(list, key)) && !this.kept.has(list.files[key]![1]),
     )
     const missing = keys.reduce((sum, key) => sum + list.files[key]![0], 0)
     const { bavail, bsize } = await statfs(this.dir)
-    if (bavail * bsize < missing)
-      throw new Error(`Not enough free disk space: ${missing} bytes needed.`)
+    if (bavail * bsize < missing) throw new Error(`no-space:${missing - bavail * bsize}`)
     Object.assign(this, { running: tier, received: 0, missing, failed: 0 })
     this.changed(true)
     let next = 0

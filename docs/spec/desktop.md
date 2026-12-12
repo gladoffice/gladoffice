@@ -133,8 +133,13 @@ file the app takes from our sites (`tmpl0`, `img0`–`img2`, `font0`, `font1` an
   Download shows progress and can be paused; downloading again resumes, as each kept file is
   skipped. Before it starts the app checks the free disk space against what is missing. Files go
   one by one from the sites, six at a time, through a session of their own that reaches only the
-  list's sites. A file that does not match its pin is discarded and the count is shown.
-  **Remove offline copy** deletes the kept files (the switch stays); **Clear all data**
+  list's sites. A file that cannot be downloaded or does not match its pin is discarded and the
+  count is shown. A stop says why in the page's own words (`settingsOfflineStopped`, and
+  `settingsOfflineNoSpace` with the size missing); the main process answers codes
+  (`no-space:<bytes>`), never text for the user. A page request for a file that a paused
+  download was fetching downloads it again instead of failing.
+  **Remove offline copy** deletes the kept files, only those named by their SHA-256 (64 hex
+  digits), so nothing else in the folder goes (the switch stays); **Clear all data**
   ([Updates and storage](#updates-and-storage)) deletes them and turns the switch off.
 - **Work fully offline (no network)**, a switch beside them, kept in
   `<userData>/offline/settings.json`: no request leaves the app (the guard cancels every http(s)
@@ -145,7 +150,15 @@ file the app takes from our sites (`tmpl0`, `img0`–`img2`, `font0`, `font1` an
   `fetch_send` unless its URL is on this computer (`localhost`, `127.0.0.1`, `[::1]`: a local
   model), and refuses `agent_start`, as a local agent's own traffic is outside the app. Both
   answer `offline`, and the AI panel says that Work fully offline is on (`problem_offline`,
-  `acpProblem_offline`).
+  `acpProblem_offline`). Turning the switch on stops the local agents already running. A local
+  AI provider on this computer keeps working, as its requests go through `fetch_send`, not
+  Chromium.
+- **The start.** Only the switch (`settings.json`) is read before the window opens. The pinned
+  list (about 10 MB) is read without blocking, and a request for one of our sites that comes
+  before it is read waits for it; the stale-file prune runs after the window opened, and
+  every kept-file answer and download waits for it. Only files named by a SHA-256 count as
+  kept, and a kept file whose size no longer matches its pin is dropped and fetched again
+  when asked for.
 - **Downloads are streamed** to `<sha256>.part` and hashed on the way, never held in memory
   whole; the file is kept (renamed) only when its size and SHA-256 match.
 - **A new version** pins a new list: files whose SHA-256 no longer appears are deleted at start
@@ -158,7 +171,11 @@ Acceptance: (`apps/desktop/electron/offline.test.ts`) `a pinned URL maps to its 
 and an unpinned one goes to the network`, `a tampered file is discarded and never kept`,
 `Essentials leaves out only full-size pictures`, `a download skips kept files and stops when
 paused`, `files no longer pinned are stale`, `without network a missing picture is answered
-with its kept thumbnail`; (`apps/desktop/electron/agent-guard.test.ts`) `with no network an
+with its kept thumbnail`, `Remove offline copy deletes only files named by a SHA-256`, `a kept
+file cut short is fetched again`, `a request for a file a paused download was fetching still
+gets it`, `the list is taken without blocking and the start waits only for the switch`;
+(`apps/web/tests/components/offline-settings.test.ts`) `a stopped download says why in the
+page's words`; (`apps/desktop/electron/agent-guard.test.ts`) `with no network an
 AI request is refused, except to this computer`, `with no network no local agent starts`;
 (`apps/web` AI panel) `the offline refusals have their own problem text`;
 (`apps/desktop/scripts/offline-list.test.mjs`) `the offline list pins

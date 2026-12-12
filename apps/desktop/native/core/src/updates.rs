@@ -143,8 +143,9 @@ pub fn download_page(package: Package) -> &'static str {
 }
 
 /// Checks a downloaded update against its minisign signature (`key`: the public key's
-/// base64 line), whose trusted comment must name `version`, the version the feed offered:
-/// an older signed package served as a newer version is refused. A package that fails is
+/// base64 line), whose trusted comment must name `version`, the version the feed offered,
+/// and the file's name: an older signed package served as a newer version, or another
+/// package of the same version, is refused. A package that fails is
 /// deleted with its signature, so it can never be installed (docs/spec/desktop-electron.md,
 /// Our own signature check).
 pub fn verify(file: &Path, signature: &Path, key: &str, version: &str) -> Result<(), String> {
@@ -162,8 +163,15 @@ fn check_signature(file: &Path, signature: &Path, key: &str, version: &str) -> R
     let key = minisign_verify::PublicKey::from_base64(key).map_err(|error| error.to_string())?;
     let signature = minisign_verify::Signature::from_file(signature).map_err(|error| error.to_string())?;
     let named = format!("version:{version}");
-    if !signature.trusted_comment().split('\t').any(|part| part == named) {
+    let parts: Vec<&str> = signature.trusted_comment().split('\t').collect();
+    if !parts.contains(&named.as_str()) {
         return Err(format!("the signature is not for version {version}"));
+    }
+    // electron-updater keeps the asset's own name, which release-assets.mjs signs: another
+    // signed package of the same version (a .deb for an AppImage) is refused
+    let name = file.file_name().and_then(|name| name.to_str()).unwrap_or_default();
+    if !parts.contains(&format!("file:{name}").as_str()) {
+        return Err(format!("the signature is not for {name}"));
     }
     // the packages are hundreds of megabytes: hashed as they are read
     let mut verifier = key.verify_stream(&signature).map_err(|error| error.to_string())?;
@@ -546,6 +554,12 @@ trusted comment: timestamp:1800000000\tfile:update.bin\tversion:1.1.0\thashed
             assert!(verify(&file, &signature, key, version).is_err(), "{version}");
             assert!(!file.exists() && !signature.exists(), "deleted");
         }
+        // another signed package of the same version, such as the .deb for the AppImage
+        let (other, other_signature) = (dir.join("update.deb"), dir.join("update.deb.minisig"));
+        std::fs::write(&other, SIGNED).unwrap();
+        std::fs::write(&other_signature, SIGNATURE).unwrap();
+        assert!(verify(&other, &other_signature, TEST_KEY, "1.1.0").is_err());
+        assert!(!other.exists() && !other_signature.exists(), "deleted");
         assert!(minisign_verify::PublicKey::from_base64(PUBLIC_KEY).is_ok());
         let _ = std::fs::remove_dir_all(&dir);
     }

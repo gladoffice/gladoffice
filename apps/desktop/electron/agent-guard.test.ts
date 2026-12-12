@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it, vi } from 'vitest'
-import { PERMISSION_INPUT_MS, guardedCommands } from './agent-guard'
+import { PERMISSION_INPUT_MS, answersPermission, guardedCommands } from './agent-guard'
 
 function setup(custom = 'my-agent --acp') {
   const state = { noNetwork: false, input: 0, now: 10_000, allow: true }
@@ -8,10 +8,11 @@ function setup(custom = 'my-agent --acp') {
     fetch_send: vi.fn((..._args: unknown[]) => 'sent'),
     agent_start: vi.fn(async (entry: string) => ({ agent: `a-${entry}` })),
     agent_send: vi.fn((_agent: string, _line: string) => undefined),
+    agent_stop: vi.fn((_agent: string) => undefined),
     agent_settings_get: vi.fn(() => ({ enabled: true, agents: ['codex', 'custom'], custom })),
   }
   const confirm = vi.fn(async (_text: { message: string }) => state.allow)
-  const commands = guardedCommands({
+  const guard = guardedCommands({
     addon,
     noNetwork: () => state.noNetwork,
     confirm,
@@ -19,7 +20,7 @@ function setup(custom = 'my-agent --acp') {
     lastInput: () => state.input,
     now: () => state.now,
   })
-  return { state, addon, confirm, commands }
+  return { state, addon, confirm, guard, commands: guard.commands }
 }
 
 const request = (url: string) => ({ id: 'r', url, method: 'POST', headers: [] })
@@ -80,33 +81,86 @@ describe('local agents need the user', () => {
     expect(addon.agent_start).toHaveBeenCalledWith('kimi')
   })
 
-  it("a permission is granted only right after the user's input", () => {
-    const { state, addon, commands } = setup()
+  it('a permission is granted only right after a click, tap, Enter or Space that came after its question', () => {
+    const { state, addon, guard, commands } = setup()
     const allow = JSON.stringify({
       jsonrpc: '2.0',
       id: 7,
       result: { outcome: { outcome: 'selected', optionId: 'allow' } },
     })
-    state.input = state.now - PERMISSION_INPUT_MS - 1
-    commands.agent_send('a', allow)
-    expect(JSON.parse(addon.agent_send.mock.calls[0]![1])).toEqual({
-      jsonrpc: '2.0',
-      id: 7,
-      result: { outcome: { outcome: 'cancelled' } },
+    const cancelled = { jsonrpc: '2.0', id: 7, result: { outcome: { outcome: 'cancelled' } } }
+    const question = JSON.stringify({
+      agent: 'a',
+      line: '{"jsonrpc":"2.0","id":7,"method":"session/request_permission","params":{}}',
     })
+    // no question came: other events and lines ask nothing
+    state.input = state.now - 100
+    guard.heard('update-status', { message: question })
+    guard.heard('agent-message', { agent: 'a', index: 2, message: '{"agent":"a","line":"{}"}' })
+    commands.agent_send('a', allow)
+    expect(JSON.parse(addon.agent_send.mock.calls[0]![1])).toEqual(cancelled)
+    addon.agent_send.mockClear()
+    // the user was typing as the question came
+    state.now += 10
+    guard.heard('agent-message', { agent: 'a', index: 3, message: question })
+    commands.agent_send('a', allow)
+    expect(JSON.parse(addon.agent_send.mock.calls[0]![1])).toEqual(cancelled)
+    state.now += 500
     state.input = state.now - 100
     commands.agent_send('a', allow)
     expect(addon.agent_send.mock.calls[1]).toEqual(['a', allow])
-    // a mode such as bypassPermissions would skip the question altogether
-    const mode = '{"jsonrpc":"2.0","id":9,"method":"session/set_mode","params":{"modeId":"x"}}'
-    commands.agent_send('a', mode)
-    expect(addon.agent_send.mock.calls[2]).toEqual(['a', mode])
-    state.input = 0
-    expect(() => commands.agent_send('a', mode)).toThrow(/^refused$/)
+    state.input = state.now - PERMISSION_INPUT_MS - 1
+    commands.agent_send('a', allow)
+    expect(JSON.parse(addon.agent_send.mock.calls[2]![1])).toEqual(cancelled)
     addon.agent_send.mockClear()
     // anything else passes as it is
     const prompt = '{"jsonrpc":"2.0","id":8,"method":"session/prompt","params":{}}'
     for (const line of [prompt, 'not json', '[1]']) commands.agent_send('a', line)
     expect(addon.agent_send.mock.calls.map((call) => call[1])).toEqual([prompt, 'not json', '[1]'])
+  })
+
+  it("only clicks, taps, Enter and Space count as the user's answer", () => {
+    for (const type of ['mouseDown', 'gestureTap', 'touchStart'])
+      expect(answersPermission({ type }), type).toBe(true)
+    for (const key of ['Enter', ' '])
+      for (const type of ['rawKeyDown', 'keyDown'])
+        expect(answersPermission({ type, key }), `${type} ${key}`).toBe(true)
+    for (const input of [
+      { type: 'rawKeyDown', key: 'a' },
+      { type: 'keyDown', key: 'Tab' },
+      { type: 'char', key: 'Enter' },
+      { type: 'mouseMove' },
+      { type: 'mouseWheel' },
+    ])
+      expect(answersPermission(input), JSON.stringify(input)).toBe(false)
+  })
+
+  it("the page cannot change the agent's mode, model or options", () => {
+    const { state, addon, commands } = setup()
+    state.input = state.now
+    // a mode such as bypassPermissions, or an option, would skip the questions altogether
+    for (const method of ['session/set_mode', 'session/set_model', 'session/set_config_option']) {
+      const line = JSON.stringify({ jsonrpc: '2.0', id: 9, method, params: {} })
+      expect(() => commands.agent_send('a', line), method).toThrow(/^refused$/)
+    }
+    expect(addon.agent_send).not.toHaveBeenCalled()
+  })
+
+  it('going offline stops every running agent and one still starting', async () => {
+    const { state, addon, guard, commands } = setup()
+    await commands.agent_start('codex')
+    await commands.agent_start('custom')
+    guard.stopAgents()
+    expect(addon.agent_stop.mock.calls).toEqual([['a-codex'], ['a-custom']])
+    addon.agent_stop.mockClear()
+    guard.stopAgents()
+    expect(addon.agent_stop).not.toHaveBeenCalled()
+    // the switch turned on while the addon was starting it
+    addon.agent_start.mockImplementationOnce(async (entry: string) => {
+      state.noNetwork = true
+      return { agent: `a-${entry}` }
+    })
+    await expect(commands.agent_start('codex')).rejects.toThrow(/^offline$/)
+    expect(addon.agent_stop.mock.calls).toEqual([['a-codex']])
   })
 })

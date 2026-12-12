@@ -58,9 +58,11 @@ export function dialogCommands(
         defaultPath: start ?? undefined,
         properties: ['openDirectory', 'createDirectory'],
       })
-      const folder = canceled ? undefined : filePaths[0]
-      if (!folder) return null
-      if (refusedFolder(real(folder), folders.home && real(folders.home))) {
+      const picked = canceled ? undefined : filePaths[0]
+      if (!picked) return null
+      // granted as checked: a link pointed at home later must not move the grant
+      const folder = real(picked)
+      if (refusedFolder(folder, folders.home && real(folders.home))) {
         await dialog.showMessageBox(window(), {
           type: 'warning',
           message: folders.refusal,
