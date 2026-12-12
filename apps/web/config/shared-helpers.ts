@@ -338,20 +338,19 @@ export const lightfieldEdit =
   /\/packages\/artboard\/src\/lightfield\/(?:LightFieldControls\.svelte|presets\.ts|insert\.ts)(?:\?|$)/
 
 /**
- * The code layer (docs/spec/code-layer.md, 9), in two lazy chunks and in no first open.
- * `code-layer`: what runs a code element (the frame and its runner, the trust record, the
- * script helpers, the canvas's code clock), loaded when one is drawn where it may run, also
- * outside the editor (the show, a thumbnail's page). `code-layer-edit`: the Code popover and
- * Insert › Code, loaded when one is selected or inserted. Kept apart because the popover
- * imports the editor's store and toolbar parts: in one chunk with the running part, Rollup
- * moved those out of the editor's first-open chunk into a shared one (one more request and
- * more first-open CSS). `CodeBody.svelte`, `context.ts` and the reader's `glad.ts` stay with
- * the editor: they are what a page with a code element draws and opens with.
+ * The code layer's leaf modules (docs/spec/code-layer.md, 9): the runner, the protocol, the
+ * trust record, the script helpers and the canvas's code clock, as ONE lazy chunk,
+ * `code-layer`, beside the components that load it on use (`CodeLive.svelte` when a code
+ * element is drawn where it may run, `CodeControls.svelte` and `insert.ts` when one is
+ * selected or inserted); in no first open. Only these leaves: with the components in the
+ * named chunk too, what they import (the editor's store, toolbar parts, the light field's
+ * live state) changed Rollup's chunk graph so far that the editor's lazy panels shared a
+ * chunk with the home page's entry and the Elements panel no longer loaded in the editor
+ * frame. `CodeBody.svelte`, `context.ts` and the reader's `glad.ts` stay with the editor:
+ * they are what a page with a code element draws and opens with.
  */
 export const codeLayer =
-  /\/packages\/artboard\/src\/code\/(?:CodeLive\.svelte|runner\.ts|protocol\.ts|trust\.svelte\.ts|model\.ts|ui\.svelte\.ts)(?:\?|$)/
-export const codeLayerEdit =
-  /\/packages\/artboard\/src\/code\/(?:CodeControls\.svelte|insert\.ts)(?:\?|$)/
+  /\/packages\/artboard\/src\/code\/(?:runner\.ts|protocol\.ts|trust\.svelte\.ts|model\.ts|ui\.svelte\.ts)(?:\?|$)/
 
 /**
  * Music's Transpose dialog with the `stretchRhythm` engine it loads (docs/spec/music/editor.md,

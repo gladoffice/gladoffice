@@ -357,11 +357,11 @@ sha256 3f9a…`), with `runtime`, `params` and `posterTime`; `design read --scri
 
 - In every first open (Design, Slides, Website & App, Video): `CodeBody.svelte` only (the
   poster, the stand-in box and a lazy `import()`), a few hundred bytes. Everything else is
-  **on use**, in two lazy chunks (`apps/web/config/shared-helpers.ts`): `code-layer`
-  (`codeLayer`: the frame, the runner, the protocol, the trust record, the model helpers,
-  the canvas clock), loaded when a code element is drawn on a live surface, and
-  `code-layer-edit` (`codeLayerEdit`: the popover and the insert), loaded when one is
-  selected or inserted. `node tools/check-web-build.mjs` proves no first open holds them.
+  **on use**: the `code-layer` chunk (`apps/web/config/shared-helpers.ts` `codeLayer`: the
+  runner, the protocol, the trust record, the model helpers, the canvas clock) with
+  `CodeLive.svelte` beside it, loaded when a code element is drawn on a live surface; the
+  popover and the insert, loaded when one is selected or inserted.
+  `node tools/check-web-build.mjs` proves no first open holds any of them.
 - The bootstrap is never in the app's JavaScript: it is inside the content origin's `code`
   page.
 - No third-party code: the bootstrap is ours; the author's script and any library it

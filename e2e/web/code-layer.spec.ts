@@ -59,7 +59,8 @@ test('a code element plays and seeks on the canvas, with no network and no acces
   // the local content server, ten ports up (docs/spec/architecture.md, Outside content)
   const content = `${app.protocol}//${app.hostname}:${Number(app.port) + 10}/code`
   const requests: string[] = []
-  page.on('request', (request) => {
+  // what reached a server: Chromium reports a request the page's policy blocked too, as failed
+  page.on('requestfinished', (request) => {
     // a service worker's request has no frame
     const from = request.serviceWorker() ? '' : request.frame().url()
     if (from.startsWith(content)) requests.push(request.url())
@@ -88,7 +89,7 @@ test('a code element plays and seeks on the canvas, with no network and no acces
   expect((await drawn(code)).rgb).toEqual([255, 0, 0])
 
   // Time seeks every code element on the canvas
-  const time = frame.getByRole('slider', { name: 'Time' })
+  const time = frame.getByRole('slider', { name: 'Time', exact: true })
   await time.fill('2')
   await expect.poll(async () => (await drawn(code)).t).toBe(2)
   expect((await drawn(code)).rgb).toEqual([0, 0, 255])
@@ -156,8 +157,8 @@ test('a code element plays and seeks on the canvas, with no network and no acces
     app.origin,
   )
   expect(picture).toBe('blocked')
-  // the only requests the code frames made were for their own page
-  expect(requests.every((url) => url.startsWith(content))).toBe(true)
+  // the only requests the code frames made: their own page, and the script as a blob: URL
+  expect(requests.filter((url) => !url.startsWith(content) && !url.startsWith('blob:'))).toEqual([])
 })
 
 test('a code element runs in Slides, Website & App and Video', async ({ page }) => {
