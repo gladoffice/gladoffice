@@ -213,8 +213,7 @@ export async function applyPivotAdditions(
   const reserved = await collectExistingPivotNames(pkg)
   let nextCacheId = maxCacheId(workbookXml)
   let patchedWorkbookXml = workbookXml
-  const styles = await customNumberFormats(pkg, additions)
-  const customNumFmtId = styles && ((pattern: string) => styles.internNumberFormat(pattern))
+  const numberFormats = await pivotNumberFormats(pkg, additions)
   for (const addition of additions) {
     validateAddition(addition)
     const lowerName = addition.name.toLowerCase()
@@ -258,7 +257,7 @@ export async function applyPivotAdditions(
       relativeTarget(tablePath, cachePath),
     )
     touchedEntries.add(relsPathFor(tablePath))
-    pkg.add(tablePath, buildPivotTableXml(nextCacheId, addition, customNumFmtId))
+    pkg.add(tablePath, buildPivotTableXml(nextCacheId, addition, numberFormats.customNumFmtId))
     touchedEntries.add(tablePath)
     await registerContentTypeOverride(pkg, tablePath, PIVOT_TABLE_CONTENT_TYPE, touchedEntries)
 
@@ -279,10 +278,7 @@ export async function applyPivotAdditions(
     touchedEntries.add('xl/_rels/workbook.xml.rels')
     patchedWorkbookXml = addWorkbookPivotCache(patchedWorkbookXml, nextCacheId, workbookRelId)
   }
-  if (styles?.changed) {
-    pkg.write(STYLES_PATH, styles.serialize())
-    touchedEntries.add(STYLES_PATH)
-  }
+  numberFormats.save(touchedEntries)
   return patchedWorkbookXml
 }
 
@@ -969,18 +965,26 @@ function builtinNumFmtId(numFmt: string): number | undefined {
   return knownFormats[fmt]
 }
 
-/// The pivot's custom number formats, interned in styles.xml beside the value cells' own
-/// (sheets-agent.md, Pivot number format); undefined when none is needed or there is no
-/// stylesheet, so such a format falls back to General.
-async function customNumberFormats(
+/// The pivots' custom number formats, interned in styles.xml beside the value cells' own
+/// (sheets-agent.md, Pivot number format). Without a stylesheet such a format falls back to
+/// General. Both a new pivot and a layout edit build through this, so a format survives either.
+export async function pivotNumberFormats(
   pkg: MutablePackage,
-  additions: readonly PivotAddition[],
-): Promise<StylesheetEditor | undefined> {
-  const custom = additions.some((addition) =>
-    addition.values.some((value) => value.numFmt && builtinNumFmtId(value.numFmt) === undefined),
+  layouts: readonly { readonly values: readonly PivotValueSpec[] }[],
+): Promise<{ customNumFmtId?: (pattern: string) => number; save(touched: Set<string>): void }> {
+  const custom = layouts.some((layout) =>
+    layout.values.some((value) => value.numFmt && builtinNumFmtId(value.numFmt) === undefined),
   )
-  if (!custom || !(await pkg.has(STYLES_PATH))) return undefined
-  return new StylesheetEditor(await pkg.readText(STYLES_PATH))
+  if (!custom || !(await pkg.has(STYLES_PATH))) return { save: () => {} }
+  const styles = new StylesheetEditor(await pkg.readText(STYLES_PATH))
+  return {
+    customNumFmtId: (pattern) => styles.internNumberFormat(pattern),
+    save: (touched) => {
+      if (!styles.changed) return
+      pkg.write(STYLES_PATH, styles.serialize())
+      touched.add(STYLES_PATH)
+    },
+  }
 }
 
 function axisPivotField(

@@ -9,9 +9,9 @@
  * draws is hidden in the picture, but it still lays out there, so its faces keep their
  * metrics; the bundled metric-compatible faces, drawn on the page from WOFF2, are cut from
  * their TrueType files (`trueTypeSibling`); other WOFF2 faces (which hb-subset cannot read)
- * are left out unless they draw non-Latin characters, and the large CJK ones are replaced by
- * subsets of the GladOffice
- * Noto Sans SC, one rule per subset with the characters it draws as its unicode-range.
+ * are left out unless they draw non-Latin characters, and the large CJK ones and the slices
+ * of the GladOffice Noto Sans and Serif SC are replaced by subsets of the GladOffice Noto
+ * Sans SC, one rule per subset with the characters it draws as its unicode-range.
  * A face whose unicode-range holds none of the document's characters is never read.
  */
 import { MATH_FAMILY, inRange, type SfntFace } from '@gladoffice/fonts'
@@ -27,6 +27,12 @@ const ALWAYS =
 
 /** A WOFF2 face at least this large is replaced by the CJK subset when it can be. */
 const LARGE_FACE = 1_000_000
+/**
+ * A slice of the GladOffice Noto Sans or Serif SC, which the CLI's page draws CJK in in place
+ * of the bundled subsets: each is small, but a CJK page touches dozens, so they take the
+ * shared cut as the large faces do.
+ */
+const NOTO_SC_SLICE = /\/noto(sans|serif)sc\/[\w-]+\.woff2$/
 
 const familyName = (value: string) =>
   value
@@ -153,7 +159,7 @@ export async function pictureFace(
   if (isSfnt(face.bytes))
     return [{ src: truetype(await subset.subset(face.bytes, covered.join(''))) }]
   if (!math && !covered.some((char) => char.codePointAt(0)! >= 0x250)) return []
-  if (face.bytes.length >= LARGE_FACE) {
+  if (face.bytes.length >= LARGE_FACE || NOTO_SC_SLICE.test(url)) {
     const faces = await cjk(covered.join(''))
     const drawn = new Set(faces?.flatMap((f) => [...f.text]))
     if (faces && covered.every((char) => drawn.has(char)))

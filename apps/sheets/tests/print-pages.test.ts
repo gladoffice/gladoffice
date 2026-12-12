@@ -16,6 +16,7 @@ import {
   buildPrintPages,
   gladofficeFamilies,
   officeAliasRules,
+  scriptFallbackRules,
   type AreaMetrics,
 } from '../src/web/print-pages'
 
@@ -443,5 +444,39 @@ describe('GladOffice fonts in the print frame', () => {
     expect(
       of('Aptos').some((face) => /font-style:\s*italic/.test(face) && /Carlito-Italic/.test(face)),
     ).toBe(true)
+  })
+
+  it("the print frame carries the editor page's CJK and Arabic fallbacks", () => {
+    // the CLI's office page expands these into GladOffice slices (office-script-faces.ts);
+    // the frame is a document of its own, so without them CJK fell to the system's fonts
+    const sheet = (href: string | null, rules: string[]) =>
+      ({ href, cssRules: rules.map((cssText) => ({ cssText })) }) as unknown as CSSStyleSheet
+    const hidden = {
+      href: 'https://other.test/x.css',
+      get cssRules(): CSSRuleList {
+        throw new DOMException('cross-origin', 'SecurityError')
+      },
+    } as unknown as CSSStyleSheet
+    const rules = scriptFallbackRules(
+      [
+        sheet('https://example.test/assets/app.css', [
+          `@font-face { font-family: "Noto Sans Arabic"; src: url("./NotoSansArabic.woff2") format("woff2"); }`,
+          `@font-face { font-family: "Carlito"; src: url("./Carlito.woff2") format("woff2"); }`,
+          `.cell { font-family: "Noto Sans CJK GO"; }`,
+        ]),
+        hidden,
+        sheet(null, [
+          `@font-face { font-family: "Noto Sans CJK GO"; src: url("/fonts/notosanssc/han.woff2") format("woff2"); unicode-range: U+4e00-9fff; }`,
+        ]),
+      ],
+      'https://example.test/app/',
+    )
+    expect(rules).toEqual([
+      `@font-face { font-family: "Noto Sans Arabic"; src: url("https://example.test/assets/NotoSansArabic.woff2") format("woff2"); }`,
+      `@font-face { font-family: "Noto Sans CJK GO"; src: url("https://example.test/fonts/notosanssc/han.woff2") format("woff2"); unicode-range: U+4e00-9fff; }`,
+    ])
+    // the cells fall back to them before the generic family
+    const { html } = buildSheetPrintPayload(worksheet(1), setup(), 'Book.pdf', 'Data')
+    expect(html).toMatch(/'Noto Sans CJK GO', 'Noto Sans Arabic', sans-serif/)
   })
 })

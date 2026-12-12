@@ -274,6 +274,7 @@
 ### Changed
 
 - `design read` (MCP `design_read`) reports the boxes of a page with auto layout as its layout places them, not as stored: on a file saved by an older version the `y` values (and sizes) of its sections and their contents can differ from before. `design apply` (MCP `design_apply`) lays out the document's auto-layout pages before its first op, so a position taken from `design read` lands where it was read; `addFormControl` with `x` or `y` and no `parent` on such a page stays where it was put.
+- `convert x.docx --to pdf` and `convert x.xlsx --to pdf` lay Chinese, Japanese and Arabic text out in the GladOffice fonts the editors draw it in (Noto Sans or Serif SC, Noto Sans or Naskh Arabic), not the system's fonts, so the page picture and the text drawn over it match. Noto Serif SC and Noto Naskh Arabic need the GladOffice fonts installed; the bundle carries Noto Sans SC and Noto Sans Arabic.
 - `music search bach minuet` (the words not quoted) searches for every word; it used to search for the first word only.
 - `design apply` (MCP `design_apply`) refuses a batch only for new check errors in the elements it touched; an error in an untouched sibling its layout squeezed no longer refuses it.
 - A `.glad` texture's `seed` (page backgrounds and shape picture fills) reads as any integer 0–4294967295, so a document made from a library template (whose seed is its number, such as 33686) keeps its textures with no `value_reset`; past 9999 the texture was dropped. New seeds from the ops and Shuffle stay 0–9999.

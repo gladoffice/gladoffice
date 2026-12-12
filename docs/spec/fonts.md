@@ -614,6 +614,12 @@ script fallbacks).
     and the print layout measures with (Text running past the last column); without
     them a machine lacking Calibri laid the page out in Arial's wider metrics, so a
     run-on tail lost its last letters and Export PDF stretched Carlito to Arial's widths.
+    It also carries the editor page's rules for the script subsets the grid appends to its
+    canvas fonts (`Noto Sans CJK GO`, `Noto Sans Arabic`), which close the print stack
+    before the generic family (2026-12-12). The CLI's office page expands those rules into
+    GladOffice slices (docs-pdf-export.md); without them the frame laid CJK and Arabic out
+    in the system's fonts (`print-pages.test.ts`: `the print frame carries the editor
+page's CJK and Arabic fallbacks`).
   - Export PDF takes each family's bytes from `sfntBytes` (a GladOffice font, or a
     device font once access is granted and its license allows embedding). A family
     without bytes keeps its metric-compatible face, and the status message names it.
