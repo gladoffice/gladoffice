@@ -2201,7 +2201,7 @@ export default {
   'An animated picture from another app is shown still in the video.':
     'Ein animiertes Bild aus einer anderen App wird im Video als Standbild angezeigt.',
   'Some code did not run, so its poster is shown.':
-    'Some code did not run, so its poster is shown.',
+    'Einige Code-Elemente wurden nicht ausgeführt. Stattdessen sind ihre Standbilder zu sehen.',
   'Some sounds could not be read and are left out: {names}':
     'Einige Sounds konnten nicht gelesen werden und fehlen: {names}',
   'Some motion is simplified in video: {effects}':
@@ -2690,16 +2690,17 @@ export default {
   // ── 3D models (English until translated)
   // ── the code layer: English until the translators run
   Code: 'Code',
-  'Insert code': 'Insert code',
+  'Insert code': 'Code einfügen',
   'This code came from another file and has not run.':
-    'This code came from another file and has not run.',
-  'Run code': 'Run code',
-  'This file has code that has not run.': 'This file has code that has not run.',
+    'Dieser Code stammt aus einer anderen Datei und wurde noch nicht ausgeführt.',
+  'Run code': 'Code ausführen',
+  'This file has code that has not run.':
+    'Diese Datei enthält Code, der noch nicht ausgeführt wurde.',
   'Run it only if you trust where the file came from.':
-    'Run it only if you trust where the file came from.',
-  'Not now': 'Not now',
-  Runtime: 'Runtime',
-  'Poster time': 'Poster time',
+    'Führen Sie ihn nur aus, wenn Sie der Quelle der Datei vertrauen.',
+  'Not now': 'Jetzt nicht',
+  Runtime: 'Laufzeitumgebung',
+  'Poster time': 'Zeitpunkt des Standbilds',
   '3D models': '3D-Modelle',
   '3D model': '3D-Modell',
   'Light field': 'Lichtfeld',

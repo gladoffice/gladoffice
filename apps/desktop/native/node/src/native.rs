@@ -2,7 +2,7 @@
 //! Native compute (docs/spec/native-compute.md; desktop-electron.md, Native compute and the
 //! bytes frame): each command takes the request's metadata and its bytes and answers bytes.
 //! The core runs the work on its blocking pool, where a panic answers an error.
-use gladoffice_desktop_core::native::{self, image_encode, libreoffice, mp3, ocr, onnx, pdf_render, sheets, trace};
+use gladoffice_desktop_core::native::{self, image_encode, libreoffice, mp3, ocr, onnx, sheets, trace};
 use napi::bindgen_prelude::{Buffer, Uint8Array};
 use napi::Result;
 use napi_derive::napi;
@@ -40,19 +40,12 @@ native_command!(native_onnx_release, "native_onnx_release", onnx);
 native_command!(native_libreoffice_convert, "native_libreoffice_convert", libreoffice);
 native_command!(native_ocr_recognize, "native_ocr_recognize", ocr);
 native_command!(native_image_encode, "native_image_encode", image_encode);
-native_command!(native_pdf_open, "native_pdf_open", pdf_render);
-native_command!(native_pdf_render, "native_pdf_render", pdf_render);
 native_command!(native_trace_run, "native_trace_run", trace);
 native_command!(native_mp3_encode, "native_mp3_encode", mp3);
 
 #[napi(js_name = "native_ocr_release")]
 pub async fn native_ocr_release(meta: Option<Value>) -> Result<()> {
     js(ocr::native_ocr_release(self::meta(meta), None).await)
-}
-
-#[napi(js_name = "native_pdf_close")]
-pub async fn native_pdf_close(meta: Option<Value>) -> Result<bool> {
-    js(pdf_render::native_pdf_close(self::meta(meta), None).await)
 }
 
 /// The engine of the page `meta.page` names (the main window's when none does).

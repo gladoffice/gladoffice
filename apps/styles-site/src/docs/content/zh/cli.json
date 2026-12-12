@@ -207,7 +207,7 @@
   "ced5630788a5b6d6": "图片（pictures）：JPEG和有损WebP的质量为1-100（默认90）；AVIF默认60",
   "cb44e0c36ca66907": "覆盖已存在的输出文件",
   "cf74dbe841eb7414": "使用JSON对象中的值填充.docx、.pptx或.xlsx模板中的{{key}}占位符；也可用记录数组执行邮件合并。",
-  "94a14c79c5581da7": "包含值的JSON对象或此类对象的数组（每个对象一条记录）：指定文件路径、内联JSON或用\"-\"从标准输入读取。嵌套对象会展开为点号分隔的键（a.b）；若docx表格行引用数组字段（{{items.name}}），则按数组条目数重复该行",
+  "2908e9e030103211": "包含值的JSON对象或此类对象的数组（每个对象一条记录）：指定文件路径、内联JSON或用\"-\"从标准输入读取；对于.csv或.tsv文件，每行对应一条记录，所有值均按原样读取。嵌套对象会展开为点号分隔的键（a.b）；若docx表格行引用数组字段（{{items.name}}），则按数组条目数重复该行",
   "f2c5a75dfe274e04": "输出文件（必填）；使用--split时为文件名模式（pattern），其中{n}是记录序号，{{key}}是记录中的字段",
   "5e99885749a95360": "处理多条记录时，每条记录单独生成一个文件（适用于任意格式），而非生成一个每条记录占一节的docx文件",
   "5379d56924127ae1": "覆盖已存在的输出文件，或在GladOffice已打开文件时仍允许写入",
@@ -342,8 +342,8 @@
   "20c6489df5f2745b": "文件夹：将所有附件存入其中；也可用attachment:<n>（从1起）将指定附件保存为此文件",
   "9df7fa110b01c213": "允许写入非空文件夹或覆盖已有文件",
   "71280016ac2204a8": "extract：将所有文件解压到此文件夹，或用entry:<path>将该条目（任意类型）保存为此文件",
-  "32c51dfc73cf251e": "search: 输入not-ai或以逗号分隔的模型名（Claude Fable 5.2、GPT 6.2 Astra等）；每个模型均包含所有推理强度",
-  "a67b7808fa31bd21": "使用图像编辑器的AI操作读取和编辑图像文件：以文本查看尺寸、图层、选区和颜色，同时查看PNG预览；将image_apply的操作作为一批执行，并按应用的保存选项写入。支持读写PNG、JPEG、WebP、GIF、TIFF、PSD、TGA、BMP和AVIF。读取JPEG、有损WebP、BMP和AVIF以及写入JPEG和有损WebP时，需要本机的Chrome、Chromium或Edge。这里可运行抠图模型，安装降噪模型后也可运行smartDenoise。不支持文字、OCR、放大和动画操作，也不支持图像指南注明须在应用内执行的其他操作。",
+  "ce30787f1438917a": "search：以逗号分隔的作曲家ID（bach、chopin等）、other-classical、模型名（Claude Fable 5.2、GPT 6.2 Astra等，每个模型均包含所有推理强度）、human或ai",
+  "d3e9bd8d68d86dac": "使用图像编辑器的AI操作读取和编辑图像文件：以文本查看尺寸、图层、选区和颜色，同时查看PNG预览；将image_apply的操作作为一批执行，并按应用的保存选项写入。支持读写PNG、JPEG、WebP、GIF、TIFF、PSD、TGA、BMP和AVIF。读取JPEG、有损WebP、BMP和AVIF以及写入JPEG和有损WebP时，需要本机的Chrome、Chromium或Edge。`image read --ocr`返回图片中的文字及每个词的边界框（直接在此处执行OCR，无需应用）。这里可运行抠图模型，安装降噪模型后也可运行smartDenoise，还可用text操作以GladOffice字体绘制文字。不支持editText、recognizeText、upscale和动画操作，也不支持图像指南注明须在应用内执行的其他操作。",
   "68f8779f58bd69d7": "xlsx→csv/tsv/json：导出网格中显示的单元格文本，而非其底层值",
   "197ed2ffd86e9d62": "docx→pdf：在页边显示批注并标出修订（all，默认），或仅显示不含批注的最终文本（none）",
   "2c71501d51a7d691": "picture→pdf：图片每英寸的像素数，用于确定页面大小（默认使用图片自带的值，否则为96）",
@@ -356,5 +356,9 @@
   "c51fc770de0f083f": "用insert-asset向.glad文件插入素材时：新图片的左边缘位置（默认居中）",
   "49871102ff6c2f06": "用insert-asset向.glad文件插入素材时：新图片的上边缘位置（默认居中）",
   "a0f3a950709ed374": "apply：操作所添加的注释、标记和回复的作者（默认\"AI\"）",
-  "8f56866cec042790": ".docx：与convert导出的PDF相同，all显示批注和修订（默认），none仅显示最终文本"
+  "8f56866cec042790": ".docx：与convert导出的PDF相同，all显示批注和修订（默认），none仅显示最终文本",
+  "66795e2df9f1154f": "扫描版PDF→docx/pptx/txt、image read --ocr：用+连接最多三个OCR语言代码（如eng+deu；默认为eng；chi_sim、jpn等见`guide pdf ocr`）；none表示不执行OCR。语言数据只从gladoffice.com下载一次，也可设置GLADOFFICE_TESSDATA_DIR",
+  "86dcc57c974a3c5b": "视频、gif：在离线沙箱中运行你信任的.glad文件中的代码元素并导出各帧，否则导出封面帧",
+  "525cc796f5dffdd8": "read：改为返回文字及每个词的边界框，单位为像素（此处直接执行OCR，无需应用；JPEG、PNG、GIF、TIFF、PSD和TGA无需浏览器）",
+  "d3cc5ecf2b2aea8d": ".glad配合--time、--every或--around使用时：在离线沙箱中运行你信任的代码元素，绘制指定时刻的画面，否则绘制封面帧"
 }

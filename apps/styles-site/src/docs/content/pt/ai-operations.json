@@ -8,7 +8,7 @@
   "971ffddda63f339f": "conversão de estéreo em mono, troca dos canais esquerdo e direito e balanço",
   "f7c48b6361b96577": "marcadores (labels) que dão nome a pontos e intervalos do áudio",
   "30826ca10df5d8db": "adicionar, remover e alterar faixas (tracks): volume, mudo, solo e atenuação automática",
-  "db2cbbdae38a3ae9": "adicionar, alterar e remover elementos",
+  "de83b2611d10efcd": "adicionar, alterar, remover",
   "a8a826523b3b3471": "ordem de empilhamento, agrupamento, alinhamento, distribuição, linhas, colunas e grades",
   "3b01772328d35a9b": "efeitos, preenchimento com imagem, links e tonalidades",
   "1747d956f247fb7e": "tabelas e gráficos",
@@ -65,7 +65,7 @@
   "58b70f46275754ea": "ossos, partes vinculadas, cinemática inversa (IK) e movimentos de um recurso",
   "f529f2ea6b7d6142": "tamanho e fundo da prancheta",
   "4a605fe8926a847e": "intervalos de linhas, texto exato e diferenças no formato unificado",
-  "2828c40b4455badb": "layout automático e pontos de quebra (sites e aplicativos)",
+  "c3a664a03ee6a425": "layout automático, pontos de quebra",
   "00424a6f8a033ed9": "uma página por linha",
   "a7ab3aa1d059a8f3": "aplica um ajuste aos pixels, adiciona uma camada de ajuste ou edita suas configurações",
   "eda61566d1cf3c5f": "adicionar, duplicar, excluir, renomear e reordenar camadas; visibilidade, opacidade, modo de mesclagem, bloqueio, agrupamento, desagrupamento, máscara, mesclagem, camada ativa, estilo de camada e rasterização; mover, alinhar, espelhar e transformar pixels; criar camada por cópia ou excluir os pixels selecionados",
@@ -89,8 +89,9 @@
   "4af8ddfbaec7e8be": "marcações de texto, formas, caixas de texto, carimbos, notas e respostas, links; alterar ou remover anotações",
   "cc0f45362cd4cdce": "colocar a imagem de uma assinatura em uma página ou em um campo de assinatura",
   "3d7b04fe0c906898": "marcas-d’água, cabeçalhos e rodapés, números de página, numeração Bates e fundos; remover uma decoração",
-  "476c0e61e73901c9": "informações do documento (definir título, autores, descrição, palavras-chave, idioma e criador ou remover os metadados), árvore de marcadores e compressão; adicionar, salvar e remover anexos; extrair as imagens",
+  "c2a724ef4769b1ff": "informações do documento (definir título, autores, descrição, palavras-chave, idioma e criador ou remover essas informações), árvore de marcadores, compactação e reconhecimento de texto em páginas digitalizadas (OCR); adicionar, salvar e remover anexos; extrair as imagens",
   "2f0afe64cec87dbe": "suprimir definitivamente um texto exato, áreas ou o conteúdo sob as marcas de supressão salvas no arquivo (não permitido em PDFs assinados)",
   "0854fcbb6a486765": "remover ou desfocar o fundo, ampliar ou aprimorar, aplicar redução de ruído inteligente, inserir uma imagem como camada, reconhecer texto (OCR)",
-  "c7bb4312062c3508": "Mapas: lugares, rotas, países e câmera"
+  "f4121055bf0b74f3": "lugares, rotas, países e câmera",
+  "e27116c79882d261": "scripts para canvas"
 }

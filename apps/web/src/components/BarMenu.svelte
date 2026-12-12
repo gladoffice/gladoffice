@@ -58,9 +58,9 @@
     '<svg class="icon bar-menu-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>'
 </script>
 
-<!-- its open list is no part of a title bar's drag region (shell.md, Header); without a
-     script the native disclosure still opens the list, which the script otherwise drives -->
-<details class="bar-menu" data-tauri-drag-region="false" use:wire>
+<!-- without a script the native disclosure still opens the list, which the script otherwise
+     drives -->
+<details class="bar-menu" use:wire>
   <!-- svelte-ignore a11y_no_redundant_roles -->
   <summary
     class="icon-button bar-menu-button"

@@ -12,7 +12,6 @@ export function ocrScale(width: number, height: number, dpi: number): number {
   return Math.min(dpi / 72, Math.sqrt(32_000_000 / (width * height)));
 }
 
-/** The scale OCR draws `page` at; the desktop's native renderer uses it too. */
 export function ocrPageScale(doc: PdfDocument, page: number, dpi: number): number {
   if (!Number.isFinite(dpi) || dpi < 36 || dpi > 1200)
     throw new Error('OCR resolution must be between 36 and 1200 dpi');
@@ -28,6 +27,19 @@ export async function rasterizeForOcr(
 ): Promise<OcrRaster> {
   const scale = ocrPageScale(doc, page, dpi);
   const bmp = renderPage(doc, page, { scale, rotation, annotations: false, forms: false });
-  const png = await encodeRgbaAsPng({ rgba: bmp.data, width: bmp.width, height: bmp.height });
-  return { png, width: bmp.width, height: bmp.height };
+  return {
+    png: await encodePng(bmp.data, bmp.width, bmp.height),
+    width: bmp.width,
+    height: bmp.height,
+  };
+}
+
+// Chromium's encoder is faster than ours on a 300 dpi page (desktop-electron.md, Owner
+// decisions 9); Node (the CLI) has no OffscreenCanvas.
+async function encodePng(rgba: Uint8ClampedArray<ArrayBuffer>, width: number, height: number) {
+  if (typeof OffscreenCanvas === 'undefined') return encodeRgbaAsPng({ rgba, width, height });
+  const canvas = new OffscreenCanvas(width, height);
+  canvas.getContext('2d')!.putImageData(new ImageData(rgba, width, height), 0, 0);
+  const blob = await canvas.convertToBlob({ type: 'image/png' });
+  return new Uint8Array(await blob.arrayBuffer());
 }

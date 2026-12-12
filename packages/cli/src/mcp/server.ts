@@ -20,12 +20,13 @@ import {
   imageBlocks,
   runJson,
   runWithInline,
+  throttled,
   type McpContext,
   type Outcome,
 } from './run'
 import { API_VERSION, features, installedLibraries, type Libraries } from '../api-version'
 import { buildArgv, opsFileRefusal, resolveTools, toolShape, type ResolvedTool } from './tools'
-import { rivalParameters, strictInput, unknownParameters } from './strict'
+import { envelopeArgumentErrors, rivalParameters, strictInput, unknownParameters } from './strict'
 import { mcpEnvelope, mcpErrorTerms, mcpWording } from './wording'
 import { FEATURE_3D, FEATURE_BETA_FORMATS, FEATURE_SVG } from '@gladoffice/platform/features'
 
@@ -83,7 +84,7 @@ function missingLibraries(libraries: Libraries): string[] {
     ...(libraries.music
       ? []
       : [
-          'This installation has no music library: there is no music_library_search or music_library_open; start a song with music_create.',
+          'This installation has no music library: there is no music_library_search or music_library_open; start a song with music_create. (GLADOFFICE_MUSIC_LIBRARY names the library folder, with catalog.json; the server reads it at start.)',
         ]),
   ]
 }
@@ -338,6 +339,7 @@ export async function createMcpServer(
       },
     },
   )
+  envelopeArgumentErrors(server)
 
   const absent = new Set(
     (Object.keys(LIBRARY_TOOLS) as (keyof Libraries)[]).flatMap((library) =>
@@ -373,18 +375,20 @@ export async function createMcpServer(
             ? ctx
             : {
                 ...ctx,
-                progress: (unit, done, total) =>
-                  void extra
-                    .sendNotification({
-                      method: 'notifications/progress',
-                      params: {
-                        progressToken: token,
-                        progress: done,
-                        total,
-                        message: `${unit} ${done}/${total}`,
-                      },
-                    })
-                    .catch(() => undefined),
+                progress: throttled(
+                  (unit, done, total) =>
+                    void extra
+                      .sendNotification({
+                        method: 'notifications/progress',
+                        params: {
+                          progressToken: token,
+                          progress: done,
+                          total,
+                          message: `${unit} ${done}/${total}`,
+                        },
+                      })
+                      .catch(() => undefined),
+                ),
               }
         const outcome = await withWrites(
           () => runTool(tool, { ...(args as Record<string, unknown>) }, call),

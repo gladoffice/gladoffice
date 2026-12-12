@@ -39,9 +39,6 @@ const NATIVE = [
   'native_ocr_recognize',
   'native_ocr_release',
   'native_image_encode',
-  'native_pdf_open',
-  'native_pdf_render',
-  'native_pdf_close',
   'native_trace_run',
   'native_mp3_encode',
 ]

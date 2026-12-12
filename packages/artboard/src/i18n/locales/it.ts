@@ -2204,7 +2204,7 @@ export default {
   'An animated picture from another app is shown still in the video.':
     'Un’immagine animata di un’altra applicazione viene mostrata ferma nel video.',
   'Some code did not run, so its poster is shown.':
-    'Some code did not run, so its poster is shown.',
+    'Alcuni elementi di codice non sono stati eseguiti. Al loro posto compaiono le immagini statiche.',
   'Some sounds could not be read and are left out: {names}':
     'Alcuni suoni non sono stati letti e sono stati omessi: {names}',
   'Some motion is simplified in video: {effects}':
@@ -2690,17 +2690,18 @@ export default {
   'Edit in the Music editor': 'Modifica nell’editor musicale',
   // ── 3D models (English until translated)
   // ── the code layer: English until the translators run
-  Code: 'Code',
-  'Insert code': 'Insert code',
+  Code: 'Codice',
+  'Insert code': 'Inserisci codice',
   'This code came from another file and has not run.':
-    'This code came from another file and has not run.',
-  'Run code': 'Run code',
-  'This file has code that has not run.': 'This file has code that has not run.',
+    'Questo codice proviene da un altro file e non è ancora stato eseguito.',
+  'Run code': 'Esegui codice',
+  'This file has code that has not run.':
+    'Questo file contiene codice che non è ancora stato eseguito.',
   'Run it only if you trust where the file came from.':
-    'Run it only if you trust where the file came from.',
-  'Not now': 'Not now',
-  Runtime: 'Runtime',
-  'Poster time': 'Poster time',
+    'Eseguilo solo se ti fidi della provenienza del file.',
+  'Not now': 'Non ora',
+  Runtime: 'Ambiente di esecuzione',
+  'Poster time': 'Istante dell’immagine statica',
   '3D models': 'Modelli 3D',
   '3D model': 'Modello 3D',
   'Light field': 'Campo luminoso',

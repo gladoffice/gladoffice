@@ -2165,7 +2165,7 @@ export default {
   'An animated picture from another app is shown still in the video.':
     '다른 앱의 애니메이션 이미지는 비디오에서 정지 상태로 표시됩니다.',
   'Some code did not run, so its poster is shown.':
-    'Some code did not run, so its poster is shown.',
+    '일부 코드가 실행되지 않아 해당 코드의 포스터 프레임이 대신 표시됩니다.',
   'Some sounds could not be read and are left out: {names}':
     '읽을 수 없는 소리는 제외되었습니다: {names}',
   'Some motion is simplified in video: {effects}': '비디오에서 일부 모션이 단순화됩니다: {effects}',
@@ -2636,17 +2636,17 @@ export default {
   'Edit in the Music editor': '음악 편집기에서 편집',
   // ── 3D models (English until translated)
   // ── the code layer: English until the translators run
-  Code: 'Code',
-  'Insert code': 'Insert code',
+  Code: '코드',
+  'Insert code': '코드 삽입',
   'This code came from another file and has not run.':
-    'This code came from another file and has not run.',
-  'Run code': 'Run code',
-  'This file has code that has not run.': 'This file has code that has not run.',
+    '이 코드는 다른 파일에서 가져왔으며 아직 실행되지 않았습니다.',
+  'Run code': '코드 실행',
+  'This file has code that has not run.': '이 파일에 아직 실행되지 않은 코드가 있습니다.',
   'Run it only if you trust where the file came from.':
-    'Run it only if you trust where the file came from.',
-  'Not now': 'Not now',
-  Runtime: 'Runtime',
-  'Poster time': 'Poster time',
+    '파일 출처를 신뢰할 수 있는 경우에만 코드를 실행하세요.',
+  'Not now': '지금은 실행 안 함',
+  Runtime: '런타임',
+  'Poster time': '포스터 프레임 시점',
   '3D models': '3D 모델',
   '3D model': '3D 모델',
   'Light field': '빛의 궤적',

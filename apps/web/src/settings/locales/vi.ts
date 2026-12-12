@@ -51,9 +51,10 @@ export default {
   settingsOfflineDownload: 'Tải xuống',
   settingsOfflinePause: 'Tạm dừng',
   settingsOfflineProgress: 'Đang tải xuống: {received} trên tổng số {missing}',
-  settingsOfflineFailed: '{n} files could not be downloaded or did not match their check.',
-  settingsOfflineStopped: 'The download stopped. Try again later.',
-  settingsOfflineNoSpace: 'Not enough free disk space: {size} more is needed.',
+  settingsOfflineFailed:
+    'Có {n} tệp không tải xuống được hoặc không vượt qua bước kiểm tra tính toàn vẹn.',
+  settingsOfflineStopped: 'Quá trình tải xuống đã dừng. Hãy thử lại sau.',
+  settingsOfflineNoSpace: 'Không đủ dung lượng trống trên ổ đĩa: cần thêm {size}.',
   settingsOfflineRemove: 'Xóa bản sao ngoại tuyến',
   settingsOfflineNoNetwork: 'Làm việc hoàn toàn ngoại tuyến (không dùng mạng)',
   settingsOfflineNoNetworkNote: 'Không tải xuống bất cứ thứ gì, cũng không kiểm tra bản cập nhật.',

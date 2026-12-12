@@ -869,33 +869,53 @@ export function buildPrintPageGaps(
   // write them against a layout that never matches; Word silently refreshes on
   // open, we never write back). Backfill the display from the live layout —
   // DOM-only, inside contenteditable=false subtrees the save path never reads.
-  const tocLines = pm.querySelectorAll<HTMLElement>('.doc-toc-line[data-toc-anchor]')
-  if (tocLines.length > 0) {
-    const anchorIdx = new Map<string, number>()
-    for (const b of parsed.blocks) {
-      if (b.docxIndex == null) continue
-      for (const a of b.hiddenBookmarks ?? []) anchorIdx.set(a, b.docxIndex)
-      // passthrough blocks (SEQ captions a table of figures points at) keep
-      // their bookmarks in the original XML only (docs-layout-fields.md)
-      if (!b.hiddenBookmarks?.length && b.originalXml?.includes('w:bookmarkStart')) {
-        for (const m of b.originalXml.matchAll(BOOKMARK_NAME_RE)) {
-          if (!anchorIdx.has(m[1])) anchorIdx.set(m[1], b.docxIndex)
-        }
+  const tocLines = [...pm.querySelectorAll<HTMLElement>('.doc-toc-line')]
+  const tops = tocEntryTops(tocLines, parsed.blocks, blocks)
+  tocLines.forEach((el, i) => {
+    const top = tops[i]
+    const pageEl = el.querySelector('.doc-toc-page')
+    if (top === undefined || !pageEl || slices.length === 0) return
+    // pageAt is 1-based; pageNoTextOf indexes nums/slices 0-based
+    const pageIdx = Math.max(0, Math.min(pageAt(slices, top + 1) - 1, slices.length - 1))
+    pageEl.textContent = pageNoTextOf(pageIdx)
+  })
+  return firstPageFloats
+}
+
+/** The layout top of the paragraph each TOC entry points at (undefined: not found). */
+export function tocEntryTops(
+  tocLines: readonly HTMLElement[],
+  parsedBlocks: DocState['parsed']['blocks'],
+  blocks: readonly BlockBox[],
+): (number | undefined)[] {
+  const anchorIdx = new Map<string, number>()
+  for (const b of parsedBlocks) {
+    if (b.docxIndex == null) continue
+    for (const a of b.hiddenBookmarks ?? []) anchorIdx.set(a, b.docxIndex)
+    // passthrough blocks (SEQ captions a table of figures points at) keep
+    // their bookmarks in the original XML only (docs-layout-fields.md)
+    if (!b.hiddenBookmarks?.length && b.originalXml?.includes('w:bookmarkStart')) {
+      for (const m of b.originalXml.matchAll(BOOKMARK_NAME_RE)) {
+        if (!anchorIdx.has(m[1])) anchorIdx.set(m[1], b.docxIndex)
       }
     }
-    const topByIdx = new Map<number, number>()
-    for (const b of blocks) {
-      if (b.docxIndex != null) topByIdx.set(b.docxIndex, b.top)
-    }
-    for (const el of tocLines) {
-      const idx = anchorIdx.get(el.getAttribute('data-toc-anchor') ?? '')
-      const top = idx === undefined ? undefined : topByIdx.get(idx)
-      if (top === undefined) continue
-      const pageEl = el.querySelector('.doc-toc-page')
-      // pageAt is 1-based; pageNoTextOf indexes nums/slices 0-based
-      const pageIdx = Math.max(0, Math.min(pageAt(slices, top + 1) - 1, slices.length - 1))
-      if (pageEl && slices.length > 0) pageEl.textContent = pageNoTextOf(pageIdx)
-    }
   }
-  return firstPageFloats
+  const topByIdx = new Map<number, number>()
+  for (const b of blocks) if (b.docxIndex != null) topByIdx.set(b.docxIndex, b.top)
+  // a TOC written without hyperlinks (insertToc: entry text and a tab) has no anchor:
+  // its entries take the page of the next heading with the same text, in order
+  const headings = blocks.filter((b) => b.el?.matches('h1,h2,h3,h4,h5,h6'))
+  let nextHeading = 0
+  return tocLines.map((el) => {
+    const anchor = el.getAttribute('data-toc-anchor')
+    if (anchor !== null) {
+      const idx = anchorIdx.get(anchor)
+      return idx === undefined ? undefined : topByIdx.get(idx)
+    }
+    const title = (el.getAttribute('data-toc-title') ?? '').trim()
+    const i = headings.findIndex((b, k) => k >= nextHeading && b.el!.textContent?.trim() === title)
+    if (i < 0) return undefined
+    nextHeading = i + 1
+    return headings[i]!.top
+  })
 }

@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // The system dialogs answered by the test, as dialogs.test.ts stubs them, but in the running
 // main process: what each was asked is kept, and the next answer given (none: cancelled).
-import { basename } from 'node:path'
+import { mkdtemp, realpath } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { basename, dirname, join, parse, relative, sep } from 'node:path'
 import { expect, type ElectronApplication, type Page } from '@playwright/test'
 import { editor, fileMenuItem } from '../web/helpers'
 
@@ -127,4 +129,25 @@ export async function answerClose(page: Page, name: string, button: string) {
   await expect(question).toBeVisible()
   await expect(question.locator('#close-message')).toContainText(name)
   await question.getByRole('button', { name: button, exact: true }).click()
+}
+
+/**
+ * A new folder the folder dialog accepts: it refuses a folder inside a hidden one
+ * (dialogs.ts, refusedFolder), and a TMPDIR such as ~/.cache/… is one, so then the nearest
+ * writable folder above the first hidden one holds it.
+ */
+export async function pickableTemp(prefix: string): Promise<string> {
+  const real = await realpath(tmpdir())
+  const { root } = parse(real)
+  const names = relative(root, real).split(sep)
+  const hidden = names.findIndex((name) => name.startsWith('.'))
+  let base = hidden < 0 ? real : join(root, ...names.slice(0, hidden))
+  for (;;) {
+    try {
+      return await mkdtemp(join(base, prefix))
+    } catch (error) {
+      if (dirname(base) === base) throw error
+      base = dirname(base)
+    }
+  }
 }

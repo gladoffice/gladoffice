@@ -820,9 +820,8 @@ summary.bar-menu-button::-webkit-details-marker {
 }
 /* The installed web app with the window controls overlay on: the bar lays out inside the
    title bar area (env(), or the area the page read from the overlay), leaving the
-   browser's own buttons their corner; its empty parts drag the window. */
-/* The desktop app on Electron drags its window by the bar the same way (Tauri reads
-   data-tauri-drag-region and ignores these). */
+   browser's own buttons their corner; its empty parts drag the window, as the desktop
+   app's do. */
 :root:is([data-title-bar-overlay], [data-window-frame]) .shell-bar {
   -webkit-app-region: drag;
   app-region: drag;

@@ -769,14 +769,13 @@ jobs:
       - name: Electron unit tests
         run: bun run --filter @gladoffice/desktop test:electron
       # the native libraries the packages ship, staged as desktop-release.yml does
-      # (docs/spec/native-compute.md: ONNX Runtime, OCR, PDF rendering)
+      # (docs/spec/native-compute.md: ONNX Runtime, OCR)
       - name: Native libraries
         shell: bash
         run: |
           set -euo pipefail
           node apps/desktop/scripts/onnxruntime.mjs stage ${{ matrix.target }} .cache/desktop-libraries/onnxruntime
           node apps/desktop/scripts/tesseract.mjs build ${{ matrix.target }} .cache/desktop-libraries/tesseract
-          node apps/desktop/scripts/pdfium.mjs stage ${{ matrix.target }} .cache/desktop-libraries/pdfium
       - name: Web build for the app
         env:
           # a check build: the converter package is a release asset only the release

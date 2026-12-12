@@ -7,7 +7,7 @@ import type { BlockBox, LineBox } from '../pagination-types'
  * (the page holding a reference line hosts its note, like Word). Bands whose
  * markers were not resolved ride the last line. Null when the block has none.
  */
-function noteBandHeights(block: BlockBox, lineBoxes: LineBox[]): Float64Array | null {
+export function noteBandHeights(block: BlockBox, lineBoxes: LineBox[]): Float64Array | null {
   const fnExtra = block.footnoteExtraPx ?? 0
   if (fnExtra <= 0) return null
   const bands =

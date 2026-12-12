@@ -70,7 +70,7 @@ import { designMdDesign, designMdError, readDesignMd } from '../formats/design-m
 import { outsideApp } from '../surface'
 import { designFieldFailure } from '../formats/design-batch'
 import { designCutouts } from '../formats/design-cutouts'
-import { fillMediaLengths } from '@gladoffice/artboard/media/probe'
+import { fillMediaLengths, opMediaLengths } from '@gladoffice/artboard/media/probe'
 import { isDocInfoOp } from '../formats/doc-info'
 import { cleanDocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
 
@@ -322,17 +322,19 @@ async function attemptDesignOps(doc: ArtboardDocument, ops: unknown[], ctx: Comm
     if ('failure' in pictures) return { failure: pictures.failure }
     // the maps' data, read from the checkout's geo pack (docs/spec/map-element.md, 5)
     const map = await mapContext(ops, doc, geoReader(ctx.env))
+    const mediaLengths = await opMediaLengths(ops)
     const r = applyDesignOps(doc, ops, {
       ...pictures,
       ...map,
       audio,
+      mediaLengths,
       designMd: designMdDesign,
       ...(speech ? { speech } : {}),
       ...(flyThroughPresets ? { flyThroughPresets } : {}),
     })
     if ('failure' in r) return { failure: r.failure }
     // a video file the ops added gets its length, as Insert › Video reads it (video.md 11)
-    await fillMediaLengths(r.doc)
+    await fillMediaLengths(r.doc, mediaLengths)
     return { ok: r }
   } catch (err) {
     if (err instanceof PictureSourceError) return missing(err.index, err.op, err.message)

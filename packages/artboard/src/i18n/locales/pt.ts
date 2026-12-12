@@ -2198,7 +2198,7 @@ export default {
   'An animated picture from another app is shown still in the video.':
     'Uma imagem animada de outro aplicativo aparece estática no vídeo.',
   'Some code did not run, so its poster is shown.':
-    'Some code did not run, so its poster is shown.',
+    'Alguns scripts não foram executados. No lugar de cada um, aparece sua imagem estática.',
   'Some sounds could not be read and are left out: {names}':
     'Alguns sons não puderam ser lidos e foram omitidos: {names}',
   'Some motion is simplified in video: {effects}':
@@ -2680,17 +2680,17 @@ export default {
   'Edit in the Music editor': 'Editar no editor de música',
   // ── 3D models (English until translated)
   // ── the code layer: English until the translators run
-  Code: 'Code',
-  'Insert code': 'Insert code',
+  Code: 'Código',
+  'Insert code': 'Inserir código',
   'This code came from another file and has not run.':
-    'This code came from another file and has not run.',
-  'Run code': 'Run code',
-  'This file has code that has not run.': 'This file has code that has not run.',
+    'Este código veio de outro arquivo e não foi executado.',
+  'Run code': 'Executar código',
+  'This file has code that has not run.': 'Este arquivo contém código que não foi executado.',
   'Run it only if you trust where the file came from.':
-    'Run it only if you trust where the file came from.',
-  'Not now': 'Not now',
-  Runtime: 'Runtime',
-  'Poster time': 'Poster time',
+    'Só execute o código se confiar na origem do arquivo.',
+  'Not now': 'Agora não',
+  Runtime: 'Ambiente de execução',
+  'Poster time': 'Instante da imagem estática',
   '3D models': 'Modelos 3D',
   '3D model': 'Modelo 3D',
   'Light field': 'Campo de luz',

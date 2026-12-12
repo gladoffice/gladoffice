@@ -258,7 +258,11 @@ guess`); the image and 3D agents keep `opNamesArray`. The topics are
   prints its typed signatures), and `guide <domain> --json` keeps each op's JSON schema.
   The CLI validates every op server-side as before: an unknown op name is the structured
   `unknown_op` failure with `did_you_mean` and the supported names, never a client-side
-  schema refusal. No MCP tool schema enumerates op names, so a new op costs no tool-list
+  schema refusal. Where spelling distance finds nothing, a verb synonym (`remove` →
+  `delete`, `copy` → `duplicate`, `new`, `insert` and `create` → `add`, `change` and
+  `update` → `set`) and then an op with that verb and the same ending are tried (`addSlide` →
+  `addBlankSlide`; second trial, 2026-12-11; `unknown_op suggests an op of the same verb
+and ending`, `packages/cli/tests/errors.test.ts`). No MCP tool schema enumerates op names, so a new op costs no tool-list
   bytes. The image and 3D agents keep `opNamesArray` (their own catalogs and budgets). The
   `--compact-schemas` option is gone: the default is smaller than it was.
 - **Budgets** (bytes of `JSON.stringify(manifest)` or of the MCP `tools/list` result;

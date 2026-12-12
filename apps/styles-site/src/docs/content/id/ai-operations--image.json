@@ -53,7 +53,7 @@
   "5232ce8bd86bd750": "Warnai piksel seleksi (atau seluruh lapisan), bukan masker lapisannya.",
   "2d75137dcb844bad": "Buat gradasi pada piksel lapisan dari satu titik ke titik lain di dalam seleksi, bukan masker. Gunakan dua warna opak, secara bawaan dari warna latar depan ke latar belakang.",
   "fd2546bbf81d1ca5": "Gambar persegi panjang atau elips terisi pada piksel lapisan, bukan masker.",
-  "fa15b752984deb24": "Buat lapisan teks baru dengan (x, y) sebagai sudut kiri atas teks. Memerlukan penggambaran teks oleh peramban (aplikasi GladOffice).",
+  "7ce765a2383b0ec1": "Buat lapisan teks baru dengan (x, y) sebagai sudut kiri atas teks. Memerlukan penggambaran teks oleh peramban (aplikasi GladOffice). Di sini teks hanya digambar dengan fon GladOffice (termasuk sans-serif dan serif); teks vertikal diproses di aplikasi",
   "dbdde07ae1215741": "Sapukan alat Kuas sepanjang jalur di dalam seleksi pada piksel lapisan, bukan maskernya.",
   "1584894ed0d3c4f5": "Kurangi alfa di bawah jalur dalam seleksi menurut opasitas (100: transparan).",
   "d844fd16c2ab0557": "Seret warna di bawah titik pertama sepanjang jalur di dalam seleksi.",

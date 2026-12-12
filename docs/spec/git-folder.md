@@ -258,7 +258,9 @@ Owner decision, 2026-12-01 (approved as extra UI):
 
 - **Save with note…** in the File menu after Save As…, only for a document in a git folder
   (`data-command="file-menu.save-with-note"`; the shell offers the row and its label, as it
-  offers Version history…). It asks for a short note in the shell's one dialog frame (title
+  offers Version history…), from the moment history is turned on, in an editor of the page
+  (Code & Text, say) as in an editor's frame: the tab's `inGitFolder` is state, so the page's
+  File menu offer follows it. It asks for a short note in the shell's one dialog frame (title
   **Save with note**, one text field **Note**, **Save** and **Cancel**), then saves. The
   note becomes the commit's first line and the generated message its second paragraph
   (git's body, after the blank line), so the history shows the note and still says what
@@ -594,6 +596,12 @@ Platform (`packages/platform/tests/platform-folders.test.ts`, `desktop-git.test.
   `closes after 10 s at most when the version is still not made`, `closes when the wait
 fails` (`desktop-close.test.ts`; the close guard is the main process's,
   `apps/desktop/electron/close-guard.ts`)
+
+Desktop app, end to end on a real repository (`e2e/desktop/git-folder.spec.ts`,
+`close.spec.ts`; desktop-electron.md, Tests):
+
+- `Version history turns on a git folder, Save with note makes a version, and its Preview shows the saved text`
+- `a pending git version is made before the window closes`
 
 Desktop config (`node --test apps/desktop/scripts/document-folders.test.mjs`):
 

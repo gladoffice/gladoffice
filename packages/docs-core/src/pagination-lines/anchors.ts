@@ -61,11 +61,14 @@ export function domLineRects(el: HTMLElement, zoomFactor: number): DomLineRect[]
   const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
   const range = lineRange()
   const rects: Array<{ r: DOMRect; node: Text | Element }> = []
+  const raised: Array<{ r: DOMRect; node: Text }> = []
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
     if (n.parentElement?.closest('.page-gap, .page-float-host')) continue
+    const isRaised = !!n.parentElement?.closest(RAISED_RUN)
     range.selectNodeContents(n)
     for (const r of range.getClientRects()) {
-      if (r.height > 0 && r.width > 0) rects.push({ r, node: n as Text })
+      if (!(r.height > 0 && r.width > 0)) continue
+      ;(isRaised ? raised : rects).push({ r, node: n as Text })
     }
   }
   // in-flow inline pictures form lines too (a picture-only paragraph has no text
@@ -76,6 +79,7 @@ export function domLineRects(el: HTMLElement, zoomFactor: number): DomLineRect[]
     const r = im.getBoundingClientRect()
     if (r.height > 0 && r.width > 0) rects.push({ r, node: im })
   }
+  if (rects.length === 0) rects.push(...raised.splice(0))
   rects.sort((a, b) => a.r.top - b.r.top)
   const elTop = el.getBoundingClientRect().top
   const lines: DomLineRect[] = []
@@ -109,8 +113,24 @@ export function domLineRects(el: HTMLElement, zoomFactor: number): DomLineRect[]
       }
     }
   }
+  // a raised or lowered run (a footnote mark) belongs to the line its middle is in, and
+  // its ink widens that line: by the top alone a superscript joined the line above, and
+  // a page turn between the two cut the mark in half
+  for (const { r } of raised) {
+    const off = (y: number) => (y - elTop - gapAbove(r.top)) / zoomFactor
+    const mid = off((r.top + r.bottom) / 2)
+    let line = lines[0]
+    for (const ln of lines) if (ln.offset <= mid) line = ln
+    if (!line) continue
+    line.offset = Math.min(line.offset, off(r.top))
+    line.bottom = Math.max(line.bottom, off(r.bottom))
+  }
   return lines
 }
+
+/** runs drawn above or below the baseline: line-height 0 in the page CSS (doc-style-css.ts) */
+const RAISED_RUN =
+  'sup, sub, [style*="vertical-align:super"], [style*="vertical-align: super"], [style*="vertical-align:sub"], [style*="vertical-align: sub"]'
 
 /**
  * Convert DOM text-rect lines into safe line-break boundaries.

@@ -2364,11 +2364,36 @@ export function generateParagraphXml(block: GeneratedBlock, ctx: GenerateContext
         `<w:r><w:commentReference w:id="${escapeXmlAttr(id)}"/></w:r>`,
     )
     .join('')
+  // Word's REF returns the text a bookmark encloses: the paragraph, or a user bookmark on a
+  // caption its label and number (up to the end of its first visible SEQ field), as Word's
+  // own caption bookmarks. Word's _Toc/_Ref bookmarks keep the whole paragraph.
+  const bookmark = (name: string) => {
+    const id = ctx.allocateBookmarkId?.(name) ?? ++standaloneBookmarkSeq
+    return {
+      start: `<w:bookmarkStart w:id="${id}" w:name="${escapeXmlAttr(name)}"/>`,
+      end: `<w:bookmarkEnd w:id="${id}"/>`,
+    }
+  }
+  const hidden = (block.hiddenBookmarks ?? []).map(bookmark)
+  const user = (block.bookmarks ?? []).map(bookmark)
+  const runs = block.runs
+  const seq = runs.findIndex((r) => /^\s*SEQ\b(?!.*\\h\b)/i.test(r.instrField ?? ''))
+  let last = runs.length - 1
+  if (seq >= 0) {
+    last = seq
+    while (last + 1 < runs.length && runs[last + 1]!.instrField === runs[seq]!.instrField) last++
+  }
+  const userEnds = user.map((b) => b.end).join('')
   const content =
-    bookmarksXml(ctx, block.hiddenBookmarks) +
-    bookmarksXml(ctx, block.bookmarks) +
+    [...hidden, ...user].map((b) => b.start).join('') +
     crossStarts +
-    generateRunsXml(block.runs, ctx) +
+    generateRunsXml(
+      runs,
+      ctx,
+      last < runs.length - 1 ? { index: last, xml: userEnds } : undefined,
+    ) +
+    (last < runs.length - 1 ? '' : userEnds) +
+    hidden.map((b) => b.end).join('') +
     crossEnds
   if (block.rawPPr !== undefined) return `<w:p>${block.rawPPr}${content}</w:p>`
 
@@ -2413,16 +2438,6 @@ export function generateParagraphXml(block: GeneratedBlock, ctx: GenerateContext
  * cross-reference lands on the wrong target.
  */
 let standaloneBookmarkSeq = 0
-
-function bookmarksXml(ctx: GenerateContext, names: string[] | undefined): string {
-  if (!names?.length) return ''
-  return names
-    .map((name) => {
-      const id = ctx.allocateBookmarkId?.(name) ?? ++standaloneBookmarkSeq
-      return `<w:bookmarkStart w:id="${id}" w:name="${escapeXmlAttr(name)}"/><w:bookmarkEnd w:id="${id}"/>`
-    })
-    .join('')
-}
 
 export interface TableGenOptions {
   /**
@@ -3033,8 +3048,14 @@ export function generateIndexFieldXml(terms: string[]): string[] {
   })
 }
 
-function generateRunsXml(runs: Run[], ctx: GenerateContext): string {
-  return runsXml(runs, ctx.allocateHyperlinkRel)
+function generateRunsXml(runs: Run[], ctx: GenerateContext, after?: AfterRun): string {
+  return runsXml(runs, ctx.allocateHyperlinkRel, after)
+}
+
+/** markup written right after run `index` (or the link group holding it), inside its revision */
+interface AfterRun {
+  index: number
+  xml: string
 }
 
 /** OOXML runs without relationship allocation (header/footer parts, ...) */
@@ -3047,7 +3068,11 @@ export function inlineRunsXml(runs: Run[]): string {
  * pass null where no relationship allocation is possible (textbox patches) —
  * links without an existing rId then degrade to plain runs.
  */
-function runsXml(input: Run[], allocate: ((href: string) => string) | null): string {
+function runsXml(
+  input: Run[],
+  allocate: ((href: string) => string) | null,
+  after?: AfterRun,
+): string {
   // a field whose result was split (part of it formatted) is one complex field, as a citation's
   // parts, its code before the first run (parts may sit in different revisions or links)
   const sameField = (a: Run | undefined, b: Run) =>
@@ -3205,10 +3230,12 @@ function runsXml(input: Run[], allocate: ((href: string) => string) | null): str
           }
         }
         for (let j = groupStart; j < i; j++) parts.push(endsAt(j))
+        if (after && after.index >= groupStart && after.index < i) parts.push(after.xml)
       } else {
         parts.push(startsAt(i))
         parts.push(runFragmentXml(run, false))
         parts.push(endsAt(i))
+        if (after?.index === i) parts.push(after.xml)
         i++
       }
     }

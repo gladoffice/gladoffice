@@ -257,7 +257,7 @@ export async function runCli(argv: readonly string[], opts: RunOptions = {}): Pr
     })
   try {
     const failOn = failOnLevel(args, tool)
-    const run = await withWrites(() => withOpenScope(ctx.env, ctx.warn, () => def.run(args, ctx)))
+    const run = await withWrites(() => withOpenScope(ctx, () => def.run(args, ctx)))
     const result = warnings.length
       ? { ...run, warnings: [...(run.warnings ?? []), ...warnings] }
       : run

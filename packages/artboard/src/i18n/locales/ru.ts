@@ -2183,7 +2183,7 @@ export default {
   'An animated picture from another app is shown still in the video.':
     'Анимированное изображение из другого приложения показано в видео как неподвижное.',
   'Some code did not run, so its poster is shown.':
-    'Some code did not run, so its poster is shown.',
+    'Код некоторых элементов не запустился, поэтому вместо них показаны кадры предпросмотра.',
   'Some sounds could not be read and are left out: {names}':
     'Некоторые звуки не удалось прочитать, они пропущены: {names}',
   'Some motion is simplified in video: {effects}': 'Часть движения в видео упрощена: {effects}',
@@ -2664,17 +2664,17 @@ export default {
   'Edit in the Music editor': 'Редактировать в редакторе музыки',
   // ── 3D models (English until translated)
   // ── the code layer: English until the translators run
-  Code: 'Code',
-  'Insert code': 'Insert code',
+  Code: 'Код',
+  'Insert code': 'Вставить код',
   'This code came from another file and has not run.':
-    'This code came from another file and has not run.',
-  'Run code': 'Run code',
-  'This file has code that has not run.': 'This file has code that has not run.',
+    'Этот код взят из другого файла и ещё не запускался.',
+  'Run code': 'Запустить код',
+  'This file has code that has not run.': 'В этом файле есть код, который ещё не запускался.',
   'Run it only if you trust where the file came from.':
-    'Run it only if you trust where the file came from.',
-  'Not now': 'Not now',
-  Runtime: 'Runtime',
-  'Poster time': 'Poster time',
+    'Запускайте его, только если доверяете источнику файла.',
+  'Not now': 'Не сейчас',
+  Runtime: 'Среда выполнения',
+  'Poster time': 'Время кадра предпросмотра',
   '3D models': '3D-модели',
   '3D model': '3D-модель',
   'Light field': 'Световые шлейфы',

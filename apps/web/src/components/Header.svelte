@@ -299,7 +299,6 @@
     event.preventDefault()
     openSettings()
   }}
-  dragRegion={titleBar.frame !== undefined}
   bind:strip
 >
   {#snippet afterTabs()}

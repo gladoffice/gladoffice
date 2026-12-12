@@ -11,7 +11,7 @@ import type { GuideDomain } from '../src/op-catalog'
 import { createContext, disposeContext, runJson, type McpContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'
 import { resolveTools } from '../src/mcp/tools'
-import { commandToCall, mcpEnvelope, mcpWording } from '../src/mcp/wording'
+import { commandToCall, mcpEnvelope, mcpErrorTerms, mcpWording } from '../src/mcp/wording'
 import { IN_APP_TOOLS, outsideApp, surfaceVariant } from '../src/surface'
 import { appToolNames } from './app-tool-names'
 import { tempDir } from './helpers'
@@ -317,6 +317,22 @@ describe('guides and hints per surface', () => {
     expect(missing.isError).toBe(true)
     expect(missing.text).not.toContain('gladoffice music')
     expect(missing.text).toContain('music_library_search')
+  })
+
+  it('mcp error wording leaves backtick spans alone', () => {
+    const write = tools.find((t) => t.name === 'design_write')!
+    const worded = mcpErrorTerms(
+      {
+        message: 'pass --template, or lay out content with `design write --template <id>`',
+        suggestion: 'run `x --force` or pass --force',
+      },
+      write,
+      '/scratch',
+    )
+    expect(worded.message).toBe(
+      'pass `template`, or lay out content with `design write --template <id>`',
+    )
+    expect(worded.suggestion).toBe('run `x --force` or pass `force`')
   })
 
   it('turns a gladoffice command into its tool call', () => {

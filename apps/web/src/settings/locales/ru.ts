@@ -51,9 +51,10 @@ export default {
   settingsOfflineDownload: 'Скачать',
   settingsOfflinePause: 'Приостановить',
   settingsOfflineProgress: 'Скачивание: {received} из {missing}',
-  settingsOfflineFailed: '{n} files could not be downloaded or did not match their check.',
-  settingsOfflineStopped: 'The download stopped. Try again later.',
-  settingsOfflineNoSpace: 'Not enough free disk space: {size} more is needed.',
+  settingsOfflineFailed:
+    'Количество файлов, которые не удалось скачать или у которых не совпала контрольная сумма: {n}.',
+  settingsOfflineStopped: 'Скачивание прервано. Повторите попытку позже.',
+  settingsOfflineNoSpace: 'На диске недостаточно свободного места. Не хватает ещё {size}.',
   settingsOfflineRemove: 'Удалить автономную копию',
   settingsOfflineNoNetwork: 'Работать полностью автономно (без сети)',
   settingsOfflineNoNetworkNote: 'Ничего не скачивается, даже для проверки обновлений.',

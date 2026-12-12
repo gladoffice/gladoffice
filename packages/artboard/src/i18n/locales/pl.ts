@@ -2194,7 +2194,7 @@ export default {
   'An animated picture from another app is shown still in the video.':
     'Animowany obraz z innej aplikacji jest w wideo pokazywany jako nieruchomy.',
   'Some code did not run, so its poster is shown.':
-    'Some code did not run, so its poster is shown.',
+    'Nie uruchomiono niektórych elementów z kodem, więc w ich miejsce wyświetlono obrazy podglądu.',
   'Some sounds could not be read and are left out: {names}':
     'Nie udało się odczytać niektórych dźwięków i pominięto je: {names}',
   'Some motion is simplified in video: {effects}':
@@ -2677,17 +2677,17 @@ export default {
   'Edit in the Music editor': 'Edytuj w edytorze muzyki',
   // ── 3D models (English until translated)
   // ── the code layer: English until the translators run
-  Code: 'Code',
-  'Insert code': 'Insert code',
+  Code: 'Kod',
+  'Insert code': 'Wstaw kod',
   'This code came from another file and has not run.':
-    'This code came from another file and has not run.',
-  'Run code': 'Run code',
-  'This file has code that has not run.': 'This file has code that has not run.',
+    'Ten kod pochodzi z innego pliku i nie został uruchomiony.',
+  'Run code': 'Uruchom kod',
+  'This file has code that has not run.': 'Ten plik zawiera kod, który nie został uruchomiony.',
   'Run it only if you trust where the file came from.':
-    'Run it only if you trust where the file came from.',
-  'Not now': 'Not now',
-  Runtime: 'Runtime',
-  'Poster time': 'Poster time',
+    'Uruchom go tylko wtedy, gdy ufasz źródłu pliku.',
+  'Not now': 'Nie teraz',
+  Runtime: 'Środowisko wykonawcze',
+  'Poster time': 'Czas obrazu podglądu',
   '3D models': 'Modele 3D',
   '3D model': 'Model 3D',
   'Light field': 'Świetlne smugi',

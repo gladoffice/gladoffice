@@ -1,5 +1,5 @@
 {
-  "db2cbbdae38a3ae9": "Thêm, sửa và xóa phần tử",
+  "de83b2611d10efcd": "thêm, sửa, xóa",
   "a8a826523b3b3471": "Thứ tự xếp chồng, nhóm, căn chỉnh, phân bố, hàng, cột và lưới",
   "3b01772328d35a9b": "Hiệu ứng, tô bằng ảnh, liên kết và sắc độ",
   "1747d956f247fb7e": "Bảng và biểu đồ",
@@ -109,7 +109,7 @@
   "6b5e58cf12c77de1": "Sửa vật thể trong cảnh trò chơi đi cảnh, đối tượng (object) không gian 3D (tư thế pose hoặc chuyển động motion tại điểm dừng stop), đồ trang trí canvas hoặc đối tượng (object) cảnh máy quay cố định (phần tử element hoặc trạng thái state tại điểm dừng stop). null xóa một trường (một bước hoàn tác).",
   "301723ed4f3f6539": "Xóa vật thể trong cảnh trò chơi đi cảnh, đối tượng (object) không gian 3D, đồ trang trí canvas hoặc đối tượng (object) cảnh máy quay cố định.",
   "3ad29c2528ccfd85": "Thông tin tệp (Tệp › Thuộc tính tài liệu): đặt các trường đã cung cấp, chuỗi (string) rỗng sẽ xóa giá trị, các trường khác giữ nguyên. `read` trả về thông tin này trong detail.info.",
-  "2828c40b4455badb": "layout tự động và các điểm ngắt bố cục (trang web, ứng dụng)",
+  "c3a664a03ee6a425": "bố trí tự động, các điểm ngắt",
   "00424a6f8a033ed9": "mỗi hàng một trang",
   "df77891aeb618b18": "Thêm control của biểu mẫu (trang web và ứng dụng) như Thành phần › Điều khiển biểu mẫu. Thiết lập và kiểu hiển thị theo các trường của setFormControl. Trả về ID mới",
   "01a2870703dc7fe6": "Thay đổi nhãn, tên, giá trị, văn bản giữ chỗ, trạng thái đánh dấu, bước, giá trị tối thiểu và tối đa, lựa chọn hoặc kiểu hiển thị của điều khiển biểu mẫu",
@@ -134,7 +134,7 @@
   "25eac2371b58a526": "WordArt trên hộp văn bản: một kiểu trong thư viện và/hoặc hiệu ứng uốn chữ",
   "5c48e61dda563d90": "Chèn › SmartArt: bố cục gồm một nhóm hình dạng và hộp văn bản có thể sửa (mặc định nằm giữa, rộng bằng 60 % chiều rộng trang). Trả về ID nhóm và các ID văn bản",
   "d917c8309247664a": "Bảng Đổi màu: ánh xạ toàn bộ thiết kế sang bảng màu nhưng vẫn giữ chữ dễ đọc; trả về changed (các màu đã đổi) và fonts (các hộp văn bản đã thay phông)",
-  "c7bb4312062c3508": "bản đồ: địa điểm, tuyến đường, quốc gia, máy quay",
+  "f4121055bf0b74f3": "địa điểm, tuyến đường, quốc gia, máy quay",
   "9449c65b5cdbb03b": "Thêm bản đồ (nhóm gồm mặt nước, đất liền, địa điểm, tuyến đường và các vùng tô sáng, được vẽ từ dữ liệu Natural Earth ngoại tuyến). Bản đồ chiếm 80% trang và được căn giữa nếu không chỉ định x/y/width; chiều cao phụ thuộc vào vùng. Trả về id mới",
   "56d091ad3fb48ee8": "Thay đổi vùng, phép chiếu, ranh giới các bang hoặc màu sắc của bản đồ (các thành phần sẽ được dựng lại)",
   "bbaaf49aeca601bd": "Thêm địa điểm vào bản đồ: điểm đánh dấu và nhãn của nó bật lên. Trả về địa điểm tìm được",
@@ -146,5 +146,8 @@
   "3d6ac35b8d3a3796": "Tô màu các quốc gia theo giá trị bằng thang màu của chủ đề, kèm chú giải",
   "ff9607ae597e1b56": "Xóa tuyến đường khỏi bản đồ",
   "8df41227a1dde530": "Tô các quốc gia bằng màu tô sáng của bản đồ; màu tô hiện dần",
-  "5109251837a53f53": "Lấp phần cảnh phía sau video (chẳng hạn đoạn phim dọc trong cảnh ngang) bằng bản sao video đã tắt tiếng, làm mờ và giảm sáng, phủ kín toàn bộ cảnh, cùng thời điểm phát và cùng điểm cắt đầu cuối. Trả về id của bản sao"
+  "5109251837a53f53": "Lấp phần cảnh phía sau video (chẳng hạn đoạn phim dọc trong cảnh ngang) bằng bản sao video đã tắt tiếng, làm mờ và giảm sáng, phủ kín toàn bộ cảnh, cùng thời điểm phát và cùng điểm cắt đầu cuối. Trả về id của bản sao",
+  "e27116c79882d261": "tập lệnh cho vùng vẽ",
+  "9669a0c72597a046": "Thêm phần tử mã: tập lệnh chạy trong môi trường cách ly không có quyền truy cập mạng và kết xuất nội dung trên vùng vẽ tại những thời điểm ứng dụng chủ yêu cầu. Nếu không chỉ định x/y/width/height thì phần tử có kích thước bằng nửa trang và được căn giữa. Trả về id mới",
+  "7909a1efbda54881": "Thay đổi tập lệnh (script), môi trường chạy (runtime), các tham số (params) hoặc thời điểm lấy ảnh tĩnh của phần tử mã"
 }

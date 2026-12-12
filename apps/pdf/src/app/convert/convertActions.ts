@@ -10,8 +10,7 @@ import {
   type ExtractImagesOptions,
 } from '@/engine/convert';
 import { getPlatform, type Platform } from '@/platform';
-import { openDocumentWorker, storedBytesCurrent } from '@/app/render/pageMirror';
-import { documentStore } from '@/app/stores/documentStore';
+import { openDocumentWorker } from '@/app/render/pageMirror';
 import { encodeJpegInBrowser } from '@/app/document/jpegEncoder';
 import { captureCopySource } from '@/app/document/exportActions';
 import {
@@ -294,15 +293,8 @@ export const convertActions = {
   }): Promise<OcrResult | null> {
     let result: OcrResult | null = null;
     // Loaded on first use, with tesseract.js.
-    const [
-      { ocrPages, createOcrRenderer, workerOcrRenderer },
-      { browserOcrAssets },
-      { nativeOcrRenderer },
-    ] = await Promise.all([
-      import('@/engine/ocr'),
-      import('@gladoffice/ocr/browser-assets'),
-      import('@/app/render/nativeOcr'),
-    ]);
+    const [{ ocrPages, createOcrRenderer, workerOcrRenderer }, { browserOcrAssets }] =
+      await Promise.all([import('@/engine/ocr'), import('@gladoffice/ocr/browser-assets')]);
     let reported = -1;
     let nothing = false;
     const ok = await runDocumentOp(
@@ -311,16 +303,9 @@ export const convertActions = {
         // the warm PDFium worker renders: its copy of the open document when that is the
         // document as stored (OCR only adds invisible text, after each page is drawn)
         const shared = await openDocumentWorker();
-        const wasm = shared?.slot
+        const renderer = shared?.slot
           ? workerOcrRenderer(shared.worker, shared.slot)
           : await createOcrRenderer(doc, shared?.worker);
-        // in the desktop app the native PDFium draws instead, from the stored bytes the op's
-        // `doc` was opened from, while no page has changed in place since
-        const stored = documentStore.getState();
-        const renderer =
-          stored.doc && stored.file && storedBytesCurrent(stored.doc)
-            ? await nativeOcrRenderer(stored.file.bytes, stored.password, doc, wasm)
-            : wasm;
         // Cancel ends every Tesseract worker mid-page (native-compute.md, Multi-core OCR)
         const cancel = new AbortController();
         uiStore.getState().setBusyCancel(() => cancel.abort(new DocumentOpCancelled()));

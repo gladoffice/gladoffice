@@ -2140,7 +2140,7 @@ export default {
   'An animated picture from another app is shown still in the video.':
     'تظهر الصورة المتحركة من تطبيق آخر ثابتة في الفيديو.',
   'Some code did not run, so its poster is shown.':
-    'Some code did not run, so its poster is shown.',
+    'لم تُشغَّل بعض عناصر الكود، فظهرت صورها الثابتة بدلًا منها.',
   'Some sounds could not be read and are left out: {names}':
     'تعذّرت قراءة بعض الأصوات وتم تخطيها: {names}',
   'Some motion is simplified in video: {effects}': 'بعض الحركات مبسّطة في الفيديو: {effects}',
@@ -2599,17 +2599,15 @@ export default {
   'Edit in the Music editor': 'التحرير في محرر الموسيقى',
   // ── 3D models (English until translated)
   // ── the code layer: English until the translators run
-  Code: 'Code',
-  'Insert code': 'Insert code',
-  'This code came from another file and has not run.':
-    'This code came from another file and has not run.',
-  'Run code': 'Run code',
-  'This file has code that has not run.': 'This file has code that has not run.',
-  'Run it only if you trust where the file came from.':
-    'Run it only if you trust where the file came from.',
-  'Not now': 'Not now',
-  Runtime: 'Runtime',
-  'Poster time': 'Poster time',
+  Code: 'كود',
+  'Insert code': 'إدراج كود',
+  'This code came from another file and has not run.': 'هذا الكود من ملف آخر ولم يُشغَّل.',
+  'Run code': 'تشغيل الكود',
+  'This file has code that has not run.': 'يحتوي هذا الملف على كود لم يُشغَّل.',
+  'Run it only if you trust where the file came from.': 'لا تشغّله إلا إذا كنت تثق بمصدر الملف.',
+  'Not now': 'ليس الآن',
+  Runtime: 'بيئة التشغيل',
+  'Poster time': 'توقيت الصورة الثابتة',
   '3D models': 'نماذج ثلاثية الأبعاد',
   '3D model': 'نموذج ثلاثي الأبعاد',
   'Light field': 'مسارات ضوئية',

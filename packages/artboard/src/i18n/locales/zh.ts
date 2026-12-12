@@ -2113,8 +2113,7 @@ export default {
   'An animated {format} has no sound.': '动画{format}没有声音。',
   'An animated picture from another app is shown still in the video.':
     '来自其他应用的动画图片在视频中以静态形式显示。',
-  'Some code did not run, so its poster is shown.':
-    'Some code did not run, so its poster is shown.',
+  'Some code did not run, so its poster is shown.': '部分代码未运行，已改为显示相应的封面帧。',
   'Some sounds could not be read and are left out: {names}': '部分声音无法读取，已略过：{names}',
   'Some motion is simplified in video: {effects}': '视频中部分动效已简化：{effects}',
   'Exported. {notes}': '已导出。{notes}',
@@ -2548,17 +2547,15 @@ export default {
   'Edit in the Music editor': '在音乐编辑器中编辑',
   // ── 3D models (English until translated)
   // ── the code layer: English until the translators run
-  Code: 'Code',
-  'Insert code': 'Insert code',
-  'This code came from another file and has not run.':
-    'This code came from another file and has not run.',
-  'Run code': 'Run code',
-  'This file has code that has not run.': 'This file has code that has not run.',
-  'Run it only if you trust where the file came from.':
-    'Run it only if you trust where the file came from.',
-  'Not now': 'Not now',
-  Runtime: 'Runtime',
-  'Poster time': 'Poster time',
+  Code: '代码',
+  'Insert code': '插入代码',
+  'This code came from another file and has not run.': '这段代码来自其他文件，尚未运行。',
+  'Run code': '运行代码',
+  'This file has code that has not run.': '此文件中有尚未运行的代码。',
+  'Run it only if you trust where the file came from.': '请仅在信任文件来源时运行代码。',
+  'Not now': '暂不运行',
+  Runtime: '运行环境',
+  'Poster time': '封面帧时刻',
   '3D models': '3D模型',
   '3D model': '3D模型',
   'Light field': '光场',

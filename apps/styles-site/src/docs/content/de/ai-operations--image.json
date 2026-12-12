@@ -53,7 +53,7 @@
   "5232ce8bd86bd750": "Füllt die Pixel der Auswahl oder der gesamten Ebene mit einer Farbe, niemals die Ebenenmaske.",
   "2d75137dcb844bad": "Zeichnet innerhalb der Auswahl einen Verlauf zwischen zwei Punkten auf die Ebenenpixel, nicht auf die Maske. Verwendet zwei deckende Farben, standardmäßig von der Vordergrund- zur Hintergrundfarbe.",
   "fd2546bbf81d1ca5": "Zeichnet ein gefülltes Rechteck oder eine gefüllte Ellipse auf die Ebenenpixel, nicht auf die Maske.",
-  "fa15b752984deb24": "Erstellt eine Textebene. (x, y) bezeichnet die linke obere Ecke des Textes. Erfordert die Textdarstellung des Browsers in der GladOffice-App.",
+  "7ce765a2383b0ec1": "Erstellt eine Textebene. (x, y) bezeichnet die linke obere Ecke des Textes. Erfordert die Textdarstellung des Browsers in der GladOffice-App. Hier wird Text nur mit Schriftarten von GladOffice gezeichnet, einschließlich sans-serif und serif. Vertikaler Text wird in der App verarbeitet",
   "dbdde07ae1215741": "Zieht den Pinsel innerhalb der Auswahl entlang des Pfads über die Ebenenpixel, nicht über die Maske.",
   "1584894ed0d3c4f5": "Verringert innerhalb der Auswahl den Alphawert unter dem Pfad entsprechend opacity (100: transparent).",
   "d844fd16c2ab0557": "Zieht die Farbe unter dem ersten Punkt entlang des Pfads innerhalb der Auswahl.",

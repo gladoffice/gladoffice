@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url'
 const MiB = 1024 * 1024
 const MB = 1000 * 1000
 /** What the app adds to Electron's resources folder; the rest of the unpacked app is Electron. */
-const OWN = ['app.asar', 'app.asar.unpacked', 'onnxruntime', 'tesseract', 'pdfium', 'licenses']
+const OWN = ['app.asar', 'app.asar.unpacked', 'onnxruntime', 'tesseract', 'licenses']
 const ENGINE = /^gladoffice-engine(\.exe)?$/
 // .deb and AppImage: the step-8 build's sizes plus about 5 %, for Electron's own Chromium and
 // ONNX Runtime (owner decision, 2026-12-11)
