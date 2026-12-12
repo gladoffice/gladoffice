@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-reichardt-op3-3-blume-der-blumen",
+  "name": "12 Gesänge, Op. 3, No. 3 Die Blume der Blumen",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "12 Gesänge, Op. 3, No. 3 Die Blume der Blumen",
+  "composer": "Louise Reichardt",
+  "description": "A very short German song for solo voice and piano, the third of twelve, plain and tender in tone. Suited to song study or a gentle background.",
+  "sourceNote": "12 Gesänge, Op. 3, No. 3 Die Blume der Blumen. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Reichardt,_Louise/12_Gesänge,_Op.3/03_Die_Blume_der_Blumen/lc5001980.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/reichardt-op3-3-blume-der-blumen.gladmusic"
+}

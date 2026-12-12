@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schumann-quartet-op41-1-1",
+  "name": "String Quartet No. 1 in A minor, Op. 41 No. 1, I Introduzione: Andante espressivo – Allegro",
+  "popularity": 30,
+  "verification": "curated",
+  "work": "String Quartet No. 1 in A minor, Op. 41 No. 1, I Introduzione: Andante espressivo – Allegro",
+  "composer": "Robert Schumann",
+  "description": "A long opening movement for string quartet (two violins, viola and cello) in A minor, with a slow, expressive introduction before the fast main section. Suited to chamber study or a rich background.",
+  "sourceNote": "String Quartet No. 1 in A minor, Op. 41 No. 1, I Introduzione: Andante espressivo – Allegro. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Schumann,_Robert/String_Quartet_No.1,_Op.41_No.1/sq9010547.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/schumann-quartet-op41-1-1.gladmusic"
+}

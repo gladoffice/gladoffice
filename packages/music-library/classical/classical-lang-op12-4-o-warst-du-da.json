@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-lang-op12-4-o-warst-du-da",
+  "name": "6 Lieder, Op. 12, No. 4 O wärst du da",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "O wärst du da, 6 Lieder Op. 12 No. 4",
+  "composer": "Josephine Lang",
+  "description": "A short German Lied for voice and piano setting a poem by Christian Reinhold Köstlin. Suits recitals and voice study.",
+  "sourceNote": "O wärst du da, 6 Lieder Op. 12 No. 4. Singstimme Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Lang,_Josephine/6_Lieder,_Op.12/4_O_wärst_du_da/lc6059127.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/lang-op12-4-o-warst-du-da.gladmusic"
+}

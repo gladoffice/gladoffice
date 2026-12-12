@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-parry-op12-2-more-fond-than-cushat-dove",
+  "name": "3 Songs, Op. 12, No. 2 More Fond than Cushat Dove",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "3 Songs, Op. 12, No. 2 More Fond than Cushat Dove",
+  "composer": "Hubert Parry",
+  "description": "An English song for solo voice and piano with the words kept, mid-length and songlike. Suited to song study or a gentle background.",
+  "sourceNote": "3 Songs, Op. 12, No. 2 More Fond than Cushat Dove. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Parry,_Hubert/3_Songs,_Op.12/2_More_Fond_than_Cushat_Dove/lc6434317.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/parry-op12-2-more-fond-than-cushat-dove.gladmusic"
+}

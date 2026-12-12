@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-quartet-hob3-12-3",
+  "name": "String Quartet in B-flat major, Hob. III:12, Op. 2 No. 6, III Presto",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "String Quartet in B-flat major, Hob. III:12, Op. 2 No. 6, III Presto",
+  "composer": "Joseph Haydn",
+  "description": "A fast Presto movement for string quartet in B-flat major. Good for light listening or study.",
+  "sourceNote": "String Quartet in B-flat major, Hob. III:12, Op. 2 No. 6, III Presto. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Haydn,_Joseph/String_Quartet_in_B-flat_major,_Hob.III12,_Op.2_No.6/sq34642829.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/haydn-quartet-hob3-12-3.gladmusic"
+}

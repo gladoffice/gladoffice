@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-butterworth-bredon-hill-1-bredon-hill",
+  "name": "Bredon Hill and Other Songs, No. 1 Bredon Hill",
+  "popularity": 40,
+  "verification": "curated",
+  "work": "Bredon Hill and Other Songs, No. 1 Bredon Hill",
+  "composer": "George Butterworth",
+  "description": "A long English song for solo voice and piano, the first of its set, with the words kept. Reflective and pastoral in mood; suits song study or a quiet background.",
+  "sourceNote": "Bredon Hill and Other Songs, No. 1 Bredon Hill. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Butterworth,_George/Bredon_Hill_and_Other_Songs/1_Bredon_Hill/lc6377942.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/butterworth-bredon-hill-1-bredon-hill.gladmusic"
+}

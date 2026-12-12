@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-netzel-op44-3-gruss",
+  "name": "3 Lieder, Op. 44, No. 3 Gruss",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "Gruss, 3 Lieder Op. 44 No. 3",
+  "composer": "Laura Netzel",
+  "description": "A German Lied for voice and piano setting a poem by Heinrich Heine. Suits recitals and voice study.",
+  "sourceNote": "Gruss, 3 Lieder Op. 44 No. 3. Gesang Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Netzel,_Laura/3_Lieder,_Op.44/3_Gruss/lc6660097.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/netzel-op44-3-gruss.gladmusic"
+}

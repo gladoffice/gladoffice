@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-canzonet-recollection-hobxxvia26",
+  "name": "10 Canzonets, No. 10 Recollection, Hob. XXVIa:26",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "10 Canzonets, No. 10 Recollection, Hob. XXVIa:26",
+  "composer": "Joseph Haydn",
+  "description": "A long English canzonet for voice and piano, to words by Anne Hunter, from a set of ten. Good for song study or elegant listening.",
+  "sourceNote": "10 Canzonets, No. 10 Recollection, Hob. XXVIa:26. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Haydn,_Joseph/10_Canzonets/10_Recollection,_Hob.XXVIa26/lc6474604.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/haydn-canzonet-recollection-hobxxvia26.gladmusic"
+}

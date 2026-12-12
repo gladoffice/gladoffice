@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-lehmann-songs-of-love-and-spring-8-loves-emblems",
+  "name": "Songs of Love and Spring, No. 8 Love’s Emblems",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "Songs of Love and Spring, No. 8 Love’s Emblems",
+  "composer": "Liza Lehmann",
+  "description": "An English song for four solo voices and piano, to words by Emanuel Geibel, from a set about love and spring. Good for ensemble singing or light listening.",
+  "sourceNote": "Songs of Love and Spring, No. 8 Love’s Emblems. Voice, Contralto, Baritone, Piano 1, Piano 2. From OpenScore Lieder; scores/Lehmann,_Liza/Songs_of_Love_and_Spring/08_Love’s_Emblems/lc6764425.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/lehmann-songs-of-love-and-spring-8-loves-emblems.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-op63-9-heimweh-iii",
+  "name": "9 Lieder und Gesänge, Op. 63, No. 9 Heimweh III",
+  "popularity": 26,
+  "verification": "curated",
+  "work": "9 Lieder und Gesänge, Op. 63, No. 9 Heimweh III",
+  "composer": "Johannes Brahms",
+  "description": "A German art song for voice and piano, to words by Klaus Groth, from a set of nine. Good for song study or reflective listening.",
+  "sourceNote": "9 Lieder und Gesänge, Op. 63, No. 9 Heimweh III. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Brahms,_Johannes/9_Lieder_und_Gesänge,_Op.63/9_Heimweh_III/lc5940230.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/brahms-op63-9-heimweh-iii.gladmusic"
+}

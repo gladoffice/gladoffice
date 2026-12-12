@@ -16,8 +16,9 @@ import { describe, expect, it } from 'vitest'
 import { importMusicXml as importWithMix, exportMusicXml } from '../src/interchange/musicxml'
 import { children, child, number, value } from '../src/interchange/musicxml-xml'
 import { musicXmlText, readXml } from '../src/interchange/musicxml-xml'
-import { playOrder } from '../src/arrange'
+import { arrange, playOrder } from '../src/arrange'
 import { checkScore } from '../src/check'
+import { explainHarmless } from '../src/interchange/report'
 import { MAX_BARS, MAX_TRACKS, parseMusicFile } from '../src/file'
 import { withoutParts } from './helpers'
 import { trackClef } from '../src/tracks'
@@ -300,11 +301,12 @@ describe('MusicXML', () => {
       ])
     for (const what of ['slur', 'trill-mark', 'tremolo', 'ppp as pp', 'arpeggiate'])
       expect(report.some((r) => r.what === what)).toBe(false)
+    // the fixture's slur never stops (Marks left open at the end)
+    expect(report.some((r) => r.what === 'slur start with no stop left out')).toBe(true)
     expect(doc.sections[0]?.bars[0]?.notes.track1?.[0]).toMatchObject({
       dyn: 'ppp',
       art: ['staccatissimo', 'marcato'],
       arp: 'up',
-      slur: { start: [1] },
       orn: { type: 'trill', upper: 62 },
       trem: { marks: 3 },
     })
@@ -313,7 +315,7 @@ describe('MusicXML', () => {
   })
   it('musicxml fills and reports unwritable timing mechanically', async () => {
     const xml = score(
-      `<measure number="0">${attrs}<note><pitch><step>D</step><octave>4</octave></pitch><duration>1</duration><type>128th</type></note><attributes><key><fifths>1</fifths></key><time><beats>2</beats><beat-type>4</beat-type></time></attributes><harmony><root><root-step>C</root-step></root><kind>major</kind><offset>1</offset></harmony><note><unpitched><display-step>C</display-step><display-octave>5</display-octave></unpitched><duration>1</duration><type>quarter</type><cue/></note></measure><measure number="1"><note><rest measure="yes"/><duration>24</duration></note></measure>`,
+      `<measure number="0">${attrs}<note><pitch><step>D</step><octave>4</octave></pitch><duration>1</duration><type>128th</type></note><attributes><key><fifths>1</fifths></key><time><beats>2</beats><beat-type>4</beat-type></time></attributes><harmony><root><root-step>C</root-step></root><kind>major</kind><offset>1</offset></harmony><note><unpitched><display-step>C</display-step><display-octave>5</display-octave></unpitched><duration>1</duration><type>quarter</type></note></measure><measure number="1"><note><rest measure="yes"/><duration>24</duration></note></measure>`,
     )
     const { doc, report } = await importMusicXml(xml)
     expect(report.length).toBeGreaterThan(3)
@@ -350,14 +352,128 @@ describe('MusicXML', () => {
     )
     const { doc, report } = await importMusicXml(xml)
     const events = Object.values(doc.sections[0]!.bars[0]!.notes)[0]!
-    expect(events.map((e) => e.hairpin)).toEqual(['cresc', 'dim', 'dim', undefined])
+    // the last "decresc." has no dynamic after it, so it ends at the part's last event
+    expect(events.map((e) => e.hairpin)).toEqual(['cresc', 'dim', 'dim', 'end'])
     expect(events.map((e) => e.hairpinText)).toEqual([
       { text: 'cresc.' },
       undefined,
       { text: 'decresc.' },
       undefined,
     ])
-    expect(report.filter((r) => r.what.includes('hairpin'))).toEqual([])
+    expect(report.filter((r) => r.what.includes('hairpin')).map((r) => r.what)).toEqual([
+      "hairpin with no end closed at the part's last event",
+    ])
+  })
+
+  it('musicxml leaves cue notes silent', async () => {
+    // the grace B leads into the cue D (MuseScore anchors a grace on a hidden cue note) and goes with it
+    const pitched = (step: string) =>
+      `<note><pitch><step>${step}</step><octave>4</octave></pitch><duration>12</duration><type>quarter</type></note>`
+    const xml = score(
+      `<measure number="1">${attrs}${pitched('C')}<note><grace/><pitch><step>B</step><octave>3</octave></pitch><type>eighth</type></note><note><cue/><pitch><step>D</step><octave>4</octave></pitch><duration>12</duration><type>quarter</type><lyric><text>la</text></lyric></note><note><grace/><cue/><pitch><step>E</step><octave>4</octave></pitch><type>eighth</type></note>${pitched('F')}<note><chord/><cue/><pitch><step>A</step><octave>4</octave></pitch><duration>12</duration><type>quarter</type></note>${pitched('G')}</measure>`,
+    )
+    const { doc, report } = await importMusicXml(xml)
+    const events = Object.values(doc.sections[0]!.bars[0]!.notes)[0]!
+    expect(events.map((e) => [e.pitch, e.chord, e.grace, e.lyric])).toEqual([
+      [60, undefined, undefined, undefined],
+      [null, undefined, undefined, undefined],
+      [65, undefined, undefined, undefined],
+      [67, undefined, undefined, undefined],
+    ])
+    const cue = report.filter((r) => r.what.includes('cue'))
+    expect(cue.map((r) => r.what)).toEqual(['cue note (silent in MusicXML) left out'])
+    expect(explainHarmless(cue)[0]!.explained).toMatch(/^harmless by rule/)
+    expect(checkScore(doc)).toEqual([])
+  })
+
+  it('musicxml leaves the after-grace of one staff sounding when the other staff has a cue note', async () => {
+    const piano = (body: string) =>
+      score(body).replace(attrs, attrs.replace('</attributes>', '<staves>2</staves></attributes>'))
+    const at = (step: string, staff: number, extra = '') =>
+      `<note>${extra}<pitch><step>${step}</step><octave>${staff === 1 ? 5 : 3}</octave></pitch>${extra.includes('grace') ? '' : '<duration>12</duration>'}<voice>1</voice><type>quarter</type><staff>${staff}</staff></note>`
+    // staff 1 ends on an after-grace; staff 2, voice 1 too, starts on a cue note
+    const measure = (cue: boolean) =>
+      piano(
+        `<measure number="1">${attrs}${at('C', 1)}${at('D', 1)}${at('E', 1)}${at('F', 1)}${at('G', 1, '<grace/>')}<backup><duration>48</duration></backup>${cue ? at('C', 2, '<cue/>') : '<note><rest/><duration>12</duration><voice>1</voice><type>quarter</type><staff>2</staff></note>'}${at('D', 2)}${at('E', 2)}${at('F', 2)}</measure>`,
+      )
+    const played = async (cue: boolean) =>
+      arrange((await importMusicXml(measure(cue))).doc).tracks.map((t) =>
+        t.events.map((e) => [e.pitches, e.start, e.dur]),
+      )
+    const withCue = await played(true)
+    expect(withCue).toEqual(await played(false))
+    // the after-grace sounds at the end of the F, which it shortens
+    expect(withCue[0]!.map(([pitches]) => pitches)).toEqual([[72], [74], [76], [77], [79]])
+  })
+
+  it('musicxml closes a hairpin left open at the end and leaves out a slur start with no stop', async () => {
+    const piano = (body: string) =>
+      score(body).replace(attrs, attrs.replace('</attributes>', '<staves>2</staves></attributes>'))
+    const on = (step: string, staff: number, notations = '', type = 'quarter') =>
+      `<note><pitch><step>${step}</step><octave>${staff === 1 ? 5 : 3}</octave></pitch><duration>${{ whole: 48, half: 24 }[type] ?? 12}</duration><voice>${staff}</voice><type>${type}</type><staff>${staff}</staff>${notations ? `<notations>${notations}</notations>` : ''}</note>`
+    const slur = (type: string, n = 1) => `<slur type="${type}" number="${n}"/>`
+    const wedge = (type: string) =>
+      `<direction><direction-type><wedge type="${type}"/></direction-type><staff>1</staff></direction>`
+    const xml = piano(
+      // staff 1: a cross-staff slur (1) and one that never stops (2); staff 2 stops slur 1
+      `<measure number="1">${attrs}${on('C', 1, slur('start'))}${on('D', 1, slur('start', 2))}${on('E', 1)}${on('F', 1)}<backup><duration>48</duration></backup>${on('C', 2)}${on('D', 2, slur('stop'))}${on('E', 2)}${on('F', 2)}</measure>` +
+        // a diminuendo whose stop is at the final barline, after the last note
+        `<measure number="2">${wedge('crescendo')}${on('G', 1)}${wedge('diminuendo')}${on('A', 1)}${on('G', 1, '', 'half')}${wedge('stop')}<backup><duration>48</duration></backup>${on('C', 2, '', 'whole')}</measure>`,
+    )
+    const { doc, report } = await importMusicXml(xml)
+    const [one, two] = doc.sections[0]!.bars
+    expect(one!.notes.track1!.map((e) => e.slur)).toEqual([
+      { start: [1] },
+      undefined,
+      undefined,
+      undefined,
+    ])
+    expect(two!.notes.track1!.map((e) => e.hairpin)).toEqual(['cresc', 'dim', 'end'])
+    const whats = report.map((r) => r.what)
+    expect(whats).toContain('slur start with no stop left out')
+    expect(whats).toContain("hairpin with no end closed at the part's last event")
+    expect(explainHarmless(report).filter((r) => !r.explained)).toEqual([])
+    expect(checkScore(doc)).toEqual([])
+    // it played to the end of the score, now it reaches its level at the last note, as if the
+    // source wrote its stop there (Playback marks approximated)
+    const stopped = await importMusicXml(
+      xml.replace(
+        `${on('G', 1, '', 'half')}${wedge('stop')}`,
+        `${wedge('stop')}${on('G', 1, '', 'half')}`,
+      ),
+    )
+    const velocities = (d: typeof doc) => arrange(d).tracks.map((t) => t.events.map((e) => e.vel))
+    expect(velocities(doc)).toEqual(velocities(stopped.doc))
+    // a hairpin on the part's very last event has nothing to end on and stays open
+    const last = await importMusicXml(
+      score(
+        `<measure number="1">${attrs}${note()}${note()}${note()}${wedge('diminuendo')}${note()}${wedge('stop')}</measure>`,
+      ),
+    )
+    expect(checkScore(last.doc).map((i) => i.code)).toEqual(['hairpin-open'])
+  })
+
+  it('musicxml reads D.C. al Fine with a Fine bar without a report', async () => {
+    const words = (text: string) =>
+      `<direction><direction-type><words>${text}</words></direction-type></direction>`
+    const bar = (n: number, extra = '') =>
+      `<measure number="${n}">${n === 1 ? attrs : ''}${note()}${note()}${note()}${note()}${extra}</measure>`
+    const fine = score(`${bar(1)}${bar(2, words('Fine'))}${bar(3, words('D.C. al Fine'))}`)
+    const { doc, report } = await importMusicXml(fine)
+    expect(doc.sections[0]!.bars.map((b) => [b.fine, b.jump])).toEqual([
+      [undefined, undefined],
+      [true, undefined],
+      [undefined, 'dc'],
+    ])
+    expect(report.filter((r) => r.what.includes('Fine'))).toEqual([])
+    // no Fine bar, or bars after the jump that could never play: still reported
+    for (const xml of [
+      score(`${bar(1)}${bar(2)}${bar(3, words('D.C. al Fine'))}`),
+      score(`${bar(1, words('Fine'))}${bar(2, words('D.C. al Fine'))}${bar(3)}`),
+    ])
+      expect((await importMusicXml(xml)).report.map((r) => r.what)).toContain(
+        'al Fine text; requires a separate Fine mark',
+      )
   })
 
   it('musicxml reports ninth voices and nested tuplets, ramps a lone rit., and keeps partial chord ties', async () => {
@@ -388,6 +504,116 @@ describe('MusicXML', () => {
     full(doc)
     await roundTrip(doc, report)
   })
+  it('musicxml keeps the notes of a tuplet nested in another and of a tuplet a rounding slip overlaps', async () => {
+    const pitched = (step: string, duration: number, type: string, ratio = '', extra = '') =>
+      `<note>${extra.includes('<chord/>') ? '<chord/>' : ''}<pitch><step>${step}</step><octave>5</octave></pitch><duration>${duration}</duration><type>${type}</type>${ratio}${extra.replace('<chord/>', '')}</note>`
+    const ratio = (n: number, m: number) =>
+      `<time-modification><actual-notes>${n}</actual-notes><normal-notes>${m}</normal-notes></time-modification>`
+    const tuplet = (...marks: string[]) =>
+      `<notations>${marks.map((m) => `<tuplet type="${m.split(':')[0]}" number="${m.split(':')[1]}"/>`).join('')}</notations>`
+    const at = (divisions: number, body: string) =>
+      score(
+        `<measure number="1">${attrs.replace('<divisions>12</divisions>', `<divisions>${divisions}</divisions>`)}${body}</measure>`,
+      )
+    // a triplet of eighths whose middle eighth holds three 16ths at 9:4 (the Emperor Concerto, II)
+    const nested = await importMusicXml(
+      at(
+        72,
+        `<note><rest/><duration>24</duration><type>eighth</type>${ratio(3, 2)}${tuplet('start:1')}</note>` +
+          pitched('B', 8, '16th', ratio(9, 4), tuplet('start:2')) +
+          pitched('A', 8, '16th', ratio(9, 4)) +
+          pitched('B', 8, '16th', ratio(9, 4), tuplet('stop:2')) +
+          pitched('C', 24, 'eighth', ratio(3, 2), tuplet('stop:1')) +
+          pitched('D', 216, 'half', '', '<dot/>'),
+      ),
+    )
+    const played = (doc: MusicDoc) =>
+      Object.values(doc.sections[0]!.bars[0]!.notes)[0]!.filter((e) => e.pitch !== null)
+    // flattened to the grid: the C is written as two tied pieces
+    expect(played(nested.doc).map((e) => [e.pitch, e.tie])).toEqual([
+      [83, undefined],
+      [81, undefined],
+      [83, undefined],
+      [72, true],
+      [72, undefined],
+      [74, undefined],
+    ])
+    expect(nested.report.map((r) => r.what)).not.toContain(
+      'event with no duration remaining in the bar',
+    )
+    // a triplet whose last chord the source starts a hair early (backup 2 of 480; Hungarian Rhapsody No. 2)
+    const slip = await importMusicXml(
+      at(
+        480,
+        pitched('A', 160, 'eighth', ratio(3, 2), tuplet('start:1')) +
+          pitched('B', 160, 'eighth', ratio(3, 2)) +
+          '<backup><duration>2</duration></backup>' +
+          pitched('C', 160, 'eighth', ratio(3, 2), tuplet('stop:1')) +
+          pitched('E', 160, 'eighth', ratio(3, 2), '<chord/>') +
+          '<forward><duration>2</duration></forward>' +
+          pitched('D', 1440, 'half', '', '<dot/>'),
+      ),
+    )
+    const events = played(slip.doc)
+    expect(events.map((e) => [e.pitch, e.chord])).toEqual([
+      [81, undefined],
+      [83, undefined],
+      [72, [76]],
+      [74, undefined],
+    ])
+    expect(events[0]!.tuplet).toMatchObject({ n: 3, m: 2 })
+    expect(slip.report.filter((r) => r.kind === 'dropped')).toEqual([])
+    // either way, early or late by 2 of 480, the triplet plays in exact thirds of a quarter
+    for (const shift of [
+      '<backup><duration>2</duration></backup>',
+      '<forward><duration>2</duration></forward>',
+    ]) {
+      const back = shift.startsWith('<backup')
+        ? '<forward><duration>2</duration></forward>'
+        : '<backup><duration>2</duration></backup>'
+      const { doc } = await importMusicXml(
+        at(
+          480,
+          pitched('A', 160, 'eighth', ratio(3, 2), tuplet('start:1')) +
+            pitched('B', 160, 'eighth', ratio(3, 2)) +
+            shift +
+            pitched('C', 160, 'eighth', ratio(3, 2), tuplet('stop:1')) +
+            back +
+            pitched('D', 1440, 'half', '', '<dot/>'),
+        ),
+      )
+      expect(
+        arrange(doc).tracks[0]!.events.map((e) => [e.start, e.dur]),
+        shift,
+      ).toEqual([
+        [0, 1 / 3],
+        [1 / 3, 1 / 3],
+        [2 / 3, 1 / 3],
+        [1, 3],
+      ])
+    }
+    // 9:8 thirty-seconds whose last rest has no written value (a 1024th of 2/480 runs the group
+    // a hair past its span; the Emperor Concerto, II, bar 47): flattened, every note kept
+    const ninth = ratio(9, 8).replace(
+      '</time-modification>',
+      '<normal-type>32nd</normal-type></time-modification>',
+    )
+    const rest = (duration: number, type: string, extra = '') =>
+      `<note><rest/><duration>${duration}</duration><type>${type}</type>${ninth}${extra}</note>`
+    const odd = await importMusicXml(
+      at(
+        480,
+        pitched('D', 1440, 'half', '', '<dot/>') +
+          rest(213, 'eighth', tuplet('start:1')) +
+          rest(50, '64th', '<dot/><dot/><dot/>') +
+          rest(2, '1024th') +
+          ['B', 'A', 'G', 'A'].map((step) => pitched(step, 53, '32nd', ninth)).join('') +
+          rest(2, '1024th', tuplet('stop:1')),
+      ),
+    )
+    expect(played(odd.doc).map((e) => e.pitch)).toEqual([74, 83, 81, 79, 81])
+  })
+
   it('musicxml reads timewise scores and guarded MXL containers', async () => {
     const xml = score(`<measure number="1">${attrs}${note()}${note()}${note()}${note()}</measure>`)
     const plain = await importMusicXml(xml)
@@ -651,7 +877,10 @@ describe('MusicXML schema 3 marks', () => {
       `<measure number="1">${attrs}${q('C', slur('start'))}${q('D', slur('start', 2))}${q('E', slur('stop', 2))}${q('F')}</measure><measure number="2">${q('G', slur('stop'))}${q('A', '<notations><slur type="start" number="1"/><slur type="stop" number="1"/></notations>')}${q('B')}${q('C', '', 5)}</measure>`,
     )
     const { doc, report } = await importMusicXml(xml)
-    expect(report.filter((r) => r.what.includes('slur'))).toEqual([])
+    // the slur A starts after ending one never stops (Marks left open at the end)
+    expect(report.filter((r) => r.what.includes('slur'))).toEqual([
+      { kind: 'dropped', measure: 2, what: 'slur start with no stop left out' },
+    ])
     expect(events(doc).map((e) => e.slur)).toEqual([
       { start: [1] },
       { start: [2] },
@@ -659,7 +888,7 @@ describe('MusicXML schema 3 marks', () => {
       undefined,
     ])
     expect(events(doc, 1)[0]!.slur).toEqual({ end: [1] })
-    expect(events(doc, 1)[1]!.slur).toEqual({ start: [1], end: [1] })
+    expect(events(doc, 1)[1]!.slur).toEqual({ end: [1] })
     await roundTrip(doc)
   })
 

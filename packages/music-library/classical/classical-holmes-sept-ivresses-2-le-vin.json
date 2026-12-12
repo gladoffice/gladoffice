@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-holmes-sept-ivresses-2-le-vin",
+  "name": "Les Sept Ivresses, No. 2 Le Vin",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "Le Vin, Les Sept Ivresses No. 2",
+  "composer": "Augusta Holmès",
+  "description": "A French mélodie for voice and piano, with words by the composer, from a set of seven songs. Suits recitals and voice study.",
+  "sourceNote": "Le Vin, Les Sept Ivresses No. 2. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Holmès,_Augusta_Mary_Anne/Les_Sept_Ivresses/2_Le_Vin/lc5647683.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/holmes-sept-ivresses-2-le-vin.gladmusic"
+}

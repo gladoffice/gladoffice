@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-boulanger-clairieres-4-un-poete-disait",
+  "name": "Clairières dans le ciel, No. 4 Un poète disait",
+  "popularity": 18,
+  "verification": "curated",
+  "work": "Un poète disait, Clairières dans le ciel No. 4",
+  "composer": "Lili Boulanger",
+  "description": "A French mélodie for voice and piano from a song cycle, setting a poem by Francis Jammes. Suits recitals and voice study.",
+  "sourceNote": "Un poète disait, Clairières dans le ciel No. 4. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Boulanger,_Lili/Clairières_dans_le_ciel/04_Un_poète_disait/lc5857981.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/boulanger-clairieres-4-un-poete-disait.gladmusic"
+}

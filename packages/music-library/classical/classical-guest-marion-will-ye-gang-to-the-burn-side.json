@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-guest-marion-will-ye-gang-to-the-burn-side",
+  "name": "Marion, or Will ye gang to the burn side",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "Marion, or Will ye gang to the burn side",
+  "composer": "Jane Mary Guest",
+  "description": "An English ballad-style song for voice and piano. Good for song study or light listening.",
+  "sourceNote": "Marion, or Will ye gang to the burn side. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Guest,_Jane_Mary/_/Marion,_or_Will_ye_gang_to_the_burn_side/lc6622431.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/guest-marion-will-ye-gang-to-the-burn-side.gladmusic"
+}

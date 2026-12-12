@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-cherubini-quartet-1-2",
+  "name": "String Quartet No. 1 in E-flat major, II Larghetto sans lenteur",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "String Quartet No. 1 in E-flat major, II Larghetto sans lenteur",
+  "composer": "Luigi Cherubini",
+  "description": "A long, flowing Larghetto slow movement of a string quartet in E-flat major for two violins, viola and cello. Good for chamber-music study or calm listening.",
+  "sourceNote": "String Quartet No. 1 in E-flat major, II Larghetto sans lenteur. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Cherubini,_Luigi/String_Quartet_No.1/sq11164006.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/cherubini-quartet-1-2.gladmusic"
+}

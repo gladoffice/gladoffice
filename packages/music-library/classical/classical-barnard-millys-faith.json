@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-barnard-millys-faith",
+  "name": "Milly’s Faith",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "Milly’s Faith",
+  "composer": "Charlotte Alington Barnard",
+  "description": "An English parlour song for voice and piano. Good for song study or light listening.",
+  "sourceNote": "Milly’s Faith. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Barnard,_Charlotte_Alington/_/Milly’s_Faith/lc6622814.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/barnard-millys-faith.gladmusic"
+}

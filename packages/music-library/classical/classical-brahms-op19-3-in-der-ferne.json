@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-op19-3-in-der-ferne",
+  "name": "5 Gedichte, Op. 19, No. 3 In der Ferne",
+  "popularity": 25,
+  "verification": "curated",
+  "work": "5 Gedichte, Op. 19, No. 3 In der Ferne",
+  "composer": "Johannes Brahms",
+  "description": "A German Lied for solo voice and piano, the third of five songs, longing in mood from its distant subject. Suited to song study or an intense background.",
+  "sourceNote": "5 Gedichte, Op. 19, No. 3 In der Ferne. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Brahms,_Johannes/5_Poems,_Op.19/3_In_der_Ferne/lc5069033.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/brahms-op19-3-in-der-ferne.gladmusic"
+}

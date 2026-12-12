@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-op57-4-ach-wende-diesen-blick",
+  "name": "8 Lieder und Gesänge, Op. 57, No. 4 Ach, wende diesen Blick",
+  "popularity": 22,
+  "verification": "curated",
+  "work": "8 Lieder und Gesänge, Op. 57, No. 4 Ach, wende diesen Blick",
+  "composer": "Johannes Brahms",
+  "description": "A German art song for voice and piano, from a set of eight. Good for song study or quiet listening.",
+  "sourceNote": "8 Lieder und Gesänge, Op. 57, No. 4 Ach, wende diesen Blick. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Brahms,_Johannes/8_Lieder_und_Gesänge,_Op.57/4_Ach,_wende_diesen_Blick/lc5033057.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/brahms-op57-4-ach-wende-diesen-blick.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bizet-op21-6-j-aime-l-amour",
+  "name": "20 Mélodies, Op. 21, No. 6 J’aime l’amour",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "20 Mélodies, Op. 21, No. 6 J’aime l’amour",
+  "composer": "Georges Bizet",
+  "description": "A lively French mélodie for voice and piano, to words by Louis Gallet, from a set of twenty. Good for song study or bright listening.",
+  "sourceNote": "20 Mélodies, Op. 21, No. 6 J’aime l’amour. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Bizet,_Georges/20_Mélodies,_Op.21/06_J’aime_l’amour/lc6894036.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/bizet-op21-6-j-aime-l-amour.gladmusic"
+}

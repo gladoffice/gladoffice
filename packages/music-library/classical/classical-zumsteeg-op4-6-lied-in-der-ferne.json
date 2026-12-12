@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-zumsteeg-op4-6-lied-in-der-ferne",
+  "name": "6 Lieder, Op. 4, No. 6 Lied in der Ferne",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "6 Lieder, Op. 4, No. 6 Lied in der Ferne",
+  "composer": "Emilie Zumsteeg",
+  "description": "A very short German art song for voice and piano, the last of a set of six. Good for song study or quiet listening.",
+  "sourceNote": "6 Lieder, Op. 4, No. 6 Lied in der Ferne. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Zumsteeg,_Emilie/6_Lieder,_Op.4/6_Lied_in_der_Ferne/lc6164142.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/zumsteeg-op4-6-lied-in-der-ferne.gladmusic"
+}

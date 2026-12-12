@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-op96-3-wandrers-nachtlied-d768",
+  "name": "Vier Lieder, Op. 96, No. 3 Wandrers Nachtlied, D. 768",
+  "popularity": 40,
+  "verification": "curated",
+  "work": "Vier Lieder, Op. 96, No. 3 Wandrers Nachtlied, D. 768",
+  "composer": "Franz Schubert",
+  "description": "A very short German art song for voice and piano, to words by Johann Wolfgang von Goethe, from a set of four. Good for reflective listening.",
+  "sourceNote": "Vier Lieder, Op. 96, No. 3 Wandrers Nachtlied, D. 768. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Schubert,_Franz/4_Lieder,_Op.96/3_Wandrers_Nachtlied,_D.768/lc6486443.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/schubert-op96-3-wandrers-nachtlied-d768.gladmusic"
+}

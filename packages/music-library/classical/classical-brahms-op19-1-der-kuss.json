@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-op19-1-der-kuss",
+  "name": "5 Gedichte, Op. 19, No. 1 Der Kuss",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "5 Gedichte, Op. 19, No. 1 Der Kuss",
+  "composer": "Johannes Brahms",
+  "description": "A German art song for voice and piano, to words by Ludwig Hölty, from a set of five. Good for song study or quiet listening.",
+  "sourceNote": "5 Gedichte, Op. 19, No. 1 Der Kuss. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Brahms,_Johannes/5_Poems,_Op.19/1_Der_Kuss/lc5069022.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/brahms-op19-1-der-kuss.gladmusic"
+}

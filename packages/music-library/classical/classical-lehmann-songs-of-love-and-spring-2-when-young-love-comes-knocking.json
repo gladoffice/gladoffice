@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-lehmann-songs-of-love-and-spring-2-when-young-love-comes-knocking",
+  "name": "Songs of Love and Spring, No. 2 When Young Love Comes Knocking",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "Songs of Love and Spring, No. 2 When Young Love Comes Knocking",
+  "composer": "Liza Lehmann",
+  "description": "An English song for baritone and piano, to words by Emanuel Geibel, from a set of songs. Good for song study or light listening.",
+  "sourceNote": "Songs of Love and Spring, No. 2 When Young Love Comes Knocking. Baritone, Piano 1, Piano 2. From OpenScore Lieder; scores/Lehmann,_Liza/Songs_of_Love_and_Spring/02_When_Young_Love_Comes_Knocking/lc6758594.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/lehmann-songs-of-love-and-spring-2-when-young-love-comes-knocking.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-saint-georges-quartet-op1-3-2",
+  "name": "String Quartet in G minor, Op. 1 No. 3, II Rondeau",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "String Quartet in G minor, Op. 1 No. 3, II Rondeau",
+  "composer": "Chevalier de Saint-Georges",
+  "description": "A short rondo finale for string quartet (two violins, viola and cello) in G minor, with a returning theme. Suited to chamber study or a light period-style background.",
+  "sourceNote": "String Quartet in G minor, Op. 1 No. 3, II Rondeau. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Saint-Georges,_Joseph_Bologne/String_Quartet_in_G_minor,_Op.1_No.3/sq8438915.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/saint-georges-quartet-op1-3-2.gladmusic"
+}

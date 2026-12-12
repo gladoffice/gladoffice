@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-dickson-drifting",
+  "name": "Drifting",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "Drifting",
+  "composer": "Ellen Dickson",
+  "description": "An English song for voice and piano setting a poem by Henry Wadsworth Longfellow. Suits recitals and voice study.",
+  "sourceNote": "Drifting. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Dickson,_Ellen/_/Drifting/lc6601058.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/dickson-drifting.gladmusic"
+}

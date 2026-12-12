@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bridge-blow-blow-thou-winter-wind-h33",
+  "name": "Blow, Blow, Thou Winter Wind, H. 33",
+  "popularity": 15,
+  "verification": "curated",
+  "work": "Blow, Blow, Thou Winter Wind, H. 33",
+  "composer": "Frank Bridge",
+  "description": "An English song for voice and piano setting a poem by William Shakespeare. Suits recitals and voice study.",
+  "sourceNote": "Blow, Blow, Thou Winter Wind, H. 33. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Bridge,_Frank/_/Blow,_Blow_Thou_Winter_Wind,_H.33/lc31741250.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/bridge-blow-blow-thou-winter-wind-h33.gladmusic"
+}

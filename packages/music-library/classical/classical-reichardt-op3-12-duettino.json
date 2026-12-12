@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-reichardt-op3-12-duettino",
+  "name": "12 Gesänge, Op. 3, No. 12 Duettino",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "Duettino, 12 Gesänge Op. 3 No. 12",
+  "composer": "Louise Reichardt",
+  "description": "A short German duet for two voices and piano setting a poem by Clemens Brentano. Suits recitals and voice study.",
+  "sourceNote": "Duettino, 12 Gesänge Op. 3 No. 12. Knabe, Blinder, Piano 1, Piano 2. From OpenScore Lieder; scores/Reichardt,_Louise/12_Gesänge,_Op.3/12_Duettino/lc5062143.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/reichardt-op3-12-duettino.gladmusic"
+}

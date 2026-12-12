@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bridge-thy-hand-in-mine-h124",
+  "name": "Thy Hand in Mine, H. 124",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "Thy Hand in Mine, H. 124",
+  "composer": "Frank Bridge",
+  "description": "A short English song for solo voice and piano with the words kept, intimate in mood. Suited to song study or a quiet, thoughtful background.",
+  "sourceNote": "Thy Hand in Mine, H. 124. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Bridge,_Frank/_/Thy_Hand_in_Mine,_H.124/lc6477819.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/bridge-thy-hand-in-mine-h124.gladmusic"
+}

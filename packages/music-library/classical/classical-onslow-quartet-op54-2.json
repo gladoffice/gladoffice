@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-onslow-quartet-op54-2",
+  "name": "String Quartet No. 28 in E-flat major, Op. 54, II Preghiera: Andante con variazioni",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "String Quartet No. 28 in E-flat major, Op. 54, II Preghiera: Andante con variazioni",
+  "composer": "George Onslow",
+  "description": "A prayer-like Andante for string quartet, written as a set of variations. Good for quiet listening or study.",
+  "sourceNote": "String Quartet No. 28 in E-flat major, Op. 54, II Preghiera: Andante con variazioni. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Onslow,_George/String_Quartet_No.28_in_E-flat_major,_Op.54/sq34642727.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/onslow-quartet-op54-2.gladmusic"
+}

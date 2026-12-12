@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-viotti-quartet-g-minor-w2a1-1",
+  "name": "String Quartet in G minor, W 2a.1, I Più tosto lento",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "String Quartet in G minor, W 2a.1, I Più tosto lento",
+  "composer": "Giovanni Battista Viotti",
+  "description": "A long, slowish opening movement for string quartet (two violins, viola and cello) in G minor. Serious and songlike; suited to chamber study or a reflective period-style background.",
+  "sourceNote": "String Quartet in G minor, W 2a.1, I Più tosto lento. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Viotti,_Giovanni_Battista/String_Quartet_in_G_minor,_W_2a.1/sq11572051.mxl (CC0).",
+  "style": "classical-era",
+  "key": "G minor",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/viotti-quartet-g-minor-w2a1-1.gladmusic"
+}

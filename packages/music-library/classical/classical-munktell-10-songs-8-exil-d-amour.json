@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-munktell-10-songs-8-exil-d-amour",
+  "name": "10 Songs, No. 8 Exil d’Amour",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "10 Songs, No. 8 Exil d’Amour",
+  "composer": "Helena Munktell",
+  "description": "A French mélodie for voice and piano, from a set of ten songs. Good for song study or quiet listening.",
+  "sourceNote": "10 Songs, No. 8 Exil d’Amour. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Munktell,_Helena/10_Songs/08_Exil_d’Amour/lc6656152.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/munktell-10-songs-8-exil-d-amour.gladmusic"
+}

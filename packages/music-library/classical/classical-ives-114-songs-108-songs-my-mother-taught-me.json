@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-ives-114-songs-108-songs-my-mother-taught-me",
+  "name": "114 Songs, No. 108 Songs My Mother Taught Me",
+  "popularity": 18,
+  "verification": "curated",
+  "work": "114 Songs, No. 108 Songs My Mother Taught Me",
+  "composer": "Charles Ives",
+  "description": "An English song for voice and piano, to a poem by Adolf Heyduk, from a collection of 114 songs. Good for song study or quiet listening.",
+  "sourceNote": "114 Songs, No. 108 Songs My Mother Taught Me. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Ives,_Charles/114_Songs/108_Songs_My_Mother_Taught_Me/lc31740920.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/ives-114-songs-108-songs-my-mother-taught-me.gladmusic"
+}

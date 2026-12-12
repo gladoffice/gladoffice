@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-op3-6-lied",
+  "name": "6 Gesänge, Op. 3, No. 6 Lied",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "6 Gesänge, Op. 3, No. 6 Lied",
+  "composer": "Johannes Brahms",
+  "description": "A German art song for voice and piano, to words by Joseph von Eichendorff, the last of a set of six. Good for song study or reflective listening.",
+  "sourceNote": "6 Gesänge, Op. 3, No. 6 Lied. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Brahms,_Johannes/6_Songs,_Op.3/6_Lied/lc5098678.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/brahms-op3-6-lied.gladmusic"
+}

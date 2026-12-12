@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bizet-op21-13-absence",
+  "name": "20 Mélodies, Op. 21, No. 13 Absence",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "20 Mélodies, Op. 21, No. 13 Absence",
+  "composer": "Georges Bizet",
+  "description": "A long French mélodie for voice and piano, to words by Théophile Gautier, from a set of twenty. Good for song study or wistful listening.",
+  "sourceNote": "20 Mélodies, Op. 21, No. 13 Absence. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Bizet,_Georges/20_Mélodies,_Op.21/13_Absence/lc5079487.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/bizet-op21-13-absence.gladmusic"
+}

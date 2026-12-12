@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-arriaga-quartet-3-4",
+  "name": "String Quartet No. 3 in E-flat major, IV Finale",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "String Quartet No. 3 in E-flat major, IV Finale",
+  "composer": "Juan Crisóstomo de Arriaga",
+  "description": "The long finale of a string quartet in E-flat major for two violins, viola and cello. Good for chamber-music study or energetic listening.",
+  "sourceNote": "String Quartet No. 3 in E-flat major, IV Finale. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Arriaga,_Juan_Crisóstomo_de/String_Quartet_No.3_in_E-flat_Major/sq7383977.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/arriaga-quartet-3-4.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mayer-quartet-a-major-3",
+  "name": "String Quartet in A major, III Scherzo",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "String Quartet in A major, III Scherzo",
+  "composer": "Emilie Mayer",
+  "description": "The scherzo of a string quartet for two violins, viola and cello. Suits chamber-music listening and study.",
+  "sourceNote": "String Quartet in A major, III Scherzo. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Mayer,_Emilie/String_Quartet_in_A_Major/sq8818128.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/mayer-quartet-a-major-3.gladmusic"
+}

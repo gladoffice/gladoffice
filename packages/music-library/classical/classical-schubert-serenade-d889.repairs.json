@@ -53,53 +53,33 @@
     "ownerDecision": "2026-10-26",
     "batch": "top500",
     "status": "pending",
-    "scoreIssues": [
-      {
-        "severity": "warning",
-        "code": "hairpin-open",
-        "message": "the diminuendo has no end (a \"end\" hairpin or a dynamic)",
-        "track": "track1",
-        "note": 1,
-        "section": "score",
-        "bar": 37
-      }
-    ],
+    "scoreIssues": [],
     "deviations": [
       {
         "kind": "approximated",
-        "part": "Singstimme Voice",
-        "measure": 8,
-        "what": "underfull voice padded with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Singstimme Voice",
-        "measure": 38,
-        "what": "underfull voice padded with rests"
-      },
-      {
-        "kind": "approximated",
         "part": "Pianoforte",
-        "measure": 8,
-        "what": "underfull voice padded with rests"
+        "measure": 37,
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Pianoforte",
         "measure": 37,
-        "what": "voice gap filled with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
-        "kind": "approximated",
-        "part": "Pianoforte",
-        "measure": 37,
-        "what": "underfull voice padded with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Pianoforte",
+        "kind": "kept",
+        "part": "Singstimme Voice",
         "measure": 38,
-        "what": "underfull voice padded with rests"
+        "what": "direction after final voice event",
+        "explained": "harmless by rule: a mark after the last note has nothing to play (owner decision, 2026-12-11: notes exact, playback marks approximated)"
+      },
+      {
+        "kind": "approximated",
+        "what": "hairpin with no end closed at the part's last event",
+        "explained": "harmless by rule: a hairpin with no end reaches its level at the last note, not at the end of the score (owner decision, 2026-12-11: notes exact, playback marks approximated)"
       }
     ]
   },

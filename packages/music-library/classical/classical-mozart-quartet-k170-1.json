@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-quartet-k170-1",
+  "name": "String Quartet No. 10 in C major, K. 170, I Andante",
+  "popularity": 14,
+  "verification": "curated",
+  "work": "String Quartet No. 10 in C major, K. 170, I Andante",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "The Andante opening of a string quartet in C major for two violins, viola and cello, a theme with variations. Good for chamber-music study or gentle listening.",
+  "sourceNote": "String Quartet No. 10 in C major, K. 170, I Andante. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Mozart,_Wolfgang_Amadeus/String_Quartet_in_C_major,_K.170/sq35524196.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/mozart-quartet-k170-1.gladmusic"
+}

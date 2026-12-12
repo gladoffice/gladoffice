@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-beethoven-quartet-op18-6-1",
+  "name": "String Quartet No. 6 in B-flat major, Op. 18 No. 6, I Allegro con brio",
+  "popularity": 24,
+  "verification": "curated",
+  "work": "String Quartet No. 6 in B-flat major, Op. 18 No. 6, I Allegro con brio",
+  "composer": "Ludwig van Beethoven",
+  "description": "The Allegro con brio opening of a string quartet in B-flat major for two violins, viola and cello. Good for chamber-music study or bright listening.",
+  "sourceNote": "String Quartet No. 6 in B-flat major, Op. 18 No. 6, I Allegro con brio. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Beethoven,_Ludwig_van/String_Quartet_No.6,_Op.18_No.6/sq9719026.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/beethoven-quartet-op18-6-1.gladmusic"
+}

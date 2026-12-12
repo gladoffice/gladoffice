@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-cornelius-op5-2-auf-ein-schlummerndes-kind",
+  "name": "6 Lieder, Op. 5, No. 2 Auf ein schlummerndes Kind",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "6 Lieder, Op. 5, No. 2 Auf ein schlummerndes Kind",
+  "composer": "Peter Cornelius",
+  "description": "A short German art song for voice and piano, to words by Friedrich Hebbel, from a set of six. Good for song study or quiet listening.",
+  "sourceNote": "6 Lieder, Op. 5, No. 2 Auf ein schlummerndes Kind. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Cornelius,_Peter/6_Lieder,_Op.5/2_Auf_ein_schlummerndes_Kind/lc5051349.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/cornelius-op5-2-auf-ein-schlummerndes-kind.gladmusic"
+}

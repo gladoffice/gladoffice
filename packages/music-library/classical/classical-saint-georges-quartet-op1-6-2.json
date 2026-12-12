@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-saint-georges-quartet-op1-6-2",
+  "name": "String Quartet in D major, Op. 1 No. 6, II Rondeau",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "String Quartet in D major, Op. 1 No. 6, II Rondeau",
+  "composer": "Joseph Bologne, Chevalier de Saint-Georges",
+  "description": "The Rondeau finale of a string quartet in D major for two violins, viola and cello. Good for chamber-music study or light listening.",
+  "sourceNote": "String Quartet in D major, Op. 1 No. 6, II Rondeau. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Saint-Georges,_Joseph_Bologne/String_Quartet_in_D_major,_Op.1_No.6/sq10490761.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/saint-georges-quartet-op1-6-2.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-op43-1-von-ewiger-liebe",
+  "name": "4 Gesänge, Op. 43, No. 1 Von ewiger Liebe",
+  "popularity": 50,
+  "verification": "curated",
+  "work": "4 Gesänge, Op. 43, No. 1 Von ewiger Liebe",
+  "composer": "Johannes Brahms",
+  "description": "A German art song for voice and piano, to words by Josef Wenzig, from a set of four. Good for song study or recital listening.",
+  "sourceNote": "4 Gesänge, Op. 43, No. 1 Von ewiger Liebe. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Brahms,_Johannes/4_Songs,_Op.43/1_Von_ewiger_Liebe/lc5153813.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/brahms-op43-1-von-ewiger-liebe.gladmusic"
+}

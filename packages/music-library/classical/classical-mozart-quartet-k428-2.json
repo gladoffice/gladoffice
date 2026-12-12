@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-quartet-k428-2",
+  "name": "String Quartet No. 16 in E-flat major, K. 428, II Andante con moto",
+  "popularity": 35,
+  "verification": "curated",
+  "work": "String Quartet No. 16 in E-flat major, K. 428, II Andante con moto",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "A moderately slow movement for string quartet (two violins, viola and cello), songful and gently moving. Suited to chamber study or a calm background.",
+  "sourceNote": "String Quartet No. 16 in E-flat major, K. 428, II Andante con moto. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Mozart,_Wolfgang_Amadeus/String_Quartet_No.16_in_E-flat_major,_K.428421b_(Op._10,_No._4)/sq7302710.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/mozart-quartet-k428-2.gladmusic"
+}

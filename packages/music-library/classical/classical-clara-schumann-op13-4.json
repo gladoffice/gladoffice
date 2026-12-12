@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-clara-schumann-op13-4",
+  "name": "6 Lieder, Op. 13, No. 4 Der Mond kommt still gegangen",
+  "popularity": 14,
+  "verification": "curated",
+  "work": "6 Lieder, Op. 13, No. 4 Der Mond kommt still gegangen",
+  "composer": "Clara Schumann",
+  "description": "A short German art song for voice and piano, to words by Emanuel Geibel, from a set of six. Good for song study or quiet listening.",
+  "sourceNote": "6 Lieder, Op. 13, No. 4 Der Mond kommt still gegangen. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Schumann,_Clara/6_Lieder,_Op.13/4_Der_Mond_kommt_still_gegangen/lc5126921.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/clara-schumann-op13-4.gladmusic"
+}

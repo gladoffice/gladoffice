@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-lehmann-songs-of-love-and-spring-1-sir-spring",
+  "name": "Songs of Love and Spring, No. 1 Sir Spring",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "Songs of Love and Spring, No. 1 Sir Spring",
+  "composer": "Liza Lehmann",
+  "description": "An English duet for contralto and baritone with piano, the first of the Songs of Love and Spring, cheerful and spring-like. Suited to duet study or a bright background.",
+  "sourceNote": "Songs of Love and Spring, No. 1 Sir Spring. Contralto, Baritone, Piano 1, Piano 2. From OpenScore Lieder; scores/Lehmann,_Liza/Songs_of_Love_and_Spring/01_Sir_Spring/lc6757520.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/lehmann-songs-of-love-and-spring-1-sir-spring.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-lehmann-seal-songs-1-mother-seals-lullaby",
+  "name": "2 Seal Songs, No. 1 The Mother Seal’s Lullaby",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "2 Seal Songs, No. 1 The Mother Seal’s Lullaby",
+  "composer": "Liza Lehmann",
+  "description": "An English lullaby for two voices and piano, the first of two seal songs. Good for duet singing or soothing listening.",
+  "sourceNote": "2 Seal Songs, No. 1 The Mother Seal’s Lullaby. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Lehmann,_Liza/2_Seal_Songs/1_The_Mother_Seal’s_Lullaby/lc6573515.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/lehmann-seal-songs-1-mother-seals-lullaby.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-duchambge-guitare",
+  "name": "Guitare",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "Guitare",
+  "composer": "Pauline Duchambge",
+  "description": "A French romance for voice and piano, to a poem by Victor Hugo. Good for song study or light listening.",
+  "sourceNote": "Guitare. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Duchambge,_Pauline/_/Guitare/lc6592539.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/duchambge-guitare.gladmusic"
+}

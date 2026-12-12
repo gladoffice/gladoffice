@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-quartet-op9-2-4",
+  "name": "String Quartet in E-flat major, Hob. III:20, Op. 9 No. 2, IV Allegro molto",
+  "popularity": 18,
+  "verification": "curated",
+  "work": "String Quartet in E-flat major, Hob. III:20, Op. 9 No. 2, IV Allegro molto",
+  "composer": "Joseph Haydn",
+  "description": "A short, very fast finale for string quartet (two violins, viola and cello) in E-flat major. Brisk and bright; suited to chamber study or a lively background.",
+  "sourceNote": "String Quartet in E-flat major, Hob. III:20, Op. 9 No. 2, IV Allegro molto. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Haydn,_Joseph/String_Quartet_in_E-flat_major,_Hob.III20,_Op.9_No.2/sq10328092.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/haydn-quartet-op9-2-4.gladmusic"
+}

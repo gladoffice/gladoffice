@@ -15,6 +15,9 @@ import {
 import { keepMarks } from './musicxml-keep'
 import { close, type ReadOrnament } from './musicxml-notes'
 import { keptWords, mergeMark, type DirectionMark } from './musicxml-directions'
+import type { InterchangeNote } from './report'
+import { checkScore } from '../check'
+import type { MusicDoc } from '../model'
 
 export function directionPlacer(bars: Bar[], contexts: readonly { ticks: number }[]) {
   /**
@@ -166,4 +169,60 @@ export function directionPlacer(bars: Bar[], contexts: readonly { ticks: number 
     ])
   }
   return placeDirection
+}
+
+/**
+ * A hairpin still open after its track's last mark ends at the track's last event (a rest too)
+ * after it, as playback already read it; one on that event itself stays open (interchange.md,
+ * Marks left open at the end). Marks are taken in the order check takes them.
+ */
+export function closeOpenHairpins(bars: Bar[], report: InterchangeNote[]) {
+  const tracks = new Set(bars.flatMap((bar) => Object.keys(bar.notes)))
+  for (const track of tracks) {
+    let open: NoteEvent | undefined
+    let last: NoteEvent | undefined
+    for (const bar of bars) {
+      const events = bar.notes[track] ?? []
+      const timed = [...voicesIn(events)]
+        .flatMap((voice) => timeVoice(voiceEvents(events, voice)))
+        .sort((a, b) => a.start - b.start)
+      for (const { event } of timed) {
+        if (event.dyn || event.hairpin) open = last = undefined
+        if (event.hairpin === 'cresc' || event.hairpin === 'dim') open = event
+        else if (open && !event.grace) last = event
+      }
+    }
+    if (!open || !last) continue
+    last.hairpin = 'end'
+    report.push({
+      kind: 'approximated',
+      what: "hairpin with no end closed at the part's last event",
+    })
+  }
+}
+
+/**
+ * Leaves out every slur start check finds without an end, after it paired cross-staff slurs:
+ * no program draws or plays it (interchange.md, Marks left open at the end).
+ */
+export function dropOpenSlurs(doc: MusicDoc, report: InterchangeNote[]) {
+  // a start check finds open can hide an earlier open start of its number (it replaced it)
+  for (;;) {
+    const open = checkScore(doc).filter((issue) => issue.code === 'slur-open')
+    if (!open.length) return
+    for (const issue of open) {
+      const bar = doc.sections.find((s) => s.id === issue.section)!.bars[issue.bar! - 1]!
+      const event = voiceEvents(bar.notes[issue.track!]!, issue.voice ?? 1)[issue.note! - 1]!
+      const start = event.slur!.start!.filter((k) => k !== issue.value)
+      const end = event.slur!.end
+      if (start.length || end)
+        event.slur = { ...(end ? { end } : {}), ...(start.length ? { start } : {}) }
+      else delete event.slur
+      report.push({
+        kind: 'dropped',
+        measure: issue.bar!,
+        what: 'slur start with no stop left out',
+      })
+    }
+  }
 }

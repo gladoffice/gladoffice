@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-lehmann-bird-songs-5-the-owl",
+  "name": "Bird Songs, No. 5 The Owl",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "Bird Songs, No. 5 The Owl",
+  "composer": "Liza Lehmann",
+  "description": "An English song for voice and piano, an owl portrait from a set of bird songs. Good for song study or light listening.",
+  "sourceNote": "Bird Songs, No. 5 The Owl. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Lehmann,_Liza/Bird_Songs/5_The_Owl/lc6424314.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/lehmann-bird-songs-5-the-owl.gladmusic"
+}

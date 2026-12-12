@@ -3,6 +3,7 @@
   "id": "classical-chopin-nocturne-op9-1",
   "name": "Nocturne in B-flat minor, Op. 9 No. 1",
   "popularity": 68,
+  "verification": "single-source",
   "work": "Nocturne in B-flat minor, Op.9 No.1",
   "composer": "Frédéric Chopin",
   "description": "A broad 6/4 sway carries this solo piano nocturne in B-flat minor. Its flowing pace and introspective mood suit a slideshow or a stretch of quiet study.",
@@ -11,6 +12,9 @@
   "moods": ["flowing", "reflective"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/chopin-nocturne-op9-1.gladmusic",
+  "sectionNames": {
+    "score": "Nocturne"
+  },
+  "from": "reimport-c/chopin-nocturne-op9-1.gladmusic",
   "key": "Bb minor"
 }

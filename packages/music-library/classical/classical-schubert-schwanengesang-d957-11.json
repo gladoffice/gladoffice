@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-schwanengesang-d957-11",
+  "name": "Schwanengesang, D. 957, No. 11 Die Stadt",
+  "popularity": 32,
+  "verification": "curated",
+  "work": "Schwanengesang, D. 957, No. 11 Die Stadt",
+  "composer": "Franz Schubert",
+  "description": "A dark, atmospheric German art song for voice and piano, to words by Heinrich Heine, from a song collection. Good for song study or moody listening.",
+  "sourceNote": "Schwanengesang, D. 957, No. 11 Die Stadt. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Schubert,_Franz/Schwanengesang,_D.957/11_Die_Stadt/lc4985973.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/schubert-schwanengesang-d957-11.gladmusic"
+}

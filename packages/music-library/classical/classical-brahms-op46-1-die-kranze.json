@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-op46-1-die-kranze",
+  "name": "4 Gesänge, Op. 46, No. 1 Die Kränze",
+  "popularity": 14,
+  "verification": "curated",
+  "work": "Die Kränze, 4 Gesänge Op. 46 No. 1",
+  "composer": "Johannes Brahms",
+  "description": "A German Lied for voice and piano setting a poem by Georg Friedrich Daumer. Suits recitals and voice study.",
+  "sourceNote": "Die Kränze, 4 Gesänge Op. 46 No. 1. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Brahms,_Johannes/4_Gesänge,_Op.46/1_Die_Kränze/lc5084888.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/brahms-op46-1-die-kranze.gladmusic"
+}

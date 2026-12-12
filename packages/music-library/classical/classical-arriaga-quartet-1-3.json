@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-arriaga-quartet-1-3",
+  "name": "String Quartet No. 1 in D minor, III Menuetto: Allegro",
+  "popularity": 15,
+  "verification": "curated",
+  "work": "String Quartet No. 1 in D minor, III Menuetto: Allegro",
+  "composer": "Juan Crisóstomo de Arriaga",
+  "description": "A minuet movement for string quartet (two violins, viola and cello) in D minor, quick and dance-like. Suited to chamber study or a lively background.",
+  "sourceNote": "String Quartet No. 1 in D minor, III Menuetto: Allegro. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Arriaga,_Juan_Crisóstomo_de/String_Quartet_No.1_in_D_minor/sq13744399.mxl (CC0).",
+  "style": "classical-era",
+  "key": "D minor",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/arriaga-quartet-1-3.gladmusic"
+}

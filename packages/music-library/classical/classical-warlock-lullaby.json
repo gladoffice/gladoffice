@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-warlock-lullaby",
+  "name": "Lullaby",
+  "popularity": 14,
+  "verification": "curated",
+  "work": "Lullaby",
+  "composer": "Peter Warlock",
+  "description": "An English lullaby for voice and piano, to words by Thomas Dekker. Good for song study or quiet listening.",
+  "sourceNote": "Lullaby. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Warlock,_Peter/Songs/13_Lullaby/lc6202319.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/warlock-lullaby.gladmusic"
+}

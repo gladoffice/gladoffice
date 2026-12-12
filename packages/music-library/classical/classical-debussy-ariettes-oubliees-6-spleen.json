@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-debussy-ariettes-oubliees-6-spleen",
+  "name": "Ariettes oubliées, No. 6 Aquarelles II. Spleen",
+  "popularity": 25,
+  "verification": "curated",
+  "work": "Spleen, Ariettes oubliées No. 6 (Aquarelles II)",
+  "composer": "Claude Debussy",
+  "description": "A short French mélodie for voice and piano setting a poem by Paul Verlaine. Suits recitals and voice study.",
+  "sourceNote": "Spleen, Ariettes oubliées No. 6 (Aquarelles II). Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Debussy,_Claude/Ariettes_Oubliées/6_Aquarelles_II._Spleen/lc5060943.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/debussy-ariettes-oubliees-6-spleen.gladmusic"
+}

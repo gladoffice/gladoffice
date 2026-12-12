@@ -946,7 +946,10 @@ describe('music command', () => {
     const library = tempDir()
     const real = join(import.meta.dirname, '..', '..', 'music-library', 'library')
     const main = JSON.parse(readFileSync(join(real, 'catalog.json'), 'utf8'))
-    const source = JSON.parse(readFileSync(join(real, 'classical', 'catalog.json'), 'utf8'))
+    const first = main.shards.find(
+      (shard: { collection: string }) => shard.collection === 'classical',
+    )
+    const source = JSON.parse(readFileSync(join(real, first.path, 'catalog.json'), 'utf8'))
     // the real pieces may have pack scores: the second is made one without
     const [scored, { score: _score, ...plain }] = source.pieces.slice(0, 2)
     const { shards: _, ...rest } = main

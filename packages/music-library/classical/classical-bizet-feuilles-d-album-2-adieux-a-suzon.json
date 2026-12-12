@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bizet-feuilles-d-album-2-adieux-a-suzon",
+  "name": "Feuilles d’album, No. 2 Adieux à Suzon",
+  "popularity": 14,
+  "verification": "curated",
+  "work": "Feuilles d’album, No. 2 Adieux à Suzon",
+  "composer": "Georges Bizet",
+  "description": "A French mélodie for voice and piano, to a poem by Alfred de Musset, from a set of album leaves. Good for song study or light listening.",
+  "sourceNote": "Feuilles d’album, No. 2 Adieux à Suzon. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Bizet,_Georges/Feuilles_d’album/2_Adieux_à_Suzon/lc5079502.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/bizet-feuilles-d-album-2-adieux-a-suzon.gladmusic"
+}

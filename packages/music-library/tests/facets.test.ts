@@ -181,7 +181,7 @@ describe('facets', () => {
       .filter(([, n]) => n >= COMPOSER_MIN_PIECES)
       .map(([author]) => real.composerIds![author])
     expect(new Set(authorGroups(real).listed)).toEqual(new Set(expected))
-    expect(authorGroups(real).listed.slice(0, 3)).toEqual(['bach', 'haydn', 'mozart'])
+    expect(authorGroups(real).listed.slice(0, 3)).toEqual(['bach', 'haydn', 'schubert'])
     expect(authorGroups(real).listed).toContain('kinkel')
   })
 

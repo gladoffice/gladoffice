@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-schwanengesang-14-die-taubenpost",
+  "name": "Schwanengesang, D. 957, No. 14 Die Taubenpost",
+  "popularity": 38,
+  "verification": "curated",
+  "work": "Schwanengesang, D. 957, No. 14 Die Taubenpost",
+  "composer": "Franz Schubert",
+  "description": "A German art song for voice and piano, to words by Johann Gabriel Seidl, from a song collection. Good for song study or quiet listening.",
+  "sourceNote": "Schwanengesang, D. 957, No. 14 Die Taubenpost. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Schubert,_Franz/Schwanengesang,_D.957/14_Die_Taubenpost/lc4985962.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/schubert-schwanengesang-14-die-taubenpost.gladmusic"
+}

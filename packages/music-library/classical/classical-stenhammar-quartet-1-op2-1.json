@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-stenhammar-quartet-1-op2-1",
+  "name": "String Quartet No. 1 in C major, Op. 2, I Allegro",
+  "popularity": 14,
+  "verification": "curated",
+  "work": "String Quartet No. 1 in C major, Op. 2, I",
+  "composer": "Wilhelm Stenhammar",
+  "description": "The opening movement of a string quartet for two violins, viola and cello. Suits chamber-music listening and study.",
+  "sourceNote": "String Quartet No. 1 in C major, Op. 2, I. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Stenhammar,_Wilhelm/String_Quartet_No.1,_Op.2/sq9767416.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/stenhammar-quartet-1-op2-1.gladmusic"
+}

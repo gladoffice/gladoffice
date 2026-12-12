@@ -379,6 +379,13 @@ describe('classical pieces', () => {
         ['Basso', 'cello'],
       ]),
     ).toEqual(['Violin I', 'Basso'])
+    // the part named in two languages (OpenScore Lieder, Greisengesang) is not another instrument
+    expect(
+      named([
+        ['Singstimme (Voice)', 'choir'],
+        ['Piano', 'piano'],
+      ]),
+    ).toEqual(['Voice', 'Piano'])
     // a name that says nothing of a part is left for trackNames
     expect(
       named([
@@ -606,7 +613,8 @@ describe('classical pieces', () => {
       }
     }
     expect(overrides).toBeGreaterThanOrEqual(5)
-  })
+    // every piece file is parsed: about 2,000
+  }, 300_000)
 
   it("the owner's percussion overrides of 2026-11-10 play on the print's instruments", () => {
     const piece = (id: string) =>

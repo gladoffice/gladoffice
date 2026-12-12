@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-op57-1-von-waldbekranzter-hohe",
+  "name": "8 Lieder und Gesänge, Op. 57, No. 1 Von waldbekränzter Höhe",
+  "popularity": 18,
+  "verification": "curated",
+  "work": "Von waldbekränzter Höhe, 8 Lieder und Gesänge Op. 57 No. 1",
+  "composer": "Johannes Brahms",
+  "description": "A German Lied for voice and piano setting a poem by Georg Friedrich Daumer. Suits recitals and voice study.",
+  "sourceNote": "Von waldbekränzter Höhe, 8 Lieder und Gesänge Op. 57 No. 1. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Brahms,_Johannes/8_Lieder_und_Gesänge,_Op.57/1_Von_waldbekränzter_Höhe/lc5106861.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/brahms-op57-1-von-waldbekranzter-hohe.gladmusic"
+}

@@ -85,6 +85,42 @@ export interface Issue {
 /** ticks as sixteenths, to two decimals (tuplets give fractions) */
 const sixteenths = (ticks: number) => Math.round((ticks * 400) / TICKS_PER_QUARTER) / 100
 
+/** a cross-staff slur's end may lie this many bars after its start (editor.md, Bar context) */
+const CROSS_STAFF_BARS = 12
+
+/**
+ * The open slurs still without an end once a start left over in its track takes the next
+ * free, later end of its number on the neighbouring track of the same `part`, as the
+ * drawing pairs a MusicXML cross-staff slur (score-model.md, Slurs).
+ */
+function crossStaffOpen(
+  doc: MusicDoc,
+  open: Map<string, Issue>,
+  at: Map<Issue, { bar: number; start: number }>,
+  ends: { track: string; n: number; bar: number; start: number }[],
+): Issue[] {
+  const index = new Map(doc.tracks.map((t, i) => [t.id, i]))
+  return [...open.values()].filter((issue) => {
+    const from = at.get(issue)!
+    const k = index.get(issue.track!) ?? -1
+    const part = doc.tracks[k]?.part
+    if (part === undefined) return true
+    const found = ends.findIndex((end) => {
+      const j = index.get(end.track) ?? -1
+      return (
+        end.n === issue.value &&
+        Math.abs(j - k) === 1 &&
+        doc.tracks[j]!.part === part &&
+        end.bar - from.bar <= CROSS_STAFF_BARS &&
+        (end.bar > from.bar || (end.bar === from.bar && end.start >= from.start))
+      )
+    })
+    if (found < 0) return true
+    ends.splice(found, 1)
+    return false
+  })
+}
+
 export function checkScore(doc: MusicDoc): Issue[] {
   const issues: Issue[] = []
   const tracks = new Map(doc.tracks.map((t) => [t.id, t]))
@@ -124,9 +160,14 @@ export function checkScore(doc: MusicDoc): Issue[] {
   const hairpins = new Map<string, Issue>()
   /** open slurs per track and number, in written order */
   const slurs = new Map<string, Issue>()
+  /** where each open slur starts, and the ends no start in their track took */
+  const slurAt = new Map<Issue, { bar: number; start: number }>()
+  const looseEnds: { track: string; n: number; bar: number; start: number }[] = []
+  let scoreBar = -1
   for (const section of doc.sections) {
     const contexts = sectionContexts(doc, section)
     section.bars.forEach((bar, b) => {
+      scoreBar++
       const at = { section: section.id, bar: b + 1 }
       const length = contexts[b]!.ticks
       if (bar.key && !parseKey(bar.key))
@@ -167,8 +208,17 @@ export function checkScore(doc: MusicDoc): Issue[] {
             })
           own.forEach((e, n) => {
             if (!e.grace) return
-            const main = own.slice(n + 1).find((next) => !next.grace)
-            if (!main || main.pitch === null)
+            const sounding = (e: NoteEvent | undefined) => !!e && e.pitch !== null
+            // after-graces end the note before them (score-model.md, Grace notes)
+            if (
+              !sounding(own.slice(n + 1).find((next) => !next.grace)) &&
+              !sounding(
+                own
+                  .slice(0, n)
+                  .reverse()
+                  .find((before) => !before.grace),
+              )
+            )
               issues.push({
                 severity: 'warning',
                 code: 'grace-dangling',
@@ -199,10 +249,12 @@ export function checkScore(doc: MusicDoc): Issue[] {
           })
         }
         marks.sort((x, y) => x.start - y.start)
-        for (const { event, note, voice } of marks) {
-          for (const k of event.slur?.end ?? []) slurs.delete(`${trackId}:${k}`)
-          for (const k of event.slur?.start ?? [])
-            slurs.set(`${trackId}:${k}`, {
+        for (const { event, note, voice, start } of marks) {
+          for (const k of event.slur?.end ?? [])
+            if (!slurs.delete(`${trackId}:${k}`))
+              looseEnds.push({ track: trackId, n: k, bar: scoreBar, start })
+          for (const k of event.slur?.start ?? []) {
+            const issue: Issue = {
               severity: 'warning',
               code: 'slur-open',
               message: `slur ${k} has no end`,
@@ -211,7 +263,10 @@ export function checkScore(doc: MusicDoc): Issue[] {
               value: k,
               ...at,
               ...(voice !== 1 ? { voice } : {}),
-            })
+            }
+            slurs.set(`${trackId}:${k}`, issue)
+            slurAt.set(issue, { bar: scoreBar, start })
+          }
           if (event.dyn || event.hairpin) hairpins.delete(trackId)
           if (event.hairpin === 'cresc' || event.hairpin === 'dim')
             hairpins.set(trackId, {
@@ -227,7 +282,7 @@ export function checkScore(doc: MusicDoc): Issue[] {
       }
     })
   }
-  issues.push(...hairpins.values(), ...slurs.values())
+  issues.push(...hairpins.values(), ...crossStaffOpen(doc, slurs, slurAt, looseEnds))
   for (const track of doc.tracks) {
     // an instrument a later version renamed or removed (format-ops.md, File format)
     const { preset, params, voice } = track.instrument

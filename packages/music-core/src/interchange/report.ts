@@ -234,6 +234,25 @@ export const HARMLESS: readonly {
     reason: 'a non-arpeggiate bracket asks for the chord as written',
     rule: HARMLESS_MARKS_RULE,
   },
+  {
+    id: 'hairpin-closed',
+    kind: 'approximated',
+    what: /^hairpin with no end closed at the part's last event$/,
+    reason: 'a hairpin with no end reaches its level at the last note, not at the end of the score',
+    rule: PLAYBACK_RULE,
+  },
+  {
+    id: 'cue-silent',
+    kind: 'dropped',
+    what: /^cue note \(silent in MusicXML\) left out$/,
+    reason: 'MusicXML defines a cue note as silent',
+  },
+  {
+    id: 'slur-no-stop',
+    kind: 'dropped',
+    what: /^slur start with no stop left out$/,
+    reason: 'a slur with no end is neither drawn nor played',
+  },
 ]
 
 /**

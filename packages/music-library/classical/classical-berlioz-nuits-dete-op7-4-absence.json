@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-berlioz-nuits-dete-op7-4-absence",
+  "name": "Les nuits d’été, Op. 7, No. 4 Absence",
+  "popularity": 52,
+  "verification": "curated",
+  "work": "Absence, Les nuits d’été Op. 7 No. 4",
+  "composer": "Hector Berlioz",
+  "description": "A French mélodie for voice and piano from a song cycle, setting a poem by Théophile Gautier. Suits recitals and voice study.",
+  "sourceNote": "Absence, Les nuits d’été Op. 7 No. 4. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Berlioz,_Hector/Les_nuits_d’été,_Op.7/4_Absence/lc31239911.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/berlioz-nuits-dete-op7-4-absence.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-boulanger-clairieres-7-nous-nous-aimerons-tant",
+  "name": "Clairières dans le ciel, No. 7 Nous nous aimerons tant",
+  "popularity": 14,
+  "verification": "curated",
+  "work": "Clairières dans le ciel, No. 7 Nous nous aimerons tant",
+  "composer": "Lili Boulanger",
+  "description": "A French mélodie for voice and piano, to words by Francis Jammes, from a song cycle. Good for song study or tender listening.",
+  "sourceNote": "Clairières dans le ciel, No. 7 Nous nous aimerons tant. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Boulanger,_Lili/Clairières_dans_le_ciel/07_Nous_nous_aimerons_tant/lc5864781.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/boulanger-clairieres-7-nous-nous-aimerons-tant.gladmusic"
+}

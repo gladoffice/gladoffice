@@ -50,24 +50,6 @@
     "scoreIssues": [
       {
         "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 2,
-        "track": "track1",
-        "section": "score",
-        "bar": 21
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 3,
-        "track": "track1",
-        "section": "score",
-        "bar": 21
-      },
-      {
-        "severity": "warning",
         "code": "param-range",
         "message": "tempo 18 is outside 20-300",
         "value": 18,
@@ -138,14 +120,24 @@
         "measure": 36,
         "what": "staccatissimo as staccato"
       },
-      { "kind": "dropped", "part": "鋼琴", "measure": 42, "what": "bracket" },
+      {
+        "kind": "dropped",
+        "part": "鋼琴",
+        "measure": 42,
+        "what": "bracket"
+      },
       {
         "kind": "dropped",
         "part": "鋼琴",
         "measure": 43,
         "what": "sound dynamics without a written dynamic"
       },
-      { "kind": "dropped", "part": "鋼琴", "measure": 43, "what": "bracket" },
+      {
+        "kind": "dropped",
+        "part": "鋼琴",
+        "measure": 43,
+        "what": "bracket"
+      },
       {
         "kind": "approximated",
         "part": "鋼琴",
@@ -164,12 +156,42 @@
         "measure": 46,
         "what": "staccatissimo as staccato"
       },
-      { "kind": "dropped", "part": "鋼琴", "measure": 46, "what": "bracket" },
-      { "kind": "dropped", "part": "鋼琴", "measure": 47, "what": "bracket" },
-      { "kind": "dropped", "part": "鋼琴", "measure": 51, "what": "bracket" },
-      { "kind": "dropped", "part": "鋼琴", "measure": 52, "what": "bracket" },
-      { "kind": "dropped", "part": "鋼琴", "measure": 56, "what": "bracket" },
-      { "kind": "dropped", "part": "鋼琴", "measure": 57, "what": "bracket" },
+      {
+        "kind": "dropped",
+        "part": "鋼琴",
+        "measure": 46,
+        "what": "bracket"
+      },
+      {
+        "kind": "dropped",
+        "part": "鋼琴",
+        "measure": 47,
+        "what": "bracket"
+      },
+      {
+        "kind": "dropped",
+        "part": "鋼琴",
+        "measure": 51,
+        "what": "bracket"
+      },
+      {
+        "kind": "dropped",
+        "part": "鋼琴",
+        "measure": 52,
+        "what": "bracket"
+      },
+      {
+        "kind": "dropped",
+        "part": "鋼琴",
+        "measure": 56,
+        "what": "bracket"
+      },
+      {
+        "kind": "dropped",
+        "part": "鋼琴",
+        "measure": 57,
+        "what": "bracket"
+      },
       {
         "kind": "dropped",
         "part": "鋼琴",

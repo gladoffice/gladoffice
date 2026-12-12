@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mendelssohn-duets-op63-3-gruss",
+  "name": "6 Duette, Op. 63, No. 3 Gruß, MWV J 8",
+  "popularity": 25,
+  "verification": "curated",
+  "work": "6 Duette, Op. 63, No. 3 Gruß, MWV J 8",
+  "composer": "Felix Mendelssohn",
+  "description": "A German duet for two sopranos with piano, a greeting song with a flowing, singing line. Suited to vocal duet study or a gentle background.",
+  "sourceNote": "6 Duette, Op. 63, No. 3 Gruß, MWV J 8. Soprano I., Soprano II., Piano 1, Piano 2. From OpenScore Lieder; scores/Mendelssohn,_Felix/6_Duets,_Op.63/3_Gruss,_MWV_J_8/lc7163985.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/mendelssohn-duets-op63-3-gruss.gladmusic"
+}

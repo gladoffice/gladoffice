@@ -338,6 +338,24 @@ describe('music schema 3 check and ops', () => {
     expect(checkScore(doc).filter((i) => i.code === 'slur-open')).toEqual([])
   })
 
+  it('music check pairs a cross-staff slur within its part', () => {
+    const doc = score([[n(72, 4), n(74, 4, { slur: { start: [1] } }), n(76, 2)]])
+    const melody = doc.tracks[0]!
+    const lower = { ...melody, id: 'lower', name: 'Lower' }
+    doc.tracks.splice(1, 0, lower)
+    const bars = doc.sections[0]!.bars
+    bars[0]!.notes.lower = [n(48, 2), n(50, 2, { slur: { end: [1] } })]
+    const open = () => checkScore(doc).filter((i) => i.code === 'slur-open')
+    // two separate parts: the end on the other track is not this slur's
+    expect(open()).toMatchObject([{ track: 'melody' }])
+    melody.part = 'P1'
+    lower.part = 'P1'
+    expect(open()).toEqual([])
+    // an end before the start is not its end
+    bars[0]!.notes.lower = [n(48, 2, { slur: { end: [1] } }), n(50, 2)]
+    expect(open()).toMatchObject([{ track: 'melody' }])
+  })
+
   it('music ops setExpression sets and clears schema 3 marks', () => {
     let doc = score([four()])
     doc = ok(doc, [

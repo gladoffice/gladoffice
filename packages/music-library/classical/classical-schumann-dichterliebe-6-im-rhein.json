@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schumann-dichterliebe-6-im-rhein",
+  "name": "Dichterliebe, Op. 48, No. 6 Im Rhein, im heiligen Strome",
+  "popularity": 45,
+  "verification": "curated",
+  "work": "Im Rhein, im heiligen Strome, Dichterliebe Op. 48 No. 6",
+  "composer": "Robert Schumann",
+  "description": "A German Lied for voice and piano from a song cycle, setting a poem by Heinrich Heine. Suits recitals and voice study.",
+  "sourceNote": "Im Rhein, im heiligen Strome, Dichterliebe Op. 48 No. 6. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Schumann,_Robert/Dichterliebe,_Op.48/06_Im_Rhein,_im_heiligen_Strome/lc4978379.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/schumann-dichterliebe-6-im-rhein.gladmusic"
+}

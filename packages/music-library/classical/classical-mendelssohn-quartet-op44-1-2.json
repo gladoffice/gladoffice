@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mendelssohn-quartet-op44-1-2",
+  "name": "String Quartet No. 3, Op. 44 No. 1, II Menuetto: Un poco allegretto",
+  "popularity": 28,
+  "verification": "curated",
+  "work": "String Quartet No. 3, Op. 44 No. 1, II Menuetto: Un poco allegretto",
+  "composer": "Felix Mendelssohn",
+  "description": "A graceful minuet movement for string quartet (two violins, viola and cello), moderately fast. Light and flowing; suits chamber study or a pleasant background.",
+  "sourceNote": "String Quartet No. 3, Op. 44 No. 1, II Menuetto: Un poco allegretto. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Mendelssohn,_Felix/String_Quartet_No.3,_Op.44_No.1/sq25717423.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/mendelssohn-quartet-op44-1-2.gladmusic"
+}

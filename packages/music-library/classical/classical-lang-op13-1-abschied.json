@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-lang-op13-1-abschied",
+  "name": "6 Lieder, Op. 13, No. 1 Abschied",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "6 Lieder, Op. 13, No. 1 Abschied",
+  "composer": "Josephine Lang",
+  "description": "A short German art song for voice and piano, to words by Christian Reinhold Köstlin, from a set of six. Good for song study or quiet listening.",
+  "sourceNote": "6 Lieder, Op. 13, No. 1 Abschied. Stimme Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Lang,_Josephine/6_Lieder,_Op.13/1_Abschied/lc6067798.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/lang-op13-1-abschied.gladmusic"
+}

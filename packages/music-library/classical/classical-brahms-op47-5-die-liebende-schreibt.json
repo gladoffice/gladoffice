@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-op47-5-die-liebende-schreibt",
+  "name": "5 Lieder, Op. 47, No. 5 Die Liebende schreibt",
+  "popularity": 28,
+  "verification": "curated",
+  "work": "5 Lieder, Op. 47, No. 5 Die Liebende schreibt",
+  "composer": "Johannes Brahms",
+  "description": "A German Lied for solo voice and piano, the fifth of five songs, warm and eager in mood. Suited to song study or a bright background.",
+  "sourceNote": "5 Lieder, Op. 47, No. 5 Die Liebende schreibt. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Brahms,_Johannes/5_Lieder,_Op.47/5_Die_Liebende_schreibt/lc5071644.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/brahms-op47-5-die-liebende-schreibt.gladmusic"
+}

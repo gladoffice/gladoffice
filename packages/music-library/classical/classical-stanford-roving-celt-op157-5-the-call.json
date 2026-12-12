@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-stanford-roving-celt-op157-5-the-call",
+  "name": "Songs of a Roving Celt, Op. 157, No. 5 The Call",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "The Call, Songs of a Roving Celt Op. 157 No. 5",
+  "composer": "Charles Villiers Stanford",
+  "description": "An English song for voice and piano, the fifth of Songs of a Roving Celt. Suits recitals and voice study.",
+  "sourceNote": "The Call, Songs of a Roving Celt Op. 157 No. 5. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Stanford,_Charles_Villiers/Songs_of_a_Roving_Celt,_Op.157/5_The_Call/lc6548330.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/stanford-roving-celt-op157-5-the-call.gladmusic"
+}

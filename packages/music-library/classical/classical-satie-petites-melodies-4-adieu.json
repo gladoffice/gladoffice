@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-satie-petites-melodies-4-adieu",
+  "name": "4 Petites mélodies, No. 4 Adieu",
+  "popularity": 14,
+  "verification": "curated",
+  "work": "4 Petites mélodies, No. 4 Adieu",
+  "composer": "Erik Satie",
+  "description": "A very short French mélodie for voice and piano, to words by Raymond Radiguet, from a set of four. Good for song study or quiet listening.",
+  "sourceNote": "4 Petites mélodies, No. 4 Adieu. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Satie,_Erik/4_Petites_mélodies/4_Adieu/lc6990957.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/satie-petites-melodies-4-adieu.gladmusic"
+}

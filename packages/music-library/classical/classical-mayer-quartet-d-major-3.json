@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mayer-quartet-d-major-3",
+  "name": "String Quartet in D major, III Scherzo: Allegro",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "String Quartet in D major, III Scherzo: Allegro",
+  "composer": "Emilie Mayer",
+  "description": "A brisk Scherzo for string quartet in D major, marked Allegro. Good for light listening or study.",
+  "sourceNote": "String Quartet in D major, III Scherzo: Allegro. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Mayer,_Emilie/String_Quartet_in_D_Major/sq7588853.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/mayer-quartet-d-major-3.gladmusic"
+}

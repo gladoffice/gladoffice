@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-liebesrausch-d179",
+  "name": "Liebesrausch, D. 179",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "Liebesrausch, D. 179",
+  "composer": "Franz Schubert",
+  "description": "A short German Lied for voice and piano setting a poem by Theodor Körner. Suits recitals and voice study.",
+  "sourceNote": "Liebesrausch, D. 179. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Schubert,_Franz/_/Liebesrausch,_D.179/lc7071193.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/schubert-liebesrausch-d179.gladmusic"
+}

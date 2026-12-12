@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-lang-op26-1-wiegenlied",
+  "name": "6 Lieder, Op. 26, No. 1 Wiegenlied",
+  "popularity": 15,
+  "verification": "curated",
+  "work": "6 Lieder, Op. 26, No. 1 Wiegenlied",
+  "composer": "Josephine Lang",
+  "description": "A German lullaby for solo voice and piano, the first of six, long and soothing with a rocking accompaniment. Suited to song study or a calm, sleepy background.",
+  "sourceNote": "6 Lieder, Op. 26, No. 1 Wiegenlied. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Lang,_Josephine/6_Lieder,_Op.26/1_Wiegenlied/lc6117412.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/lang-op26-1-wiegenlied.gladmusic"
+}

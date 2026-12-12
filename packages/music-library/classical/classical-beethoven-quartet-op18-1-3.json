@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-beethoven-quartet-op18-1-3",
+  "name": "String Quartet No. 1 in F major, Op. 18 No. 1, III Scherzo: Allegro molto",
+  "popularity": 22,
+  "verification": "curated",
+  "work": "String Quartet No. 1 in F major, Op. 18 No. 1, III Scherzo: Allegro molto",
+  "composer": "Ludwig van Beethoven",
+  "description": "A fast Scherzo from a string quartet in F major for two violins, viola and cello. Good for chamber-music study or lively listening.",
+  "sourceNote": "String Quartet No. 1 in F major, Op. 18 No. 1, III Scherzo: Allegro molto. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Beethoven,_Ludwig_van/String_Quartet_No.1,_Op.18_No.1/sq8071278.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/beethoven-quartet-op18-1-3.gladmusic"
+}

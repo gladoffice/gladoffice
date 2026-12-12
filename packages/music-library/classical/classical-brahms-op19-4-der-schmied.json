@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-op19-4-der-schmied",
+  "name": "5 Gedichte, Op. 19, No. 4 Der Schmied",
+  "popularity": 30,
+  "verification": "curated",
+  "work": "5 Gedichte, Op. 19, No. 4 Der Schmied",
+  "composer": "Johannes Brahms",
+  "description": "A short, rhythmic German art song for voice and piano about a blacksmith, to words by Ludwig Uhland. Good for song study or lively listening.",
+  "sourceNote": "5 Gedichte, Op. 19, No. 4 Der Schmied. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Brahms,_Johannes/5_Poems,_Op.19/4_Der_Schmied/lc5654485.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/brahms-op19-4-der-schmied.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-stanford-cycle-of-songs-op68-2-sweet-and-low",
+  "name": "A Cycle of Songs, Op. 68, No. 2 Sweet and low",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "A Cycle of Songs, Op. 68, No. 2 Sweet and low",
+  "composer": "Charles Villiers Stanford",
+  "description": "A setting of Tennyson's Sweet and low for four voices (SATB) and piano, from a song cycle. Good for choral study or quiet listening.",
+  "sourceNote": "A Cycle of Songs, Op. 68, No. 2 Sweet and low. Soprano, Alto, Tenor, Bass, Piano 1, Piano 2. From OpenScore Lieder; scores/Stanford,_Charles_Villiers/A_Cycle_of_Songs,_Op.68/2_Sweet_and_low/lc6788150.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/stanford-cycle-of-songs-op68-2-sweet-and-low.gladmusic"
+}

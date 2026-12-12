@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-verdi-sei-romanze-3-in-solitaria-stanza",
+  "name": "6 Romanze, No. 3 In solitaria stanza",
+  "popularity": 14,
+  "verification": "curated",
+  "work": "In solitaria stanza, 6 Romanze No. 3",
+  "composer": "Giuseppe Verdi",
+  "description": "An Italian romanza for voice and piano setting a poem by Jacopo Vittorelli. Suits recitals and voice study.",
+  "sourceNote": "In solitaria stanza, 6 Romanze No. 3. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Verdi,_Giuseppe/6_Romanze/3_In_solitaria_stanza/lc29477486.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/verdi-sei-romanze-3-in-solitaria-stanza.gladmusic"
+}

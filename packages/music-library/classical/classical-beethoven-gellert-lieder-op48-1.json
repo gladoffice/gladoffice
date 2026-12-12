@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-beethoven-gellert-lieder-op48-1",
+  "name": "Gellert-Lieder, Op. 48, No. 1 Bitten",
+  "popularity": 22,
+  "verification": "curated",
+  "work": "Gellert-Lieder, Op. 48, No. 1 Bitten",
+  "composer": "Ludwig van Beethoven",
+  "description": "A devout German song for voice and piano, a prayer to words by Christian Fürchtegott Gellert, the first of six Gellert songs. Good for song study or solemn listening.",
+  "sourceNote": "Gellert-Lieder, Op. 48, No. 1 Bitten. Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Beethoven,_Ludwig_van/6_Lieder,_Op.48/1_Bitten/lc5115311.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/beethoven-gellert-lieder-op48-1.gladmusic"
+}

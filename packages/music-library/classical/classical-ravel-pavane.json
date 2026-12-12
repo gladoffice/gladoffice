@@ -3,6 +3,7 @@
   "id": "classical-ravel-pavane",
   "name": "Pavane for a Dead Princess",
   "popularity": 78,
+  "verification": "single-source",
   "work": "Pavane pour une infante défunte (original piano)",
   "composer": "Maurice Ravel",
   "description": "Written for solo piano, this pavane moves at an unhurried dance pace in G major. Its calm, bright mood suits quiet study or the closing minutes of a video.",
@@ -11,5 +12,5 @@
   "moods": ["calm", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/ravel-pavane.gladmusic"
+  "from": "reimport-c/ravel-pavane.gladmusic"
 }

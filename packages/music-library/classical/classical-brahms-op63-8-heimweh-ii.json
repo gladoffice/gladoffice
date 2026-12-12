@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-op63-8-heimweh-ii",
+  "name": "9 Lieder und Gesänge, Op. 63, No. 8 Heimweh II",
+  "popularity": 28,
+  "verification": "curated",
+  "work": "Heimweh II, 9 Lieder und Gesänge Op. 63 No. 8",
+  "composer": "Johannes Brahms",
+  "description": "A German Lied for voice and piano setting a poem by Klaus Groth, one of three Heimweh songs. Suits recitals and voice study.",
+  "sourceNote": "Heimweh II, 9 Lieder und Gesänge Op. 63 No. 8. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Brahms,_Johannes/9_Lieder_und_Gesänge,_Op.63/8_Heimweh_II/lc5937814.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/brahms-op63-8-heimweh-ii.gladmusic"
+}

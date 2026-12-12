@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-viardot-bonjour-mon-coeur-vwv1072",
+  "name": "Bonjour mon cœur!, VWV 1072",
+  "popularity": 14,
+  "verification": "curated",
+  "work": "Bonjour mon cœur!, VWV 1072",
+  "composer": "Pauline Viardot",
+  "description": "A French song for voice and piano, to words by Pierre de Ronsard, a bright morning greeting. Good for song study or lively listening.",
+  "sourceNote": "Bonjour mon cœur!, VWV 1072. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Viardot,_Pauline/_/Bonjour_mon_cœur!,_VWV_1072/lc6574373.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/viardot-bonjour-mon-coeur-vwv1072.gladmusic"
+}

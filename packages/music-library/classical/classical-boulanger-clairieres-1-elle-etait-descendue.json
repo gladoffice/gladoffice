@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-boulanger-clairieres-1-elle-etait-descendue",
+  "name": "Clairières dans le ciel, No. 1 Elle était descendue au bas de la prairie",
+  "popularity": 22,
+  "verification": "curated",
+  "work": "Clairières dans le ciel, No. 1 Elle était descendue au bas de la prairie",
+  "composer": "Lili Boulanger",
+  "description": "A short French mélodie for solo voice and piano, the first of the Clairières dans le ciel cycle, hushed and narrative. Suited to song study or a quiet background.",
+  "sourceNote": "Clairières dans le ciel, No. 1 Elle était descendue au bas de la prairie. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Boulanger,_Lili/Clairières_dans_le_ciel/01_Elle_était_descendue_au_bas_de_la_prairie/lc5852737.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/boulanger-clairieres-1-elle-etait-descendue.gladmusic"
+}

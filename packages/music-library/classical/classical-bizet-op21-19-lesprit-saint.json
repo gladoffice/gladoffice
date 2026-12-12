@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bizet-op21-19-lesprit-saint",
+  "name": "20 Mélodies, Op. 21, No. 19 L’esprit saint",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "L’esprit saint, 20 Mélodies Op. 21 No. 19",
+  "composer": "Georges Bizet",
+  "description": "A sacred-themed French mélodie for voice and piano, from a set of twenty. Suits recitals and voice study.",
+  "sourceNote": "L’esprit saint, 20 Mélodies Op. 21 No. 19. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Bizet,_Georges/20_Mélodies,_Op.21/19_L’esprit_saint/lc6906944.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/bizet-op21-19-lesprit-saint.gladmusic"
+}

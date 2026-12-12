@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-schwanengesang-d957-12-am-meer",
+  "name": "Schwanengesang, D. 957, No. 12 Am Meer",
+  "popularity": 42,
+  "verification": "curated",
+  "work": "Am Meer, Schwanengesang D. 957 No. 12",
+  "composer": "Franz Schubert",
+  "description": "A German Lied for voice and piano setting a poem by Heinrich Heine, from a late song collection. Suits recitals and voice study.",
+  "sourceNote": "Am Meer, Schwanengesang D. 957 No. 12. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Schubert,_Franz/Schwanengesang,_D.957/12_Am_Meer/lc4985965.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/schubert-schwanengesang-d957-12-am-meer.gladmusic"
+}

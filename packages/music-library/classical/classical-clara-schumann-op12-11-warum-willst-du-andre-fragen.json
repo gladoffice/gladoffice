@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-clara-schumann-op12-11-warum-willst-du-andre-fragen",
+  "name": "Lieder, Op. 12, No. 11 Warum willst du And’re fragen",
+  "popularity": 22,
+  "verification": "curated",
+  "work": "Lieder, Op. 12, No. 11 Warum willst du And’re fragen",
+  "composer": "Clara Schumann",
+  "description": "A short German Lied for solo voice and piano, tender and direct in tone. Suited to song study or a quiet, intimate background.",
+  "sourceNote": "Lieder, Op. 12, No. 11 Warum willst du And’re fragen. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Schumann,_Clara/Lieder,_Op.12/11_Warum_willst_du_And’re_fragen/lc5197231.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/clara-schumann-op12-11-warum-willst-du-andre-fragen.gladmusic"
+}

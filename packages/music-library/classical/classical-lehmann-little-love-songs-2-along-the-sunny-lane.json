@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-lehmann-little-love-songs-2-along-the-sunny-lane",
+  "name": "5 Little Love Songs, No. 2 Along the sunny lane",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "5 Little Love Songs, No. 2 Along the sunny lane",
+  "composer": "Liza Lehmann",
+  "description": "An English song for solo voice and piano, the second of five, light and sunny in mood. Suited to song study or a cheerful background.",
+  "sourceNote": "5 Little Love Songs, No. 2 Along the sunny lane. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Lehmann,_Liza/5_Little_Love_Songs/2_Along_the_sunny_lane/lc6209602.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/lehmann-little-love-songs-2-along-the-sunny-lane.gladmusic"
+}

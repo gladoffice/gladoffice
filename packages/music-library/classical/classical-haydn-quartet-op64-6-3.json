@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-quartet-op64-6-3",
+  "name": "String Quartet in E-flat major, Hob. III:64, Op. 64 No. 6, III Menuetto: Allegretto",
+  "popularity": 18,
+  "verification": "curated",
+  "work": "String Quartet in E-flat major, Hob. III:64, Op. 64 No. 6, III Menuetto: Allegretto",
+  "composer": "Joseph Haydn",
+  "description": "A moderately quick minuet movement for string quartet (two violins, viola and cello) in E-flat major. Elegant and dance-like; suits chamber study or a pleasant period-style background.",
+  "sourceNote": "String Quartet in E-flat major, Hob. III:64, Op. 64 No. 6, III Menuetto: Allegretto. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Haydn,_Joseph/String_Quartet_in_E-flat_major,_Hob.III64,_Op.64_No.6/sq7300376.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/haydn-quartet-op64-6-3.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-kinkel-op7-2-wunsch",
+  "name": "6 Lieder, Op. 7, No. 2 Wunsch",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "6 Lieder, Op. 7, No. 2 Wunsch",
+  "composer": "Johanna Kinkel",
+  "description": "A short German Lied for solo voice and piano, the second of six, light and wishful in mood. Good for song study or a gentle background.",
+  "sourceNote": "6 Lieder, Op. 7, No. 2 Wunsch. Gesang Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Kinkel,_Johanna/6_Lieder,_Op.7/2_Wunsch/lc6150402.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/kinkel-op7-2-wunsch.gladmusic"
+}

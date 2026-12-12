@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-lang-op36-3-seid-mir-gegrusst",
+  "name": "3 Lieder, Op. 36, No. 3 Seid mir gegrüsst",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "3 Lieder, Op. 36, No. 3 Seid mir gegrüsst",
+  "composer": "Josephine Lang",
+  "description": "A German art song for voice and piano, a greeting song, closing a set of three. Good for song study or warm listening.",
+  "sourceNote": "3 Lieder, Op. 36, No. 3 Seid mir gegrüsst. Stimme Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Lang,_Josephine/3_Lieder,_Op.36/3_Seid_mir_gegrüsst/lc6115317.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/lang-op36-3-seid-mir-gegrusst.gladmusic"
+}

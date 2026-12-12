@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-stanford-quartet-op44-1",
+  "name": "String Quartet No. 1, Op. 44, I Allegro assai",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "String Quartet No. 1, Op. 44, I Allegro assai",
+  "composer": "Charles Villiers Stanford",
+  "description": "A long, fast opening movement for string quartet (two violins, viola and cello). Energetic and well developed, it suits chamber study or an active background.",
+  "sourceNote": "String Quartet No. 1, Op. 44, I Allegro assai. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Stanford,_Charles_Villiers/String_Quartet_No.1,_Op.44/sq10517302.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/stanford-quartet-op44-1.gladmusic"
+}

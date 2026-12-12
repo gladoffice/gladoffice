@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-boccherini-quartet-g213-4",
+  "name": "String Quartet in A major, G. 213 (Op. 39), IV Allegretto giusto",
+  "popularity": 15,
+  "verification": "curated",
+  "work": "String Quartet in A major, G. 213 (Op. 39), IV Allegretto giusto",
+  "composer": "Luigi Boccherini",
+  "description": "A moderately quick finale for string quartet (two violins, viola and cello) in A major, light and graceful. Suited to chamber study or a pleasant period-style background.",
+  "sourceNote": "String Quartet in A major, G. 213 (Op. 39), IV Allegretto giusto. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Boccherini,_Luigi/String_Quartet_in_A_major,_G.213_(Op.39)/sq8454356.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/boccherini-quartet-g213-4.gladmusic"
+}

@@ -100,6 +100,52 @@ type AuxAlter = (letter: string, octave: number) => number
 export const close = (a: number, b: number) => Math.abs(a - b) < 1e-6
 const stepPitch: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }
 
+/** What a cue note keeps as a rest: its time, voice, staff and tuplet. */
+const CUE_REST = new Set(['duration', 'voice', 'type', 'dot', 'time-modification', 'staff'])
+
+/**
+ * MusicXML defines a cue note as silent: it becomes a rest of its length, and a cue grace
+ * note or chord member is left out (interchange.md, MusicXML). Runs before the measure's
+ * voices are assigned.
+ */
+export function silenceCues(measure: Xml, report: Report) {
+  if (!measure.children.some((n) => n.name === 'note' && child(n, 'cue'))) return
+  report('dropped', 'cue note (silent in MusicXML) left out')
+  const leading = new Set<Xml>()
+  const graces = new Map<string, Xml[]>()
+  for (const node of measure.children) {
+    // after a backup the next note is earlier, so the graces before it lead into nothing
+    if (node.name === 'backup') graces.clear()
+    if (node.name !== 'note') continue
+    // the voice is the staff's own: a piano's two staves both use voice 1 (assignVoices)
+    const voice = `${value(node, 'staff') || '1'}:${value(node, 'voice') || '1'}`
+    if (child(node, 'grace')) graces.set(voice, [...(graces.get(voice) ?? []), node])
+    else if (!child(node, 'chord')) {
+      if (child(node, 'cue')) for (const g of graces.get(voice) ?? []) leading.add(g)
+      graces.delete(voice)
+    }
+  }
+  measure.children = measure.children.flatMap((node) => {
+    if (leading.has(node)) return []
+    if (node.name !== 'note' || !child(node, 'cue')) return [node]
+    if (child(node, 'grace') || child(node, 'chord')) return []
+    const tuplets = descendants(node, 'tuplet')
+    const rest: Xml = { name: 'rest', attrs: {}, children: [], text: '' }
+    return [
+      {
+        ...node,
+        children: [
+          rest,
+          ...node.children.filter((c) => CUE_REST.has(c.name)),
+          ...(tuplets.length
+            ? [{ name: 'notations', attrs: {}, children: tuplets, text: '' }]
+            : []),
+        ],
+      },
+    ]
+  })
+}
+
 export function readNote(
   node: Xml,
   divisions: number,
@@ -134,11 +180,6 @@ export function readNote(
   /** what the model does not hold, kept on the event at the end (Kept MusicXML elements) */
   const lost: Lost[] = []
   const lose: Lose = (path, ...what) => lost.push({ path, what })
-  const cue = child(node, 'cue')
-  if (cue) {
-    report('approximated', 'cue note retained as an ordinary note')
-    lose([cue])
-  }
   for (const attr of ['attack', 'release', 'end-dynamics', 'pizzicato'])
     if (node.attrs[attr] !== undefined) report('dropped', `note ${attr}`)
   const base = typeBase(value(node, 'type'))
@@ -546,6 +587,12 @@ interface TupletGroup {
 }
 const onGrid = (ticks: number) => close(ticks, Math.round(ticks / 3) * 3)
 /**
+ * Less than a tick, in performed ticks, that a source's rounded divisions put between a
+ * tuplet's notes either way (a backup or forward of 2 at 480 divisions): the group keeps its
+ * notes at their written places.
+ */
+const SLIP = 0.5
+/**
  * The tuplet group that starts at `raw[i]` (docs/spec/music.md, MusicXML): its notes of one
  * ratio, in order, inside one span of `m × unit` ticks. The span starts at a note marked
  * as the group's start, else ends at a note marked as its stop, else starts at the first
@@ -588,9 +635,9 @@ function tupletGroup(
       continue
     }
     if (!c.ratio || c.ratio.n !== t.n || c.ratio.m !== t.m || c.nested) break
-    if (last && c.start < last.start + last.ticks - 1e-6) break
+    if (last && c.start < last.start + last.ticks - SLIP) break
     if (last && c.begin && closes(last.start + last.ticks)) break
-    if (groupStart !== undefined && c.start + c.ticks > groupStart + span + 1e-6) break
+    if (groupStart !== undefined && c.start + c.ticks > groupStart + span + SLIP) break
     members.push(c)
     last = c
     end++
@@ -604,10 +651,14 @@ function tupletGroup(
   }
   const lastEnd = last.start + last.ticks
   groupStart ??= last.stop && !raw[i]!.begin ? lastEnd - span : raw[i]!.start
+  // a note of the voice inside the span that is not the group's (a nested tuplet) would be
+  // covered by the group's closing rest
+  const next = raw.slice(end).find((n) => !n.event.grace)
+  if (next && next.start < groupStart + span - SLIP) return undefined
   if (
     groupStart < cursor - 1e-6 ||
     !onGrid(groupStart) ||
-    lastEnd > groupStart + span + 1e-6 ||
+    lastEnd > groupStart + span + SLIP ||
     groupStart + span > length + 1e-6
   )
     return undefined
@@ -617,9 +668,10 @@ function tupletGroup(
   let at = groupStart
   let padded = false
   let graces: NoteEvent[] = []
+  // `at` is where the group's written values have reached, so a slip never moves a note
   const rest = (to: number) => {
+    if (to - at < SLIP) return true
     const written = (to - at) * scale
-    if (written < 1e-6) return true
     if (!onGrid(written)) return false
     for (const dur of fillTicks(Math.round(written))) events.push({ pitch: null, dur })
     padded = true
@@ -631,12 +683,15 @@ function tupletGroup(
       graces.push(m.event)
       continue
     }
-    if (m.start < at - 1e-6 || !rest(m.start)) return undefined
+    if (m.start < at - SLIP || !rest(m.start)) return undefined
     events.push(...graces, m.event)
     graces = []
-    at = m.start + m.ticks
+    at += m.ticks
   }
   if (!rest(groupStart + span)) return undefined
+  // a slip may hide a member with no written value (a 1024th of 2/480 read as a quarter)
+  const written = events.reduce((sum, e) => sum + (e.grace ? 0 : durationTicks(e.dur)), 0)
+  if (!close(written, span * scale)) return undefined
   return { start: groupStart, length: span, events, end, padded, unit }
 }
 

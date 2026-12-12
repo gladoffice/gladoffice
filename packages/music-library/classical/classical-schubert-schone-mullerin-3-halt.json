@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-schone-mullerin-3-halt",
+  "name": "Die schöne Müllerin, D. 795, No. 3 Halt!",
+  "popularity": 42,
+  "verification": "curated",
+  "work": "Die schöne Müllerin, D. 795, No. 3 Halt!",
+  "composer": "Franz Schubert",
+  "description": "A lively German Lied for solo voice and piano, the third of the Müllerin cycle, with an eager, forward-moving accompaniment. Good for song study or a bright background.",
+  "sourceNote": "Die schöne Müllerin, D. 795, No. 3 Halt!. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Schubert,_Franz/Die_schöne_Müllerin,_D.795/3_Halt!/lc4985937.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/schubert-schone-mullerin-3-halt.gladmusic"
+}

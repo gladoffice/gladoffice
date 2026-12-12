@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-op57-6-strahlt-zuweilen",
+  "name": "8 Lieder und Gesänge, Op. 57, No. 6 Strahlt zuweilen auch ein mildes Licht",
+  "popularity": 18,
+  "verification": "curated",
+  "work": "8 Lieder und Gesänge, Op. 57, No. 6 Strahlt zuweilen auch ein mildes Licht",
+  "composer": "Johannes Brahms",
+  "description": "A short German Lied for solo voice and piano, the sixth of eight, with a soft, glowing mood. Suited to song study or a gentle background.",
+  "sourceNote": "8 Lieder und Gesänge, Op. 57, No. 6 Strahlt zuweilen auch ein mildes Licht. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Brahms,_Johannes/8_Lieder_und_Gesänge,_Op.57/6_Strahlt_zuweilen_auch_ein_mildes_Licht/lc5071694.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/brahms-op57-6-strahlt-zuweilen.gladmusic"
+}

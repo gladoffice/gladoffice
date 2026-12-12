@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-viardot-havanaise-melodies-2-dernier-aveu",
+  "name": "6 Mélodies et une havanaise, No. 2 Dernier aveu",
+  "popularity": 15,
+  "verification": "curated",
+  "work": "6 Mélodies et une havanaise, No. 2 Dernier aveu",
+  "composer": "Pauline Viardot",
+  "description": "A French mélodie for solo voice and piano, the second of the set, sustained and heartfelt. Suited to song study or a reflective background.",
+  "sourceNote": "6 Mélodies et une havanaise, No. 2 Dernier aveu. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Viardot,_Pauline/6_Mélodies_et_une_havanaise/2_Dernier_aveu/lc6638810.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/viardot-havanaise-melodies-2-dernier-aveu.gladmusic"
+}

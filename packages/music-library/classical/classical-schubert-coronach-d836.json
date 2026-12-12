@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-coronach-d836",
+  "name": "Coronach, Op. 52 No. 4, D. 836",
+  "popularity": 14,
+  "verification": "curated",
+  "work": "Coronach, D. 836",
+  "composer": "Franz Schubert",
+  "description": "A short part-song for two sopranos, alto and piano, set to a German text. Suits recitals and voice study.",
+  "sourceNote": "Coronach, D. 836. Soprano 1, Soprano 2, Alto, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Schubert,_Franz/Op.52/4_Coronach,_D.836/lc6182149.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/schubert-coronach-d836.gladmusic"
+}

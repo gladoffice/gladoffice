@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-lehmann-little-love-songs-1-bird-beneath-your-window",
+  "name": "5 Little Love Songs, No. 1 There’s a bird beneath your window",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "There’s a bird beneath your window, 5 Little Love Songs No. 1",
+  "composer": "Liza Lehmann",
+  "description": "A light English song for voice and piano setting a poem by Cora Randall Fabbri. Suits recitals and voice study.",
+  "sourceNote": "There’s a bird beneath your window, 5 Little Love Songs No. 1. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Lehmann,_Liza/5_Little_Love_Songs/1_There’s_a_bird_beneath_your_window/lc6209594.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/lehmann-little-love-songs-1-bird-beneath-your-window.gladmusic"
+}

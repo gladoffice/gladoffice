@@ -52,27 +52,8 @@
       {
         "kind": "approximated",
         "part": "Part_1",
-        "measure": 15,
-        "what": "staccatissimo as staccato"
-      },
-      {
-        "kind": "approximated",
-        "part": "Part_1",
-        "measure": 17,
-        "what": "staccatissimo as staccato"
-      },
-      { "kind": "dropped", "part": "Part_1", "measure": 18, "what": "arpeggiate" },
-      {
-        "kind": "approximated",
-        "part": "Part_1",
         "measure": 19,
         "what": "duration 33 ticks disagrees with written value 42; written value used"
-      },
-      {
-        "kind": "dropped",
-        "part": "Part_1",
-        "measure": 19,
-        "what": "voice 2 beyond four voices per staff"
       },
       {
         "kind": "approximated",
@@ -86,25 +67,6 @@
         "measure": 19,
         "what": "duration without a supported type quantized"
       },
-      {
-        "kind": "dropped",
-        "part": "Part_1",
-        "measure": 22,
-        "what": "voice 2 beyond four voices per staff"
-      },
-      {
-        "kind": "approximated",
-        "part": "Part_1",
-        "measure": 23,
-        "what": "staccatissimo as staccato"
-      },
-      {
-        "kind": "approximated",
-        "part": "Part_1",
-        "measure": 25,
-        "what": "staccatissimo as staccato"
-      },
-      { "kind": "dropped", "part": "Part_1", "measure": 26, "what": "arpeggiate" },
       {
         "kind": "approximated",
         "part": "Part_1",
@@ -130,41 +92,10 @@
         "what": "duration 128 ticks disagrees with written value 144; written value used"
       },
       {
-        "kind": "dropped",
-        "part": "Part_1",
-        "measure": 30,
-        "what": "voice 2 beyond four voices per staff"
-      },
-      {
-        "kind": "approximated",
-        "part": "Part_1",
-        "measure": 70,
-        "what": "staccatissimo as staccato"
-      },
-      {
-        "kind": "approximated",
-        "part": "Part_1",
-        "measure": 72,
-        "what": "staccatissimo as staccato"
-      },
-      { "kind": "dropped", "part": "Part_1", "measure": 73, "what": "arpeggiate" },
-      {
-        "kind": "approximated",
-        "part": "Part_1",
-        "measure": 74,
-        "what": "staccatissimo as staccato"
-      },
-      {
         "kind": "approximated",
         "part": "Part_1",
         "measure": 74,
         "what": "duration 33 ticks disagrees with written value 42; written value used"
-      },
-      {
-        "kind": "dropped",
-        "part": "Part_1",
-        "measure": 74,
-        "what": "voice 2 beyond four voices per staff"
       },
       {
         "kind": "approximated",
@@ -181,51 +112,8 @@
       {
         "kind": "approximated",
         "part": "Part_1",
-        "measure": 75,
-        "what": "staccatissimo as staccato"
-      },
-      {
-        "kind": "dropped",
-        "part": "Part_1",
-        "measure": 75,
-        "what": "voice 2 beyond four voices per staff"
-      },
-      {
-        "kind": "dropped",
-        "part": "Part_1",
-        "measure": 77,
-        "what": "voice 2 beyond four voices per staff"
-      },
-      {
-        "kind": "approximated",
-        "part": "Part_1",
-        "measure": 78,
-        "what": "staccatissimo as staccato"
-      },
-      {
-        "kind": "approximated",
-        "part": "Part_1",
-        "measure": 80,
-        "what": "staccatissimo as staccato"
-      },
-      { "kind": "dropped", "part": "Part_1", "measure": 81, "what": "arpeggiate" },
-      {
-        "kind": "approximated",
-        "part": "Part_1",
-        "measure": 82,
-        "what": "staccatissimo as staccato"
-      },
-      {
-        "kind": "approximated",
-        "part": "Part_1",
         "measure": 82,
         "what": "duration 33 ticks disagrees with written value 42; written value used"
-      },
-      {
-        "kind": "dropped",
-        "part": "Part_1",
-        "measure": 82,
-        "what": "voice 2 beyond four voices per staff"
       },
       {
         "kind": "approximated",
@@ -246,130 +134,249 @@
         "what": "duration 120 ticks disagrees with written value 144; written value used"
       },
       {
-        "kind": "dropped",
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 11,
+        "what": "overfull measure lengthened to 204 ticks to keep its notes"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 12,
+        "what": "overfull measure lengthened to 204 ticks to keep its notes"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 17,
+        "what": "overfull measure lengthened to 240 ticks to keep its notes"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 19,
+        "what": "overfull measure lengthened to 321 ticks to keep its notes"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 22,
+        "what": "overfull measure lengthened to 372 ticks to keep its notes"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 27,
+        "what": "overfull measure lengthened to 417 ticks to keep its notes"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 28,
+        "what": "overfull measure lengthened to 264 ticks to keep its notes"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 30,
+        "what": "overfull measure lengthened to 276 ticks to keep its notes"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 36,
+        "what": "overfull measure lengthened to 288 ticks to keep its notes"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 37,
+        "what": "overfull measure lengthened to 288 ticks to keep its notes"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 52,
+        "what": "overfull measure lengthened to 288 ticks to keep its notes"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 53,
+        "what": "overfull measure lengthened to 288 ticks to keep its notes"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 66,
+        "what": "overfull measure lengthened to 204 ticks to keep its notes"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 67,
+        "what": "overfull measure lengthened to 204 ticks to keep its notes"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 74,
+        "what": "overfull measure lengthened to 321 ticks to keep its notes"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 75,
+        "what": "overfull measure lengthened to 288 ticks to keep its notes"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 77,
+        "what": "overfull measure lengthened to 372 ticks to keep its notes"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 78,
+        "what": "overfull measure lengthened to 288 ticks to keep its notes"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 82,
+        "what": "overfull measure lengthened to 321 ticks to keep its notes"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 83,
+        "what": "overfull measure lengthened to 408 ticks to keep its notes"
+      },
+      {
+        "kind": "approximated",
         "part": "Part_1",
         "measure": 85,
-        "what": "voice 2 beyond four voices per staff"
+        "what": "overfull measure lengthened to 228 ticks to keep its notes"
       },
       {
         "kind": "approximated",
         "part": "Part_1",
         "measure": 1,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Part_1",
         "measure": 1,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Part_1",
         "measure": 11,
-        "what": "event timing rounded or clipped to notation grid"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Part_1",
         "measure": 11,
-        "what": "voice gap filled with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Part_1",
-        "measure": 11,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Part_1",
         "measure": 12,
-        "what": "event timing rounded or clipped to notation grid"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Part_1",
         "measure": 12,
-        "what": "voice gap filled with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Part_1",
-        "measure": 12,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Part_1",
         "measure": 13,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Part_1",
         "measure": 13,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Part_1",
         "measure": 14,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Part_1",
         "measure": 14,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Part_1",
         "measure": 15,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Part_1",
         "measure": 15,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Part_1",
         "measure": 16,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Part_1",
         "measure": 16,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Part_1",
         "measure": 17,
-        "what": "event timing rounded or clipped to notation grid"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Part_1",
         "measure": 17,
-        "what": "voice gap filled with rests"
-      },
-      {
-        "kind": "dropped",
-        "part": "Part_1",
-        "measure": 17,
-        "what": "event with no duration remaining in the bar"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Part_1",
         "measure": 19,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
@@ -378,10 +385,17 @@
         "what": "event timing rounded or clipped to notation grid"
       },
       {
-        "kind": "dropped",
+        "kind": "approximated",
         "part": "Part_1",
         "measure": 19,
-        "what": "event with no duration remaining in the bar"
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 19,
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
@@ -390,94 +404,87 @@
         "what": "unsupported or incomplete tuplet flattened to notation grid"
       },
       {
-        "kind": "approximated",
+        "kind": "dropped",
         "part": "Part_1",
         "measure": 19,
-        "what": "overlapping events in one voice moved after the preceding event"
+        "what": "event with no duration remaining in the bar"
       },
       {
         "kind": "approximated",
         "part": "Part_1",
         "measure": 20,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Part_1",
         "measure": 20,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Part_1",
         "measure": 22,
-        "what": "event timing rounded or clipped to notation grid"
-      },
-      {
-        "kind": "dropped",
-        "part": "Part_1",
-        "measure": 22,
-        "what": "event with no duration remaining in the bar"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Part_1",
         "measure": 22,
-        "what": "voice gap filled with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Part_1",
-        "measure": 22,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Part_1",
         "measure": 23,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Part_1",
         "measure": 23,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Part_1",
         "measure": 24,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Part_1",
         "measure": 24,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Part_1",
         "measure": 25,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Part_1",
         "measure": 25,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Part_1",
         "measure": 27,
-        "what": "voice gap filled with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Part_1",
-        "measure": 27,
-        "what": "unsupported or incomplete tuplet flattened to notation grid"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
@@ -501,229 +508,168 @@
         "kind": "approximated",
         "part": "Part_1",
         "measure": 28,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Part_1",
         "measure": 28,
-        "what": "voice gap filled with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Part_1",
-        "measure": 28,
-        "what": "event timing rounded or clipped to notation grid"
-      },
-      {
-        "kind": "dropped",
-        "part": "Part_1",
-        "measure": 28,
-        "what": "event with no duration remaining in the bar"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Part_1",
         "measure": 30,
-        "what": "event timing rounded or clipped to notation grid"
-      },
-      {
-        "kind": "dropped",
-        "part": "Part_1",
-        "measure": 30,
-        "what": "event with no duration remaining in the bar"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Part_1",
         "measure": 30,
-        "what": "voice gap filled with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Part_1",
-        "measure": 30,
-        "what": "underfull voice padded with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Part_1",
-        "measure": 36,
-        "what": "event timing rounded or clipped to notation grid"
-      },
-      {
-        "kind": "dropped",
-        "part": "Part_1",
-        "measure": 36,
-        "what": "event with no duration remaining in the bar"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Part_1",
         "measure": 37,
-        "what": "event timing rounded or clipped to notation grid"
-      },
-      {
-        "kind": "dropped",
-        "part": "Part_1",
-        "measure": 37,
-        "what": "event with no duration remaining in the bar"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Part_1",
         "measure": 37,
-        "what": "voice gap filled with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Part_1",
-        "measure": 52,
-        "what": "event timing rounded or clipped to notation grid"
-      },
-      {
-        "kind": "dropped",
-        "part": "Part_1",
-        "measure": 52,
-        "what": "event with no duration remaining in the bar"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Part_1",
         "measure": 53,
-        "what": "event timing rounded or clipped to notation grid"
-      },
-      {
-        "kind": "dropped",
-        "part": "Part_1",
-        "measure": 53,
-        "what": "event with no duration remaining in the bar"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Part_1",
         "measure": 53,
-        "what": "voice gap filled with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Part_1",
         "measure": 66,
-        "what": "event timing rounded or clipped to notation grid"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Part_1",
         "measure": 66,
-        "what": "voice gap filled with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Part_1",
-        "measure": 66,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Part_1",
         "measure": 67,
-        "what": "event timing rounded or clipped to notation grid"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Part_1",
         "measure": 67,
-        "what": "voice gap filled with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Part_1",
-        "measure": 67,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Part_1",
         "measure": 68,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Part_1",
         "measure": 68,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Part_1",
         "measure": 69,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Part_1",
         "measure": 69,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Part_1",
         "measure": 70,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Part_1",
         "measure": 70,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Part_1",
         "measure": 71,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Part_1",
         "measure": 71,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Part_1",
         "measure": 72,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Part_1",
         "measure": 72,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Part_1",
         "measure": 74,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Part_1",
         "measure": 74,
         "what": "event timing rounded or clipped to notation grid"
-      },
-      {
-        "kind": "dropped",
-        "part": "Part_1",
-        "measure": 74,
-        "what": "event with no duration remaining in the bar"
-      },
-      {
-        "kind": "approximated",
-        "part": "Part_1",
-        "measure": 74,
-        "what": "unsupported or incomplete tuplet flattened to notation grid"
       },
       {
         "kind": "approximated",
@@ -734,116 +680,104 @@
       {
         "kind": "approximated",
         "part": "Part_1",
-        "measure": 75,
-        "what": "voice gap filled with rests"
+        "measure": 74,
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Part_1",
-        "measure": 75,
-        "what": "event timing rounded or clipped to notation grid"
-      },
-      {
-        "kind": "dropped",
-        "part": "Part_1",
-        "measure": 75,
-        "what": "event with no duration remaining in the bar"
-      },
-      {
-        "kind": "approximated",
-        "part": "Part_1",
-        "measure": 75,
-        "what": "underfull voice padded with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Part_1",
-        "measure": 77,
-        "what": "event timing rounded or clipped to notation grid"
-      },
-      {
-        "kind": "dropped",
-        "part": "Part_1",
-        "measure": 77,
-        "what": "event with no duration remaining in the bar"
-      },
-      {
-        "kind": "approximated",
-        "part": "Part_1",
-        "measure": 77,
-        "what": "voice gap filled with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Part_1",
-        "measure": 77,
-        "what": "underfull voice padded with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Part_1",
-        "measure": 78,
-        "what": "event timing rounded or clipped to notation grid"
-      },
-      {
-        "kind": "approximated",
-        "part": "Part_1",
-        "measure": 78,
-        "what": "voice gap filled with rests"
-      },
-      {
-        "kind": "dropped",
-        "part": "Part_1",
-        "measure": 78,
-        "what": "event with no duration remaining in the bar"
-      },
-      {
-        "kind": "approximated",
-        "part": "Part_1",
-        "measure": 79,
-        "what": "voice gap filled with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Part_1",
-        "measure": 79,
-        "what": "underfull voice padded with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Part_1",
-        "measure": 80,
-        "what": "voice gap filled with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Part_1",
-        "measure": 80,
-        "what": "underfull voice padded with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Part_1",
-        "measure": 82,
-        "what": "voice gap filled with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Part_1",
-        "measure": 82,
-        "what": "event timing rounded or clipped to notation grid"
-      },
-      {
-        "kind": "dropped",
-        "part": "Part_1",
-        "measure": 82,
-        "what": "event with no duration remaining in the bar"
-      },
-      {
-        "kind": "approximated",
-        "part": "Part_1",
-        "measure": 82,
+        "measure": 74,
         "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "dropped",
+        "part": "Part_1",
+        "measure": 74,
+        "what": "event with no duration remaining in the bar"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 75,
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 75,
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 77,
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 77,
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 78,
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 78,
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 79,
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 79,
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 80,
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 80,
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 82,
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 82,
+        "what": "event timing rounded or clipped to notation grid"
       },
       {
         "kind": "approximated",
@@ -854,152 +788,69 @@
       {
         "kind": "approximated",
         "part": "Part_1",
-        "measure": 83,
-        "what": "voice gap filled with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Part_1",
-        "measure": 83,
-        "what": "underfull voice padded with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Part_1",
-        "measure": 83,
-        "what": "event timing rounded or clipped to notation grid"
-      },
-      {
-        "kind": "dropped",
-        "part": "Part_1",
-        "measure": 83,
-        "what": "event with no duration remaining in the bar"
-      },
-      {
-        "kind": "approximated",
-        "part": "Part_1",
-        "measure": 85,
-        "what": "event timing rounded or clipped to notation grid"
-      },
-      {
-        "kind": "dropped",
-        "part": "Part_1",
-        "measure": 85,
-        "what": "event with no duration remaining in the bar"
-      },
-      {
-        "kind": "approximated",
-        "part": "Part_1",
-        "measure": 85,
-        "what": "voice gap filled with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Part_1",
-        "measure": 17,
-        "what": "direction moved to nearest following voice event"
-      },
-      {
-        "kind": "approximated",
-        "part": "Part_1",
-        "measure": 19,
-        "what": "direction moved to nearest following voice event"
-      },
-      {
-        "kind": "approximated",
-        "part": "Part_1",
-        "measure": 22,
-        "what": "direction moved to nearest following voice event"
-      },
-      {
-        "kind": "approximated",
-        "part": "Part_1",
-        "measure": 27,
-        "what": "direction moved to nearest following voice event"
-      },
-      {
-        "kind": "approximated",
-        "part": "Part_1",
-        "measure": 28,
-        "what": "direction moved to nearest following voice event"
-      },
-      {
-        "kind": "approximated",
-        "part": "Part_1",
-        "measure": 30,
-        "what": "direction moved to nearest following voice event"
-      },
-      {
-        "kind": "approximated",
-        "part": "Part_1",
-        "measure": 36,
-        "what": "direction moved to nearest following voice event"
-      },
-      {
-        "kind": "approximated",
-        "part": "Part_1",
-        "measure": 37,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Part_1",
-        "measure": 52,
-        "what": "direction moved to nearest following voice event"
-      },
-      {
-        "kind": "approximated",
-        "part": "Part_1",
-        "measure": 53,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Part_1",
-        "measure": 74,
-        "what": "direction moved to nearest following voice event"
-      },
-      {
-        "kind": "approximated",
-        "part": "Part_1",
-        "measure": 75,
-        "what": "direction moved to nearest following voice event"
-      },
-      {
-        "kind": "approximated",
-        "part": "Part_1",
-        "measure": 75,
-        "what": "colliding pedal; last mark used"
-      },
-      {
-        "kind": "approximated",
-        "part": "Part_1",
-        "measure": 77,
-        "what": "direction moved to nearest following voice event"
-      },
-      {
-        "kind": "approximated",
-        "part": "Part_1",
-        "measure": 78,
-        "what": "direction moved to nearest following voice event"
+        "measure": 82,
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Part_1",
         "measure": 82,
-        "what": "direction moved to nearest following voice event"
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "dropped",
+        "part": "Part_1",
+        "measure": 82,
+        "what": "event with no duration remaining in the bar"
       },
       {
         "kind": "approximated",
         "part": "Part_1",
         "measure": 83,
-        "what": "colliding pedal; last mark used"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Part_1",
         "measure": 83,
-        "what": "direction moved to nearest following voice event"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 83,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 85,
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 85,
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 75,
+        "what": "direction moved to nearest following voice event",
+        "explained": "harmless by rule: the placement of a dynamic, hairpin, words, rehearsal mark or octave line (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Part_1",
+        "measure": 83,
+        "what": "direction moved to nearest following voice event",
+        "explained": "harmless by rule: the placement of a dynamic, hairpin, words, rehearsal mark or octave line (owner-delegated rule, 2026-10-24)"
       }
     ]
   },
@@ -1009,7 +860,11 @@
       "from": "Piano Sonata No.2, Op.35 — III Funeral March · NEEDS REVIEW",
       "to": "Funeral March — Piano Sonata No. 2, Op. 35, III"
     },
-    { "field": "composer", "from": "Frédénc Chop1n", "to": "Frédéric Chopin" },
+    {
+      "field": "composer",
+      "from": "Frédénc Chop1n",
+      "to": "Frédéric Chopin"
+    },
     {
       "field": "key",
       "from": "Db major",

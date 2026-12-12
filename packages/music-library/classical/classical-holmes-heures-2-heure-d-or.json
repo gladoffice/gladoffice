@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-holmes-heures-2-heure-d-or",
+  "name": "Les Heures, No. 2 L’Heure d’Or",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "Les Heures, No. 2 L’Heure d’Or",
+  "composer": "Augusta Holmès",
+  "description": "A short French song for voice and piano to the composer's own words, from a cycle of hours. Good for song study or quiet listening.",
+  "sourceNote": "Les Heures, No. 2 L’Heure d’Or. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Holmès,_Augusta_Mary_Anne/Les_Heures/2_L’Heure_d’Or/lc5712146.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/holmes-heures-2-heure-d-or.gladmusic"
+}

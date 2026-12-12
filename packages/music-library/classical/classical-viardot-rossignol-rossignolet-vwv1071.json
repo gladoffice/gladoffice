@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-viardot-rossignol-rossignolet-vwv1071",
+  "name": "Rossignol, rossignolet, VWV 1071",
+  "popularity": 15,
+  "verification": "curated",
+  "work": "Rossignol, rossignolet, VWV 1071",
+  "composer": "Pauline Viardot",
+  "description": "A long French song for solo voice and piano on a nightingale theme, with the words kept. Suited to song study or a bright background.",
+  "sourceNote": "Rossignol, rossignolet, VWV 1071. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Viardot,_Pauline/_/Rossignol,_rossignolet,_VWV_1071/lc6581778.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/viardot-rossignol-rossignolet-vwv1071.gladmusic"
+}

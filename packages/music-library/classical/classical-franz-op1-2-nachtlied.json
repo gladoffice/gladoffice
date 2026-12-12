@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-franz-op1-2-nachtlied",
+  "name": "12 Gesänge, Op. 1, No. 2 Nachtlied",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "Nachtlied, 12 Gesänge Op. 1 No. 2",
+  "composer": "Robert Franz",
+  "description": "A German Lied for voice and piano setting a poem by Ida Hahn-Hahn. Suits recitals and voice study.",
+  "sourceNote": "Nachtlied, 12 Gesänge Op. 1 No. 2. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Franz,_Robert/12_Gesänge,_Op.1/02_Nachtlied/lc5660578.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/franz-op1-2-nachtlied.gladmusic"
+}

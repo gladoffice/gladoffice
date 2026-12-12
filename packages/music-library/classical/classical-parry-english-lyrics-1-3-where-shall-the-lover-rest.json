@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-parry-english-lyrics-1-3-where-shall-the-lover-rest",
+  "name": "English Lyrics, First Set, No. 3 Where shall the lover rest",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "Where shall the lover rest, English Lyrics First Set No. 3",
+  "composer": "Hubert Parry",
+  "description": "An English song for voice and piano setting a poem by Walter Scott. Suits recitals and voice study.",
+  "sourceNote": "Where shall the lover rest, English Lyrics First Set No. 3. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Parry,_Hubert/English_Lyrics_(1st_Set)/3_Where_shall_the_lover_rest/lc6425416.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/parry-english-lyrics-1-3-where-shall-the-lover-rest.gladmusic"
+}

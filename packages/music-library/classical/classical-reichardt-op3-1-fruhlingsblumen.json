@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-reichardt-op3-1-fruhlingsblumen",
+  "name": "12 Gesänge, Op. 3, No. 1 Frühlingsblumen",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "12 Gesänge, Op. 3, No. 1 Frühlingsblumen",
+  "composer": "Louise Reichardt",
+  "description": "A short German art song for voice and piano, from a set of twelve. Good for song study or quiet listening.",
+  "sourceNote": "12 Gesänge, Op. 3, No. 1 Frühlingsblumen. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Reichardt,_Louise/12_Gesänge,_Op.3/01_Frühlingsblumen/lc5001965.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/reichardt-op3-1-fruhlingsblumen.gladmusic"
+}

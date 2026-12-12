@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mahler-kindertotenlieder-2",
+  "name": "Kindertotenlieder, No. 2 Nun seh’ ich wohl, warum so dunkle Flammen",
+  "popularity": 32,
+  "verification": "curated",
+  "work": "Kindertotenlieder, No. 2 Nun seh’ ich wohl, warum so dunkle Flammen",
+  "composer": "Gustav Mahler",
+  "description": "A sombre German art song for voice and piano, to words by Friedrich Rückert, from a song cycle. Good for song study or reflective listening.",
+  "sourceNote": "Kindertotenlieder, No. 2 Nun seh’ ich wohl, warum so dunkle Flammen. Gesang Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Mahler,_Gustav/Kindertotenlieder/2_Nun_seh’_ich_wohl,_warum_so_dunkle_Flammen/lc5051724.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/mahler-kindertotenlieder-2.gladmusic"
+}

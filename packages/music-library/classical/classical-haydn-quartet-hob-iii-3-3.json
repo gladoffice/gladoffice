@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-quartet-hob-iii-3-3",
+  "name": "String Quartet in D major, Hob. III:3, Op. 1 No. 3, III Presto",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "String Quartet in D major, Hob. III:3, Op. 1 No. 3, III Presto",
+  "composer": "Joseph Haydn",
+  "description": "A short, quick Presto from an early five-movement string quartet in D major for two violins, viola and cello. Good for chamber-music study or light listening.",
+  "sourceNote": "String Quartet in D major, Hob. III:3, Op. 1 No. 3, III Presto. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Haydn,_Joseph/String_Quartet_in_D_major,_Hob.III3,_Op.1_No.3/sq8806746.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/haydn-quartet-hob-iii-3-3.gladmusic"
+}

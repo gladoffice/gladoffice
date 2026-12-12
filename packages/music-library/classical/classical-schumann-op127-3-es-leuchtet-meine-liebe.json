@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schumann-op127-3-es-leuchtet-meine-liebe",
+  "name": "5 Lieder und Gesänge, Op. 127, No. 3 Es leuchtet meine Liebe",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "5 Lieder und Gesänge, Op. 127, No. 3 Es leuchtet meine Liebe",
+  "composer": "Robert Schumann",
+  "description": "A short German art song for voice and piano, to words by Heinrich Heine, from a set of five. Good for song study or quiet listening.",
+  "sourceNote": "5 Lieder und Gesänge, Op. 127, No. 3 Es leuchtet meine Liebe. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Schumann,_Robert/5_Lieder_und_Gesänge,_Op.127/3_Es_leuchtet_meine_Liebe/lc6826597.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/schumann-op127-3-es-leuchtet-meine-liebe.gladmusic"
+}

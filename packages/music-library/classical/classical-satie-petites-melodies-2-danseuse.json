@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-satie-petites-melodies-2-danseuse",
+  "name": "4 Petites mélodies, No. 2 Danseuse",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "4 Petites mélodies, No. 2 Danseuse",
+  "composer": "Erik Satie",
+  "description": "A very brief, spare French song for voice and piano, from a set of four. Good for song study or quiet listening.",
+  "sourceNote": "4 Petites mélodies, No. 2 Danseuse. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Satie,_Erik/4_Petites_mélodies/2_Danseuse/lc6990723.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/satie-petites-melodies-2-danseuse.gladmusic"
+}

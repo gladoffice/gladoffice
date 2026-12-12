@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-holmes-contes-divins-5-legende-de-saint-amour",
+  "name": "Contes divins, No. 5 La légende de Saint Amour",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "Contes divins, No. 5 La légende de Saint Amour",
+  "composer": "Augusta Holmès",
+  "description": "A longer French mélodie for solo voice and piano, the fifth of the Contes divins set. Narrative in mood; suited to song study or a reflective background.",
+  "sourceNote": "Contes divins, No. 5 La légende de Saint Amour. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Holmès,_Augusta_Mary_Anne/Contes_divins/5_La_légende_de_Saint_Amour/lc5905678.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/holmes-contes-divins-5-legende-de-saint-amour.gladmusic"
+}

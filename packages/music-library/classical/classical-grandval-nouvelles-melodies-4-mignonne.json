@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-grandval-nouvelles-melodies-4-mignonne",
+  "name": "6 Nouvelles mélodies, No. 4 Mignonne",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "6 Nouvelles mélodies, No. 4 Mignonne",
+  "composer": "Clémence de Grandval",
+  "description": "A French mélodie for voice and piano, to words by Pierre de Ronsard, from a set of six. Good for song study or quiet listening.",
+  "sourceNote": "6 Nouvelles mélodies, No. 4 Mignonne. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Grandval,_Clémence_de/6_Nouvelles_mélodies/4_Mignonne/lc6614717.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/grandval-nouvelles-melodies-4-mignonne.gladmusic"
+}

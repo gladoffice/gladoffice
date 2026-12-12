@@ -472,7 +472,9 @@ pieces below.
   the old and new name and why, so the record shows it is not a note change. A
   `trackNames` override is also how a name is chosen on purpose, and the part-name rules
   never rewrite or number it (`partNames` keeps a track marked `fixed` as it is, and a
-  name of the form "Piano (Violin I)", a part played on another instrument, stays). The
+  name of the form "Piano (Violin I)", a part played on another instrument, stays; where both
+  names are the same part, "Singstimme (Voice)", it is the part named in two languages and
+  becomes the part's name, "Voice"). The
   Canon's first track, the Violin I part played on piano, is "Piano (Violin I)" and its
   one section, "Canon in D restored" in the restoration, is "Canon" (owner, 2026-10-25;
   the 2026-11-02 pass had wrongly made it "Violin I", restored the same day). The 2026-11-02 pass
@@ -722,6 +724,14 @@ found, has no death date, or is anonymous or traditional (a text that may be a r
 translation) is taken without its words: the job's `withoutWords` names why, the source's
 `<lyric>` elements are left out before the import, so neither the library piece nor its pack
 file has them, and the record and the pack's `encoding-description` say so.
+
+**Held rows, second pass** (coordinator, 2026-12-12). The OpenScore songs and quartet
+movements bulk7 held for open hairpins and slurs, cue notes, dangling grace notes and "al
+Fine" went through the gate again after the importer learnt those marks (music/interchange.md,
+MusicXML: cue notes, Marks left open at the end; music/score-model.md, after-graces); the gate
+itself is unchanged. A row that now passes takes the same title and instrumentation review,
+names and popularity as bulk7's, as batch `bulk10`; every row's outcome is in
+`reports/classical-bulk.md` (607 rows: 381 imported, 14 rejected, 212 still held).
 
 Acceptance (`tests/movements.test.ts`): `a whole-work file is cut into its movements where a
 final barline is followed by a new numbering or a movement number`, `a cut movement keeps the
@@ -1057,12 +1067,30 @@ dist-music, else beside the template files`, `apps/web/tests/template-site.test.
   search (and so the background music picker) reads the main files and the shard's.
 - **Classical shard (2026-12-11).** The main catalogue was at 58.5 of its 64 KiB with 1,520
   pieces, and the classical collection grows to about 1,000 (Cross-checked bulk import), so the
-  Classical masterpieces move to a shard of their own, `classical/` (`collection: "classical"`,
+  Classical masterpieces move to a shard of their own (its folders: Classical shards, below; `collection: "classical"`,
   shaped as the Video scores shard; budgets unchanged, each file alone). Because the Default
   order lists them first, the view loads this shard together with the main catalogue when it
   opens, and its search data and names with the main ones; nothing a reader sees changes.
   Acceptance: `the classical pieces are served from their own shard and listed first as before`
   (`tests/catalog.test.ts`).
+- **Classical shards (coordinator, 2026-12-12).** With bulk10 (2,017 classical pieces)
+  `classical/catalog.json` reached 71.3 KiB, past its 64 KiB, and budgets are split, never
+  raised. A listed collection (`LISTED_SHARDS`) therefore has as many folders as its pieces
+  need: in catalogue order they fill them in turn, `SHARD_PIECES` (1,200) each, and each folder
+  is named `classical-<n>-<generation>/`, the generation the first 8 hex digits of a SHA-256 of
+  what it holds. The service worker refreshes each file on its own, so an older shard file can
+  still answer beside a newer main catalogue; with the name changing with the content, the
+  main catalogue never names a folder of another generation, and the import removes the older
+  folders. A shard listed under its own entry (`SHARDS`, `video/`) keeps one folder, and an
+  import that would put more than `SHARD_PIECES` pieces in it is refused before anything is
+  written. The main catalogue names every folder written (one `shards` entry each, the
+  same collection twice), and every reader already reads every folder it names: the view
+  (`LibraryFiles`), `readIndex`, the CLI and MCP `music` library search and open, and the
+  template tools. Acceptance: `the classical pieces fill their shards in turn, SHARD_PIECES each`,
+  `a new generation of the classical shards never reads an older one cached beside it` and
+  `library files stay within their Brotli budgets` (each shard's files alone;
+  `tests/catalog.test.ts`), `writeIndex makes as many classical shards as SHARD_PIECES need and
+refuses a full video shard` (`tests/import.test.ts`).
 - **Lookup by id.** `LibraryFiles.find(id)` (`src/files.ts`) is the one way a piece id becomes
   its catalogue entry: the main catalogue first, the shard's only when the id is not there.
   The library view, Home's piece links, the workspace control tool, the video editor's template

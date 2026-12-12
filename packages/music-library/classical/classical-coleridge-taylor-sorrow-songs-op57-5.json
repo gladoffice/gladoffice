@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-coleridge-taylor-sorrow-songs-op57-5",
+  "name": "6 Sorrow Songs, Op. 57, No. 5 Unmindful of the Roses",
+  "popularity": 15,
+  "verification": "curated",
+  "work": "6 Sorrow Songs, Op. 57, No. 5 Unmindful of the Roses",
+  "composer": "Samuel Coleridge-Taylor",
+  "description": "A short English song for solo voice and piano, the fifth of six Sorrow Songs, quiet and sorrowful in mood. Suited to song study or a still background.",
+  "sourceNote": "6 Sorrow Songs, Op. 57, No. 5 Unmindful of the Roses. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Coleridge-Taylor,_Samuel/6_Sorrow_Songs,_Op.57/5_Unmindful_of_the_Roses/lc6189622.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/coleridge-taylor-sorrow-songs-op57-5.gladmusic"
+}

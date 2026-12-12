@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-holmes-les-serenades-2-serenade-d-ete",
+  "name": "Les Sérénades, No. 2 Sérénade d’été",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "Les Sérénades, No. 2 Sérénade d’été",
+  "composer": "Augusta Holmès",
+  "description": "A short French serenade for solo voice and piano, the second of the Sérénades set. Warm and lilting; fits song study or a relaxed background.",
+  "sourceNote": "Les Sérénades, No. 2 Sérénade d’été. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Holmès,_Augusta_Mary_Anne/Les_Sérénades/2_Sérénade_d’été/lc5669853.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/holmes-les-serenades-2-serenade-d-ete.gladmusic"
+}

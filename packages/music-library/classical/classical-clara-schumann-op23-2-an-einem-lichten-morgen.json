@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-clara-schumann-op23-2-an-einem-lichten-morgen",
+  "name": "6 Lieder, Op. 23, No. 2 An einem lichten Morgen",
+  "popularity": 18,
+  "verification": "curated",
+  "work": "6 Lieder, Op. 23, No. 2 An einem lichten Morgen",
+  "composer": "Clara Schumann",
+  "description": "A short German Lied for solo voice and piano, the second of six songs, with a bright morning mood. Good for song study or a light background.",
+  "sourceNote": "6 Lieder, Op. 23, No. 2 An einem lichten Morgen. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Schumann,_Clara/6_Lieder,_Op.23/2_An_einem_lichten_Morgen/lc5133773.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/clara-schumann-op23-2-an-einem-lichten-morgen.gladmusic"
+}

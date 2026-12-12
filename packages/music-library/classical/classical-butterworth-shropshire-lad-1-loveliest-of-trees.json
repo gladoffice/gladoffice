@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-butterworth-shropshire-lad-1-loveliest-of-trees",
+  "name": "6 Songs from A Shropshire Lad, No. 1 Loveliest of trees, the Cherry now",
+  "popularity": 38,
+  "verification": "curated",
+  "work": "6 Songs from A Shropshire Lad, No. 1 Loveliest of trees, the Cherry now",
+  "composer": "George Butterworth",
+  "description": "An English song for voice and piano, setting a poem by A. E. Housman, the first of six songs from A Shropshire Lad. Good for song study or gentle listening.",
+  "sourceNote": "6 Songs from A Shropshire Lad, No. 1 Loveliest of trees, the Cherry now. Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Butterworth,_George/6_Songs_from_A_Shropshire_Lad/1_Loveliest_of_trees,_the_Cherry_now/lc6214840.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/butterworth-shropshire-lad-1-loveliest-of-trees.gladmusic"
+}

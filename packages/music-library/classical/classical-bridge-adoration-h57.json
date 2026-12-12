@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bridge-adoration-h57",
+  "name": "Adoration, H. 57",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "Adoration, H. 57",
+  "composer": "Frank Bridge",
+  "description": "An English love song for voice and piano, setting a poem by John Keats. Good for song study or gentle listening.",
+  "sourceNote": "Adoration, H. 57. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Bridge,_Frank/_/Adoration,_H.57/lc6451405.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/bridge-adoration-h57.gladmusic"
+}

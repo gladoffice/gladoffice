@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-op49-1-am-sonntag-morgen",
+  "name": "5 Lieder, Op. 49, No. 1 Am Sonntag Morgen",
+  "popularity": 16,
+  "verification": "curated",
+  "work": "5 Lieder, Op. 49, No. 1 Am Sonntag Morgen",
+  "composer": "Johannes Brahms",
+  "description": "A short German art song for voice and piano, to words by Paul Heyse, the first of a set of five. Good for song study or gentle listening.",
+  "sourceNote": "5 Lieder, Op. 49, No. 1 Am Sonntag Morgen. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Brahms,_Johannes/5_Lieder,_Op.49/1_Am_Sonntag_Morgen/lc5700433.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/brahms-op49-1-am-sonntag-morgen.gladmusic"
+}

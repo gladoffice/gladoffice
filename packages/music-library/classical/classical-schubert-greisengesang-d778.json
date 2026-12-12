@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-greisengesang-d778",
+  "name": "Greisengesang, D. 778",
+  "popularity": 28,
+  "verification": "curated",
+  "work": "Greisengesang, D. 778",
+  "composer": "Franz Schubert",
+  "description": "A German Lied for solo voice and piano, slow and weary in mood with a steady accompaniment. Suited to song study or a sombre background.",
+  "sourceNote": "Greisengesang, D. 778. Singstimme (Voice), Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Schubert,_Franz/Op.60/1_Greisengesang,_D.778/lc4982505.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/schubert-greisengesang-d778.gladmusic"
+}

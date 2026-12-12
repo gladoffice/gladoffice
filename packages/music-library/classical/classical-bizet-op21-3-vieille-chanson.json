@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bizet-op21-3-vieille-chanson",
+  "name": "20 Mélodies, Op. 21, No. 3 Vieille chanson",
+  "popularity": 15,
+  "verification": "curated",
+  "work": "20 Mélodies, Op. 21, No. 3 Vieille chanson",
+  "composer": "Georges Bizet",
+  "description": "A French mélodie for solo voice and piano titled as an old song, the third of twenty. Suited to song study or a relaxed background.",
+  "sourceNote": "20 Mélodies, Op. 21, No. 3 Vieille chanson. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Bizet,_Georges/20_Mélodies,_Op.21/03_Vieille_chanson/lc6877589.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/bizet-op21-3-vieille-chanson.gladmusic"
+}

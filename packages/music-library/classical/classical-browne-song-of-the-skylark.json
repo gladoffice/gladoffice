@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-browne-song-of-the-skylark",
+  "name": "The Song of the Skylark",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "The Song of the Skylark",
+  "composer": "Augusta Browne",
+  "description": "An English song for voice and piano, to words by Mrs. Hemans. Good for song study or light listening.",
+  "sourceNote": "The Song of the Skylark. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Browne,_Augusta/_/The_Song_of_the_Skylark/lc6589315.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/browne-song-of-the-skylark.gladmusic"
+}

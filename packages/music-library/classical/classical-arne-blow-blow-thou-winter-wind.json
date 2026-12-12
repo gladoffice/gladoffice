@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-arne-blow-blow-thou-winter-wind",
+  "name": "Blow, Blow, Thou Winter Wind (As You Like It)",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "Blow, Blow, Thou Winter Wind",
+  "composer": "Thomas Arne",
+  "description": "An English song for two mezzo-sopranos and harpsichord setting a poem by William Shakespeare. Suits early-song study and recitals.",
+  "sourceNote": "Blow, Blow, Thou Winter Wind. Mezzo-soprano 1, Mezzo-soprano 2, Harpsichord 1, Harpsichord 2. From OpenScore Lieder; scores/Arne,_Thomas/_/Blow,_Blow,_Thou_Winter_Wind/lc8835588.mxl (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/arne-blow-blow-thou-winter-wind.gladmusic"
+}

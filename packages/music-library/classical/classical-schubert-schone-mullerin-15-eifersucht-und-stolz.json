@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-schone-mullerin-15-eifersucht-und-stolz",
+  "name": "Die schöne Müllerin, D. 795, No. 15 Eifersucht und Stolz",
+  "popularity": 25,
+  "verification": "curated",
+  "work": "Die schöne Müllerin, D. 795, No. 15 Eifersucht und Stolz",
+  "composer": "Franz Schubert",
+  "description": "A fast, agitated German art song for voice and piano, to words by Wilhelm Müller, from a song cycle. Good for song study or energetic listening.",
+  "sourceNote": "Die schöne Müllerin, D. 795, No. 15 Eifersucht und Stolz. Singstimme, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Schubert,_Franz/Die_schöne_Müllerin,_D.795/15_Eifersucht_und_Stolz/lc5026236.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/schubert-schone-mullerin-15-eifersucht-und-stolz.gladmusic"
+}

@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mayer-quartet-e-minor-1",
+  "name": "String Quartet in E minor, I Allegro maestoso",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "String Quartet in E minor, I Allegro maestoso",
+  "composer": "Emilie Mayer",
+  "description": "The long, stately Allegro maestoso opening of a string quartet in E minor for two violins, viola and cello. Good for chamber-music study or dramatic listening.",
+  "sourceNote": "String Quartet in E minor, I Allegro maestoso. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Mayer,_Emilie/String_Quartet_in_E_minor/sq7556360.mxl (CC0).",
+  "style": "romantic",
+  "key": "E minor",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/mayer-quartet-e-minor-1.gladmusic"
+}

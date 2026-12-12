@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-lied-des-gefangenen-jagers-d843",
+  "name": "Lied des gefangenen Jägers, Op. 52 No. 7, D. 843",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "Lied des gefangenen Jägers, Op. 52 No. 7, D. 843",
+  "composer": "Franz Schubert",
+  "description": "A German art song for voice and piano, to words by Adam Storck, from a set of songs. Good for song study or quiet listening.",
+  "sourceNote": "Lied des gefangenen Jägers, Op. 52 No. 7, D. 843. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Schubert,_Franz/Op.52/7_Lied_des_gefangenen_Jägers,_D.843/lc6389071.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/schubert-lied-des-gefangenen-jagers-d843.gladmusic"
+}

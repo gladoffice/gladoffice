@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bridge-come-to-me-in-my-dreams-h71",
+  "name": "Come to Me in my Dreams, H. 71",
+  "popularity": 18,
+  "verification": "curated",
+  "work": "Come to Me in my Dreams, H. 71",
+  "composer": "Frank Bridge",
+  "description": "An English song for voice and piano, to words by Matthew Arnold. Good for song study or quiet listening.",
+  "sourceNote": "Come to Me in my Dreams, H. 71. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Bridge,_Frank/_/Come_to_Me_in_my_Dreams,_H.71/lc6474919.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/bridge-come-to-me-in-my-dreams-h71.gladmusic"
+}

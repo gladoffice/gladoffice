@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-barnard-five-oclock-in-the-morning",
+  "name": "Five o’clock in the morning",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "Five o’clock in the morning",
+  "composer": "Charlotte Alington Barnard",
+  "description": "An English song for voice and piano with a morning theme. Suits recitals and voice study.",
+  "sourceNote": "Five o’clock in the morning. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Barnard,_Charlotte_Alington/_/Five_o’clock_in_the_morning/lc6623145.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/barnard-five-oclock-in-the-morning.gladmusic"
+}

@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mayer-quartet-e-minor-3",
+  "name": "String Quartet in E minor, III Scherzo: Allegro vivace",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "String Quartet in E minor, III Scherzo",
+  "composer": "Emilie Mayer",
+  "description": "A quick scherzo, the third movement of a string quartet for two violins, viola and cello. Suits chamber-music listening and study.",
+  "sourceNote": "String Quartet in E minor, III Scherzo. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Mayer,_Emilie/String_Quartet_in_E_minor/sq7556360.mxl (CC0).",
+  "style": "romantic",
+  "key": "E minor",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/mayer-quartet-e-minor-3.gladmusic"
+}

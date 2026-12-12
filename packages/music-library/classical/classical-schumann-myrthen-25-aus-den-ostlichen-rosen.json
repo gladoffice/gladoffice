@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schumann-myrthen-25-aus-den-ostlichen-rosen",
+  "name": "Myrthen, Op. 25, No. 25 Aus den östlichen Rosen",
+  "popularity": 14,
+  "verification": "curated",
+  "work": "Myrthen, Op. 25, No. 25 Aus den östlichen Rosen",
+  "composer": "Robert Schumann",
+  "description": "A German art song for voice and piano, to words by Friedrich Rückert, from a song collection. Good for song study or quiet listening.",
+  "sourceNote": "Myrthen, Op. 25, No. 25 Aus den östlichen Rosen. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Schumann,_Robert/Myrthen,_Op.25/25_Aus_den_östlichen_Rosen/lc6982743.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/schumann-myrthen-25-aus-den-ostlichen-rosen.gladmusic"
+}

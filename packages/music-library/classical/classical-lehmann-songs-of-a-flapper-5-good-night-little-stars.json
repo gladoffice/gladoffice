@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-lehmann-songs-of-a-flapper-5-good-night-little-stars",
+  "name": "Songs of a “Flapper”, No. 5 Good-night little stars",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "Songs of a “Flapper”, No. 5 Good-night little stars",
+  "composer": "Liza Lehmann",
+  "description": "An English good-night song for voice and piano, from the set Songs of a Flapper. Good for song study or quiet listening.",
+  "sourceNote": "Songs of a “Flapper”, No. 5 Good-night little stars. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Lehmann,_Liza/Songs_of_a_“Flapper”/5_Good-night_little_stars/lc6753355.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/lehmann-songs-of-a-flapper-5-good-night-little-stars.gladmusic"
+}

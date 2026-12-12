@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-lehmann-bouton-de-rose",
+  "name": "Bouton de Rose",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "Bouton de Rose",
+  "composer": "Amelia Lehmann",
+  "description": "A French art song for voice and piano, about a rosebud as its title says. Good for song study or quiet listening.",
+  "sourceNote": "Bouton de Rose. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Lehmann,_Amelia/_/Bouton_de_Rose/lc6644591.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/lehmann-bouton-de-rose.gladmusic"
+}

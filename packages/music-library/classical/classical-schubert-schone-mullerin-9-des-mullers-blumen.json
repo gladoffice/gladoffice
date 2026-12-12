@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-schone-mullerin-9-des-mullers-blumen",
+  "name": "Die schöne Müllerin, D. 795, No. 9 Des Müllers Blumen",
+  "popularity": 28,
+  "verification": "curated",
+  "work": "Die schöne Müllerin, D. 795, No. 9 Des Müllers Blumen",
+  "composer": "Franz Schubert",
+  "description": "A gentle German art song for voice and piano, to words by Wilhelm Müller, from a song cycle. Good for song study or calm listening.",
+  "sourceNote": "Die schöne Müllerin, D. 795, No. 9 Des Müllers Blumen. Singstimme, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Schubert,_Franz/Die_schöne_Müllerin,_D.795/09_Des_Müllers_Blumen/lc4985932.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/schubert-schone-mullerin-9-des-mullers-blumen.gladmusic"
+}

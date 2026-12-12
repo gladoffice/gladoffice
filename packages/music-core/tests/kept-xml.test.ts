@@ -25,7 +25,7 @@ const SOURCE = `<?xml version="1.0"?><score-partwise version="4.0" xmlns:xlink="
 <direction placement="above"><direction-type><bracket type="start" line-end="down" number="1"/></direction-type><staff>1</staff></direction>
 <note>${pitch('C', 4)}<duration>12</duration><voice>1</voice><type>quarter</type><staff>1</staff><notations><technical><up-bow/><fingering>1</fingering></technical><articulations><staccato/><breath-mark/></articulations></notations></note>
 <note><chord/>${pitch('E', 4)}<duration>12</duration><voice>1</voice><type>quarter</type><staff>1</staff><notations><technical><fingering>3</fingering></technical></notations></note>
-<note><cue/>${pitch('D', 4)}<duration>12</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>
+<note>${pitch('D', 4)}<duration>12</duration><voice>1</voice><type>quarter</type><staff>1</staff><play><mute>straight</mute></play></note>
 <direction><direction-type><principal-voice type="start" symbol="Hauptstimme"/></direction-type><staff>1</staff></direction>
 <note>${pitch('E', 4)}<duration>12</duration><voice>1</voice><type>quarter</type><staff>1</staff><lyric number="9"><syllabic>single</syllabic><text>la</text></lyric></note>
 <direction><direction-type><bracket type="stop" number="1"/></direction-type><offset>-6</offset><voice>1</voice><staff>1</staff></direction>
@@ -64,6 +64,7 @@ describe('music kept MusicXML', () => {
         'glissando',
         'link',
         'lyric verse above 8',
+        'note play',
         'other-direction',
         'principal-voice',
         'sound elevation',
@@ -83,7 +84,7 @@ describe('music kept MusicXML', () => {
       { xml: '<articulations><breath-mark/></articulations>' },
       { xml: '<technical><fingering>3</fingering></technical>', pitch: 64 },
     ])
-    expect(d!.extra).toEqual([{ xml: '<cue/>' }])
+    expect(d!.extra).toEqual([{ xml: '<play><mute>straight</mute></play>' }])
     expect(e!.extra).toEqual([
       { xml: '<lyric number="9"><syllabic>single</syllabic><text>la</text></lyric>' },
     ])
@@ -155,7 +156,7 @@ describe('music kept MusicXML', () => {
     expect(exported.text).toContain('xmlns:xlink="http://www.w3.org/1999/xlink"')
     for (const xml of [
       '<technical><up-bow/><fingering>1</fingering></technical>',
-      '<cue/>',
+      '<play><mute>straight</mute></play>',
       '<figured-bass><figure><figure-number>6</figure-number></figure></figured-bass>',
       barline,
     ])
@@ -190,7 +191,7 @@ describe('music kept MusicXML', () => {
         p
           .replace(/<notations>[\s\S]*?<\/notations>/g, '')
           .replace(/<(direction|figured-bass|barline|lyric)[\s>][\s\S]*?<\/\1>/g, '')
-          .replace(/<sound[^>]*\/>|<link[^>]*\/>|<cue\/>/g, '')
+          .replace(/<sound[^>]*\/>|<link[^>]*\/>|<play>[\s\S]*?<\/play>/g, '')
           .replace(/<attributes><clef number="1">[\s\S]*?<\/attributes>/, ''),
       )
         .replace(/<staff-details[\s\S]*?<\/staff-details>/g, '')
@@ -466,7 +467,7 @@ describe('music kept MusicXML edits', () => {
     const fingered = bars.flatMap((b) => b.notes.track1 ?? []).filter((e) => e.extra)
     expect(fingered.map((e) => e.extra![0]!.xml)).toEqual([
       '<technical><up-bow/><fingering>1</fingering></technical>',
-      '<cue/>',
+      '<play><mute>straight</mute></play>',
       '<lyric number="9"><syllabic>single</syllabic><text>la</text></lyric>',
       '<glissando type="start"/>',
     ])

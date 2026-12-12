@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-lehmann-flapper-songs-2-this-beautiful-world",
+  "name": "Songs of a “Flapper”, No. 2 This beautiful world",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "Songs of a “Flapper”, No. 2 This beautiful world",
+  "composer": "Liza Lehmann",
+  "description": "A short English song for voice and piano, from a set of songs of a young girl. Good for song study or light listening.",
+  "sourceNote": "Songs of a “Flapper”, No. 2 This beautiful world. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Lehmann,_Liza/Songs_of_a_“Flapper”/2_This_beautiful_world/lc6753337.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/lehmann-flapper-songs-2-this-beautiful-world.gladmusic"
+}

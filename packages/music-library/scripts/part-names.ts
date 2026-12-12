@@ -135,8 +135,12 @@ function clean(raw: string): Cleaned {
   name = name.replace(/^(.+) RH$/, '$1 right hand').replace(/^(.+) LH$/, '$1 left hand')
   // "Piano (Violin I)": a part played on another instrument, named so on purpose (the
   // Canon, owner 2026-10-25); it already names the part and stays as it is
-  const played = /^\S+ \((.+)\)$/.exec(name)
-  if (played && standard(played[1]!)) return { name, fixed: true }
+  const played = /^(\S+) \((.+)\)$/.exec(name)
+  if (played && standard(played[2]!)) {
+    // "Singstimme (Voice)": the same part named in two languages, not another instrument
+    if (standard(played[1]!) === standard(played[2]!)) name = played[2]!
+    else return { name, fixed: true }
+  }
   name = name
     .replace(/\((I{1,3}|IV|V|\d)\)/g, '$1') // "Violins (I)"
     .replace(/\s*\([^)]*\)/g, '') // tunings and remarks: "(D. A. G.)", "(basso)"

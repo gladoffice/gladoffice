@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-schwanengesang-d957-10",
+  "name": "Schwanengesang, D. 957, No. 10 Das Fischermädchen",
+  "popularity": 40,
+  "verification": "curated",
+  "work": "Schwanengesang, D. 957, No. 10 Das Fischermädchen",
+  "composer": "Franz Schubert",
+  "description": "A German Lied for solo voice and piano with a gently rocking, barcarolle-like accompaniment. Suited to song study or a calm, flowing background.",
+  "sourceNote": "Schwanengesang, D. 957, No. 10 Das Fischermädchen. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Schubert,_Franz/Schwanengesang,_D.957/10_Das_Fischermädchen/lc5098612.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/schubert-schwanengesang-d957-10.gladmusic"
+}

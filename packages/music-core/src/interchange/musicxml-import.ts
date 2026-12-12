@@ -37,12 +37,13 @@ import {
   close,
   normalizeVoice,
   readNote,
+  silenceCues,
   silencePlaceholders,
   type Lost,
   type RawNote,
   type Report,
 } from './musicxml-notes'
-import { directionPlacer } from './musicxml-place'
+import { closeOpenHairpins, directionPlacer, dropOpenSlurs } from './musicxml-place'
 import {
   concertShift,
   readDirection,
@@ -238,6 +239,8 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
   /** measures whose notes run past the time signature: the longest part's length */
   const overfull = new Map<number, { ticks: number; report: Report; declared: boolean }>()
   const ramps: (RampWord & { words: string; staff: string; directions: DirectionMark[] })[] = []
+  /** the bars whose jump words say "al Fine" */
+  const alFine: { index: number; report: Report }[] = []
   const restores: RestoreWord[] = []
   /** mid-bar tempo changes by bar */
   const tempoAt = new Map<number, { at: number; bpm: number; report: Report }[]>()
@@ -279,6 +282,7 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
         r('approximated', 'missing measure filled with rests')
         continue
       }
+      silenceCues(measure, r)
       const laneOfNote = assignVoices(part, measure, data.voices)
       if (activeEnding) setField(bar, 'ending', [...activeEnding], r)
       /** where the source's own `<duration>`s put the cursor: it decides a measure's length */
@@ -387,6 +391,7 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
           if (result.rampDashes) rampDashes.set(staff, ramp)
         }
         for (const [key, v] of Object.entries(result.fields)) setField(bar, key as keyof Bar, v, r)
+        if (result.alFine) alFine.push({ index: mi, report: r })
       }
       for (const node of measure.children) {
         if (node.name === 'attributes') {
@@ -808,6 +813,11 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
     }),
   )
   for (const bar of bars) bar.chords?.sort((a, b) => a.beat - b.beat)
+  // "al Fine" is the jump with a Fine bar before it, ending the score (Marks left open at the end)
+  for (const { index, report: r } of alFine)
+    if (index !== bars.length - 1 || !bars.slice(0, index).some((bar) => bar.fine))
+      r('dropped', 'al Fine text; requires a separate Fine mark')
+  closeOpenHairpins(bars, report)
   // a two-note tremolo whose second note is not in its voice and bar plays as written
   for (const bar of bars)
     for (const events of Object.values(bar.notes))
@@ -846,5 +856,6 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
   )
   // Validate against the native schema and choose its canonical schema version.
   const normalized = parseMusicFile(serialize(doc))
+  dropOpenSlurs(normalized, report)
   return { doc: normalized, report, mix }
 }

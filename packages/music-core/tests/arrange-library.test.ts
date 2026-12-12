@@ -12,13 +12,15 @@ import { arrange, parseMusicFile } from '../src'
  * its new hash from the arranger as it was before any change to arrange.ts.
  */
 const HASHES: Record<string, string> = {
+  // after-graces (2026-12-12): the piccolo's trill endings in bars 897 and 901 now play
   'classical-beethoven-symphony-9-4':
-    '05b771f4bb8bfcf0dc92792a96357e246c1e55d06f0b2e449857db3d0b291e78',
+    'f54a7174d2a948a7541ec2a079b6269ebfddbc3936d89879b16c9b9be85a0db7',
   'classical-beethoven-symphony-5-1':
     '22837c0f150139458f464242db698a36e9b6017c93d24713825f72cd8ba7221f',
   'classical-beethoven-symphony-6-1':
     'f8134696f15fed0bb2b0726169e6d3042f9e694b177b05b89de7d9d77160b47d',
-  'classical-chopin-scherzo-2': '15c244f6986b0c6f1b51b10925e9b3dc104a811ad20ba1312a2b592834c98565',
+  // after-graces (2026-12-12): the left hand's grace notes at the end of bars 180 and 631 now play
+  'classical-chopin-scherzo-2': 'ce99940ce5f7e35c4a218ba07aa24ccfd61907db02f6a3cfd9353e1c98cad105',
   // nested repeats (2026-12-11): repeatPass is 1 again after a volta, and bar 53, the
   // second volta that starts the next repeat, now plays on its first time too
   'classical-smetana-comedians': '982c6036875391438567fcb4405f3d358c1be969be7bc3ce2dd7e5543d01b0c1',

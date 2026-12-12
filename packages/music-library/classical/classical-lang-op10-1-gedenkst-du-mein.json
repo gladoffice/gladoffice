@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-lang-op10-1-gedenkst-du-mein",
+  "name": "6 Lieder, Op. 10, No. 1 Gedenkst du mein",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "Gedenkst du mein, 6 Lieder Op. 10 No. 1",
+  "composer": "Josephine Lang",
+  "description": "A German Lied for voice and piano setting a poem by Christian Reinhold Köstlin. Suits recitals and voice study.",
+  "sourceNote": "Gedenkst du mein, 6 Lieder Op. 10 No. 1. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Lang,_Josephine/6_Lieder,_Op.10/1_Gedenkst_du_mein/lc6069162.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/lang-op10-1-gedenkst-du-mein.gladmusic"
+}

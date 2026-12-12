@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-wolf-eichendorff-lieder-10-der-glucksritter",
+  "name": "Eichendorff-Lieder, No. 10 Der Glücksritter",
+  "popularity": 14,
+  "verification": "curated",
+  "work": "Eichendorff-Lieder, No. 10 Der Glücksritter",
+  "composer": "Hugo Wolf",
+  "description": "A German art song for voice and piano, to words by Joseph von Eichendorff, from a set of songs. Good for song study or quiet listening.",
+  "sourceNote": "Eichendorff-Lieder, No. 10 Der Glücksritter. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Wolf,_Hugo/Eichendorff-Lieder/10_Der_Glücksritter/lc5032950.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/wolf-eichendorff-lieder-10-der-glucksritter.gladmusic"
+}

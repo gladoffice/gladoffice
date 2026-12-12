@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-boulanger-clairieres-5-au-pied-de-mon-lit",
+  "name": "Clairières dans le ciel, No. 5 Au pied de mon lit",
+  "popularity": 20,
+  "verification": "curated",
+  "work": "Clairières dans le ciel, No. 5 Au pied de mon lit",
+  "composer": "Lili Boulanger",
+  "description": "A French mélodie for solo voice and piano, the fifth of the Clairières dans le ciel cycle, intimate and still. Suited to song study or a quiet background.",
+  "sourceNote": "Clairières dans le ciel, No. 5 Au pied de mon lit. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Boulanger,_Lili/Clairières_dans_le_ciel/05_Au_pied_de_mon_lit/lc5861338.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/boulanger-clairieres-5-au-pied-de-mon-lit.gladmusic"
+}

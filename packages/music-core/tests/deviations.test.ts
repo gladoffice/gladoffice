@@ -204,6 +204,37 @@ const PAIRS: Record<string, () => Promise<[ImportResult, ImportResult]>> = {
     await importMusicXml(xml(four + '<barline location="right"><fermata/></barline>')),
     await importMusicXml(xml(four)),
   ],
+  'cue-silent': async () => [
+    await importMusicXml(
+      xml(
+        q('C') +
+          '<note><cue/><pitch><step>D</step><octave>4</octave></pitch><duration>12</duration><type>quarter</type></note>' +
+          q('E') +
+          q('F'),
+      ),
+    ),
+    await importMusicXml(xml(q('C') + rest() + q('E') + q('F'))),
+  ],
+  'slur-no-stop': async () => [
+    await importMusicXml(
+      xml(
+        q('C', '<notations><slur type="start" number="1"/></notations>') + q('D') + q('E') + q('F'),
+      ),
+    ),
+    await importMusicXml(xml(four)),
+  ],
+  'hairpin-closed': async () => [
+    await importMusicXml(
+      xml(
+        q('C') +
+          q('D') +
+          '<direction><direction-type><wedge type="diminuendo"/></direction-type></direction>' +
+          q('E') +
+          q('F'),
+      ),
+    ),
+    await importMusicXml(xml(four)),
+  ],
   'direction-after-end': async () => [
     await importMusicXml(xml(four + dynamic('p'))),
     await importMusicXml(xml(four)),

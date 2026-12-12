@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mendelssohn-op86-4-allnachtlich-im-traume",
+  "name": "6 Gesänge, Op. 86, No. 4 Allnächtlich im Traume seh’ ich dich, MWV K 78",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "Allnächtlich im Traume seh’ ich dich, 6 Gesänge Op. 86 No. 4",
+  "composer": "Felix Mendelssohn",
+  "description": "A short German Lied for voice and piano setting a poem by Heinrich Heine. Suits recitals and voice study.",
+  "sourceNote": "Allnächtlich im Traume seh’ ich dich, 6 Gesänge Op. 86 No. 4. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Mendelssohn,_Felix/6_Gesänge,_Op.86/4_Allnächtlich_im_Traume_seh’_ich_dich,_MWV_K_78/lc6994338.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/mendelssohn-op86-4-allnachtlich-im-traume.gladmusic"
+}

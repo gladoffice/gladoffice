@@ -3,6 +3,7 @@
   "id": "classical-schubert-serenade-d889",
   "name": "Ständchen, D. 889 (Horch, horch! die Lerch)",
   "popularity": 38,
+  "verification": "curated",
   "work": "Ständchen, D.889 (Horch, horch! die Lerch)",
   "composer": "Franz Schubert",
   "description": "A bright C major serenade for choir and piano, with a lilting 6/8 pulse that makes a natural opening for a video or animation.",
@@ -11,6 +12,6 @@
   "moods": ["flowing", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top500/schubert-serenade-d889.gladmusic",
+  "from": "reimport-c/schubert-serenade-d889.gladmusic",
   "lyrics": ["de"]
 }

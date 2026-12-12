@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-cornelius-liebeslieder-op4-1-in-lust-und-schmerzen",
+  "name": "Liebeslieder, Op. 4, No. 1 In Lust und Schmerzen",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "In Lust und Schmerzen, Liebeslieder Op. 4 No. 1",
+  "composer": "Peter Cornelius",
+  "description": "A German Lied for voice and piano, with words by the composer. Suits recitals and voice study.",
+  "sourceNote": "In Lust und Schmerzen, Liebeslieder Op. 4 No. 1. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Cornelius,_Peter/Liebeslieder,_Op.4/1_In_Lust_und_Schmerzen/lc5062136.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk10/cornelius-liebeslieder-op4-1-in-lust-und-schmerzen.gladmusic"
+}
