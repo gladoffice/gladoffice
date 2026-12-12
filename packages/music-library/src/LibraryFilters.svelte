@@ -33,7 +33,7 @@
     facetValues,
     valueLabel,
     toggle,
-    isHuman,
+    authorGroup,
     toggleAll,
     clearFilters,
   }: {
@@ -52,16 +52,16 @@
     facetValues: (facet: Value) => { value: string; count: number }[]
     valueLabel: (facet: Value, value: string) => string
     toggle: (facet: Value, value: string) => void
-    isHuman: (value: string) => boolean
+    authorGroup: (word: 'human' | 'ai') => string[]
     toggleAll: (facet: Value, values: string[]) => void
     clearFilters: () => void
   } = $props()
 
-  /** the Author list's group buttons, Classical and AI, each over the values it lists */
-  const authorGroups = (values: string[]) =>
+  /** the Author list's group buttons, Classical and AI */
+  const authorGroups = () =>
     [
-      { key: 'author_group_classical', values: values.filter(isHuman) },
-      { key: 'author_group_ai', values: values.filter((value) => !isHuman(value)) },
+      { key: 'author_group_classical', values: authorGroup('human') },
+      { key: 'author_group_ai', values: authorGroup('ai') },
     ] as const satisfies readonly { key: LibraryKey; values: string[] }[]
 </script>
 
@@ -121,7 +121,7 @@
         <div class="ml-popover" role="group" aria-label={t(facetKey(facet))}>
           {#if facet === 'author'}
             <div class="ml-popover-chips ml-author-groups">
-              {#each authorGroups(facetValues(facet).map(({ value }) => value)) as group (group.key)}
+              {#each authorGroups() as group (group.key)}
                 {#if group.values.length}
                   <button
                     type="button"

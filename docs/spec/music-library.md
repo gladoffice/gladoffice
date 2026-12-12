@@ -1081,16 +1081,22 @@ finds every effort's pieces`.
   buttons **Classical** (every listed composer and Other classical composers) and **AI** (every
   model) choose all their values, or, when all are chosen, none; a button is pressed
   (`aria-pressed`) exactly while every value of its group is chosen, however they were chosen.
+  A group is the whole catalogue's, whatever the left column or the other filters show, so a
+  group chosen in Baroque stays whole in All music. A composer outside the list that is chosen
+  (from a row's link) stays in the list with its count.
   An address or an agent search names the groups as `author=human` and `author=ai`; the old
-  `not-ai` is not read any more (owner, 2026-12-12). The CLI's `music search --author` and MCP
+  `not-ai` is not read any more (owner, 2026-12-12). The view's address writes a whole group as
+  its word and a partial one as its values (`author=bach,handel`). The CLI's `music search --author` and MCP
   `music_library_search`'s `author` take the same values. Acceptance: (`tests/facets.test.ts`)
   `the Author filter lists composers with at least 20 pieces and groups the rest as
 other-classical`, `the served catalogue lists every classical composer with at least 20
 pieces`; (`tests/url.test.ts`) `author=human and author=ai choose every classical value and
-every model`; (`tests/view.test.ts`) `the Classical and AI buttons choose their groups and
-light up only while all their values are chosen`, `an address with author=human or author=ai
+every model`, `a whole author group is written as human or ai and a partial one as its
+values`; (`tests/view.test.ts`) `the Classical and AI buttons choose their groups and
+light up only while all their values are chosen`, `a group chosen under one style stays whole
+under All music`, `an address with author=human or author=ai
 opens with its group lit and every value chosen`, `a row's composer links to that composer's
-own filter`; (`tests/catalog.test.ts`) `the agent search's author takes composer ids,
+own filter` (with its count in the Author list); (`tests/catalog.test.ts`) `the agent search's author takes composer ids,
 other-classical and the groups human and ai`.
 - **Sort:** a single-choice dropdown using the filter buttons and popover style, with
   Default, Popularity, Name, Composer / author, Length and Tempo. A new viewer starts
@@ -1241,8 +1247,8 @@ Links (owner, 2026-10-29; the template library follows the same rule, shell.md):
   does.
 - A row's metadata that is a filter value links to the library on that value alone
   (keeping only the sort): the style (`style=<id>`), each mood tag (`mood=<value>`) and
-  the author of a piece that is not a Classical masterpiece (`author=<model name>`; a
-  composer is not a filter value and stays text).
+  the author: a model's (`author=<model name>`) or a Classical masterpiece's composer
+  (`author=<composer id>`, `author=pachelbel`, also for a composer outside the Author list).
 - Multi-select chips (the filter lists, Tempo, Length, Loops), the chosen chips' ✕ and
   Clear filters change the view in place and stay buttons. Rows do not navigate (a piece
   has no address of its own; Open makes a tab), so a row is not a link.

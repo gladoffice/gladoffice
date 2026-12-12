@@ -79,6 +79,24 @@ describe('library view parameters', () => {
     expect(decodeLibraryView('author=human').author).toEqual(['human'])
   })
 
+  it('a whole author group is written as human or ai and a partial one as its values', () => {
+    const known = libraryValues(catalog)
+    const groups = authorGroups(catalog)
+    const human = [...groups.listed, OTHER_CLASSICAL]
+    const encode = (author: string[]) => encodeLibraryView({ ...DEFAULT_VIEW, author }, known)
+    expect(encode(human)).toBe('author=human')
+    expect(encode([...groups.models])).toBe('author=ai')
+    expect(encode([...human, ...groups.models])).toBe('author=ai,human')
+    expect(encode([...human, 'pachelbel'])).toBe('author=human,pachelbel')
+    expect(encode(human.slice(1))).toBe(`author=${human.slice(1).sort().join(',')}`)
+    // without the catalogue the values are written as they are
+    expect(encodeLibraryView({ ...DEFAULT_VIEW, author: human })).toBe(
+      `author=${[...human].sort().join(',')}`,
+    )
+    for (const params of ['author=human', 'author=ai', 'author=human,pachelbel', 'author=bach'])
+      expect(encodeLibraryView(decodeLibraryView(params, known), known)).toBe(params)
+  })
+
   it("an address naming an author with its effort keeps the model's filter", () => {
     const known = libraryValues(catalog)
     expect(known.author.has('Claude Opus 5.5')).toBe(true)

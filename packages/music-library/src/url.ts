@@ -79,14 +79,33 @@ function decode(text: string): string | null {
   }
 }
 
-/** The parameters after `?`, without the defaults; '' for the default view. */
-export function encodeLibraryView(view: Readonly<LibraryView>): string {
+/** Author values with each whole group written as its word, `human` or `ai`. */
+function authorParam(values: readonly string[], known?: LibraryValues): string[] {
+  let rest = [...values]
+  const words: string[] = []
+  if (known)
+    for (const word of ['human', 'ai']) {
+      const group = known.authorWords(word)
+      if (!group.length || !group.every((value) => rest.includes(value))) continue
+      words.push(word)
+      rest = rest.filter((value) => !group.includes(value))
+    }
+  return [...words, ...rest]
+}
+
+/**
+ * The parameters after `?`, without the defaults; '' for the default view. With `known`, a
+ * whole Author group is written as its word.
+ */
+export function encodeLibraryView(view: Readonly<LibraryView>, known?: LibraryValues): string {
   const parts: string[] = []
   const q = view.q.trim()
   if (q) parts.push(`q=${encode(q)}`)
   if (view.style) parts.push(`style=${encode(view.style)}`)
-  for (const facet of LISTS)
-    if (view[facet].length) parts.push(`${facet}=${[...view[facet]].sort().map(encode).join(',')}`)
+  for (const facet of LISTS) {
+    const values = facet === 'author' ? authorParam(view.author, known) : view[facet]
+    if (values.length) parts.push(`${facet}=${[...values].sort().map(encode).join(',')}`)
+  }
   if (view.loop) parts.push('loop=1')
   if (view.sort !== DEFAULT_VIEW.sort) parts.push(`sort=${view.sort}`)
   return parts.join('&')

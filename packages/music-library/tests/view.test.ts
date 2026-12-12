@@ -512,9 +512,38 @@ describe('library view', () => {
     expect(listedModels).toBeGreaterThanOrEqual(models.size)
     await fireEvent.click(group('ai'))
     expect(pressed('ai')).toBe('true')
-    expect(badge()!.textContent).toBe(String(listedModels))
+    // the video scores' models count once their shard is in
+    await waitFor(() =>
+      expect(badge()!.textContent).toBe(String(choices().length - listed.length - 1)),
+    )
     await fireEvent.click(group('ai'))
     expect(pressed('ai')).toBe('false')
+  })
+
+  it('a group chosen under one style stays whole under All music', async () => {
+    const { onParamsChange } = await mount()
+    const { listed } = authorGroups(catalog)
+    await fireEvent.click(button('Baroque (c.'))
+    await fireEvent.click(button('Author'))
+    // Baroque lists only a few of the listed composers
+    await waitFor(() => expect(choices().length).toBeLessThan(listed.length + 1))
+    const classical = () =>
+      document.querySelector<HTMLButtonElement>('[data-author-group="author_group_classical"]')!
+    await fireEvent.click(classical())
+    expect(classical().getAttribute('aria-pressed')).toBe('true')
+    const badge = () => document.querySelector('[data-facet-button="author"] .ml-badge')
+    expect(badge()!.textContent).toBe(String(listed.length + 1))
+    await waitFor(() =>
+      expect(onParamsChange).toHaveBeenLastCalledWith('style=classical:baroque&author=human'),
+    )
+    await fireEvent.click(button('Done'))
+    await fireEvent.click(button('All music'))
+    await waitFor(() => expect(onParamsChange).toHaveBeenLastCalledWith('author=human'))
+    await fireEvent.click(button('Author'))
+    expect(classical().getAttribute('aria-pressed')).toBe('true')
+    expect(choices().filter((b) => b.getAttribute('aria-pressed') === 'true')).toHaveLength(
+      listed.length + 1,
+    )
   })
 
   it('an address with author=human or author=ai opens with its group lit and every value chosen', async () => {
@@ -526,7 +555,7 @@ describe('library view', () => {
       ['human', 'classical'],
       ['ai', 'ai'],
     ] as const) {
-      await mount(vi.fn(), `author=${word}`)
+      const { onParamsChange } = await mount(vi.fn(), `author=${word}`)
       await fireEvent.click(button('Author'))
       await waitFor(() =>
         expect(
@@ -538,6 +567,8 @@ describe('library view', () => {
       // exactly the group's values are chosen
       await waitFor(() => expect(word === 'human' ? chosen(true) : chosen(false)).toEqual(human))
       expect(choices().length).toBeGreaterThan(human.length)
+      // the address keeps its group word
+      expect(onParamsChange).not.toHaveBeenCalled()
       cleanup()
     }
   })
@@ -553,6 +584,11 @@ describe('library view', () => {
     await waitFor(() =>
       expect(document.querySelector('[aria-label="Remove filter: Pachelbel"]')).not.toBeNull(),
     )
+    // listed in the Author list with its pieces, though it has fewer than 20
+    await fireEvent.click(button('Author'))
+    const chip = () => choices().find((b) => b.textContent!.startsWith('Pachelbel '))
+    await waitFor(() => expect(chip()?.textContent).toBe('Pachelbel 2'))
+    expect(chip()!.getAttribute('aria-pressed')).toBe('true')
   })
 
   it('▶ previews a row and another row switches the preview', async () => {

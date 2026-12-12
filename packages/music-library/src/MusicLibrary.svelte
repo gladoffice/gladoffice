@@ -14,6 +14,7 @@
   import {
     OTHER_CLASSICAL,
     authorGroups,
+    authorWords,
     facetCounts,
     filterPieces,
     resolveStyles,
@@ -379,10 +380,15 @@
     // the listed composers, Other classical composers, then the models (Author filter)
     const groups = authorGroups(catalog)
     const rank = (value: string) =>
-      facet !== 'author' ? 0 : groups.listed.includes(value) ? 0 : value === OTHER_CLASSICAL ? 1 : 2
+      facet !== 'author' ? 0 : groups.composers.has(value) ? 0 : value === OTHER_CLASSICAL ? 1 : 2
     if (facet === 'author')
       for (const value of counts.keys())
-        if (groups.composers.has(value) && !groups.listed.includes(value)) counts.delete(value)
+        if (
+          groups.composers.has(value) &&
+          !groups.listed.includes(value) &&
+          !selection.author.includes(value)
+        )
+          counts.delete(value)
     for (const value of selection[facet]) if (!counts.has(value)) counts.set(value, 0)
     const order = [...TAGS.keys()]
     return [...counts]
@@ -395,10 +401,9 @@
             valueLabel(facet, a.value).localeCompare(valueLabel(facet, b.value)),
       )
   }
-  /** whether an Author value is in the Classical group; the others are in AI (Author filter) */
-  function isHuman(value: string): boolean {
-    return value === OTHER_CLASSICAL || (!!catalog && authorGroups(catalog).composers.has(value))
-  }
+  /** a group's values over the whole catalogue, not only the listed ones (Author groups) */
+  const authorGroup = (word: 'human' | 'ai'): string[] =>
+    catalog ? authorWords(catalog, word) : []
   /** chooses every one of `values`, or, when all are chosen, none of them */
   function toggleAll(facet: Exclude<Facet, 'style' | 'collection'>, values: string[]): void {
     const all = values.every((value) => selection[facet].includes(value))
@@ -431,9 +436,9 @@
     loop: selection.loop.length > 0,
     sort,
   })
-  const address = $derived(encodeLibraryView(view))
   // an address's values are checked once the shards it needs are in
   const known = $derived(plain && !needShards ? libraryValues(plain) : undefined)
+  const address = $derived(encodeLibraryView(view, known))
   function applyView(next: LibraryView): void {
     query = next.q
     scope = next.style
@@ -466,14 +471,17 @@
     if (current.params !== published) published = current.params
     const next = decodeLibraryView(current.params, current.known)
     untrack(() => {
+      // compared value by value: the address writes `author=human` for the whole group, and
+      // so for the group word itself before the catalogue is in
+      const shown = encodeLibraryView(view)
       // only the catalogue arrived: a view changed since the address was read (a sort
       // chosen while it loaded) stays, and becomes the address
       if (
         current.params === before.params &&
-        encodeLibraryView(decodeLibraryView(before.params, before.known)) !== address
+        encodeLibraryView(decodeLibraryView(before.params, before.known)) !== shown
       )
         return
-      if (encodeLibraryView(next) !== address) applyView(next)
+      if (encodeLibraryView(next) !== shown) applyView(next)
     })
   })
   // every change of the view becomes the address
@@ -484,7 +492,7 @@
     untrack(() => onParamsChange?.(current))
   })
   const href = (next: LibraryView): string => {
-    const query = encodeLibraryView(next)
+    const query = encodeLibraryView(next, known)
     return query ? `${base}?${query}` : base
   }
   /** the link to the library on one row value alone, keeping the sort */
@@ -671,7 +679,7 @@
     {facetValues}
     {valueLabel}
     {toggle}
-    {isHuman}
+    {authorGroup}
     {toggleAll}
     {clearFilters}
   />
