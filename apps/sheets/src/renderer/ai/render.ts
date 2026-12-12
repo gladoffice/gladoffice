@@ -179,29 +179,33 @@ async function printedPages(
       error instanceof Error ? error.message : 'The sheet could not be laid out.',
     )
   }
-  const [{ preparePictureFrame }, { domToForeignObjectSvg }, { pagePicture }, { pictureFonts }] =
-    await Promise.all([
-      import('../../web/print-pages'),
-      import('modern-screenshot'),
-      import('@gladoffice/pdf-text'),
-      import('@gladoffice/fonts/picture'),
-    ])
+  const [
+    { preparePictureFrame },
+    { ownOriginDataUrl, pagePictures },
+    { pagePicture },
+    { pictureFonts },
+  ] = await Promise.all([
+    import('../../web/print-pages'),
+    import('@gladoffice/pdf-text/page-svg'),
+    import('@gladoffice/pdf-text'),
+    import('@gladoffice/fonts/picture'),
+  ])
   // its own frame: a print the user started keeps the shared print frame
   const frame = await preparePictureFrame(payload)
   try {
-    const pages = Array.from(
-      frame.contentDocument?.querySelectorAll<HTMLElement>('.sheet-page') ?? [],
-    )
+    const doc = frame.contentDocument
+    if (!doc) throw new AgentSurfaceError('unsupported', 'The print layout could not be prepared.')
+    const pages = Array.from(doc.querySelectorAll<HTMLElement>('.sheet-page'))
     const images: AgentImage[] = []
     const pictureFont = pictureFonts()
     for (const page of pages.slice(0, MAX_RENDER_PAGES)) {
       const { width, height } = page.getBoundingClientRect()
+      // the frame's markup and stylesheets, as Export PDF draws its pages (print-pages.ts);
+      // the font slices of this page alone, not of every page a large range lays out
+      const font = await pictureFont(page)
+      const svg = await pagePictures(doc.body, font ? font.cssText : '', ownOriginDataUrl).svg(page)
       // the sandboxed frame decodes no pictures itself: pagePicture draws here
-      const jpeg = await pagePicture(
-        page,
-        await domToForeignObjectSvg(page, { font: await pictureFont(page) }),
-        renderRatio(width, height, scale),
-      )
+      const jpeg = await pagePicture(page, svg, renderRatio(width, height, scale))
       images.push(bytesImage(jpeg, 'image/jpeg'))
     }
     const shown =

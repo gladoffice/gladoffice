@@ -18,7 +18,7 @@ vi.mock('../src/web/print-pages', () => ({
       getBoundingClientRect: () => ({ width: 816, height: 1056 }),
     }))
     return {
-      contentDocument: { querySelectorAll: () => pages },
+      contentDocument: { body: {}, querySelectorAll: () => pages },
       remove: () => {
         printed.removed++
       },
@@ -31,7 +31,10 @@ vi.mock('../src/web/print-pages', () => ({
     throw new Error('the render removed the print frame')
   },
 }))
-vi.mock('modern-screenshot', () => ({ domToForeignObjectSvg: async () => ({}) }))
+vi.mock('@gladoffice/pdf-text/page-svg', () => ({
+  ownOriginDataUrl: async () => '',
+  pagePictures: () => ({ svg: async () => '<svg/>' }),
+}))
 vi.mock('@gladoffice/fonts/picture', () => ({ pictureFonts: () => async () => false }))
 vi.mock('@gladoffice/pdf-text', () => ({
   pagePicture: async (_page: unknown, _svg: unknown, scale: number) =>
