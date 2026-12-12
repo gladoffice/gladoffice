@@ -473,6 +473,67 @@ describe('MusicXML', () => {
     full(doc)
     await roundTrip(doc, report)
   })
+  it('musicxml keeps the notes of a tuplet nested in another and of a tuplet a rounding slip overlaps', async () => {
+    const pitched = (step: string, duration: number, type: string, ratio = '', extra = '') =>
+      `<note>${extra.includes('<chord/>') ? '<chord/>' : ''}<pitch><step>${step}</step><octave>5</octave></pitch><duration>${duration}</duration><type>${type}</type>${ratio}${extra.replace('<chord/>', '')}</note>`
+    const ratio = (n: number, m: number) =>
+      `<time-modification><actual-notes>${n}</actual-notes><normal-notes>${m}</normal-notes></time-modification>`
+    const tuplet = (...marks: string[]) =>
+      `<notations>${marks.map((m) => `<tuplet type="${m.split(':')[0]}" number="${m.split(':')[1]}"/>`).join('')}</notations>`
+    const at = (divisions: number, body: string) =>
+      score(
+        `<measure number="1">${attrs.replace('<divisions>12</divisions>', `<divisions>${divisions}</divisions>`)}${body}</measure>`,
+      )
+    // a triplet of eighths whose middle eighth holds three 16ths at 9:4 (the Emperor Concerto, II)
+    const nested = await importMusicXml(
+      at(
+        72,
+        `<note><rest/><duration>24</duration><type>eighth</type>${ratio(3, 2)}${tuplet('start:1')}</note>` +
+          pitched('B', 8, '16th', ratio(9, 4), tuplet('start:2')) +
+          pitched('A', 8, '16th', ratio(9, 4)) +
+          pitched('B', 8, '16th', ratio(9, 4), tuplet('stop:2')) +
+          pitched('C', 24, 'eighth', ratio(3, 2), tuplet('stop:1')) +
+          pitched('D', 216, 'half', '', '<dot/>'),
+      ),
+    )
+    const played = (doc: MusicDoc) =>
+      Object.values(doc.sections[0]!.bars[0]!.notes)[0]!.filter((e) => e.pitch !== null)
+    // flattened to the grid: the C is written as two tied pieces
+    expect(played(nested.doc).map((e) => [e.pitch, e.tie])).toEqual([
+      [83, undefined],
+      [81, undefined],
+      [83, undefined],
+      [72, true],
+      [72, undefined],
+      [74, undefined],
+    ])
+    expect(nested.report.map((r) => r.what)).not.toContain(
+      'event with no duration remaining in the bar',
+    )
+    // a triplet whose last chord the source starts a hair early (backup 2 of 480; Hungarian Rhapsody No. 2)
+    const slip = await importMusicXml(
+      at(
+        480,
+        pitched('A', 160, 'eighth', ratio(3, 2), tuplet('start:1')) +
+          pitched('B', 160, 'eighth', ratio(3, 2)) +
+          '<backup><duration>2</duration></backup>' +
+          pitched('C', 160, 'eighth', ratio(3, 2), tuplet('stop:1')) +
+          pitched('E', 160, 'eighth', ratio(3, 2), '<chord/>') +
+          '<forward><duration>2</duration></forward>' +
+          pitched('D', 1440, 'half', '', '<dot/>'),
+      ),
+    )
+    const events = played(slip.doc)
+    expect(events.map((e) => [e.pitch, e.chord])).toEqual([
+      [81, undefined],
+      [83, undefined],
+      [72, [76]],
+      [74, undefined],
+    ])
+    expect(events[0]!.tuplet).toMatchObject({ n: 3, m: 2 })
+    expect(slip.report.filter((r) => r.kind === 'dropped')).toEqual([])
+  })
+
   it('musicxml reads timewise scores and guarded MXL containers', async () => {
     const xml = score(`<measure number="1">${attrs}${note()}${note()}${note()}${note()}</measure>`)
     const plain = await importMusicXml(xml)

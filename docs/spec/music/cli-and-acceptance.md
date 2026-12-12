@@ -429,6 +429,7 @@ Decided by the owner, not built yet:
 - `musicxml silences a notehead-less placeholder and gives its turn to the sounding note`
 - `musicxml keeps a measure that ends early in every part short`
 - `musicxml completes cross-staff tuplets with rests`
+- `musicxml keeps the notes of a tuplet nested in another and of a tuplet a rounding slip overlaps`
 - `musicxml keeps a triplet whose third note is marked as a new start`
 - `musicxml closes adjacent quarter-and-eighth triplets written without a normal type`
 - `musicxml keeps arpeggios, staccatissimo, marcato and chord-member velocities`

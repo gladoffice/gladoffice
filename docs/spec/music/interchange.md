@@ -458,7 +458,11 @@ piano, on two staves`. One section `score`, form
   marked `stop` or `start` only where its notes fill a whole span of one of their values
   (without `normal-type` each note counts in its own value, so a quarter and an eighth
   under 3:2 close a span of eighths); a mark before then does not cut it (a triplet
-  marked start, stop, start keeps its third note). Nested groups and groups that still cannot close
+  marked start, stop, start keeps its third note). A gap or overlap of less than a tick
+  between a group's notes is the rounding of the source's divisions and does not break the
+  group (a backup of 2 of 480 before a triplet's last chord). A group never covers a note of
+  its voice that is not one of its own with a closing rest (a tuplet nested in its span flattens
+  instead, keeping every note). Nested groups and groups that still cannot close
   flatten with a report. Unwritable timing rounds to the
   nearest 3-tick writable boundary outside supported tuplets; ties split durations,
   gaps become rests and overlaps are reported. Tuplets retain fractional internal

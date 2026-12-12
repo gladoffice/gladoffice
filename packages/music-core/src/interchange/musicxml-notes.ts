@@ -571,6 +571,8 @@ interface TupletGroup {
   unit: Tuplet['unit']
 }
 const onGrid = (ticks: number) => close(ticks, Math.round(ticks / 3) * 3)
+/** less than a tick a source's rounded divisions put between a tuplet's notes (a backup of 2/480) */
+const SLIP = 0.5
 /**
  * The tuplet group that starts at `raw[i]` (docs/spec/music.md, MusicXML): its notes of one
  * ratio, in order, inside one span of `m × unit` ticks. The span starts at a note marked
@@ -614,7 +616,7 @@ function tupletGroup(
       continue
     }
     if (!c.ratio || c.ratio.n !== t.n || c.ratio.m !== t.m || c.nested) break
-    if (last && c.start < last.start + last.ticks - 1e-6) break
+    if (last && c.start < last.start + last.ticks - SLIP) break
     if (last && c.begin && closes(last.start + last.ticks)) break
     if (groupStart !== undefined && c.start + c.ticks > groupStart + span + 1e-6) break
     members.push(c)
@@ -630,6 +632,10 @@ function tupletGroup(
   }
   const lastEnd = last.start + last.ticks
   groupStart ??= last.stop && !raw[i]!.begin ? lastEnd - span : raw[i]!.start
+  // a note of the voice inside the span that is not the group's (a nested tuplet) would be
+  // covered by the group's closing rest
+  const next = raw.slice(end).find((n) => !n.event.grace)
+  if (next && next.start < groupStart + span - SLIP) return undefined
   if (
     groupStart < cursor - 1e-6 ||
     !onGrid(groupStart) ||
@@ -645,7 +651,10 @@ function tupletGroup(
   let graces: NoteEvent[] = []
   const rest = (to: number) => {
     const written = (to - at) * scale
-    if (written < 1e-6) return true
+    if (written < SLIP) {
+      at = Math.max(at, to)
+      return true
+    }
     if (!onGrid(written)) return false
     for (const dur of fillTicks(Math.round(written))) events.push({ pitch: null, dur })
     padded = true
@@ -657,7 +666,7 @@ function tupletGroup(
       graces.push(m.event)
       continue
     }
-    if (m.start < at - 1e-6 || !rest(m.start)) return undefined
+    if (m.start < at - SLIP || !rest(m.start)) return undefined
     events.push(...graces, m.event)
     graces = []
     at = m.start + m.ticks
