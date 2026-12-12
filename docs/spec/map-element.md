@@ -135,6 +135,8 @@ interface MapSpec {
   (section 7) labels and markers keep their size on screen, so each label is judged at the
   largest scale of a camera stop whose frame holds its marker: a label the close-up has room
   for is kept (Kyoto beside Ōsaka), though it may overlap its neighbour on the whole map.
+  "Inside the box" is then inside what each of those stops shows (the window its scale fits
+  to the map round its centre), else inside the closest one's.
 - **Animations** (the existing motion model; the Animate panel and the timeline edit them
   as any element's): a new map's parts get automatic steps, chained by `order` and
   `delay`: each highlight `fade` (600 ms, 150 apart); each place not on a route `scale-in`
@@ -263,15 +265,17 @@ interface MapRoute {
   marker's and a vehicle's centre, a label's marker, an arrow's tip). A rebuild makes these
   steps again. Strokes cannot follow (a group's scale scales its parts' strokes in every
   output), so with a camera the routes' widths and the land's, states', values' and
-  highlights' hairlines are divided by the square root of the camera's largest scale: a
-  little thinner on the whole map, a little thicker zoomed in, never the full zoom. A
-  hairline stays at least 0.5 px.
+  highlights' hairlines are divided by the square root of the largest scale the camera's
+  keyframes reach (an easing's overshoot past a stop included): a little thinner on the whole
+  map, a little thicker zoomed in, never the full zoom. A hairline stays at least 0.5 px, the
+  states' half-width one too.
 - **Vehicles along a route.** A route's `vehicle` is a library icon (Lucide's `plane`,
   `rocket`, `car`, `ship`; an image part with `generated.kind` `icon`, in the route's colour)
   named `Vehicle: <from> → <to>`, 5 route widths wide and at least 24 px and a marker's
   width (under a camera, which it keeps on screen, 5 widths of the route as drawn at the
-  largest scale the camera reaches while the route plays: the route's start read off the
-  map's own chain of steps), centred on the route's start, with a
+  largest scale the camera reaches while the route plays: the camera's and the route's starts
+  where the map's own steps play them, synced steps' delays counted), centred on the route's
+  start, with a
   `path` step along the route synced to the route's `route-draw`, with its duration and its
   easing, so it rides the head; the plane and the rocket turn with the path (`orient`,
   `facing` -45°, the way their drawings point), the car and the ship stay upright. The

@@ -89,11 +89,18 @@ const at = ([x, y]: Pt, o: Rect, s: number): Rect => [
   y + o[3] / s,
 ]
 
+/** a window the map shows (map px) and the camera's scale there */
+export interface LabelView {
+  s: number
+  rect: Rect
+}
+
 /**
  * Each place's label box, or undefined where no place beside its marker is free: right,
- * left, above, below; the larger city first, then the list's order; inside the box first.
+ * left, above, below; the larger city first, then the list's order; inside the view first.
  * Labels and markers keep their size on screen under a camera, so each label is judged at
- * its place's `scale`, the closest the camera comes to it (docs/spec/map-element.md, 7).
+ * the closest of its place's `views` (the camera's stops that show it; else the whole map)
+ * and is kept inside them all if it can, else inside the closest (docs/spec/map-element.md, 7).
  */
 export function placeLabels(
   places: {
@@ -103,7 +110,7 @@ export function placeLabels(
     at: Pt
     w: number
     h: number
-    scale?: number
+    views?: LabelView[]
   }[],
   radius: number,
   box: { w: number; h: number },
@@ -116,7 +123,11 @@ export function placeLabels(
     .map((p, i) => ({ i, rank: rankOf(table, p) }))
     .sort((a, b) => a.rank - b.rank || a.i - b.i)
   for (const { i } of order) {
-    const { at: p, w, h, scale: s = 1 } = places[i]!
+    const { at: p, w, h } = places[i]!
+    const views = places[i]!.views?.length
+      ? [...places[i]!.views!].sort((a, b) => b.s - a.s)
+      : [{ s: 1, rect: [0, 0, box.w, box.h] as Rect }]
+    const s = views[0]!.s
     const gap = radius * 1.6
     const tries: Rect[] = [
       [gap, -h / 2, gap + w, h / 2],
@@ -131,12 +142,14 @@ export function placeLabels(
         !places.some((q, j) => j !== i && hits(r, at(q.at, marker, s)))
       )
     })
-    // at the whole map's scale, where the label is largest and the box clips it
-    const inside = (o: Rect) => {
-      const r = at(p, o, 1)
-      return r[0] >= 0 && r[1] >= 0 && r[2] <= box.w && r[3] <= box.h
+    const inside = (o: Rect, { s, rect }: LabelView) => {
+      const r = at(p, o, s)
+      return r[0] >= rect[0] && r[1] >= rect[1] && r[2] <= rect[2] && r[3] <= rect[3]
     }
-    const pick = free.find(inside) ?? free[0]
+    const pick =
+      free.find((o) => views.every((v) => inside(o, v))) ??
+      free.find((o) => inside(o, views[0]!)) ??
+      free[0]
     if (!pick) continue
     taken.push({ p, o: pick })
     out[i] = { x: p[0] + pick[0], y: p[1] + pick[1] }

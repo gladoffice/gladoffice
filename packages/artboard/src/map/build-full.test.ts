@@ -142,8 +142,25 @@ describe('the full map', () => {
     // strokes cannot follow: the route's width is divided by the zoom's square root
     const route = part(map, 'Route: Paris → Rome') as ShapeElement
     expect(route.strokeWidth).toBeCloseTo(4 / Math.sqrt(most), 1)
-    // so do the hairlines, never under half a pixel
+    // so do the hairlines, never under half a pixel, the states' half-width ones too
     expect((part(map, 'Land') as ShapeElement).strokeWidth).toBe(0.5)
+    const states = trip({ states: true, highlights: ['FRA'], camera: map.map!.camera })
+    expect((part(states, 'States') as ShapeElement).strokeWidth).toBe(0.5)
+    // thinned by the scale the eased keyframes reach, not only the stops' (an overshoot)
+    const bouncy = trip({
+      camera: [
+        { view: 'world' },
+        { view: { lat: 41.9, lon: 12.5, zoom: 6 }, easing: 'spring-bouncy' },
+      ],
+    })
+    const peak = Math.max(
+      ...JSON.parse((bouncy.children[0] as GroupElement).animation!.params!.kf as string).map(
+        (k: { scale: number }) => k.scale,
+      ),
+    )
+    expect(peak).toBeGreaterThan(6.5)
+    const thinned = (part(bouncy, 'Route: Paris → Rome') as ShapeElement).strokeWidth!
+    expect(thinned).toBeCloseTo(4 / Math.sqrt(peak), 2)
     // a rebuild makes the steps again, never twice
     rebuildMap({}, map, GEO)
     expect(part(map, 'Marker: Rome').animations).toHaveLength(1)
@@ -171,6 +188,26 @@ describe('the full map', () => {
     // still centred on the route's start
     const paris = part(map, 'Marker: Paris')
     expect(plane.x + plane.width / 2).toBeCloseTo(paris.x + paris.width / 2, -1)
+    // the route starts where playback puts it: after the label's synced 150 ms, so a zoom
+    // that ends just after 1500 ms comes while a 1200 ms route plays
+    const late = trip({
+      routes: [{ from: 'Paris', to: 'Rome', vehicle: 'plane', duration: 1200 }],
+      camera: [
+        { view: 'world' },
+        { view: { lat: 41.9, lon: 12.5, zoom: 6 }, at: 1550, duration: 50 },
+      ],
+    })
+    const doc = createDocument({ width: 1000, height: 500 })
+    doc.pages[0]!.elements = [late]
+    const route = part(late, 'Route: Paris → Rome')
+    let start = 0
+    for (const s of buildTimeline(doc.pages[0]!).auto) {
+      start += s.delay
+      if (s.id === route.id) break
+    }
+    expect(start).toBe(450)
+    const drawn = (route as ShapeElement).strokeWidth! * thin
+    expect(part(late, 'Vehicle: Paris → Rome').width).toBeCloseTo(5 * drawn * thin, 0)
   })
 
   it('a vehicle is hidden until its route starts', () => {
@@ -405,6 +442,29 @@ describe('map layout', () => {
     // a label the close-up makes room for keeps it through a rebuild
     rebuildMap({}, map, GEO)
     expect(texts(map)).toHaveLength(3)
+    // near the close-up's edge, the label goes to the side that stays in its view
+    const bristol = createMap(
+      {},
+      GEO,
+      {
+        region: 'world',
+        projection: 'mercator',
+        places: [{ name: 'London', lat: 51.51, lon: -0.13 }],
+        camera: [{ view: 'world' }, { view: { lat: 51.45, lon: -2.59, zoom: 95 } }],
+      },
+      box,
+    )
+    const last = JSON.parse(
+      (bristol.children[0] as GroupElement).animation!.params!.kf as string,
+    ).at(-1) as { scale: number; x: number }
+    const marker = part(bristol, 'Marker: London')
+    const label = part(bristol, 'Label: London')
+    const mx = marker.x + marker.width / 2
+    const sx = box.width / 2 + last.scale * (mx - box.width / 2) + last.x
+    expect(sx).toBeGreaterThan(900)
+    expect(sx).toBeLessThan(box.width)
+    expect(sx + label.x - mx).toBeGreaterThanOrEqual(0)
+    expect(sx + label.x + label.width - mx).toBeLessThanOrEqual(box.width)
   })
 
   it('labels keep a font we ship and follow the theme from the fallback', () => {
