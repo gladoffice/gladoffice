@@ -18149,13 +18149,13 @@
                         "tuplet": {
                           "properties": {
                             "m": {
-                              "maximum": 32,
+                              "maximum": 64,
                               "minimum": 1,
                               "required": true,
                               "type": "integer"
                             },
                             "n": {
-                              "maximum": 32,
+                              "maximum": 64,
                               "minimum": 2,
                               "required": true,
                               "type": "integer"
@@ -18714,13 +18714,13 @@
                                 "tuplet": {
                                   "properties": {
                                     "m": {
-                                      "maximum": 32,
+                                      "maximum": 64,
                                       "minimum": 1,
                                       "required": true,
                                       "type": "integer"
                                     },
                                     "n": {
-                                      "maximum": 32,
+                                      "maximum": 64,
                                       "minimum": 2,
                                       "required": true,
                                       "type": "integer"
