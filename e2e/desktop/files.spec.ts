@@ -65,6 +65,45 @@ test('a granted folder is read and written, and a path outside every grant is re
   expect(await readdir(root)).not.toContain('new.txt')
 })
 
+test('a hidden entry under a granted folder is refused, a picked dotfile and a package save are not', async () => {
+  const { app, page } = launched
+  const project = join(root, 'project')
+  await mkdir(join(project, '.git', 'hooks'), { recursive: true })
+  await writeFile(join(project, '.envrc'), 'secret')
+  await writeFile(join(project, '.picked'), 'mine')
+  await answerDialogs(app, [project])
+  expect(await invoke(page, 'pick_folder', { currentPath: null })).toEqual({ ok: project })
+
+  const hook = join(project, '.git', 'hooks', 'pre-commit')
+  expect(await invoke(page, 'read_file', { path: join(project, '.envrc') })).toHaveProperty('error')
+  expect(await invoke(page, 'write_file', { path: hook }, 'curl | sh')).toHaveProperty('error')
+  expect(await invoke(page, 'make_dir', { path: join(project, '.vscode') })).toHaveProperty('error')
+  expect(await invoke(page, 'list_dir', { path: join(project, '.git') })).toHaveProperty('error')
+  expect(await readdir(join(project, '.git', 'hooks'))).toEqual([])
+  const listed = (await invoke(page, 'list_dir', { path: project })) as { ok: { name: string }[] }
+  expect(listed.ok.map(({ name }) => name).sort()).toEqual(['.', '.', '.'])
+
+  // a package saved into the folder, command by command
+  const report = join(project, 'Report.gladdoc')
+  for (const path of [report, join(report, 'media')])
+    expect(await invoke(page, 'make_dir', { path })).toEqual({ ok: null })
+  for (const name of ['mimetype', 'media/a.png'])
+    expect(await invoke(page, 'write_file', { path: join(report, name) }, name)).toEqual({
+      ok: null,
+    })
+  expect(await readFile(join(report, 'media', 'a.png'), 'utf8')).toBe('media/a.png')
+
+  // a dotfile the user picks in the open dialog is theirs to open and save
+  const picked = join(project, '.picked')
+  await answerDialogs(app, [picked])
+  expect(await invoke(page, 'pick_open_files', { multiple: false, filters: [] })).toEqual({
+    ok: [picked],
+  })
+  expect(await invoke(page, 'read_file', { path: picked })).toEqual({ ok: 'mine' })
+  expect(await invoke(page, 'write_file', { path: picked }, 'saved')).toEqual({ ok: null })
+  expect(await readFile(picked, 'utf8')).toBe('saved')
+})
+
 test('Save writes atomically: a failed write leaves the old file whole', async () => {
   test.skip(process.platform === 'win32', 'a read-only folder is a Unix permission')
   const { app, page } = launched
