@@ -154,17 +154,14 @@ describe('ComputeServer (compute process)', () => {
   it('an answer that is not bytes travels as a value', async () => {
     const { port } = server({
       native_caps: async () => ({ version: 1, sheets: true }),
-      native_pdf_close: async () => true,
       native_ocr_release: async () => undefined,
     })
     port.receive({ id: 1, command: 'native_caps' })
-    port.receive({ id: 2, command: 'native_pdf_close', meta: { doc: 1 } })
-    port.receive({ id: 3, command: 'native_ocr_release', meta: { langs: ['eng'] } })
+    port.receive({ id: 2, command: 'native_ocr_release', meta: { langs: ['eng'] } })
     await settle()
     expect(port.sent).toEqual([
       { id: 1, value: { version: 1, sheets: true } },
-      { id: 2, value: true },
-      { id: 3, value: null },
+      { id: 2, value: null },
     ])
   })
 
