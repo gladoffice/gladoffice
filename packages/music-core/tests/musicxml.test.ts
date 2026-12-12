@@ -1391,6 +1391,25 @@ describe('MusicXML import fidelity (schema 4)', () => {
     )
   })
 
+  it('musicxml moves a rest written back over a rest or a cue, as before', async () => {
+    // a quarter, back an eighth, a half rest, back a dotted quarter, then a quarter rest or cue
+    const after = (last: string) =>
+      staves(
+        `<measure number="1"><attributes><divisions>12</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes>` +
+          `<note>${pitch('C', 4)}<duration>12</duration><voice>1</voice><type>quarter</type></note>` +
+          `<backup><duration>6</duration></backup><note><rest/><duration>24</duration><voice>1</voice><type>half</type></note>` +
+          `<backup><duration>18</duration></backup>${last}</measure>`,
+      )
+    for (const last of [
+      '<note><rest/><duration>12</duration><voice>1</voice><type>quarter</type></note>',
+      `<note><cue/>${pitch('E', 4)}<duration>12</duration><voice>1</voice><type>quarter</type></note>`,
+    ]) {
+      const { doc, report } = await importMusicXml(after(last))
+      expect(report.map((r) => r.what)).not.toContain('rest over notes in one voice left out')
+      expect(pitches(doc, 0)).toEqual([60])
+    }
+  })
+
   it('musicxml keeps a marked rest over a tuplet in one voice', async () => {
     const xml = cadenza(
       run(['C4', 'D4'], 160, 'eighth', '3:2', { stop: false }) +
