@@ -160,6 +160,7 @@ export const ARTBOARD_LAYERS = {
   uiModules: [
     'src/agent/lazy.ts',
     'src/agent/surface.ts',
+    'src/code/insert.ts',
     'src/media/linked.ts',
     'src/media/linkedAudio.ts',
     'src/media/linkedMusic.ts',
@@ -199,6 +200,7 @@ export const ARTBOARD_LAYERS = {
     './agent/*',
     './animation/*',
     './chart/*',
+    './code/*',
     './data/*',
     './export/*',
     './fly-through/*',
