@@ -23,8 +23,12 @@ vi.mock('@gladoffice/pdf-text/page-svg', () => ({
   ownOriginDataUrl: async () => '',
   pagePictures: vi.fn(() => ({ svg: async () => '<svg id="page"/>' })),
 }))
+const fontWalks = vi.hoisted(() => [] as Element[])
 vi.mock('@gladoffice/fonts/picture', () => ({
-  pictureFonts: () => async () => ({ cssText: '@font-face{}' }),
+  pictureFonts: () => async (node: Element) => {
+    fontWalks.push(node)
+    return { cssText: '@font-face{}' }
+  },
 }))
 
 const { renderSheet } = await import('../src/renderer/ai/render')
@@ -33,7 +37,10 @@ const { domToForeignObjectSvg } = await import('modern-screenshot')
 const { pagePictures } = await import('@gladoffice/pdf-text/page-svg')
 const { pagePicture } = await import('@gladoffice/pdf-text')
 
-afterEach(() => vi.clearAllMocks())
+afterEach(() => {
+  vi.clearAllMocks()
+  fontWalks.length = 0
+})
 
 function context(canvas: HTMLCanvasElement) {
   const worksheet = { getSheetName: () => 'Sheet1', getVisibleRange: () => null }
@@ -69,4 +76,6 @@ it("printed render pictures come from the print frame's markup, as Export PDF's 
   expect(vi.mocked(pagePictures).mock.calls[0]![1]).toBe('@font-face{}')
   expect(vi.mocked(pagePicture).mock.calls[0]![1]).toBe('<svg id="page"/>')
   expect(domToForeignObjectSvg).not.toHaveBeenCalled()
+  // fonts are collected from the returned pages only, never the whole layout
+  expect(fontWalks.map((node) => node.className)).toEqual(['sheet-page'])
 })

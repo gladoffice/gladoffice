@@ -197,17 +197,15 @@ async function printedPages(
     if (!doc) throw new AgentSurfaceError('unsupported', 'The print layout could not be prepared.')
     const pages = Array.from(doc.querySelectorAll<HTMLElement>('.sheet-page'))
     const images: AgentImage[] = []
-    // the frame's markup and stylesheets, as Export PDF draws its pages (print-pages.ts)
-    const font = await pictureFonts()(doc.body)
-    const pictures = pagePictures(doc.body, font ? font.cssText : '', ownOriginDataUrl)
+    const pictureFont = pictureFonts()
     for (const page of pages.slice(0, MAX_RENDER_PAGES)) {
       const { width, height } = page.getBoundingClientRect()
+      // the frame's markup and stylesheets, as Export PDF draws its pages (print-pages.ts);
+      // the font slices of this page alone, not of every page a large range lays out
+      const font = await pictureFont(page)
+      const svg = await pagePictures(doc.body, font ? font.cssText : '', ownOriginDataUrl).svg(page)
       // the sandboxed frame decodes no pictures itself: pagePicture draws here
-      const jpeg = await pagePicture(
-        page,
-        await pictures.svg(page),
-        renderRatio(width, height, scale),
-      )
+      const jpeg = await pagePicture(page, svg, renderRatio(width, height, scale))
       images.push(bytesImage(jpeg, 'image/jpeg'))
     }
     const shown =
