@@ -89,15 +89,16 @@ export function textLayout(
 
 /**
  * Whether every word fits the box's width on a line of its own: a word that does is never
- * broken inside (trial 2026-12-11, "Loaml|y"), so the box shrinks first. CJK text breaks
- * between characters and has no such words.
+ * broken inside (trial 2026-12-11, "Loaml|y"), so the box shrinks first. A browser may break
+ * after a hyphen or slash that a letter follows, so such a compound's parts are its words.
+ * CJK text breaks between characters and has no such words.
  */
 export function wordsFit(el: TextElement, m: LineMeasurer): boolean {
   if (!m.width || el.wrap === false || el.vertical) return true
   const paragraphs = textParagraphs(el).flatMap((p) =>
     p.runs.flatMap((r) =>
       r.text
-        .split(/\s+/)
+        .split(/\s+|(?<=[-/])(?=\p{L})/u)
         .filter((word) => word && !CJK_CHAR.test(word))
         .map((word) => ({ ...p, runs: [{ ...r, text: word }] })),
     ),
