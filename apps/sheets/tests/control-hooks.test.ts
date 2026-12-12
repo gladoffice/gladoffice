@@ -14,10 +14,24 @@ import { csvBytes } from '../src/web/bridge'
 import { sheetsControlHooks, type SheetsExportWriter } from '../src/web/control-hooks'
 import { value, workbookFixture } from './shared-agent-fixture'
 
+// the fixture has no calculating engine: each test says when Calculate Now's results apply
+const calculation = vi.hoisted(() => ({ applied: vi.fn(async () => {}) }))
+vi.mock('../src/renderer/calc-options', async (original) => {
+  const actual = await original<typeof import('../src/renderer/calc-options')>()
+  return {
+    ...actual,
+    calculateNowApplied: (runtime: Parameters<typeof actual.calculateNow>[0]) => {
+      actual.calculateNow(runtime)
+      return calculation.applied()
+    },
+  }
+})
+
 const fixtures: ReturnType<typeof workbookFixture>[] = []
 afterEach(() => {
   fixtures.splice(0).forEach((entry) => entry.dispose())
   vi.unstubAllGlobals()
+  calculation.applied.mockReset().mockImplementation(async () => {})
 })
 function fixture(full = true) {
   const result = workbookFixture(full)
@@ -168,7 +182,7 @@ describe('Sheets workspace control hooks', () => {
     // the user is left on their own sheet
     expect(f.workbook.getActiveSheet().getSheetName()).toBe('Data')
     expect(f.formula.executeCalculation).toHaveBeenCalledTimes(1)
-    expect(f.formula.onCalculationResultApplied).toHaveBeenCalledTimes(1)
+    expect(calculation.applied).toHaveBeenCalledTimes(1)
     // the next sheet of the same export is not recalculated again
     await hooks.exportAs('pdf', { settings: { sheet: 'Data' } })
     expect(f.formula.executeCalculation).toHaveBeenCalledTimes(1)
@@ -182,7 +196,7 @@ describe('Sheets workspace control hooks', () => {
     const f = fixture()
     f.workbook.getSheetBySheetId('total')!.getRange('A1').setValue(4)
     // a recalculation that never reports would hold the export for 30 seconds
-    f.formula.onCalculationResultApplied.mockReturnValue(new Promise<void>(() => {}))
+    calculation.applied.mockReturnValue(new Promise<void>(() => {}))
     const hooks = sheetsControlHooks(
       () => appActions(f),
       writer,
@@ -191,14 +205,14 @@ describe('Sheets workspace control hooks', () => {
     const pdf = await hooks.exportAs('pdf')
     expect(pdf.notices).toBeUndefined()
     expect(f.formula.executeCalculation).not.toHaveBeenCalled()
-    expect(f.formula.onCalculationResultApplied).not.toHaveBeenCalled()
+    expect(calculation.applied).not.toHaveBeenCalled()
   })
 
   it('a PDF whose formulas do not settle in 30 seconds prints what there is and says so', async () => {
     vi.stubGlobal('document', {})
     const f = fixture()
     let apply = () => {}
-    f.formula.onCalculationResultApplied.mockReturnValue(
+    calculation.applied.mockReturnValue(
       new Promise<void>((resolve) => {
         apply = resolve
       }),
@@ -231,12 +245,11 @@ describe('Sheets workspace control hooks', () => {
     }
   })
 
-  it('a recalculation Univer gives up on prints with the notice and the next export recalculates', async () => {
+  it('a recalculation whose wait fails prints with the notice and the next export recalculates', async () => {
     vi.stubGlobal('document', {})
     const f = fixture()
-    f.formula.onCalculationResultApplied.mockReturnValueOnce(
-      Promise.reject(new Error('Calculation end timeout')),
-    )
+    // the workbook closed before Univer reached its Rendered stage
+    calculation.applied.mockReturnValueOnce(Promise.reject(new Error('disposed')))
     const hooks = sheetsControlHooks(
       () => appActions(f),
       writer,

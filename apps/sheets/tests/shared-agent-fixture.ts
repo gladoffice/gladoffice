@@ -84,17 +84,14 @@ export function workbookFixture(
   const workbook = univer.__getInjector().createInstance(FWorkbook, raw as Workbook)
   // As in the App, the open workbook is the focused unit (undo works on it).
   univer.__getInjector().get(IUniverInstanceService).focusUnit(unitId)
-  const formula = {
-    executeCalculation: vi.fn(),
-    onCalculationResultApplied: vi.fn(async () => {}),
-  }
+  const formula = { executeCalculation: vi.fn() }
   const runtime = {
     univer,
     univerAPI: {
       getActiveWorkbook: () => workbook,
       undo: () => univer.__getInjector().get(ICommandService).executeCommand('univer.command.undo'),
       redo: () => univer.__getInjector().get(ICommandService).executeCommand('univer.command.redo'),
-      // no formula engine here: a recalculation applies at once
+      // records Calculate Now; nothing calculates
       getFormula: () => formula,
     },
   } as unknown as UniverRuntime

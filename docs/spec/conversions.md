@@ -1543,20 +1543,30 @@ Excel PDF holds every visible sheet in order, and --sheet one`.
   formulas in the background as the workbook loads, so an export that read the grid at once
   printed some results and left others blank, depending on the machine's load. The agent
   export (`exportAs`) now, after the full load and in Automatic calculation, recalculates the
-  workbook and waits until the results are applied (`onCalculationResultApplied`), then lays
-  the sheet out; in Manual calculation it prints what the grid shows, as Excel does. It
+  workbook and waits until the results are applied, then lays the sheet out; in Manual
+  calculation it prints what the grid shows, as Excel does. The wait follows the engine's own
+  events, never a timer (`calculateNowApplied`, `calc-options.ts`): Univer creates its
+  calculation trigger only at its Rendered stage, which a headless page reaches after the
+  workbook is open, so the export first waits for that stage (a Calculate Now asked earlier
+  went nowhere); then it asks for the recalculation and waits for the end of a forced
+  calculation that started after the request, whose results are in the cells by then. A
+  calculation that is stopped and restarted is waited for to its end. (Univer's
+  `onCalculationResultApplied` is not used: it ends as "nothing to compute" when no
+  calculation starts within half a second, and under load the start, behind a 100 ms
+  debounce, came later, so the PDF printed the formula cells blank.) It
   recalculates once per open workbook (a PDF of several sheets once, and RAND or NOW in the
   open app change once at most) and waits at most 30 seconds: then it prints what the grid
   has and says so (`notices` of `exportAs`, an `editor_notice` warning in the CLI). Until
   that recalculation has applied its results, a later sheet or export waits for the same one
   (again at most 30 seconds, again with the notice) and starts no other. A workbook without
-  a formula is neither recalculated nor waited for (Univer starts no calculation then, and its
-  wait ended only on its own half-second watchdog). Tests
+  a formula is neither recalculated nor waited for. Tests
   (`office-export.test.ts`): `an Excel PDF exported twice prints the same formula results`;
   (`apps/sheets/tests/control-hooks.test.ts`): `a PDF of a named sheet makes it the active
 one and recalculates before the layout`, `a PDF of a workbook without formulas prints at
 once, with no recalculation to wait for`, `a PDF whose formulas do not settle in 30 seconds
-prints what there is and says so`.
+prints what there is and says so`; (`apps/sheets/tests/calc-options.test.ts`): `Calculate Now
+applied waits for the Rendered stage before it asks`, `Calculate Now applied ends with the forced
+calculation, not one that ran before it or was stopped`.
 - **Page pictures from the layout's markup (trial, 2026-12-12).** Measured in the CLI, the
   recalculation took under a second per workbook; most of an Excel PDF's time was the page
   pictures: modern-screenshot read every element's computed style (a table cell, a chart's
