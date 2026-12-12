@@ -82,6 +82,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 ## Alpha release
 
 ### Not started
+- [ ] Strings for Dot (next package; fix/maps-offpage-1212, 2026-12-12): artboard `The map reaches off the page; move or resize it` (packages/artboard/src/i18n), English in every dictionary until then.
 
 - [ ] P3 test depth from the fix/p3-left-1212b review (2026-12-12; ../tmp/reviews/p3-left-1212b-astra.md): editor-panel-file-menu.test.ts mounts EditorPanel without App.svelte, so an App-wide offer broadcast coming back would pass; add a test with the shell effect running. The FLAC cue-sheet tests check bytes and audio decode only (readFlac skips metadata bodies); parse the saved CUESHEET block and assert its tracks and lead-out.
 
