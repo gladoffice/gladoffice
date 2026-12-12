@@ -332,16 +332,19 @@ refused`, `packages/cli/tests/live.test.ts`).
   `open_check { id, path }` to each, without `hello` and so without asking the user,
   and waits at most one second for `open_status { id, open: [{ pageId, tabId, title,
 dirty }] }`. An endpoint that does not answer in time counts as not having the file
-  open, with the warning `open_check_unanswered` naming it, once per endpoint in a
-  connector process: a stale endpoint (a bridge host whose browser is gone) is then
-  dropped for five minutes, so the MCP server's later calls neither wait for it nor
-  repeat the warning; after that it is asked again (2026-11-10, MCP evaluation: every
-  call warned). The warning is given only when it matters: the connector keeps listening
-  for a late answer while the command runs (up to three more seconds, waited for at its
-  end) and warns only when that answer says a tab has the file open; an endpoint that
-  never answers, or closes the connection without an answer, has nothing of it open (second
-  trial, 2026-12-11: a plain `design apply` warned about a browser that did not have the
-  file; `a silent endpoint gives no warning; a late one that has the file open does`,
+  open: a stale endpoint (a bridge host whose browser is gone) is then dropped for five
+  minutes in that connector process, so the MCP server's later calls do not wait for it;
+  after that it is asked again (2026-11-10, MCP evaluation: every call warned). An
+  endpoint that answers late is alive and is not dropped. The connector keeps listening
+  for a late answer while the command runs (up to three more seconds) and gives the
+  warning `open_check_unanswered` only when that answer says a tab has the file open; an
+  endpoint that never answers, or closes the connection without an answer, has nothing of
+  it open (second trial, 2026-12-11: a plain `design apply` warned about a browser that
+  did not have the file). Only the MCP server waits for late answers at the end of a
+  call; a standalone command ends without them, so it waits at most the one second
+  (`a standalone run beside a silent endpoint gives no warning and waits one second, not
+four`, `an MCP server warns about a late answer that has the file open and asks that
+endpoint again; a silent one is dropped for five minutes`,
   `packages/cli/tests/open-files.test.ts`). Reads are checked once the
   command has run (each file it read), so a read waits for the same answer. The answer reveals only
   whether a path the caller already knows is open: no other paths cross.

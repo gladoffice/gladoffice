@@ -26,11 +26,10 @@ const LATE_MS = 3000
 const UNANSWERED_DROP_MS = 5 * 60_000
 
 /**
- * Endpoints that did not answer in this process, by `endpointKey`: when they went quiet,
- * so they are not asked again for `UNANSWERED_DROP_MS`, and whether they were warned
- * about, so the warning comes once per process (an MCP server's whole session).
+ * When each endpoint that did not answer in this process went quiet, by `endpointKey`,
+ * so it is not asked again for `UNANSWERED_DROP_MS`; a late answer takes it off.
  */
-const quiet = new Map<string, { since: number; warned: boolean }>()
+const quiet = new Map<string, number>()
 const endpointKey = (e: Endpoint) => `${e.kind}:${e.pid}:${e.startedAt}:${e.address}`
 
 /** A tab of a running endpoint that has the path open. */
@@ -59,23 +58,25 @@ interface OpenScope {
   warn(warning: Warning): void
   /** The real paths the command read (`resolveInput`), checked for unsaved changes after it ran. */
   inputs: Set<string>
-  /** the late answers the command waits for before it ends */
   pending: Promise<void>[]
 }
 
 const scope = new AsyncLocalStorage<OpenScope>()
 
-/** Run one command with its environment and warnings for the open-file checks. */
+/**
+ * Run one command with its environment and warnings for the open-file checks. Only an
+ * MCP server waits for late answers at the end: it asks a silent endpoint once in five
+ * minutes, while every standalone run would pay the wait again.
+ */
 export function withOpenScope<T>(
-  env: NodeJS.ProcessEnv,
-  warn: (warning: Warning) => void,
+  ctx: { env: NodeJS.ProcessEnv; warn: (warning: Warning) => void; mcp?: boolean },
   run: () => Promise<T>,
 ): Promise<T> {
-  const current: OpenScope = { env, warn, inputs: new Set(), pending: [] }
+  const current: OpenScope = { env: ctx.env, warn: ctx.warn, inputs: new Set(), pending: [] }
   return scope.run(current, async () => {
     const result = await run()
     await warnUnsavedInputs(current)
-    await Promise.all(current.pending)
+    if (ctx.mcp) await Promise.all(current.pending)
     return result
   })
 }
@@ -137,8 +138,8 @@ export async function askOpen(
   const all = await listEndpoints(liveDirectory(env)).catch(() => [] as Endpoint[])
   // a stale endpoint is dropped for a while: it counts as not having the file open
   const endpoints = all.filter((e) => {
-    const q = quiet.get(endpointKey(e))
-    return !q || Date.now() - q.since >= UNANSWERED_DROP_MS
+    const since = quiet.get(endpointKey(e))
+    return since === undefined || Date.now() - since >= UNANSWERED_DROP_MS
   })
   const answers = await Promise.all(endpoints.map((e) => askEndpoint(e, path, ms)))
   const answer: OpenAnswer = { open: [], unanswered: [] }
@@ -147,7 +148,11 @@ export async function askOpen(
     const key = endpointKey(endpoint)
     if ('late' in reply) {
       answer.unanswered.push({ endpoint, late: reply.late })
-      quiet.set(key, { since: Date.now(), warned: quiet.get(key)?.warned ?? false })
+      quiet.set(key, Date.now())
+      // a slow app is alive: it may open the file later, so it is asked again
+      void reply.late.then((open) => {
+        if (open) quiet.delete(key)
+      })
     } else {
       quiet.delete(key)
       for (const tab of reply.open)
@@ -158,21 +163,18 @@ export async function askOpen(
 }
 
 /**
- * Warn about an endpoint that answered too late that it has the file open, each once in
- * this process; one that never answers has nothing open. The command waits for the late
- * answers at its end (withOpenScope).
+ * Warn about an endpoint that answered too late that it has the file open; one that never
+ * answers has nothing open.
  */
 function warnUnanswered(current: OpenScope | undefined, unanswered: OpenAnswer['unanswered']) {
   if (!current) return
   for (const { endpoint, late } of unanswered)
     current.pending.push(
       late.then((open) => {
-        const q = quiet.get(endpointKey(endpoint))
-        if (!open?.length || !q || q.warned) return
-        q.warned = true
+        if (!open?.length) return
         current.warn({
           code: 'open_check_unanswered',
-          message: `${endpoint.label} (${endpoint.kind} ${endpoint.pid}) answered too late that it has the file open (${open[0]!.title}), after the command went on; it is not asked again for five minutes`,
+          message: `${endpoint.label} (${endpoint.kind} ${endpoint.pid}) answered too late that it has the file open (${open[0]!.title}), after the command went on`,
           suggestion: `check the open document with live_tab_inspect on tab "${open[0]!.tabId}" (live_connect with app "${endpoint.kind}" and page_id "${open[0]!.pageId}")`,
         })
       }),
