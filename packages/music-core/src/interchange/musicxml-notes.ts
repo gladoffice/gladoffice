@@ -100,6 +100,62 @@ type AuxAlter = (letter: string, octave: number) => number
 export const close = (a: number, b: number) => Math.abs(a - b) < 1e-6
 const stepPitch: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }
 
+/** What a cue note keeps as a rest: its time, voice, staff and tuplet. */
+const CUE_REST = new Set(['duration', 'voice', 'type', 'dot', 'time-modification', 'staff'])
+
+/**
+ * MusicXML defines a cue note as silent: it becomes a rest of its length, and a cue grace
+ * note or chord member is left out (interchange.md, MusicXML). Runs before the measure's
+ * voices are assigned.
+ */
+export function silenceCues(measure: Xml, report: Report) {
+  if (!measure.children.some((n) => n.name === 'note' && child(n, 'cue'))) return
+  report('dropped', 'cue note (silent in MusicXML) left out')
+  measure.children = measure.children.flatMap((node) => {
+    if (node.name !== 'note' || !child(node, 'cue')) return [node]
+    if (child(node, 'grace') || child(node, 'chord')) return []
+    const tuplets = descendants(node, 'tuplet')
+    const rest: Xml = { name: 'rest', attrs: {}, children: [], text: '' }
+    return [
+      {
+        ...node,
+        children: [
+          rest,
+          ...node.children.filter((c) => CUE_REST.has(c.name)),
+          ...(tuplets.length
+            ? [{ name: 'notations', attrs: {}, children: tuplets, text: '' }]
+            : []),
+        ],
+      },
+    ]
+  })
+}
+
+/**
+ * Leaves out each slur start of a part whose number no stop in its measure or a later one
+ * ends: no program draws or plays it (interchange.md, Marks left open at the end). A stop on
+ * the part's other staff counts, so a cross-staff slur stays.
+ */
+export function dropUnendedSlurs(measures: (Xml | undefined)[], report: (mi: number) => Report) {
+  const number = (slur: Xml) => slur.attrs.number ?? '1'
+  const lastStop = new Map<string, number>()
+  measures.forEach((m, mi) => {
+    for (const slur of m ? descendants(m, 'slur') : [])
+      if (slur.attrs.type === 'stop') lastStop.set(number(slur), mi)
+  })
+  measures.forEach((m, mi) => {
+    for (const notations of m ? descendants(m, 'notations') : []) {
+      const before = notations.children.length
+      notations.children = notations.children.filter(
+        (c) =>
+          c.name !== 'slur' || c.attrs.type !== 'start' || (lastStop.get(number(c)) ?? -1) >= mi,
+      )
+      if (notations.children.length < before)
+        report(mi)('dropped', 'slur start with no stop left out')
+    }
+  })
+}
+
 export function readNote(
   node: Xml,
   divisions: number,
@@ -134,11 +190,6 @@ export function readNote(
   /** what the model does not hold, kept on the event at the end (Kept MusicXML elements) */
   const lost: Lost[] = []
   const lose: Lose = (path, ...what) => lost.push({ path, what })
-  const cue = child(node, 'cue')
-  if (cue) {
-    report('approximated', 'cue note retained as an ordinary note')
-    lose([cue])
-  }
   for (const attr of ['attack', 'release', 'end-dynamics', 'pizzicato'])
     if (node.attrs[attr] !== undefined) report('dropped', `note ${attr}`)
   const base = typeBase(value(node, 'type'))

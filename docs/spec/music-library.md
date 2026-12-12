@@ -697,6 +697,14 @@ translation) is taken without its words: the job's `withoutWords` names why, the
 `<lyric>` elements are left out before the import, so neither the library piece nor its pack
 file has them, and the record and the pack's `encoding-description` say so.
 
+**Held rows, second pass** (coordinator, 2026-12-12). The OpenScore songs and quartet
+movements bulk7 held for open hairpins and slurs, cue notes, dangling grace notes and "al
+Fine" went through the gate again after the importer learnt those marks (music/interchange.md,
+MusicXML: cue notes, Marks left open at the end; music/score-model.md, after-graces); the gate
+itself is unchanged. A row that now passes takes the same title and instrumentation review,
+names and popularity as bulk7's, as batch `bulk10`; every row's outcome is in
+`reports/classical-bulk.md`.
+
 Acceptance (`tests/movements.test.ts`): `a whole-work file is cut into its movements where a
 final barline is followed by a new numbering or a movement number`, `a cut movement keeps the
 key, time, clef and tempo in force before it`, `bulk import takes one movement of a whole-work

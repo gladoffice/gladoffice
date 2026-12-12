@@ -543,6 +543,9 @@ Decided by the owner, not built yet:
 - `musicxml round-trips unedited CC0 OpenScore scores with every source note: lc6486443.mxl`
 - `musicxml preserves short rests, dotted values, forward gaps and bar-end directions`
 - `musicxml reads text crescendos as hairpins and lets a new hairpin end the last`
+- `musicxml leaves cue notes silent`
+- `musicxml closes a hairpin left open at the end and leaves out a slur start with no stop`
+- `musicxml reads D.C. al Fine with a Fine bar without a report`
 - `musicxml reports ninth voices and nested tuplets, ramps a lone rit., and keeps partial chord ties`
 
 - `worker render errors reject pending samples and playback without leaving rendering busy`
@@ -579,6 +582,7 @@ Decided by the owner, not built yet:
 - `music ops setBar changes the time signature and re-fills the bars it governs`
 - `music ops setExpression sets and clears marks`
 - `music check reports a voice that is not full, a dangling grace note and an open hairpin`
+- `music check pairs a cross-staff slur within its part`
 - `music arrange plays a triplet in the time of two`
 - `music arrange expands repeats and voltas`
 - `music arrange follows D.C. al Fine and D.S. al Coda`
@@ -589,6 +593,7 @@ Decided by the owner, not built yet:
 - `music arrange scales velocities by dynamics and hairpins`
 - `music arrange shortens staccato, raises accents and holds notes under the pedal`
 - `music arrange plays grace notes before their main note`
+- `music arrange plays after-graces at the end of the note before them`
 - `music arrange plays two voices and joins ties within a voice`
 - `music synth places notes through the tempo map`
 - `music parse rejects unknown schema versions and malformed bars`

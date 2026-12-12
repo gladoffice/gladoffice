@@ -217,7 +217,12 @@ moved …` or `ornament accidental moved …` and is not on the list).
   - `rit./accel. in a bar that already has one`;
   - `unsupported metronome relation`;
   - `barline fermata`;
-  - `direction after final voice event`.
+  - `direction after final voice event`;
+  - `hairpin with no end closed at the part's last event` (coordinator, 2026-12-12).
+
+  Added by the coordinator, 2026-12-12, under the 2026-10-24 rule (nothing that sounds
+  changes): `cue note (silent in MusicXML) left out` (MusicXML defines a cue note as silent)
+  and `slur start with no stop left out` (a slur with no end is neither drawn nor played).
 
   Still not on the list, because they can be wrong notes: `detached-legato` and other
   articulations the model lacks, and every duration, onset, key or repeat approximation
@@ -463,7 +468,10 @@ piano, on two staves`. One section `score`, form
   (to the nearest 64th, at most 16 whole notes; less is the rounding of the source's
   divisions) (a long `partial`, schema 4; reported as
   `overfull measure lengthened …`), as MuseScore plays its irregular measures, so no
-  note is cut or dropped. Cue notes become ordinary notes (reported). Multiple-rest
+  note is cut or dropped. Cue notes (`<cue/>`) are silent in MusicXML (2026-12-12; until
+  then they played as ordinary notes): a cue note becomes a rest of its length, a cue grace
+  note or cue chord member is left out (reported once per measure: `cue note (silent in
+MusicXML) left out`); the small notes themselves are not kept. Multiple-rest
   layout is ignored when underlying measures exist; absent measures are reported.
 - **Mark placeholders** (owner report, 2026-11-02: the Emperor Quartet's turns sounded
   as extra notes). A pitched note drawn without a notehead (`<notehead>none</notehead>`)
@@ -582,6 +590,18 @@ schema`), and a tempo after a pickup bar's last note, past the pickup's end (`te
 after the bar end`).
   Harmony rounds to whole beats of the local meter (reported).
   Unsupported harmony details and other semantic elements are reported.
+- **Marks left open at the end** (2026-12-12; the classical bulk import held about 800
+  OpenScore songs and quartet movements on them). A slur start whose number has no stop
+  later in its part (on any staff: a cross-staff slur stops on the other one) is left out
+  (`slur start with no stop left out`): no program draws or plays it. A hairpin of a track
+  still open after the track's last mark (its stop lies after the last note, at the final
+  barline, or past the cut of a movement, or a "dim." in words is never followed by a
+  dynamic) ends at the track's last event after it (`hairpin with no end closed at the
+part's last event`), which is how playback already read it; one that starts on the
+  track's last event stays open. "D.C. al Fine" (and "D.S. al Fine") words set the jump;
+  their "al Fine" is the model's `fine` bar, so they are reported (`al Fine text; requires
+a separate Fine mark`) only when no bar before the jump has `fine` or the jump is not
+  its section's last bar (bars after it could never play).
 - Slurs keep their numbers (`slur`). Ornaments: trill-mark, turn, delayed-turn,
   inverted-turn, delayed-inverted-turn, mordent and inverted-mordent become `orn`;
   their auxiliaries are the next letter above or below the written note, with the
@@ -615,8 +635,7 @@ after the bar end`).
   mark; articulations the model lacks (`breath-mark`, `caesura`, `detached-legato`, …);
   ornaments it lacks, a second ornament and an ornament or tremolo on a rest or grace note;
   dynamics it does not read; `glissando`,
-  `slide`, `non-arpeggiate`, `accidental-mark` and other notations; the `cue` flag (the note
-  itself still plays, reported `approximated` as before); lyrics it drops (on a rest or
+  `slide`, `non-arpeggiate`, `accidental-mark` and other notations; lyrics it drops (on a rest or
   grace note, a second lyric of a verse, a verse above 8, an extend stop); `play` and
   `listen`. Kept in the bar (`Bar.extra`, on the track of the element's staff, at its time):
   direction types the model lacks (`bracket`, `other-direction`, `image`, `harp-pedals`, …,

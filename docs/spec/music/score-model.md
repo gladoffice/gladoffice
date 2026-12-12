@@ -170,11 +170,17 @@ format), so a group's name says nothing about how a score is written.
   bar; a group that does not close exactly is a parse error. `2 ≤ n ≤ 16`,
   `1 ≤ m ≤ 16`, `n ≠ m`.
 - **Grace notes.** `grace` marks a note that takes no bar time (`dur` is how it is
-  written). It belongs to the next non-grace note of its voice in the bar; a grace note
-  with none after it is a check warning and is not played. An acciaccatura plays a 32nd
-  (or half the main note when that is shorter) on the beat and delays the main note by
-  as much; an appoggiatura takes its written length (at most half the main note) from
-  the main note. Grace notes are never rests, tied or in a tuplet's count.
+  written). It belongs to the next non-grace note of its voice in the bar. An acciaccatura
+  plays a 32nd (or half the main note when that is shorter) on the beat and delays the
+  main note by as much; an appoggiatura takes its written length (at most half the main
+  note) from the main note. Grace notes with no note after them in their voice and bar
+  (the bar ends, or a rest comes next) are **after-graces** (2026-12-12; MusicXML and
+  MuseScore write a trill's written ending, the Nachschlag, so): they belong to the
+  voice's note before them and take their lengths, figured the same way, from its end,
+  so the note ends early and they finish at its written end. A grace note with no
+  sounding note on either side (after a rest, or alone) is a check warning
+  (`grace-dangling`) and is not played. Grace notes are never rests, tied or in a
+  tuplet's count.
 - **Chords on one stem.** `chord` lists more pitches struck with `pitch`, for the
   same length (piano chords). They sound as separate notes at full velocity; a tie joins
   each pitch to the same pitch of the voice's next event.
@@ -306,7 +312,10 @@ interface ScoreSource {
   next with the same number. Numbers pair per track in written order, across voices,
   bars and systems; slurs nest and may overlap. A start with no end is a check warning
   (`slur-open`) and is not drawn (unless it pairs on the other staff of its grand staff, editor.md,
-  Bar context); an end with no start is ignored for playback and not drawn. In playback, every note of the slur's voice from its first to its last
+  Bar context; check pairs it the same way when the two tracks name the same `part`: a
+  start left over in its track takes the next free, later end of its number in the
+  neighbouring track of that part, at most twelve bars on, 2026-12-12); an end with no
+  start is ignored for playback and not drawn. In playback, every note of the slur's voice from its first to its last
   note except the last is connected to the next one: instruments with a legato
   transition play it (no new bow or breath attack), and the last note is played as
   usual.

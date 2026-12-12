@@ -307,9 +307,36 @@ function voiceNotes(
       })
   }
   let graces: { event: NoteEvent; written: number }[] = []
+  /** grace lengths in beats, at most half of the note they take them from */
+  const graceLengths = (dur: number) => {
+    const wanted = graces.map((g) =>
+      g.event.grace === 'acciaccatura' ? Math.min(ACCIACCATURA, g.written) : g.written,
+    )
+    const scale = Math.min(1, dur / 2 / wanted.reduce((x, y) => x + y, 0))
+    return wanted.map((w) => w * scale)
+  }
+  /** the voice's last note in the bar: its played entries and time, for after-graces */
+  let last: { from: number; begin: number; dur: number } | undefined
+  // after-graces end the note before them (score-model.md, Grace notes)
+  const after = () => {
+    if (graces.length && last) {
+      const lengths = graceLengths(last.dur)
+      const total = lengths.reduce((x, y) => x + y, 0)
+      for (const played of out.slice(last.from)) played.dur -= total
+      let begin = last.begin + last.dur - total
+      graces.forEach((g, k) => {
+        play(g.event, begin, lengths[k]!)
+        marks.push({ at: begin, dur: lengths[k]!, event: g.event, voice, bar: index })
+        begin += lengths[k]!
+      })
+    }
+    graces = []
+    last = undefined
+  }
   for (const { event, start, ticks } of timeVoice(events)) {
     const at = start / TICKS_PER_QUARTER
-    if (at >= t.beats - EPS) break
+    // after-graces start at the bar's end
+    if (at >= t.beats + (event.grace ? EPS : -EPS)) break
     if (event.grace) {
       graces.push({ event, written: durationTicks(event.dur) / TICKS_PER_QUARTER })
       continue
@@ -328,26 +355,22 @@ function voiceNotes(
         bar: index,
       })
     if (event.pitch === null) {
-      graces = []
+      after()
       continue
     }
     if (graces.length) {
-      const wanted = graces.map((g) =>
-        g.event.grace === 'acciaccatura' ? Math.min(ACCIACCATURA, g.written) : g.written,
-      )
-      const sum = wanted.reduce((a, b) => a + b, 0)
-      const scale = Math.min(1, dur / 2 / sum)
-      graces.forEach((g, k) => {
-        const len = wanted[k]! * scale
-        play(g.event, begin, len)
-        marks.push({ at: begin, dur: len, event: g.event, voice, bar: index })
+      graceLengths(dur).forEach((len, k) => {
+        play(graces[k]!.event, begin, len)
+        marks.push({ at: begin, dur: len, event: graces[k]!.event, voice, bar: index })
         begin += len
         dur -= len
       })
       graces = []
     }
+    last = { from: out.length, begin, dur }
     play(event, begin, dur, ratio)
   }
+  after()
   return out
 }
 

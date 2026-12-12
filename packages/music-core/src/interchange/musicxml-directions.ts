@@ -224,6 +224,8 @@ export interface DirectionResult {
   fields: Partial<Bar>
   /** the dashes after a text crescendo stop here */
   dashesStop?: boolean
+  /** the jump's words say "al Fine": the import checks for its Fine bar */
+  alFine?: true
   staff?: string
   /** the rit. or accel. as written */
   rampWords?: string
@@ -328,11 +330,10 @@ export function readDirection(node: Xml, at: number, report: Report): DirectionR
       else if (words in ACCIDENTAL_WORDS) {
         marks.ornAcc = ACCIDENTAL_WORDS[words]
         sources.ornAcc = path
-      } else if (/D\.?\s*C\.?/i.test(words)) {
-        result.fields.jump = 'dc'
-        if (/fine/i.test(words)) report('dropped', 'al Fine text; requires a separate Fine mark')
-      } else if (/D\.?\s*S\.?/i.test(words)) result.fields.jump = 'ds'
-      else if (/^fine\.?$/i.test(words)) result.fields.fine = true
+      } else if (/D\.?\s*[CS]\.?/i.test(words)) {
+        result.fields.jump = /D\.?\s*C/i.test(words) ? 'dc' : 'ds'
+        if (/fine/i.test(words)) result.alFine = true
+      } else if (/^fine\.?$/i.test(words)) result.fields.fine = true
       else if (/^to\s+coda\.?$/i.test(words)) result.fields.toCoda = true
       else set('words', [words.slice(0, 120)])
     } else if (mark.name === 'rehearsal') {

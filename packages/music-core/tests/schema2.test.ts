@@ -385,11 +385,20 @@ describe('music schema 2 check', () => {
   it('music check reports a voice that is not full, a dangling grace note and an open hairpin', () => {
     const doc = score([
       [...four(), n(48, 2, { voice: 2 })],
-      [n(60, 4, { hairpin: 'dim' }), n(62, 4), n(64, 2), n(67, 8, { grace: 'acciaccatura' })],
+      [
+        n(60, 4, { hairpin: 'dim' }),
+        n(62, 4),
+        n(64, 4),
+        n(66, 8, { grace: 'appoggiatura' }),
+        n(null, 4),
+        n(67, 8, { grace: 'acciaccatura' }),
+      ],
+      // after-graces: they end the note before them, so they do not dangle
+      [n(60, 1), n(59, 16, { grace: 'appoggiatura' }), n(60, 16, { grace: 'appoggiatura' })],
     ])
     const issues = checkScore(doc)
     expect(issues.find((i) => i.code === 'bar-underfull')).toMatchObject({ bar: 1, voice: 2 })
-    expect(issues.find((i) => i.code === 'grace-dangling')).toMatchObject({ bar: 2, note: 4 })
+    expect(issues.filter((i) => i.code === 'grace-dangling')).toMatchObject([{ bar: 2, note: 6 }])
     expect(issues.find((i) => i.code === 'hairpin-open')).toMatchObject({ bar: 2, note: 1 })
     expect(checkScore(everything()).filter((i) => i.severity === 'error')).toEqual([])
   })
@@ -727,6 +736,26 @@ describe('music schema 2 arrange', () => {
       [74, 2, 0.5],
       [72, 2.5, 0.5],
       [71, 3, 1],
+    ])
+  })
+
+  it('music arrange plays after-graces at the end of the note before them', () => {
+    const doc = score([
+      [
+        n(64, 2),
+        n(62, 16, { grace: 'appoggiatura' }),
+        n(64, 16, { grace: 'appoggiatura' }),
+        n(null, 4),
+        n(60, 4),
+        n(59, 8, { grace: 'acciaccatura' }),
+      ],
+    ])
+    expect(melody(doc).map((e) => [e.pitches[0], e.start, e.dur])).toEqual([
+      [64, 0, 1.5],
+      [62, 1.5, 0.25],
+      [64, 1.75, 0.25],
+      [60, 3, 0.875],
+      [59, 3.875, 0.125],
     ])
   })
 

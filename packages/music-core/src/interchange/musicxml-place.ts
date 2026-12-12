@@ -15,6 +15,7 @@ import {
 import { keepMarks } from './musicxml-keep'
 import { close, type ReadOrnament } from './musicxml-notes'
 import { keptWords, mergeMark, type DirectionMark } from './musicxml-directions'
+import type { InterchangeNote } from './report'
 
 export function directionPlacer(bars: Bar[], contexts: readonly { ticks: number }[]) {
   /**
@@ -166,4 +167,34 @@ export function directionPlacer(bars: Bar[], contexts: readonly { ticks: number 
     ])
   }
   return placeDirection
+}
+
+/**
+ * A hairpin still open after its track's last mark ends at the track's last sounding event
+ * after it, as playback already read it; one on that event itself stays open (interchange.md,
+ * Marks left open at the end). Marks are taken in the order check takes them.
+ */
+export function closeOpenHairpins(bars: Bar[], report: InterchangeNote[]) {
+  const tracks = new Set(bars.flatMap((bar) => Object.keys(bar.notes)))
+  for (const track of tracks) {
+    let open: NoteEvent | undefined
+    let last: NoteEvent | undefined
+    for (const bar of bars) {
+      const events = bar.notes[track] ?? []
+      const timed = [...voicesIn(events)]
+        .flatMap((voice) => timeVoice(voiceEvents(events, voice)))
+        .sort((a, b) => a.start - b.start)
+      for (const { event } of timed) {
+        if (event.dyn || event.hairpin) open = last = undefined
+        if (event.hairpin === 'cresc' || event.hairpin === 'dim') open = event
+        else if (open && !event.grace && event.pitch !== null) last = event
+      }
+    }
+    if (!open || !last) continue
+    last.hairpin = 'end'
+    report.push({
+      kind: 'approximated',
+      what: "hairpin with no end closed at the part's last event",
+    })
+  }
 }
