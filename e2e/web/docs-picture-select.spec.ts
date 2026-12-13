@@ -653,7 +653,12 @@ test('Docs a floating picture in a text box drags and aligns in its own editor, 
 }, testInfo) => {
   await fallbackFileApis(page)
   await page.goto('/')
-  await dropFile(page, 'Sub floats.docx', Buffer.from(await subEditorPicturesDocx(true)), DOCX)
+  await dropFile(
+    page,
+    'Sub floats.docx',
+    Buffer.from(await subEditorPicturesDocx(true, false)),
+    DOCX,
+  )
   const root = await editor(page, 'docs')
   const box = root.locator('.editor-scroll .doc-textbox').first()
   await box.dblclick()
@@ -662,6 +667,8 @@ test('Docs a floating picture in a text box drags and aligns in its own editor, 
   // the picture's left and right edges from its paragraph's, in document pixels
   const inset = (img: Locator) =>
     img.evaluate((el) => {
+      // a drop redraws the picture: the old one, detached for a moment, has no place yet
+      if (!el.isConnected) return { left: NaN, right: NaN }
       const scale = el.closest('.page-wrap')!.getBoundingClientRect().width / (11906 / 15)
       const para = el.closest('.doc-textbox-para')!.getBoundingClientRect()
       const r = el.getBoundingClientRect()

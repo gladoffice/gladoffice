@@ -74,24 +74,28 @@ const strip = (root: 'hdr' | 'ftr', name: string, xml: string) => [
   },
 ]
 
-/** `floating`: the text box's and the header's pictures square-wrapped instead of in line
- *  with text, and a footer with a square-wrapped picture too */
-export const subEditorPicturesDocx = (floating = false) => {
+/** `floating`: the text box's picture square-wrapped instead of in line with text; `strips`:
+ *  the header's too, and a footer with a square-wrapped picture */
+export const subEditorPicturesDocx = (floating = false, strips = floating) => {
   const picture = floating ? floatingRun : pictureRun
   return buildDocx({
     bodyXml: `<w:p><w:r><w:t>Body text</w:t></w:r></w:p>${TEXTBOX(picture)}<w:p><w:r><w:t>After</w:t></w:r></w:p>`,
     withImage: true,
     sectPrExtra:
       '<w:headerReference w:type="default" r:id="rId20"/>' +
-      (floating ? '<w:footerReference w:type="default" r:id="rId21"/>' : ''),
+      (strips ? '<w:footerReference w:type="default" r:id="rId21"/>' : ''),
     extraRels:
       '<Relationship Id="rId20" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/>' +
-      (floating
+      (strips
         ? '<Relationship Id="rId21" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/>'
         : ''),
     extraParts: [
-      ...strip('hdr', 'header1', STRIP('hdr', picture('Logo', 'rId1'), 'Letterhead')),
-      ...(floating
+      ...strip(
+        'hdr',
+        'header1',
+        STRIP('hdr', (strips ? floatingRun : pictureRun)('Logo', 'rId1'), 'Letterhead'),
+      ),
+      ...(strips
         ? strip('ftr', 'footer1', STRIP('ftr', picture('Seal', 'rId1'), 'Footer line'))
         : []),
     ],
