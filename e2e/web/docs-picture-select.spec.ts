@@ -615,6 +615,16 @@ test('Docs a page-relative run picture in the second text column is drawn from t
 }, testInfo) => {
   const root = await open(page, 'Columns.docx', await secondColumnPictureDocx())
   const picture = root.locator('.tiptap img.doc-inline-img')
+  // its paragraph is laid out in the second column, 421 px from the page's edge
+  await expect
+    .poll(() =>
+      picture.evaluate((el) => {
+        const paper = el.closest('.page-wrap')!.getBoundingClientRect()
+        const para = el.closest('p')!.getBoundingClientRect()
+        return ((para.left - paper.left) * (11906 / 15)) / paper.width
+      }),
+    )
+    .toBeGreaterThan(400)
   // 4572000 EMU = 480 px from the page's edge, not one column further right
   await expect.poll(async () => Math.abs((await fromPage(picture)) - 480)).toBeLessThan(1)
   const at = await centre(picture)
@@ -638,59 +648,49 @@ test('Docs a page-relative run picture in the second text column is drawn from t
   await expect.poll(async () => Math.abs((await fromPage(again)) - 450)).toBeLessThan(1)
 })
 
-test('Docs a floating picture in a header and in a text box drags and aligns in its own editor, and saves and reopens there', async ({
+test('Docs a floating picture in a text box drags and aligns in its own editor, and saves and reopens there', async ({
   page,
 }, testInfo) => {
   await fallbackFileApis(page)
   await page.goto('/')
   await dropFile(page, 'Sub floats.docx', Buffer.from(await subEditorPicturesDocx(true)), DOCX)
   const root = await editor(page, 'docs')
-  const header = root.locator('.page-wrap .page-hf-header').first()
-  await header.dblclick()
-  const logo = header.locator('.page-hf-editor img.doc-inline-img')
-  await expect(logo).toBeVisible()
-  const scale = await logo.evaluate(
+  const box = root.locator('.editor-scroll .doc-textbox').first()
+  await box.dblclick()
+  const boxed = box.locator('img.doc-inline-img')
+  await expect(boxed).toBeVisible()
+  // the picture's left and right edges from its paragraph's, in document pixels
+  const inset = (img: Locator) =>
+    img.evaluate((el) => {
+      const scale = el.closest('.page-wrap')!.getBoundingClientRect().width / (11906 / 15)
+      const para = el.closest('.doc-textbox-para')!.getBoundingClientRect()
+      const r = el.getBoundingClientRect()
+      return { left: (r.left - para.left) / scale, right: (para.right - r.right) / scale }
+    })
+  const scale = await boxed.evaluate(
     (el) => el.closest('.page-wrap')!.getBoundingClientRect().width / (11906 / 15),
   )
-  // a drag 40 px right of the header's column start
-  let at = await centre(logo)
+  const at = await centre(boxed)
   await page.mouse.click(at.x, at.y)
-  await expectSelected(logo)
+  await expectSelected(boxed)
   await page.mouse.move(at.x, at.y)
   await page.mouse.down()
   await page.mouse.move(at.x + 40 * scale, at.y, { steps: 5 })
   await page.mouse.up()
-  await expect.poll(async () => Math.abs((await fromPage(logo)) - 136)).toBeLessThan(1)
-  await page.keyboard.press('Escape')
-  await expect(root.locator('.page-hf-editor')).toHaveCount(0)
+  await expect.poll(async () => Math.abs((await inset(boxed)).left - 40)).toBeLessThan(1)
 
-  // Align Right in the text box: at its paragraph's right
-  const box = root.locator('.editor-scroll .doc-textbox').first()
-  await box.dblclick()
-  const boxed = box.locator('img.doc-inline-img')
-  at = await centre(boxed)
-  await page.mouse.click(at.x, at.y)
   const right = root
     .getByTestId('docs-picture-format')
     .locator('[data-command="picture.align-right"]')
   await right.click()
-  const inset = (img: Locator) =>
-    img.evaluate(
-      (el) =>
-        el.closest('.doc-textbox-para')!.getBoundingClientRect().right -
-        el.getBoundingClientRect().right,
-    )
-  await expect.poll(async () => Math.abs(await inset(boxed))).toBeLessThan(1)
+  await expect.poll(async () => Math.abs((await inset(boxed)).right)).toBeLessThan(1)
   await expect(right).toHaveAttribute('aria-pressed', 'true')
   const boxedAt = await fromPage(boxed)
 
   const { bytes } = await saveDownload(page, testInfo, 'Sub floats.docx', 'docx')
   await dropFile(page, 'Sub floats saved.docx', bytes, DOCX)
   const reopened = await editor(page, 'docs')
-  const logoAgain = reopened.locator('.page-wrap .page-hf-header img').first()
-  await logoAgain.scrollIntoViewIfNeeded()
-  await expect.poll(async () => Math.abs((await fromPage(logoAgain)) - 136)).toBeLessThan(1.5)
-  const boxedAgain = reopened.locator('.editor-scroll .doc-textbox img').first()
-  await boxedAgain.scrollIntoViewIfNeeded()
-  await expect.poll(async () => Math.abs((await fromPage(boxedAgain)) - boxedAt)).toBeLessThan(1.5)
+  const again = reopened.locator('.editor-scroll .doc-textbox img').first()
+  await again.scrollIntoViewIfNeeded()
+  await expect.poll(async () => Math.abs((await fromPage(again)) - boxedAt)).toBeLessThan(1.5)
 })

@@ -170,10 +170,19 @@ margin's edges or centre likewise.
 Align Left, Center and Right on a floating run picture place it at the left of its column,
 centred in it or at its right, the paragraph's indents not counted: a horizontal move written
 like a drag's, with its anchor and vertical position kept. The pressed button is the one the picture sits at. A run picture in
-line with text has no alignment, as in Word. A floating run picture in a text box, a header or
-a footer drags, nudges and aligns the same way in that box's or strip's own editor, from the
-column of its paragraph there, and the move saves with the box's or header's other edits
-(2026-12-13).
+line with text has no alignment, as in Word. A floating run picture in a text box drags,
+nudges and aligns the same way in the box's own editor, from the column of its paragraph
+there, and the move saves into the text box's XML with its other edits (2026-12-13).
+
+A floating picture in a header or footer does not move yet. It is not a run picture of the
+strip's editor: the header part's anchored pictures are drawn by the strip's picture layer
+(`HfImage`), display-only, and the part keeps their paragraphs' original bytes when it is
+written again. Moving them needs the design below, larger than a fix (TODO.md): the header
+editor carries an anchored picture as a run picture like a text box's (its paragraph's
+drawing kept in the node's XML), the picture layer stops drawing the ones the editor carries,
+the header save writes their drawing back like an in-line picture's, and the page-edge base
+of a strip on a page narrower than a shared paper takes the strip's own centring
+(`edgeHeaderStyle`), which the body's `--page-cx` does not reach.
 
 - `Docs a floating picture drags to a new place that saves and reopens there, and undo puts it back`
 - `a moved run picture changes only the position elements of its drawing`
@@ -204,7 +213,7 @@ column of its paragraph there, and the move saves with the box's or header's oth
 - `Docs run pictures in an indented paragraph, a list item and an indented style draw, nudge, drag and align from the column, and save and reopen there`
 - `a page-relative run picture is drawn from the page edge in a later text column`
 - `Docs a page-relative run picture in the second text column is drawn from the page edge, and a drag saves its page offset`
-- `Docs a floating picture in a header and in a text box drags and aligns in its own editor, and saves and reopens there`
+- `Docs a floating picture in a text box drags and aligns in its own editor, and saves and reopens there`
 
 The tab uses shared wrap choices, the existing Svelte dropdown and LengthInput,
 current theme tokens and original ribbon glyphs. All labels use existing translation

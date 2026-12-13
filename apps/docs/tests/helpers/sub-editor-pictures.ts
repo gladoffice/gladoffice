@@ -51,12 +51,13 @@ const TEXTBOX = (picture: typeof pictureRun) =>
   `${picture('Boxed', 'rId10')}</w:p></w:txbxContent></wps:txbx><wps:bodyPr/></wps:wsp>` +
   '</a:graphicData></a:graphic></wp:anchor></w:drawing></w:r></w:p>'
 
-const HEADER = (picture: typeof pictureRun) =>
+const HEADER =
   `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:hdr ${NS}>` +
-  `<w:p>${picture('Logo', 'rId1')}</w:p>` +
+  `<w:p>${pictureRun('Logo', 'rId1')}</w:p>` +
   '<w:p><w:r><w:t>Letterhead</w:t></w:r></w:p></w:hdr>'
 
-/** `floating`: both pictures square-wrapped instead of in line with text */
+/** `floating`: the text box's picture square-wrapped instead of in line with text (a header's
+ *  floating picture is drawn by the strip's picture layer, outside its editor) */
 export const subEditorPicturesDocx = (floating = false) =>
   buildDocx({
     bodyXml: `<w:p><w:r><w:t>Body text</w:t></w:r></w:p>${TEXTBOX(floating ? floatingRun : pictureRun)}<w:p><w:r><w:t>After</w:t></w:r></w:p>`,
@@ -67,7 +68,7 @@ export const subEditorPicturesDocx = (floating = false) =>
     extraParts: [
       {
         path: 'word/header1.xml',
-        xml: HEADER(floating ? floatingRun : pictureRun),
+        xml: HEADER,
         contentType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml',
       },
       {
