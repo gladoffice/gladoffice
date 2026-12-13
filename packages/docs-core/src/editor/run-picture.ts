@@ -102,8 +102,13 @@ export function runPictureAttrs(attrs: Attrs, changes: Attrs): Attrs {
   if (Object.keys(patch).length) xml = patchImageParagraphXml(xml, patch)
   if (changed(changes, view, 'imageWrap'))
     xml = rewrap(xml, view.imageWrap as ImageWrap | null, changes.imageWrap as ImageWrap | null)
+  // a new wrap rebuilds the horizontal position, so a place given with it is written again
   const [posH, posV] = [changes.imagePosH, changes.imagePosV]
-  if (posH && posV && (changed(changes, view, 'imagePosH') || changed(changes, view, 'imagePosV')))
+  if (
+    posH &&
+    posV &&
+    ['imagePosH', 'imagePosV', 'imageWrap'].some((key) => changed(changes, view, key))
+  )
     xml = marginPlace(xml, String(posH), String(posV))
   const floating = /<wp:anchor\b/.test(xml)
   // a new anchor is written at Word's base, rank 0
@@ -168,8 +173,14 @@ function rewrap(xml: string, was: ImageWrap | null, wrap: ImageWrap | null): str
   if (!side(wrap) || side(wrap) === side(was)) keep.push('wp:positionH')
   const before = element(xml, WRAP_TAG)
   const after = element(out, WRAP_TAG)
+  // a one-sided wrapText would put the picture back on the side it left
   if (before && after && /^<[\w:]+/.exec(before)![0] === /^<[\w:]+/.exec(after)![0])
-    out = out.replace(after, before)
+    out = out.replace(
+      after,
+      side(wrap) === side(was)
+        ? before
+        : before.replace(/(<wp:wrap\w+\b[^>]*?\bwrapText=")[^"]*"/, '$1bothSides"'),
+    )
   for (const tag of keep) {
     const kept = element(xml, tag)
     const now = element(out, tag)

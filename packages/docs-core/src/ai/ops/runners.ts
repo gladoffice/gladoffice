@@ -762,7 +762,8 @@ export function runSetImageProperties(op: Op, env: RunEnv): OpResult {
     if (op.flipH !== undefined) attrs.imageFlipH = op.flipH === true
     if (op.flipV !== undefined) attrs.imageFlipV = op.flipV === true
     if (op.wrap !== undefined) attrs.imageWrap = PICTURE_WRAPS[String(op.wrap)] ?? null
-    if (op.position !== undefined) {
+    // as the gallery: a picture inserted since opening has no anchor to write a place into
+    if (op.position !== undefined && view.docxIndex != null) {
       const [v, h] = String(op.position).split('-') as [PlaceV, PlaceH]
       Object.assign(attrs, placeAttrs(h, v))
     }

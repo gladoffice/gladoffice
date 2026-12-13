@@ -140,6 +140,31 @@ it("the Position gallery writes a margin-aligned square position into a run pict
   expect(again.pictures[1].attrs).toMatchObject({ posH: 'center', posV: 'bottom' })
 })
 
+it('a gallery place survives a one-sided wrap, a wrap change in between and a later Align', async () => {
+  const doc = await open(fixture('07-images-floating.docx'))
+  const square = doc.pictures[0]
+  // wrapText="left" floats the picture on the right; Bottom Left must not keep it there
+  square.attrs.xml = String(square.attrs.xml).replace('wrapText="bothSides"', 'wrapText="left"')
+  Object.assign(square.attrs, runPictureAttrs(square.attrs, {}))
+  expect(square.attrs.wrap).toBe('square-right')
+  Object.assign(square.attrs, runPictureAttrs(square.attrs, placeAttrs('left', 'bottom')))
+  expect(square.attrs).toMatchObject({ wrap: 'square-left', posH: 'left', posV: 'bottom' })
+  expect(String(square.attrs.xml)).toContain('wrapText="bothSides" distB="57150"')
+
+  // In Front of Text, then the same place again: the wrap's new X is placed again
+  Object.assign(square.attrs, runPictureAttrs(square.attrs, placeAttrs('center', 'bottom')))
+  Object.assign(square.attrs, runPictureAttrs(square.attrs, { imageWrap: 'front' }))
+  Object.assign(square.attrs, runPictureAttrs(square.attrs, placeAttrs('center', 'bottom')))
+  expect(String(square.attrs.xml)).toContain(
+    '<wp:positionH relativeFrom="margin"><wp:align>center</wp:align></wp:positionH>',
+  )
+  expect(square.attrs).toMatchObject({ wrap: 'square-left', posH: 'center', posV: 'bottom' })
+
+  // Align writes an X offset and keeps the margin-aligned Y, which stays the picture's place
+  const aligned = runPictureMoved(square.attrs, { relativeFrom: 'margin', offsetEmu: 0 }, null)
+  expect(aligned).toMatchObject({ posH: null, posV: 'bottom', offsetXEmu: 0 })
+})
+
 // Word's own files: the opened run pictures save byte for byte, and a resize changes only
 // the size of each drawing; the office corpus joins when CORPUS_DIRS names it
 // (docs/spec/architecture.md, Corpus round trips)

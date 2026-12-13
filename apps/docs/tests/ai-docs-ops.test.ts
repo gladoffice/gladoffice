@@ -121,6 +121,15 @@ describe('pictures', () => {
       { op: 'setImageProperties', target: { nodeType: 'image' }, position: 'top' },
     ])
     expect(refused.isError).toBe(true)
+    // a picture inserted since opening is not placed, as the gallery does not offer it
+    const inserted = fixture([paragraph('Intro'), picture({ docxIndex: null })])
+    await inserted.ops([
+      { op: 'setImageProperties', target: { nodeType: 'image' }, position: 'bottom-center' },
+    ])
+    expect(inserted.editor.state.doc.child(1).attrs).toMatchObject({
+      imageWrap: null,
+      imagePosV: null,
+    })
   })
 
   it('replace_picture swaps the bytes of an opened picture from a run attachment', async () => {

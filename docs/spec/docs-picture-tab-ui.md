@@ -70,7 +70,9 @@ The Layout tab's Position gallery takes a selected run picture in the body (2026
 nine places write square wrapping (right-hand places on the right, the others on the left)
 and a margin-aligned `wp:positionH` and `wp:positionV` (`relativeFrom="margin"`, `wp:align`)
 into the drawing, keeping its wrap distances and stacking, as one undo step; the pressed place
-is the one the drawing names. A square, tight or through run picture whose vertical position is
+is the one the drawing names. A one-sided `wrapText` that would float the picture on the other
+side becomes `bothSides`, and a margin-aligned Y stays the picture's place when Align or a wrap
+change rewrites its X. A square, tight or through run picture whose vertical position is
 from the page or the margin (an offset, or a gallery place) is drawn as the block picture's
 page band: a float of the picture's own width in its paragraph, which pagination moves to that
 place on the page the paragraph lands on (a top, centre or bottom place aligns the picture with
@@ -80,6 +82,7 @@ anchor line stays at that line unless only blank lines come before it on the pag
 paragraph draws one such band.
 
 - `the Position gallery writes a margin-aligned square position into a run picture's drawing`
+- `a gallery place survives a one-sided wrap, a wrap change in between and a later Align`
 - `a run picture at a page or margin position draws as a band of its own width`
 - `a band aligned to the margin's bottom or centre aligns by the band's height`
 - `the Position gallery is offered for a run picture and writes through its drawing`
