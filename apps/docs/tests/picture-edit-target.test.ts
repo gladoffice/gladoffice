@@ -120,7 +120,7 @@ it.each([
   expect(await target.apply('data:image/png;base64,new')).toBe(false)
   expect(imageSizeOf).toHaveBeenCalledTimes(calls)
 })
-it('picture replacement uses the active editor and leaves the main document untouched', async () => {
+it('a picture in the active editor takes attribute edits, not new bytes, and leaves the main document untouched', async () => {
   vi.mocked(imageSizeOf).mockResolvedValue({ width: 50, height: 50 })
   const owner = imageEditor()
   const sub = imageEditor()
@@ -128,8 +128,12 @@ it('picture replacement uses the active editor and leaves the main document unto
   setActiveSubEditor(sub)
   const target = capturePictureTarget(owner, { canEdit: () => true })
   expect(target.editor).toBe(sub)
-  expect(await target.apply('data:image/jpeg;base64,new')).toBe(true)
-  expect(sub.state.doc.firstChild!.attrs.imageReplace.mime).toBe('image/jpeg')
+  // new picture bytes stay with body pictures (docs-picture-tab-ui.md)
+  expect(target.newBytes).toBe(false)
+  expect(await target.apply('data:image/jpeg;base64,new')).toBe(false)
+  expect(sub.state.doc.firstChild!.attrs.imageReplace).toBeFalsy()
+  expect(target.update({ imageFlipH: true })).toBe(true)
+  expect(sub.state.doc.firstChild!.attrs.imageFlipH).toBe(true)
   expect(owner.getJSON()).toEqual(before)
 })
 it('picture replacement rejects non-images, malformed data, bad dimensions and decoding failures', async () => {
@@ -209,8 +213,13 @@ it('a run picture is a picture target in the document and for the linked tab', (
   expect(target.dataUrl).toBe('data:image/png;base64,run')
   expect(target.update({ imageFlipH: true })).toBe(true)
   expect(editor.state.doc.firstChild!.child(1).attrs.xml).toContain('flipH="1"')
-  // a text box or header editor holding the picture: display-only
+  expect(target.newBytes).toBe(true)
+  // a text box or header editor holding the picture: its attributes edit there, but no new
+  // bytes and no linked tab (docs-picture-tab-ui.md)
   const box = make()
   setActiveSubEditor(box)
-  expect(capturePictureTarget(editor, { canEdit: () => true }).dataUrl).toBeNull()
+  const inBox = capturePictureTarget(editor, { canEdit: () => true })
+  expect(inBox.editor).toBe(box)
+  expect(inBox.dataUrl).toBe('data:image/png;base64,run')
+  expect(inBox.newBytes).toBe(false)
 })
