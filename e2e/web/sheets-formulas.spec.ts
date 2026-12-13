@@ -30,6 +30,27 @@ test('Insert Function loads descriptions before browsing and applies the formula
   await expect(watch.locator('tbody tr').first().locator('td').nth(2)).toHaveText('3')
 })
 
+// Error Checking loads on its first click, out of Sheets' first open (quality.md, Budgets)
+test('Formulas › Error Checking finds the error on its first click', async ({ page }) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  await page.locator('.create-card.sheets').click()
+  const frame = await editor(page, 'sheets')
+  await frame.locator('.ribbon-tabs').getByRole('button', { name: 'Formulas', exact: true }).click()
+  await frame.getByRole('button', { name: 'Insert Function', exact: true }).click()
+  const dialog = frame.getByRole('dialog', { name: 'Insert Function' })
+  await dialog.locator('input').last().fill('=1/0')
+  await dialog.getByRole('button', { name: 'Insert', exact: true }).click()
+  await expect(dialog).toBeHidden()
+  // the formula engine computes in the background: check once the result is in the cell
+  await frame.getByRole('button', { name: 'Watch Window', exact: true }).click()
+  const watch = frame.getByRole('dialog', { name: 'Watch Window' })
+  await watch.getByRole('button', { name: 'Add Watch' }).click()
+  await expect(watch.locator('tbody tr').first().locator('td').nth(2)).toHaveText('#DIV/0!')
+  await frame.getByRole('button', { name: 'Error Checking', exact: true }).click()
+  await expect(frame.locator('.status-bar')).toContainText('1 errors — at A1: #DIV/0!')
+})
+
 for (const [help, input] of [
   ['autocomplete', '=SUM'],
   ['parameter help', '=SUM('],
