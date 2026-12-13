@@ -14,6 +14,10 @@ import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '../src/editor/conve
 import { editorExtensions } from '../src/editor/extensions'
 import { executeOps } from '../src/ai/ops'
 import { runPictureAttrs } from '../src/editor/run-picture'
+import { placedPictureAttrs, type PlaceH, type PlaceV } from '../src/editor/picture-place'
+
+const placed = (attrs: Record<string, unknown>, h: PlaceH, v: PlaceV) =>
+  placedPictureAttrs({ type: { name: 'docInlineImage' }, attrs } as never, h, v)
 import { runPictureMoved } from '../src/editor/extensions/run-picture-move'
 
 const fixture = (name: string) => readFileSync(join(__dirname, '../../../fixtures/docs', name))
@@ -105,6 +109,64 @@ it('a replaced run picture keeps its drawing and points at the new bytes', async
   expect(written).not.toContain(`r:embed="${rId}"`)
   const again = await open(bytes)
   expect(again.pictures[0].attrs.dataUrl).toBe(`data:image/png;base64,${TINY_PNG_BASE64}`)
+})
+
+it("the Position gallery writes a margin-aligned square position into a run picture's drawing", async () => {
+  const doc = await open(fixture('07-images-floating.docx'))
+  const [square, tight] = doc.pictures
+  const before = [String(square.attrs.xml), String(tight.attrs.xml)]
+  Object.assign(square.attrs, placed(square.attrs, 'right', 'top'))
+  Object.assign(tight.attrs, placed(tight.attrs, 'center', 'bottom'))
+  const place = (h: string, v: string) =>
+    `<wp:positionH relativeFrom="margin"><wp:align>${h}</wp:align></wp:positionH>` +
+    `<wp:positionV relativeFrom="margin"><wp:align>${v}</wp:align></wp:positionV>`
+  expect(square.attrs).toMatchObject({ wrap: 'square-right', posH: 'right', posV: 'top' })
+  expect(tight.attrs).toMatchObject({ wrap: 'square-left', posH: 'center', posV: 'bottom' })
+  expect(String(square.attrs.xml)).toContain(place('right', 'top'))
+  expect(String(tight.attrs.xml)).toContain(place('center', 'bottom'))
+  // the wrap distances and the stacking stay as written
+  const unplaced = (xml: string) =>
+    xml
+      .replace(/<wp:positionH[\s\S]*?<\/wp:positionV>/, '')
+      .replace(/<wp:wrap\w+[\s\S]*?(?:\/>|<\/wp:wrap\w+>)/, '')
+  expect(unplaced(String(square.attrs.xml))).toBe(unplaced(before[0]))
+  expect(String(tight.attrs.xml)).toMatch(/<wp:anchor [^>]*relativeHeight="1047750"/)
+  expect(String(tight.attrs.xml)).toMatch(/<wp:anchor [^>]*distR="114300"/)
+
+  const { bytes, xml } = await saved(doc)
+  expect(drawings(xml)).toContain(square.attrs.xml)
+  const again = await open(bytes)
+  expect(again.pictures[0].attrs).toMatchObject({
+    posH: 'right',
+    posV: 'top',
+    wrap: 'square-right',
+  })
+  expect(again.pictures[1].attrs).toMatchObject({ posH: 'center', posV: 'bottom' })
+})
+
+it('a gallery place survives a one-sided wrap, a wrap change in between and a later Align', async () => {
+  const doc = await open(fixture('07-images-floating.docx'))
+  const square = doc.pictures[0]
+  // wrapText="left" floats the picture on the right; Bottom Left must not keep it there
+  square.attrs.xml = String(square.attrs.xml).replace('wrapText="bothSides"', 'wrapText="left"')
+  Object.assign(square.attrs, runPictureAttrs(square.attrs, {}))
+  expect(square.attrs.wrap).toBe('square-right')
+  Object.assign(square.attrs, placed(square.attrs, 'left', 'bottom'))
+  expect(square.attrs).toMatchObject({ wrap: 'square-left', posH: 'left', posV: 'bottom' })
+  expect(String(square.attrs.xml)).toContain('wrapText="bothSides" distB="57150"')
+
+  // In Front of Text, then the same place again: the wrap's new X is placed again
+  Object.assign(square.attrs, placed(square.attrs, 'center', 'bottom'))
+  Object.assign(square.attrs, runPictureAttrs(square.attrs, { imageWrap: 'front' }))
+  Object.assign(square.attrs, placed(square.attrs, 'center', 'bottom'))
+  expect(String(square.attrs.xml)).toContain(
+    '<wp:positionH relativeFrom="margin"><wp:align>center</wp:align></wp:positionH>',
+  )
+  expect(square.attrs).toMatchObject({ wrap: 'square-left', posH: 'center', posV: 'bottom' })
+
+  // Align writes an X offset and keeps the margin-aligned Y, which stays the picture's place
+  const aligned = runPictureMoved(square.attrs, { relativeFrom: 'margin', offsetEmu: 0 }, null)
+  expect(aligned).toMatchObject({ posH: null, posV: 'bottom', offsetXEmu: 0 })
 })
 
 // Word's own files: the opened run pictures save byte for byte, and a resize changes only

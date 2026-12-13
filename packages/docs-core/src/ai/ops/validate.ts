@@ -75,6 +75,7 @@ export const IMAGE_KEYS = [
   'flipH',
   'flipV',
   'wrap',
+  'position',
 ] as const
 /** insert_picture's float.wrap names plus inline, as the Picture tab's Wrap Text menu stores them */
 export const PICTURE_WRAPS: Record<string, string | null> = {

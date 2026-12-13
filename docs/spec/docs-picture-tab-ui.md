@@ -64,9 +64,30 @@ vertical position and a wrap element of the same kind; its horizontal position t
 the wrap names the other side. A replaced picture in a table cell goes through the cell
 patch, so the other cells keep their bytes (bookmarks included). Edit Picture in New Tab takes
 a run picture too: the linked tab's Save replaces the picture it opened, wherever the
-document's changes have moved it, as one undo step. Display-only, as the editor cannot yet
-show or save them: the Position gallery (a square float the editor cannot draw at a page or
-margin position: its Y starts at the anchor line) and VML run pictures.
+document's changes have moved it, as one undo step. VML run pictures stay display-only.
+
+The Layout tab's Position gallery takes a selected run picture in the body (2026-12-13): its
+nine places write square wrapping (right-hand places on the right, the others on the left)
+and a margin-aligned `wp:positionH` and `wp:positionV` (`relativeFrom="margin"`, `wp:align`)
+into the drawing, keeping its wrap distances and stacking, as one undo step; the pressed place
+is the one the drawing names. The place's code (`editor/picture-place.ts`) loads on its first
+use, out of Docs' first open. A one-sided `wrapText` that would float the picture on the other
+side becomes `bothSides`, and a margin-aligned Y stays the picture's place when Align or a wrap
+change rewrites its X. A square, tight or through run picture whose vertical position is
+from the page or the margin (an offset, or a gallery place) is drawn as the block picture's
+page band: a float of the picture's own width in its paragraph, which pagination moves to that
+place on the page the paragraph lands on (a top, centre or bottom place aligns the picture with
+its wrap distances), the text beside it wrapping round it. As for block pictures and
+top-and-bottom pictures, the band only pushes the text after its anchor: a place above the
+anchor line stays at that line unless only blank lines come before it on the page, and one
+paragraph draws one such band.
+
+- `the Position gallery writes a margin-aligned square position into a run picture's drawing`
+- `a gallery place survives a one-sided wrap, a wrap change in between and a later Align`
+- `a run picture at a page or margin position draws as a band of its own width`
+- `a band aligned to the margin's bottom or centre aligns by the band's height`
+- `the Position gallery is offered for a run picture and writes through its drawing`
+- `Docs Top right in the Position gallery draws a run picture at the margin's top right, and it saves and reopens there`
 
 Run pictures stack with picture blocks and text boxes in one rank space (2026-12-12): a
 floating picture's rank is its `wp:anchor` `relativeHeight` less Word's base 251658240. When a

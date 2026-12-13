@@ -4590,6 +4590,13 @@ export function drawingRunImage(drawingXml: string, dataUrl: string): NonNullabl
     if (meta.imageOffsetYEmu !== undefined) image.offsetYEmu = meta.imageOffsetYEmu
     if (meta.imageRelV) image.relV = meta.imageRelV
     if (meta.imageRelH) image.relH = meta.imageRelH
+    if (meta.imagePosH) image.posH = meta.imagePosH
+    // a margin-aligned Y keeps its place when the X becomes an offset (Align Left after a gallery place)
+    const posV =
+      /<wp:positionV\b[^>]*relativeFrom="margin"[^>]*>\s*<wp:align>(top|center|bottom)<\/wp:align>/.exec(
+        drawingXml,
+      )?.[1]
+    if (posV) image.posV = posV as NonNullable<Run['image']>['posV']
     if (meta.imageWrapDistTopEmu !== undefined) image.wrapDistTopEmu = meta.imageWrapDistTopEmu
     if (meta.imageWrapDistBottomEmu !== undefined)
       image.wrapDistBottomEmu = meta.imageWrapDistBottomEmu

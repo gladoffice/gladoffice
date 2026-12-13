@@ -90,15 +90,26 @@ export const MORE_OP_INFO = {
 
 let loaded: typeof import('./more-ops') | null = null
 
-/** `ops` hold one of these ops whose code has not loaded yet */
+// setImageProperties' `position` writes the Position gallery's place, whose code loads with these
+const placing = (op: Op) => op.op === 'setImageProperties' && op.position !== undefined
+
+/** `ops` hold one of these ops, or a `position`, whose code has not loaded yet */
 export const needsMoreOps = (ops: unknown): boolean =>
   !loaded &&
   Array.isArray(ops) &&
-  ops.some((op) => !!op && typeof op === 'object' && Object.hasOwn(MORE_OP_INFO, (op as Op).op))
+  ops.some(
+    (op) =>
+      !!op &&
+      typeof op === 'object' &&
+      (Object.hasOwn(MORE_OP_INFO, (op as Op).op) || placing(op as Op)),
+  )
 
 export async function loadMoreOps(): Promise<void> {
   loaded ??= await import('./more-ops')
 }
+
+/** the Position gallery's place for setImageProperties, once loaded */
+export const loadedPlace = () => loaded?.PICTURE_PLACE
 
 /** the ops guide's recipes for these ops; none until their code has loaded */
 export const moreOpRecipes = (): readonly string[] => loaded?.MORE_OP_RECIPES ?? []

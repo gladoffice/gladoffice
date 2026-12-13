@@ -455,6 +455,46 @@ it('Svelte Layout preserves all break commands and image arrangement options', (
   }
 })
 
+it('the Position gallery is offered for a run picture and writes through its drawing', () => {
+  const xml =
+    '<w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="952500" cy="952500"/>' +
+    '<wp:docPr id="1" name="Picture 1"/><a:graphic><a:graphicData><pic:pic><pic:blipFill><a:blip r:embed="rId9"/></pic:blipFill>' +
+    '<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="952500" cy="952500"/></a:xfrm></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing>'
+  const editor = makeEditor({
+    type: 'doc',
+    content: [
+      {
+        type: 'docParagraph',
+        content: [
+          { type: 'text', text: 'Text ' },
+          {
+            type: 'docInlineImage',
+            attrs: { dataUrl: 'data:image/png;base64,AA==', widthPx: 100, heightPx: 100, xml },
+          },
+        ],
+      },
+    ],
+  })
+  editor.view.dispatch(editor.state.tr.setSelection(NodeSelection.create(editor.state.doc, 6)))
+  const view = layout(editor)
+  menu(view.target, 'arrange-pos')
+  const topRight = view.target.querySelector<HTMLButtonElement>('.ph-right.pv-top')!
+  expect(topRight.disabled).toBe(false)
+  click(topRight)
+  const picture = editor.state.doc.nodeAt(6)!
+  expect(picture.attrs).toMatchObject({ wrap: 'square-right', posH: 'right', posV: 'top' })
+  expect(String(picture.attrs.xml)).toContain(
+    '<wp:positionH relativeFrom="margin"><wp:align>right</wp:align></wp:positionH>',
+  )
+  expect(String(picture.attrs.xml)).toContain(
+    '<wp:positionV relativeFrom="margin"><wp:align>top</wp:align></wp:positionV>',
+  )
+  menu(view.target, 'arrange-pos')
+  expect(view.target.querySelector('.ph-right.pv-top')!.getAttribute('aria-pressed')).toBe('true')
+  flushSync(() => editor.commands.undo())
+  expect(editor.state.doc.nodeAt(6)!.attrs.xml).toBe(xml)
+})
+
 it('Svelte Layout fields preserve captured selections, units and isolated Undo', () => {
   setMeasurementUnit('in')
   const editor = makeEditor()

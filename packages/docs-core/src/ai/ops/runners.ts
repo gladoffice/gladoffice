@@ -12,6 +12,7 @@ import { dirFlipAttrs, effectiveBidi } from '../../editor/direction'
 import type { Op, OpResult, SelRange, RunEnv } from '../ops'
 import { parseTwips } from '../lengths'
 import { runPictureView, setPictureAttrs } from '../../editor/run-picture'
+import { loadedPlace } from '../more-op-catalog'
 import { PARA_KEYS, PARA_LENGTH_KEYS, PICTURE_WRAPS, present, normalizeHex } from './validate'
 import {
   wantsAiMark,
@@ -756,12 +757,16 @@ export function runSetImageProperties(op: Op, env: RunEnv): OpResult {
     if (op.flipH !== undefined) attrs.imageFlipH = op.flipH === true
     if (op.flipV !== undefined) attrs.imageFlipV = op.flipV === true
     if (op.wrap !== undefined) attrs.imageWrap = PICTURE_WRAPS[String(op.wrap)] ?? null
+    // as the gallery: a picture inserted since opening has no anchor to write a place into
+    const place = op.position !== undefined && view.docxIndex != null
     // save-side patching needs both dimensions; a lone dimension with unknown
     // original size cannot be scaled and is skipped
     const dirty = Object.keys(attrs).some((k) => attrs[k] !== view[k])
-    if (!dirty) continue
+    if (!dirty && !place) continue
     // positions come from tr.doc; a picture keeps its size, so later ones stay in place
-    setPictureAttrs(tr, pos, node, attrs)
+    if (dirty) setPictureAttrs(tr, pos, node, attrs)
+    // validate refuses a position before its code has loaded
+    if (place) loadedPlace()!.placeAt(tr, pos, String(op.position))
     changed++
   }
   const withPictures = perBlock.filter((list) => list.length).length

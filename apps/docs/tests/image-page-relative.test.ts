@@ -4,8 +4,8 @@
  * Anchored pictures whose wp:positionV is page/margin-relative: the posOffset
  * is a position on the landing page (Word), not a distance below the anchor
  * paragraph. Overlays (wrapNone/behind) render in content-area coordinates
- * and hand the page re-pin to the pagination; CSS-floated side wraps start at
- * their anchor line and let the engine shift them down.
+ * and hand the page re-pin to the pagination; a run picture's side wrap is a
+ * band of its own width that the engine shifts, like a top-and-bottom band.
  */
 import { Editor } from '@tiptap/core'
 import { parseDocx } from '@gladoffice/docx-engine'
@@ -168,12 +168,48 @@ describe('run-level anchors (paragraph with text)', () => {
     editor.destroy()
   })
 
-  it('a page-relative side wrap starts at its anchor line instead of a page offset below it', async () => {
-    const editor = await open(`<w:p>${anchor('page', SQUARE, '0')}${TEXT}</w:p>`)
-    const img = editor.view.dom.querySelector<HTMLElement>('img.doc-inline-img--wrap-square-left')!
-    expect(parseFloat(img.style.marginTop || '0')).toBe(0)
-    expect(img.getAttribute('style')).not.toContain('shape-outside')
-    editor.destroy()
+  it('a run picture at a page or margin position draws as a band of its own width', async () => {
+    const placed = anchor('margin', SQUARE, '0')
+      .replace(
+        '<wp:positionH relativeFrom="column"><wp:posOffset>0</wp:posOffset>',
+        '<wp:positionH relativeFrom="margin"><wp:align>right</wp:align>',
+      )
+      .replace(
+        '<wp:posOffset>1417320</wp:posOffset></wp:positionV>',
+        '<wp:align>bottom</wp:align></wp:positionV>',
+      )
+    const editor = await open(
+      `<w:p>${anchor('page', SQUARE, '0')}${TEXT}</w:p><w:p>${placed}${TEXT}</w:p>`,
+    )
+    try {
+      const [atOffset, atPlace] =
+        editor.view.dom.querySelectorAll<HTMLElement>('.doc-inline-img-band')
+      // a page offset: the band's Y is the picture's, less its top wrap distance (none here)
+      expect(atOffset.dataset).toMatchObject({ tblpVy: '148.8', tblpVanchor: 'page' })
+      expect(atOffset.dataset.tblpVspec).toBeUndefined()
+      expect(atOffset.style.cssFloat).toBe('left')
+      expect(atOffset.style.width).toBe('')
+      // the text-side gap (distR 114300 EMU, kept from a sliver) is the band's
+      const first = editor.state.doc.child(0).firstChild!
+      const [, firstBand] = first.type.spec.toDOM!(first) as [string, { style: string }]
+      expect(firstBand.style).toContain('margin-right:clamp(12.0px')
+      // a gallery place: pagination aligns the band in the margin
+      expect(atPlace.dataset).toMatchObject({ tblpVanchor: 'margin', tblpVspec: 'bottom' })
+      expect(atPlace.style.cssFloat).toBe('right')
+      for (const band of [atOffset, atPlace]) {
+        const img = band.querySelector<HTMLElement>('img')!
+        expect(img.style.cssFloat).toBe('none')
+        expect(img.style.marginLeft).toBe('0px')
+        expect(img.style.marginRight).toBe('0px')
+      }
+      // jsdom drops the shape's CSS functions; the spec carries them
+      const picture = editor.state.doc.child(1).firstChild!
+      const [, bandAttrs] = picture.type.spec.toDOM!(picture) as [string, { style: string }]
+      expect(bandAttrs.style).toContain('padding-top:max(0px,var(--tblp-dy,0px))')
+      expect(bandAttrs.style).toContain('shape-outside:inset(max(0px,var(--tblp-dy,0px)) 0 0 0)')
+    } finally {
+      editor.destroy()
+    }
   })
 })
 

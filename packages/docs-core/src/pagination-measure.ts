@@ -269,7 +269,7 @@ export function measureBlocks(
     const anchor = pictureBand ?? el
     const relVy = floated || pageBand ? parseFloat(anchor.dataset.tblpVy ?? '') : NaN
     const relVAnchor = anchor.dataset.tblpVanchor
-    const relVSpec = el.dataset.tblpVspec
+    const relVSpec = anchor.dataset.tblpVspec
     const appliedDy = parseFloat(el.dataset.tblpDy ?? '') || 0
     const relVApplied = floated && Number.isFinite(relVy) ? appliedDy : 0
     const pictureBandRect = pictureBand?.getBoundingClientRect()

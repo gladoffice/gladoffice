@@ -23,6 +23,8 @@ export const DISPLAY_FIELDS = {
   offsetYEmu: null,
   relV: null,
   relH: null,
+  posH: null,
+  posV: null,
   wrapDistTopEmu: null,
   wrapDistBottomEmu: null,
   wrapDistLeftEmu: null,
@@ -70,8 +72,8 @@ export function runPictureView(attrs: Attrs): Attrs {
     imageFlipV: !!attrs.flipV,
     imageOffsetXEmu: attrs.offsetXEmu ?? null,
     imageOffsetYEmu: attrs.offsetYEmu ?? null,
-    imagePosH: null,
-    imagePosV: null,
+    imagePosH: attrs.posH ?? null,
+    imagePosV: attrs.posV ?? null,
     imageZOrder: attrs.z ?? null,
   }
 }
@@ -150,8 +152,14 @@ function rewrap(xml: string, was: ImageWrap | null, wrap: ImageWrap | null): str
   if (!side(wrap) || side(wrap) === side(was)) keep.push('wp:positionH')
   const before = element(xml, WRAP_TAG)
   const after = element(out, WRAP_TAG)
+  // a one-sided wrapText would put the picture back on the side it left
   if (before && after && /^<[\w:]+/.exec(before)![0] === /^<[\w:]+/.exec(after)![0])
-    out = out.replace(after, before)
+    out = out.replace(
+      after,
+      side(wrap) === side(was)
+        ? before
+        : before.replace(/(<wp:wrap\w+\b[^>]*?\bwrapText=")[^"]*"/, '$1bothSides"'),
+    )
   for (const tag of keep) {
     const kept = element(xml, tag)
     const now = element(out, tag)

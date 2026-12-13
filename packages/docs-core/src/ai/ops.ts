@@ -7,7 +7,7 @@ import { isTrackedDeleted } from './doc-utils'
 import { styleOpDefs, type AiStyleAccess } from './style-ops'
 import { fieldOpDefs } from './field-ops'
 import { tableOpDefs } from './table-ops'
-import { moreOpDefs } from './more-op-catalog'
+import { loadedPlace, moreOpDefs } from './more-op-catalog'
 import type { PendingNumberingPort } from '../editor/pending-numbering'
 import { MAKES_3D, model3dOpDefs } from './model3d-op-catalog'
 import { FEATURE_3D } from '@gladoffice/platform/features'
@@ -457,7 +457,7 @@ register({
 register({
   name: 'setImageProperties',
   signature:
-    '{ op: "setImageProperties", target, widthPx?, heightPx?: n(px >0), align?: "left"|"center"|"right"|null, rotation?: n(0-359 degrees), flipH?, flipV?, wrap?: "inline"|"square"|"tight"|"topAndBottom"|"behind"|"inFront" }  // pictures only (target nodeType "image": picture blocks and the pictures in a text block; align is for picture blocks); one dimension scales the other; rotation is clockwise degrees',
+    '{ op: "setImageProperties", target, widthPx?, heightPx?: n(px >0), align?: "left"|"center"|"right"|null, rotation?: n(0-359 degrees), flipH?, flipV?, wrap?: "inline"|"square"|"tight"|"topAndBottom"|"behind"|"inFront", position?: "top|center|bottom-left|center|right" }  // pictures only (target nodeType "image": picture blocks and the pictures in a text block; align is for picture blocks); one dimension scales the other; rotation is clockwise degrees; position = a place in the margins with square wrap (e.g. "top-right")',
   keys: IMAGE_KEYS,
   target: 'required',
   validate(op, where) {
@@ -487,6 +487,13 @@ register({
     }
     if (op.wrap !== undefined && !Object.hasOwn(PICTURE_WRAPS, String(op.wrap))) {
       return `${where}: wrap must be one of ${Object.keys(PICTURE_WRAPS).join(', ')}`
+    }
+    if (op.position !== undefined) {
+      const place = loadedPlace()
+      const error = place
+        ? place.placeError(op.position, where)
+        : `${where}: its code has not loaded`
+      if (error) return error
     }
     if (present(op, IMAGE_KEYS).length === 0) {
       return `${where}: give at least one of ${IMAGE_KEYS.join(', ')}`
