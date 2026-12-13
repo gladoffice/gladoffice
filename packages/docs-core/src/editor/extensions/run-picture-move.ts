@@ -9,7 +9,8 @@ import type { EditorView } from '@tiptap/pm/view'
 import { drawingRunImage } from '@gladoffice/docx-engine'
 import { DISPLAY_FIELDS, PICTURE_MOVED, selectedPicture, type Attrs } from '../run-picture'
 import { EMU_PER_PX } from './pictures'
-import { PARAGRAPH, floatingRunPicture, imgAt, zoomOf } from './run-picture-plugin'
+import { floatFlowChangedMeta } from '../pagination-gaps/gap-plugins'
+import { floatingRunPicture, imgAt, zoomOf } from './run-picture-plugin'
 
 export interface PictureAxis {
   relativeFrom: string
@@ -35,6 +36,42 @@ export function runPictureMoved(attrs: Attrs, h: PictureAxis, v: PictureAxis | n
         `<${tag} relativeFrom="${axis.relativeFrom}"><wp:posOffset>${Math.round(axis.offsetEmu)}</wp:posOffset></${tag}>`,
       )
   return { ...attrs, ...DISPLAY_FIELDS, ...drawingRunImage(xml, String(attrs.dataUrl)), xml }
+}
+
+const PARAGRAPH = 'p, h1, h2, h3, h4, h5, h6, .doc-li'
+
+/** a floating run picture's paragraph indents, which its drawing takes off (inline-nodes.ts),
+ *  so column and margin positions count from the column as in Word: read after layout, since
+ *  a direct indent, a style's and a list's geometry each set it their own way. `opened`: the
+ *  first pass, after this code has loaded, when no redraw follows to lay the pages out again */
+export function syncIndents(view: EditorView, opened = false): void {
+  let wrote = false
+  for (const img of view.dom.querySelectorAll<HTMLElement>(
+    '[class*=doc-inline-img--wrap-],.doc-inline-img-anchor>img',
+  )) {
+    const para = img.closest(PARAGRAPH)
+    if (!para) continue
+    const cs = getComputedStyle(para)
+    const n = (v: string) => parseFloat(v) || 0
+    // an overlay is placed in the paragraph's padding box, a float in its content box
+    const left =
+      n(cs.marginLeft) +
+      n(cs.borderLeftWidth) +
+      (img.matches('.doc-inline-img-anchor>img') ? 0 : n(cs.paddingLeft))
+    const box = img.closest<HTMLElement>('.doc-inline-img-band') ?? img
+    for (const [name, value] of [
+      ['--pic-ind', left],
+      ['--pic-ind-r', n(cs.marginRight) + n(cs.borderRightWidth) + n(cs.paddingRight)],
+    ] as const)
+      // unchanged values (no indent is the default) stay unwritten, so a pass that redraws
+      // nothing writes nothing
+      if ((box.style.getPropertyValue(name) || '0px') !== `${value}px`) {
+        box.style.setProperty(name, `${value}px`)
+        wrote = true
+      }
+  }
+  if (wrote && opened)
+    view.dispatch(view.state.tr.setMeta(floatFlowChangedMeta, true).setMeta('addToHistory', false))
 }
 
 /** the column's edges on screen: the paragraph's box without its indent margins (a list's

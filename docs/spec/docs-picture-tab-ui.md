@@ -157,7 +157,9 @@ tab's Save still replaces it. A square, tight or through picture positioned from
 alignment shows where it saves. A column or margin position counts from the column's start,
 as in Word, whatever the paragraph's indent (2026-12-13): the indent at the picture (a direct
 one, a paragraph style's or a list's geometry) is read from the laid-out paragraph each time
-the document is drawn and taken off where the picture is drawn, so a picture in an indented
+the document is drawn and taken off where the picture is drawn (its code loads with the move's
+when the first run picture is drawn, out of Docs' first open, and the pages are laid out again
+once it has read the indents), so a picture in an indented
 paragraph is drawn from the column, and a drop, a nudge or an alignment writes its offset
 from the column and is drawn where it landed. A Position gallery place lines up with the
 margin's edges or centre likewise.

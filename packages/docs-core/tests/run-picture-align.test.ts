@@ -12,6 +12,7 @@ import {
   runPictureAlignment,
 } from '../src/editor/extensions/run-picture-move'
 import { PICTURE_MOVED, type Attrs } from '../src/editor/run-picture'
+import { floatFlowChangedMeta } from '../src/editor/pagination-gaps/gap-plugins'
 
 const drawing = (placement: string) =>
   `<w:drawing>${placement}<wp:extent cx="1905000" cy="952500"/><a:graphic><a:graphicData>` +
@@ -202,7 +203,7 @@ it("an arrow key is the editor's when the selected picture is not drawn", () => 
 
 // The column is 600 px wide from x 100; `para` gives the paragraph's indents as laid out
 // (jsdom resolves neither logical margins nor list variables) and the picture's left edge.
-function indentedEditor(
+async function indentedEditor(
   block: Record<string, unknown>,
   para: { marginLeft?: number; paddingLeft?: number; marginRight?: number },
   imgLeft: number,
@@ -245,9 +246,13 @@ function indentedEditor(
     return { left, width, top: 50, height: 100, right: left + width, bottom: 150 } as DOMRect
   })
   vi.spyOn(editor.view, 'posAtCoords').mockReturnValue(null)
-  // a transaction draws the document again, taking the indents just read
-  editor.view.dispatch(editor.state.tr)
-  return editor
+  const relayouts: unknown[] = []
+  editor.on('transaction', ({ transaction }) => {
+    if (transaction.getMeta(floatFlowChangedMeta)) relayouts.push(transaction)
+  })
+  // the indents are read once their code has loaded
+  await vi.dynamicImportSettled()
+  return { editor, relayouts }
 }
 
 const nudge = async (editor: Editor) => {
@@ -258,7 +263,7 @@ const nudge = async (editor: Editor) => {
 
 it('Align and a nudge on an indented run picture write their offset from the column', async () => {
   // a 48 px indent: the picture is drawn at the column start, 48 px left of the text
-  const editor = indentedEditor(
+  const { editor } = await indentedEditor(
     { type: 'docParagraph', attrs: { indentLeft: 720 } },
     { marginLeft: 48 },
     100,
@@ -274,7 +279,7 @@ it('Align and a nudge on an indented run picture write their offset from the col
 
 it('a run picture in a list item moves and aligns from the column', async () => {
   // a list item indents by its padding, inside a box that starts at the column
-  const editor = indentedEditor(
+  const { editor } = await indentedEditor(
     { type: 'docListItem', attrs: { kind: 'bullet', numId: '1', ilvl: 0 } },
     { paddingLeft: 48 },
     148,
@@ -285,17 +290,22 @@ it('a run picture in a list item moves and aligns from the column', async () => 
   expect(picture(editor).attrs.offsetXEmu).toBe(200 * 9525)
 })
 
-it("an indented paragraph's indent is taken off where its run picture is drawn", () => {
-  const editor = indentedEditor(
+it("an indented paragraph's indent is taken off where its run picture is drawn", async () => {
+  const { editor, relayouts } = await indentedEditor(
     { type: 'docParagraph', attrs: { indentLeft: 720 } },
     { marginLeft: 48, paddingLeft: 6, marginRight: 24 },
     100,
   )
-  expect(alignRunPicture(editor.view, 'left')).toBe(true)
-  const img = editor.view.dom.querySelector('img')!
+  // the first indents read after their code loads lay the pages out again
+  expect(relayouts).toHaveLength(1)
+  const img = () => editor.view.dom.querySelector('img')!
   // a float sits in the paragraph's content box: its margin, padding and border
-  expect(img.style.getPropertyValue('--pic-ind')).toBe('54px')
-  expect(img.style.getPropertyValue('--pic-ind-r')).toBe('24px')
+  expect(img().style.getPropertyValue('--pic-ind')).toBe('54px')
+  expect(img().style.getPropertyValue('--pic-ind-r')).toBe('24px')
+  // a redrawn picture takes them at once
+  expect(alignRunPicture(editor.view, 'left')).toBe(true)
+  expect(img().style.getPropertyValue('--pic-ind')).toBe('54px')
+  expect(relayouts).toHaveLength(1)
   expect(drawnStyle(editor)).toContain('margin-left:calc(0.0px - var(--pic-ind,0px))')
 })
 
