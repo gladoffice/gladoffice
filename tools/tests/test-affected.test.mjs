@@ -96,6 +96,7 @@ test('planChecks runs tests and typechecks of touched workspaces and their depen
     'bun run --filter @gladoffice/music-core test',
     'bun run --filter @gladoffice/music-core typecheck',
     'bun run check:english-comments',
+    'bun run check:licence-headers',
     'bun run check:duplicates',
     'bun run check:shortcut-notation',
     'bun run check:native-controls',

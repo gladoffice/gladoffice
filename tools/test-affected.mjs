@@ -82,6 +82,8 @@ const isCss = (f) => /\.(css|scss|svelte)$/.test(f)
 /** sources the duplication check scans (.jscpd.json) */
 const isOwnCode = (f) => /^(?:apps|packages)\/.*\.(ts|tsx|js|svelte)$/.test(f)
 const isSource = (f) => /\.(ts|tsx|js|mjs|cjs|svelte|css|md)$/.test(f)
+// The files check-licence-headers.mjs reads (its SOURCE pattern).
+const isLicensed = (f) => /\.(?:ts|tsx|mts|cts|js|mjs|cjs|svelte|astro|css|rs|py|sh)$/.test(f)
 
 /** Workspace folders of the repository: { dir, name, deps, scripts }. */
 export function readWorkspaces(root = ROOT) {
@@ -244,6 +246,7 @@ export function planChecks({ changed, workspaces, e2eImports, toolTests = [], ba
     commands.push(`node tools/api-diff.mjs --base ${base}`)
   if (changed.some(isCss)) commands.push('bun run check:theme-colors')
   if (changed.some(isSource)) commands.push('bun run check:english-comments')
+  if (changed.some(isLicensed)) commands.push('bun run check:licence-headers')
   if (changed.some(isOwnCode)) commands.push('bun run check:duplicates')
   // UI code and English strings write shortcuts in Mac notation (quality.md, Shortcut display)
   if (changed.some(isOwnCode) || changed.some((f) => /^(?:apps|packages)\/.*\/en\.json$/.test(f)))

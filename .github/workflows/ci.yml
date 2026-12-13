@@ -131,6 +131,11 @@ jobs:
       - name: Check comments/docs are English-only
         run: bun run check:english-comments
 
+      # New files carry the Apache-2.0 SPDX line; changed GenOffice files also say
+      # "Modified by GladOffice." (AGENTS.md, Licenses).
+      - name: Check licence headers
+        run: bun run check:licence-headers
+
       # UI code and English strings write shortcuts in Mac notation, which
       # platformShortcuts shows in the system's form (docs/spec/quality.md, Shortcut display).
       - name: Check shortcuts are in Mac notation
