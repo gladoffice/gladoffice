@@ -12,16 +12,28 @@ type SpellSession = Pick<
   | 'setSpellCheckerDictionaryDownloadURL'
 >
 
+// Chromium downloads Hunspell dictionaries from Google on Linux, and on Windows for a
+// language the system has no proofing for, even with `spellcheck: false` (seen 2026-12-10):
+// they come from our own site, which hosts none yet
+const DICTIONARIES = 'https://font0.gladoffice.com/dict/'
+
+/**
+ * For a session that shows no page. Each session starts loading the app language's
+ * dictionary as it is made, so call this in the same tick (seen 2026-12-13).
+ */
+export function withoutSpelling<S extends SpellSession>(session: S): S {
+  session.setSpellCheckerDictionaryDownloadURL(DICTIONARIES)
+  session.setSpellCheckerLanguages([])
+  return session
+}
+
 /** `changed`: every open tab keeps its own answers, so each is told to check again */
 export function spellCommands(
   session: SpellSession,
   platform: NodeJS.Platform,
   changed: () => void = () => {},
 ) {
-  // Chromium downloads Hunspell dictionaries from Google on Linux, and on Windows for a
-  // language the system has no proofing for, even with `spellcheck: false` (seen 2026-12-10):
-  // they come from our own site, which hosts none yet
-  session.setSpellCheckerDictionaryDownloadURL('https://font0.gladoffice.com/dict/')
+  session.setSpellCheckerDictionaryDownloadURL(DICTIONARIES)
   const linux = platform === 'linux'
   if (linux) session.setSpellCheckerLanguages([])
   // Linux would fetch a dictionary at once; macOS ignores the setter and picks the language itself

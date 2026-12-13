@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it, vi } from 'vitest'
 import { checkCall } from './commands'
-import { spellCommands } from './spell'
+import { spellCommands, withoutSpelling } from './spell'
 
 function fakeSession(active: string[] = ['en-US']) {
   return {
@@ -32,6 +32,15 @@ describe('spelling in the documents editor', () => {
         'https://font0.gladoffice.com/dict/',
       )
     }
+  })
+
+  it('a session that shows no page loads no dictionary', () => {
+    const session = fakeSession()
+    expect(withoutSpelling(session)).toBe(session)
+    expect(session.setSpellCheckerLanguages).toHaveBeenCalledWith([])
+    expect(session.setSpellCheckerDictionaryDownloadURL).toHaveBeenCalledWith(
+      'https://font0.gladoffice.com/dict/',
+    )
   })
 
   it('a word added or a language set tells every open tab to check again', () => {

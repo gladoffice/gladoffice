@@ -188,9 +188,13 @@ export function parseEmbedCode(input: string): ParsedEmbed | { error: EmbedError
   const loose = URL_IN_TEXT.exec(code)?.[0]
   const first = links[0] ?? httpsUrl(sources[0]) ?? httpsUrl(loose)
   const host = hostOf((httpsUrl(sources[0]) ?? first)?.href ?? '')
+  // its frame (srcdoc, or the content origin) has no https address to take `//`'s scheme from
+  const kept = text.replace(new RegExp(`<script\\b${TAG_INSIDE}>`, 'gi'), (tag) =>
+    tag.replace(/(\ssrc\s*=\s*["']?)\/\//i, '$1https://'),
+  )
   return {
     kind: 'snippet',
-    code: text,
+    code: kept,
     host,
     ...(first ? { url: first.href } : {}),
   }

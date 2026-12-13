@@ -526,7 +526,11 @@ menu; there is no page API for more).
   for a word the checker accepts (or a word over 100 characters), else Chromium's
   suggestions, an empty list when it has none. Windows and macOS use the system's checker. On
   Linux no language is set until our own dictionaries are hosted, so every word is accepted,
-  nothing is marked and nothing is fetched.
+  nothing is marked and nothing is fetched. Every session Chromium makes starts loading the
+  app language's Hunspell dictionary at once, and on Linux downloads it (seen 2026-12-13): the
+  default session is set up first thing when the app is ready, and the sessions that show no
+  page (offline downloads, updates) get no spelling language at all
+  (`a session that shows no page loads no dictionary`).
 - **Commands** (`electron/spell.ts`, served by the main process; an editor frame may call
   them): `spell_languages` answers `{ active, available }`, both empty on Linux and on macOS
   (whose checker picks the language itself and ignores the setter);
