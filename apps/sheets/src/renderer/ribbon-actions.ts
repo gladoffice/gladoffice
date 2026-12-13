@@ -392,7 +392,8 @@ export function handleRibbonCommand(ctx: RibbonCommandContext, command: string):
             setMessage: ctx.setMessage,
             refreshSelectionEcho: () => ctx.refreshSelectionFormatRef.current(),
           }),
-        // a failed load (offline before the files were stored) says why; the next click tries again
+        // the chunk is stored for offline use with the editor; a failed load (a release that
+        // removed it) also reaches the shell's stale-build reload (stale-build.ts)
         (error: unknown) => ctx.setMessage(error instanceof Error ? error.message : String(error)),
       )
       return

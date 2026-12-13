@@ -248,7 +248,6 @@ export async function runStreamedErrorCheck(deps: StreamedErrorCheckDeps): Promi
 /// OOXML error literals (Formulas › Error Checking scans display values).
 const ERROR_VALUE_PATTERN = /^#(DIV\/0!|N\/A|NAME\?|NULL!|NUM!|REF!|VALUE!|SPILL!|CALC!)/
 
-/** Formulas › Error Checking: jumps to the next error after the active cell. */
 export function runErrorChecking(deps: StreamedErrorCheckDeps): void {
   const workbook = deps.runtime.univerAPI.getActiveWorkbook()
   const worksheet = workbook?.getActiveSheet()
