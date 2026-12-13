@@ -710,7 +710,7 @@ export default {
   linkedCloseHost: '{name} ma zmiany niezapisane w {document}.',
   linkedCloseAnyway: 'Zamknij mimo to',
   closeWindowSaveStuck:
-    '“{name}” has not finished saving. If you close the window now, changes since its last recovery copy can be lost.',
+    'Zapisywanie dokumentu „{name}” nadal trwa. Jeśli teraz zamkniesz okno, możesz utracić zmiany wprowadzone od utworzenia ostatniej kopii odzyskiwania.',
   linkedUndo: 'Cofnij',
   assetCount: 'Zasoby: {n}',
   openSvgAssets: 'Otwórz bibliotekę zasobów SVG',

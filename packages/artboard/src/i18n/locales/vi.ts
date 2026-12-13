@@ -3391,5 +3391,5 @@ export default {
   'Ship|map vehicle': 'Tàu thủy',
   'Zoom to a country or place': 'Phóng to một quốc gia hoặc địa điểm',
   'The map reaches off the page; move or resize it':
-    'The map reaches off the page; move or resize it',
+    'Một phần bản đồ nằm ngoài trang; hãy dịch chuyển hoặc đổi kích thước bản đồ',
 } satisfies Record<keyof typeof en, string>

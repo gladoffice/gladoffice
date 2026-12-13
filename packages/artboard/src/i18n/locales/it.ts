@@ -3450,5 +3450,5 @@ export default {
   'Ship|map vehicle': 'Nave',
   'Zoom to a country or place': 'Zoom su un paese o un luogo',
   'The map reaches off the page; move or resize it':
-    'The map reaches off the page; move or resize it',
+    'La mappa si estende oltre il bordo della pagina; spostala o ridimensionala',
 } satisfies Record<keyof typeof en, string>

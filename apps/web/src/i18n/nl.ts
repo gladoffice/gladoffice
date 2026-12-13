@@ -719,7 +719,7 @@ export default {
   linkedCloseHost: '{name} heeft wijzigingen die niet in {document} zijn opgeslagen.',
   linkedCloseAnyway: 'Toch sluiten',
   closeWindowSaveStuck:
-    '“{name}” has not finished saving. If you close the window now, changes since its last recovery copy can be lost.',
+    'Het opslaan van ‘{name}’ is nog niet klaar. Als je het venster nu sluit, kunnen wijzigingen sinds de laatste herstelkopie verloren gaan.',
   linkedUndo: 'Ongedaan maken',
   assetCount: '{n} grafische elementen',
   openSvgAssets: 'SVG-materiaalbibliotheek openen',

@@ -5,10 +5,10 @@
   "allow": "Toestaan",
   "cancel": "Annuleren",
   "customAgent": "Aangepaste agent",
-  "localTitle": "Allow a connection on this computer?",
-  "localLead": "GladOffice will send requests to this address on this computer and read the answers, until it quits:",
-  "localWarning": "Allow only an address you entered yourself, such as a local AI model server.",
-  "permissionTitle": "Allow this agent action?",
-  "permissionLead": "A local AI agent asks for permission:",
+  "localTitle": "Een verbinding op deze computer toestaan?",
+  "localLead": "Tot je GladOffice afsluit, stuurt de app verzoeken naar het volgende adres op deze computer en leest de antwoorden:",
+  "localWarning": "Sta alleen een adres toe dat je zelf hebt ingevoerd, bijvoorbeeld dat van een lokale server voor AI-modellen.",
+  "permissionTitle": "Deze actie van de agent toestaan?",
+  "permissionLead": "Een lokale AI-agent vraagt om toestemming:",
   "projectFolder": "GladOffice gebruikt je persoonlijke map niet, en ook geen mappen daarboven of verborgen mappen. Kies in plaats daarvan een projectmap."
 }

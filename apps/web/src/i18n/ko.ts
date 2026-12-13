@@ -694,7 +694,7 @@ export default {
   linkedCloseHost: '{name}에 {document}에 저장되지 않은 변경 내용이 있습니다.',
   linkedCloseAnyway: '그래도 닫기',
   closeWindowSaveStuck:
-    '“{name}” has not finished saving. If you close the window now, changes since its last recovery copy can be lost.',
+    '“{name}”의 저장이 아직 끝나지 않았습니다. 지금 창을 닫으면 마지막 복구 사본을 만든 후의 변경 내용이 손실될 수 있습니다.',
   linkedUndo: '실행 취소',
   assetCount: '에셋 {n}개',
   openSvgAssets: 'SVG 에셋 라이브러리 열기',

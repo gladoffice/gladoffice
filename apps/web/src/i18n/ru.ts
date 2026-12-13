@@ -714,7 +714,7 @@ export default {
   linkedCloseHost: 'В {name} есть изменения, не сохранённые в {document}.',
   linkedCloseAnyway: 'Всё равно закрыть',
   closeWindowSaveStuck:
-    '“{name}” has not finished saving. If you close the window now, changes since its last recovery copy can be lost.',
+    'Сохранение документа «{name}» ещё не завершено. Если закрыть окно сейчас, можно потерять изменения, внесённые после создания последней копии для восстановления.',
   linkedUndo: 'Отменить',
   assetCount: 'Ресурсов: {n}',
   openSvgAssets: 'Открыть библиотеку ресурсов SVG',

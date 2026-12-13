@@ -90,7 +90,7 @@ export default {
   confirmTitle: 'Разрешить это действие?',
   confirmAllow: 'Разрешить один раз',
   confirmDeny: 'Запретить',
-  confirmInDialog: 'The agent is waiting for your answer in the GladOffice dialog.',
+  confirmInDialog: 'Агент ждёт вашего ответа в диалоговом окне GladOffice.',
   confirmDeleteSheets: 'Удаление листов: {count}',
   confirmDeletePages: 'Удаление страниц: {count}',
   confirmDeleteSlides: 'Удаление слайдов: {count}',

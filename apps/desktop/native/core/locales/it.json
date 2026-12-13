@@ -5,10 +5,10 @@
   "allow": "Consenti",
   "cancel": "Annulla",
   "customAgent": "Agente personalizzato",
-  "localTitle": "Allow a connection on this computer?",
-  "localLead": "GladOffice will send requests to this address on this computer and read the answers, until it quits:",
-  "localWarning": "Allow only an address you entered yourself, such as a local AI model server.",
-  "permissionTitle": "Allow this agent action?",
-  "permissionLead": "A local AI agent asks for permission:",
+  "localTitle": "Consentire una connessione su questo computer?",
+  "localLead": "Finché non chiudi GladOffice, l’app invierà richieste al seguente indirizzo su questo computer e leggerà le risposte:",
+  "localWarning": "Consenti la connessione solo a un indirizzo che hai inserito tu, come quello di un server locale per modelli AI.",
+  "permissionTitle": "Consentire questa azione dell’agente?",
+  "permissionLead": "Un agente AI locale chiede l’autorizzazione:",
   "projectFolder": "GladOffice non usa la tua cartella home, le cartelle che la contengono o le cartelle nascoste. Scegli invece una cartella di progetto."
 }

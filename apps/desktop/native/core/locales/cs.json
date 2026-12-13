@@ -5,10 +5,10 @@
   "allow": "Povolit",
   "cancel": "Zrušit",
   "customAgent": "Vlastní agent",
-  "localTitle": "Allow a connection on this computer?",
-  "localLead": "GladOffice will send requests to this address on this computer and read the answers, until it quits:",
-  "localWarning": "Allow only an address you entered yourself, such as a local AI model server.",
-  "permissionTitle": "Allow this agent action?",
-  "permissionLead": "A local AI agent asks for permission:",
+  "localTitle": "Povolit připojení v tomto počítači?",
+  "localLead": "Dokud aplikaci GladOffice neukončíte, bude odesílat požadavky na následující adresu v tomto počítači a číst odpovědi:",
+  "localWarning": "Povolte připojení jen k adrese, kterou jste sami zadali, například k adrese místního serveru s modelem AI.",
+  "permissionTitle": "Povolit agentovi tuto akci?",
+  "permissionLead": "Místní agent AI žádá o povolení:",
   "projectFolder": "GladOffice nepoužívá domovskou složku, žádnou z jejích nadřazených složek ani skryté složky. Vyberte složku projektu."
 }

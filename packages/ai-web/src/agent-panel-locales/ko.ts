@@ -90,7 +90,7 @@ export default {
   confirmTitle: '이 작업을 허용할까요?',
   confirmAllow: '한 번 허용',
   confirmDeny: '거부',
-  confirmInDialog: 'The agent is waiting for your answer in the GladOffice dialog.',
+  confirmInDialog: '에이전트가 GladOffice 대화 상자에서 답변을 기다리고 있습니다.',
   confirmDeleteSheets: '시트 삭제: {count}',
   confirmDeletePages: '페이지 삭제: {count}',
   confirmDeleteSlides: '슬라이드 삭제: {count}',

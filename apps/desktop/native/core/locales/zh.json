@@ -5,10 +5,10 @@
   "allow": "允许",
   "cancel": "取消",
   "customAgent": "自定义智能体",
-  "localTitle": "Allow a connection on this computer?",
-  "localLead": "GladOffice will send requests to this address on this computer and read the answers, until it quits:",
-  "localWarning": "Allow only an address you entered yourself, such as a local AI model server.",
-  "permissionTitle": "Allow this agent action?",
-  "permissionLead": "A local AI agent asks for permission:",
+  "localTitle": "允许连接到此电脑上的服务吗？",
+  "localLead": "在你退出GladOffice之前，应用会向此电脑上的以下地址发送请求并读取响应：",
+  "localWarning": "请仅允许连接到你自己输入的地址，例如本地AI模型服务器的地址。",
+  "permissionTitle": "允许智能体执行此操作吗？",
+  "permissionLead": "本地AI智能体请求执行以下操作：",
   "projectFolder": "GladOffice不使用你的主文件夹、其任何上级文件夹或隐藏文件夹。请选择项目文件夹。"
 }

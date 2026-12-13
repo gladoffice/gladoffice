@@ -705,7 +705,7 @@ export default {
   linkedCloseHost: '{name} memiliki perubahan yang belum disimpan ke {document}.',
   linkedCloseAnyway: 'Tetap tutup',
   closeWindowSaveStuck:
-    '“{name}” has not finished saving. If you close the window now, changes since its last recovery copy can be lost.',
+    '“{name}” belum selesai disimpan. Jika Anda menutup jendela sekarang, perubahan sejak salinan pemulihan terakhir dibuat bisa hilang.',
   linkedUndo: 'Urungkan',
   assetCount: '{n} aset',
   openSvgAssets: 'Buka pustaka aset SVG',

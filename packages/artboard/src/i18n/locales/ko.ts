@@ -3384,5 +3384,5 @@ export default {
   'Ship|map vehicle': '배',
   'Zoom to a country or place': '국가 또는 장소 확대',
   'The map reaches off the page; move or resize it':
-    'The map reaches off the page; move or resize it',
+    '지도의 일부가 페이지 밖에 있습니다. 지도를 이동하거나 크기를 조정하세요',
 } satisfies Record<keyof typeof en, string>

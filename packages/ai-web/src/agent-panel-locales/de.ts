@@ -94,7 +94,7 @@ export default {
   confirmTitle: 'Diese Aktion zulassen?',
   confirmAllow: 'Einmal zulassen',
   confirmDeny: 'Ablehnen',
-  confirmInDialog: 'The agent is waiting for your answer in the GladOffice dialog.',
+  confirmInDialog: 'Der Agent wartet auf Ihre Antwort im Dialogfeld von GladOffice.',
   confirmDeleteSheets: 'Blätter löschen: {count}',
   confirmDeletePages: 'Seiten löschen: {count}',
   confirmDeleteSlides: 'Folien löschen: {count}',

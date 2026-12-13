@@ -689,7 +689,7 @@ export default {
   linkedCloseHost: '{name} มีการเปลี่ยนแปลงที่ยังไม่ได้บันทึกลงใน {document}',
   linkedCloseAnyway: 'ปิดต่อไป',
   closeWindowSaveStuck:
-    '“{name}” has not finished saving. If you close the window now, changes since its last recovery copy can be lost.',
+    'ยังบันทึก “{name}” ไม่เสร็จ หากปิดหน้าต่างตอนนี้ การเปลี่ยนแปลงที่ทำหลังจากสร้างสำเนากู้คืนล่าสุดอาจสูญหาย',
   linkedUndo: 'เลิกทำ',
   assetCount: '{n} แอสเซ็ต',
   openSvgAssets: 'เปิดคลังแอสเซ็ต SVG',

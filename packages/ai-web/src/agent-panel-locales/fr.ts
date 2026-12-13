@@ -93,7 +93,7 @@ export default {
   confirmTitle: 'Autoriser cette action ?',
   confirmAllow: 'Autoriser une fois',
   confirmDeny: 'Refuser',
-  confirmInDialog: 'The agent is waiting for your answer in the GladOffice dialog.',
+  confirmInDialog: 'L’agent attend votre réponse dans la boîte de dialogue de GladOffice.',
   confirmDeleteSheets: 'Supprimer des feuilles : {count}',
   confirmDeletePages: 'Supprimer des pages : {count}',
   confirmDeleteSlides: 'Supprimer des diapositives : {count}',

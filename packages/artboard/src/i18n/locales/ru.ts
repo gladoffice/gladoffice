@@ -3416,5 +3416,5 @@ export default {
   'Ship|map vehicle': 'Корабль',
   'Zoom to a country or place': 'Приблизить страну или место',
   'The map reaches off the page; move or resize it':
-    'The map reaches off the page; move or resize it',
+    'Карта выходит за границы страницы; переместите карту или измените её размер',
 } satisfies Record<keyof typeof en, string>

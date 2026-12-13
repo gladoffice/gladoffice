@@ -3326,5 +3326,5 @@ export default {
   'Ship|map vehicle': 'אונייה',
   'Zoom to a country or place': 'התמקדות במדינה או במקום',
   'The map reaches off the page; move or resize it':
-    'The map reaches off the page; move or resize it',
+    'חלק מהמפה חורג מגבולות העמוד; יש להזיז את המפה או לשנות את גודלה',
 } satisfies Record<keyof typeof en, string>

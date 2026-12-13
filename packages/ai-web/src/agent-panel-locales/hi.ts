@@ -90,7 +90,7 @@ export default {
   confirmTitle: 'क्या इस कार्रवाई की अनुमति दें?',
   confirmAllow: 'एक बार अनुमति दें',
   confirmDeny: 'अस्वीकार करें',
-  confirmInDialog: 'The agent is waiting for your answer in the GladOffice dialog.',
+  confirmInDialog: 'एजेंट GladOffice के डायलॉग में आपके जवाब का इंतज़ार कर रहा है।',
   confirmDeleteSheets: 'शीट हटाएँ: {count}',
   confirmDeletePages: 'पेज हटाएँ: {count}',
   confirmDeleteSlides: 'स्लाइड हटाएँ: {count}',

@@ -92,7 +92,7 @@ export default {
   confirmTitle: 'Consentire questa azione?',
   confirmAllow: 'Consenti una volta',
   confirmDeny: 'Rifiuta',
-  confirmInDialog: 'The agent is waiting for your answer in the GladOffice dialog.',
+  confirmInDialog: 'L’agente attende la tua risposta nella finestra di dialogo di GladOffice.',
   confirmDeleteSheets: 'Elimina fogli: {count}',
   confirmDeletePages: 'Elimina pagine: {count}',
   confirmDeleteSlides: 'Elimina diapositive: {count}',

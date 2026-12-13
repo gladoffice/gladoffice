@@ -724,7 +724,7 @@ export default {
   linkedCloseHost: '{name} hat Änderungen, die nicht in {document} gespeichert sind.',
   linkedCloseAnyway: 'Trotzdem schließen',
   closeWindowSaveStuck:
-    '“{name}” has not finished saving. If you close the window now, changes since its last recovery copy can be lost.',
+    '„{name}“ wird noch gespeichert. Wenn Sie das Fenster jetzt schließen, können Änderungen seit der letzten Wiederherstellungskopie verloren gehen.',
   linkedUndo: 'Rückgängig',
   assetCount: '{n} Assets',
   openSvgAssets: 'SVG-Asset-Bibliothek öffnen',

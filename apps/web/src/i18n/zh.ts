@@ -663,7 +663,7 @@ export default {
   linkedCloseHost: '{name}有尚未保存到{document}的更改。',
   linkedCloseAnyway: '仍然关闭',
   closeWindowSaveStuck:
-    '“{name}” has not finished saving. If you close the window now, changes since its last recovery copy can be lost.',
+    '“{name}”尚未保存完毕。如果现在关闭窗口，上次创建恢复副本后所做的更改可能会丢失。',
   linkedUndo: '撤销',
   assetCount: '{n}个素材',
   openSvgAssets: '打开SVG素材库',

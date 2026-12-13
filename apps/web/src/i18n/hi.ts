@@ -699,7 +699,7 @@ export default {
   linkedCloseHost: '{name} में ऐसे बदलाव हैं जो {document} में सहेजे नहीं गए हैं।',
   linkedCloseAnyway: 'फिर भी बंद करें',
   closeWindowSaveStuck:
-    '“{name}” has not finished saving. If you close the window now, changes since its last recovery copy can be lost.',
+    '“{name}” को सहेजने का काम अभी पूरा नहीं हुआ है। अगर आप अभी विंडो बंद करते हैं, तो पिछली रिकवरी कॉपी बनने के बाद किए गए बदलाव खो सकते हैं।',
   linkedUndo: 'पूर्ववत करें',
   assetCount: '{n} एसेट',
   openSvgAssets: 'SVG एसेट लाइब्रेरी खोलें',

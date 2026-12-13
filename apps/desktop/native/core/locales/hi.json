@@ -5,10 +5,10 @@
   "allow": "अनुमति दें",
   "cancel": "रद्द करें",
   "customAgent": "कस्टम एजेंट",
-  "localTitle": "Allow a connection on this computer?",
-  "localLead": "GladOffice will send requests to this address on this computer and read the answers, until it quits:",
-  "localWarning": "Allow only an address you entered yourself, such as a local AI model server.",
-  "permissionTitle": "Allow this agent action?",
-  "permissionLead": "A local AI agent asks for permission:",
+  "localTitle": "इस कंप्यूटर पर कनेक्शन की अनुमति दें?",
+  "localLead": "जब तक आप GladOffice बंद नहीं करते, यह इस कंप्यूटर पर नीचे दिए गए पते पर अनुरोध भेजेगा और जवाब पढ़ेगा:",
+  "localWarning": "सिर्फ़ उसी पते से कनेक्ट करने की अनुमति दें जो आपने खुद डाला है, जैसे किसी लोकल AI मॉडल सर्वर का पता।",
+  "permissionTitle": "क्या एजेंट को यह कार्रवाई करने की अनुमति दें?",
+  "permissionLead": "एक लोकल AI एजेंट अनुमति माँग रहा है:",
   "projectFolder": "GladOffice आपके होम फ़ोल्डर, उसके ऊपर के किसी फ़ोल्डर या किसी छिपे फ़ोल्डर का उपयोग नहीं करता। इसके बजाय किसी प्रोजेक्ट का फ़ोल्डर चुनें।"
 }

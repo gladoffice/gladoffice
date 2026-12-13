@@ -3349,5 +3349,5 @@ export default {
   'Ship|map vehicle': 'เรือ',
   'Zoom to a country or place': 'ซูมไปยังประเทศหรือสถานที่',
   'The map reaches off the page; move or resize it':
-    'The map reaches off the page; move or resize it',
+    'แผนที่บางส่วนเลยขอบหน้าออกไป ให้ย้ายหรือปรับขนาดแผนที่',
 } satisfies Record<keyof typeof en, string>

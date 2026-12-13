@@ -3446,5 +3446,5 @@ export default {
   'Ship|map vehicle': 'Schiff',
   'Zoom to a country or place': 'Auf ein Land oder einen Ort zoomen',
   'The map reaches off the page; move or resize it':
-    'The map reaches off the page; move or resize it',
+    'Die Karte ragt über den Seitenrand hinaus; verschieben Sie die Karte oder ändern Sie ihre Größe',
 } satisfies Record<keyof typeof en, string>

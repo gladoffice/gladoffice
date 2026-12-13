@@ -5,10 +5,10 @@
   "allow": "許可",
   "cancel": "キャンセル",
   "customAgent": "カスタムエージェント",
-  "localTitle": "Allow a connection on this computer?",
-  "localLead": "GladOffice will send requests to this address on this computer and read the answers, until it quits:",
-  "localWarning": "Allow only an address you entered yourself, such as a local AI model server.",
-  "permissionTitle": "Allow this agent action?",
-  "permissionLead": "A local AI agent asks for permission:",
+  "localTitle": "このコンピューター上のサービスへの接続を許可しますか？",
+  "localLead": "GladOfficeは終了するまで、このコンピューターの次のアドレスにリクエストを送信し、応答を読み取ります：",
+  "localWarning": "ローカルAIモデルサーバーのアドレスなど、ご自身で入力したアドレスへの接続のみを許可してください。",
+  "permissionTitle": "エージェントにこの操作を許可しますか？",
+  "permissionLead": "ローカルAIエージェントが次の操作の許可を求めています：",
   "projectFolder": "GladOfficeではホームフォルダー、その上位のフォルダー、隠しフォルダーは使用できません。代わりにプロジェクトフォルダーを選んでください。"
 }

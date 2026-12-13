@@ -718,7 +718,7 @@ export default {
   linkedCloseHost: '{name} tiene cambios que no se han guardado en {document}.',
   linkedCloseAnyway: 'Cerrar de todos modos',
   closeWindowSaveStuck:
-    '“{name}” has not finished saving. If you close the window now, changes since its last recovery copy can be lost.',
+    'Aún no se ha terminado de guardar «{name}». Si cierras la ventana ahora, podrías perder los cambios realizados desde la última copia de recuperación.',
   linkedUndo: 'Deshacer',
   assetCount: '{n} recursos',
   openSvgAssets: 'Abrir la biblioteca de recursos SVG',

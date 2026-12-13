@@ -3428,5 +3428,5 @@ export default {
   'Ship|map vehicle': 'Kapal',
   'Zoom to a country or place': 'Perbesar tampilan negara atau tempat',
   'The map reaches off the page; move or resize it':
-    'The map reaches off the page; move or resize it',
+    'Sebagian peta berada di luar halaman; pindahkan atau ubah ukuran peta',
 } satisfies Record<keyof typeof en, string>

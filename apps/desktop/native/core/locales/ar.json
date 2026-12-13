@@ -5,10 +5,10 @@
   "allow": "السماح",
   "cancel": "إلغاء",
   "customAgent": "وكيل مخصص",
-  "localTitle": "Allow a connection on this computer?",
-  "localLead": "GladOffice will send requests to this address on this computer and read the answers, until it quits:",
-  "localWarning": "Allow only an address you entered yourself, such as a local AI model server.",
-  "permissionTitle": "Allow this agent action?",
-  "permissionLead": "A local AI agent asks for permission:",
+  "localTitle": "السماح بإجراء اتصال على هذا الكمبيوتر؟",
+  "localLead": "إلى أن تغلق GladOffice، سيرسل التطبيق طلبات إلى العنوان التالي على هذا الكمبيوتر ويقرأ الردود:",
+  "localWarning": "لا تسمح بالاتصال إلا بعنوان أدخلته بنفسك، مثل عنوان خادم محلي لنموذج ذكاء اصطناعي.",
+  "permissionTitle": "السماح للوكيل بتنفيذ هذا الإجراء؟",
+  "permissionLead": "يطلب وكيل ذكاء اصطناعي محلي الإذن:",
   "projectFolder": "لا يستخدم GladOffice مجلدك الرئيسي أو أي مجلد أعلى منه أو أي مجلد مخفي. اختر مجلد مشروع بدلًا من ذلك."
 }

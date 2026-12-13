@@ -3429,5 +3429,5 @@ export default {
   'Ship|map vehicle': 'Statek',
   'Zoom to a country or place': 'Powiększ widok kraju lub miejsca',
   'The map reaches off the page; move or resize it':
-    'The map reaches off the page; move or resize it',
+    'Mapa wystaje poza stronę; przesuń ją lub zmień jej rozmiar',
 } satisfies Record<keyof typeof en, string>

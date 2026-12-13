@@ -3388,5 +3388,5 @@ export default {
   'Ship|map vehicle': '船',
   'Zoom to a country or place': '国または地点にズーム',
   'The map reaches off the page; move or resize it':
-    'The map reaches off the page; move or resize it',
+    'マップがページからはみ出しています。マップを移動するか、サイズを変更してください',
 } satisfies Record<keyof typeof en, string>

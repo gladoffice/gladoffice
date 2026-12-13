@@ -5,10 +5,10 @@
   "allow": "Разрешить",
   "cancel": "Отмена",
   "customAgent": "Свой агент",
-  "localTitle": "Allow a connection on this computer?",
-  "localLead": "GladOffice will send requests to this address on this computer and read the answers, until it quits:",
-  "localWarning": "Allow only an address you entered yourself, such as a local AI model server.",
-  "permissionTitle": "Allow this agent action?",
-  "permissionLead": "A local AI agent asks for permission:",
+  "localTitle": "Разрешить подключение на этом компьютере?",
+  "localLead": "Пока вы не закроете GladOffice, приложение будет отправлять запросы на указанный ниже адрес на этом компьютере и читать ответы:",
+  "localWarning": "Разрешайте подключение только к адресу, который вы ввели сами, например к адресу локального сервера с моделью ИИ.",
+  "permissionTitle": "Разрешить агенту выполнить это действие?",
+  "permissionLead": "Локальный ИИ-агент запрашивает разрешение:",
   "projectFolder": "GladOffice не использует вашу домашнюю папку, папки выше неё или скрытые папки. Выберите папку проекта."
 }

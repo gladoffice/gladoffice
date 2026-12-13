@@ -91,7 +91,7 @@ export default {
   confirmTitle: 'Deze actie toestaan?',
   confirmAllow: 'Eenmalig toestaan',
   confirmDeny: 'Weigeren',
-  confirmInDialog: 'The agent is waiting for your answer in the GladOffice dialog.',
+  confirmInDialog: 'De agent wacht op je antwoord in het dialoogvenster van GladOffice.',
   confirmDeleteSheets: 'Werkbladen verwijderen: {count}',
   confirmDeletePages: 'Pagina’s verwijderen: {count}',
   confirmDeleteSlides: 'Dia’s verwijderen: {count}',

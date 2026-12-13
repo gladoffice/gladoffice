@@ -5,10 +5,10 @@
   "allow": "Izinkan",
   "cancel": "Batal",
   "customAgent": "Agen kustom",
-  "localTitle": "Allow a connection on this computer?",
-  "localLead": "GladOffice will send requests to this address on this computer and read the answers, until it quits:",
-  "localWarning": "Allow only an address you entered yourself, such as a local AI model server.",
-  "permissionTitle": "Allow this agent action?",
-  "permissionLead": "A local AI agent asks for permission:",
+  "localTitle": "Izinkan koneksi ke layanan di komputer ini?",
+  "localLead": "Hingga Anda menutup aplikasi, GladOffice akan mengirim permintaan ke alamat berikut di komputer ini dan membaca responsnya:",
+  "localWarning": "Izinkan hanya alamat yang Anda masukkan sendiri, seperti alamat server model AI lokal.",
+  "permissionTitle": "Izinkan agen melakukan tindakan ini?",
+  "permissionLead": "Agen AI lokal meminta izin:",
   "projectFolder": "GladOffice tidak menggunakan folder beranda Anda, folder mana pun yang memuat folder beranda tersebut, atau folder tersembunyi. Pilih folder proyek."
 }

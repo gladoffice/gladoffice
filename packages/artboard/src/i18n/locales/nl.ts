@@ -3430,5 +3430,5 @@ export default {
   'Ship|map vehicle': 'Schip',
   'Zoom to a country or place': 'Inzoomen op een land of plaats',
   'The map reaches off the page; move or resize it':
-    'The map reaches off the page; move or resize it',
+    'De kaart valt deels buiten de pagina; verplaats de kaart of pas het formaat aan',
 } satisfies Record<keyof typeof en, string>

@@ -5,10 +5,10 @@
   "allow": "Cho phép",
   "cancel": "Hủy",
   "customAgent": "Tác nhân tùy chỉnh",
-  "localTitle": "Allow a connection on this computer?",
-  "localLead": "GladOffice will send requests to this address on this computer and read the answers, until it quits:",
-  "localWarning": "Allow only an address you entered yourself, such as a local AI model server.",
-  "permissionTitle": "Allow this agent action?",
-  "permissionLead": "A local AI agent asks for permission:",
+  "localTitle": "Cho phép kết nối với dịch vụ trên máy tính này?",
+  "localLead": "Cho đến khi bạn thoát ứng dụng, GladOffice sẽ gửi yêu cầu đến địa chỉ sau trên máy tính này và đọc phản hồi:",
+  "localWarning": "Chỉ cho phép địa chỉ bạn tự nhập, chẳng hạn như địa chỉ máy chủ mô hình AI cục bộ.",
+  "permissionTitle": "Cho phép tác nhân thực hiện hành động này?",
+  "permissionLead": "Một tác nhân AI cục bộ đang xin phép:",
   "projectFolder": "GladOffice không dùng thư mục chính của bạn, bất kỳ thư mục nào chứa thư mục đó hay thư mục ẩn. Hãy chọn một thư mục dự án."
 }

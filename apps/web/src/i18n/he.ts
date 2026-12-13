@@ -680,7 +680,7 @@ export default {
   linkedCloseHost: 'ל-{name} יש שינויים שלא נשמרו ב-{document}.',
   linkedCloseAnyway: 'לסגור בכל זאת',
   closeWindowSaveStuck:
-    '“{name}” has not finished saving. If you close the window now, changes since its last recovery copy can be lost.',
+    'השמירה של “{name}” עדיין לא הסתיימה. סגירת החלון כעת עלולה לגרום לאובדן השינויים שנעשו מאז יצירת עותק השחזור האחרון.',
   linkedUndo: 'ביטול',
   assetCount: '{n} משאבים',
   openSvgAssets: 'פתיחת ספריית משאבי SVG',

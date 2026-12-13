@@ -85,7 +85,7 @@ export default {
   confirmTitle: '允许此操作吗？',
   confirmAllow: '仅允许一次',
   confirmDeny: '拒绝',
-  confirmInDialog: 'The agent is waiting for your answer in the GladOffice dialog.',
+  confirmInDialog: '智能体正在等待你在GladOffice对话框中答复。',
   confirmDeleteSheets: '删除工作表：{count}',
   confirmDeletePages: '删除页面：{count}',
   confirmDeleteSlides: '删除幻灯片：{count}',
