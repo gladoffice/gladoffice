@@ -8,7 +8,6 @@ import {
 } from '@gladoffice/docx-engine'
 import { estimateHfHeight } from '../../line-metrics'
 import { makeGapHfEl } from './gap-hf'
-import { hfParaAnchorImages } from './floats'
 
 /** parsed parts carry PAGE fields as PAGE_MARK; only mark-free values fall back to the user-typed '#' (mirrors HeaderFooterArea) */
 function paraHasPageMark(p: HfParagraph): boolean {
@@ -180,9 +179,6 @@ export function hfReservedHeightPx(
   images?: HfImage[] | null,
   geom?: { marginTopPx: number; headerDistPx: number },
 ): number {
-  // a wrapped floating picture of a picture line pushes the body like the part's own
-  if (value?.paras?.some((p) => p.anchors))
-    images = [...(images ?? []), ...hfParaAnchorImages(value.paras)]
   const est = estimateHfHeight(value, contentWidthPx, images, geom)
   const inline = (images ?? []).filter((img) => !img.floating)
   // blank paragraphs hold their line and spacing like any other strip paragraph
@@ -223,7 +219,13 @@ export function hfReservedHeightPx(
       }
     }
     host.replaceChildren(el)
-    dom = el.getBoundingClientRect().height
+    const box = el.getBoundingClientRect()
+    dom = box.height
+    // a header's wrapped floating picture of a picture line pushes the body below its bottom, as
+    // the part's own do (estimateHfHeight), from where it is drawn off its paragraph
+    if (kind === 'header')
+      for (const pic of el.querySelectorAll('.page-hf-pushes'))
+        dom = Math.max(dom, pic.getBoundingClientRect().bottom - box.top)
     host.replaceChildren()
     if (hfHeightCache.size >= HF_HEIGHT_CACHE_MAX) {
       const oldest = hfHeightCache.keys().next().value

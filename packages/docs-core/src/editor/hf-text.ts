@@ -60,10 +60,12 @@ const isPicture = (r: Run) => !!r.image && !r.image.rule
 
 /** a line of pictures only: one added here, or a picture-only paragraph of the file (parse.ts) */
 export const hfPictureLine = (p: HfParagraph): boolean =>
-  (!!p.anchors?.length || p.runs.some(isPicture)) && p.runs.every((r) => isPicture(r) || !r.text)
+  p.runs.some(isPicture) && p.runs.every((r) => isPicture(r) || !r.text)
 
-/** a layout-table row or a picture line: kept as it is, outside the text lines */
-export const hfKeptPara = (p: HfParagraph): boolean => !!p.cells || hfPictureLine(p)
+/** a layout-table row, a picture line or a paragraph with floating pictures (`anchors`): kept
+ *  as it is, outside the text lines */
+export const hfKeptPara = (p: HfParagraph): boolean =>
+  !!p.cells || !!p.anchors?.length || hfPictureLine(p)
 
 /** editable text of the part: one line per text paragraph, field sentinels as tokens */
 export function hfEditText(value: HeaderFooter): string {
@@ -152,8 +154,6 @@ export function applyHfText(
     const pictures = i < templates.length ? template.runs.filter(isAddedPicture) : []
     return {
       ...template,
-      // so is a floating picture a drag put in it, not copied to the lines added after it
-      anchors: i < templates.length ? template.anchors : undefined,
       ...(format.align ? { align: format.align } : {}),
       runs: [...(line === '' ? [] : lineRuns(line, style, had)), ...pictures],
     }

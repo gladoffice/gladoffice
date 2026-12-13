@@ -181,8 +181,11 @@ and dragged there. The parse keeps such a paragraph's floating drawings with the
 (`HfParagraph.anchors`), not in the part's picture list (`HfImage`): the strip's editor
 carries them as run pictures, the strip draws them off their paragraph while its editor is
 closed, and the save writes the paragraph from the model, every other byte of the drawing
-kept. A picture a drag takes to a paragraph with text is written there and, reopened, is
-drawn by the part's picture layer again. Still display-only (TODO.md): a floating picture
+kept. Unlike a body picture, a drag keeps it in its own paragraph, its vertical offset
+counted from there, so it is always written back where the strip's editor can carry it again.
+Drawn off its paragraph, its X still counts from the column, not the paragraph's indent; it
+may reach past the strip, and a wrapped one in a header pushes the body below its bottom.
+Still display-only (TODO.md): a floating picture
 placed vertically from the page or a margin, or aligned there (the strip's editor would need
 to draw a page Y), one sharing its paragraph with text, and the page-edge X of a strip on a
 page narrower than a shared paper, which takes the strip's own centring (`edgeHeaderStyle`)

@@ -134,8 +134,12 @@ export function moveBy(
   else if ((bases.v === 'page' || bases.v === 'margin') && pageOffset !== undefined) {
     v = { relativeFrom: bases.v, offsetEmu: Number(pageOffset) + emu(dy) }
   } else {
-    // Word re-anchors a paragraph-relative picture to the paragraph it is dropped beside
-    const hit = view.posAtCoords({ left: left + box.width / 2, top: top + box.height / 2 })
+    // Word re-anchors a paragraph-relative picture to the paragraph it is dropped beside; a
+    // header's or footer's keeps its picture-only paragraph, the one its save writes it in
+    const strip = view.dom.matches('.page-hf-editor')
+    const hit = strip
+      ? null
+      : view.posAtCoords({ left: left + box.width / 2, top: top + box.height / 2 })
     const $hit = hit ? view.state.doc.resolve(hit.pos) : null
     anchor = $hit && $hit.depth > 0 && $hit.parent.isTextblock ? $hit.before() : null
     const target = anchor !== null ? view.nodeDOM(anchor) : null
