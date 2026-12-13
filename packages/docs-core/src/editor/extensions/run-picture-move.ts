@@ -9,6 +9,7 @@ import type { EditorView } from '@tiptap/pm/view'
 import { drawingRunImage } from '@gladoffice/docx-engine'
 import { DISPLAY_FIELDS, PICTURE_MOVED, selectedPicture, type Attrs } from '../run-picture'
 import { EMU_PER_PX } from './pictures'
+import { floatFlowChangedMeta } from '../pagination-gaps/gap-plugins'
 import { floatingRunPicture, imgAt, zoomOf } from './run-picture-plugin'
 
 export interface PictureAxis {
@@ -37,7 +38,52 @@ export function runPictureMoved(attrs: Attrs, h: PictureAxis, v: PictureAxis | n
   return { ...attrs, ...DISPLAY_FIELDS, ...drawingRunImage(xml, String(attrs.dataUrl)), xml }
 }
 
-const PARAGRAPH = 'p, h1, h2, h3, h4, h5, h6, li'
+const PARAGRAPH = 'p, h1, h2, h3, h4, h5, h6, .doc-li'
+
+/** a floating run picture's paragraph indents, which its drawing takes off (inline-nodes.ts),
+ *  so column and margin positions count from the column as in Word: read after layout, since
+ *  a direct indent, a style's and a list's geometry each set it their own way. `opened`: the
+ *  first pass, after this code has loaded, when no redraw follows to lay the pages out again */
+export function syncIndents(view: EditorView, opened = false): void {
+  let wrote = false
+  for (const img of view.dom.querySelectorAll<HTMLElement>(
+    '[class*=doc-inline-img--wrap-],.doc-inline-img-anchor>img',
+  )) {
+    const para = img.closest(PARAGRAPH)
+    if (!para) continue
+    const cs = getComputedStyle(para)
+    const n = (v: string) => parseFloat(v) || 0
+    // an overlay is placed in the paragraph's padding box, a float in its content box
+    const left =
+      n(cs.marginLeft) +
+      n(cs.borderLeftWidth) +
+      (img.matches('.doc-inline-img-anchor>img') ? 0 : n(cs.paddingLeft))
+    const box = img.closest<HTMLElement>('.doc-inline-img-band') ?? img
+    for (const [name, value] of [
+      ['--pic-ind', left],
+      ['--pic-ind-r', n(cs.marginRight) + n(cs.borderRightWidth) + n(cs.paddingRight)],
+    ] as const)
+      // unchanged values (no indent is the default) stay unwritten, so a pass that redraws
+      // nothing writes nothing
+      if ((box.style.getPropertyValue(name) || '0px') !== `${value}px`) {
+        box.style.setProperty(name, `${value}px`)
+        wrote = true
+      }
+  }
+  if (wrote && opened)
+    view.dispatch(view.state.tr.setMeta(floatFlowChangedMeta, true).setMeta('addToHistory', false))
+}
+
+/** the column's edges on screen: the paragraph's box without its indent margins (a list's
+ *  padding is inside the box) */
+function columnOf(para: HTMLElement, zoom: number) {
+  const box = para.getBoundingClientRect()
+  const cs = getComputedStyle(para)
+  return {
+    left: box.left - (parseFloat(cs.marginLeft) || 0) * zoom,
+    right: box.right + (parseFloat(cs.marginRight) || 0) * zoom,
+  }
+}
 
 /** a floating run picture moved by (dx, dy) screen pixels, in one transaction: `target` as it
  *  was when the drag or nudge began (nothing when the document has changed it since), else the
@@ -62,12 +108,11 @@ export function moveBy(
   const xml = String(node.attrs.xml)
   const bases = runPictureBases(xml)
   const hFrom = bases.h === 'page' || bases.h === 'margin' ? bases.h : 'column'
-  const paper = img.closest('.page-wrap') ?? para
-  const hBase = (hFrom === 'page' ? paper : para).getBoundingClientRect().left
-  const h: PictureAxis = { relativeFrom: hFrom, offsetEmu: emu(left - hBase) }
   const pageOffset = /<wp:positionV\b[^>]*>\s*<wp:posOffset>(-?\d+)</.exec(xml)?.[1]
   let v: PictureAxis | null
   let anchor: number | null = null
+  // the paragraph the picture lands in, whose column (another table cell's) its X counts from
+  let host = para
   if (keepV) v = null
   else if ((bases.v === 'page' || bases.v === 'margin') && pageOffset !== undefined) {
     v = { relativeFrom: bases.v, offsetEmu: Number(pageOffset) + emu(dy) }
@@ -77,9 +122,13 @@ export function moveBy(
     const $hit = hit ? view.state.doc.resolve(hit.pos) : null
     anchor = $hit && $hit.depth > 0 && $hit.parent.isTextblock ? $hit.before() : null
     const target = anchor !== null ? view.nodeDOM(anchor) : null
-    const base = (target instanceof HTMLElement ? target : para).getBoundingClientRect().top
-    v = { relativeFrom: 'paragraph', offsetEmu: emu(top - base) }
+    if (target instanceof HTMLElement) host = target
+    v = { relativeFrom: 'paragraph', offsetEmu: emu(top - host.getBoundingClientRect().top) }
   }
+  const paper = img.closest('.page-wrap')
+  const hBase =
+    hFrom === 'page' && paper ? paper.getBoundingClientRect().left : columnOf(host, zoom).left
+  const h: PictureAxis = { relativeFrom: hFrom, offsetEmu: emu(left - hBase) }
   const attrs = runPictureMoved(node.attrs, h, v)
   const tr = closeHistory(view.state.tr)
   let at = picture.pos
@@ -102,11 +151,11 @@ function alignPlaces(view: EditorView) {
   const para = img?.closest<HTMLElement>(PARAGRAPH)
   if (!img || !para) return null
   const box = img.getBoundingClientRect()
-  const column = para.getBoundingClientRect()
+  const column = columnOf(para, zoomOf(img))
   const places: Record<RunPictureAlign, number> = {
     left: column.left,
-    center: column.left + (column.width - box.width) / 2,
-    right: column.left + column.width - box.width,
+    center: (column.left + column.right - box.width) / 2,
+    right: column.right - box.width,
   }
   return { left: box.left, places }
 }

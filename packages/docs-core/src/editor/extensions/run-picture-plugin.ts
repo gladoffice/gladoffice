@@ -52,7 +52,21 @@ export function runPicturePlugin(): Plugin {
       let handles: { update(): void; destroy(): void } | undefined
       let loading = false
       let gone = false
+      // the paragraph indents a run picture's drawing takes off, from the move's code once a
+      // run picture is drawn (run-picture-move.ts)
+      let indents: ((view: EditorView) => void) | null | undefined
       const update = () => {
+        if (indents) indents(view)
+        else if (indents === undefined && view.dom.querySelector('.doc-inline-img')) {
+          indents = null
+          import('./run-picture-move').then(
+            (m) => {
+              indents = m.syncIndents
+              if (!gone && !view.isDestroyed) m.syncIndents(view, true)
+            },
+            () => (indents = undefined),
+          )
+        }
         if (handles) return handles.update()
         const picture = selectedPicture(view.state)
         if (loading || !view.editable || picture?.node.type.name !== 'docInlineImage') return

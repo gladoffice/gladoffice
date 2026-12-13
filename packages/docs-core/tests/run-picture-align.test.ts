@@ -11,7 +11,8 @@ import {
   moveBy,
   runPictureAlignment,
 } from '../src/editor/extensions/run-picture-move'
-import { PICTURE_MOVED } from '../src/editor/run-picture'
+import { PICTURE_MOVED, type Attrs } from '../src/editor/run-picture'
+import { floatFlowChangedMeta } from '../src/editor/pagination-gaps/gap-plugins'
 
 const drawing = (placement: string) =>
   `<w:drawing>${placement}<wp:extent cx="1905000" cy="952500"/><a:graphic><a:graphicData>` +
@@ -63,6 +64,9 @@ function pictureEditor(xml: string) {
 }
 
 const picture = (editor: Editor) => editor.state.doc.firstChild!.child(1)
+// the picture's style as drawn: jsdom drops margins with a var() once the style is written
+const drawnStyle = (editor: Editor) =>
+  String((picture(editor).type.spec.toDOM!(picture(editor)) as [string, Attrs])[1].style)
 
 it('Align Center and Right place a floating run picture in its paragraph and keep its vertical position', () => {
   const editor = pictureEditor(FLOATING)
@@ -107,11 +111,12 @@ it('Align Left on a page-relative run picture writes its page offset and draws i
     '<wp:positionH relativeFrom="page"><wp:posOffset>952500</wp:posOffset></wp:positionH>',
   )
   // drawn from the page edge: one margin back from the paragraph's start
-  const style = String(editor.view.dom.querySelector('img')!.getAttribute('style'))
-  // (jsdom joins the margins into one shorthand; the left one is last)
-  expect(style).toMatch(/margin: [^;]* calc\(100\.0px - var\(--doc-margin-left,0px\)\);/)
+  const style = drawnStyle(editor)
+  expect(style).toContain(
+    'margin-left:calc(100.0px - var(--doc-margin-left,0px) - var(--pic-ind,0px))',
+  )
   // the narrow-sliver guard measures the room on its right from the page edge too
-  expect(style).toMatch(/100% - [\d.]+px \+ var\(--doc-margin-left,0px\)/)
+  expect(style).toMatch(/100% - [\d.]+px \+ var\(--doc-margin-left,0px\) \+ var\(--pic-ind,0px\)/)
 })
 
 // `meanwhile` runs after the mouseup and before the lazily loaded move
@@ -194,6 +199,155 @@ it("an arrow key is the editor's when the selected picture is not drawn", () => 
   expect(key()).toBe(true)
   vi.spyOn(editor.view, 'nodeDOM').mockReturnValue(null)
   expect(key()).toBe(false)
+})
+
+// The column is 600 px wide from x 100; `para` gives the paragraph's indents as laid out
+// (jsdom resolves neither logical margins nor list variables) and the picture's left edge.
+async function indentedEditor(
+  block: Record<string, unknown>,
+  para: { marginLeft?: number; paddingLeft?: number; marginRight?: number },
+  imgLeft: number,
+) {
+  const editor = pictureEditor(FLOATING)
+  editor.commands.setContent({
+    type: 'doc',
+    content: [
+      {
+        ...block,
+        content: [
+          { type: 'text', text: 'Logo ' },
+          {
+            type: 'docInlineImage',
+            attrs: { ...drawingRunImage(FLOATING, 'data:image/png;base64,AAAA') },
+          },
+        ],
+      },
+    ],
+  })
+  editor.view.dispatch(editor.state.tr.setSelection(NodeSelection.create(editor.state.doc, 6)))
+  const [ml, pl, mr] = [para.marginLeft ?? 0, para.paddingLeft ?? 0, para.marginRight ?? 0]
+  const real = window.getComputedStyle.bind(window)
+  vi.spyOn(window, 'getComputedStyle').mockImplementation((el, pseudo) =>
+    el.parentElement === editor.view.dom
+      ? ({
+          marginLeft: `${ml}px`,
+          marginRight: `${mr}px`,
+          paddingLeft: `${pl}px`,
+          paddingRight: '0px',
+          borderLeftWidth: '0px',
+          borderRightWidth: '0px',
+        } as CSSStyleDeclaration)
+      : real(el, pseudo),
+  )
+  vi.mocked(HTMLElement.prototype.getBoundingClientRect).mockImplementation(function (
+    this: HTMLElement,
+  ) {
+    const [left, width] = this.matches('img') ? [imgLeft, 200] : [100 + ml, 600 - ml - mr]
+    return { left, width, top: 50, height: 100, right: left + width, bottom: 150 } as DOMRect
+  })
+  vi.spyOn(editor.view, 'posAtCoords').mockReturnValue(null)
+  const relayouts: unknown[] = []
+  editor.on('transaction', ({ transaction }) => {
+    if (transaction.getMeta(floatFlowChangedMeta)) relayouts.push(transaction)
+  })
+  // the indents are read once their code has loaded
+  await vi.dynamicImportSettled()
+  return { editor, relayouts }
+}
+
+const nudge = async (editor: Editor) => {
+  const key = new KeyboardEvent('keydown', { key: 'ArrowRight', altKey: true })
+  expect(editor.view.someProp('handleKeyDown', (f) => f(editor.view, key))).toBe(true)
+  await vi.dynamicImportSettled()
+}
+
+it('Align and a nudge on an indented run picture write their offset from the column', async () => {
+  // a 48 px indent: the picture is drawn at the column start, 48 px left of the text
+  const { editor } = await indentedEditor(
+    { type: 'docParagraph', attrs: { indentLeft: 720 } },
+    { marginLeft: 48 },
+    100,
+  )
+  expect(runPictureAlignment(editor.view)).toBe('left')
+  await nudge(editor)
+  expect(picture(editor).attrs.offsetXEmu).toBe(9525)
+  expect(alignRunPicture(editor.view, 'right')).toBe(true)
+  expect(picture(editor).attrs.offsetXEmu).toBe(400 * 9525)
+  expect(alignRunPicture(editor.view, 'left')).toBe(true)
+  expect(picture(editor).attrs.offsetXEmu).toBe(0)
+})
+
+it('a run picture in a list item moves and aligns from the column', async () => {
+  // a list item indents by its padding, inside a box that starts at the column
+  const { editor } = await indentedEditor(
+    { type: 'docListItem', attrs: { kind: 'bullet', numId: '1', ilvl: 0 } },
+    { paddingLeft: 48 },
+    148,
+  )
+  await nudge(editor)
+  expect(picture(editor).attrs.offsetXEmu).toBe(49 * 9525)
+  expect(alignRunPicture(editor.view, 'center')).toBe(true)
+  expect(picture(editor).attrs.offsetXEmu).toBe(200 * 9525)
+})
+
+it("an indented paragraph's indent is taken off where its run picture is drawn", async () => {
+  const { editor, relayouts } = await indentedEditor(
+    { type: 'docParagraph', attrs: { indentLeft: 720 } },
+    { marginLeft: 48, paddingLeft: 6, marginRight: 24 },
+    100,
+  )
+  // the first indents read after their code loads lay the pages out again
+  expect(relayouts).toHaveLength(1)
+  const img = () => editor.view.dom.querySelector('img')!
+  // a float sits in the paragraph's content box: its margin, padding and border
+  expect(img().style.getPropertyValue('--pic-ind')).toBe('54px')
+  expect(img().style.getPropertyValue('--pic-ind-r')).toBe('24px')
+  // a redrawn picture takes them at once
+  expect(alignRunPicture(editor.view, 'left')).toBe(true)
+  expect(img().style.getPropertyValue('--pic-ind')).toBe('54px')
+  expect(relayouts).toHaveLength(1)
+  expect(drawnStyle(editor)).toContain('margin-left:calc(0.0px - var(--pic-ind,0px))')
+})
+
+it("a column-aligned picture is drawn at the column's start", async () => {
+  const { editor } = await indentedEditor(
+    { type: 'docParagraph', attrs: { indentLeft: 720 } },
+    { marginLeft: 48 },
+    100,
+  )
+  // a wrap change writes the place aligned in the column
+  const xml = FLOATING.replace('relativeFrom="margin"', 'relativeFrom="column"')
+  editor.view.dispatch(
+    editor.state.tr.setNodeMarkup(6, undefined, {
+      ...drawingRunImage(xml, 'data:image/png;base64,AAAA'),
+    }),
+  )
+  expect(drawnStyle(editor)).toContain('margin-left:calc(0.0px - var(--pic-ind,0px))')
+})
+
+it("a picture dropped beside a paragraph in another column counts its X from that column's start", async () => {
+  const editor = pictureEditor(FLOATING)
+  editor.commands.insertContentAt(editor.state.doc.content.size, {
+    type: 'docParagraph',
+    content: [{ type: 'text', text: 'Next' }],
+  })
+  const next = editor.state.doc.firstChild!.nodeSize
+  const nextDom = editor.view.nodeDOM(next)
+  // the next paragraph is another table cell's, whose column starts at x 400
+  vi.mocked(HTMLElement.prototype.getBoundingClientRect).mockImplementation(function (
+    this: HTMLElement,
+  ) {
+    const [left, width] = this.matches('img')
+      ? [100, 200]
+      : this === nextDom
+        ? [400, 300]
+        : [100, 600]
+    return { left, width, top: 50, height: 100, right: left + width, bottom: 150 } as DOMRect
+  })
+  vi.spyOn(editor.view, 'posAtCoords').mockReturnValue({ pos: next + 2, inside: -1 })
+  await vi.dynamicImportSettled()
+  expect(moveBy(editor.view, 350, 200, false, { pos: 6, node: picture(editor) })).toBe(true)
+  expect(editor.state.doc.nodeAt(next)?.attrs.offsetXEmu).toBe(50 * 9525)
 })
 
 it('a run picture in line with text has no alignment', () => {
