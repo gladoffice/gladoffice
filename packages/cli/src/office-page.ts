@@ -7,6 +7,7 @@
 import type { EditorContext, EditorHandle } from '@gladoffice/platform'
 import { AgentSurfaceError } from '@gladoffice/platform/agent-surface'
 import type { PdfMarkup } from '@gladoffice/platform/export-settings'
+import type { FrontSignal } from '@gladoffice/platform/front'
 import { quietPlatform } from '@gladoffice/platform/quiet-platform'
 import { exportProgress, keepExport, startExport } from './design-page-export'
 import { hostedScriptFaces } from './office-script-faces'
@@ -37,9 +38,16 @@ interface OfficePdfMade {
 /** The editor's size in the app's hidden host (shell.md, Office files to PDF). */
 const WIDTH = 1280
 const HEIGHT = 900
-const RETRY_MS = 500
+/** No editor event says the file is open, and an ask that finds it still opening costs next to nothing. */
+const STALE_RETRY_MS = 50
+const BUSY_RETRY_MS = 500
 /** an export the editor answers `busy` this many times in a row has failed */
 const BUSY_LIMIT = 3
+/**
+ * Behind, as a background tab (shell.md, Background tabs rest): Sheets' grid then draws
+ * nothing, and the PDF comes from the print layout, never from the grid's canvas.
+ */
+const BEHIND: FrontSignal = { front: false, watch: () => () => {} }
 
 async function officePdf(mount: Mount, args: OfficePdfArgs): Promise<OfficePdfMade> {
   startExport()
@@ -57,6 +65,7 @@ async function officePdf(mount: Mount, args: OfficePdfArgs): Promise<OfficePdfMa
     platform: quietPlatform(notes, { storedSettings: false }),
     lang: 'en',
     agentSessionId: crypto.randomUUID(),
+    front: BEHIND,
     onDirty() {},
     onTitle() {},
     onOpenFailed(message: string) {
@@ -90,7 +99,8 @@ async function officePdf(mount: Mount, args: OfficePdfArgs): Promise<OfficePdfMa
         const code = error instanceof AgentSurfaceError ? error.code : undefined
         const again = code === 'stale' || (code === 'busy' && ++busy < BUSY_LIMIT)
         if (!again || Date.now() > deadline) throw error
-        await new Promise((resolve) => setTimeout(resolve, RETRY_MS))
+        const wait = code === 'stale' ? STALE_RETRY_MS : BUSY_RETRY_MS
+        await new Promise((resolve) => setTimeout(resolve, wait))
       }
     }
   }

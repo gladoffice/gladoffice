@@ -1509,6 +1509,17 @@ pages (`print-pages.ts`). Nothing is re-implemented in the CLI.
   the light theme, at 1280 × 900 px (`viewport`), with a platform that writes nothing (no
   settings, recovery copy or file); an alert the editor shows comes back as an
   `editor_notice` warning.
+- **The editor runs behind (2026-12-12).** The page mounts the editor as a tab behind another
+  (`EditorContext.front` false, never brought to the front; shell.md, Background tabs rest),
+  so Sheets' grid draws nothing: the PDF comes from the print layout, never from the grid's
+  canvas, and Univer redrawing the hidden grid after each change while the workbook opened
+  was the export's biggest CPU item. While the editor answers that it is still opening
+  (`stale`) the page asks again every 50 ms (it was 500 ms; no editor event says the workbook
+  is open, and an ask that finds it still opening costs next to nothing); a `busy` answer is
+  still asked again after 500 ms. The PDF is the same, once conditional formats are settled
+  (below). Tests (`packages/cli/tests/office-page-run.test.ts`): `the office page opens the
+editor behind, so its grid draws nothing`, `an editor still opening is asked again within
+100 ms`.
 - A `.docx` takes `--markup all|none` (MCP `markup`; default `all`, Review › All Markup:
   comments and deletions as balloons, insertions marked; `none`, No Markup: the final text
   without the comment pane; docs-pdf-export.md, Markup).
@@ -1567,6 +1578,17 @@ once, with no recalculation to wait for`, `a PDF whose formulas do not settle in
 prints what there is and says so`; (`apps/sheets/tests/calc-options.test.ts`): `Calculate Now
 applied waits for the Rendered stage before it asks`, `Calculate Now applied ends with the forced
 calculation, not one that ran before it or was stopped`.
+- **Conditional formats are settled too (2026-12-12).** A conditional format whose condition the
+  formula engine computes (Univer's calculate unit in its `preComputing` state; a `cellIs` rule
+  imported from Excel is one) formats no cell until the result arrives, and the computing
+  starts at the first read of a covered cell. The grid's drawing used to make that read long
+  before the export; an editor behind draws nothing (The editor runs behind, above), so the
+  print layout read first and once printed a cell of b3.xlsx without its fill. After the
+  formulas, the agent export reads the first cell of each rule on the sheet and waits until
+  none is still computing, at most 5 seconds, then lays the sheet out (`cf-settle.ts`). Tests
+  (`apps/sheets/tests/cf-settle.test.ts`): `an agent PDF waits for a conditional format the
+formula engine is computing`, `a sheet with no conditional formats, or no plugin, is ready at
+once`, `a conditional format that never finishes computing holds the PDF 5 seconds at most`.
 - **Page pictures from the layout's markup (trial, 2026-12-12).** Measured in the CLI, the
   recalculation took under a second per workbook; most of an Excel PDF's time was the page
   pictures: modern-screenshot read every element's computed style (a table cell, a chart's
