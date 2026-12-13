@@ -6319,10 +6319,9 @@ function outerRanges(xml: string, tag: string): Array<[number, number]> {
 const PICTURE_LINE_REST =
   /<\/?w:(?:p|r|proofErr|bookmarkStart|bookmarkEnd|permStart|permEnd|lastRenderedPageBreak)(?:\s[^>]*)?\/?>/g
 
-/** a floating picture the strip's editor can draw: placed by an offset from its paragraph */
-const isParagraphAnchor = (d: string) =>
-  /<wp:anchor[\s>]/.test(d) &&
-  /<wp:positionV\b[^>]*relativeFrom="paragraph"[^>]*>\s*<wp:posOffset>/.test(d)
+/** a floating picture the strip's editor can draw: placed by an offset from its paragraph (only
+ *  wp:positionV of an anchor names that base) */
+const isParagraphAnchor = (d: string) => /relativeFrom="paragraph">\s*<wp:posOffset>/.test(d)
 
 /**
  * A header/footer paragraph that holds only DrawingML pictures, in line or floating from the
