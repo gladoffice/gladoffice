@@ -21,7 +21,20 @@ const pictureRun = (name: string, rId: string) =>
   '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic>' +
   '</a:graphicData></a:graphic></wp:inline></w:drawing></w:r>'
 
-const TEXTBOX =
+/** the same picture square-wrapped at the start of its paragraph's column */
+const floatingRun = (name: string, rId: string) =>
+  pictureRun(name, rId)
+    .replace(
+      /<wp:inline [^>]*>/,
+      '<wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="251660288" ' +
+        'behindDoc="0" locked="0" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/>' +
+        '<wp:positionH relativeFrom="column"><wp:posOffset>0</wp:posOffset></wp:positionH>' +
+        '<wp:positionV relativeFrom="paragraph"><wp:posOffset>0</wp:posOffset></wp:positionV>',
+    )
+    .replace('<wp:docPr', '<wp:wrapSquare wrapText="bothSides"/><wp:docPr')
+    .replace('</wp:inline>', '</wp:anchor>')
+
+const TEXTBOX = (picture: typeof pictureRun) =>
   '<w:p><w:r><w:drawing>' +
   '<wp:anchor distT="0" distB="0" distL="114300" distR="114300" simplePos="0" relativeHeight="251659264" behindDoc="0" locked="0" layoutInCell="1" allowOverlap="1">' +
   '<wp:simplePos x="0" y="0"/>' +
@@ -35,17 +48,18 @@ const TEXTBOX =
   '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>' +
   '<a:ln w="9525"><a:solidFill><a:srgbClr val="000000"/></a:solidFill></a:ln></wps:spPr>' +
   '<wps:txbx><w:txbxContent><w:p><w:r><w:t xml:space="preserve">In the box </w:t></w:r>' +
-  `${pictureRun('Boxed', 'rId10')}</w:p></w:txbxContent></wps:txbx><wps:bodyPr/></wps:wsp>` +
+  `${picture('Boxed', 'rId10')}</w:p></w:txbxContent></wps:txbx><wps:bodyPr/></wps:wsp>` +
   '</a:graphicData></a:graphic></wp:anchor></w:drawing></w:r></w:p>'
 
-const HEADER =
+const HEADER = (picture: typeof pictureRun) =>
   `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:hdr ${NS}>` +
-  `<w:p>${pictureRun('Logo', 'rId1')}</w:p>` +
+  `<w:p>${picture('Logo', 'rId1')}</w:p>` +
   '<w:p><w:r><w:t>Letterhead</w:t></w:r></w:p></w:hdr>'
 
-export const subEditorPicturesDocx = () =>
+/** `floating`: both pictures square-wrapped instead of in line with text */
+export const subEditorPicturesDocx = (floating = false) =>
   buildDocx({
-    bodyXml: `<w:p><w:r><w:t>Body text</w:t></w:r></w:p>${TEXTBOX}<w:p><w:r><w:t>After</w:t></w:r></w:p>`,
+    bodyXml: `<w:p><w:r><w:t>Body text</w:t></w:r></w:p>${TEXTBOX(floating ? floatingRun : pictureRun)}<w:p><w:r><w:t>After</w:t></w:r></w:p>`,
     withImage: true,
     sectPrExtra: '<w:headerReference w:type="default" r:id="rId20"/>',
     extraRels:
@@ -53,7 +67,7 @@ export const subEditorPicturesDocx = () =>
     extraParts: [
       {
         path: 'word/header1.xml',
-        xml: HEADER,
+        xml: HEADER(floating ? floatingRun : pictureRun),
         contentType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml',
       },
       {

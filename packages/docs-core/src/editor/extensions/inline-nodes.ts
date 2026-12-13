@@ -306,13 +306,15 @@ export const DocInlineImage = Node.create({
     const wrap = node.attrs.wrap as string | null
     const relV = node.attrs.relV as string | null
     const pageRelV = relV === 'page' || relV === 'margin'
-    // how far right of the X base the paragraph's box starts: the left margin for a page-edge
-    // X, and the paragraph's indent, which run-picture-plugin.ts reads after layout
+    // how far right of the X base the paragraph's box starts: for a page-edge X the page's
+    // edge to the paragraph's column (a later text column's too), and the paragraph's indent,
+    // both read after layout by run-picture-plugin.ts; the left margin until then
     // (docs-picture-tab-ui.md)
     const page = node.attrs.relH === 'page'
-    const shift = `${page ? ' + var(--doc-margin-left,0px)' : ''} + var(--pic-ind,0px)`
+    const edge = 'var(--pic-page,var(--doc-margin-left,0px))'
+    const shift = `${page ? ` + ${edge}` : ''} + var(--pic-ind,0px)`
     const fromBase = (x: number) =>
-      `calc(${px(x)}${page ? ' - var(--doc-margin-left,0px)' : ''} - var(--pic-ind,0px))`
+      `calc(${px(x)}${page ? ` - ${edge}` : ''} - var(--pic-ind,0px))`
     if (wrap === 'front' || wrap === 'behind') {
       // no-wrap / behind-text anchor: absolute overlay at the anchor offset from
       // the hosting paragraph's origin (styles.css positions that paragraph;

@@ -113,10 +113,40 @@ it('Align Left on a page-relative run picture writes its page offset and draws i
   // drawn from the page edge: one margin back from the paragraph's start
   const style = drawnStyle(editor)
   expect(style).toContain(
-    'margin-left:calc(100.0px - var(--doc-margin-left,0px) - var(--pic-ind,0px))',
+    'margin-left:calc(100.0px - var(--pic-page,var(--doc-margin-left,0px)) - var(--pic-ind,0px))',
   )
   // the narrow-sliver guard measures the room on its right from the page edge too
-  expect(style).toMatch(/100% - [\d.]+px \+ var\(--doc-margin-left,0px\) \+ var\(--pic-ind,0px\)/)
+  expect(style).toMatch(
+    /100% - [\d.]+px \+ var\(--pic-page,var\(--doc-margin-left,0px\)\) \+ var\(--pic-ind,0px\)/,
+  )
+})
+
+it('a page-relative run picture is drawn from the page edge in a later text column', async () => {
+  const editor = pictureEditor(FLOATING.replace('relativeFrom="margin"', 'relativeFrom="page"'))
+  const paper = document.createElement('div')
+  paper.className = 'page-wrap'
+  const host = editor.view.dom.parentElement!
+  host.replaceWith(paper)
+  paper.append(host)
+  // the paragraph is in the second column, 450 px from the page's edge (a 100 px margin
+  // and a 350 px first column with its gap)
+  vi.mocked(HTMLElement.prototype.getBoundingClientRect).mockImplementation(function (
+    this: HTMLElement,
+  ) {
+    const [left, width] = this.matches('img') ? [450, 200] : this === paper ? [0, 800] : [450, 250]
+    return { left, width, top: 50, height: 100, right: left + width, bottom: 150 } as DOMRect
+  })
+  await vi.dynamicImportSettled()
+  editor.view.dispatch(editor.state.tr)
+  const img = editor.view.dom.querySelector('img')!
+  expect(img.style.getPropertyValue('--pic-page')).toBe('450px')
+  // the page offset counts back from the paragraph's column, not from the first column
+  expect(alignRunPicture(editor.view, 'left')).toBe(true)
+  expect(String(picture(editor).attrs.xml)).toContain(
+    '<wp:positionH relativeFrom="page"><wp:posOffset>4286250</wp:posOffset></wp:positionH>',
+  )
+  // drawn from there: the read distance replaces the left margin
+  expect(drawnStyle(editor)).toContain('650.0px + var(--pic-page,var(--doc-margin-left,0px))')
 })
 
 // `meanwhile` runs after the mouseup and before the lazily loaded move

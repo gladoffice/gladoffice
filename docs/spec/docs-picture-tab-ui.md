@@ -154,7 +154,10 @@ nothing moves. An arrow key on a selected picture that is not drawn on the page 
 the editor. A move to another paragraph tells the picture's linked tab its new place, so the
 tab's Save still replaces it. A square, tight or through picture positioned from the page
 (`relativeFrom="page"`) is drawn from the page's edge, as Word shows it, so a drop or an
-alignment shows where it saves. A column or margin position counts from the column's start,
+alignment shows where it saves; in a later text column of a section with `w:cols`
+(docs-columns.md) too, where the distance from the page's edge to the paragraph's column is
+read with the paragraph's indents (2026-12-13). A column or margin position counts from the
+column's start,
 as in Word, whatever the paragraph's indent (2026-12-13): the indent at the picture (a direct
 one, a paragraph style's or a list's geometry) is read from the laid-out paragraph each time
 the document is drawn and taken off where the picture is drawn (its code loads with the move's
@@ -167,7 +170,10 @@ margin's edges or centre likewise.
 Align Left, Center and Right on a floating run picture place it at the left of its column,
 centred in it or at its right, the paragraph's indents not counted: a horizontal move written
 like a drag's, with its anchor and vertical position kept. The pressed button is the one the picture sits at. A run picture in
-line with text has no alignment, as in Word.
+line with text has no alignment, as in Word. A floating run picture in a text box, a header or
+a footer drags, nudges and aligns the same way in that box's or strip's own editor, from the
+column of its paragraph there, and the move saves with the box's or header's other edits
+(2026-12-13).
 
 - `Docs a floating picture drags to a new place that saves and reopens there, and undo puts it back`
 - `a moved run picture changes only the position elements of its drawing`
@@ -196,6 +202,9 @@ line with text has no alignment, as in Word.
 - `a run picture in a list item moves and aligns from the column`
 - `an indented paragraph's indent is taken off where its run picture is drawn`
 - `Docs run pictures in an indented paragraph, a list item and an indented style draw, nudge, drag and align from the column, and save and reopen there`
+- `a page-relative run picture is drawn from the page edge in a later text column`
+- `Docs a page-relative run picture in the second text column is drawn from the page edge, and a drag saves its page offset`
+- `Docs a floating picture in a header and in a text box drags and aligns in its own editor, and saves and reopens there`
 
 The tab uses shared wrap choices, the existing Svelte dropdown and LengthInput,
 current theme tokens and original ribbon glyphs. All labels use existing translation
