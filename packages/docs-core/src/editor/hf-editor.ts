@@ -21,6 +21,7 @@ import {
 import { dropActiveSubEditor, notifySubEditorState, setActiveSubEditor } from './active-editor'
 import { inlineToRuns, runsToInline, type PmNode } from './convert'
 import { TextboxParagraph, textboxSubExtensions } from './extensions'
+import { RunPictureExtension } from './extensions/run-picture-plugin'
 import { hfParasOf, hfPictureSize } from './hf-text'
 import { withHtmlInertAttributes } from './html-inert'
 
@@ -132,6 +133,7 @@ const HfParagraphNode = TextboxParagraph.extend({
 
 export const hfSubExtensions = withHtmlInertAttributes([
   ...textboxSubExtensions.filter((ext) => ext.name !== 'docParagraph'),
+  RunPictureExtension,
   HfParagraphNode,
   HfFieldNode,
   HfFieldNumbersExtension,

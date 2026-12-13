@@ -20,6 +20,9 @@ import { inlineToRuns, runsToInline, textboxParaSignature, type PmNode as PmJson
 import { formulaLatex, inlineMathML } from '../equation'
 import { textboxBoxStyle, textboxIsFilled } from '../protected-render'
 import { textboxSubExtensions } from './inline-nodes'
+// added where a box's editor mounts: in inline-nodes' module-level list it closed an import
+// cycle through pictures.ts that ran the list before this extension existed (office page)
+import { RunPictureExtension } from './run-picture-plugin'
 import { textboxBandBottom, textboxBandTop, protectedDomSpec } from './protected-node'
 
 export function buildProtectedDom(node: PmNode): HTMLElement {
@@ -543,7 +546,7 @@ export function mountTextboxEditors(
       // tiptap's stylesheet ships as apps/docs/src/renderer/tiptap.css (Trusted Types)
       injectCSS: false,
       element: el,
-      extensions: textboxSubExtensions,
+      extensions: [...textboxSubExtensions, RunPictureExtension],
       content: textboxDocJson(box),
       editorProps: {
         attributes: { class: 'doc-textbox-editor', spellcheck: 'false' },
