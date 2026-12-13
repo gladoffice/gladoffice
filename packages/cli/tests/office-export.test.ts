@@ -91,29 +91,52 @@ async function writeMarkedDocx(path: string): Promise<void> {
     `<w:del w:id="2" w:author="Ann" w:date="2026-12-01T00:00:00Z"><w:r><w:rPr>${calibri}</w:rPr><w:delText xml:space="preserve">removed text </w:delText></w:r></w:del>` +
     `<w:ins w:id="3" w:author="Ann" w:date="2026-12-01T00:00:00Z">${wordRun('added text ')}</w:ins>` +
     `${wordRun('before the ending.')}</w:p>`
+  await writeWordFile(path, body, {
+    comments: `<w:comments xmlns:w="${W}"><w:comment w:id="1" w:author="Ann" w:date="2026-12-01T00:00:00Z" w:initials="A"><w:p>${wordRun('Check these figures')}</w:p></w:comment></w:comments>`,
+  })
+}
+
+/** A Word file of `body` on A4, with parts such as comments or styles (`word/<type>.xml`). */
+async function writeWordFile(
+  path: string,
+  body: string,
+  parts: Record<string, string> = {},
+): Promise<void> {
+  const head = '<?xml version="1.0" encoding="UTF-8"?>'
+  const types = Object.keys(parts)
   const zip = new JSZip()
   zip.file(
     '[Content_Types].xml',
-    '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+    `${head}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">` +
       '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>' +
       '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
-      '<Override PartName="/word/comments.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.comments+xml"/></Types>',
+      types
+        .map(
+          (type) =>
+            `<Override PartName="/word/${type}.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.${type}+xml"/>`,
+        )
+        .join('') +
+      '</Types>',
   )
   zip.file(
     '_rels/.rels',
-    `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${REL}/officeDocument" Target="word/document.xml"/></Relationships>`,
+    `${head}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${REL}/officeDocument" Target="word/document.xml"/></Relationships>`,
   )
   zip.file(
     'word/_rels/document.xml.rels',
-    `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${REL}/comments" Target="comments.xml"/></Relationships>`,
+    `${head}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+      types
+        .map(
+          (type, i) =>
+            `<Relationship Id="rId${i + 1}" Type="${REL}/${type}" Target="${type}.xml"/>`,
+        )
+        .join('') +
+      '</Relationships>',
   )
-  zip.file(
-    'word/comments.xml',
-    `<?xml version="1.0" encoding="UTF-8"?><w:comments xmlns:w="${W}"><w:comment w:id="1" w:author="Ann" w:date="2026-12-01T00:00:00Z" w:initials="A"><w:p>${wordRun('Check these figures')}</w:p></w:comment></w:comments>`,
-  )
+  for (const type of types) zip.file(`word/${type}.xml`, head + parts[type])
   zip.file(
     'word/document.xml',
-    `<?xml version="1.0" encoding="UTF-8"?><w:document xmlns:w="${W}" xmlns:r="${REL}"><w:body>${body}` +
+    `${head}<w:document xmlns:w="${W}" xmlns:r="${REL}"><w:body>${body}` +
       '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>',
   )
   writeFileSync(path, await zip.generateAsync({ type: 'uint8array' }))
@@ -134,8 +157,11 @@ interface MarkedPdf {
   pages: { width: number; height: number }[]
   /** where the first page draws `text` as PDF text */
   word(text: string): Box
-  /** the pixels of the first page's picture (everything but its text) in `box` that are not paper */
-  ink(box: Pick<Box, 'left' | 'top' | 'right' | 'bottom'>): number
+  /**
+   * the pixels of the first page's picture (everything but its text) in `box` that are not
+   * paper: dark ones, or with `tinted` any coloured ones (a light shading)
+   */
+  ink(box: Pick<Box, 'left' | 'top' | 'right' | 'bottom'>, tinted?: boolean): number
   /** the vertical run of picture pixels through (x, y) that pass `test`, in points */
   run(x: number, y: number, test: (rgb: number[]) => boolean): { top: number; bottom: number }
 }
@@ -228,11 +254,15 @@ async function makeMarkedPdf(markup?: 'none'): Promise<MarkedPdf> {
       expect(box, `${text} is drawn on page 1`).toBeDefined()
       return box!
     },
-    ink(box) {
+    ink(box, tinted) {
+      // a JPEG's paper stays within a few levels of grey
+      const marked = tinted
+        ? (p: number[]) => Math.max(...p) - Math.min(...p) > 16
+        : (p: number[]) => Math.min(...p) < 170
       let count = 0
       for (let y = Math.ceil(box.top * scale); y < Math.floor(box.bottom * scale); y++)
         for (let x = Math.ceil(box.left * scale); x < Math.floor(box.right * scale); x++)
-          if (Math.min(...pixel(x, y)) < 170) count++
+          if (marked(pixel(x, y))) count++
       return count
     },
     run(x, y, test) {
@@ -243,6 +273,81 @@ async function makeMarkedPdf(markup?: 'none'): Promise<MarkedPdf> {
       while (bottom < png.height - 1 && test(pixel(px, bottom + 1))) bottom++
       return { top: top / scale, bottom: (bottom + 1) / scale }
     },
+  }
+}
+
+const HEADINGS = ['Introduction', 'Costs', 'Outlook']
+const CLAUSES = Array.from({ length: 120 }, (_, i) => String(i + 1).padStart(3, '0'))
+let fieldPdf: Promise<{ path: string; pages: string[] }> | undefined
+
+/**
+ * A Word file's PDF and its pages' text (trial 2, 2026-12-11): a table of contents as
+ * insertToc writes it (entry text and a tab, no page numbers), then the headings it lists,
+ * the first over a paragraph of several pages whose lines all have footnote marks, each
+ * right after a word of its own: r017, then the mark 17.
+ */
+function fieldsPdf(): Promise<{ path: string; pages: string[] }> {
+  return (fieldPdf ??= makeFieldsPdf())
+}
+
+async function makeFieldsPdf(): Promise<{ path: string; pages: string[] }> {
+  const dir = tempDir()
+  const docx = join(dir, 'fields.docx')
+  // as Word writes a footnote reference: a raised run around the mark
+  const clause = (n: string) =>
+    wordRun(`Clause ${n} under rule r${n}`) +
+    `<w:r><w:rPr><w:vertAlign w:val="superscript"/></w:rPr><w:footnoteReference w:id="${Number(n)}"/></w:r>` +
+    wordRun(' holds. ')
+  const note = (n: string) =>
+    `<w:footnote w:id="${Number(n)}"><w:p><w:r><w:rPr><w:vertAlign w:val="superscript"/></w:rPr><w:footnoteRef/></w:r>${wordRun(` Note on clause ${n}.`)}</w:p></w:footnote>`
+  const heading = (text: string, props = '') =>
+    `<w:p><w:pPr><w:pStyle w:val="Heading1"/>${props}</w:pPr>${wordRun(text)}</w:p>`
+  const toc = HEADINGS.map(
+    (text, i) =>
+      '<w:p><w:pPr><w:pStyle w:val="TOC1"/><w:tabs><w:tab w:val="right" w:leader="dot" w:pos="9350"/></w:tabs></w:pPr>' +
+      (i === 0
+        ? '<w:r><w:fldChar w:fldCharType="begin" w:dirty="true"/></w:r><w:r><w:instrText xml:space="preserve"> TOC \\o "1-1" \\h \\z \\u </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r>'
+        : '') +
+      `${wordRun(text)}<w:r><w:tab/></w:r>` +
+      (i === HEADINGS.length - 1 ? '<w:r><w:fldChar w:fldCharType="end"/></w:r>' : '') +
+      '</w:p>',
+  ).join('')
+  const body =
+    `<w:p>${wordRun('Contents', '<w:b/>')}</w:p>${toc}` +
+    heading(HEADINGS[0]!, '<w:pageBreakBefore/>') +
+    `<w:p>${CLAUSES.map(clause).join('')}</w:p>` +
+    heading(HEADINGS[1]!) +
+    `<w:p>${wordRun('A short paragraph on the figures.')}</w:p>` +
+    heading(HEADINGS[2]!) +
+    `<w:p>${wordRun('The last words.')}</w:p>`
+  await writeWordFile(docx, body, {
+    footnotes:
+      `<w:footnotes xmlns:w="${W}">` +
+      '<w:footnote w:type="separator" w:id="-1"><w:p><w:r><w:separator/></w:r></w:p></w:footnote>' +
+      '<w:footnote w:type="continuationSeparator" w:id="0"><w:p><w:r><w:continuationSeparator/></w:r></w:p></w:footnote>' +
+      `${CLAUSES.map(note).join('')}</w:footnotes>`,
+    styles:
+      `<w:styles xmlns:w="${W}"><w:docDefaults><w:rPrDefault><w:rPr>${calibri}<w:sz w:val="22"/></w:rPr></w:rPrDefault>` +
+      '<w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>' +
+      '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style>' +
+      '<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/>' +
+      '<w:pPr><w:keepNext/><w:spacing w:before="240" w:line="360" w:lineRule="auto"/><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:sz w:val="32"/></w:rPr></w:style>' +
+      '<w:style w:type="paragraph" w:styleId="TOC1"><w:name w:val="toc 1"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/></w:style>' +
+      '</w:styles>',
+  })
+  const out = join(dir, 'fields.pdf')
+  const r = await run(['convert', docx, '--to', 'pdf', '--out', out, '--json'])
+  expect(r.code, r.stdout + r.stderr).toBe(0)
+  const pages = (await readPdf(out)).pages.map((page) => page.text.replace(/\s+/g, ' '))
+  return { path: out, pages }
+}
+
+/** the pages (1-based) whose text holds `pattern` once or more, and how often in all */
+function pagesOf(pages: string[], pattern: RegExp): { pages: number[]; count: number } {
+  const found = pages.map((text) => text.match(new RegExp(pattern, 'g'))?.length ?? 0)
+  return {
+    pages: found.flatMap((count, i) => (count ? [i + 1] : [])),
+    count: found.reduce((a, b) => a + b, 0),
   }
 }
 
@@ -548,6 +653,78 @@ describe('Word and Excel to PDF', () => {
       expect(plain.text).not.toContain('Check these figures')
       expect(page(plain).width).toBeCloseTo(page(marked).width, 0)
       expect(plain.ink(plain.word('added'))).toBe(0)
+    },
+    SLOW,
+  )
+
+  it.skipIf(!browser)(
+    'convert --markup none shades no commented text',
+    async () => {
+      const marked = await markedPdf()
+      const plain = await markedPdf('none')
+      // the commented words and the comment's underline just below them
+      const shading = (pdf: MarkedPdf) => {
+        const word = pdf.word('paragraph')
+        return pdf.ink({ ...word, top: word.top - 1, bottom: word.bottom + 3 }, true)
+      }
+      expect(shading(marked)).toBeGreaterThan(0)
+      expect(shading(plain)).toBe(0)
+    },
+    SLOW,
+  )
+
+  it.skipIf(!browser)(
+    "a Word PDF's table of contents prints the page each heading prints on",
+    async () => {
+      const { pages } = await fieldsPdf()
+      for (const title of HEADINGS) {
+        const entry = new RegExp(`${title}\\D*?(\\d+)`).exec(pages[0]!)
+        expect(entry, `${title} has a page number in the contents`).not.toBeNull()
+        const printed = pagesOf(pages.slice(1), new RegExp(title)).pages.map((p) => p + 1)
+        expect(printed, title).toHaveLength(1)
+        expect(Number(entry![1]), title).toBe(printed[0])
+      }
+    },
+    SLOW,
+  )
+
+  it.skipIf(!browser)(
+    'a footnote mark prints whole, on the page of the word before it',
+    async () => {
+      const { path, pages } = await fieldsPdf()
+      // the paragraph turns at least two pages, each between lines with marks
+      expect(pagesOf(pages, /Clause 001 /).pages[0]).toBe(2)
+      expect(pagesOf(pages, new RegExp(`Clause ${CLAUSES.at(-1)} `)).pages[0]).toBeGreaterThan(3)
+      const misplaced: string[] = []
+      for (const n of CLAUSES) {
+        // a mark the page turn cuts in half prints on neither page, or on the page before
+        // its word
+        if (pagesOf(pages, new RegExp(`r${n}${Number(n)}(?!\\d)`)).count !== 1)
+          misplaced.push(`${n}: r${n} on ${pagesOf(pages, new RegExp(`r${n}`)).pages}`)
+      }
+      expect(misplaced).toEqual([])
+      // the marks on a page's first lines lie below its top margin (1 inch), not cut by it
+      const cut: string[] = []
+      for (let page = 3; page <= pages.length; page++) {
+        const first = [...pages[page - 1]!.matchAll(/Clause (\d{3}) /g)].slice(0, 4)
+        for (const [, n] of first) {
+          const find = await run([
+            'pdf',
+            'read',
+            path,
+            '--page',
+            String(page),
+            '--find',
+            `r${n}${Number(n)}`,
+            '--json',
+          ])
+          const rects = (find.json().detail.matches as { rects: { top: number }[] }[])[0]!.rects
+          // PDF y runs up from the foot of the A4 page
+          const top = 841.9 - Math.max(...rects.map((rect) => rect.top))
+          if (top < 72 - 0.5) cut.push(`${n} on page ${page}: ${top.toFixed(1)} pt`)
+        }
+      }
+      expect(cut).toEqual([])
     },
     SLOW,
   )

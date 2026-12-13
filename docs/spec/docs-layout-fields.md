@@ -134,7 +134,9 @@ Acceptance:
   `each table of contents matches headings from the start`,
   `a table of contents over a page break goes on matching`,
   `an entry takes a heading of its own level`
-  (`apps/docs/tests/toc-entry-pages.test.ts`)
+  (`apps/docs/tests/toc-entry-pages.test.ts`); in Chromium, through the CLI's Word to PDF:
+  `a Word PDF's table of contents prints the page each heading prints on`
+  (`packages/cli/tests/office-export.test.ts`)
 - `keeps a STYLEREF field in a header as an instrField run` (docx-engine)
 - `reads a whole field from one run and keeps the text after it` (docx-engine)
 - `a word an overflow clip cuts keeps only the characters inside the clip` (pdf-text:
