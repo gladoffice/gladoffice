@@ -729,6 +729,9 @@ export interface HfParagraph extends ParaFormat {
   /** w:ptab alignments indexed by overall tab order (regular w:tab slots are undefined); margin-relative, ignores tab stops */
   ptabAligns?: Array<'left' | 'center' | 'right' | undefined>
   runs: Run[]
+  /** floating pictures of a picture-only paragraph, placed from it (parse.ts, isHfPictureLine):
+   *  the strip's editor carries them as run pictures, the save writes them before `runs` */
+  anchors?: Run[]
   /** the flow line of a paragraph whose only content is a protected drawing
    *  (anchored logo, textbox, picture watermark). Display-only — saving keeps
    *  that paragraph's original bytes, so the writer must not emit it again. */

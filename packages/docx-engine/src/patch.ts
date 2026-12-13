@@ -2434,7 +2434,7 @@ function headerFooterPartXml(
         // the parsed format, not just w:jc: hand-building it here dropped w:bidi and wrote
         // the visual align back as the logical one, flipping RTL headers to LTR
         const pPr = mergePPrFormat('<w:pPr/>', para)
-        let runs = ''
+        let runs = inlineRunsXml(para.anchors ?? [])
         // a page-number field takes its run's format, as Word formats the result
         const field = (run: Run, instr: string) =>
           inlineRunsXml([{ ...run, text: '1', instrField: instr }])

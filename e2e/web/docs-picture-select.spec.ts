@@ -694,3 +694,65 @@ test('Docs a floating picture in a text box drags and aligns in its own editor, 
   await again.scrollIntoViewIfNeeded()
   await expect.poll(async () => Math.abs((await fromPage(again)) - boxedAt)).toBeLessThan(1.5)
 })
+
+test('Docs a floating picture in a header and in a footer drags, nudges and aligns in its own editor, and saves and reopens there', async ({
+  page,
+}, testInfo) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  await dropFile(page, 'Strip floats.docx', Buffer.from(await subEditorPicturesDocx(true)), DOCX)
+  const root = await editor(page, 'docs')
+  const strip = (kind: string) => root.locator(`.page-wrap .page-hf-${kind}`).first()
+  const near = (img: Locator, x: number) =>
+    expect.poll(async () => Math.abs((await fromPage(img)) - x)).toBeLessThan(1.5)
+  const placed: Record<string, number> = {}
+  for (const kind of ['header', 'footer']) {
+    // drawn at its column's start (1 in from the page's edge) while the editor is closed
+    const shown = strip(kind).locator('img').first()
+    await shown.scrollIntoViewIfNeeded()
+    await near(shown, 96)
+    await strip(kind).dblclick()
+    const picture = strip(kind).locator('.page-hf-editor img.doc-inline-img')
+    await expect(picture).toBeVisible()
+    await near(picture, 96)
+    const scale = await picture.evaluate(
+      (el) => el.closest('.page-wrap')!.getBoundingClientRect().width / (11906 / 15),
+    )
+    const at = await centre(picture)
+    await page.mouse.click(at.x, at.y)
+    await expectSelected(picture)
+    await page.mouse.move(at.x, at.y)
+    await page.mouse.down()
+    await page.mouse.move(at.x + 40 * scale, at.y, { steps: 5 })
+    await page.mouse.up()
+    await near(picture, 136)
+    // an arrow key: 0.1 inch
+    await page.keyboard.press('ArrowRight')
+    await near(picture, 145.6)
+    // Align Right: the 100 px picture ends at the column's right, 1 in from the page's edge
+    const right = root
+      .getByTestId('docs-picture-format')
+      .locator('[data-command="picture.align-right"]')
+    await right.click()
+    await near(picture, 11906 / 15 - 96 - 100)
+    await expect(right).toHaveAttribute('aria-pressed', 'true')
+    placed[kind] = await fromPage(picture)
+    await page.keyboard.press('Escape')
+    await expect(root.locator('.page-hf-editor')).toHaveCount(0)
+    await near(shown, placed[kind]!)
+  }
+
+  const { bytes } = await saveDownload(page, testInfo, 'Strip floats.docx', 'docx')
+  const zip = await JSZip.loadAsync(bytes)
+  for (const part of ['header1', 'footer1']) {
+    const xml = await zip.file(`word/${part}.xml`)!.async('string')
+    expect(xml.match(/<wp:anchor\b/g)).toHaveLength(1)
+  }
+  await dropFile(page, 'Strip floats saved.docx', bytes, DOCX)
+  const reopened = await editor(page, 'docs')
+  for (const kind of ['header', 'footer']) {
+    const again = reopened.locator(`.page-wrap .page-hf-${kind}`).first().locator('img').first()
+    await again.scrollIntoViewIfNeeded()
+    await near(again, placed[kind]!)
+  }
+})

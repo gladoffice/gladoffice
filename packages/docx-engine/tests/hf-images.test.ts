@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
-import { parseDocx, saveDocx } from '../src/index'
+import { hfDrawingImage, parseDocx, saveDocx } from '../src/index'
 import { buildDocx } from './helpers/build-docx'
 
 const HEADER_XML =
@@ -200,7 +200,11 @@ describe('header/footer images (display-only Logo)', () => {
         '<wp:extent cx="381000" cy="958215"/>' +
         '<wp:wrapSquare wrapText="bothSides"/>',
     ).replace('</wp:inline>', '</wp:anchor>')
-    const img = (await parseDocx(await buildHeaderLogoDocx(headerXml))).headerImages![0]
+    // a picture-only paragraph's: the strip's editor carries it, and the strip draws it so
+    const parsed = await parseDocx(await buildHeaderLogoDocx(headerXml))
+    expect(parsed.headerImages ?? []).toEqual([])
+    const { xml, dataUrl } = parsed.headerParas!.find((p) => p.anchors)!.anchors![0].image!
+    const img = hfDrawingImage(xml!, dataUrl)
     expect(img.floating).toBe(true)
     expect(img.wrap).toBe('square')
     expect(img.posVRel).toBe('paragraph')

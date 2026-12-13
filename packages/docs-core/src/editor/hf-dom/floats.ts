@@ -1,7 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
-import type { HfImage, HfTextBox, SectionSettings, WordArtPaint } from '@gladoffice/docx-engine'
+import {
+  hfDrawingImage,
+  type HfImage,
+  type HfParagraph,
+  type HfTextBox,
+  type SectionSettings,
+  type WordArtPaint,
+} from '@gladoffice/docx-engine'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 
 /** page (paper) geometry a floating header image positions against, px */
@@ -374,6 +381,14 @@ export function hfImageHangsOnPara(img: HfImage): boolean {
     !!img.floating && img.anchorPara != null && img.posVRel === 'paragraph' && img.posYPx != null
   )
 }
+
+/** the floating pictures of a strip's picture lines (`HfParagraph.anchors`), off their paragraph */
+export const hfParaAnchorImages = (paras: readonly HfParagraph[]): HfImage[] =>
+  paras.flatMap((p, i) =>
+    (p.anchors ?? []).flatMap(({ image }) =>
+      image?.dataUrl ? [{ ...hfDrawingImage(image.xml!, image.dataUrl), anchorPara: i }] : [],
+    ),
+  )
 
 /** placement of such an image inside its (position: relative) anchor row */
 export function hfAnchoredImgStyle(img: HfImage, geom?: HfStripGeom): Record<string, string> {

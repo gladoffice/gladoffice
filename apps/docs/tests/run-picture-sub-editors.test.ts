@@ -10,6 +10,8 @@ import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-co
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { setActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
 import { HF_COMMIT_EVENT, mountHfEditor } from '@gladoffice/docs-core/editor/hf-editor'
+import { makeGapHfEl } from '@gladoffice/docs-core/editor/hf-dom'
+import { runPictureMoved } from '@gladoffice/docs-core/editor/extensions/run-picture-move'
 import { computeFormatState } from '../src/renderer/components/ribbon-format-state'
 import { createPictureTabActions, type PictureTabProps } from '../src/renderer/picture-tab-actions'
 import { capturePictureTarget } from '../src/web-svelte/picture-edit-target'
@@ -35,8 +37,8 @@ const pictureIn = (editor: Editor) => {
 const select = (editor: Editor, pos: number) =>
   editor.view.dispatch(editor.state.tr.setSelection(NodeSelection.create(editor.state.doc, pos)))
 
-async function open() {
-  const parsed = await parseDocx(await subEditorPicturesDocx())
+async function open(floating = false) {
+  const parsed = await parseDocx(await subEditorPicturesDocx(floating))
   const main = new Editor({
     element: document.body.appendChild(document.createElement('div')),
     extensions: editorExtensions,
@@ -58,8 +60,8 @@ async function openTextbox() {
   return { parsed, main, sub }
 }
 
-async function openHeader() {
-  const { parsed, main } = await open()
+async function openHeader(floating = false) {
+  const { parsed, main } = await open(floating)
   const value: HeaderFooter = {
     text: parsed.headerText ?? '',
     pageNumber: parsed.headerHasPageNumber,
@@ -147,6 +149,60 @@ it('a run picture in a header resizes in its editor and saves into the header pa
   const reopened = await parseDocx(saved)
   const run = reopened.headerParas!.flatMap((p) => p.runs).find((r) => r.image)
   expect(run?.image?.widthPx).toBe(96)
+})
+
+it("a floating picture in a header's picture-only paragraph is carried by the strip's editor, not the part's pictures", async () => {
+  const parsed = await parseDocx(await subEditorPicturesDocx(true))
+  for (const [paras, images] of [
+    [parsed.headerParas, parsed.headerImages],
+    [parsed.footerParas, parsed.footerImages],
+  ] as const) {
+    expect(images ?? []).toEqual([])
+    expect(paras![0].runs).toEqual([])
+    expect(paras![0].anchors?.[0]?.image?.wrap).toBeTruthy()
+    // the strip draws it off its paragraph while its editor is closed
+    const strip = makeGapHfEl({
+      kind: 'header',
+      value: { text: '', paras: paras! },
+      pageNo: 1,
+      pageTotal: 1,
+    })
+    expect(strip.querySelector('.page-hf-para img')).not.toBeNull()
+  }
+  const { sub } = await openHeader(true)
+  expect(sub.state.doc.nodeAt(pictureIn(sub))!.attrs.wrap).toBeTruthy()
+})
+
+it('a moved floating picture in a header saves into the header part with only its position changed', async () => {
+  const { parsed, sub, committed } = await openHeader(true)
+  const pos = pictureIn(sub)
+  const before = String(sub.state.doc.nodeAt(pos)!.attrs.xml)
+  const attrs = runPictureMoved(
+    sub.state.doc.nodeAt(pos)!.attrs,
+    { relativeFrom: 'column', offsetEmu: 381000 },
+    { relativeFrom: 'paragraph', offsetEmu: 95250 },
+  )
+  sub.view.dispatch(sub.state.tr.setNodeMarkup(pos, undefined, attrs))
+  window.dispatchEvent(new Event(HF_COMMIT_EVENT))
+  expect(committed()).not.toBeNull()
+  const saveBlocks = parsed.blocks
+    .filter((b) => !b.hidden && b.docxIndex !== null)
+    .map((b) => ({ kind: 'original' as const, docxIndex: b.docxIndex! }))
+  const saved = await saveDocx(parsed, saveBlocks, { header: committed()! })
+  const header = await (await JSZip.loadAsync(saved)).file('word/header1.xml')!.async('string')
+  const drawing = /<w:drawing>[\s\S]*?<\/w:drawing>/.exec(header)![0]
+  const unplaced = (xml: string) =>
+    xml.replace(/<wp:position[HV]\b[\s\S]*?<\/wp:position[HV]>/g, '')
+  expect(unplaced(drawing)).toBe(unplaced(before))
+  expect(drawing).toContain('<wp:posOffset>381000</wp:posOffset>')
+  expect(drawing).toContain('<wp:posOffset>95250</wp:posOffset>')
+  // once, in its own paragraph, before the text
+  expect(header.match(/<w:drawing>/g)).toHaveLength(1)
+  expect(header.indexOf('<w:drawing>')).toBeLessThan(header.indexOf('Letterhead'))
+  const reopened = await parseDocx(saved)
+  expect(reopened.headerImages ?? []).toEqual([])
+  expect(reopened.headerParas![0].anchors?.[0]?.image?.offsetXEmu).toBe(381000)
+  expect(reopened.headerParas![0].anchors?.[0]?.image?.offsetYEmu).toBe(95250)
 })
 
 it('the Image Format tab follows a picture selected in a text box or header editor', async () => {

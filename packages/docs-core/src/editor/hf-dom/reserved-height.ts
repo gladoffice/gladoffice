@@ -8,6 +8,7 @@ import {
 } from '@gladoffice/docx-engine'
 import { estimateHfHeight } from '../../line-metrics'
 import { makeGapHfEl } from './gap-hf'
+import { hfParaAnchorImages } from './floats'
 
 /** parsed parts carry PAGE fields as PAGE_MARK; only mark-free values fall back to the user-typed '#' (mirrors HeaderFooterArea) */
 function paraHasPageMark(p: HfParagraph): boolean {
@@ -69,7 +70,7 @@ export function hfHasVisibleContent(
   return Boolean(
     value.text ||
     value.pageNumber ||
-    value.paras?.some((p) => p.runs.length > 0 || p.cells?.length),
+    value.paras?.some((p) => p.runs.length > 0 || p.anchors?.length || p.cells?.length),
   )
 }
 
@@ -179,6 +180,9 @@ export function hfReservedHeightPx(
   images?: HfImage[] | null,
   geom?: { marginTopPx: number; headerDistPx: number },
 ): number {
+  // a wrapped floating picture of a picture line pushes the body like the part's own
+  if (value?.paras?.some((p) => p.anchors))
+    images = [...(images ?? []), ...hfParaAnchorImages(value.paras)]
   const est = estimateHfHeight(value, contentWidthPx, images, geom)
   const inline = (images ?? []).filter((img) => !img.floating)
   // blank paragraphs hold their line and spacing like any other strip paragraph

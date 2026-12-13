@@ -38,7 +38,7 @@ export function runPictureMoved(attrs: Attrs, h: PictureAxis, v: PictureAxis | n
   return { ...attrs, ...DISPLAY_FIELDS, ...drawingRunImage(xml, String(attrs.dataUrl)), xml }
 }
 
-// a text box's paragraph in the box's own editor too
+// a text box's, header's or footer's paragraph in its own editor too
 const PARAGRAPH = 'p, h1, h2, h3, h4, h5, h6, .doc-li, .doc-textbox-para'
 
 /** the page's left edge on screen: a page narrower than a shared paper is centred on it */

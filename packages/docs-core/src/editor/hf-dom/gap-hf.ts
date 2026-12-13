@@ -40,6 +40,7 @@ import {
   type HfStripGeom,
   hfTextBoxStyle,
   hfImageHangsOnPara,
+  hfParaAnchorImages,
   hfAnchoredImgStyle,
   hfBoxAnchorEl,
   hfTextBoxClass,
@@ -325,7 +326,7 @@ export function makeGapHfEl(opts: {
     host.append(p)
   }
   if (tabOver > 0) wrap.style.setProperty('--hf-tab-over', `${tabOver.toFixed(1)}px`)
-  for (const img of (images ?? []).filter(hfImageHangsOnPara)) {
+  for (const img of [...(images ?? []), ...hfParaAnchorImages(paras)].filter(hfImageHangsOnPara)) {
     const anchor = paraEls[img.anchorPara!]
     if (!anchor) continue
     anchor.classList.add('page-hf-anchor')
