@@ -1467,7 +1467,13 @@ parsing, hashing, zipping or base64 of its own:
   recovery copy): the page takes the editor's JSON and the save plan, as before; the
   engine's `saveDocx`, the 3D-model pass, the Office repair and the document Info run in
   the worker. The parsed document is sent once per document and worker and kept there for
-  the next saves; a worker that lost it (restarted) asks for it again. What the page still
+  the next saves; a worker that lost it (restarted) asks for it again. The worker runs one
+  build at a time, so a Save asked while a recovery copy is being built stops that build
+  (the worker is terminated and the Save sends the document again) instead of waiting for
+  it: on the 19.8 MB file a Save pressed 6 s after typing waited for the whole recovery
+  build first (12.1 s against 4.2 s on build 10, at load 6; 2026-12-13). The stopped copy
+  ends as cancelled, with no notice; the next one (after an edit, or the shell's 15 s round
+  while the tab is unsaved) is made as usual. What the page still
   does is kept short (2026-11-29, perf/docs-save-offpage; profiled on a built preview):
   - the save plan (`pmDocToSavePlanInSteps`, the same plan as `pmDocToSavePlan`) gives the
     page back between top-level blocks once 12 ms have passed, so a large document's plan
@@ -1557,7 +1563,8 @@ start its own worker`, `a worker that loaded before the timed worker took it run
   (`packages/artboard/src/island.test.ts`).
 - `the Docs save build in a worker writes the page's bytes`, `the parsed document goes to the
 save worker once`, `the Docs save build on the page only posts to the worker`, `the save
-worker patches an edited chart's part and workbook`, `the save worker reads the opened
+worker patches an edited chart's part and workbook`, `a save stops the recovery copy being
+built`, `a recovery copy stopped before it posts never reaches the worker`, `the save worker reads the opened
 file's font embedding`, `a save that embeds no fonts runs no font pass on the page`
   (`apps/docs/tests/docx-build-off-thread.test.ts`).
 - `the save plan in steps equals the plan in one go`, `the save plan in steps gives the page

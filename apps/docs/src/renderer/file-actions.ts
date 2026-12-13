@@ -46,7 +46,7 @@ import {
   type PendingNumbering,
 } from './doc-state'
 import { hfSaveOptions } from './hf-sections'
-import { buildDocxOffThread } from './docx-build-off-thread'
+import { buildDocxOffThread, startRecoveryBuild } from './docx-build-off-thread'
 import { docStyleCss } from './doc-style-css'
 import type { CompareEntry } from '@gladoffice/docs-core/editor/compare'
 import {
@@ -364,6 +364,7 @@ export async function buildDocBytes(
   ctx: FileActionContext,
   options: { embedFonts?: boolean; recovery?: boolean } = {},
 ): Promise<Uint8Array | null> {
+  const signal = options.recovery ? startRecoveryBuild() : undefined
   const lifecycle = fileLifecycle(ctx.editor)
   const generation = lifecycle.docGeneration
   if (ctx.settleFontSettings) ctx = await ctx.settleFontSettings()
@@ -455,15 +456,18 @@ export async function buildDocBytes(
     themeFonts: ctx.themeFontsDirty && ctx.themeFonts ? ctx.themeFonts : undefined,
     themeColors: ctx.themeColorsDirty && ctx.themeColors ? ctx.themeColors : undefined,
   }
-  const { bytes, fontEmbedding } = await buildDocxOffThread({
-    parsed: doc.parsed,
-    saveBlocks,
-    options: saveOptions,
-    pmJson,
-    chartPatches: plan.chartPatches,
-    docInfo: ctx.docInfo,
-    recovery: options.recovery,
-  })
+  const { bytes, fontEmbedding } = await buildDocxOffThread(
+    {
+      parsed: doc.parsed,
+      saveBlocks,
+      options: saveOptions,
+      pmJson,
+      chartPatches: plan.chartPatches,
+      docInfo: ctx.docInfo,
+      recovery: options.recovery,
+    },
+    signal,
+  )
   if (options.embedFonts === false) return bytes
   const chosen = ctx.fontEmbedding ?? null
   if (fontEmbedding && !(chosen ?? fontEmbedding.setting).embed && !fontEmbedding.stored.length)

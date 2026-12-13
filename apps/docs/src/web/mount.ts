@@ -21,6 +21,7 @@ import {
 import type { DocumentController } from '../renderer/document-controller.svelte'
 import { createDocsAgentMount } from '../renderer/ai/mount-controller.svelte'
 import { currentDocGeneration } from '../renderer/file-actions'
+import { stopRecoveryBuild } from '../renderer/docx-build-off-thread'
 import { AgentSurfaceError } from '@gladoffice/platform/agent-surface'
 import type { DocumentSaveReceipt } from '../renderer/document-save-snapshot'
 import BrowserDocs from '../web-svelte/BrowserDocs.svelte'
@@ -889,6 +890,7 @@ export async function mountEditor(
         // answered at once: a capture queued behind the open would only wait for it
         const notReady = nothingToSave()
         if (notReady) return Promise.reject(notReady)
+        if (!options?.background) stopRecoveryBuild()
         return enqueue(async () => {
           // a Save As choice is stored in the document before it is encoded, and counted
           if (options?.fonts) {
