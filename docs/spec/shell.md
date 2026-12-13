@@ -4788,7 +4788,9 @@ text without a caret, the menu opens and closes immediately, and hover/active/fo
 changes have no added motion. The original Docs font stack, natural line heights,
 24 px item gap, theme surface text on the trigger and 230 px menu width are shared.
 While open, the menu keeps its navigation keys even if the editor controller
-programmatically refocuses its own input.
+programmatically refocuses its own input, and Sheets keeps the grid's late selection focus
+(Univer's start-up sync, which can land after the menu opened) from taking the focused item
+out of an open menu (`apps/sheets/src/web/editor-focus-guard.ts`).
 
 A viewer's File menu ([viewers.md](viewers.md), The viewer frame) has Open, Open with and
 Save As only: `FileMenu`'s `viewer` property leaves New, Save and Rename out, since a
