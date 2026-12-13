@@ -190,8 +190,15 @@ export function parseEmbedCode(input: string): ParsedEmbed | { error: EmbedError
   const host = hostOf((httpsUrl(sources[0]) ?? first)?.href ?? '')
   // its frame (srcdoc, or the content origin) has no https address to take `//`'s scheme from
   const kept = text.replace(new RegExp(`<script\\b${TAG_INSIDE}>`, 'gi'), (tag) =>
-    tag.replace(/(\ssrc\s*=\s*["']?)\/\//i, '$1https://'),
+    tag.replace(
+      /(\s)([^\s=>"'/]+)(\s*=\s*)("[^"]*"|'[^']*'|[^\s"'>]+)/g,
+      (attr, space: string, name: string, eq: string, value: string) =>
+        name.toLowerCase() === 'src'
+          ? space + name + eq + value.replace(/^(["']?\s*)\/\//, '$1https://')
+          : attr,
+    ),
   )
+  if (kept.length > EMBED_MAX_CODE) return { error: 'too-long' }
   return {
     kind: 'snippet',
     code: kept,

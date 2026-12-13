@@ -103,6 +103,10 @@ describe('parseEmbedCode', () => {
     expect(bare.code).toBe(
       '<script src = \'https://example.com/a.js\' data-src="//example.com/b"></script>',
     )
+    // a value that reads like an attribute is not one
+    expect(ok('<script data-x=" src=//a.com/x" src=//b.com/y.js></script>').code).toBe(
+      '<script data-x=" src=//a.com/x" src=https://b.com/y.js></script>',
+    )
   })
 
   it('refuses http and plain addresses', () => {
