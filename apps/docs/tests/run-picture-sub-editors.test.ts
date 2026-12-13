@@ -159,7 +159,7 @@ it("a floating picture in a header's picture-only paragraph is carried by the st
   ] as const) {
     expect(images ?? []).toEqual([])
     expect(paras![0].runs).toEqual([])
-    expect(paras![0].anchors?.[0]?.image?.wrap).toBeTruthy()
+    expect(paras![0].anchors?.[0]?.image?.xml).toContain('<wp:anchor ')
     // the strip draws it off its paragraph while its editor is closed
     const strip = makeGapHfEl({
       kind: 'header',
@@ -201,8 +201,20 @@ it('a moved floating picture in a header saves into the header part with only it
   expect(header.indexOf('<w:drawing>')).toBeLessThan(header.indexOf('Letterhead'))
   const reopened = await parseDocx(saved)
   expect(reopened.headerImages ?? []).toEqual([])
-  expect(reopened.headerParas![0].anchors?.[0]?.image?.offsetXEmu).toBe(381000)
-  expect(reopened.headerParas![0].anchors?.[0]?.image?.offsetYEmu).toBe(95250)
+  expect(reopened.headerParas![0].anchors?.[0]?.image?.xml).toBe(drawing)
+  // the strip's editor opened again before a save still carries it floating, where it went
+  const again = mountHfEditor(document.body.appendChild(document.createElement('div')), {
+    value: committed()!,
+    pageNo: '1',
+    pageTotal: '1',
+    spellcheck: false,
+    onCommit: () => {},
+    onExit: () => {},
+  })
+  cleanups.push(() => again.discard())
+  const moved = again.editor.state.doc.nodeAt(pictureIn(again.editor))!
+  expect(moved.attrs.wrap).toBeTruthy()
+  expect(moved.attrs.offsetXEmu).toBe(381000)
 })
 
 it('the Image Format tab follows a picture selected in a text box or header editor', async () => {

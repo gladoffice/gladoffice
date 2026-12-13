@@ -7069,8 +7069,6 @@ function hfPictureLineRuns(pNode: XNode, media?: Map<string, string>): Run[] {
         text: '',
         ...(rPr ? { rawRPr: serializeXNode(rPr) } : {}),
         image: {
-          // a floating picture's wrap and place, as a body run picture's
-          ...(/<wp:anchor[\s>]/.test(xml) ? drawingRunImage(xml, dataUrl) : {}),
           dataUrl,
           xml,
           ...(widthPx !== undefined ? { widthPx } : {}),

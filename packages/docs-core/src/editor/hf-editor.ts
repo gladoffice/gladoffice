@@ -12,6 +12,7 @@ import { closeHistory } from '@tiptap/pm/history'
 import { Plugin, PluginKey } from '@tiptap/pm/state'
 import { Decoration, DecorationSet } from '@tiptap/pm/view'
 import {
+  drawingRunImage,
   isAnchorRun,
   PAGE_MARK,
   TOTAL_PAGES_MARK,
@@ -189,8 +190,16 @@ export function hfDocJson(value: HeaderFooter): PmNode {
       if (v !== undefined && v !== null) attrs[key] = v
     }
     if (para.tabStops?.length) attrs.tabStops = JSON.stringify(para.tabStops)
-    const runs = [...(para.anchors ?? []), ...para.runs]
-    content.push({ type: 'docParagraph', attrs, content: fieldSplit(runsToInline(runs)) })
+    // a floating picture's wrap and place are read from its drawing, as a body run picture's
+    const anchors = (para.anchors ?? []).map((r) => ({
+      ...r,
+      image: drawingRunImage(r.image!.xml!, r.image!.dataUrl),
+    }))
+    content.push({
+      type: 'docParagraph',
+      attrs,
+      content: fieldSplit(runsToInline([...anchors, ...para.runs])),
+    })
   })
   if (content.length === 0) content.push({ type: 'docParagraph', attrs: { hfIndex: null } })
   return { type: 'doc', content }
