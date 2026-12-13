@@ -236,6 +236,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
     )
       return
     if (data.type === 'capture-dropped') captures.drop(data.requestId)
+    else if (data.type === 'stop-recovery-copy') handle?.stopRecoveryCopy?.()
     else if (data.type === 'serialize') {
       captures.ask(data.requestId, data.background)
       if (data.background) {

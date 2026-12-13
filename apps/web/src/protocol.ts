@@ -99,6 +99,8 @@ export type ShellToEditor =
     }
   /** the shell stopped waiting for this capture (a timeout): its host keeps nothing of it */
   | { type: 'capture-dropped'; requestId: string }
+  /** a save waits for the recovery copy being captured (`EditorHandle.stopRecoveryCopy`) */
+  | { type: 'stop-recovery-copy' }
   /**
    * A save running past 1 s: `status` ("Saving…" in the user's language) for the editor's
    * status line, then no `status` when it ends (docs/spec/shell.md, Saving shows on the tab)

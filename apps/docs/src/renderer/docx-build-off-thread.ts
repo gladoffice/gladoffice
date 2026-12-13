@@ -28,8 +28,26 @@ const worker = createTimedWorker<PostedDocxBuild, DocxBuildResult | null>({
 
 const buildInline = async (request: DocxBuildRequest) => ({ bytes: await runDocxBuild(request) })
 
+let recoveryBuild: AbortController | null = null
+
+/** the signal of the recovery copy being made, which `stopRecoveryBuild` aborts */
+export function startRecoveryBuild(): AbortSignal {
+  recoveryBuild = new AbortController()
+  return recoveryBuild.signal
+}
+
+/**
+ * A Save waits for the recovery copy being made. The worker runs one build at a time, so that
+ * copy gives way instead (docs/spec/quality.md, Saves and opens off the page).
+ */
+export function stopRecoveryBuild(): void {
+  recoveryBuild?.abort()
+  recoveryBuild = null
+}
+
 export async function buildDocxOffThread(
   request: DocxBuildRequest,
+  signal?: AbortSignal,
 ): Promise<{ bytes: Uint8Array; fontEmbedding?: OpenedFontEmbedding }> {
   if (typeof Worker === 'undefined' || typeof document === 'undefined') return buildInline(request)
 
@@ -42,12 +60,14 @@ export async function buildDocxOffThread(
   }
   const posted = { ...plain, parsedId: entry.id }
   const sendParsed = () => {
-    const result = worker.run({ ...posted, parsed }, {})
+    const result = worker.run({ ...posted, parsed }, { signal })
     entry.generation = generation
     return result
   }
 
-  let result = await (entry.generation === generation ? worker.run(posted, {}) : sendParsed())
+  let result = await (entry.generation === generation
+    ? worker.run(posted, { signal })
+    : sendParsed())
   if (result?.kind === 'missing') result = await sendParsed()
   if (!result) return buildInline({ ...plain, parsed })
   if (result.kind === 'missing') throw new Error('The save worker did not receive the document.')

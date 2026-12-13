@@ -28,6 +28,7 @@ import type { JSONContent } from '@tiptap/core'
 import type { DocumentEditor } from './document-editor.svelte'
 import type { DocumentState } from './document-state.svelte'
 import { saveError } from './save-error'
+import { startRecoveryBuild } from './docx-build-off-thread'
 import type { DocumentPanels } from './document-panels.svelte'
 import type { DocumentFile } from './document-file.svelte'
 import type { DocumentStylesAgent } from './document-styles-agent.svelte'
@@ -278,6 +279,7 @@ export function createDocumentLifecycle(
     onSnapshot?: () => void
   }) {
     if (st.disposed || editor.isDestroyed) throw new Error(t('appDocsClosed'))
+    const signal = options?.recovery ? startRecoveryBuild() : undefined
     await waitForFullContent(editor.view)
     window.dispatchEvent(new Event('ai-docs-commit-tables'))
     const current = fileCtxRef.current
@@ -287,11 +289,12 @@ export function createDocumentLifecycle(
     const snapshot = snapshotFor(context)
     options?.onSnapshot?.()
     // a save that would lose a field says why, translated
-    const bytes = await buildDocBytes({ ...context, settleFontSettings: undefined }, options).catch(
-      (error: unknown) => {
-        throw saveError(error)
-      },
-    )
+    const bytes = await buildDocBytes(
+      { ...context, settleFontSettings: undefined },
+      { ...options, signal },
+    ).catch((error: unknown) => {
+      throw saveError(error)
+    })
     if (st.disposed || editor.isDestroyed || st.doc?.parsed !== snapshot.owner)
       throw new Error(t('appDocsChangedWhileSaving'))
     if (!bytes) throw new Error(t('appDocsSaveNotReady'))

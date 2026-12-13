@@ -362,7 +362,7 @@ export async function newFile(ctx: FileActionContext): Promise<boolean | undefin
 /** Serialize the current editor/document state to .docx bytes; no dialogs, no state changes. */
 export async function buildDocBytes(
   ctx: FileActionContext,
-  options: { embedFonts?: boolean; recovery?: boolean } = {},
+  options: { embedFonts?: boolean; recovery?: boolean; signal?: AbortSignal } = {},
 ): Promise<Uint8Array | null> {
   const lifecycle = fileLifecycle(ctx.editor)
   const generation = lifecycle.docGeneration
@@ -455,15 +455,18 @@ export async function buildDocBytes(
     themeFonts: ctx.themeFontsDirty && ctx.themeFonts ? ctx.themeFonts : undefined,
     themeColors: ctx.themeColorsDirty && ctx.themeColors ? ctx.themeColors : undefined,
   }
-  const { bytes, fontEmbedding } = await buildDocxOffThread({
-    parsed: doc.parsed,
-    saveBlocks,
-    options: saveOptions,
-    pmJson,
-    chartPatches: plan.chartPatches,
-    docInfo: ctx.docInfo,
-    recovery: options.recovery,
-  })
+  const { bytes, fontEmbedding } = await buildDocxOffThread(
+    {
+      parsed: doc.parsed,
+      saveBlocks,
+      options: saveOptions,
+      pmJson,
+      chartPatches: plan.chartPatches,
+      docInfo: ctx.docInfo,
+      recovery: options.recovery,
+    },
+    options.signal,
+  )
   if (options.embedFonts === false) return bytes
   const chosen = ctx.fontEmbedding ?? null
   if (fontEmbedding && !(chosen ?? fontEmbedding.setting).embed && !fontEmbedding.stored.length)
