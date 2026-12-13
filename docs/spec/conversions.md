@@ -1584,13 +1584,18 @@ calculation, not one that ran before it or was stopped`.
   a cell's read, and while it has none it is `preComputing` and the cell reads unformatted. The
   grid's drawing used to make those reads long before the export; an editor behind draws
   nothing (The editor runs behind, above), so the print layout read first, and one run in five
-  printed b3.xlsx's Income!F2:F10 without its fill. After the formulas, the agent export reads
+  printed b3.xlsx's Income!F2:F10 without its fill. The recalculation's new values invalidate
+  the rules under them in a batch Univer applies 100 ms later (`markRuleDirty`'s
+  `bufferTime(100)`; nothing tells that a batch is waiting), and the reset units ask the
+  engine again. So after the formulas the agent export waits 120 ms, a timer due after that
+  batch, then reads
   the first cell of each rule on the sheet until no rule is `preComputing`, reading again after
   each change of a computing rule's state (Univer also resets a unit without a result, after a
   rule change), at most 5 seconds in all, then lays the sheet out (`cf-settle.ts`). Tests
   (`apps/sheets/tests/cf-settle.test.ts`): `an agent PDF waits for a conditional format the
 formula engine is computing`, `a sheet with no conditional formats, or no plugin, is ready at
-once`, `a conditional format that never finishes computing holds the PDF 5 seconds at most`;
+once`, `a conditional format that never finishes computing holds the PDF 5 seconds at most`, `an
+agent PDF waits for the invalidations of the recalculation's results`;
   (`packages/cli/tests/office-export.test.ts`): `an Excel PDF prints the fill of a conditional
 format, though the grid behind never drew`.
 - **Page pictures from the layout's markup (trial, 2026-12-12).** Measured in the CLI, the

@@ -68,9 +68,10 @@ describe('conditional formats before an agent PDF', () => {
     const { runtime: r, reads } = runtime({ a: computing, b: new Unit(true) })
     let settled = false
     const wait = settleConditionalFormats(r, 'book', 'sheet').then(() => (settled = true))
-    // the rules' first cell is read, which starts the computing
+    // after Univer's 100 ms batch of invalidations the rules' first cell is read, which
+    // starts the computing
+    await new Promise((resolve) => setTimeout(resolve, 150))
     expect(reads).toHaveBeenCalledWith('book', 'sheet', 1, 5)
-    await tick()
     expect(settled).toBe(false)
     // a reset without the result (a rule change) is read again and still waits
     computing.reset()
@@ -82,6 +83,30 @@ describe('conditional formats before an agent PDF', () => {
     computing.reset()
     await wait
     expect(computing.preComputingStatus$.value).toBe('preComputingEnd')
+  })
+
+  it("an agent PDF waits for the invalidations of the recalculation's results", async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'setInterval', 'clearInterval', 'Date'] })
+    try {
+      // computed before the recalculation: ready at once, were it read now
+      const unit = new Unit(true)
+      const { runtime: r } = runtime({ a: unit })
+      let settled = false
+      const wait = settleConditionalFormats(r, 'book', 'sheet').then(() => (settled = true))
+      // Univer applies the batch of the new values' invalidations: the engine computes again
+      await vi.advanceTimersByTimeAsync(90)
+      unit.resultReady = false
+      unit.reset()
+      await vi.advanceTimersByTimeAsync(500)
+      expect(unit.preComputingStatus$.value).toBe('preComputing')
+      expect(settled).toBe(false)
+      unit.resultReady = true
+      unit.reset()
+      await wait
+      expect(unit.preComputingStatus$.value).toBe('preComputingEnd')
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('a sheet with no conditional formats, or no plugin, is ready at once', async () => {
