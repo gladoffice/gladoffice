@@ -61,6 +61,8 @@ export async function mountEditor(
   })
   applyAiPanelPrefs(await window.desktopApi.getAiPanelPrefs())
   container.textContent = ''
+  // its key listener sees a chord before the chrome's routes it to the grid
+  const stopFocusGuard = installEditorFocusGuard()
   // The Svelte frame first: Univer starts inside it, and its key listeners must
   // precede Univer's. React then runs the controller and the panels that stay React.
   const frame = mountChrome(container, lang, context.platform.app !== undefined)
@@ -76,7 +78,6 @@ export async function mountEditor(
   // behind another tab the grid rests (docs/spec/shell.md, Background tabs rest)
   frontHost.signal = context.front
   const reactHost = container.appendChild(document.createElement('div'))
-  const stopFocusGuard = installEditorFocusGuard()
   const agentBinding = context.agentSessionId
     ? createSheetsAgentBinding(context.agentSessionId, context.agentHost, context.openNew)
     : undefined

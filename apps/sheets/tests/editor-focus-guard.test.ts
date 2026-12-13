@@ -41,8 +41,12 @@ function fileMenu() {
   item.setAttribute('role', 'menuitem')
   return { trigger, item }
 }
-const press = (target: Element, type: 'pointerdown' | 'keydown') =>
-  target.dispatchEvent(new Event(type, { bubbles: true }))
+const press = (target: Element, type: 'pointerdown' | 'keydown', init: KeyboardEventInit = {}) =>
+  target.dispatchEvent(
+    type === 'keydown'
+      ? new KeyboardEvent(type, { bubbles: true, ...init })
+      : new Event(type, { bubbles: true }),
+  )
 
 it('Sheets cell focus leaves the File menu the focus the user gave it', () => {
   // Univer's late start-up selection sync, a moment after the File menu opened or closed
@@ -60,6 +64,34 @@ it('Sheets cell focus leaves the File menu the focus the user gave it', () => {
   trigger.focus()
   service.focus()
   expect(document.activeElement).toBe(trigger)
+})
+
+it('Sheets hands a chord pressed on File to the grid', () => {
+  // chrome-key-route.ts focuses the grid for Ctrl+Z and the like pressed on the chrome
+  const { service, input } = selectionService()
+  vi.spyOn(document, 'hasFocus').mockReturnValue(true)
+  cleanup.push(installEditorFocusGuard())
+  const { trigger } = fileMenu()
+  press(trigger, 'pointerdown')
+  trigger.focus()
+  press(trigger, 'keydown', { key: 'z', ctrlKey: true })
+  service.focus()
+  expect(document.activeElement).toBe(input)
+  trigger.focus()
+  press(trigger, 'keydown', { key: 'z', metaKey: true })
+  service.focus()
+  expect(document.activeElement).toBe(input)
+})
+
+it('Sheets disposal removes the press listeners with the focus guard', () => {
+  const { service, input } = selectionService()
+  vi.spyOn(document, 'hasFocus').mockReturnValue(true)
+  installEditorFocusGuard()()
+  const { trigger } = fileMenu()
+  press(trigger, 'pointerdown')
+  trigger.focus()
+  service.focus()
+  expect(document.activeElement).toBe(input)
 })
 
 it('Sheets cell focus follows a press outside the File menu', () => {
