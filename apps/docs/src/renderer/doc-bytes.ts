@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 // The save path, loaded with the first save or recovery copy (in `docs-text`, fetched while
 // idle after the open), out of Docs' first open (docs/spec/quality.md, Saves and opens off the page).
 import {
