@@ -173,7 +173,10 @@ Tests (`apps/docs/tests/keepnext-chain-overlong.test.ts`):
   and the mark printed half on each page (trial of 2026-12-11).
 
 Tests (`packages/docs-core/tests/line-rects-raised.test.ts`):
-`a footnote mark raised into the line above still opens its own line`
+`a footnote mark raised into the line above still opens its own line`; in Chromium, through
+the CLI's Word to PDF (`packages/cli/tests/office-export.test.ts`): `a footnote mark prints
+whole, on the page of the word before it` (each mark once, on its word's page, below the
+next page's top margin)
 
 - **A paragraph ending in a page break has one line**, also when run marks nest around the
   break (`<em><span><br></span></em>`, an italic run): the editor's phantom line after it is
