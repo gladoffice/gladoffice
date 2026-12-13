@@ -659,11 +659,14 @@ test('Docs a floating picture in a text box drags and aligns in its own editor, 
   await box.dblclick()
   const boxed = box.locator('img.doc-inline-img')
   await expect(boxed).toBeVisible()
-  // the picture's left and right edges from its paragraph's, in document pixels
+  // the picture's left and right edges from its paragraph's, in document pixels (none while
+  // the text box's editor redraws it, so a poll asks again)
   const inset = (img: Locator) =>
     img.evaluate((el) => {
-      const scale = el.closest('.page-wrap')!.getBoundingClientRect().width / (11906 / 15)
-      const para = el.closest('.doc-textbox-para')!.getBoundingClientRect()
+      const paper = el.closest('.page-wrap')?.getBoundingClientRect()
+      const para = el.closest('.doc-textbox-para')?.getBoundingClientRect()
+      if (!paper || !para) return { left: Infinity, right: Infinity }
+      const scale = paper.width / (11906 / 15)
       const r = el.getBoundingClientRect()
       return { left: (r.left - para.left) / scale, right: (para.right - r.right) / scale }
     })
