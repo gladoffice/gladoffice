@@ -302,6 +302,34 @@ re-optimisation. Since 2026-12-11 that server keeps a deps cache of its own, the
 from an empty page of its own, and each import attempt has a browser context of its own with a
 failed attempt printed with its module.
 
+## Main-thread A/B, build 10 against b41b (2026-12-13)
+
+Build 10 (917685adac, before any operation moved to a worker) against integration build b41b
+(int/b41-stage, 105c48a104), both served by `vite preview`, interleaved, fresh browser profile per
+run, one run at a time, the scripts of the section above. The files of 2026-11-29 were gone: the
+.glad is the same 10.7 MB judo deck, the .pptx is exported from it by the CLI (7 slides), the
+.docx is the same Rec2017_006; so compare the two builds here, not these numbers with earlier
+sections. Load 9.5–11 for the .pptx and .glad opens, 0.7–1.5 for the rest. Raw output:
+`../tmp/main-thread-ab/ab.log`.
+
+Wall (s) / main-thread time (ms) / longest task (ms), ui-cost.mjs and glad-save.mjs:
+
+| Operation           | Build 10                               | b41b                                 |
+| ------------------- | -------------------------------------- | ------------------------------------ |
+| .pptx open, 10.7 MB | 3.19 / 2,855 / 651; 1.90 / 1,646 / 625 | 6.25 / 4,064 / 674; 1.33 / 761 / 155 |
+| .pptx open, 65 KB   | 0.99 / 512 / 160; 0.99 / 517 / 172     | 0.98 / 413 / 0; 0.91 / 368 / 51      |
+| .docx save, 19.8 MB | 5.96 / 5,955 / 841; 5.80 / 5,811 / 810 | 3.70 / 937 / 433; 3.75 / 971 / 416   |
+| .glad open, 10.7 MB | does not open (schema 6)               | 1.07 / 744 / 99; 1.27 / 891 / 102    |
+| .glad write (Save)  | —                                      | 0.34 / 104 / 0; 0.35 / 97 / 0        |
+
+wall-time.mjs (load about 1): .pptx open build 10 2.38 / 1.46 s, b41b 1.07 / 1.08 s; .docx save
+build 10 2.43 / 2.47 s, b41b 2.98 / 4.84 s. The first .pptx run of each build was the first after
+the previews started (cold disk and compile caches) at load 11; the second runs are the
+comparison. The main thread does about half the work on a .pptx open and a sixth on a .docx save,
+and no task over 0.5 s is left. Open question: wall-time.mjs times the .docx save from Save
+without ui-cost's edit, and there b41b is slower than build 10, while ui-cost's wall time is
+faster; the first save's copy of the parsed document to the save worker is the likely cost.
+
 ## Heading in the HTML (perf/lcp-static-heading, 2026-12-10)
 
 On build b38u, idle (load about 2), every page's mobile LCP was 3.11–3.21 s: the LCP element
