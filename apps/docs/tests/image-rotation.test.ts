@@ -11,6 +11,7 @@ import { Editor } from '@tiptap/core'
 import { parseDocx } from '@gladoffice/docx-engine'
 import { describe, expect, it } from 'vitest'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
+import { drawnStyle } from './helpers/drawn-style'
 import { blocksToPmDoc } from '@gladoffice/docs-core/editor/convert'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import {
@@ -120,11 +121,13 @@ describe('rotated pictures', () => {
     const img = editor.view.dom.querySelector<HTMLImageElement>(
       'img.doc-inline-img--wrap-tight-right',
     )!
-    expect(img.style.transform).toBe('rotate(90deg)')
-    expect(img.style.marginRight).toMatch(/calc\(100% - 296(\.0)?px\)/)
-    expect(img.style.marginLeft).toBe('-38px')
-    expect(img.style.marginTop).toBe('0px')
-    expect(img.style.marginBottom).toBe('50px')
+    const drawn = drawnStyle(editor)
+    expect(drawn.transform).toBe('rotate(90deg)')
+    expect(drawn['margin-right']).toBe('calc(100% - 296.0px + var(--pic-ind,0px))')
+    expect(drawn['margin-left']).toBe('-38.0px')
+    expect(drawn['margin-top']).toBe('0.0px')
+    expect(drawn['margin-bottom']).toBe('50.0px')
+    expect(img).toBeTruthy()
     editor.destroy()
   })
 
@@ -137,7 +140,9 @@ describe('rotated pictures', () => {
     const img = editor.view.dom.querySelector<HTMLImageElement>(
       '.doc-inline-img-anchor > img.doc-inline-img',
     )!
-    expect(img.style.transform).toBe('translate(96.0px, 0.0px) rotate(90deg)')
+    expect(img.style.transform).toBe(
+      'translate(calc(96.0px - var(--pic-ind,0px)), 0.0px) rotate(90deg)',
+    )
     expect(img.style.marginTop).toBe('')
     editor.destroy()
   })
@@ -155,7 +160,7 @@ describe('rotated pictures', () => {
     expect(img.style.marginTop).toBe('52px')
     expect(img.style.marginBottom).toBe('52px')
     // its explicit column X of 0 places the turned picture at the column start, not centred
-    expect(img.style.marginLeft).toBe('50px')
+    expect(img.style.marginLeft).toBe('calc(50.0px - var(--pic-ind,0px))')
     editor.destroy()
   })
 
@@ -171,8 +176,10 @@ describe('rotated pictures', () => {
     const img = editor.view.dom.querySelector<HTMLImageElement>(
       'img.doc-inline-img--wrap-tight-right',
     )!
-    expect(img.style.marginRight).toMatch(/calc\(100% - 140(\.0)?px\)/)
-    expect(img.style.marginLeft).toBe('20px')
+    const drawn = drawnStyle(editor)
+    expect(drawn['margin-right']).toBe('calc(100% - 140.0px + var(--pic-ind,0px))')
+    expect(drawn['margin-left']).toBe('20.0px')
+    expect(img).toBeTruthy()
     editor.destroy()
   })
 

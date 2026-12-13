@@ -9,7 +9,7 @@ import type { EditorView } from '@tiptap/pm/view'
 import { drawingRunImage } from '@gladoffice/docx-engine'
 import { DISPLAY_FIELDS, PICTURE_MOVED, selectedPicture, type Attrs } from '../run-picture'
 import { EMU_PER_PX } from './pictures'
-import { floatingRunPicture, imgAt, zoomOf } from './run-picture-plugin'
+import { PARAGRAPH, floatingRunPicture, imgAt, zoomOf } from './run-picture-plugin'
 
 export interface PictureAxis {
   relativeFrom: string
@@ -37,7 +37,16 @@ export function runPictureMoved(attrs: Attrs, h: PictureAxis, v: PictureAxis | n
   return { ...attrs, ...DISPLAY_FIELDS, ...drawingRunImage(xml, String(attrs.dataUrl)), xml }
 }
 
-const PARAGRAPH = 'p, h1, h2, h3, h4, h5, h6, li'
+/** the column's edges on screen: the paragraph's box without its indent margins (a list's
+ *  padding is inside the box) */
+function columnOf(para: HTMLElement, zoom: number) {
+  const box = para.getBoundingClientRect()
+  const cs = getComputedStyle(para)
+  return {
+    left: box.left - (parseFloat(cs.marginLeft) || 0) * zoom,
+    right: box.right + (parseFloat(cs.marginRight) || 0) * zoom,
+  }
+}
 
 /** a floating run picture moved by (dx, dy) screen pixels, in one transaction: `target` as it
  *  was when the drag or nudge began (nothing when the document has changed it since), else the
@@ -62,8 +71,9 @@ export function moveBy(
   const xml = String(node.attrs.xml)
   const bases = runPictureBases(xml)
   const hFrom = bases.h === 'page' || bases.h === 'margin' ? bases.h : 'column'
-  const paper = img.closest('.page-wrap') ?? para
-  const hBase = (hFrom === 'page' ? paper : para).getBoundingClientRect().left
+  const paper = img.closest('.page-wrap')
+  const hBase =
+    hFrom === 'page' && paper ? paper.getBoundingClientRect().left : columnOf(para, zoom).left
   const h: PictureAxis = { relativeFrom: hFrom, offsetEmu: emu(left - hBase) }
   const pageOffset = /<wp:positionV\b[^>]*>\s*<wp:posOffset>(-?\d+)</.exec(xml)?.[1]
   let v: PictureAxis | null
@@ -102,11 +112,11 @@ function alignPlaces(view: EditorView) {
   const para = img?.closest<HTMLElement>(PARAGRAPH)
   if (!img || !para) return null
   const box = img.getBoundingClientRect()
-  const column = para.getBoundingClientRect()
+  const column = columnOf(para, zoomOf(img))
   const places: Record<RunPictureAlign, number> = {
     left: column.left,
-    center: column.left + (column.width - box.width) / 2,
-    right: column.left + column.width - box.width,
+    center: (column.left + column.right - box.width) / 2,
+    right: column.right - box.width,
   }
   return { left: box.left, places }
 }

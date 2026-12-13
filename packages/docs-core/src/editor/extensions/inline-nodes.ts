@@ -306,6 +306,13 @@ export const DocInlineImage = Node.create({
     const wrap = node.attrs.wrap as string | null
     const relV = node.attrs.relV as string | null
     const pageRelV = relV === 'page' || relV === 'margin'
+    // how far right of the X base the paragraph's box starts: the left margin for a page-edge
+    // X, and the paragraph's indent, which run-picture-plugin.ts reads after layout
+    // (docs-picture-tab-ui.md)
+    const page = node.attrs.relH === 'page'
+    const shift = `${page ? ' + var(--doc-margin-left,0px)' : ''} + var(--pic-ind,0px)`
+    const fromBase = (x: number) =>
+      `calc(${px(x)}${page ? ' - var(--doc-margin-left,0px)' : ''} - var(--pic-ind,0px))`
     if (wrap === 'front' || wrap === 'behind') {
       // no-wrap / behind-text anchor: absolute overlay at the anchor offset from
       // the hosting paragraph's origin (styles.css positions that paragraph;
@@ -324,14 +331,9 @@ export const DocInlineImage = Node.create({
       // page-relative Y in content-area coordinates; pagination re-pins it on the anchor's page
       const dy =
         relV === 'page' ? `calc(${px(top - ty)} - var(--doc-margin-top,0px))` : px(top - ty)
-      // page-edge X likewise, in content-area coordinates (the paragraph starts at the left margin)
-      const dx =
-        node.attrs.relH === 'page'
-          ? `calc(${px(left - lx)} - var(--doc-margin-left,0px))`
-          : px(left - lx)
       styles.push(
         `position:absolute;left:${px(lx)};top:${px(ty)}`,
-        `transform:translate(${dx}, ${dy})${xf.length ? ` ${xf.join(' ')}` : ''}`,
+        `transform:translate(${fromBase(left - lx)}, ${dy})${xf.length ? ` ${xf.join(' ')}` : ''}`,
         'max-width:none',
         `z-index:${floatZIndex(wrap, Number(node.attrs.z ?? 0))}`,
       )
@@ -370,26 +372,25 @@ export const DocInlineImage = Node.create({
     // path: X measures from the column start; right floats convert it to a
     // right-edge inset so the picture is not stuck flush against the margin
     const tx = node.attrs.offsetXEmu != null ? Number(node.attrs.offsetXEmu) / EMU_PER_PX : null
-    // a page-edge X in content-area coordinates, as for the overlays and topBottom
-    const pageX = node.attrs.relH === 'page' ? ' + var(--doc-margin-left,0px)' : ''
     if (tx != null && wrap) {
       if (wrap.endsWith('-right') && w > 0) {
-        margin.right = `calc(100% - ${px(tx + w)}${pageX})`
+        margin.right = `calc(100% - ${px(tx + w)}${shift})`
         styles.push('max-width:none')
       } else if (wrap.endsWith('-left')) {
-        margin.left = pageX ? `calc(${px(tx)} - var(--doc-margin-left,0px))` : px(tx)
+        margin.left = fromBase(tx)
         styles.push('max-width:none')
       } else if (wrap === 'topBottom') {
         // an explicit X replaces the centred slot; a page-edge X is in content-area
         // coordinates once the left margin comes off (docs-word-fidelity.md, 7)
         // (a quarter-turned picture's visual starts its inset further in, as in protected-spec)
-        margin.left =
-          node.attrs.relH === 'page'
-            ? `calc(${px(tx + qt)} - var(--doc-margin-left,0px))`
-            : px(tx + qt)
+        margin.left = fromBase(tx + qt)
         styles.push('max-width:none')
       }
-    }
+    } else if (wrap?.endsWith('-left') && node.attrs.posH === 'left') margin.left = fromBase(0)
+    else if (wrap?.endsWith('-left') && node.attrs.posH === 'center')
+      margin.left = `calc(50% - ${px(w / 2)} + (var(--pic-ind-r,0px) - var(--pic-ind,0px)) / 2)`
+    else if (wrap?.endsWith('-right') && node.attrs.posH === 'right')
+      margin.right = 'calc(0px - var(--pic-ind-r,0px))'
     let sliverGuard: string | null = null
     let pageBandY: number | undefined
     const posV = node.attrs.posV as string | null
@@ -425,7 +426,7 @@ export const DocInlineImage = Node.create({
       if (wrap.endsWith('-right') && (left != null || qt)) margin.left = px((left ?? 12) - qt)
       if (wrap.endsWith('-left') && (right != null || qt)) margin.right = px((right ?? 12) - qt)
       if (tx != null && wrap !== 'topBottom') {
-        sliverGuard = wrapSliverGuardCss(wrap, tx + qt, qt ? h : w, right, qt, pageX)
+        sliverGuard = wrapSliverGuardCss(wrap, tx + qt, qt ? h : w, right, qt, shift)
       }
       // paragraph-relative posOffset Y: the float (and its text exclusion)
       // starts that far below the anchor line; position wins over distT. A
@@ -455,10 +456,9 @@ export const DocInlineImage = Node.create({
     const band: string[] = []
     if (sideBand) {
       const right = wrap!.endsWith('-right')
-      const centred = !right && node.attrs.posH === 'center'
       band.push(
         `float:${right ? 'right' : 'left'}`,
-        `margin-left:${centred ? `calc(50% - ${px(w / 2)})` : (margin.left ?? (right ? '12px' : '0px'))}`,
+        `margin-left:${margin.left ?? (right ? '12px' : '0px')}`,
         `margin-right:${margin.right ?? (right ? '0px' : '12px')}`,
       )
       if (sliverGuard) band.push(sliverGuard)

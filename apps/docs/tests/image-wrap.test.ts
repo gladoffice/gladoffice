@@ -11,6 +11,7 @@ import {
 } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { drawnStyle } from './helpers/drawn-style'
 
 async function openImageDoc(bodyXml = IMAGE_PARAGRAPH_XML, extraRels?: string) {
   const source = await buildDocx({ bodyXml, withImage: true, extraRels })
@@ -686,11 +687,14 @@ describe('image wrap in the editor', () => {
     )!
     expect(img).toBeTruthy()
     // colW − x − width from the right edge: x=2407073 EMU ≈ 252.7px, w ≈ 299px
-    expect(img.style.marginRight).toMatch(/calc\(100% - 55[12](\.\d)?px\)/)
-    expect(img.style.maxWidth).toBe('none')
-    expect(img.style.marginTop).toBe('0px')
-    expect(img.style.marginBottom).toBe('0px')
-    expect(img.style.marginLeft).toBe('12px')
+    const drawn = drawnStyle(editor)
+    expect(drawn['margin-right']).toMatch(
+      /^calc\(100% - 55[12](\.\d)?px \+ var\(--pic-ind,0px\)\)$/,
+    )
+    expect(drawn['max-width']).toBe('none')
+    expect(drawn['margin-top']).toBe('0.0px')
+    expect(drawn['margin-bottom']).toBe('0.0px')
+    expect(drawn['margin-left']).toBe('12.0px')
     editor.destroy()
   })
 
@@ -847,8 +851,8 @@ describe('side-wrapped pictures that leave no room for text', () => {
       `<w:p><w:pPr><w:jc w:val="center"/></w:pPr>${anchoredPicture(5156200, 359410, 1498600, 1498600)}` +
         `<w:r><w:t>Heading</w:t></w:r></w:p>`,
     )
-    const img = editor.view.dom.querySelector<HTMLElement>('img.doc-inline-img--wrap-tight-right')!
-    expect(img.style.marginTop).toBe('37.7px')
+    expect(editor.view.dom.querySelector('img.doc-inline-img--wrap-tight-right')).toBeTruthy()
+    expect(drawnStyle(editor)['margin-top']).toBe('37.7px')
     editor.destroy()
   })
 
@@ -900,7 +904,7 @@ describe('side-wrapped pictures that leave no room for text', () => {
     const img = editor.view.dom.querySelector<HTMLElement>('img.doc-inline-img--wrap-tight-right')!
     // Word places the extent box at the offset and turns it about its centre,
     // so the img box top stays at 37.7px and the visual reaches 9.2px above it
-    expect(img.style.marginTop).toBe('37.7px')
+    expect(drawnStyle(editor)['margin-top']).toBe('37.7px')
     expect(img.style.transform).toContain('rotate(90deg)')
     editor.destroy()
   })

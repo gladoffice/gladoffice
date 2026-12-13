@@ -32,6 +32,36 @@ export const imgAt = (view: EditorView, pos: number) => {
   return dom.matches('img') ? dom : dom.querySelector<HTMLElement>('img')
 }
 
+export const PARAGRAPH = 'p, h1, h2, h3, h4, h5, h6, .doc-li'
+
+/** a floating run picture's paragraph indents, which its drawing takes off (inline-nodes.ts),
+ *  so column and margin positions count from the column as in Word: read after layout, since
+ *  a direct indent, a style's and a list's geometry each set it their own way */
+function syncIndents(root: HTMLElement) {
+  for (const img of root.querySelectorAll<HTMLElement>(
+    '[class*=doc-inline-img--wrap-],.doc-inline-img-anchor>img',
+  )) {
+    const para = img.closest(PARAGRAPH)
+    if (!para) continue
+    const cs = getComputedStyle(para)
+    const n = (v: string) => parseFloat(v) || 0
+    // an overlay is placed in the paragraph's padding box, a float in its content box
+    const left =
+      n(cs.marginLeft) +
+      n(cs.borderLeftWidth) +
+      (img.matches('.doc-inline-img-anchor>img') ? 0 : n(cs.paddingLeft))
+    const box = img.closest<HTMLElement>('.doc-inline-img-band') ?? img
+    for (const [name, value] of [
+      ['--pic-ind', left],
+      ['--pic-ind-r', n(cs.marginRight) + n(cs.borderRightWidth) + n(cs.paddingRight)],
+    ] as const)
+      // unchanged values (no indent is the default) stay unwritten, so a pass that redraws
+      // nothing writes nothing
+      if ((box.style.getPropertyValue(name) || '0px') !== `${value}px`)
+        box.style.setProperty(name, `${value}px`)
+  }
+}
+
 // the picture is taken now: by the time the move loads, another may be selected
 function moveBy(view: EditorView, dx: number, dy: number, target: { pos: number; node: PmNode }) {
   import('./run-picture-move').then(
@@ -53,6 +83,7 @@ export function runPicturePlugin(): Plugin {
       let loading = false
       let gone = false
       const update = () => {
+        syncIndents(view.dom)
         if (handles) return handles.update()
         const picture = selectedPicture(view.state)
         if (loading || !view.editable || picture?.node.type.name !== 'docInlineImage') return

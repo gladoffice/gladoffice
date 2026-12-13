@@ -11,6 +11,7 @@ import { Editor } from '@tiptap/core'
 import { parseDocx } from '@gladoffice/docx-engine'
 import { describe, expect, it } from 'vitest'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
+import { drawnStyle } from './helpers/drawn-style'
 import { blocksToPmDoc } from '@gladoffice/docs-core/editor/convert'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { setFloatVShifts } from '@gladoffice/docs-core/editor/pagination-gaps'
@@ -57,9 +58,8 @@ describe('run-level anchors (paragraph with text)', () => {
       '<wp:positionH relativeFrom="page"><wp:posOffset>914400',
     )
     const editor = await open(`<w:p>${xml}${TEXT}</w:p>`)
-    const img = editor.view.dom.querySelector<HTMLElement>('img.doc-inline-img--wrap-topBottom')!
-    expect(img.getAttribute('style')).toContain(
-      'margin-left: calc(96.0px - var(--doc-margin-left,0px))',
+    expect(drawnStyle(editor)['margin-left']).toBe(
+      'calc(96.0px - var(--doc-margin-left,0px) - var(--pic-ind,0px))',
     )
     editor.destroy()
   })
@@ -145,7 +145,10 @@ describe('run-level anchors (paragraph with text)', () => {
     const img = editor.view.dom.querySelector<HTMLElement>('img.doc-inline-img--behind')!
     const style = img.getAttribute('style')!
     // 1417320 EMU = 148.8px from the page top; the page margin comes off in CSS
-    expect(style).toContain('translate(0.0px, calc(148.8px - var(--doc-margin-top,0px)))')
+    // (the paragraph's indent comes off its X)
+    expect(style).toContain(
+      'translate(calc(0.0px - var(--pic-ind,0px)), calc(148.8px - var(--doc-margin-top,0px)))',
+    )
     expect(img.dataset.pageRelV).toBe('1')
     expect(img.dataset.pageRelFrom).toBe('page')
     editor.destroy()
@@ -154,7 +157,9 @@ describe('run-level anchors (paragraph with text)', () => {
   it('margin-relative offsets already are content-area coordinates', async () => {
     const editor = await open(`<w:p>${anchor('margin', '<wp:wrapNone/>', '0')}${TEXT}</w:p>`)
     const img = editor.view.dom.querySelector<HTMLElement>('img.doc-inline-img')!
-    expect(img.getAttribute('style')).toContain('translate(0.0px, 148.8px)')
+    expect(img.getAttribute('style')).toContain(
+      'translate(calc(0.0px - var(--pic-ind,0px)), 148.8px)',
+    )
     expect(img.dataset.pageRelV).toBe('1')
     expect(img.dataset.pageRelFrom).toBeUndefined()
     editor.destroy()
@@ -163,7 +168,9 @@ describe('run-level anchors (paragraph with text)', () => {
   it('paragraph-relative overlays keep the plain offset and no re-pin marker', async () => {
     const editor = await open(`<w:p>${anchor('paragraph', '<wp:wrapNone/>', '0')}${TEXT}</w:p>`)
     const img = editor.view.dom.querySelector<HTMLElement>('img.doc-inline-img')!
-    expect(img.getAttribute('style')).toContain('translate(0.0px, 148.8px)')
+    expect(img.getAttribute('style')).toContain(
+      'translate(calc(0.0px - var(--pic-ind,0px)), 148.8px)',
+    )
     expect(img.dataset.pageRelV).toBeUndefined()
     editor.destroy()
   })

@@ -154,12 +154,17 @@ nothing moves. An arrow key on a selected picture that is not drawn on the page 
 the editor. A move to another paragraph tells the picture's linked tab its new place, so the
 tab's Save still replaces it. A square, tight or through picture positioned from the page
 (`relativeFrom="page"`) is drawn from the page's edge, as Word shows it, so a drop or an
-alignment shows where it saves. A paragraph's indent still counts in the drawing and the
-offset written for a column or margin position (TODO.md).
+alignment shows where it saves. A column or margin position counts from the column's start,
+as in Word, whatever the paragraph's indent (2026-12-13): the indent at the picture (a direct
+one, a paragraph style's or a list's geometry) is read from the laid-out paragraph each time
+the document is drawn and taken off where the picture is drawn, so a picture in an indented
+paragraph is drawn from the column, and a drop, a nudge or an alignment writes its offset
+from the column and is drawn where it landed. A Position gallery place lines up with the
+margin's edges or centre likewise.
 
-Align Left, Center and Right on a floating run picture place it at the left of its paragraph,
-centred in it or at its right: a horizontal move written like a drag's, with its anchor and
-vertical position kept. The pressed button is the one the picture sits at. A run picture in
+Align Left, Center and Right on a floating run picture place it at the left of its column,
+centred in it or at its right, the paragraph's indents not counted: a horizontal move written
+like a drag's, with its anchor and vertical position kept. The pressed button is the one the picture sits at. A run picture in
 line with text has no alignment, as in Word.
 
 - `Docs a floating picture drags to a new place that saves and reopens there, and undo puts it back`
@@ -185,6 +190,10 @@ line with text has no alignment, as in Word.
 - `Docs a deleted linked picture stays gone when an identical copy is pasted at its place`
 - `Docs a Ctrl-drag copy of a linked picture leaves the link on the original`
 - `Docs Align Left and Center place a floating run picture in its paragraph, and it saves and reopens there`
+- `Align and a nudge on an indented run picture write their offset from the column`
+- `a run picture in a list item moves and aligns from the column`
+- `an indented paragraph's indent is taken off where its run picture is drawn`
+- `Docs run pictures in an indented paragraph, a list item and an indented style draw, nudge, drag and align from the column, and save and reopen there`
 
 The tab uses shared wrap choices, the existing Svelte dropdown and LengthInput,
 current theme tokens and original ribbon glyphs. All labels use existing translation

@@ -204,7 +204,8 @@ export function wrapSliverGuardCss(
   distRightPx: number | null,
   /** run images carry the guard on the unrotated img box; the block wrapper already shrink-wraps the turned picture */
   quarterTurnInsetPx = 0,
-  /** ' + var(--doc-margin-left,0px)' when `txPx` is from the page edge (a left float's guard) */
+  /** ' + <length>…' when `txPx` counts from left of the box's start, such as the page edge
+   *  (a left float's guard) */
   pageX = '',
 ): string | null {
   if (!(wPx > 0)) return null

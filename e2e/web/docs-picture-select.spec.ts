@@ -477,3 +477,103 @@ test("Docs Top right in the Position gallery draws a run picture at the margin's
   await again.scrollIntoViewIfNeeded()
   await expect.poll(() => placed(again)).toBeLessThan(2)
 })
+
+// square-wrapped run pictures at the column's start (an offset of 0 from the column): in a
+// paragraph indented 1 in, in a list item and in a paragraph of a style indented 1 in
+async function indentedPicturesDocx(): Promise<Buffer> {
+  const zip = await JSZip.loadAsync(
+    await readFile(resolve(repoRoot, 'fixtures/docs', '07-images-floating.docx')),
+  )
+  const xml = await zip.file('word/document.xml')!.async('string')
+  const styles = await zip.file('word/styles.xml')!.async('string')
+  zip.file(
+    'word/styles.xml',
+    styles.replace(
+      '</w:styles>',
+      '<w:style w:type="paragraph" w:styleId="Indented"><w:name w:val="Indented"/>' +
+        '<w:basedOn w:val="Normal"/><w:pPr><w:ind w:left="1440"/></w:pPr></w:style></w:styles>',
+    ),
+  )
+  const picture = (id: number) =>
+    anchored(0, 'rId7', 0, id).replace('<wp:wrapNone/>', '<wp:wrapSquare wrapText="bothSides"/>')
+  const text = `<w:r><w:t>${'The text beside the picture wraps round it. '.repeat(16)}</w:t></w:r>`
+  const body =
+    `<w:p><w:pPr><w:ind w:left="1440"/></w:pPr>${picture(101)}${text}</w:p>` +
+    `<w:p><w:pPr><w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr></w:pPr>${picture(102)}${text}</w:p>` +
+    `<w:p><w:pPr><w:pStyle w:val="Indented"/></w:pPr>${picture(103)}${text}</w:p>`
+  zip.file('word/document.xml', xml.replace(/<w:body>[\s\S]*?(?=<w:sectPr>)/, `<w:body>${body}`))
+  return zip.generateAsync({ type: 'nodebuffer' })
+}
+
+// the picture's left edge from the column's (A4, 1 in margins), in document pixels
+const fromColumn = (img: Locator) =>
+  img.evaluate((el) => {
+    const paper = el.closest('.page-wrap')!.getBoundingClientRect()
+    const scale = paper.width / (11906 / 15)
+    return (el.getBoundingClientRect().left - paper.left) / scale - 96
+  })
+
+test('Docs run pictures in an indented paragraph, a list item and an indented style draw, nudge, drag and align from the column, and save and reopen there', async ({
+  page,
+}, testInfo) => {
+  const root = await open(page, 'Indented.docx', await indentedPicturesDocx())
+  const pictures = root.locator('.tiptap img.doc-inline-img')
+  await expect(pictures).toHaveCount(3)
+  const near = (img: Locator, x: number) =>
+    expect.poll(async () => Math.abs((await fromColumn(img)) - x)).toBeLessThan(1)
+  // drawn at the column's start, not at the indent
+  for (const img of await pictures.all()) await near(img, 0)
+
+  // a nudge: 0.1 in from the column
+  let at = await centre(pictures.nth(0))
+  await page.mouse.click(at.x, at.y)
+  await expectSelected(pictures.nth(0))
+  await page.keyboard.press('ArrowRight')
+  await near(pictures.nth(0), 9.6)
+
+  // a drag: where it is dropped
+  at = await centre(pictures.nth(1))
+  await page.mouse.click(at.x, at.y)
+  await expectSelected(pictures.nth(1))
+  const scale = await pictures
+    .nth(1)
+    .evaluate((el) => el.closest('.page-wrap')!.getBoundingClientRect().width / (11906 / 15))
+  await page.mouse.move(at.x, at.y)
+  await page.mouse.down()
+  await page.mouse.move(at.x + 40, at.y, { steps: 5 })
+  await page.mouse.up()
+  await near(pictures.nth(1), 40 / scale)
+
+  // Align Left: back at the column's start
+  at = await centre(pictures.nth(2))
+  await page.mouse.click(at.x, at.y)
+  await expectSelected(pictures.nth(2))
+  await page.keyboard.press('ArrowRight')
+  await near(pictures.nth(2), 9.6)
+  const left = root
+    .getByTestId('docs-picture-format')
+    .locator('[data-command="picture.align-left"]')
+  await left.click()
+  await near(pictures.nth(2), 0)
+  await expect(left).toHaveAttribute('aria-pressed', 'true')
+  const places = await Promise.all((await pictures.all()).map(fromColumn))
+
+  const { bytes } = await saveDownload(page, testInfo, 'Indented saved.docx', 'docx')
+  const xml = await (await JSZip.loadAsync(bytes)).file('word/document.xml')!.async('string')
+  // Word's offsets, from the column
+  const offsets = [
+    ...xml.matchAll(/<wp:positionH relativeFrom="column"><wp:posOffset>(-?\d+)</g),
+  ].map((m) => Number(m[1]))
+  expect(offsets).toHaveLength(3)
+  expect(Math.abs(offsets[0]! - 91440)).toBeLessThan(1000)
+  expect(Math.abs(offsets[1]! - (40 / scale) * 9525)).toBeLessThan(1000)
+  expect(Math.abs(offsets[2]!)).toBeLessThan(1000)
+  await dropFile(page, 'Indented saved.docx', bytes, DOCX)
+  const reopened = await editor(page, 'docs')
+  const again = reopened.locator('.tiptap img.doc-inline-img')
+  await expect(again).toHaveCount(3)
+  for (const [i, img] of (await again.all()).entries()) {
+    await img.scrollIntoViewIfNeeded()
+    await near(img, places[i]!)
+  }
+})
