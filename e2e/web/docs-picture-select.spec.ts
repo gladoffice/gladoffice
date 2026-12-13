@@ -196,10 +196,10 @@ test('Docs a floating picture drags to a new place that saves and reopens there,
 }, testInfo) => {
   const root = await open(page, '07-images-floating.docx')
   const paper = async () => (await root.locator('.page-wrap').first().boundingBox())!
-  // the picture's place on the paper
+  // the picture's place on the paper (none while a redraw replaces it, so a poll asks again)
   const placeOf = async (picture: Locator) => {
-    const [box, sheet] = [(await picture.boundingBox())!, await paper()]
-    return { x: box.x - sheet.x, y: box.y - sheet.y }
+    const [box, sheet] = [await picture.boundingBox(), await paper()]
+    return box ? { x: box.x - sheet.x, y: box.y - sheet.y } : { x: NaN, y: NaN }
   }
   const square = root.locator('img.doc-inline-img--wrap-square-right')
   const at = await centre(square)
@@ -212,10 +212,10 @@ test('Docs a floating picture drags to a new place that saves and reopens there,
   const picture = root.locator('img[data-inline-image][src]').first()
   // the drop redraws the picture, which has no box for a moment
   await expect(picture).toBeVisible()
+  let moved = start
   await expect
-    .poll(async () => Math.round((await placeOf(picture)).x))
+    .poll(async () => Math.round((moved = await placeOf(picture)).x))
     .toBe(Math.round(start.x - 120))
-  const moved = await placeOf(picture)
   expect(Math.abs(moved.y - (start.y + 30))).toBeLessThan(3)
   // Alt+arrow: one pixel
   await page.keyboard.press('Alt+ArrowRight')
