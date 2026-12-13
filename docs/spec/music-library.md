@@ -350,11 +350,13 @@ piece kept: the tempo map, the meter and length of every bar, the bar count, the
 section starts, the loop setting and the render length (within 0.05 s), and an accent or a new
 section on every bar where a film template cuts to the piece. Every metadata field is kept, so
 the templates, the tests and the catalogue stay valid.
-The 88 pieces of these two packages whose first GPT 6.3 Astra max version failed the playability test (a wind
-or bowed leap of more than an octave within a beat, a clarinet note out of range) and was put
-back to the GPT 6.2 Astra max piece were composed again once more by GPT 6.3 Astra max (jobs
-`dot-musr-<id>`, owner request 2026-12-12, delivered by Dot in six lanes of batches of five):
-every metadata field kept, `game-romance-04` with its timing skeleton and film cuts kept as above.
+The 88 pieces of these two packages whose first GPT 6.3 Astra max version failed the
+playability test (a wind or bowed leap of more than an octave within a beat, a clarinet note out
+of range), so that the GPT 6.2 Astra max piece stayed in the library or was put back, were
+composed again once more by GPT 6.3 Astra max (jobs `dot-musr-<id>`, owner request 2026-12-12,
+delivered by Dot in six lanes of batches of five): every metadata field kept except the author,
+the byte size and the length (within 5 %), `game-romance-04` with its timing skeleton and film
+cuts kept as above. No GPT 6.2 Astra max piece is left in the library.
 
 **Video scores (owner decision, 2026-11-25).** A piece whose meta says `"collection":
 "video-score"` is a video score (Collections, Video scores): the soundtracks composed for the
