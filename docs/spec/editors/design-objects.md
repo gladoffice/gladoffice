@@ -385,7 +385,9 @@ turns a page address into a player address.
     scheme-relative `//…` is https), `width` and `height` in pixels, `title`, `allow` and
     `allowfullscreen`; everything else in the code, scripts included, is dropped;
   - no iframe but a `<script>` (X/Twitter, Instagram, TikTok, CodePen, Gist…): a
-    snippet, kept as pasted (at most 20,000 characters), every script `src` https;
+    snippet, kept as pasted (at most 20,000 characters), every script `src` https; a
+    scheme-relative script `src` (`//www.instagram.com/embed.js`) is written as https, as
+    the frame it runs in has no https address to take the scheme from;
   - anything else is refused with a message: a plain address ("use the platform's
     Share › Embed code"), an http address, a code with neither, an empty or too long one.
 - **Size.** The element is inserted at the code's own aspect ratio (its `width` and
@@ -448,6 +450,7 @@ turns a page address into a player address.
   codes with the reason.
 - **Acceptance** (unit): `keeps only the iframe of an embed code`,
   `strips scripts from iframe code`, `keeps a script snippet whole`,
+  `a snippet's scheme-relative script loads over https`,
   `refuses http and plain addresses`, `the file reader rebuilds an embed from its code`,
   `exports an iframe embed lazily in a responsive wrapper`,
   `exports a snippet in a sandboxed srcdoc frame`,

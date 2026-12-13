@@ -41,7 +41,7 @@ import {
   updaterMayReach,
 } from './policy'
 import { OFFLINE_SCHEME, OfflineStore, offlineUrl, type OfflineList, type Tier } from './offline'
-import { spellCommands } from './spell'
+import { spellCommands, withoutSpelling } from './spell'
 import { Updates, packageKind, type Updater } from './updates'
 import { placeOn, readWindowState, writeWindowState } from './window-state'
 import { words } from './words'
@@ -168,7 +168,7 @@ function startOffline(): { list: Promise<OfflineList>; store: OfflineStore } {
     return origins
   })
   // downloads of their own, never in the page's cache, and only to the list's sites
-  const network = session.fromPartition('offline-download', { cache: false })
+  const network = withoutSpelling(session.fromPartition('offline-download', { cache: false }))
   network.webRequest.onBeforeRequest((details, callback) => {
     void sites.then((origins) => callback({ cancel: !origins.has(new URL(details.url).origin) }))
   })
@@ -386,7 +386,7 @@ function electronUpdater(): Updater {
 
 function startUpdates(native: Addon): Updates {
   // electron-updater's own session, guarded as the default one is (Updates, request guard)
-  const network = session.fromPartition('electron-updater', { cache: false })
+  const network = withoutSpelling(session.fromPartition('electron-updater', { cache: false }))
   let updater: Updater | undefined
   const started = new Updates({
     addon: native,
@@ -414,7 +414,11 @@ function deliver(opened: unknown): void {
   if (opened) send('open-files', opened)
 }
 
-function serveCommands(native: Addon, updating: Updates): void {
+function serveCommands(
+  native: Addon,
+  updating: Updates,
+  spelling: ReturnType<typeof spellCommands>,
+): void {
   const guarded = (agents = guardedCommands({
     addon: native as unknown as Parameters<typeof guardedCommands>[0]['addon'],
     noNetwork: () => !!offline?.noNetwork,
@@ -430,9 +434,7 @@ function serveCommands(native: Addon, updating: Updates): void {
       refusal: words(app.getLocale())('projectFolder'),
     }),
     ...guarded.commands,
-    ...spellCommands(session.defaultSession, process.platform, () =>
-      send('spelling-changed', null),
-    ),
+    ...spelling,
     close_guard_arm: () => guard.arm(),
     // the page is asking about unsaved changes, for as long as the user takes
     close_guard_answered: () => {
@@ -529,6 +531,10 @@ if (!app.requestSingleInstanceLock()) {
   void app
     .whenReady()
     .then(async () => {
+      // before any other session is made: each starts loading a dictionary at once (spell.ts)
+      const spelling = spellCommands(session.defaultSession, process.platform, () =>
+        send('spelling-changed', null),
+      )
       protocol.handle('app', (request) => serveApp(folders.app, CSP, request))
       protocol.handle('gladoffice-content', (request) => serveContent(folders.content, request))
       const kept = startOffline()
@@ -548,7 +554,7 @@ if (!app.requestSingleInstanceLock()) {
         )
       addon = startAddon()
       updates = startUpdates(addon)
-      serveCommands(addon, updates)
+      serveCommands(addon, updates, spelling)
       // queued until the page asks (get_launch_files)
       addon.launchArgs(launchArgv(process.argv, !app.isPackaged), process.cwd())
       if (earlyFiles.length) addon.launchFiles(earlyFiles.splice(0))

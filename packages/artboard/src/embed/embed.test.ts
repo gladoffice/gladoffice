@@ -90,6 +90,25 @@ describe('parseEmbedCode', () => {
     expect(gist).toMatchObject({ kind: 'snippet', host: 'gist.github.com' })
   })
 
+  it("a snippet's scheme-relative script loads over https", () => {
+    const post =
+      '<blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/p/x/"></blockquote>\n' +
+      '<script async src="//www.instagram.com/embed.js"></script>'
+    const p = ok(post)
+    expect(p.code).toBe(post.replace('src="//', 'src="https://'))
+    expect(p.host).toBe('instagram.com')
+    // the kept code reads back the same
+    expect(ok(p.code).code).toBe(p.code)
+    const bare = ok('<script src = \'//example.com/a.js\' data-src="//example.com/b"></script>')
+    expect(bare.code).toBe(
+      '<script src = \'https://example.com/a.js\' data-src="//example.com/b"></script>',
+    )
+    // a value that reads like an attribute is not one
+    expect(ok('<script data-x=" src=//a.com/x" src=//b.com/y.js></script>').code).toBe(
+      '<script data-x=" src=//a.com/x" src=https://b.com/y.js></script>',
+    )
+  })
+
   it('refuses http and plain addresses', () => {
     expect(errorOf('https://www.youtube.com/watch?v=dQw4w9WgXcQ')).toBe('url')
     expect(errorOf('youtu.be/dQw4w9WgXcQ')).toBe('url')
