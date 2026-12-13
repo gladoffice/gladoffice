@@ -30,20 +30,30 @@ it('Sheets cell focus stays inside the active editor window', () => {
   expect(document.activeElement).toBe(input)
 })
 
-it('Sheets cell focus leaves an open menu its focused item', () => {
+function menuItem(panelClass?: string): HTMLButtonElement {
+  const menu = document.body.appendChild(document.createElement('div'))
+  menu.setAttribute('role', 'menu')
+  if (panelClass) menu.className = panelClass
+  const item = menu.appendChild(document.createElement('button'))
+  item.setAttribute('role', 'menuitem')
+  item.focus()
+  return item
+}
+
+it('Sheets cell focus leaves the open File menu its focused item', () => {
   // Univer's late start-up selection sync, a moment after the File menu opened (shell.md)
   const { service, input } = selectionService()
   vi.spyOn(document, 'hasFocus').mockReturnValue(true)
   cleanup.push(installEditorFocusGuard())
-  const menu = document.body.appendChild(document.createElement('div'))
-  menu.setAttribute('role', 'menu')
-  const item = menu.appendChild(document.createElement('button'))
-  item.setAttribute('role', 'menuitem')
-  item.focus()
+  const item = menuItem('gladoffice-file-menu-panel')
   service.focus()
   expect(document.activeElement).toBe(item)
-  // a closed menu's trigger, or any other control, is the grid's to take back
-  menu.remove()
+  // Univer's own menus (the sheet switcher runs its command before it closes) and any other
+  // control are the grid's to take back
+  item.parentElement!.remove()
+  menuItem()
+  service.focus()
+  expect(document.activeElement).toBe(input)
   const trigger = document.body.appendChild(document.createElement('button'))
   trigger.focus()
   service.focus()
