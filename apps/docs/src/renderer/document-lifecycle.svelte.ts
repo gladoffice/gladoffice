@@ -16,7 +16,7 @@ import {
   captureDocumentSaveSnapshot,
   documentSaveSnapshotsEqual,
 } from './document-save-snapshot'
-import { type FileActionContext, loadFile as loadFileImpl, buildDocBytes } from './file-actions'
+import { type FileActionContext, loadFile as loadFileImpl } from './file-actions'
 import { closeHistory } from '@tiptap/pm/history'
 import { isDocDirty } from './doc-dirty'
 import { waitForFullContent } from '@gladoffice/docs-core/phased-content'
@@ -28,7 +28,7 @@ import type { JSONContent } from '@tiptap/core'
 import type { DocumentEditor } from './document-editor.svelte'
 import type { DocumentState } from './document-state.svelte'
 import { saveError } from './save-error'
-import { startRecoveryBuild } from './docx-build-off-thread'
+import { startRecoveryBuild } from './recovery-stop'
 import type { DocumentPanels } from './document-panels.svelte'
 import type { DocumentFile } from './document-file.svelte'
 import type { DocumentStylesAgent } from './document-styles-agent.svelte'
@@ -280,10 +280,13 @@ export function createDocumentLifecycle(
   }) {
     if (st.disposed || editor.isDestroyed) throw new Error(t('appDocsClosed'))
     const signal = options?.recovery ? startRecoveryBuild() : undefined
+    const saving = import('./doc-bytes')
     await waitForFullContent(editor.view)
     window.dispatchEvent(new Event('ai-docs-commit-tables'))
     const current = fileCtxRef.current
     const context = current.settleFontSettings ? await current.settleFontSettings() : current
+    // awaited before the snapshot, which must be taken in the step that reads the document
+    const { buildDocBytes } = await saving
     if (st.disposed || editor.isDestroyed || !context.doc) throw new Error(t('appDocsClosed'))
     editor.view.dispatch(closeHistory(editor.state.tr))
     const snapshot = snapshotFor(context)

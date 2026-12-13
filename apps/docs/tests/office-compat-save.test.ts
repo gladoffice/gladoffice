@@ -12,7 +12,8 @@ import JSZip from 'jszip'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { setModuleLang } from '@gladoffice/docs-core/i18n/locale'
 import { validateOoxml, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
-import { buildDocBytes, loadFile } from '../src/renderer/file-actions'
+import { loadFile } from '../src/renderer/file-actions'
+import { buildDocBytes } from '../src/renderer/doc-bytes'
 import { fileActionContext as context } from './helpers/save-editor'
 
 const CORPUS = path.join(__dirname, 'pagination-corpus/docx')
