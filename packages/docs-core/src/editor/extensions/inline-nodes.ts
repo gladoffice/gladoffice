@@ -405,25 +405,20 @@ export const DocInlineImage = Node.create({
       const right = distancePx('wrapDistRightEmu')
       if (top != null) margin.top = px(top + qt)
       if (bottom != null) margin.bottom = px(bottom + qt)
+      // A side float at a page or margin Y takes the same band, as wide as the picture
+      // (docs-picture-tab-ui.md); a gallery place is aligned by pagination.
       if (
-        wrap === 'topBottom' &&
-        pageRelV &&
-        node.attrs.offsetYEmu != null &&
-        /<wp:wrapTopAndBottom\b/.test(String(node.attrs.xml))
+        sideBand ||
+        (wrap === 'topBottom' &&
+          pageRelV &&
+          node.attrs.offsetYEmu != null &&
+          /<wp:wrapTopAndBottom\b/.test(String(node.attrs.xml)))
       ) {
         // The page offset places the picture. The exclusion starts above it by
         // the top wrap distance and the overhang of a quarter turn.
         const inset = (top ?? 0) + qt
-        pageBandY = Number(node.attrs.offsetYEmu) / EMU_PER_PX - inset
+        pageBandY = posV ? 0 : Number(node.attrs.offsetYEmu) / EMU_PER_PX - inset
         margin.top = px(inset)
-        margin.bottom = px((bottom ?? 0) + qt)
-        styles.push('pointer-events:auto')
-      }
-      // A side float at a page or margin Y takes the same band, as wide as the picture
-      // (docs-picture-tab-ui.md); a gallery place is aligned by pagination.
-      if (sideBand) {
-        pageBandY = posV ? 0 : Number(node.attrs.offsetYEmu) / EMU_PER_PX - (top ?? 0) - qt
-        margin.top = px((top ?? 0) + qt)
         margin.bottom = px((bottom ?? 0) + qt)
         styles.push('pointer-events:auto')
       }

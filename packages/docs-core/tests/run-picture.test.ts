@@ -13,7 +13,11 @@ import { NodeSelection } from '@tiptap/pm/state'
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '../src/editor/convert'
 import { editorExtensions } from '../src/editor/extensions'
 import { executeOps } from '../src/ai/ops'
-import { placeAttrs, runPictureAttrs } from '../src/editor/run-picture'
+import { runPictureAttrs } from '../src/editor/run-picture'
+import { placedPictureAttrs, type PlaceH, type PlaceV } from '../src/editor/picture-place'
+
+const placed = (attrs: Record<string, unknown>, h: PlaceH, v: PlaceV) =>
+  placedPictureAttrs({ type: { name: 'docInlineImage' }, attrs } as never, h, v)
 import { runPictureMoved } from '../src/editor/extensions/run-picture-move'
 
 const fixture = (name: string) => readFileSync(join(__dirname, '../../../fixtures/docs', name))
@@ -111,8 +115,8 @@ it("the Position gallery writes a margin-aligned square position into a run pict
   const doc = await open(fixture('07-images-floating.docx'))
   const [square, tight] = doc.pictures
   const before = [String(square.attrs.xml), String(tight.attrs.xml)]
-  Object.assign(square.attrs, runPictureAttrs(square.attrs, placeAttrs('right', 'top')))
-  Object.assign(tight.attrs, runPictureAttrs(tight.attrs, placeAttrs('center', 'bottom')))
+  Object.assign(square.attrs, placed(square.attrs, 'right', 'top'))
+  Object.assign(tight.attrs, placed(tight.attrs, 'center', 'bottom'))
   const place = (h: string, v: string) =>
     `<wp:positionH relativeFrom="margin"><wp:align>${h}</wp:align></wp:positionH>` +
     `<wp:positionV relativeFrom="margin"><wp:align>${v}</wp:align></wp:positionV>`
@@ -147,14 +151,14 @@ it('a gallery place survives a one-sided wrap, a wrap change in between and a la
   square.attrs.xml = String(square.attrs.xml).replace('wrapText="bothSides"', 'wrapText="left"')
   Object.assign(square.attrs, runPictureAttrs(square.attrs, {}))
   expect(square.attrs.wrap).toBe('square-right')
-  Object.assign(square.attrs, runPictureAttrs(square.attrs, placeAttrs('left', 'bottom')))
+  Object.assign(square.attrs, placed(square.attrs, 'left', 'bottom'))
   expect(square.attrs).toMatchObject({ wrap: 'square-left', posH: 'left', posV: 'bottom' })
   expect(String(square.attrs.xml)).toContain('wrapText="bothSides" distB="57150"')
 
   // In Front of Text, then the same place again: the wrap's new X is placed again
-  Object.assign(square.attrs, runPictureAttrs(square.attrs, placeAttrs('center', 'bottom')))
+  Object.assign(square.attrs, placed(square.attrs, 'center', 'bottom'))
   Object.assign(square.attrs, runPictureAttrs(square.attrs, { imageWrap: 'front' }))
-  Object.assign(square.attrs, runPictureAttrs(square.attrs, placeAttrs('center', 'bottom')))
+  Object.assign(square.attrs, placed(square.attrs, 'center', 'bottom'))
   expect(String(square.attrs.xml)).toContain(
     '<wp:positionH relativeFrom="margin"><wp:align>center</wp:align></wp:positionH>',
   )

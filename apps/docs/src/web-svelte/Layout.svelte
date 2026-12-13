@@ -13,16 +13,13 @@
     insertColumnBreak,
     insertTextWrappingBreak,
   } from '@gladoffice/docs-core/editor/page-break'
+  import { setFloatingWrap, shapeWrapOf } from '@gladoffice/docs-core/editor/floating-z-order'
+  import { selectedPicture } from '@gladoffice/docs-core/editor/run-picture'
   import {
-    setFloatingWrap,
     setPicturePlace,
-    shapeWrapOf,
-  } from '@gladoffice/docs-core/editor/floating-z-order'
-  import {
-    selectedPicture,
     type PlaceH,
     type PlaceV,
-  } from '@gladoffice/docs-core/editor/run-picture'
+  } from '@gladoffice/docs-core/editor/picture-place'
   import {
     MARGIN_PRESETS,
     PAPER_SIZES,

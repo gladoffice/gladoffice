@@ -3,13 +3,7 @@
 import type { Editor } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import type { ImageWrap, TextboxDisplay } from '@gladoffice/docx-engine'
-import {
-  placeAttrs,
-  selectedPicture,
-  setPictureAttrs,
-  type PlaceH,
-  type PlaceV,
-} from './run-picture'
+import { selectedPicture, setPictureAttrs } from './run-picture'
 
 const EMU_PER_PX = 9525
 
@@ -144,16 +138,6 @@ export function setFloatingWrap(editor: Editor, wrap: string | null): void {
     .focus()
     .updateAttributes('docProtected', { imageWrap: wrap, ...cleared })
     .run()
-}
-
-/** a Position gallery place on the selected picture, block or run, as one undo step */
-export function setPicturePlace(editor: Editor, h: PlaceH, v: PlaceV): void {
-  const picture = selectedPicture(editor.state)
-  if (!picture) return
-  editor.view.dispatch(
-    setPictureAttrs(editor.state.tr, picture.pos, picture.node, placeAttrs(h, v)),
-  )
-  editor.view.focus()
 }
 
 const shapeBoxesOf = (attrs: Record<string, unknown>): TextboxDisplay[] | null =>

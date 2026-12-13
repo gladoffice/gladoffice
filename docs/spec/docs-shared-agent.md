@@ -83,8 +83,8 @@ harness call the same tools. Each addition runs the UI's own command or store se
   edits follow it unless the user overrode AI tracking in the panel.
 - Pictures: `setImageProperties` takes `rotation`, `flipH`, `flipV` and `wrap` (the attrs
   the Image tab writes) and `position` (`top-left` … `bottom-right`, the Layout tab's Position
-  gallery, the same attrs through `placeAttrs`; like the gallery, not for a picture inserted
-  since opening); `crop_picture {blockIndex, left?, top?, right?, bottom?}` runs
+  gallery, through the same `editor/picture-place.ts`, which loads on use with the more ops,
+  `loadMoreOps`; like the gallery, not for a picture inserted since opening); `crop_picture {blockIndex, left?, top?, right?, bottom?}` runs
   the Crop dialog's raster crop; `replace_picture {blockIndex, url}` is Change Picture.
   Both share `replacedPictureAttrs` with the dialogs (`editor/image-actions.ts`): an
   opened picture keeps its drawing (wrap, position) and swaps only its bytes on save.

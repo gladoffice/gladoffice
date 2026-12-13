@@ -102,14 +102,6 @@ export function runPictureAttrs(attrs: Attrs, changes: Attrs): Attrs {
   if (Object.keys(patch).length) xml = patchImageParagraphXml(xml, patch)
   if (changed(changes, view, 'imageWrap'))
     xml = rewrap(xml, view.imageWrap as ImageWrap | null, changes.imageWrap as ImageWrap | null)
-  // a new wrap rebuilds the horizontal position, so a place given with it is written again
-  const [posH, posV] = [changes.imagePosH, changes.imagePosV]
-  if (
-    posH &&
-    posV &&
-    ['imagePosH', 'imagePosV', 'imageWrap'].some((key) => changed(changes, view, key))
-  )
-    xml = marginPlace(xml, String(posH), String(posV))
   const floating = /<wp:anchor\b/.test(xml)
   // a new anchor is written at Word's base, rank 0
   const anchoredNow = floating && !/<wp:anchor\b/.test(String(attrs.xml))
@@ -143,19 +135,6 @@ const side = (wrap: ImageWrap | null) => /-(left|right)$/.exec(wrap ?? '')?.[1]
 const element = (xml: string, tag: string) =>
   new RegExp(`<${tag}\\b[^>]*/>|<${tag}\\b[\\s\\S]*?</${tag}>`).exec(xml)?.[0]
 const WRAP_TAG = 'wp:wrap(?:None|Square|Tight|Through|TopAndBottom)'
-
-/** a Position gallery place: both positions aligned in the margin, the rest of the anchor kept */
-function marginPlace(xml: string, h: string, v: string): string {
-  for (const [tag, align] of [
-    ['wp:positionH', h],
-    ['wp:positionV', v],
-  ]) {
-    const now = element(xml, tag)
-    if (now)
-      xml = xml.replace(now, `<${tag} relativeFrom="margin"><wp:align>${align}</wp:align></${tag}>`)
-  }
-  return xml
-}
 
 /** a new wrap on a floating picture keeps its anchor's distances, stacking, vertical position
  *  and wrap element of the same kind; its horizontal position too, unless the new wrap names
@@ -209,19 +188,6 @@ export function selectedPicture(
     return { pos, node, attrs: node.attrs }
   return isEditableRunPicture(node) ? { pos, node, attrs: runPictureView(node.attrs) } : null
 }
-
-export type PlaceH = 'left' | 'center' | 'right'
-export type PlaceV = 'top' | 'center' | 'bottom'
-
-/** a Position gallery place in the block picture's attribute names: square wrapping, on the
- *  right for the right-hand places, and the place aligned in the margin */
-export const placeAttrs = (h: PlaceH, v: PlaceV): Attrs => ({
-  imageWrap: h === 'right' ? 'square-right' : 'square-left',
-  imagePosH: h,
-  imagePosV: v,
-  imageOffsetXEmu: null,
-  imageOffsetYEmu: null,
-})
 
 /** write block-picture `changes` to the picture at `pos`: a run picture through its drawing */
 export function setPictureAttrs(

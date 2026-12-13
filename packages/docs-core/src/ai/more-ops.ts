@@ -13,6 +13,8 @@ import { ARRANGE_RUN, ARRANGE_SIGNATURE } from './arrange-op'
 import { DELETE_BOOKMARK_RUN, DELETE_BOOKMARK_SIGNATURE } from './bookmark-delete-op'
 import { FIND_REPLACE_RUN } from './find-replace-op'
 
+export * as PICTURE_PLACE from '../editor/picture-place'
+
 export const MORE_OP_RUNS: Record<string, MoreOpRun> = {
   ...LIST_OP_RUNS,
   ...TAB_OP_RUNS,

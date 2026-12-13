@@ -77,10 +77,6 @@ export const IMAGE_KEYS = [
   'wrap',
   'position',
 ] as const
-/** the Layout tab's Position gallery places, `${vertical}-${horizontal}` */
-export const PICTURE_PLACES = ['top', 'center', 'bottom'].flatMap((v) =>
-  ['left', 'center', 'right'].map((h) => `${v}-${h}`),
-)
 /** insert_picture's float.wrap names plus inline, as the Picture tab's Wrap Text menu stores them */
 export const PICTURE_WRAPS: Record<string, string | null> = {
   inline: null,
