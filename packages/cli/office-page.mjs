@@ -60,6 +60,12 @@ const OCR_ASSETS = /^@gladoffice\/ocr\/browser-assets$/
  */
 const DOCS_AGENT_TOOLS = /^@gladoffice\/docs-core\/ai\/tools$/
 /**
+ * Docs' save serialization, which a save or recovery copy loads (document-lifecycle.svelte.ts):
+ * the page only exports a PDF and never saves the document. Left in, its split point cost
+ * about 4 KB of chunk seams (2026-12-13).
+ */
+const DOCS_SAVE = /^\.\/doc-bytes$/
+/**
  * The .gladdoc and .gladsheet codecs, which Docs and Sheets load when they open or save one:
  * the CLI decodes a .gladdoc to docx and a .gladsheet to xlsx before the page opens it
  * (formats/gladdoc.ts, formats/gladsheet.ts). Each editor's module and the names it exports.
@@ -304,7 +310,7 @@ function bundle(entry, files, format) {
     },
   }
 
-  /** pdf.js, text recognition, Docs' agent tools and the .gladdoc and .gladsheet codecs: modules that refuse, and no worker or core files; Sheets' engine worker without its save tasks */
+  /** pdf.js, text recognition, Docs' agent tools, Docs' save serialization and the .gladdoc and .gladsheet codecs: modules that refuse, and no worker or core files; Sheets' engine worker without its save tasks */
   const noPdfjs = {
     name: 'no-pdfjs',
     setup(b) {
@@ -315,6 +321,16 @@ function bundle(entry, files, format) {
       )
       b.onLoad({ filter: /.*/, namespace: 'no-agent-tools' }, () => ({
         contents: 'export function executeTool() { throw new Error("no agent runs on this page") }',
+        loader: 'js',
+      }))
+      b.onResolve({ filter: DOCS_SAVE }, (args) =>
+        args.kind === 'dynamic-import' && /[\\/]docs[\\/]src[\\/]renderer$/.test(args.resolveDir)
+          ? { path: 'doc-bytes', namespace: 'no-docs-save' }
+          : undefined,
+      )
+      b.onLoad({ filter: /.*/, namespace: 'no-docs-save' }, () => ({
+        contents:
+          'export function buildDocBytes() { throw new Error("this page never saves a document") }',
         loader: 'js',
       }))
       b.onResolve({ filter: GIT_FORMAT }, (args) => {

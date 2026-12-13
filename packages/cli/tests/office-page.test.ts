@@ -98,9 +98,10 @@ describe('office page modules', () => {
     expect(sources.some((p) => /sheets[\\/]src[\\/]web[\\/]part-case-task\.ts$/.test(p))).toBe(true)
   })
 
-  it('office pages leave out the Docs .docx save worker', () => {
+  it('office pages leave out the Docs .docx save worker and save serialization', () => {
     // the page never saves a .docx; a build asked for runs on the page (office-page.mjs)
     expect([...files.keys()].filter((name) => /docx-build\.worker/.test(name))).toEqual([])
+    expect(inputs.filter((p) => /docs[\\/]src[\\/]renderer[\\/]doc-bytes\.ts$/.test(p))).toEqual([])
   })
 
   it('office pages ship each metric-compatible face once, as WOFF2', () => {
