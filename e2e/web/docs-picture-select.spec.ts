@@ -508,7 +508,9 @@ async function indentedPicturesDocx(): Promise<Buffer> {
 // the picture's left edge from the column's (A4, 1 in margins), in document pixels
 const fromColumn = (img: Locator) =>
   img.evaluate((el) => {
-    const paper = el.closest('.page-wrap')!.getBoundingClientRect()
+    // (none until the pages are laid out)
+    const paper = el.closest('.page-wrap')?.getBoundingClientRect()
+    if (!paper) return Infinity
     const scale = paper.width / (11906 / 15)
     return (el.getBoundingClientRect().left - paper.left) / scale - 96
   })

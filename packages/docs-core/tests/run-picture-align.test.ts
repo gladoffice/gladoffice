@@ -309,6 +309,47 @@ it("an indented paragraph's indent is taken off where its run picture is drawn",
   expect(drawnStyle(editor)).toContain('margin-left:calc(0.0px - var(--pic-ind,0px))')
 })
 
+it("a column-aligned picture is drawn at the column's start", async () => {
+  const { editor } = await indentedEditor(
+    { type: 'docParagraph', attrs: { indentLeft: 720 } },
+    { marginLeft: 48 },
+    100,
+  )
+  // a wrap change writes the place aligned in the column
+  const xml = FLOATING.replace('relativeFrom="margin"', 'relativeFrom="column"')
+  editor.view.dispatch(
+    editor.state.tr.setNodeMarkup(6, undefined, {
+      ...drawingRunImage(xml, 'data:image/png;base64,AAAA'),
+    }),
+  )
+  expect(drawnStyle(editor)).toContain('margin-left:calc(0.0px - var(--pic-ind,0px))')
+})
+
+it("a picture dropped beside a paragraph in another column counts its X from that column's start", async () => {
+  const editor = pictureEditor(FLOATING)
+  editor.commands.insertContentAt(editor.state.doc.content.size, {
+    type: 'docParagraph',
+    content: [{ type: 'text', text: 'Next' }],
+  })
+  const next = editor.state.doc.firstChild!.nodeSize
+  const nextDom = editor.view.nodeDOM(next)
+  // the next paragraph is another table cell's, whose column starts at x 400
+  vi.mocked(HTMLElement.prototype.getBoundingClientRect).mockImplementation(function (
+    this: HTMLElement,
+  ) {
+    const [left, width] = this.matches('img')
+      ? [100, 200]
+      : this === nextDom
+        ? [400, 300]
+        : [100, 600]
+    return { left, width, top: 50, height: 100, right: left + width, bottom: 150 } as DOMRect
+  })
+  vi.spyOn(editor.view, 'posAtCoords').mockReturnValue({ pos: next + 2, inside: -1 })
+  await vi.dynamicImportSettled()
+  expect(moveBy(editor.view, 350, 200, false, { pos: 6, node: picture(editor) })).toBe(true)
+  expect(editor.state.doc.nodeAt(next)?.attrs.offsetXEmu).toBe(50 * 9525)
+})
+
 it('a run picture in line with text has no alignment', () => {
   const editor = pictureEditor(INLINE)
   expect(runPictureAlignment(editor.view)).toBeNull()

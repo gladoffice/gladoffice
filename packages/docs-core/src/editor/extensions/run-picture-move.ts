@@ -108,13 +108,11 @@ export function moveBy(
   const xml = String(node.attrs.xml)
   const bases = runPictureBases(xml)
   const hFrom = bases.h === 'page' || bases.h === 'margin' ? bases.h : 'column'
-  const paper = img.closest('.page-wrap')
-  const hBase =
-    hFrom === 'page' && paper ? paper.getBoundingClientRect().left : columnOf(para, zoom).left
-  const h: PictureAxis = { relativeFrom: hFrom, offsetEmu: emu(left - hBase) }
   const pageOffset = /<wp:positionV\b[^>]*>\s*<wp:posOffset>(-?\d+)</.exec(xml)?.[1]
   let v: PictureAxis | null
   let anchor: number | null = null
+  // the paragraph the picture lands in, whose column (another table cell's) its X counts from
+  let host = para
   if (keepV) v = null
   else if ((bases.v === 'page' || bases.v === 'margin') && pageOffset !== undefined) {
     v = { relativeFrom: bases.v, offsetEmu: Number(pageOffset) + emu(dy) }
@@ -124,9 +122,13 @@ export function moveBy(
     const $hit = hit ? view.state.doc.resolve(hit.pos) : null
     anchor = $hit && $hit.depth > 0 && $hit.parent.isTextblock ? $hit.before() : null
     const target = anchor !== null ? view.nodeDOM(anchor) : null
-    const base = (target instanceof HTMLElement ? target : para).getBoundingClientRect().top
-    v = { relativeFrom: 'paragraph', offsetEmu: emu(top - base) }
+    if (target instanceof HTMLElement) host = target
+    v = { relativeFrom: 'paragraph', offsetEmu: emu(top - host.getBoundingClientRect().top) }
   }
+  const paper = img.closest('.page-wrap')
+  const hBase =
+    hFrom === 'page' && paper ? paper.getBoundingClientRect().left : columnOf(host, zoom).left
+  const h: PictureAxis = { relativeFrom: hFrom, offsetEmu: emu(left - hBase) }
   const attrs = runPictureMoved(node.attrs, h, v)
   const tr = closeHistory(view.state.tr)
   let at = picture.pos

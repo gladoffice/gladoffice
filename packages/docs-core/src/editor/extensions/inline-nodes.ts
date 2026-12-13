@@ -386,10 +386,18 @@ export const DocInlineImage = Node.create({
         margin.left = fromBase(tx + qt)
         styles.push('max-width:none')
       }
-    } else if (wrap?.endsWith('-left') && node.attrs.posH === 'left') margin.left = fromBase(0)
-    else if (wrap?.endsWith('-left') && node.attrs.posH === 'center')
+    }
+    // an X aligned in the column or margin (a gallery place, or a wrap change's column align)
+    const alignH =
+      tx == null &&
+      (node.attrs.posH ??
+        /<wp:positionH relativeFrom="(?:column|margin)">\s*<wp:align>(\w+)/.exec(
+          String(node.attrs.xml),
+        )?.[1])
+    if (wrap?.endsWith('-left') && alignH === 'left') margin.left = fromBase(0)
+    else if (wrap?.endsWith('-left') && alignH === 'center')
       margin.left = `calc(50% - ${px(w / 2)} + (var(--pic-ind-r,0px) - var(--pic-ind,0px)) / 2)`
-    else if (wrap?.endsWith('-right') && node.attrs.posH === 'right')
+    else if (wrap?.endsWith('-right') && alignH === 'right')
       margin.right = 'calc(0px - var(--pic-ind-r,0px))'
     let sliverGuard: string | null = null
     let pageBandY: number | undefined
