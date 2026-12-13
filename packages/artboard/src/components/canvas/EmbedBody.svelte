@@ -9,7 +9,7 @@
   import { mediaIsStill } from '../../media/playing.svelte'
   import { contentFrame } from '@gladoffice/ui/content-frame'
   import { EMBED_REFERRER, embedOf, embedPlaceholderSvg, snippetDocument } from '../../embed/embed'
-  import { canPreviewEmbeds, embedPlace, embedUi } from '../../embed/preview.svelte'
+  import { canPreviewEmbeds, embedPlace, embedUi, guardedPreview } from '../../embed/preview.svelte'
 
   /**
    * Embedded content (docs/spec/editors.md, Embeds): its placeholder, never the content,
@@ -62,16 +62,18 @@
     f.title = el.title || code.host || t('Embed')
     f.dataset.embedFrame = code.kind
     f.style.cssText = 'display:block;width:100%;height:100%;border:0;pointer-events:auto'
-    let stop = () => {}
-    if (code.kind === 'iframe') f.src = code.src!
-    // a snippet runs in the content origin's embed page, whose own policy lets it load its
-    // scripts (a srcdoc frame would take the editor's; architecture.md, Outside content)
-    else stop = contentFrame('embed', { html: snippetDocument(code.code) })(f)
-    box.append(f)
-    return () => {
-      stop()
-      f.remove()
-    }
+    return guardedPreview(code.kind === 'iframe' ? code.src! : null, () => {
+      let stop = () => {}
+      if (code.kind === 'iframe') f.src = code.src!
+      // a snippet runs in the content origin's embed page, whose own policy lets it load its
+      // scripts (a srcdoc frame would take the editor's; architecture.md, Outside content)
+      else stop = contentFrame('embed', { html: snippetDocument(code.code) })(f)
+      box.append(f)
+      return () => {
+        stop()
+        f.remove()
+      }
+    })
   }
 </script>
 

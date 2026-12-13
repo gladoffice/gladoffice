@@ -415,7 +415,9 @@ turns a page address into a player address.
   `credentialless` frame (Chromium); a browser without it shows "This browser cannot
   preview embedded content in the editor." and the address as a link that opens in a new
   tab. The site's CSP allows `frame-src https:` for this (`apps/web/public/_headers`; the
-  desktop app's policy too); nothing loads there before Preview. An iframe of the app's
+  desktop app's policy too); nothing loads there before Preview. The desktop app hears of
+  every Preview and its end, and its main process refuses another site's frame outside one
+  (desktop-electron.md, The guard behind them). An iframe of the app's
   own pages is refused like a code that is no embed code (`gladoffice.com` and its
   subdomains, and the origin the app runs on, a self-hosted copy included): with the
   iframe sandbox above it would keep the app's origin and reach its storage (2026-11-23

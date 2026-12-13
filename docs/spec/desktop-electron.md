@@ -328,15 +328,33 @@ same-origin`, `Referrer-Policy: no-referrer` and the web's `Permissions-Policy`.
   outgoing requests stay those of [desktop-network.md](desktop-network.md) and AGENTS.md.
 - **The guard behind them.** A session `webRequest` filter cancels, and logs once per host,
   any http(s) or WebSocket request to a site that is not our own (the https origins the CSP
-  names), from Chromium itself, the app page or its workers. Only a frame of another origin
-  may reach its own site: an embed the user added, which the page frames only after Preview
-  (CSP `frame-src https:`), and what that frame loads. The guard does not know which embeds
-  were previewed: Preview is kept by the page alone, and a sub-frame of another origin
-  passes (security review P3-3, 2026-12-11). The in-app AI's requests go through the
-  addon, not Chromium; electron-updater uses Chromium's network in a session of its own,
-  guarded as Updates says. Acceptance (`e2e/desktop/no-third-party.spec.ts`): `the app
-idle on Home for 15 s makes no request to a third party` (from Chromium's net log, refused
-  requests included), `a request to a third party from the main process is refused`.
+  names), from Chromium itself, the app page or its workers. The in-app AI's requests go
+  through the addon, not Chromium; electron-updater uses Chromium's network in a session of
+  its own, guarded as Updates says. Another site is reached only while an embed the user
+  added is previewed (security review P3-3, 2026-12-11), so a page bug that frames an embed
+  without Preview, or an address slipped into a frame's `src`, is refused here and not only
+  by page code (`EmbedPreview`, `policy.ts`). Acceptance (`e2e/desktop/no-third-party.spec.ts`):
+  `the app idle on Home for 15 s makes no request to a third party` (from Chromium's net
+  log, refused requests included), `a request to a third party from the main process is
+refused`, `a frame of another site loads only after a Preview the user pressed, and only
+that site`; (`policy.test.ts`) `without a Preview no frame reaches another site`, `a
+previewed iframe embed loads from its own site: its frame and what that frame asks for`,
+  `a previewed snippet's page loads what it needs, but the app page frames no site`, `a
+Preview starts only right after a press, and its end or a new page load refuses again`.
+  - The page reports every Preview before its frame exists: `embed_previewed { frame }`
+    (`frame`: the iframe embed's address; `null` for a snippet, which runs in the content
+    origin's `embed` page), and `embed_preview_ended {}` when it goes back to the
+    placeholder. `embed_previewed` is admitted only within 1 s of a press in the app window
+    (a mouse button, Enter or Space, as the agents' guard counts one), so a script cannot
+    start a Preview by itself. One Preview at a time: the last one reported wins, and a new
+    page load ends it.
+  - While none is previewed, no frame reaches another site: neither a sub-frame the app page
+    makes nor a frame of another origin (a content frame; of the content pages only `embed`
+    allows https at all).
+  - While one is, a sub-frame the app page makes may load only the previewed iframe's origin
+    (none for a snippet; a player whose frame redirects to another site is refused), and a
+    frame of another origin (the embed itself, its own frames, the snippet's page) asks for
+    what it needs.
 - **Fuses** (`@electron/fuses`, set at packaging): `RunAsNode` off,
   `EnableNodeOptionsEnvironmentVariable` off, `EnableNodeCliInspectArguments` off,
   `EnableEmbeddedAsarIntegrityValidation` on, `OnlyLoadAppFromAsar` on,
@@ -373,9 +391,19 @@ agree:
   sandboxed frame, whose origin is opaque, are refused); the command is in `COMMANDS`; a
   top-frame-only command (`keychain_*`, `agent_*`, `bridge_*`, `clear_app_data`: the
   shell's, ai.md, Keys stay in the shell) comes from the top frame. This is no boundary
-  between frames of the app's origin: the preload runs in the top frame only, so an editor
-  frame calls through `window.top` and its calls arrive as the top frame's (security
-  review P3-1, 2026-12-11); the boundary is the origin. `args` has only the
+  between frames of the app's origin yet (security review P3-1, 2026-12-11): the preload
+  runs in the top frame only, so an editor frame calls through `window.top` and its calls
+  arrive as the top frame's; the boundary is the origin. A preload or a `MessagePort` of
+  its own per editor frame would not change that: a frame of the same origin can run any
+  script in the top window (`top.gladofficeDesktop`, `top.eval`), so whatever the top frame
+  may call, an editor frame can call through it. Making `top` real needs each editor on an
+  origin of its own (`app://<editor>.gladoffice`, served by the same protocol handler from
+  the same build): the gate then tells callers apart by `senderFrame.origin`, an editor
+  origin gets no top-frame-only command, and shell and editor talk only by `postMessage`.
+  That moves each editor's storage (IndexedDB, local storage, OPFS: saved handles, recent
+  files, settings, the AI keys' vault) to its own origin and every direct `window.top` call
+  between shell and editors (`appIpc`, the AI shell, the converters, the host capabilities)
+  to messages, a redesign of its own (TODO.md). `args` has only the
   command's keys, each of its type and within its bound (a path at most 32,768
   characters; every text, list and number bounded per argument; `read_file` without `max`
   reads at most 2 GiB); `body` is there exactly

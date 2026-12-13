@@ -2,8 +2,34 @@
 // Which embed the user previews (docs/spec/editors.md, Embeds): one at a time, this
 // session only. Nothing else in the editor ever loads an embed's content.
 import { getContext, setContext } from 'svelte'
+import { reportEmbedPreview } from '@gladoffice/platform/desktop-window'
 
 export const embedUi = $state({ previewing: null as string | null })
+
+let latest = 0
+
+/**
+ * Shows a Preview's frame through `show` (which returns its removal) once the desktop app's
+ * guard has heard of it, at once elsewhere; the returned function removes it and, unless
+ * another Preview has started since, reports the end.
+ */
+export function guardedPreview(frame: string | null, show: () => () => void): () => void {
+  const turn = ++latest
+  let remove: (() => void) | undefined
+  let gone = false
+  const reported = reportEmbedPreview(frame)
+  if (!reported) remove = show()
+  else
+    reported.then(
+      () => void (gone || (remove = show())),
+      (error: unknown) => console.warn('GladOffice: the Preview was refused', error),
+    )
+  return () => {
+    gone = true
+    remove?.()
+    if (turn === latest) void reportEmbedPreview(undefined)?.catch(() => {})
+  }
+}
 
 const LIVE = Symbol('artboard-embed-live')
 /**

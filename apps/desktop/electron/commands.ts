@@ -182,6 +182,9 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
   offline_remove: { ...shell, electron: true },
   offline_set_no_network: { ...shell, electron: true, args: { on: flag } },
   system_region: {},
+  // the request guard lets an embed's site in only while it is previewed (policy.ts)
+  embed_previewed: { electron: true, args: { frame: optional(text(20_000)) } },
+  embed_preview_ended: { electron: true },
   // spelling in the documents editor (desktop-electron.md, Spelling in the documents editor)
   spell_languages: { electron: true },
   spell_set_languages: { electron: true, args: { languages: list(text(35), 32) } },

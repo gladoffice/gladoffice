@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
 import {
+  EmbedPreview,
   ExternalLinks,
   isAppDownload,
   mayLeave,
@@ -112,28 +113,53 @@ describe('outgoing requests', () => {
       expect(mayLeave(own, { url, resourceType: 'other' }), url).toBe(true)
   })
 
-  it('an embed the user previewed loads from its own site: its frame and what that frame asks for', () => {
-    expect(
-      mayLeave(own, {
-        url: 'https://www.youtube.com/embed/x',
-        resourceType: 'subFrame',
-        frameOrigin: 'app://gladoffice',
-      }),
-    ).toBe(true)
-    expect(
-      mayLeave(own, {
-        url: 'https://cdn.example/a.js',
-        resourceType: 'script',
-        frameOrigin: 'null',
-      }),
-    ).toBe(true)
-    expect(
-      mayLeave(own, {
-        url: 'https://cdn.example/a.js',
-        resourceType: 'script',
-        frameOrigin: 'https://www.youtube.com',
-      }),
-    ).toBe(true)
+  const player = {
+    url: 'https://www.youtube.com/embed/x',
+    resourceType: 'subFrame',
+    frameOrigin: 'app://gladoffice',
+  }
+  const fromSnippet = {
+    url: 'https://cdn.example/a.js',
+    resourceType: 'script',
+    frameOrigin: 'null',
+  }
+  const fromPlayer = { ...fromSnippet, frameOrigin: 'https://www.youtube.com' }
+
+  it('without a Preview no frame reaches another site', () => {
+    for (const request of [player, fromSnippet, fromPlayer])
+      expect(mayLeave(own, request, undefined), request.url).toBe(false)
+  })
+
+  it('a previewed iframe embed loads from its own site: its frame and what that frame asks for', () => {
+    const site = 'https://www.youtube.com'
+    expect(mayLeave(own, player, site)).toBe(true)
+    expect(mayLeave(own, fromPlayer, site)).toBe(true)
+    // the app page frames no other site, nor fetches from the embed's
+    expect(mayLeave(own, { ...player, url: 'https://evil.example/?leak' }, site)).toBe(false)
+    expect(mayLeave(own, { ...player, resourceType: 'xhr' }, site)).toBe(false)
+  })
+
+  it("a previewed snippet's page loads what it needs, but the app page frames no site", () => {
+    expect(mayLeave(own, fromSnippet, null)).toBe(true)
+    expect(mayLeave(own, { ...fromSnippet, resourceType: 'subFrame' }, null)).toBe(true)
+    expect(mayLeave(own, player, null)).toBe(false)
+  })
+
+  it('a Preview starts only right after a press, and its end or a new page load refuses again', () => {
+    const preview = new EmbedPreview()
+    expect(preview.site).toBeUndefined()
+    expect(() => preview.start('https://www.youtube.com/embed/x', 5_000, 3_000)).toThrow(/press/)
+    expect(() => preview.start(null, 5_000, 0)).toThrow(/press/)
+    expect(preview.site).toBeUndefined()
+    preview.start('https://www.youtube.com/embed/x', 5_000, 4_500)
+    expect(preview.site).toBe('https://www.youtube.com')
+    preview.start(null, 6_000, 5_900)
+    expect(preview.site).toBeNull()
+    preview.end()
+    expect(preview.site).toBeUndefined()
+    for (const frame of ['http://example.com/', 'javascript:alert(1)', 'not a url'])
+      expect(() => preview.start(frame, 7_000, 6_900), frame).toThrow()
+    expect(preview.site).toBeUndefined()
   })
 })
 

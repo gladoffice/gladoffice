@@ -31,6 +31,7 @@ import { answer, makeGate, type Caller } from './gate'
 import { debuggingSwitch, launchArgv } from './launch'
 import { APP_HOST, desktopCsp, serveApp, serveContent } from './serve'
 import {
+  EmbedPreview,
   ExternalLinks,
   isAppDownload,
   isAppUrl,
@@ -134,6 +135,7 @@ let updates: Updates | undefined
 let offline: OfflineStore | undefined
 /** the user's last click, tap, Enter or Space in the app window (agent-guard.ts) */
 let lastInput = 0
+const embeds = new EmbedPreview()
 let agents: ReturnType<typeof guardedCommands> | undefined
 const guard = new CloseGuard()
 let closeFallback: ReturnType<typeof setTimeout> | undefined
@@ -251,6 +253,7 @@ function createWindow(): void {
   current.webContents.on('did-start-navigation', (details) => {
     if (!details.isMainFrame || details.isSameDocument) return
     guard.pageLoading()
+    embeds.end()
     addon?.pageLoading()
     agents?.pageLoading()
     compute.pageLoading()
@@ -284,7 +287,7 @@ function protect({ list, store }: ReturnType<typeof startOffline>): void {
     const kept = request.method === 'GET' && read && offlineUrl(read, request.url)
     if (kept) return { redirectURL: kept }
     if (store.noNetwork && /^(https?|wss?):/.test(request.url)) return { cancel: true }
-    const leaves = mayLeave(own, request)
+    const leaves = mayLeave(own, request, embeds.site)
     const host = new URL(request.url).host
     if (!leaves && !refused.has(host)) {
       refused.add(host)
@@ -446,6 +449,8 @@ function serveCommands(native: Addon, updating: Updates): void {
     window_close: () => mainWindow().close(),
     window_is_maximized: () => mainWindow().isMaximized(),
     clear_web_cache: () => session.defaultSession.clearCache(),
+    embed_previewed: (frame: string | null) => embeds.start(frame, Date.now(), lastInput),
+    embed_preview_ended: () => embeds.end(),
     offline_status: () => offline?.status(),
     offline_download: (tier: Tier) => offline?.download(tier),
     offline_pause: () => offline?.pause(),

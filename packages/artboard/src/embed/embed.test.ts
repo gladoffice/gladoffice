@@ -257,6 +257,49 @@ describe('embeds on the canvas', () => {
     expect(host.querySelector('iframe')).toBeNull()
     void unmount(app)
   })
+
+  it('in the desktop app the frame waits for the guard to hear of the Preview, and its end is reported', async () => {
+    const calls: [string, unknown][] = []
+    let admit = () => {}
+    const desktop = {
+      invoke: (command: string, args: unknown) => {
+        calls.push([command, args])
+        return command === 'embed_previewed'
+          ? new Promise<void>((done) => (admit = done))
+          : Promise.resolve()
+      },
+    }
+    Object.assign(globalThis, { gladofficeDesktop: desktop })
+    try {
+      const el = createEmbed(ok(YOUTUBE), { x: 0, y: 0, width: 640, height: 360 })
+      const doc = createDocument({ width: 1280, height: 720 })
+      doc.pages[0]!.elements = [el]
+      editor.loadDoc(doc)
+      const host = document.body.appendChild(document.createElement('div'))
+      const app = mount(PageRenderer, {
+        target: host,
+        props: { page: editor.doc.pages[0]!, width: 1280, height: 720 },
+        context: embedLiveContext('canvas'),
+      })
+      flushSync()
+      host.querySelector<HTMLButtonElement>('[data-embed-preview]')!.click()
+      flushSync()
+      expect(calls).toEqual([
+        ['embed_previewed', { frame: 'https://www.youtube.com/embed/dQw4w9WgXcQ?si=x&start=3' }],
+      ])
+      expect(host.querySelector('iframe')).toBeNull()
+      admit()
+      await Promise.resolve()
+      expect(host.querySelector('iframe')).not.toBeNull()
+      editor.clearSelection()
+      flushSync()
+      expect(host.querySelector('iframe')).toBeNull()
+      expect(calls.at(-1)).toEqual(['embed_preview_ended', {}])
+      void unmount(app)
+    } finally {
+      delete (globalThis as { gladofficeDesktop?: unknown }).gladofficeDesktop
+    }
+  })
 })
 
 describe('addEmbed', () => {
