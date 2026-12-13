@@ -12,7 +12,9 @@ import {
   generateContent,
 } from '../../apps/pdf/src/engine/pdfium/objects'
 import { rasterizePage } from '../../apps/pdf/src/engine/pdfium/redact'
+import { renderPage } from '../../apps/pdf/src/engine/pdfium/render'
 import { extractPageText } from '../../apps/pdf/src/engine/pdfium/text'
+import { ocrPageScale } from '../../apps/pdf/src/engine/ocr/raster'
 
 async function openScan(page: Page, info: TestInfo) {
   const path = info.outputPath('scan.pdf')
@@ -102,6 +104,76 @@ test('scanned PDF exports editable Word and PowerPoint using same-origin OCR', a
   await unchanged(page, frame)
   expect(models.some((url) => url.includes('eng.traineddata'))).toBe(true)
   expect(external).toEqual([])
+})
+
+// The unit test stubs convertToBlob (apps/pdf/tests/engine/ocr-raster.test.ts); here the
+// PDFium worker's real encoder makes the PNG, and a decoder of our own reads it back.
+test('OCR page pictures are Chromium PNGs of the PDFium raster, pixel for pixel', async ({
+  page,
+}, info) => {
+  await page.addInitScript(() => {
+    type Request = { page: number; dpi: number; rotation: number }
+    const requests = new Map<number, Request>()
+    const rasters: (Request & { png: string })[] = []
+    Object.assign(window, { __ocrRasters: rasters })
+    const Native = window.Worker
+    window.Worker = class extends Native {
+      constructor(url: string | URL, options?: WorkerOptions) {
+        super(url, options)
+        // registered before the app's onmessage, so the PNG is read before it is transferred on
+        this.addEventListener('message', ({ data }: MessageEvent) => {
+          const request = requests.get(data?.id)
+          const png: unknown = data?.value?.png
+          if (!request || !(png instanceof Uint8Array)) return
+          let binary = ''
+          for (const byte of png) binary += String.fromCharCode(byte)
+          rasters.push({ ...request, png: btoa(binary) })
+        })
+      }
+      override postMessage(message: unknown, transfer?: unknown) {
+        const { id, request } = (message ?? {}) as { id?: number; request?: { type?: string } }
+        if (request?.type === 'ocrRaster' && id !== undefined) requests.set(id, request as Request)
+        super.postMessage(message, transfer as Transferable[])
+      }
+    }
+  })
+  const frame = await openScan(page, info)
+  // the OCR dialog renders in the editor's PDFium worker; Convert to Word renders in one its
+  // conversion worker starts, out of this page's reach
+  await frame.getByTestId('convert-ocr').click()
+  await frame.getByTestId('ocr-submit').click()
+  await expect(frame.getByTestId('busy')).toBeVisible()
+  await expect(frame.getByTestId('busy')).toBeHidden({ timeout: 60_000 })
+  const captured = await Promise.all(
+    page
+      .frames()
+      .map((each) =>
+        each.evaluate(() => (window as { __ocrRasters?: unknown[] }).__ocrRasters ?? []),
+      ),
+  )
+  const rasters = captured.flat() as {
+    page: number
+    dpi: number
+    rotation: 0 | 1 | 2 | 3
+    png: string
+  }[]
+  expect(rasters.length).toBeGreaterThan(0)
+  // an ES module with import.meta: a static import would be compiled to require
+  const { decodePng } = await import('../../tools/svg-assets/pixel/check-picture.mjs')
+  await inspectPdf(readFileSync(info.outputPath('scan.pdf')), (doc) => {
+    for (const raster of rasters) {
+      const png = Buffer.from(raster.png, 'base64')
+      const decoded = decodePng(png)
+      const expected = renderPage(doc, raster.page, {
+        scale: ocrPageScale(doc, raster.page, raster.dpi),
+        rotation: raster.rotation,
+        annotations: false,
+        forms: false,
+      })
+      expect([decoded.width, decoded.height]).toEqual([expected.width, expected.height])
+      expect(Buffer.compare(decoded.rgba, Buffer.from(expected.data))).toBe(0)
+    }
+  })
 })
 
 test('cancelling scanned PDF conversion leaves the PDF unchanged and allows retry', async ({
