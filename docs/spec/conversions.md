@@ -1579,16 +1579,20 @@ prints what there is and says so`; (`apps/sheets/tests/calc-options.test.ts`): `
 applied waits for the Rendered stage before it asks`, `Calculate Now applied ends with the forced
 calculation, not one that ran before it or was stopped`.
 - **Conditional formats are settled too (2026-12-12).** A conditional format whose condition the
-  formula engine computes (Univer's calculate unit in its `preComputing` state; a `cellIs` rule
-  imported from Excel is one) formats no cell until the result arrives, and the computing
-  starts at the first read of a covered cell. The grid's drawing used to make that read long
-  before the export; an editor behind draws nothing (The editor runs behind, above), so the
-  print layout read first and once printed a cell of b3.xlsx without its fill. After the
-  formulas, the agent export reads the first cell of each rule on the sheet and waits until
-  none is still computing, at most 5 seconds, then lays the sheet out (`cf-settle.ts`). Tests
+  formula engine computes (b3.xlsx's `cellIs` rule on Income!F2:F10 is one) formats no cell
+  until the result is in: its calculate unit (Univer's `BaseCalculateUnit`) takes the result at
+  a cell's read, and while it has none it is `preComputing` and the cell reads unformatted. The
+  grid's drawing used to make those reads long before the export; an editor behind draws
+  nothing (The editor runs behind, above), so the print layout read first, and one run in five
+  printed b3.xlsx's Income!F2:F10 without its fill. After the formulas, the agent export reads
+  the first cell of each rule on the sheet until no rule is `preComputing`, reading again after
+  each change of a computing rule's state (Univer also resets a unit without a result, after a
+  rule change), at most 5 seconds in all, then lays the sheet out (`cf-settle.ts`). Tests
   (`apps/sheets/tests/cf-settle.test.ts`): `an agent PDF waits for a conditional format the
 formula engine is computing`, `a sheet with no conditional formats, or no plugin, is ready at
-once`, `a conditional format that never finishes computing holds the PDF 5 seconds at most`.
+once`, `a conditional format that never finishes computing holds the PDF 5 seconds at most`;
+  (`packages/cli/tests/office-export.test.ts`): `an Excel PDF prints the fill of a conditional
+format, though the grid behind never drew`.
 - **Page pictures from the layout's markup (trial, 2026-12-12).** Measured in the CLI, the
   recalculation took under a second per workbook; most of an Excel PDF's time was the page
   pictures: modern-screenshot read every element's computed style (a table cell, a chart's
