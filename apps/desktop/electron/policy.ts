@@ -68,19 +68,53 @@ interface Outgoing {
   frameOrigin?: string | null
 }
 
+/** how long after a press the page may report the Preview it started */
+const PRESS_MS = 1_000
+
+/**
+ * The embed the user previews (desktop-electron.md, The guard behind them): the iframe
+ * embed's origin, `null` for a snippet, undefined while none is.
+ */
+export class EmbedPreview {
+  site: string | null | undefined
+  private current = 0
+
+  /** the Preview's number, which its end names */
+  start(frame: string | null, now: number, lastPress: number): number {
+    if (now - lastPress > PRESS_MS) throw new Error('Refused: a Preview follows a press.')
+    let site: string | null = null
+    if (frame !== null) {
+      const url = URL.parse(frame)
+      if (url?.protocol !== 'https:') throw new Error('Refused: an embed is https.')
+      site = url.origin
+    }
+    this.site = site
+    return ++this.current
+  }
+
+  /** ends Preview `id` unless a newer one has started; without `id` (a page load), any */
+  end(id?: number): void {
+    if (id === undefined || id === this.current) this.site = undefined
+  }
+}
+
 /**
  * Whether a request may go out. The app page and Chromium itself (spellcheck dictionaries,
- * component updates) reach only our own sites. An embed the user added loads from its own
- * site once they press Preview: the page frames it only then (CSP `frame-src https:`), and
- * a frame of another origin (an embed, or a content page with its opaque origin) asks for
- * what it needs.
+ * component updates) reach only our own sites. Only while an embed is previewed (`site`)
+ * does the app page frame its site, and a frame of another origin (the embed, its frames,
+ * the snippet's content page) ask for what it needs.
  */
-export function mayLeave(own: ReadonlySet<string>, request: Outgoing): boolean {
+export function mayLeave(
+  own: ReadonlySet<string>,
+  request: Outgoing,
+  site?: string | null,
+): boolean {
   const url = new URL(request.url)
   if (!/^(https?|wss?):$/.test(url.protocol)) return true
   if (own.has(url.origin)) return true
-  if (request.resourceType === 'subFrame' && request.frameOrigin) return true
-  return !!request.frameOrigin && request.frameOrigin !== APP_ORIGIN
+  if (site === undefined || !request.frameOrigin) return false
+  if (request.frameOrigin !== APP_ORIGIN) return true
+  return request.resourceType === 'subFrame' && url.origin === site
 }
 
 /** GitHub's release pages and the host its downloads redirect to (checked 2026-12-11). */

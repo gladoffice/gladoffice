@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, test } from '@playwright/test'
 import { launchApp } from './electron'
+import { homeReady, invoke } from './desktop-helpers'
 
 const OWN = /^(https?|wss?):\/\/([a-z0-9-]+\.)*gladoffice\.com(:\d+)?\//
 
@@ -39,6 +40,65 @@ test('a request to a third party from the main process is refused', async () => 
       ),
     )
     expect(outcome).toMatch(/^refused: .*ERR_BLOCKED_BY_CLIENT/)
+  } finally {
+    await launched.close()
+  }
+})
+
+test('a frame of another site loads only after a Preview the user pressed, and only that site', async () => {
+  const launched = await launchApp()
+  const { app, page } = launched
+  try {
+    await homeReady(page)
+    // `.invalid` never resolves: a request the guard lets out fails on its name instead
+    await app.evaluate(({ session }) => {
+      const failed: Record<string, string> = {}
+      ;(globalThis as { e2eFailed?: typeof failed }).e2eFailed = failed
+      session.defaultSession.webRequest.onErrorOccurred((details) => {
+        if (details.resourceType === 'subFrame') failed[details.url] = details.error
+      })
+    })
+    const frame = async (url: string) => {
+      await page.evaluate((src) => {
+        const f = document.createElement('iframe')
+        f.src = src
+        document.body.append(f)
+      }, url)
+      await expect
+        .poll(() =>
+          app.evaluate(
+            (_, at) => (globalThis as { e2eFailed?: Record<string, string> }).e2eFailed![at],
+            url,
+          ),
+        )
+        .toBeTruthy()
+      return app.evaluate(
+        (_, at) => (globalThis as { e2eFailed?: Record<string, string> }).e2eFailed![at],
+        url,
+      )
+    }
+    expect(await frame('https://player.invalid/a')).toBe('net::ERR_BLOCKED_BY_CLIENT')
+    // no press (homeReady's own click has aged): a script cannot start a Preview by itself
+    await page.waitForTimeout(1_100)
+    expect(await invoke(page, 'embed_previewed', { frame: 'https://player.invalid/b' })).toEqual({
+      error: 'Refused: a Preview follows a press.',
+    })
+    expect(await frame('https://player.invalid/c')).toBe('net::ERR_BLOCKED_BY_CLIENT')
+    // a press on nothing that acts, as the Preview button's is
+    await page.evaluate(() => {
+      const pad = document.createElement('div')
+      pad.id = 'e2e-pad'
+      pad.style.cssText = 'position:fixed;inset:0;z-index:2147483647'
+      document.body.append(pad)
+    })
+    await page.locator('#e2e-pad').click()
+    const started = await invoke(page, 'embed_previewed', { frame: 'https://player.invalid/d' })
+    expect(started).toEqual({ ok: expect.any(Number) })
+    expect(await frame('https://player.invalid/e')).toBe('net::ERR_NAME_NOT_RESOLVED')
+    expect(await frame('https://other.invalid/f')).toBe('net::ERR_BLOCKED_BY_CLIENT')
+    const id = (started as { ok: number }).ok
+    expect(await invoke(page, 'embed_preview_ended', { id })).toEqual({ ok: null })
+    expect(await frame('https://player.invalid/g')).toBe('net::ERR_BLOCKED_BY_CLIENT')
   } finally {
     await launched.close()
   }
