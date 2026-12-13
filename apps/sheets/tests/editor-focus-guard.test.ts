@@ -30,6 +30,91 @@ it('Sheets cell focus stays inside the active editor window', () => {
   expect(document.activeElement).toBe(input)
 })
 
+/** a File menu as FileMenu.svelte draws it: its trigger and its panel with one item */
+function fileMenu() {
+  const trigger = document.body.appendChild(document.createElement('button'))
+  trigger.className = 'gladoffice-file-menu-trigger'
+  const panel = document.body.appendChild(document.createElement('div'))
+  panel.className = 'gladoffice-file-menu-panel'
+  panel.setAttribute('role', 'menu')
+  const item = panel.appendChild(document.createElement('button'))
+  item.setAttribute('role', 'menuitem')
+  return { trigger, item }
+}
+const press = (target: Element, type: 'pointerdown' | 'keydown', init: KeyboardEventInit = {}) =>
+  target.dispatchEvent(
+    type === 'keydown'
+      ? new KeyboardEvent(type, { bubbles: true, ...init })
+      : new Event(type, { bubbles: true }),
+  )
+
+it('Sheets cell focus leaves the File menu the focus the user gave it', () => {
+  // Univer's late start-up selection sync, a moment after the File menu opened or closed
+  // (shell.md, File menu)
+  const { service } = selectionService()
+  vi.spyOn(document, 'hasFocus').mockReturnValue(true)
+  cleanup.push(installEditorFocusGuard())
+  const { trigger, item } = fileMenu()
+  press(trigger, 'pointerdown')
+  item.focus()
+  service.focus()
+  expect(document.activeElement).toBe(item)
+  // Escape closes it and gives the focus back to File
+  press(item, 'keydown')
+  trigger.focus()
+  service.focus()
+  expect(document.activeElement).toBe(trigger)
+})
+
+it('Sheets hands a chord pressed on File to the grid', () => {
+  // chrome-key-route.ts focuses the grid for Ctrl+Z and the like pressed on the chrome
+  const { service, input } = selectionService()
+  vi.spyOn(document, 'hasFocus').mockReturnValue(true)
+  cleanup.push(installEditorFocusGuard())
+  const { trigger } = fileMenu()
+  press(trigger, 'pointerdown')
+  trigger.focus()
+  press(trigger, 'keydown', { key: 'z', ctrlKey: true })
+  service.focus()
+  expect(document.activeElement).toBe(input)
+  trigger.focus()
+  press(trigger, 'keydown', { key: 'z', metaKey: true })
+  service.focus()
+  expect(document.activeElement).toBe(input)
+})
+
+it('Sheets disposal removes the press listeners with the focus guard', () => {
+  const { service, input } = selectionService()
+  vi.spyOn(document, 'hasFocus').mockReturnValue(true)
+  installEditorFocusGuard()()
+  const { trigger } = fileMenu()
+  press(trigger, 'pointerdown')
+  trigger.focus()
+  service.focus()
+  expect(document.activeElement).toBe(input)
+})
+
+it('Sheets cell focus follows a press outside the File menu', () => {
+  const { service, input } = selectionService()
+  vi.spyOn(document, 'hasFocus').mockReturnValue(true)
+  cleanup.push(installEditorFocusGuard())
+  const { trigger } = fileMenu()
+  press(trigger, 'pointerdown')
+  trigger.focus()
+  // a press on a cell keeps File focused (Univer's canvas takes no focus), and the selection
+  // it makes moves the focus to the cell editor
+  press(document.body.appendChild(document.createElement('canvas')), 'pointerdown')
+  service.focus()
+  expect(document.activeElement).toBe(input)
+  // Univer's own menus and any other control are the grid's to take back
+  const other = document.body.appendChild(document.createElement('button'))
+  other.setAttribute('role', 'menuitem')
+  press(other, 'keydown')
+  other.focus()
+  service.focus()
+  expect(document.activeElement).toBe(input)
+})
+
 it('Sheets disposal restores the original selection focus method', () => {
   const original = DocSelectionRenderService.prototype.focus
   const dispose = installEditorFocusGuard()
