@@ -348,6 +348,45 @@ describe('Word and Excel to PDF', () => {
   )
 
   it.skipIf(!browser)(
+    'an Excel PDF prints the fill of a conditional format, though the grid behind never drew',
+    async () => {
+      const dir = tempDir()
+      const book = await makeWorkbook(dir)
+      const ops = join(dir, 'cf.json')
+      // on the first sheet, Sales, B2 is 3 and B3 is 5: only B2 is filled
+      writeFileSync(
+        ops,
+        JSON.stringify([
+          {
+            op: 'addConditionalFormat',
+            range: 'B2:B3',
+            rule: {
+              kind: 'number',
+              operator: 'lessThan',
+              value: 4,
+              format: { fillColor: '#FF00FF' },
+            },
+          },
+        ]),
+      )
+      const applied = await run(['sheet', 'apply', book, '--ops', ops, '--json'])
+      expect(applied.code, applied.stdout + applied.stderr).toBe(0)
+      const shots = join(dir, 'shots')
+      const r = await run(['render', book, '--out', shots, '--page', '1', '--json'])
+      expect(r.code, r.stdout + r.stderr).toBe(0)
+      const png = PNG.sync.read(readFileSync(r.json().detail.files[0].path))
+      let magenta = 0
+      for (let at = 0; at < png.data.length; at += 4)
+        if (png.data[at]! > 200 && png.data[at + 1]! < 80 && png.data[at + 2]! > 200) magenta++
+      // one cell's fill, not two
+      const cell = (png.width / 595) * 48 * ((png.width / 595) * 15)
+      expect(magenta).toBeGreaterThan(cell / 4)
+      expect(magenta).toBeLessThan(cell * 1.5)
+    },
+    SLOW,
+  )
+
+  it.skipIf(!browser)(
     'an Excel PDF exported twice prints the same formula results',
     async () => {
       const dir = tempDir()

@@ -1509,6 +1509,17 @@ pages (`print-pages.ts`). Nothing is re-implemented in the CLI.
   the light theme, at 1280 × 900 px (`viewport`), with a platform that writes nothing (no
   settings, recovery copy or file); an alert the editor shows comes back as an
   `editor_notice` warning.
+- **The editor runs behind (2026-12-12).** The page mounts the editor as a tab behind another
+  (`EditorContext.front` false, never brought to the front; shell.md, Background tabs rest),
+  so Sheets' grid draws nothing: the PDF comes from the print layout, never from the grid's
+  canvas, and Univer redrawing the hidden grid after each change while the workbook opened
+  was the export's biggest CPU item. While the editor answers that it is still opening
+  (`stale`) the page asks again every 50 ms (it was 500 ms; no editor event says the workbook
+  is open, and an ask that finds it still opening costs next to nothing); a `busy` answer is
+  still asked again after 500 ms. The PDF is the same, once conditional formats are settled
+  (below). Tests (`packages/cli/tests/office-page-run.test.ts`): `the office page opens the
+editor behind, so its grid draws nothing`, `an editor still opening is asked again within
+100 ms`.
 - A `.docx` takes `--markup all|none` (MCP `markup`; default `all`, Review › All Markup:
   comments and deletions as balloons, insertions marked; `none`, No Markup: the final text
   without the comment pane; docs-pdf-export.md, Markup).
@@ -1537,8 +1548,13 @@ joined PDF of several sheets keeps the editor's document properties`); `detail.s
   exports leave them. Of several sheets, one the editor cannot lay out (an empty one, one
   it does not have) is left out with an `editor_notice` warning naming it, never failing
   the rest; a single sheet that cannot be laid out fails as before. The user's own active
-  sheet is the active one again after each export. Test (`office-export.test.ts`): `an
-Excel PDF holds every visible sheet in order, and --sheet one`.
+  sheet is the active one again after each export. A workbook still finishing its open can
+  make the file's active sheet active again while the export waits for the formulas, so the
+  asked sheet is made active again after each wait, before the layout (2026-12-12: with the
+  50 ms retry the first ask came early enough that `--sheet Notes` printed Sales). Tests
+  (`office-export.test.ts`): `an Excel PDF holds every visible sheet in order, and --sheet
+one`; (`apps/sheets/tests/control-hooks.test.ts`): `a PDF of a named sheet prints it though
+the opening makes another sheet active meanwhile`.
 - **Formula results are settled before the layout (trial, 2026-12-11).** The editor computes
   formulas in the background as the workbook loads, so an export that read the grid at once
   printed some results and left others blank, depending on the machine's load. The agent
@@ -1567,6 +1583,26 @@ once, with no recalculation to wait for`, `a PDF whose formulas do not settle in
 prints what there is and says so`; (`apps/sheets/tests/calc-options.test.ts`): `Calculate Now
 applied waits for the Rendered stage before it asks`, `Calculate Now applied ends with the forced
 calculation, not one that ran before it or was stopped`.
+- **Conditional formats are settled too (2026-12-12).** A conditional format whose condition the
+  formula engine computes (b3.xlsx's `cellIs` rule on Income!F2:F10 is one) formats no cell
+  until the result is in: its calculate unit (Univer's `BaseCalculateUnit`) takes the result at
+  a cell's read, and while it has none it is `preComputing` and the cell reads unformatted. The
+  grid's drawing used to make those reads long before the export; an editor behind draws
+  nothing (The editor runs behind, above), so the print layout read first, and one run in five
+  printed b3.xlsx's Income!F2:F10 without its fill. The recalculation's new values invalidate
+  the rules under them in a batch Univer applies 100 ms later (`markRuleDirty`'s
+  `bufferTime(100)`; nothing tells that a batch is waiting), and the reset units ask the
+  engine again. So after the formulas the agent export waits 120 ms, a timer due after that
+  batch, then reads
+  the first cell of each rule on the sheet until no rule is `preComputing`, reading again after
+  each change of a computing rule's state (Univer also resets a unit without a result, after a
+  rule change), at most 5 seconds in all, then lays the sheet out (`cf-settle.ts`). Tests
+  (`apps/sheets/tests/cf-settle.test.ts`): `an agent PDF waits for a conditional format the
+formula engine is computing`, `a sheet with no conditional formats, or no plugin, is ready at
+once`, `a conditional format that never finishes computing holds the PDF 5 seconds at most`, `an
+agent PDF waits for the invalidations of the recalculation's results`;
+  (`packages/cli/tests/office-export.test.ts`): `an Excel PDF prints the fill of a conditional
+format, though the grid behind never drew`.
 - **Page pictures from the layout's markup (trial, 2026-12-12).** Measured in the CLI, the
   recalculation took under a second per workbook; most of an Excel PDF's time was the page
   pictures: modern-screenshot read every element's computed style (a table cell, a chart's
