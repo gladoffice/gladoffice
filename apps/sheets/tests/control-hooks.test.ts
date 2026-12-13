@@ -190,6 +190,25 @@ describe('Sheets workspace control hooks', () => {
     })
   })
 
+  it('a PDF of a named sheet prints it though the opening makes another sheet active meanwhile', async () => {
+    vi.stubGlobal('document', {})
+    const f = fixture()
+    f.workbook.getSheetBySheetId('total')!.getRange('B1').setValue('grand')
+    // the workbook finishing its open goes back to its own active sheet during the recalculation
+    calculation.applied.mockImplementation(async () => {
+      f.workbook.setActiveSheet(f.workbook.getSheetBySheetId('data')!)
+    })
+    const render = vi.spyOn(writer, 'renderPdf')
+    const hooks = sheetsControlHooks(
+      () => appActions(f),
+      writer,
+      () => false,
+    )
+    await hooks.exportAs('pdf', { settings: { sheet: 'Total' } })
+    expect((render.mock.calls.at(-1)![0] as WorkbookExportPdfRequest).html).toContain('grand')
+    expect(f.workbook.getActiveSheet().getSheetName()).toBe('Data')
+  })
+
   it('a PDF of a workbook without formulas prints at once, with no recalculation to wait for', async () => {
     vi.stubGlobal('document', {})
     const f = fixture()

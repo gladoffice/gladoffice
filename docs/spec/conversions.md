@@ -1548,8 +1548,13 @@ joined PDF of several sheets keeps the editor's document properties`); `detail.s
   exports leave them. Of several sheets, one the editor cannot lay out (an empty one, one
   it does not have) is left out with an `editor_notice` warning naming it, never failing
   the rest; a single sheet that cannot be laid out fails as before. The user's own active
-  sheet is the active one again after each export. Test (`office-export.test.ts`): `an
-Excel PDF holds every visible sheet in order, and --sheet one`.
+  sheet is the active one again after each export. A workbook still finishing its open can
+  make the file's active sheet active again while the export waits for the formulas, so the
+  asked sheet is made active again after each wait, before the layout (2026-12-12: with the
+  50 ms retry the first ask came early enough that `--sheet Notes` printed Sales). Tests
+  (`office-export.test.ts`): `an Excel PDF holds every visible sheet in order, and --sheet
+one`; (`apps/sheets/tests/control-hooks.test.ts`): `a PDF of a named sheet prints it though
+the opening makes another sheet active meanwhile`.
 - **Formula results are settled before the layout (trial, 2026-12-11).** The editor computes
   formulas in the background as the workbook loads, so an export that read the grid at once
   printed some results and left others blank, depending on the machine's load. The agent

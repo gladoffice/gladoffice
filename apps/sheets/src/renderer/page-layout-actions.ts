@@ -389,23 +389,29 @@ export async function activeSheetPdfRequest(
   const runtime = ctx.univerRef.current
   const workbook = runtime?.univerAPI.getActiveWorkbook()
   const before = workbook?.getActiveSheet()
-  try {
-    if (sheet !== undefined && workbook) {
-      const target = workbook.getSheetByName(sheet)
-      if (!target) return t('appNoSheetNamed', { name: sheet })
-      // the sheet's charts lay out only while it is the active one (settledVisualFrames)
+  const target = sheet === undefined ? undefined : workbook?.getSheetByName(sheet)
+  // the sheet's charts lay out only while it is the active one (settledVisualFrames); a
+  // workbook still finishing its open can make the file's active sheet active again during the
+  // waits below (an early ask printed that sheet instead of the asked one), so after each
+  const activate = () => {
+    if (target && workbook && workbook.getActiveSheet().getSheetId() !== target.getSheetId())
       workbook.setActiveSheet(target)
-    }
+  }
+  try {
+    if (sheet !== undefined && workbook && !target) return t('appNoSheetNamed', { name: sheet })
+    activate()
     const settled =
       runtime && workbook && ctx.lazyWorkbookRef.current?.flags.preloadComplete !== false
         ? await settleFormulas(runtime)
         : true
+    activate()
     if (runtime && workbook)
       await settleConditionalFormats(
         runtime,
         workbook.getId(),
         workbook.getActiveSheet().getSheetId(),
       )
+    activate()
     const payload = await activeSheetPrintPayload(
       {
         ...ctx,
