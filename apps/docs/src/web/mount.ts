@@ -21,6 +21,7 @@ import {
 import type { DocumentController } from '../renderer/document-controller.svelte'
 import { createDocsAgentMount } from '../renderer/ai/mount-controller.svelte'
 import { currentDocGeneration } from '../renderer/file-actions'
+import { stopRecoveryBuild } from '../renderer/docx-build-off-thread'
 import { AgentSurfaceError } from '@gladoffice/platform/agent-surface'
 import type { DocumentSaveReceipt } from '../renderer/document-save-snapshot'
 import BrowserDocs from '../web-svelte/BrowserDocs.svelte'
@@ -912,6 +913,7 @@ export async function mountEditor(
       documentProperties() {
         if (!disposed && controller?.doc) documentProperties.open = true
       },
+      stopRecoveryCopy: stopRecoveryBuild,
       fontEmbedding() {
         const embedding = currentFontEmbedding()
         return embedding ? embedding.state() : Promise.reject(nothingToSave() ?? closedError())

@@ -6,6 +6,7 @@ import type { DocsHost } from '../src/web/host'
 import { docsOpened, testHost } from './helpers/docs-host'
 import { runtimeRoot } from './document-runtime-harness.svelte'
 import { currentDocGeneration } from '../src/renderer/file-actions'
+import { stopRecoveryBuild } from '../src/renderer/docx-build-off-thread'
 import { createDocumentController } from '../src/renderer/document-controller.svelte'
 import { SPELLCHECK_KEY } from '../src/renderer/spellcheck-pref'
 import { readFileSync } from 'node:fs'
@@ -394,4 +395,38 @@ it('Docs external links open without an opener or referrer', async () => {
   await vi.waitFor(() => expect(controller.doc).not.toBeNull())
   controller.openLink('https://example.com/page')
   expect(open).toHaveBeenCalledWith('https://example.com/page', '_blank', 'noopener,noreferrer')
+})
+
+it('a Save stops the recovery copy being captured', async () => {
+  const workers: { request?: unknown; terminated: boolean }[] = []
+  // a save worker that loads and then holds every build, as a large document's does
+  class HeldWorker {
+    onmessage: ((event: MessageEvent) => void) | null = null
+    onerror: ((event: ErrorEvent) => void) | null = null
+    readonly own: { request?: unknown; terminated: boolean } = { terminated: false }
+    constructor() {
+      workers.push(this.own)
+      queueMicrotask(() => this.onmessage?.({ data: { ready: true } } as MessageEvent))
+    }
+    postMessage(data: { request: unknown }) {
+      this.own.request = data.request
+    }
+    terminate() {
+      this.own.terminated = true
+    }
+  }
+  vi.stubGlobal('Worker', HeldWorker)
+  try {
+    const { controller } = runtime()
+    await vi.waitFor(() => expect(controller.doc).not.toBeNull())
+    controller.editor.commands.insertContent('Recovery copy')
+    flushSync()
+    const recovery = controller.serializeDocument({ recovery: true })
+    await vi.waitFor(() => expect(workers[0]?.request).toBeDefined())
+    stopRecoveryBuild()
+    await expect(recovery).rejects.toMatchObject({ name: 'AbortError' })
+    expect(workers[0]!.terminated).toBe(true)
+  } finally {
+    vi.unstubAllGlobals()
+  }
 })

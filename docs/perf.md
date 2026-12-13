@@ -326,9 +326,34 @@ wall-time.mjs (load about 1): .pptx open build 10 2.38 / 1.46 s, b41b 1.07 / 1.0
 build 10 2.43 / 2.47 s, b41b 2.98 / 4.84 s. The first .pptx run of each build was the first after
 the previews started (cold disk and compile caches) at load 11; the second runs are the
 comparison. The main thread does about half the work on a .pptx open and a sixth on a .docx save,
-and no task over 0.5 s is left. Open question: wall-time.mjs times the .docx save from Save
-without ui-cost's edit, and there b41b is slower than build 10, while ui-cost's wall time is
-faster; the first save's copy of the parsed document to the save worker is the likely cost.
+and no task over 0.5 s is left.
+
+The wall-time.mjs .docx numbers above did not reproduce (perf/docx-first-save-1213, scripts and
+logs in `../tmp/docx-first-save/`, the same files, built previews, fresh browser per run,
+interleaved). wall-time.mjs itself, Save only, load 3.4–4.7: b41b 5.85 / 6.94 / 6.39 s, build
+10 6.84 / 8.44 / 5.68 s; its full sequence once: b41b 6.57 s, build 10 7.86 s. First and second
+Save in one tab (`save-ab.mjs`), the edit typed 0.5 s (quick) or 1.5 s after the streamed tail
+landed (full) before Save:
+
+| Start of the first Save | b41b first / second (s)               | Build 10 first / second (s)           |
+| ----------------------- | ------------------------------------- | ------------------------------------- |
+| quick, load 2.6–5.7     | 4.29 / 2.89; 4.28 / 2.99; 5.13 / 3.03 | 6.15 / 2.77; 6.25 / 2.69; 6.21 / 2.61 |
+| full, load 1.6–2.3      | 3.61 / 2.60; 3.49 / 2.76; 3.77 / 2.60 | 5.91 / 4.77; 5.97 / 4.59; 5.94 / 5.77 |
+
+A trace of the first Save (b41b) shows what the copy of the parsed document costs: 0.19 s
+of serialization on the page and 0.07–0.24 s to read it in the worker, once per document. The
+longest task of a first Save in both builds is the pagination's full pass after the first
+edit (1.3–1.6 s, a style recalculation of 69,000 elements), which runs about 1.8 s after the
+edit and so falls inside a Save pressed soon after it. The real regression was elsewhere:
+the save worker runs one build at a time, and a Save pressed while the recovery copy was
+being built (it starts about 3 s after typing stops) waited for that whole build first. With
+the Save 6 s after typing, at load 6.5, b41b took 12.1 s (the Save's own build reached the
+worker 5.7 s after the click) against build 10's 4.2 s. A Save now stops a recovery copy that
+is being built (docs/spec/quality.md, Saves and opens off the page). Traced, the Save 4 s after
+typing with the recovery copy in the worker at the click, load 2.6–4, first / second Save:
+b41b 4.02 / 3.41 s and 4.21 / 3.56 s (the Save's build reached the worker 1.7 s after the
+click), with the fix 2.71 / 2.74 s and 3.03 / 2.64 s (0.36 s after the click, a fresh worker
+that is sent the document again).
 
 ## Heading in the HTML (perf/lcp-static-heading, 2026-12-10)
 

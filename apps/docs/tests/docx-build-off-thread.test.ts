@@ -162,6 +162,39 @@ it('the Docs save build on the page only posts to the worker', async () => {
   expect(FakeWorker.instances[0]!.requests).toHaveLength(1)
 })
 
+it('a save stops the recovery copy being built', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2026-12-13T06:00:00Z'))
+  const request = await requestFor()
+  const recovery = { ...request, recovery: true }
+  const { buildDocxOffThread, startRecoveryBuild, stopRecoveryBuild } = await onPage()
+  const first = await buildDocxOffThread(recovery, startRecoveryBuild())
+  // a copy already built is not stopped: the worker keeps the document
+  stopRecoveryBuild()
+  expect(await buildDocxOffThread(request)).toEqual(first)
+  expect(FakeWorker.instances).toHaveLength(1)
+
+  const building = buildDocxOffThread(recovery, startRecoveryBuild())
+  expect(FakeWorker.instances[0]!.requests).toHaveLength(3)
+  stopRecoveryBuild()
+  await expect(building).rejects.toMatchObject({ name: 'AbortError' })
+  expect(await buildDocxOffThread(request)).toEqual(first)
+  expect(FakeWorker.instances).toHaveLength(2)
+  // the fresh worker asks for the document
+  expect(FakeWorker.instances[1]!.requests.map(({ parsed }) => !!parsed)).toEqual([false, true])
+})
+
+it('a recovery copy stopped before it posts never reaches the worker', async () => {
+  const request = await requestFor()
+  const { buildDocxOffThread, startRecoveryBuild, stopRecoveryBuild } = await onPage()
+  const signal = startRecoveryBuild()
+  stopRecoveryBuild()
+  await expect(buildDocxOffThread({ ...request, recovery: true }, signal)).rejects.toMatchObject({
+    name: 'AbortError',
+  })
+  expect(FakeWorker.instances).toHaveLength(0)
+})
+
 it("the save worker patches an edited chart's part and workbook", async () => {
   const fixture = readFileSync(new URL('../../../fixtures/docs/30-charts.docx', import.meta.url))
   const request = await requestFor(new Uint8Array(fixture))

@@ -116,6 +116,21 @@ describe('recovery ordering regressions', () => {
     })
     expect(ran).toBe(false)
   })
+
+  it('a save waiting for a recovery copy asks the editor to stop it', async () => {
+    const write = deferred()
+    let stops = 0
+    const queue = new RecoveryQueue(() => {
+      stops++
+      write.resolve()
+    })
+    await queue.pause()
+    queue.resume()
+    expect(stops).toBe(0)
+    void queue.run(() => write.promise)
+    await queue.pause()
+    expect(stops).toBe(1)
+  })
 })
 
 describe('recovery discovery', () => {
