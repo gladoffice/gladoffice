@@ -31,7 +31,6 @@ import {
   handleImportCsv,
 } from './data-tools-actions'
 import { setWorkbookStructureLock } from './protection-actions'
-import { pickNextError, runStreamedErrorCheck } from './error-checking'
 import { isSheetRemoved, journalSize } from './edit-journal'
 import { t } from './i18n/locale'
 import type { ChromeDialog } from '../chrome/types'
@@ -82,9 +81,6 @@ export interface RibbonCommandContext {
   handleExportCsv: (format?: 'csv' | 'tsv') => Promise<void>
   handleExportHtml: () => Promise<void>
 }
-
-/// OOXML error literals (Formulas › Error Checking scans display values).
-const ERROR_VALUE_PATTERN = /^#(DIV\/0!|N\/A|NAME\?|NULL!|NUM!|REF!|VALUE!|SPILL!|CALC!)/
 
 export function handleRibbonCommand(ctx: RibbonCommandContext, command: string): void {
   const runtime = ctx.univerRef.current
@@ -386,69 +382,20 @@ export function handleRibbonCommand(ctx: RibbonCommandContext, command: string):
       if (error) ctx.setMessage(error)
       return
     }
-    case 'error-checking': {
-      const workbook = runtime.univerAPI.getActiveWorkbook()
-      if (!workbook || !worksheet) return
-      const lazyState = ctx.lazyWorkbookRef.current
-      if (lazyState && !lazyState.flags.preloadComplete) {
-        // Streamed: the cell matrix only holds loaded regions, so page the
-        // whole underlying file instead (same approach as Ctrl+F). The jump
-        // loads the hit's range before scrolling to it.
-        void runStreamedErrorCheck({
-          runtime,
-          lazyWorkbookRef: ctx.lazyWorkbookRef,
-          setMessage: ctx.setMessage,
-          refreshSelectionEcho: () => ctx.refreshSelectionFormatRef.current(),
-        })
-        return
-      }
-      const errors: { row: number; column: number; value: string }[] = []
-      worksheet
-        .getSheet()
-        .getCellMatrix()
-        .forValue((row, column, cell) => {
-          const value = cell?.v
-          if (typeof value === 'string' && ERROR_VALUE_PATTERN.test(value)) {
-            errors.push({ row, column, value })
-          }
-          return undefined
-        })
-      if (errors.length === 0) {
-        ctx.setMessage(t('appNoErrorsFound'))
-        return
-      }
-      // Step to the first error after the active cell, wrapping around, so
-      // repeated clicks cycle through all of them (the streamed path's pick).
-      const active = workbook.getActiveRange()
-      const sheetId = worksheet.getSheetId()
-      const next = pickNextError(
-        errors.map((error) => ({ ...error, sheetId })),
-        new Map([[sheetId, 0]]),
-        sheetId,
-        active ? active.getRow() : -1,
-        active ? active.getColumn() : -1,
-      )
-      if (!next) return
-      worksheet.getRange(next.row, next.column, 1, 1).activate()
-      // Programmatic selection emits no SelectionChanged; refresh the echo.
-      ctx.refreshSelectionFormatRef.current()
-      void runtime.univerAPI.executeCommand('sheet.command.scroll-to-cell', {
-        range: {
-          startRow: next.row,
-          endRow: next.row,
-          startColumn: next.column,
-          endColumn: next.column,
-        },
-      })
-      ctx.setMessage(
-        t('appErrorsFound', {
-          count: errors.length,
-          cell: formatAddress(next.row, next.column),
-          value: next.value,
-        }),
+    case 'error-checking':
+      // loads on its first use, out of Sheets' first open (quality.md, Budgets)
+      void import('./error-checking').then(
+        ({ runErrorChecking }) =>
+          runErrorChecking({
+            runtime,
+            lazyWorkbookRef: ctx.lazyWorkbookRef,
+            setMessage: ctx.setMessage,
+            refreshSelectionEcho: () => ctx.refreshSelectionFormatRef.current(),
+          }),
+        // a failed load (offline before the files were stored) says why; the next click tries again
+        (error: unknown) => ctx.setMessage(error instanceof Error ? error.message : String(error)),
       )
       return
-    }
     case 'filter-reapply':
       void runtime.univerAPI.executeCommand('sheet.command.re-calc-filter')
       return

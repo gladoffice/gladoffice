@@ -40,6 +40,13 @@ function boot(...args: Parameters<typeof parityWorkbook>) {
 type Book = ReturnType<typeof parityWorkbook>
 const active = (book: Book) => book.workbook.getActiveRange()?.getA1Notation()
 
+/** The check loads on first use: every run ends with a message. */
+async function checkErrors(book: Book) {
+  const before = book.messages.length
+  handleRibbonCommand(book.ribbon, 'error-checking')
+  await vi.waitFor(() => expect(book.messages.length).toBeGreaterThan(before))
+}
+
 describe('Formulas › Error Checking on a workbook held in memory', () => {
   /** Errors at C1 (a literal), B2 (a formula) and A4 (a literal); values elsewhere. */
   const errors = () =>
@@ -56,7 +63,7 @@ describe('Formulas › Error Checking on a workbook held in memory', () => {
     const { book, scrolls, echoes } = errors()
     await vi.waitFor(() => expect(book.sheet.getRange('B2').getValue()).toBe('#DIV/0!'))
     book.select('A1')
-    handleRibbonCommand(book.ribbon, 'error-checking')
+    await checkErrors(book)
     expect(active(book)).toBe('C1')
     expect(book.messages.at(-1)).toMatch(/3/)
     expect(book.messages.at(-1)).toContain('C1')
@@ -75,7 +82,7 @@ describe('Formulas › Error Checking on a workbook held in memory', () => {
     book.select('A1')
     const visited: (string | undefined)[] = []
     for (let i = 0; i < 4; i++) {
-      handleRibbonCommand(book.ribbon, 'error-checking')
+      await checkErrors(book)
       visited.push(active(book))
     }
     expect(visited).toEqual(['C1', 'B2', 'A4', 'C1'])
@@ -86,14 +93,14 @@ describe('Formulas › Error Checking on a workbook held in memory', () => {
     const { book } = errors()
     await vi.waitFor(() => expect(book.sheet.getRange('B2').getValue()).toBe('#DIV/0!'))
     book.select('J20')
-    handleRibbonCommand(book.ribbon, 'error-checking')
+    await checkErrors(book)
     expect(active(book)).toBe('C1')
   })
 
-  it('error-checking on a sheet without errors says so and keeps the selection', () => {
+  it('error-checking on a sheet without errors says so and keeps the selection', async () => {
     const { book, scrolls } = boot({ 0: { 0: { v: 1 }, 1: { v: '#hashtag' } } })
     book.select('B2')
-    handleRibbonCommand(book.ribbon, 'error-checking')
+    await checkErrors(book)
     expect(active(book)).toBe('B2')
     expect(book.messages).toHaveLength(1)
     expect(book.messages[0]).toMatch(/no/i)
