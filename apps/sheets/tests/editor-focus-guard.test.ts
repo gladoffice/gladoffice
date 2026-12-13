@@ -30,32 +30,55 @@ it('Sheets cell focus stays inside the active editor window', () => {
   expect(document.activeElement).toBe(input)
 })
 
-function menuItem(panelClass?: string): HTMLButtonElement {
-  const menu = document.body.appendChild(document.createElement('div'))
-  menu.setAttribute('role', 'menu')
-  if (panelClass) menu.className = panelClass
-  const item = menu.appendChild(document.createElement('button'))
+/** a File menu as FileMenu.svelte draws it: its trigger and its panel with one item */
+function fileMenu() {
+  const trigger = document.body.appendChild(document.createElement('button'))
+  trigger.className = 'gladoffice-file-menu-trigger'
+  const panel = document.body.appendChild(document.createElement('div'))
+  panel.className = 'gladoffice-file-menu-panel'
+  panel.setAttribute('role', 'menu')
+  const item = panel.appendChild(document.createElement('button'))
   item.setAttribute('role', 'menuitem')
-  item.focus()
-  return item
+  return { trigger, item }
 }
+const press = (target: Element, type: 'pointerdown' | 'keydown') =>
+  target.dispatchEvent(new Event(type, { bubbles: true }))
 
-it('Sheets cell focus leaves the open File menu its focused item', () => {
-  // Univer's late start-up selection sync, a moment after the File menu opened (shell.md)
+it('Sheets cell focus leaves the File menu the focus the user gave it', () => {
+  // Univer's late start-up selection sync, a moment after the File menu opened or closed
+  // (shell.md, File menu)
+  const { service } = selectionService()
+  vi.spyOn(document, 'hasFocus').mockReturnValue(true)
+  cleanup.push(installEditorFocusGuard())
+  const { trigger, item } = fileMenu()
+  press(trigger, 'pointerdown')
+  item.focus()
+  service.focus()
+  expect(document.activeElement).toBe(item)
+  // Escape closes it and gives the focus back to File
+  press(item, 'keydown')
+  trigger.focus()
+  service.focus()
+  expect(document.activeElement).toBe(trigger)
+})
+
+it('Sheets cell focus follows a press outside the File menu', () => {
   const { service, input } = selectionService()
   vi.spyOn(document, 'hasFocus').mockReturnValue(true)
   cleanup.push(installEditorFocusGuard())
-  const item = menuItem('gladoffice-file-menu-panel')
-  service.focus()
-  expect(document.activeElement).toBe(item)
-  // Univer's own menus (the sheet switcher runs its command before it closes) and any other
-  // control are the grid's to take back
-  item.parentElement!.remove()
-  menuItem()
+  const { trigger } = fileMenu()
+  press(trigger, 'pointerdown')
+  trigger.focus()
+  // a press on a cell keeps File focused (Univer's canvas takes no focus), and the selection
+  // it makes moves the focus to the cell editor
+  press(document.body.appendChild(document.createElement('canvas')), 'pointerdown')
   service.focus()
   expect(document.activeElement).toBe(input)
-  const trigger = document.body.appendChild(document.createElement('button'))
-  trigger.focus()
+  // Univer's own menus and any other control are the grid's to take back
+  const other = document.body.appendChild(document.createElement('button'))
+  other.setAttribute('role', 'menuitem')
+  press(other, 'keydown')
+  other.focus()
   service.focus()
   expect(document.activeElement).toBe(input)
 })
