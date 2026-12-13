@@ -313,8 +313,7 @@ export const DocInlineImage = Node.create({
     const page = node.attrs.relH === 'page'
     const edge = 'var(--pic-page,var(--doc-margin-left,0px))'
     const shift = `${page ? ` + ${edge}` : ''} + var(--pic-ind,0px)`
-    const fromBase = (x: number) =>
-      `calc(${px(x)}${page ? ` - ${edge}` : ''} - var(--pic-ind,0px))`
+    const fromBase = (x: number) => `calc(${px(x)}${page ? ` - ${edge}` : ''} - var(--pic-ind,0px))`
     if (wrap === 'front' || wrap === 'behind') {
       // no-wrap / behind-text anchor: absolute overlay at the anchor offset from
       // the hosting paragraph's origin (styles.css positions that paragraph;

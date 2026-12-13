@@ -143,8 +143,7 @@ export function moveBy(
     v = { relativeFrom: 'paragraph', offsetEmu: emu(top - host.getBoundingClientRect().top) }
   }
   const paper = img.closest('.page-wrap')
-  const hBase =
-    hFrom === 'page' && paper ? pageLeft(paper, host, zoom) : columnOf(host, zoom).left
+  const hBase = hFrom === 'page' && paper ? pageLeft(paper, host, zoom) : columnOf(host, zoom).left
   const h: PictureAxis = { relativeFrom: hFrom, offsetEmu: emu(left - hBase) }
   const attrs = runPictureMoved(node.attrs, h, v)
   const tr = closeHistory(view.state.tr)
