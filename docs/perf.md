@@ -349,7 +349,11 @@ the save worker runs one build at a time, and a Save pressed while the recovery 
 being built (it starts about 3 s after typing stops) waited for that whole build first. With
 the Save 6 s after typing, at load 6.5, b41b took 12.1 s (the Save's own build reached the
 worker 5.7 s after the click) against build 10's 4.2 s. A Save now stops a recovery copy that
-is being built (docs/spec/quality.md, Saves and opens off the page).
+is being built (docs/spec/quality.md, Saves and opens off the page). Traced, the Save 4 s after
+typing with the recovery copy in the worker at the click, load 2.6–4, first / second Save:
+b41b 4.02 / 3.41 s and 4.21 / 3.56 s (the Save's build reached the worker 1.7 s after the
+click), with the fix 2.71 / 2.74 s and 3.03 / 2.64 s (0.36 s after the click, a fresh worker
+that is sent the document again).
 
 ## Heading in the HTML (perf/lcp-static-heading, 2026-12-10)
 
