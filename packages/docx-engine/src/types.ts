@@ -241,6 +241,9 @@ export interface Run {
     relV?: 'page' | 'margin'
     /** wp:positionH relativeFrom page/margin with a posOffset: offsetXEmu counts from the paper edge or the margin */
     relH?: 'page' | 'margin'
+    /** wp:align of a page- or margin-relative position (Block.imagePosH/imagePosV) */
+    posH?: 'left' | 'center' | 'right'
+    posV?: 'top' | 'center' | 'bottom'
     /** wp:anchor text-wrap distances (EMU; display-only) */
     wrapDistTopEmu?: number
     wrapDistBottomEmu?: number

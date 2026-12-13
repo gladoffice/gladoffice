@@ -148,6 +148,18 @@ describe('page-band shifts in the slice engine', () => {
     ])
   })
 
+  it("a band aligned to the margin's bottom or centre aligns by the band's height", () => {
+    // margin-aligned: content 600 tall, the band 100 tall, its paragraph 20
+    const placed = (spec: 'bottom' | 'center') =>
+      band(40, 0, { pageRelVAnchor: 'margin', pageRelVSpec: spec })
+    expect(slice([line(0), line(20), placed('bottom'), line(60)]).shifts).toEqual([
+      { blockTop: 40, dyPx: 500 - 40 },
+    ])
+    expect(slice([line(0), line(20), placed('center'), line(60)]).shifts).toEqual([
+      { blockTop: 40, dyPx: 250 - 40 },
+    ])
+  })
+
   it('moves an anchor whose kept box does not fit to the next page', () => {
     // the anchor sits at content y 540 with a 100px box held at its line
     const blocks = [...Array.from({ length: 27 }, (_, i) => line(i * 20)), band(540, 80)]

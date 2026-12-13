@@ -65,7 +65,7 @@ import { MARKER_NATURAL_LINE_HEIGHT, substituteMarkerStyles } from './list-numbe
 import { persistableImage, EMU_PER_PX, floatZIndex } from './pictures'
 import { wrapSliverGuardCss } from './protected-node'
 import { RunPictureExtension } from './run-picture-plugin'
-import { PAGE_BAND_FLOAT_CSS } from './protected-box-spec'
+import { BAND_SHIFT_CSS, PAGE_BAND_FLOAT_CSS } from './protected-box-spec'
 
 /**
  * Undo and Redo with Ctrl+Shift+Z always a redo. When a keydown's key stays lowercase with Shift
@@ -207,6 +207,9 @@ export const DocInlineImage = Node.create({
       offsetYEmu: { default: null as number | null },
       relV: { default: null as string | null },
       relH: { default: null as string | null },
+      /** margin-aligned place (the Position gallery's): left/center/right, top/center/bottom */
+      posH: { default: null as string | null },
+      posV: { default: null as string | null },
       wrapDistTopEmu: { default: null as number | null },
       wrapDistBottomEmu: { default: null as number | null },
       wrapDistLeftEmu: { default: null as number | null },
@@ -390,6 +393,9 @@ export const DocInlineImage = Node.create({
     }
     let sliverGuard: string | null = null
     let pageBandY: number | undefined
+    const posV = node.attrs.posV as string | null
+    const sideBand =
+      /-(?:left|right)$/.test(wrap ?? '') && (!!posV || (pageRelV && node.attrs.offsetYEmu != null))
     if (wrap) {
       const distancePx = (attr: string): number | null =>
         node.attrs[attr] != null ? Number(node.attrs[attr]) / EMU_PER_PX : null
@@ -413,6 +419,14 @@ export const DocInlineImage = Node.create({
         margin.bottom = px((bottom ?? 0) + qt)
         styles.push('pointer-events:auto')
       }
+      // A side float at a page or margin Y takes the same band, as wide as the picture
+      // (docs-picture-tab-ui.md); a gallery place is aligned by pagination.
+      if (sideBand) {
+        pageBandY = posV ? 0 : Number(node.attrs.offsetYEmu) / EMU_PER_PX - (top ?? 0) - qt
+        margin.top = px((top ?? 0) + qt)
+        margin.bottom = px((bottom ?? 0) + qt)
+        styles.push('pointer-events:auto')
+      }
       // the stylesheet's 12px text-side gap stands in for a missing distance
       if (wrap.endsWith('-right') && (left != null || qt)) margin.left = px((left ?? 12) - qt)
       if (wrap.endsWith('-left') && (right != null || qt)) margin.right = px((right ?? 12) - qt)
@@ -421,11 +435,10 @@ export const DocInlineImage = Node.create({
       }
       // paragraph-relative posOffset Y: the float (and its text exclusion)
       // starts that far below the anchor line; position wins over distT. A
-      // page/margin-relative Y is a page position a CSS float cannot rise to,
-      // so it starts at the anchor line (Word anchors to the nearest paragraph)
+      // page/margin-relative Y is the band's
       const ty =
         node.attrs.offsetYEmu != null && !pageRelV ? Number(node.attrs.offsetYEmu) / EMU_PER_PX : 0
-      if ((ty !== 0 || qt) && wrap !== 'topBottom') {
+      if ((ty !== 0 || qt) && wrap !== 'topBottom' && !sideBand) {
         // the offset places the extent box, whose unturned top is the img box
         // top; the turned visual (Word's exclusion) starts an inset above it
         margin.top = px(ty)
@@ -444,6 +457,21 @@ export const DocInlineImage = Node.create({
     if (node.attrs.lineCenterV && h > 0) margin.top = `calc(0.75em - ${px(h / 2)})`
     // an in-line picture's line snaps to whole grid cells (doc-style-css)
     if (!wrap && !qt && !node.attrs.lineCenterV && h > 0) styles.push(`--doc-obj-h:${px(h)}`)
+    // a side band floats in the picture's place, so its X and text-side gap move onto it
+    const band: string[] = []
+    if (sideBand) {
+      const right = wrap!.endsWith('-right')
+      const centred = !right && node.attrs.posH === 'center'
+      band.push(
+        `float:${right ? 'right' : 'left'}`,
+        `margin-left:${centred ? `calc(50% - ${px(w / 2)})` : (margin.left ?? (right ? '12px' : '0px'))}`,
+        `margin-right:${margin.right ?? (right ? '0px' : '12px')}`,
+      )
+      if (sliverGuard) band.push(sliverGuard)
+      margin.left = margin.right = '0px'
+      sliverGuard = null
+      styles.push('float:none')
+    }
     for (const side of ['top', 'right', 'bottom', 'left'] as const) {
       if (margin[side] != null) styles.push(`margin-${side}:${margin[side]}`)
     }
@@ -455,8 +483,9 @@ export const DocInlineImage = Node.create({
         {
           class: 'doc-inline-img-band',
           'data-tblp-vy': String(pageBandY),
-          'data-tblp-vanchor': relV!,
-          style: `${PAGE_BAND_FLOAT_CSS};position:relative;z-index:1;pointer-events:none`,
+          'data-tblp-vanchor': posV ? 'margin' : relV!,
+          ...(posV ? { 'data-tblp-vspec': posV } : {}),
+          style: `${sideBand ? `${BAND_SHIFT_CSS};${band.join(';')}` : PAGE_BAND_FLOAT_CSS};position:relative;z-index:1;pointer-events:none`,
         },
         ['img', attrs],
       ]

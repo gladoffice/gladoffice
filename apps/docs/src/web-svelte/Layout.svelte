@@ -13,8 +13,16 @@
     insertColumnBreak,
     insertTextWrappingBreak,
   } from '@gladoffice/docs-core/editor/page-break'
-  import { setFloatingWrap, shapeWrapOf } from '@gladoffice/docs-core/editor/floating-z-order'
-  import { selectedPicture } from '@gladoffice/docs-core/editor/run-picture'
+  import {
+    setFloatingWrap,
+    setPicturePlace,
+    shapeWrapOf,
+  } from '@gladoffice/docs-core/editor/floating-z-order'
+  import {
+    selectedPicture,
+    type PlaceH,
+    type PlaceV,
+  } from '@gladoffice/docs-core/editor/run-picture'
   import {
     MARGIN_PRESETS,
     PAPER_SIZES,
@@ -142,10 +150,7 @@
   const isImage = $derived(protectedAttrs.blockType === 'image' && !!protectedAttrs.imageDataUrl)
   const boxes = $derived(protectedAttrs.textboxes as TextboxDisplay[] | null)
   const canWrap = $derived(ribbon.editable && (isImage || !!boxes?.length))
-  // a run picture draws no margin-aligned position (docs-picture-tab-ui.md)
-  const canPosition = $derived(
-    ribbon.editable && isImage && protectedAttrs.docxIndex != null && !protectedAttrs.runPicture,
-  )
+  const canPosition = $derived(ribbon.editable && isImage && protectedAttrs.docxIndex != null)
   const currentWrap = $derived(
     boxes?.length ? shapeWrapOf(boxes[0]) : (protectedAttrs.imageWrap ?? null),
   )
@@ -223,23 +228,9 @@
     if (!canWrap) return
     apply(() => setFloatingWrap(editor, value), true)
   }
-  function position(h: 'left' | 'center' | 'right', v: 'top' | 'center' | 'bottom') {
+  function position(h: PlaceH, v: PlaceV) {
     if (!canPosition) return
-    apply(
-      () =>
-        editor
-          .chain()
-          .focus()
-          .updateAttributes('docProtected', {
-            imageWrap: h === 'right' ? 'square-right' : 'square-left',
-            imagePosH: h,
-            imagePosV: v,
-            imageOffsetXEmu: null,
-            imageOffsetYEmu: null,
-          })
-          .run(),
-      true,
-    )
+    apply(() => setPicturePlace(editor, h, v), true)
   }
   function captureField() {
     fieldTarget = ribbon.capture()
@@ -529,8 +520,7 @@
               class={`pos-cell ph-${h} pv-${v}${protectedAttrs.imagePosH === h && protectedAttrs.imagePosV === v ? ' active' : ''}`}
               data-tip={t('ribbonPosition')}
               aria-label={t('ribbonPosition')}
-              onclick={() =>
-                position(h as 'left' | 'center' | 'right', v as 'top' | 'center' | 'bottom')}
+              onclick={() => position(h as PlaceH, v as PlaceV)}
               ><span class="pos-dot"></span></button
             >{/each}{/each}
       </div>

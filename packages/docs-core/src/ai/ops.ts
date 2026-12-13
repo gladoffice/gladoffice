@@ -18,6 +18,7 @@ import {
   PARA_KEYS,
   IMAGE_KEYS,
   PICTURE_WRAPS,
+  PICTURE_PLACES,
   validateShape,
   present,
   normalizeHex,
@@ -457,7 +458,7 @@ register({
 register({
   name: 'setImageProperties',
   signature:
-    '{ op: "setImageProperties", target, widthPx?, heightPx?: n(px >0), align?: "left"|"center"|"right"|null, rotation?: n(0-359 degrees), flipH?, flipV?, wrap?: "inline"|"square"|"tight"|"topAndBottom"|"behind"|"inFront" }  // pictures only (target nodeType "image": picture blocks and the pictures in a text block; align is for picture blocks); one dimension scales the other; rotation is clockwise degrees',
+    '{ op: "setImageProperties", target, widthPx?, heightPx?: n(px >0), align?: "left"|"center"|"right"|null, rotation?: n(0-359 degrees), flipH?, flipV?, wrap?: "inline"|"square"|"tight"|"topAndBottom"|"behind"|"inFront", position?: "top-left"|"top-center"|"top-right"|"center-left"|"center-center"|"center-right"|"bottom-left"|"bottom-center"|"bottom-right" }  // pictures only (target nodeType "image": picture blocks and the pictures in a text block; align is for picture blocks); one dimension scales the other; rotation is clockwise degrees; position places the picture in the page margins with square wrapping (the Position gallery) and replaces wrap',
   keys: IMAGE_KEYS,
   target: 'required',
   validate(op, where) {
@@ -487,6 +488,9 @@ register({
     }
     if (op.wrap !== undefined && !Object.hasOwn(PICTURE_WRAPS, String(op.wrap))) {
       return `${where}: wrap must be one of ${Object.keys(PICTURE_WRAPS).join(', ')}`
+    }
+    if (op.position !== undefined && !PICTURE_PLACES.includes(String(op.position))) {
+      return `${where}: position must be one of ${PICTURE_PLACES.join(', ')}`
     }
     if (present(op, IMAGE_KEYS).length === 0) {
       return `${where}: give at least one of ${IMAGE_KEYS.join(', ')}`

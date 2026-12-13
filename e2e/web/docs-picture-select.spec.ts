@@ -2,7 +2,7 @@
 // Selecting pictures with the mouse (docs/spec/docs-picture-tab-ui.md): run pictures show
 // the selection frame, a behind-text picture selects where no glyph is hit, and a right
 // click selects the picture before its menu opens, so the menu's items are active. Arrange
-// stacks a run picture against a block picture.
+// stacks a run picture against a block picture, and the Position gallery places one.
 import { expect, test, type FrameLocator, type Locator, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import JSZip from 'jszip'
@@ -412,4 +412,68 @@ test('Docs a picture in a header and in a text box resizes with its handles, sav
   await expect
     .poll(() => offBy(reopened.locator('.editor-scroll .doc-textbox img').first(), boxWidth))
     .toBeLessThan(1.5)
+})
+
+// a square-wrapped run picture opening the document's first paragraph, half an inch below its top
+async function squarePictureDocx(): Promise<Buffer> {
+  const zip = await JSZip.loadAsync(
+    await readFile(resolve(repoRoot, 'fixtures/docs', '07-images-floating.docx')),
+  )
+  const xml = await zip.file('word/document.xml')!.async('string')
+  const picture = anchored(0, 'rId7', 0, 101)
+    .replace('<wp:wrapNone/>', '<wp:wrapSquare wrapText="bothSides"/>')
+    .replace(
+      '<wp:positionV relativeFrom="paragraph"><wp:posOffset>0<',
+      '<wp:positionV relativeFrom="paragraph"><wp:posOffset>457200<',
+    )
+  const text = 'The text beside the picture wraps round it. '.repeat(12)
+  const body =
+    `<w:p>${picture}<w:r><w:t>${text}</w:t></w:r></w:p>` +
+    `<w:p><w:r><w:t>${text}</w:t></w:r></w:p>`
+  zip.file('word/document.xml', xml.replace(/<w:body>[\s\S]*?(?=<w:sectPr>)/, `<w:body>${body}`))
+  return zip.generateAsync({ type: 'nodebuffer' })
+}
+
+// the picture's top and right edges from the margin's (A4, 1 in margins), in page pixels
+const fromMarginTopRight = (img: Locator) =>
+  img.evaluate((el) => {
+    const paper = el.closest('.page-wrap')!.getBoundingClientRect()
+    const margin = (paper.width * 1440) / 11906
+    const box = el.getBoundingClientRect()
+    return { top: box.top - paper.top - margin, right: paper.right - margin - box.right }
+  })
+
+test("Docs Top right in the Position gallery draws a run picture at the margin's top right, and it saves and reopens there", async ({
+  page,
+}, testInfo) => {
+  const root = await open(page, 'Square.docx', await squarePictureDocx())
+  const picture = root.locator('.tiptap img.doc-inline-img')
+  const at = await centre(picture)
+  await page.mouse.click(at.x, at.y)
+  await expectSelected(picture)
+  const before = await fromMarginTopRight(picture)
+  expect(before.top).toBeGreaterThan(30)
+  expect(before.right).toBeGreaterThan(100)
+  await root.locator('[data-ribbon-tab="layout"]').click()
+  await root.locator('[data-page-menu="arrange-pos"]').click()
+  await root.locator('.pos-cell.ph-right.pv-top').click()
+  const placed = async (img: Locator) => {
+    const { top, right } = await fromMarginTopRight(img)
+    return Math.max(Math.abs(top), Math.abs(right))
+  }
+  await expect.poll(() => placed(picture)).toBeLessThan(2)
+
+  const { bytes } = await saveDownload(page, testInfo, 'Placed.docx', 'docx')
+  const xml = await (await JSZip.loadAsync(bytes)).file('word/document.xml')!.async('string')
+  expect(xml).toContain(
+    '<wp:positionH relativeFrom="margin"><wp:align>right</wp:align></wp:positionH>',
+  )
+  expect(xml).toContain(
+    '<wp:positionV relativeFrom="margin"><wp:align>top</wp:align></wp:positionV>',
+  )
+  await dropFile(page, 'Placed.docx', bytes, DOCX)
+  const reopened = await editor(page, 'docs')
+  const again = reopened.locator('.tiptap img.doc-inline-img')
+  await again.scrollIntoViewIfNeeded()
+  await expect.poll(() => placed(again)).toBeLessThan(2)
 })

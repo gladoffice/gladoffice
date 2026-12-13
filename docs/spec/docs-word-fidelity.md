@@ -398,7 +398,9 @@ their VML twins, as Word draws them.
   intersecting it resume below it. The band reserves the picture height and its top and
   bottom wrap distances once. Not yet: a band that would have to reflow text before its
   drawing run, multiple bands in the same paragraph, or an anchor paragraph split across
-  pages.
+  pages. A square, tight or through run picture at a page or margin Y (an offset or an aligned
+  place) takes the same band, as wide as the picture, so the text beside it wraps round it
+  (docs-picture-tab-ui.md).
 - **Line width and dash.** A line or connector shape draws its own `a:ln w` and `a:prstDash`
   (Word's patterns in line widths: `dash` 4-3, `lgDash` 8-3, `sysDash` 3-1, `dot` 1-3, `sysDot`
   1-1 and the dash-dot mixes), in the `a:ln` colour (scheme colours included) before the style's

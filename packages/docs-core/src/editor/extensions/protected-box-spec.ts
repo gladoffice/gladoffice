@@ -151,10 +151,11 @@ export function sideWrappedDrawingSpec(
  */
 // Padding carries the downward shift because WebKit omits the float's top margin
 // when placing shape-outside. The shape excludes text only from the band itself.
-export const PAGE_BAND_FLOAT_CSS =
-  'float:left;width:100%;padding-top:max(0px,var(--tblp-dy,0px));' +
+export const BAND_SHIFT_CSS =
+  'padding-top:max(0px,var(--tblp-dy,0px));' +
   'margin-top:min(0px,var(--tblp-dy,0px));' +
   'shape-outside:inset(max(0px,var(--tblp-dy,0px)) 0 0 0)'
+export const PAGE_BAND_FLOAT_CSS = `float:left;width:100%;${BAND_SHIFT_CSS}`
 
 export function pageBandBoxSpec(box: TextboxDisplay): DomSpec {
   // the box's X rides a variable: the textbox node view rewrites the box's own

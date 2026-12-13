@@ -4590,6 +4590,8 @@ export function drawingRunImage(drawingXml: string, dataUrl: string): NonNullabl
     if (meta.imageOffsetYEmu !== undefined) image.offsetYEmu = meta.imageOffsetYEmu
     if (meta.imageRelV) image.relV = meta.imageRelV
     if (meta.imageRelH) image.relH = meta.imageRelH
+    if (meta.imagePosH) image.posH = meta.imagePosH
+    if (meta.imagePosV) image.posV = meta.imagePosV
     if (meta.imageWrapDistTopEmu !== undefined) image.wrapDistTopEmu = meta.imageWrapDistTopEmu
     if (meta.imageWrapDistBottomEmu !== undefined)
       image.wrapDistBottomEmu = meta.imageWrapDistBottomEmu

@@ -11,7 +11,13 @@ import { charSpacingAttrs, setTextStyleWithScale } from '../../editor/font-dialo
 import { dirFlipAttrs, effectiveBidi } from '../../editor/direction'
 import type { Op, OpResult, SelRange, RunEnv } from '../ops'
 import { parseTwips } from '../lengths'
-import { runPictureView, setPictureAttrs } from '../../editor/run-picture'
+import {
+  placeAttrs,
+  runPictureView,
+  setPictureAttrs,
+  type PlaceH,
+  type PlaceV,
+} from '../../editor/run-picture'
 import { PARA_KEYS, PARA_LENGTH_KEYS, PICTURE_WRAPS, present, normalizeHex } from './validate'
 import {
   wantsAiMark,
@@ -756,6 +762,10 @@ export function runSetImageProperties(op: Op, env: RunEnv): OpResult {
     if (op.flipH !== undefined) attrs.imageFlipH = op.flipH === true
     if (op.flipV !== undefined) attrs.imageFlipV = op.flipV === true
     if (op.wrap !== undefined) attrs.imageWrap = PICTURE_WRAPS[String(op.wrap)] ?? null
+    if (op.position !== undefined) {
+      const [v, h] = String(op.position).split('-') as [PlaceV, PlaceH]
+      Object.assign(attrs, placeAttrs(h, v))
+    }
     // save-side patching needs both dimensions; a lone dimension with unknown
     // original size cannot be scaled and is skipped
     const dirty = Object.keys(attrs).some((k) => attrs[k] !== view[k])

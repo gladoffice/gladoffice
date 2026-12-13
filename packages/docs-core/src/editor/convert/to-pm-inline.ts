@@ -80,6 +80,8 @@ export function runsToInline(runs: Run[]): PmNode[] {
           offsetYEmu: run.image.offsetYEmu ?? null,
           relV: run.image.relV ?? null,
           relH: run.image.relH ?? null,
+          posH: run.image.posH ?? null,
+          posV: run.image.posV ?? null,
           wrapDistTopEmu: run.image.wrapDistTopEmu ?? null,
           wrapDistBottomEmu: run.image.wrapDistBottomEmu ?? null,
           wrapDistLeftEmu: run.image.wrapDistLeftEmu ?? null,

@@ -299,11 +299,13 @@ export function computeSectionedSlicesF2(
     const pageRel = b.pageRelVAnchor === 'page'
     const spanH = pageRel ? (geomOf(curSection).pageHeightPx ?? topPx + contentH) : contentH
     const spec = b.pageRelVSpec
+    // a band aligns the float it moves, not its anchor paragraph
+    const h = b.pageBand ? (b.pageBandHeightPx ?? b.height) : b.height
     const alignY =
       spec === 'bottom'
-        ? spanH - b.height
+        ? spanH - h
         : spec === 'center'
-          ? (spanH - b.height) / 2
+          ? (spanH - h) / 2
           : spec === 'top'
             ? 0
             : b.pageRelVyPx!

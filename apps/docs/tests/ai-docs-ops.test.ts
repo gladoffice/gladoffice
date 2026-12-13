@@ -107,6 +107,22 @@ describe('pictures', () => {
     expect(f.editor.getJSON()).toEqual(before)
   })
 
+  it('setImageProperties position places a picture like the Position gallery', async () => {
+    const f = fixture([paragraph('Intro'), picture()])
+    await f.ops([
+      { op: 'setImageProperties', target: { nodeType: 'image' }, position: 'top-right' },
+    ])
+    expect(f.editor.state.doc.child(1).attrs).toMatchObject({
+      imageWrap: 'square-right',
+      imagePosH: 'right',
+      imagePosV: 'top',
+    })
+    const refused = await f.ops([
+      { op: 'setImageProperties', target: { nodeType: 'image' }, position: 'top' },
+    ])
+    expect(refused.isError).toBe(true)
+  })
+
   it('replace_picture swaps the bytes of an opened picture from a run attachment', async () => {
     decodeImagesAs({ width: 40, height: 10 })
     const resolveAttachment = vi.fn(async () => ({ dataUrl: PNG }))
