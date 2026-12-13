@@ -683,8 +683,9 @@ export const kindBuild = {
         why: 'the Home tab and formula bar dialogs',
       },
       {
-        module: /\/apps\/sheets\/src\/chrome\/panels\/FindReplacePanel\.svelte/,
-        why: 'Find (Ctrl+F)',
+        module:
+          /\/apps\/sheets\/src\/chrome\/panels\/FindReplacePanel\.svelte|\/apps\/sheets\/src\/renderer\/find-feature\.ts$/,
+        why: "Find (Ctrl+F): the panel, Univer's find plugins and the app's find bridges",
       },
       {
         module:

@@ -7,6 +7,7 @@ import { SheetSkeletonManagerService } from '@univerjs/preset-sheets-core'
 import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { WorkbookOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import { afterFullLoad } from '../after-full-load'
+import { openFind } from '../find-loader'
 import { beginUndoBatch } from '../undo-batch'
 import {
   handleFormatAsTable,
@@ -193,7 +194,7 @@ export function handleViewInsertCommand(
         ctx.setMessage(t('appReplaceNeedsFullLoad'))
         return
       }
-      void runtime.univerAPI.executeCommand('ui.operation.open-replace-dialog')
+      openFind(runtime, 'replace', ctx.setMessage)
       return
     case 'toggle-gridlines': {
       if (!worksheet) return

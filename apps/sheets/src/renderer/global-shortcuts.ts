@@ -81,6 +81,9 @@ const BINDINGS: readonly Binding[] = [
     action: command('toggle-show-formulas'),
   },
   { code: 'KeyK', chord: { mod: true }, gate: 'grid', action: command('link-open') },
+  // until Find has loaded (find-loader.ts); then Univer's own shortcut takes the key first
+  { code: 'KeyF', chord: { mod: true }, gate: 'grid', action: command('find') },
+  { code: 'KeyH', chord: { mod: true }, gate: 'grid', action: command('replace') },
   { code: 'F2', chord: { shift: true }, gate: 'grid', action: command('note-open') },
   { code: 'F3', chord: { shift: true }, gate: 'grid', action: command('insert-function-open') },
   { code: 'F3', chord: { mod: true }, gate: 'grid', action: command('name-manager-open') },

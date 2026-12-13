@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { BooleanNumber, type IRange } from '@univerjs/core'
-import { IFindReplaceService } from '@univerjs/preset-sheets-find-replace'
 import { parseAddress } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { t } from '../i18n/locale'
 import type { UniverRuntime } from '../univer-state'
@@ -154,61 +153,6 @@ export function installInjectorResolutionGuard(runtime: UniverRuntime): void {
         throw error
       }
     }
-  }
-}
-
-export function installFindRevealFix(runtime: UniverRuntime): () => void {
-  const injector = (
-    runtime.univer as unknown as { __getInjector(): { get<T>(token: unknown): T } }
-  ).__getInjector()
-  let service: {
-    currentMatch$: { subscribe(next: (match: unknown) => void): { unsubscribe(): void } }
-  } | null
-  try {
-    service = injector.get(IFindReplaceService)
-  } catch {
-    return () => {} // find-replace not installed in this runtime
-  }
-  // currentMatch$ re-emits on every research pass — streamed grid patches
-  // re-run the search every throttle window, so an unchanged match would be
-  // re-revealed forever and the viewport could never leave it.
-  // Reveal only when the match moves; explicit find navigation clears the
-  // memo so Enter on a wrapped-around single match still jumps back.
-  let lastRevealed: string | null = null
-  const NAV_OPERATIONS = new Set([
-    'ui.operation.go-to-next-match',
-    'ui.operation.go-to-previous-match',
-    'ui.operation.open-find-dialog',
-    'ui.operation.open-replace-dialog',
-    'ui.operation.focus-selection',
-  ])
-  // Clear BEFORE the operation runs: the next/previous handler emits
-  // currentMatch$ synchronously, so an after-execution listener would clear
-  // the memo too late and a wrap-around Enter onto the same match would be
-  // skipped.
-  const navListener = runtime.univerAPI.onBeforeCommandExecute((command: { id: string }) => {
-    if (NAV_OPERATIONS.has(command.id)) lastRevealed = null
-  })
-  const subscription = service?.currentMatch$?.subscribe((match) => {
-    const typed = match as {
-      unitId?: string
-      range?: { subUnitId?: string; range?: IRange }
-    } | null
-    const range = typed?.range?.range
-    if (!range) return
-    const key = `${typed?.unitId}:${typed?.range?.subUnitId}:${range.startRow}:${range.startColumn}`
-    if (key === lastRevealed) return
-    lastRevealed = key
-    // after the plugin's own (mis-offset) scroll settles
-    window.setTimeout(() => {
-      const sheet = runtime.univerAPI.getActiveWorkbook()?.getActiveSheet()
-      if (!sheet) return
-      void revealCellBelowFreeze(sheet, range.startRow, range.startColumn)
-    }, 0)
-  })
-  return () => {
-    navListener.dispose()
-    subscription?.unsubscribe()
   }
 }
 

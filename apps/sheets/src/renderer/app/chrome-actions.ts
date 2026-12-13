@@ -8,7 +8,7 @@ import { delimitedSaveWouldLose } from '../delimited-save'
 import { toUniverStyle, preloadEntireWorkbook } from '../univer-sync'
 import type { UniverRuntime, LazyWorkbookState } from '../univer-state'
 import { IUniverInstanceService, type Workbook, UniverInstanceType } from '@univerjs/core'
-import { FindReplaceController } from '@univerjs/find-replace'
+import { closeFind } from '../find-loader'
 import { ILayoutService } from '@univerjs/ui'
 import type { WorkbookReadContext } from '../ai/workbook-readers'
 import {
@@ -284,8 +284,9 @@ export function createChromeActions(deps: ChromeActionDeps): ChromeActions {
           setMessage(error instanceof Error ? error.message : String(error)),
         )
     },
-    closeFindReplace: () =>
-      univerRef.current?.univer.__getInjector().get(FindReplaceController).closePanel(),
+    closeFindReplace: () => {
+      if (univerRef.current) closeFind(univerRef.current)
+    },
     registerFindContainer: (element) => {
       const disposable = univerRef.current?.univer
         .__getInjector()

@@ -2266,7 +2266,7 @@ paints the next selection` (E2E).
   is React as well, so React stays in the Sheets bundle.
 - **First open.** Opening a workbook downloads only what shows and edits cells: the
   Svelte frame, the React controller, Univer with the plugins that draw workbook content
-  (conditional formatting, data validation, filters, tables, drawings, notes, sort, find),
+  (conditional formatting, data validation, filters, tables, drawings, notes, sort),
   the xlsx engine with its WASM, and the English dictionaries. Everything else is reached
   through `import()` on first use:
   - the dictionaries of the UI language and any language switched to later, loaded before
@@ -2277,6 +2277,15 @@ paints the next selection` (E2E).
     math converter, and the rest);
   - the floating panels: chart Format and Select Data, Find and Replace, slicers and
     timelines with their field pickers, and the Watch Window;
+  - Find and Replace itself: Univer's find plugins, registered on the running workbook,
+    with the app's find bridges (the search of a streamed workbook's unloaded rows, the
+    search as you type in Replace, the reveal below frozen panes), when Find or Replace is
+    first asked for (Ctrl+F, Ctrl+H, Home › Find and Replace, command search). The shell
+    fetches the chunk while idle after the opening (`likelyAfterOpen`); a request made
+    before it has loaded waits for it and still opens Find, and a load that fails says so
+    in the status bar. Tests: `Find opens on the first request, before its code has
+loaded`, `Find opens at once after the sheet opens`, `Sheets first open excludes Find and
+Replace`;
   - the EMF and WMF picture converter, when a workbook or page header holds such a
     picture;
   - the workbook visuals (`WorkbookVisuals.tsx`: charts, pictures, shapes, text boxes,

@@ -113,6 +113,15 @@ describe('resolveGlobalShortcut routing', () => {
     expect(resolveGlobalShortcut(keyEvent('PageDown', alt), TEXT_FIELD)).toBeNull()
   })
 
+  it('Ctrl+F and Ctrl+H open Find and Replace while its code still loads', () => {
+    expect(resolveGlobalShortcut(keyEvent('KeyF', ctrl), GRID)).toEqual(cmd('find'))
+    expect(resolveGlobalShortcut(keyEvent('KeyF', meta), MAC)).toEqual(cmd('find'))
+    expect(resolveGlobalShortcut(keyEvent('KeyH', ctrl), GRID)).toEqual(cmd('replace'))
+    // once loaded, Univer's own shortcut takes the key first
+    const handled = keyEvent('KeyF', { ctrlKey: true, defaultPrevented: true })
+    expect(resolveGlobalShortcut(handled, GRID)).toBeNull()
+  })
+
   it('requires the exact modifier set', () => {
     // Ctrl+Shift+1 is Excel's number-format chord (excel-format-shortcuts): pick an unbound one
     expect(resolveGlobalShortcut(keyEvent('KeyG', ctrlShift), GRID)).toBeNull()
@@ -229,9 +238,9 @@ describe('number-format and border shortcuts', () => {
 describe('zoom shortcuts (docs/spec/editors.md, Docs and Sheets status bar)', () => {
   it('Ctrl+Alt+1 zooms to 100 %, matched by key code', () => {
     const reset = cmd('zoom-reset')
-    expect(resolveGlobalShortcut(keyEvent('Digit1', { ctrlKey: true, altKey: true }), GRID)).toEqual(
-      reset,
-    )
+    expect(
+      resolveGlobalShortcut(keyEvent('Digit1', { ctrlKey: true, altKey: true }), GRID),
+    ).toEqual(reset)
     expect(resolveGlobalShortcut(keyEvent('Digit1', { metaKey: true, altKey: true }), MAC)).toEqual(
       reset,
     )

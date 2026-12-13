@@ -175,6 +175,25 @@ test('Sheets first open excludes the JSON and HTML writers', () => {
   }
 })
 
+test('Sheets first open excludes Find and Replace', () => {
+  for (const module of [
+    'node_modules/@univerjs/find-replace/lib/es/index.js',
+    'node_modules/@univerjs/sheets-find-replace/lib/es/index.js',
+    'apps/sheets/src/renderer/find-feature.ts',
+    'apps/sheets/src/renderer/lazy-find.ts',
+    'apps/sheets/src/renderer/sparse-find.ts',
+    'apps/sheets/src/renderer/replace-autosearch.ts',
+  ]) {
+    const build = {
+      ...report([]),
+      firstOpen: { sheets: ['assets/sheets.js'] },
+      sizes: [{ file: 'assets/sheets.js', brotli: 1024 }],
+      modules: { 'assets/sheets.js': [module] },
+    }
+    assert.match(checkModuleGraph(build).join(), /entered Sheets first open/)
+  }
+})
+
 test('Sheets first open excludes the workbook visuals', () => {
   const build = {
     ...report([]),

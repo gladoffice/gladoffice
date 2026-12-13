@@ -38,7 +38,6 @@ export {
 export {
   revealCellBelowFreeze,
   installInjectorResolutionGuard,
-  installFindRevealFix,
   navigateToAnchor,
 } from './univer-sync/navigation'
 export {

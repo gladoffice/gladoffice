@@ -93,6 +93,34 @@ const withWorkbook = (frame: FrameLocator, script: string) =>
     return new Function('api', source)(api) as unknown
   }, script)
 
+// Find loads on its first use, out of Sheets' first open (editors/spreadsheet.md, First open):
+// the first Ctrl+F reaches the app's shortcut, which waits for the load and opens Find
+test('Find opens at once after the sheet opens', async ({ page }) => {
+  await page.goto('/')
+  await page.locator('.create-card.sheets').click()
+  const frame = await editor(page, 'sheets')
+  await withWorkbook(
+    frame,
+    `api.getActiveWorkbook().getActiveSheet().getRange('A1:A3').setValues([['apple'], ['pear'], ['plum']])`,
+  )
+  await frame.locator('#univer-container [contenteditable="true"]').first().focus()
+  await page.keyboard.press('ControlOrMeta+f')
+  const find = frame.locator('.find-replace-panel')
+  await expect(find).toBeVisible()
+  const query = find.locator('[data-command="find.query"]')
+  await expect(query).toBeFocused()
+  await page.keyboard.type('p')
+  await find.getByRole('button', { name: 'Find All' }).click()
+  await expect(find.locator('.fr-results tbody tr')).toHaveCount(3)
+  // the loaded Find takes Ctrl+H itself and shows the Replace tab
+  await frame.locator('#univer-container [contenteditable="true"]').first().focus()
+  await page.keyboard.press('Control+h')
+  await expect(find.getByRole('tab', { name: 'Replace', exact: true })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  )
+})
+
 test('the floating panels open over the grid and act on the workbook', async ({ page }) => {
   await page.goto('/')
   await page.locator('.create-card.sheets').click()

@@ -18,7 +18,7 @@ import type { LazyWorkbookState, UniverRuntime } from '../univer-state'
 import type { PlanContext } from '../plan-operations'
 import { dropLoadArtifacts } from '../load-undo-artifacts'
 import type { SheetsChrome } from '../../chrome/store.svelte'
-import { IFindReplaceService } from '@univerjs/find-replace'
+import { loadedFindService } from '../find-loader'
 import { withDefaultBarLabels } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import type { ChangePlan } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import type { WorkbookFile } from '../../shared/desktop-api'
@@ -234,7 +234,10 @@ export function lazyWorkbookOpener(deps: LazyWorkbookOpenerDeps) {
     if ((window as unknown as Record<string, unknown>).__gladofficeDebugHooks === true) {
       ;(window as unknown as Record<string, unknown>).__gladofficeDebug = {
         univerAPI: univerRef.current?.univerAPI,
-        findReplaceService: univerRef.current?.univer.__getInjector().get(IFindReplaceService),
+        // once Find has loaded (find-loader.ts)
+        get findReplaceService() {
+          return univerRef.current ? loadedFindService(univerRef.current) : undefined
+        },
       }
     }
     setRevision(0)

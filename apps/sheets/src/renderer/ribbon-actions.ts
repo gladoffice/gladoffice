@@ -40,6 +40,7 @@ import type { UniverRuntime, LazyWorkbookState } from './univer-state'
 import type { VisualActionContext } from './visual-actions'
 import type { ChartEditData, ShapeEditChanges, ChartDialogKind } from './WorkbookVisuals'
 import { handleViewInsertCommand } from './ribbon-actions/view-insert-commands'
+import { openFind } from './find-loader'
 
 /** The App refs/state the ribbon dispatcher needs; built fresh per call. */
 export interface RibbonCommandContext {
@@ -211,7 +212,7 @@ export function handleRibbonCommand(ctx: RibbonCommandContext, command: string):
   const worksheet = runtime.univerAPI.getActiveWorkbook()?.getActiveSheet()
   switch (command) {
     case 'find':
-      void runtime.univerAPI.executeCommand('ui.operation.open-find-dialog')
+      openFind(runtime, 'find', ctx.setMessage)
       return
     case 'copy':
     case 'cut':

@@ -3,7 +3,6 @@
 import {
   loadSnapshotIntoUniver,
   installInjectorResolutionGuard,
-  installFindRevealFix,
   installWrapMeasureLifecycle,
   loadVisibleRange,
   queueVisualInstall,
@@ -26,7 +25,6 @@ import {
   CellValueType,
 } from '@univerjs/core'
 import { FormulaExecutedStateType } from '@univerjs/engine-formula'
-import { IFindReplaceService } from '@univerjs/find-replace'
 import { UniverSheetsConditionalFormattingPreset } from '@univerjs/preset-sheets-conditional-formatting'
 import UniverPresetSheetsConditionalFormattingEnUS from '@univerjs/preset-sheets-conditional-formatting/locales/en-US'
 import {
@@ -38,7 +36,6 @@ import UniverPresetSheetsCoreEnUS from '../univer-core-en'
 import { UniverSheetsDataValidationPreset } from '@univerjs/preset-sheets-data-validation'
 import UniverPresetSheetsDataValidationEnUS from '@univerjs/preset-sheets-data-validation/locales/en-US'
 import { UniverSheetsDrawingPreset } from '@univerjs/preset-sheets-drawing'
-import { UniverSheetsFindReplacePreset } from '@univerjs/preset-sheets-find-replace'
 import UniverPresetSheetsFindReplaceEnUS from '@univerjs/preset-sheets-find-replace/locales/en-US'
 import { UniverSheetsFilterPreset } from '@univerjs/preset-sheets-filter'
 import UniverPresetSheetsFilterEnUS from '@univerjs/preset-sheets-filter/locales/en-US'
@@ -50,8 +47,7 @@ import { UniverSheetsTablePreset, UniverSheetsTableUIPlugin } from '@univerjs/pr
 import UniverPresetSheetsTableEnUS from '@univerjs/preset-sheets-table/locales/en-US'
 import { greenTheme } from '@univerjs/themes'
 import { createUniver } from '../create-univer'
-import { installLazyFindBridge } from '../lazy-find'
-import { installReplaceAutoSearch } from '../replace-autosearch'
+import { provideFind } from '../find-loader'
 import { installCrossHighlight } from '../cross-highlight'
 import { isSelectionDrag } from '../ai/selection-ask'
 import {
@@ -250,7 +246,6 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
       UniverSheetsFilterPreset(),
       UniverSheetsDataValidationPreset(),
       UniverSheetsNotePreset(),
-      UniverSheetsFindReplacePreset(),
       UniverSheetsSortPreset(),
       UniverSheetsTablePreset(),
       // No floating table-name chip: its 32px gap above row-0 tables shifts
@@ -276,8 +271,6 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   }
   // a throwing construction must not poison the injector's depth counter
   installInjectorResolutionGuard(runtime)
-  // find-bar reveals share scrollToCell's broken freeze offset (r135)
-  const findRevealDispose = installFindRevealFix(runtime)
   // the grid is sized to the data, so a blank sheet stops scrolling a few
   // columns past its last cell; this extends it ahead of the viewport
   const gridGrowthDispose = installGridGrowth(runtime)
@@ -544,22 +537,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   // Rule-management panels show what each rule actually does: list options /
   // source range, CF formula text, ⚠ on #REF! dead rules.
   const ruleDetailDisposable = installRuleDetail(runtime)
-  // Ctrl+F covers every row of a streamed workbook, not just the loaded
-  // window: the bridge pages the underlying file for out-of-window hits.
-  const lazyFindDisposable = installLazyFindBridge({ runtime, lazyWorkbookRef, setMessage })
-  // Replace mode searches as you type, like find mode, so Replace / Replace
-  // All enable without a separate Find click.
-  const replaceAutoSearchDisposable = installReplaceAutoSearch(
-    runtime.univer.__getInjector().get(IFindReplaceService),
-  )
-  // Ctrl+F / Ctrl+H open the app's Excel-style Find & Replace panel; the
-  // stock Univer dialog still mounts (it carries the session lifecycle) but
-  // a styles.css rule keeps it invisible. The panel's code loads when the
-  // service first reveals it, and the panel stays mounted from then on.
-  const findService = runtime.univer.__getInjector().get(IFindReplaceService)
-  const findRevealed = findService.state$.subscribe(() => {
-    if (findService.revealed) setFindReplaceService(findService)
-  })
+  const stopFind = provideFind(runtime, { lazyWorkbookRef, setMessage, setFindReplaceService })
   // A canvas extension highlights the active row and column without
   // allocating per-selection float DOM or covering interactive visuals.
   crossHighlightRef.current = installCrossHighlight(runtime, {
@@ -881,7 +859,6 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
     unsubscribeCloseSave()
     offThemeChanged?.()
     undoRedoSub.unsubscribe()
-    findRevealDispose()
     gridGrowthDispose()
     calcModeDispose()
     fontRedrawDispose()
@@ -934,9 +911,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
     stopAlertTitleDisposable.dispose()
     ruleDetailDisposable()
     stopUniverLanguage()
-    lazyFindDisposable.dispose()
-    replaceAutoSearchDisposable.dispose()
-    findRevealed.unsubscribe()
+    stopFind()
     setFindReplaceService(null)
     crossHighlightRef.current?.dispose()
     crossHighlightRef.current = null

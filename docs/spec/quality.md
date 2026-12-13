@@ -980,9 +980,13 @@ fails the build check, except app icons and share pictures`.
   (editors/spreadsheet.md, Sheets chrome, First open; 2026-11-10: the shared zoom group, DBNum numerals
   and chart data tables had taken first open to 1,706,885 B, 2,949 B over; 1,684,133 B
   after, 19,803 B under; the visuals chunk is 24,800 B; with one Svelte runtime chunk,
-  1,681,737 B). Checked by `tools/check-web-build.mjs`; acceptance:
+  1,681,737 B). Find and Replace (Univer's find plugins and the app's find bridges) loads
+  on its first use, fetched while idle (editors/spreadsheet.md, First open; owner decision,
+  2026-12-13: first open was 1,704,326 B, 634 B under). Checked by
+  `tools/check-web-build.mjs`; acceptance:
   `Sheets first open stays within its Brotli budget`, `Sheets first open excludes the print
-layout`, `Sheets first open excludes the workbook visuals`.
+layout`, `Sheets first open excludes the workbook visuals`, `Sheets first open excludes Find
+and Replace`.
 - Template catalogue and search data are budgeted **per category** (owner, 2026-10-21), the
   way the browser loads them: a category gallery fetches `catalog/<category>.json` (and the
   reader's names file, `catalog/<category>.<lang>.json`), a search in it adds
