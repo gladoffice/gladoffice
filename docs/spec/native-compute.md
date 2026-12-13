@@ -1266,7 +1266,9 @@ against native 87 ms and the own encoder's 212 ms, under 1 % of a page's recogni
 worker) and with `encodeRgbaAsPng` where it does not (Node: the CLI and MCP).
 
 Acceptance (`apps/pdf/tests/engine/ocr-raster.test.ts`): `OCR pages are encoded through
-convertToBlob as PNG`, `without OffscreenCanvas OCR pages are still PNG`.
+convertToBlob as PNG`, `without OffscreenCanvas OCR pages are still PNG`; in Chromium, with
+the real encoder (`e2e/web/pdf-office-ocr.spec.ts`): `OCR page pictures are Chromium PNGs of
+the PDFium raster, pixel for pixel`.
 
 ### Trace image
 
