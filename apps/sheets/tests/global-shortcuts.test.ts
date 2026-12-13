@@ -120,6 +120,9 @@ describe('resolveGlobalShortcut routing', () => {
     // once loaded, Univer's own shortcut takes the key first
     const handled = keyEvent('KeyF', { ctrlKey: true, defaultPrevented: true })
     expect(resolveGlobalShortcut(handled, GRID)).toBeNull()
+    // during a cell edit the keys stay with the browser, as Univer's find declines them there
+    expect(resolveGlobalShortcut(keyEvent('KeyF', ctrl), EDITING)).toBeNull()
+    expect(resolveGlobalShortcut(keyEvent('KeyH', ctrl), EDITING)).toBeNull()
   })
 
   it('requires the exact modifier set', () => {

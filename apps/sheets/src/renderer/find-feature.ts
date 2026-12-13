@@ -2,7 +2,7 @@
 // Find and Replace, installed on a running workbook on its first use (find-loader.ts): Univer's
 // find plugins and the app's bridges around them.
 import '@univerjs/preset-sheets-find-replace/lib/index.css'
-import type { IRange } from '@univerjs/core'
+import { LifecycleService, LifecycleStages, type IRange } from '@univerjs/core'
 import {
   FindReplaceController,
   IFindReplaceService,
@@ -28,13 +28,22 @@ export interface FindFeature {
   dispose(): void
 }
 
+/** Univer refuses a plugin registered twice: a retry after a failed install skips it. */
+const registered = new WeakSet<UniverRuntime>()
+
 export async function installFind(runtime: UniverRuntime, deps: FindDeps): Promise<FindFeature> {
-  runtime.univer.registerPlugin(UniverFindReplacePlugin)
-  runtime.univer.registerPlugin(UniverSheetsFindReplacePlugin)
+  if (!registered.has(runtime)) {
+    registered.add(runtime)
+    runtime.univer.registerPlugin(UniverFindReplacePlugin)
+    runtime.univer.registerPlugin(UniverSheetsFindReplacePlugin)
+  }
   // Univer starts a sheet plugin registered on a running instance from a 4 ms timer
   // (PluginService._flushType); a timer set after it with the same delay runs after it
   await new Promise((resolve) => setTimeout(resolve, 4))
   const injector = runtime.univer.__getInjector()
+  // the find controller and its commands exist from the Rendered stage, the sheet search from
+  // Steady (after the first draw, steady.ts): a Ctrl+F before that waits here
+  await injector.get(LifecycleService).onStage(LifecycleStages.Steady)
   const service = injector.get(IFindReplaceService)
   const revealFix = installFindRevealFix(runtime, service)
   // Ctrl+F covers every row of a streamed workbook, not just the loaded

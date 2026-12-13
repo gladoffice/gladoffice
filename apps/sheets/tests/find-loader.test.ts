@@ -62,6 +62,18 @@ describe('Find and Replace loader', () => {
     await vi.waitFor(() => expect(executeCommand).toHaveBeenCalledTimes(1))
   })
 
+  it('a load that fails after the sheet closed says nothing', async () => {
+    feature.installFind.mockRejectedValueOnce(new Error('offline'))
+    const { runtime } = fakeRuntime()
+    const stop = provideFind(runtime, deps())
+    const setMessage = vi.fn()
+    openFind(runtime, 'find', setMessage)
+    stop()
+    await vi.waitFor(() => expect(feature.installFind).toHaveBeenCalled())
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(setMessage).not.toHaveBeenCalled()
+  })
+
   it('a loaded Find is disposed with its workbook view, also when it loads after', async () => {
     let finish!: () => void
     const dispose = vi.fn()

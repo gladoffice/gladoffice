@@ -5,13 +5,20 @@
 // (handleRibbonCommand) on a real workbook. Each test checks which dialog opened, not
 // only that one did.
 import { CommandType, ICommandService } from '@univerjs/core'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { runChromeCommand } from '../src/chrome/commands'
 import { EMPTY_SNAPSHOT, type ChromeDialog } from '../src/chrome/types'
+import { provideFind } from '../src/renderer/find-loader'
 import { handleRibbonCommand } from '../src/renderer/ribbon-actions'
 import Chrome from '../src/chrome/Chrome.svelte'
 import { click, mountChromePart } from './chrome-harness'
 import { parityWorkbook } from './parity-workbook'
+
+// Univer's find plugins need its UI, which a headless workbook does not load: Find installs
+// as a stub, and the test checks the operation the Find command asks for once it has loaded.
+vi.mock('../src/renderer/find-feature', () => ({
+  installFind: async () => ({ service: {}, close: () => {}, dispose: () => {} }),
+}))
 
 const books: ReturnType<typeof parityWorkbook>[] = []
 afterEach(() => {
@@ -23,8 +30,11 @@ function ribbonOverWorkbook() {
   const book = parityWorkbook({ 0: { 0: { v: 'kept' } } })
   books.push(book)
   const executed: string[] = []
-  // Univer's Find dialog lives in its UI plugin, which a headless workbook does not load:
-  // record the operation the Find command asks for.
+  provideFind(book.runtime, {
+    lazyWorkbookRef: { current: null },
+    setMessage: () => {},
+    setFindReplaceService: () => {},
+  })
   book.univer
     .__getInjector()
     .get(ICommandService)
@@ -95,11 +105,11 @@ describe('Home and Data tab dialogs', () => {
     expect(r.dispatched).toEqual([])
   })
 
-  it('Home › Find (find) asks the grid for its Find dialog', () => {
+  it('Home › Find (find) asks the grid for its Find dialog', async () => {
     const r = ribbonOverWorkbook()
     r.run('find')
     expect(r.dispatched).toEqual(['find'])
-    expect(r.executed).toEqual(['open-find-dialog'])
+    await vi.waitFor(() => expect(r.executed).toEqual(['open-find-dialog']))
     expect(r.dialogs).toEqual([])
   })
 })

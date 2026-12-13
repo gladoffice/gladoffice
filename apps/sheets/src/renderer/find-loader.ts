@@ -38,7 +38,8 @@ function loadFind(runtime: UniverRuntime, deps: FindDeps): Promise<FindFeature> 
     })
   loads.set(runtime, load)
   // the chunk is stored for offline use with the editor; a failed load (a release that removed
-  // it) also reaches the shell's stale-build reload (stale-build.ts), and the next request retries
+  // it) also reaches the shell's stale-build reload (stale-build.ts). The next request retries,
+  // though a browser may keep a failed import() failed until the page reloads.
   load.catch(() => {
     if (loads.get(runtime) === load) loads.delete(runtime)
   })
@@ -52,15 +53,18 @@ export function openFind(
 ): void {
   const deps = provided.get(runtime)
   if (!deps) return
-  loadFind(runtime, deps).then(
-    () => {
-      if (!provided.has(runtime)) return
-      void runtime.univerAPI.executeCommand(
+  const report = (error: unknown) => {
+    // a sheet closed meanwhile has no status bar to say it in
+    if (provided.has(runtime)) setMessage(error instanceof Error ? error.message : String(error))
+  }
+  loadFind(runtime, deps).then(() => {
+    if (!provided.has(runtime)) return
+    runtime.univerAPI
+      .executeCommand(
         mode === 'find' ? 'ui.operation.open-find-dialog' : 'ui.operation.open-replace-dialog',
       )
-    },
-    (error: unknown) => setMessage(error instanceof Error ? error.message : String(error)),
-  )
+      .catch(report)
+  }, report)
 }
 
 /** Ends the find session; nothing to end before Find has loaded. */
