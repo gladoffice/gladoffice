@@ -5893,6 +5893,37 @@ function bindHfImageAnchors(images: HfImage[], paras: HfParagraph[]): HfImage[] 
   return images
 }
 
+/** a header/footer drawing as the strip draws it: its size, crop and, floating, its place */
+export function hfDrawingImage(frag: string, dataUrl: string): HfImage {
+  const size = drawingPictureSize(frag)
+  const image: HfImage = { dataUrl }
+  if (size.imageWidthPx !== undefined) image.widthPx = size.imageWidthPx
+  if (size.imageHeightPx !== undefined) image.heightPx = size.imageHeightPx
+  // a:srcRect source crop: two same-image anchors cropped to different
+  // regions read as duplicated pictures without it (prod100r1 sample 90)
+  const srcRect = /<a:srcRect\s[^>]*\/>/.exec(frag)?.[0]
+  if (srcRect) {
+    const crop = {
+      l: rectFrac(srcRect, 'l'),
+      t: rectFrac(srcRect, 't'),
+      r: rectFrac(srcRect, 'r'),
+      b: rectFrac(srcRect, 'b'),
+    }
+    if (crop.l || crop.t || crop.r || crop.b) image.crop = crop
+  }
+  if (/<wp:anchor[\s>]/.test(frag)) {
+    image.floating = true
+    const anchorTag = /<wp:anchor[^>]*>/.exec(frag)?.[0] ?? ''
+    if (/behindDoc="(?:1|true)"/.test(anchorTag)) image.behind = true
+    const wrap = /<wp:wrap(None|Square|Tight|Through|TopAndBottom)[\s/>]/.exec(frag)?.[1]
+    if (wrap) {
+      image.wrap = wrap === 'TopAndBottom' ? 'topBottom' : (wrap.toLowerCase() as HfImage['wrap'])
+    }
+    readAnchorPos(frag, image)
+  }
+  return image
+}
+
 async function hfImages(zip: JSZip, partPath: string, partXml: string): Promise<HfImage[]> {
   if (
     !partXml.includes('<a:blip') &&
@@ -5908,8 +5939,9 @@ async function hfImages(zip: JSZip, partPath: string, partXml: string): Promise<
   // part-level list
   const tbls = hfTblRanges(partXml)
   const lines = hfPictureLineRanges(partXml)
-  const onCellRun = (at: number) =>
-    tbls.some(([s, e]) => at > s && at < e) || lines.some(([s, e]) => at > s && at < e)
+  const onCellRun = (at: number) => tbls.some(([s, e]) => at > s && at < e)
+  // a picture line's pictures, floating ones too, are its runs
+  const onLine = (at: number) => lines.some(([s, e]) => at > s && at < e)
   // mc:AlternateContent: the Choice is authoritative; its Fallback re-emits the
   // same picture (an anchored logo shape falls back to an inline copy), doubling
   // the drawn image and inflating the strip's reserved height (prod100r4/43).
@@ -5951,7 +5983,7 @@ async function hfImages(zip: JSZip, partPath: string, partXml: string): Promise<
   for (const m of partXml.matchAll(/<w:drawing[\s>][\s\S]*?<\/w:drawing>/g)) {
     const frag = m[0]
     if (fallbackDup(m.index!) || isHiddenDrawing(frag)) continue
-    if (!/<wp:anchor[\s>]/.test(frag) && onCellRun(m.index!)) continue
+    if ((!/<wp:anchor[\s>]/.test(frag) && onCellRun(m.index!)) || onLine(m.index!)) continue
     if (/<wp:anchor[\s>]/.test(frag) && frag.includes('<wpg:wgp')) {
       const children = await hfGroupPictures(zip, rels, frag, partPath)
       if (children) {
@@ -5971,30 +6003,8 @@ async function hfImages(zip: JSZip, partPath: string, partXml: string): Promise<
     // textless vector decorations (wpg group of custGeom shapes) render as one SVG
     if (!dataUrl) dataUrl = hfShapeDrawingSvg(frag)
     if (!dataUrl) continue
-    const image: HfImage = { dataUrl }
-    if (size.imageWidthPx !== undefined) image.widthPx = size.imageWidthPx
-    if (size.imageHeightPx !== undefined) image.heightPx = size.imageHeightPx
-    // a:srcRect source crop: two same-image anchors cropped to different
-    // regions read as duplicated pictures without it (prod100r1 sample 90)
-    const srcRect = /<a:srcRect\s[^>]*\/>/.exec(frag)?.[0]
-    if (srcRect) {
-      const crop = {
-        l: rectFrac(srcRect, 'l'),
-        t: rectFrac(srcRect, 't'),
-        r: rectFrac(srcRect, 'r'),
-        b: rectFrac(srcRect, 'b'),
-      }
-      if (crop.l || crop.t || crop.r || crop.b) image.crop = crop
-    }
-    if (/<wp:anchor[\s>]/.test(frag)) {
-      image.floating = true
-      const anchorTag = /<wp:anchor[^>]*>/.exec(frag)?.[0] ?? ''
-      if (/behindDoc="(?:1|true)"/.test(anchorTag)) image.behind = true
-      const wrap = /<wp:wrap(None|Square|Tight|Through|TopAndBottom)[\s/>]/.exec(frag)?.[1]
-      if (wrap) {
-        image.wrap = wrap === 'TopAndBottom' ? 'topBottom' : (wrap.toLowerCase() as HfImage['wrap'])
-      }
-      readAnchorPos(frag, image)
+    const image = hfDrawingImage(frag, dataUrl)
+    if (image.floating) {
       // inside a layout-table cell, column/margin offsets measure from that cell's text column
       if (image.posXPx != null && image.posHRel === 'margin' && onCellRun(m.index!)) {
         image.posXPx += hfCellColumnLeftPx(partXml, m.index!)
@@ -6309,18 +6319,23 @@ function outerRanges(xml: string, tag: string): Array<[number, number]> {
 const PICTURE_LINE_REST =
   /<\/?w:(?:p|r|proofErr|bookmarkStart|bookmarkEnd|permStart|permEnd|lastRenderedPageBreak)(?:\s[^>]*)?\/?>/g
 
+/** a floating picture the strip's editor can draw: placed by an offset from its paragraph (only
+ *  wp:positionV of an anchor names that base) */
+const isParagraphAnchor = (d: string) => /relativeFrom="paragraph">\s*<wp:posOffset>/.test(d)
+
 /**
- * A header/footer paragraph that holds only inline DrawingML pictures: no text, tab, field,
- * revision, shape, anchored or VML picture. The strip model takes it as a line with its
- * pictures as runs; the save writes it back from the model (patch.ts) and the part's
- * picture list leaves it out (`hfImages`).
+ * A header/footer paragraph that holds only DrawingML pictures, in line or floating from the
+ * paragraph: no text, tab, field, revision, shape or VML picture. The strip model takes it as
+ * a line with its pictures as runs and `anchors`; the save writes it back from the model
+ * (patch.ts) and the part's picture list leaves it out (`hfImages`).
  */
 export function isHfPictureLine(pXml: string): boolean {
   const drawings = pXml.match(/<w:drawing[\s>][\s\S]*?<\/w:drawing>/g) ?? []
   // a frame (w:framePr) is placed on the page, not in the line flow
   if (drawings.length === 0 || /<w:framePr[\s/>]/.test(pXml)) return false
   for (const d of drawings) {
-    if (!/<wp:inline[\s>]/.test(d) || !/<a:blip[\s>]/.test(d) || isHiddenDrawing(d)) return false
+    if (!(/<wp:inline[\s>]/.test(d) || isParagraphAnchor(d))) return false
+    if (!/<a:blip[\s>]/.test(d) || isHiddenDrawing(d)) return false
     if (/<(?:wps|wpg|wpc|c|dgm|mc):/.test(d)) return false
   }
   const rest = pXml
@@ -6940,9 +6955,12 @@ function hfParagraphs(
     if (name !== 'w:p') continue
     const pNode = node
     if (childrenOf(root).includes(pNode) && isHfPictureLine(serializeXNode(pNode))) {
+      const all = hfPictureLineRuns(pNode, tableMedia)
+      const anchors = all.filter(isAnchorRun)
       out.push({
         ...hfStyledParaFormat(pNode, styles, docDefaults),
-        runs: hfPictureLineRuns(pNode, tableMedia),
+        runs: all.filter((r) => !isAnchorRun(r)),
+        ...(anchors.length ? { anchors } : {}),
       })
       flushDeferred()
       continue
@@ -7032,6 +7050,9 @@ function hfParagraphs(
   return out
 }
 
+/** a picture line's floating picture (`HfParagraph.anchors`) */
+export const isAnchorRun = (r: Run): boolean => /<wp:anchor[\s>]/.test(r.image?.xml ?? '')
+
 /** a picture-only line's runs: every drawing kept with its XML (saved back as it was), its
  *  picture shown when the media resolved */
 function hfPictureLineRuns(pNode: XNode, media?: Map<string, string>): Run[] {
@@ -7041,23 +7062,17 @@ function hfPictureLineRuns(pNode: XNode, media?: Map<string, string>): Run[] {
     for (const drawing of findChildren(r, 'w:drawing')) {
       const xml = serializeXNode(drawing)
       const rId = /<a:blip[^>]*r:(?:embed|link)\s*=\s*["']([^"']+)["']/.exec(xml)?.[1]
-      const { imageWidthPx: widthPx, imageHeightPx: heightPx } = drawingPictureSize(xml)
-      const srcRect = /<a:srcRect\s[^>]*\/>/.exec(xml)?.[0]
-      const crop = srcRect && {
-        l: rectFrac(srcRect, 'l'),
-        t: rectFrac(srcRect, 't'),
-        r: rectFrac(srcRect, 'r'),
-        b: rectFrac(srcRect, 'b'),
-      }
+      const dataUrl = (rId && media?.get(rId)) || ''
+      const { widthPx, heightPx, crop } = hfDrawingImage(xml, dataUrl)
       runs.push({
         text: '',
         ...(rPr ? { rawRPr: serializeXNode(rPr) } : {}),
         image: {
-          dataUrl: (rId && media?.get(rId)) || '',
+          dataUrl,
           xml,
           ...(widthPx !== undefined ? { widthPx } : {}),
           ...(heightPx !== undefined ? { heightPx } : {}),
-          ...(crop && (crop.l || crop.t || crop.r || crop.b) ? { crop } : {}),
+          ...(crop ? { crop } : {}),
         },
       })
     }

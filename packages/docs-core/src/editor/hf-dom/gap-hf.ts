@@ -40,6 +40,7 @@ import {
   type HfStripGeom,
   hfTextBoxStyle,
   hfImageHangsOnPara,
+  hfParaAnchorImages,
   hfAnchoredImgStyle,
   hfBoxAnchorEl,
   hfTextBoxClass,
@@ -325,12 +326,21 @@ export function makeGapHfEl(opts: {
     host.append(p)
   }
   if (tabOver > 0) wrap.style.setProperty('--hf-tab-over', `${tabOver.toFixed(1)}px`)
-  for (const img of (images ?? []).filter(hfImageHangsOnPara)) {
+  const lineAnchors = hfParaAnchorImages(paras)
+  for (const img of [...(images ?? []).filter(hfImageHangsOnPara), ...lineAnchors]) {
     const anchor = paraEls[img.anchorPara!]
     if (!anchor) continue
     anchor.classList.add('page-hf-anchor')
     const el = hfImgNode(img)
     assignStyle(el, hfAnchoredImgStyle(img, geom))
+    if (lineAnchors.includes(img)) {
+      // its X counts from the column, not the paragraph's indent; the strip opens its overflow
+      // as for a text box, and a wrapped one pushes the body (hfReservedHeightPx)
+      el.style.left = `calc(${el.style.left} - ${anchor.style.marginInlineStart || '0px'})`
+      wrap.classList.add('page-hf-has-boxes')
+      if (img.behind) wrap.classList.add('page-hf-has-behind-boxes')
+      else if (img.wrap && img.wrap !== 'none') el.classList.add('page-hf-pushes')
+    }
     anchor.append(el)
   }
   return wrap

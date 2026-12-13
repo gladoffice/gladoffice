@@ -12,6 +12,8 @@ import { closeHistory } from '@tiptap/pm/history'
 import { Plugin, PluginKey } from '@tiptap/pm/state'
 import { Decoration, DecorationSet } from '@tiptap/pm/view'
 import {
+  drawingRunImage,
+  isAnchorRun,
   PAGE_MARK,
   TOTAL_PAGES_MARK,
   type HeaderFooter,
@@ -188,14 +190,27 @@ export function hfDocJson(value: HeaderFooter): PmNode {
       if (v !== undefined && v !== null) attrs[key] = v
     }
     if (para.tabStops?.length) attrs.tabStops = JSON.stringify(para.tabStops)
-    content.push({ type: 'docParagraph', attrs, content: fieldSplit(runsToInline(para.runs)) })
+    // a floating picture's wrap and place are read from its drawing, as a body run picture's
+    const anchors = (para.anchors ?? []).map((r) => ({
+      ...r,
+      image: drawingRunImage(r.image!.xml!, r.image!.dataUrl),
+    }))
+    content.push({
+      type: 'docParagraph',
+      attrs,
+      content: fieldSplit(runsToInline([...anchors, ...para.runs])),
+    })
   })
   if (content.length === 0) content.push({ type: 'docParagraph', attrs: { hfIndex: null } })
   return { type: 'doc', content }
 }
 
 function paraFromNode(node: PmNode, template: HfParagraph): HfParagraph {
-  const para: HfParagraph = { ...template, runs: inlineToRuns(fieldJoin(node.content ?? [])) }
+  const runs = inlineToRuns(fieldJoin(node.content ?? []))
+  const anchors = runs.filter(isAnchorRun)
+  const para: HfParagraph = { ...template, runs: runs.filter((r) => !isAnchorRun(r)) }
+  if (anchors.length) para.anchors = anchors
+  else delete para.anchors
   delete para.cells
   delete para.row
   const attrs = node.attrs ?? {}

@@ -51,34 +51,53 @@ const TEXTBOX = (picture: typeof pictureRun) =>
   `${picture('Boxed', 'rId10')}</w:p></w:txbxContent></wps:txbx><wps:bodyPr/></wps:wsp>` +
   '</a:graphicData></a:graphic></wp:anchor></w:drawing></w:r></w:p>'
 
-const HEADER =
-  `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:hdr ${NS}>` +
-  `<w:p>${pictureRun('Logo', 'rId1')}</w:p>` +
-  '<w:p><w:r><w:t>Letterhead</w:t></w:r></w:p></w:hdr>'
+const STRIP = (root: 'hdr' | 'ftr', picture: string, text: string) =>
+  `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:${root} ${NS}>` +
+  `<w:p>${picture}</w:p><w:p><w:r><w:t>${text}</w:t></w:r></w:p></w:${root}>`
 
-/** `floating`: the text box's picture square-wrapped instead of in line with text (a header's
- *  floating picture is drawn by the strip's picture layer, outside its editor) */
-export const subEditorPicturesDocx = (floating = false) =>
-  buildDocx({
-    bodyXml: `<w:p><w:r><w:t>Body text</w:t></w:r></w:p>${TEXTBOX(floating ? floatingRun : pictureRun)}<w:p><w:r><w:t>After</w:t></w:r></w:p>`,
+const PICTURE_RELS =
+  '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+  '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+  '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image1.png"/>' +
+  '</Relationships>'
+
+const strip = (root: 'hdr' | 'ftr', name: string, xml: string) => [
+  {
+    path: `word/${name}.xml`,
+    xml,
+    contentType: `application/vnd.openxmlformats-officedocument.wordprocessingml.${root === 'hdr' ? 'header' : 'footer'}+xml`,
+  },
+  {
+    path: `word/_rels/${name}.xml.rels`,
+    xml: PICTURE_RELS,
+    contentType: 'application/vnd.openxmlformats-package.relationships+xml',
+  },
+]
+
+/** `floating`: the text box's picture square-wrapped instead of in line with text; `strips`:
+ *  the header's too, and a footer with a square-wrapped picture */
+export const subEditorPicturesDocx = (floating = false, strips = floating) => {
+  const picture = floating ? floatingRun : pictureRun
+  return buildDocx({
+    bodyXml: `<w:p><w:r><w:t>Body text</w:t></w:r></w:p>${TEXTBOX(picture)}<w:p><w:r><w:t>After</w:t></w:r></w:p>`,
     withImage: true,
-    sectPrExtra: '<w:headerReference w:type="default" r:id="rId20"/>',
+    sectPrExtra:
+      '<w:headerReference w:type="default" r:id="rId20"/>' +
+      (strips ? '<w:footerReference w:type="default" r:id="rId21"/>' : ''),
     extraRels:
-      '<Relationship Id="rId20" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/>',
+      '<Relationship Id="rId20" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/>' +
+      (strips
+        ? '<Relationship Id="rId21" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/>'
+        : ''),
     extraParts: [
-      {
-        path: 'word/header1.xml',
-        xml: HEADER,
-        contentType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml',
-      },
-      {
-        path: 'word/_rels/header1.xml.rels',
-        xml:
-          '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
-          '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
-          '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image1.png"/>' +
-          '</Relationships>',
-        contentType: 'application/vnd.openxmlformats-package.relationships+xml',
-      },
+      ...strip(
+        'hdr',
+        'header1',
+        STRIP('hdr', (strips ? floatingRun : pictureRun)('Logo', 'rId1'), 'Letterhead'),
+      ),
+      ...(strips
+        ? strip('ftr', 'footer1', STRIP('ftr', picture('Seal', 'rId1'), 'Footer line'))
+        : []),
     ],
   })
+}

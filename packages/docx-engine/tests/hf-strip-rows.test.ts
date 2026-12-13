@@ -98,13 +98,14 @@ describe('header layout-table rows', () => {
           `<w:p>${LOGO('5')}</w:p>`,
       ),
     )
-    const [inRow, inPara] = doc.headerImages!.filter((i) => i.floating)
+    const [inRow, ...others] = doc.headerImages!.filter((i) => i.floating)
     expect(inRow.posVRel).toBe('paragraph')
     expect(inRow.posYPx).toBe(3)
     expect(inRow.anchorPara).toBe(1)
     expect(doc.headerParas![1].cells).toHaveLength(2)
-    // a plain-paragraph anchor keeps the strip-top origin
-    expect(inPara.anchorPara).toBeUndefined()
+    // a picture-only paragraph's anchor is that paragraph's, carried by the strip's editor
+    expect(others).toEqual([])
+    expect(doc.headerParas![2].anchors).toHaveLength(1)
     const part = Object.values(doc.hfParts ?? {})[0]
     expect(part.images!.find((i) => i.floating)!.anchorPara).toBe(1)
   })

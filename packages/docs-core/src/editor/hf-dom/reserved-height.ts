@@ -69,7 +69,7 @@ export function hfHasVisibleContent(
   return Boolean(
     value.text ||
     value.pageNumber ||
-    value.paras?.some((p) => p.runs.length > 0 || p.cells?.length),
+    value.paras?.some((p) => p.runs.length > 0 || p.anchors?.length || p.cells?.length),
   )
 }
 
@@ -219,7 +219,13 @@ export function hfReservedHeightPx(
       }
     }
     host.replaceChildren(el)
-    dom = el.getBoundingClientRect().height
+    const box = el.getBoundingClientRect()
+    dom = box.height
+    // a header's wrapped floating picture of a picture line pushes the body below its bottom, as
+    // the part's own do (estimateHfHeight), from where it is drawn off its paragraph
+    if (kind === 'header')
+      for (const pic of el.querySelectorAll('.page-hf-pushes'))
+        dom = Math.max(dom, pic.getBoundingClientRect().bottom - box.top)
     host.replaceChildren()
     if (hfHeightCache.size >= HF_HEIGHT_CACHE_MAX) {
       const oldest = hfHeightCache.keys().next().value

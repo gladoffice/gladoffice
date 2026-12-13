@@ -62,8 +62,10 @@ const isPicture = (r: Run) => !!r.image && !r.image.rule
 export const hfPictureLine = (p: HfParagraph): boolean =>
   p.runs.some(isPicture) && p.runs.every((r) => isPicture(r) || !r.text)
 
-/** a layout-table row or a picture line: kept as it is, outside the text lines */
-export const hfKeptPara = (p: HfParagraph): boolean => !!p.cells || hfPictureLine(p)
+/** a layout-table row, a picture line or a paragraph with floating pictures (`anchors`): kept
+ *  as it is, outside the text lines */
+export const hfKeptPara = (p: HfParagraph): boolean =>
+  !!p.cells || !!p.anchors?.length || hfPictureLine(p)
 
 /** editable text of the part: one line per text paragraph, field sentinels as tokens */
 export function hfEditText(value: HeaderFooter): string {

@@ -174,15 +174,26 @@ line with text has no alignment, as in Word. A floating run picture in a text bo
 nudges and aligns the same way in the box's own editor, from the column of its paragraph
 there, and the move saves into the text box's XML with its other edits (2026-12-13).
 
-A floating picture in a header or footer does not move yet. It is not a run picture of the
-strip's editor: the header part's anchored pictures are drawn by the strip's picture layer
-(`HfImage`), display-only, and the part keeps their paragraphs' original bytes when it is
-written again. Moving them needs the design below, larger than a fix (TODO.md): the header
-editor carries an anchored picture as a run picture like a text box's (its paragraph's
-drawing kept in the node's XML), the picture layer stops drawing the ones the editor carries,
-the header save writes their drawing back like an in-line picture's, and the page-edge base
-of a strip on a page narrower than a shared paper takes the strip's own centring
-(`edgeHeaderStyle`), which the body's `--page-cx` does not reach.
+A floating picture in a header or footer drags, nudges and aligns the same way in the strip's
+own editor (2026-12-13) when it is a DrawingML picture in a paragraph that holds only pictures
+and its vertical place is an offset from that paragraph, as Word writes a picture inserted
+and dragged there. The parse keeps such a paragraph's floating drawings with the paragraph
+(`HfParagraph.anchors`), not in the part's picture list (`HfImage`): the strip's editor
+carries them as run pictures, the strip draws them off their paragraph while its editor is
+closed, and the save writes the paragraph from the model, every other byte of the drawing
+kept. Unlike a body picture, a drag keeps it in its own paragraph, its vertical offset
+counted from there, so it is always written back where the strip's editor can carry it again.
+Drawn off its paragraph, its X still counts from the column, not the paragraph's indent; it
+may reach past the strip, and a wrapped one in a header pushes the body below its bottom.
+Still display-only (TODO.md): a floating picture
+placed vertically from the page or a margin, or aligned there (the strip's editor would need
+to draw a page Y), one sharing its paragraph with text, and the page-edge X of a strip on a
+page narrower than a shared paper, which takes the strip's own centring (`edgeHeaderStyle`)
+that the body's `--page-cx` does not reach.
+
+- `a floating picture in a header's picture-only paragraph is carried by the strip's editor, not the part's pictures`
+- `a moved floating picture in a header saves into the header part with only its position changed`
+- `Docs a floating picture in a header and in a footer drags, nudges and aligns in its own editor, and saves and reopens there`
 
 - `Docs a floating picture drags to a new place that saves and reopens there, and undo puts it back`
 - `a moved run picture changes only the position elements of its drawing`
