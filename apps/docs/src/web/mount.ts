@@ -890,7 +890,6 @@ export async function mountEditor(
         // answered at once: a capture queued behind the open would only wait for it
         const notReady = nothingToSave()
         if (notReady) return Promise.reject(notReady)
-        if (!options?.background) stopRecoveryBuild()
         return enqueue(async () => {
           // a Save As choice is stored in the document before it is encoded, and counted
           if (options?.fonts) {
@@ -914,6 +913,7 @@ export async function mountEditor(
       documentProperties() {
         if (!disposed && controller?.doc) documentProperties.open = true
       },
+      stopRecoveryCopy: stopRecoveryBuild,
       fontEmbedding() {
         const embedding = currentFontEmbedding()
         return embedding ? embedding.state() : Promise.reject(nothingToSave() ?? closedError())

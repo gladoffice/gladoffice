@@ -7,6 +7,13 @@ export class RecoveryQueue {
   private paused = false
   private closed = false
 
+  private readonly stop?: () => void
+
+  /** `stop`: asks the editor to end the snapshot a pause would wait for */
+  constructor(stop?: () => void) {
+    this.stop = stop
+  }
+
   run(snapshot: () => Promise<void>): Promise<void> {
     if (this.closed || this.paused) return Promise.resolve()
     if (this.pending) return this.pending
@@ -22,6 +29,7 @@ export class RecoveryQueue {
 
   async pause(): Promise<void> {
     this.paused = true
+    if (this.pending) this.stop?.()
     // Snapshot failures are reported by the caller. They must not stop an
     // explicit file save, which may be the only remaining way to preserve data.
     try {

@@ -182,7 +182,7 @@ export class Tab {
   copiedRev = -1
   closed = false
   closing = false
-  recovery = new RecoveryQueue()
+  recovery = new RecoveryQueue(() => this.send({ type: 'stop-recovery-copy' }))
   /** the tab's recovery copy: never its own file (`file`) */
   recoveryFile?: OfficeFile
   /**

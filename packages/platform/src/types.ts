@@ -483,6 +483,11 @@ export interface EditorHandle {
   /** Whether AI edits become tracked revisions (Docs). */
   readonly agentTrack?: AgentTrackPort
   save(options?: EditorSaveOptions): Promise<EditorCapture>
+  /**
+   * A save waits for the recovery copy being captured: an editor whose capture can stop early
+   * ends it as cancelled (docs/spec/quality.md, Saves and opens off the page; Docs).
+   */
+  stopRecoveryCopy?(): void
   /** The formats Save As offers, the current one included; omitted = only the current one. */
   saveFormats?(): SaveFormat[]
   /**

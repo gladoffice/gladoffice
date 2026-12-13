@@ -30,16 +30,15 @@ const buildInline = async (request: DocxBuildRequest) => ({ bytes: await runDocx
 
 let recoveryBuild: AbortController | null = null
 
-/** the signal of a recovery copy's build, which a Save stops */
+/** the signal of the recovery copy being made, which `stopRecoveryBuild` aborts */
 export function startRecoveryBuild(): AbortSignal {
   recoveryBuild = new AbortController()
   return recoveryBuild.signal
 }
 
 /**
- * A Save was asked. The worker runs one build at a time, so the recovery copy being built
- * gives way instead of making the Save wait for it (docs/spec/quality.md, Saves and opens
- * off the page).
+ * A Save waits for the recovery copy being made. The worker runs one build at a time, so that
+ * copy gives way instead (docs/spec/quality.md, Saves and opens off the page).
  */
 export function stopRecoveryBuild(): void {
   recoveryBuild?.abort()

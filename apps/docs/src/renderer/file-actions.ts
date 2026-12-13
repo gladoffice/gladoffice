@@ -46,7 +46,7 @@ import {
   type PendingNumbering,
 } from './doc-state'
 import { hfSaveOptions } from './hf-sections'
-import { buildDocxOffThread, startRecoveryBuild } from './docx-build-off-thread'
+import { buildDocxOffThread } from './docx-build-off-thread'
 import { docStyleCss } from './doc-style-css'
 import type { CompareEntry } from '@gladoffice/docs-core/editor/compare'
 import {
@@ -362,9 +362,8 @@ export async function newFile(ctx: FileActionContext): Promise<boolean | undefin
 /** Serialize the current editor/document state to .docx bytes; no dialogs, no state changes. */
 export async function buildDocBytes(
   ctx: FileActionContext,
-  options: { embedFonts?: boolean; recovery?: boolean } = {},
+  options: { embedFonts?: boolean; recovery?: boolean; signal?: AbortSignal } = {},
 ): Promise<Uint8Array | null> {
-  const signal = options.recovery ? startRecoveryBuild() : undefined
   const lifecycle = fileLifecycle(ctx.editor)
   const generation = lifecycle.docGeneration
   if (ctx.settleFontSettings) ctx = await ctx.settleFontSettings()
@@ -466,7 +465,7 @@ export async function buildDocBytes(
       docInfo: ctx.docInfo,
       recovery: options.recovery,
     },
-    signal,
+    options.signal,
   )
   if (options.embedFonts === false) return bytes
   const chosen = ctx.fontEmbedding ?? null
