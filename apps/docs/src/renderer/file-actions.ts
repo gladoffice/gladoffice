@@ -1,18 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 /**
- * Document lifecycle: open/new (full state reset from a parsed docx), the
- * serialization (PM doc → save plan → docx bytes) the shell captures on save,
- * print, and the PDF, page-image and HTML exports. The controller passes a
+ * Document lifecycle: open/new (full state reset from a parsed docx), print, and the
+ * PDF, page-image and HTML exports; the save's serialization is doc-bytes.ts. The controller passes a
  * FileActionContext built fresh per call so state never goes stale.
  */
 import type { Editor } from '@tiptap/core'
 import { focusDocumentStart } from './document-initial-focus'
 import {
-  applyPageNumType,
-  applySectionSettings,
-  applyTitlePg,
-  applySectionStartType,
   parseDocx,
   readPageColor,
   readSections,
@@ -22,7 +17,6 @@ import {
   type DefaultFonts,
   type HeaderFooter,
   type NoteInfo,
-  type SaveOptions,
   type SectionInfo,
   type SectionSettings,
   type SourceInfo,
@@ -38,34 +32,24 @@ import type { FontEmbedSetting } from '@gladoffice/platform/font-embed'
 import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
 import type { RevisionDisplayMode } from '@gladoffice/docs-core/editor/revision-view'
 import {
-  EMPTY_PENDING_NUMBERING,
   hfVariantsFromParsed,
   type DocState,
   type HfVariantKey,
   type HfVariantsState,
   type PendingNumbering,
 } from './doc-state'
-import { hfSaveOptions } from './hf-sections'
-import { buildDocxOffThread } from './docx-build-off-thread'
 import { docStyleCss } from './doc-style-css'
 import type { CompareEntry } from '@gladoffice/docs-core/editor/compare'
-import {
-  blocksToPmDoc,
-  pmDocOptions,
-  pmDocToSavePlanInSteps,
-  type PmNode,
-} from '@gladoffice/docs-core/editor/convert'
+import { blocksToPmDoc, pmDocOptions } from '@gladoffice/docs-core/editor/convert'
 import { setLazyMediaHashes } from '@gladoffice/docs-core/editor/extensions'
 import {
   cancelPhasedContent,
   isPhasedContentPending,
   waitForFullContent,
 } from '@gladoffice/docs-core/phased-content'
-import { buildInkImages, type InkAnnotation, type InkTool } from '@gladoffice/docs-core/editor/ink'
+import type { InkAnnotation, InkTool } from '@gladoffice/docs-core/editor/ink'
 import { t } from '@gladoffice/docs-core/i18n/locale'
 import { resetCrossDocEditState } from './doc-dirty'
-import { altChunkNumbering, pruneUnreferencedNumbering } from './numbering-actions'
-import { applySectPrRewrites, type SectPrRewrite } from './sectpr-rewrite'
 import { setDocFontTable } from '@gladoffice/docs-core/line-metrics'
 import { adoptEmbeddedFonts } from './embedded-fonts'
 import { showToast } from '@gladoffice/ui/toast-bus'
@@ -357,123 +341,6 @@ export async function newFile(ctx: FileActionContext): Promise<boolean | undefin
     showToast(message, 'error', err)
     return false
   }
-}
-
-/** Serialize the current editor/document state to .docx bytes; no dialogs, no state changes. */
-export async function buildDocBytes(
-  ctx: FileActionContext,
-  options: { embedFonts?: boolean; recovery?: boolean; signal?: AbortSignal } = {},
-): Promise<Uint8Array | null> {
-  const lifecycle = fileLifecycle(ctx.editor)
-  const generation = lifecycle.docGeneration
-  if (ctx.settleFontSettings) ctx = await ctx.settleFontSettings()
-  if (lifecycle.docGeneration !== generation || ctx.editor?.isDestroyed) return null
-  const { doc, editor } = ctx
-  if (!doc || !editor) return null
-  const pmJson = editor.getJSON() as PmNode
-  const { yieldToMain } = await import('@gladoffice/platform/yield-to-main')
-  const plan = await pmDocToSavePlanInSteps(
-    pmJson,
-    doc.parsed.blocks,
-    doc.parsed.extras.elements,
-    yieldToMain,
-  )
-  // Ink must be passed whenever any annotation exists (not only when
-  // dirty): a regenerated anchor paragraph loses its ink run, and the
-  // engine re-injects the full layer from this list.
-  const hasInk = ctx.inkAnnotations.length > 0
-  if (hasInk) await yieldToMain()
-  const inks =
-    ctx.inksDirty || hasInk
-      ? buildInkImages(ctx.inkAnnotations, plan.saveBlockIndexByDocx)
-      : undefined
-  if (hasInk) await yieldToMain()
-  // page-setup edits for non-final sections: rewrite the sectPr inside their section-break paragraphs (the final section uses options.section)
-  let saveBlocks = plan.saveBlocks
-  const dirtySectionIdxs = [...new Set([...ctx.sectionsDirty, ...ctx.pgNumDirtySections])]
-  if (dirtySectionIdxs.length > 0) {
-    const rewrites = new Map<number, SectPrRewrite>()
-    for (const si of dirtySectionIdxs) {
-      const sec = ctx.sections[si]
-      if (!sec || si === ctx.sections.length - 1) continue
-      const blk = doc.parsed.blocks.find((b) => b.docxIndex === sec.lastBlockIndex)
-      if (!blk?.originalXml || !sec.sectPrXml) continue
-      let sectPr = applySectionSettings(sec.sectPrXml, sec.settings)
-      sectPr = applySectionStartType(sectPr, sec.startType)
-      sectPr = applyTitlePg(sectPr, sec.titlePg)
-      // touch w:pgNumType only when the page-number format was edited (avoids dropping unmodeled attrs like chapStyle)
-      if (ctx.pgNumDirtySections.includes(si)) {
-        sectPr = applyPageNumType(sectPr, sec.pageNumberFmt, sec.pageNumberStart)
-      }
-      rewrites.set(sec.lastBlockIndex, {
-        from: sec.sectPrXml,
-        to: sectPr,
-        originalXml: blk.originalXml,
-      })
-    }
-    saveBlocks = applySectPrRewrites(saveBlocks, plan.saveBlockIndexByDocx, rewrites)
-  }
-  const hfOptions = hfSaveOptions({
-    sections: ctx.sections,
-    edits: ctx.sectionHfEdits,
-    links: ctx.hfLinks,
-  })
-  const saveOptions: SaveOptions = {
-    section: ctx.sectionDirty && ctx.section ? ctx.section : undefined,
-    sectionStartType: ctx.trailingStartType ?? undefined,
-    pgNumType: ctx.pgNumEdit ?? undefined,
-    ...hfOptions,
-    numbering:
-      ctx.numberingDirty || plan.materializedNumIds?.length
-        ? altChunkNumbering(
-            ctx.numberingDirty
-              ? pruneUnreferencedNumbering(ctx.pendingNumbering, pmJson)
-              : EMPTY_PENDING_NUMBERING,
-            doc.parsed.numbering,
-            plan.materializedNumIds ?? [],
-          )
-        : undefined,
-    defaultFonts: ctx.defaultFonts,
-    styleUpserts:
-      Object.keys(ctx.styleUpserts).length > 0 ? Object.values(ctx.styleUpserts) : undefined,
-    pageColor: ctx.pageColorDirty ? ctx.pageColor : undefined,
-    titlePg: ctx.titlePgDirty ? ctx.titlePg : undefined,
-    evenAndOddHeaders: ctx.evenOddHfDirty ? ctx.evenOddHf : undefined,
-    mirrorMargins: ctx.mirrorMarginsDirty ? ctx.mirrorMargins : undefined,
-    comments: ctx.commentsDirty ? ctx.comments : undefined,
-    protection: ctx.protectionDirty ? ctx.protection : undefined,
-    writeProtection: ctx.writeProtectionDirty ? ctx.writeProtection : undefined,
-    removePersonalInfo: ctx.removePersonalInfoDirty ? ctx.removePersonalInfo : undefined,
-    inks,
-    watermark: ctx.watermarkDirty
-      ? (ctx.watermarkPicture ??
-        (ctx.watermark ? { text: ctx.watermark, ...(ctx.watermarkStyle ?? {}) } : null))
-      : undefined,
-    footnotes: ctx.notesDirty ? ctx.footnotes : undefined,
-    endnotes: ctx.notesDirty ? ctx.endnotes : undefined,
-    sources: ctx.sourcesDirty ? ctx.sources : undefined,
-    themeFonts: ctx.themeFontsDirty && ctx.themeFonts ? ctx.themeFonts : undefined,
-    themeColors: ctx.themeColorsDirty && ctx.themeColors ? ctx.themeColors : undefined,
-  }
-  const { bytes, fontEmbedding } = await buildDocxOffThread(
-    {
-      parsed: doc.parsed,
-      saveBlocks,
-      options: saveOptions,
-      pmJson,
-      chartPatches: plan.chartPatches,
-      docInfo: ctx.docInfo,
-      recovery: options.recovery,
-    },
-    options.signal,
-  )
-  if (options.embedFonts === false) return bytes
-  const chosen = ctx.fontEmbedding ?? null
-  if (fontEmbedding && !(chosen ?? fontEmbedding.setting).embed && !fontEmbedding.stored.length)
-    return bytes
-  // the fonts the document's setting embeds (docs/spec/font-embedding.md, 5)
-  const { applyDocsFontEmbedding } = await import('./font-embed-save')
-  return (await applyDocsFontEmbedding(bytes, doc.parsed, chosen, fontEmbedding)).bytes
 }
 
 /**

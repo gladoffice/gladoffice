@@ -21,7 +21,7 @@ import {
 import type { DocumentController } from '../renderer/document-controller.svelte'
 import { createDocsAgentMount } from '../renderer/ai/mount-controller.svelte'
 import { currentDocGeneration } from '../renderer/file-actions'
-import { stopRecoveryBuild } from '../renderer/docx-build-off-thread'
+import { stopRecoveryBuild } from '../renderer/recovery-stop'
 import { AgentSurfaceError } from '@gladoffice/platform/agent-surface'
 import type { DocumentSaveReceipt } from '../renderer/document-save-snapshot'
 import BrowserDocs from '../web-svelte/BrowserDocs.svelte'
