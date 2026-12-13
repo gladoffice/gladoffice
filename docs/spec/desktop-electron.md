@@ -343,11 +343,16 @@ previewed iframe embed loads from its own site: its frame and what that frame as
 Preview starts only right after a press, and its end or a new page load refuses again`.
   - The page reports every Preview before its frame exists: `embed_previewed { frame }`
     (`frame`: the iframe embed's address; `null` for a snippet, which runs in the content
-    origin's `embed` page), and `embed_preview_ended {}` when it goes back to the
-    placeholder. `embed_previewed` is admitted only within 1 s of a press in the app window
-    (a mouse button, Enter or Space, as the agents' guard counts one), so a script cannot
-    start a Preview by itself. One Preview at a time: the last one reported wins, and a new
-    page load ends it.
+    origin's `embed` page), which answers the Preview's number; `embed_preview_ended { id }`
+    names it when the embed goes back to the placeholder or its editor is closed (the
+    editor's `pagehide`). `embed_previewed` is admitted only within 1 s of a press in the
+    app window (a mouse button, Enter or Space, as the agents' guard counts one): a page
+    bug cannot start a Preview on its own, though a script of the app's origin could report
+    one right after any press (the renderer is trusted for consent; P3-1). A refused report
+    shows the placeholder and its Preview button again. One Preview at a time: the last one
+    reported wins, an older one's end changes nothing, and a new page load ends it. An
+    embed previewed in an editor left open behind another tab keeps loading while the
+    newer Preview lasts.
   - While none is previewed, no frame reaches another site: neither a sub-frame the app page
     makes nor a frame of another origin (a content frame; of the content pages only `embed`
     allows https at all).
@@ -394,16 +399,18 @@ agree:
   between frames of the app's origin yet (security review P3-1, 2026-12-11): the preload
   runs in the top frame only, so an editor frame calls through `window.top` and its calls
   arrive as the top frame's; the boundary is the origin. A preload or a `MessagePort` of
-  its own per editor frame would not change that: a frame of the same origin can run any
-  script in the top window (`top.gladofficeDesktop`, `top.eval`), so whatever the top frame
-  may call, an editor frame can call through it. Making `top` real needs each editor on an
-  origin of its own (`app://<editor>.gladoffice`, served by the same protocol handler from
-  the same build): the gate then tells callers apart by `senderFrame.origin`, an editor
-  origin gets no top-frame-only command, and shell and editor talk only by `postMessage`.
-  That moves each editor's storage (IndexedDB, local storage, OPFS: saved handles, recent
-  files, settings, the AI keys' vault) to its own origin and every direct `window.top` call
-  between shell and editors (`appIpc`, the AI shell, the converters, the host capabilities)
-  to messages, a redesign of its own (TODO.md). `args` has only the
+  its own per editor frame would not change that: a frame of the same origin can call the
+  top window's functions (`top.gladofficeDesktop.invoke`), so whatever the top frame may
+  call, an editor frame can call through it. Making `top` real needs the editors on an
+  origin other than the shell's (one shared editor origin, `app://editors.gladoffice`,
+  served by the same protocol handler from the same build, is enough for the shell's
+  commands; an origin per editor would also keep editors from each other): the gate then
+  tells callers apart by `senderFrame.origin`, an editor origin gets no top-frame-only
+  command, and shell and editor talk only by `postMessage`. That moves the editors' storage
+  (IndexedDB, local storage, OPFS: saved handles, recent files, settings) to their origin,
+  keeps the AI keys' vault in the shell (ai.md, Keys stay in the shell), and turns every
+  direct `window.top` call between shell and editors (`appIpc`, the AI shell, the
+  converters, the host capabilities) into messages, a redesign of its own (TODO.md). `args` has only the
   command's keys, each of its type and within its bound (a path at most 32,768
   characters; every text, list and number bounded per argument; `read_file` without `max`
   reads at most 2 GiB); `body` is there exactly

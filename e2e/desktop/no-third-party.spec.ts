@@ -92,12 +92,12 @@ test('a frame of another site loads only after a Preview the user pressed, and o
       document.body.append(pad)
     })
     await page.locator('#e2e-pad').click()
-    expect(await invoke(page, 'embed_previewed', { frame: 'https://player.invalid/d' })).toEqual({
-      ok: null,
-    })
+    const started = await invoke(page, 'embed_previewed', { frame: 'https://player.invalid/d' })
+    expect(started).toEqual({ ok: expect.any(Number) })
     expect(await frame('https://player.invalid/e')).toBe('net::ERR_NAME_NOT_RESOLVED')
     expect(await frame('https://other.invalid/f')).toBe('net::ERR_BLOCKED_BY_CLIENT')
-    expect(await invoke(page, 'embed_preview_ended', {})).toEqual({ ok: null })
+    const id = (started as { ok: number }).ok
+    expect(await invoke(page, 'embed_preview_ended', { id })).toEqual({ ok: null })
     expect(await frame('https://player.invalid/g')).toBe('net::ERR_BLOCKED_BY_CLIENT')
   } finally {
     await launched.close()

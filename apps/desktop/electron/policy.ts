@@ -77,8 +77,10 @@ const PRESS_MS = 1_000
  */
 export class EmbedPreview {
   site: string | null | undefined
+  private current = 0
 
-  start(frame: string | null, now: number, lastPress: number): void {
+  /** the Preview's number, which its end names */
+  start(frame: string | null, now: number, lastPress: number): number {
     if (now - lastPress > PRESS_MS) throw new Error('Refused: a Preview follows a press.')
     let site: string | null = null
     if (frame !== null) {
@@ -87,10 +89,12 @@ export class EmbedPreview {
       site = url.origin
     }
     this.site = site
+    return ++this.current
   }
 
-  end(): void {
-    this.site = undefined
+  /** ends Preview `id` unless a newer one has started; without `id` (a page load), any */
+  end(id?: number): void {
+    if (id === undefined || id === this.current) this.site = undefined
   }
 }
 

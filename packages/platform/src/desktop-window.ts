@@ -44,16 +44,16 @@ export function appIpc(): AppIpc | undefined {
 
 type Invoke = (command: string, args: object) => Promise<unknown>
 
+const desktopInvoke = () =>
+  (appIpc()?.window.gladofficeDesktop as { invoke: Invoke } | undefined)?.invoke
+
 /**
  * Tells the desktop app's request guard that an embed's Preview starts (`frame`: the iframe
- * embed's address, null for a snippet) or ends (undefined), as it lets the embed's site in
- * only meanwhile (docs/spec/desktop-electron.md, The guard behind them). Undefined where no
- * guard listens (a browser, the mobile app).
+ * embed's address, null for a snippet), as it lets the embed's site in only until
+ * `embedPreviewEnded` names the number this resolves to (docs/spec/desktop-electron.md, The
+ * guard behind them). Undefined where no guard listens (a browser, the mobile app).
  */
-export function reportEmbedPreview(frame: string | null | undefined): Promise<unknown> | undefined {
-  const desktop = appIpc()?.window.gladofficeDesktop as { invoke: Invoke } | undefined
-  if (!desktop) return undefined
-  return frame === undefined
-    ? desktop.invoke('embed_preview_ended', {})
-    : desktop.invoke('embed_previewed', { frame })
-}
+export const embedPreviewed = (frame: string | null) =>
+  desktopInvoke()?.('embed_previewed', { frame }) as Promise<number> | undefined
+
+export const embedPreviewEnded = (id: number) => desktopInvoke()?.('embed_preview_ended', { id })

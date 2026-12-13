@@ -450,7 +450,7 @@ function serveCommands(native: Addon, updating: Updates): void {
     window_is_maximized: () => mainWindow().isMaximized(),
     clear_web_cache: () => session.defaultSession.clearCache(),
     embed_previewed: (frame: string | null) => embeds.start(frame, Date.now(), lastInput),
-    embed_preview_ended: () => embeds.end(),
+    embed_preview_ended: (id: number) => embeds.end(id),
     offline_status: () => offline?.status(),
     offline_download: (tier: Tier) => offline?.download(tier),
     offline_pause: () => offline?.pause(),

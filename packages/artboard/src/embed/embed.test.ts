@@ -258,46 +258,79 @@ describe('embeds on the canvas', () => {
     void unmount(app)
   })
 
-  it('in the desktop app the frame waits for the guard to hear of the Preview, and its end is reported', async () => {
+  /** the embed on a canvas in the desktop app, whose guard answers `embed_previewed` by hand */
+  function onDesktopCanvas() {
     const calls: [string, unknown][] = []
-    let admit = () => {}
+    const answer = { admit: (_id: number) => {}, refuse: (_why: string) => {} }
     const desktop = {
       invoke: (command: string, args: unknown) => {
         calls.push([command, args])
         return command === 'embed_previewed'
-          ? new Promise<void>((done) => (admit = done))
+          ? new Promise<number>((admit, refuse) => Object.assign(answer, { admit, refuse }))
           : Promise.resolve()
       },
     }
     Object.assign(globalThis, { gladofficeDesktop: desktop })
+    const el = createEmbed(ok(YOUTUBE), { x: 0, y: 0, width: 640, height: 360 })
+    const doc = createDocument({ width: 1280, height: 720 })
+    doc.pages[0]!.elements = [el]
+    editor.loadDoc(doc)
+    const host = document.body.appendChild(document.createElement('div'))
+    const app = mount(PageRenderer, {
+      target: host,
+      props: { page: editor.doc.pages[0]!, width: 1280, height: 720 },
+      context: embedLiveContext('canvas'),
+    })
+    flushSync()
+    host.querySelector<HTMLButtonElement>('[data-embed-preview]')!.click()
+    flushSync()
+    const close = () => {
+      void unmount(app)
+      delete (globalThis as { gladofficeDesktop?: unknown }).gladofficeDesktop
+    }
+    return { calls, answer, host, close }
+  }
+
+  it('in the desktop app the frame waits for the guard to hear of the Preview, and its end is reported', async () => {
+    const { calls, answer, host, close } = onDesktopCanvas()
     try {
-      const el = createEmbed(ok(YOUTUBE), { x: 0, y: 0, width: 640, height: 360 })
-      const doc = createDocument({ width: 1280, height: 720 })
-      doc.pages[0]!.elements = [el]
-      editor.loadDoc(doc)
-      const host = document.body.appendChild(document.createElement('div'))
-      const app = mount(PageRenderer, {
-        target: host,
-        props: { page: editor.doc.pages[0]!, width: 1280, height: 720 },
-        context: embedLiveContext('canvas'),
-      })
-      flushSync()
-      host.querySelector<HTMLButtonElement>('[data-embed-preview]')!.click()
-      flushSync()
       expect(calls).toEqual([
         ['embed_previewed', { frame: 'https://www.youtube.com/embed/dQw4w9WgXcQ?si=x&start=3' }],
       ])
       expect(host.querySelector('iframe')).toBeNull()
-      admit()
+      answer.admit(7)
       await Promise.resolve()
       expect(host.querySelector('iframe')).not.toBeNull()
       editor.clearSelection()
       flushSync()
       expect(host.querySelector('iframe')).toBeNull()
-      expect(calls.at(-1)).toEqual(['embed_preview_ended', {}])
-      void unmount(app)
+      expect(calls.at(-1)).toEqual(['embed_preview_ended', { id: 7 }])
     } finally {
-      delete (globalThis as { gladofficeDesktop?: unknown }).gladofficeDesktop
+      close()
+    }
+  })
+
+  it('closing the editor reports the end, and a refused Preview goes back to its button', async () => {
+    const closed = onDesktopCanvas()
+    try {
+      closed.answer.admit(8)
+      await Promise.resolve()
+      dispatchEvent(new PageTransitionEvent('pagehide'))
+      expect(closed.calls.at(-1)).toEqual(['embed_preview_ended', { id: 8 }])
+    } finally {
+      closed.close()
+    }
+    embedUi.previewing = null
+    const refused = onDesktopCanvas()
+    try {
+      refused.answer.refuse('Refused: a Preview follows a press.')
+      await Promise.resolve()
+      await Promise.resolve()
+      flushSync()
+      expect(refused.host.querySelector('iframe')).toBeNull()
+      expect(refused.host.querySelector('[data-embed-preview]')).not.toBeNull()
+    } finally {
+      refused.close()
     }
   })
 })

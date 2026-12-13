@@ -2,32 +2,44 @@
 // Which embed the user previews (docs/spec/editors.md, Embeds): one at a time, this
 // session only. Nothing else in the editor ever loads an embed's content.
 import { getContext, setContext } from 'svelte'
-import { reportEmbedPreview } from '@gladoffice/platform/desktop-window'
+import { embedPreviewEnded, embedPreviewed } from '@gladoffice/platform/desktop-window'
 
 export const embedUi = $state({ previewing: null as string | null })
 
-let latest = 0
-
 /**
  * Shows a Preview's frame through `show` (which returns its removal) once the desktop app's
- * guard has heard of it, at once elsewhere; the returned function removes it and, unless
- * another Preview has started since, reports the end.
+ * guard has heard of it, at once elsewhere. The returned function removes it and reports the
+ * end, as does closing the editor (its frame removed, so no cleanup of ours runs). A refused
+ * Preview goes back to the placeholder.
  */
 export function guardedPreview(frame: string | null, show: () => () => void): () => void {
-  const turn = ++latest
   let remove: (() => void) | undefined
   let gone = false
-  const reported = reportEmbedPreview(frame)
+  let id: number | undefined
+  const end = () => {
+    if (id !== undefined) void embedPreviewEnded(id)?.catch(() => {})
+    id = undefined
+  }
+  const reported = embedPreviewed(frame)
   if (!reported) remove = show()
   else
     reported.then(
-      () => void (gone || (remove = show())),
-      (error: unknown) => console.warn('GladOffice: the Preview was refused', error),
+      (started) => {
+        id = started
+        if (gone) return end()
+        remove = show()
+        addEventListener('pagehide', end)
+      },
+      (error: unknown) => {
+        console.warn('GladOffice: the Preview was refused', error)
+        if (!gone) embedUi.previewing = null
+      },
     )
   return () => {
     gone = true
     remove?.()
-    if (turn === latest) void reportEmbedPreview(undefined)?.catch(() => {})
+    removeEventListener('pagehide', end)
+    end()
   }
 }
 
