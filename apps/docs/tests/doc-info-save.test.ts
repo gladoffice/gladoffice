@@ -9,7 +9,8 @@ import { unzipSync } from 'fflate'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { setModuleLang } from '@gladoffice/docs-core/i18n/locale'
 import { readDocInfo } from '@gladoffice/ooxml-repair/doc-info'
-import { buildDocBytes, loadFile } from '../src/renderer/file-actions'
+import { loadFile } from '../src/renderer/file-actions'
+import { buildDocBytes } from '../src/renderer/doc-bytes'
 import { fileActionContext } from './helpers/save-editor'
 ;(globalThis as { CSS?: unknown }).CSS ??= { escape: (v: string) => v }
 

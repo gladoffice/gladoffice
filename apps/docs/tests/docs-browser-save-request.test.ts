@@ -7,8 +7,8 @@ import { createDocumentController } from '../src/renderer/document-controller.sv
 import { testHost } from './helpers/docs-host'
 
 const fileActions = vi.hoisted(() => ({ buildDocBytes: vi.fn() }))
-vi.mock('../src/renderer/file-actions', async (original) => {
-  const actual = await original<typeof import('../src/renderer/file-actions')>()
+vi.mock('../src/renderer/doc-bytes', async (original) => {
+  const actual = await original<typeof import('../src/renderer/doc-bytes')>()
   fileActions.buildDocBytes.mockImplementation(actual.buildDocBytes)
   return { ...actual, buildDocBytes: fileActions.buildDocBytes }
 })

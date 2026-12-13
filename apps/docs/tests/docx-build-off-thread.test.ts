@@ -85,7 +85,10 @@ async function onPage() {
   vi.resetModules()
   vi.stubGlobal('document', {})
   vi.stubGlobal('Worker', FakeWorker)
-  return import('../src/renderer/docx-build-off-thread')
+  return {
+    ...(await import('../src/renderer/docx-build-off-thread')),
+    ...(await import('../src/renderer/recovery-stop')),
+  }
 }
 
 afterEach(() => {
@@ -286,7 +289,7 @@ it('a save that embeds no fonts runs no font pass on the page', async () => {
     return importOriginal()
   })
   vi.mocked(readDocxFontEmbedding).mockClear()
-  const { buildDocBytes } = await import('../src/renderer/file-actions')
+  const { buildDocBytes } = await import('../src/renderer/doc-bytes')
   const setting = { embed: false, scope: 'font', families: [] }
   build.mockResolvedValue({ bytes: fixture, fontEmbedding: { setting, stored: [] } })
   expect(await buildDocBytes(ctx)).toBe(fixture)

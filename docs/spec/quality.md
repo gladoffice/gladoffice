@@ -1475,7 +1475,9 @@ parsing, hashing, zipping or base64 of its own:
   (`EditorHandle.stopRecoveryCopy`); Docs aborts that copy's build (the worker is
   terminated and the Save sends the document again). The stopped copy ends as cancelled,
   with no notice; the next one (after an edit, or the shell's 15 s round while the tab is
-  unsaved) is made as usual. What the page still
+  unsaved) is made as usual. The page's part of the save (`renderer/doc-bytes.ts`) is in
+  the `docs-text` chunk, fetched while idle after the open, out of Docs' first open; only
+  the stop itself (`renderer/recovery-stop.ts`) is in it. What the page still
   does is kept short (2026-11-29, perf/docs-save-offpage; profiled on a built preview):
   - the save plan (`pmDocToSavePlanInSteps`, the same plan as `pmDocToSavePlan`) gives the
     page back between top-level blocks once 12 ms have passed, so a large document's plan
