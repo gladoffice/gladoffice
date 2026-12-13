@@ -38,18 +38,27 @@ export function runPictureMoved(attrs: Attrs, h: PictureAxis, v: PictureAxis | n
   return { ...attrs, ...DISPLAY_FIELDS, ...drawingRunImage(xml, String(attrs.dataUrl)), xml }
 }
 
-const PARAGRAPH = 'p, h1, h2, h3, h4, h5, h6, .doc-li'
+// a text box's paragraph in the box's own editor too
+const PARAGRAPH = 'p, h1, h2, h3, h4, h5, h6, .doc-li, .doc-textbox-para'
+
+/** the page's left edge on screen: a page narrower than a shared paper is centred on it */
+function pageLeft(paper: Element, para: Element, zoom: number) {
+  const cx = parseFloat(getComputedStyle(para).getPropertyValue('--page-cx')) || 0
+  return paper.getBoundingClientRect().left + cx * zoom
+}
 
 /** a floating run picture's paragraph indents, which its drawing takes off (inline-nodes.ts),
  *  so column and margin positions count from the column as in Word: read after layout, since
- *  a direct indent, a style's and a list's geometry each set it their own way. `opened`: the
- *  first pass, after this code has loaded, when no redraw follows to lay the pages out again */
+ *  a direct indent, a style's and a list's geometry each set it their own way. With them the
+ *  distance from the page's edge to the paragraph's column, which a page-edge X takes off: a
+ *  later text column is translated there by the column layout. `opened`: the first pass,
+ *  after this code has loaded, when no redraw follows to lay the pages out again */
 export function syncIndents(view: EditorView, opened = false): void {
   let wrote = false
   for (const img of view.dom.querySelectorAll<HTMLElement>(
     '[class*=doc-inline-img--wrap-],.doc-inline-img-anchor>img',
   )) {
-    const para = img.closest(PARAGRAPH)
+    const para = img.closest<HTMLElement>(PARAGRAPH)
     if (!para) continue
     const cs = getComputedStyle(para)
     const n = (v: string) => parseFloat(v) || 0
@@ -59,10 +68,18 @@ export function syncIndents(view: EditorView, opened = false): void {
       n(cs.borderLeftWidth) +
       (img.matches('.doc-inline-img-anchor>img') ? 0 : n(cs.paddingLeft))
     const box = img.closest<HTMLElement>('.doc-inline-img-band') ?? img
-    for (const [name, value] of [
+    const paper = img.closest('.page-wrap')
+    const zoom = zoomOf(img)
+    const values: [string, number][] = [
       ['--pic-ind', left],
       ['--pic-ind-r', n(cs.marginRight) + n(cs.borderRightWidth) + n(cs.paddingRight)],
-    ] as const)
+    ]
+    if (paper)
+      values.push([
+        '--pic-page',
+        Math.round(((columnOf(para, zoom).left - pageLeft(paper, para, zoom)) / zoom) * 100) / 100,
+      ])
+    for (const [name, value] of values)
       // unchanged values (no indent is the default) stay unwritten, so a pass that redraws
       // nothing writes nothing
       if ((box.style.getPropertyValue(name) || '0px') !== `${value}px`) {
@@ -126,8 +143,7 @@ export function moveBy(
     v = { relativeFrom: 'paragraph', offsetEmu: emu(top - host.getBoundingClientRect().top) }
   }
   const paper = img.closest('.page-wrap')
-  const hBase =
-    hFrom === 'page' && paper ? paper.getBoundingClientRect().left : columnOf(host, zoom).left
+  const hBase = hFrom === 'page' && paper ? pageLeft(paper, host, zoom) : columnOf(host, zoom).left
   const h: PictureAxis = { relativeFrom: hFrom, offsetEmu: emu(left - hBase) }
   const attrs = runPictureMoved(node.attrs, h, v)
   const tr = closeHistory(view.state.tr)

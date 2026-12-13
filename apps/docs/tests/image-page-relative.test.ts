@@ -59,7 +59,7 @@ describe('run-level anchors (paragraph with text)', () => {
     )
     const editor = await open(`<w:p>${xml}${TEXT}</w:p>`)
     expect(drawnStyle(editor)['margin-left']).toBe(
-      'calc(96.0px - var(--doc-margin-left,0px) - var(--pic-ind,0px))',
+      'calc(96.0px - var(--pic-page,var(--doc-margin-left,0px)) - var(--pic-ind,0px))',
     )
     editor.destroy()
   })

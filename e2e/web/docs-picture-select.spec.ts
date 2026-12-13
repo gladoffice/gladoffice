@@ -579,3 +579,118 @@ test('Docs run pictures in an indented paragraph, a list item and an indented st
     await near(img, places[i]!)
   }
 })
+
+// two text columns; after a column break, a square-wrapped picture 5 in from the page's edge,
+// inside the second column (A4, 1 in margins, 0.5 in gap: it starts 4.38 in from the edge)
+async function secondColumnPictureDocx(): Promise<Buffer> {
+  const zip = await JSZip.loadAsync(
+    await readFile(resolve(repoRoot, 'fixtures/docs', '07-images-floating.docx')),
+  )
+  const xml = await zip.file('word/document.xml')!.async('string')
+  const picture = anchored(0, 'rId7', 4572000, 101)
+    .replace('<wp:wrapNone/>', '<wp:wrapSquare wrapText="bothSides"/>')
+    .replace('<wp:positionH relativeFrom="column">', '<wp:positionH relativeFrom="page">')
+  const text = `<w:r><w:t>${'The text beside the picture wraps round it. '.repeat(6)}</w:t></w:r>`
+  const body =
+    `<w:p>${text}<w:r><w:br w:type="column"/></w:r></w:p>` + `<w:p>${picture}${text}</w:p>`
+  zip.file(
+    'word/document.xml',
+    xml
+      .replace(/<w:body>[\s\S]*?(?=<w:sectPr>)/, `<w:body>${body}`)
+      .replace('<w:docGrid', '<w:cols w:num="2" w:space="720"/><w:docGrid'),
+  )
+  return zip.generateAsync({ type: 'nodebuffer' })
+}
+
+// the picture's left edge from the page's, in document pixels
+const fromPage = (img: Locator) =>
+  img.evaluate((el) => {
+    const paper = el.closest('.page-wrap')?.getBoundingClientRect()
+    if (!paper) return Infinity
+    return ((el.getBoundingClientRect().left - paper.left) * (11906 / 15)) / paper.width
+  })
+
+test('Docs a page-relative run picture in the second text column is drawn from the page edge, and a drag saves its page offset', async ({
+  page,
+}, testInfo) => {
+  const root = await open(page, 'Columns.docx', await secondColumnPictureDocx())
+  const picture = root.locator('.tiptap img.doc-inline-img')
+  // its paragraph is laid out in the second column, 421 px from the page's edge
+  await expect
+    .poll(() =>
+      picture.evaluate((el) => {
+        const paper = el.closest('.page-wrap')!.getBoundingClientRect()
+        const para = el.closest('p')!.getBoundingClientRect()
+        return ((para.left - paper.left) * (11906 / 15)) / paper.width
+      }),
+    )
+    .toBeGreaterThan(400)
+  // 4572000 EMU = 480 px from the page's edge, not one column further right
+  await expect.poll(async () => Math.abs((await fromPage(picture)) - 480)).toBeLessThan(1)
+  const at = await centre(picture)
+  await page.mouse.click(at.x, at.y)
+  await expectSelected(picture)
+  const scale = await picture.evaluate(
+    (el) => el.closest('.page-wrap')!.getBoundingClientRect().width / (11906 / 15),
+  )
+  await page.mouse.move(at.x, at.y)
+  await page.mouse.down()
+  await page.mouse.move(at.x - 30 * scale, at.y, { steps: 5 })
+  await page.mouse.up()
+  await expect.poll(async () => Math.abs((await fromPage(picture)) - 450)).toBeLessThan(1)
+  const { bytes } = await saveDownload(page, testInfo, 'Columns saved.docx', 'docx')
+  const xml = await (await JSZip.loadAsync(bytes)).file('word/document.xml')!.async('string')
+  const offset = /<wp:positionH relativeFrom="page"><wp:posOffset>(-?\d+)</.exec(xml)?.[1]
+  expect(Math.abs(Number(offset) - 450 * 9525)).toBeLessThan(1000)
+  await dropFile(page, 'Columns saved.docx', bytes, DOCX)
+  const again = (await editor(page, 'docs')).locator('.tiptap img.doc-inline-img')
+  await again.scrollIntoViewIfNeeded()
+  await expect.poll(async () => Math.abs((await fromPage(again)) - 450)).toBeLessThan(1)
+})
+
+test('Docs a floating picture in a text box drags and aligns in its own editor, and saves and reopens there', async ({
+  page,
+}, testInfo) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  await dropFile(page, 'Sub floats.docx', Buffer.from(await subEditorPicturesDocx(true)), DOCX)
+  const root = await editor(page, 'docs')
+  const box = root.locator('.editor-scroll .doc-textbox').first()
+  await box.dblclick()
+  const boxed = box.locator('img.doc-inline-img')
+  await expect(boxed).toBeVisible()
+  // the picture's left and right edges from its paragraph's, in document pixels
+  const inset = (img: Locator) =>
+    img.evaluate((el) => {
+      const scale = el.closest('.page-wrap')!.getBoundingClientRect().width / (11906 / 15)
+      const para = el.closest('.doc-textbox-para')!.getBoundingClientRect()
+      const r = el.getBoundingClientRect()
+      return { left: (r.left - para.left) / scale, right: (para.right - r.right) / scale }
+    })
+  const scale = await boxed.evaluate(
+    (el) => el.closest('.page-wrap')!.getBoundingClientRect().width / (11906 / 15),
+  )
+  const at = await centre(boxed)
+  await page.mouse.click(at.x, at.y)
+  await expectSelected(boxed)
+  await page.mouse.move(at.x, at.y)
+  await page.mouse.down()
+  await page.mouse.move(at.x + 40 * scale, at.y, { steps: 5 })
+  await page.mouse.up()
+  await expect.poll(async () => Math.abs((await inset(boxed)).left - 40)).toBeLessThan(1)
+
+  const right = root
+    .getByTestId('docs-picture-format')
+    .locator('[data-command="picture.align-right"]')
+  await right.click()
+  await expect.poll(async () => Math.abs((await inset(boxed)).right)).toBeLessThan(1)
+  await expect(right).toHaveAttribute('aria-pressed', 'true')
+  const boxedAt = await fromPage(boxed)
+
+  const { bytes } = await saveDownload(page, testInfo, 'Sub floats.docx', 'docx')
+  await dropFile(page, 'Sub floats saved.docx', bytes, DOCX)
+  const reopened = await editor(page, 'docs')
+  const again = reopened.locator('.editor-scroll .doc-textbox img').first()
+  await again.scrollIntoViewIfNeeded()
+  await expect.poll(async () => Math.abs((await fromPage(again)) - boxedAt)).toBeLessThan(1.5)
+})
