@@ -8,9 +8,42 @@ vi.mock('@gladoffice/fonts', () => ({
   ensureFont: (family: string, weight?: number, text?: string) => ensureFont(family, weight, text),
 }))
 
+const aliasLoads: Record<string, () => void> = {}
+let holdAliases = false
+const loadCellFontAlias = vi.fn((family: string) =>
+  holdAliases ? new Promise<void>((resolve) => (aliasLoads[family] = resolve)) : Promise.resolve(),
+)
+vi.mock('../src/renderer/cell-font-fallback', () => ({
+  loadCellFontAlias: (family: string) => loadCellFontAlias(family),
+}))
+
 const { loadCellFonts, rangeFontUses } = await import('../src/renderer/gladoffice-fonts')
 
-beforeEach(() => ensureFont.mockClear())
+beforeEach(() => {
+  ensureFont.mockClear()
+  loadCellFontAlias.mockClear()
+})
+
+describe("the grid's alias faces in cells", () => {
+  it('a range waits for the aliases of the families it draws, each once', async () => {
+    holdAliases = true
+    let done = false
+    const load = loadCellFonts([
+      { family: 'Cambria', bold: false, text: 'a' },
+      { family: 'Cambria', bold: true, text: 'b' },
+      { family: 'Pacifico', bold: false, text: 'c' },
+    ]).then(() => (done = true))
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(loadCellFontAlias.mock.calls).toEqual([['Cambria'], ['Pacifico']])
+    aliasLoads.Pacifico!()
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(done).toBe(false)
+    aliasLoads.Cambria!()
+    await load
+    expect(done).toBe(true)
+    holdAliases = false
+  })
+})
 
 describe('GladOffice fonts in cells', () => {
   it('loads each GladOffice family once per weight, for the characters it draws', async () => {

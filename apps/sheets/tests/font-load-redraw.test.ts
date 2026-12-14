@@ -52,6 +52,18 @@ describe('font load redraw', () => {
     dispose()
   })
 
+  it('a grid alias loaded on a later use redraws the cells in its family, a canvas-scoped one too', async () => {
+    const fonts = fontSet()
+    const cache = measures('normal normal 11pt Cambria, x', 'normal normal 11pt "Segoe UI", x')
+    const redraw = vi.fn()
+    const dispose = installFontLoadRedraw(redraw, fonts.set, () => cache)
+    fonts.loaded('Cambria', '"__cell-scope Segoe UI"')
+    await new Promise((resolve) => setTimeout(resolve, 40))
+    expect(cache.size).toBe(0)
+    expect(redraw).toHaveBeenCalledTimes(1)
+    dispose()
+  })
+
   it('a font the grid never measured (a picker preview) redraws nothing', async () => {
     const fonts = fontSet()
     const cache = measures('normal normal 11pt Calibri, Noto Sans ')
