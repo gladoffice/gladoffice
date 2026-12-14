@@ -200,6 +200,16 @@ test('presenting a website shows its exported HTML full screen and Esc leaves', 
   await expect(present).toBeVisible()
   const sizeLabel = frame.locator('[data-web-present-size]')
   const box = async () => (await shown.boundingBox())!
+  // leaving full screen gives the shell's top bar back after the click, and the window then
+  // shrinks to what fits (1280 × 800 at most): measure it once it sits above the controls
+  await expect.poll(() => page.evaluate(() => !document.fullscreenElement)).toBe(true)
+  const controls = frame.locator('[data-web-present-controls]')
+  await expect
+    .poll(async () => {
+      const [b, c] = [await box(), (await controls.boundingBox())!]
+      return b.y + b.height <= c.y
+    })
+    .toBe(true)
   const first = await box()
   expect(first.width).toBeLessThan(viewport.width)
   await expect(sizeLabel).toHaveText(`${Math.round(first.width)} × ${Math.round(first.height)}`)
