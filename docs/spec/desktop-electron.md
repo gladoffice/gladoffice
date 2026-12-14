@@ -1065,9 +1065,10 @@ Beta looks at downloading the models on demand instead of shipping them.
   - `a native call, GPU included, gives the WASM path's result`
   - `a native call survives a crashed compute process by running the WASM path`
   - `a hosted font loads in the app page from the font site` (`hosted-fonts.spec.ts`: the
-    main process answers `font0.gladoffice.com` from the build's `dist-font/` with the
-    deployed site's headers, so the page's CSP, its isolation and the request guard are
-    checked with no network). Until the font sites are deployed, the app shows fallback fonts
+    font site's files are on the build's pinned list, so the request guard sends them to the
+    offline store, which downloads them from a local stand-in serving the build's
+    `dist-font/` (`GLADOFFICE_OFFLINE_SOURCE`) and checks them against the list; the page's
+    CSP, its isolation, the guard and Kept on use are checked with no network). Until the font sites are deployed, the app shows fallback fonts
     for GladOffice fonts, as the `--desktop` build loads them from there (desktop.md, What the
     app carries; seen 2026-12-11 with Bangers, whose site does not resolve yet)
   - `an MP4 export is H.264` (and AAC where the system encodes it)

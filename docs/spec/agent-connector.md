@@ -636,13 +636,13 @@ New work for the Alpha release (each a TODO.md line):
 2. **Install by command (owner decision, 2026-10-28).** Alpha ships no standalone
    build, no installers and no code signing. Users install with npm
    (`npx gladoffice setup`) or with a one-line script: `install.sh` (macOS, Linux:
-   `curl -fsSL <release asset>/install.sh | bash`) and `install.ps1` (Windows
+   `curl -fsSL https://gladoffice.com/connector.sh | bash`) and `install.ps1` (Windows
    PowerShell). Each script checks for Node 22.12 or newer (if missing, it prints how
    to install Node and stops), then runs `npx -y gladoffice@<version> setup`; arguments
    go to setup (`| bash -s -- --remove`). The scripts are
    `packages/cli/connector/install.sh` and `install.ps1` (which never calls `exit`, since
-   `iex` would close the window), carry the npm package's version, and are GitHub Releases
-   assets. The standalone build, the `.msi` / `.pkg` /
+   `iex` would close the window), carry the npm package's version, and the site serves them as
+   `connector.sh` and `connector.ps1` (site-pages.md, Connector page). The standalone build, the `.msi` / `.pkg` /
    `.deb` / `.tar.gz` installers and signing come after Alpha.
 3. **The download page** `gladoffice.com/connector` (a site page, in every page
    language); in Alpha it shows the commands of item 2 only.

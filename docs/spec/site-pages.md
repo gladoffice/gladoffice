@@ -279,10 +279,14 @@ install it. The site's top bar does not link it; the popup, About and `llms.txt`
 
 - **Alpha** ([agent-connector.md](agent-connector.md#alpha-scope)): one install command
   per system, each with Copy: macOS and Linux
-  `curl -fsSL https://github.com/gladoffice/gladoffice/releases/latest/download/install.sh | bash`,
+  `curl -fsSL https://gladoffice.com/connector.sh | bash`,
   Windows (PowerShell)
-  `irm https://github.com/gladoffice/gladoffice/releases/latest/download/install.ps1 | iex`,
-  and for developers `npx gladoffice setup`. It says that the connector needs Node.js
+  `irm https://gladoffice.com/connector.ps1 | iex`,
+  and for developers `npx gladoffice setup`. The two scripts are on our own domain, not on
+  GitHub Releases, whose "latest" is the newest desktop release (2026-12-14): the build copies
+  `packages/cli/connector/install.sh` and `install.ps1` to the site root as `connector.sh`
+  and `connector.ps1`, served as `text/plain` (`_headers`), so every web release deploys
+  them with the version it carries. It says that the connector needs Node.js
   22.12 or newer, that AI tools started before must restart and the extension's Try
   again then connects, gives the removal command `npx gladoffice setup --remove` and links
   the releases on GitHub (new tab). Commands are `<code dir="ltr">` and never inside a
@@ -295,7 +299,8 @@ install it. The site's top bar does not link it; the popup, About and `llms.txt`
   from them.
 
 Acceptance: `the connector page gives the install command per system and the setup
-command`, `the connector page links open in a new tab`, `the connector page is not in
+command`, `the build serves the connector's install scripts from the site`, `the connector
+page links open in a new tab`, `the connector page is not in
 the top bar and About links it`.
 
 ## Acceptance (test names)

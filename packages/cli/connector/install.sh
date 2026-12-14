@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
 # GladOffice connector, Alpha install by command (docs/spec/agent-connector.md#alpha-scope):
-#   curl -fsSL <release>/install.sh | bash
-#   curl -fsSL <release>/install.sh | bash -s -- --remove
+#   curl -fsSL https://gladoffice.com/connector.sh | bash
+#   curl -fsSL https://gladoffice.com/connector.sh | bash -s -- --remove
 # Checks for Node.js 22.12 or newer, then runs `npx -y gladoffice@<version> setup`, which
 # connects this computer's browsers and coding agents to GladOffice. Arguments go to setup.
 set -euo pipefail
