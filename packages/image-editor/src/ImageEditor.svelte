@@ -504,6 +504,20 @@
       </div>
       <!-- an animation's frame strip, docked under the canvas (Animation) -->
       {#if ed.anim && ed.animated && !ed.framesClosed}<ed.anim.Strip {ed} anim={ed.anim} />{/if}
+      <!-- Brush settings, loaded when first opened (Brush options UI) -->
+      {#if ed.brushSettings.open}
+        {#await import('./brush/BrushSettings.svelte') then panel}<panel.default
+            {ed}
+            id={ed.brushPanelId}
+            onclose={() => {
+              ed.toggleBrushSettings(false)
+              ed.viewport
+                ?.closest('[data-image-editor]')
+                ?.querySelector<HTMLElement>('[data-pe-brush-settings]')
+                ?.focus()
+            }}
+          />{/await}
+      {/if}
     </div>
     <LayersColumn {ed} id={layersId} hasOpenPicture={Boolean(openPicture)} />
   </div>
@@ -680,7 +694,9 @@
     /* the rail's height comes from here (100cqh) */
     container-type: size;
   }
+  /* holds Brush settings at its top end corner */
   .pe-stage {
+    position: relative;
     flex: 1;
     min-width: 0;
     display: flex;

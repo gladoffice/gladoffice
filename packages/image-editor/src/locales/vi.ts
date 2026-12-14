@@ -464,4 +464,5 @@ export default {
   sensitivity: 'Độ nhạy',
   maxSize: 'Kích thước tối đa',
   showMask: 'Hiện mặt nạ',
+  brushSettings: 'Brush settings',
 } satisfies Record<keyof typeof en, string>

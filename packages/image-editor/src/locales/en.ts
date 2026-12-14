@@ -500,4 +500,5 @@ export const en = {
   maxSize: 'Max size',
   // the preview draws the found pixels red instead of filling them
   showMask: 'Show the mask',
+  brushSettings: 'Brush settings',
 }

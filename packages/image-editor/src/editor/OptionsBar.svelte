@@ -1,6 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { IS_MAC } from '@gladoffice/i18n'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
+  import { SlidersHorizontal } from '../vendor/lucide/icons'
   import SliderField from './SliderFieldLazy.svelte'
   import BrushSize from '../tools/BrushSize.svelte'
   import { formatCombo } from '../keys'
@@ -19,11 +21,9 @@
     loading = true
     void import('./ToolOptions.svelte').then((module) => (ToolOptions = module.default))
   })
-  /** the brush tip and taper: after the first paint, with the editor's long actions (Budgets) */
-  let BrushTip = $state<typeof import('../tools/BrushTip.svelte').default>()
+  // Brush settings closes with a tool without a brush (Brush options UI)
   $effect(() => {
-    if (!brushes(ed.tool) || BrushTip) return
-    void import('../tools/BrushTip.svelte').then((module) => (BrushTip = module.default))
+    if (!brushes(ed.tool)) ed.brushSettings.open = false
   })
 </script>
 
@@ -82,7 +82,17 @@
         fieldAttrs={{ 'data-pe-strength': '' }}
       />
     {/if}
-    {#if BrushTip}<BrushTip brush={ed.brush} lang={ed.code} />{/if}
+    <button
+      type="button"
+      class="pe-icon-button pe-brush-settings-button"
+      aria-label={ed.t('brushSettings')}
+      title="{ed.t('brushSettings')} (F5)"
+      aria-expanded={ed.brushSettings.open}
+      aria-controls={ed.brushPanelId}
+      onclick={() => ed.toggleBrushSettings()}
+      data-command="image.brushSettings"
+      data-pe-brush-settings><Icon icon={SlidersHorizontal} size={16} /></button
+    >
   {:else if ToolOptions}
     <ToolOptions {ed} />
   {/if}
@@ -141,6 +151,35 @@
   }
   .pe-options > :global(*) {
     flex: none;
+  }
+  /* Brush settings stays at the bar's end edge when the bar scrolls sideways, so it is never off screen */
+  .pe-brush-settings-button {
+    position: sticky;
+    inset-inline-end: 0;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    margin-inline-start: auto;
+    cursor: pointer;
+    color: inherit;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: var(--surface-subtle);
+  }
+  .pe-brush-settings-button:hover {
+    background: var(--bg-hover);
+  }
+  .pe-brush-settings-button[aria-expanded='true'] {
+    background: var(--bg-selected);
+  }
+  @media (pointer: coarse) {
+    .pe-brush-settings-button {
+      width: 44px;
+      height: 44px;
+    }
   }
   @media (pointer: coarse) {
     .pe-options {

@@ -464,4 +464,5 @@ export default {
   sensitivity: '灵敏度',
   maxSize: '最大尺寸',
   showMask: '显示蒙版',
+  brushSettings: 'Brush settings',
 } satisfies Record<keyof typeof en, string>

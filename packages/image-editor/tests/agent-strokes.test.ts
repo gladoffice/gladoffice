@@ -125,11 +125,15 @@ describe('paint strokes', () => {
         target: { value },
       })
     const tool = await byHand(async ($) => {
+      // the options bar's Brush settings, its fields in the Shape & taper section
+      await fireEvent.click($('[data-pe-brush-settings]')!)
       await set($, 'roundness', '30')
       await set($, 'angle', '90')
       await set($, 'taper-start', '6')
       await set($, 'taper-end', '12')
-      await fireEvent.click(await found<HTMLInputElement>($, '[data-pe-follow-stroke]', 5000))
+      await fireEvent.click(
+        await found<HTMLInputElement>($, '[data-pe-angle-follows-stroke]', 5000),
+      )
     })
     const agent = new PictureDoc(80, 30, ramp())
     await ok(agent, [

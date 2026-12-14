@@ -466,4 +466,5 @@ export default {
   sensitivity: 'Citlivost',
   maxSize: 'Max. velikost',
   showMask: 'Zobrazit masku',
+  brushSettings: 'Brush settings',
 } satisfies Record<keyof typeof en, string>

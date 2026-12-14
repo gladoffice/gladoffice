@@ -12,7 +12,8 @@ import type { Step, TileEdit } from '../history'
 import { en, text as phrase, uiLang, type Key, type Strings } from '../i18n'
 import { formatCombo, keyTable } from '../keys'
 import type { Adjustments } from '../pending'
-import type { Smoother, Stroke, TipShape } from '../paint'
+import type { Smoother, Stroke } from '../paint'
+import { brushDefaults } from '../brush/fields'
 import type { Layer } from '../pixels'
 import { bounds, type SelectMode } from '../selection'
 import type { Affine } from '../text/affine'
@@ -69,6 +70,8 @@ type LayersPanelComponent = Component<{
 }>
 /** the menus opened at an anchor (the menus beside File are the shared menu bar's: `barMenu`) */
 type MenuId = 'adjustment' | 'layers'
+/** editors made in this page, for ids unique to each */
+let editors = 0
 
 export class EditorState {
   readonly host: Host
@@ -97,20 +100,19 @@ export class EditorState {
   readonly handlers = new Map<ToolId, ToolHandler>()
 
   colors = $state({ foreground: '#000000', background: '#ffffff' })
-  brush = $state({
-    size: 16,
-    opacity: 100,
-    hardness: 70,
-    smoothing: 10,
-    strength: 60,
-    // Tools › Brush tip and taper: roundness in percent, angle in degrees, taper in px
-    tip: 'round' as TipShape,
-    roundness: 100,
-    angle: 0,
-    angleFollowsStroke: false,
-    taperStart: 0,
-    taperEnd: 0,
+  /** the brush's fields in the op's units (src/brush/fields.ts), and the smoothing */
+  brush = $state({ ...brushDefaults(), smoothing: 10 })
+  /** the Brush settings panel: open, and its sections open (Brush options UI) */
+  brushSettings = $state({
+    open: false,
+    sections: { tip: true, shape: false } as Record<string, boolean>,
   })
+  readonly brushPanelId = `pe-brush-settings-${++editors}`
+  /** opens or closes Brush settings; on a phone it and the Layers sheet take turns */
+  toggleBrushSettings(open = !this.brushSettings.open): void {
+    this.brushSettings.open = open
+    if (open) this.layersOpen = false
+  }
   tolerance = $state(15)
   contiguous = $state(true)
   featherRadius = $state(4)

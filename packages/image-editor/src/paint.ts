@@ -196,7 +196,7 @@ export class Stroke {
 
   constructor(
     private target: Pixels,
-    private edit: TileEdit,
+    private edit: Pick<TileEdit, 'touch' | 'original'>,
     private o: PaintOptions,
   ) {
     this.coverage = new Uint8Array(

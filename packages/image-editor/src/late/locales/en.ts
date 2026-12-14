@@ -153,4 +153,7 @@ export const en = {
   tipFollowStroke: 'Follow stroke',
   taperStart: 'Taper start',
   taperEnd: 'Taper end',
+  sectionTip: 'Tip',
+  sectionShape: 'Shape & taper',
+  strokePreview: 'Stroke preview',
 }

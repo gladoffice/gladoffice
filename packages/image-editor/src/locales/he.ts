@@ -464,4 +464,5 @@ export default {
   sensitivity: 'רגישות',
   maxSize: 'גודל מרבי',
   showMask: 'הצגת המסכה',
+  brushSettings: 'Brush settings',
 } satisfies Record<keyof typeof en, string>

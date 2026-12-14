@@ -40,6 +40,8 @@ const OWN: readonly KeyRow[] = [
     label: 'opacity',
     show: ['1 … 9', '0'],
   },
+  // Photoshop's Brush Settings key (Brush options UI)
+  { id: 'brushSettings', section: 'tools', keys: ['F5'], label: 'brushSettings' },
   { id: 'commit', section: 'tools', keys: ['Enter'], label: 'commit' },
   { id: 'cancel', section: 'tools', keys: ['Escape'], label: 'cancel' },
   { id: 'swapColors', section: 'colors', keys: ['X'], label: 'swapColors' },

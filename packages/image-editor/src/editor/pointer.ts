@@ -2,6 +2,7 @@
 // The image editor's pointer, touch and wheel input on the canvas (docs/spec/image-editor.md,
 // Code layout).
 import { untilAborted } from '@gladoffice/platform/worker-task'
+import { strokeLook } from '../brush/fields'
 import { Smoother, Stroke } from '../paint'
 import { lassoMask, rectMask, selectByColor, selectMode } from '../selection'
 import type { ToolPointer } from '../tools/context'
@@ -289,13 +290,7 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
           color: ed.ctx.rgb('foreground'),
           strength: brush.strength / 100,
           mask: doc.selection,
-          tip: {
-            shape: brush.tip,
-            roundness: brush.roundness / 100,
-            angle: brush.angle,
-            angleFollowsStroke: brush.angleFollowsStroke,
-          },
-          dynamics: { taperStart: brush.taperStart, taperEnd: brush.taperEnd },
+          ...strokeLook(brush),
         })
     ed.stroke = {
       stroke: s,

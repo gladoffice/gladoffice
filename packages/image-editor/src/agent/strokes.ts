@@ -9,7 +9,10 @@
  */
 import type { PictureDoc } from '../doc'
 import type { Key } from '../i18n'
-import { Stroke, TIP_SHAPES, type Dynamics, type Tip } from '../paint'
+import { BRUSH_FIELDS, strokeLook, type BrushField, type BrushTool } from '../brush/fields'
+import { en as lateEn } from '../late/locales/en'
+import { en as mainEn } from '../locales/en'
+import { Stroke } from '../paint'
 import { fillSelection, type Fill } from '../patch'
 import { bounds, combine, lassoMask, type SelectMode } from '../selection'
 import { QuickGrow } from '../tools/select2/grow'
@@ -37,61 +40,43 @@ const SIZE: Field = {
   max: 300,
   description: 'brush diameter, px; default 16',
 }
-const HARDNESS: Field = {
-  type: 'number',
-  min: 0,
-  max: 100,
-  description: 'percent of the radius at full strength; default 70',
+/** the objects of BRUSH_FIELDS's dotted paths; later batches add fields to them, never a new op shape */
+const GROUP_NOTES: Record<string, string> = {
+  tip: 'the brush tip; default a round tip. A painterly dab: {"shape":"bristle","roundness":35,"angle":90,"angleFollowsStroke":true}',
+  dynamics: 'what changes along the stroke',
 }
-const OPACITY: Field = { type: 'number', min: 1, max: 100, description: 'percent; default 100' }
-/** Tools › Brush tip and taper; later brushes add fields here and in DYNAMICS, never a new op shape */
-const TIP: Field = {
-  type: 'object',
-  description:
-    'the brush tip; default a round tip. A painterly dab: {"shape":"bristle","roundness":35,"angle":90,"angleFollowsStroke":true}',
-  fields: {
-    shape: {
-      type: 'enum',
-      values: TIP_SHAPES,
-      description:
-        'round (circle or ellipse), flat (a chisel: rectangle with rounded corners) or bristle (flat, in streaks along the stroke); default round',
-    },
-    roundness: {
-      type: 'number',
-      min: 1,
-      max: 100,
-      description: "percent, the tip's short axis over its long one; default 100",
-    },
-    angle: {
-      type: 'number',
-      min: -180,
-      max: 180,
-      description: "degrees clockwise from the x axis to the tip's long axis; default 0",
-    },
-    angleFollowsStroke: {
-      type: 'boolean',
-      description:
-        "angle is measured from the stroke's direction (90: a flat tip's full width along any curve); default false",
-    },
-  },
+
+/** a brush field as an op field: its range, what it is, its default and its label in the app */
+function opField(f: BrushField): Field {
+  const label = f.section === 'bar' ? mainEn[f.label] : lateEn[f.label]
+  const unit = f.type === 'number' ? (f.unit === '°' ? ', degrees' : `, ${f.unit}`) : ''
+  const description = `${f.description}${unit}; default ${String(f.default)} (the app's ${label})`
+  if (f.type === 'number') return { type: 'number', min: f.min, max: f.max, description }
+  if (f.type === 'enum') return { type: 'enum', values: f.values, description }
+  return { type: 'boolean', description }
 }
-const DYNAMICS: Field = {
-  type: 'object',
-  description: 'what changes along the stroke',
-  fields: {
-    taperStart: {
-      type: 'number',
-      min: 0,
-      max: 1000,
-      description: 'px of the way over which the size grows from a point; default 0',
-    },
-    taperEnd: {
-      type: 'number',
-      min: 0,
-      max: 1000,
-      description: 'px of the way over which the size shrinks to a point at the end; default 0',
-    },
-  },
+
+/** the fields of the `brush`, `eraser` and `smudge` ops, from the brush's field table */
+function brushOpFields(tool: BrushTool): Record<string, Field> {
+  const fields: Record<string, Field> = { points: PATH }
+  if (tool === 'brush')
+    fields.color = { type: 'color', named: true, description: 'default foreground' }
+  for (const f of BRUSH_FIELDS) {
+    if (!f.tools.includes(tool)) continue
+    const [group, name] = f.path.includes('.') ? f.path.split('.') : ['', f.path]
+    if (!group) {
+      fields[name!] = opField(f)
+      continue
+    }
+    const object = (fields[group] ??= {
+      type: 'object',
+      description: GROUP_NOTES[group],
+      fields: {},
+    }) as Field & { type: 'object' }
+    object.fields[name!] = opField(f)
+  }
+  fields.layer = LAYER
+  return fields
 }
 const LAYER: Field = {
   type: 'number',
@@ -112,16 +97,7 @@ export const STROKE_OPS: OpDef[] = [
     group: 'paint',
     name: 'brush',
     note: "the Brush tool's stroke along the path, inside the selection, on the layer's pixels (never its mask)",
-    fields: {
-      points: PATH,
-      color: { type: 'color', named: true, description: 'default foreground' },
-      size: SIZE,
-      hardness: HARDNESS,
-      opacity: OPACITY,
-      tip: TIP,
-      dynamics: DYNAMICS,
-      layer: LAYER,
-    },
+    fields: brushOpFields('brush'),
     examples: [
       '{"op":"brush","points":[[40,60],[120,64],[200,90]],"color":"#e63946","size":12}',
       '{"op":"brush","points":[[40,60],[52,58]],"color":"#4a7fb5","size":10,"tip":{"shape":"bristle","roundness":35,"angle":90,"angleFollowsStroke":true},"dynamics":{"taperStart":3,"taperEnd":6}}',
@@ -132,35 +108,14 @@ export const STROKE_OPS: OpDef[] = [
     group: 'paint',
     name: 'eraser',
     note: 'lowers the alpha under the path by opacity (100: transparent), inside the selection',
-    fields: {
-      points: PATH,
-      size: SIZE,
-      hardness: HARDNESS,
-      opacity: OPACITY,
-      tip: TIP,
-      dynamics: DYNAMICS,
-      layer: LAYER,
-    },
+    fields: brushOpFields('eraser'),
   },
   {
     op: 'smudge',
     group: 'paint',
     name: 'smudge',
     note: 'drags the colour under the first point along the path, inside the selection',
-    fields: {
-      points: PATH,
-      size: SIZE,
-      hardness: HARDNESS,
-      strength: {
-        type: 'number',
-        min: 1,
-        max: 100,
-        description: 'percent of the colour carried along; default 60',
-      },
-      tip: TIP,
-      dynamics: DYNAMICS,
-      layer: LAYER,
-    },
+    fields: brushOpFields('smudge'),
   },
   {
     op: 'selectLasso',
@@ -296,18 +251,6 @@ export async function strokeOp(
   return box
     ? `${def.op} on #${doc.active}, box ${box.join(', ')}`
     : `${def.op} on #${doc.active}: no pixel under the path`
-}
-
-/** an op's `tip` and `dynamics` in the engine's units (roundness a fraction) */
-function strokeLook(raw: Raw): { tip?: Partial<Tip>; dynamics?: Partial<Dynamics> } {
-  const tip = raw.tip as (Partial<Tip> & { roundness?: number }) | undefined
-  return {
-    tip: tip && {
-      ...tip,
-      ...(tip.roundness === undefined ? {} : { roundness: tip.roundness / 100 }),
-    },
-    dynamics: raw.dynamics as Partial<Dynamics> | undefined,
-  }
 }
 
 /** the selection a path op makes, met with the current one, as a step named after its tool */

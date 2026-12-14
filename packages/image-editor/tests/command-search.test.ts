@@ -89,6 +89,7 @@ const DIRECT = [
   'image.align.right',
   'image.align.top',
   'image.align.vCenter',
+  'image.brushSettings',
   'image.colors.reset',
   'image.colors.swap',
   'image.edit.content-aware-fill',

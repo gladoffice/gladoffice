@@ -23,7 +23,10 @@
     class="pe-text-button pe-layers-toggle"
     aria-pressed={ed.layersOpen}
     aria-controls={layersId}
-    onclick={() => (ed.layersOpen = !ed.layersOpen)}
+    onclick={() => {
+      ed.layersOpen = !ed.layersOpen
+      if (ed.layersOpen) ed.brushSettings.open = false
+    }}
     data-command="image.layers.toggle"
     data-pe-layers-toggle>{ed.t('layers')}</button
   >

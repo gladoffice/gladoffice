@@ -464,4 +464,5 @@ export default {
   sensitivity: '민감도',
   maxSize: '최대 크기',
   showMask: '마스크 표시',
+  brushSettings: 'Brush settings',
 } satisfies Record<keyof typeof en, string>
