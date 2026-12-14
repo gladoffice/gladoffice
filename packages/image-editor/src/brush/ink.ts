@@ -7,7 +7,7 @@ const INK_SPAN = 14
 const DRY_BELOW = 0.75
 /** the dryness gate's soft step, as a share of the dryness */
 const DRY_SOFT = 0.15
-/** the tone of an empty brush, as a share of the colour's strength */
+/** the tone at full dryness, as a share of the colour's strength (the strongest hairs fade towards it) */
 const EMPTY_TONE = 0.4
 
 /** the dab distance, as a share of the size, that a flow is quoted for */
@@ -44,7 +44,6 @@ export function inkAt(distance: number, size: number, load: number, depletion: n
  */
 export function inkDeposit(mask: number, ink: number): number {
   const dryness = Math.max(0, 1 - ink / DRY_BELOW)
-  const gate =
-    dryness > 0 ? Math.min(1, Math.max(0, 1 + (mask - dryness) / (DRY_SOFT * dryness))) : 1
+  const gate = dryness > 0 ? Math.min(1, Math.max(0, (mask - dryness) / (DRY_SOFT * dryness))) : 1
   return mask * gate * (1 - (1 - EMPTY_TONE) * dryness)
 }

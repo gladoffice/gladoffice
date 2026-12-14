@@ -1074,7 +1074,7 @@ together. The masks are our own, drawn by a deterministic generator
 (`packages/image-editor/scripts/brush-media.ts`, `bun run --filter @gladoffice/image-editor
 brush-media`, run under Node so the bytes match the test's) and written as lossless WebP by
 the editor's own writer into `src/brush/media/` (128 px, the pencil 64 px, the splashes
-256 px; about 45 KB in all, the papers about 175 KB; no third-party picture, so no
+256 px; about 40 KB in all, the papers about 290 KB, xuan 164 KB of it; no third-party picture, so no
 ASSET-MODIFICATIONS record; `tools/check-binaries.mjs` lists the folder). They load on the
 first use of a brush or paper that names them, never in the editor's first open
 (`loadBrushMedia`, `src/brush/media.ts`). A small brush reads a large mask point by point;
@@ -1095,7 +1095,8 @@ batch 2a may keep a smaller copy for dabs under about a quarter of the mask's si
 ### Paper grain
 
 The paper is the picture's (`texture.paper`: `smooth`, the default, `xuan`, `watercolour`,
-`pastel`, `canvas`; Brush options UI), each a tileable grayscale height map, 256 px, in the
+`pastel`, `canvas`; Brush options UI), each a tileable grayscale height map, 256 px (xuan 512 px, so its long fibres do not repeat
+at a glance), in the
 same folder and made by the same generator: a nearly flat hot-press paper, xuan paper's
 cloudy pulp with long fibres, cold-press watercolour paper's rounded tooth, laid Ingres
 pastel paper, a canvas weave. It is anchored to the canvas, not to the stroke: the grain under
@@ -1137,8 +1138,10 @@ below zero (`grainCoverage`), so at full grain the valleys stay empty.
   e^(−depletion × distance / (14 × size)). Below 75 % ink the brush is dry: the mask's weaker
   hairs stop reaching the paper first (a mask value under the dryness, 1 − ink / 0.75, leaves
   nothing, with a soft step of 15 % of the dryness above it), so the split-bristle mask opens
-  into the long gaps of flying white, and the tone pales with the dryness, to 40 % of the
-  colour's strength when empty.
+  into the long gaps of flying white, and the tone pales with the dryness (1 − 0.6 ×
+  dryness: 70 % half dry). An empty brush lays nothing.
+- **Pressure › Flow** scales the flow, not the coverage: a light touch lays less each dab,
+  and overlapping dabs still build up to the full coverage.
 
 ### Variation
 
@@ -1165,12 +1168,14 @@ editor's stroke) is how they are tuned.
 
 `packages/image-editor/tests/brush-media.test.ts`: `the committed bitmap tips and papers are
 what the generator draws`, `every bitmap tip and paper loads as grayscale on first use`,
-`the split-bristle mask changes across the stroke, not along it`, `every paper tiles without
-a seam`.
+`a failed fetch of a tip is tried again`, `the split-bristle mask changes across the stroke,
+not along it`, `every paper tiles without a seam`. The loader's test stands in for the
+browser's decoder; batch 2a's E2E paints with a bitmap tip in Chromium.
 
 `packages/image-editor/tests/brush-engine.test.ts`: `resampling puts dabs at even steps
 whatever the point density`, `resampling interpolates pressure and time and gives direction
-and speed`, `a single point is one dab`, `the pressure shapes map pressure from the least
+and speed`, `a pen held still moves on in pressure and time`, `a bitmap tip is empty outside
+its square`, `a single point is one dab`, `the pressure shapes map pressure from the least
 value up`, `the same seed and dab index give the same jitter`, `ink runs out after the same
 number of diameters at any size`, `a dry brush opens gaps where the mask is weak first`,
 `flow builds up to the dab's coverage and never past it`, `grain belongs to the canvas:

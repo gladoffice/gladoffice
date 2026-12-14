@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Seeded variation (docs/spec/image-editor.md, Brush engine › Variation). Each value is a
-// hash of (seed, dab, channel) rather than the next draw of a generator, so a dab's jitter
-// does not depend on how many dabs came before it: a stroke resampled at another spacing
-// keeps the jitter of the dabs it shares.
+// hash of (seed, dab index, channel) rather than the next draw of a generator, so a dab's
+// jitter does not depend on how many random values the dabs before it used: a stroke painted
+// live and the same stroke sent as a list jitter alike.
 
 /** uniform in [0, 1) for a seed, a dab index and a channel */
 export function hash01(seed: number, index: number, channel: number): number {
@@ -45,7 +45,6 @@ export function jitter(seed: number, index: number, v: Variation): Jitter {
   }
 }
 
-/** which of `count` tip variants dab `index` uses */
 export function pickVariant(seed: number, index: number, count: number): number {
   return Math.min(count - 1, Math.floor(hash01(seed, index, 4) * count))
 }

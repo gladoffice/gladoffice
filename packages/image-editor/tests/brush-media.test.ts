@@ -70,6 +70,17 @@ describe('brush media', () => {
       expect((await loadBrushMedia(id)).length).toBe(mediaFiles(id).length)
   })
 
+  it('a failed fetch of a tip is tried again', async () => {
+    let calls = 0
+    vi.stubGlobal('fetch', async () => ({ ok: false, status: 503 + calls++ }))
+    // a fresh module: the test above has loaded every tip into the session's cache
+    vi.resetModules()
+    const fresh = await import('../src/brush/media')
+    await expect(fresh.loadBrushMedia('knife')).rejects.toThrow('503')
+    await expect(fresh.loadBrushMedia('knife')).rejects.toThrow('504')
+    expect(calls).toBe(2)
+  })
+
   it('the split-bristle mask changes across the stroke, not along it', () => {
     const m = drawTip('bristle-split')[0]!
     const n = m.width

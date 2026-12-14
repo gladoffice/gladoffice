@@ -11,7 +11,7 @@ export interface GrayMap {
 
 /**
  * The grain under canvas pixel (x, y) (picture pixels; a pixel's centre is +0.5), 0–1. Only
- * the place and `scale` (grain texels a picture pixel spans) matter, never the dab or the
+ * the place and `scale` (picture pixels a grain texel spans) matter, never the dab or the
  * stroke, so strokes over each other meet the same paper. The map tiles: wrapping, bilinear.
  */
 export function sampleGrain(map: GrayMap, x: number, y: number, scale: number): number {
@@ -38,14 +38,14 @@ export function grainCoverage(cov: number, g: number, amount: number): number {
 }
 
 /**
- * The tip mask at (u, v), the tip's own place, −1 to 1 across the mask (u along the stroke),
- * 0–1; 0 outside. Bilinear.
+ * The tip mask at (u, v), the tip's own place, −1 to 1 across the mask (u along the tip's long
+ * axis), 0–1; 0 outside. Bilinear, the texels past the edge reading as 0.
  */
 export function sampleTip(map: GrayMap, u: number, v: number): number {
   const { width: w, height: h, data } = map
   const x = ((u + 1) * w) / 2 - 0.5
   const y = ((v + 1) * h) / 2 - 0.5
-  if (x <= -1 || y <= -1 || x >= w || y >= h) return 0
+  if (Math.abs(u) > 1 || Math.abs(v) > 1) return 0
   const x0 = Math.floor(x)
   const y0 = Math.floor(y)
   const fx = x - x0

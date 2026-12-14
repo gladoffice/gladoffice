@@ -50,14 +50,16 @@ export function paintStroke(
   const dabs = resample(points, (d) => Math.max(0.5, spacing * sizeAt(d.pressure)))
   const taperStart = v('dynamics.taperStart')
   const taperEnd = v('dynamics.taperEnd')
-  const flow = dabFlow(share('flow'), spacing)
   dabs.forEach((d, index) => {
     const j = jitter(seed, index, variation)
     let taper = 1
     if (taperStart > 0) taper = Math.min(taper, d.distance / taperStart)
     if (taperEnd > 0) taper = Math.min(taper, (length - d.distance) / taperEnd)
     const r = Math.max(0.5, (sizeAt(d.pressure) * j.size * Math.max(0, taper)) / 2)
-    const pressureFlow = pressureCurve(flowCurve, share('dynamics.flowMin'), d.pressure)
+    const flow = dabFlow(
+      share('flow') * pressureCurve(flowCurve, share('dynamics.flowMin'), d.pressure),
+      spacing,
+    )
     const ink = inkAt(d.distance, size, share('ink.load'), share('ink.depletion'))
     const angle = (follows ? d.direction : 0) + (v('tip.angle') * Math.PI) / 180 + j.angle
     const c = Math.cos(angle)
@@ -78,7 +80,7 @@ export function paintStroke(
           value = dist >= 1 ? 0 : dist <= hard ? 1 : (1 - dist) / (1 - hard)
         }
         if (value <= 0) continue
-        let cov = inkDeposit(value, ink) * pressureFlow
+        let cov = inkDeposit(value, ink)
         if (paper)
           cov = grainCoverage(cov, sampleGrain(paper, x + 0.5, y + 0.5, 1), share('texture.grain'))
         const p = y * w + x

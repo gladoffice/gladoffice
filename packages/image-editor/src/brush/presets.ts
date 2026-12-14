@@ -292,7 +292,7 @@ export const BRUSH_PRESETS: readonly BrushPreset[] = [
     name: 'Marker',
     group: 'pens',
     values: {
-      size: 16,
+      size: 20,
       hardness: 90,
       tip: { shape: 'flat', roundness: 35, angle: 45 },
       dynamics: { sizeCurve: 'off' },

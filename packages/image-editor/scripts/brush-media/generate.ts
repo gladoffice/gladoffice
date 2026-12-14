@@ -20,7 +20,6 @@ function hash(x: number, y: number, seed: number): number {
   return (h >>> 0) / 4294967296
 }
 
-/** a stream of uniform numbers from a seed */
 function stream(seed: number): () => number {
   let i = 0
   return () => hash(i++, 7, seed)
@@ -376,7 +375,6 @@ export function drawPaper(id: PaperId): GrayMap {
   }
 }
 
-/** a gray map as a lossless WebP (the editor's own writer) */
 export function encodeGray(m: GrayMap): Uint8Array {
   const data = new Uint8ClampedArray(m.data.length * 4)
   for (let i = 0; i < m.data.length; i++) data.set([m.data[i]!, m.data[i]!, m.data[i]!, 255], i * 4)

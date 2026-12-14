@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import { pressureCurve, pressureFromSpeed } from '../src/brush/curve'
 import { BRUSH_FIELDS, fieldValue } from '../src/brush/fields'
-import { grainCoverage, sampleGrain, type GrayMap } from '../src/brush/grain'
+import { grainCoverage, sampleGrain, sampleTip, type GrayMap } from '../src/brush/grain'
 import { dabFlow, depositToward, inkAt, inkDeposit } from '../src/brush/ink'
 import { BRUSH_PRESETS, PRESET_GROUPS } from '../src/brush/presets'
 import { jitter, pickVariant } from '../src/brush/random'
@@ -81,6 +81,27 @@ describe('brush engine', () => {
     close(Math.abs(plain[0]!.direction), Math.PI)
   })
 
+  it('a pen held still moves on in pressure and time', () => {
+    const dabs = resample(
+      [
+        { x: 0, y: 0, pressure: 0.2, time: 0 },
+        { x: 0, y: 0, pressure: 1, time: 100 },
+        { x: 10, y: 0, pressure: 1, time: 110 },
+      ],
+      () => 5,
+    )
+    expect(dabs.map((d) => d.pressure)).toEqual([1, 1, 1])
+    expect(dabs[0]!.time).toBe(100)
+    close(dabs[0]!.speed, 1)
+  })
+
+  it('a bitmap tip is empty outside its square', () => {
+    const solid: GrayMap = { width: 2, height: 2, data: new Uint8Array([255, 255, 255, 255]) }
+    expect(sampleTip(solid, 0, 0)).toBe(1)
+    expect(sampleTip(solid, 1.1, 0)).toBe(0)
+    expect(sampleTip(solid, 0, -1.01)).toBe(0)
+  })
+
   it('a single point is one dab', () => {
     expect(resample([{ x: 3, y: 4, pressure: 0.5 }], () => 1)).toEqual([
       { x: 3, y: 4, pressure: 0.5, time: 0, distance: 0, direction: 0, speed: 0 },
@@ -145,9 +166,14 @@ describe('brush engine', () => {
     close(inkDeposit(0.9, 1), 0.9)
     // dry: the weak hairs leave nothing while the strong ones still paint, paler
     expect(inkDeposit(0.3, 0.15)).toBe(0)
-    expect(inkDeposit(0.95, 0.15)).toBeGreaterThan(0.4)
-    // the tone pales to 40 % as the ink runs out
-    close(inkDeposit(1, 0), 0.4)
+    expect(inkDeposit(0.95, 0.15)).toBeGreaterThan(0.2)
+    // nothing under the dryness, a soft step above it
+    expect(inkDeposit(0.75, 0.15)).toBe(0)
+    expect(inkDeposit(0.82, 0.15)).toBeGreaterThan(0)
+    expect(inkDeposit(0.82, 0.15)).toBeLessThan(inkDeposit(0.95, 0.15))
+    // the tone pales with the dryness: at half dry, 70 %; an empty brush lays nothing
+    close(inkDeposit(1, 0.375), 0.7)
+    expect(inkDeposit(1, 0)).toBe(0)
   })
 
   it("flow builds up to the dab's coverage and never past it", () => {
@@ -244,6 +270,8 @@ describe('brush engine', () => {
         expect(field, `${p.id}: ${path}`).toBeDefined()
         // the paper is the picture's, never a preset's
         expect(path, p.id).not.toBe('texture.paper')
+        // a preset names only what it changes
+        expect(value, `${p.id}: ${path}`).not.toBe(field!.default)
         if (field!.kind === 'number') {
           expect(value, `${p.id}: ${path}`).toBeGreaterThanOrEqual(field!.min)
           expect(value, `${p.id}: ${path}`).toBeLessThanOrEqual(field!.max)

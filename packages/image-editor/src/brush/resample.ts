@@ -51,7 +51,11 @@ export class Resampler {
       return []
     }
     const len = Math.hypot(p.x - a.x, p.y - a.y)
-    if (!len) return []
+    if (!len) {
+      // a pen held still: its pressure and time move on, so the next move starts from them
+      this.last = p
+      return []
+    }
     const dt = this.timed ? p.time! - a.time! : 0
     const direction = Math.atan2(p.y - a.y, p.x - a.x)
     const speed = dt > 0 ? len / dt : 0
@@ -98,7 +102,6 @@ export class Resampler {
   }
 }
 
-/** the dabs along a whole list of points (Resampler) */
 export function resample(points: readonly StrokePoint[], step: (dab: Dab) => number): Dab[] {
   const r = new Resampler(step)
   return [...points.flatMap((p) => r.push(p)), ...r.end()]
