@@ -137,7 +137,7 @@ test('a code element plays and seeks on the canvas, with no network and no acces
   expect((await drawn(worker)).rgb).toEqual([0, 0, 255])
   await frame.locator('[data-code-play]').click()
   // a frame already on its way when Pause lands may still draw (Chromium under load)
-  let held = -1
+  let held: number | null = -1
   await expect
     .poll(async () => {
       const before = (await drawn(worker)).t
