@@ -365,6 +365,11 @@ test('a 3D space deck flies to the next board in Present and exports to HTML', a
   await startProbes(inner, {
     board: { selector: '[data-fly-through-plane="1"]', read: 'style:transform' },
   })
+  // a move before the space's layer is mounted is a cut, so wait for it (a loaded machine
+  // took over 15 s, 2026-12-14)
+  await expect(inner.locator('.fly-through-show .fly-through-backdrop canvas')).toBeAttached({
+    timeout: 60_000,
+  })
   await page.keyboard.press('ArrowRight')
   await expect
     .poll(async () => seen(await probeRows(inner), 'board').size, { timeout: 15_000 })
