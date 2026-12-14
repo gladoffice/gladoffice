@@ -127,7 +127,10 @@ allow-scripts`, isolated (COEP `require-corp`, CORP `cross-origin`). No `allow-s
   offscreen canvas; it listens to nothing from the worker and does nothing after. The worker
   (`packages/artboard/src/code/bootstrap.ts`) makes the context, the `glad` object and the
   clock, runs the author's script (`importScripts` of its `data:` URL, `codeSrc`), and answers the
-  port. The build bundles both into the page; the app never loads them.
+  port. A script over 8 MB is not run: the element's error names the limit (WebKit runs a
+  12 MB `data:` script and fails a 40 MB one with no reason, 2026-12-14; test
+  `bootstrap.test.ts`, a script over 8 MB is refused with a message that says so). The build
+  bundles both into the page; the app never loads them.
 - **Every way out, shut** (the author's script runs in the worker only):
 
   | Channel                                                          | Shut by                                                                                       |

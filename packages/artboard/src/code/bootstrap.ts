@@ -42,8 +42,15 @@ export type CodeScope = typeof globalThis & { importScripts?: (...urls: string[]
 /** runs the author's script in the worker (tests run it in place) */
 type RunScript = (script: string, scope: CodeScope) => void | Promise<void>
 
+/** the longest script run (code-layer.md, 2): WebKit fails a 40 MB `data:` script without a reason */
+const MAX_SCRIPT = 8 * 1024 * 1024
+
 /** a `data:` script, which the inherited policy allows; its exception is thrown here */
-const importScript: RunScript = (script, scope) => scope.importScripts!(codeSrc(script))
+const importScript: RunScript = (script, scope) => {
+  if (script.length > MAX_SCRIPT)
+    throw new Error('the script is larger than 8 MB, the most a code element runs')
+  scope.importScripts!(codeSrc(script))
+}
 
 const messageOf = (error: unknown): string =>
   error instanceof Error ? `${error.name}: ${error.message}` : String(error)

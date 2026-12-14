@@ -221,4 +221,27 @@ describe('the code page', () => {
     )
     expect(urls).toEqual([codeSrc(script)])
   })
+
+  it('a script over 8 MB is refused with a message that says so', async () => {
+    // WebKit loads a 12 MB data: script and fails a 40 MB one without saying why
+    const scope = fakeScope()
+    let imported = false
+    scope.importScripts = () => {
+      imported = true
+    }
+    const { port1, port2 } = new MessageChannel()
+    ports.push(port1, port2)
+    const answer = new Promise((resolve) => (port2.onmessage = (event) => resolve(event.data)))
+    const script = `glad.render = () => {} //${'x'.repeat(8 * 1024 * 1024)}`
+    const init = { script, runtime: 'canvas2d', params: {}, seed: 1, width: 2, height: 2 }
+    await start(
+      { init: { ...init, pixelRatio: 1 } as CodeInit, port: port1, canvas: fakeCanvas() },
+      scope,
+    )
+    expect(await answer).toEqual({
+      op: 'error',
+      message: 'Error: the script is larger than 8 MB, the most a code element runs',
+    })
+    expect(imported).toBe(false)
+  })
 })
