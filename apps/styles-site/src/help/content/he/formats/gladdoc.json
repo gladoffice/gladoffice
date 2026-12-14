@@ -27,7 +27,7 @@
     },
     {
       "label": "מפרט",
-      "value": "תיאור הפורמט פתוח לציבור בגרסה מקדימה: [docs/format/gladdoc.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladdoc.md)"
+      "value": "תיאור פומבי של הפורמט, שהוא יציב החל מגרסת Alpha (השינויים כוללים רק תוספות ששומרות על התאימות, וקבצים שנוצרו בגרסת משנה חדשה יותר נפתחים לקריאה בלבד בגרסאות קודמות של GladOffice): [docs/format/gladdoc.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladdoc.md)"
     }
   ],
   "sections": [

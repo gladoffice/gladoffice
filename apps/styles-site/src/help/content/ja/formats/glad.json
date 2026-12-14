@@ -27,7 +27,7 @@
     },
     {
       "label": "仕様",
-      "value": "JSON Schema：[gladoffice.com/schema/glad.json](/schema/glad.json)、公開形式仕様のプレビュー版：[docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)"
+      "value": "JSON Schema：[gladoffice.com/schema/glad.json](/schema/glad.json)、Alphaリリースから安定版となった形式の公開仕様（変更は互換性を保つ追加に限られ、より新しいマイナーバージョンで作成されたファイルは古いバージョンのGladOfficeでは読み取り専用で開きます）：[docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)"
     }
   ],
   "sections": [

@@ -27,7 +27,7 @@
     },
     {
       "label": "ข้อกำหนดรูปแบบ",
-      "value": "คำอธิบายรูปแบบที่เปิดเผยต่อสาธารณะ ขณะนี้เป็นฉบับเผยแพร่เบื้องต้น: [docs/format/gladdoc.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladdoc.md)"
+      "value": "คำอธิบายฉบับสาธารณะของรูปแบบไฟล์ที่เสถียรตั้งแต่รุ่น Alpha เป็นต้นไป (การเปลี่ยนแปลงมีเพียงการเพิ่มส่วนใหม่โดยยังคงความเข้ากันได้ และไฟล์ที่สร้างด้วยรุ่นย่อยที่ใหม่กว่าจะเปิดได้แบบอ่านอย่างเดียวใน GladOffice รุ่นเก่า): [docs/format/gladdoc.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladdoc.md)"
     }
   ],
   "sections": [

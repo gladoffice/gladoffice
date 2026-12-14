@@ -27,7 +27,7 @@
     },
     {
       "label": "仕様",
-      "value": "一般公開されている形式の説明（プレビュー版）：[docs/format/gladdoc.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladdoc.md)"
+      "value": "Alphaリリースから安定版となった形式の公開仕様（変更は互換性を保つ追加に限られ、より新しいマイナーバージョンで作成されたファイルは古いバージョンのGladOfficeでは読み取り専用で開きます）：[docs/format/gladdoc.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladdoc.md)"
     }
   ],
   "sections": [

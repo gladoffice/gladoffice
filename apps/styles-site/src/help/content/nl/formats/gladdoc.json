@@ -27,7 +27,7 @@
     },
     {
       "label": "Specificatie",
-      "value": "Een openbare, voorlopige beschrijving van het formaat: [docs/format/gladdoc.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladdoc.md)"
+      "value": "Een openbare beschrijving van het formaat, dat vanaf de Alpha-release stabiel is (wijzigingen beperken zich tot compatibele toevoegingen, en bestanden die met een nieuwere minorversie zijn gemaakt, worden in oudere versies van GladOffice alleen-lezen geopend): [docs/format/gladdoc.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladdoc.md)"
     }
   ],
   "sections": [

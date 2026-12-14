@@ -27,7 +27,7 @@
     },
     {
       "label": "Spezifikation",
-      "value": "Ein JSON-Schema unter [gladoffice.com/schema/glad.json](/schema/glad.json) und eine öffentliche Vorabfassung der Formatbeschreibung: [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)"
+      "value": "Ein JSON-Schema unter [gladoffice.com/schema/glad.json](/schema/glad.json) und eine öffentliche Beschreibung des Formats, das ab der Alpha-Version stabil ist (Änderungen beschränken sich auf kompatible Ergänzungen, und Dateien aus einer neueren Nebenversion lassen sich in älteren GladOffice-Versionen nur schreibgeschützt öffnen): [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)"
     }
   ],
   "sections": [

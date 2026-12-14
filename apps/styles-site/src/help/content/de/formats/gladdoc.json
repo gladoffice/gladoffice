@@ -27,7 +27,7 @@
     },
     {
       "label": "Spezifikation",
-      "value": "Öffentliche Beschreibung des Formats als Vorabfassung: [docs/format/gladdoc.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladdoc.md)"
+      "value": "Öffentliche Beschreibung des Formats, das ab der Alpha-Version stabil ist (Änderungen beschränken sich auf kompatible Ergänzungen, und Dateien aus einer neueren Nebenversion lassen sich in älteren GladOffice-Versionen nur schreibgeschützt öffnen): [docs/format/gladdoc.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladdoc.md)"
     }
   ],
   "sections": [

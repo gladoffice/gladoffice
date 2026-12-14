@@ -27,7 +27,7 @@
     },
     {
       "label": "Specificatie",
-      "value": "Een openbare, voorlopige beschrijving van het bestandsformaat: [docs/format/gladmusic.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladmusic.md)"
+      "value": "Een openbare beschrijving van het bestandsformaat, dat vanaf de Alpha-release stabiel is (wijzigingen beperken zich tot compatibele toevoegingen, en bestanden die met een nieuwere minorversie zijn gemaakt, worden in oudere versies van GladOffice alleen-lezen geopend): [docs/format/gladmusic.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladmusic.md)"
     }
   ],
   "sections": [

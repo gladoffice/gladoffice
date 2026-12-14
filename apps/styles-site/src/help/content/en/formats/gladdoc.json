@@ -38,8 +38,12 @@
     },
     {
       "label": "Specification",
-      "value": "A public format description, in preview: [docs/format/gladdoc.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladdoc.md)",
-      "src": ["docs/format/gladdoc.md", "packages/gladdoc/tests/format-doc.test.ts"]
+      "value": "A public format description, stable from the Alpha release on (changes are additive and compatible; a newer minor opens read-only): [docs/format/gladdoc.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladdoc.md)",
+      "src": [
+        "docs/format/gladdoc.md",
+        "packages/gladdoc/tests/format-doc.test.ts",
+        "docs/format/README.md › Status: compatible from Alpha on"
+      ]
     }
   ],
   "sections": [

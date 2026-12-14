@@ -27,7 +27,7 @@
     },
     {
       "label": "Spesifikasi",
-      "value": "JSON Schema di [gladoffice.com/schema/glad.json](/schema/glad.json) dan keterangan format yang tersedia untuk umum dalam versi pratonton: [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)"
+      "value": "JSON Schema di [gladoffice.com/schema/glad.json](/schema/glad.json) dan keterangan yang tersedia kepada umum bagi format yang stabil mulai keluaran Alpha (perubahan terhad kepada penambahan yang mengekalkan keserasian dan fail yang dibuat dengan versi minor yang lebih baharu dibuka dalam mod baca sahaja dalam versi GladOffice yang lebih lama): [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)"
     }
   ],
   "sections": [

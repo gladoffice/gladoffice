@@ -27,7 +27,7 @@
     },
     {
       "label": "מפרט",
-      "value": "סכמת JSON בכתובת [gladoffice.com/schema/glad.json](/schema/glad.json), וגרסה מקדימה של התיאור הפומבי של הפורמט: [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)"
+      "value": "סכמת JSON בכתובת [gladoffice.com/schema/glad.json](/schema/glad.json) ותיאור פומבי של הפורמט, שהוא יציב החל מגרסת Alpha (השינויים כוללים רק תוספות ששומרות על התאימות, וקבצים שנוצרו בגרסת משנה חדשה יותר נפתחים לקריאה בלבד בגרסאות קודמות של GladOffice): [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)"
     }
   ],
   "sections": [

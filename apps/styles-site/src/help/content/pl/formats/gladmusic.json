@@ -27,7 +27,7 @@
     },
     {
       "label": "Specyfikacja",
-      "value": "Publiczny opis formatu w wersji wstępnej: [docs/format/gladmusic.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladmusic.md)"
+      "value": "Publiczny opis formatu, który jest stabilny od wydania Alpha (zmiany wyłącznie rozszerzają format i zachowują zgodność, a pliki utworzone w nowszej wersji podrzędnej otwierają się w starszych wersjach GladOffice w trybie tylko do odczytu): [docs/format/gladmusic.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladmusic.md)"
     }
   ],
   "sections": [

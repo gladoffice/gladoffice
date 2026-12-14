@@ -27,7 +27,7 @@
     },
     {
       "label": "ข้อกำหนดรูปแบบ",
-      "value": "JSON Schema อยู่ที่ [gladoffice.com/schema/glad.json](/schema/glad.json) และคำอธิบายรูปแบบไฟล์ฉบับสาธารณะ (รุ่นพรีวิว) อยู่ที่ [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)"
+      "value": "JSON Schema อยู่ที่ [gladoffice.com/schema/glad.json](/schema/glad.json) และคำอธิบายฉบับสาธารณะของรูปแบบไฟล์ที่เสถียรตั้งแต่รุ่น Alpha เป็นต้นไป (การเปลี่ยนแปลงมีเพียงการเพิ่มส่วนใหม่โดยยังคงความเข้ากันได้ และไฟล์ที่สร้างด้วยรุ่นย่อยที่ใหม่กว่าจะเปิดได้แบบอ่านอย่างเดียวใน GladOffice รุ่นเก่า): [docs/format/glad.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/glad.md)"
     }
   ],
   "sections": [

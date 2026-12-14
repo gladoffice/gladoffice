@@ -27,7 +27,7 @@
     },
     {
       "label": "Spesifikasi",
-      "value": "Perihalan format ini tersedia kepada umum dan masih pada peringkat pratonton: [docs/format/gladdoc.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladdoc.md)"
+      "value": "Perihalan yang tersedia kepada umum bagi format yang stabil mulai keluaran Alpha (perubahan terhad kepada penambahan yang mengekalkan keserasian dan fail yang dibuat dengan versi minor yang lebih baharu dibuka dalam mod baca sahaja dalam versi GladOffice yang lebih lama): [docs/format/gladdoc.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladdoc.md)"
     }
   ],
   "sections": [

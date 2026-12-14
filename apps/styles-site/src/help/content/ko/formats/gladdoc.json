@@ -27,7 +27,7 @@
     },
     {
       "label": "규격",
-      "value": "미리 보기 단계인 공개 형식 설명서: [docs/format/gladdoc.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladdoc.md)"
+      "value": "Alpha 릴리스부터 안정화된 형식의 공개 설명서(변경은 호환성을 유지하는 항목 추가에 한하며, 더 높은 마이너 버전에서 만든 파일은 이전 버전의 GladOffice에서 읽기 전용으로 열립니다): [docs/format/gladdoc.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladdoc.md)"
     }
   ],
   "sections": [

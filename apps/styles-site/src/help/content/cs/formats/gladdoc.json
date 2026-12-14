@@ -27,7 +27,7 @@
     },
     {
       "label": "Specifikace",
-      "value": "Veřejný popis formátu v předběžné verzi: [docs/format/gladdoc.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladdoc.md)"
+      "value": "Veřejný popis formátu, který je od vydání Alpha stabilní (změny formát pouze rozšiřují při zachování kompatibility a soubory vytvořené v novější vedlejší verzi se ve starší verzi GladOffice otevřou jen pro čtení): [docs/format/gladdoc.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladdoc.md)"
     }
   ],
   "sections": [

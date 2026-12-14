@@ -27,7 +27,7 @@
     },
     {
       "label": "Especificación",
-      "value": "Descripción pública del formato en versión preliminar: [docs/format/gladdoc.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladdoc.md)"
+      "value": "Descripción pública del formato, estable a partir de la versión Alpha (los cambios se limitan a incorporaciones compatibles y los archivos creados con una versión menor posterior se abren en modo de solo lectura en versiones anteriores de GladOffice): [docs/format/gladdoc.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladdoc.md)"
     }
   ],
   "sections": [

@@ -27,7 +27,7 @@
     },
     {
       "label": "Спецификация",
-      "value": "Предварительная версия открытого описания формата: [docs/format/gladmusic.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladmusic.md)"
+      "value": "Открытое описание формата, стабильного начиная с выпуска Alpha (изменения только дополняют формат и сохраняют совместимость, а файлы, созданные по более новой минорной версии, открываются в более ранних версиях GladOffice только для чтения): [docs/format/gladmusic.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladmusic.md)"
     }
   ],
   "sections": [

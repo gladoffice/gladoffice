@@ -27,7 +27,7 @@
     },
     {
       "label": "ข้อกำหนดรูปแบบ",
-      "value": "คำอธิบายรูปแบบไฟล์ฉบับสาธารณะ (รุ่นพรีวิว): [docs/format/gladmusic.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladmusic.md)"
+      "value": "คำอธิบายฉบับสาธารณะของรูปแบบไฟล์ที่เสถียรตั้งแต่รุ่น Alpha เป็นต้นไป (การเปลี่ยนแปลงมีเพียงการเพิ่มส่วนใหม่โดยยังคงความเข้ากันได้ และไฟล์ที่สร้างด้วยรุ่นย่อยที่ใหม่กว่าจะเปิดได้แบบอ่านอย่างเดียวใน GladOffice รุ่นเก่า): [docs/format/gladmusic.md](https://github.com/gladoffice/gladoffice/blob/main/docs/format/gladmusic.md)"
     }
   ],
   "sections": [
