@@ -608,9 +608,12 @@ repository later; it updates by download until then) and a Flatpak (first a self
 bundle and repository on our own site, with a Flathub submission prepared alongside) come
 in Beta.
 
-The Linux and Windows packages are unsigned at first (no code signing); the update packages
-carry the updater's own minisign signature ([Updates](#updates)). The MSIX is signed by
-Microsoft when the Store publishes it.
+The Linux packages carry no third-party code signature: the update packages carry the
+updater's own minisign signature ([Updates](#updates)) and the apt repository is signed with
+our apt key. Windows and macOS ship only signed (owner decision, 2026-12-14): the MSIX is
+signed by Microsoft when the Store publishes it, the Windows installer as below, the macOS
+app with Developer ID and notarized. The release order (web, then Linux, then Windows and
+macOS) is in [desktop-electron.md](desktop-electron.md).
 
 ### Unsigned Windows installer
 
@@ -622,8 +625,10 @@ Windows signing (owner decision, 2026-11-25; not set up yet, TODO.md › Alpha):
 published as an MSIX through the Microsoft Store, which Microsoft signs at no cost, and the
 exe and msi downloaded outside the Store are signed through SignPath Foundation (free for
 open source, from GitHub Actions). Their publisher shows as "SignPath Foundation", and the
-attribution line SignPath requires goes into README and NOTICE when it is set up. Until then
-the installer stays unsigned as above.
+attribution line SignPath requires goes into README and NOTICE when it is set up. Since the
+owner decision of 2026-12-14 the Windows app is released only once it is signed, so the
+SmartScreen steps above apply only to test builds; the installer is electron-builder's NSIS
+`.exe` (there is no `.msi`).
 
 ### Microsoft Store package (MSIX)
 
@@ -759,7 +764,9 @@ installed `.deb` passes `scripts/launch-check.mjs`, and the update feeds are che
 (`docs/testing/ci.md` › Release gate). The release suites (`release-suite.yml`, started by hand) build every
 desktop package as a check, without the converter (`GLADOFFICE_CONVERT_DIR` empty); on
 Windows that includes the MSIX, whose layout is also registered in developer mode and removed.
-The workflows move from the Tauri build to these steps in desktop-electron.md's step 10.
+Today the workflow has no macOS job and always builds Windows beside Linux, and a `v*` tag
+starts it together with `release-web.yml`; releasing Linux alone and keeping web tags apart
+are open (TODO.md, "Desktop release in the owner's order").
 
 ## Sizes
 
@@ -886,8 +893,7 @@ fetch a new key by hand.
 The updater key is a minisign key: the release workflow signs each update package with it
 (`<asset>.minisig`), and the secrets keep their names when the workflow moves to
 electron-builder. The public halves are in the repository: the updater key compiled into the
-addon (`keys/updater.key.pub`; until step 7 lands, `plugins.updater.pubkey` in
-`tauri.conf.json`), the apt key in
+addon (`keys/updater.key.pub`; `PUBLIC_KEY` in `native/core/src/updates.rs`), the apt key in
 `apps/desktop/apt/gladoffice.{gpg,asc}`. After a release: download the workflow artifact
 `gladoffice-apt-repository` and deploy it to the Cloudflare Pages project for
 `apt.gladoffice.com` (`wrangler pages deploy dist-apt --project-name gladoffice-apt`, a

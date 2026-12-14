@@ -6,9 +6,18 @@ Owner decision, 2026-12-10 19:20: the desktop app moves from Tauri to **Electron
 macOS and Linux**. Reasons: WebKitGTK's bugs (file drops arrive empty on 2.52 under Wayland, no
 H.264, module workers fail under `tauri://`, slow canvas); one engine, the Chromium every E2E
 run already tests; and Tauri's updater cannot move its users to another shell later, so no
-Tauri desktop package ships at all. **Alpha ships the web app only**; the Electron desktop
-comes as an Alpha update. The Rust code stays and is called through a napi-rs addon: no logic
-is rewritten.
+Tauri desktop package ships at all. The Rust code stays and is called through a napi-rs
+addon: no logic is rewritten. (The 2026-12-10 plan, "Alpha ships the web app only; the
+Electron desktop comes as an Alpha update", is replaced by the decisions below.)
+
+Owner decisions, 2026-12-14: **Alpha ships the Electron desktop app on Linux, Windows and
+macOS together with the web app, if code signing is available** (Windows: the Microsoft
+Store's MSIX and a signed installer; macOS: Developer ID and notarization; the owner
+provides the accounts). The releases come in this order: (1) the web app goes live first and
+waits for no desktop work; (2) the Linux desktop (`.deb` and AppImage) next, signed only
+with our own keys (the updater's minisign key and the apt key); (3) Windows and macOS when
+their signing and CI are ready. What each step still needs is in TODO.md (Alpha release
+checklist, "Desktop release in the owner's order").
 
 This page is the design. It replaces the Tauri parts of [desktop.md](desktop.md),
 [native-compute.md](native-compute.md), [desktop-file-access.md](desktop-file-access.md),
@@ -788,11 +797,11 @@ Built with electron-builder, at build time only (owner decision, 2026-12-10). Th
 `fileAssociations` list and the descriptions move from `tauri.conf.json` to
 `apps/desktop/electron-builder.json` unchanged.
 
-| System  | Packages                                                   | Signing                                                                                                                                |
-| ------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Linux   | `.deb`, AppImage (x64; arm64 later); Beta: `.rpm`, Flatpak | update packages minisign-signed (`.minisig` assets); `.deb` through our signed apt repository, as today (debconf post-processing kept) |
-| Windows | NSIS per-user installer (x64); MSIX for the Store          | as decided: unsigned NSIS for the first release, then SignPath; MSIX signed by the Store; `msix.mjs` re-pointed at the Electron build  |
-| macOS   | `.dmg` (arm64, x64)                                        | pending the Apple Developer account: Developer ID signing, hardened runtime with the JIT entitlement, notarization in CI               |
+| System  | Packages                                                   | Signing                                                                                                                                                 |
+| ------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Linux   | `.deb`, AppImage (x64; arm64 later); Beta: `.rpm`, Flatpak | update packages minisign-signed (`.minisig` assets); `.deb` through our signed apt repository, as today (debconf post-processing kept)                  |
+| Windows | NSIS per-user installer (x64); MSIX for the Store          | ships signed (2026-12-14): the installer through SignPath or the owner's certificate; MSIX signed by the Store; `msix.mjs` copies the Electron build    |
+| macOS   | `.dmg` (arm64; x64 Beta)                                   | ships signed (2026-12-14), once the Apple Developer account exists: Developer ID signing, hardened runtime with the JIT entitlement, notarization in CI |
 
 - File associations keep their two groups. On Windows the NSIS hook
   (`windows/file-associations.nsh`) is ported to electron-builder's `customInstall` /

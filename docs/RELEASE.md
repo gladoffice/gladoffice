@@ -40,7 +40,9 @@ after the release it follows and before the next one (`1.0.0-alpha.1` <
 4. **The green run is the record.** After it, a change that touches no product file keeps
    it valid (below); anything else needs a new run of the suite.
 5. **Tag** the commit (`git tag v1.0.0-alpha.1 && git push origin v1.0.0-alpha.1`). The tag
-   starts `desktop-release.yml` and `release-web.yml`, whose first job is the release gate: it
+   starts `desktop-release.yml` and `release-web.yml` (until a web-only release is split from
+   the desktop one: TODO.md, "Desktop release in the owner's order"; the owner's order of
+   2026-12-14 is web first, then Linux, then Windows and macOS once signed), whose first job is the release gate: it
    looks the record up and fails, saying what to trigger, when none covers the commit.
    Nothing reruns. Check it yourself first with the command
    `node tools/ci/release-gate.mjs v1.0.0-alpha.1`.
