@@ -67,7 +67,11 @@ export interface WashOptions extends WetOptions {
 }
 
 /** which wet engine a brush's `wet` fields ask for; null: the plain brush (no medium switch, Brush engine › Wet media) */
-export function wetKind(wet: { pickup?: number; edgeDarkening?: number; granulation?: number }): 'wash' | 'mix' | null {
+export function wetKind(wet: {
+  pickup?: number
+  edgeDarkening?: number
+  granulation?: number
+}): 'wash' | 'mix' | null {
   if ((wet.edgeDarkening ?? 0) > 0 || (wet.granulation ?? 0) > 0) return 'wash'
   return (wet.pickup ?? 0) > 0 ? 'mix' : null
 }
@@ -78,7 +82,12 @@ const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
 const rate = (left: number) => -Math.log(Math.max(1e-4, Math.min(1, left)))
 
 /** the dab's box [x0, y0, x1, y1) on the canvas, or null when it is off the canvas */
-function dabBox(p: Pixels, cx: number, cy: number, r: number): [number, number, number, number] | null {
+function dabBox(
+  p: Pixels,
+  cx: number,
+  cy: number,
+  r: number,
+): [number, number, number, number] | null {
   const x0 = Math.max(0, Math.floor(cx - r))
   const y0 = Math.max(0, Math.floor(cy - r))
   const x1 = Math.min(p.width, Math.ceil(cx + r) + 1)
@@ -178,7 +187,15 @@ export class WetMix {
     // cell i sits at canvas x = cx - h + i; its sample, in pixel-centre units, 0.5 less
     const ox = cx - h - 0.5
     const oy = cy - h - 0.5
-    const patch = lp > 0 ? this.readPatch(Math.floor(ox + j0), Math.floor(oy + j0), Math.floor(ox + j1 - 1) + 2, Math.floor(oy + j1 - 1) + 2) : null
+    const patch =
+      lp > 0
+        ? this.readPatch(
+            Math.floor(ox + j0),
+            Math.floor(oy + j0),
+            Math.floor(ox + j1 - 1) + 2,
+            Math.floor(oy + j1 - 1) + 2,
+          )
+        : null
     for (let j = 0; j < side; j++)
       for (let i = 0; i < side; i++) {
         const k = (j * side + i) * 4
@@ -187,7 +204,9 @@ export class WetMix {
           sel = this.sample(patch, ox + i, oy + j)
         const lu = lp * sel
         if (lu <= 0) {
-          if (thin < 1) for (let c = 0; c < 4; c++) carry[k + c] = paint[c]! + (carry[k + c]! - paint[c]!) * thin
+          if (thin < 1)
+            for (let c = 0; c < 4; c++)
+              carry[k + c] = paint[c]! + (carry[k + c]! - paint[c]!) * thin
           continue
         }
         const total = lu + lw
@@ -301,7 +320,12 @@ export class Wash {
     if (!box) return
     const [x0, y0, x1, y1] = box
     this.o.touch?.(x0, y0, x1, y1)
-    this.box = [Math.min(this.box[0], x0), Math.min(this.box[1], y0), Math.max(this.box[2], x1), Math.max(this.box[3], y1)]
+    this.box = [
+      Math.min(this.box[0], x0),
+      Math.min(this.box[1], y0),
+      Math.max(this.box[2], x1),
+      Math.max(this.box[3], y1),
+    ]
     const { width } = this.target
     const mask = this.o.mask
     for (let y = y0; y < y1; y++) {
@@ -358,7 +382,16 @@ export class Wash {
    * window is cut to the canvas and the mean taken over what is left, so a wash running off
    * the canvas does not darken along the canvas edge.
    */
-  private darken(x0: number, y0: number, x1: number, y1: number, yb: number, ye: number, r: number, edge: number): void {
+  private darken(
+    x0: number,
+    y0: number,
+    x1: number,
+    y1: number,
+    yb: number,
+    ye: number,
+    r: number,
+    edge: number,
+  ): void {
     const width = this.target.width
     const coverage = this.coverage
     const w = x1 - x0
@@ -386,7 +419,8 @@ export class Wash {
         if (!c) continue
         const lx = Math.max(0, x - x0 - r)
         const rx = Math.min(w, x - x0 + r + 1)
-        const sum = sat[by * sw + rx]! - sat[ty * sw + rx]! - sat[by * sw + lx]! + sat[ty * sw + lx]!
+        const sum =
+          sat[by * sw + rx]! - sat[ty * sw + rx]! - sat[by * sw + lx]! + sat[ty * sw + lx]!
         const rise = (2 * edge * (c - sum / ((rx - lx) * (by - ty)))) / 255
         // the inside (density 1) already shows the plain wash the dabs drew; 1/512 of
         // density is under a byte's step at any opacity

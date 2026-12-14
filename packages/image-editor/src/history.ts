@@ -207,7 +207,7 @@ export class TileEdit {
     const p = this.pixels()
     const cols = Math.ceil(p.width / TILE)
     const ty = Math.floor(y / TILE)
-    for (let x = x0; x < x1; ) {
+    for (let x = x0; x < x1;) {
       const tx = Math.floor(x / TILE)
       const end = Math.min(x1, (tx + 1) * TILE)
       const tile = this.before.get(ty * cols + tx)

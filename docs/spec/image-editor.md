@@ -1115,7 +1115,7 @@ keep to the selection and report each box they are about to change first (the un
   the tip covers, the layer before the stroke read a row at a time; the wash's finish costs
   one pass over its bands and one look per painted pixel, once. No Worker, OffscreenCanvas
   or WebAssembly is needed at these costs (`tests/brush-wet.test.ts`, `a 500-dab stroke on a
-  2000 px canvas stays within the per-dab budget`, through a real `TileEdit`: a 60 px brush
+2000 px canvas stays within the per-dab budget`, through a real `TileEdit`: a 60 px brush
   zigzagging across the canvas twice, under 4 ms a dab and 120 ms for the finish, and a
   300 px pickup brush, under 40 ms a dab; about 0.6 ms, 0.2 ms, 45 ms and 11–18 ms on the
   development machine). A 300 px pickup dab is the one heavy case; its dabs are 37 px apart,
@@ -1143,17 +1143,17 @@ keep to the selection and report each box they are about to change first (the un
   brush).
 - Acceptance (`tests/brush-wet.test.ts`): `with no pickup the brush lays its own colour`,
   `a drag carries colour from where the brush has been`, `a plain opacity brush carries no
-  colour`, `wetter paint carries picked colour further`, `the dab spacing does not change
-  the balance of picked and brush colour`, `pickup takes up only selected pixels`, `the dab
-  spacing does not change the pickup`, `picking up transparent pixels thins the paint
-  without darkening it`, `pickup keeps to the selection`, `TileEdit.originalRow reads a row
-  across touched and untouched tiles as it was`, `a wash does not build up where its dabs overlap`,
+colour`, `wetter paint carries picked colour further`, `the dab spacing does not change
+the balance of picked and brush colour`, `pickup takes up only selected pixels`, `the dab
+spacing does not change the pickup`, `picking up transparent pixels thins the paint
+without darkening it`, `pickup keeps to the selection`, `TileEdit.originalRow reads a row
+across touched and untouched tiles as it was`, `a wash does not build up where its dabs overlap`,
   `edge darkening darkens the footprint's border, not its inside`, `edge darkening along a
-  stroke leaves no rings`, `the wash shows plain until the stroke ends`, `granulation
-  darkens the grain's valleys and keeps the mean`, `a wash multiplies over the colour
-  under it`, `a wash keeps to the selection`, `edge darkening or granulation makes a wash,
-  else pickup a mix, else the plain brush`, `a 500-dab stroke on a 2000 px canvas stays
-  within the per-dab budget`.
+stroke leaves no rings`, `the wash shows plain until the stroke ends`, `granulation
+darkens the grain's valleys and keeps the mean`, `a wash multiplies over the colour
+under it`, `a wash keeps to the selection`, `edge darkening or granulation makes a wash,
+else pickup a mix, else the plain brush`, `a 500-dab stroke on a 2000 px canvas stays
+within the per-dab budget`.
 
 ## Retouch tools (owner, 2026-11-11)
 

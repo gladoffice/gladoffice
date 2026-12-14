@@ -40,7 +40,13 @@ const wave = (x0: number, x1: number, y: number, amp: number, turns: number): [n
 
 /** the plain Brush tool's stroke (src/paint.ts), for comparison */
 function plain(p: Pixels, color: RGB, size: number, opacity: number, hardness: number): Dab {
-  const stroke = new Stroke(p, new TileEdit(() => p, 'brush'), { mode: 'brush', size, opacity, hardness, color })
+  const stroke = new Stroke(p, new TileEdit(() => p, 'brush'), {
+    mode: 'brush',
+    size,
+    opacity,
+    hardness,
+    color,
+  })
   // Stroke spaces its own dabs; the path's points are fed one by one
   return (x, y) => stroke.to(x, y)
 }
@@ -54,13 +60,15 @@ function sheet(panels: Pixels[]): Pixels {
   fill(s, () => [60, 60, 60])
   let x = gap
   for (const p of panels) {
-    for (let y = 0; y < p.height; y++) s.data.set(p.data.subarray(y * p.width * 4, (y + 1) * p.width * 4), ((gap + y) * w + x) * 4)
+    for (let y = 0; y < p.height; y++)
+      s.data.set(p.data.subarray(y * p.width * 4, (y + 1) * p.width * 4), ((gap + y) * w + x) * 4)
     x += p.width + gap
   }
   return s
 }
 
-const save = (name: string, p: Pixels) => writeFileSync(join(out, name), encodePng(p.width, p.height, p.data))
+const save = (name: string, p: Pixels) =>
+  writeFileSync(join(out, name), encodePng(p.width, p.height, p.data))
 
 /** a paper-like stand-in for batch 2's grains: three octaves of smooth value noise, tiled */
 function paperGrain(size: number, seed = 11): Grain {
@@ -70,7 +78,11 @@ function paperGrain(size: number, seed = 11): Grain {
   const acc = new Float32Array(size * size)
   let total = 0
   // cells that divide the size, so the grain tiles
-  for (const [cell, weight] of [[8, 0.5], [4, 0.3], [2, 0.2]] as const) {
+  for (const [cell, weight] of [
+    [8, 0.5],
+    [4, 0.3],
+    [2, 0.2],
+  ] as const) {
     const n = size / cell
     const lattice = Array.from({ length: n * n }, rand)
     const at = (i: number, j: number) => lattice[((j + n) % n) * n + ((i + n) % n)]!
@@ -90,8 +102,12 @@ function paperGrain(size: number, seed = 11): Grain {
   }
   let lo = Infinity
   let hi = -Infinity
-  for (const v of acc) (lo = Math.min(lo, v / total)), (hi = Math.max(hi, v / total))
-  for (let k = 0; k < acc.length; k++) data[k] = Math.round(((acc[k]! / total - lo) / (hi - lo)) * 255)
+  for (const v of acc) {
+    lo = Math.min(lo, v / total)
+    hi = Math.max(hi, v / total)
+  }
+  for (let k = 0; k < acc.length; k++)
+    data[k] = Math.round(((acc[k]! / total - lo) / (hi - lo)) * 255)
   return { width: size, height: size, data }
 }
 
@@ -110,12 +126,26 @@ function paperGrain(size: number, seed = 11): Grain {
   for (const s of strokes) drag(s, 18, plain(glaze, color, 36, 0.5, 0.7))
   const wet = twoColours()
   for (const s of strokes) {
-    const mix = new WetMix(wet, { color, size: 36, opacity: 1, hardness: 0.7, pickup: 0.6, wetness: 0.8 })
+    const mix = new WetMix(wet, {
+      color,
+      size: 36,
+      opacity: 1,
+      hardness: 0.7,
+      pickup: 0.6,
+      wetness: 0.8,
+    })
     drag(s, 18, (x, y, r) => mix.dab(x, y, r))
   }
   const gouache = twoColours()
   for (const s of strokes) {
-    const mix = new WetMix(gouache, { color, size: 36, opacity: 0.9, hardness: 0.9, pickup: 0.25, wetness: 0.4 })
+    const mix = new WetMix(gouache, {
+      color,
+      size: 36,
+      opacity: 0.9,
+      hardness: 0.9,
+      pickup: 0.25,
+      wetness: 0.4,
+    })
     drag(s, 18, (x, y, r) => mix.dab(x, y, r))
   }
   // left to right: opaque brush, 50 % opacity brush, wet mix (oil), light pickup (gouache)
@@ -138,13 +168,28 @@ function paperGrain(size: number, seed = 11): Grain {
   for (const [c, s] of strokes) drag(s, 34, plain(flat, c, 68, 0.45, 0.5))
   const edges = paper()
   for (const [c, s] of strokes) {
-    const wash = new Wash(edges, { color: c, size: 68, opacity: 0.45, hardness: 0.8, edgeDarkening: 0.9, granulation: 0 })
+    const wash = new Wash(edges, {
+      color: c,
+      size: 68,
+      opacity: 0.45,
+      hardness: 0.8,
+      edgeDarkening: 0.9,
+      granulation: 0,
+    })
     drag(s, 34, (x, y, r) => wash.dab(x, y, r))
     wash.finish()
   }
   const full = paper()
   for (const [c, s] of strokes) {
-    const wash = new Wash(full, { color: c, size: 68, opacity: 0.45, hardness: 0.8, edgeDarkening: 0.9, granulation: 0.7, grain })
+    const wash = new Wash(full, {
+      color: c,
+      size: 68,
+      opacity: 0.45,
+      hardness: 0.8,
+      edgeDarkening: 0.9,
+      granulation: 0.7,
+      grain,
+    })
     drag(s, 34, (x, y, r) => wash.dab(x, y, r))
     wash.finish()
   }

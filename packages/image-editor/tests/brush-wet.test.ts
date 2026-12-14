@@ -20,21 +20,29 @@ function canvas(width: number, height: number, fill: (x: number, y: number) => R
   return p
 }
 
-const px = (p: Pixels, x: number, y: number) => [...p.data.subarray((y * p.width + x) * 4, (y * p.width + x) * 4 + 4)]
+const px = (p: Pixels, x: number, y: number) => [
+  ...p.data.subarray((y * p.width + x) * 4, (y * p.width + x) * 4 + 4),
+]
 
 /** dabs along the points as the Brush lays them, `step` px apart (default a quarter of the size) */
-function drag(points: [number, number][], r: number, dab: (x: number, y: number, r: number) => void, step = r / 2) {
+function drag(
+  points: [number, number][],
+  r: number,
+  dab: (x: number, y: number, r: number) => void,
+  step = r / 2,
+) {
   let last: [number, number, number] | null = null
   for (const [x, y] of points) last = dabsTo(last, x, y, r, step / r, dab)
 }
 
 /** red on the left half, blue on the right */
-const twoColours = (w: number, h: number) => canvas(w, h, (x) => (x < w / 2 ? [255, 0, 0] : [0, 0, 255]))
+const twoColours = (w: number, h: number) =>
+  canvas(w, h, (x) => (x < w / 2 ? [255, 0, 0] : [0, 0, 255]))
 
 /** a seeded stand-in for batch 2's paper grain: value noise, 0–255 */
 function noiseGrain(size: number, seed = 7): Grain {
   let s = seed
-  const rand = () => ((s = (s * 1103515245 + 12345) >>> 0) / 2 ** 32)
+  const rand = () => (s = (s * 1103515245 + 12345) >>> 0) / 2 ** 32
   const data = new Uint8Array(size * size)
   for (let i = 0; i < data.length; i++) data[i] = Math.round(rand() * 255)
   return { width: size, height: size, data }
@@ -43,8 +51,22 @@ function noiseGrain(size: number, seed = 7): Grain {
 describe('wet media: colour pickup', () => {
   it('with no pickup the brush lays its own colour', () => {
     const p = twoColours(40, 20)
-    const mix = new WetMix(p, { color: [0, 255, 0], size: 8, opacity: 1, hardness: 1, pickup: 0, wetness: 1 })
-    drag([[4, 10], [36, 10]], 4, (x, y, r) => mix.dab(x, y, r))
+    const mix = new WetMix(p, {
+      color: [0, 255, 0],
+      size: 8,
+      opacity: 1,
+      hardness: 1,
+      pickup: 0,
+      wetness: 1,
+    })
+    drag(
+      [
+        [4, 10],
+        [36, 10],
+      ],
+      4,
+      (x, y, r) => mix.dab(x, y, r),
+    )
     expect(px(p, 10, 10)).toEqual([0, 255, 0, 255])
     expect(px(p, 30, 10)).toEqual([0, 255, 0, 255])
     expect(px(p, 10, 2)).toEqual([255, 0, 0, 255])
@@ -52,8 +74,22 @@ describe('wet media: colour pickup', () => {
 
   it('a drag carries colour from where the brush has been', () => {
     const p = twoColours(60, 20)
-    const mix = new WetMix(p, { color: [0, 255, 0], size: 8, opacity: 1, hardness: 1, pickup: 0.8, wetness: 0.8 })
-    drag([[6, 10], [54, 10]], 4, (x, y, r) => mix.dab(x, y, r))
+    const mix = new WetMix(p, {
+      color: [0, 255, 0],
+      size: 8,
+      opacity: 1,
+      hardness: 1,
+      pickup: 0.8,
+      wetness: 0.8,
+    })
+    drag(
+      [
+        [6, 10],
+        [54, 10],
+      ],
+      4,
+      (x, y, r) => mix.dab(x, y, r),
+    )
     // just past the border the paint holds the red picked up on the left
     const [r, , b] = px(p, 33, 10)
     expect(r).toBeGreaterThan(40)
@@ -65,8 +101,22 @@ describe('wet media: colour pickup', () => {
 
   it('a plain opacity brush carries no colour', () => {
     const p = twoColours(60, 20)
-    const mix = new WetMix(p, { color: [0, 255, 0], size: 8, opacity: 0.5, hardness: 1, pickup: 0, wetness: 1 })
-    drag([[6, 10], [54, 10]], 4, (x, y, r) => mix.dab(x, y, r))
+    const mix = new WetMix(p, {
+      color: [0, 255, 0],
+      size: 8,
+      opacity: 0.5,
+      hardness: 1,
+      pickup: 0,
+      wetness: 1,
+    })
+    drag(
+      [
+        [6, 10],
+        [54, 10],
+      ],
+      4,
+      (x, y, r) => mix.dab(x, y, r),
+    )
     // in the blue half there is never any red, however the dabs blend
     for (let x = 31; x < 58; x++) expect(px(p, x, 10)[0]).toBe(0)
   })
@@ -75,8 +125,22 @@ describe('wet media: colour pickup', () => {
     const redAt = (wetness: number) => {
       // pick up red, then go on over white so only the carried red shows
       const p = canvas(80, 20, (x) => (x < 40 ? [255, 0, 0] : [255, 255, 255]))
-      const mix = new WetMix(p, { color: [255, 255, 255], size: 8, opacity: 1, hardness: 1, pickup: 0.6, wetness })
-      drag([[6, 10], [76, 10]], 4, (x, y, r) => mix.dab(x, y, r))
+      const mix = new WetMix(p, {
+        color: [255, 255, 255],
+        size: 8,
+        opacity: 1,
+        hardness: 1,
+        pickup: 0.6,
+        wetness,
+      })
+      drag(
+        [
+          [6, 10],
+          [76, 10],
+        ],
+        4,
+        (x, y, r) => mix.dab(x, y, r),
+      )
       return 255 - px(p, 56, 10)[1]!
     }
     expect(redAt(0.9)).toBeGreaterThan(redAt(0.3) + 10)
@@ -86,8 +150,23 @@ describe('wet media: colour pickup', () => {
     // a black brush on white: the reservoir settles between them by the two rates alone
     const grey = (step: number, wetness: number) => {
       const p = canvas(80, 20, () => [255, 255, 255])
-      const mix = new WetMix(p, { color: [0, 0, 0], size: 16, opacity: 1, hardness: 1, pickup: 0.9, wetness })
-      drag([[8, 10], [72, 10]], 8, (x, y, r) => mix.dab(x, y, r), step)
+      const mix = new WetMix(p, {
+        color: [0, 0, 0],
+        size: 16,
+        opacity: 1,
+        hardness: 1,
+        pickup: 0.9,
+        wetness,
+      })
+      drag(
+        [
+          [8, 10],
+          [72, 10],
+        ],
+        8,
+        (x, y, r) => mix.dab(x, y, r),
+        step,
+      )
       return px(p, 60, 10)[0]!
     }
     for (const wetness of [0, 0.5]) {
@@ -101,8 +180,23 @@ describe('wet media: colour pickup', () => {
     const p = twoColours(60, 20)
     const mask = new Uint8Array(60 * 20)
     for (let y = 0; y < 20; y++) for (let x = 30; x < 60; x++) mask[y * 60 + x] = 255
-    const mix = new WetMix(p, { color: [0, 255, 0], size: 8, opacity: 1, hardness: 1, pickup: 0.8, wetness: 1, mask })
-    drag([[6, 10], [54, 10]], 4, (x, y, r) => mix.dab(x, y, r))
+    const mix = new WetMix(p, {
+      color: [0, 255, 0],
+      size: 8,
+      opacity: 1,
+      hardness: 1,
+      pickup: 0.8,
+      wetness: 1,
+      mask,
+    })
+    drag(
+      [
+        [6, 10],
+        [54, 10],
+      ],
+      4,
+      (x, y, r) => mix.dab(x, y, r),
+    )
     // the red outside the selection never gets into the brush
     for (let x = 30; x < 56; x++) expect(px(p, x, 10)[0]).toBeLessThanOrEqual(1)
     expect(px(p, 10, 10)).toEqual([255, 0, 0, 255])
@@ -111,8 +205,23 @@ describe('wet media: colour pickup', () => {
   it('the dab spacing does not change the pickup', () => {
     const run = (step: number) => {
       const p = twoColours(60, 20)
-      const mix = new WetMix(p, { color: [0, 255, 0], size: 10, opacity: 1, hardness: 1, pickup: 0.5, wetness: 0.7 })
-      drag([[6, 10], [54, 10]], 5, (x, y, r) => mix.dab(x, y, r), step)
+      const mix = new WetMix(p, {
+        color: [0, 255, 0],
+        size: 10,
+        opacity: 1,
+        hardness: 1,
+        pickup: 0.5,
+        wetness: 0.7,
+      })
+      drag(
+        [
+          [6, 10],
+          [54, 10],
+        ],
+        5,
+        (x, y, r) => mix.dab(x, y, r),
+        step,
+      )
       return [36, 44, 50].map((x) => px(p, x, 10))
     }
     const dense = run(1)
@@ -123,8 +232,22 @@ describe('wet media: colour pickup', () => {
 
   it('picking up transparent pixels thins the paint without darkening it', () => {
     const p = blank(40, 20)
-    const mix = new WetMix(p, { color: [255, 0, 0], size: 8, opacity: 1, hardness: 1, pickup: 0.6, wetness: 1 })
-    drag([[4, 10], [36, 10]], 4, (x, y, r) => mix.dab(x, y, r))
+    const mix = new WetMix(p, {
+      color: [255, 0, 0],
+      size: 8,
+      opacity: 1,
+      hardness: 1,
+      pickup: 0.6,
+      wetness: 1,
+    })
+    drag(
+      [
+        [4, 10],
+        [36, 10],
+      ],
+      4,
+      (x, y, r) => mix.dab(x, y, r),
+    )
     const [r, g, b, a] = px(p, 30, 10)
     expect(a).toBeLessThan(255)
     expect(a).toBeGreaterThan(0)
@@ -146,7 +269,14 @@ describe('wet media: colour pickup', () => {
       mask,
       touch: (...box) => touched.push(box),
     })
-    drag([[4, 10], [36, 10]], 4, (x, y, r) => mix.dab(x, y, r))
+    drag(
+      [
+        [4, 10],
+        [36, 10],
+      ],
+      4,
+      (x, y, r) => mix.dab(x, y, r),
+    )
     expect(px(p, 10, 10)[1]).toBeGreaterThan(100)
     expect(px(p, 30, 10)).toEqual([0, 0, 255, 255])
     expect(touched.length).toBeGreaterThan(0)
@@ -155,7 +285,11 @@ describe('wet media: colour pickup', () => {
 
 describe('wet media: watercolour wash', () => {
   const white = (w: number, h: number) => canvas(w, h, () => [255, 255, 255])
-  const washStroke = (p: Pixels, o: Partial<ConstructorParameters<typeof Wash>[1]> = {}, y = 20) => {
+  const washStroke = (
+    p: Pixels,
+    o: Partial<ConstructorParameters<typeof Wash>[1]> = {},
+    y = 20,
+  ) => {
     const wash = new Wash(p, {
       color: [0, 80, 200],
       size: 16,
@@ -165,7 +299,14 @@ describe('wet media: watercolour wash', () => {
       granulation: 0,
       ...o,
     })
-    drag([[10, y], [70, y]], 8, (x, yy, r) => wash.dab(x, yy, r))
+    drag(
+      [
+        [10, y],
+        [70, y],
+      ],
+      8,
+      (x, yy, r) => wash.dab(x, yy, r),
+    )
     return wash
   }
 
@@ -235,16 +376,44 @@ describe('wet media: watercolour wash', () => {
 
   it('a wash multiplies over the colour under it', () => {
     const p = canvas(80, 40, (x) => (x < 40 ? [255, 255, 0] : [255, 255, 255]))
-    const wash = new Wash(p, { color: [0, 255, 255], size: 16, opacity: 1, hardness: 1, edgeDarkening: 0, granulation: 0 })
-    drag([[10, 20], [70, 20]], 8, (x, y, r) => wash.dab(x, y, r))
+    const wash = new Wash(p, {
+      color: [0, 255, 255],
+      size: 16,
+      opacity: 1,
+      hardness: 1,
+      edgeDarkening: 0,
+      granulation: 0,
+    })
+    drag(
+      [
+        [10, 20],
+        [70, 20],
+      ],
+      8,
+      (x, y, r) => wash.dab(x, y, r),
+    )
     wash.finish()
     // yellow × cyan is green, as glazes mix
     expect(px(p, 20, 20)).toEqual([0, 255, 0, 255])
     expect(px(p, 60, 20)).toEqual([0, 255, 255, 255])
     // into a transparent layer it paints its own colour
     const t = blank(80, 40)
-    const w2 = new Wash(t, { color: [0, 255, 255], size: 16, opacity: 0.5, hardness: 1, edgeDarkening: 0, granulation: 0 })
-    drag([[10, 20], [70, 20]], 8, (x, y, r) => w2.dab(x, y, r))
+    const w2 = new Wash(t, {
+      color: [0, 255, 255],
+      size: 16,
+      opacity: 0.5,
+      hardness: 1,
+      edgeDarkening: 0,
+      granulation: 0,
+    })
+    drag(
+      [
+        [10, 20],
+        [70, 20],
+      ],
+      8,
+      (x, y, r) => w2.dab(x, y, r),
+    )
     w2.finish()
     expect(px(t, 40, 20)).toEqual([0, 255, 255, 128])
   })
@@ -292,11 +461,19 @@ describe('wet media: performance', () => {
     }
     type Brush = { dab(x: number, y: number, r: number): void; finish?(): void }
     // as the editor will call them: the undo tiles give the boxes and the pixels before the stroke
-    type Make = (p: Pixels, touch: (x0: number, y0: number, x1: number, y1: number) => void, original: Original) => Brush
+    type Make = (
+      p: Pixels,
+      touch: (x0: number, y0: number, x1: number, y1: number) => void,
+      original: Original,
+    ) => Brush
     const time = (make: Make, path = points, r = 30, step = r / 2) => {
       const p = canvas(size, size, (x) => (x < size / 2 ? [200, 40, 40] : [40, 40, 200]))
       const edit = new TileEdit(() => p, 'brush')
-      const brush = make(p, (...box) => edit.touch(...box), (x0, x1, y, out) => edit.originalRow(x0, x1, y, out))
+      const brush = make(
+        p,
+        (...box) => edit.touch(...box),
+        (x0, x1, y, out) => edit.originalRow(x0, x1, y, out),
+      )
       let dabs = 0
       const t0 = performance.now()
       drag(path, r, (x, y, rr) => (dabs++, brush.dab(x, y, rr)), step)
@@ -305,19 +482,50 @@ describe('wet media: performance', () => {
       const t2 = performance.now()
       return { perDab: (t1 - t0) / dabs, finish: t2 - t1, dabs }
     }
-    const mixOf = (size: number): Make => (p, touch, original) =>
-      new WetMix(p, { color: [240, 220, 60], size, opacity: 1, hardness: 0.6, pickup: 0.5, wetness: 0.7, touch }, original)
+    const mixOf =
+      (size: number): Make =>
+      (p, touch, original) =>
+        new WetMix(
+          p,
+          {
+            color: [240, 220, 60],
+            size,
+            opacity: 1,
+            hardness: 0.6,
+            pickup: 0.5,
+            wetness: 0.7,
+            touch,
+          },
+          original,
+        )
     const mix = time(mixOf(60))
     const wash = time(
       (p, touch, original) =>
         new Wash(
           p,
-          { color: [30, 80, 160], size: 60, opacity: 0.4, hardness: 0.6, edgeDarkening: 0.8, granulation: 0.5, grain: noiseGrain(64), touch },
+          {
+            color: [30, 80, 160],
+            size: 60,
+            opacity: 0.4,
+            hardness: 0.6,
+            edgeDarkening: 0.8,
+            granulation: 0.5,
+            grain: noiseGrain(64),
+            touch,
+          },
           original,
         ),
     )
     // the largest brush, 300 px, at the wet brushes' spacing (an eighth of the size)
-    const big = time(mixOf(300), [[300, 1000], [1700, 1000]], 150, 300 / 8)
+    const big = time(
+      mixOf(300),
+      [
+        [300, 1000],
+        [1700, 1000],
+      ],
+      150,
+      300 / 8,
+    )
     console.info(
       `wet mix ${mix.dabs} dabs: ${mix.perDab.toFixed(3)} ms a dab; 300 px: ${big.perDab.toFixed(2)} ms a dab; wash ${wash.dabs} dabs: ${wash.perDab.toFixed(3)} ms a dab, finish ${wash.finish.toFixed(1)} ms`,
     )
