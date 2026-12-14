@@ -169,6 +169,18 @@ Strikethrough's ab, Numbering's 1 2 3, Triplet's 3, the image editor's Layer sty
 and number format boxes, SVG Vector's paint buttons, and every combobox). Home's create cards, format bubbles, template counts and music pieces are
 scanned like the rest since the owner's Label in name decision (Names, roles and states).
 
+## Home targets and contrast (E2E, full tier)
+
+Lighthouse judges Home with two axe rules the release scan leaves out: target size (WCAG
+2.5.8) and colour contrast. Every Home control is at least 24 by 24 px: the template counts
+and the format bubbles keep their look with `min-block-size: 24px`. A template card's live
+preview is a picture of the template, not text of the interface: it is `inert`, so neither
+the keyboard, a screen reader nor axe treats its text as the card's (the card's name is its
+`aria-label`), and a template's own colours never fail Home's contrast. Acceptance
+(`e2e/web/home-layout.spec.ts`, `SLOW` in `e2e/web/ci-specs.ts`; Lighthouse's desktop and
+mobile viewports): `Home targets are
+at least 24 px and its text keeps its contrast, <desktop|mobile>, <light|dark>`.
+
 ## Screen reader spot checks (owner, before each release)
 
 VoiceOver (macOS Safari) and NVDA (Windows Firefox or Chrome) cannot run on the Linux build

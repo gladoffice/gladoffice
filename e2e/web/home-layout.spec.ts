@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { dropFile, editor, fallbackFileApis, feature3d, featureSvgAndVideo } from './helpers'
 import { listHomeCards } from '../../apps/web/src/home-layout'
@@ -756,3 +758,50 @@ test('thirteen cards make 5 + 4 + 4 where six columns fit', async ({ page }) => 
   const thirteen = await left()
   expect([thirteen[5], thirteen[9]]).toEqual([thirteen[0], thirteen[0]])
 })
+
+const axeSource = readFileSync(createRequire(__filename).resolve('axe-core/axe.min.js'), 'utf8')
+
+type Axe = {
+  run: (options: object) => Promise<{
+    violations: { id: string; nodes: { target: string[]; failureSummary: string }[] }[]
+  }>
+}
+
+// Lighthouse's desktop and mobile viewports and its two axe rules that Home once failed
+// (accessibility.md, Automated scan; the release scan leaves both out)
+for (const [preset, viewport] of [
+  ['desktop', { width: 1350, height: 940 }],
+  ['mobile', { width: 412, height: 823 }],
+] as const) {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    test(`Home targets are at least 24 px and its text keeps its contrast, ${preset}, ${colorScheme}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(viewport)
+      await page.emulateMedia({ colorScheme })
+      await page.goto('/')
+      await expect(page.locator('.create-card').first()).toBeVisible()
+      // the strips render their live template previews only near the view
+      const panel = page.locator('#home-panel')
+      const height = await panel.evaluate((el) => el.scrollHeight)
+      for (let top = 0; top < height; top += 400) {
+        await panel.evaluate((el, top) => el.scrollTo({ top }), top)
+        await page.waitForTimeout(100)
+      }
+      await expect(page.locator('.template-card .live').first()).toBeAttached()
+      await panel.evaluate((el) => el.scrollTo({ top: 0 }))
+      await page.evaluate(() => document.fonts.ready)
+      await page.evaluate(axeSource)
+      const violations = await page.evaluate(() =>
+        (window as unknown as { axe: Axe }).axe
+          .run({ runOnly: { type: 'rule', values: ['target-size', 'color-contrast'] } })
+          .then((r) =>
+            r.violations.flatMap((v) =>
+              v.nodes.map((n) => `${v.id}: ${n.target.join(' ')} ${n.failureSummary}`),
+            ),
+          ),
+      )
+      expect(violations).toEqual([])
+    })
+  }
+}
