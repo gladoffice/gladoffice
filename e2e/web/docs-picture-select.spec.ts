@@ -53,8 +53,10 @@ const offGlyphPoint = async (img: Locator) => {
         (c) => x >= c.left && x <= c.right && y >= c.top && y <= c.bottom,
       )
     }
-    for (let y = r.top + 4; y < r.bottom - 4; y += 3)
-      for (let x = r.left + 4; x < r.right - 4; x += 5)
+    // whole pixels: Firefox's mouse events carry whole-pixel coordinates, so a point found
+    // between pixels can land on a glyph's edge when the click arrives
+    for (let y = Math.ceil(r.top) + 4; y < r.bottom - 4; y += 3)
+      for (let x = Math.ceil(r.left) + 4; x < r.right - 4; x += 5)
         if (!onGlyph(x, y) && !document.elementFromPoint(x, y)?.closest('img'))
           return { x: x - r.left, y: y - r.top }
     return null
