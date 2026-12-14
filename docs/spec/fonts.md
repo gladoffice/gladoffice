@@ -603,6 +603,14 @@ script fallbacks).
     name, for the characters they hold, before the range paints. A cell that gets an
     GladOffice font any other way (paste, AI edits, the format painter, undo and redo)
     loads it the same way.
+  - The grid's alias faces for Office families (`cell-font-fallback.ts`) load the same way:
+    a family's faces are registered and loaded when a range, a pick or an edit first uses
+    it, and the range waits for them before it paints. Opening a workbook waits only for
+    the text-dingbats face every cell's chain ends in, never for an alias no cell uses
+    (2026-12-14: WebKit looks up each `local()` name in turn, about 50 ms a name, so the
+    whole table up front held every open for 12 s; `apps/sheets/tests/cell-font-aliases-on-use.test.ts`).
+    A canvas-scoped alias (`__cell-scope Segoe UI`) redraws the cells of its family when it
+    loads, as below.
   - Canvas text never starts a font download, and Univer measures each font string
     once (`FontCache`) and keeps each cell's layout. So whenever a font the grid has
     already measured finishes loading (`document.fonts` `loadingdone`), Sheets drops

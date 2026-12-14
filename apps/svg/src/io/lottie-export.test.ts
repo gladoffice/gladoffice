@@ -584,6 +584,7 @@ describe('exportLottie', () => {
     })
     const started = performance.now()
     const shapes = exportedLayers(project([many]))[0]!.shapes as Array<Record<string, unknown>>
+    // Hang guard: a few milliseconds against seconds
     expect(performance.now() - started).toBeLessThan(1000)
     expect(shapes.filter((shape) => shape.ty === 'sh')).toHaveLength(2000)
   })

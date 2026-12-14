@@ -14,7 +14,7 @@
 //   browser's debugging port)] [--perf-report-only] [--lcp]
 // --lcp (the Lighthouse LCP check before a formal release, owner 2026-11-26; docs/RELEASE.md,
 // tools/release-lcp-check.mjs): also prints each page's median LCP, TBT and CLS as docs/perf.md's
-// table and exits 1 when a mobile median LCP is over 2.5 s.
+// table and exits 1 when a mobile median LCP is over LCP_TARGET (3.0 s in Alpha).
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -32,8 +32,11 @@ export const PAGES = [
 ]
 export const CATEGORIES = ['performance', 'accessibility', 'best-practices', 'seo']
 export const MINIMUM = 95
-/** the LCP check's target: the median mobile LCP of every page, in seconds (owner, 2026-11-26) */
-export const LCP_TARGET = 2.5
+/** the LCP check's target: the median mobile LCP of every page, in seconds (owner, 2026-11-26).
+ * 3.0 s for Alpha (owner, 2026-12-14): Lighthouse's simulated LCP counts the initial scripts that
+ * end before the first paint (docs/perf.md, Heading in the HTML); Beta starts them after the first
+ * paint and goes back to 2.5 s */
+export const LCP_TARGET = 3.0
 /** the categories --perf-report-only prints without failing (Alpha; Beta gates them again) */
 export const REPORT_ONLY_IN_ALPHA = ['performance']
 
@@ -248,7 +251,7 @@ async function main() {
     console.log(`\n${lcpTable(rows)}`)
     const slow = overTarget(rows)
     if (slow.length) process.exitCode = 1
-    for (const line of slow) console.error(`mobile LCP over ${LCP_TARGET} s: ${line}`)
+    for (const line of slow) console.error(`mobile LCP over ${LCP_TARGET.toFixed(1)} s: ${line}`)
   }
 }
 

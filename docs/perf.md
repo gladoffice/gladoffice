@@ -409,3 +409,61 @@ Tried and not taken: starting the app's scripts only after the first paint (the 
 adds them from a `<template>`) gives 1.07–1.23 s on every run even at load 24, but makes the
 app's start depend on the inline script and its CSP hash, delays the scripts by a round trip
 on a slow network, and reports a CSP issue in Best practices (96); an owner decision.
+
+## Lighthouse LCP check, Alpha RC (2026-12-14)
+
+Owner decision, 2026-12-14: for Alpha the target is a median mobile LCP of **3.0 s** per page
+(was 2.5 s); starting the scripts after the first paint (about 1.1 s) moves to Beta, which goes
+back to 2.5 s. Reason: Lighthouse's simulated LCP counts the bytes of the initial scripts that end
+before the observed paint (Heading in the HTML above), so it stays a race with the scripts (single
+runs 2.0–3.3 s), while the real first paint is the real LCP: real FCP = real LCP at 34–108 ms.
+
+Release candidate afc60092a0 (release/alpha-rc-1214), `vite preview` on 4306 and
+`node tools/release-lcp-check.mjs --url … --max-load 10`, Lighthouse 13.5.0, Chrome 158.0.8127.88,
+20 cores, three runs per page and preset. Not as idle as the tool's own gate (1.5): the 1-minute
+load was 1.2–6.6 in pass 1 (4.63 before, 3.22 after) and 1.3–9.4 in pass 3. Pass 2 (five pages)
+ran up to a load of 20 and is left out. Raw output and reports: `../tmp/quiet-measure-1214/`
+(`lcp`, `lcp2`, `lcp3`). Pass 1, medians of three runs, and the median of all six mobile runs
+(passes 1 and 3):
+
+| Page   | Mobile LCP (s) | Six-run median (s) | Mobile TBT (ms) | CLS (mobile) | Mobile score | Desktop LCP (s) | Desktop score |
+| ------ | -------------- | ------------------ | --------------- | ------------ | ------------ | --------------- | ------------- |
+| home   | 2.16           | 2.17               | 1433            | 0.001        | 74           | 1.58            | 90            |
+| docs   | 2.47           | 2.80               | 1630            | 0.008        | 70           | 0.83            | 90            |
+| sheets | 2.73           | 2.45               | 2810            | 0.008        | 63           | 0.77            | 66            |
+| slides | 2.76           | 2.79               | 1459            | 0.008        | 69           | 0.92            | 99            |
+| design | 2.31           | 2.62               | 497             | 0.018        | 85           | 0.75            | 99            |
+| web    | 2.62           | 2.77               | 520             | 0.007        | 84           | 0.81            | 100           |
+| movie  | 2.90           | 2.66               | 475             | 0.020        | 83           | 0.81            | 99            |
+| pdf    | 2.63           | 2.48               | 349             | 0.005        | 87           | 0.84            | 98            |
+| image  | 2.87           | 2.63               | 409             | 0.006        | 86           | 0.73            | 100           |
+| svg    | 2.87           | 2.87               | 584             | 0.014        | 80           | 0.71            | 100           |
+| code   | 2.45           | 2.52               | 423             | 0.005        | 86           | 0.74            | 99            |
+| music  | 2.69           | 2.65               | 1113            | 0.006        | 74           | 0.69            | 100           |
+| audio  | 2.86           | 2.80               | 155             | 0.006        | 93           | 0.69            | 100           |
+
+Every page is within 3.0 s on both medians (the largest is svg, 2.87 s), and desktop LCP is at
+most 1.58 s in pass 1. Single mobile runs reach further: 3 of the 78 are over 3.0 s (design 3.31,
+movie 3.14, slides 3.12); the target is the median. The mobile performance scores (63–93) follow
+the TBT of the editors' own start-up work and stay report-only in Alpha. Best practices and SEO
+are at least 96 on every page. Accessibility is at least 96 except **Home on desktop, 93** in all
+three passes (`color-contrast` and `target-size`), being fixed on fix/home-a11y-1214. The check is still
+to be repeated on the real hosting after the first deploy.
+
+### Main-thread A/B, release candidate against build 10
+
+The scripts of Main-thread A/B, build 10 against b41b, on the release candidate (afc60092a0, 4306) against build 10 (917685adac, 4307), interleaved one run at a time, fresh browser profile
+per run, three runs each, load 2–4 (a run waits while the load is over 10). Build 10 gets the
+same deck as a schema-4 .glad exported by itself, as it does not open the current one. Medians
+of three: wall (ms) / main-thread time (ms) / longest task (ms); raw output
+`../tmp/quiet-measure-1214/mt/ab.log`.
+
+| Operation           | Build 10              | Release candidate | Wall |
+| ------------------- | --------------------- | ----------------- | ---- |
+| .pptx open, 10.7 MB | 1,368 / 1,096 / 426   | 1,065 / 614 / 110 | −22% |
+| .glad open, 10.7 MB | 1,565 / 1,308 / 540   | 1,248 / 887 / 153 | −20% |
+| .pptx open, 65 KB   | 1,033 / 545 / 181     | 934 / 403 / 55    | −10% |
+| .docx save, 19.8 MB | 7,047 / 7,048 / 824   | 2,931 / 785 / 321 | −58% |
+| .glad write (Save)  | 1,334 / 1,298 / 1,221 | 359 / 95 / 0      | −73% |
+
+Firefox and WebKit are measured with the final all-browser round.

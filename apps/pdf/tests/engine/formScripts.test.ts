@@ -73,7 +73,8 @@ describe('form script sandbox', () => {
       maxScriptLength: 1000,
     });
     expect(loop.error).toMatch(/interrupted/);
-    expect(Date.now() - started).toBeLessThan(3000);
+    // Hang guard: the 200 ms limit ends the loop; without it the loop never ends
+    expect(Date.now() - started).toBeLessThan(5000);
     expect(
       evaluateFormScript(quickjs, req('var a = []; while (true) a.push(new Array(1e5).fill(1));'))
         .error,

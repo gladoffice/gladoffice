@@ -197,6 +197,10 @@ switch and the list of programs live outside the page.
     generated), English for an unknown language or a missing key.
   - The AI settings show "Saved." after a save and "Cancelled; nothing was changed." after
     a cancel, and put the switch, the ticks and the command line back to the saved settings.
+    The status line keeps its height while a save runs: a click on Use these settings right
+    after editing the command line ends the edit, which saves first, and a status line that
+    collapsed under the pointer would move the button away and lose the click (desktop E2E,
+    2026-12-14).
 - **The first start in a run (desktop).** A script in the page must not start an agent on
   its own (security review, 2026-12-11). The first `agent_start` of each agent in an app
   run, and the first after its command line changed, shows the same native dialog from the

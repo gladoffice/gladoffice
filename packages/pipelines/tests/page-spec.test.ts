@@ -263,6 +263,7 @@ describe('parsePageSpec near-duplicate text', () => {
     if (!r.ok) return
     expect(r.spec.elements).toHaveLength(1)
     expect(dupWarnings(r.warnings)).toEqual([])
+    // Hang guard: the warning count above is the real check
     expect(elapsed).toBeLessThan(2000)
   })
 })

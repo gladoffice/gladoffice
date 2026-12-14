@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
 # GladOffice connector, Alpha install by command (docs/spec/agent-connector.md#alpha-scope):
-#   irm <release>/install.ps1 | iex
+#   irm https://gladoffice.com/connector.ps1 | iex
 # Checks for Node.js 22.12 or newer, then runs `npx -y gladoffice@<version> setup`, which
 # connects this computer's browsers and coding agents to GladOffice. To remove it again:
-#   & ([scriptblock]::Create((irm <release>/install.ps1))) --remove
+#   & ([scriptblock]::Create((irm https://gladoffice.com/connector.ps1))) --remove
 
 $GladOfficeVersion = '1.0.0-alpha.1'
 $NodeMinMajor = 22

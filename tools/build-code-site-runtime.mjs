@@ -70,7 +70,8 @@ export async function bundleCodeFrame() {
   const worker = await bundle('bootstrap.ts', 'gladofficeCode', {
     footer: 'gladofficeCode.listen(self)',
   })
-  const { CODE_PAGE_POLICY, CODE_PAGE_SHOW, contentReceiver } = await pagePolicy()
+  const { CODE_PAGE_POLICY, CODE_PAGE_SHOW, CODE_SCRIPT_SOURCES, contentReceiver } =
+    await pagePolicy()
   // the exported page that frames it is its one parent, whatever its origin
   const page =
     (await bundle('frame.ts', 'gladofficeCode', {
@@ -79,7 +80,7 @@ export async function bundleCodeFrame() {
   const hash = `sha256-${createHash('sha256').update(page).digest('base64')}`
   const html =
     '<!doctype html><html><head><meta charset="utf-8">' +
-    `<meta http-equiv="Content-Security-Policy" content="${CODE_PAGE_POLICY}; script-src '${hash}' blob:"></head>` +
+    `<meta http-equiv="Content-Security-Policy" content="${CODE_PAGE_POLICY}; script-src '${hash}' ${CODE_SCRIPT_SOURCES}"></head>` +
     `<body><script>${page}</script></body></html>`
   return { page, hash, html }
 }

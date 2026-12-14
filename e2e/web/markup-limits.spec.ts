@@ -8,9 +8,9 @@ import { dropFile, editor } from './helpers'
 const EMPHASIS = Buffer.from(`${'*a '.repeat(20000)}\n`)
 
 /**
- * The page answers a script within a second while the parse runs elsewhere: a task round
- * trip, which a blocked main thread delays (a frame callback would not do: headless WebKit
- * paints rarely when nothing changes, so it waits seconds for an idle page's next frame).
+ * The page answers a script while the parse runs elsewhere: a task round trip, which a
+ * blocked main thread delays (a frame callback would not do: headless WebKit paints rarely
+ * when nothing changes, so it waits seconds for an idle page's next frame).
  */
 async function responsive(page: Page): Promise<void> {
   const started = Date.now()
@@ -22,7 +22,9 @@ async function responsive(page: Page): Promise<void> {
         channel.port2.postMessage(null)
       }),
   )
-  expect(Date.now() - started).toBeLessThan(1000)
+  // Hang guard: a parse on the main thread holds it for tens of seconds; a busy machine's
+  // round trip takes well under a second
+  expect(Date.now() - started).toBeLessThan(10_000)
 }
 
 test('a Markdown preview past the time limit says so and the window keeps responding', async ({

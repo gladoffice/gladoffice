@@ -12,6 +12,7 @@ import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from '
 import { join, relative } from 'node:path'
 import type { OutputBundle } from 'rollup'
 import { chunksFor } from './bundle-files'
+import { workerScriptFiles } from './capture-worker-graph'
 import { LIST_FILE, pieceUrls, type FileSizes } from '../../../packages/heavy-files/src/download'
 import { glueOf, RUNTIMES } from '../../../packages/heavy-files/src/runtimes'
 import { MODEL_FILE, UPSCALE_MODEL_FILE } from '../../../packages/cutout/src/folder'
@@ -93,7 +94,7 @@ export function modelCode(bundle: OutputBundle): string[] {
       /\.m?js$/.test(entry.fileName) &&
       code.some((text) => text.includes(`"${entry.fileName.split('/').pop()}"`))
     )
-      files.add(entry.fileName)
+      for (const file of workerScriptFiles(entry.fileName)) files.add(file)
   return [...files].sort()
 }
 

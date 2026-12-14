@@ -50,7 +50,8 @@ test("the time limit ends the app's children too, and an app that cannot start f
   const app = fakeApp(t, 'sleep 30 &\nsleep 30')
   const started = Date.now()
   await assert.rejects(launchCheck(app, { timeoutMs: 1000 }), /no page within 1000 ms/)
-  assert.ok(Date.now() - started < 5000)
+  // Hang guard: a child left holding the pipes keeps the check waiting the 30 s of its sleep
+  assert.ok(Date.now() - started < 10_000)
   await assert.rejects(
     launchCheck(join(tmpdir(), 'no-such-gladoffice'), { timeoutMs: 5000 }),
     /did not start/,

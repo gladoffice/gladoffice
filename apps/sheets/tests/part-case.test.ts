@@ -127,6 +127,7 @@ it('many case variants of one name are grouped in linear time and none is rename
   const started = performance.now()
   const renames = await partCaseRenames([...names, '[Content_Types].xml'], async () => new Map())
   expect(renames.size).toBe(0)
+  // Hang guard: grouping 50,000 names takes milliseconds; pairing them takes minutes
   expect(performance.now() - started).toBeLessThan(2_000)
 })
 

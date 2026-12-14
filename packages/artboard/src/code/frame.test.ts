@@ -3,6 +3,7 @@
 // docs/spec/code-layer.md, 2: the code page's window starts the worker and keeps nothing
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { startWorker } from './frame'
+import { codeSrc } from './model'
 import type { CodeInit } from './protocol'
 
 const INIT: CodeInit = {
@@ -43,9 +44,8 @@ describe('the code page', () => {
       // jsdom has none of its own
       delete (HTMLCanvasElement.prototype as Partial<HTMLCanvasElement>).transferControlToOffscreen
     }
-    // a blob: script of the page's own, so it inherits the page's policy
-    expect(urls).toHaveLength(1)
-    expect(urls[0]).toMatch(/^blob:/)
+    // a data: script, so it inherits the page's policy (WebKit refuses a blob: worker here)
+    expect(urls).toEqual([codeSrc('self.started = true')])
     expect(posted).toEqual([[{ init: INIT, port: port1, canvas: offscreen }, [port1, offscreen]]])
     // the page listens to nothing the worker says
     expect(worker.onmessage).toBeUndefined()

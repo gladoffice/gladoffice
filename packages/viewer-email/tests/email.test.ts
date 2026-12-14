@@ -222,6 +222,7 @@ test('multiparts nested past 32 levels stop there and open fast', () => {
   }
   expect(message.subject).toBe('deep')
   expect(message.text).toBeUndefined()
+  // Hang guard: under a second capped, minutes uncapped
   expect(fastest).toBeLessThan(2000)
   // a message nested a little stays whole
   expect(parseEml(new TextEncoder().encode(`Subject: s\r\n${shallow}`)).text).toBe('hello')

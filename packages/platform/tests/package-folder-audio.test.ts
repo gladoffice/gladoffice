@@ -632,6 +632,7 @@ describe('an audio project ZIP: the fifth review', () => {
     ])
     const started = performance.now()
     expect(() => unzipAudioPackage(zip)).toThrow(/project\.json has data after its end/)
+    // Hang guard: refused at the stream's end, before the 32 MiB tail is read
     expect(performance.now() - started).toBeLessThan(250)
     // the guard reads the compressed data within its 64 MiB, then refuses it the same way
     await expect(assertWritableTarget(fileTarget(zip))).rejects.toMatchObject({

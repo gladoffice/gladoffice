@@ -16,6 +16,7 @@ import {
   CONTACT,
   CONVERTER_BUILD,
   CONNECTOR_COMMANDS,
+  CONNECTOR_SCRIPTS,
   GITHUB,
   sectionChrome,
   LIBREOFFICE_COMMIT,
@@ -1370,10 +1371,8 @@ describe('site pages', () => {
 
   it('the connector page gives the install command per system and the setup command', () => {
     expect(CONNECTOR_COMMANDS).toEqual({
-      macLinux:
-        'curl -fsSL https://github.com/gladoffice/gladoffice/releases/latest/download/install.sh | bash',
-      windows:
-        'irm https://github.com/gladoffice/gladoffice/releases/latest/download/install.ps1 | iex',
+      macLinux: 'curl -fsSL https://gladoffice.com/connector.sh | bash',
+      windows: 'irm https://gladoffice.com/connector.ps1 | iex',
       npm: 'npx gladoffice setup',
       remove: 'npx gladoffice setup --remove',
     })
@@ -1406,6 +1405,20 @@ describe('site pages', () => {
     for (const lang of LANGS)
       for (const [key, text] of Object.entries(SITE_DICTIONARIES[lang]!))
         expect(text, `${lang}.${key}`).not.toMatch(/npx |curl |install\.(?:sh|ps1)/)
+  })
+
+  it("the build serves the connector's install scripts from the site", () => {
+    const rules = parseStaticHeaders(readFileSync(resolve('public/_headers'), 'utf8'))
+    for (const [name, source] of [
+      ['connector.sh', 'install.sh'],
+      ['connector.ps1', 'install.ps1'],
+    ] as const) {
+      expect(CONNECTOR_SCRIPTS[name]).toBe(
+        readFileSync(resolve('../../packages/cli/connector', source), 'utf8'),
+      )
+      expect(headersForPath(rules, `/${name}`)['Content-Type']).toBe('text/plain; charset=utf-8')
+    }
+    expect(Object.keys(CONNECTOR_SCRIPTS)).toEqual(['connector.sh', 'connector.ps1'])
   })
 
   it('the connector page links open in a new tab', () => {

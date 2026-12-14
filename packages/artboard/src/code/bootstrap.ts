@@ -7,6 +7,7 @@
  * starts it); the app never loads it.
  */
 import { mulberry32 } from '../animation/random'
+import { codeSrc } from './model'
 import {
   canvasSize,
   type CodeInfo,
@@ -41,14 +42,14 @@ export type CodeScope = typeof globalThis & { importScripts?: (...urls: string[]
 /** runs the author's script in the worker (tests run it in place) */
 type RunScript = (script: string, scope: CodeScope) => void | Promise<void>
 
-/** a `blob:` script, which the inherited policy allows; its exception is thrown here */
+/** the longest script run (code-layer.md, 2): WebKit fails a 40 MB `data:` script without a reason */
+const MAX_SCRIPT = 8 * 1024 * 1024
+
+/** a `data:` script, which the inherited policy allows; its exception is thrown here */
 const importScript: RunScript = (script, scope) => {
-  const url = URL.createObjectURL(new Blob([script], { type: 'text/javascript' }))
-  try {
-    scope.importScripts!(url)
-  } finally {
-    URL.revokeObjectURL(url)
-  }
+  if (script.length > MAX_SCRIPT)
+    throw new Error('the script is larger than 8 MB, the most a code element runs')
+  scope.importScripts!(codeSrc(script))
 }
 
 const messageOf = (error: unknown): string =>

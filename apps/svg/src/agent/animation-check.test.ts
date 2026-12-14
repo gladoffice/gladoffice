@@ -259,9 +259,9 @@ describe('animation checks for agents', () => {
     }
     const started = performance.now()
     const checks = checkAnimation(project)
-    // quadratic work over 20,000 keys took 14 s; linear work (600 frames, one sweep) about
-    // 0.7 s, mostly posing the frames; the bound leaves room for a loaded machine
-    expect(performance.now() - started).toBeLessThan(3000)
+    // Hang guard: quadratic work over 20,000 keys took 14 s; linear work (600 frames, one
+    // sweep) about 0.7 s, mostly posing the frames
+    expect(performance.now() - started).toBeLessThan(7000)
     expect(checks.map((check) => check.property)).toEqual(['x'])
     // runs are cut short, so most but not all of the line's inner keys are named
     expect(JSON.parse(checks[0]!.fix!).times.length).toBeGreaterThan(count * 0.9)

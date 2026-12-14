@@ -182,7 +182,7 @@ export async function mountAiPanel(
     fieldset {border:1px solid var(--border,ButtonBorder);border-radius:6px;margin:12px 0;padding:8px 12px} legend {padding:0 4px} fieldset[hidden],label[hidden],.field[hidden] {display:none}
     textarea {display:block;width:100%;margin-top:4px;resize:vertical}
     .acp-status p {margin:4px 0} .acp-line {display:flex;gap:8px;align-items:center;flex-wrap:wrap} .acp-line code {overflow-wrap:anywhere} .acp-copy {padding:2px 8px}
-    .acp-local h3 {font-size:15px;margin:16px 0 4px} .acp-local label {margin:6px 0} .acp-notice {border:1px solid var(--border,ButtonBorder);border-radius:6px;padding:4px 12px;margin:6px 0} .acp-notice ul {margin:4px 0;padding-inline-start:20px} .acp-local [hidden] {display:none}
+    .acp-local h3 {font-size:15px;margin:16px 0 4px} #acp-local-status {min-height:1lh} .acp-local label {margin:6px 0} .acp-notice {border:1px solid var(--border,ButtonBorder);border-radius:6px;padding:4px 12px;margin:6px 0} .acp-notice ul {margin:4px 0;padding-inline-start:20px} .acp-local [hidden] {display:none}
   </style>
   <form id="settings" class="gladoffice-form">
     <div class="field"><span aria-hidden="true">${h('provider')}</span><div id="provider-menu"></div></div>

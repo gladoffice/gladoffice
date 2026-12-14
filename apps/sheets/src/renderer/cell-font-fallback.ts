@@ -79,6 +79,8 @@ export function withSansSerifFallback(font: string): string {
 }
 
 const canvasScopedFamilies = new Map<string, string>()
+/// The face family a canvas-scoped alias registers under (scopeToCanvas)
+export const CANVAS_SCOPE_PREFIX = '__cell-scope '
 /// Families whose registered face is a substitute (the skipIfLocal probe
 /// found no genuine font): only these carry alias-calibrated metrics.
 const substitutedFamilies = new Set<string>()
@@ -719,7 +721,7 @@ function addFace(
 function registerAlias(alias: CellFontAlias, loads: Promise<unknown>[]): void {
   let family = alias.family
   if (alias.scopeToCanvas) {
-    family = `__cell-scope ${alias.family}`
+    family = `${CANVAS_SCOPE_PREFIX}${alias.family}`
     canvasScopedFamilies.set(alias.family.toLowerCase(), family)
   }
   addFace(family, alias.regular, { weight: '400', sizeAdjust: alias.sizeAdjust }, loads)
@@ -743,35 +745,53 @@ function registerAlias(alias: CellFontAlias, loads: Promise<unknown>[]): void {
     )
 }
 
-/// Register + load alias faces before the first skeleton: canvas fillText
-/// never triggers lazy @font-face loads, and Univer measures only once.
-export function registerCellFontAliases(): Promise<unknown> {
+/// Every cell's chain ends in the dingbats face (EMOJI_FALLBACK): loaded before
+/// the first skeleton, since canvas fillText never starts an @font-face load.
+export function registerCellDingbats(): Promise<unknown> {
   const loads: Promise<unknown>[] = []
-  const gated: Promise<unknown>[] = []
   addFace(
     TEXT_DINGBATS_FAMILY,
     TEXT_DINGBATS_SOURCES,
     { weight: '400', unicodeRange: TEXT_DINGBATS_RANGE },
     loads,
   )
-  for (const alias of CELL_FONT_ALIASES) {
-    if (alias.skipIfLocal) {
-      gated.push(
-        genuineLocalExists(alias.skipIfLocal).then((genuine) => {
-          const gatedLoads: Promise<unknown>[] = []
-          if (genuine) {
-            if (alias.whenGenuine)
-              registerAlias({ family: alias.family, ...alias.whenGenuine }, gatedLoads)
-          } else {
-            substitutedFamilies.add(alias.family.toLowerCase())
-            registerAlias(alias, gatedLoads)
-          }
-          return Promise.all(gatedLoads)
-        }),
-      )
-    } else {
-      registerAlias(alias, loads)
-    }
+  return Promise.all(loads)
+}
+
+const ALIAS_BY_FAMILY: ReadonlyMap<string, CellFontAlias> = new Map(
+  CELL_FONT_ALIASES.map((alias) => [alias.family.toLowerCase(), alias]),
+)
+const aliasLoads = new Map<string, Promise<unknown>>()
+
+/// The alias faces of one family, registered and loaded when a cell first uses
+/// it (gladoffice-fonts.ts loadCellFonts, before the range paints; fonts.md,
+/// Sheets): WebKit looks up each local() name in turn, ~50 ms a name, so the
+/// whole table up front held every open for 12 s. A family the table does not
+/// know resolves at once.
+export function loadCellFontAlias(family: string): Promise<unknown> {
+  const key = family.toLowerCase()
+  const alias = ALIAS_BY_FAMILY.get(key)
+  if (!alias) return Promise.resolve()
+  let load = aliasLoads.get(key)
+  if (!load) {
+    load = registerAliasFaces(alias)
+    aliasLoads.set(key, load)
   }
-  return Promise.all([...loads, ...gated])
+  return load
+}
+
+function registerAliasFaces(alias: CellFontAlias): Promise<unknown> {
+  const loads: Promise<unknown>[] = []
+  if (!alias.skipIfLocal) {
+    registerAlias(alias, loads)
+    return Promise.all(loads)
+  }
+  return genuineLocalExists(alias.skipIfLocal).then((genuine) => {
+    if (!genuine) {
+      substitutedFamilies.add(alias.family.toLowerCase())
+      registerAlias(alias, loads)
+    } else if (alias.whenGenuine)
+      registerAlias({ family: alias.family, ...alias.whenGenuine }, loads)
+    return Promise.all(loads)
+  })
 }

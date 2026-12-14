@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Checks coverage and SVG drawing semantics in the trace rasteriser.
 import { expect, it } from 'vitest'
+import { expectBudget } from '../../../tools/testing/perf-gate.mjs'
 import { mae } from '../src/metrics'
 import { rasterize } from '../src/raster'
 import type { Rgba, SubPath, TraceResult, TracedShape } from '../src/types'
@@ -225,7 +226,7 @@ it('rasterises ten thousand cubics at 800 by 800 in under one second', () => {
     800,
     800,
   )
-  expect(performance.now() - start).toBeLessThan(1_000)
+  expectBudget(expect, 'ten thousand cubics, ms', performance.now() - start, 1_000)
   expect(pixel(image, 792, 792)[0]).toBe(0)
   expect(pixel(image, 783, 783)[0]).toBe(255)
 })

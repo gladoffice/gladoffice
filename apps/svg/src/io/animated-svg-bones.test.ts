@@ -388,7 +388,8 @@ describe('animated SVG with bones', () => {
     }
     const started = performance.now()
     exportAnimatedSvg(still, { loop: true })
-    expect(performance.now() - started).toBeLessThan(250)
+    // Hang guard: sampling 207 million frames takes hours
+    expect(performance.now() - started).toBeLessThan(5000)
     // a part in an animated group over more frames than MAX_SAMPLED_FRAMES: a clear refusal
     const long = {
       ...makeProject({

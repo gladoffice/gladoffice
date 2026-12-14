@@ -9,6 +9,7 @@
 import { FontCache, IRenderManagerService } from '@univerjs/engine-render'
 import { SheetSkeletonService } from '@univerjs/sheets'
 import type { UniverRuntime } from './univer-state'
+import { CANVAS_SCOPE_PREFIX } from './cell-font-fallback'
 
 type Measures = Map<string, unknown>
 
@@ -70,7 +71,7 @@ export function installFontLoadRedraw(
   }
   const onLoaded = (event: Event) => {
     for (const face of (event as FontFaceSetLoadEvent).fontfaces ?? [])
-      loaded.add(face.family.replace(/^["']|["']$/g, ''))
+      loaded.add(face.family.replace(/^["']|["']$/g, '').replace(CANVAS_SCOPE_PREFIX, ''))
     timer ??= setTimeout(flush, 16)
   }
   fonts.addEventListener('loadingdone', onLoaded)

@@ -133,6 +133,7 @@ it('markdown parsing stays linear on long runs of markers', () => {
   const started = performance.now()
   agentMarkdown(HOSTILE.stars)
   agentInlines('*a'.repeat(50000))
+  // Hang guard: linear, milliseconds; quadratic over 100,000 characters, many seconds
   expect(performance.now() - started).toBeLessThan(1000)
 })
 
@@ -170,37 +171,39 @@ it('bullets under a paragraph line and nested under a numbered item render as li
 // AI evaluation 2026-11-05: "- Fruit\n  - Apple" showed Apple as a sibling of Fruit
 it('nested bullets stay nested under their item', () => {
   const text = (value: string) => ({ content: [{ kind: 'text', text: value }] })
-  expect(agentMarkdown('- Fruit\n  - Apple\n    - Green\n  - Pear\n- Bread\n  more bread')).toEqual([
-    {
-      kind: 'list',
-      ordered: false,
-      start: 1,
-      items: [
-        {
-          ...text('Fruit'),
-          list: {
-            kind: 'list',
-            ordered: false,
-            start: 1,
-            items: [
-              {
-                ...text('Apple'),
-                list: { kind: 'list', ordered: false, start: 1, items: [text('Green')] },
-              },
-              text('Pear'),
+  expect(agentMarkdown('- Fruit\n  - Apple\n    - Green\n  - Pear\n- Bread\n  more bread')).toEqual(
+    [
+      {
+        kind: 'list',
+        ordered: false,
+        start: 1,
+        items: [
+          {
+            ...text('Fruit'),
+            list: {
+              kind: 'list',
+              ordered: false,
+              start: 1,
+              items: [
+                {
+                  ...text('Apple'),
+                  list: { kind: 'list', ordered: false, start: 1, items: [text('Green')] },
+                },
+                text('Pear'),
+              ],
+            },
+          },
+          {
+            content: [
+              { kind: 'text', text: 'Bread' },
+              { kind: 'text', text: '\n' },
+              { kind: 'text', text: 'more bread' },
             ],
           },
-        },
-        {
-          content: [
-            { kind: 'text', text: 'Bread' },
-            { kind: 'text', text: '\n' },
-            { kind: 'text', text: 'more bread' },
-          ],
-        },
-      ],
-    },
-  ])
+        ],
+      },
+    ],
+  )
   const answer = render('- Fruit\n  - Apple\n- Bread').querySelector('.answer')!
   expect([...answer.querySelectorAll('ul ul li')].map((li) => li.textContent)).toEqual(['Apple'])
   expect(answer.querySelectorAll(':scope > ul > li')).toHaveLength(2)

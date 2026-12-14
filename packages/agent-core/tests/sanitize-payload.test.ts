@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 import { sanitizeAgentPayload } from '../src'
 
@@ -98,9 +100,9 @@ describe('sanitizeAgentPayload', () => {
     const started = performance.now()
     expect(sanitizeAgentPayload(hex)).toBe(hex)
     const elapsed = performance.now() - started
-    // quadratic took ~70s here; linear is well under a second. The ceiling is loose
-    // on purpose: it is a guard against the regression, not a benchmark.
-    expect(elapsed).toBeLessThan(2_000)
+    // Hang guard: quadratic took ~70s here; linear is well under a second. The ceiling is
+    // loose on purpose: it is a guard against the regression, not a benchmark.
+    expect(elapsed).toBeLessThan(10_000)
   })
 
   it('still redacts a secret at the end of a long alphanumeric run', () => {

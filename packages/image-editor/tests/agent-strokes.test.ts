@@ -678,6 +678,7 @@ describe('bounded work', () => {
       },
     ])
     expect(at(cloned.layers[0]!.pixels, 30, 15)).toEqual(at(twoHalves(), 5, 5))
+    // Hang guard: clipped strokes take milliseconds; a billion-pixel stroke walked takes hours
     expect(performance.now() - started).toBeLessThan(5000)
   })
 
@@ -722,6 +723,7 @@ describe('bounded work', () => {
     big.selection = boxMask(2000, 1500, [100, 100, 1900, 1400])
     const started = performance.now()
     await ok(big, [{ op: 'contentAwareFill', expand: 50 }], { fill: async (pic) => pic.data })
+    // Hang guard: 101 row fills a pixel over three million pixels take far longer
     expect(performance.now() - started).toBeLessThan(5000)
   })
 })

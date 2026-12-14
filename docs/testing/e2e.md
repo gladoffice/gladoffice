@@ -105,6 +105,48 @@ to run a tier locally, is in [`ci.md`](ci.md).
   by hand, not in CI: `node tools/sheets-fidelity/run.mjs --sample 500 --seed 1 --out s500`
   ([`README`](../../tools/sheets-fidelity/README.md)).
 
+## Timing in tests
+
+A test that compares elapsed time with a fixed limit tests the machine as much as the code:
+on this box, shared with builds and other runs, a template-gallery scroll step took 618 ms at
+load 19 against a 400 ms limit, nine instrument voices went over their real-time budget at
+load 17, and editors took over the 30 s expect default to open and opened at once alone
+(2026-12-14). So every time a test measures is one of these (owner decision, 2026-12-14):
+
+- **A wait**, for something that will happen: a generous `timeout` (an editor's open in
+  `editor()`, `e2e/web/helpers.ts`, waits up to 120 s), never a short one standing in for a
+  budget. A slow machine only makes the test slower.
+- **A count or a ratio within the run**, when it says what the time was meant to say: the
+  elements a scroll step adds, the canvas mutations while the editor should be idle, layouts
+  and requests and bytes, the long tasks or frames of one run against another of the same
+  run (the engine's frames against the browser's own animation, a cached pass against the
+  first). These are checked on every run, except a share of frames that the load still moves
+  (frames lost to Motion's effects against the idle page: 10 of 43 fps were left at load 19),
+  which is a budget.
+- **A hang guard**: a limit far above what a busy machine takes (ten times or more), against
+  an endless or quadratic run that takes seconds to hours; a comment with the words "hang
+  guard" on the line or the three before it says so and gives the two times.
+- **A budget**: a genuine timing target (a click answered within 100 ms, a voice rendered
+  faster than real time). It goes through `expectBudget(expect, label, value, limit)` from
+  `tools/testing/perf-gate.mjs`, in E2E specs and unit tests alike, which always prints the
+  measure and checks it only in CI (a runner does one job) or when the machine's 1-minute load
+  is at most `GLADOFFICE_PERF_MAX_LOAD` (default a quarter of the cores, at least 2);
+  `GLADOFFICE_PERF=1` checks it at any load. A budget measured over several runs takes the
+  median (`median`, the same module) or the best of them; a first open or a first use is
+  measured once, so its limit has a wider margin (several times what an idle machine takes,
+  written beside it). A test whose point is a budget carries the `@perf` tag
+  (`{ tag: '@perf' }`), so the budgets can be run on their own on an idle machine:
+  `--grep @perf`.
+
+`bun run check:timing-asserts` (`tools/check-timing-asserts.mjs`, in CI and
+`test:affected`) refuses any other `expect(<time>).toBeLessThan(…)` (and a node:test
+`assert(<time> < …)`) in the tests outside the upstream engines: a time is `performance.now()`
+or `Date.now()` minus something, a name given one in the same file, or a bare name such as
+`ms` or `openMs`. Acceptance (`tools/tests/check-timing-asserts.test.mjs`): `an elapsed time
+compared with a fixed upper limit is refused`, `a hang guard, a ratio, a lower limit, a budget
+or a media time is fine`, `only test files outside the upstream engines are read`, `a budget is
+checked in CI or on an idle machine, and only printed otherwise`.
+
 ## Copy prompt with a real AI tool
 
 `e2e/web/ai-copy-prompt-harness.spec.ts` checks the copy-prompt provider end to end
@@ -141,6 +183,10 @@ GLADOFFICE_HARNESS_CHECK=1 GLADOFFICE_TEST_URL=http://127.0.0.1:4174 \
   (2026-12-12, Playwright 1.62; Chromium and WebKit fail it as a browser offline does). A
   spec that needs such a request to fail offline blocks service workers in Firefox
   (`test.use({ serviceWorkers })` by `browserName`, as `tts-download.spec.ts`).
+- `page.route` sees no request of a page the app's service worker controls in Playwright's
+  WebKit: a mocked AI provider request went to the real provider (2026-12-14). Every spec
+  that mocks the provider has `test.use({ serviceWorkers: 'block' })`, which
+  `tools/tests/e2e-ci-specs.test.mjs` checks.
 - Shift+F10 and the Menu key reach the page as keydowns only in Playwright's Firefox: it makes
   no `contextmenu` event from them, which a plain Firefox and Playwright's Chromium do
   (2026-12-14, Playwright 1.62, Firefox 153). A spec that opens a menu from the browser's

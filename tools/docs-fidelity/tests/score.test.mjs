@@ -231,6 +231,7 @@ test('alignTokens handles a long text with a few edits quickly', () => {
   b.splice(5000, 0, 'inserted', 'words')
   const t0 = Date.now()
   const pairs = alignTokens(a, b)
+  // Hang guard: a full 20,000 × 20,000 table is 400 million cells
   assert.ok(Date.now() - t0 < 2000)
   assert.ok(pairs.length >= a.length - 100)
 })

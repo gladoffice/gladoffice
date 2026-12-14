@@ -443,6 +443,8 @@ a.create-card.drop-target {
   inset-inline-start: 50%;
   display: inline-flex;
   align-items: center;
+  /* WCAG 2.5.8 target size (accessibility.md, Home targets and contrast) */
+  min-block-size: 24px;
   padding: 2px 9px;
   border: 0;
   border-radius: 999px;
@@ -541,6 +543,7 @@ a.card-templates {
   gap: 5px;
   min-width: min-content;
   max-width: calc(50% - 15px);
+  min-block-size: 24px;
   padding: 3px 7px;
   border: 1px solid var(--border);
   border-radius: 8px;

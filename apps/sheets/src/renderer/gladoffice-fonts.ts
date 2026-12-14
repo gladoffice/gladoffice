@@ -6,6 +6,7 @@
  * Loaded on first use, so the font catalogue stays out of the first-open bundle.
  */
 import { HOSTED, ensureFont } from '@gladoffice/fonts'
+import { loadCellFontAlias } from './cell-font-fallback'
 
 /** A family a cell draws, at its weight, with the text it draws. */
 export interface CellFontUse {
@@ -14,10 +15,15 @@ export interface CellFontUse {
   text: string
 }
 
-/** Loads the GladOffice families among `uses`, each weight once, for all their characters. */
+/**
+ * Loads the GladOffice families among `uses`, each weight once, for all their characters,
+ * and the grid's alias faces of every family among them (cell-font-fallback.ts).
+ */
 export async function loadCellFonts(uses: Iterable<CellFontUse>): Promise<void> {
   const faces = new Map<string, { family: string; weight: number; chars: Set<string> }>()
+  const aliases = new Map<string, Promise<unknown>>()
   for (const { family, bold, text } of uses) {
+    if (!aliases.has(family)) aliases.set(family, loadCellFontAlias(family))
     if (!HOSTED[family]) continue
     const weight = bold ? 700 : 400
     const key = `${weight} ${family}`
@@ -25,11 +31,12 @@ export async function loadCellFonts(uses: Iterable<CellFontUse>): Promise<void> 
     if (!face) faces.set(key, (face = { family, weight, chars: new Set() }))
     for (const char of text) face.chars.add(char)
   }
-  await Promise.all(
-    [...faces.values()].map(({ family, weight, chars }) =>
+  await Promise.all([
+    ...aliases.values(),
+    ...[...faces.values()].map(({ family, weight, chars }) =>
       ensureFont(family, weight, chars.size ? [...chars].join('') : undefined),
     ),
-  )
+  ])
 }
 
 interface RangeCell {
