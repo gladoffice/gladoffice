@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest'
 import { Wash, WetMix, wetKind, type Grain, type Original } from '../src/brush/wet'
 import { TileEdit } from '../src/history'
-import { dabsTo } from '../src/paint'
+import { dabsTo, Stroke } from '../src/paint'
 import { blank, type Pixels } from '../src/pixels'
 
 type RGB = [number, number, number]
@@ -450,6 +450,14 @@ describe('wet media: the layer before the stroke', () => {
   })
 })
 
+/**
+ * The budgets as multiples of the plain Brush's time on the same path, measured in the same
+ * run, so a loaded machine slows both alike. Measured 2026-12-14: a pickup dab 1.4–2.8
+ * plain dabs (60 and 300 px), a wash dab 0.5–0.9, the wash's finish 0.3–0.5 of the whole
+ * plain stroke; the budgets leave about twice that.
+ */
+const RATIO = { mix: 6, wash: 2, finish: 1 }
+
 describe('wet media: performance', () => {
   it('a 500-dab stroke on a 2000 px canvas stays within the per-dab budget', () => {
     const size = 2000
@@ -526,14 +534,36 @@ describe('wet media: performance', () => {
       150,
       300 / 8,
     )
+    // the plain Brush's dabs on the same paths: the yardstick, as slow as the machine is
+    const plainOf =
+      (size: number): Make =>
+      (p) => {
+        const stroke = new Stroke(p, new TileEdit(() => p, 'brush'), {
+          mode: 'brush',
+          size,
+          opacity: 1,
+          hardness: 0.6,
+          color: [240, 220, 60],
+        })
+        return { dab: (x, y) => stroke.to(x, y) }
+      }
+    const plain = time(plainOf(60))
+    const plainBig = time(
+      plainOf(300),
+      [
+        [300, 1000],
+        [1700, 1000],
+      ],
+      150,
+      75,
+    )
     console.info(
-      `wet mix ${mix.dabs} dabs: ${mix.perDab.toFixed(3)} ms a dab; 300 px: ${big.perDab.toFixed(2)} ms a dab; wash ${wash.dabs} dabs: ${wash.perDab.toFixed(3)} ms a dab, finish ${wash.finish.toFixed(1)} ms`,
+      `a dab: plain ${plain.perDab.toFixed(3)} ms, wet mix ${mix.perDab.toFixed(3)} ms, wash ${wash.perDab.toFixed(3)} ms (${mix.dabs} dabs), wash finish ${wash.finish.toFixed(1)} ms; 300 px: plain ${plainBig.perDab.toFixed(2)} ms, wet mix ${big.perDab.toFixed(2)} ms`,
     )
     expect(mix.dabs).toBeGreaterThan(400)
-    expect(mix.perDab).toBeLessThan(4)
-    expect(wash.perDab).toBeLessThan(4)
-    expect(big.perDab).toBeLessThan(40)
-    // about 40 ms on the development machine; the room is for loaded CI runners
-    expect(wash.finish).toBeLessThan(120)
+    expect(mix.perDab).toBeLessThan(RATIO.mix * plain.perDab)
+    expect(wash.perDab).toBeLessThan(RATIO.wash * plain.perDab)
+    expect(big.perDab).toBeLessThan(RATIO.mix * plainBig.perDab)
+    expect(wash.finish).toBeLessThan(RATIO.finish * plain.perDab * plain.dabs)
   })
 })

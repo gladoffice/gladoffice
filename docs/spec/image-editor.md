@@ -1114,12 +1114,16 @@ keep to the selection and report each box they are about to change first (the un
   follows the pointer): a dab costs the dab's box and, for the pickup, the reservoir pixels
   the tip covers, the layer before the stroke read a row at a time; the wash's finish costs
   one pass over its bands and one look per painted pixel, once. No Worker, OffscreenCanvas
-  or WebAssembly is needed at these costs (`tests/brush-wet.test.ts`, `a 500-dab stroke on a
-2000 px canvas stays within the per-dab budget`, through a real `TileEdit`: a 60 px brush
-  zigzagging across the canvas twice, under 4 ms a dab and 120 ms for the finish, and a
-  300 px pickup brush, under 40 ms a dab; about 0.6 ms, 0.2 ms, 45 ms and 11–18 ms on the
-  development machine). A 300 px pickup dab is the one heavy case; its dabs are 37 px apart,
-  so a fast stroke still lays only a few dozen a second.
+  or WebAssembly is needed at these costs: they are those of the plain Brush, which already
+  paints on the main thread. Measured on the development machine (2026-12-14, a 2000 px
+  canvas, through a real `TileEdit`): a 60 px brush zigzagging across the canvas twice,
+  about 520 dabs, 0.6–2 ms a pickup dab and 0.2–0.6 ms a wash dab, against 1.1–1.8 ms for
+  the plain Brush's; the wash's finish 40–200 ms once at the end, a third to a half of the
+  plain stroke's whole time; a 300 px pickup dab 11–30 ms, against 29–47 ms for the plain
+  Brush's (its dabs are 37 px apart, so a fast stroke lays a few dozen a second). The test
+  (`tests/brush-wet.test.ts`, `a 500-dab stroke on a 2000 px canvas stays within the
+per-dab budget`) holds each to a multiple of the plain Brush's time on the same path in
+  the same run, so a loaded machine slows both alike.
 - **Fields** (Brush options UI, its table: the Wet section of Brush settings, Brush only):
   `wet.wetness`, `wet.pickup`, `wet.edgeDarkening` and `wet.granulation`, 0–100 % each,
   default 0 (the engine takes them as 0–1). There is no medium switch: a stroke is a wash
