@@ -522,7 +522,6 @@ export default {
   installMarkOffline: 'Hoạt động ngoại tuyến sau khi cài đặt',
   installMarkOnUse: 'Tải xuống ở lần dùng đầu tiên, sau đó hoạt động ngoại tuyến',
   installWithSize: 'Cài đặt (khoảng {size})',
-  installMacSoon: 'Sẽ có trong bản Beta',
   installWindowsNote: 'Chưa được ký: nếu Windows cảnh báo, hãy chọn Thông tin khác › Vẫn chạy.',
   installMetered: 'Kết nối này có thể bị tính phí dữ liệu. Tải xuống khoảng {size} ngay bây giờ?',
   installDownload: 'Tải xuống',

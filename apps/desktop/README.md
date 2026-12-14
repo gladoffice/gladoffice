@@ -57,7 +57,7 @@ same core crate (docs/spec/mobile.md).
   on `native/` and the addon's own test (`native/node/addon.test.mjs`). `test:electron` runs
   the Vitest part alone.
 - `node --test apps/desktop/scripts/*.test.mjs` for the scripts (CI lists them in the
-  release suites' `desktop` job, `.github/workflows/release-suite.yml`; `docs/testing/ci.md`).
+  Desktop suite's `desktop` job, `.github/workflows/desktop-suite.yml`; `docs/testing/ci.md`).
 - End to end: `bun run --filter @gladoffice/desktop electron:build` and `electron:addon`,
   then `bunx playwright test -c e2e/desktop/playwright.config.ts` (on Linux headless unless
   `GLADOFFICE_E2E_DISPLAY` names a display). After `bun install`, run

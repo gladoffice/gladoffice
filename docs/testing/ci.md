@@ -12,13 +12,14 @@ nothing: trigger early, the gate reuses the recorded result. The owner's runbook
 release commit to the published release, is [`docs/RELEASE.md`](../RELEASE.md). Locally,
 `bun run test:affected` stays the check before a commit.
 
-| Tier                  | Trigger                                                                                                                     | Workflows (jobs)                                                                                                                                                                                                                                           | What runs                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | Estimate (GitHub Free: 20 jobs at once, 5 on macOS)                                                                 |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
-| Push                  | every push to `main`, every pull request to `main`, by hand                                                                 | `ci.yml` (`checks`, `typecheck`, `test` ×4), `web.yml` (`build`, `e2e` ×16, `report`)                                                                                                                                                                      | formatting, licences (npm and Rust), every `check:*` guard (`check:coverage-map` among them), lint, `typecheck:all`, committed fixtures, dead code; the MP3 wrapper's Rust tests, `test:all`, the sheets compatibility gate; one sparse `build:web` and `check-web-build`; the `push` E2E set on Chromium, `e2e/web/ui-consistency.spec.ts` among it                                                                                                                                                                                                                                                   | ≤ 25 min; estimated 21-30 min, about 25: setup, build, one E2E shard and the report in a row (see Push tier budget) |
-| Release suite (full)  | by hand only, before a formal release (Alpha, Beta, 1.0.0, every later minor or major); an evening before                   | `full.yml` → `release-suite.yml` level `full` (`build`, `linux` ×24, `other-os` ×48, `report` ×3, `load-sensitive` ×9, `site-modes` ×3, `render-harness`, `visual-diff`, `ui-sweep`, `lighthouse`, `a11y`, `sites`, `os-build` ×2, `desktop` ×4, `notify`) | the `full` E2E set on Chromium, Firefox and WebKit on Linux, macOS and Windows, then the load-sensitive specs alone on each; the template-, picture- (img0-img2) and font-site modes; the render harness; the visual diff; the UI sweep; Lighthouse on Home and every editor's first open (mobile and desktop, four categories, median of three runs; accessibility, best practices and SEO ≥ 95; Alpha: performance report-only; Beta: restore ≥ 95); the axe-core scan; the style and the Help sites, with Lighthouse on their pages; build and web unit tests on macOS and Windows; desktop bundles | about 5-8 h: the 24 macOS shards (and 6 more macOS jobs) queue five at a time, 60-90 min each                       |
-| Release suite (lite)  | by hand only, before a patch (`vX.Y.Z`, Z > 0) or a tester build                                                            | `release-lite.yml` → `release-suite.yml` level `lite` (`build`, `linux` ×24, `other-os` ×16, `report` ×3, `load-sensitive` ×3, `site-modes` ×3, `render-harness`, `visual-diff`, `sites`, `os-build` ×2, `desktop` ×4, `notify`)                           | the `full` set on three browsers on Linux, WebKit on macOS (the Safari engine), Chromium on Windows; the load-sensitive specs on Linux; the site modes; the render harness; the visual diff; the style and Help sites (no Lighthouse); os-build; desktop bundles. No UI sweep, app Lighthouse or axe-core scan                                                                                                                                                                                                                                                                                         | about 2-3 h: 11 macOS jobs, three waves                                                                             |
-| Release suite (sites) | by hand only, after site-only changes (Help text, style pages)                                                              | `release-sites.yml` → `release-suite.yml` level `sites` (`sites`, `notify`)                                                                                                                                                                                | `build:styles-site`, the Help and docs builds, their E2E on Chromium, Firefox and WebKit (Linux), Lighthouse on their pages (median of three runs; its accessibility category is axe-core's rules)                                                                                                                                                                                                                                                                                                                                                                                                     | about 30-60 min                                                                                                     |
-| Release gate          | a tag `v*` (`desktop-release.yml`, `release-web.yml`); `bun run deploy` and `deploy:app`; a future deploy workflow; by hand | `release-gate.yml` (`gate`), then `desktop-release.yml` (`package` ×2, `updates`) and `release-web.yml` (`build`, `provenance`, `on-main`, `deploy`)                                                                                                       | the push tier passed on the commit and a release-suite record covers it (GitHub API; nothing started or rerun); then one build of the packages and a short smoke of that output                                                                                                                                                                                                                                                                                                                                                                                                                        | gate under 1 min; smoke ≤ 10 min (estimated 5-8) on top of the package build                                        |
+| Tier                  | Trigger                                                                                                            | Workflows (jobs)                                                                                                                                                                                                                             | What runs                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Estimate (GitHub Free: 20 jobs at once, 5 on macOS)                                                                 |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Push                  | every push to `main`, every pull request to `main`, by hand                                                        | `ci.yml` (`checks`, `typecheck`, `test` ×4), `web.yml` (`build`, `e2e` ×16, `report`)                                                                                                                                                        | formatting, licences (npm and Rust), every `check:*` guard (`check:coverage-map` among them), lint, `typecheck:all`, committed fixtures, dead code; the MP3 wrapper's Rust tests, `test:all`, the sheets compatibility gate; one sparse `build:web` and `check-web-build`; the `push` E2E set on Chromium, `e2e/web/ui-consistency.spec.ts` among it                                                                                                                                                                                                                                  | ≤ 25 min; estimated 21-30 min, about 25: setup, build, one E2E shard and the report in a row (see Push tier budget) |
+| Release suite (full)  | by hand only, before a formal release (Alpha, Beta, 1.0.0, every later minor or major); an evening before          | `full.yml` → `release-suite.yml` level `full` (`build`, `linux` ×24, `other-os` ×48, `report` ×3, `load-sensitive` ×9, `site-modes` ×3, `render-harness`, `visual-diff`, `ui-sweep`, `lighthouse`, `a11y`, `sites`, `os-build` ×2, `notify`) | the `full` E2E set on Chromium, Firefox and WebKit on Linux, macOS and Windows, then the load-sensitive specs alone on each; the template-, picture- (img0-img2) and font-site modes; the render harness; the visual diff; the UI sweep; Lighthouse on Home and every editor's first open (mobile and desktop, four categories, median of three runs; accessibility, best practices and SEO ≥ 95; Alpha: performance report-only; Beta: restore ≥ 95); the axe-core scan; the style and the Help sites, with Lighthouse on their pages; build and web unit tests on macOS and Windows | about 5-8 h: the 24 macOS shards (and 6 more macOS jobs) queue five at a time, 60-90 min each                       |
+| Release suite (lite)  | by hand only, before a patch (`vX.Y.Z`, Z > 0) or a tester build                                                   | `release-lite.yml` → `release-suite.yml` level `lite` (`build`, `linux` ×24, `other-os` ×16, `report` ×3, `load-sensitive` ×3, `site-modes` ×3, `render-harness`, `visual-diff`, `sites`, `os-build` ×2, `notify`)                           | the `full` set on three browsers on Linux, WebKit on macOS (the Safari engine), Chromium on Windows; the load-sensitive specs on Linux; the site modes; the render harness; the visual diff; the style and Help sites (no Lighthouse); os-build. No UI sweep, app Lighthouse or axe-core scan                                                                                                                                                                                                                                                                                         | about 2-3 h: 11 macOS jobs, three waves                                                                             |
+| Release suite (sites) | by hand only, after site-only changes (Help text, style pages)                                                     | `release-sites.yml` → `release-suite.yml` level `sites` (`sites`, `notify`)                                                                                                                                                                  | `build:styles-site`, the Help and docs builds, their E2E on Chromium, Firefox and WebKit (Linux), Lighthouse on their pages (median of three runs; its accessibility category is axe-core's rules)                                                                                                                                                                                                                                                                                                                                                                                    | about 30-60 min                                                                                                     |
+| Desktop suite         | by hand only, before a desktop release, with the systems it will publish                                           | `desktop-suite.yml` (`plan`, `desktop` per system, `notify`)                                                                                                                                                                                 | the desktop script, native and Electron unit tests, the packages from electron-builder (check builds without the converter), the `electron` E2E project on Linux, the smoke and OS checks on Windows and macOS, the Windows installer and MSIX                                                                                                                                                                                                                                                                                                                                        | about 1-2 h per system, in parallel                                                                                 |
+| Release gate          | a tag `v*` (`release-web.yml`); `desktop-release.yml` by hand on a tag; `bun run deploy` and `deploy:app`; by hand | `release-gate.yml` (`gate`), then `desktop-release.yml` (`plan`, `package` per system, `updates`) and `release-web.yml` (`build`, `provenance`, `on-main`, `deploy`)                                                                         | the push tier passed on the commit and a release-suite record covers it, and for a desktop release a green Desktop suite run on the commit with its systems (GitHub API; nothing started or rerun); then one build of the packages and a short smoke of that output                                                                                                                                                                                                                                                                                                                   | gate under 1 min; smoke ≤ 10 min (estimated 5-8) on top of the package build                                        |
 
 The suite estimates are estimates until the first real runs: re-measure them from those
 runs and correct this table.
@@ -41,7 +42,7 @@ editor opens, edits, saves and exports once, plus the OS-integration items.
   Safari (the only real Safari); Windows CI runs a smoke in Chrome or Edge for OS
   integration (fonts, file pickers, Ctrl shortcuts, IME, GPU).
 
-The desktop half is in the release suites' `desktop` job: the `electron` project on Linux
+The desktop half is in the Desktop suite's `desktop` job: the `electron` project on Linux
 under Xvfb, the Windows and macOS smoke, the packages from electron-builder (migration step
 10, `docs/spec/desktop-electron.md` › Migration); it does not run on push. The web half
 still differs from this plan in two places: `other-os` runs the full E2E set on three
@@ -225,7 +226,26 @@ record new visual-diff baselines after an intended change:
   performance report-only, `--perf-report-only`; Beta: restore ≥ 95). The sites read
   the app's data (file kinds, top bar, tokens, strings), so every level tests them.
 - `os-build`: on macOS and Windows `test:web:unit`, `build:web` and `check-web-build`.
-- `desktop` ×4 (Linux x64, Windows x64, macOS arm64 and x64): the desktop script tests
+- `notify`: when any job fails, opens the issue "Release suite (full) failing" (label
+  `release-suite-full`; the other levels have their own) or comments on the open one with the
+  commit and the run's link. It is the only job with `issues: write`; close the issue by
+  hand when the suite is green again.
+
+The desktop packages are not in the release suites but in the Desktop suite (below), so a
+desktop failure never holds up a web release.
+
+### Desktop suite
+
+`desktop-suite.yml`, by hand only, with `main` at the commit a desktop release will tag:
+`gh workflow run desktop-suite.yml --ref main -f systems=linux`. It is apart from the web
+suites (the owner's release order, 2026-12-14). Its input `systems` (`linux,windows,macos`,
+the default; `linux`; `windows`; `macos`; `linux,windows`) picks the entries, and the run's
+name carries them (`Desktop suite (linux)`), which the release gate reads back: a desktop
+release needs a green run on its commit that built every system it publishes (Release gate,
+below). A failed run opens or comments on the issue "Desktop suite failing" (label
+`desktop-suite`). Jobs: `plan` turns `systems` into the matrix, then
+
+- `desktop`, one per system (Linux x64, Windows x64, macOS arm64): the desktop script tests
   (`node --test 'apps/desktop/scripts/*.test.mjs'`, Linux), `cargo test`, the addon's test
   and `cargo clippy --all-targets -- -D warnings` of `apps/desktop/native`, the Electron unit
   tests, then the packages as the release builds them, without the converter
@@ -247,10 +267,6 @@ record new visual-diff baselines after an intended change:
 electron-builder, macOS on Apple silicon`, `desktop CI runs the electron E2E project
 on Linux under Xvfb and the smoke elsewhere`, `desktop CI rejects native Clippy warnings on
 all targets before packaging`.
-- `notify`: when any job fails, opens the issue "Release suite (full) failing" (label
-  `release-suite-full`; the other levels have their own) or comments on the open one with the
-  commit and the run's link. It is the only job with `issues: write`; close the issue by
-  hand when the suite is green again.
 
 ### Release suite (lite)
 
@@ -261,7 +277,7 @@ patch or a tester build:
   (Playwright's WebKit there is the closest to Safari) and Chromium on Windows, eight shards
   each; `load-sensitive` on Linux only (three jobs);
 - `site-modes`, `render-harness`, `visual-diff` (with `record-visual-baselines`), `sites`
-  (without Lighthouse), `os-build`, `desktop` and `notify` as in full;
+  (without Lighthouse), `os-build` and `notify` as in full;
 - no `ui-sweep`, no app `lighthouse` and no `a11y`.
 
 ### Release suite (sites)
@@ -303,7 +319,7 @@ Checks the gate does not run, done by hand before a formal release, are in
 Lighthouse LCP check on an idle machine, 2026-11-26).
 
 `tools/ci/release-gate.mjs` decides; `.github/workflows/release-gate.yml` is a reusable
-workflow (`workflow_call`, optional input `tag`, output `skipped`) that runs it on the
+workflow (`workflow_call`, optional inputs `tag` and `desktop-systems`, output `skipped`) that runs it on the
 caller's commit with `actions: read`. The same command runs locally (it reads the token
 from `gh auth token`) and as the first step of `bun run deploy` and `bun run deploy:app`:
 
@@ -340,6 +356,17 @@ It never starts a workflow. It passes when:
    `TODO.md` and notes never invalidate a record. A diff of 300 files or more counts as a
    product change.
 
+3. **Desktop suite**, for a desktop release only (`--desktop linux,windows`; on GitHub
+   `release-gate.yml`'s input `desktop-systems`, which `desktop-release.yml` sets from its
+   `systems` and `release-web.yml` leaves empty): a green Desktop suite run on the commit
+   itself whose name lists every system released (`Desktop suite (linux,windows,macos)`
+   covers a Linux release; `Desktop suite (windows)` does not). A web release never looks
+   at it, so a desktop failure never holds up the web app. Acceptance
+   (`tools/ci/tests/release-gate.test.mjs`): `a web release needs no desktop run: the
+desktop packages are the Desktop suite, apart from the web suites (owner’s release
+order, 2026-12-14)`, `a desktop release needs a green Desktop suite run on the commit
+itself that built every system it publishes`.
+
 It prints one line per check: `PASS` with the run's link, its commit and what changed
 since; `FAIL` with what to do (`trigger Release suite (full) on <sha> (gh workflow run
 full.yml --ref main, …)`, `run the gate again when it passes`, `fix it, then trigger …`);
@@ -347,19 +374,26 @@ it exits 0 when all pass, 1 when any fails, 2 on a usage or API error. On GitHub
 writes the lines to the step summary.
 
 **Owner's skip, for emergencies only:** `RELEASE_GATE_OWNER_SKIP=1` passes the
-release-suite check without a record (the push tier is still checked), with `WARNING release
+release-suite check without a record, and a desktop release's Desktop suite check without a
+run (the push tier is still checked), with `WARNING release
 suite skipped by owner: …`. It comes from the release's input, never from a commit message:
-`desktop-release.yml` run by hand on the tag with `skip-release-suite` (its dispatch input,
-passed to `release-gate.yml` as `owner-skip`; a tag push never sets it), or the variable set
+`desktop-release.yml` or `release-web.yml` run by hand on the tag with `skip-release-suite`
+(their dispatch input, passed to `release-gate.yml` as `owner-skip`; a tag push never sets
+it; what such a run builds is published only after the owner's approval in the Environment
+`desktop-release` or `production`), or the variable set
 by the owner for a local `bun run deploy`. The gate's output `skipped` is then `true`, and
 `desktop-release.yml` warns and writes "Release suite skipped by owner (the
 skip-release-suite input of this run)." into the release notes.
 
-`desktop-release.yml` on a tag: `gate` (the reusable workflow), then `package` builds the
-Linux (`.deb`, AppImage) and Windows (NSIS, and the Store's MSIX as a workflow artifact)
-packages once with electron-builder, as the release suite's `desktop` job does but with the
-converter, and smoke-tests that output before attaching it (macOS, the `.rpm` and a
-Flatpak are Beta):
+`desktop-release.yml` is never started by a tag (the owner's release order, 2026-12-14: web
+first, then Linux, then Windows and macOS once signed): the owner runs it by hand on a tag
+with the input `systems` (`linux`, the default; `windows`; `linux,windows`; a tag refuses
+`windows` until the installer is signed, a branch run builds it as a check). `plan` turns
+`systems` into the package matrix; `gate` (the reusable workflow); then `package` builds the
+chosen systems' packages, Linux (`.deb`, AppImage) and Windows (NSIS, and the Store's MSIX
+as a workflow artifact), once with electron-builder, as the Desktop suite's `desktop` job
+does but with the converter, and smoke-tests that output; it only reads the repository and
+keeps the packages as artifacts (macOS, the `.rpm` and a Flatpak are Beta):
 
 1. the tag names the release's one version (`node tools/ci/release-check.mjs <tag> --previous
 <latest release>`: root, `apps/web` and `packages/cli` `package.json`, `tauri.conf.json`,
@@ -378,18 +412,29 @@ Flatpak are Beta):
    desktop-electron.md, Launch check; a packaged app quits on
    Playwright's debugging switches, so the suite's `electron` project drives the development
    build); the Windows installer was installed and uninstalled by the suite;
-4. `package` uploads the packages only (`release-assets/GladOffice-*`); `updates` signs each
-   package electron-updater's feeds (`latest*.yml`) name with the updater key (minisign, on
-   Ubuntu 24.04: `<asset>.minisig`, each checked against the key's public half), checks the
-   feeds (`release-check.mjs <tag> --feeds release-assets`: version, date, each package a
-   release asset present with its `.minisig`), then uploads the signatures and the feeds last,
-   so no app sees a feed before its package's signature. Without the updater key nothing is
-   signed and no feed is published. The apt repository is built from the `.deb` as before;
+4. `updates`, the only job that writes to the release, runs in the Environment
+   `desktop-release` (the owner approves it; the updater and apt keys are its secrets), one
+   run at a time across tags (`desktop-release-publish`). Before anything goes up it signs
+   each package electron-updater's feeds (`latest*.yml`) name with the updater key
+   (minisign, on Ubuntu 24.04: `<asset>.minisig`, each checked against the key's public
+   half; a run without the key fails), checks the feeds of the systems built
+   (`release-check.mjs <tag> --feeds release-assets --systems <systems>`: version, date,
+   each feed naming its own system's update package, each package a release asset present
+   with its `sha512` and `.minisig`) and checks the version again against GitHub's latest
+   release. Then, on the tag's release (created with `--latest=false` if the web release has
+   not made it), it refuses a system whose feed is already there, fetches back an earlier
+   run's system only after its files match that run's signed `SHA256SUMS`, and uploads the
+   packages, their signatures and the feeds last, so no app sees a feed before its
+   package's signature. With Linux among the systems the apt repository is built from the
+   `.deb` as before;
 5. `updates` (`attestations`, `contents` and `id-token` write; it builds nothing) attests the
    packages with `actions/attest-build-provenance` before it signs anything, then writes
-   `SHA256SUMS` over the final assets and, with the updater key, `SHA256SUMS.minisig`,
-   checked by minisign against the app's public key before both go up (supply-chain audit,
-   2026-12-11; spec/desktop.md, Verifying a download).
+   `SHA256SUMS` over the release's desktop assets (an earlier run's system included) and
+   `SHA256SUMS.minisig`, checked by minisign against the app's public key before both go up
+   (supply-chain audit, 2026-12-11; spec/desktop.md, Verifying a download); last, with its
+   feeds up, it marks the release latest (`gh release edit --latest`) unless GitHub's
+   latest carries a system's feed this release lacks. A web release is created with
+   `--latest=false`, so GitHub's latest release is always a desktop release with feeds.
 
 The release suite runs the desktop script tests, `cargo test`, Clippy and the desktop E2E. A
 run by hand without a tag skips the gate and builds check packages.
@@ -549,7 +594,7 @@ GLADOFFICE_TEST_URL=http://127.0.0.1:4174 flock ../tmp/e2e.lock bun run sweep:ui
 # axe-core scan, when the commit has it
 flock ../tmp/e2e.lock node tools/lighthouse-pages.mjs http://127.0.0.1:4174 --runs 3 --out ../tmp/lighthouse --perf-report-only
 GLADOFFICE_TEST_URL=http://127.0.0.1:4174 flock ../tmp/e2e.lock bun run check:a11y
-# the desktop job on Linux (headless: without GLADOFFICE_E2E_DISPLAY the specs run without
+# the Desktop suite's job on Linux (headless: without GLADOFFICE_E2E_DISPLAY the specs run without
 # any display; the libraries as the job stages them, or --without-libraries)
 node --test 'apps/desktop/scripts/*.test.mjs'
 node node_modules/electron/install.js

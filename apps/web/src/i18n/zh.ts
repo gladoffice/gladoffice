@@ -500,7 +500,6 @@ export default {
   installMarkOffline: '安装后可离线使用',
   installMarkOnUse: '首次使用时下载，之后可离线使用',
   installWithSize: '安装（约{size}）',
-  installMacSoon: '将在Beta版推出',
   installWindowsNote: '尚未签名：如果Windows发出警告，请选择更多信息 › 仍要运行。',
   installMetered: '此网络连接可能产生流量费用。现在下载约{size}吗？',
   installDownload: '下载',

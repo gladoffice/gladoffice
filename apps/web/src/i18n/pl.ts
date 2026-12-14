@@ -525,7 +525,6 @@ export default {
   installMarkOffline: 'Działa offline po instalacji',
   installMarkOnUse: 'Pobierane przy pierwszym użyciu, potem działa offline',
   installWithSize: 'Zainstaluj (około {size})',
-  installMacSoon: 'Wkrótce w wersji Beta',
   installWindowsNote:
     'Brak podpisu: jeśli system Windows wyświetli ostrzeżenie, wybierz Więcej informacji › Uruchom mimo to.',
   installMetered:

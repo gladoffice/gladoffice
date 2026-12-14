@@ -3,25 +3,35 @@
 # built with electron-builder: Linux .deb and AppImage, Windows NSIS installer, with the
 # office converter, attached to the tag's GitHub Release under the names in
 # apps/desktop/release-assets.json; the Microsoft Store's MSIX is kept as the workflow
-# artifact gladoffice-store-msix for Partner Center, which signs it. No code signing for
-# Alpha; macOS, the .rpm and a Flatpak are Beta. With the updater key (secrets
-# TAURI_SIGNING_PRIVATE_KEY and TAURI_SIGNING_PRIVATE_KEY_PASSWORD, a minisign key) each
-# package electron-updater's feeds (latest*.yml) name gets its .minisig, and the feeds go up
-# after them; with the apt key (APT_GPG_PRIVATE_KEY) the apt repository for apt.gladoffice.com
-# is built, signed and kept as a workflow artifact (docs/spec/desktop.md, Apt repository).
-# A tag is released only through the release gate (release-gate.yml; docs/RELEASE.md): the
-# commit passed the push tier and a release suite started by hand before the tag, so
-# nothing is rerun here. The packages are built once, then smoke-tested before they are
-# attached: the version, the web build inside them in Chromium, the installed Linux package
-# started under Xvfb, and the feeds and their signatures.
+# artifact gladoffice-store-msix for Partner Center, which signs it. Windows and macOS are
+# released only once signed (owner decision, 2026-12-14); macOS, the .rpm and a Flatpak have
+# no job yet, and a tag refuses Windows until its installer is signed. The updater key
+# (DESKTOP_UPDATE_KEY and DESKTOP_UPDATE_KEY_PASSWORD, a minisign key; a tag run fails
+# without it) signs each package electron-updater's feeds (latest*.yml) name, and the feeds
+# go up after the packages and their .minisig; with the apt key (APT_GPG_PRIVATE_KEY) the apt repository
+# for apt.gladoffice.com is built, signed and kept as a workflow artifact
+# (docs/spec/desktop.md, Apt repository). The keys are secrets of the Environment
+# desktop-release, which only the updates job enters, after the owner approves it.
+# The owner's release order (2026-12-14) is the web app first, then Linux, then Windows and
+# macOS, so a v* tag never starts this workflow: the owner runs it by hand on a tag that
+# exists, naming the systems (gh workflow run desktop-release.yml --ref <tag> -f
+# systems=linux), and it publishes those systems alone. A tag is released only through the
+# release gate (release-gate.yml; docs/RELEASE.md): the commit passed the push tier and a
+# release suite started by hand before the tag, so nothing is rerun here. The packages are
+# built once, then smoke-tested before they are attached: the version, the web build inside
+# them in Chromium, the installed Linux package started under Xvfb, and the feeds and their
+# signatures. The release becomes GitHub's latest only once its feeds are up.
 name: Desktop release
 on:
-  push:
-    tags: ['v*']
   workflow_dispatch:
     inputs:
+      systems:
+        description: 'The systems to build and release on this tag (Windows and macOS only once signed)'
+        type: choice
+        options: [linux, windows, 'linux,windows']
+        default: linux
       skip-release-suite:
-        description: 'Owner only, emergencies: release this tag without a release-suite record (run on the tag: gh workflow run desktop-release.yml --ref <tag> -f skip-release-suite=true)'
+        description: 'Owner only, emergencies: release this tag without a release-suite record or Desktop suite run; publishing still waits for the Environment desktop-release (gh workflow run desktop-release.yml --ref <tag> -f skip-release-suite=true)'
         type: boolean
         default: false
 permissions:
@@ -30,32 +40,63 @@ concurrency:
   group: desktop-release-${{ github.ref }}
   cancel-in-progress: false
 jobs:
+  # the package jobs of the systems asked for, one matrix entry each
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - name: Systems
+        id: plan
+        shell: bash
+        env:
+          SYSTEMS: ${{ inputs.systems }}
+          REF: ${{ github.ref }}
+        run: |
+          set -euo pipefail
+          include=()
+          for system in ${SYSTEMS//,/ }; do
+            case "$system" in
+              linux) include+=('{"system":"linux","os":"ubuntu-22.04","package":"--linux deb,AppImage"}') ;;
+              windows)
+                # Windows is released only signed (owner decision, 2026-12-14) and the
+                # workflow has no Authenticode step yet: a branch run builds a check package
+                if [[ "$REF" == refs/tags/v* ]]; then
+                  echo "::error::Windows is not released before its installer is signed (TODO.md, Windows code signing)"
+                  exit 1
+                fi
+                include+=('{"system":"windows","os":"windows-latest","package":"--win"}') ;;
+              *) echo "::error::Unknown system: $system"; exit 1 ;;
+            esac
+          done
+          if [ ${#include[@]} -eq 0 ]; then echo "::error::No system to build"; exit 1; fi
+          echo "matrix={\"include\":[$(IFS=,; echo "${include[*]}")]}" >> "$GITHUB_OUTPUT"
   gate:
-    if: startsWith(github.ref, 'refs/tags/')
+    if: startsWith(github.ref, 'refs/tags/v')
     uses: ./.github/workflows/release-gate.yml
     with:
-      owner-skip: ${{ github.event_name == 'workflow_dispatch' && inputs.skip-release-suite }}
+      owner-skip: ${{ inputs.skip-release-suite }}
+      # a green Desktop suite run on this commit that built every system released
+      desktop-systems: ${{ inputs.systems }}
     permissions:
       actions: read
       contents: read
   package:
-    needs: gate
+    needs: [plan, gate]
     # a dispatch without a tag skips the gate and builds a check package
     if: ${{ !failure() && !cancelled() }}
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - os: ubuntu-22.04
-            package: --linux deb,AppImage
-          - os: windows-latest
-            package: --win
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 120
+    # the packages leave this job only as artifacts: the updates job attaches them
     permissions:
-      contents: write
+      contents: read
     env:
-      # unsigned for Alpha (SignPath later)
+      # no signing step yet: Windows is released only once it has one (TODO.md, Windows code
+      # signing)
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -63,7 +104,8 @@ jobs:
         with:
           node-version: 22
       # the tag names the version the app, the web shell and the CLI carry, and the updater
-      # sees it as newer than the latest published release (tools/ci/release-check.mjs)
+      # sees it as newer than GitHub's latest release, which only a desktop release becomes
+      # (tools/ci/release-check.mjs)
       - name: Version
         if: startsWith(github.ref, 'refs/tags/')
         shell: bash
@@ -169,46 +211,34 @@ jobs:
           # the package's debconf question (the apt source) takes its default
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y ./release-assets/GladOffice-linux-amd64.deb
           node apps/desktop/scripts/launch-check.mjs /usr/bin/gladoffice
-      # The packages only: the feeds go up after the updates job has signed what they name,
-      # as an app that saw a feed before its package's signature would refuse the update.
-      - name: Attach to the release
-        if: startsWith(github.ref, 'refs/tags/')
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          SKIPPED: ${{ needs.gate.outputs.skipped }}
-        run: |
-          set -euo pipefail
-          notes=""
-          if [ "$SKIPPED" = "true" ]; then
-            notes="Release suite skipped by owner (the skip-release-suite input of this run)."
-            echo "::warning::$notes"
-          fi
-          # not a prerelease: .../releases/latest/download/<asset> skips prereleases, and the
-          # Install dialog links there. Both jobs may try to create it; one wins.
-          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 \
-            || gh release create "$GITHUB_REF_NAME" --latest --title "GladOffice $GITHUB_REF_NAME" --notes "$notes" \
-            || gh release view "$GITHUB_REF_NAME" >/dev/null
-          # the packages (release-assets.json's names), not the feeds (latest*.yml)
-          gh release upload "$GITHUB_REF_NAME" release-assets/GladOffice-* --clobber
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: gladoffice-desktop-${{ runner.os }}
           path: release-assets/*
           if-no-files-found: error
   updates:
-    # the update feeds with each package's minisign signature, and the apt repository, from
-    # both systems' assets (docs/spec/desktop-electron.md, Updates)
-    needs: package
-    if: startsWith(github.ref, 'refs/tags/')
+    # the packages, their minisign signatures, the update feeds, the checksums and the apt
+    # repository of the systems built (docs/spec/desktop-electron.md, Updates); a failed
+    # package job publishes nothing: run again with the systems that passed
+    needs: [gate, package]
+    if: startsWith(github.ref, 'refs/tags/v')
+    # the owner approves every publishing run, the skip-release-suite input's included, and
+    # the signing keys are this environment's secrets
+    environment: desktop-release
+    # one publishing run at a time across tags, so "latest" never moves backwards
+    concurrency:
+      group: desktop-release-publish
+      cancel-in-progress: false
     # Ubuntu 24.04 for minisign 0.11, which signs prehashed
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    # the only job that asks for an identity token: it attests the packages, building nothing
+    timeout-minutes: 60
+    # the only job that asks for an identity token or writes to the release; it builds nothing
     permissions:
       attestations: write
       contents: write
       id-token: write
+    env:
+      SYSTEMS: ${{ inputs.systems }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
@@ -225,54 +255,161 @@ jobs:
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: release-assets/GladOffice-*
-      # The updater key is the minisign key Tauri's updater used (its secrets keep their
-      # names; the value is the key file in base64). release-assets.mjs signs each update
-      # package with the release's version in the trusted comment, as the app checks, and
-      # refuses a key whose public half is not the one the app is built with; minisign then
-      # checks each package a feed names against that public key before anything goes up.
-      - name: Update signatures and feeds
+      # Nothing goes up before every package is signed and checked. The updater key is the
+      # minisign key Tauri's updater used (the value is the key file in base64); a release
+      # without it would leave its packages without feeds, so it fails here. release-assets.mjs
+      # signs each update package with the release's version in the trusted comment, as the
+      # app checks, and refuses a key whose public half is not the one the app is built with;
+      # minisign then checks each signature against that public key, and release-check.mjs
+      # the feeds of the systems built.
+      - name: Sign and check
         shell: bash
         env:
-          GH_TOKEN: ${{ github.token }}
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          DESKTOP_UPDATE_KEY: ${{ secrets.DESKTOP_UPDATE_KEY }}
+          DESKTOP_UPDATE_KEY_PASSWORD: ${{ secrets.DESKTOP_UPDATE_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          if [ -z "$TAURI_SIGNING_PRIVATE_KEY" ]; then
-            echo "No updater key: set TAURI_SIGNING_PRIVATE_KEY to publish the update feeds"
-            exit 0
+          if [ -z "$DESKTOP_UPDATE_KEY" ]; then
+            echo "::error::No updater key: set DESKTOP_UPDATE_KEY in the Environment desktop-release"
+            exit 1
           fi
           node apps/desktop/scripts/release-assets.mjs --sign release-assets
           sudo apt-get update && sudo apt-get install -y minisign
           for signature in release-assets/*.minisig; do
             minisign -V -P "$(node apps/desktop/scripts/release-assets.mjs --app-key)" -m "${signature%.minisig}" -x "$signature"
           done
-          node tools/ci/release-check.mjs "$GITHUB_REF_NAME" --feeds release-assets
+          node tools/ci/release-check.mjs "$GITHUB_REF_NAME" --feeds release-assets --systems "$SYSTEMS"
+      # Checked again here, after the approval and one publishing run at a time: another
+      # tag's run may have become latest since the package jobs looked
+      - name: Newer than the latest release
+        id: latest
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if latest=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name 2> "$RUNNER_TEMP/latest.err"); then
+            :
+          elif grep -q 'HTTP 404' "$RUNNER_TEMP/latest.err"; then
+            latest=''
+          else
+            cat "$RUNNER_TEMP/latest.err" >&2
+            exit 1
+          fi
+          if [ -n "$latest" ] && [ "$latest" != "$GITHUB_REF_NAME" ]; then
+            node tools/ci/release-check.mjs "$GITHUB_REF_NAME" --previous "$latest"
+          fi
+          echo "tag=$latest" >> "$GITHUB_OUTPUT"
+      # The web release usually made the release; if not, it is made here, not marked latest
+      # until its feeds are up (Mark the release latest, below). Not a prerelease:
+      # .../releases/latest/download/<asset> skips prereleases. release-web.yml may create it
+      # at the same time; one wins.
+      - name: The release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SKIPPED: ${{ needs.gate.outputs.skipped }}
+        run: |
+          set -euo pipefail
+          notes=""
+          if [ "$SKIPPED" = "true" ]; then
+            notes="Release suite skipped by owner (the skip-release-suite input of this run)."
+            echo "::warning::$notes"
+          fi
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 \
+            || gh release create "$GITHUB_REF_NAME" --latest=false --title "GladOffice $GITHUB_REF_NAME" --notes "$notes" \
+            || gh release view "$GITHUB_REF_NAME" >/dev/null
+      # A system is published once per tag: its feed already on the release refuses the run
+      # (a fix is a new tag). Another system an earlier run published stays as it is; its
+      # files come back for SHA256SUMS only after they match the earlier SHA256SUMS, whose
+      # signature is checked against the app's public key, so this run never signs a file it
+      # did not build or check.
+      - name: Earlier systems on this release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd release-assets
+          names=$(gh release view "$GITHUB_REF_NAME" --json assets --jq '.assets[].name')
+          for feed in latest*.yml; do
+            if grep -qxF "$feed" <<< "$names"; then
+              echo "::error::$feed is already on $GITHUB_REF_NAME: each system is released once per tag"
+              exit 1
+            fi
+          done
+          earlier=()
+          while read -r name; do
+            [ -e "$name" ] || earlier+=("$name")
+          done < <(grep -E '^(GladOffice-.+|latest.*\.yml)$' <<< "$names" || true)
+          [ ${#earlier[@]} -eq 0 ] && exit 0
+          mkdir "$RUNNER_TEMP/earlier"
+          gh release download "$GITHUB_REF_NAME" --dir "$RUNNER_TEMP/earlier" --pattern SHA256SUMS --pattern SHA256SUMS.minisig
+          minisign -V -P "$(node ../apps/desktop/scripts/release-assets.mjs --app-key)" -m "$RUNNER_TEMP/earlier/SHA256SUMS" -x "$RUNNER_TEMP/earlier/SHA256SUMS.minisig"
+          for name in "${earlier[@]}"; do
+            gh release download "$GITHUB_REF_NAME" --pattern "$name"
+            awk -v name="$name" '$2 == name' "$RUNNER_TEMP/earlier/SHA256SUMS" > "$RUNNER_TEMP/line"
+            if [ ! -s "$RUNNER_TEMP/line" ]; then
+              echo "::error::$name is on $GITHUB_REF_NAME but not in its signed SHA256SUMS"
+              exit 1
+            fi
+            sha256sum -c "$RUNNER_TEMP/line"
+          done
+      # The packages first, then their signatures, then the feeds: an app that saw a feed
+      # before its package's signature would refuse the update.
+      - name: Publish
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for asset in release-assets/GladOffice-*; do
+            [[ "$asset" == *.minisig ]] || gh release upload "$GITHUB_REF_NAME" "$asset" --clobber
+          done
           gh release upload "$GITHUB_REF_NAME" release-assets/*.minisig --clobber
           gh release upload "$GITHUB_REF_NAME" release-assets/latest*.yml --clobber
-      # one checksum file over the release's final assets (supply-chain audit, 2026-12-11):
-      # the packages, and the feeds and signatures the step above published when it signed;
-      # with the updater key it is signed too, so a user checks a download with the public
-      # key alone (docs/spec/desktop.md, Verifying a download)
+      # one checksum file over the release's desktop assets (supply-chain audit, 2026-12-11):
+      # the packages, feeds and signatures, an earlier run's included, signed with the
+      # updater key so a user checks a download with the public key alone
+      # (docs/spec/desktop.md, Verifying a download)
       - name: Checksums
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          DESKTOP_UPDATE_KEY: ${{ secrets.DESKTOP_UPDATE_KEY }}
+          DESKTOP_UPDATE_KEY_PASSWORD: ${{ secrets.DESKTOP_UPDATE_KEY_PASSWORD }}
         run: |
           set -euo pipefail
           cd release-assets
-          if [ -n "$TAURI_SIGNING_PRIVATE_KEY" ]; then
-            sha256sum GladOffice-* latest*.yml *.minisig > SHA256SUMS
-            node ../apps/desktop/scripts/release-assets.mjs --sign . SHA256SUMS
-            minisign -V -P "$(node ../apps/desktop/scripts/release-assets.mjs --app-key)" -m SHA256SUMS -x SHA256SUMS.minisig
-            gh release upload "$GITHUB_REF_NAME" SHA256SUMS SHA256SUMS.minisig --clobber
-          else
-            sha256sum GladOffice-* > SHA256SUMS
-            gh release upload "$GITHUB_REF_NAME" SHA256SUMS --clobber
+          sha256sum GladOffice-* latest*.yml > SHA256SUMS
+          node ../apps/desktop/scripts/release-assets.mjs --sign . SHA256SUMS
+          minisign -V -P "$(node ../apps/desktop/scripts/release-assets.mjs --app-key)" -m SHA256SUMS -x SHA256SUMS.minisig
+          gh release upload "$GITHUB_REF_NAME" SHA256SUMS SHA256SUMS.minisig --clobber
+      # GitHub's latest release is a desktop release with its feeds up (a web release never
+      # is one: release-web.yml), and it carries every system the latest one before it did,
+      # so .../releases/latest/download/<asset> (README, the .deb's Download) never loses a
+      # system: a release of fewer systems waits until the others are released on its tag.
+      - name: Mark the release latest
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREVIOUS: ${{ steps.latest.outputs.tag }}
+        run: |
+          set -euo pipefail
+          feeds() {
+            gh release view "$1" --json assets --jq '.assets[].name | select(test("^latest.*\\.yml$"))' | sort
+          }
+          if [ -n "$PREVIOUS" ] && [ "$PREVIOUS" != "$GITHUB_REF_NAME" ]; then
+            missing=$(comm -23 <(feeds "$PREVIOUS") <(feeds "$GITHUB_REF_NAME"))
+            if [ -n "$missing" ]; then
+              echo "::warning::Not marked latest: $PREVIOUS has $(echo $missing) and $GITHUB_REF_NAME not yet; release those systems on $GITHUB_REF_NAME too"
+              exit 0
+            fi
           fi
+          gh release edit "$GITHUB_REF_NAME" --latest
+          echo "Released $SYSTEMS on $GITHUB_REF_NAME. For the Install dialog, set this tag for $SYSTEMS in apps/web/src/desktop-releases.json (docs/RELEASE.md, step 7)." >> "$GITHUB_STEP_SUMMARY"
       - name: Apt repository
+        if: contains(format(',{0},', inputs.systems), ',linux,')
         shell: bash
         env:
           APT_GPG_PRIVATE_KEY: ${{ secrets.APT_GPG_PRIVATE_KEY }}

@@ -3,7 +3,13 @@
 // desktop downloads, the browser's prompt or the reader's steps, and the full web app's
 // offline download.
 import { expect, test, type Page } from '@playwright/test'
+import { desktopLinks, desktopSystems } from '../../apps/web/src/install-offer'
 import { MB, mockPlan, offerPrompt, openFromDownload, plan } from './install-helpers'
+
+// the build carries apps/web/src/desktop-releases.json: before any desktop release the
+// dialog has no Desktop column (the owner's release order, 2026-12-14: web first)
+const shippedForLinux = desktopSystems('linux')
+const desktopShown = shippedForLinux.length > 0
 
 test.skip(({ browserName }) => browserName !== 'chromium', 'Chromium install prompt')
 
@@ -77,7 +83,7 @@ test.describe('install', () => {
     const dialog = await openFromDownload(page)
     const table = dialog.locator('#install-table')
     await expect(table.locator('thead th')).toHaveText([
-      'Desktop app',
+      ...(desktopShown ? ['Desktop app'] : []),
       'Web app · full',
       'Web app · light',
     ])
@@ -94,10 +100,11 @@ test.describe('install', () => {
     ])
     // the marks are icons, labelled with their meaning
     const marks = table.locator('tr[data-row="ocr"] td')
-    await expect(marks).toHaveText(['', '', ''])
     const offlineLabel = 'Works offline after install'
     const onUseLabel = 'Downloads on first use, then works offline'
-    for (const [index, label] of [offlineLabel, offlineLabel, onUseLabel].entries()) {
+    const labels = [...(desktopShown ? [offlineLabel] : []), offlineLabel, onUseLabel]
+    await expect(marks).toHaveText(labels.map(() => ''))
+    for (const [index, label] of labels.entries()) {
       await expect(marks.nth(index).getByRole('img', { name: label })).toHaveAttribute(
         'title',
         label,
@@ -111,31 +118,33 @@ test.describe('install', () => {
     expect(titles).toHaveLength((await table.locator('td.install-mark').count()) + 2)
     expect(titles.every((title) => title.trim() !== '')).toBe(true)
     await expect(marks.nth(0).locator('svg')).toHaveAttribute('data-icon', 'check')
-    await expect(marks.nth(2).locator('svg')).toHaveAttribute('data-icon', 'cloudCheck')
+    await expect(marks.nth(labels.length - 1).locator('svg')).toHaveAttribute(
+      'data-icon',
+      'cloudCheck',
+    )
     await expect(table.locator('tr[data-row="ai"] td')).toHaveText('Needs internet')
-    await expect(table.locator('tr[data-row="ai"] td')).toHaveAttribute('colspan', '3')
+    await expect(table.locator('tr[data-row="ai"] td')).toHaveAttribute(
+      'colspan',
+      String(labels.length),
+    )
     await expect(dialog.locator('.install-legend')).toContainText('Works offline after install')
 
-    // the reader's own system first; macOS comes in Beta
+    // only the systems that have shipped, the reader's own first, each from its release
     const systems = await dialog
       .locator('.install-system')
       .evaluateAll((nodes) => nodes.map((node) => (node as HTMLElement).dataset.system))
-    expect(systems).toEqual(['linux', 'windows', 'macos'])
-    const latest = 'https://github.com/gladoffice/gladoffice/releases/latest/download/'
-    const appImage = dialog.getByRole('link', { name: 'Linux AppImage' })
-    await expect(appImage).toHaveAttribute('href', `${latest}GladOffice-linux-x86_64.AppImage`)
-    await expect(appImage).toHaveAttribute('target', '_blank')
-    await expect(appImage).toHaveAttribute('rel', 'noopener noreferrer')
-    await expect(dialog.getByRole('link', { name: 'Linux .deb' })).toHaveAttribute(
-      'href',
-      `${latest}GladOffice-linux-amd64.deb`,
-    )
-    await expect(dialog.getByRole('link', { name: 'Windows' })).toHaveAttribute(
-      'href',
-      `${latest}GladOffice-windows-x64-setup.exe`,
-    )
-    await expect(dialog.getByRole('button', { name: /macOS/ })).toBeDisabled()
-    await expect(dialog.getByRole('button', { name: /macOS/ })).toContainText('Coming in Beta')
+    expect(systems).toEqual(shippedForLinux)
+    for (const system of shippedForLinux)
+      for (const { href } of desktopLinks(system)) {
+        const link = dialog.locator(`.install-system[data-system="${system}"] a[href="${href}"]`)
+        await expect(link).toHaveAttribute('target', '_blank')
+        await expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+      }
+    if (shippedForLinux.includes('linux')) {
+      await expect(dialog.getByRole('link', { name: 'Linux AppImage' })).toBeVisible()
+      await expect(dialog.getByRole('link', { name: 'Linux .deb' })).toBeVisible()
+    }
+    await expect(dialog.locator('.install-system button:disabled')).toHaveCount(0)
 
     // the sizes come from the build's plan, rounded
     await expect(dialog.locator('#install-full')).toHaveText('Install (about 90 MB)')
@@ -380,8 +389,14 @@ test.describe('install in Safari', () => {
     await page.goto('/')
     await expect(page.locator('#panels')).toBeVisible()
     const dialog = await openFromDownload(page)
-    // a Mac visitor gets macOS first, still "Coming in Beta"
-    await expect(dialog.locator('.install-system').first()).toHaveAttribute('data-system', 'macos')
+    // a Mac visitor gets macOS first once it has shipped
+    const forMac = desktopSystems('macos')
+    if (forMac.length)
+      await expect(dialog.locator('.install-system').first()).toHaveAttribute(
+        'data-system',
+        forMac[0]!,
+      )
+    else await expect(dialog.locator('.install-system')).toHaveCount(0)
     await dialog.locator('#install-light').click()
     await expect(dialog.locator('#install-guide-mine')).toHaveAttribute('data-guide', 'safariMac')
     await expect(dialog.locator('#install-guide-mine')).toContainText('Add to Dock')

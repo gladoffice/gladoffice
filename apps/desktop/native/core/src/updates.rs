@@ -14,11 +14,9 @@ use serde::{Deserialize, Serialize};
 pub const DAY: u64 = 24 * 60 * 60;
 /// Written by the `.deb`'s postinst when the user agreed (docs/spec/desktop.md, Apt repository).
 pub const APT_SOURCE: &str = "/etc/apt/sources.list.d/gladoffice.list";
-/// Where a `.deb` user without our apt source gets the new package (apps/desktop/release-assets.json).
-pub const DEB_DOWNLOAD: &str =
-    "https://github.com/gladoffice/gladoffice/releases/latest/download/GladOffice-linux-amd64.deb";
-/// Where any other install finds the release.
-pub const RELEASE_PAGE: &str = "https://github.com/gladoffice/gladoffice/releases/latest";
+pub const RELEASES: &str = "https://github.com/gladoffice/gladoffice/releases";
+/// What a `.deb` user without our apt source downloads (apps/desktop/release-assets.json).
+pub const DEB_ASSET: &str = "GladOffice-linux-amd64.deb";
 /// A local run may name another `latest.json` (the end-to-end test); its signature is
 /// still checked against the app's public key.
 pub const ENDPOINT_VARIABLE: &str = "GLADOFFICE_UPDATE_URL";
@@ -133,12 +131,15 @@ pub fn system_managed(package: Package, apt_source: bool) -> bool {
     package == Package::Store || (package == Package::Deb && apt_source)
 }
 
-/// Where `updates_open_download` sends the user.
-pub fn download_page(package: Package) -> &'static str {
-    if package == Package::Deb {
-        DEB_DOWNLOAD
-    } else {
-        RELEASE_PAGE
+/// Where `updates_open_download` sends the user: the release the check found, by its
+/// version, as GitHub's latest may be an older one.
+pub fn download_page(package: Package, version: Option<&str>) -> String {
+    match version {
+        Some(version) if package == Package::Deb => {
+            format!("{RELEASES}/download/v{version}/{DEB_ASSET}")
+        }
+        Some(version) => format!("{RELEASES}/tag/v{version}"),
+        None => RELEASES.to_owned(),
     }
 }
 
@@ -375,6 +376,27 @@ mod tests {
     use super::*;
 
     #[test]
+    fn download_names_the_release_the_check_found_not_githubs_latest() {
+        // GitHub's latest can be an older desktop release than the newest with this system's
+        // feed (docs/spec/desktop-electron.md, Updates › Which release)
+        assert_eq!(
+            download_page(Package::Deb, Some("1.0.0-alpha.2")),
+            "https://github.com/gladoffice/gladoffice/releases/download/v1.0.0-alpha.2/GladOffice-linux-amd64.deb"
+        );
+        assert_eq!(
+            download_page(Package::Other, Some("1.0.0-alpha.2")),
+            "https://github.com/gladoffice/gladoffice/releases/tag/v1.0.0-alpha.2"
+        );
+        // nothing found yet: the release list
+        for package in [Package::Deb, Package::Other] {
+            assert_eq!(
+                download_page(package, None),
+                "https://github.com/gladoffice/gladoffice/releases"
+            );
+        }
+    }
+
+    #[test]
     fn the_appimage_and_windows_installer_update_themselves_only_when_set_to_install() {
         for package in [Package::Appimage, Package::Nsis] {
             assert_eq!(action(package, Mode::Auto, false), Action::Install);
@@ -579,6 +601,7 @@ trusted comment: timestamp:1800000000\tfile:update.bin\tversion:1.1.0\thashed
         let names: serde_json::Value = serde_json::from_str(include_str!("../../../release-assets.json")).unwrap();
         assert_eq!(asset(Package::Appimage), names["linux-appimage"].as_str());
         assert_eq!(asset(Package::Nsis), names["windows-setup"].as_str());
+        assert_eq!(Some(DEB_ASSET), names["linux-deb"].as_str());
         for package in [Package::Deb, Package::Store, Package::Other] {
             assert_eq!(asset(package), None, "{package:?} does not update itself");
         }

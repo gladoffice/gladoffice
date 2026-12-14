@@ -37,10 +37,17 @@ after the release it follows and before the next one (`1.0.0-alpha.1` <
    about 2-3 h. Both are estimates until the first real runs. After site-only edits
    (Help text, style pages) trigger `release-sites.yml` instead, about 30-60 min. A
    failed run opens the issue "Release suite (<level>) failing"; fix, push and trigger again.
+   Before a desktop release also trigger the Desktop suite on the commit you will tag, with
+   the systems you will release, such as
+   `gh workflow run desktop-suite.yml --ref main -f systems=linux` (the default is
+   `linux,windows,macos`; about 1-2 h). It is apart from the release suites: a desktop
+   failure holds up only the desktop release, never the web one.
 4. **The green run is the record.** After it, a change that touches no product file keeps
    it valid (below); anything else needs a new run of the suite.
 5. **Tag** the commit (`git tag v1.0.0-alpha.1 && git push origin v1.0.0-alpha.1`). The tag
-   starts `desktop-release.yml` and `release-web.yml`, whose first job is the release gate: it
+   starts `release-web.yml` only: the owner's order of 2026-12-14 is web first, then Linux,
+   then Windows and macOS once signed, so a desktop release is a separate run started by
+   hand on a tag (step 7). Its first job is the release gate: it
    looks the record up and fails, saying what to trigger, when none covers the commit.
    Nothing reruns. Check it yourself first with the command
    `node tools/ci/release-gate.mjs v1.0.0-alpha.1`.
@@ -71,13 +78,28 @@ after the release it follows and before the next one (`1.0.0-alpha.1` <
    ([deploy-cloudflare.md](deploy-cloudflare.md), steps 6 and 8; no build step). The deploy
    commands run the release gate first, with the commit's tag, and stop when it fails.
 
-7. **Desktop release**: `desktop-release.yml` (started by the tag) builds the Linux and
-   Windows packages once, smoke-tests them and attaches them to the GitHub Release, then
-   attests the packages (GitHub build provenance) and adds the AppImage's and the installer's
-   `.minisig`, electron-updater's feeds (`latest-linux.yml`, `latest.yml`), `SHA256SUMS` over
-   those final assets with its `SHA256SUMS.minisig` (signed with the updater key) and the apt
-   repository; upload that to `apt.gladoffice.com`
-   ([deploy-cloudflare.md](deploy-cloudflare.md), step 9). **Before the app packages are
+7. **Desktop release**, by hand, when the web release is live, on its tag (or a later one):
+
+   ```bash
+   gh workflow run desktop-release.yml -R gladoffice/gladoffice --ref v1.0.0-alpha.1 -f systems=linux
+   ```
+
+   (`systems`: `linux`, the default; a tag refuses `windows` until the installer is signed,
+   and there is no macOS job before it is signed either; each system once per tag, a fix is
+   a new tag). The run passes the release gate (which here also needs a green Desktop suite
+   run on the tag's commit that built those systems, step 3), builds the chosen systems'
+   packages once and smoke-tests them; its `updates` job then waits for your approval (the
+   Environment `desktop-release`, [spec/desktop.md](spec/desktop.md), Owner steps for
+   updates): check the tag and the systems, and approve. It attests the packages (GitHub
+   build provenance), attaches them to the tag's release, adds the AppImage's and the
+   installer's `.minisig`, electron-updater's feeds (`latest-linux.yml`, `latest.yml`),
+   `SHA256SUMS` over the release's desktop assets with its `SHA256SUMS.minisig` (signed with
+   the updater key), marks the release **latest** once its feeds are up (a web release
+   never is; nor a release missing a system GitHub's latest carries) and, with Linux, builds the apt repository; upload that to `apt.gladoffice.com`
+   ([deploy-cloudflare.md](deploy-cloudflare.md), step 9). After a system's first desktop
+   release (or to point the Install dialog at a newer one) set its tag in
+   `apps/web/src/desktop-releases.json` and commit it: the next web deploy's Install dialog
+   offers that system ([spec/shell.md](spec/shell.md), Install). **Before the app packages are
    published**, with the web release deployed: `node tools/check-app-models.mjs <the app
 build's dist>` must say every model piece is on gladoffice.com (the apps download Colorize's
    and Smart Denoise's models from `models/<sha>/`; [spec/desktop.md](spec/desktop.md), What
@@ -89,7 +111,7 @@ build's dist>` must say every model piece is on gladoffice.com (the apps downloa
    archive is the one the build fetched, checked against its SHA-512:
 
    ```bash
-   gh release create source-fdk-aac-free-2.0.3 -R gladoffice/gladoffice --title "Source: fdk-aac-free 2.0.3" \
+   gh release create source-fdk-aac-free-2.0.3 -R gladoffice/gladoffice --latest=false --title "Source: fdk-aac-free 2.0.3" \
      --notes "Unmodified source of the AAC encoder GladOffice ships (NOTICE, tools/aac-wasm)." \
      ../keep/push-day/fdk-aac-free-2.0.3.tar.gz
    ```
@@ -211,7 +233,9 @@ the release gate (`release-gate.yml`, as `desktop-release.yml` does), on GitHub'
 2. `provenance` attests the manifest and the tarball with GitHub artifact attestations
    (`actions/attest-build-provenance`, pinned by commit; no key to keep) and attaches
    `gladoffice-web-manifest.txt` to the tag's GitHub Release, which the first of the two
-   release workflows creates if it does not exist yet. The attestation names the repository,
+   release workflows creates if it does not exist yet, never marked latest
+   (`--latest=false`: GitHub's latest release is always a desktop release, which the Install
+   dialog and the README's links rely on). The attestation names the repository,
    the workflow file, the tag and the commit. A repository must be public for it (the
    repository will be).
 
@@ -386,7 +410,9 @@ any marker): on GitHub, run the desktop release on the tag by hand with the inpu
 skip-release-suite=true`; a tag push alone never skips); for the local deploy,
 `RELEASE_GATE_OWNER_SKIP=1 bun run deploy`. The gate then passes without a release-suite
 record; the push tier is still checked. Only the owner uses it, for an emergency fix that
-cannot wait for a suite. The gate prints
+cannot wait for a suite; anyone with write access can start a run with it, but nothing such
+a run builds is published without the owner's approval: the web deploy waits in the
+Environment `production`, the desktop release's `updates` job in `desktop-release`. The gate prints
 `WARNING release suite skipped by owner`, the local deploy shows the same, and the
 desktop release warns and writes "Release suite skipped by owner" into the GitHub
 release's notes. Trigger the suite afterwards anyway.

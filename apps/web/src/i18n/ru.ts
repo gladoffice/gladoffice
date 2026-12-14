@@ -526,7 +526,6 @@ export default {
   installMarkOffline: 'Работает без интернета после установки',
   installMarkOnUse: 'Загружается при первом использовании, затем работает без интернета',
   installWithSize: 'Установить (около {size})',
-  installMacSoon: 'Появится в Beta',
   installWindowsNote:
     'Подписи пока нет: если Windows покажет предупреждение, выберите Подробнее › Выполнить в любом случае.',
   installMetered:

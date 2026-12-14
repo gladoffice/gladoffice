@@ -3,16 +3,32 @@
 // the table's columns and rows, the sizes from the build's offline plan and the full web
 // app's download. Pure, so the dialog and the tests share it.
 import type { System } from './install'
+import releases from './desktop-releases.json'
 
 export type DesktopSystem = 'linux' | 'windows' | 'macos'
 
+/** The release tag that carries each system's packages; null until that system has shipped. */
+export type DesktopReleases = Record<DesktopSystem, string | null>
+
 /**
- * The desktop app's downloads: GitHub's latest release, under names without a version
- * so "latest" always resolves. The desktop release uploads its bundles under exactly
- * these names. macOS comes in Beta.
+ * Committed after each desktop release (docs/RELEASE.md, step 7): the web app goes live
+ * before the desktop app and must not ask GitHub what exists (AGENTS.md, No third-party
+ * requests at runtime).
+ */
+export const DESKTOP_RELEASES: DesktopReleases = {
+  linux: releases.linux,
+  windows: releases.windows,
+  macos: releases.macos,
+}
+
+/**
+ * The desktop app's downloads, from the release that shipped each system, under names
+ * without a version; the desktop release uploads its packages under exactly these names.
+ * A link to that release, not to GitHub's latest, keeps working when a later release
+ * leaves a system out. macOS has no package yet.
  */
 export const DESKTOP_DOWNLOADS = {
-  base: 'https://github.com/gladoffice/gladoffice/releases/latest/download/',
+  base: 'https://github.com/gladoffice/gladoffice/releases/download/',
   linux: [
     { format: 'AppImage', asset: 'GladOffice-linux-x86_64.AppImage' },
     { format: '.deb', asset: 'GladOffice-linux-amd64.deb' },
@@ -33,11 +49,24 @@ export function desktopOrder(system: System): DesktopSystem[] {
 }
 
 /** One system's download links; none where the app has not shipped yet. */
-export function desktopLinks(system: DesktopSystem): { format: string; href: string }[] {
+export function desktopLinks(
+  system: DesktopSystem,
+  shipped: DesktopReleases = DESKTOP_RELEASES,
+): { format: string; href: string }[] {
+  const tag = shipped[system]
+  if (!tag) return []
   return DESKTOP_DOWNLOADS[system].map(({ format, asset }) => ({
     format,
-    href: DESKTOP_DOWNLOADS.base + asset,
+    href: `${DESKTOP_DOWNLOADS.base}${tag}/${asset}`,
   }))
+}
+
+/** The systems the dialog offers: those that have shipped, the visitor's own first. */
+export function desktopSystems(
+  system: System,
+  shipped: DesktopReleases = DESKTOP_RELEASES,
+): DesktopSystem[] {
+  return desktopOrder(system).filter((desktop) => desktopLinks(desktop, shipped).length > 0)
 }
 
 export type Column = 'desktop' | 'full' | 'light' | 'phone'
@@ -50,7 +79,11 @@ export const COLUMNS: readonly { id: Column; shown: boolean }[] = [
   { id: 'phone', shown: false },
 ]
 
-export const shownColumns = (): Column[] => COLUMNS.filter(({ shown }) => shown).map(({ id }) => id)
+/** The shown columns; the desktop app's only once a system has shipped. */
+export const shownColumns = (shipped: DesktopReleases = DESKTOP_RELEASES): Column[] =>
+  COLUMNS.filter(
+    ({ id, shown }) => shown && (id !== 'desktop' || desktopSystems('other', shipped).length > 0),
+  ).map(({ id }) => id)
 
 /** ✓ works offline after install; ○ downloads on first use, then works offline */
 type Mark = 'offline' | 'onUse'

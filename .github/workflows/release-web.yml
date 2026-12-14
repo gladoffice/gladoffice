@@ -11,6 +11,9 @@
 # exactly that tarball to Cloudflare (docs/deploy-cloudflare.md, steps 6 and 8) and checks the
 # live sites against the manifest. The Cloudflare token exists only in `deploy`, in one step.
 # A run by hand without a tag builds and keeps the artifact and attests and deploys nothing.
+# The web app goes live first and waits for no desktop work (owner's release order,
+# 2026-12-14): a tag starts no desktop job (desktop-release.yml is run by hand), and the
+# release this workflow makes is never GitHub's latest, which stays a desktop release.
 # Byte-for-byte reproducibility is not a goal (owner decision, 2026-11-28).
 name: Release web build
 on:
@@ -139,7 +142,9 @@ jobs:
           subject-path: |
             gladoffice-web.tar.gz
             gladoffice-web-manifest.txt
-      # the release may not exist yet: desktop-release.yml creates it the same way and one wins
+      # the release may not exist yet: desktop-release.yml creates it the same way and one wins.
+      # Never latest: .../releases/latest and its downloads must stay a desktop release's
+      # (desktop-release.yml marks one once its feeds are up).
       - name: Attach the manifest to the release
         shell: bash
         env:
@@ -155,7 +160,7 @@ jobs:
             echo "::warning::$notes"
           fi
           gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 \
-            || gh release create "$GITHUB_REF_NAME" --latest --title "GladOffice $GITHUB_REF_NAME" --notes "$notes" \
+            || gh release create "$GITHUB_REF_NAME" --latest=false --title "GladOffice $GITHUB_REF_NAME" --notes "$notes" \
             || gh release view "$GITHUB_REF_NAME" >/dev/null
           gh release upload "$GITHUB_REF_NAME" gladoffice-web-manifest.txt --clobber
   # a tag off main may build and release, but it is never deployed; failing here, before the

@@ -531,7 +531,6 @@ export default {
   installMarkOffline: 'Funciona sin conexión tras la instalación',
   installMarkOnUse: 'Se descarga en el primer uso y después funciona sin conexión',
   installWithSize: 'Instalar (unos {size})',
-  installMacSoon: 'Llegará con la Beta',
   installWindowsNote:
     'Aún sin firmar: si Windows muestra una advertencia, elige Más información › Ejecutar de todas formas.',
   installMetered: 'Esta conexión puede generar cargos por datos. ¿Descargar unos {size} ahora?',

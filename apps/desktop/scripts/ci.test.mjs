@@ -3,12 +3,13 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 
-// the desktop check builds and the platforms' own browser engines run in the release suites
-// (docs/testing/ci.md)
-const workflow = readFileSync(
-  new URL('../../../.github/workflows/release-suite.yml', import.meta.url),
-  'utf8',
-)
+// the desktop check builds run in the Desktop suite, the platforms' own browser engines in the
+// release suites (docs/testing/ci.md)
+const read = (name) =>
+  readFileSync(new URL(`../../../.github/workflows/${name}`, import.meta.url), 'utf8')
+const workflow = read('desktop-suite.yml')
+const suite = read('release-suite.yml')
+const plan = workflow.split(/^ {2}plan:\s*$/m)[1]?.split(/^ {2}\S/m)[0] ?? ''
 // the desktop job, up to the next job
 const desktop = workflow.split(/^ {2}desktop:\s*$/m)[1]?.split(/^ {2}\S/m)[0] ?? ''
 // The workflow's job/step indentation is part of this small source-contract test;
@@ -26,19 +27,24 @@ const position = (text) => {
 }
 
 test('desktop CI builds each system with electron-builder, macOS on Apple silicon', () => {
-  const matrix = desktop.split(/^ {4}runs-on:/m)[0]
-  for (const [os, target, args] of [
-    ['ubuntu-22.04', 'x86_64-unknown-linux-gnu', '--linux deb,AppImage'],
-    ['windows-latest', 'x86_64-pc-windows-msvc', '--win'],
-    ['macos-latest', 'aarch64-apple-darwin', '--mac --arch arm64'],
+  // the plan turns the systems input into the matrix
+  assert.match(desktop, /matrix: \$\{\{ fromJSON\(needs\.plan\.outputs\.matrix\) \}\}/)
+  for (const [system, os, target, args] of [
+    ['linux', 'ubuntu-22.04', 'x86_64-unknown-linux-gnu', '--linux deb,AppImage'],
+    ['windows', 'windows-latest', 'x86_64-pc-windows-msvc', '--win'],
+    ['macos', 'macos-latest', 'aarch64-apple-darwin', '--mac --arch arm64'],
   ])
     assert.ok(
-      matrix.includes(`- os: ${os}\n            target: ${target}\n            package: ${args}\n`),
+      plan.includes(
+        `${system}) include+=('{"system":"${system}","os":"${os}","target":"${target}","package":"${args}"}') ;;`,
+      ),
       `${os} ${target}`,
     )
   // ONNX Runtime publishes no Intel macOS build to stage (onnxruntime.mjs): Intel Macs wait
   // for Beta's macOS decision
-  assert.equal((matrix.match(/- os:/g) ?? []).length, 3)
+  assert.equal((plan.match(/"os":/g) ?? []).length, 3)
+  assert.match(workflow, /^ {10}- linux,windows,macos\n/m)
+  assert.match(workflow, /default: linux,windows,macos\n/)
   // the .rpm and the Flatpak are Beta (owner decision, 2026-12-11)
   assert.doesNotMatch(desktop, /rpm|flatpak|tauri|webkit2gtk|gstreamer/i)
   // macOS builds unsigned until the Apple Developer account
@@ -143,13 +149,15 @@ test('desktop CI runs the electron E2E project on Linux under Xvfb and the smoke
 test('desktop CI preserves browser engines and does not add release or signing actions', () => {
   for (const browser of ['chromium', 'webkit'])
     assert.match(
-      workflow,
+      suite,
       new RegExp(`\\{"os": "macos-latest", "name": "macos", "browser": "${browser}"\\}`),
     )
-  assert.match(workflow, /\{"os": "windows-latest", "name": "windows", "browser": "chromium"\}/)
-  assert.match(workflow, /^permissions:\s+contents: read\s*$/m)
-  assert.doesNotMatch(
-    workflow,
-    /secrets\.|contents: write|gh release|npm publish|TAURI_SIGNING|APPLE_CERTIFICATE|CSC_LINK|minisign -S/,
-  )
+  assert.match(suite, /\{"os": "windows-latest", "name": "windows", "browser": "chromium"\}/)
+  for (const text of [workflow, suite]) {
+    assert.match(text, /^permissions:\s+contents: read\s*$/m)
+    assert.doesNotMatch(
+      text,
+      /secrets\.|contents: write|gh release|npm publish|DESKTOP_UPDATE_KEY|TAURI_SIGNING|APPLE_CERTIFICATE|CSC_LINK|minisign -S/,
+    )
+  }
 })

@@ -3,7 +3,14 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Updates, packageKind, signatureUrl, type Status, type UpdatesAddon } from './updates'
+import {
+  Updates,
+  packageKind,
+  releaseWithFeed,
+  signatureUrl,
+  type Status,
+  type UpdatesAddon,
+} from './updates'
 
 const folders: string[] = []
 afterEach(() => {
@@ -160,6 +167,81 @@ it("a package's signature is beside it: on the test feed or its version's GitHub
   expect(signatureUrl('/c/x.AppImage', '1.1.0', 'http://127.0.0.1:4190/')).toBe(
     'http://127.0.0.1:4190/x.AppImage.minisig',
   )
+})
+
+describe('which release (the owner order of 2026-12-14: web first, then Linux, then Windows)', () => {
+  const RELEASES = 'https://github.com/gladoffice/gladoffice/releases'
+  const entry = (tag: string) =>
+    `<entry><id>tag:github.com,2008:Repository/1/${tag}</id><link type="text/html" rel="alternate" href="${RELEASES}/tag/${tag}"/><title>GladOffice ${tag}</title></entry>`
+  // newest first, as GitHub writes it: a web-only release, the converter's, a Windows-only
+  // one and the Linux one
+  const atom = `<?xml version="1.0"?><feed>${[
+    'v1.0.0-alpha.4',
+    'assets-20261113',
+    'v1.0.0-alpha.3',
+    'v1.0.0-alpha.2',
+  ]
+    .map(entry)
+    .join('')}</feed>`
+  const assets = new Set([
+    `${RELEASES}/download/v1.0.0-alpha.3/latest.yml`,
+    `${RELEASES}/download/v1.0.0-alpha.2/latest-linux.yml`,
+    `${RELEASES}/download/v1.0.0-alpha.2/latest.yml`,
+  ])
+  function github(status: (url: string) => number | undefined = () => undefined) {
+    const asked: string[] = []
+    const fetch = vi.fn(async (url: string, init?: { method?: string }) => {
+      asked.push(`${init?.method ?? 'GET'} ${url}`)
+      const code = status(url) ?? (url === `${RELEASES}.atom` ? 200 : assets.has(url) ? 200 : 404)
+      return { ok: code < 300, status: code, text: async () => atom }
+    })
+    return { fetch, asked }
+  }
+
+  it("the check takes the newest release that carries this system's feed, passing over web-only releases", async () => {
+    const linux = github()
+    expect(await releaseWithFeed('linux', '1.0.0-alpha.1', linux.fetch)).toEqual({
+      url: `${RELEASES}/download/v1.0.0-alpha.2/`,
+      version: '1.0.0-alpha.2',
+    })
+    expect(linux.asked).toEqual([
+      `GET ${RELEASES}.atom`,
+      `HEAD ${RELEASES}/download/v1.0.0-alpha.4/latest-linux.yml`,
+      `HEAD ${RELEASES}/download/v1.0.0-alpha.3/latest-linux.yml`,
+      `HEAD ${RELEASES}/download/v1.0.0-alpha.2/latest-linux.yml`,
+    ])
+    const windows = github()
+    expect((await releaseWithFeed('win32', '1.0.0-alpha.1', windows.fetch))?.url).toBe(
+      `${RELEASES}/download/v1.0.0-alpha.3/`,
+    )
+    // the converter's release is no version: never asked
+    expect(windows.asked.some((line) => line.includes('assets-'))).toBe(false)
+  })
+
+  it("no release with this system's feed is no update, and a failed request fails the check", async () => {
+    const mac = github()
+    expect(await releaseWithFeed('darwin', '1.0.0-alpha.1', mac.fetch)).toBeNull()
+    expect(mac.asked.at(-1)).toBe(`HEAD ${RELEASES}/download/v1.0.0-alpha.2/latest-mac.yml`)
+    const failing = (code: number, where: string) =>
+      github((url) => (url.includes(where) ? code : undefined)).fetch
+    await expect(releaseWithFeed('linux', '1.0.0-alpha.1', failing(500, '.atom'))).rejects.toThrow(
+      /500/,
+    )
+    await expect(
+      releaseWithFeed('linux', '1.0.0-alpha.1', failing(503, 'alpha.3')),
+    ).rejects.toThrow(/503/)
+  })
+
+  it('a copy takes only releases of its own channel or a steadier one, as the GitHub provider did', async () => {
+    // a stable copy never asks a pre-release: none of these is for it
+    const stable = github()
+    expect(await releaseWithFeed('linux', '1.0.0', stable.fetch)).toBeNull()
+    expect(stable.asked).toEqual([`GET ${RELEASES}.atom`])
+    // a beta copy passes over the alpha releases
+    const beta = github()
+    expect(await releaseWithFeed('linux', '1.0.0-beta.1', beta.fetch)).toBeNull()
+    expect(beta.asked).toEqual([`GET ${RELEASES}.atom`])
+  })
 })
 
 it('the package kind: an AppImage by its variable, NSIS when packaged on Windows, else other', () => {

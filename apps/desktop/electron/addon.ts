@@ -50,7 +50,7 @@ export interface Addon extends UpdatesAddon {
   folderPicked(path: string): void
   clear_app_data(): Promise<void>
   updates_get(): { status: Status }
-  updatesDownloadUrl(): string
+  updatesDownloadUrl(version?: string | null): string
   [command: string]: unknown
 }
 

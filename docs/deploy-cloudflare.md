@@ -59,10 +59,11 @@ The desktop release assets and the secrets below need the repository.
   Edit, Pages Edit, Account Settings Read, and for the zone `gladoffice.com` Workers Routes
   Edit (the four Workers attach to path routes). CI deploys with it: it goes into the
   GitHub Environment `production`, never into the repository's secrets (the next section).
-- Set the desktop secrets `TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` (the
-  updater's minisign key, which signs the `.minisig` assets the Electron app checks; the names
-  are kept from the Tauri app) and `APT_GPG_PRIVATE_KEY` (docs/spec/desktop.md, Owner steps for
-  updates; docs/spec/desktop-electron.md, Updates). Back up
+- Create the GitHub Environment `desktop-release` (the owner the only required reviewer) and
+  set its secrets `DESKTOP_UPDATE_KEY`, `DESKTOP_UPDATE_KEY_PASSWORD` (the updater's minisign
+  key, which signs the `.minisig` assets the Electron app checks and `SHA256SUMS`) and
+  `APT_GPG_PRIVATE_KEY` (docs/spec/desktop.md, Owner steps for updates;
+  docs/spec/desktop-electron.md, Updates). Back up
   `../keep/desktop-updates/keys/` offline first.
 
 ### The `production` environment (deploy from GitHub Actions)

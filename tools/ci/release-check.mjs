@@ -4,11 +4,12 @@
  * The release smoke's file checks (docs/testing/ci.md, Release gate): the tag names the
  * version the desktop app carries, and electron-updater's feeds are valid for that release.
  *
- *   node tools/ci/release-check.mjs <tag> [--previous <tag>] [--feeds <dir>]
+ *   node tools/ci/release-check.mjs <tag> [--previous <tag>] [--feeds <dir> [--systems linux,windows]]
  *
  * Without --feeds only the versions are checked; --previous is the newest published release,
  * which must be older than <tag>. --feeds is the folder with the release assets, their
- * .minisig files and the latest*.yml feeds. Prints one PASS or FAIL line per problem set;
+ * .minisig files and the latest*.yml feeds; --systems the systems released, whose feeds it
+ * must hold (default Linux and Windows). Prints one PASS or FAIL line per problem set;
  * exits 1 on any.
  */
 import { createHash } from 'node:crypto'
@@ -105,17 +106,17 @@ export function versionProblems(tag, { previous, readFile = read } = {}) {
   return problems
 }
 
-/** The feeds each Alpha release carries: Linux (the AppImage) and Windows (NSIS). */
-const REQUIRED_FEEDS = ['latest-linux.yml', 'latest.yml']
+/** electron-updater's feed for each system: Linux the AppImage's, Windows NSIS's, macOS the .zip's. */
+const SYSTEM_FEEDS = { linux: 'latest-linux.yml', windows: 'latest.yml', macos: 'latest-mac.yml' }
 
 /**
  * What is wrong with electron-updater's feeds (`{ 'latest.yml': text, … }`) for `tag`; `has(file)`
  * says whether the assets folder holds a file, `digest(file)` its SHA-512 in base64. Each
  * package a feed names must be a release asset with the feed's sha512, and each the app installs
- * itself its minisign signature beside it (docs/spec/desktop-electron.md, Updates). Empty when
- * nothing.
+ * itself its minisign signature beside it (docs/spec/desktop-electron.md, Updates); each of
+ * `systems`, the systems this run released, needs its feed. Empty when nothing.
  */
-export function feedProblems(feeds, tag, has, digest) {
+export function feedProblems(feeds, tag, has, digest, systems = ['linux', 'windows']) {
   const version = tag.replace(/^v/, '')
   const listed = Object.entries(JSON.parse(read('apps/desktop/release-assets.json'))).filter(
     ([key]) => !key.startsWith('$'),
@@ -126,9 +127,13 @@ export function feedProblems(feeds, tag, has, digest) {
     .map(([, name]) => name)
   const entries = Object.entries(feeds)
   if (!entries.length) return ['no update feed (latest*.yml)']
-  const problems = REQUIRED_FEEDS.filter((feed) => !(feed in feeds)).map(
-    (feed) => `no ${feed}: that system's apps would not hear of the release`,
-  )
+  const problems = []
+  for (const system of systems) {
+    const feed = SYSTEM_FEEDS[system]
+    if (!feed) problems.push(`unknown system ${system}`)
+    else if (!(feed in feeds))
+      problems.push(`no ${feed}: that system's apps would not hear of the release`)
+  }
   for (const [feed, text] of entries) {
     const found = /^version: (\S+)$/m.exec(text)?.[1]
     if (found !== version) problems.push(`${feed}: version ${found}, not ${version}`)
@@ -137,11 +142,22 @@ export function feedProblems(feeds, tag, has, digest) {
       problems.push(`${feed}: releaseDate ${date} is not an ISO date`)
     const named = new Set([...text.matchAll(/(?:url|path): (\S+)/g)].map(([, file]) => file))
     if (!named.size) problems.push(`${feed}: names no package`)
+    // a feed names its own system's packages, the one the app installs among them
+    const system = Object.keys(SYSTEM_FEEDS).find((key) => SYSTEM_FEEDS[key] === feed)
+    const own = listed.filter(([key]) => key.startsWith(`${system}-`)).map(([, name]) => name)
+    const update = own.find((name) => installed.includes(name))
+    if (update && !named.has(update)) problems.push(`${feed}: names no ${update}`)
+    const unhashed = new Set(
+      [...text.matchAll(/(?:url|path): (\S+)\n(?!\s*sha512: \S)/g)].map(([, file]) => file),
+    )
     for (const file of named) {
       if (!assets.includes(file)) problems.push(`${feed}: ${file} is not a release asset`)
+      else if (system && !own.includes(file))
+        problems.push(`${feed}: ${file} is not a ${system} package`)
       else if (!has(file)) problems.push(`${feed}: ${file} is missing`)
       else if (installed.includes(file) && !has(`${file}.minisig`))
         problems.push(`${feed}: ${file} has no .minisig`)
+      if (unhashed.has(file)) problems.push(`${feed}: ${file} has no sha512`)
     }
     if (digest)
       for (const [, file, sha512] of text.matchAll(/(?:url|path): (\S+)\n\s*sha512: (\S+)/g))
@@ -157,11 +173,14 @@ function main() {
     options: {
       feeds: { type: 'string' },
       previous: { type: 'string' },
+      systems: { type: 'string', default: 'linux,windows' },
     },
   })
   const [tag] = positionals
   if (!tag) {
-    console.error('Usage: node tools/ci/release-check.mjs <tag> [--previous <tag>] [--feeds <dir>]')
+    console.error(
+      'Usage: node tools/ci/release-check.mjs <tag> [--previous <tag>] [--feeds <dir> [--systems linux,windows]]',
+    )
     return 2
   }
   const report = (name, problems) => {
@@ -181,7 +200,8 @@ function main() {
       createHash('sha512')
         .update(readFileSync(join(dir, file)))
         .digest('base64')
-    const problems = feedProblems(feeds, tag, (file) => files.has(file), digest)
+    const systems = values.systems.split(',').filter(Boolean)
+    const problems = feedProblems(feeds, tag, (file) => files.has(file), digest, systems)
     ok = report(`the update feeds in ${dir} are valid`, problems) && ok
   }
   return ok ? 0 : 1

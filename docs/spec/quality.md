@@ -646,16 +646,20 @@ jobs, triggers, timings, caches and the commands that run each tier locally;
     release check (Home and every editor's first open, mobile and desktop, four categories
     at 95 or more, the median of three runs), the complete axe-core scan
     (`bun run check:a11y`), the style and Help sites with Lighthouse on their pages; on
-    macOS and Windows the build and the web unit tests; the desktop bundles. Before every
-    formal release.
+    macOS and Windows the build and the web unit tests. Before every formal release.
   - **lite** (`release-lite.yml`): Linux on three browsers with the load-sensitive specs,
     WebKit on macOS, Chromium on Windows, the site modes, the render harness, the visual
-    diff, the sites, os-build and the desktop bundles; no UI sweep, app Lighthouse or
+    diff, the sites and os-build; no UI sweep, app Lighthouse or
     axe-core scan. Enough for a patch or a tester build.
   - **sites** (`release-sites.yml`): the style and Help sites and the docs alone, their E2E on three
     browsers and Lighthouse on their pages, after site-only changes.
 
   A failure opens one issue per level (label `release-suite-<level>`) or comments on it.
+
+- **Desktop suite** (`desktop-suite.yml`, by hand only, input `systems`): the desktop
+  packages and tests of each system asked for, apart from the release suites, so a desktop
+  failure never holds up a web release (the owner's release order, 2026-12-14). A desktop
+  release needs a green run on its commit that built every system it publishes.
 
 - **Release gate** (`release-gate.yml`, `tools/ci/release-gate.mjs`; also the first step of
   `bun run deploy` and `deploy:app`): a commit is tagged, released or deployed only when the

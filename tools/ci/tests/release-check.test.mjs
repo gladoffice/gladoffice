@@ -160,6 +160,47 @@ test('update feed problems are each reported', () => {
   assert.deepEqual(feedProblems(feeds(), tag, without(`${assets['linux-deb']}.minisig`)), [])
 })
 
+test('a release of some systems needs only their feeds (the owner order: Linux first)', () => {
+  const linux = feeds()
+  delete linux['latest.yml']
+  assert.deepEqual(feedProblems(linux, tag, has, undefined, ['linux']), [])
+  assert.match(
+    feedProblems(linux, tag, has, undefined, ['linux', 'windows']).join(),
+    /no latest\.yml/,
+  )
+  const windows = feeds()
+  delete windows['latest-linux.yml']
+  assert.deepEqual(feedProblems(windows, tag, has, undefined, ['windows']), [])
+  assert.match(feedProblems(windows, tag, has, undefined, ['linux']).join(), /no latest-linux\.yml/)
+  assert.match(feedProblems(feeds(), tag, has, undefined, ['beos']).join(), /unknown system beos/)
+})
+
+test("each feed names its own system's update package, each with a sha512 (Codex review, 2026-12-14)", () => {
+  const problemsOf = (change) => {
+    const f = feeds()
+    change(f)
+    return feedProblems(f, tag, has).join('; ')
+  }
+  // a Linux feed of the .deb alone: the AppImage would never hear of the release
+  const debOnly = `version: ${version}\nfiles:\n  - url: ${assets['linux-deb']}\n    sha512: def==\n    size: 4\npath: ${assets['linux-deb']}\nsha512: def==\nreleaseDate: '2026-12-11T12:00:00.000Z'\n`
+  assert.match(
+    problemsOf((f) => (f['latest-linux.yml'] = debOnly)),
+    /latest-linux\.yml: names no GladOffice-linux-x86_64\.AppImage/,
+  )
+  // the feeds swapped: each names another system's package
+  assert.match(
+    problemsOf(
+      (f) => ([f['latest.yml'], f['latest-linux.yml']] = [f['latest-linux.yml'], f['latest.yml']]),
+    ),
+    /latest\.yml: GladOffice-linux-x86_64\.AppImage is not a windows package/,
+  )
+  // a package without its sha512: electron-updater could not check the download
+  assert.match(
+    problemsOf((f) => (f['latest.yml'] = f['latest.yml'].replace(/\n {4}sha512: ghi==/, ''))),
+    /latest\.yml: GladOffice-windows-x64-setup\.exe has no sha512/,
+  )
+})
+
 test("a feed's sha512 is the asset's own, or the updater refuses the download", () => {
   const digests = { [assets['linux-appimage']]: 'abc==', [assets['linux-deb']]: 'def==' }
   digests[assets['windows-setup']] = 'ghi=='

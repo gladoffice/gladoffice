@@ -571,8 +571,8 @@ pub fn updates_system_managed() -> Result<bool> {
 }
 
 #[napi]
-pub fn updates_download_url() -> Result<String> {
-    Ok(updates::download_page(app()?.package).to_owned())
+pub fn updates_download_url(version: Option<String>) -> Result<String> {
+    Ok(updates::download_page(app()?.package, version.as_deref()))
 }
 
 /// How much the app keeps on disk, and Chromium's HTTP cache alone.

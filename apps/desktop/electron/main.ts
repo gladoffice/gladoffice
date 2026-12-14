@@ -42,7 +42,7 @@ import {
 } from './policy'
 import { OFFLINE_SCHEME, OfflineStore, offlineUrl, type OfflineList, type Tier } from './offline'
 import { spellCommands, withoutSpelling } from './spell'
-import { Updates, packageKind, type Updater } from './updates'
+import { Updates, packageKind, releaseWithFeed, type Fetch, type Updater } from './updates'
 import { placeOn, readWindowState, writeWindowState } from './window-state'
 import { words } from './words'
 
@@ -365,7 +365,7 @@ function startAddon(): Addon {
 
 const feed = app.isPackaged ? undefined : process.env.GLADOFFICE_UPDATE_URL
 
-function electronUpdater(): Updater {
+function electronUpdater(fetch: Fetch): Updater {
   autoUpdater.autoDownload = false
   autoUpdater.autoInstallOnAppQuit = false
   if (!app.isPackaged) {
@@ -376,12 +376,32 @@ function electronUpdater(): Updater {
     autoUpdater.updateConfigPath = config
     autoUpdater.forceDevUpdateConfig = true
   }
-  autoUpdater.setFeedURL(
-    feed
-      ? { provider: 'generic', url: feed }
-      : { provider: 'github', owner: 'gladoffice', repo: 'gladoffice' },
-  )
-  return autoUpdater as unknown as Updater
+  const updater = autoUpdater as unknown as Updater
+  if (feed) {
+    autoUpdater.setFeedURL({ provider: 'generic', url: feed })
+    return updater
+  }
+  return {
+    // each check points electron-updater at the newest release with this system's feed
+    checkForUpdates: async () => {
+      const release = await releaseWithFeed(process.platform, __GLADOFFICE_VERSION__, fetch)
+      if (!release) return null
+      // GitHub serves release assets without multi-range requests, as electron-updater's
+      // GitHub provider knows
+      autoUpdater.setFeedURL({
+        provider: 'generic',
+        url: release.url,
+        useMultipleRangeRequest: false,
+      })
+      const found = await updater.checkForUpdates()
+      // a feed must offer its own release's version, never another one's package
+      if (found && found.updateInfo.version !== release.version)
+        throw new Error(`the feed of ${release.version} offers ${found.updateInfo.version}`)
+      return found
+    },
+    downloadUpdate: () => updater.downloadUpdate(),
+    install: (isSilent, isForceRunAfter) => updater.install(isSilent, isForceRunAfter),
+  }
 }
 
 function startUpdates(native: Addon): Updates {
@@ -390,7 +410,7 @@ function startUpdates(native: Addon): Updates {
   let updater: Updater | undefined
   const started = new Updates({
     addon: native,
-    updater: () => (updater ??= electronUpdater()),
+    updater: () => (updater ??= electronUpdater((url, init) => network.fetch(url, init))),
     send: (status) => send('update-status', status),
     fetchSignature: async (url) => {
       const response = await network.fetch(url)
@@ -468,7 +488,8 @@ function serveCommands(
     },
     updates_check: () => updating.check(false),
     updates_install: () => updating.install(native.updates_get().status),
-    updates_open_download: () => shell.openExternal(native.updatesDownloadUrl()),
+    updates_open_download: () =>
+      shell.openExternal(native.updatesDownloadUrl(native.updates_get().status.version)),
     // the page clears its own storage and reloads
     clear_app_data: async () => {
       await native.clear_app_data()

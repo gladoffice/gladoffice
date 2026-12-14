@@ -7,7 +7,7 @@
 // .../releases/latest/download/<name> never changes.
 //
 //   node scripts/release-assets.mjs <electron-builder output dir> <out dir>
-//   TAURI_SIGNING_PRIVATE_KEY=… TAURI_SIGNING_PRIVATE_KEY_PASSWORD=… \
+//   DESKTOP_UPDATE_KEY=… DESKTOP_UPDATE_KEY_PASSWORD=… \
 //     node scripts/release-assets.mjs --sign <out dir> [file…]
 import {
   copyFileSync,
@@ -174,8 +174,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const { version } = JSON.parse(
       readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
     )
-    const secret = process.env.TAURI_SIGNING_PRIVATE_KEY ?? ''
-    const password = process.env.TAURI_SIGNING_PRIVATE_KEY_PASSWORD ?? ''
+    const secret = process.env.DESKTOP_UPDATE_KEY ?? ''
+    const password = process.env.DESKTOP_UPDATE_KEY_PASSWORD ?? ''
     const files = names.length ? names : undefined
     for (const name of signRelease(second, secret, password, version, undefined, files))
       console.log(`signed: ${name}`)
@@ -188,7 +188,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   } else {
     console.error(
       'Usage: node scripts/release-assets.mjs <electron-builder output dir> <out dir>\n' +
-        '       node scripts/release-assets.mjs --sign <assets dir> [file…]   (the updater key in TAURI_SIGNING_PRIVATE_KEY[_PASSWORD])\n' +
+        '       node scripts/release-assets.mjs --sign <assets dir> [file…]   (the updater key in DESKTOP_UPDATE_KEY[_PASSWORD])\n' +
         '       node scripts/release-assets.mjs --app-key',
     )
     process.exit(2)

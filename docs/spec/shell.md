@@ -3787,15 +3787,24 @@ dialog, without ever blocking the page (owner decision, 2026-11-10: it replaces 
   on first use. The dialog reads the plan when it opens and rounds each size: to the
   megabyte under 10 MB, to 5 MB under 100 MB, to 10 MB above (`roundedMegabytes`). A
   plan that cannot be read (offline, the dev server) leaves the sizes out.
-- **Desktop downloads.** Linux, Windows and macOS buttons, the visitor's own system
-  first (`navigator.userAgentData.platform`, else the user agent; any other system keeps
-  the order Linux, Windows, macOS). macOS is a disabled button, "Coming in Beta". Linux
-  offers two links, AppImage and .deb. Each link opens GitHub's latest-release download
-  in a new tab (`target="_blank" rel="noopener noreferrer"`):
-  `https://github.com/gladoffice/gladoffice/releases/latest/download/<asset>`. The asset
+- **Desktop downloads.** A button for each desktop system that has shipped, the
+  visitor's own system first (`navigator.userAgentData.platform`, else the user agent; any
+  other system keeps the order Linux, Windows, macOS). A system has shipped when
+  `apps/web/src/desktop-releases.json`, committed after its first desktop release, names
+  the release tag that carries its packages (`{ "linux": "v1.0.0-alpha.2", "windows":
+null, "macos": null }`; null = not yet). The web app goes live before any desktop
+  release (owner's release order, 2026-12-14), so a system not yet shipped is not shown,
+  and with none shipped the Desktop column is hidden. The dialog asks no other site
+  which releases exist (AGENTS.md, No third-party requests at runtime): the file is part
+  of the build, so a system appears with the next web deploy after its release. Linux
+  offers two links, AppImage and .deb. Each link opens that release's download in a new
+  tab (`target="_blank" rel="noopener noreferrer"`):
+  `https://github.com/gladoffice/gladoffice/releases/download/<tag>/<asset>`, so a later
+  release without that system's packages never breaks it; the app it installs updates
+  itself to newer releases. The asset
   names live in one constant, `DESKTOP_DOWNLOADS` in `apps/web/src/install-offer.ts`,
   and the desktop release must upload its bundles under exactly these names, without a
-  version, so "latest" always resolves:
+  version:
   - Linux AppImage: `GladOffice-linux-x86_64.AppImage`;
   - Linux deb: `GladOffice-linux-amd64.deb`;
   - Windows (NSIS): `GladOffice-windows-x64-setup.exe`. The Alpha installer is not

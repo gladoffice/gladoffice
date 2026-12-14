@@ -1,0 +1,6 @@
+{
+  "$comment": "The release tag that carries each system's desktop packages, null until it has shipped; set after a desktop release (docs/RELEASE.md, step 7; docs/spec/shell.md, Install).",
+  "linux": null,
+  "windows": null,
+  "macos": null
+}

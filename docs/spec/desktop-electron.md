@@ -6,9 +6,18 @@ Owner decision, 2026-12-10 19:20: the desktop app moves from Tauri to **Electron
 macOS and Linux**. Reasons: WebKitGTK's bugs (file drops arrive empty on 2.52 under Wayland, no
 H.264, module workers fail under `tauri://`, slow canvas); one engine, the Chromium every E2E
 run already tests; and Tauri's updater cannot move its users to another shell later, so no
-Tauri desktop package ships at all. **Alpha ships the web app only**; the Electron desktop
-comes as an Alpha update. The Rust code stays and is called through a napi-rs addon: no logic
-is rewritten.
+Tauri desktop package ships at all. The Rust code stays and is called through a napi-rs
+addon: no logic is rewritten. (The 2026-12-10 plan, "Alpha ships the web app only; the
+Electron desktop comes as an Alpha update", is replaced by the decisions below.)
+
+Owner decisions, 2026-12-14: **Alpha ships the Electron desktop app on Linux, Windows and
+macOS together with the web app, if code signing is available** (Windows: the Microsoft
+Store's MSIX and a signed installer; macOS: Developer ID and notarization; the owner
+provides the accounts). The releases come in this order: (1) the web app goes live first and
+waits for no desktop work; (2) the Linux desktop (`.deb` and AppImage) next, signed only
+with our own keys (the updater's minisign key and the apt key); (3) Windows and macOS when
+their signing and CI are ready. What each step still needs is in TODO.md (Alpha release
+checklist, "Desktop release in the owner's order").
 
 This page is the design. It replaces the Tauri parts of [desktop.md](desktop.md),
 [native-compute.md](native-compute.md), [desktop-file-access.md](desktop-file-access.md),
@@ -650,17 +659,37 @@ domain" for this request, and AGENTS.md says so.
   and Updates & storage says who updates them, as today; **Check for updates** there makes no
   request either (`updatesSystemManaged`). A `.deb` without our apt source and an
   `.rpm` get a notice with **Download** (the release page in the browser).
-- **Download and install: electron-updater** with its GitHub provider, in the main process
-  (a runtime dependency; owner OK, 2026-12-10), run by `electron/updates.ts`. The download
+- **Download and install: electron-updater** with its generic provider pointed at one
+  GitHub release (Which release, below), in the main process (a runtime dependency; owner
+  OK, 2026-12-10), run by `electron/updates.ts`. The download
   follows the setting: the main process starts it when the policy says Install (Check and
   install automatically, on an AppImage or NSIS install) or on **Update now**, never for a
   package the app does not install itself, so electron-updater's own `autoDownload` stays
   off, as does `autoInstallOnAppQuit`: nothing installs without the check below.
+- **Which release.** A `v*` release may carry only the web app, and one system's packages
+  may come in a later release than another's (the owner's release order, 2026-12-14: web
+  first, then Linux, then Windows and macOS). So the app takes neither GitHub's newest
+  entry (electron-updater's GitHub provider takes the newest `alpha` entry for an Alpha
+  app, whatever it holds) nor GitHub's "latest": it reads the releases feed
+  (`https://github.com/gladoffice/gladoffice/releases.atom`, newest first, the last ten
+  releases) and asks, tag by tag (`v*` tags of this copy's channel or a steadier one, the
+  GitHub provider's rule: a stable copy takes stable releases, a beta one beta or stable, an
+  alpha one alpha, beta or stable), whether
+  `releases/download/<tag>/<feed>` exists (`HEAD`), the feed being this system's
+  (`latest-linux.yml` for the AppImage, `latest.yml` for Windows, `latest-mac.yml` for
+  macOS). The first release that has it goes to electron-updater's generic provider as
+  `https://github.com/gladoffice/gladoffice/releases/download/<tag>/`, which reads that feed
+  and downloads the package beside it (`useMultipleRangeRequest: false`, as GitHub serves
+  assets); a feed whose version is not its release's fails the check, and the addon decides,
+  as before, whether its version is newer. A `.deb`'s **Download** opens that release's
+  `.deb` (`releases/download/v<version>/GladOffice-linux-amd64.deb`), not GitHub's latest. A web-only release, the converter's `assets-*` release and a release of another
+  system are passed over; when none of the ten has the feed, the check finds nothing
+  (Current); a failed request other than a 404 fails the check (`releaseWithFeed`).
 - **Our own signature check.** Every update package carries a minisign signature made with
   the updater key (a `.minisig` asset beside it, written by `scripts/release-assets.mjs`
-  with the key from the secrets `TAURI_SIGNING_PRIVATE_KEY` and
-  `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`, as today; prehashed, as minisign signs by
-  default). Its trusted comment names the release's version (`version:<version>`, from
+  with the key from the secrets `DESKTOP_UPDATE_KEY` and `DESKTOP_UPDATE_KEY_PASSWORD`: the
+  minisign key Tauri's updater used, under neutral names since 2026-12-14; prehashed, as
+  minisign signs by default). Its trusted comment names the release's version (`version:<version>`, from
   `apps/desktop/package.json`), so an older signed package offered as a newer version is
   refused, and the package's file name (`file:<name>`), which must be the release asset of
   the installed package (`release-assets.json`: the AppImage's for an AppImage, the Windows
@@ -768,7 +797,12 @@ Acceptance. Native (`cargo test`, `updates.rs`): `no_check_runs_before_the_first
 `a_deb_with_our_apt_source_and_a_store_install_never_ask_nor_check`,
 `a_skipped_version_is_not_offered_again_but_a_newer_one_is`,
 `an_update_without_a_valid_signature_is_deleted_and_never_installed`,
-`checks_once_a_day_and_never_when_turned_off`, `compares_versions_as_semver`. Page
+`checks_once_a_day_and_never_when_turned_off`, `compares_versions_as_semver`,
+`download_names_the_release_the_check_found_not_githubs_latest`. Main process
+(`electron/updates.test.ts`): `the check takes the newest release that carries this
+system's feed, passing over web-only releases`, `no release with this system's feed is no
+update, and a failed request fails the check`, `a copy takes only releases of its own
+channel or a steadier one, as the GitHub provider did`. Page
 (`apps/web/tests/components/update-prompts.test.ts`): `the first run asks how to update after
 Home shows, with automatic install preselected`, `closing the first-run question leaves it
 unanswered and it asks again at the next start`, `the first-run question is not shown for a
@@ -788,11 +822,11 @@ Built with electron-builder, at build time only (owner decision, 2026-12-10). Th
 `fileAssociations` list and the descriptions move from `tauri.conf.json` to
 `apps/desktop/electron-builder.json` unchanged.
 
-| System  | Packages                                                   | Signing                                                                                                                                |
-| ------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Linux   | `.deb`, AppImage (x64; arm64 later); Beta: `.rpm`, Flatpak | update packages minisign-signed (`.minisig` assets); `.deb` through our signed apt repository, as today (debconf post-processing kept) |
-| Windows | NSIS per-user installer (x64); MSIX for the Store          | as decided: unsigned NSIS for the first release, then SignPath; MSIX signed by the Store; `msix.mjs` re-pointed at the Electron build  |
-| macOS   | `.dmg` (arm64, x64)                                        | pending the Apple Developer account: Developer ID signing, hardened runtime with the JIT entitlement, notarization in CI               |
+| System  | Packages                                                   | Signing                                                                                                                                                 |
+| ------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Linux   | `.deb`, AppImage (x64; arm64 later); Beta: `.rpm`, Flatpak | update packages minisign-signed (`.minisig` assets); `.deb` through our signed apt repository, as today (debconf post-processing kept)                  |
+| Windows | NSIS per-user installer (x64); MSIX for the Store          | ships signed (2026-12-14): the installer through SignPath or the owner's certificate; MSIX signed by the Store; `msix.mjs` copies the Electron build    |
+| macOS   | `.dmg` (arm64; x64 Beta)                                   | ships signed (2026-12-14), once the Apple Developer account exists: Developer ID signing, hardened runtime with the JIT entitlement, notarization in CI |
 
 - File associations keep their two groups. On Windows the NSIS hook
   (`windows/file-associations.nsh`) is ported to electron-builder's `customInstall` /
@@ -868,7 +902,7 @@ gladoffice.desktop`, so Electron's `WM_CLASS` matches the desktop file), `out/ma
   the layout beside `Assets/` and `AppxManifest.xml`; `Executable="gladoffice.exe"`.
 - **Where each is built.** Linux packages build on Linux;
   the Windows and macOS configurations are written and checked here but built only in CI
-  (step 10: the release suites' `desktop` job builds all three systems, `desktop-release.yml`
+  (step 10: the Desktop suite's `desktop` job, `desktop-suite.yml`, builds all three systems, `desktop-release.yml`
   the released Linux and Windows ones; docs/testing/ci.md). `verify-deb.mjs <deb>
 --native-licenses <stage>/resources/licenses` checks electron-builder's layout: the app in
   `/opt/GladOffice`, `Exec=/opt/GladOffice/gladoffice %F`, and the native notices with

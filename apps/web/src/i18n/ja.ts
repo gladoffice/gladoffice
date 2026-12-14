@@ -527,7 +527,6 @@ export default {
   installMarkOffline: 'インストール後はオフラインで使えます',
   installMarkOnUse: '初回使用時にダウンロードし、以降はオフラインで使えます',
   installWithSize: 'インストール（約{size}）',
-  installMacSoon: 'Betaで提供予定',
   installWindowsNote: '未署名です。Windowsが警告を表示したら、「詳細情報」 › 「実行」を選びます。',
   installMetered:
     'この接続ではデータ通信料がかかる場合があります。今すぐ約{size}をダウンロードしますか？',

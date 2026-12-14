@@ -11,7 +11,7 @@
   import { detectPlatform, guideFor, guideOrder } from '../install'
   import {
     desktopLinks,
-    desktopOrder,
+    desktopSystems,
     FEATURE_ROWS,
     planSizes,
     roundedMegabytes,
@@ -43,7 +43,7 @@
   let dialog = $state<HTMLDialogElement>()
   const detected = detectPlatform(navigator)
   const [mine, ...others] = guideOrder(guideFor(detected))
-  const systems = desktopOrder(detected.system)
+  const systems = desktopSystems(detected.system)
   const columns = shownColumns()
   const webColumns = ['full', 'light'] as const
   const systemName: Record<DesktopSystem, string> = {
@@ -185,43 +185,41 @@
         <tbody>
           <tr class="install-actions">
             <th scope="row"><span class="visually-hidden">{t('installGetIt')}</span></th>
-            <td data-column="desktop">
-              <div class="install-desktop">
-                {#each systems as system (system)}
-                  {@const links = desktopLinks(system)}
-                  <div class="install-system" data-system={system}>
-                    {#if links.length === 0}
-                      <button class="quiet-button install-soon" disabled
-                        >{systemName[system]}<small>{t('installMacSoon')}</small></button
-                      >
-                    {:else if links.length === 1}
-                      <a
-                        class="quiet-button"
-                        href={links[0]!.href}
-                        target="_blank"
-                        rel="noopener noreferrer">{systemName[system]}</a
-                      >
-                    {:else}
-                      <span class="install-system-name">{systemName[system]}</span>
-                      <span class="install-formats">
-                        {#each links as link (link.href)}
-                          <a
-                            class="quiet-button"
-                            href={link.href}
-                            aria-label="{systemName[system]} {link.format}"
-                            target="_blank"
-                            rel="noopener noreferrer">{link.format}</a
-                          >
-                        {/each}
-                      </span>
-                    {/if}
-                    {#if system === 'windows'}
-                      <small class="install-note">{t('installWindowsNote')}</small>
-                    {/if}
-                  </div>
-                {/each}
-              </div>
-            </td>
+            {#if columns.includes('desktop')}
+              <td data-column="desktop">
+                <div class="install-desktop">
+                  {#each systems as system (system)}
+                    {@const links = desktopLinks(system)}
+                    <div class="install-system" data-system={system}>
+                      {#if links.length === 1}
+                        <a
+                          class="quiet-button"
+                          href={links[0]!.href}
+                          target="_blank"
+                          rel="noopener noreferrer">{systemName[system]}</a
+                        >
+                      {:else}
+                        <span class="install-system-name">{systemName[system]}</span>
+                        <span class="install-formats">
+                          {#each links as link (link.href)}
+                            <a
+                              class="quiet-button"
+                              href={link.href}
+                              aria-label="{systemName[system]} {link.format}"
+                              target="_blank"
+                              rel="noopener noreferrer">{link.format}</a
+                            >
+                          {/each}
+                        </span>
+                      {/if}
+                      {#if system === 'windows'}
+                        <small class="install-note">{t('installWindowsNote')}</small>
+                      {/if}
+                    </div>
+                  {/each}
+                </div>
+              </td>
+            {/if}
             {#each webColumns as mode (mode)}
               <td data-column={mode}>
                 {#if install.installed && offline.mode === mode}
@@ -483,13 +481,6 @@
   .install-formats .quiet-button {
     flex: 1 1 auto;
   }
-  .install-soon {
-    flex-direction: column;
-    gap: 0;
-    cursor: not-allowed;
-    opacity: 0.65;
-  }
-  .install-soon small,
   .install-note {
     font-size: 11px;
     font-weight: 400;

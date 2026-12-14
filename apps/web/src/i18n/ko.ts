@@ -520,7 +520,6 @@ export default {
   installMarkOffline: '설치 후 오프라인에서 사용 가능',
   installMarkOnUse: '처음 사용할 때 다운로드한 뒤 오프라인에서 사용 가능',
   installWithSize: '설치(약 {size})',
-  installMacSoon: 'Beta에서 제공 예정',
   installWindowsNote:
     '아직 서명되지 않았습니다. Windows에서 경고가 표시되면 추가 정보 › 실행을 선택하세요.',
   installMetered: '이 연결은 데이터 요금이 부과될 수 있습니다. 지금 약 {size}를 다운로드할까요?',
