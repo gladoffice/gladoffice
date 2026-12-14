@@ -224,18 +224,19 @@ describe('the content site', () => {
       `'sha256-${createHash('sha256').update(scriptsOf('present')[0]!).digest('base64')}'`,
       `'${codeFrameHash()}'`,
       'blob:',
+      'data:',
     ])
   })
 
-  it('the code page runs only its own and blob scripts, loads nothing and connects nowhere', () => {
+  it('the code page runs only its own and data scripts, loads nothing and connects nowhere', () => {
     // docs/spec/code-layer.md, 2: our two scripts by hash; the worker and the author's
-    // script are blob: scripts, which inherit this policy
+    // script are data: scripts, which inherit this policy
     const scripts = scriptsOf('code')
     expect(scripts).toHaveLength(2)
     const policy = policyOf('code')
     expect(policy.get('script-src')!.split(' ')).toEqual([
       ...scripts.map((s) => `'sha256-${createHash('sha256').update(s).digest('base64')}'`),
-      'blob:',
+      'data:',
     ])
     expect(policy.get('sandbox')).toBe('allow-scripts')
     expect(policy.get('connect-src')).toBe("'none'")

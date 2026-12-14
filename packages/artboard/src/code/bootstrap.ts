@@ -7,6 +7,7 @@
  * starts it); the app never loads it.
  */
 import { mulberry32 } from '../animation/random'
+import { codeSrc } from './model'
 import {
   canvasSize,
   type CodeInfo,
@@ -41,15 +42,8 @@ export type CodeScope = typeof globalThis & { importScripts?: (...urls: string[]
 /** runs the author's script in the worker (tests run it in place) */
 type RunScript = (script: string, scope: CodeScope) => void | Promise<void>
 
-/** a `blob:` script, which the inherited policy allows; its exception is thrown here */
-const importScript: RunScript = (script, scope) => {
-  const url = URL.createObjectURL(new Blob([script], { type: 'text/javascript' }))
-  try {
-    scope.importScripts!(url)
-  } finally {
-    URL.revokeObjectURL(url)
-  }
-}
+/** a `data:` script, which the inherited policy allows; its exception is thrown here */
+const importScript: RunScript = (script, scope) => scope.importScripts!(codeSrc(script))
 
 const messageOf = (error: unknown): string =>
   error instanceof Error ? `${error.name}: ${error.message}` : String(error)

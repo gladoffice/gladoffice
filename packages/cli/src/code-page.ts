@@ -9,6 +9,7 @@ import { createHash } from 'node:crypto'
 import {
   CODE_PAGE_POLICY,
   CODE_PAGE_SHOW,
+  CODE_SCRIPT_SOURCES,
   contentReceiver,
 } from '@gladoffice/artboard/code/page-policy.mjs'
 import { SECURE_PAGE, type PageFile, type PageFiles } from './formats/diagrams'
@@ -32,7 +33,7 @@ export function codePageFile(script: string): PageFile {
     type: 'text/html; charset=utf-8',
     bytes: new TextEncoder().encode(html),
     headers: {
-      'Content-Security-Policy': `${CODE_PAGE_POLICY}; script-src ${scripts.map(sha256).join(' ')} blob:; frame-ancestors ${APP}; sandbox allow-scripts`,
+      'Content-Security-Policy': `${CODE_PAGE_POLICY}; script-src ${scripts.map(sha256).join(' ')} ${CODE_SCRIPT_SOURCES}; frame-ancestors ${APP}; sandbox allow-scripts`,
       'Cross-Origin-Embedder-Policy': 'require-corp',
       'Cross-Origin-Resource-Policy': 'cross-origin',
       'X-Content-Type-Options': 'nosniff',
