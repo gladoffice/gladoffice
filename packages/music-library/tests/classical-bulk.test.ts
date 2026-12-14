@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // The cross-checked bulk import (docs/spec/music-library.md, Cross-checked bulk import).
-import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, onTestFinished } from 'vitest'
 import { importMusicXml, parseMusicFile } from '@gladoffice/music-core'
 import { crossCheck } from '../scripts/cross-check'
 import {
@@ -86,6 +86,7 @@ describe('cross-checked bulk import', () => {
 
   it('bulk import takes a piece only when its primary agrees with a second encoding and passes the gate', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'bulk-'))
+    onTestFinished(() => rmSync(dir, { recursive: true, force: true }))
     const file = (name: string, xml: string) => {
       writeFileSync(join(dir, name), xml)
       return join(dir, name)

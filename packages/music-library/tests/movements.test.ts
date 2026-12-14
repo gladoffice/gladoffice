@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Movements and song texts in the bulk import (docs/spec/music-library.md, Movements; Song texts).
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, onTestFinished } from 'vitest'
 import { importMusicXml, musicXmlText } from '@gladoffice/music-core'
 import { importBulk, type BulkJob } from '../scripts/classical-bulk'
 import { cutMeasures, movementRanges } from '../scripts/movements'
@@ -73,6 +73,7 @@ describe('movements', () => {
 
   it('bulk import takes one movement of a whole-work file and leaves out the words when asked', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'movements-'))
+    onTestFinished(() => rmSync(dir, { recursive: true, force: true }))
     const sung = work([
       {
         number: '1',

@@ -45,7 +45,11 @@ picture selects it after reopening as before.
 A picture inside a line of text and a floating picture anchored in a paragraph with text
 (a run picture; `07-images-floating.docx`) shows the same blue selection frame when a click
 selects it. A press on a behind-text picture where no glyph is hit selects the picture, as
-in Word. A right click on a picture that is not selected first selects it (block, run and
+in Word. The glyph test asks the standard `caretPositionFromPoint` and falls back to
+the non-standard `caretRangeFromPoint` (older Firefox has only the first, older Safari only
+the second); with neither, the press counts as off a glyph and never fails
+(`the behind-text picture search finds the glyph through either caret API and never throws
+without one`). A right click on a picture that is not selected first selects it (block, run and
 behind-text pictures), so the context menu opens with its items active; a right click
 inside a text selection keeps the text selection.
 

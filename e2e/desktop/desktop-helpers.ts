@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The system dialogs answered by the test, as dialogs.test.ts stubs them, but in the running
 // main process: what each was asked is kept, and the next answer given (none: cancelled).
-import { mkdtemp, realpath } from 'node:fs/promises'
+import { mkdtemp, realpath, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join, parse, relative, sep } from 'node:path'
 import { expect, type ElectronApplication, type Page } from '@playwright/test'
@@ -151,3 +151,7 @@ export async function pickableTemp(prefix: string): Promise<string> {
     }
   }
 }
+
+// the folder may sit outside the temp dir (pickableTemp), so only the exact path it returned goes
+export const removePickableTemp = (path: string): Promise<void> =>
+  rm(path, { recursive: true, force: true })

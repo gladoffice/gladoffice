@@ -2,7 +2,7 @@
 // The desktop's file paths (docs/spec/desktop-electron.md, Tests; desktop-file-access.md,
 // desktop-atomic-save.md, desktop.md › Dialog start folder): grants, the atomic save, and Open,
 // Save and Save As through the system dialogs, which the main process answers for the test.
-import { chmod, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
+import { chmod, mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { expect, test } from '@playwright/test'
 import { editor, fileMenuItem } from '../web/helpers'
@@ -13,6 +13,7 @@ import {
   homeReady,
   invoke,
   pickableTemp,
+  removePickableTemp,
   stubDialogs,
 } from './desktop-helpers'
 
@@ -30,7 +31,7 @@ test.beforeAll(async () => {
 
 test.afterAll(async () => {
   await launched?.close()
-  await rm(root, { recursive: true, force: true })
+  await removePickableTemp(root)
 })
 
 test('a granted folder is read and written, and a path outside every grant is refused', async () => {

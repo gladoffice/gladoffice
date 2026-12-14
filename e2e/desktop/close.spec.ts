@@ -17,6 +17,7 @@ import {
   invoke,
   openText,
   pickableTemp,
+  removePickableTemp,
   stubDialogs,
 } from './desktop-helpers'
 
@@ -158,6 +159,6 @@ test('a pending git version is made before the window closes', async () => {
     expect(git(folder, 'show', 'HEAD:notes.txt')).toBe('first\nsecond')
   } finally {
     await launched.close()
-    await rm(root, { recursive: true, force: true })
+    await removePickableTemp(root)
   }
 })
