@@ -249,8 +249,9 @@ const config: KnipConfig = {
     // docs/spec/fonts.md, Bundled metric-compatible faces
     'packages/fonts': { entry: ['tools/*.mjs'] },
     'packages/stylepick': { entry: ['tools/**/*.ts'] },
-    // docs/spec/image-editor.md, Content-aware fill: the fill's quality bench
-    'packages/image-editor': { entry: ['bench/*.ts'] },
+    // docs/spec/image-editor.md, Content-aware fill: the fill's quality bench; Brush engine:
+    // the brush media generator (package.json `brush-media`)
+    'packages/image-editor': { entry: ['bench/*.ts', 'scripts/*.ts'] },
     'packages/templates': {
       entry: ['scripts/*.mjs', 'tools/**/*.{mjs,ts}'],
       // The validator and the tools read packages/fonts/hosted by file path, not by import;

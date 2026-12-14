@@ -1045,6 +1045,139 @@ share the brush's dabs, smoothing and pen pressure, and the `[` `]` size keys.
   **Exposure** (1–100 %). Dodge lightens and Burn darkens the pixels of that tonal range
   under the dab; Alt while painting uses the other one.
 
+## Brush engine: tips, grain, dynamics, presets (owner decision, 2026-12-14; Alpha)
+
+The brush grows in three batches, all in Alpha, so that the user and the agent can paint ink
+wash (xieyi, gongbi, flying white, ink wash, splashed ink), oil, watercolour, dry media,
+pencil, pens, marker and airbrush convincingly. Batch 1 gives the tip its shape (Tools ›
+Brush tip and taper). Batch 2 adds bitmap tips, the papers, the pressure shapes, ink
+depletion, seeded variation and the presets; it lands in two parts: 2b, the media, the
+pure functions, the field table and the presets below (`src/brush/`, no UI and no ops yet),
+and 2a, which wires them into the stroke (`src/paint.ts`), Brush options UI and
+`image_apply`. Batch 3 adds wetness, pickup, edge darkening and granulation. Physical
+simulation (diffusion on xuan paper, blooms, impasto relief) stays out: textured deposition,
+pressure dynamics and depletion give a convincing stylised version of each medium at a
+fraction of the cost. The fields and their ranges are Brush options UI's table
+(`BRUSH_FIELDS`, `src/brush/fields.ts`, in the ops' units: %, px, degrees); the functions
+here take shares 0–1, converted where a stroke starts.
+
+### Tip masks
+
+A bitmap tip (a `tip.shape` beside round, flat and bristle) is a square grayscale mask, its
+value the share of the dab's colour that reaches the paper (0–255). In the mask x runs along
+the tip's long axis (the axis `tip.angle` turns, as for the flat tip) and y along its short
+one; `sampleTip` reads it at the tip's own place (−1 to 1 each way, bilinear, 0 outside).
+The bristle masks keep a hair's value the same down y, so a tip turned across the stroke
+(angle 90°, Follow stroke) leaves continuous streaks along it. Each mask has its dab spacing
+(`TIP_SPACING`, a share of the size): a hair's streak stays unbroken only with dabs close
+together. The masks are our own, drawn by a deterministic generator
+(`packages/image-editor/scripts/brush-media.ts`, `bun run --filter @gladoffice/image-editor
+brush-media`, run under Node so the bytes match the test's) and written as lossless WebP by
+the editor's own writer into `src/brush/media/` (128 px, the pencil 64 px, the splashes
+256 px; about 45 KB in all, the papers about 175 KB; no third-party picture, so no
+ASSET-MODIFICATIONS record; `tools/check-binaries.mjs` lists the folder). They load on the
+first use of a brush or paper that names them, never in the editor's first open
+(`loadBrushMedia`, `src/brush/media.ts`). A small brush reads a large mask point by point;
+batch 2a may keep a smaller copy for dabs under about a quarter of the mask's size.
+
+| Id              | Medium                         | Look                                                                                          |
+| --------------- | ------------------------------ | --------------------------------------------------------------------------------------------- |
+| `bristle-round` | ink brush (xieyi)              | a round bundle of hairs, its density uneven across the stroke                                 |
+| `bristle-split` | flying white (feibai)          | the hairs in clumps with gaps between them, which open as the ink runs out: streaks, not dots |
+| `bristle-flat`  | flat oil                       | a flat brush: a wide, short footprint of dense hairs                                          |
+| `knife`         | palette knife                  | a wedge, thin at one end, hard edged, with scrape lines along the stroke                      |
+| `chalk`         | chalk, soft pastel             | a rough block, its edges broken and its inside speckled                                       |
+| `charcoal`      | charcoal                       | a softer, longer block with darker clumps                                                     |
+| `pencil`        | graphite pencil                | a small hard round tip with a fine speckle                                                    |
+| `splash-1…3`    | splashed ink (pomo)            | three seeded blobs with satellite drops; a stroke picks one per dab                           |
+| `wash`          | ink wash (danran), watercolour | a soft round wash with an irregular edge                                                      |
+
+### Paper grain
+
+The paper is the picture's (`texture.paper`: `smooth`, the default, `xuan`, `watercolour`,
+`pastel`, `canvas`; Brush options UI), each a tileable grayscale height map, 256 px, in the
+same folder and made by the same generator: a nearly flat hot-press paper, xuan paper's
+cloudy pulp with long fibres, cold-press watercolour paper's rounded tooth, laid Ingres
+pastel paper, a canvas weave. It is anchored to the canvas, not to the stroke: the grain under
+a pixel depends only on the pixel's place, so strokes laid over each other catch the same
+peaks (`sampleGrain`, wrapping and bilinear, `src/brush/grain.ts`). The brush says how much
+it shows (`texture.grain`): a dab's coverage loses grain × (1 − the paper's height), never
+below zero (`grainCoverage`), so at full grain the valleys stay empty.
+
+### Dynamics
+
+- **Resampling** (`Resampler`, `resample`, `src/brush/resample.ts`): the stroke's points
+  (`x`, `y`, an optional `pressure` 0–1, 1 when missing, and an optional `time` in ms)
+  become dabs at even steps along the path's length, the pressure and the time interpolated,
+  each dab with its distance from the start, the direction of travel and its speed (px/ms,
+  0 without times). The step may depend on the dab (a share of its pressured size). The
+  same path drawn with more or fewer points gives the same dabs; the first dab waits for the
+  first move (it takes that move's direction); a stroke that never moves is one dab.
+  `Resampler` takes the points one by one (a pointer), `resample` a whole list (an agent);
+  both give the same dabs.
+- **Pressure shapes** (`pressureCurve`, `src/brush/curve.ts`): `dynamics.sizeCurve` and
+  `dynamics.flowCurve` are Off (1 whatever the pressure), Linear, Soft (1 − (1 − p)², most
+  of the effect at a light touch) or Firm (p², only at a press), running from
+  `dynamics.sizeMin` (`flowMin`) at no pressure to 100 % at full. Pressure from speed
+  (`pressureFromSpeed`) reads a mouse's or a finger's speed as pressure, 1 standing still
+  and 0 at 2 px/ms and over.
+
+### Flow and ink
+
+- **Flow** (`dabFlow`, `depositToward`, `src/brush/ink.ts`): each dab's coverage of a pixel
+  (the tip, the ink and the paper already in it) is a ceiling; the pixel moves the dab's flow
+  of the way up to it and never past it, so flow builds up over overlapping dabs while a
+  bristle's gap stays a gap, and the stroke's opacity scales the result. At flow 100 % this
+  is the most any dab gave, the brush's rule before flow. The flow is quoted for dabs a
+  quarter of the size apart and shared out among closer dabs, 1 − (1 − flow)^(spacing / 0.25),
+  so a bitmap tip's close dabs do not paint darker.
+- **Ink** (`inkAt`, `inkDeposit`): a stroke starts with `ink.load` and spends it with the
+  distance travelled (`ink.depletion`, Runs dry), measured in dab diameters so a big brush
+  runs dry after the same number of its own widths as a small one: ink = load ×
+  e^(−depletion × distance / (14 × size)). Below 75 % ink the brush is dry: the mask's weaker
+  hairs stop reaching the paper first (a mask value under the dryness, 1 − ink / 0.75, leaves
+  nothing, with a soft step of 15 % of the dryness above it), so the split-bristle mask opens
+  into the long gaps of flying white, and the tone pales with the dryness, to 40 % of the
+  colour's strength when empty.
+
+### Variation
+
+Every random choice is a hash of the stroke's `seed`, the dab's index and a channel, so a
+stroke repeats exactly and a dab's jitter does not depend on the others (`jitter`,
+`src/brush/random.ts`): `dynamics.scatter` moves the dab inside a disc of that share of the
+size, `sizeJitter` scales its size down by up to that share, `angleJitter` turns the tip by
+up to that many degrees either way, and a tip with variants (the splashes) picks one per dab
+(`pickVariant`).
+
+### Presets
+
+`BRUSH_PRESETS` (`src/brush/presets.ts`) holds Brush options UI's 21 built-in presets in its
+order and groups, each an id, an English name, a group and its values as the op's own JSON:
+only the fields it changes, in the ops' units, the rest taking `BRUSH_FIELDS`' defaults
+(`fieldValue`). Round names nothing, so it paints as the brush before presets. No preset
+names the paper, which is the picture's. A preset that names `wet.*` fields needs batch 3 to
+look complete (Xieyi brush, Ink wash, Splashed ink, the oils, the watercolours; Wet on wet is
+wholly batch 3) and paints without them until then. A contact sheet of every tip, paper and
+preset (`brush-media -- --sheet <dir>`, a stamping loop over these functions that is not the
+editor's stroke) is how they are tuned.
+
+### Acceptance (test names)
+
+`packages/image-editor/tests/brush-media.test.ts`: `the committed bitmap tips and papers are
+what the generator draws`, `every bitmap tip and paper loads as grayscale on first use`,
+`the split-bristle mask changes across the stroke, not along it`, `every paper tiles without
+a seam`.
+
+`packages/image-editor/tests/brush-engine.test.ts`: `resampling puts dabs at even steps
+whatever the point density`, `resampling interpolates pressure and time and gives direction
+and speed`, `a single point is one dab`, `the pressure shapes map pressure from the least
+value up`, `the same seed and dab index give the same jitter`, `ink runs out after the same
+number of diameters at any size`, `a dry brush opens gaps where the mask is weak first`,
+`flow builds up to the dab's coverage and never past it`, `grain belongs to the canvas:
+overlapping strokes sample the same value`, `grain empties the valleys at full amount`,
+`every preset names only known fields within their ranges`, `a flying-white stroke ends in
+long streaks along its direction`.
+
 ## Retouch tools (owner, 2026-11-11)
 
 - **Clone stamp:** Alt-click sets the source point (a cross marks it); painting copies the
