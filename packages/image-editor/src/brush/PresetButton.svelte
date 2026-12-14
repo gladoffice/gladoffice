@@ -11,8 +11,12 @@
   const uid = $props.id()
 
   let choice = $state<typeof import('./choice')>()
+  // the long-actions chunk waits for an idle moment after the first open (Budgets), or a press
+  const load = () => import('./choice').then((module) => (choice = module))
   $effect(() => {
-    void import('./choice').then((module) => (choice = module))
+    if (typeof requestIdleCallback !== 'function') return void load()
+    const idle = requestIdleCallback(() => void load(), { timeout: 2000 })
+    return () => cancelIdleCallback(idle)
   })
   const tool = $derived(ed.tool as BrushTool)
   const name = $derived(choice?.presetName(ed.code, ed.brushPresets[tool]) ?? '')
@@ -26,7 +30,7 @@
     const paper = ed.paper
     const eraser = ed.tool === 'eraser'
     const canvas = thumb
-    if (!canvas) return
+    if (!canvas || !choice) return
     let stop = false
     const frame = requestAnimationFrame(async () => {
       const preview = await import('./preview')
@@ -49,7 +53,10 @@
   aria-haspopup="listbox"
   aria-expanded={ed.presetPickerOpen}
   aria-controls={ed.presetPickerOpen ? `${uid}-picker` : undefined}
-  onclick={() => (ed.presetPickerOpen = !ed.presetPickerOpen)}
+  onclick={() => {
+    void load()
+    ed.presetPickerOpen = !ed.presetPickerOpen
+  }}
   data-command="image.brushPreset"
   data-pe-brush-preset
   ><canvas width="48" height="20" bind:this={thumb}></canvas><span class="pe-preset-name"

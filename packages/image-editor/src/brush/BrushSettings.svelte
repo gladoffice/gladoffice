@@ -81,10 +81,6 @@
   const bitmap = $derived(bitmapTip(ed.brush) !== null)
   const disabled = (f: BrushField) => f.path === 'hardness' && bitmap
 
-  // an AI op may have set the picture's paper since the controls last showed it
-  $effect(() => {
-    ed.paper = ed.doc.paper
-  })
   // a stroke starts synchronously: the brush's tip and the paper load as soon as they are named
   $effect(() => {
     const tip = bitmapTip(ed.brush)

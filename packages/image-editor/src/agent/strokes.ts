@@ -19,7 +19,7 @@ import {
 } from '../brush/fields'
 import type { GrayMap } from '../brush/grain'
 import { isPaperId, type PaperId, type TipId } from '../brush/ids'
-import { BRUSH_PRESETS, TOOL_START, presetById } from '../brush/presets'
+import { BRUSH_PRESETS, TOOL_START, toolPresetValues } from '../brush/presets'
 import { en as lateEn } from '../late/locales/en'
 import { en as mainEn } from '../locales/en'
 import { Stroke } from '../paint'
@@ -232,8 +232,9 @@ interface StrokeHelpers {
 /** an op's brush: its preset's values with the op's own fields over them, group by group */
 export function opBrush(raw: Raw, tool: BrushTool = 'brush'): Raw {
   // without a preset, the one the tool starts with in the editor
-  const preset = (presetById(raw.preset as string)?.values ??
-    (TOOL_START[tool] ?? TOOL_START.brush).values) as Raw
+  const start = TOOL_START[tool] ? tool : 'brush'
+  const preset = (toolPresetValues(start, (raw.preset as string) ?? TOOL_START[start].preset) ??
+    TOOL_START[start].values) as Raw
   const out: Raw = { ...preset, ...raw }
   for (const group of ['tip', 'dynamics', 'texture', 'ink'])
     out[group] = { ...(preset[group] as Raw), ...(raw[group] as Raw) }
@@ -292,7 +293,7 @@ export async function strokeOp(
   const parts = runs()
   // the paper is the picture's: a stroke that names one lays the picture on it
   const paper = (brush.texture as Raw).paper
-  if (isPaperId(paper)) doc.paper = paper
+  if (isPaperId(paper)) doc.setPaper(paper)
   const load = h.media ?? (await import('../brush/media')).loadBrushMedia
   const tip = bitmapTip(brush)
   const tipMaps = tip ? await load(tip) : null

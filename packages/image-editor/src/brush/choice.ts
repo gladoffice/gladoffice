@@ -8,7 +8,7 @@ import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
 import type { EditorState } from '../editor/state.svelte'
 import { lateText } from '../late/strings.svelte'
 import { STROKE_FIELDS, brushDefaults, setValueAt, valueAt, type BrushTool } from './fields'
-import { BRUSH_PRESETS, TOOL_START, presetById, type PresetValues } from './presets'
+import { BRUSH_PRESETS, presetById, toolPresetValues, type PresetValues } from './presets'
 
 const STORE = 'gladoffice.image.brushes'
 export const MAX_MY_BRUSHES = 50
@@ -91,7 +91,7 @@ const toolOf = (ed: EditorState) => ed.tool as BrushTool
 
 /** preset `id` as tool `tool` takes it: the tool's starting preset with its own values (the eraser's Round is hard) */
 const toolPreset = (tool: BrushTool, id: string): PresetValues | undefined =>
-  id === TOOL_START[tool].preset ? TOOL_START[tool].values : presetValues(id)
+  toolPresetValues(tool, id) ?? presetValues(id)
 
 /** chooses preset `id` for the current brush tool: every field takes its values, Size and Opacity the ones last used with it */
 export function choosePreset(ed: EditorState, id: string): void {
@@ -145,7 +145,10 @@ export function saveMyBrush(ed: EditorState, name: string): MyBrush | null {
     values: clean(ed.brush),
   }
   store([brush, ...list])
-  ed.brushPresets[toolOf(ed)] = brush.id
+  const tool = toolOf(ed)
+  const { size, opacity } = ed.brush
+  remembered.set(`${tool}:${ed.brushPresets[tool]}`, { size, opacity })
+  ed.brushPresets[tool] = brush.id
   return brush
 }
 

@@ -289,6 +289,29 @@ describe('brush engine', () => {
     for (const p of BRUSH_PRESETS.slice(1)) expect(paint(p.values), p.id).not.toEqual(round)
   })
 
+  it('a round brush runs dry with its ink load and depletion', () => {
+    const points: [number, number, number][] = [
+      [10, 20, 1],
+      [190, 20, 1],
+    ]
+    const full = strokeCoverage(200, 40, { size: 10 }, points)
+    const dry = strokeCoverage(200, 40, { size: 10, ink: { load: 1, depletion: 100 } }, points)
+    const sum = (a: Float32Array) => a.reduce((s, v) => s + v, 0)
+    expect(sum(dry)).toBeLessThan(0.5 * sum(full))
+  })
+
+  it('a click with a bristle brush paints its print', () => {
+    // (a tapered preset's click is its taper's point, as batch 1's tapered Round)
+    for (const id of ['flat-oil', 'bristle-oil']) {
+      const values = BRUSH_PRESETS.find((p) => p.id === id)!.values
+      const tip = fieldValue(values, 'tip.shape')
+      const out = strokeCoverage(80, 80, { ...values, size: 30 }, [[40, 40, 1]], {
+        tipMaps: isTipId(tip) ? drawTip(tip) : null,
+      })
+      expect(out.filter((v) => v > 0.1).length, id).toBeGreaterThan(50)
+    }
+  })
+
   it('a flying-white stroke breaks up along its length as the ink runs out', () => {
     const w = 800
     const values = BRUSH_PRESETS.find((p) => p.id === 'flying-white')!.values

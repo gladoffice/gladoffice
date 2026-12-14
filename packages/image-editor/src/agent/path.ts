@@ -69,7 +69,13 @@ function clipPath(path: readonly Point[], width: number, height: number, r: numb
       run = null
       continue
     }
-    const at = (k: number) => a.map((v, i) => v + ((b[i] ?? v) - v) * k) as Point
+    // a point without a pressure is at full pressure, whatever its neighbour's
+    const own = (p: Point, q: Point, i: number) => p[i] ?? (i === 2 ? 1 : q[i]!)
+    const at = (k: number) =>
+      Array.from({ length: Math.max(a.length, b.length) }, (_, i) => {
+        const u = own(a, b, i)
+        return u + (own(b, a, i) - u) * k
+      }) as unknown as Point
     const from = at(t[0])
     const to = at(t[1])
     length += Math.hypot(to[0] - from[0], to[1] - from[1])

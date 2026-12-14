@@ -136,6 +136,15 @@ describe('brush presets', () => {
     expect(myBrushes().map((b) => b.id)).toEqual([saved.id])
   })
 
+  it('saving a brush keeps the Size the preset it came from was last used with', () => {
+    const ed = editor()
+    ed.brush.size = 55
+    saveMyBrush(ed, 'Big')
+    ed.brush.size = 9
+    choosePreset(ed, 'round')
+    expect(ed.brush.size).toBe(55)
+  })
+
   it('My brushes holds at most 50, and a damaged store reads as none', () => {
     const ed = editor()
     for (let i = 0; i < MAX_MY_BRUSHES; i++) expect(saveMyBrush(ed, `b${i}`)).not.toBeNull()

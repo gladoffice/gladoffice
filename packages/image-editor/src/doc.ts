@@ -187,9 +187,22 @@ export class PictureDoc {
   info?: ImageInfo
   /**
    * the paper every brush stroke lands on (Brush options UI › Paper is the picture's), saved in
-   * a PNG beside the Info and in a PSD's XMP, and read back on opening; not an undo step
+   * a PNG beside the Info and in a PSD's XMP, and read back on opening; changed by `setPaper`
    */
   paper: PaperId = 'smooth'
+
+  /** lays the picture on `paper` as a history step, so Save writes it and a rejected batch takes it back */
+  setPaper(paper: PaperId): void {
+    const before = this.paper
+    if (before === paper || !this.mayWrite()) return
+    this.paper = paper
+    this.record({
+      label: 'brushSettings',
+      bytes: 0,
+      undo: () => (this.paper = before),
+      redo: () => (this.paper = paper),
+    })
+  }
   /** Pixel art mode, the picture's own setting for the session (docs/spec/image-editor.md, Pixel art) */
   pixelArt = false
   /** set by a host on a picture opened from a file: its key (name and size, or address), for Pixel art */

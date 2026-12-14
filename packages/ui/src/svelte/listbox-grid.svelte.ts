@@ -2,7 +2,7 @@
 
 /**
  * Arrow, Home, End and Enter keys for a grid of `role="option"` tiles, in their rendered
- * order (the 3D model and scene browsers); columns are counted from the first row.
+ * order (the 3D model and scene browsers, the brush presets); up and down go by the rendered rows.
  */
 export class ListboxGrid {
   element = $state<HTMLDivElement>()
@@ -14,10 +14,26 @@ export class ListboxGrid {
     return this.element?.querySelectorAll<HTMLElement>('[role="option"]')
   }
 
-  private columns(): number {
-    const tiles = Array.from(this.tiles() ?? [])
-    const top = tiles[0]?.getBoundingClientRect().top
-    return Math.max(1, tiles.filter((tile) => tile.getBoundingClientRect().top === top).length)
+  /** the tile in the nearest rendered row above or below `from`, the closest across: rows of
+   * several groups (the brush presets) need not line up or be full */
+  private vertical(from: number, dir: 1 | -1): number {
+    const rects = Array.from(this.tiles() ?? [], (tile) => tile.getBoundingClientRect())
+    const here = rects[from]
+    if (!here) return from
+    let best = from
+    let bestDy = Infinity
+    let bestDx = Infinity
+    rects.forEach((r, i) => {
+      const dy = (r.top - here.top) * dir
+      if (dy < 1) return
+      const dx = Math.abs(r.left - here.left)
+      if (dy < bestDy - 1 || (Math.abs(dy - bestDy) < 1 && dx < bestDx)) {
+        best = i
+        bestDy = dy
+        bestDx = dx
+      }
+    })
+    return best
   }
 
   focusTile(index: number, count: number) {
@@ -38,10 +54,10 @@ export class ListboxGrid {
         next--
         break
       case 'ArrowDown':
-        next += this.columns()
+        next = this.vertical(next, 1)
         break
       case 'ArrowUp':
-        next -= this.columns()
+        next = this.vertical(next, -1)
         break
       case 'Home':
         next = 0

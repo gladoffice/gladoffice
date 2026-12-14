@@ -95,6 +95,8 @@
   let typed = ''
   let typedAt = 0
   function onkeydown(e: KeyboardEvent) {
+    // Delete and Undo are buttons of their own: Enter and Space press them
+    if (e.target instanceof HTMLButtonElement) return
     if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && e.key !== ' ') {
       typed = (e.timeStamp - typedAt < 700 ? typed : '') + e.key.toLowerCase()
       typedAt = e.timeStamp

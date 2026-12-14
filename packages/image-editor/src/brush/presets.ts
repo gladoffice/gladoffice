@@ -327,3 +327,8 @@ export const TOOL_START: Record<BrushTool, { preset: string; values: PresetValue
   eraser: { preset: 'round', values: { hardness: 100 } },
   smudge: { preset: 'soft-round', values: presetById('soft-round')!.values },
 }
+
+/** built-in preset `id` as `tool` takes it: its starting preset with the tool's own values (the eraser's Round is hard) */
+export function toolPresetValues(tool: BrushTool, id: string): PresetValues | undefined {
+  return id === TOOL_START[tool].preset ? TOOL_START[tool].values : presetById(id)?.values
+}

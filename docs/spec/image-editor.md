@@ -1444,7 +1444,9 @@ sections that open on demand. Every field of the panel is a field of the `brush`
   picture (default Smooth, canvas-anchored), shown in this
   section as "Paper (this picture)", and each brush says how much it shows through with
   Grain. The paper does not draw itself on the picture: it changes only where paint lands.
-  Choosing a preset never changes the paper (owner decision, 2026-12-14). The paper is saved
+  Choosing a preset never changes the paper (owner decision, 2026-12-14). Changing the paper
+  (here or by an AI stroke that names one) is an undo step, so the picture needs saving and a
+  rejected AI batch leaves the paper as it was. The paper is saved
   with the picture where the format has room for it, PNG (beside the picture's Info) and PSD,
   and read back on opening, so a picture painted on xuan paper goes on on xuan paper; any
   other format opens on Smooth (owner decision, 2026-12-14). The ops take `texture.paper`

@@ -177,6 +177,74 @@ describe('paint strokes', () => {
     same(agent.layers[0]!.pixels.data, tool)
   }, 30_000)
 
+  it('an eraser op with preset round erases as the Eraser tool on Round', async () => {
+    const named = new PictureDoc(80, 30, ramp())
+    await ok(named, [{ op: 'eraser', points: PATH, preset: 'round' }])
+    const plain = new PictureDoc(80, 30, ramp())
+    await ok(plain, [{ op: 'eraser', points: PATH }])
+    same(named.layers[0]!.pixels.data, plain.layers[0]!.pixels.data)
+  })
+
+  it('a point without a pressure is at full pressure beside one with a pressure', async () => {
+    const width = async (points: number[][]) => {
+      const doc = new PictureDoc(120, 60, solid(120, 60, [255, 255, 255, 255]))
+      await ok(doc, [{ op: 'brush', points, size: 30, color: '#000000' }])
+      const column = (x: number) =>
+        Array.from({ length: 60 }, (_, y) => doc.layers[0]!.pixels.data[(y * 120 + x) * 4]!).filter(
+          (v) => v < 128,
+        ).length
+      return [column(20), column(60), column(100)]
+    }
+    const [a, b, c] = await width([
+      [20, 30],
+      [60, 30, 0],
+      [100, 30],
+    ])
+    expect(b).toBeLessThan(a! / 2)
+    expect(c).toBeGreaterThan(b! * 2)
+  })
+
+  it('a rejected batch leaves the paper as it was, and Undo takes a stroke paper back', async () => {
+    const doc = new PictureDoc(40, 20, ramp())
+    const bad = await applyImageOps(
+      doc,
+      [
+        {
+          op: 'brush',
+          points: [
+            [5, 5],
+            [30, 10],
+          ],
+          texture: { paper: 'xuan' },
+        },
+        { op: 'brush', points: 'nope' },
+      ],
+      { fill: inProcessFill, brushMedia: drawnBrushMedia },
+    )
+    expect('failure' in bad || 'errors' in bad).toBe(true)
+    expect(doc.paper).toBe('smooth')
+    await ok(
+      doc,
+      [
+        {
+          op: 'brush',
+          points: [
+            [5, 5],
+            [30, 10],
+          ],
+          texture: { paper: 'xuan' },
+        },
+      ],
+      {
+        fill: inProcessFill,
+        brushMedia: drawnBrushMedia,
+      },
+    )
+    expect(doc.paper).toBe('xuan')
+    doc.history.undo()
+    expect(doc.paper).toBe('smooth')
+  })
+
   it('the guide lists every preset and every field with its UI label', () => {
     const paintGuide = readGuide(opGroupTopics(imageOpCatalogBody()), { topic: 'paint' }).output
     for (const p of BRUSH_PRESETS) {

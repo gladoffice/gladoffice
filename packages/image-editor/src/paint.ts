@@ -610,10 +610,11 @@ export class Stroke {
           const d = Math.hypot(ox, oy) / r
           if (d >= 1) continue
           cov = d <= hard ? 1 : (1 - d) / (1 - hard)
+          if (inks) cov = inkDeposit(cov, ink)
         } else if (hairs) {
           // the pixel's own place along the way, so overlapping dabs read the hairs alike
           const along = look.s + ox * dirX + oy * dirY
-          const left = look.final ? this.travelled - along : Infinity
+          const left = !look.final ? Infinity : this.travelled ? this.travelled - along : NaN
           const o = this.o.ink
           const inkHere =
             mode === 'brush' && o ? inkAt(Math.max(0, along), this.o.size, o.load, o.depletion) : 1

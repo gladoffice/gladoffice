@@ -35,6 +35,8 @@ export function docChanged(ed: EditorState) {
   // any change of the picture stops an animation's playback (Animation, Playback)
   ed.anim?.edited()
   ed.version++
+  // an undo, a redo or an AI stroke may change the paper
+  ed.paper = doc.paper
   // the AI's pixelArt op: the editor follows the picture's mode (Pixel art), once its batch
   // has landed (a rejected batch never touches the tools' settings)
   if (!doc.grouping && ed.pixel.on !== doc.pixelArt)

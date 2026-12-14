@@ -139,13 +139,15 @@ export class EditorState {
   penUsed = $state(false)
   /** the preset picker is open, under the bar's Preset button */
   presetPickerOpen = $state(false)
-  /** the picture's paper as the controls show it (the document's own field is not reactive; an AI op may set that one) */
+  /** the picture's paper as the controls show it (the document's own field is not reactive; docChanged follows it) */
   paper = $state<PaperId>('smooth')
-  /** chooses the picture's paper: saved with it, not an undo step (Brush options UI › Paper is the picture's) */
+  /** chooses the picture's paper, an undo step saved with it (Brush options UI › Paper is the picture's) */
   setPaper(paper: PaperId): void {
-    if (this.doc.paper === paper) return
-    this.doc.paper = this.paper = paper
-    this.host.onChange()
+    // behind any document command still running, as every other edit
+    void this.queue.run(() => {
+      this.doc.setPaper(paper)
+      this.paper = this.doc.paper
+    })
   }
   /** the Brush settings panel: open, and its sections open (Brush options UI) */
   brushSettings = $state({

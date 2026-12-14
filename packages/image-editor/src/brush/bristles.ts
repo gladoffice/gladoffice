@@ -77,7 +77,8 @@ export class Bristles {
 
   /**
    * The deposit (0–1) of `map` at the tip's place (u, v) for a pixel `along` px down the
-   * stroke and `left` px before its end (Infinity while the end is not known), with `ink` left
+   * stroke and `left` px before its end (Infinity while the end is not known, NaN for a
+   * click), with `ink` left
    * there (inkAt).
    */
   deposit(map: GrayMap, u: number, v: number, along: number, left: number, ink: number): number {
@@ -106,6 +107,8 @@ export class Bristles {
     const dryness = Math.max(0, 1 - own / DRY_BELOW)
     const gate = dryness > 0 ? smooth(clamp01((0.8 * n + 0.2 * m - dryness) / GATE_SOFT)) : 1
     let d = body * gate * (1 - DRY_PALE * dryness) * (1 - 0.15 * (1 - n))
+    // a click (a stroke that never moved, `left` NaN) has no way to ramp in: it prints whole
+    if (Number.isNaN(left)) return d
     const start = this.start[k]!
     if (along < start) d *= smooth(clamp01((2 * along) / start - 1))
     const end = this.end[k]!
