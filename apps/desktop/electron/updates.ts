@@ -57,13 +57,32 @@ function feedFile(platform: string): string {
   return platform === 'darwin' ? 'latest-mac.yml' : 'latest-linux.yml'
 }
 
+/** A version's channel: its first pre-release identifier (`alpha` in 1.0.0-alpha.2), else null. */
+const channelOf = (version: string) => /^\d+\.\d+\.\d+-([0-9A-Za-z]+)/.exec(version)?.[1] ?? null
+
 /**
- * The newest release that carries this system's feed, as the generic provider's URL; null
- * when none of the releases feed's entries does. A release may hold only the web app or
- * another system's packages (desktop-electron.md, Updates › Which release), so neither the
- * newest entry nor GitHub's latest will do.
+ * The channel rule of electron-updater's GitHub provider, which the generic provider does not
+ * apply: a stable copy takes stable releases only, a beta one beta or stable, an alpha one
+ * alpha, beta or stable, any other channel its own or stable.
  */
-export async function releaseWithFeed(platform: string, fetch: Fetch): Promise<string | null> {
+function eligible(current: string, candidate: string): boolean {
+  const [mine, theirs] = [channelOf(current), channelOf(candidate)]
+  if (theirs === null) return true
+  return theirs === mine || (mine === 'alpha' && theirs === 'beta')
+}
+
+/**
+ * The newest release of this copy's channel that carries this system's feed: the generic
+ * provider's URL and the release's version; null when none of the releases feed's entries
+ * does. A release may hold only the web app or another system's packages
+ * (desktop-electron.md, Updates › Which release), so neither the newest entry nor GitHub's
+ * latest will do.
+ */
+export async function releaseWithFeed(
+  platform: string,
+  current: string,
+  fetch: Fetch,
+): Promise<{ url: string; version: string } | null> {
   const atom = await fetch(`${REPOSITORY}.atom`)
   if (!atom.ok) throw new Error(`the releases feed answered ${atom.status}`)
   const tags = new Set(
@@ -72,9 +91,11 @@ export async function releaseWithFeed(platform: string, fetch: Fetch): Promise<s
     ),
   )
   for (const tag of tags) {
-    const release = `${RELEASES}${tag}/`
-    const found = await fetch(release + feedFile(platform), { method: 'HEAD' })
-    if (found.ok) return release
+    const version = tag.slice(1)
+    if (!eligible(current, version)) continue
+    const url = `${RELEASES}${tag}/`
+    const found = await fetch(url + feedFile(platform), { method: 'HEAD' })
+    if (found.ok) return { url, version }
     if (found.status !== 404) throw new Error(`${tag}'s feed answered ${found.status}`)
   }
   return null

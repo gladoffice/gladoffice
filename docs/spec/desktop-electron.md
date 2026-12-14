@@ -672,13 +672,17 @@ domain" for this request, and AGENTS.md says so.
   entry (electron-updater's GitHub provider takes the newest `alpha` entry for an Alpha
   app, whatever it holds) nor GitHub's "latest": it reads the releases feed
   (`https://github.com/gladoffice/gladoffice/releases.atom`, newest first, the last ten
-  releases) and asks, tag by tag (`v*` tags only), whether
+  releases) and asks, tag by tag (`v*` tags of this copy's channel or a steadier one, the
+  GitHub provider's rule: a stable copy takes stable releases, a beta one beta or stable, an
+  alpha one alpha, beta or stable), whether
   `releases/download/<tag>/<feed>` exists (`HEAD`), the feed being this system's
   (`latest-linux.yml` for the AppImage, `latest.yml` for Windows, `latest-mac.yml` for
   macOS). The first release that has it goes to electron-updater's generic provider as
   `https://github.com/gladoffice/gladoffice/releases/download/<tag>/`, which reads that feed
-  and downloads the package beside it; the addon decides, as before, whether its version is
-  newer. A web-only release, the converter's `assets-*` release and a release of another
+  and downloads the package beside it (`useMultipleRangeRequest: false`, as GitHub serves
+  assets); a feed whose version is not its release's fails the check, and the addon decides,
+  as before, whether its version is newer. A `.deb`'s **Download** opens that release's
+  `.deb` (`releases/download/v<version>/GladOffice-linux-amd64.deb`), not GitHub's latest. A web-only release, the converter's `assets-*` release and a release of another
   system are passed over; when none of the ten has the feed, the check finds nothing
   (Current); a failed request other than a 404 fails the check (`releaseWithFeed`).
 - **Our own signature check.** Every update package carries a minisign signature made with
@@ -793,10 +797,12 @@ Acceptance. Native (`cargo test`, `updates.rs`): `no_check_runs_before_the_first
 `a_deb_with_our_apt_source_and_a_store_install_never_ask_nor_check`,
 `a_skipped_version_is_not_offered_again_but_a_newer_one_is`,
 `an_update_without_a_valid_signature_is_deleted_and_never_installed`,
-`checks_once_a_day_and_never_when_turned_off`, `compares_versions_as_semver`. Main process
+`checks_once_a_day_and_never_when_turned_off`, `compares_versions_as_semver`,
+`download_names_the_release_the_check_found_not_githubs_latest`. Main process
 (`electron/updates.test.ts`): `the check takes the newest release that carries this
 system's feed, passing over web-only releases`, `no release with this system's feed is no
-update, and a failed request fails the check`. Page
+update, and a failed request fails the check`, `a copy takes only releases of its own
+channel or a steadier one, as the GitHub provider did`. Page
 (`apps/web/tests/components/update-prompts.test.ts`): `the first run asks how to update after
 Home shows, with automatic install preselected`, `closing the first-run question leaves it
 unanswered and it asks again at the next start`, `the first-run question is not shown for a

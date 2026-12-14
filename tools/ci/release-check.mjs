@@ -142,11 +142,22 @@ export function feedProblems(feeds, tag, has, digest, systems = ['linux', 'windo
       problems.push(`${feed}: releaseDate ${date} is not an ISO date`)
     const named = new Set([...text.matchAll(/(?:url|path): (\S+)/g)].map(([, file]) => file))
     if (!named.size) problems.push(`${feed}: names no package`)
+    // a feed names its own system's packages, the one the app installs among them
+    const system = Object.keys(SYSTEM_FEEDS).find((key) => SYSTEM_FEEDS[key] === feed)
+    const own = listed.filter(([key]) => key.startsWith(`${system}-`)).map(([, name]) => name)
+    const update = own.find((name) => installed.includes(name))
+    if (update && !named.has(update)) problems.push(`${feed}: names no ${update}`)
+    const unhashed = new Set(
+      [...text.matchAll(/(?:url|path): (\S+)\n(?!\s*sha512: \S)/g)].map(([, file]) => file),
+    )
     for (const file of named) {
       if (!assets.includes(file)) problems.push(`${feed}: ${file} is not a release asset`)
+      else if (system && !own.includes(file))
+        problems.push(`${feed}: ${file} is not a ${system} package`)
       else if (!has(file)) problems.push(`${feed}: ${file} is missing`)
       else if (installed.includes(file) && !has(`${file}.minisig`))
         problems.push(`${feed}: ${file} has no .minisig`)
+      if (unhashed.has(file)) problems.push(`${feed}: ${file} has no sha512`)
     }
     if (digest)
       for (const [, file, sha512] of text.matchAll(/(?:url|path): (\S+)\n\s*sha512: (\S+)/g))

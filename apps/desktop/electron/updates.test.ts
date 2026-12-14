@@ -200,7 +200,10 @@ describe('which release (the owner order of 2026-12-14: web first, then Linux, t
 
   it("the check takes the newest release that carries this system's feed, passing over web-only releases", async () => {
     const linux = github()
-    expect(await releaseWithFeed('linux', linux.fetch)).toBe(`${RELEASES}/download/v1.0.0-alpha.2/`)
+    expect(await releaseWithFeed('linux', '1.0.0-alpha.1', linux.fetch)).toEqual({
+      url: `${RELEASES}/download/v1.0.0-alpha.2/`,
+      version: '1.0.0-alpha.2',
+    })
     expect(linux.asked).toEqual([
       `GET ${RELEASES}.atom`,
       `HEAD ${RELEASES}/download/v1.0.0-alpha.4/latest-linux.yml`,
@@ -208,7 +211,7 @@ describe('which release (the owner order of 2026-12-14: web first, then Linux, t
       `HEAD ${RELEASES}/download/v1.0.0-alpha.2/latest-linux.yml`,
     ])
     const windows = github()
-    expect(await releaseWithFeed('win32', windows.fetch)).toBe(
+    expect((await releaseWithFeed('win32', '1.0.0-alpha.1', windows.fetch))?.url).toBe(
       `${RELEASES}/download/v1.0.0-alpha.3/`,
     )
     // the converter's release is no version: never asked
@@ -217,14 +220,27 @@ describe('which release (the owner order of 2026-12-14: web first, then Linux, t
 
   it("no release with this system's feed is no update, and a failed request fails the check", async () => {
     const mac = github()
-    expect(await releaseWithFeed('darwin', mac.fetch)).toBeNull()
+    expect(await releaseWithFeed('darwin', '1.0.0-alpha.1', mac.fetch)).toBeNull()
     expect(mac.asked.at(-1)).toBe(`HEAD ${RELEASES}/download/v1.0.0-alpha.2/latest-mac.yml`)
+    const failing = (code: number, where: string) =>
+      github((url) => (url.includes(where) ? code : undefined)).fetch
+    await expect(releaseWithFeed('linux', '1.0.0-alpha.1', failing(500, '.atom'))).rejects.toThrow(
+      /500/,
+    )
     await expect(
-      releaseWithFeed('linux', github((url) => (url.endsWith('.atom') ? 500 : undefined)).fetch),
-    ).rejects.toThrow(/500/)
-    await expect(
-      releaseWithFeed('linux', github((url) => (url.includes('alpha.3') ? 503 : undefined)).fetch),
+      releaseWithFeed('linux', '1.0.0-alpha.1', failing(503, 'alpha.3')),
     ).rejects.toThrow(/503/)
+  })
+
+  it('a copy takes only releases of its own channel or a steadier one, as the GitHub provider did', async () => {
+    // a stable copy never asks a pre-release: none of these is for it
+    const stable = github()
+    expect(await releaseWithFeed('linux', '1.0.0', stable.fetch)).toBeNull()
+    expect(stable.asked).toEqual([`GET ${RELEASES}.atom`])
+    // a beta copy passes over the alpha releases
+    const beta = github()
+    expect(await releaseWithFeed('linux', '1.0.0-beta.1', beta.fetch)).toBeNull()
+    expect(beta.asked).toEqual([`GET ${RELEASES}.atom`])
   })
 })
 

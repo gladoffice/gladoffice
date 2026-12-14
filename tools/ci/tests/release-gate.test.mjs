@@ -309,14 +309,14 @@ test('the owner’s skip comes from the release input, passes without a record, 
     ownerSkip: true,
   })
   assert.equal(noPush.ok, false)
-  // on GitHub only a dispatch input of the release workflow sets it, never a tag push
+  // on GitHub only a dispatch input of the release workflow sets it, never a tag push: the
+  // desktop release has no other trigger (the owner's release order, 2026-12-14)
   const gateYml = readFileSync(new URL('.github/workflows/release-gate.yml', root), 'utf8')
   assert.match(gateYml, /RELEASE_GATE_OWNER_SKIP: \$\{\{ inputs\.owner-skip && '1' \|\| '' \}\}/)
   const desktop = readFileSync(new URL('.github/workflows/desktop-release.yml', root), 'utf8')
-  assert.match(
-    desktop,
-    /owner-skip: \$\{\{ github\.event_name == 'workflow_dispatch' && inputs\.skip-release-suite \}\}/,
-  )
+  assert.match(desktop, /owner-skip: \$\{\{ inputs\.skip-release-suite \}\}/)
+  assert.match(desktop, /^on:\n {2}workflow_dispatch:\n/m)
+  assert.doesNotMatch(desktop, /^ {2}(push|pull_request|workflow_run|schedule|release):/m)
 })
 
 test('the push tier must have passed on the commit itself: pull-request runs do not count', async () => {

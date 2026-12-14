@@ -745,8 +745,10 @@ work, then the Linux desktop, then Windows and macOS once signed. So a `v*` tag 
 (`gh workflow run desktop-release.yml --ref v1.0.0-alpha.N -f systems=linux`). Its input
 `systems` (`linux`, the default; `windows`; `linux,windows`) picks the package jobs, and
 the `updates` job signs and publishes what those built, so Linux releases alone and a later
-run adds Windows to the same release or a newer one. A dispatch on a branch builds check
-packages and publishes nothing. The run's
+run adds another system to the same release or a newer one; each system is published once
+per tag (a fix is a new tag). A tag refuses `windows` until the workflow signs the Windows
+installer (TODO.md, Windows code signing). A dispatch on a branch builds check packages,
+Windows included, and publishes nothing. The run's
 `plan` job turns `systems` into the matrix: a Linux job
 (Ubuntu 22.04, so the AppImage and `.deb` run on older glibc), a Windows job and, once
 signing is set up, a macOS job download the converter package pinned in
@@ -756,17 +758,24 @@ and the packages with `scripts/package.mjs`, inspect the `.deb` (`verify-deb.mjs
 the packages with `release-assets.mjs` and keep them as workflow artifacts; the package
 jobs only read the repository. The `updates` job, the only one that writes to the release,
 runs in the GitHub Environment `desktop-release` (the owner approves each run; it holds the
-updater and apt keys), attests the packages (`actions/attest-build-provenance`), attaches
-them to the tag's GitHub Release (creating it with `--latest=false` when the web release has
-not), signs each update package with the updater key (`<asset>.minisig`, so a check build
-needs no key), checks the feeds of the systems built (`release-check.mjs --feeds <dir>
---systems <systems>`), uploads the signatures, then the feeds, then `SHA256SUMS` and its
-`.minisig` over every desktop asset the release now holds, earlier runs' included
-([Verifying a download](#verifying-a-download)), and only then marks the release
-**latest** (`gh release edit --latest`), so GitHub's latest release is always a desktop
-release with its feeds up; without the updater key it publishes no feeds and marks
-nothing. With Linux among the systems it builds the signed apt repository into the
-workflow artifact `gladoffice-apt-repository`. A failed package job stops the run's
+updater and apt keys) and one at a time across tags (concurrency group
+`desktop-release-publish`). It attests the packages (`actions/attest-build-provenance`),
+signs each update package with the updater key (`<asset>.minisig`; a tag run without the
+key fails) and checks every signature with minisign and the feeds of the systems built
+(`release-check.mjs --feeds <dir> --systems <systems>`: each feed names its own system's
+update package, each with a `sha512`) before anything goes up; checks the version again
+against GitHub's latest release, after the approval; creates the tag's GitHub Release with
+`--latest=false` when the web release has not; refuses a system whose feed is already on
+the release, and fetches back another system's files an earlier run published only after
+they match that run's `SHA256SUMS`, whose `.minisig` must verify against the app's public
+key; uploads the packages, then their signatures, then the feeds, then `SHA256SUMS` and its
+`.minisig` over every desktop asset the release now holds
+([Verifying a download](#verifying-a-download)); and only then marks the release
+**latest** (`gh release edit --latest`), unless GitHub's latest carries a system's feed
+this release does not yet: so GitHub's latest release is always a desktop release with its
+feeds up, and `releases/latest/download/<asset>` never loses a system. With Linux among the
+systems it builds the signed apt repository into the workflow artifact
+`gladoffice-apt-repository`. A failed package job stops the run's
 publishing; run it again with the systems that passed. The `.deb` gets its debconf question (`deb-apt-source.mjs`,
 through `package.mjs`) before `verify-deb.mjs`. The Windows job also
 stages the Store layout from the unpacked app (`scripts/msix.mjs`), packs it with
@@ -951,12 +960,11 @@ in the manifest are case-sensitive: paste them exactly.
    Nothing goes into GitHub secrets: the Store signs the package, so there is no key or
    certificate to keep.
 
-4. **Build**: run the desktop release with Windows on the release's tag
-   (`gh workflow run desktop-release.yml --ref <tag> -f systems=windows`). When the run is
-   done, download its workflow artifact `gladoffice-store-msix` (run page › Artifacts); it
-   holds `GladOffice-windows-x64.msix`. Without a release, run it on a branch
-   (`gh workflow run desktop-release.yml --ref next -f systems=windows`) for a package to
-   upload.
+4. **Build**: run the desktop release with Windows on a branch at the release's commit
+   (`gh workflow run desktop-release.yml --ref next -f systems=windows`; a tag refuses
+   Windows until the installer is signed). When the run is done, download its workflow
+   artifact `gladoffice-store-msix` (run page › Artifacts); it holds
+   `GladOffice-windows-x64.msix`.
 5. **First submission** (product › **Start your submission**):
    - **Pricing and availability**: Free; markets: all; visibility: public.
    - **Properties**: category Productivity, subcategory none; privacy policy URL

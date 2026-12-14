@@ -79,8 +79,9 @@ after the release it follows and before the next one (`1.0.0-alpha.1` <
    gh workflow run desktop-release.yml -R gladoffice/gladoffice --ref v1.0.0-alpha.1 -f systems=linux
    ```
 
-   (`systems`: `linux`, the default; `windows`; `linux,windows`; Windows and macOS only once
-   signed). The run passes the release gate, builds the chosen systems'
+   (`systems`: `linux`, the default; a tag refuses `windows` until the installer is signed,
+   and there is no macOS job before it is signed either; each system once per tag, a fix is
+   a new tag). The run passes the release gate, builds the chosen systems'
    packages once and smoke-tests them; its `updates` job then waits for your approval (the
    Environment `desktop-release`, [spec/desktop.md](spec/desktop.md), Owner steps for
    updates): check the tag and the systems, and approve. It attests the packages (GitHub
@@ -88,7 +89,7 @@ after the release it follows and before the next one (`1.0.0-alpha.1` <
    installer's `.minisig`, electron-updater's feeds (`latest-linux.yml`, `latest.yml`),
    `SHA256SUMS` over the release's desktop assets with its `SHA256SUMS.minisig` (signed with
    the updater key), marks the release **latest** once its feeds are up (a web release
-   never is) and, with Linux, builds the apt repository; upload that to `apt.gladoffice.com`
+   never is; nor a release missing a system GitHub's latest carries) and, with Linux, builds the apt repository; upload that to `apt.gladoffice.com`
    ([deploy-cloudflare.md](deploy-cloudflare.md), step 9). After a system's first desktop
    release (or to point the Install dialog at a newer one) set its tag in
    `apps/web/src/desktop-releases.json` and commit it: the next web deploy's Install dialog

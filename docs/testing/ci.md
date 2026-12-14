@@ -359,7 +359,8 @@ skip-release-suite input of this run)." into the release notes.
 
 `desktop-release.yml` is never started by a tag (the owner's release order, 2026-12-14: web
 first, then Linux, then Windows and macOS once signed): the owner runs it by hand on a tag
-with the input `systems` (`linux`, the default; `windows`; `linux,windows`). `plan` turns
+with the input `systems` (`linux`, the default; `windows`; `linux,windows`; a tag refuses
+`windows` until the installer is signed, a branch run builds it as a check). `plan` turns
 `systems` into the package matrix; `gate` (the reusable workflow); then `package` builds the
 chosen systems' packages, Linux (`.deb`, AppImage) and Windows (NSIS, and the Store's MSIX
 as a workflow artifact), once with electron-builder, as the release suite's `desktop` job
@@ -384,24 +385,28 @@ keeps the packages as artifacts (macOS, the `.rpm` and a Flatpak are Beta):
    Playwright's debugging switches, so the suite's `electron` project drives the development
    build); the Windows installer was installed and uninstalled by the suite;
 4. `updates`, the only job that writes to the release, runs in the Environment
-   `desktop-release` (the owner approves it; the updater and apt keys are its secrets). It
-   uploads the packages (`release-assets/GladOffice-*`) to the tag's release, created with
-   `--latest=false` if the web release has not made it; signs each package
-   electron-updater's feeds (`latest*.yml`) name with the updater key (minisign, on Ubuntu
-   24.04: `<asset>.minisig`, each checked against the key's public half), checks the feeds
-   of the systems built (`release-check.mjs <tag> --feeds release-assets --systems
-<systems>`: version, date, each package a release asset present with its `.minisig`),
-   then uploads the signatures and the feeds last, so no app sees a feed before its
-   package's signature. Without the updater key nothing is signed and no feed is published.
-   With Linux among the systems the apt repository is built from the `.deb` as before;
+   `desktop-release` (the owner approves it; the updater and apt keys are its secrets), one
+   run at a time across tags (`desktop-release-publish`). Before anything goes up it signs
+   each package electron-updater's feeds (`latest*.yml`) name with the updater key
+   (minisign, on Ubuntu 24.04: `<asset>.minisig`, each checked against the key's public
+   half; a run without the key fails), checks the feeds of the systems built
+   (`release-check.mjs <tag> --feeds release-assets --systems <systems>`: version, date,
+   each feed naming its own system's update package, each package a release asset present
+   with its `sha512` and `.minisig`) and checks the version again against GitHub's latest
+   release. Then, on the tag's release (created with `--latest=false` if the web release has
+   not made it), it refuses a system whose feed is already there, fetches back an earlier
+   run's system only after its files match that run's signed `SHA256SUMS`, and uploads the
+   packages, their signatures and the feeds last, so no app sees a feed before its
+   package's signature. With Linux among the systems the apt repository is built from the
+   `.deb` as before;
 5. `updates` (`attestations`, `contents` and `id-token` write; it builds nothing) attests the
    packages with `actions/attest-build-provenance` before it signs anything, then writes
-   `SHA256SUMS` over the release's desktop assets (an earlier run's system included, fetched
-   from the release) and, with the updater key, `SHA256SUMS.minisig`, checked by minisign
-   against the app's public key before both go up (supply-chain audit, 2026-12-11;
-   spec/desktop.md, Verifying a download); last, with its feeds up, it marks the release
-   latest (`gh release edit --latest`). A web release is created with `--latest=false`, so
-   GitHub's latest release is always a desktop release with feeds.
+   `SHA256SUMS` over the release's desktop assets (an earlier run's system included) and
+   `SHA256SUMS.minisig`, checked by minisign against the app's public key before both go up
+   (supply-chain audit, 2026-12-11; spec/desktop.md, Verifying a download); last, with its
+   feeds up, it marks the release latest (`gh release edit --latest`) unless GitHub's
+   latest carries a system's feed this release lacks. A web release is created with
+   `--latest=false`, so GitHub's latest release is always a desktop release with feeds.
 
 The release suite runs the desktop script tests, `cargo test`, Clippy and the desktop E2E. A
 run by hand without a tag skips the gate and builds check packages.

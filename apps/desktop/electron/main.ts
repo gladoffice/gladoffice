@@ -384,10 +384,20 @@ function electronUpdater(fetch: Fetch): Updater {
   return {
     // each check points electron-updater at the newest release with this system's feed
     checkForUpdates: async () => {
-      const url = await releaseWithFeed(process.platform, fetch)
-      if (!url) return null
-      autoUpdater.setFeedURL({ provider: 'generic', url })
-      return updater.checkForUpdates()
+      const release = await releaseWithFeed(process.platform, __GLADOFFICE_VERSION__, fetch)
+      if (!release) return null
+      // GitHub serves release assets without multi-range requests, as electron-updater's
+      // GitHub provider knows
+      autoUpdater.setFeedURL({
+        provider: 'generic',
+        url: release.url,
+        useMultipleRangeRequest: false,
+      })
+      const found = await updater.checkForUpdates()
+      // a feed must offer its own release's version, never another one's package
+      if (found && found.updateInfo.version !== release.version)
+        throw new Error(`the feed of ${release.version} offers ${found.updateInfo.version}`)
+      return found
     },
     downloadUpdate: () => updater.downloadUpdate(),
     install: (isSilent, isForceRunAfter) => updater.install(isSilent, isForceRunAfter),
@@ -478,7 +488,8 @@ function serveCommands(
     },
     updates_check: () => updating.check(false),
     updates_install: () => updating.install(native.updates_get().status),
-    updates_open_download: () => shell.openExternal(native.updatesDownloadUrl()),
+    updates_open_download: () =>
+      shell.openExternal(native.updatesDownloadUrl(native.updates_get().status.version)),
     // the page clears its own storage and reloads
     clear_app_data: async () => {
       await native.clear_app_data()
