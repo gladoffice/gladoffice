@@ -54,11 +54,17 @@ type NavLabels = Pick<
 export const SITE_PAGES: readonly SitePage[] = ['about', 'privacy', 'licenses', 'connector']
 /** the pages the top bar links; the connector page is linked from the popup and About */
 export const NAV_PAGES: readonly SitePage[] = ['about', 'privacy', 'licenses']
-const RELEASE_ASSETS = 'https://github.com/gladoffice/gladoffice/releases/latest/download'
+// On our own domain: GitHub's releases/latest is the newest desktop release, which need not
+// carry the scripts (docs/spec/site-pages.md#connector-page).
+const CONNECTOR_SOURCE = new URL('../../../packages/cli/connector/', import.meta.url)
+export const CONNECTOR_SCRIPTS = {
+  'connector.sh': readFileSync(new URL('install.sh', CONNECTOR_SOURCE), 'utf8'),
+  'connector.ps1': readFileSync(new URL('install.ps1', CONNECTOR_SOURCE), 'utf8'),
+} as const
 /** the connector page's commands (docs/spec/site-pages.md#connector-page); never translated */
 export const CONNECTOR_COMMANDS = {
-  macLinux: `curl -fsSL ${RELEASE_ASSETS}/install.sh | bash`,
-  windows: `irm ${RELEASE_ASSETS}/install.ps1 | iex`,
+  macLinux: 'curl -fsSL https://gladoffice.com/connector.sh | bash',
+  windows: 'irm https://gladoffice.com/connector.ps1 | iex',
   npm: 'npx gladoffice setup',
   remove: 'npx gladoffice setup --remove',
 } as const
@@ -954,7 +960,11 @@ export function sitePages(options: SiteOptions): Plugin {
       })
     },
     async generateBundle() {
-      const files = { ...(await sitePageFiles(options)), ...(await notFoundFiles(options)) }
+      const files = {
+        ...(await sitePageFiles(options)),
+        ...(await notFoundFiles(options)),
+        ...CONNECTOR_SCRIPTS,
+      }
       for (const [fileName, source] of Object.entries(files))
         this.emitFile({ type: 'asset', fileName, source })
     },

@@ -53,6 +53,11 @@
 
 /licenses/*
   Content-Type: text/plain; charset=utf-8
+# The connector's install scripts, piped into bash and PowerShell (docs/spec/site-pages.md, Connector page)
+/connector.sh
+  Content-Type: text/plain; charset=utf-8
+/connector.ps1
+  Content-Type: text/plain; charset=utf-8
 
 # Site metadata for search engines and AI agents (docs/spec/architecture.md, Site metadata)
 /llms.txt

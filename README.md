@@ -160,12 +160,12 @@ One command connects every coding agent and browser it finds on your computer:
 
     npx -y gladoffice setup            # undo with: npx -y gladoffice setup --remove
 
-Or with the install script of each release, which checks for Node and runs the same setup:
+Or with the install script, which checks for Node and runs the same setup:
 
     # macOS, Linux
-    curl -fsSL https://github.com/gladoffice/gladoffice/releases/latest/download/install.sh | bash
+    curl -fsSL https://gladoffice.com/connector.sh | bash
     # Windows PowerShell
-    irm https://github.com/gladoffice/gladoffice/releases/latest/download/install.ps1 | iex
+    irm https://gladoffice.com/connector.ps1 | iex
 
 To add the MCP server to one agent by hand:
 
