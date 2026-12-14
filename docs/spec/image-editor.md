@@ -1117,6 +1117,247 @@ share the brush's dabs, smoothing and pen pressure, and the `[` `]` size keys.
   only the area near the stroke, with the fill's "Filling… 40%" notice and Cancel. Options:
   Size, Smart (Content-aware fill, AI mode). One undo step.
 
+## Brush options UI (owner request, 2026-12-14; Alpha)
+
+How the brush engine's options (Tools › Brush tip and taper; the media brushes and the wet
+brushes that follow it) are shown, so that a person paints well with the presets alone and
+finds every other option in one place. It covers Brush, Eraser and Smudge; the brush-like
+tools (blur, sharpen, dodge, burn, clone stamp, healing brushes) keep their bars as they are.
+The three batches add to it in order: batch 1 (tip and taper) the Brush settings panel with
+its Tip and Shape & taper sections, batch 2 (media) the preset picker, Flow, the Dynamics,
+Texture & paper and Ink sections and My brushes, batch 3 (wet) the Wet section and the wet
+presets. A section or field appears only once its batch has landed (no empty sections). This
+section replaces the options-bar sentence of Brush tip and taper: Tip, Roundness, Angle,
+Follow stroke and the tapers live in Brush settings, not on the bar.
+
+**Principles.** Presets first: choosing a preset is the normal way to change brushes. The bar
+holds what changes stroke by stroke; everything else is in one Brush settings panel, in
+sections that open on demand. Every field of the panel is a field of the `brush`, `eraser` and
+`smudge` ops, under the same name in words, so what a person sees is what the agent sends.
+
+### The options bar
+
+- **Brush:** Preset · Size · Opacity · Flow · Smoothing · Brush settings. **Eraser:** the
+  same. **Smudge:** Preset · Size · Strength · Smoothing · Brush settings. Hardness leaves the
+  bar for Brush settings › Tip (it means nothing for a bitmap tip; Shift+`[` `]` still
+  change it). Until batch 2 lands, Hardness stays on the bar where Flow will be.
+- **Preset** (`data-pe-brush-preset`): a button showing the preset's stroke thumbnail
+  (48 × 20 px, drawn by the engine) and its name, cut with an ellipsis after 16 characters;
+  under 640 px the thumbnail only, the name in its tooltip and accessible name. A
+  **modified** preset (below) shows a dot after the name and its accessible name ends with
+  ", modified". A press opens the preset picker.
+- **Size, Opacity, Flow, Smoothing, Strength** are slider fields (Options bar) with their
+  unit inside the box. **Flow** (batch 2; `flow` 1–100 %, default 100): how much paint each
+  dab lays; overlapping dabs build up to the stroke's **Opacity**, which a stroke never
+  passes however often it crosses itself. The tooltips say this in one sentence each.
+- **Brush settings** (`data-pe-brush-settings`, a sliders icon, `aria-expanded`,
+  `aria-controls`): opens and closes the Brush settings panel. It stays at the bar's end
+  edge when the bar scrolls sideways (the sticky place of a pending Cancel and Apply), so
+  it is never off screen on a phone.
+
+### The preset picker
+
+- A popover under the Preset button (desktop) or a bottom sheet (under 640 px), with the
+  menu surface (shell.md, Menus). It lists the presets in groups under headings, in this
+  order: **My brushes** (when there are any, below), **Basic**, **Ink**, **Oil**,
+  **Watercolour**, **Dry media**, **Pens**. Each row is a stroke preview (an S-curve drawn by
+  the engine at the row's width, 48 px high, a pen's pressure rising and falling along it, in
+  black or the preset's own colour on white paper: document content, the same in both
+  themes) with the preset's name under it. Desktop: two columns, 520 px wide, at most the
+  window's height less 16 px, scrolling inside; phone: one column, rows 64 px, the headings
+  sticky.
+- Rows are drawn when they scroll into view (`@gladoffice/ui/in-view`), so opening the
+  picker never waits for 25 previews; a row shows its name at once.
+- Keyboard: a `listbox` of `option` rows in `group`s named by their headings, the arrow keys
+  move in the grid (`@gladoffice/ui` `ListboxGrid`), Home and End, typing a name's first
+  letters moves to it, Enter or a click chooses and closes, Escape closes with the focus
+  back on the Preset button. `,` and `.` on the canvas choose the previous and next preset in
+  this order without opening the picker (Photoshop's keys). A right-click on the canvas with
+  Brush, Eraser or Smudge opens the picker at the pointer.
+- **Choosing a preset** sets every field of the panel to the preset's values (a field the
+  preset does not name takes its default). **Size and Opacity are the person's:** each preset
+  remembers the Size and Opacity last used with it in the session and starts at its own
+  defaults, so a pencil comes back small and a wash comes back large. Choosing a preset is
+  not an undo step (tool options never are).
+- **The built-in presets** (batch 2, wet ones batch 3), each an id, an English name and
+  values in one table (`src/brush/presets.ts`): Basic: Round (`round`, the brush's values
+  before presets: hardness 70, so the default brush paints as before), Soft round, Airbrush;
+  Ink (Chinese ink painting): Xieyi brush (freehand), Gongbi line (fine outline), Flying white
+  (dry brush), Ink wash (light wash), Splashed ink; Oil: Flat oil, Bristle oil, Palette knife; Watercolour: Round wash, Flat wash,
+  Wet on wet (batch 3); Dry media: Graphite pencil (not "Pencil", which is the pixel tool),
+  Charcoal, Chalk, Soft pastel; Pens: Ink pen, Calligraphy pen, Marker. The names are UI
+  strings (late dictionary), translated as every string is.
+- Each of Brush, Eraser and Smudge has its own current preset and its own changes to it for
+  the session (Eraser starts at Round with hardness 100, Smudge at Soft round), so painting
+  with Flying white and switching to the eraser does not erase in streaks.
+
+### Brush settings
+
+- **Where:** on a desktop (640 px and wider) a floating panel, 320 px wide, at the top
+  inline-end corner of the canvas area (never over the Layers column), at most the canvas
+  area's height, scrolling inside. It is not modal (`role="dialog"`, `aria-modal="false"`,
+  named Brush settings): painting on the canvas leaves it open, so a change can be tried at
+  once. Under 640 px it is a bottom sheet over the canvas, at most 70 % of the height, the
+  canvas usable above it; it closes the Layers sheet when it opens and the other way round.
+  It closes with its ×, the Brush settings button again, Escape while the focus is in it
+  (the focus back on the button), F5 or a tool without a brush; it opens again as it was left.
+- **Head:** the preset's name as a button (it opens the preset picker), **Modified** while
+  any field differs from the preset (Size and Opacity never count), **Reset** (enabled only
+  then: back to the preset's values, Size and Opacity kept), and **Save as my brush…**
+  (below).
+- **Live preview** under the head, sticky at the top while the sections scroll: the same
+  S-curve as the picker's rows, 288 × 72 px on white paper, with the current foreground
+  colour (black for the eraser's preview, over a mid grey) and the picture's paper (below),
+  drawn again on the next animation frame after a change (a wet brush at most every 100 ms).
+  `role="img"`, its name "Stroke preview".
+- **Sections** in this order, each a heading with a disclosure button (`aria-expanded`,
+  `aria-controls`); Tip opens by default, the others start closed, and each keeps its open
+  or closed state for the session. A section whose fields the current tool does not use is
+  not shown (Smudge: no Texture & paper, Ink or Wet; Eraser: no Ink or Wet).
+
+| Section         | Label (UI)             | Op field                      | Range, unit, default                      | Control                          |
+| --------------- | ---------------------- | ----------------------------- | ----------------------------------------- | -------------------------------- |
+| bar             | Preset                 | `preset`                      | a built-in id                             | preset picker                    |
+| bar             | Size                   | `size`                        | 1–300 px                                  | slider field                     |
+| bar             | Opacity                | `opacity`                     | 1–100 %, 100                              | slider field                     |
+| bar             | Flow                   | `flow`                        | 1–100 %, 100                              | slider field                     |
+| bar (Smudge)    | Strength               | `strength`                    | 1–100 %, 60                               | slider field                     |
+| Tip             | Tip                    | `tip.shape`                   | round, flat, bristle; batch 2 bitmap tips | tile grid (`radiogroup`)         |
+| Tip             | Hardness               | `hardness`                    | 0–100 %, 70; round and flat tips only     | slider field                     |
+| Shape & taper   | Roundness              | `tip.roundness`               | 1–100 %, 100                              | slider field                     |
+| Shape & taper   | Angle                  | `tip.angle`                   | −180–180 °, 0                             | number field and dial            |
+| Shape & taper   | Follow stroke          | `tip.angleFollowsStroke`      | off                                       | checkbox                         |
+| Shape & taper   | Taper start, Taper end | `dynamics.taperStart`, `…End` | 0–1,000 px, 0                             | number fields                    |
+| Dynamics        | Pressure › Size        | `dynamics.sizeCurve`          | off, linear, soft, firm; linear           | four named shapes (`radiogroup`) |
+| Dynamics        | Smallest size          | `dynamics.sizeMin`            | 0–100 %, 0                                | slider field                     |
+| Dynamics        | Pressure › Flow        | `dynamics.flowCurve`          | off, linear, soft, firm; off              | four named shapes                |
+| Dynamics        | Least flow             | `dynamics.flowMin`            | 0–100 %, 0                                | slider field                     |
+| Dynamics        | Scatter                | `dynamics.scatter`            | 0–100 % of the size, 0                    | slider field                     |
+| Dynamics        | Size jitter            | `dynamics.sizeJitter`         | 0–100 %, 0                                | slider field                     |
+| Dynamics        | Angle jitter           | `dynamics.angleJitter`        | 0–180 °, 0                                | slider field                     |
+| Texture & paper | Paper                  | `texture.paper`               | smooth, xuan, watercolour, pastel, canvas | tile grid; the picture's (below) |
+| Texture & paper | Grain                  | `texture.grain`               | 0–100 %, 0                                | slider field                     |
+| Ink             | Ink load               | `ink.load`                    | 1–100 %, 100                              | slider field                     |
+| Ink             | Runs dry               | `ink.depletion`               | 0–100 %, 0                                | slider field                     |
+| Wet             | Wetness                | `wet.wetness`                 | 0–100 %, 0                                | slider field                     |
+| Wet             | Pickup                 | `wet.pickup`                  | 0–100 %, 0                                | slider field                     |
+| Wet             | Edge darkening         | `wet.edgeDarkening`           | 0–100 %, 0                                | slider field                     |
+| Wet             | Granulation            | `wet.granulation`             | 0–100 %, 0                                | slider field                     |
+
+- **One table:** the rows above are one list in code (`src/brush/fields.ts`: path, label
+  key, section, tools, range, unit, default, control); the panel, the ops' validation and
+  ranges, the presets' check and the agent guide's field list are all made from it, so a
+  label and its op field cannot drift. The batches' own specs name the final field paths;
+  when one differs from this table, the table changes in the same commit. Two op fields have
+  no control: `seed` (a person's strokes take theirs from the stroke's first point, as the
+  bristles do) and the pressure in `points` (a person's comes from the pen).
+- **Tip tiles:** 56 × 40 px tiles (64 × 48 on a touch screen), each the tip's own dab drawn
+  by the engine, its name in the tooltip and accessible name; arrows move and choose, as a
+  radio group. Hardness is disabled for a bitmap tip, its tooltip saying why.
+- **Angle dial** (`data-pe-angle-dial`): a 28 px circle (44 px on a touch screen) beside the
+  Angle number field, drawing the tip's outline at its Angle and Roundness (so one look shows
+  both); dragging round it sets the angle, Shift snaps to 15°. It is a `slider` with
+  `aria-valuetext` such as "30°": arrows step 1°, Shift+arrows 15°, Home 0°. With Follow
+  stroke on, the dial shows an arrow for the stroke's direction and the angle reads as the
+  turn from it.
+- **Pressure curves are named shapes, not a curve editor:** Off (pressure changes nothing),
+  Linear, Soft (light pressure already gives most of the effect) and Firm (it takes a firm
+  press), each a 28 px button drawing its curve, its name in the tooltip; with Smallest size
+  (Least flow) the curve runs from that share to 100 %. A curve editor is Beta at the
+  earliest, if presets cannot do without one.
+- **Without a pen** (an editor setting in Dynamics, not a brush field and not part of a
+  preset; `localStorage['gladoffice.image.pressureFromSpeed']`): the checkbox **Mouse and
+  finger: pressure from speed**, off by default, so a mouse paints at full pressure as
+  today (predictable; the tapers and Runs dry shape a mouse stroke already). On, a fast
+  movement reads as light pressure. While no pen has touched the canvas in the session, one
+  line under the curves says "Pressure needs a pen, or Pressure from speed".
+- **Paper is the picture's, Grain is the brush's.** Real paper is under every stroke, its
+  tooth lines up from stroke to stroke and from brush to brush, and an agent painting a
+  landscape must not send it a hundred times; so the paper type is one setting of the open
+  picture (default Smooth, canvas-anchored, not saved in the file in Alpha), shown in this
+  section as "Paper (this picture)", and each brush says how much it shows through with
+  Grain. The paper does not draw itself on the picture: it changes only where paint lands.
+  The ops take `texture.paper` too, defaulting to the picture's paper in the app (Smooth in
+  the CLI), so an outside agent's stroke can name it.
+- **Ink:** the brush starts every stroke with its Ink load and, with Runs dry above 0, lays
+  less as the stroke goes on (by distance), so a long Flying white stroke breaks up at its end.
+- **Save as my brush…** (batch 2): asks for a name (an inline field in the head, Enter saves,
+  Escape cancels) and saves the current values as a brush in **My brushes**, the first group
+  of the picker (`localStorage['gladoffice.image.brushes']`, at most 50; each the op's own
+  JSON of brush fields with a version, so it can be read back as an op). A My brushes row
+  has a Delete button (shown on hover and focus, always on a touch screen), with the app's
+  undo toast. No rename, import or export in Alpha. Ops name built-in presets only (an
+  outside agent cannot see a browser's own brushes).
+
+### Keys and pointer
+
+| Keys                                                      | Action                                                                                                                                          |
+| --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `[` `]`; Shift+`[` `]`                                    | size down, up; hardness down, up (as before)                                                                                                    |
+| 1 … 9, 0; Shift+1 … 9, Shift+0                            | opacity 10 % … 100 %; flow 10 % … 100 % (Photoshop's; Shift with a digit is read by key code, since Shift turns it into a sign on most layouts) |
+| `,` `.`                                                   | previous, next preset                                                                                                                           |
+| F5                                                        | Brush settings, open or close (Photoshop's; a page may take F5 from the browser)                                                                |
+| Alt+right-drag (Windows, Linux); Ctrl+Option+drag (macOS) | sideways: size; up and down: hardness, with the brush outline and its number shown (Photoshop's; Alt alone keeps picking the colour)            |
+
+The new keys join `src/keys.ts`, so they show in the Keyboard shortcuts list and its test
+holds. Every control of the bar and the panel is reached with Tab in reading order, has a
+visible label or an accessible name from its label, is 28 px high on a desktop (24 px for
+sliders) and 44 px on a touch screen, and shows a pointer cursor; colours come from the
+theme tokens except the previews' paper and paint (document content); nothing is a native
+select (the shared `Select`, the tile grids and the shape buttons are our own), and the
+artboard's `Segmented` moves to `@gladoffice/ui` if the curve buttons need it (Search before
+you write a helper).
+
+### Pen, finger and mouse
+
+- A pen's pressure drives the curves; its tilt is not used in Alpha.
+- **Touch while a pen is used:** once a pen has painted in the session, a finger on the
+  canvas pans and pinches instead of painting (palm rejection, as Procreate and Photoshop on
+  iPad do); without a pen, a finger paints as today.
+- The previews always show a pen's rising and falling pressure: they show what the brush
+  can do.
+
+### AI and CLI
+
+The `brush`, `eraser` and `smudge` ops take `preset` (a built-in id, applied first) and any
+field of the table as an override, plus `seed` and `points` with an optional pressure
+(`[x, y, p]`). `guide("image", "paint")` lists the presets with their values and the fields
+with their labels, ranges and defaults, made from the same two tables, so the agent and the
+panel describe one brush in the same words. A new field reaches the CLI and MCP in the same
+change (One core, thin shells).
+
+### Budgets
+
+The bar's Preset button and Flow field load with the brush's options; the preset picker,
+the panel and the engine's preview drawing load on first use (`onUseAfterOpen`), joining the
+brush engine's chunk, so the editor's first open does not grow beyond the button.
+
+### Acceptance (test names)
+
+Unit (`tests/brush-options.test.ts`): `the bar shows Preset, Size, Opacity, Flow, Smoothing
+and Brush settings for the brush`, `the smudge bar shows Strength instead of Opacity and
+Flow`, `the default preset paints as the brush did before presets`, `choosing a preset sets
+every field and keeps the Size and Opacity last used with it`, `a changed field marks the
+preset modified and Reset brings back its values but not Size and Opacity`, `Size and
+Opacity never mark a preset modified`, `brush, eraser and smudge keep their own presets`,
+`every Brush settings field names its op field and both take the same range`, `a section
+appears only when the tool uses it`, `Hardness is disabled for a bitmap tip`, `the angle dial
+steps 1° with the arrows and 15° with Shift`, `the pressure shapes map pressure to size from
+the smallest size up`, `with Pressure from speed off a mouse paints at full pressure`, `a
+fast mouse stroke is thinner with Pressure from speed on`, `the paper is the picture's and
+every brush stroke uses it`, `Save as my brush adds a My brushes row that paints the same and
+can be deleted`, `the comma and period keys step through the presets`, `Shift with a number
+sets the flow`, `Alt and a right-drag change the size sideways and the hardness up and down`,
+`after a pen has painted, a finger pans instead of painting`; (`tests/brush-presets.test.ts`)
+`every preset names only known fields within their ranges`, `every preset paints a stroke
+that differs from Round`; agent (`tests/agent-strokes.test.ts`) `a brush op with a preset
+paints as the tool with that preset chosen`, `the guide lists every preset and every field
+with its UI label`. E2E (`e2e/web/image-editor-brush-options.spec.ts`, Chromium; then the
+other engines once): `the preset picker opens from the bar, moves with the arrow keys and
+chooses with Enter`, `Brush settings stays open while painting and Escape closes it back to
+its button`, `on a phone the Brush settings button stays in view and the panel is a bottom
+sheet`, `a changed setting shows Modified and Reset clears it`.
+
 ## Pixel art (owner decision, 2026-12-04; Alpha)
 
 Pixel art is drawn one pixel at a time, with exact colours, and must never be smoothed. The
