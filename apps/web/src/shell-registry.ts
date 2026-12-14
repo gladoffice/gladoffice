@@ -685,7 +685,7 @@ export const kindBuild = {
       {
         module:
           /\/apps\/sheets\/src\/chrome\/panels\/FindReplacePanel\.svelte|\/apps\/sheets\/src\/renderer\/find-feature\.ts$/,
-        why: "Find (Ctrl+F): the panel, Univer's find plugins and the app's find bridges",
+        why: "Find (⌘F): the panel, Univer's find plugins and the app's find bridges",
       },
       {
         module:

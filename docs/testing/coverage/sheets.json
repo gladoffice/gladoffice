@@ -4855,6 +4855,16 @@
       "status": "covered"
     },
     {
+      "id": "shortcut.find",
+      "surface": "shortcut",
+      "defined": "apps/sheets/src/renderer/global-shortcuts.ts",
+      "tests": [
+        "apps/sheets/tests/global-shortcuts.test.ts › Ctrl+F and Ctrl+H open Find and Replace while its code still loads",
+        "e2e/web/sheets.spec.ts › Find opens at once after the sheet opens"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "shortcut.flash-fill",
       "surface": "shortcut",
       "defined": "apps/sheets/src/renderer/global-shortcuts.ts",
@@ -5056,6 +5066,16 @@
       "tests": [
         "apps/sheets/tests/global-shortcuts.test.ts › Ctrl/⌘P prints the workbook",
         "e2e/web/sheets-output.spec.ts › and File › Print print the sheet"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "shortcut.replace",
+      "surface": "shortcut",
+      "defined": "apps/sheets/src/renderer/global-shortcuts.ts",
+      "tests": [
+        "apps/sheets/tests/global-shortcuts.test.ts › Ctrl+F and Ctrl+H open Find and Replace while its code still loads",
+        "e2e/web/sheets.spec.ts › Find opens at once after the sheet opens"
       ],
       "status": "covered"
     },
