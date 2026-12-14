@@ -110,6 +110,87 @@ build's dist>` must say every model piece is on gladoffice.com (the apps downloa
      --source-ref refs/tags/<tag>                                                              # built by desktop-release.yml from the tag
    ```
 
+## Push day: the SVG library pack
+
+Work that has to be done once, around the first push, so the first release carries the final
+formats (owner decision, 2026-11-27, format freeze). The other push-day items are in
+[TODO.md](../TODO.md) (the first push, the template site, the usercontent Pages project).
+
+The SVG asset library lives in packs (`svg-library-*.tar`, kept out of git;
+[spec/svg-asset-library.md](spec/svg-asset-library.md) section 14, The Alpha pack rebuild).
+Its assets still carry the pre-Alpha metadata (`"format":1`, no `schema`, the pixel style's
+`"view":"top-down"`), which the readers accept meanwhile. The rebuild writes the current
+form, `"format":"glad-svg-asset","schema":1` and `top`, into a new pack. Run it on the final
+library, after the last SVG batch is packed, **before** the first push and before the
+release suite: packs are uploaded before the commit that pins them is pushed.
+
+```bash
+cd <main checkout>                                                 # the release commit, clean
+node tools/packs/packs.mjs status                                  # no "Not in packs.json", no "Changed since packed"
+grep '"apps/svg/library/' packs.json | sha256sum                   # the pins the numbers below are for (next paragraph)
+node tools/packs/packs.mjs fetch --only svg-library                # the library on disk
+node tools/svg-assets/upgrade-metadata.mjs --dry-run               # expect: would upgrade 2161 asset(s) in 40 bundle(s), no index.json line
+node tools/svg-assets/upgrade-metadata.mjs                         # the rewrite; a second run says 0 asset(s) in 0 bundle(s)
+node tools/svg-assets/check.mjs apps/svg/library/bundles           # the same pass/fail as before the rewrite (below)
+GLADOFFICE_PACKS_OUT=../tmp/assets-packs/release \
+  node tools/packs/packs.mjs pack --tag assets-<YYYYMMDD>schema1  # one new pack, never over an existing tag
+sha256sum ../tmp/assets-packs/release/assets-<YYYYMMDD>schema1/svg-library-<YYYYMMDD>schema1-01.tar
+node tools/packs/packs.mjs upload --run                            # with the other local packs (TODO.md, Push day); needs the repository and `gh auth login`
+git add packs.json && git commit -m "SVG library pack rebuilt with schema 1 metadata"
+```
+
+**Expected**, for the library of the push-day rehearsal of 2026-12-14 (the held branches merged
+on `next`; output in `../tmp/rc-rehearsal-1214/`, its packs.json before the dry run kept as
+`packs-83d5997d5e.json`; `grep '"apps/svg/library/' packs.json | sha256sum` there was
+`efb5ca3addea1a0ff77aafea6f72697099addfffc1a3a4df25b02a2c1dc3c817`, 73 pinned files):
+
+- `upgrade-metadata.mjs` upgrades 2,161 assets in all 40 bundles (2,173 in the first dry run of
+  2026-11-28 on `a9dc1c4dfc`, whose pack was 21,875,712 bytes); `index.json`
+  is already a schema 1 index (the last imports wrote it), so it is not touched, and neither
+  are the translations.
+- One pack, `svg-library-<YYYYMMDD>schema1-01.tar`, 40 files (the 40 bundles), 64,592,896
+  bytes, SHA-256
+  `361c1a21a68faec5e502c78f23467a65c305892579564f64f0ca02f47292a5f1`. The tar is
+  deterministic and the tag is not in it, so the same library bytes give this SHA on any
+  machine, under any tag.
+- `packs.json`: one new pack line, the 40 bundle pins moved to it (41 insertions, 40
+  deletions); `git diff --stat` shows nothing else.
+- The checker (`node tools/svg-assets/check.mjs apps/svg/library/bundles`, about 11 min on
+  one core; numbers of the 2026-11-28 run, not repeated in the rehearsal) gives the same verdicts before and after the rewrite: 2,262 assets, 2,261 pass and
+  one fails, `people-masked-person-with-teal-prosthesis-open-peeps` on `[setup]`, which was
+  already so and is waived at import. Only the warnings differ, 113 assets with warnings
+  before and 115 after: the 26 bytes the new metadata adds carry two assets over a `[size]`
+  warning line, `people-airline-pilot-mono-line` (20,460 to 20,486 bytes, over half of 40,960)
+  and `people-person-squatting-with-hands-on-knees-open-peeps` (40,958 to 40,984, over half of
+  81,920); both still pass. `node tools/svg-assets/check.mjs apps/svg/library/bundles/*--pixel.json`
+  takes 2 s and covers what the rewrite could break most (each pixel asset must equal what its
+  `.px` builds): 394 assets, all pass.
+
+If the `sha256sum` of the pins differs from the one above, the library changed since the dry
+run (a new batch, a redraw, a translation merge), so the expected SHA differs too: that is
+not an error. Repeat the dry run on the release commit, never in the main checkout, and put
+its numbers in this section:
+
+```bash
+git worktree add ../worktrees/svg-rebuild-dry <release commit> && cd ../worktrees/svg-rebuild-dry
+node tools/packs/packs.mjs fetch --only svg-library
+node tools/svg-assets/upgrade-metadata.mjs
+GLADOFFICE_PACKS_OUT=../../tmp/release-prep/packs-out node tools/packs/packs.mjs pack --tag assets-dryrun
+sha256sum ../../tmp/release-prep/packs-out/assets-dryrun/*.tar    # the new expected SHA
+git checkout -- packs.json                                         # a dry run never keeps the pin
+```
+
+If the SHA of the real pack differs from that dry run's on the same pins, stop: something
+other than the metadata changed (compare the two tars' file lists, then the bundles with
+`diff`), and do not upload.
+
+After the upload, in every other worktree: `node tools/packs/packs.mjs fetch --replace --only
+svg-library` (the pins moved). Then delete `tools/svg-assets/upgrade-metadata.mjs`, its test,
+its entry in `package.json`'s `test:web:unit` and its line in `tools/svg-assets/README.md`, and the legacy branches of the readers
+(`legacy` in `tools/svg-assets/lib/rules.mjs`, `lib/pixel.mjs`, `lib/library-index.mjs` and
+`apps/svg/src/library/asset-import.ts`), and take the Alpha pack rebuild bullet out of the
+spec: nothing writes the old form any more.
+
 ## The web build's manifest and provenance
 
 Owner decisions, 2026-11-28. Every release says what gladoffice.com should serve and where
@@ -318,14 +399,52 @@ release's notes. Trigger the suite afterwards anyway.
   full suite's Lighthouse fails on performance alone and nothing that loads first changed: `node tools/lighthouse-pages.mjs
 <preview url> --runs 3`, with no build, test or benchmark running
   ([spec/quality.md](spec/quality.md) › Release checks).
-- **Lighthouse LCP check** (owner, 2026-11-26; before every formal release): on the final
-  production build, on an idle machine (no build, test or benchmark running), Lighthouse with
-  the mobile and desktop presets, three runs each (`node tools/lighthouse-pages.mjs <preview
-url> --runs 3`), on Home and each editor's new-document route. Record LCP, TBT, CLS and the
-  score in [perf.md](perf.md). Target: LCP ≤ 2.5 s on mobile for every page; a page over it
-  is listed with its cause. Repeat once on the real hosting after the first deploy. The
-  last measurement (2026-10-25/26, mobile LCP about 2.1–2.3 s) is in
-  [spec/quality.md](spec/quality.md) › Release checks.
+- **Lighthouse LCP check** (owner, 2026-11-26; before every formal release, by hand): the
+  final production build, on an idle machine, Lighthouse with the mobile and desktop presets,
+  three runs each, on Home and each editor's first open (`/#/new/<type>`, 13 pages: 78 runs,
+  about 30-45 min, an estimate until the first real run). **Target: the median mobile LCP is at
+  most 2.5 s on every page**; a page over it is listed with its cause. The last measurement
+  (2026-11-27, [perf.md](perf.md) › Heading first and Music's layout shift) was under load; this
+  is the first on an idle machine. One command does it, and refuses to start on a busy one:
+
+  ```bash
+  # 1. the release commit, clean, with its pictures and fonts
+  git status --short                                   # nothing
+  bun install --frozen-lockfile && bun run assets:fetch
+  # 2. the production build with the converter, as the deploy has it (the deploy's address
+  #    variables stay unset: the sites they name are not online before the first deploy)
+  GLADOFFICE_CONVERT_DIR=../convert-release-2026-11-13/convert flock ../tmp/build.lock bun run build:web
+  node tools/check-web-build.mjs
+  # 3. nothing else running: no build, test, E2E, benchmark or other agent (idle load is
+  #    about 0.5-0.75; the command stops at a 1-minute load over 1.5)
+  cat /proc/loadavg
+  # 4. the check: serves dist/ with `vite preview` on 4174, measures with the local Chrome
+  #    (CHROME_PATH, else /usr/bin/google-chrome, else Playwright's Chromium), stops the server
+  node tools/release-lcp-check.mjs
+  ```
+
+  It prints, and keeps in `../tmp/lcp-release-<date>-<time>/lcp.md` beside every Lighthouse
+  JSON report, a header (commit, Lighthouse and Chrome versions, cores, load before and
+  after), the four-category table of the release suite and docs/perf.md's table: per page the
+  median mobile LCP (s), TBT (ms), CLS and score, and the desktop LCP and score. Exit 0 means
+  every mobile LCP is within 2.5 s and accessibility, best practices and SEO are at least 95
+  (performance is report-only during Alpha; Beta removes `--perf-report-only` from
+  `lighthouseArgs` in the script, as from the release suite); exit 1 lists the pages over
+  (`mobile LCP over 2.5 s: <page> <s>`), exit 2 means the machine was not idle. Measure part
+  of it with `-- --only home,music` after the options (`--runs 1` for a trial).
+
+  Then record it: paste the header and the LCP table into [perf.md](perf.md) under a new
+  heading "Lighthouse LCP check, <release> (<date>)". For a page over 2.5 s, name the cause
+  from its mobile reports (`<page>-mobile-<n>.json`: the audits `lcp-breakdown-insight` and
+  `lcp-discovery-insight` say which phase is long, the main-thread and network audits what
+  fills it) and open a TODO item; the target is the owner's, so a page over it is reported,
+  not waved through. Repeat once on the real hosting after the first deploy:
+  `node tools/release-lcp-check.mjs --url https://gladoffice.com` (the same machine rules).
+  Without Lighthouse (no `node_modules`), do it by hand in Chrome DevTools: a new Incognito
+  window, DevTools › Lighthouse, Mode "Navigation", Device "Mobile", only Performance, then
+  "Desktop"; open each page of `PAGES` in `tools/lighthouse-pages.mjs` three times (clear site
+  data between runs), read LCP, TBT and CLS from the Metrics, take the median of three.
+
 - **Screen-reader spot checks** (owner, before every formal release, while the full suite
   runs): the five checks in [spec/quality.md](spec/quality.md) › Release checks › Screen
   readers (Home, opening Docs, the Docs ribbon, Settings, Save As), with VoiceOver and Safari

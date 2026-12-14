@@ -3,7 +3,7 @@
 # tools/svg-assets
 
 The SVG asset library's tools (spec: `docs/spec/svg-asset-library.md`): `check.mjs` (the checker,
-section 9), `import.mjs` (the import into `apps/svg/library/`, section 14), `usage.mjs` (where an
+section 9), `import.mjs` (the import into `apps/svg/library/`, section 14), `upgrade-metadata.mjs` (the Alpha pack rebuild on push day, section 14; deleted after it), `usage.mjs` (where an
 asset is used; `assetUses`, the browse order's counts, docs/spec/libraries.md, 8), `natural-earth.mjs`
 (the world, continent and region map outlines from a local Natural Earth download, section 14,
 Map outlines; `lib/shapefile.mjs` reads the download, `lib/outline.mjs` fills and traces the land),

@@ -579,7 +579,7 @@ a test in `e2e/web/ui-consistency.spec.ts`, which the push tier runs.
 A local run is not a record: the gate only counts runs on GitHub.
 
 Acceptance: `tools/tests/e2e-ci-specs.test.mjs`, `tools/ci/tests/release-gate.test.mjs`,
-`tools/tests/lighthouse-pages.test.mjs`, `tools/tests/check-deploy.test.mjs`,
+`tools/tests/lighthouse-pages.test.mjs`, `tools/tests/release-lcp-check.test.mjs`, `tools/tests/check-deploy.test.mjs`,
 `tools/ci/tests/release-check.test.mjs`, `tools/ci/tests/test-shard.test.mjs`, `apps/desktop/scripts/ci.test.mjs` and
 `apps/desktop/scripts/release-workflow.test.mjs` (`docs/spec/quality.md` › CI lists the test
 names). The workflows pass `actionlint` 1.7.7 with ShellCheck 0.10.0.

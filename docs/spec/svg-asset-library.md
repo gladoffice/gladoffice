@@ -1692,6 +1692,28 @@ GladOffice. ``, with `, coloured with its official palette` before the full stop
   converter).
 - **Parts libraries** (RG2-D04's `parts/`, 86 atoms of the Kenney Shape mascots): not imported;
   the import takes complete assets only, and a parts library waits for a spec decision.
+- **The Alpha pack rebuild** (push day; owner decision, 2026-11-27, format freeze): the
+  packs hold most assets with the pre-Alpha metadata (`"format":1`, no `schema`, and the
+  pixel style's `"view":"top-down"`); readers accept both forms until the rebuild. The
+  command `node tools/svg-assets/upgrade-metadata.mjs [--out apps/svg/library] [--dry-run]`
+  rewrites every bundle asset's metadata to `"format":"glad-svg-asset","schema":1` and `top`
+  for `top-down`, in place and nothing else (the metadata may be stored with `&quot;`, and
+  `format` may sit anywhere in it; the rewritten metadata is parsed again and must equal the
+  old one but for those two changes, else the command stops), and a `version: 1` index as a
+  schema 1 index (`writeLibraryIndex`); an asset or index already in the current form is not
+  touched, so a second run changes nothing. Then `assets:pack` packs the changed bundles into
+  a new tag (the tar is deterministic, so the pack's SHA-256 follows from the library's
+  bytes alone) and `assets:upload` publishes it (docs/RELEASE.md, Push day: the SVG library
+  pack). The checker accepts the result (`node tools/svg-assets/check.mjs
+apps/svg/library/bundles`: pixel assets must equal what their `.px` builds). After the
+  new pack is pinned, this command and the legacy branches of the readers (`legacy` in
+  `rules.mjs`, `pixel.mjs`, `library-index.mjs` and `asset-import.ts`) are deleted. Acceptance (`tools/svg-assets/tests/upgrade-metadata.test.mjs`):
+  `upgradeAsset moves format 1 to glad-svg-asset and schema 1 and top-down to top, nothing else`,
+  `upgradeAsset handles metadata stored with &quot; and format anywhere in it`,
+  `upgradeAsset leaves current assets alone and refuses metadata it cannot read`,
+  `upgradeLibrary rewrites bundles and a version 1 index, and a second run changes nothing`,
+  `upgradeLibrary --dry-run writes nothing`, and
+  `upgradeLibrary stops at a bundle that is not laid out as the import writes it`.
 - **Credits** (owner, 2026-11-21): the sets are credited on the Licences & credits page
   (site-pages.md, Licences page), in `ASSET-MODIFICATIONS.md` (above) and in
   `apps/svg/library-provenance.json`, with the words "re-cut and rigged for GladOffice" (and,

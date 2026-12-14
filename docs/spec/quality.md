@@ -2138,6 +2138,24 @@ list stays manual ([`docs/RELEASE.md`](../RELEASE.md) › Release checks still d
   with the converter (`GLADOFFICE_CONVERT_DIR`, as a deploy has it): performance follows the
   CPU of the moment (the same build scored 30–79 for Docs mobile and 68–99 for Code
   desktop on a shared machine at a load of 12–60); the other three categories do not.
+- **Lighthouse LCP check** (owner decision, 2026-11-26; by hand before every formal release,
+  on an idle machine; the procedure is in [`docs/RELEASE.md`](../RELEASE.md) › Release checks
+  still done by hand): **target, the median mobile LCP of every page is at most 2.5 s**, on
+  Home and each editor's first open, both presets, three runs each. `node
+tools/lighthouse-pages.mjs <url> --runs 3 --lcp` adds docs/perf.md's table (per page the
+  median mobile LCP in seconds, TBT, CLS and score, and the desktop LCP and score; a mobile LCP
+  over the target in bold) and exits 1 when a mobile median LCP is over the target or missing.
+  `node tools/release-lcp-check.mjs` is the one command: it refuses a machine whose 1-minute
+  load is over 1.5 (exit 2), serves `dist/` with `vite preview` on 4174 (or takes `--url`),
+  measures with the local Chrome (`CHROME_PATH`, else the system Chrome, else Playwright's
+  Chromium) and writes the header, the tables and every report to `../tmp/lcp-release-<stamp>/`.
+  Acceptance (`tools/tests/lighthouse-pages.test.mjs`): `a report gives its LCP in seconds, TBT
+in milliseconds and CLS, and the median keeps them exact`, `the LCP table gives each page both
+presets and marks a mobile LCP over the target`, `a mobile median LCP over the target fails
+the check, a desktop one never does`; (`tools/tests/release-lcp-check.test.mjs`): `the check
+refuses a machine that is not idle`, `the check measures with the local Chrome: CHROME_PATH,
+else the system Chrome, else Playwright`, `the check runs the release measurement: three runs,
+both presets, the LCP target`.
 - **Accessibility scan**: the axe-core scan of the app (`bun run check:a11y`), in the full
   suite's `a11y` job; screen-reader spot checks stay manual.
 
