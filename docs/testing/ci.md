@@ -57,7 +57,7 @@ can:
 - `ci.yml` › `checks`: `bun run licenses`, `check:new-deps`, `cargo deny check licenses` (spreadsheet engine),
   `format:check`, `check:theme-colors`, `check:core-env`, `check:file-size`,
   `check:duplicates`, `check:native-controls`, `check:storage-access`, `check:skill-version`, `check:binaries`, `check:picture-sites`, `check:english-comments`,
-  `check:shortcut-notation`, `check:imports`, `check:layers`, `check:cycles`, `lint` (Oxlint for
+  `check:home-paths`, `check:shortcut-notation`, `check:imports`, `check:layers`, `check:cycles`, `lint` (Oxlint for
   TypeScript and JavaScript, then ESLint for every `.svelte` file), the committed docx fixtures
   against their generator, `check:dead-code`. The changed-file checks compare with the pull
   request's base (`HEAD^1` of its merge commit) or the push's `before`; locally `format:check`
