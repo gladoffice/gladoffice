@@ -562,7 +562,6 @@ export const en = {
   installMarkOffline: 'Works offline after install',
   installMarkOnUse: 'Downloads on first use, then works offline',
   installWithSize: 'Install (about {size})',
-  installMacSoon: 'Coming in Beta',
   installWindowsNote: 'Not signed yet: if Windows warns, choose More info › Run anyway.',
   installCurrent: 'Installed',
   installSwitchFull: 'Switch to full',

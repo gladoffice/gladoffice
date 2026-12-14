@@ -41,8 +41,44 @@ interface Options {
   key: string | null
 }
 
-const RELEASES = 'https://github.com/gladoffice/gladoffice/releases/download/'
+const REPOSITORY = 'https://github.com/gladoffice/gladoffice/releases'
+const RELEASES = `${REPOSITORY}/download/`
 const HOUR = 60 * 60 * 1000
+
+/** What is used of a fetch: the session's own, so the request guard sees every request. */
+export type Fetch = (
+  url: string,
+  init?: { method?: string },
+) => Promise<{ ok: boolean; status: number; text(): Promise<string> }>
+
+/** electron-updater's feed for this system's package, as electron-builder names it. */
+function feedFile(platform: string): string {
+  if (platform === 'win32') return 'latest.yml'
+  return platform === 'darwin' ? 'latest-mac.yml' : 'latest-linux.yml'
+}
+
+/**
+ * The newest release that carries this system's feed, as the generic provider's URL; null
+ * when none of the releases feed's entries does. A release may hold only the web app or
+ * another system's packages (desktop-electron.md, Updates › Which release), so neither the
+ * newest entry nor GitHub's latest will do.
+ */
+export async function releaseWithFeed(platform: string, fetch: Fetch): Promise<string | null> {
+  const atom = await fetch(`${REPOSITORY}.atom`)
+  if (!atom.ok) throw new Error(`the releases feed answered ${atom.status}`)
+  const tags = new Set(
+    [...(await atom.text()).matchAll(/\/releases\/tag\/(v\d[0-9A-Za-z.-]*)"/g)].map(
+      ([, tag]) => tag!,
+    ),
+  )
+  for (const tag of tags) {
+    const release = `${RELEASES}${tag}/`
+    const found = await fetch(release + feedFile(platform), { method: 'HEAD' })
+    if (found.ok) return release
+    if (found.status !== 404) throw new Error(`${tag}'s feed answered ${found.status}`)
+  }
+  return null
+}
 
 /** A package's signature: beside it on the test feed, else on its version's GitHub release. */
 export function signatureUrl(file: string, version: string, feed?: string): string {

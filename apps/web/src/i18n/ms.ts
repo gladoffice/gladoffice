@@ -526,7 +526,6 @@ export default {
   installMarkOffline: 'Berfungsi di luar talian selepas dipasang',
   installMarkOnUse: 'Dimuat turun pada penggunaan pertama, kemudian berfungsi di luar talian',
   installWithSize: 'Pasang (kira-kira {size})',
-  installMacSoon: 'Akan datang dalam Beta',
   installWindowsNote:
     'Belum ditandatangani: jika Windows memberi amaran, pilih Maklumat lanjut › Jalankan juga.',
   installMetered: 'Sambungan ini mungkin dikenakan caj data. Muat turun kira-kira {size} sekarang?',

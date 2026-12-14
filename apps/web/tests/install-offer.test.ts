@@ -4,8 +4,10 @@ import { describe, expect, it } from 'vitest'
 import {
   COLUMNS,
   DESKTOP_DOWNLOADS,
+  DESKTOP_RELEASES,
   desktopLinks,
   desktopOrder,
+  desktopSystems,
   FEATURE_ROWS,
   fullDownload,
   needsMeteredConfirm,
@@ -29,33 +31,62 @@ describe('Install dialog', () => {
       expect(desktopOrder(system)).toEqual(['linux', 'windows', 'macos'])
   })
 
-  it('the desktop downloads come from the latest GitHub release under fixed names', () => {
+  it('the desktop downloads come from the release that shipped each system, under fixed names', () => {
+    const shipped = { linux: 'v1.0.0-alpha.2', windows: 'v1.0.0-alpha.3', macos: null }
     expect(DESKTOP_DOWNLOADS.base).toBe(
-      'https://github.com/gladoffice/gladoffice/releases/latest/download/',
+      'https://github.com/gladoffice/gladoffice/releases/download/',
     )
-    expect(desktopLinks('linux')).toEqual([
+    expect(desktopLinks('linux', shipped)).toEqual([
       {
         format: 'AppImage',
-        href: 'https://github.com/gladoffice/gladoffice/releases/latest/download/GladOffice-linux-x86_64.AppImage',
+        href: 'https://github.com/gladoffice/gladoffice/releases/download/v1.0.0-alpha.2/GladOffice-linux-x86_64.AppImage',
       },
       {
         format: '.deb',
-        href: 'https://github.com/gladoffice/gladoffice/releases/latest/download/GladOffice-linux-amd64.deb',
+        href: 'https://github.com/gladoffice/gladoffice/releases/download/v1.0.0-alpha.2/GladOffice-linux-amd64.deb',
       },
     ])
-    expect(desktopLinks('windows').map(({ href }) => href.split('/').pop())).toEqual([
-      'GladOffice-windows-x64-setup.exe',
+    expect(desktopLinks('windows', shipped)).toEqual([
+      {
+        format: '.exe',
+        href: 'https://github.com/gladoffice/gladoffice/releases/download/v1.0.0-alpha.3/GladOffice-windows-x64-setup.exe',
+      },
     ])
-    // macOS comes in Beta
-    expect(desktopLinks('macos')).toEqual([])
-    // no version in a name, so "latest" always resolves
-    for (const system of ['linux', 'windows'] as const)
-      for (const { href } of desktopLinks(system)) expect(href).not.toMatch(/\d+\.\d+\.\d+/)
+    // the names carry no version: only the tag differs between releases
+    for (const { asset } of [...DESKTOP_DOWNLOADS.linux, ...DESKTOP_DOWNLOADS.windows])
+      expect(asset).not.toMatch(/\d+\.\d+\.\d+/)
+    // macOS has no package yet, even with a tag
+    expect(desktopLinks('macos', { ...shipped, macos: 'v1.0.0-alpha.3' })).toEqual([])
+  })
+
+  it('the dialog offers only the desktop systems that have shipped, and no Desktop column before any', () => {
+    const none = { linux: null, windows: null, macos: null }
+    // the web app goes live before any desktop release (owner's release order, 2026-12-14)
+    for (const system of ['linux', 'windows', 'macos'] as const)
+      expect(desktopLinks(system, none)).toEqual([])
+    expect(desktopSystems('windows', none)).toEqual([])
+    expect(shownColumns(none)).toEqual(['full', 'light'])
+    // Linux first, then Windows: a visitor on Windows sees only Linux until Windows ships
+    const linux = { ...none, linux: 'v1.0.0-alpha.2' }
+    expect(desktopSystems('windows', linux)).toEqual(['linux'])
+    expect(shownColumns(linux)).toEqual(['desktop', 'full', 'light'])
+    const both = { ...linux, windows: 'v1.0.0-alpha.3' }
+    expect(desktopSystems('windows', both)).toEqual(['windows', 'linux'])
+  })
+
+  it('desktop-releases.json names a release tag or null for each desktop system', () => {
+    expect(Object.keys(DESKTOP_RELEASES).sort()).toEqual(['linux', 'macos', 'windows'])
+    for (const tag of Object.values(DESKTOP_RELEASES))
+      if (tag !== null) expect(tag).toMatch(/^v\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?$/)
   })
 
   it('the table hides the phone column until a phone app ships', () => {
     expect(COLUMNS.map(({ id }) => id)).toContain('phone')
-    expect(shownColumns()).toEqual(['desktop', 'full', 'light'])
+    expect(shownColumns({ linux: 'v1.0.0-alpha.2', windows: null, macos: null })).toEqual([
+      'desktop',
+      'full',
+      'light',
+    ])
     // every row marks every column, the phone's included
     for (const row of FEATURE_ROWS)
       expect(Object.keys(row.marks).sort()).toEqual(['desktop', 'full', 'light', 'phone'])

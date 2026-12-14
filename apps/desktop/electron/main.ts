@@ -42,7 +42,7 @@ import {
 } from './policy'
 import { OFFLINE_SCHEME, OfflineStore, offlineUrl, type OfflineList, type Tier } from './offline'
 import { spellCommands, withoutSpelling } from './spell'
-import { Updates, packageKind, type Updater } from './updates'
+import { Updates, packageKind, releaseWithFeed, type Fetch, type Updater } from './updates'
 import { placeOn, readWindowState, writeWindowState } from './window-state'
 import { words } from './words'
 
@@ -365,7 +365,7 @@ function startAddon(): Addon {
 
 const feed = app.isPackaged ? undefined : process.env.GLADOFFICE_UPDATE_URL
 
-function electronUpdater(): Updater {
+function electronUpdater(fetch: Fetch): Updater {
   autoUpdater.autoDownload = false
   autoUpdater.autoInstallOnAppQuit = false
   if (!app.isPackaged) {
@@ -376,12 +376,22 @@ function electronUpdater(): Updater {
     autoUpdater.updateConfigPath = config
     autoUpdater.forceDevUpdateConfig = true
   }
-  autoUpdater.setFeedURL(
-    feed
-      ? { provider: 'generic', url: feed }
-      : { provider: 'github', owner: 'gladoffice', repo: 'gladoffice' },
-  )
-  return autoUpdater as unknown as Updater
+  const updater = autoUpdater as unknown as Updater
+  if (feed) {
+    autoUpdater.setFeedURL({ provider: 'generic', url: feed })
+    return updater
+  }
+  return {
+    // each check points electron-updater at the newest release with this system's feed
+    checkForUpdates: async () => {
+      const url = await releaseWithFeed(process.platform, fetch)
+      if (!url) return null
+      autoUpdater.setFeedURL({ provider: 'generic', url })
+      return updater.checkForUpdates()
+    },
+    downloadUpdate: () => updater.downloadUpdate(),
+    install: (isSilent, isForceRunAfter) => updater.install(isSilent, isForceRunAfter),
+  }
 }
 
 function startUpdates(native: Addon): Updates {
@@ -390,7 +400,7 @@ function startUpdates(native: Addon): Updates {
   let updater: Updater | undefined
   const started = new Updates({
     addon: native,
-    updater: () => (updater ??= electronUpdater()),
+    updater: () => (updater ??= electronUpdater((url, init) => network.fetch(url, init))),
     send: (status) => send('update-status', status),
     fetchSignature: async (url) => {
       const response = await network.fetch(url)

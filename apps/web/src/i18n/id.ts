@@ -526,7 +526,6 @@ export default {
   installMarkOffline: 'Berfungsi offline setelah diinstal',
   installMarkOnUse: 'Diunduh saat pertama kali digunakan, lalu berfungsi offline',
   installWithSize: 'Instal (sekitar {size})',
-  installMacSoon: 'Segera hadir di Beta',
   installWindowsNote:
     'Belum ditandatangani: jika Windows memberi peringatan, pilih Info selengkapnya › Tetap jalankan.',
   installMetered: 'Koneksi ini mungkin dikenai biaya data. Unduh sekitar {size} sekarang?',
