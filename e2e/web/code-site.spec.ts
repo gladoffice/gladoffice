@@ -60,7 +60,7 @@ async function serve(page: Page, external: boolean) {
       contentType: 'text/html',
       headers: external
         ? {
-            'Content-Security-Policy': `default-src 'none'; script-src ${SITE} '${FRAME_HASH}' blob:; img-src data: blob:; style-src 'unsafe-inline'; sandbox allow-scripts`,
+            'Content-Security-Policy': `default-src 'none'; script-src ${SITE} '${FRAME_HASH}' blob: data:; img-src data: blob:; style-src 'unsafe-inline'; sandbox allow-scripts`,
           }
         : {},
     })

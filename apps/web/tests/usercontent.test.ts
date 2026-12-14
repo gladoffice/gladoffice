@@ -287,6 +287,17 @@ describe('the content site', () => {
     expect(run('null')).toEqual([])
   })
 
+  it('a page is named by its headers as well as its markup, so a changed policy is never served from a year-old cache', () => {
+    for (const file of Object.values(site.pages)) {
+      const digest = createHash('sha256')
+        .update(site.files[file]! + JSON.stringify(site.headers(file, null)))
+        .digest('base64')
+        .replace(/[^a-z0-9]/gi, '')
+        .slice(0, 12)
+      expect(file).toMatch(new RegExp(`^[a-z-]+\\.${digest}\\.html$`))
+    }
+  })
+
   it('the build writes the pages and host headers that say the same', () => {
     const dir = mkdtempSync(join(tmpdir(), 'gladoffice-usercontent-'))
     try {
