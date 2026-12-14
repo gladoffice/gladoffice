@@ -2439,7 +2439,9 @@ Chinese).
   (`packages/cutout/denoise/`, optional until published), served at a URL of its content
   (`models/<sha>/`, as Colorize's) in pieces of at most 20 MiB on the shared onnxruntime-web, in the models
   worker with the cut-out and the upscaler (`@gladoffice/cutout`). Not in `offline-plan.json`.
-  A build without the pack hides the row (`GLADOFFICE_DENOISE=off`, as the AI fill). The
+  A build without the pack hides the row (`GLADOFFICE_DENOISE=off`, as the AI fill) and warns;
+  `gladoffice-build.json` records `"denoise"`, and the deploy guard refuses a build without it
+  (architecture.md, Deploying), so a release never ships without Smart Denoise. The
   desktop and mobile apps do not carry it: they download it from our own site on first use,
   as Colorize's (desktop.md, What the app carries; the first-use note and progress show,
   `modelInApp`); its GPU path waits for the native bridge (native-compute.md), until then it

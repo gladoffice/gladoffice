@@ -4,7 +4,8 @@
  * The guard before every deploy of gladoffice.com's four static-assets Workers (`bun run
  * deploy`, `bun run deploy:<site>`; docs/deploy-cloudflare.md, step 8): refuses
  *   - the app's `dist/` without its build record, one marked sparse (docs/spec/architecture.md,
- *     Sparse worktrees) and one that fails `check-web-build`;
+ *     Sparse worktrees), one built without Smart Denoise's model and one that fails
+ *     `check-web-build`;
  *   - a style site's `dist-styles/`, a Help site's `dist-help/` or the developer docs'
  *     `dist-docs/` that is missing, (the style and Help sites) built for local review only
  *     (`--local-assets`), or (the style site) still holding its thumbnails or previews;
@@ -34,8 +35,13 @@ function checkWebBuild(dist) {
 export function deployRefusal(dist, check = checkWebBuild) {
   const record = join(dist, 'gladoffice-build.json')
   if (!existsSync(record)) return `${record} is missing: build with bun run build:site first`
-  if (JSON.parse(readFileSync(record, 'utf8')).sparse === true)
+  const report = JSON.parse(readFileSync(record, 'utf8'))
+  if (report.sparse === true)
     return 'dist/ is a sparse build (GLADOFFICE_SPARSE_BUILD=1, without the template pictures): build again in a full checkout'
+  // an Alpha feature whose model comes from a pack: the build only warns without it, the
+  // release must not ship without it (docs/spec/image-editor.md, Smart Denoise)
+  if (report.denoise !== true)
+    return 'dist/ was built without Smart Denoise (the denoise pack is missing: bun run assets:fetch, then build again)'
   if (!check(dist)) return 'dist/ fails node tools/check-web-build.mjs (above)'
   return null
 }
