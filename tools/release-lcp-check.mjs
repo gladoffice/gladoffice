@@ -51,7 +51,7 @@ export function chromePath(env = process.env, exists = existsSync, platform = pr
 }
 
 /** the arguments of tools/lighthouse-pages.mjs for the release measurement */
-export function lighthouseArgs({ url, out, runs = 3, extra = [] }) {
+export function lighthouseArgs({ url, out, runs = 3, extra = /** @type {string[]} */ ([]) }) {
   return [
     url,
     '--runs',

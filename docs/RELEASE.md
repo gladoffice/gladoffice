@@ -96,11 +96,11 @@ library, after the last SVG batch is packed, **before** the first push and befor
 release suite: packs are uploaded before the commit that pins them is pushed.
 
 ```bash
-cd ../gladoffice               # the release commit, clean
+cd <main checkout>                                                 # the release commit, clean
 node tools/packs/packs.mjs status                                  # no "Not in packs.json", no "Changed since packed"
 grep '"apps/svg/library/' packs.json | sha256sum                   # the pins the numbers below are for (next paragraph)
 node tools/packs/packs.mjs fetch --only svg-library                # the library on disk
-node tools/svg-assets/upgrade-metadata.mjs --dry-run               # expect: would upgrade 2173 asset(s) in 40 bundle(s), no index.json line
+node tools/svg-assets/upgrade-metadata.mjs --dry-run               # expect: would upgrade 2161 asset(s) in 40 bundle(s), no index.json line
 node tools/svg-assets/upgrade-metadata.mjs                         # the rewrite; a second run says 0 asset(s) in 0 bundle(s)
 node tools/svg-assets/check.mjs apps/svg/library/bundles           # the same pass/fail as before the rewrite (below)
 GLADOFFICE_PACKS_OUT=../tmp/assets-packs/release \
@@ -110,22 +110,24 @@ node tools/packs/packs.mjs upload --run                            # with the ot
 git add packs.json && git commit -m "SVG library pack rebuilt with schema 1 metadata"
 ```
 
-**Expected**, for the library pinned by `fix/b39-integration` at `a9dc1c4dfc` (dry run of
-2026-11-28 in a scratch worktree, output in `../tmp/release-prep/`; `grep '"apps/svg/library/'
-packs.json | sha256sum` there was `bafe59b3a68679630baf62fd9c5d1a67c4a052556dad3dffbd4846a886656d4f`, 62 pinned files):
+**Expected**, for the library of the push-day rehearsal of 2026-12-14 (the held branches merged
+on `next`; output in `../tmp/rc-rehearsal-1214/`, its packs.json before the dry run kept as
+`packs-83d5997d5e.json`; `grep '"apps/svg/library/' packs.json | sha256sum` there was
+`efb5ca3addea1a0ff77aafea6f72697099addfffc1a3a4df25b02a2c1dc3c817`, 73 pinned files):
 
-- `upgrade-metadata.mjs` upgrades 2,173 assets in all 40 bundles; `index.json` is already a
-  schema 1 index (the last imports wrote it), so it is not touched, and neither are the
-  translations.
-- One pack, `svg-library-<YYYYMMDD>schema1-01.tar`, 40 files (the 40 bundles), 21,875,712
+- `upgrade-metadata.mjs` upgrades 2,161 assets in all 40 bundles (2,173 in the first dry run of
+  2026-11-28 on `a9dc1c4dfc`, whose pack was 21,875,712 bytes); `index.json`
+  is already a schema 1 index (the last imports wrote it), so it is not touched, and neither
+  are the translations.
+- One pack, `svg-library-<YYYYMMDD>schema1-01.tar`, 40 files (the 40 bundles), 64,592,896
   bytes, SHA-256
-  `817f14745f49cebc7196875ce93cdf91449622d75f4ca2a042cd892ca2e7ab4a`. The tar is
+  `361c1a21a68faec5e502c78f23467a65c305892579564f64f0ca02f47292a5f1`. The tar is
   deterministic and the tag is not in it, so the same library bytes give this SHA on any
   machine, under any tag.
 - `packs.json`: one new pack line, the 40 bundle pins moved to it (41 insertions, 40
   deletions); `git diff --stat` shows nothing else.
 - The checker (`node tools/svg-assets/check.mjs apps/svg/library/bundles`, about 11 min on
-  one core) gives the same verdicts before and after the rewrite: 2,262 assets, 2,261 pass and
+  one core; numbers of the 2026-11-28 run, not repeated in the rehearsal) gives the same verdicts before and after the rewrite: 2,262 assets, 2,261 pass and
   one fails, `people-masked-person-with-teal-prosthesis-open-peeps` on `[setup]`, which was
   already so and is waived at import. Only the warnings differ, 113 assets with warnings
   before and 115 after: the 26 bytes the new metadata adds carry two assets over a `[size]`
