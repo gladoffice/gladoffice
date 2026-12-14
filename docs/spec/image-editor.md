@@ -1226,11 +1226,15 @@ sections that open on demand. Every field of the panel is a field of the `brush`
 - **Paper is the picture's, Grain is the brush's.** Real paper is under every stroke, its
   tooth lines up from stroke to stroke and from brush to brush, and an agent painting a
   landscape must not send it a hundred times; so the paper type is one setting of the open
-  picture (default Smooth, canvas-anchored, not saved in the file in Alpha), shown in this
+  picture (default Smooth, canvas-anchored), shown in this
   section as "Paper (this picture)", and each brush says how much it shows through with
   Grain. The paper does not draw itself on the picture: it changes only where paint lands.
-  The ops take `texture.paper` too, defaulting to the picture's paper in the app (Smooth in
-  the CLI), so an outside agent's stroke can name it.
+  Choosing a preset never changes the paper (owner decision, 2026-12-14). The paper is saved
+  with the picture where the format has room for it, PNG (beside the picture's Info) and PSD,
+  and read back on opening, so a picture painted on xuan paper goes on on xuan paper; any
+  other format opens on Smooth (owner decision, 2026-12-14). The ops take `texture.paper`
+  too, defaulting to the picture's paper (as saved in the file, in the app and the CLI), so an
+  outside agent's stroke can name it.
 - **Ink:** the brush starts every stroke with its Ink load and, with Runs dry above 0, lays
   less as the stroke goes on (by distance), so a long Flying white stroke breaks up at its end.
 - **Save as my brush…** (batch 2): asks for a name (an inline field in the head, Enter saves,
