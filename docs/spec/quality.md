@@ -2144,7 +2144,10 @@ list stays manual ([`docs/RELEASE.md`](../RELEASE.md) › Release checks still d
   desktop on a shared machine at a load of 12–60); the other three categories do not.
 - **Lighthouse LCP check** (owner decision, 2026-11-26; by hand before every formal release,
   on an idle machine; the procedure is in [`docs/RELEASE.md`](../RELEASE.md) › Release checks
-  still done by hand): **target, the median mobile LCP of every page is at most 2.5 s**, on
+  still done by hand): **target, the median mobile LCP of every page is at most 3.0 s in Alpha**
+  (owner decision, 2026-12-14, was 2.5 s: Lighthouse's simulated LCP counts the initial scripts
+  before the first paint, docs/perf.md › Heading in the HTML; Beta starts the scripts after the
+  first paint and goes back to 2.5 s), on
   Home and each editor's first open, both presets, three runs each. `node
 tools/lighthouse-pages.mjs <url> --runs 3 --lcp` adds docs/perf.md's table (per page the
   median mobile LCP in seconds, TBT, CLS and score, and the desktop LCP and score; a mobile LCP

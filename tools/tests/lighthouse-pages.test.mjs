@@ -145,7 +145,7 @@ test('a report gives its LCP in seconds, TBT in milliseconds and CLS, and the me
 })
 
 test('the LCP table gives each page both presets and marks a mobile LCP over the target', () => {
-  assert.equal(LCP_TARGET, 2.5)
+  assert.equal(LCP_TARGET, 3)
   const row = (page, preset, lcp, tbt, cls, performance) => ({
     page,
     preset,
@@ -155,9 +155,9 @@ test('the LCP table gives each page both presets and marks a mobile LCP over the
   const rows = [
     row('home', 'mobile', 2.42, 613.4, 0.0008, 69),
     row('home', 'desktop', 0.781, 0, 0, 92),
-    row('music', 'mobile', 2.774, 4031.2, 0.0071, 53),
+    row('music', 'mobile', 3.074, 4031.2, 0.0071, 53),
     row('music', 'desktop', 1.09, 5, 0.01, 69),
-    row('pdf', 'mobile', 2.5, 100, 0, 90),
+    row('pdf', 'mobile', 3, 100, 0, 90),
   ]
   assert.equal(
     lcpTable(rows),
@@ -165,19 +165,19 @@ test('the LCP table gives each page both presets and marks a mobile LCP over the
       '| Page | Mobile LCP (s) | Mobile TBT (ms) | CLS (mobile) | Mobile score | Desktop LCP (s) | Desktop score |',
       '| --- | --- | --- | --- | --- | --- | --- |',
       '| home | 2.42 | 613 | 0.001 | 69 | 0.78 | 92 |',
-      '| music | **2.77** | 4031 | 0.007 | 53 | 1.09 | 69 |',
-      '| pdf | 2.50 | 100 | 0.000 | 90 | - | - |',
+      '| music | **3.07** | 4031 | 0.007 | 53 | 1.09 | 69 |',
+      '| pdf | 3.00 | 100 | 0.000 | 90 | - | - |',
     ].join('\n'),
   )
 })
 
 test('a mobile median LCP over the target fails the check, a desktop one never does', () => {
   const rows = [
-    { page: 'home', preset: 'mobile', metrics: { lcp: 2.5, tbt: 0, cls: 0 } },
-    { page: 'docs', preset: 'mobile', metrics: { lcp: 2.51, tbt: 0, cls: 0 } },
+    { page: 'home', preset: 'mobile', metrics: { lcp: 3, tbt: 0, cls: 0 } },
+    { page: 'docs', preset: 'mobile', metrics: { lcp: 3.01, tbt: 0, cls: 0 } },
     { page: 'sheets', preset: 'mobile', metrics: { lcp: null, tbt: 0, cls: 0 } },
     { page: 'docs', preset: 'desktop', metrics: { lcp: 4, tbt: 0, cls: 0 } },
   ]
-  assert.deepEqual(overTarget(rows, LCP_TARGET), ['docs 2.51', 'sheets ?'])
+  assert.deepEqual(overTarget(rows, LCP_TARGET), ['docs 3.01', 'sheets ?'])
   assert.deepEqual(overTarget(rows.slice(0, 1), LCP_TARGET), [])
 })

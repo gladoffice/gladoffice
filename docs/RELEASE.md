@@ -432,9 +432,12 @@ release's notes. Trigger the suite afterwards anyway.
   final production build, on an idle machine, Lighthouse with the mobile and desktop presets,
   three runs each, on Home and each editor's first open (`/#/new/<type>`, 13 pages: 78 runs,
   about 30-45 min, an estimate until the first real run). **Target: the median mobile LCP is at
-  most 2.5 s on every page**; a page over it is listed with its cause. The last measurement
-  (2026-11-27, [perf.md](perf.md) › Heading first and Music's layout shift) was under load; this
-  is the first on an idle machine. One command does it, and refuses to start on a busy one:
+  most 3.0 s on every page for Alpha** (owner decision, 2026-12-14, replacing 2.5 s; Beta goes
+  back to 2.5 s with the scripts starting after the first paint, as Lighthouse's simulated LCP
+  counts the initial scripts before the first paint, [perf.md](perf.md) › Heading in the HTML);
+  a page over it is listed with its cause. The Alpha RC measurement is in
+  [perf.md](perf.md) › Lighthouse LCP check, Alpha RC (2026-12-14). One command does it, and
+  refuses to start on a busy machine:
 
   ```bash
   # 1. the release commit, clean, with its pictures and fonts
@@ -456,14 +459,14 @@ release's notes. Trigger the suite afterwards anyway.
   JSON report, a header (commit, Lighthouse and Chrome versions, cores, load before and
   after), the four-category table of the release suite and docs/perf.md's table: per page the
   median mobile LCP (s), TBT (ms), CLS and score, and the desktop LCP and score. Exit 0 means
-  every mobile LCP is within 2.5 s and accessibility, best practices and SEO are at least 95
+  every mobile LCP is within 3.0 s and accessibility, best practices and SEO are at least 95
   (performance is report-only during Alpha; Beta removes `--perf-report-only` from
   `lighthouseArgs` in the script, as from the release suite); exit 1 lists the pages over
-  (`mobile LCP over 2.5 s: <page> <s>`), exit 2 means the machine was not idle. Measure part
+  (`mobile LCP over 3.0 s: <page> <s>`), exit 2 means the machine was not idle. Measure part
   of it with `-- --only home,music` after the options (`--runs 1` for a trial).
 
   Then record it: paste the header and the LCP table into [perf.md](perf.md) under a new
-  heading "Lighthouse LCP check, <release> (<date>)". For a page over 2.5 s, name the cause
+  heading "Lighthouse LCP check, <release> (<date>)". For a page over 3.0 s, name the cause
   from its mobile reports (`<page>-mobile-<n>.json`: the audits `lcp-breakdown-insight` and
   `lcp-discovery-insight` say which phase is long, the main-thread and network audits what
   fills it) and open a TODO item; the target is the owner's, so a page over it is reported,
