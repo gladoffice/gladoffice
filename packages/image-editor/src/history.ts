@@ -202,6 +202,23 @@ export class TileEdit {
     const i = ((y - ty * TILE) * w + (x - tx * TILE)) * 4
     for (let c = 0; c < 4; c++) out[c] = tile[i + c]!
   }
+  /** row `y` from `x0` to `x1` (exclusive) as it was before the edit, into `out` from 0, a tile's run at a time (the wet brushes read whole rows) */
+  originalRow(x0: number, x1: number, y: number, out: Uint8ClampedArray): void {
+    const p = this.pixels()
+    const cols = Math.ceil(p.width / TILE)
+    const ty = Math.floor(y / TILE)
+    for (let x = x0; x < x1;) {
+      const tx = Math.floor(x / TILE)
+      const end = Math.min(x1, (tx + 1) * TILE)
+      const tile = this.before.get(ty * cols + tx)
+      if (tile) {
+        const w = Math.min(TILE, p.width - tx * TILE)
+        const from = ((y - ty * TILE) * w + (x - tx * TILE)) * 4
+        out.set(tile.subarray(from, from + (end - x) * 4), (x - x0) * 4)
+      } else out.set(p.data.subarray((y * p.width + x) * 4, (y * p.width + end) * 4), (x - x0) * 4)
+      x = end
+    }
+  }
 
   finish(): Step | null {
     if (!this.before.size) return null
