@@ -135,6 +135,12 @@ export async function openFile(page: Page, path: string): Promise<void> {
   await appMounted(page)
   const chooser = page.waitForEvent('filechooser')
   const home = page.getByRole('button', { name: 'Open or drop a file', exact: false })
+  // #panels can be in place before Home draws its button (Firefox under load): a check made
+  // then took the File menu of an editor that was not there and waited out the test
+  const editorShown = page.locator(
+    '.editor-panel:not([hidden]) .editor-page, .editor-panel:not([hidden]) iframe[data-editor-kind]',
+  )
+  await home.or(editorShown).first().waitFor()
   if (await home.isVisible()) await home.click()
   else await fileMenuItem(page, /^Open…/)
   await (await chooser).setFiles(path)
