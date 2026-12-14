@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The built copies of the packed files against their pins in packs.json
-// (docs/spec/architecture.md, Large files outside git).
+// (docs/spec/architecture.md, Large files outside git), and the files the bundled code loads
+// by address (Generated build inputs).
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
@@ -8,6 +9,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import test from 'node:test'
 import { packedCopyErrors } from '../check-web-build/packs.mjs'
+import { unbundledUrlErrors } from '../check-web-build/sites.mjs'
 
 const sha = (text) => createHash('sha256').update(text).digest('hex')
 /** a pin for `text`, as packs.json writes it */
@@ -161,4 +163,30 @@ test('the classical MusicXML scores are checked in the music library they were b
     pins: scores,
   })
   assert.match(own.errors.join('\n'), /dist-music\/scores\/classical-bach-air\.mxl/)
+})
+
+test('a bundled file that loads a missing file by address fails the build check', (t) => {
+  const built = {
+    'assets/trace-worker-1.js': 'fetch(new URL("../generated/trace.wasm", import.meta.url))',
+    'assets/sheets-2.js':
+      'new URL("engine-3.wasm",import.meta.url);new URL(`./font-4.woff2`, import.meta.url)',
+    'assets/engine-3.wasm': 'wasm',
+    'assets/font-4.woff2': 'font',
+    // absolute and outside addresses are not files of the build
+    'assets/remote-5.js':
+      'new URL("https://example.org/a.wasm", import.meta.url);new URL("/x.js", import.meta.url)',
+    // a library copied as it is, outside assets/, keeps its own optional files
+    'ort/ort.mjs': 'new URL("ort-wasm-simd-threaded.asyncify.wasm", import.meta.url)',
+  }
+  const root = folder(
+    t,
+    Object.fromEntries(Object.entries(built).map(([path, text]) => [`dist/${path}`, text])),
+  )
+  const dist = join(root, 'dist')
+  const files = Object.keys(built).map((path) => ({ path, size: 1 }))
+  const errors = unbundledUrlErrors(dist, files)
+  assert.equal(errors.length, 1)
+  assert.match(errors[0], /assets\/trace-worker-1\.js loads \.\.\/generated\/trace\.wasm/)
+  assert.match(errors[0], /bun run build:wasm/)
+  assert.deepEqual(unbundledUrlErrors(dist, files.slice(1)), [])
 })

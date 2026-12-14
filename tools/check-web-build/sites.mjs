@@ -296,6 +296,30 @@ export function fontStylesheetErrors(
 const faceKey = ({ weight: [lo, hi], italic }) =>
   `${lo === hi ? lo : `${lo}-${hi}`}${italic ? '-italic' : ''}`
 
+const URL_OF_MODULE = /new URL\(\s*(["'`])([^"'`$\\]+)\1\s*,\s*import\.meta\.url\s*\)/g
+
+/**
+ * Errors for the bundled code's `new URL('<relative>', import.meta.url)` whose file is not in
+ * the build: Vite leaves such an address as it is when its source is missing at build time
+ * (a git-ignored `generated/` folder not built), and the app gets a 404 at run time
+ * (docs/spec/architecture.md, Generated build inputs). Only `assets/`, Vite's output:
+ * libraries copied as they are elsewhere keep addresses of files they may never load.
+ */
+export function unbundledUrlErrors(dist, files) {
+  const errors = []
+  for (const { path } of files) {
+    if (!path.startsWith('assets/') || !/\.m?js$/.test(path)) continue
+    for (const [, , address] of readFileSync(resolve(dist, path), 'utf8').matchAll(URL_OF_MODULE)) {
+      if (/^([a-z][a-z\d+.-]*:|\/|#)/i.test(address)) continue
+      if (!existsSync(resolve(dist, path, '..', address.split(/[?#]/)[0])))
+        errors.push(
+          `${path} loads ${address}, which is not in the build: its source was missing at build time; run \`bun run build:wasm\` (or the generator of that file) and rebuild.`,
+        )
+    }
+  }
+  return errors
+}
+
 export function siteFiles(root) {
   const walk = (directory) =>
     readdirSync(directory, { withFileTypes: true }).flatMap((entry) =>
