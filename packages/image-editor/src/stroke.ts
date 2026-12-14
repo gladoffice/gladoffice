@@ -17,8 +17,29 @@ import { dabFlow, depositToward, inkAt, inkDeposit } from './brush/ink'
 import { jitter, pickVariant } from './brush/random'
 import { Wash, WetMix, bilinear, wetKind } from './brush/wet'
 import type { TileEdit } from './history'
-import { DYNAMICS, TIP, smudgeFeel, type Dynamics, type PaintOptions, type Tip } from './paint'
+import { smudgeFeel, type Dynamics, type PaintOptions, type Tip, type TipShape } from './paint'
 import type { Pixels } from './pixels'
+
+export const TIP_SHAPES: readonly TipShape[] = ['round', 'flat', 'bristle']
+
+export const TIP: Readonly<Tip> = {
+  shape: 'round',
+  roundness: 1,
+  angle: 0,
+  angleFollowsStroke: false,
+}
+
+export const DYNAMICS: Readonly<Dynamics> = {
+  taperStart: 0,
+  taperEnd: 0,
+  sizeCurve: 'linear',
+  sizeMin: 0.2,
+  flowCurve: 'off',
+  flowMin: 0,
+  scatter: 0,
+  sizeJitter: 0,
+  angleJitter: 0,
+}
 
 /** fields of the stroke's way buffer (Stroke.way): x, y, pressure, distance, direction x, y */
 const F = 6
@@ -262,9 +283,13 @@ export class Stroke {
     while (this.next <= limit + 1e-9) {
       const s = this.next
       let x: number, y: number, p: number, dx: number, dy: number
+      // the way's own direction here: the step follows it, the tip the smoothed one
+      let wx = NaN
+      let wy = NaN
       if (n === 1) {
-        // a following tip has no direction before the first move
-        if (follows && !final) break
+        // a following tip has no direction before the first move; hairs do not know yet
+        // whether the press is a click (printed whole) or a stroke's start (ramped in)
+        if ((follows || this.hairs) && !final) break
         ;[x, y, p] = way as [number, number, number]
         dx = dy = NaN
       } else {
@@ -276,9 +301,24 @@ export class Stroke {
         const t = run > 0 ? Math.min(1, (s - way[a + 3]!) / run) : 1
         x = way[a]! + (way[b]! - way[a]!) * t
         y = way[a + 1]! + (way[b + 1]! - way[a + 1]!) * t
+        if (run > 0) {
+          wx = (way[b]! - way[a]!) / run
+          wy = (way[b + 1]! - way[a + 1]!) / run
+        }
         p = way[a + 2]! + (way[b + 2]! - way[a + 2]!) * t
         dx = way[b + 4]!
         dy = way[b + 5]!
+        // the direction turns along the segment, not at its start: a following bitmap tip
+        // turned a step at every pen point leaves its hairs' ends as a tick a point apart
+        const ax = way[a + 4]!
+        const ay = way[a + 5]!
+        if (!Number.isNaN(ax) && t < 1 && ax * dx + ay * dy > 0) {
+          const mx = ax + (dx - ax) * t
+          const my = ay + (dy - ay) * t
+          const m = Math.hypot(mx, my)
+          dx = mx / m
+          dy = my / m
+        }
       }
       let f = 1
       if (taperStart > 0) f = Math.min(f, s / taperStart)
@@ -290,7 +330,9 @@ export class Stroke {
         c = dx * this.cos - dy * this.sin
         sn = dy * this.cos + dx * this.sin
       }
-      const step = this.spacing(r, c, sn, dx, dy)
+      // a thin tip turned to the smoothed direction past a sharp corner would be spaced
+      // along its long axis while it travels across it: gaps
+      const step = this.spacing(r, c, sn, Number.isNaN(wx) ? dx : wx, Number.isNaN(wx) ? dy : wy)
       this.lay1(x, y, r, c, sn, p, s, dx, dy, step, final)
       this.next = s + step
       if (n === 1) break
@@ -435,6 +477,14 @@ export class Stroke {
     const { look } = d
     let cov = this.cover(dx, dy, d.r, d.c, d.s, this.hard(), look.map)
     if (cov <= 0) return 0
+    if (this.wet instanceof Wash) {
+      // a wash floods its tip's shape: flat inside the half-strength outline, the tip's
+      // mottle and the paper's tooth gone (its paper shows by granulation), so the drying
+      // edge darkens the rim and not every fleck of the mask (Brush engine › Wet media)
+      cov = Math.min(1, 2 * cov)
+      if (this.o.ink) cov = inkDeposit(cov, look.ink)
+      return cov * look.rawFlow
+    }
     if (this.o.ink) cov = inkDeposit(cov, look.ink)
     const paper = this.o.grain ? (this.o.paper ?? null) : null
     if (paper) cov = grainCoverage(cov, sampleGrain(paper, d.cx + dx, d.cy + dy, 1), this.o.grain!)
@@ -478,7 +528,9 @@ export class Stroke {
     if (this.wet) {
       this.wetDab = { cx, cy, r, c: ca, s: sa, look }
       // the wet media's box is a square of this radius: it holds the turned tip's box
-      this.wet.dab(cx, cy, Math.max(ex, ey))
+      const reach = Math.max(ex, ey)
+      if (this.wet instanceof WetMix) this.wet.dab(cx, cy, reach, r)
+      else this.wet.dab(cx, cy, reach)
       return
     }
     const { mode, opacity, color, mask } = this.o

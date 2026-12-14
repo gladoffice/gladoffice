@@ -85,7 +85,13 @@
     // what is under way lands before the picture is read (a text waiting for its font)
     const flat = editor ? await editor.enqueue(() => doc!.flatten()) : doc.flatten()
     const jpeg = type === 'image/jpeg' && !hasTransparency(flat)
-    const blob = await encode(flat, jpeg ? 'image/jpeg' : 'image/png')
+    let blob = await encode(flat, jpeg ? 'image/jpeg' : 'image/png')
+    // the picture's paper goes with it, as Save writes it (Paper grain)
+    if (!jpeg && doc.paper !== 'smooth') {
+      const { withPngPaper } = await import('./formats/png-info')
+      const bytes = withPngPaper(new Uint8Array(await blob.arrayBuffer()), doc.paper)
+      blob = new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'image/png' })
+    }
     finish({
       blob,
       width: flat.width,

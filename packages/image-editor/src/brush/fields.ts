@@ -7,7 +7,7 @@
  * degrees, px); `strokeLook` turns them into the engine's shares where a stroke starts.
  */
 import type { PaintOptions, Tip, TipShape } from '../paint'
-import { TIP_SHAPES } from '../paint'
+import { TIP_SHAPES } from '../stroke'
 import type { Key } from '../i18n'
 import type { LateKey } from '../late/strings.svelte'
 import { PRESSURE_SHAPES, type PressureShape } from './curve'

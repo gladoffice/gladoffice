@@ -3,7 +3,7 @@
 // Code layout).
 import { untilAborted } from '@gladoffice/platform/worker-task'
 import { copyBrush } from '../brush/start'
-import { Smoother } from '../paint'
+import { Smoother, smudgeFeel } from '../paint'
 import { PressedStroke } from './pressed-stroke'
 import { lassoMask, rectMask, selectByColor, selectMode } from '../selection'
 import type { ToolPointer } from '../tools/context'
@@ -192,6 +192,10 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
   // nor while a release still runs (Patch's work loading): its press would be half taken
   if (ed.busy || ed.loadingTool || ed.dialog || !canvas || releasing.has(ed) || ed.releaseCommand)
     return
+  // another pointer's press while a stroke is held (a palm beside the pen) would replace the
+  // stroke, which could then paint outside the history once its engine arrives; a second
+  // finger beside a finger's stroke still pinches
+  if (ed.stroke && !(e.pointerType === 'touch' && ed.touches.has(ed.stroke.pointer))) return
   ed.lastPointer = e
   // a press on the canvas starts the picture as it is: the start card goes
   ed.starting = false
@@ -295,6 +299,8 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
       mask: doc.selection,
       // a mouse or a finger paints at full pressure unless Pressure from speed is on
       speedPressure: e.pointerType !== 'pen' && ed.pressureFromSpeed,
+      // as at the press: a stroke waiting for its engine must not take a later change
+      finger: smudgeFeel.finger,
     }
     const s = exact
       ? new exact.PixelStroke(target, edit, brush.size, [0, 0, 0, 0], doc.selection)
@@ -312,6 +318,7 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
     if (e.pointerType === 'pen') ed.penUsed = true
     ed.stroke = {
       stroke: s,
+      pointer: e.pointerId,
       edit,
       smoother: new Smoother(exact ? 0 : brush.smoothing / 100, ed.view.zoom),
     }
@@ -417,6 +424,7 @@ export function onPointerMove(ed: EditorState, e: PointerEvent) {
   }
   const { stroke, marquee, lasso, patchDrag, grab, moving } = ed
   if (stroke) {
+    if (stroke.ended || e.pointerId !== stroke.pointer) return
     const events = e.getCoalescedEvents?.() ?? [e]
     for (const ev of events.length ? events : [e]) {
       const [ex, ey] = toPicture(ed.view, ...local(ed, ev))
@@ -475,6 +483,9 @@ export function onPointerUp(ed: EditorState, e: PointerEvent): Promise<void> {
   const running = releasing.get(ed)
   if (running) return running
   if (!held(ed) && !ed.pan && !ed.touches.has(e.pointerId)) return Promise.resolve()
+  // the release of a press the held stroke ignored (onPointerDown)
+  if (ed.stroke && e.pointerId !== ed.stroke.pointer && !ed.touches.has(e.pointerId))
+    return Promise.resolve()
   let start!: () => void
   const work = new Promise<void>((resolve, reject) => {
     start = () => void release(ed, e).then(resolve, reject)
@@ -518,12 +529,20 @@ async function release(ed: EditorState, e: PointerEvent) {
     if (end) held.stroke.to(...end, e.timeStamp)
     // a stroke still waiting for its engine or media paints its points first (Brush engine › Loading)
     const s = held.stroke
-    const painted = s instanceof PressedStroke ? (s.waiting ? await s.ready : !s.failedToLoad) : true
-    if (ed.stroke === held) {
+    const waits = s instanceof PressedStroke && s.waiting
+    // no more points: a hover while the release waits would extend the finished stroke
+    if (waits) ed.stroke = { ...held, ended: true }
+    const painted = s instanceof PressedStroke ? (waits ? await s.ready : !s.failedToLoad) : true
+    const done = () => {
       held.stroke.finish?.()
       if (painted) doc.commit(held.edit)
       else held.edit.finish()?.undo()
       ed.stroke = null
+    }
+    // after the wait the release's input turn is over: the commit takes a new one
+    if (ed.stroke?.edit === held.edit) {
+      if (waits) ed.queue.input(done)
+      else done()
     }
   }
   if (ed.grab) {

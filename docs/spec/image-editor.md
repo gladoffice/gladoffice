@@ -1252,9 +1252,16 @@ for that before the stroke becomes its undo step. A press made with everything l
 at once, as before. A media file that cannot load (offline before it was cached) is said in
 a notice and the stroke paints without it; an engine that cannot load paints nothing and
 leaves no undo step. The values are those of the press (a copy), so a change during the wait
-does not reach the stroke. A second finger during the wait drops the stroke as it does a
-painted one. Tests: `a press before the engine loads paints its points once it arrives`
-(`tests/pressed-stroke.test.ts`), `a stroke waits for its bitmap tip and paper` and `a tip
+does not reach the stroke (Finger painting included). A second finger during the wait drops
+the stroke as it does a painted one, and a dropped stroke settles at once, so the release and
+the commands after it never wait for the network. Once released, the stroke takes no more
+points (a hovering pen) and commits in its own input turn. While a stroke is held, another
+pointer's press, moves and release are ignored (a palm beside the pen), except a second finger
+beside a finger's stroke, which pinches. Every media file settles before the stroke is made, so
+a paper that fails keeps the tip that loaded. Tests: `a press before the engine loads paints its points once it arrives`
+and `a dropped press settles at once, before its media arrive`
+(`tests/pressed-stroke.test.ts`), `a stroke waits for its bitmap tip and paper`, `a paper
+that cannot load keeps the tip that did` and `a tip
 that cannot load is said and the stroke paints without it` (`tests/brush-begin.test.ts`).
 
 ### Acceptance (test names)
@@ -1327,14 +1334,15 @@ keep to the selection and report each box they are about to change first (the un
     (as the paint dries): the mean coverage within a square of radius 30 % of the brush size
     (at least 1 px; cut to the canvas, so a wash running off the canvas does not darken along
     its edge) is subtracted from the coverage, and the pigment density becomes
-    `1 + 2 × edgeDarkening × max(0, coverage − mean)`, so the density rises towards the
+    `1 + 2 × edgeDarkening × max(0, coverage − mean) / coverage` (relative to the pixel's
+    coverage, so a wash laid at a low flow dries to as dark a rim for its depth), so the density rises towards the
     footprint's border and is 1 in its inside (and in a soft rim, whose coverage is below
     its mean: only darkening, never lightening). Never per dab: darkening each dab's outline
     leaves rings along the stroke. While the stroke is painted it shows the plain wash.
   - Granulation: pigment settles in the paper's valleys. The grain is the picture's paper,
     a tiled grey picture anchored to the canvas (255 a peak; batch 2's papers), and the density is
-    multiplied by `1 + granulation × (1 − 2 × grain)`, which keeps the mean density on an
-    even grain. Without a grain there is no granulation. Applied from the first dab on.
+    multiplied by `1 + 0.3 × granulation × (1 − 2 × grain)`, which keeps the mean density on an
+    even grain (at the full range the cold-press paper's cells read as a sponge). Without a grain there is no granulation. Applied from the first dab on.
   - The finish works in bands of 64 rows, each over the columns its rows were painted in
     grown by the radius (a summed-area table per band), so a long zigzag stroke costs about
     its footprint, not its whole bounding box.
@@ -1371,12 +1379,18 @@ per-dab budget`) holds each to a multiple of the plain Brush's time on the same 
   Brush (never the eraser or smudge) and hands it each dab: the dab's centre and a radius
   whose square holds the turned tip, with the stroke's own coverage as the `cover` function
   (the tip or bitmap tip at the dab's size and angle, the ink left, the paper's grain under
-  `texture.grain`, times the flow), the TileEdit's `touch` and `originalRow`, the selection,
+  `texture.grain`, times the flow; for a wash, twice the tip's coverage up to 1 and no
+  `texture.grain`: the wash floods the tip's shape flat inside its half-strength outline,
+  so the drying edge darkens the rim and not every fleck of a mottled mask or the paper's
+  tooth, and its paper shows by granulation), the TileEdit's `touch` and `originalRow`, the selection,
   and the picture's paper as `grain` (none on Smooth); a bristle bitmap tip's hairs are not
   used by a wet stroke (its mask is). The reservoir holds a turned tip's corners (√2 of the
   size). The wash's `finish` runs once when the stroke ends. Wet strokes lay their dabs an
   eighth of the size apart, or a bitmap tip's own spacing where that is closer (further apart,
-  a hair mask's streaks show each dab as a rung). The `brush` op, the CLI and MCP take the fields
+  a hair mask's streaks show each dab as a rung); a mix dab lays its paint for the way since
+  the last dab, the full share every quarter of the radius (`1 − (1 − s)^(step / (r/4))`), so a
+  bitmap tip's close dabs do not each repaint the band and tick it. Along a segment of the
+  way the direction of a following tip turns from the last segment's to this one's. The `brush` op, the CLI and MCP take the fields
   through `src/brush/fields.ts` (One core, thin shells); the demo harness
   (`bench/brush-wet-demo.ts`) writes PNGs of each medium beside the plain opacity brush.
 - Wiring tests (`tests/brush-wet-stroke.test.ts`): `a watercolour stroke darkens its edge

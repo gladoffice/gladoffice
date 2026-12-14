@@ -321,8 +321,12 @@ export class EditorState {
   pan: { x: number; y: number; vx: number; vy: number } | null = null
   stroke: {
     stroke: Painting
+    /** the pointer that pressed it: another's moves and release are not the stroke's */
+    pointer: number
     edit: TileEdit
     smoother: Smoother
+    /** released, waiting for its engine or media: takes no more points */
+    ended?: boolean
   } | null = null
   /** the handler that got the pointer down, which gets its move and up */
   pointerTool: ToolHandler | null = null

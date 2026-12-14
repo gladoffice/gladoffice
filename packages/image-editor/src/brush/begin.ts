@@ -22,8 +22,9 @@ export function beginStroke(
   const make = () => new Stroke(target, edit, { ...base, ...strokeLook(brush, paper) })
   const missing = strokeMediaIds(brush, paper).filter((id) => !readyMedia.has(id))
   if (!missing.length) return make()
-  return Promise.all(missing.map(loadBrushMedia)).then(make, () => {
-    failed()
+  // every file settles first: a paper that fails must not drop a tip that loads
+  return Promise.allSettled(missing.map(loadBrushMedia)).then((all) => {
+    if (all.some((r) => r.status === 'rejected')) failed()
     return make()
   })
 }

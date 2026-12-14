@@ -312,6 +312,13 @@ describe('brush engine', () => {
       })
       expect(out.filter((v) => v > 0.1).length, id).toBeGreaterThan(50)
     }
+    // a hairy tip that does not follow the stroke: its press is not yet a stroke's ramped start
+    for (const tip of ['bristle-round', 'bristle-split', 'bristle-flat'] as const) {
+      const out = strokeCoverage(80, 80, { size: 30, tip: { shape: tip } }, [[40, 40, 1]], {
+        tipMaps: drawTip(tip),
+      })
+      expect(out.filter((v) => v > 0.1).length, tip).toBeGreaterThan(50)
+    }
   })
 
   it('a flying-white stroke breaks up along its length as the ink runs out', () => {

@@ -103,6 +103,9 @@ export function wetKind(wet: {
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
 
+/** the most a granulating wash's density moves with the grain, either way */
+const GRANULE = 0.3
+
 /** a rate per brush diameter for a share left after one diameter; capped, so 0 left means nearly all gone in a small step */
 const rate = (left: number) => -Math.log(Math.max(1e-4, Math.min(1, left)))
 
@@ -155,8 +158,13 @@ export class WetMix {
     this.original = original ?? (o.pickup > 0 ? snapshot(target) : () => {})
   }
 
-  dab(cx: number, cy: number, r: number): void {
+  /** a dab reaching `r` px from (cx, cy); `radius` is the brush's own (a turned tip reaches further), which sets the rates per way */
+  dab(cx: number, cy: number, r: number, radius = r): void {
     const step = this.last ? Math.hypot(cx - this.last[0], cy - this.last[1]) : 0
+    // a dab lays paint for the way since the last one, at the full share every quarter of
+    // the radius: a bitmap tip's dabs, far closer, would each repaint the band and leave
+    // the edge of every dab as a tick across the stroke
+    const lay = this.last ? Math.min(1, step / Math.max(0.5, radius / 4)) : 1
     this.last = [cx, cy]
     const { width, data } = this.target
     const box = dabBox(this.target, cx, cy, r)
@@ -175,6 +183,7 @@ export class WetMix {
         const p = y * width + x
         if (mask) s *= mask[p]! / 255
         if (s <= 0) continue
+        if (lay < 1) s = 1 - Math.pow(1 - Math.min(s, 0.999), lay)
         bilinear(carry, side, side, dx + h, dy + h, mix, 0)
         const i = p * 4
         const da = data[i + 3]! / 255
@@ -189,7 +198,7 @@ export class WetMix {
         }
         data[i + 3] = a * 255
       }
-    const way = step / Math.max(1, 2 * r)
+    const way = step / Math.max(1, 2 * radius)
     if (way > 0) this.soak(cx, cy, r, way)
   }
 
@@ -446,7 +455,9 @@ export class Wash {
         const rx = Math.min(w, x - x0 + r + 1)
         const sum =
           sat[by * sw + rx]! - sat[ty * sw + rx]! - sat[by * sw + lx]! + sat[ty * sw + lx]!
-        const rise = (2 * edge * (c - sum / ((rx - lx) * (by - ty)))) / 255
+        // relative to the pixel's own coverage, so a wash laid at a low flow dries to as
+        // dark a rim, for its depth, as a full one
+        const rise = (2 * edge * (c - sum / ((rx - lx) * (by - ty)))) / c
         // the inside (density 1) already shows the plain wash the dabs drew; 1/512 of
         // density is under a byte's step at any opacity
         if (rise < 1 / 512) continue
@@ -464,7 +475,8 @@ export class Wash {
     const { color, opacity, granulation, grain } = this.o
     if (grain && granulation > 0) {
       const g = grain.data[(y % grain.height) * grain.width + (x % grain.width)]! / 255
-      density *= Math.max(0, 1 + clamp01(granulation) * (1 - 2 * g))
+      // half the grain's range at most: at full strength the paper's cells read as a sponge
+      density *= 1 + GRANULE * clamp01(granulation) * (1 - 2 * g)
     }
     const alpha = Math.min(1, clamp01(opacity) * (this.coverage[p]! / 255) * density)
     const i = p * 4

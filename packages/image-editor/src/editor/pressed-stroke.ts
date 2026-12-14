@@ -26,6 +26,7 @@ export class PressedStroke implements Painting {
   private dropped = false
   /** settles once the stroke paints (at once when everything had loaded); false: it never will */
   readonly ready: Promise<boolean>
+  private settle: (painted: boolean) => void = () => {}
 
   /** `open` makes the stroke from the engine; `caught` is called once a waiting stroke has painted its points */
   constructor(open: (begin: Begin) => Painting | Promise<Painting>, caught: () => void) {
@@ -35,7 +36,9 @@ export class PressedStroke implements Painting {
       this.ready = Promise.resolve(true)
       return
     }
-    this.ready = made.then(
+    // a drop settles it at once: a release waiting on it must not wait for the network
+    const dropped = new Promise<boolean>((resolve) => (this.settle = resolve))
+    const painted = made.then(
       (painting) => {
         if (this.dropped) return false
         for (const point of this.points) painting.to(...point)
@@ -50,6 +53,7 @@ export class PressedStroke implements Painting {
         return false
       },
     )
+    this.ready = Promise.race([painted, dropped])
   }
 
   /** the stroke is still waiting for its engine or media (`ready` has not settled) */
@@ -76,5 +80,6 @@ export class PressedStroke implements Painting {
   /** a second finger or a cancel: what arrives later paints nothing */
   drop(): void {
     this.dropped = true
+    this.settle(false)
   }
 }

@@ -2,7 +2,7 @@
 // The paint tools' smoothing and the stroke's options (docs/spec/image-editor.md, Tools;
 // Brush tip and taper; Brush engine): what the editor's first open needs. The stroke engine
 // itself (./stroke.ts) loads with the long actions (Brush engine › Loading).
-import { pressureCurve, type PressureShape } from './brush/curve'
+import type { PressureShape } from './brush/curve'
 import type { GrayMap } from './brush/grain'
 import type { TipId } from './brush/ids'
 
@@ -115,7 +115,6 @@ export interface PaintOptions {
 }
 
 export type TipShape = 'round' | 'flat' | 'bristle'
-export const TIP_SHAPES: readonly TipShape[] = ['round', 'flat', 'bristle']
 
 /** the brush tip (docs/spec/image-editor.md, Tools › Brush tip and taper; Brush engine › Tip masks) */
 export interface Tip {
@@ -126,12 +125,6 @@ export interface Tip {
   angle: number
   /** `angle` is measured from the stroke's direction */
   angleFollowsStroke: boolean
-}
-export const TIP: Readonly<Tip> = {
-  shape: 'round',
-  roundness: 1,
-  angle: 0,
-  angleFollowsStroke: false,
 }
 
 /** what changes along a stroke (Tools › Brush tip and taper; Brush engine › Dynamics, Variation); px of way, shares and degrees */
@@ -146,21 +139,10 @@ export interface Dynamics {
   sizeJitter: number
   angleJitter: number
 }
-export const DYNAMICS: Readonly<Dynamics> = {
-  taperStart: 0,
-  taperEnd: 0,
-  sizeCurve: 'linear',
-  sizeMin: 0.2,
-  flowCurve: 'off',
-  flowMin: 0,
-  scatter: 0,
-  sizeJitter: 0,
-  angleJitter: 0,
-}
 
-/** dab radius for a size and a pen pressure (0–1; 1 for a mouse): the default Pressure › Size, linear from 20 % */
+/** dab radius for a size and a pen pressure (0–1; 1 for a mouse): DYNAMICS's Pressure › Size (./stroke.ts), linear from 20 %, kept here so the first open has no curve code */
 export function dabRadius(size: number, pressure = 1): number {
-  return Math.max(0.5, (size / 2) * pressureCurve('linear', DYNAMICS.sizeMin, pressure))
+  return Math.max(0.5, (size / 2) * (0.2 + 0.8 * Math.min(1, Math.max(0, pressure))))
 }
 
 /**

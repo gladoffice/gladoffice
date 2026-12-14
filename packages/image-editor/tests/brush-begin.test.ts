@@ -8,9 +8,12 @@ import { blank } from '../src/pixels'
 
 const loads: string[] = []
 let fail = false
+const failing = new Set<string>()
 vi.mock('../src/brush/media', () => ({
   loadBrushMedia: async (id: string): Promise<GrayMap[]> => {
     loads.push(id)
+    // a failing paper fails before a tip loads: a stroke made then would miss the tip
+    if (failing.has(id)) throw new Error('offline')
     await new Promise((r) => setTimeout(r, 5))
     if (fail) throw new Error('offline')
     const map = { width: 8, height: 8, data: new Uint8Array(64).fill(255) }
@@ -38,6 +41,7 @@ describe('beginStroke', () => {
   beforeEach(() => {
     loads.length = 0
     fail = false
+    failing.clear()
     readyMedia.clear()
   })
 
@@ -57,6 +61,22 @@ describe('beginStroke', () => {
     stroke.to(30, 30)
     stroke.finish()
     expect(p.data[(30 * 60 + 30) * 4 + 3]).toBeGreaterThan(0)
+  })
+
+  it('a paper that cannot load keeps the tip that did', async () => {
+    failing.add('xuan')
+    const p = blank(60, 60)
+    let said = 0
+    await beginStroke(
+      p,
+      new TileEdit(() => p, 'brush'),
+      base,
+      brush({ tip: { shape: 'chalk' }, texture: { grain: 50 } }),
+      'xuan',
+      () => said++,
+    )
+    expect(said).toBe(1)
+    expect(readyMedia.has('chalk')).toBe(true)
   })
 
   it('a round brush with nothing to load starts at once', () => {

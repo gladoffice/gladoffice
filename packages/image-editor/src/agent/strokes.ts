@@ -309,6 +309,8 @@ export async function strokeOp(
     hardness: n('hardness') / 100,
     color: h.rgb((raw.color as string | undefined) ?? 'foreground'),
     strength: n('strength') / 100,
+    // the op paints as the CLI's does, whatever the editor's Finger painting box says
+    finger: false,
     mask: doc.selection,
     ...strokeLook(brush, doc.paper, (id) => media.get(id)),
     ...(raw.seed !== undefined ? { seed: raw.seed as number } : {}),

@@ -60,6 +60,16 @@ describe('PressedStroke', () => {
     expect(painting.points).toEqual([])
   })
 
+  it('a dropped press settles at once, before its media arrive', async () => {
+    const s = new PressedStroke(
+      () => new Promise<Painting>(() => {}),
+      () => {},
+    )
+    s.drop()
+    expect(await s.ready).toBe(false)
+    expect(s.waiting).toBe(false)
+  })
+
   it('a press with everything loaded paints at once', async () => {
     const painting = recorder()
     const first = new PressedStroke(

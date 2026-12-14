@@ -371,7 +371,7 @@ describe('wet media: watercolour wash', () => {
         plainSum += px(plain, x, y)[0]!
         n++
       }
-    expect(valley).toBeGreaterThan(peak + 60)
+    expect(valley).toBeGreaterThan(peak + 20)
     expect(Math.abs(sum / n - plainSum / n)).toBeLessThan(8)
   })
 

@@ -78,7 +78,11 @@ function keyActions(ed: EditorState): Record<string, (e: KeyboardEvent) => unkno
     brushPreset: (e) => {
       if (ed.handler || !['brush', 'eraser', 'smudge'].includes(ed.tool)) return false
       const step = eventKey(e) === '.' ? 1 : -1
-      void import('../brush/choice').then((m) => m.stepPreset(ed, step))
+      const tool = ed.tool
+      // a tool switched while the code loads keeps its own preset
+      void import('../brush/choice').then((m) => {
+        if (ed.tool === tool) m.stepPreset(ed, step)
+      })
     },
     brushSettings: () =>
       ['brush', 'eraser', 'smudge'].includes(ed.tool) ? ed.toggleBrushSettings() : false,
@@ -181,8 +185,13 @@ export function keyHandlers(ed: EditorState) {
     const target = e.target instanceof Element ? e.target : null
     // an open Select's list keeps its keys (letters search it, Escape closes it), as a select's did
     if (isEditableTarget(e.target) || target?.closest('[role="listbox"]')) return
-    // Escape in Brush settings closes it (its own handler), not what is under way
-    if (e.key === 'Escape' && target?.closest('[data-pe-brush-panel]')) return
+    // Escape in Brush settings closes it (its own handler), not what is under way; its
+    // arrows turn its dial and step its controls, never the selection
+    if (
+      (e.key === 'Escape' || e.key.startsWith('Arrow')) &&
+      target?.closest('[data-pe-brush-panel]')
+    )
+      return
     // the status bar's zoom menu keeps its keys, and ArrowDown on a rail group with more tools
     // or on Zoom opens its menu (Tool rail; editors.md, View tools)
     if (

@@ -38,7 +38,8 @@ export const TIP_SPACING: Record<TipId, number> = {
   'bristle-round': 0.05,
   'bristle-split': 0.04,
   'bristle-flat': 0.05,
-  knife: 0.04,
+  // the wedge's thin end is under a tenth of the size across: further apart, it ticks
+  knife: 0.02,
   chalk: 0.08,
   charcoal: 0.08,
   pencil: 0.15,
