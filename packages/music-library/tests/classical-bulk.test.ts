@@ -169,6 +169,25 @@ describe('cross-checked bulk import', () => {
     ])
     const meta = JSON.parse(readFileSync(join(root, 'classical', 'classical-a.json'), 'utf8'))
     expect(meta).toMatchObject({ verification: 'cross-checked', from: 'bulk1/a.gladmusic' })
+    const recordText = readFileSync(join(root, 'classical', 'classical-a.repairs.json'), 'utf8')
+    expect(recordText).not.toContain(dir)
+    const record = JSON.parse(recordText)
+    expect(record.source).toEqual({
+      corpus: 'pdmx',
+      url: 'https://musescore.com/score/1',
+      license: 'CC0',
+      edition: 'PDMX v9 / MuseScore 1',
+    })
+    expect(record.checks.length).toBeGreaterThan(0)
+    for (const check of record.checks) expect(check).not.toHaveProperty('file')
+  })
+
+  it('no repair record names a file on the importing machine', () => {
+    for (const name of readdirSync(join(PACKAGE, 'classical'))) {
+      if (!name.endsWith('.repairs.json')) continue
+      const text = readFileSync(join(PACKAGE, 'classical', name), 'utf8')
+      expect(text, name).not.toMatch(/"file": "(?:\/|[A-Z]:)|\/home\/|\/Users\//)
+    }
   })
 
   it('a title in the minor key of a signature without its mode names the key when the bass ends on its tonic', async () => {

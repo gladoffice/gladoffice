@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Fugue in C major, The Well-Tempered Clavier Book I, BWV 846",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "published": 1722,
+  "publication": "dated 1722 (Wikidata); composer died 1750",
+  "presentation": [],
+  "batch": "bulk1 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/6060970",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 6060970; J. S. Bach - Fugue in C Major BWV 846 WTC 1 (real audio); archive mxl/11/27/QmTJYYLf7PaqwbZ4h3tQ4eDnGnX9gG1SBDaKjiixKp2gD2.mxl"
+  },
+  "checks": []
+}

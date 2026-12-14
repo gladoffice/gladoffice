@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Étude, Op. 30 No. 1",
+  "composer": "Joachim Andersen",
+  "composerDied": 1909,
+  "publication": "no date on record; composer died 1909",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/6183535",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 6183535; Joachim Andersen Étude op. 30 no 1; archive mxl/0/29/QmaKcsYhbTp4zyh9JJMHdXCxMWFgQDR7VAf3MP9h2BX6hh.mxl"
+  },
+  "checks": []
+}

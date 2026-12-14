@@ -1,0 +1,85 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "date": "2026-12-11",
+  "note": "Repair record of the GladOffice library piece classical-chopin-mazurka-7-1: transcribed by AI from public-domain prints (our own MS3 reading, 2026-12-11); class B, single-source.",
+  "ownerDecision": {
+    "date": "2026-12-11",
+    "what": "Class B (docs/spec/music-library.md, AI-transcribed pieces, Alpha rule; tmp/ai-checks/RESULT.md): two independent readings leave no uncertain note or rhythm; not owner-rejected and not imported from a digital encoding; imported as single-source, tier 2, labelled as an AI transcription."
+  },
+  "aiTranscription": {
+    "print": "Mazurkas, ed. Rafael Joseffy, Schirmer's Library vol. 28 (New York: G. Schirmer, 1915), Op. 7 No. 1, PDF pp. 1–2; scan: Internet Archive imslp-op7-chopin-frdric",
+    "tier": 2
+  },
+  "verification": {
+    "value": "single-source",
+    "tier": 2,
+    "label": "single print, not cross-checked",
+    "readings": "two independent readers (Claude subagents), read-1 and read-2, on the same print; every bar where they differed was settled by a third look at the print (tmp/ms3-own/chopin-mazurka-7-1/RESULT.md)",
+    "readingsAgree": false,
+    "readingDifferences": "read-1 skipped bar 10; bars 27 and 65 (dotted rhythm), bar 14 and bars 4-11 marks differed; all settled against the print, none left open in pitches or rhythms (read-2's doubtful bars 3, 15, 33, 36, 57 agree with read-1 note for note)",
+    "uncertainBars": []
+  },
+  "work": "Mazurka in B-flat major, Op. 7 No. 1",
+  "composer": "Frédéric Chopin",
+  "composerDied": "1849-10-17",
+  "composerDiedEvidence": "Frédéric Chopin died 17 October 1849 (registry composer chopin).",
+  "firstPublicationYear": 1832,
+  "firstPublicationEvidence": "Op. 7 was first published in 1832 (Leipzig: Kistner; Paris: Schlesinger); this print is G. Schirmer, New York, 1915, before 1930.",
+  "selection": "Op. 7 No. 1 complete, 67 bars as printed: repeats |: 25-45 :| and |: 46-67 with first ending 66 and second ending 67, not written out",
+  "scoring": "piano",
+  "source": [
+    {
+      "role": "main",
+      "kind": "scan",
+      "url": "https://archive.org/download/imslp-op7-chopin-frdric/PMLP02289-FChopin_Mazurkas%2C_Op.7_Joseffy.pdf",
+      "file": "Chopin_Mazurkas_Op7_Joseffy_Schirmer_1915.pdf",
+      "title": "Schirmer's Library of Musical Classics vol. 28 (Mazurkas), ed. Rafael Joseffy; plate 25503",
+      "publisher": "G. Schirmer, New York",
+      "printYear": 1915,
+      "editors": [
+        {
+          "name": "Rafael Joseffy",
+          "died": "1915"
+        }
+      ],
+      "pages": "PDF pp. 1-2 of the Op. 7 file",
+      "licence": "public-domain",
+      "licenceEvidence": {
+        "text": "IMSLP page for the item lists this file with Copyright: Public Domain; mirrored at https://archive.org/details/imslp-op7-chopin-frdric (IMSLP page: Mazurkas,_Op.7_(Chopin,_Fr%C3%A9d%C3%A9ric))",
+        "checked": "2026-12-11 (when downloaded)"
+      },
+      "sha256": "790ce25db43019df0129bd72c6dab284bed8e011a61982fe893a3366dd74ead1"
+    }
+  ],
+  "transcription": {
+    "method": "transcribed by AI from public-domain prints: page crops of the scan, two independent readings in the MS3 reading format built to MusicXML (tmp/ms3-own/chopin-mazurka-7-1), compared bar by bar, differences settled by a third look at the print",
+    "ourResult": "# chopin-mazurka-7-1 — Mazurka in B-flat major, Op.7 No.1\n\nStatus: **read** (two independent readings, compared, final built).\n\n- Source: G. Schirmer, New York, 1915, Schirmer's Library vol.28 (Mazurkas), revised and fingered by Rafael Joseffy\n  (d.1915), plate 25503; PDF pages 1-2 of\n  Chopin_Mazurkas_Op7_Joseffy_Schirmer_1915.pdf\n- Number of prints: 1. Tier: 2 (single dated PD print, two independent readings, differences settled against the print).\n- Weak-source marks: none. Fingerings left out.\n- Files: read-1.musicxml, read-2.musicxml, final.musicxml (+ .txt readings; read-1-aligned.txt; compare.txt).\n  67 bars as printed: repeats |: 25-45 :| and |: 46-67 with 1st ending 66, 2nd ending 67; bars 24/45/66 are printed\n  2-beat bars and 25/46 the 1-beat upbeats (the converter reports these as short; they are as printed).\n  GladOffice importer reads final.musicxml: 2 staves, 67 bars, 498 notes, checkScore 0 issues.\n- Settled by a third look at the print:\n  - read-1 skipped bar 10 (graces Bb4 D5 – F5 – E-natural4 half); final follows read-2's bar count (67).\n  - bars 27 and 65, last beat: dotted eighth + sixteenth (read-2), the dot is printed.\n  - bar 14: tenuto dashes on Bb4, D5, Eb5 (read-1); bars 4-11 bass staccato dots (read-2);\n    bar 67: pedal bracket over the whole last bar.\n- **Uncertain bars: none** in pitches/rhythms (read-2's doubtful bars 3, 15, 33, 36, 57 agree with read-1 note for note).\n  Slur and pedal-bracket extents differ between the readings in about 40 bars; final follows read-2 there.\n",
+    "stagingChanges": [
+      {
+        "what": "Triplet brackets regrouped in bars 29, 33, 50 and 54: our reading's MusicXML wrote the <tuplet> start/stop markers in pairs; tmp/duet-ms3-work/classb/fix_tuplets.py regroups them in threes and asserts nothing else changes",
+        "why": "without it the importer flattened the third triplet note and dropped a note; pitches and durations are as read"
+      },
+      {
+        "what": "Short bars 24, 25, 45, 46 and 66 (2, 1, 2, 1 and 2 beats as printed, beside the repeat signs and the first ending) lose the voiceless <forward> padding our reading builder added up to a full 3/4 bar (tmp/duet-ms3-work/classb/fix_short_bars.py asserts every note is unchanged)",
+        "why": "without it the importer read them as full bars and played a silent beat or two in each"
+      }
+    ]
+  },
+  "pd": {
+    "rule": "docs/spec/music/interchange.md, Classical and public-domain imports: composer dead at least 70 years, first published 1930 or earlier",
+    "composerDeathPass": true,
+    "publicationPass": true
+  },
+  "popularity": {
+    "value": 38,
+    "why": "One of Chopin's best-known mazurkas, a staple of piano teaching and recitals."
+  },
+  "plausibility": {
+    "checked": "2026-12-11",
+    "on": ["final.musicxml", "staged .gladmusic"],
+    "highWeightBars": [24, 25, 45, 46, 66],
+    "verdict": "false positives: the printed short bars beside repeat signs (classb/bars.py, written lengths in quarters, both staves): bar 24 = 2 and bar 25 = 1 (2 + 1 = 3, the |: repeat starts at 25); bar 45 = 2 :| back to the 1-beat bar 25, then on to the 1-beat bar 46 (2 + 1 = 3 either way); bar 66 (first ending) = 2 :| back to the 1-beat bar 46 (2 + 1 = 3); bar 67 (second ending) = 3. The voice-length rule has no exception for short bars at repeats (bar-length does). After the staging fix of the padding (stagingChanges), the staged .gladmusic has these bars as partial bars of 96, 48, 96, 48 and 96 ticks and no flag."
+  },
+  "repairs": [],
+  "presentation": []
+}

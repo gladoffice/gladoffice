@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Partite sopra Folia, Toccate Book II",
+  "composer": "Girolamo Frescobaldi",
+  "composerDied": 1643,
+  "publication": "no date on record; composer died 1643",
+  "presentation": [],
+  "batch": "bulk5 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5702951",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5702951; Partite sopra Folia F 2.16; archive mxl/11/23/QmThm8Xof2S69yvgiUbcpc8kvE4jEE8Xp18pJPMb7uPY88.mxl"
+  },
+  "checks": []
+}

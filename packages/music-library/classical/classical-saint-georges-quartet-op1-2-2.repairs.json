@@ -1,0 +1,21 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet in E-flat major, Op. 1 No. 2, II Rondeau menuetto",
+  "composer": "Chevalier de Saint-Georges",
+  "composerDied": 1799,
+  "publication": "no date on record; composer died 1799",
+  "cut": {
+    "from": 107,
+    "to": 155
+  },
+  "presentation": [],
+  "batch": "bulk10 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-quartets",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/main/scores/Saint-Georges,_Joseph_Bologne/String_Quartet_in_E-flat_major,_Op.1_No.2/sq8438840.mxl",
+    "edition": "OpenScore String Quartets; scores/Saint-Georges,_Joseph_Bologne/String_Quartet_in_E-flat_major,_Op.1_No.2/sq8438840.mxl"
+  },
+  "checks": []
+}

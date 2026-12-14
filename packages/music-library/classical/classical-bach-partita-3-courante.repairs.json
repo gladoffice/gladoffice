@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Partita No. 3 in A minor, BWV 827, III Courante",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "presentation": [],
+  "batch": "bulk2 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5584492",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5584492; J.S. Bach Partita No.3 3. Courante; archive mxl/7/42/QmPskJoNnHYrGhj4SbRjWG5EQCs7Tp9z78vuU9hZjEqUMB.mxl"
+  },
+  "checks": []
+}

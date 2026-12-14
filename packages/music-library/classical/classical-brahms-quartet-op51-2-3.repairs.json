@@ -1,0 +1,28 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet No. 2 in A minor, Op. 51 No. 2, III Quasi Minuetto, moderato",
+  "composer": "Johannes Brahms",
+  "composerDied": 1897,
+  "publication": "no date on record; composer died 1897",
+  "cut": {
+    "from": 462,
+    "to": 641
+  },
+  "presentation": [
+    {
+      "field": "key",
+      "from": "C major",
+      "to": "A minor",
+      "why": "the source names no mode; the title names the minor key and the last bar rests on its tonic"
+    }
+  ],
+  "batch": "bulk10 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-quartets",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/main/scores/Brahms,_Johannes/String_Quartet_No.2,_Op.51_No.2/sq7302602.mxl",
+    "edition": "OpenScore String Quartets; scores/Brahms,_Johannes/String_Quartet_No.2,_Op.51_No.2/sq7302602.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Blow, Blow, Thou Winter Wind",
+  "composer": "Thomas Arne",
+  "composerDied": 1778,
+  "publication": "no date on record; composer died 1778",
+  "presentation": [],
+  "batch": "bulk10 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Arne,_Thomas/_/Blow,_Blow,_Thou_Winter_Wind/lc8835588.mxl",
+    "edition": "OpenScore Lieder; scores/Arne,_Thomas/_/Blow,_Blow,_Thou_Winter_Wind/lc8835588.mxl"
+  },
+  "checks": []
+}

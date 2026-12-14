@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "An eine Blume, 25 Lieder, No. 22",
+  "composer": "Corona Schröter",
+  "composerDied": 1802,
+  "publication": "no date on record; composer died 1802",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Schröter,_Corona/25_Lieder/22_An_eine_Blume/lc6053984.mxl",
+    "edition": "OpenScore Lieder; scores/Schröter,_Corona/25_Lieder/22_An_eine_Blume/lc6053984.mxl"
+  },
+  "checks": []
+}

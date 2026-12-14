@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Le Pas d'armes du roi Jean (mélodie for bass voice and piano)",
+  "composer": "Camille Saint-Saëns",
+  "composerDied": 1921,
+  "publication": "no date on record; composer died 1921",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5560566",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5560566; Le pas d'armes du roi Jean - Camille Saint-Saëns; archive mxl/4/47/QmeUoFkgb4iYfGr9x6ZTp2KiD5HHWvKxE635CU46h7rP6o.mxl"
+  },
+  "checks": []
+}

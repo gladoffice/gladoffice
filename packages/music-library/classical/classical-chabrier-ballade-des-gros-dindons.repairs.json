@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Ballade des gros dindons",
+  "composer": "Emmanuel Chabrier",
+  "composerDied": 1894,
+  "published": 1889,
+  "publication": "dated 1889 (Wikidata); composer died 1894",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Chabrier,_Emmanuel/_/Ballade_des_gros_dindons/lc6587611.mxl",
+    "edition": "OpenScore Lieder; scores/Chabrier,_Emmanuel/_/Ballade_des_gros_dindons/lc6587611.mxl"
+  },
+  "checks": []
+}

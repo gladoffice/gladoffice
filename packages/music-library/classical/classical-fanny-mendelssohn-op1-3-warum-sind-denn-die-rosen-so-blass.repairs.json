@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "6 Lieder, Op. 1, No. 3 Warum sind denn die Rosen so blass",
+  "composer": "Fanny Mendelssohn",
+  "composerDied": 1847,
+  "publication": "no date on record; composer died 1847",
+  "presentation": [],
+  "batch": "bulk10 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Hensel,_Fanny/6_Lieder,_Op.1/3_Warum_sind_denn_die_Rosen_so_blass/lc5004640.mxl",
+    "edition": "OpenScore Lieder; scores/Hensel,_Fanny/6_Lieder,_Op.1/3_Warum_sind_denn_die_Rosen_so_blass/lc5004640.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "From My Life — String Quartet No. 1 in E minor, III Largo sostenuto",
+  "composer": "Bedřich Smetana",
+  "composerDied": 1884,
+  "published": 1876,
+  "publication": "dated 1876 (Wikidata); composer died 1884",
+  "cut": {
+    "from": 513,
+    "to": 609
+  },
+  "presentation": [],
+  "batch": "bulk10 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-quartets",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/main/scores/Smetana,_Bedřich/String_Quartet_No.1/sq7483523.mxl",
+    "edition": "OpenScore String Quartets; scores/Smetana,_Bedřich/String_Quartet_No.1/sq7483523.mxl"
+  },
+  "checks": []
+}

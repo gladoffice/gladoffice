@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Burlesque in G major, Notebook for Wolfgang",
+  "composer": "Leopold Mozart",
+  "composerDied": 1787,
+  "publication": "no date on record; composer died 1787",
+  "presentation": [],
+  "batch": "bulk2 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/1669456",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 1669456; Burlesque - G Major; archive mxl/10/10/QmSAKUUM14Kdbhn8ZnsfvWjpoHGojgfpRLVPPUx9cfaTxa.mxl"
+  },
+  "checks": []
+}

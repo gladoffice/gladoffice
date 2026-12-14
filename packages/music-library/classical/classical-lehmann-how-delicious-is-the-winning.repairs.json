@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "How Delicious Is the Winning",
+  "composer": "Amelia Lehmann",
+  "composerDied": 1903,
+  "publication": "no date on record; composer died 1903",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Lehmann,_Amelia/_/How_Delicious_is_the_Winning/lc6644635.mxl",
+    "edition": "OpenScore Lieder; scores/Lehmann,_Amelia/_/How_Delicious_is_the_Winning/lc6644635.mxl"
+  },
+  "checks": []
+}

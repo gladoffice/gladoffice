@@ -1,0 +1,24 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Tarantella in A minor",
+  "composer": "Albert Pieczonka",
+  "composerDied": 1912,
+  "publication": "no date on record; composer died 1912",
+  "presentation": [
+    {
+      "field": "key",
+      "from": "C major",
+      "to": "A minor",
+      "why": "the source names no mode; the title names the minor key and the last bar rests on its tonic"
+    }
+  ],
+  "batch": "bulk2 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5881904",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5881904; Tarantella in A minor; archive mxl/12/12/QmUBasXf1LQQ3vEBoGQgh3r6AquJHtrg1kHKYeqNM5YqN2.mxl"
+  },
+  "checks": []
+}

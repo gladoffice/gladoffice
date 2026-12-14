@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Dido and Aeneas, Z. 626, Duet and Chorus: Fear no danger to ensue",
+  "composer": "Henry Purcell",
+  "composerDied": 1695,
+  "publication": "no date on record; composer died 1695",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/4305906",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 4305906; DA2017 7 Duet Chorus - Fear no danger; archive mxl/4/8/Qme9WspPmZFBb3uSTKBZikPLswiJrryrCAUZF1RHkjQrqx.mxl"
+  },
+  "checks": []
+}

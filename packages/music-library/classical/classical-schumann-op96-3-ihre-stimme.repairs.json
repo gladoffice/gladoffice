@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Lieder und Gesänge, Vol. IV, Op. 96, No. 3 Ihre Stimme",
+  "composer": "Robert Schumann",
+  "composerDied": 1856,
+  "publication": "no date on record; composer died 1856",
+  "presentation": [],
+  "batch": "bulk10 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Schumann,_Robert/Lieder_und_Gesänge,_Vol.IV,_Op.96/3_Ihre_Stimme/lc6834630.mxl",
+    "edition": "OpenScore Lieder; scores/Schumann,_Robert/Lieder_und_Gesänge,_Vol.IV,_Op.96/3_Ihre_Stimme/lc6834630.mxl"
+  },
+  "checks": []
+}

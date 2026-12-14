@@ -1,0 +1,21 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet No. 1 in E-flat major, Op. 12, II Canzonetta",
+  "composer": "Felix Mendelssohn",
+  "composerDied": 1847,
+  "publication": "no date on record; composer died 1847",
+  "cut": {
+    "from": 295,
+    "to": 429
+  },
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-quartets",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/main/scores/Mendelssohn,_Felix/String_Quartet_No.1,_Op.12/sq7224846.mxl",
+    "edition": "OpenScore String Quartets; scores/Mendelssohn,_Felix/String_Quartet_No.1,_Op.12/sq7224846.mxl"
+  },
+  "checks": []
+}

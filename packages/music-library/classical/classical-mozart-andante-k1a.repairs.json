@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Andante in C major, K. 1a",
+  "composer": "Wolfgang Amadeus Mozart",
+  "composerDied": 1791,
+  "published": 1761,
+  "publication": "dated 1761 (Wikidata); composer died 1791",
+  "presentation": [],
+  "batch": "bulk2 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5847348",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5847348; W. A. Mozart Andante in C Major K1a.; archive mxl/7/51/QmPW5kiDM4MteJEvBfcYg9rW2GE2EUFMX8mm828QD3x8dy.mxl"
+  },
+  "checks": []
+}

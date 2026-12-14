@@ -1,0 +1,37 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Invention No. 11 in G minor, BWV 782",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "presentation": [
+    {
+      "track": "track1",
+      "from": "P1",
+      "to": "Right hand",
+      "why": "the source names the part only by its id"
+    },
+    {
+      "track": "track2",
+      "from": "P2",
+      "to": "Left hand",
+      "why": "the source names the part only by its id"
+    }
+  ],
+  "batch": "bulk1 (owner decisions 2026-12-11)",
+  "verification": "cross-checked",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/4723269",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 4723269; Johann Sebastian Bach - Inventio 11; archive mxl/17/17/QmZePmcfPvNoC4o3Srfq7Tgcv8hTQFLQuuQM2ka1escAvW.mxl"
+  },
+  "checks": [
+    {
+      "corpus": "pdmx",
+      "url": "https://musescore.com/score/5134578",
+      "license": "public-domain",
+      "edition": "PDMX v9 / MuseScore 5134578; Johann Sebastian Bach - Inventio 11; archive mxl/11/40/QmTr6tCrvjiuJkadhfQMFvRTFduZph6j27wnZSTUPptPJP.mxl"
+    }
+  ]
+}

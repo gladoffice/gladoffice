@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Harmonies poétiques et religieuses, S. 173, No. 1: Invocation",
+  "composer": "Franz Liszt",
+  "composerDied": 1886,
+  "publication": "no date on record; composer died 1886",
+  "presentation": [],
+  "batch": "bulk5 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/4370391",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 4370391; Invocation from Liszt's Harmonies poétiques et religieuses III.; archive mxl/9/40/QmRrfa3dRXJozedBUGAnSfSaidh3Aw51vb8ak2ws6FRXfz.mxl"
+  },
+  "checks": []
+}

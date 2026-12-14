@@ -1,0 +1,21 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet No. 4 in C minor, Op. 18 No. 4, II Scherzo: Andante scherzoso quasi Allegretto",
+  "composer": "Ludwig van Beethoven",
+  "composerDied": 1827,
+  "publication": "no date on record; composer died 1827",
+  "cut": {
+    "from": 222,
+    "to": 482
+  },
+  "presentation": [],
+  "batch": "bulk10 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-quartets",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/main/scores/Beethoven,_Ludwig_van/String_Quartet_No.4,_Op.18_No.4/sq8913219.mxl",
+    "edition": "OpenScore String Quartets; scores/Beethoven,_Ludwig_van/String_Quartet_No.4,_Op.18_No.4/sq8913219.mxl"
+  },
+  "checks": []
+}

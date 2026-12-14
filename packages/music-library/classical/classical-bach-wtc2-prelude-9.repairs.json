@@ -1,0 +1,23 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Prelude and Fugue in E major, BWV 878, Prelude",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "restore": [
+    {
+      "part": "P1",
+      "to": "harpsichord"
+    }
+  ],
+  "presentation": [],
+  "batch": "bulk1 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/131065",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 131065; BWV 878 The Well-Tempered Clavier Part II Praeludium IX; archive mxl/2/12/QmcBjF9Q8N3dQUwRPF2k9FqRmkV8AHwzgN5uYkHFA3TePs.mxl"
+  },
+  "checks": []
+}

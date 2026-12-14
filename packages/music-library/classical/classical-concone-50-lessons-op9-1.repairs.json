@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "50 Lezioni for medium voice, Op. 9, No. 1",
+  "composer": "Giuseppe Concone",
+  "composerDied": 1861,
+  "publication": "no date on record; composer died 1861",
+  "presentation": [],
+  "batch": "bulk3 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/6024301",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 6024301; Concone 50 Op.9 No.1 Medium Voice; archive mxl/11/56/QmTzCDtBSNtWBAVaYvM7MVtpQQZ9WdX4RM8ht1Rwk67GA2.mxl"
+  },
+  "checks": []
+}

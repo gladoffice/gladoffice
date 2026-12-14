@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Ave maris stella, EG 150, for mixed choir",
+  "composer": "Edvard Grieg",
+  "composerDied": 1907,
+  "publication": "no date on record; composer died 1907",
+  "presentation": [],
+  "batch": "bulk5 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/2410091",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 2410091; Ave Maris Stella SATB Edvard Grieg; archive mxl/0/31/QmamJVnnLKpk7n4J4xnefEtNesov13aYP8T15RQmC5awxr.mxl"
+  },
+  "checks": []
+}

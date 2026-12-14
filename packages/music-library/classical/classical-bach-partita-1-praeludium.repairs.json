@@ -1,0 +1,23 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Partita No. 1 in B-flat major, BWV 825, I Praeludium",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "restore": [
+    {
+      "part": "P1",
+      "to": "harpsichord"
+    }
+  ],
+  "presentation": [],
+  "batch": "bulk1 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/130548",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 130548; BWV 825 Partita I Praeludium; archive mxl/11/12/QmTB19fDFDNus8C423DSa6R54w9MVy3oJ9keN9ri2Uyrxa.mxl"
+  },
+  "checks": []
+}

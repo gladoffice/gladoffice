@@ -96,6 +96,7 @@ test('planChecks runs tests and typechecks of touched workspaces and their depen
     'bun run --filter @gladoffice/music-core test',
     'bun run --filter @gladoffice/music-core typecheck',
     'bun run check:english-comments',
+    'bun run check:home-paths',
     'bun run check:licence-headers',
     'bun run check:duplicates',
     'bun run check:shortcut-notation',
@@ -166,13 +167,13 @@ test('planChecks runs every test file of a tool split by topic (name-topic.test.
   )
 })
 
-test('docs-only changes ask only for the English-comments check', () => {
+test('docs-only changes ask only for the English-comments and home-path checks', () => {
   const plan = planChecks({
     changed: ['docs/spec/music.md', 'packages/music-core/README.md'],
     workspaces,
     e2eImports,
   })
-  assert.deepEqual(plan.commands, ['bun run check:english-comments'])
+  assert.deepEqual(plan.commands, ['bun run check:english-comments', 'bun run check:home-paths'])
   assert.deepEqual(plan.e2e, [])
 })
 

@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Dolly Suite, Op. 56, I Berceuse (piano four hands)",
+  "composer": "Gabriel Fauré",
+  "composerDied": 1924,
+  "publication": "no date on record; composer died 1924",
+  "presentation": [],
+  "batch": "bulk5 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5904479",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5904479; Fauré - Dolly Suite No. 1: Berceuse; archive mxl/3/26/Qmdjg6kQGLDjAZCmbewUZqabGCEvJtB7VCdVcafhU5Dq6S.mxl"
+  },
+  "checks": []
+}

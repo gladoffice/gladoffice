@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Zwei venetianische Lieder I (Leis’ rudern hin), Myrthen Op. 25 No. 17",
+  "composer": "Robert Schumann",
+  "composerDied": 1856,
+  "publication": "no date on record; composer died 1856",
+  "presentation": [],
+  "batch": "bulk10 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Schumann,_Robert/Myrthen,_Op.25/17_Zwei_venetianische_Lieder_I_(Leis’_rudern_hin)/lc6965894.mxl",
+    "edition": "OpenScore Lieder; scores/Schumann,_Robert/Myrthen,_Op.25/17_Zwei_venetianische_Lieder_I_(Leis’_rudern_hin)/lc6965894.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Daphne am Bach, 12 Gesänge No. 11",
+  "composer": "Louise Reichardt",
+  "composerDied": 1826,
+  "publication": "no date on record; composer died 1826",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Reichardt,_Louise/12_Gesänge/11_Daphne_am_Bach/lc5087973.mxl",
+    "edition": "OpenScore Lieder; scores/Reichardt,_Louise/12_Gesänge/11_Daphne_am_Bach/lc5087973.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,21 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet No. 1 in C minor, Op. 51 No. 1, II Romanze: Poco adagio",
+  "composer": "Johannes Brahms",
+  "composerDied": 1897,
+  "publication": "no date on record; composer died 1897",
+  "cut": {
+    "from": 264,
+    "to": 359
+  },
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-quartets",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/main/scores/Brahms,_Johannes/String_Quartet_No.1,_Op.51_No.1/sq7108150.mxl",
+    "edition": "OpenScore String Quartets; scores/Brahms,_Johannes/String_Quartet_No.1,_Op.51_No.1/sq7108150.mxl"
+  },
+  "checks": []
+}

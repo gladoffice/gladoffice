@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Fantasia No. 9, TWV 33:9, Flatteusement, for harpsichord",
+  "composer": "Georg Philipp Telemann",
+  "composerDied": 1767,
+  "publication": "no date on record; composer died 1767",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/6281761",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 6281761; Georg Philipp Telemann: Fantaisie 9 - Flateusement - TWV 33; archive mxl/4/37/QmePHTbqRe3Qn9Qdv6Ze5JT9jX7xKPsjhq5b6pZuFo3VR4.mxl"
+  },
+  "checks": []
+}

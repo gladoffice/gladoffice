@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Sogno, song for voice and piano",
+  "composer": "Francesco Paolo Tosti",
+  "composerDied": 1916,
+  "published": 1886,
+  "publication": "dated 1886 (Wikidata); composer died 1916",
+  "presentation": [],
+  "batch": "bulk2 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/4990978",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 4990978; Tosti - Sogno; archive mxl/9/24/QmRH9siUyLGHTW1rZih8JMDyyb9rMm8UDyVWUHJKqhBvaw.mxl"
+  },
+  "checks": []
+}

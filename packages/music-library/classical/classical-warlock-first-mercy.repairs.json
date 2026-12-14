@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "The First Mercy, song for voice and piano",
+  "composer": "Peter Warlock",
+  "composerDied": 1930,
+  "publication": "no date on record; composer died 1930",
+  "withoutWords": "poet died after 1955",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Warlock,_Peter/Songs/09_The_First_Mercy/lc6198815.mxl",
+    "edition": "OpenScore Lieder; scores/Warlock,_Peter/Songs/09_The_First_Mercy/lc6198815.mxl"
+  },
+  "checks": []
+}

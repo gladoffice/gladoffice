@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "An das Klavier — 12 Lieder, No. 1",
+  "composer": "Maria Theresia von Paradis",
+  "composerDied": 1824,
+  "publication": "no date on record; composer died 1824",
+  "withoutWords": "no poet named",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Paradis,_Maria_Theresia_von/12_Lieder,_1786/01_An_das_Klavier/lc5842033.mxl",
+    "edition": "OpenScore Lieder; scores/Paradis,_Maria_Theresia_von/12_Lieder,_1786/01_An_das_Klavier/lc5842033.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Prelude in F major, BuxWV 144, for organ",
+  "composer": "Dietrich Buxtehude",
+  "composerDied": 1707,
+  "publication": "no date on record; composer died 1707",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5710249",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5710249; Buxtehude - Prelude in F Major. BuxWV 144. {Professional production score.}; archive mxl/9/5/QmR6341R1WfPWTPyT114bB5baroVuexuCn5GGKpcCaey7h.mxl"
+  },
+  "checks": []
+}

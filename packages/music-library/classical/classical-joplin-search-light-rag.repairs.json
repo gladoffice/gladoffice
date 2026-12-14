@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Search Light Rag",
+  "composer": "Scott Joplin",
+  "composerDied": 1917,
+  "publication": "no date on record; composer died 1917",
+  "presentation": [],
+  "batch": "bulk2 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/575191",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 575191; Search Light Rag; archive mxl/15/57/QmXZxhyKnFu65o1AjEXkggLk293eFggnC3fdLnPp2JTvF9.mxl"
+  },
+  "checks": []
+}

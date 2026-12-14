@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "24 Caprices for Solo Violin, Op. 1, No. 11 in C major",
+  "composer": "Niccolò Paganini",
+  "composerDied": 1840,
+  "publication": "no date on record; composer died 1840",
+  "presentation": [],
+  "batch": "bulk3 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5446995",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5446995; Solo Violin Caprice No. 11 in C Major - N. Paganini Op. 1 No. 11; archive mxl/15/0/QmX1uREQJ391MPTVJ8VBiPxcYQGWsJTejWNmmZCVUZ9fDf.mxl"
+  },
+  "checks": []
+}

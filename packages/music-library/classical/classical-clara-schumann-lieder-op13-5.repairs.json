@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "6 Lieder, Op. 13, No. 5 Ich hab’ in Deinem Auge",
+  "composer": "Clara Schumann",
+  "composerDied": 1896,
+  "publication": "no date on record; composer died 1896",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Schumann,_Clara/6_Lieder,_Op.13/5_Ich_hab’_in_Deinem_Auge/lc5130351.mxl",
+    "edition": "OpenScore Lieder; scores/Schumann,_Clara/6_Lieder,_Op.13/5_Ich_hab’_in_Deinem_Auge/lc5130351.mxl"
+  },
+  "checks": []
+}

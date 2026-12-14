@@ -1,0 +1,28 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet in D minor, Op. 76 No. 2, I Allegro",
+  "composer": "Joseph Haydn",
+  "composerDied": 1809,
+  "publication": "no date on record; composer died 1809",
+  "cut": {
+    "from": 1,
+    "to": 155
+  },
+  "presentation": [
+    {
+      "field": "key",
+      "from": "F major",
+      "to": "D minor",
+      "why": "the source names no mode; the title names the minor key and the last bar rests on its tonic"
+    }
+  ],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-quartets",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/main/scores/Haydn,_Joseph/String_Quartet_in_D_minor,_Hob.III76,_Op.76_No.2/sq12772795.mxl",
+    "edition": "OpenScore String Quartets; scores/Haydn,_Joseph/String_Quartet_in_D_minor,_Hob.III76,_Op.76_No.2/sq12772795.mxl"
+  },
+  "checks": []
+}

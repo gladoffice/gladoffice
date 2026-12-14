@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Rückert-Lieder, Ich bin der Welt abhanden gekommen (composer's version for voice and piano)",
+  "composer": "Gustav Mahler",
+  "composerDied": 1911,
+  "publication": "no date on record; composer died 1911",
+  "presentation": [],
+  "batch": "bulk3 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5684898",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5684898; Ich bin der Welt abhanden gekommen; archive mxl/11/32/QmTMkjYgL44ri75ECVyqH7LWWpHXEUVvX5vfLeZbY9qKmN.mxl"
+  },
+  "checks": []
+}

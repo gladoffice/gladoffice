@@ -1,0 +1,21 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet No. 21 in D major, K. 575, I Allegretto",
+  "composer": "Wolfgang Amadeus Mozart",
+  "composerDied": 1791,
+  "publication": "no date on record; composer died 1791",
+  "cut": {
+    "from": 1,
+    "to": 193
+  },
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-quartets",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/main/scores/Mozart,_Wolfgang_Amadeus/String_Quartet_No.21_in_D_major,_K.575/sq16138966.mxl",
+    "edition": "OpenScore String Quartets; scores/Mozart,_Wolfgang_Amadeus/String_Quartet_No.21_in_D_major,_K.575/sq16138966.mxl"
+  },
+  "checks": []
+}

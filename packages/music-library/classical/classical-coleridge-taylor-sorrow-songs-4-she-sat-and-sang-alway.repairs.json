@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "She sat and sang alway — 6 Sorrow Songs, Op. 57, No. 4",
+  "composer": "Samuel Coleridge-Taylor",
+  "composerDied": 1912,
+  "publication": "no date on record; composer died 1912",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Coleridge-Taylor,_Samuel/6_Sorrow_Songs,_Op.57/4_She_sat_and_sang_alway/lc6189628.mxl",
+    "edition": "OpenScore Lieder; scores/Coleridge-Taylor,_Samuel/6_Sorrow_Songs,_Op.57/4_She_sat_and_sang_alway/lc6189628.mxl"
+  },
+  "checks": []
+}

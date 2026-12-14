@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Prelude, Op. 14, No. 1",
+  "composer": "Josef Rheinberger",
+  "composerDied": 1901,
+  "publication": "no date on record; composer died 1901",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5687010",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5687010; Praludien Op. 14 No. 1 J. Rheinberger; archive mxl/17/57/QmZZjBe6G4bkVJT4ckdJpsqrPTrctvQQTRDj2L2saYX5y8.mxl"
+  },
+  "checks": []
+}

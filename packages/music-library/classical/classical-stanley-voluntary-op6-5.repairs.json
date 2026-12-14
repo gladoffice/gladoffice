@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Ten Voluntaries, Op. 6, No. 5",
+  "composer": "John Stanley",
+  "composerDied": 1786,
+  "publication": "no date on record; composer died 1786",
+  "presentation": [],
+  "batch": "bulk4 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/1814311",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 1814311; Voluntary V from Opus 6; archive mxl/1/30/QmbLzLqATtJaZXMUYdZFbWSqzRnwedmwX6W77FtLnAexSN.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Gold überwiegt die Liebe, 7 Lieder, Op. 48 No. 4",
+  "composer": "Johannes Brahms",
+  "composerDied": 1897,
+  "publication": "no date on record; composer died 1897",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Brahms,_Johannes/7_Lieder,_Op.48/4_Gold_überwiegt_die_Liebe/lc5705564.mxl",
+    "edition": "OpenScore Lieder; scores/Brahms,_Johannes/7_Lieder,_Op.48/4_Gold_überwiegt_die_Liebe/lc5705564.mxl"
+  },
+  "checks": []
+}

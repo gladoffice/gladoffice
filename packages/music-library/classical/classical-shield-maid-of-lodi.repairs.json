@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "The Maid of Lodi",
+  "composer": "William Shield",
+  "composerDied": 1829,
+  "publication": "no date on record; composer died 1829",
+  "withoutWords": "poet not found in Wikidata",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Shield,_William/_/The_Maid_of_Lodi/lc6445119.mxl",
+    "edition": "OpenScore Lieder; scores/Shield,_William/_/The_Maid_of_Lodi/lc6445119.mxl"
+  },
+  "checks": []
+}

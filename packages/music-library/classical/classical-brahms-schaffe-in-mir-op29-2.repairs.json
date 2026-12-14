@@ -1,0 +1,24 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Schaffe in mir, Gott, ein rein Herz, Op. 29 No. 2, I Schaffe in mir, Gott",
+  "composer": "Johannes Brahms",
+  "composerDied": 1897,
+  "publication": "no date on record; composer died 1897",
+  "presentation": [],
+  "batch": "bulk4 (owner decisions 2026-12-11)",
+  "verification": "cross-checked",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5714176",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5714176; Brahms Schaffe in mir Gott; archive mxl/2/2/Qmc3v1FaNtZg63H4ux9avT3V5mfgBi8gPNJBz2xNvNJCFG.mxl"
+  },
+  "checks": [
+    {
+      "corpus": "pdmx",
+      "url": "https://musescore.com/score/5758815",
+      "license": "public-domain",
+      "edition": "PDMX v9 / MuseScore 5758815; Schaffe in mir Gott ein rein Herz Op. 29 No. 2 - Johannes Brahms; archive mxl/10/57/QmSZ6PTvfax6JkaiA8nbR5P3rdAh3n4n6hXLMU2ZcXTBA8.mxl"
+    }
+  ]
+}

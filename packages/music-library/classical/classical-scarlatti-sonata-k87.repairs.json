@@ -1,0 +1,24 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Keyboard Sonata in B minor, K. 87",
+  "composer": "Domenico Scarlatti",
+  "composerDied": 1757,
+  "publication": "no date on record; composer died 1757",
+  "presentation": [
+    {
+      "field": "key",
+      "from": "D major",
+      "to": "B minor",
+      "why": "the source names no mode; the title names the minor key and the last bar rests on its tonic"
+    }
+  ],
+  "batch": "bulk2 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/4891183",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 4891183; Scarlatti D. Keyboard Sonata in B minor K.87; archive mxl/11/8/QmT9XDNSgFWba7QNTGdYHQe85DDX9vioPVZPt2kTxo7Aik.mxl"
+  },
+  "checks": []
+}

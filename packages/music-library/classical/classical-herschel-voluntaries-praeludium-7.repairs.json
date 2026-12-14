@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "32 Voluntaries for Organ, Praeludium No. 7",
+  "composer": "William Herschel",
+  "composerDied": 1822,
+  "publication": "no date on record; composer died 1822",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/6354676",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 6354676; William Herschel - 32 Voluntaries praeludium no. 7; archive mxl/17/51/QmZWhGwhdoY6SxMCnwEGhATL472Wz369Ldq57vP78gHZax.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Piano Sonata No. 10 in C major, K. 330, I Allegro moderato",
+  "composer": "Wolfgang Amadeus Mozart",
+  "composerDied": 1791,
+  "publication": "no date on record; composer died 1791",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5642220",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5642220; Sonate in C KV 330-1.Allegro moderato; archive mxl/7/42/QmPsb5NL3M1BRGhViY3B6G5kVxEFZQCjH55fKqWdB7Zhr8.mxl"
+  },
+  "checks": []
+}

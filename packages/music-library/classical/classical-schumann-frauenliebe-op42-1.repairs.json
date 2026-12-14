@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Frauenliebe und Leben, Op. 42, No. 1 Seit ich ihn gesehen",
+  "composer": "Robert Schumann",
+  "composerDied": 1856,
+  "publication": "no date on record; composer died 1856",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Schumann,_Robert/Frauenliebe_und_Leben,_Op.42/1_Seit_ich_ihn_gesehen/lc4978468.mxl",
+    "edition": "OpenScore Lieder; scores/Schumann,_Robert/Frauenliebe_und_Leben,_Op.42/1_Seit_ich_ihn_gesehen/lc4978468.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,24 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Fantasia and Fugue in G minor, BWV 542, II Fugue",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "presentation": [
+    {
+      "field": "key",
+      "from": "Bb major",
+      "to": "G minor",
+      "why": "the source names no mode; the title names the minor key and the last bar rests on its tonic"
+    }
+  ],
+  "batch": "bulk1 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/3901996",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 3901996; Fugue in G Minor 'The Great BWV 542 2 - Johann Sebastian Bach; archive mxl/7/56/QmPzMhU9iuPYCtn5gP95otzBmXsCmdMPR5RygZVfJSVvxZ.mxl"
+  },
+  "checks": []
+}

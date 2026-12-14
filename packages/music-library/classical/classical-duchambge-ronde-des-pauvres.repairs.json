@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Ronde des pauvres",
+  "composer": "Pauline Duchambge",
+  "composerDied": 1858,
+  "publication": "no date on record; composer died 1858",
+  "withoutWords": "poet not found in Wikidata",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Duchambge,_Pauline/_/Ronde_des_pauvres/lc6594151.mxl",
+    "edition": "OpenScore Lieder; scores/Duchambge,_Pauline/_/Ronde_des_pauvres/lc6594151.mxl"
+  },
+  "checks": []
+}

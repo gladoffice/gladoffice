@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Hear my prayer, O Lord, Z. 15",
+  "composer": "Henry Purcell",
+  "composerDied": 1695,
+  "publication": "no date on record; composer died 1695",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5097342",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5097342; Hear my prayer O Lord; archive mxl/0/40/QmarFqCWEnekYpYr6cxpCZsPTbiEd33Gh6Yhj5r3f6dVKq.mxl"
+  },
+  "checks": []
+}

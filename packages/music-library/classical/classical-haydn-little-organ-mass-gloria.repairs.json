@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Missa brevis Sancti Joannis de Deo, Hob. XXII:7, II Gloria",
+  "composer": "Joseph Haydn",
+  "composerDied": 1809,
+  "publication": "no date on record; composer died 1809",
+  "presentation": [],
+  "batch": "bulk4 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5744364",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5744364; Missa brevis Sancti 02 Gloria Joseph Haydn; archive mxl/7/5/QmP6RsmDJ1X2QBceE43K81D3WU2pD1A1g1n3E41QqU7SvT.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,30 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Gavotte, HWV 491",
+  "composer": "George Frideric Handel",
+  "composerDied": 1759,
+  "publication": "no date on record; composer died 1759",
+  "presentation": [
+    {
+      "track": "track1",
+      "from": "P1",
+      "to": "Right hand",
+      "why": "the source names the part only by its id"
+    },
+    {
+      "track": "track2",
+      "from": "P2",
+      "to": "Left hand",
+      "why": "the source names the part only by its id"
+    }
+  ],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/4708642",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 4708642; Gavotte; archive mxl/11/55/QmTYN4oA4ao4nLeZwBkmMNgKzosX5hN8NbeTFWgT8BroBb.mxl"
+  },
+  "checks": []
+}

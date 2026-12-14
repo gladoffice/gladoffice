@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "By Dimpled Brook",
+  "composer": "Thomas Arne",
+  "composerDied": 1778,
+  "publication": "no date on record; composer died 1778",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Arne,_Thomas/_/By_Dimpled_Brook/lc8847705.mxl",
+    "edition": "OpenScore Lieder; scores/Arne,_Thomas/_/By_Dimpled_Brook/lc8847705.mxl"
+  },
+  "checks": []
+}

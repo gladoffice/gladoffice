@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "A Cycle of Songs, Op. 68, No. 2 Sweet and low",
+  "composer": "Charles Villiers Stanford",
+  "composerDied": 1924,
+  "publication": "no date on record; composer died 1924",
+  "presentation": [],
+  "batch": "bulk10 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Stanford,_Charles_Villiers/A_Cycle_of_Songs,_Op.68/2_Sweet_and_low/lc6788150.mxl",
+    "edition": "OpenScore Lieder; scores/Stanford,_Charles_Villiers/A_Cycle_of_Songs,_Op.68/2_Sweet_and_low/lc6788150.mxl"
+  },
+  "checks": []
+}

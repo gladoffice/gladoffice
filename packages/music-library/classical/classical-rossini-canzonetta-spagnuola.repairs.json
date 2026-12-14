@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Canzonetta spagnuola (En medio a mis colores)",
+  "composer": "Gioachino Rossini",
+  "composerDied": 1868,
+  "publication": "no date on record; composer died 1868",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5289994",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5289994; Canzonetta Spagnuola (En medio a mis colores); archive mxl/5/51/QmfWpzr5acgQNy4vx1U95NvvNgZJhw4LkoYMRMxqT6CnBm.mxl"
+  },
+  "checks": []
+}

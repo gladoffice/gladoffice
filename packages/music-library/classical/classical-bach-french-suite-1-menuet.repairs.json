@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "French Suite No. 1 in D minor, BWV 812, Menuet",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "presentation": [],
+  "batch": "bulk2 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/6208745",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 6208745; Bach Johann Sebastian - Französische Suite Nr 1 4-Menuet; archive mxl/10/11/QmSbH1kKP65XUXsESMUb4tRchgZXuoykYUsPED13SuAS5y.mxl"
+  },
+  "checks": []
+}

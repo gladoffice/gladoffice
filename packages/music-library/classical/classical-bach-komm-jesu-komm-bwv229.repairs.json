@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Motet Komm, Jesu, komm, BWV 229",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "presentation": [],
+  "batch": "bulk3 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5745817",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 5745817; Komm Jesu komm BWV 229 - Johann Sebastian Bach; archive mxl/15/51/QmXWA8nsEPJo7uJL1uE82rutMtLEMjytyFy9mQUjeWETv6.mxl"
+  },
+  "checks": []
+}

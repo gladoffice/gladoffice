@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Bagatelles, Op. 119, No. 3 in D major (à l'Allemande)",
+  "composer": "Ludwig van Beethoven",
+  "composerDied": 1827,
+  "publication": "no date on record; composer died 1827",
+  "presentation": [],
+  "batch": "bulk3 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/1403641",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 1403641; Bagatelle Op.119 N.3; archive mxl/6/9/QmNaowRu3BLi6fPnhzV7mDCbCjGZDVcvNh2Zwu5wexwf1s.mxl"
+  },
+  "checks": []
+}

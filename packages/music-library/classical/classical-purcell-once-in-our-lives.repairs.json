@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Once in our lives let us drink to our wives, catch for three voices",
+  "composer": "Henry Purcell",
+  "composerDied": 1695,
+  "publication": "no date on record; composer died 1695",
+  "presentation": [],
+  "batch": "bulk4 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/2083666",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 2083666; Once in our lives (Purcell) Kanon; archive mxl/13/19/QmVfcUnjAkEo6YV4VJBTVatB63tUMHpUrcEKTshqBznXKD.mxl"
+  },
+  "checks": []
+}

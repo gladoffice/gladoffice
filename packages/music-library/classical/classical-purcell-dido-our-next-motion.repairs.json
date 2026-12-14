@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Dido and Aeneas, Z. 626, Sorceress: Our next motion",
+  "composer": "Henry Purcell",
+  "composerDied": 1695,
+  "publication": "no date on record; composer died 1695",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/4320571",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 4320571; DA2017 32 Aria Sorceress - Our next motion; archive mxl/1/41/QmbRKgGxrBL73ZPxxFv6RqYftn5eKPP7TznF6WfnZbLKpZ.mxl"
+  },
+  "checks": []
+}

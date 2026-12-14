@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Aria La Capricciosa, BuxWV 250, Variation 20",
+  "composer": "Dietrich Buxtehude",
+  "composerDied": 1707,
+  "publication": "no date on record; composer died 1707",
+  "presentation": [],
+  "batch": "bulk2 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5820731",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5820731; Buxtehude - Var.XX: La Capricciosa. {Professional production score.}; archive mxl/9/18/QmREVBNHKhUsQAZLEvqf7Yeiq3WSB6eTMBBbNEzW1pGyxP.mxl"
+  },
+  "checks": []
+}

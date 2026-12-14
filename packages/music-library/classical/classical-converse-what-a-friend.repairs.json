@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "What a Friend We Have in Jesus (hymn tune CONVERSE)",
+  "composer": "Charles Crozat Converse",
+  "composerDied": 1918,
+  "published": 1855,
+  "publication": "dated 1855 (Wikidata); composer died 1918",
+  "presentation": [],
+  "batch": "bulk1 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5668761",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5668761; What a Friend We Have in Jesus; archive mxl/8/55/QmQY2rHqAwQVPC4jaYuk7DgypR4VwdXzRQRrzBXR7GSbaD.mxl"
+  },
+  "checks": []
+}

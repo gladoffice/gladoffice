@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Piano Sonata in A major, D. 664, I Allegro moderato",
+  "composer": "Franz Schubert",
+  "composerDied": 1828,
+  "published": 1829,
+  "publication": "dated 1829 (Wikidata); composer died 1828",
+  "presentation": [],
+  "batch": "bulk1 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/6114669",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 6114669; Schubert - Sonata in A Op.120 D.664 Movement I; archive mxl/2/37/QmcPpKc66Y5sbz3k5wtgASCeMGdTvmuYTg4MHDDww1ej23.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Brandenburg Concerto No. 5 in D major, BWV 1050, II Affettuoso",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "presentation": [],
+  "batch": "bulk2 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/3846856",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 3846856; Concierto de Brandemburgo nº 5 2º Mv.; archive mxl/4/39/QmeQ3MVnv4eJVepSiKkjWs4cNPAeLdQrE7JCmVFiFi7oac.mxl"
+  },
+  "checks": []
+}

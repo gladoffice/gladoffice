@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "The Land of Long Ago (voice and piano)",
+  "composer": "Ellen Dickson",
+  "composerDied": 1878,
+  "publication": "no date on record; composer died 1878",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Dickson,_Ellen/_/The_Land_of_Long_Ago/lc6600932.mxl",
+    "edition": "OpenScore Lieder; scores/Dickson,_Ellen/_/The_Land_of_Long_Ago/lc6600932.mxl"
+  },
+  "checks": []
+}

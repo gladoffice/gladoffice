@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Tickled to Death, ragtime two-step",
+  "composer": "Charles Hunter",
+  "composerDied": 1906,
+  "publication": "no date on record; composer died 1906",
+  "presentation": [],
+  "batch": "bulk3 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/60000",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 60000; Tickled to death; archive mxl/4/57/QmeZUBQB9jvrWsUdz2ErNpKvp8ut5m8nd3RBHFESYBFxJA.mxl"
+  },
+  "checks": []
+}

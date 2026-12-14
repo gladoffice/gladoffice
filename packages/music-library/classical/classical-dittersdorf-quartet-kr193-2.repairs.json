@@ -1,0 +1,21 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet in G major, Kr. 193, II Menuetto",
+  "composer": "Karl Ditters von Dittersdorf",
+  "composerDied": 1799,
+  "publication": "no date on record; composer died 1799",
+  "cut": {
+    "from": 208,
+    "to": 275
+  },
+  "presentation": [],
+  "batch": "bulk10 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-quartets",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/main/scores/Dittersdorf,_Carl_Ditters_von/String_Quartet_in_G_major,_Kr.193/sq35678303.mxl",
+    "edition": "OpenScore String Quartets; scores/Dittersdorf,_Carl_Ditters_von/String_Quartet_in_G_major,_Kr.193/sq35678303.mxl"
+  },
+  "checks": []
+}

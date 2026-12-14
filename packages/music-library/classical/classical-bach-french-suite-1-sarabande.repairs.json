@@ -1,0 +1,23 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "French Suite No. 1 in D minor, BWV 812, III Sarabande",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "restore": [
+    {
+      "part": "P1",
+      "to": "harpsichord"
+    }
+  ],
+  "presentation": [],
+  "batch": "bulk2 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/130144",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 130144; BWV 812 French Suite I Sarabande; archive mxl/17/37/QmZPCMEUZNdyCEjZYttP9nAEoAHNDasCT7okuKvnyEikRy.mxl"
+  },
+  "checks": []
+}

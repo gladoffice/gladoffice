@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "20 Mélodies, Op. 21, No. 12 La chanson du fou",
+  "composer": "Georges Bizet",
+  "composerDied": 1875,
+  "publication": "no date on record; composer died 1875",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Bizet,_Georges/20_Mélodies,_Op.21/12_La_chanson_du_fou/lc6901197.mxl",
+    "edition": "OpenScore Lieder; scores/Bizet,_Georges/20_Mélodies,_Op.21/12_La_chanson_du_fou/lc6901197.mxl"
+  },
+  "checks": []
+}

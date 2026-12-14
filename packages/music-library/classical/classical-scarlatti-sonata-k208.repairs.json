@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Keyboard Sonata in A major, K. 208",
+  "composer": "Domenico Scarlatti",
+  "composerDied": 1757,
+  "publication": "no date on record; composer died 1757",
+  "presentation": [],
+  "batch": "bulk2 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5894834",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5894834; Scarlatti Sonata K 208; archive mxl/5/24/QmfHNutajk9fmswXvaLL9yAgQwjL4Wk5Jt9W1zzetBJrdH.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Tantum ergo in E major, Op. 65 No. 2",
+  "composer": "Gabriel Fauré",
+  "composerDied": 1924,
+  "publication": "no date on record; composer died 1924",
+  "presentation": [],
+  "batch": "bulk3 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/6075440",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 6075440; Tantum Ergo (Faure); archive mxl/2/53/QmcXFptrp7MrfyXQRNKUN9UTu1PYhFuzFwGkzARggpEpNz.mxl"
+  },
+  "checks": []
+}

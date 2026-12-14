@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Christmas Oratorio (Oratorio de Noël), Op. 12, No. 5 Duo: Benedictus qui venit",
+  "composer": "Camille Saint-Saëns",
+  "composerDied": 1921,
+  "publication": "no date on record; composer died 1921",
+  "presentation": [],
+  "batch": "bulk3 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/6032680",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 6032680; SAINT-SAENS. Oratorio de Noel. 5 - Duo. Benedictus qui venit. Harpe et orgue; archive mxl/3/56/QmdzE68aL9QdR3rcqK6WBbKwnpjDY7gTWPH7TMdYhSTRkU.mxl"
+  },
+  "checks": []
+}

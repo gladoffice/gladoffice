@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Album for the Young, Op. 68 No. 2, Soldatenmarsch",
+  "composer": "Robert Schumann",
+  "composerDied": 1856,
+  "published": 1848,
+  "publication": "published 1848; composer died 1856",
+  "presentation": [],
+  "batch": "bulk6 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5860733",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5860733; Schumann - Album for the Young Op. 68 No. 2 Soldiers Marching; archive mxl/10/23/QmShZjqEGhJ7ehVM5mcPQhHUwT9jRioyVeBKSp8TXw1NQN.mxl"
+  },
+  "checks": []
+}

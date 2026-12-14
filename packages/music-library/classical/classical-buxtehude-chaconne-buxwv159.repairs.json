@@ -1,0 +1,24 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Chaconne in C minor, BuxWV 159",
+  "composer": "Dietrich Buxtehude",
+  "composerDied": 1707,
+  "publication": "no date on record; composer died 1707",
+  "presentation": [
+    {
+      "field": "key",
+      "from": "Bb major",
+      "to": "C minor",
+      "why": "the source names no mode"
+    }
+  ],
+  "batch": "bulk3 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5699070",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5699070; Buxtehude - Chaconne in C Minor. BuxWV 159. {Professional production full score.}; archive mxl/9/34/QmRN9NdQbsAnqCRWyMwHejPgyJpSdo5rYv7NXCa1BWQQ3d.mxl"
+  },
+  "checks": []
+}

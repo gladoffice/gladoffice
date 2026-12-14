@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet No. 10 in E-flat major, D. 87, III Adagio",
+  "composer": "Franz Schubert",
+  "composerDied": 1828,
+  "published": 1813,
+  "publication": "dated 1813 (Wikidata); composer died 1828",
+  "cut": {
+    "from": 359,
+    "to": 447
+  },
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-quartets",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/main/scores/Schubert,_Franz/String_Quartet_in_E-flat_major,_D.87,_No.10/sq26745994.mxl",
+    "edition": "OpenScore String Quartets; scores/Schubert,_Franz/String_Quartet_in_E-flat_major,_D.87,_No.10/sq26745994.mxl"
+  },
+  "checks": []
+}

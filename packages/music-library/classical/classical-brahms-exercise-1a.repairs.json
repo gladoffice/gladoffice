@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "51 Exercises for Piano, WoO 6, No. 1a",
+  "composer": "Johannes Brahms",
+  "composerDied": 1897,
+  "publication": "no date on record; composer died 1897",
+  "presentation": [],
+  "batch": "bulk1 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/59952",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 59952; Brahms - 51 Übungen für Klavier No. 1a; archive mxl/14/13/QmWcnCykorpbiXXQe3Lknhb1mkEL3EDp4qiWsKZ7BMqeQa.mxl"
+  },
+  "checks": []
+}

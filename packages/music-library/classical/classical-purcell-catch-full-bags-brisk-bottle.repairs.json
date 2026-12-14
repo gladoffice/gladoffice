@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Full Bags, a Brisk Bottle, catch for three voices",
+  "composer": "Henry Purcell",
+  "composerDied": 1695,
+  "publication": "no date on record; composer died 1695",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5040798",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5040798; Full bags a brisk bottle; archive mxl/16/55/QmYYX8owv4fpbk6VkzVxU9xxmG5gafBhbGHoT982Vi4spP.mxl"
+  },
+  "checks": []
+}

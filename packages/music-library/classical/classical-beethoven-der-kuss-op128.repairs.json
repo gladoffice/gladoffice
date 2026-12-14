@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Der Kuss, ariette for voice and piano, Op. 128",
+  "composer": "Ludwig van Beethoven",
+  "composerDied": 1827,
+  "publication": "no date on record; composer died 1827",
+  "presentation": [],
+  "batch": "bulk4 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/3751716",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 3751716; Der Kuss - Beethoven (Accompaniment); archive mxl/13/13/QmVc7WuN1DMHHbZ4xbjwh4ULhkztRoe2ofYvWNy4EzALQf.mxl"
+  },
+  "checks": []
+}

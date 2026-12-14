@@ -1,0 +1,21 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet No. 3 in E-flat major, I Allegro",
+  "composer": "Juan Crisóstomo de Arriaga",
+  "composerDied": 1826,
+  "publication": "no date on record; composer died 1826",
+  "cut": {
+    "from": 1,
+    "to": 252
+  },
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-quartets",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/main/scores/Arriaga,_Juan_Crisóstomo_de/String_Quartet_No.3_in_E-flat_Major/sq7383977.mxl",
+    "edition": "OpenScore String Quartets; scores/Arriaga,_Juan_Crisóstomo_de/String_Quartet_No.3_in_E-flat_Major/sq7383977.mxl"
+  },
+  "checks": []
+}

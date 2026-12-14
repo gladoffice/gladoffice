@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Magnificat Fugue primi toni No. 11, for organ",
+  "composer": "Johann Pachelbel",
+  "composerDied": 1706,
+  "publication": "no date on record; composer died 1706",
+  "presentation": [],
+  "batch": "bulk3 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/4119786",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 4119786; Magnificat primi toni 11; archive mxl/13/42/QmVs7ABy2K9ch9V9qChhnnqusP9XBNsyaGbPZ8X6tPo4PU.mxl"
+  },
+  "checks": []
+}

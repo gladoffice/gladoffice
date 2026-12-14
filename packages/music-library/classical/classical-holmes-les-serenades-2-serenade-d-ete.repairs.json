@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Les Sérénades, No. 2 Sérénade d’été",
+  "composer": "Augusta Holmès",
+  "composerDied": 1903,
+  "publication": "no date on record; composer died 1903",
+  "presentation": [],
+  "batch": "bulk10 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Holmès,_Augusta_Mary_Anne/Les_Sérénades/2_Sérénade_d’été/lc5669853.mxl",
+    "edition": "OpenScore Lieder; scores/Holmès,_Augusta_Mary_Anne/Les_Sérénades/2_Sérénade_d’été/lc5669853.mxl"
+  },
+  "checks": []
+}

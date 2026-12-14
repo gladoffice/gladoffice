@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Eichendorff-Lieder, No. 12 Heimweh",
+  "composer": "Hugo Wolf",
+  "composerDied": 1903,
+  "publication": "no date on record; composer died 1903",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Wolf,_Hugo/Eichendorff-Lieder/12_Heimweh/lc5057797.mxl",
+    "edition": "OpenScore Lieder; scores/Wolf,_Hugo/Eichendorff-Lieder/12_Heimweh/lc5057797.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,23 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Prelude and Fugue in C-sharp major, BWV 848, Prelude",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "restore": [
+    {
+      "part": "P1",
+      "to": "harpsichord"
+    }
+  ],
+  "presentation": [],
+  "batch": "bulk1 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/130833",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 130833; BWV 848 The Well-Tempered Clavier Part I Praeludium III; archive mxl/16/47/QmYU6q2UKHtWdYgdwiG3qME87dLLGvGP5esnPqzjroHyyB.mxl"
+  },
+  "checks": []
+}

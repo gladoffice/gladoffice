@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Winterreise, D. 911, No. 23 Die Nebensonnen",
+  "composer": "Franz Schubert",
+  "composerDied": 1828,
+  "publication": "no date on record; composer died 1828",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Schubert,_Franz/Winterreise,_D.911/23_Die_Nebensonnen/lc5014002.mxl",
+    "edition": "OpenScore Lieder; scores/Schubert,_Franz/Winterreise,_D.911/23_Die_Nebensonnen/lc5014002.mxl"
+  },
+  "checks": []
+}

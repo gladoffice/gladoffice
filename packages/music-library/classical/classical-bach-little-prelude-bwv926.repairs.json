@@ -1,0 +1,30 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Little Prelude in D minor, BWV 926",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "restore": [
+    {
+      "part": "P1",
+      "to": "harpsichord"
+    }
+  ],
+  "presentation": [
+    {
+      "field": "key",
+      "from": "F major",
+      "to": "D minor",
+      "why": "the source names no mode; the title names the minor key and the last bar rests on its tonic"
+    }
+  ],
+  "batch": "bulk2 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/804371",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 804371; BWV 926: Prelude in D minor (A = 415 Hz); archive mxl/11/12/QmTBFSJGNFm2MYRi7mzLpBHaRJkLGPt1QC3n3fvFr61gkn.mxl"
+  },
+  "checks": []
+}

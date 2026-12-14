@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Minuet in F major, K. 2",
+  "composer": "Wolfgang Amadeus Mozart",
+  "composerDied": 1791,
+  "published": 1762,
+  "publication": "dated 1762 (Wikidata); composer died 1791",
+  "presentation": [],
+  "batch": "bulk1 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5930189",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5930189; W. A. Mozart Minuet in F Major K2.; archive mxl/14/37/QmWPFpLyAkm7gcKYZHuEZ8NgeASsVGdyzGVrisSGKAmpvX.mxl"
+  },
+  "checks": []
+}

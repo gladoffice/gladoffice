@@ -136,6 +136,11 @@ jobs:
       - name: Check licence headers
         run: bun run check:licence-headers
 
+      # No tracked file names a contributor's home folder (docs/spec/quality.md, Code:
+      # Home-folder paths); the history is published with it.
+      - name: Check no home-folder paths
+        run: bun run check:home-paths
+
       # Music, sound and picture records name an approved source under an allowed
       # licence (docs/spec/assets-sources.md); model authors are written in full
       # (docs/spec/author-names.md).

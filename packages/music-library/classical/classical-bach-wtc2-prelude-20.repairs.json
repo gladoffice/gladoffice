@@ -1,0 +1,30 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Prelude in A minor, The Well-Tempered Clavier Book II, BWV 889",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "restore": [
+    {
+      "part": "P1",
+      "to": "harpsichord"
+    }
+  ],
+  "presentation": [
+    {
+      "field": "key",
+      "from": "C major",
+      "to": "A minor",
+      "why": "the source names no mode; the title names the minor key and the last bar rests on its tonic"
+    }
+  ],
+  "batch": "bulk1 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/131088",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 131088; BWV 889 The Well-Tempered Clavier Part II Praeludium XX; archive mxl/7/36/QmPphEScdBgcDamwXMweY4x91TFYnhZ2PEYxsgof4AqdJ3.mxl"
+  },
+  "checks": []
+}

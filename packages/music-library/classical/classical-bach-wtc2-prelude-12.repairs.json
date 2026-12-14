@@ -1,0 +1,30 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Prelude in F minor, The Well-Tempered Clavier Book II, BWV 881",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "restore": [
+    {
+      "part": "P1",
+      "to": "harpsichord"
+    }
+  ],
+  "presentation": [
+    {
+      "field": "key",
+      "from": "Ab major",
+      "to": "F minor",
+      "why": "the source names no mode"
+    }
+  ],
+  "batch": "bulk1 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/131072",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 131072; BWV 881 The Well-Tempered Clavier Part II Praeludium XII; archive mxl/15/26/QmXjRRKcNoVp6CUqYuwqU3C6JWjwgE6ewmKqPkF4LVtDAu.mxl"
+  },
+  "checks": []
+}

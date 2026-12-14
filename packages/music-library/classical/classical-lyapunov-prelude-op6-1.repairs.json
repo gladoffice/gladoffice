@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Trois morceaux, Op. 6, No. 1 Prelude",
+  "composer": "Sergei Lyapunov",
+  "composerDied": 1924,
+  "publication": "no date on record; composer died 1924",
+  "presentation": [],
+  "batch": "bulk3 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/3777426",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 3777426; Prelude (S.Liapounow Op.6.No.1); archive mxl/11/3/QmT4sxk6RZNs91iTEaX1j323sbyPDK44Z1Abo7BBtprRap.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,21 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet in G major, Hob. III:75, Op. 76 No. 1, II Adagio sostenuto",
+  "composer": "Joseph Haydn",
+  "composerDied": 1809,
+  "publication": "no date on record; composer died 1809",
+  "cut": {
+    "from": 228,
+    "to": 322
+  },
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-quartets",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/main/scores/Haydn,_Joseph/String_Quartet_in_G_major,_Hob.III75,_Op.76_No.1/sq15049456.mxl",
+    "edition": "OpenScore String Quartets; scores/Haydn,_Joseph/String_Quartet_in_G_major,_Hob.III75,_Op.76_No.1/sq15049456.mxl"
+  },
+  "checks": []
+}

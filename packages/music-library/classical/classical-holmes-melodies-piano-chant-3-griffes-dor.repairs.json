@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Les griffes d’or, Mélodies pour piano et chant No. 3",
+  "composer": "Augusta Holmès",
+  "composerDied": 1903,
+  "publication": "no date on record; composer died 1903",
+  "presentation": [],
+  "batch": "bulk10 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Holmès,_Augusta_Mary_Anne/Mélodies_pour_piano_et_chant/03_Les_griffes_d’or/lc5991189.mxl",
+    "edition": "OpenScore Lieder; scores/Holmès,_Augusta_Mary_Anne/Mélodies_pour_piano_et_chant/03_Les_griffes_d’or/lc5991189.mxl"
+  },
+  "checks": []
+}

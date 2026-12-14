@@ -1,0 +1,24 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Mazurka in B minor, Op. 33 No. 4",
+  "composer": "Frédéric Chopin",
+  "composerDied": 1849,
+  "publication": "no date on record; composer died 1849",
+  "presentation": [
+    {
+      "field": "key",
+      "from": "D major",
+      "to": "B minor",
+      "why": "the source names no mode; the title names the minor key and the last bar rests on its tonic"
+    }
+  ],
+  "batch": "bulk2 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/4894057",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 4894057; Mazurka in B minor Op.33 No.4 Chopin; archive mxl/7/39/QmPQGNCCTh9ew7qxFnVyM6QTH5i7NVxhTeiwLMzuBgma77.mxl"
+  },
+  "checks": []
+}

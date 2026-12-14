@@ -1,0 +1,19 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "La diva de l'Empire, song for voice and piano",
+  "composer": "Erik Satie",
+  "composerDied": 1925,
+  "published": 1904,
+  "publication": "dated 1904 (Wikidata); composer died 1925",
+  "withoutWords": "anonymous or traditional",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Satie,_Erik/_/La_diva_de_“L’Empire”/lc6987705.mxl",
+    "edition": "OpenScore Lieder; scores/Satie,_Erik/_/La_diva_de_“L’Empire”/lc6987705.mxl"
+  },
+  "checks": []
+}

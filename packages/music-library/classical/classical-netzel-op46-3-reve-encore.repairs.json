@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "4 Songs, Op. 46, No. 3 Rêve encore!",
+  "composer": "Laura Netzel",
+  "composerDied": 1927,
+  "publication": "no date on record; composer died 1927",
+  "presentation": [],
+  "batch": "bulk10 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Netzel,_Laura/4_Songs,_Op.46/3_Rêve_encore!/lc6661632.mxl",
+    "edition": "OpenScore Lieder; scores/Netzel,_Laura/4_Songs,_Op.46/3_Rêve_encore!/lc6661632.mxl"
+  },
+  "checks": []
+}

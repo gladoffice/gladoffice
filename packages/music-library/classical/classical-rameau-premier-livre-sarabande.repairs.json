@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Premier livre de pièces de clavecin, Sarabande 1 et 2",
+  "composer": "Jean-Philippe Rameau",
+  "composerDied": 1764,
+  "publication": "no date on record; composer died 1764",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5624753",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5624753; Rameau Jean-Philippe Premier Livre de Pièces de Clavecin - 6. Sarabande 1 et 2; archive mxl/9/31/QmRmfgnq5qS5HKuBYUHzHigAZik9HeuUGfVVeYrYUFAZjf.mxl"
+  },
+  "checks": []
+}

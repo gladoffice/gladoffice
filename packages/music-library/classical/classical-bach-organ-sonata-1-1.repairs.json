@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Organ Sonata No. 1 in E-flat major, BWV 525, I",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "presentation": [],
+  "batch": "bulk1 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/115160",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 115160; Organ Sonata N1 in E-flat major BWV 525 - I. Allegro; archive mxl/13/4/QmV56VuovMokLoUXBPyXvFqXqKnSoAkgnzs8EXbp3Ga2yU.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Keyboard Sonata, K. 138",
+  "composer": "Domenico Scarlatti",
+  "composerDied": 1757,
+  "publication": "no date on record; composer died 1757",
+  "presentation": [],
+  "batch": "bulk3 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5123126",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5123126; Domenico Scarlatti - Sonata K. 138; archive mxl/10/13/QmScJto7HdN8CKJyv6spPZes9LGNWhhXMBdDyXdhYLkLNH.mxl"
+  },
+  "checks": []
+}

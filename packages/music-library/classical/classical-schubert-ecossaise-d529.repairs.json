@@ -1,0 +1,24 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Ecossaise, D. 529",
+  "composer": "Franz Schubert",
+  "composerDied": 1828,
+  "publication": "no date on record; composer died 1828",
+  "presentation": [
+    {
+      "track": "track1",
+      "from": "P1",
+      "to": "Piano",
+      "why": "the source names the part only by its id"
+    }
+  ],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/4659816",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 4659816; Franz Schubert - Eccosaise; archive mxl/14/38/QmWqyXugKach3qcyC6YfU6ViQSYWR7Pe75L2Ec3u8ayvsh.mxl"
+  },
+  "checks": []
+}

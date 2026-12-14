@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Dievs, svētī Latviju!, national anthem of Latvia, choral setting",
+  "composer": "Kārlis Baumanis",
+  "composerDied": 1905,
+  "publication": "no date on record; composer died 1905",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5656946",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5656946; Dievs svÄtÄ Latviju!; archive mxl/0/13/QmacabBfUmiU8rpG1nCn5QAaMvhQWo6ugc9rf8XuxfM5sk.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Am Himmelfahrtstage, Op. 79 No. 3, MWV B 55",
+  "composer": "Felix Mendelssohn",
+  "composerDied": 1847,
+  "publication": "no date on record; composer died 1847",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5745929",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 5745929; Am Himmelfahrtstage MWV B 55 (Op. 79 No. 3) - Felix Mendelssohn; archive mxl/3/40/QmdriQfFrTkVHbB9iH46AP3whMHM7VDaEUZwtBeUnmG2xF.mxl"
+  },
+  "checks": []
+}

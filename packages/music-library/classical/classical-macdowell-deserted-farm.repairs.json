@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Woodland Sketches, Op. 51, No. 8 A Deserted Farm",
+  "composer": "Edward MacDowell",
+  "composerDied": 1908,
+  "publication": "no date on record; composer died 1908",
+  "presentation": [],
+  "batch": "bulk4 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/881876",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 881876; 8. A Deserted Farm; archive mxl/11/2/QmT3YEG82ZM6UWkegJoE13JqkfWSerL15CNrLxPM2feMJQ.mxl"
+  },
+  "checks": []
+}

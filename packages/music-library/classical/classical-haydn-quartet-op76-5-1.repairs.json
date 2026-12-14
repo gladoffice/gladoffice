@@ -1,0 +1,42 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet in D major, Op. 76 No. 5, I Allegretto",
+  "composer": "Joseph Haydn",
+  "composerDied": 1809,
+  "publication": "no date on record; composer died 1809",
+  "presentation": [
+    {
+      "track": "track1",
+      "from": "P1",
+      "to": "Violin I",
+      "why": "the source names the part only by its id"
+    },
+    {
+      "track": "track2",
+      "from": "P2",
+      "to": "Violin II",
+      "why": "the source names the part only by its id"
+    },
+    {
+      "track": "track3",
+      "from": "P3",
+      "to": "Viola",
+      "why": "the source names the part only by its id"
+    },
+    {
+      "track": "track4",
+      "from": "P4",
+      "to": "Cello",
+      "why": "the source names the part only by its id"
+    }
+  ],
+  "batch": "bulk1 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/86443",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 86443; Joseph Haydn - String quartet - Op. 76 no.5 in D major - Movement I; archive mxl/2/39/QmcQDD6PV2KCFJBaUVjoTFQekazbwYCWs494TnWEFAhVrY.mxl"
+  },
+  "checks": []
+}

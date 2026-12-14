@@ -1,0 +1,21 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet in E minor, II Adagio",
+  "composer": "Emilie Mayer",
+  "composerDied": 1883,
+  "publication": "no date on record; composer died 1883",
+  "cut": {
+    "from": 241,
+    "to": 443
+  },
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-quartets",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/main/scores/Mayer,_Emilie/String_Quartet_in_E_minor/sq7556360.mxl",
+    "edition": "OpenScore String Quartets; scores/Mayer,_Emilie/String_Quartet_in_E_minor/sq7556360.mxl"
+  },
+  "checks": []
+}

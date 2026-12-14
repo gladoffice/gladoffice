@@ -1,0 +1,24 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "25 Études faciles, Op. 50, No. 2 in A minor",
+  "composer": "Louise Farrenc",
+  "composerDied": 1875,
+  "publication": "no date on record; composer died 1875",
+  "presentation": [
+    {
+      "field": "key",
+      "from": "C major",
+      "to": "A minor",
+      "why": "the source names no mode; the title names the minor key and the last bar rests on its tonic"
+    }
+  ],
+  "batch": "bulk3 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/6231265",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 6231265; Etude No. 2 in A minor Op. 50 (Louise Farrenc); archive mxl/15/12/QmXBTmTs5nddMCxeoQXdYD449AgBmfcHcv2oFDMNTn4Se3.mxl"
+  },
+  "checks": []
+}

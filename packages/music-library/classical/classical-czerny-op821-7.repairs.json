@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "160 Eight-Measure Exercises, Op. 821, No. 7",
+  "composer": "Carl Czerny",
+  "composerDied": 1857,
+  "publication": "no date on record; composer died 1857",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/6371362",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 6371362; Czerny: 160 Kurze Übungen op. 821 no. 7; archive mxl/13/50/QmVwS6BNxeHudX2ShksnFWHgyYLSTXDesYKh3rfLsyyMvx.mxl"
+  },
+  "checks": []
+}

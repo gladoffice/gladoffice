@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Brandenburg Concerto No. 4 in G major, BWV 1049, III Presto",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "published": 1721,
+  "publication": "dated 1721 (Wikidata); composer died 1750",
+  "presentation": [],
+  "batch": "bulk1 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "hauptstimme",
+    "license": "CC0",
+    "url": "https://github.com/MarkGotham/Hauptstimme/blob/main/data/Bach,_Johann_Sebastian/Brandenburg_Concerto_No.4,_BWV.1049/3/Bach_BWV.1049_3.mxl",
+    "edition": "OpenScore Orchestra / Hauptstimme; Bach_BWV.1049_3.mxl; CC0 score layer only, textual annotation layers excluded"
+  },
+  "checks": []
+}

@@ -246,6 +246,8 @@ export function planChecks({ changed, workspaces, e2eImports, toolTests = [], ba
     commands.push(`node tools/api-diff.mjs --base ${base}`)
   if (changed.some(isCss)) commands.push('bun run check:theme-colors')
   if (changed.some(isSource)) commands.push('bun run check:english-comments')
+  // any tracked text file can name a home folder (quality.md, Code: Home-folder paths)
+  if (changed.length) commands.push('bun run check:home-paths')
   if (changed.some(isLicensed)) commands.push('bun run check:licence-headers')
   if (changed.some(isOwnCode)) commands.push('bun run check:duplicates')
   // UI code and English strings write shortcuts in Mac notation (quality.md, Shortcut display)

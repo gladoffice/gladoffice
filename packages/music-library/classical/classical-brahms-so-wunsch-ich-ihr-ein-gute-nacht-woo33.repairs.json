@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "So wünsch ich ihr ein' gute Nacht, WoO 33 (German folk song setting for voice and piano)",
+  "composer": "Johannes Brahms",
+  "composerDied": 1897,
+  "publication": "no date on record; composer died 1897",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5684900",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5684900; So wünsch ich ihr ein' gute Nacht; archive mxl/1/29/QmbK1cu3HRfmdaRyX7sXAtNS1u64M9J9SwBhzB4rYEhNt7.mxl"
+  },
+  "checks": []
+}

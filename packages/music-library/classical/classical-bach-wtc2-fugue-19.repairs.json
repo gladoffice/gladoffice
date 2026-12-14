@@ -1,0 +1,23 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Fugue in A major, The Well-Tempered Clavier Book II, BWV 888",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "restore": [
+    {
+      "part": "P1",
+      "to": "harpsichord"
+    }
+  ],
+  "presentation": [],
+  "batch": "bulk1 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/131087",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 131087; BWV 888 The Well-Tempered Clavier Part II Fuga XIX; archive mxl/4/8/Qme9nmhbC4RnVY5dTzuhtSSYM1E795Ucbt8jPUiAxSvXdj.mxl"
+  },
+  "checks": []
+}

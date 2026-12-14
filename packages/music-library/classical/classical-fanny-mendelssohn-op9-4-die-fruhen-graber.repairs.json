@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "6 Lieder, Op. 9, No. 4 Die frühen Gräber",
+  "composer": "Fanny Mendelssohn",
+  "composerDied": 1847,
+  "publication": "no date on record; composer died 1847",
+  "presentation": [],
+  "batch": "bulk10 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Hensel,_Fanny/6_Lieder,_Op.9/4_Die_frühen_Gräber/lc4986026.mxl",
+    "edition": "OpenScore Lieder; scores/Hensel,_Fanny/6_Lieder,_Op.9/4_Die_frühen_Gräber/lc4986026.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,21 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet, Op. 16 No. 1, II Allegretto scherzando",
+  "composer": "Louis Théodore Gouvy",
+  "composerDied": 1898,
+  "publication": "no date on record; composer died 1898",
+  "cut": {
+    "from": 268,
+    "to": 422
+  },
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-quartets",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/main/scores/Gouvy,_Théodore/String_Quartet,_Op.16_No.1/sq10406164.mxl",
+    "edition": "OpenScore String Quartets; scores/Gouvy,_Théodore/String_Quartet,_Op.16_No.1/sq10406164.mxl"
+  },
+  "checks": []
+}

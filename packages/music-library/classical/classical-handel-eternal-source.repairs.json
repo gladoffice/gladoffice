@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Ode for the Birthday of Queen Anne, HWV 74, No. 1 Eternal Source of Light Divine",
+  "composer": "George Frideric Handel",
+  "composerDied": 1759,
+  "publication": "no date on record; composer died 1759",
+  "presentation": [],
+  "batch": "bulk2 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5111749",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5111749; Royal Wedding 2018. The Bride's Entrance. Handel: Eternal Source of Light Divine; archive mxl/6/43/QmNSjPougpAVPJZUshrQdamCaQhYn2o7LEqcqhCmwuzEXH.mxl"
+  },
+  "checks": []
+}

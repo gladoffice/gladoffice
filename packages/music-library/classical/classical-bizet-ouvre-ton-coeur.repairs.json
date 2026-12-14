@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Ouvre ton cœur, song for voice and piano",
+  "composer": "Georges Bizet",
+  "composerDied": 1875,
+  "publication": "no date on record; composer died 1875",
+  "presentation": [],
+  "batch": "bulk4 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/6028464",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 6028464; Ouvre ton coeur - Georges Bizet; archive mxl/10/35/QmSo29G1TqAcUKjhcRubQX7fABbaPGoxHyW9CZF4WkzzSy.mxl"
+  },
+  "checks": []
+}

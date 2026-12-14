@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Prelude in E-flat major, Op. 23 No. 6",
+  "composer": "Sergei Rachmaninoff",
+  "composerDied": 1943,
+  "published": 1904,
+  "publication": "dated 1904 (Wikidata); composer died 1943",
+  "presentation": [],
+  "batch": "bulk1 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/4005246",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 4005246; Prelude (S.Rachmaninoff Op.23.No.6); archive mxl/15/44/QmXtUQAFGfQCjfRm66saNjyP2dSsngafuRY2vU4njZM7ZP.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,30 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "In May, piano piece in C major",
+  "composer": "Franz Behr",
+  "composerDied": 1898,
+  "publication": "no date on record; composer died 1898",
+  "presentation": [
+    {
+      "track": "track1",
+      "from": "P1 1",
+      "to": "Right hand",
+      "why": "the source names the part only by its id"
+    },
+    {
+      "track": "track2",
+      "from": "P1 2",
+      "to": "Left hand",
+      "why": "the source names the part only by its id"
+    }
+  ],
+  "batch": "bulk9 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "mutopia",
+    "license": "public-domain",
+    "url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2155",
+    "edition": "Mutopia 2155; In May; Thiebes-Stierlin Music Co. c.1903; LilyPond source https://www.mutopiaproject.org/ftp/BehrF/in_may_piano/in_may_piano.ly, converted to MusicXML with python-ly 0.9.10"
+  },
+  "checks": []
+}

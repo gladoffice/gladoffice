@@ -1,0 +1,24 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Partita No. 4 in D major, BWV 828, IV Aria",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "published": 1728,
+  "publication": "dated 1728 (Wikidata); composer died 1750",
+  "restore": [
+    {
+      "part": "P1",
+      "to": "harpsichord"
+    }
+  ],
+  "presentation": [],
+  "batch": "bulk2 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/130617",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 130617; BWV 828 Partita IV Aria; archive mxl/14/2/QmW3LaepNmUt9VKMdfw7f66pqHkW7QAge7QyhCLwZJ96i6.mxl"
+  },
+  "checks": []
+}

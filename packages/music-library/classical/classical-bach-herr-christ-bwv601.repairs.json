@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Orgelbüchlein, chorale prelude Herr Christ, der ein'ge Gottes-Sohn, BWV 601",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "presentation": [],
+  "batch": "bulk2 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5038194",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5038194; Herr Christ der ein'ge Gottes-Sohn BWV 601; archive mxl/16/48/QmYvtAYY24yxMZPDHciYZmwu9CrWg7h1ZohekjdUm67JNZ.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,21 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet No. 28 in E-flat major, Op. 54, III Scherzo: Allegro",
+  "composer": "George Onslow",
+  "composerDied": 1853,
+  "publication": "no date on record; composer died 1853",
+  "cut": {
+    "from": 339,
+    "to": 495
+  },
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-quartets",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/main/scores/Onslow,_George/String_Quartet_No.28_in_E-flat_major,_Op.54/sq34642727.mxl",
+    "edition": "OpenScore String Quartets; scores/Onslow,_George/String_Quartet_No.28_in_E-flat_major,_Op.54/sq34642727.mxl"
+  },
+  "checks": []
+}

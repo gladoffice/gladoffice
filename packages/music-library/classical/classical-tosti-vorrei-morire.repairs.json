@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Vorrei morire, song for voice and piano",
+  "composer": "Francesco Paolo Tosti",
+  "composerDied": 1916,
+  "publication": "no date on record; composer died 1916",
+  "presentation": [],
+  "batch": "bulk3 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/4992083",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 4992083; Tosti - Vorrei morire; archive mxl/16/17/QmYe1DWutMqLS6xSh4wnT5pbgH1QwFBEePwSqXkiPZR2Rz.mxl"
+  },
+  "checks": []
+}

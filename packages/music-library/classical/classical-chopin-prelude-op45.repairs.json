@@ -1,0 +1,24 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Prelude in C-sharp minor, Op. 45",
+  "composer": "Frédéric Chopin",
+  "composerDied": 1849,
+  "publication": "no date on record; composer died 1849",
+  "presentation": [
+    {
+      "field": "key",
+      "from": "E major",
+      "to": "C# minor",
+      "why": "the source names no mode; the title names the minor key and the last bar rests on its tonic"
+    }
+  ],
+  "batch": "bulk3 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5826248",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5826248; Chopin Prélude No. 25 in C Minor Opus 45; archive mxl/5/34/QmfNseniSwST8r2CM6MKccHfJ4BB5rEu1MiZdmrP9kh2q2.mxl"
+  },
+  "checks": []
+}

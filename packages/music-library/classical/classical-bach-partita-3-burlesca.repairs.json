@@ -1,0 +1,23 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Partita No. 3 in A minor, BWV 827, V Burlesca",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "restore": [
+    {
+      "part": "P1",
+      "to": "harpsichord"
+    }
+  ],
+  "presentation": [],
+  "batch": "bulk1 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/130601",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 130601; BWV 827 Partita III Burlesca; archive mxl/17/35/QmZotQq6jk1fST4vTs3QrXXs7TtpiY5VN8mYrieX6c3CkW.mxl"
+  },
+  "checks": []
+}

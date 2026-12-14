@@ -1,0 +1,23 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Prelude in A-flat major, The Well-Tempered Clavier Book I, BWV 862",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "restore": [
+    {
+      "part": "P1",
+      "to": "harpsichord"
+    }
+  ],
+  "presentation": [],
+  "batch": "bulk1 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/130872",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 130872; BWV 862 The Well-Tempered Clavier Part I Praeludium XVII; archive mxl/0/32/QmaMr5XmnwkfeaAZ4aA6R9YjEi76MzkQ4KFTCr2WY3nTbG.mxl"
+  },
+  "checks": []
+}

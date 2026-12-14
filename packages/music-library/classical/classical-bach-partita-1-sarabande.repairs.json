@@ -1,0 +1,23 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Partita No. 1 in B-flat major, BWV 825, IV Sarabande",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "restore": [
+    {
+      "part": "P1",
+      "to": "harpsichord"
+    }
+  ],
+  "presentation": [],
+  "batch": "bulk2 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/130552",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 130552; BWV 825 Partita I Sarabande; archive mxl/14/42/QmWs9UHUsKhtwnk32k6M7T6AXb32jfT2ioit7LaY6kkR4B.mxl"
+  },
+  "checks": []
+}

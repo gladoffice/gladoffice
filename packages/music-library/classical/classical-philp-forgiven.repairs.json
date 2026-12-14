@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Forgiven (Marryat)",
+  "composer": "Elizabeth Philp",
+  "composerDied": 1885,
+  "publication": "no date on record; composer died 1885",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Philp,_Elizabeth/_/Forgiven/lc6606089.mxl",
+    "edition": "OpenScore Lieder; scores/Philp,_Elizabeth/_/Forgiven/lc6606089.mxl"
+  },
+  "checks": []
+}

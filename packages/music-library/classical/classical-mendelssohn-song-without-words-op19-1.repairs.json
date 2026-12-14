@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Songs without Words, Op. 19b No. 1 in E major",
+  "composer": "Felix Mendelssohn",
+  "composerDied": 1847,
+  "publication": "no date on record; composer died 1847",
+  "presentation": [],
+  "batch": "bulk1 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/4889297",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 4889297; Mendelssohn Songs Without Words (No. 1) Piano solo; archive mxl/4/36/QmepdEgDRkBfNLzy9QE7zjnA8ooBKWKZWHQFgErQ2XaDPb.mxl"
+  },
+  "checks": []
+}

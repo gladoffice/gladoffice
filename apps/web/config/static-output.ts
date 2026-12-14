@@ -24,7 +24,7 @@ import { deadPreloadRules, editorPreload } from './editor-preload'
 import { writeAssetSites, writeLastFiles } from './asset-sites'
 import { writeLicenses } from './licenses-output'
 import { tessdataFolder } from '../../pdf/vite.gladoffice'
-import { cutoutFiles, ortFiles, speechFiles } from './heavy-files'
+import { cutoutFiles, denoiseShipped, ortFiles, speechFiles } from './heavy-files'
 import {
   feature3d,
   featureSvg,
@@ -248,6 +248,8 @@ export function staticOutput(): Plugin {
         fontSites: fontsUrls ?? null,
         pictureSites: imagesUrls ?? null,
         sparse,
+        // tools/check-deploy.mjs refuses a build without it
+        denoise: denoiseShipped,
         feature3d,
         featureSvg,
         featureVideo,

@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Variations on Folies d'Espagne, Op. 15a",
+  "composer": "Fernando Sor",
+  "composerDied": 1839,
+  "publication": "no date on record; composer died 1839",
+  "presentation": [],
+  "batch": "bulk2 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5319761",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5319761; Les Folies d'Espagne - F. Sor Op. 15a; archive mxl/17/3/QmZ4eG6x3QLEgEawTdnnG5HQbxz292J5hqm77YDKfAau46.mxl"
+  },
+  "checks": []
+}

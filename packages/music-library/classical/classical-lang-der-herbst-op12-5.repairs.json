@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Der Herbst, Op. 12 No. 5",
+  "composer": "Josephine Lang",
+  "composerDied": 1880,
+  "publication": "no date on record; composer died 1880",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Lang,_Josephine/6_Lieder,_Op.12/5_Der_Herbst/lc6062682.mxl",
+    "edition": "OpenScore Lieder; scores/Lang,_Josephine/6_Lieder,_Op.12/5_Der_Herbst/lc6062682.mxl"
+  },
+  "checks": []
+}

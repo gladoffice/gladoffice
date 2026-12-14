@@ -1,0 +1,21 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet in G minor, Op. 10, II",
+  "composer": "Claude Debussy",
+  "composerDied": 1918,
+  "publication": "no date on record; composer died 1918",
+  "cut": {
+    "from": 195,
+    "to": 371
+  },
+  "presentation": [],
+  "batch": "bulk10 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-quartets",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/main/scores/Debussy,_Claude/String_Quartet_in_G_minor,_Op.10/sq8661306.mxl",
+    "edition": "OpenScore String Quartets; scores/Debussy,_Claude/String_Quartet_in_G_minor,_Op.10/sq8661306.mxl"
+  },
+  "checks": []
+}

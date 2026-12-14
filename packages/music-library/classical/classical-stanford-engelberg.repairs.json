@@ -1,0 +1,30 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Hymn tune ENGELBERG, for All the Saints",
+  "composer": "Charles Villiers Stanford",
+  "composerDied": 1924,
+  "publication": "no date on record; composer died 1924",
+  "presentation": [
+    {
+      "track": "track1",
+      "from": "P1",
+      "to": "Right hand",
+      "why": "the source names the part only by its id"
+    },
+    {
+      "track": "track2",
+      "from": "P2",
+      "to": "Left hand",
+      "why": "the source names the part only by its id"
+    }
+  ],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5782924",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 5782924; Engelberg - Charles Villiers Stanford; archive mxl/15/21/QmXgfmSasQZFtae7p5kVpj91Vkcrdquyo2eScWEXnc5BF5.mxl"
+  },
+  "checks": []
+}

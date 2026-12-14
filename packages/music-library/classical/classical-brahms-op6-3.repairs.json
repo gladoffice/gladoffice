@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "6 Gesänge, Op. 6, No. 3 Nachwirkung",
+  "composer": "Johannes Brahms",
+  "composerDied": 1897,
+  "publication": "no date on record; composer died 1897",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Brahms,_Johannes/6_Songs,_Op.6/3_Nachwirkung/lc5098700.mxl",
+    "edition": "OpenScore Lieder; scores/Brahms,_Johannes/6_Songs,_Op.6/3_Nachwirkung/lc5098700.mxl"
+  },
+  "checks": []
+}

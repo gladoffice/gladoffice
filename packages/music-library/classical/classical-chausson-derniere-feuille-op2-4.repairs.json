@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Sept mélodies, Op. 2, No. 4 La dernière feuille",
+  "composer": "Ernest Chausson",
+  "composerDied": 1899,
+  "publication": "no date on record; composer died 1899",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Chausson,_Ernest/7_Mélodies,_Op.2/4_La_dernière_feuille/lc5077675.mxl",
+    "edition": "OpenScore Lieder; scores/Chausson,_Ernest/7_Mélodies,_Op.2/4_La_dernière_feuille/lc5077675.mxl"
+  },
+  "checks": []
+}

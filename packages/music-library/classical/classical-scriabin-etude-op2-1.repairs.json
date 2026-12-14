@@ -1,0 +1,24 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Étude in C-sharp minor, Op. 2 No. 1",
+  "composer": "Alexander Scriabin",
+  "composerDied": 1915,
+  "publication": "no date on record; composer died 1915",
+  "presentation": [
+    {
+      "field": "key",
+      "from": "E major",
+      "to": "C# minor",
+      "why": "the source names no mode; the title names the minor key and the last bar rests on its tonic"
+    }
+  ],
+  "batch": "bulk5 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/6053837",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 6053837; Scriabin - Etude in C minor Op.2 No.1; archive mxl/8/0/QmQ1oAyujgC9hJiDj1w3zmLDoXW3x7WqxuSjDW5amuYLv3.mxl"
+  },
+  "checks": []
+}

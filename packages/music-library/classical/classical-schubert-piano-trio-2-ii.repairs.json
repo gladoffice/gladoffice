@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Piano Trio No. 2 in E-flat major, D. 929, Op. 100, II Andante con moto",
+  "composer": "Franz Schubert",
+  "composerDied": 1828,
+  "publication": "no date on record; composer died 1828",
+  "presentation": [],
+  "batch": "bulk2 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/185857",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 185857; Franz Schubert - Piano Trio in Eb major D.926 Op. 100 mvt 2; archive mxl/6/15/QmNdFNhQL2vjvNDcxXGAP3x7Gof9exBk8HDHriEsJ64fFu.mxl"
+  },
+  "checks": []
+}

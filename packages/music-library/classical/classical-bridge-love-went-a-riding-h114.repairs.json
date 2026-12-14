@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Love went a-riding, H. 114",
+  "composer": "Frank Bridge",
+  "composerDied": 1941,
+  "published": 1914,
+  "publication": "dated 1914 (Wikidata); composer died 1941",
+  "presentation": [],
+  "batch": "bulk10 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Bridge,_Frank/_/Love_went_a-riding,_H.114/lc6476797.mxl",
+    "edition": "OpenScore Lieder; scores/Bridge,_Frank/_/Love_went_a-riding,_H.114/lc6476797.mxl"
+  },
+  "checks": []
+}

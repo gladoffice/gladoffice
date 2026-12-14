@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Herbstlied, Op. 48 No. 6, part-song for mixed choir",
+  "composer": "Felix Mendelssohn",
+  "composerDied": 1847,
+  "publication": "no date on record; composer died 1847",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5743928",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 5743928; Herbstlied Op. 48 No. 6 - Felix Mendelssohn; archive mxl/11/56/QmTzDYzM97Zr5QqBK9VqxEs64nbTbUCATaymQujJa66NDS.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,24 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Passacaglia in D minor, BuxWV 161",
+  "composer": "Dietrich Buxtehude",
+  "composerDied": 1707,
+  "publication": "no date on record; composer died 1707",
+  "presentation": [
+    {
+      "field": "key",
+      "from": "C major",
+      "to": "D minor",
+      "why": "the source names no mode"
+    }
+  ],
+  "batch": "bulk1 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5135608",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5135608; Buxtehude - Passacaglia in D Minor. BuxWV 161. {Professional production score.}; archive mxl/5/51/QmfW5FCV4bZSpCW4PSaEz1JDvV3aZXeitaMEuF1Y9pmdUw.mxl"
+  },
+  "checks": []
+}

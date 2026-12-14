@@ -1,0 +1,21 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet No. 3 in B-flat major, Op. 67, III Agitato (Allegretto non troppo)",
+  "composer": "Johannes Brahms",
+  "composerDied": 1897,
+  "publication": "no date on record; composer died 1897",
+  "cut": {
+    "from": 437,
+    "to": 640
+  },
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-quartets",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/main/scores/Brahms,_Johannes/String_Quartet_No.3,_Op.67/sq8928855.mxl",
+    "edition": "OpenScore String Quartets; scores/Brahms,_Johannes/String_Quartet_No.3,_Op.67/sq8928855.mxl"
+  },
+  "checks": []
+}

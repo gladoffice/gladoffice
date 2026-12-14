@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Sechs Lieder, Op. 23, No. 5 Das ist ein Tag, der klingen mag",
+  "composer": "Clara Schumann",
+  "composerDied": 1896,
+  "publication": "no date on record; composer died 1896",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Schumann,_Clara/6_Lieder,_Op.23/5_Das_ist_ein_Tag,_der_klingen_mag/lc5142714.mxl",
+    "edition": "OpenScore Lieder; scores/Schumann,_Clara/6_Lieder,_Op.23/5_Das_ist_ein_Tag,_der_klingen_mag/lc5142714.mxl"
+  },
+  "checks": []
+}

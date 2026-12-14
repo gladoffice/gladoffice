@@ -1,0 +1,23 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "English Suite No. 4 in F major, BWV 809, VII Gigue",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "restore": [
+    {
+      "part": "P1",
+      "to": "harpsichord"
+    }
+  ],
+  "presentation": [],
+  "batch": "bulk3 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/130392",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 130392; BWV 809 English Suite IV Gigue; archive mxl/8/56/QmQzMsEAZ3t6yQAyThU1TYvfYcPZDJ1e7PKAoYvXZVHvaF.mxl"
+  },
+  "checks": []
+}

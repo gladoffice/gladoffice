@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Twelve Studies for Guitar, Op. 6, No. 1, Allegro moderato",
+  "composer": "Fernando Sor",
+  "composerDied": 1839,
+  "publication": "no date on record; composer died 1839",
+  "presentation": [],
+  "batch": "bulk3 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/4912342",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 4912342; Fernando Sor - Opus 6.01 - Allegro Moderato; archive mxl/1/51/QmbW1fqPrYqCk7MkgbtMehN3iNGMtUmFcmJq3oTcUhvr4y.mxl"
+  },
+  "checks": []
+}

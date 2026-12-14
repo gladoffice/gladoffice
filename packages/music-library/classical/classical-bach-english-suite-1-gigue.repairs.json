@@ -1,0 +1,23 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "English Suite No. 1 in A major, BWV 806, Gigue",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "restore": [
+    {
+      "part": "P1",
+      "to": "harpsichord"
+    }
+  ],
+  "presentation": [],
+  "batch": "bulk3 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/130367",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 130367; BWV 806 English Suite I Gigue; archive mxl/17/29/QmZK3uNDXiPhyKR8if2mh12cyWvTXMpyXNn5dGphX9qi4D.mxl"
+  },
+  "checks": []
+}

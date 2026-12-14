@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Minuet in F major, K. 1d",
+  "composer": "Wolfgang Amadeus Mozart",
+  "composerDied": 1791,
+  "published": 1761,
+  "publication": "dated 1761 (Wikidata); composer died 1791",
+  "presentation": [],
+  "batch": "bulk2 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/2860376",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 2860376; Minuet in F Major - K. 1d; archive mxl/0/42/QmasPtFbyGJg7zEXbaJYeCc7KpNXx18S55g2czpox3KoH7.mxl"
+  },
+  "checks": []
+}

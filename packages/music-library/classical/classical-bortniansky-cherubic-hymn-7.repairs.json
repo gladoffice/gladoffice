@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Cherubic Hymn No. 7, for four-part choir",
+  "composer": "Dmitry Bortniansky",
+  "composerDied": 1825,
+  "publication": "no date on record; composer died 1825",
+  "presentation": [],
+  "batch": "bulk4 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/1738186",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 1738186; Kjerubsang 7 - Bortnjanski; archive mxl/7/48/QmPvT9aDJ1BMPCbboYYr1848J6iTzqCmfibqq8DUTPRbUS.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Chanson triste, mélodie for voice and piano",
+  "composer": "Henri Duparc",
+  "composerDied": 1933,
+  "publication": "no date on record; composer died 1933; date-unknown, composer active after 1930",
+  "presentation": [],
+  "batch": "bulk4 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/4816341",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 4816341; Chanson triste; archive mxl/16/52/QmYxiyguZtcvWKzNii3HWADY6Fyvq3dkTfXJcxZhTFdc9F.mxl"
+  },
+  "checks": []
+}

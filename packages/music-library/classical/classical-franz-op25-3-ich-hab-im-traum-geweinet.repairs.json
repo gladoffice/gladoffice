@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Ich hab’ im Traum geweinet, 6 Lieder Op. 25 No. 3",
+  "composer": "Robert Franz",
+  "composerDied": 1892,
+  "publication": "no date on record; composer died 1892",
+  "presentation": [],
+  "batch": "bulk10 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Franz,_Robert/6_Lieder,_Op.25/3_Ich_hab’_im_Traum_geweinet/lc6812631.mxl",
+    "edition": "OpenScore Lieder; scores/Franz,_Robert/6_Lieder,_Op.25/3_Ich_hab’_im_Traum_geweinet/lc6812631.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,23 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Partita No. 3 in A minor, BWV 827, VII Gigue",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "restore": [
+    {
+      "part": "P1",
+      "to": "harpsichord"
+    }
+  ],
+  "presentation": [],
+  "batch": "bulk1 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/130604",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 130604; BWV 827 Partita III Gigue; archive mxl/2/20/QmcFzQUMxoSHN3bPaaKQ7JS2XcQo7DvZ8sMDcW8NerQe8g.mxl"
+  },
+  "checks": []
+}

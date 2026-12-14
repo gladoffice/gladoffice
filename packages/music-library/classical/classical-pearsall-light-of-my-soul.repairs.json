@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Light of my soul, madrigal for six voices",
+  "composer": "Robert Lucas de Pearsall",
+  "composerDied": 1856,
+  "publication": "no date on record; composer died 1856",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/6056794",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 6056794; Light of my Soul; archive mxl/0/39/QmaQjxiPNcpAbpxz854KZAhELmnWcwjuK77dfkzRiCPnMT.mxl"
+  },
+  "checks": []
+}

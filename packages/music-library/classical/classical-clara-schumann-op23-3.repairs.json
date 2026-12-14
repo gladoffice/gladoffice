@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Geheimes Flüstern hier und dort, 6 Lieder, Op. 23, No. 3",
+  "composer": "Clara Schumann",
+  "composerDied": 1896,
+  "publication": "no date on record; composer died 1896",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Schumann,_Clara/6_Lieder,_Op.23/3_Geheimes_Flüstern_hier_und_dort/lc5134987.mxl",
+    "edition": "OpenScore Lieder; scores/Schumann,_Clara/6_Lieder,_Op.23/3_Geheimes_Flüstern_hier_und_dort/lc5134987.mxl"
+  },
+  "checks": []
+}

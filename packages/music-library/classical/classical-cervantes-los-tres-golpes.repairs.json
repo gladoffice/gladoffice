@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Danzas cubanas: Los tres golpes",
+  "composer": "Ignacio Cervantes",
+  "composerDied": 1905,
+  "publication": "no date on record; composer died 1905",
+  "presentation": [],
+  "batch": "bulk3 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/2420121",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 2420121; Los Tres Golpes (The Three Strikes); archive mxl/4/15/Qmed1VTFgj2tuPmyAY4innVceBRXycchJQgF55gzQzgb2z.mxl"
+  },
+  "checks": []
+}

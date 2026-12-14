@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Liebeslieder-Walzer, Op. 52, No. 9 Am Donaustrande",
+  "composer": "Johannes Brahms",
+  "composerDied": 1897,
+  "publication": "no date on record; composer died 1897",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5755138",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 5755138; Am Donaustrande Op. 52 No. 9 - Johannes Brahms; archive mxl/17/4/QmZ5ibB2C9FCkt2ZrYwGtVmGbhGSniESDmguhsXm1ecd2o.mxl"
+  },
+  "checks": []
+}

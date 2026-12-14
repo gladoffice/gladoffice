@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Kreutzer Sonata Quartet — String Quartet No. 1, II Con moto",
+  "composer": "Leoš Janáček",
+  "composerDied": 1928,
+  "published": 1923,
+  "publication": "dated 1923 (Wikidata); composer died 1928",
+  "cut": {
+    "from": 165,
+    "to": 395
+  },
+  "presentation": [],
+  "batch": "bulk10 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-quartets",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/main/scores/Janáček,_Leoš/String_Quartet_No.1_“Kreutzer_Sonata”/sq7158117.mxl",
+    "edition": "OpenScore String Quartets; scores/Janáček,_Leoš/String_Quartet_No.1_“Kreutzer_Sonata”/sq7158117.mxl"
+  },
+  "checks": []
+}

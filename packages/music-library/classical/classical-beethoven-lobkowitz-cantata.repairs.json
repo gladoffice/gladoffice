@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Cantata on the Birthday of Prince Lobkowitz",
+  "composer": "Ludwig van Beethoven",
+  "composerDied": 1827,
+  "publication": "no date on record; composer died 1827",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/6075599",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 6075599; Lobkowitz-Cantate; archive mxl/0/28/QmaktYi6WzVpRr8TVAjCNNfKzDLjUFhH4HkjzxEyBKpKzF.mxl"
+  },
+  "checks": []
+}

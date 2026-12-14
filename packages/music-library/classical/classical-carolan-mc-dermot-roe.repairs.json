@@ -1,0 +1,24 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Mc Dermot Roe",
+  "composer": "Turlough O'Carolan",
+  "composerDied": 1738,
+  "publication": "no date on record; composer died 1738",
+  "presentation": [
+    {
+      "track": "track1",
+      "from": "P1",
+      "to": "Piano",
+      "why": "the source names the part only by its id"
+    }
+  ],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/4924379",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 4924379; Carolan - Mc Dermot Roe; archive mxl/12/22/QmUGanRdZV9LNmxuDvJHhkfRLFHSL1agjAtwepm5QZWgcj.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,21 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet No. 1, Op. 4 No. 1, II Menuetto: Allegretto",
+  "composer": "Louis Spohr",
+  "composerDied": 1859,
+  "publication": "no date on record; composer died 1859",
+  "cut": {
+    "from": 232,
+    "to": 291
+  },
+  "presentation": [],
+  "batch": "bulk10 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-quartets",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/main/scores/Spohr,_Louis/String_Quartet_No.1,_Op.4_No.1/sq27975730.mxl",
+    "edition": "OpenScore String Quartets; scores/Spohr,_Louis/String_Quartet_No.1,_Op.4_No.1/sq27975730.mxl"
+  },
+  "checks": []
+}

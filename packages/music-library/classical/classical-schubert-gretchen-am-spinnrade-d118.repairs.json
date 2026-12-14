@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Gretchen am Spinnrade, D. 118",
+  "composer": "Franz Schubert",
+  "composerDied": 1828,
+  "published": 1814,
+  "publication": "dated 1814 (Wikidata); composer died 1828",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Schubert,_Franz/_/Gretchen_am_Spinnrade,_D.118/lc7111114.mxl",
+    "edition": "OpenScore Lieder; scores/Schubert,_Franz/_/Gretchen_am_Spinnrade,_D.118/lc7111114.mxl"
+  },
+  "checks": []
+}

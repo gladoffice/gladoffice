@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Lamento sopra la dolorosa perdita della Real Maestà di Ferdinando III, FbWV 633",
+  "composer": "Johann Jakob Froberger",
+  "composerDied": 1667,
+  "publication": "no date on record; composer died 1667",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5540620",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5540620; J.J.Froberger - Lamento Ferdinand III. FbWV 633. {Professional production score.}; archive mxl/9/51/QmRWmsWFZjzNHKrGQfu9PiryAZFynCxqivY3kp8kjoLUs4.mxl"
+  },
+  "checks": []
+}

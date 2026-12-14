@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Andantino in C major, K. 15b",
+  "composer": "Wolfgang Amadeus Mozart",
+  "composerDied": 1791,
+  "publication": "no date on record; composer died 1791",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/6204214",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 6204214; W.A. Mozart - Andantino in C K. 15b; archive mxl/3/33/QmdnQPtZH7qFdP6V42y16AGzuZpmsis99tgQjKaA4jd6Ke.mxl"
+  },
+  "checks": []
+}

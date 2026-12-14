@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Six Concert Studies after Caprices by Paganini, Op. 10, No. 1",
+  "composer": "Robert Schumann",
+  "composerDied": 1856,
+  "publication": "no date on record; composer died 1856",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5647841",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5647841; Concert Étude after Paganini's 12th Caprice - R. Schumann Op. 10 No. 1; archive mxl/17/36/QmZpYJgWwX7McGrgL7VA6Kx7Xr6jjHfCqVGk3JVCDYgRne.mxl"
+  },
+  "checks": []
+}

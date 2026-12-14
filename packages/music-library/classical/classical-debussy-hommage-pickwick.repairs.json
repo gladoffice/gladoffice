@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Préludes, Book II, No. 9: Hommage à S. Pickwick Esq. P.P.M.P.C.",
+  "composer": "Claude Debussy",
+  "composerDied": 1918,
+  "publication": "no date on record; composer died 1918",
+  "presentation": [],
+  "batch": "bulk5 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/6182418",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 6182418; Debussy Prelude Book 2 No 9 Hommage a S. Pickwick Esq. P. P. M. P. C; archive mxl/6/30/QmNLuPGuwutRoDQLhW4hNpBkhowszHBsYbLhf8SzaZFL4G.mxl"
+  },
+  "checks": []
+}

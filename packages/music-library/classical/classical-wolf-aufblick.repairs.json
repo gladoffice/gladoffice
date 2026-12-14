@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Aufblick, from Sechs geistliche Lieder nach Gedichten von Eichendorff",
+  "composer": "Hugo Wolf",
+  "composerDied": 1903,
+  "publication": "no date on record; composer died 1903",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/6147164",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 6147164; Aufblick; archive mxl/1/47/QmbU6g7pocdi4uWNBNEGgQ2BCVCKZx7WcCWd8kAdVc65ou.mxl"
+  },
+  "checks": []
+}

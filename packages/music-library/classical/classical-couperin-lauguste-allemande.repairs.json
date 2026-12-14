@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "L'Auguste, Allemande (Pièces de clavecin, Book 1, Ordre 1)",
+  "composer": "François Couperin",
+  "composerDied": 1733,
+  "publication": "no date on record; composer died 1733",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5635537",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5635537; L'Auguste François Couperin; archive mxl/13/21/QmVgUriCxMKfGutvdEXrHp9TBSxZBwKjuVbczkdBGyVpEC.mxl"
+  },
+  "checks": []
+}

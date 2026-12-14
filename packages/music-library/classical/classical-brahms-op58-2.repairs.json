@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "8 Lieder und Gesänge, Op. 58, No. 2 Während des Regens",
+  "composer": "Johannes Brahms",
+  "composerDied": 1897,
+  "publication": "no date on record; composer died 1897",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Brahms,_Johannes/8_Lieder_und_Gesänge,_Op.58/2_Während_des_Regens/lc5098725.mxl",
+    "edition": "OpenScore Lieder; scores/Brahms,_Johannes/8_Lieder_und_Gesänge,_Op.58/2_Während_des_Regens/lc5098725.mxl"
+  },
+  "checks": []
+}

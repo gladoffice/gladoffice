@@ -1,0 +1,23 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Fugue in D major, The Well-Tempered Clavier Book II, BWV 874",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "restore": [
+    {
+      "part": "P1",
+      "to": "harpsichord"
+    }
+  ],
+  "presentation": [],
+  "batch": "bulk1 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/130950",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 130950; BWV 874 The Well-Tempered Clavier Part II Fuga V; archive mxl/2/5/Qmc69aDC8eCF3p4bwDkyzC8Zfeii1tohYq9uT3cSTCnCoS.mxl"
+  },
+  "checks": []
+}

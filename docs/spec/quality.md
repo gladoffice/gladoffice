@@ -1343,6 +1343,17 @@ library controls are links to the library route that handle only a plain click`
   `a changed GenOffice file without Apache-2.0 and the notice fails`,
   `a new file needs an SPDX line; vendored code, generated output and data are not checked`,
   `the command compares with the base commit and names each problem`.
+- **Home-folder paths** (push-day rehearsal, 2026-12-14). No tracked text file names a
+  contributor's home folder (`/home/<name>/`, `/Users/<name>/`): it names their machine and
+  account, and every version of the file is published with the history. A path to work files
+  outside the checkout is written relative to it (`../tmp/<job>/`) or with `~`; a record of
+  an import keeps the source's URL and edition, not the downloaded file's path; a test of path
+  handling uses a placeholder account (`PLACEHOLDERS` in the tool: `user`, `me`, `jane`, …).
+  `bun run check:home-paths` (`tools/check-home-paths.mjs`, in CI and in `test:affected` for
+  every change) searches the tracked files with `git grep`. Acceptance
+  (`tools/tests/check-home-paths.test.mjs`):
+  `a real account name is a problem, a placeholder in a test is not`,
+  `check reads tracked files in the worktree, an untracked or binary file is not read`.
 
 ### Type checking and lint
 

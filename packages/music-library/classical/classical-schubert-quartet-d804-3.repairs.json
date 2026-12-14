@@ -1,0 +1,21 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet No. 13 in A minor, D. 804, III Menuetto: Allegretto",
+  "composer": "Franz Schubert",
+  "composerDied": 1828,
+  "publication": "no date on record; composer died 1828",
+  "cut": {
+    "from": 428,
+    "to": 549
+  },
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-quartets",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/main/scores/Schubert,_Franz/String_Quartet_in_A_minor,_D.804,_No.13/sq29218964.mxl",
+    "edition": "OpenScore String Quartets; scores/Schubert,_Franz/String_Quartet_in_A_minor,_D.804,_No.13/sq29218964.mxl"
+  },
+  "checks": []
+}

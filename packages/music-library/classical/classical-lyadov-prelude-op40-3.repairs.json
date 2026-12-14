@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Prelude, Op. 40 No. 3",
+  "composer": "Anatoly Lyadov",
+  "composerDied": 1914,
+  "publication": "no date on record; composer died 1914",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5827322",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5827322; Anatoliy Lyadov - Prelude Op. 40 No 3; archive mxl/11/39/QmTQSWcrdVtXgW3eCvoHM5i33DKm3kFscQ2a2sb37AYEvh.mxl"
+  },
+  "checks": []
+}

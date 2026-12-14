@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Piano Sonata No. 1 in C major, Op. 24, IV Rondo (Perpetuum mobile)",
+  "composer": "Carl Maria von Weber",
+  "composerDied": 1826,
+  "publication": "no date on record; composer died 1826",
+  "presentation": [],
+  "batch": "bulk2 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/895256",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 895256; Perpetuum Mobile By C.M.v.Weber; archive mxl/12/46/QmUunRwXiH6jWWukUpYY1BvxWxKhzoZnDND45XTbHuTLJ3.mxl"
+  },
+  "checks": []
+}

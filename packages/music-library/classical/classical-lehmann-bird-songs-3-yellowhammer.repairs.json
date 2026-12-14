@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Bird Songs, No. 3 The Yellowhammer",
+  "composer": "Liza Lehmann",
+  "composerDied": 1918,
+  "publication": "no date on record; composer died 1918",
+  "withoutWords": "poet not found in Wikidata",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Lehmann,_Liza/Bird_Songs/3_The_Yellowhammer/lc6421659.mxl",
+    "edition": "OpenScore Lieder; scores/Lehmann,_Liza/Bird_Songs/3_The_Yellowhammer/lc6421659.mxl"
+  },
+  "checks": []
+}

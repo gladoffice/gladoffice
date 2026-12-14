@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "French Suite No. 1 in D minor, BWV 812, I Allemande",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "presentation": [],
+  "batch": "bulk5 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5858218",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5858218; Bach Johann Sebastian - Französische Suite Nr 1 - 1- Allemande; archive mxl/8/30/QmQLi6zqw4BQ6NMn1t31L7VGqswdfCm7kz6nuR9RFpuaTz.mxl"
+  },
+  "checks": []
+}

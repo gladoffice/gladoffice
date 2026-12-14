@@ -30,6 +30,8 @@ function withDist(record, run) {
 }
 const passes = () => true
 const fails = () => false
+/** the record of a full build with every Alpha model */
+const FULL = { sparse: false, denoise: true }
 
 test('a sparse dist is never deployed', () => {
   let checked = false
@@ -49,15 +51,29 @@ test('a dist without its build record is never deployed', () => {
   )
 })
 
+test('a dist built without Smart Denoise is never deployed', () => {
+  for (const record of [{ sparse: false, denoise: false }, { sparse: false }]) {
+    let checked = false
+    const refusal = withDist(record, (dist) => deployRefusal(dist, () => (checked = true)))
+    assert.match(refusal, /Smart Denoise/)
+    assert.match(refusal, /denoise pack/)
+    assert.equal(checked, false)
+  }
+  assert.equal(
+    withDist(FULL, (dist) => deployRefusal(dist, passes)),
+    null,
+  )
+})
+
 test('a dist that fails the build check is never deployed', () => {
   assert.match(
-    withDist({ sparse: false }, (dist) => deployRefusal(dist, fails)),
+    withDist(FULL, (dist) => deployRefusal(dist, fails)),
     /check-web-build/,
   )
   // the check is given the dist it guards
   let given
   const refusal = withDist(
-    { sparse: false },
+    FULL,
     (dist) =>
       deployRefusal(dist, (checked) => {
         given = checked

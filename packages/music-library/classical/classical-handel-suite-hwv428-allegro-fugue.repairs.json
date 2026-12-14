@@ -1,0 +1,24 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Keyboard Suite No. 3 in D minor, HWV 428, II Allegro (Fuga à 4)",
+  "composer": "George Frideric Handel",
+  "composerDied": 1759,
+  "publication": "no date on record; composer died 1759",
+  "presentation": [
+    {
+      "field": "key",
+      "from": "F major",
+      "to": "D minor",
+      "why": "the source names no mode; the title names the minor key and the last bar rests on its tonic"
+    }
+  ],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5702677",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5702677; Allegro (Fuga à 4) from Suite No 3 HWV 428; archive mxl/9/5/QmR6m8eWCnRfnAisegGX7h41nEa8rN9De3s3Sn1hoZ5o5B.mxl"
+  },
+  "checks": []
+}

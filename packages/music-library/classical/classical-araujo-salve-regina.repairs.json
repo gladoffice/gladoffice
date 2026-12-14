@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Salve Regina for double choir and continuo",
+  "composer": "Juan de Araujo",
+  "composerDied": 1712,
+  "publication": "no date on record; composer died 1712",
+  "presentation": [],
+  "batch": "bulk3 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/2113591",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 2113591; Salve Regina (Juan de Araujo); archive mxl/7/12/QmPBtFJoW49ZEBFZcSoCrHXMEhUKGjRnoHdjCLX31fK5Mi.mxl"
+  },
+  "checks": []
+}

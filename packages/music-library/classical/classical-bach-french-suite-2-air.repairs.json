@@ -1,0 +1,23 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "French Suite No. 2 in C minor, BWV 813, IV Air",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "restore": [
+    {
+      "part": "P1",
+      "to": "harpsichord"
+    }
+  ],
+  "presentation": [],
+  "batch": "bulk2 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/130154",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 130154; BWV 813 French Suite II Air; archive mxl/0/28/QmakF6MjsMahvq9SSUrKH1ugDyCo4B8mQJnoEJ6L66tshW.mxl"
+  },
+  "checks": []
+}

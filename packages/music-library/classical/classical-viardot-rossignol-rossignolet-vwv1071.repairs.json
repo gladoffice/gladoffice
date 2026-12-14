@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Rossignol, rossignolet, VWV 1071",
+  "composer": "Pauline Viardot",
+  "composerDied": 1910,
+  "publication": "no date on record; composer died 1910",
+  "presentation": [],
+  "batch": "bulk10 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Viardot,_Pauline/_/Rossignol,_rossignolet,_VWV_1071/lc6581778.mxl",
+    "edition": "OpenScore Lieder; scores/Viardot,_Pauline/_/Rossignol,_rossignolet,_VWV_1071/lc6581778.mxl"
+  },
+  "checks": []
+}

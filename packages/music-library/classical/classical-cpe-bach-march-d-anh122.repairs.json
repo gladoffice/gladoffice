@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "March in D major, BWV Anh. 122 (Notebook for Anna Magdalena Bach)",
+  "composer": "Carl Philipp Emanuel Bach",
+  "composerDied": 1788,
+  "publication": "no date on record; composer died 1788",
+  "presentation": [],
+  "batch": "bulk2 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5841493",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5841493; 01- Marche in D Major C.P.E. Bach; archive mxl/7/33/QmPntU8tX6xg8CsDWpWWoMhFskjyS15Dqez1baCcKouRwZ.mxl"
+  },
+  "checks": []
+}

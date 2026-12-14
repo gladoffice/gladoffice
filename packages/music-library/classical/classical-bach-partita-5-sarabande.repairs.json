@@ -1,0 +1,23 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Partita No. 5 in G major, BWV 829, IV Sarabande",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "restore": [
+    {
+      "part": "P1",
+      "to": "harpsichord"
+    }
+  ],
+  "presentation": [],
+  "batch": "bulk2 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/130624",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 130624; BWV 829 Partita V Sarabande; archive mxl/9/5/QmR6fLA8YhG47zfndvX3ZyyZPj2QdN1RQkVKNJ8vmXUxxv.mxl"
+  },
+  "checks": []
+}

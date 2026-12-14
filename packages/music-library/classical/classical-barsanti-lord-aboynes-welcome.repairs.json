@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Lord Aboyne's Welcome, or Cumbernauld House — A Collection of Old Scots Tunes",
+  "composer": "Francesco Barsanti",
+  "composerDied": 1772,
+  "publication": "no date on record; composer died 1772",
+  "presentation": [],
+  "batch": "bulk3 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/1847866",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 1847866; Lord Aboyne's Welcome or Cumbernauld House; archive mxl/7/23/QmPhouUR7vKRmDS2A37cFLJRjXeUNmJneefLWwxHEmRBX8.mxl"
+  },
+  "checks": []
+}

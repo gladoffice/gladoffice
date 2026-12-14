@@ -1,0 +1,24 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Violin Sonata in G minor, Op. 2 No. 1, RV 27, II Giga",
+  "composer": "Antonio Vivaldi",
+  "composerDied": 1741,
+  "publication": "no date on record; composer died 1741",
+  "presentation": [
+    {
+      "field": "key",
+      "from": "F major",
+      "to": "G minor",
+      "why": "the source names no mode"
+    }
+  ],
+  "batch": "bulk5 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/6362617",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 6362617; Vivaldi-Sonata I RV27 02.Giga; archive mxl/13/4/QmV5Be2hh2Uh1AKvVF7xXS6tDNbvQWNco1jYU2Vh7JrZ6C.mxl"
+  },
+  "checks": []
+}

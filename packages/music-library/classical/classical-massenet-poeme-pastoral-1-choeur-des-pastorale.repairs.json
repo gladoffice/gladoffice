@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Chœur des Pastorale — Poème pastoral, No. 1",
+  "composer": "Jules Massenet",
+  "composerDied": 1912,
+  "publication": "no date on record; composer died 1912",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Massenet,_Jules/Poème_pastoral/1_Chœur_des_Pastorale,_DO.287/lc29027279.mxl",
+    "edition": "OpenScore Lieder; scores/Massenet,_Jules/Poème_pastoral/1_Chœur_des_Pastorale,_DO.287/lc29027279.mxl"
+  },
+  "checks": []
+}

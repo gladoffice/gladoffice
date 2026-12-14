@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "America the Beautiful, hymn tune MATERNA",
+  "composer": "Samuel A. Ward",
+  "composerDied": 1903,
+  "published": 1893,
+  "publication": "dated 1893 (Wikidata); composer died 1903",
+  "presentation": [],
+  "batch": "bulk1 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5786355",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 5786355; America the Beautiful - Samuel A. Ward; archive mxl/1/40/Qmbr5wFrt5dnLrAUky3VCNfCrCQLG9bPTTWMqdPrNLU9dd.mxl"
+  },
+  "checks": []
+}

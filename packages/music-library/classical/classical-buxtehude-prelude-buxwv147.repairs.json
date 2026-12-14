@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Prelude in G major, BuxWV 147",
+  "composer": "Dietrich Buxtehude",
+  "composerDied": 1707,
+  "publication": "no date on record; composer died 1707",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5711254",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5711254; Buxtehude - Prelude in G Major. BuxWV 147. {Professional production score.}; archive mxl/2/1/Qmc2hGoTZJPjQXsbfzvq8YUkc9iN9uUqB4NYbMJfX9AuBH.mxl"
+  },
+  "checks": []
+}

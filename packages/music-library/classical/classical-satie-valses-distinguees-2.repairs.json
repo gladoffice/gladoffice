@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Trois valses distinguées du précieux dégoûté, No. 2 Son binocle, for piano",
+  "composer": "Erik Satie",
+  "composerDied": 1925,
+  "publication": "no date on record; composer died 1925",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5964078",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5964078; Valses Distinguees (No. 2 Son Binocle) - Satie; archive mxl/1/48/Qmbv98AfxUoEbvqimxQJZSHEVukEmBvaMyXgTbMnQL66qu.mxl"
+  },
+  "checks": []
+}

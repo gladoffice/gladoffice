@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "10 Songs, No. 1 Sérénade",
+  "composer": "Helena Munktell",
+  "composerDied": 1919,
+  "publication": "no date on record; composer died 1919",
+  "presentation": [],
+  "batch": "bulk10 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Munktell,_Helena/10_Songs/01_Sérénade/lc6654094.mxl",
+    "edition": "OpenScore Lieder; scores/Munktell,_Helena/10_Songs/01_Sérénade/lc6654094.mxl"
+  },
+  "checks": []
+}

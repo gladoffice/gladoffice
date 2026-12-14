@@ -1,0 +1,23 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Fugue in B-flat major, The Well-Tempered Clavier Book II, BWV 890",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "restore": [
+    {
+      "part": "P1",
+      "to": "harpsichord"
+    }
+  ],
+  "presentation": [],
+  "batch": "bulk1 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/131091",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 131091; BWV 890 The Well-Tempered Clavier Part II Fuga XXI; archive mxl/17/48/QmZvewKVjih7ySoPSqqMMkNTKSUEFfPfUj6KXikaHGGFNn.mxl"
+  },
+  "checks": []
+}

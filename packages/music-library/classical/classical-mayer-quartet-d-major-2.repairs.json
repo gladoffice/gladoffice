@@ -1,0 +1,21 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet in D major, II Un poco adagio",
+  "composer": "Emilie Mayer",
+  "composerDied": 1883,
+  "publication": "no date on record; composer died 1883",
+  "cut": {
+    "from": 377,
+    "to": 492
+  },
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-quartets",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/main/scores/Mayer,_Emilie/String_Quartet_in_D_Major/sq7588853.mxl",
+    "edition": "OpenScore String Quartets; scores/Mayer,_Emilie/String_Quartet_in_D_Major/sq7588853.mxl"
+  },
+  "checks": []
+}

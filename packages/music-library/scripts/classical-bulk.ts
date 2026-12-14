@@ -139,6 +139,10 @@ export interface BulkResult {
   held: { id: string; why: string }[]
 }
 
+// The file on disk is the importer's own download, not a reference anyone else can follow: the
+// record keeps the URL and edition.
+const withoutFile = ({ file: _file, ...encoding }: BulkEncoding) => encoding
+
 /** Imports every job that passes; writes nothing for a held one. */
 export async function importBulk(
   jobs: BulkJob[],
@@ -287,8 +291,8 @@ export async function importBulk(
       ],
       batch: `${batch} (owner decisions 2026-12-11)`,
       verification: job.verification,
-      source: primary,
-      checks,
+      source: withoutFile(primary),
+      checks: checks.map(withoutFile),
     }
     write(join(root, 'classical', `${job.id}.repairs.json`), `${JSON.stringify(record, null, 2)}\n`)
     result.taken.push(job.id)

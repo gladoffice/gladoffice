@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Brightly Gleams Our Banner (hymn tune with its harmony)",
+  "composer": "Arthur Sullivan",
+  "composerDied": 1900,
+  "publication": "no date on record; composer died 1900",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5789545",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 5789545; Brightly gleams our banner (Sullivan) - Arthur S. Sullivan; archive mxl/6/45/QmNTPNcErSW6WcDRPaMuf8XdXPCgxwL1Ar6sFnrBcVKwgx.mxl"
+  },
+  "checks": []
+}

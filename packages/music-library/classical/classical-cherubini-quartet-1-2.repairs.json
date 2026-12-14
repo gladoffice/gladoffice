@@ -1,0 +1,21 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet No. 1 in E-flat major, II Larghetto sans lenteur",
+  "composer": "Luigi Cherubini",
+  "composerDied": 1842,
+  "publication": "no date on record; composer died 1842",
+  "cut": {
+    "from": 382,
+    "to": 627
+  },
+  "presentation": [],
+  "batch": "bulk10 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-quartets",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/main/scores/Cherubini,_Luigi/String_Quartet_No.1/sq11164006.mxl",
+    "edition": "OpenScore String Quartets; scores/Cherubini,_Luigi/String_Quartet_No.1/sq11164006.mxl"
+  },
+  "checks": []
+}

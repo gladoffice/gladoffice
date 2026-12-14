@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "3 Lieder, Op. 36, No. 2 Rausche, rausche, froher Bach!",
+  "composer": "Josephine Lang",
+  "composerDied": 1880,
+  "publication": "no date on record; composer died 1880",
+  "withoutWords": "poet not found in Wikidata",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Lang,_Josephine/3_Lieder,_Op.36/2_Rausche,_rausche,_froher_Bach!/lc6114679.mxl",
+    "edition": "OpenScore Lieder; scores/Lang,_Josephine/3_Lieder,_Op.36/2_Rausche,_rausche,_froher_Bach!/lc6114679.mxl"
+  },
+  "checks": []
+}

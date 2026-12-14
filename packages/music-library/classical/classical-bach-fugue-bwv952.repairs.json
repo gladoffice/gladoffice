@@ -1,0 +1,36 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Fugue in C major, BWV 952",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "presentation": [
+    {
+      "track": "track1",
+      "from": "P1",
+      "to": "Piano I",
+      "why": "the source names the part only by its id"
+    },
+    {
+      "track": "track2",
+      "from": "P2",
+      "to": "Piano II",
+      "why": "the source names the part only by its id"
+    },
+    {
+      "track": "track3",
+      "from": "P3",
+      "to": "Piano III",
+      "why": "the source names the part only by its id"
+    }
+  ],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5142567",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 5142567; Johann Sebastian Bach - Fuge; archive mxl/2/15/QmcdbTD1ypn4zjQD1H3nhMjCMeAQs2RiHn5PjWUjAvWpPy.mxl"
+  },
+  "checks": []
+}

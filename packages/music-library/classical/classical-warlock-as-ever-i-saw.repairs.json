@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Songs, No. 10 As ever I saw",
+  "composer": "Peter Warlock",
+  "composerDied": 1930,
+  "publication": "no date on record; composer died 1930",
+  "withoutWords": "anonymous or traditional",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Warlock,_Peter/Songs/10_As_ever_I_saw/lc6198837.mxl",
+    "edition": "OpenScore Lieder; scores/Warlock,_Peter/Songs/10_As_ever_I_saw/lc6198837.mxl"
+  },
+  "checks": []
+}

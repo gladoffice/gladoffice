@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "The Art of Fugue, BWV 1080, Contrapunctus IV",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "presentation": [],
+  "batch": "bulk1 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/46846",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 46846; J.S. Bach - Die Kunst Der Fuge - Contrapunctus IV; archive mxl/0/39/QmaQkUFFEWchL2ryGQ499fAN46A5aizWwkbwwJuj1rTxPP.mxl"
+  },
+  "checks": []
+}

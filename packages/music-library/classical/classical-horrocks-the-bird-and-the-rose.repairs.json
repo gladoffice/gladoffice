@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "The Bird and the Rose",
+  "composer": "Amy Elsie Horrocks",
+  "composerDied": 1920,
+  "publication": "no date on record; composer died 1920",
+  "presentation": [],
+  "batch": "bulk10 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Horrocks,_Amy_Elsie/_/The_Bird_and_the_Rose/lc6636096.mxl",
+    "edition": "OpenScore Lieder; scores/Horrocks,_Amy_Elsie/_/The_Bird_and_the_Rose/lc6636096.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Dido and Aeneas, Z. 626, Act I: Shake the cloud from off your brow (song and chorus: Banish sorrow)",
+  "composer": "Henry Purcell",
+  "composerDied": 1695,
+  "publication": "no date on record; composer died 1695",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/4305711",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 4305711; DA2017 2 Song and Chorus Shake the cloud - Banish sorrow; archive mxl/1/28/Qmbk9qL87kmK4j6EC9vUX6LaHez1h9bf8Mipu4ZeXxprKo.mxl"
+  },
+  "checks": []
+}

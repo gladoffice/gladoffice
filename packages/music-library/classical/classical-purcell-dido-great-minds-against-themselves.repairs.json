@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Dido and Aeneas, Z. 626, Chorus: Great minds against themselves conspire",
+  "composer": "Henry Purcell",
+  "composerDied": 1695,
+  "publication": "no date on record; composer died 1695",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/4320606",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 4320606; DA2017 36 Chorus - Great minds against themselves conspire; archive mxl/8/0/QmQ1cEvHeEGq7gaE8dz51csU5Rw5jDSGX5dvDfCizJaqT2.mxl"
+  },
+  "checks": []
+}

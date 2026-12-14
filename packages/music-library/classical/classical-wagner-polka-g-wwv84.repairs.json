@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Polka in G major, WWV 84",
+  "composer": "Richard Wagner",
+  "composerDied": 1883,
+  "publication": "no date on record; composer died 1883",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5383810",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5383810; Polka in G Major - R. Wagner WWV 84; archive mxl/0/4/Qma5evjK6x3NhXdDDLVz4rCe4xEo18JzxKL2ZvhFZLQWPk.mxl"
+  },
+  "checks": []
+}

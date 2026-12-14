@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "6 Gesänge, Op. 16, No. 2 Im Sommer",
+  "composer": "Robert Franz",
+  "composerDied": 1892,
+  "publication": "no date on record; composer died 1892",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Franz,_Robert/6_Gesänge,_Op.16/2_Im_Sommer/lc6800412.mxl",
+    "edition": "OpenScore Lieder; scores/Franz,_Robert/6_Gesänge,_Op.16/2_Im_Sommer/lc6800412.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Is She Not Passing Fair",
+  "composer": "Edward Elgar",
+  "composerDied": 1934,
+  "published": 1886,
+  "publication": "dated 1886 (Wikidata); composer died 1934",
+  "presentation": [],
+  "batch": "bulk10 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Elgar,_Edward/_/Is_She_Not_Passing_Fair/lc6546527.mxl",
+    "edition": "OpenScore Lieder; scores/Elgar,_Edward/_/Is_She_Not_Passing_Fair/lc6546527.mxl"
+  },
+  "checks": []
+}

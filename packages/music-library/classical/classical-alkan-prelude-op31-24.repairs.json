@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "25 Préludes for piano or organ, Op. 31, No. 24",
+  "composer": "Charles-Valentin Alkan",
+  "composerDied": 1888,
+  "publication": "no date on record; composer died 1888",
+  "presentation": [],
+  "batch": "bulk5 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/2558661",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 2558661; Alkan Prelude No 24; archive mxl/16/9/QmYaW9i3Zpm8iu6NriJ1z23dLqjaypTvCBEQYCeu6pGUAr.mxl"
+  },
+  "checks": []
+}

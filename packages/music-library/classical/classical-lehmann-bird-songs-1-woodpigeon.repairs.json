@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Bird Songs, No. 1 The Woodpigeon",
+  "composer": "Liza Lehmann",
+  "composerDied": 1918,
+  "publication": "no date on record; composer died 1918",
+  "withoutWords": "poet not found in Wikidata",
+  "presentation": [],
+  "batch": "bulk10 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Lehmann,_Liza/Bird_Songs/1_The_Woodpigeon/lc6420897.mxl",
+    "edition": "OpenScore Lieder; scores/Lehmann,_Liza/Bird_Songs/1_The_Woodpigeon/lc6420897.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "The Bonnie Wee Wife (song for voice and piano)",
+  "composer": "Jane Mary Guest",
+  "composerDied": 1846,
+  "publication": "no date on record; composer died 1846",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Guest,_Jane_Mary/_/The_Bonnie_Wee_Wife/lc6621051.mxl",
+    "edition": "OpenScore Lieder; scores/Guest,_Jane_Mary/_/The_Bonnie_Wee_Wife/lc6621051.mxl"
+  },
+  "checks": []
+}

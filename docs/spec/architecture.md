@@ -758,7 +758,9 @@ sitemaps of the style, Help and docs folders`).
   Help site's, the docs' and the app's wrangler file, in that order. `bun run deploy:app`,
   `deploy:styles`, `deploy:help` and `deploy:docs` deploy one Worker, each after
   `node tools/check-deploy.mjs <site>` for its own folder. The guard refuses the app's
-  `dist/` without `gladoffice-build.json`, one marked sparse (Sparse worktrees, below) and
+  `dist/` without `gladoffice-build.json`, one marked sparse (Sparse worktrees, below), one
+  whose record does not say `"denoise": true` (built without the `denoise` pack, so without
+  the Alpha feature Smart Denoise: the build itself only warns, image-editor.md) and
   one that fails `node tools/check-web-build.mjs`, which it runs on that `dist/`; a
   `dist-styles/`, `dist-help/` or `dist-docs/` that is missing, a `dist-styles/` or
   `dist-help/` built with `--local-assets`, a `dist-styles/` that still holds
@@ -770,7 +772,8 @@ sitemaps of the style, Help and docs folders`).
 its build record is never deployed`, `a dist that fails the build check is never
 deployed`, `a style site without its thumbnail or preview site is refused`, `a style or
 Help site built for local review is never deployed`, `a file at another Worker's
-address is never deployed`, `the deploy script runs the check before wrangler`.
+address is never deployed`, `the deploy script runs the check before wrangler`, `a dist built
+without Smart Denoise is never deployed`.
 - **Local review.** The app's own local servers, the dev server and `vite preview` (the
   production preview on 4179 among them), answer every path a deploy routes to the style,
   Help or docs Worker from `dist-styles/`, `dist-help/` or `dist-docs/` when that build is

@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "The Yankee Doodle Boy (Yankee Doodle Dandy)",
+  "composer": "George M. Cohan",
+  "composerDied": 1942,
+  "published": 1904,
+  "publication": "dated 1904 (Wikidata); composer died 1942",
+  "presentation": [],
+  "batch": "bulk1 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5379880",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5379880; The Yankee Doodle Boy; archive mxl/10/27/QmSJxtnA1zosgZP4kWep6iiNPkZEmsKZNJnsZ9m5pmawj6.mxl"
+  },
+  "checks": []
+}

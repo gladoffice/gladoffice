@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Kindertotenlieder, No. 4 Oft denk’ ich, sie sind nur ausgegangen",
+  "composer": "Gustav Mahler",
+  "composerDied": 1911,
+  "publication": "no date on record; composer died 1911",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Mahler,_Gustav/Kindertotenlieder/4_Oft_denk’_ich,_sie_sind_nur_ausgegangen/lc5062118.mxl",
+    "edition": "OpenScore Lieder; scores/Mahler,_Gustav/Kindertotenlieder/4_Oft_denk’_ich,_sie_sind_nur_ausgegangen/lc5062118.mxl"
+  },
+  "checks": []
+}

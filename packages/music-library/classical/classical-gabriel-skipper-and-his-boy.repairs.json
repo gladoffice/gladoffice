@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "The Skipper and His Boy, song for voice and piano",
+  "composer": "Virginia Gabriel",
+  "composerDied": 1877,
+  "publication": "no date on record; composer died 1877",
+  "withoutWords": "poet not found in Wikidata",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Gabriel,_Virginia/_/The_Skipper_and_his_Boy/lc6604146.mxl",
+    "edition": "OpenScore Lieder; scores/Gabriel,_Virginia/_/The_Skipper_and_his_Boy/lc6604146.mxl"
+  },
+  "checks": []
+}

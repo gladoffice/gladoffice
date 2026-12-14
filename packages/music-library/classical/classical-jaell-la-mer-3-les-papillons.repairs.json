@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Les papillons, La mer No. 3",
+  "composer": "Marie Jaëll",
+  "composerDied": 1925,
+  "publication": "no date on record; composer died 1925",
+  "presentation": [],
+  "batch": "bulk10 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Jaëll,_Marie/La_mer/3_Les_papillons/lc6155444.mxl",
+    "edition": "OpenScore Lieder; scores/Jaëll,_Marie/La_mer/3_Les_papillons/lc6155444.mxl"
+  },
+  "checks": []
+}

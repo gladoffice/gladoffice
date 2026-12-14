@@ -1,0 +1,24 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Cello Sonata in A minor, RV 44, I Largo",
+  "composer": "Antonio Vivaldi",
+  "composerDied": 1741,
+  "publication": "no date on record; composer died 1741",
+  "presentation": [
+    {
+      "field": "key",
+      "from": "C major",
+      "to": "A minor",
+      "why": "the source names no mode; the title names the minor key and the last bar rests on its tonic"
+    }
+  ],
+  "batch": "bulk3 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/6054332",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 6054332; A. Vivaldi Cello Sonata in A Minor RV44 I. Largo; archive mxl/17/31/QmZmeWApcD9Kgv9D3vHAPuSUoqtXVDSZibDNiZ7HrXojkD.mxl"
+  },
+  "checks": []
+}

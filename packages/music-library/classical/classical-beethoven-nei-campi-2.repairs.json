@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Italian partsong Nei campi e nelle selve, WoO 99, second setting",
+  "composer": "Ludwig van Beethoven",
+  "composerDied": 1827,
+  "publication": "no date on record; composer died 1827",
+  "presentation": [],
+  "batch": "bulk3 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/3582621",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 3582621; Nei campi e nelle selve (Zweite Komposition); archive mxl/1/29/QmbKbqPjKFS1161Ji6TaDPx3kXa8XjEDFQHxi71FLiRnL6.mxl"
+  },
+  "checks": []
+}

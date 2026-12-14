@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet No. 14 in C-sharp minor, Op. 131, VI Adagio quasi un poco andante",
+  "composer": "Ludwig van Beethoven",
+  "composerDied": 1827,
+  "published": 1826,
+  "publication": "dated 1826 (Wikidata); composer died 1827",
+  "presentation": [],
+  "batch": "bulk5 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/4798806",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 4798806; Beethoven string quartet no. 14 Adagio quasi un poco andante; archive mxl/9/36/QmRp7Lu4AtC97mVP4ywDrKkQsMEQNFRTQMjosRSCB4HQDE.mxl"
+  },
+  "checks": []
+}

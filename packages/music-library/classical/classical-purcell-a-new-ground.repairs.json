@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "A New Ground in E minor, Z. T682",
+  "composer": "Henry Purcell",
+  "composerDied": 1695,
+  "publication": "no date on record; composer died 1695",
+  "presentation": [],
+  "batch": "bulk2 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/644761",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 644761; Henry Purcell - A New Ground; archive mxl/2/2/Qmc3CFRP9UrwhThAHgRjDb6sp36pApUK6ikBNNymngoL1k.mxl"
+  },
+  "checks": []
+}

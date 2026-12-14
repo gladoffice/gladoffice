@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Myrthen, Op. 25, No. 26 Zum Schluss",
+  "composer": "Robert Schumann",
+  "composerDied": 1856,
+  "publication": "no date on record; composer died 1856",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Schumann,_Robert/Myrthen,_Op.25/26_Zum_Schluss/lc6915685.mxl",
+    "edition": "OpenScore Lieder; scores/Schumann,_Robert/Myrthen,_Op.25/26_Zum_Schluss/lc6915685.mxl"
+  },
+  "checks": []
+}

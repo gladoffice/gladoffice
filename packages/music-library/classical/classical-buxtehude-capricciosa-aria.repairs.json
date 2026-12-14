@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Aria La Capricciosa, BuxWV 250, Aria (theme)",
+  "composer": "Dietrich Buxtehude",
+  "composerDied": 1707,
+  "publication": "no date on record; composer died 1707",
+  "presentation": [],
+  "batch": "bulk4 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5791456",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5791456; Buxtehude - Aria: La Capricciosa. BuxWV 250. {Professional production score.}; archive mxl/16/50/QmYwz6BbaMMowDvwtsmeptHFuP7hyQz2VgTiZ3NQWa5h2e.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "The Pirates of Penzance, Act I, chorus: Hail, Poetry",
+  "composer": "Arthur Sullivan",
+  "composerDied": 1900,
+  "publication": "no date on record; composer died 1900",
+  "presentation": [],
+  "batch": "bulk3 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5229162",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5229162; Hail Poetry - SATBB Sullivan; archive mxl/12/33/QmUnkRtGNadKQPWuRP9tWDmdtCoumwSAuqdtwLrUTLwsrd.mxl"
+  },
+  "checks": []
+}

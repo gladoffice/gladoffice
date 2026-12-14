@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Le Premier Jour de Mai — 6 Mélodies, No. 1",
+  "composer": "Charles Gounod",
+  "composerDied": 1893,
+  "publication": "no date on record; composer died 1893",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Gounod,_Charles/6_Mélodies/1_Le_Premier_Jour_de_Mai/lc5079368.mxl",
+    "edition": "OpenScore Lieder; scores/Gounod,_Charles/6_Mélodies/1_Le_Premier_Jour_de_Mai/lc5079368.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,25 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Prélude in A minor, M. 65",
+  "composer": "Maurice Ravel",
+  "composerDied": 1937,
+  "published": 1913,
+  "publication": "dated 1913 (Wikidata); composer died 1937",
+  "presentation": [
+    {
+      "field": "key",
+      "from": "C major",
+      "to": "A minor",
+      "why": "the source names no mode"
+    }
+  ],
+  "batch": "bulk2 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5106853",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5106853; Prelude (M.Ravel); archive mxl/12/4/QmU5R5iPDJRcbpKPJQwNhPd48XgFC1MJx6QyLmtT8fnf3T.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Quattro pezzi sacri, I Ave Maria (sulla scala enigmatica)",
+  "composer": "Giuseppe Verdi",
+  "composerDied": 1901,
+  "publication": "no date on record; composer died 1901",
+  "presentation": [],
+  "batch": "bulk4 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5789334",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 5789334; Ave Maria - Giuseppe Verdi; archive mxl/8/12/QmQBy8jQHwZUu4xxyt4mNH2rZufEdMu6c6q7Q1MSfo6Sy1.mxl"
+  },
+  "checks": []
+}

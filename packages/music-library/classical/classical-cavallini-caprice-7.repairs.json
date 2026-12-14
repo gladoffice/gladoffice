@@ -1,0 +1,24 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Caprice No. 7 from the Thirty Caprices for solo clarinet",
+  "composer": "Ernesto Cavallini",
+  "composerDied": 1874,
+  "publication": "no date on record; composer died 1874",
+  "presentation": [
+    {
+      "track": "track1",
+      "from": "P1",
+      "to": "Clarinet",
+      "why": "the source names the part only by its id"
+    }
+  ],
+  "batch": "bulk9 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "mutopia",
+    "license": "public-domain",
+    "url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1479",
+    "edition": "Mutopia 1479; Thirty Caprices: No. 7; Carl Fisher, 1909; LilyPond source https://www.mutopiaproject.org/ftp/CavalliniE/CavalliniNo7/CavalliniNo7.ly, converted to MusicXML with python-ly 0.9.10"
+  },
+  "checks": []
+}

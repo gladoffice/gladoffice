@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Saudades, No. 2 Take, o take those lips away",
+  "composer": "Peter Warlock",
+  "composerDied": 1930,
+  "publication": "no date on record; composer died 1930",
+  "presentation": [],
+  "batch": "bulk10 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Warlock,_Peter/Saudades/2_Take,_o_take_those_lips_away/lc6439639.mxl",
+    "edition": "OpenScore Lieder; scores/Warlock,_Peter/Saudades/2_Take,_o_take_those_lips_away/lc6439639.mxl"
+  },
+  "checks": []
+}

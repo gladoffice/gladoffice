@@ -1,0 +1,24 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Invention No. 15 in B minor, BWV 786",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "presentation": [
+    {
+      "field": "key",
+      "from": "D major",
+      "to": "B minor",
+      "why": "the source names no mode; the title names the minor key and the last bar rests on its tonic"
+    }
+  ],
+  "batch": "bulk1 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/6262678",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 6262678; J. S. Bach - Invention No. 15 in B-minor BWV 786 (real audio); archive mxl/10/28/QmSkpv88AXBwfQVSki4Lja1uAi1SiabTExoBT7fJmkVgyd.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,23 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Partita No. 2 in C minor, BWV 826, VI Capriccio",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "restore": [
+    {
+      "part": "P1",
+      "to": "harpsichord"
+    }
+  ],
+  "presentation": [],
+  "batch": "bulk1 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/130565",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 130565; BWV 826 Partita II Capriccio; archive mxl/12/40/QmUrm1SLpUocrsbA8rmq1JYquHDGtCyqe61VRxcGy7YyXi.mxl"
+  },
+  "checks": []
+}

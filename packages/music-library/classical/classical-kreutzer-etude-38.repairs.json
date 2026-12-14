@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "42 Studies for Violin, No. 38",
+  "composer": "Rodolphe Kreutzer",
+  "composerDied": 1831,
+  "publication": "no date on record; composer died 1831",
+  "presentation": [],
+  "batch": "bulk1 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5101249",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5101249; 38 - Kreutzer 42 Studies for the Violin; archive mxl/16/55/QmYYF16HGXFZ45P2YWJEBQquGP4sh9WmoZ5QDqRBQigRoi.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,29 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet No. 6 in F minor, Op. 80, IV Finale: Allegro molto",
+  "composer": "Felix Mendelssohn",
+  "composerDied": 1847,
+  "published": 1847,
+  "publication": "dated 1847 (Wikidata); composer died 1847",
+  "cut": {
+    "from": 749,
+    "to": 1209
+  },
+  "presentation": [
+    {
+      "field": "key",
+      "from": "Ab major",
+      "to": "F minor",
+      "why": "the source names no mode; the title names the minor key and the last bar rests on its tonic"
+    }
+  ],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-quartets",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/main/scores/Mendelssohn,_Felix/String_Quartet_No.6_in_F_Minor,_Op.80/sq8561633.mxl",
+    "edition": "OpenScore String Quartets; scores/Mendelssohn,_Felix/String_Quartet_No.6_in_F_Minor,_Op.80/sq8561633.mxl"
+  },
+  "checks": []
+}

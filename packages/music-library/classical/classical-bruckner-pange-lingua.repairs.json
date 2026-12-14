@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Pange lingua, WAB 31, for unaccompanied choir",
+  "composer": "Anton Bruckner",
+  "composerDied": 1896,
+  "publication": "no date on record; composer died 1896",
+  "presentation": [],
+  "batch": "bulk3 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/1807361",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 1807361; Bruckner - Pange Lingua; archive mxl/2/9/Qmca9HauCks8ASSExJc57owmaWhCCi1fo9vuhoPvXH2GpX.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Celia’s Complaint",
+  "composer": "Thomas Arne",
+  "composerDied": 1778,
+  "publication": "no date on record; composer died 1778",
+  "withoutWords": "anonymous or traditional",
+  "presentation": [],
+  "batch": "bulk10 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Arne,_Thomas/_/Celia’s_Complaint/lc8859729.mxl",
+    "edition": "OpenScore Lieder; scores/Arne,_Thomas/_/Celia’s_Complaint/lc8859729.mxl"
+  },
+  "checks": []
+}
