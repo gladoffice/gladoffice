@@ -6,7 +6,7 @@ import type { OutputBundle, OutputChunk } from 'rollup'
 import { findSourceChunk, hasLazyProvenance } from './chunk-graph'
 import { chunksFor } from './bundle-files'
 import { editorSources } from './build-env'
-import { workerImportGraph, workerModuleGraph } from './capture-worker-graph'
+import { workerImportGraph, workerModuleGraph, workerScriptFiles } from './capture-worker-graph'
 import {
   kindBuild,
   type AfterOpenRule,
@@ -241,7 +241,7 @@ export function editorPreload(
       if (entry?.type !== 'chunk') continue
       for (const worker of workerScripts)
         if (!files.includes(worker) && entry.code.includes(`"${worker.split('/').pop()}"`))
-          files.push(worker)
+          files.push(...workerScriptFiles(worker).filter((file) => !files.includes(file)))
     }
   }
   // A worker its editor starts only on use (`workersOnUse`, src/shell-registry.ts) leaves the

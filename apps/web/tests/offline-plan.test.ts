@@ -14,6 +14,7 @@ import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it, afterAll } from 'vitest'
 import { MODEL_ENTRIES, aacCode, modelCode, writeOfflinePlan } from '../config/offline-plan'
+import { workerStaticImports } from '../config/capture-worker-graph'
 
 const tempDirs: string[] = []
 afterAll(() => {
@@ -269,11 +270,14 @@ describe('offline plan', () => {
       'assets/worker-abc.js': { type: 'asset' as const, fileName: 'assets/worker-abc.js' },
       'assets/other-worker.js': { type: 'asset' as const, fileName: 'assets/other-worker.js' },
     }
+    // the worker starts with its own modules' chunk (worker-entry-alone.ts)
+    workerStaticImports['worker:assets/worker-abc.js'] = ['assets/worker-modules-abc.js']
     expect(modelCode(bundle as never)).toEqual([
       'assets/cutout-client.js',
       'assets/svelte.js',
       'assets/upscale.js',
       'assets/worker-abc.js',
+      'assets/worker-modules-abc.js',
     ])
     // the plan adds what the light copy does not hold already
     const out = tempDir('gladoffice-offline-plan-')
@@ -282,6 +286,7 @@ describe('offline plan', () => {
       'assets/upscale.js',
       'assets/cutout-client.js',
       'assets/worker-abc.js',
+      'assets/worker-modules-abc.js',
     ])
       file(out, path, 10)
     const paths = writeOfflinePlan(out, {
@@ -292,7 +297,13 @@ describe('offline plan', () => {
       ort: '',
       code: modelCode(bundle as never),
     }).files.map((f) => f.path)
-    expect(paths).toEqual(['assets/cutout-client.js', 'assets/upscale.js', 'assets/worker-abc.js'])
+    expect(paths).toEqual([
+      'assets/cutout-client.js',
+      'assets/upscale.js',
+      'assets/worker-abc.js',
+      'assets/worker-modules-abc.js',
+    ])
+    delete workerStaticImports['worker:assets/worker-abc.js']
   })
 
   it('the full web app keeps the Image menu and the Crop flyout that reach Smart Upscale & Enhance', () => {

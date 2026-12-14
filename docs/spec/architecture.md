@@ -902,6 +902,22 @@ deployed` (`tools/tests/check-deploy.test.mjs`), `the apps are never built spars
   with the build version and `gladoffice-build.json`. Per-kind data (entries, budgets,
   preload rules) is the shell registry's `kindBuild` ([Shell registry](#shell-registry)),
   never a table in the config.
+- **A worker's entry chunk is never imported** (2026-12-14). WebKit (Safari) does not
+  count a module worker's own script as loaded: a lazy chunk that imports it runs it a
+  second time in the same worker, so its top-level code starts a second copy of the worker
+  (a second message listener with its own state). The Sheets engine worker answered every
+  request twice, once from a copy that held no archive and no session, and a save failed
+  with `Spreadsheet archive 2 is no longer held`. `config/worker-entry-alone.ts` puts the
+  modules a worker's entry imports into a chunk of their own whenever the worker has lazy
+  chunks, so they import that chunk and the entry stays a file nothing imports; the build
+  fails if a worker chunk still imports or loads its entry. Wherever a worker script is
+  listed (an editor's opening, first open, offline and on-use lists, the full offline
+  plan's model code), the chunks it imports statically are listed with it
+  (`workerScriptFiles`, `capture-worker-graph.ts`). Acceptance
+  (`apps/web/tests/worker-entry-alone.test.ts`): `a lazy chunk imports the worker's
+modules, never its entry`, `a worker without lazy chunks stays one file`, `a
+self-contained worker is left alone`; (`editor-preload.test.ts`) `a worker's modules
+chunk goes wherever its worker goes, its lazy parts too`.
 - **Chunk grouping rules** (owner-approved bundle regroup, 2026-11-28). How code is cut into
   chunks and tiers (`apps/web/config/shared-helpers.ts`, `shell-registry.ts`):
   1. Tier by the user's next action. First open is what a blank open paints and edits with;
