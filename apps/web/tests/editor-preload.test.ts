@@ -183,6 +183,63 @@ it("a new Docs file made offline finds the .docx build Worker's lazy parts (fiel
   }
 })
 
+// docs/spec/architecture.md, A worker's entry chunk is never imported
+it("a worker's modules chunk goes wherever its worker goes, its lazy parts too", async () => {
+  vi.resetModules()
+  const { editorSources } = await import('../config/build-env')
+  const { workerImportGraph, workerModuleGraph, workerStaticImports } =
+    await import('../config/capture-worker-graph')
+  const { editorPreload } = await import('../config/editor-preload')
+  const { bundle, chunks } = bundleFor(editorSources)
+  const asset = (fileName: string, source: string) =>
+    (bundle[fileName] = { type: 'asset', fileName, source } as unknown as OutputBundle[string])
+  // Sheets opens with its engine worker; Docs starts its .docx build worker on use
+  ;(bundle['assets/sheets.js'] as OutputChunk).code =
+    'new URL("engine.worker-E.js",import.meta.url)'
+  ;(bundle['assets/docs.js'] as OutputChunk).code =
+    'new URL("docx-build.worker-D.js",import.meta.url)'
+  asset('assets/engine.worker-E.js', 'import"./engine.worker-modules-M.js"')
+  asset('assets/engine.worker-modules-M.js', 'import("./save-plan-S.js")')
+  asset('assets/save-plan-S.js', 'import"./engine.worker-modules-M.js"')
+  asset('assets/docx-build.worker-D.js', 'import"./docx-build.worker-modules-N.js"')
+  asset('assets/docx-build.worker-modules-N.js', 'import("./field-check-F.js")')
+  asset('assets/field-check-F.js', '')
+  Object.assign(workerStaticImports, {
+    'worker:assets/engine.worker-E.js': ['assets/engine.worker-modules-M.js'],
+    'worker:assets/save-plan-S.js': ['assets/engine.worker-modules-M.js'],
+    'worker:assets/docx-build.worker-D.js': ['assets/docx-build.worker-modules-N.js'],
+  })
+  Object.assign(workerImportGraph, {
+    'worker:assets/engine.worker-E.js': ['assets/engine.worker-modules-M.js'],
+    'worker:assets/engine.worker-modules-M.js': ['assets/save-plan-S.js'],
+    'worker:assets/docx-build.worker-D.js': ['assets/docx-build.worker-modules-N.js'],
+    'worker:assets/docx-build.worker-modules-N.js': ['assets/field-check-F.js'],
+    'worker:assets/field-check-F.js': [],
+  })
+  Object.assign(workerModuleGraph, {
+    'worker:assets/field-check-F.js': ['packages/docs-core/src/editor/convert/field-check.ts'],
+  })
+  const fail = (message: string): never => {
+    throw new Error(message)
+  }
+  const preload = editorPreload(bundle, chunks, [], fail)
+  const lists = JSON.parse(preload.source) as Record<string, Record<string, string[]>>
+  for (const file of ['assets/engine.worker-E.js', 'assets/engine.worker-modules-M.js']) {
+    expect(lists.opening!.sheets, file).toContain(file)
+    expect(preload.firstOpenAssets.sheets, file).toContain(file)
+  }
+  expect(preload.editorAssets.sheets).toContain('assets/save-plan-S.js')
+  for (const file of [
+    'assets/docx-build.worker-D.js',
+    'assets/docx-build.worker-modules-N.js',
+    'assets/field-check-F.js',
+  ]) {
+    expect(preload.editorAssets.docs, file).toContain(file)
+    expect(lists.onUse!.docs, file).toContain(file)
+    expect(lists.opening!.docs, file).not.toContain(file)
+  }
+})
+
 // docs/spec/audio.md, Budgets
 it("an Audio opened once online keeps Save's write guard, the label strip and the encode Worker's own parts offline", async () => {
   vi.resetModules()

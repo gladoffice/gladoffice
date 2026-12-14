@@ -26,6 +26,7 @@ import { dracoGltfOnly } from './config/draco-gltf-only'
 import { webBoundary } from './config/web-boundary'
 import { captureWorkerGraph } from './config/capture-worker-graph'
 import { selfContainedWorkers, FLY_THROUGH_RUNTIMES } from './config/self-contained-workers'
+import { workerEntryAlone } from './config/worker-entry-alone'
 import { retireServiceWorkerInDev } from './config/retire-service-worker-in-dev'
 import { productionPreviewHeaders } from './config/production-preview-headers'
 import { relativeHeadHash } from './config/svelte-head-hash'
@@ -209,6 +210,8 @@ export default defineConfig(({ command }) => ({
       webBoundary(),
       // the fly-through runtimes of exported decks and websites are one file each
       selfContainedWorkers(FLY_THROUGH_RUNTIMES),
+      // after selfContainedWorkers: it reads the output options that plugin returns
+      workerEntryAlone(),
       captureWorkerGraph(),
     ],
   },
