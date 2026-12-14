@@ -467,13 +467,16 @@ export const floatZIndex = (wrap: 'front' | 'behind', z: number): number =>
  */
 /** Is the point on an actual text glyph (not just inside a text block's box)? */
 function pointOnTextGlyph(x: number, y: number): boolean {
-  const range = document.caretRangeFromPoint(x, y)
-  const tn = range?.startContainer
+  // the standard call first; caretRangeFromPoint is WebKit's, missing from older Firefox
+  const at = document.caretPositionFromPoint?.(x, y)
+  const range = at ? null : document.caretRangeFromPoint?.(x, y)
+  const tn = at ? at.offsetNode : range?.startContainer
+  const offset = at ? at.offset : (range?.startOffset ?? 0)
   // `Node` in this module is TipTap's node class, so use the DOM Text check
-  if (!range || !(tn instanceof Text)) return false
+  if (!(tn instanceof Text)) return false
   const probe = document.createRange()
-  probe.setStart(tn, Math.max(0, range.startOffset - 1))
-  probe.setEnd(tn, Math.min(tn.length, range.startOffset + 1))
+  probe.setStart(tn, Math.max(0, offset - 1))
+  probe.setEnd(tn, Math.min(tn.length, offset + 1))
   for (const r of probe.getClientRects()) {
     if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return true
   }

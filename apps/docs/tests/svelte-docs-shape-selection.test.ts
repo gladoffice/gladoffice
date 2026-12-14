@@ -37,6 +37,7 @@ beforeEach(() => {
   define(Range.prototype, 'getClientRects', () => [])
   define(Range.prototype, 'getBoundingClientRect', () => new DOMRect())
   define(document, 'elementFromPoint', () => null)
+  define(document, 'elementsFromPoint', () => [])
   cleanups.push(() => {
     for (const [object, key, descriptor] of descriptors) {
       if (descriptor) Object.defineProperty(object, key, descriptor)
