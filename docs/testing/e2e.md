@@ -141,6 +141,10 @@ GLADOFFICE_HARNESS_CHECK=1 GLADOFFICE_TEST_URL=http://127.0.0.1:4174 \
   (2026-12-12, Playwright 1.62; Chromium and WebKit fail it as a browser offline does). A
   spec that needs such a request to fail offline blocks service workers in Firefox
   (`test.use({ serviceWorkers })` by `browserName`, as `tts-download.spec.ts`).
+- `page.route` sees no request of a page the app's service worker controls in Playwright's
+  WebKit: a mocked AI provider request went to the real provider (2026-12-14). Every spec
+  that mocks the provider has `test.use({ serviceWorkers: 'block' })`, which
+  `tools/tests/e2e-ci-specs.test.mjs` checks.
 - Shift+F10 and the Menu key reach the page as keydowns only in Playwright's Firefox: it makes
   no `contextmenu` event from them, which a plain Firefox and Playwright's Chromium do
   (2026-12-14, Playwright 1.62, Firefox 153). A spec that opens a menu from the browser's

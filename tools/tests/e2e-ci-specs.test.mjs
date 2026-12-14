@@ -47,6 +47,24 @@ test('every spec that loads the render harness is a server spec', () => {
   for (const spec of harness) assert.ok(NEEDS_SERVERS.includes(spec), spec)
 })
 
+test('every spec that mocks the AI provider blocks the service worker', () => {
+  // WebKit routes no request of a page the app's service worker controls through page.route,
+  // so a mocked provider request would go to the real provider (docs/testing/e2e.md)
+  const dir = new URL('e2e/web/', repo)
+  const mocking = readdirSync(dir).filter(
+    (name) =>
+      name.endsWith('.spec.ts') &&
+      /configureProvider|mockMessages|passConnectionTest|\.route\(\s*['"`]https:\/\/api\./.test(
+        readFileSync(new URL(name, dir), 'utf8'),
+      ),
+  )
+  assert.ok(mocking.length > 0)
+  const open = mocking.filter(
+    (spec) => !/serviceWorkers: 'block'/.test(readFileSync(new URL(spec, dir), 'utf8')),
+  )
+  assert.deepEqual(open, [])
+})
+
 test('a push run leaves out the picture, server, baseline and slow specs, the full run the server, baseline and load-sensitive specs', () => {
   assert.deepEqual(ignoredSpecs('push'), [
     ...globs([...NEEDS_PICTURES, ...NEEDS_SERVERS, ...NEEDS_BASELINES, ...SLOW]),

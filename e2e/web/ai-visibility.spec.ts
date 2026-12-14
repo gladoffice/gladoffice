@@ -7,6 +7,9 @@ import { configureProvider } from './agent-helpers'
 import { fill, gridPoint, selection } from './sheets-nightly-helpers'
 import { closeAiDock, openAiSettings } from './bar-menu-helpers'
 
+// Provider requests must reach the route mock instead of the service worker.
+test.use({ serviceWorkers: 'block' })
+
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
   await page.goto('/')
