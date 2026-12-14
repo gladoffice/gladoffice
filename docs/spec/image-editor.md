@@ -1097,6 +1097,169 @@ share the brush's dabs, smoothing and pen pressure, and the `[` `]` size keys.
   **Exposure** (1–100 %). Dodge lightens and Burn darkens the pixels of that tonal range
   under the dab; Alt while painting uses the other one.
 
+## Brush engine: tips, grain, dynamics, presets (owner decision, 2026-12-14; Alpha)
+
+The brush grows in three batches, all in Alpha, so that the user and the agent can paint ink
+wash (xieyi, gongbi, flying white, ink wash, splashed ink), oil, watercolour, dry media,
+pencil, pens, marker and airbrush convincingly. Batch 1 gives the tip its shape (Tools ›
+Brush tip and taper). Batch 2 adds bitmap tips, the papers, the pressure shapes, ink
+depletion, seeded variation and the presets; it lands in two parts: 2b, the media, the
+pure functions, the field table and the presets below (`src/brush/`, no UI and no ops yet),
+and 2a, which wires them into the stroke (`src/paint.ts`), Brush options UI and
+`image_apply`. Batch 3 adds wetness, pickup, edge darkening and granulation. Physical
+simulation (diffusion on xuan paper, blooms, impasto relief) stays out: textured deposition,
+pressure dynamics and depletion give a convincing stylised version of each medium at a
+fraction of the cost. The fields and their ranges are Brush options UI's table
+(`BRUSH_FIELDS`, `src/brush/fields.ts`, in the ops' units: %, px, degrees); the functions
+here take shares 0–1, converted where a stroke starts.
+
+### Tip masks
+
+A bitmap tip (a `tip.shape` beside round, flat and bristle) is a square grayscale mask, its
+value the share of the dab's colour that reaches the paper (0–255). In the mask x runs along
+the tip's long axis (the axis `tip.angle` turns, as for the flat tip) and y along its short
+one; `sampleTip` reads it at the tip's own place (−1 to 1 each way, bilinear, 0 outside).
+The bristle masks keep a hair's value the same down y, so a tip turned across the stroke
+(angle 90°, Follow stroke) leaves continuous streaks along it. Each mask has its dab spacing
+(`TIP_SPACING`, a share of the size): a hair's streak stays unbroken only with dabs close
+together. The masks are our own, drawn by a deterministic generator
+(`packages/image-editor/scripts/brush-media.ts`, `bun run --filter @gladoffice/image-editor
+brush-media`, run under Node so the bytes match the test's) and written as lossless WebP by
+the editor's own writer into `src/brush/media/` (128 px, the pencil 64 px, the splashes
+256 px; about 40 KB in all, the papers about 290 KB, xuan 164 KB of it; no third-party picture, so no
+ASSET-MODIFICATIONS record; `tools/check-binaries.mjs` lists the folder). They load on the
+first use of a brush or paper that names them, never in the editor's first open
+(`loadBrushMedia`, `src/brush/media.ts`). A small brush reads a large mask point by point;
+a smaller copy serves a small dab (`tipFor`, Dynamics).
+
+| Id              | Medium                         | Look                                                                                          |
+| --------------- | ------------------------------ | --------------------------------------------------------------------------------------------- |
+| `bristle-round` | ink brush (xieyi)              | a round bundle of hairs, its density uneven across the stroke                                 |
+| `bristle-split` | flying white (feibai)          | the hairs in clumps with gaps between them, which open as the ink runs out: streaks, not dots |
+| `bristle-flat`  | flat oil                       | a flat brush: a wide, short footprint of dense hairs                                          |
+| `knife`         | palette knife                  | a wedge, thin at one end, hard edged, with scrape lines along the stroke                      |
+| `chalk`         | chalk, soft pastel             | a rough block, its edges broken and its inside speckled                                       |
+| `charcoal`      | charcoal                       | a softer, longer block with darker clumps                                                     |
+| `pencil`        | graphite pencil                | a small hard round tip with a fine speckle                                                    |
+| `splash-1…3`    | splashed ink (pomo)            | three seeded blobs with satellite drops; a stroke picks one per dab                           |
+| `wash`          | ink wash (danran), watercolour | a soft round wash with an irregular edge                                                      |
+
+### Paper grain
+
+The paper is the picture's (`texture.paper`: `smooth`, the default, `xuan`, `watercolour`,
+`pastel`, `canvas`; Brush options UI), each a tileable grayscale height map, 256 px (xuan 512 px, so its long fibres do not repeat
+at a glance), in the
+same folder and made by the same generator: a nearly flat hot-press paper, xuan paper's
+cloudy pulp with long fibres, cold-press watercolour paper's rounded tooth, laid Ingres
+pastel paper, a canvas weave. It is anchored to the canvas, not to the stroke: the grain under
+a pixel depends only on the pixel's place, so strokes laid over each other catch the same
+peaks (`sampleGrain`, wrapping and bilinear, `src/brush/grain.ts`). The brush says how much
+it shows (`texture.grain`): a dab's coverage loses grain × (1 − the paper's height), never
+below zero (`grainCoverage`), so at full grain the valleys stay empty.
+
+### Dynamics
+
+- **One stroke engine** (`Stroke`, `src/paint.ts`, batch 1's): the stroke's points (`x`,
+  `y`, a `pressure` 0–1, 1 when missing, and for Pressure from speed the `time` in ms) are
+  kept as a way; dabs fall at even steps along its length (`march`), the pressure
+  interpolated, each dab with its distance from the start and the direction of travel. The
+  step depends on the dab (a share of its pressured size; a bitmap tip's `TIP_SPACING`). The
+  same path drawn with more or fewer points gives the same dabs; a pen held still moves its
+  pressure on; a stroke that never moves is one dab. The pointer and the ops feed the same
+  `Stroke`, so a person's stroke and an agent's are the same pixels. Size = size ×
+  `pressureCurve(sizeCurve, sizeMin, p)`: the default (Linear from 20 %) is the brush's
+  radius rule before presets, so the default brush paints exactly as it did.
+- **Per pixel**, in this order: the tip's coverage (`cover`: round, flat, bristle, or
+  `sampleTip` of a bitmap tip's mask, its smaller copy for a small dab: `tipFor` halves the
+  mask while it stays at least twice the dab's diameter, so a small brush does not alias),
+  the ink (`inkDeposit`), the paper's grain (`grainCoverage` of `sampleGrain` at the pixel's
+  centre), then `depositToward` with the dab's flow (× Pressure › Flow), then the opacity.
+  Coverage is kept in 16 bits; at flow 100 % it is the old 8-bit maximum rule exactly.
+- **Ink brush hairs** (`Bristles`, `src/brush/bristles.ts`; the `bristle-round`,
+  `bristle-split` and `bristle-flat` tips): the mask is read in 16 tracks across the tip,
+  each a hair bundle with its own ink amount (80–125 % of the stroke's), its own period of
+  dryness noise and its own ragged start and end; the tracks wobble slightly along the
+  stroke. A track paints solid while its ink lasts (a loaded brush floods the paper's tooth,
+  so xieyi is rich black where loaded) and, once dry, opens gaps that start at random points
+  and lengthen as the ink runs out: flying white breaks up organically instead of in
+  parallel rails. A stroke's seed is its first point's (a person's), or the op's `seed`.
+- **Pressure shapes** (`pressureCurve`, `src/brush/curve.ts`): `dynamics.sizeCurve` and
+  `dynamics.flowCurve` are Off (1 whatever the pressure), Linear, Soft (1 − (1 − p)², most
+  of the effect at a light touch) or Firm (p², only at a press), running from
+  `dynamics.sizeMin` (`flowMin`) at no pressure to 100 % at full. Pressure from speed
+  (`pressureFromSpeed`) reads a mouse's or a finger's speed as pressure, 1 standing still
+  and 0 at 2 px/ms and over.
+
+### Flow and ink
+
+- **Flow** (`dabFlow`, `depositToward`, `src/brush/ink.ts`): each dab's coverage of a pixel
+  (the tip, the ink and the paper already in it) is a ceiling; the pixel moves the dab's flow
+  of the way up to it and never past it, so flow builds up over overlapping dabs while a
+  bristle's gap stays a gap, and the stroke's opacity scales the result. At flow 100 % this
+  is the most any dab gave, the brush's rule before flow. The flow is quoted for dabs a
+  quarter of the size apart and shared out among closer dabs, 1 − (1 − flow)^(spacing / 0.25),
+  so a bitmap tip's close dabs do not paint darker.
+- **Ink** (`inkAt`, `inkDeposit`): a stroke starts with `ink.load` and spends it with the
+  distance travelled (`ink.depletion`, Runs dry), measured in dab diameters so a big brush
+  runs dry after the same number of its own widths as a small one: ink = load ×
+  e^(−depletion × distance / (14 × size)). Below 75 % ink the brush is dry: the mask's weaker
+  hairs stop reaching the paper first (a mask value under the dryness, 1 − ink / 0.75, leaves
+  nothing, with a soft step of 15 % of the dryness above it), so the split-bristle mask opens
+  into the long gaps of flying white, and the tone pales with the dryness (1 − 0.6 ×
+  dryness: 70 % half dry). An empty brush lays nothing.
+- **Pressure › Flow** scales the flow, not the coverage: a light touch lays less each dab,
+  and overlapping dabs still build up to the full coverage.
+
+### Variation
+
+Every random choice is a hash of the stroke's `seed`, the dab's index and a channel, so a
+stroke repeats exactly and a dab's jitter does not depend on the others (`jitter`,
+`src/brush/random.ts`): `dynamics.scatter` moves the dab inside a disc of that share of the
+size, `sizeJitter` scales its size down by up to that share, `angleJitter` turns the tip by
+up to that many degrees either way, and a tip with variants (the splashes) picks one per dab
+(`pickVariant`).
+
+### Presets
+
+`BRUSH_PRESETS` (`src/brush/presets.ts`) holds Brush options UI's 21 built-in presets in its
+order and groups, each an id, an English name, a group and its values as the op's own JSON:
+only the fields it changes, in the ops' units, the rest taking `BRUSH_FIELDS`' defaults
+(`fieldValue`). Round names nothing, so it paints as the brush before presets. No preset
+names the paper, which is the picture's. A preset that names `wet.*` fields needs batch 3 to
+look complete (Xieyi brush, Ink wash, Splashed ink, the oils, the watercolours; Wet on wet is
+wholly batch 3) and paints without them until then. A contact sheet of every tip, paper and
+preset with the long flying-white, xieyi, oil and chalk demos (`brush-media -- --sheet
+<dir>`, painted by the editor's own `Stroke` through `strokeCoverage`) is how they are tuned.
+An op without a preset paints as its tool starts (`TOOL_START`): the brush with Round, the
+eraser with Round at hardness 100, the smudge with Soft round. On the command line, which
+has no WebP decoder, the tips and papers are drawn by the generator
+(`@gladoffice/image-editor/brush/draw-media`, the same pixels as the files).
+The picture's paper (`PictureDoc.paper`) is saved in a PNG as a `tEXt` chunk "GladOffice
+paper" beside the Info and in a PSD's XMP (`gladoffice:paper`), Smooth writing nothing; the
+editor, the agent and the CLI read it back.
+
+### Acceptance (test names)
+
+`packages/image-editor/tests/brush-media.test.ts`: `the committed bitmap tips and papers are
+what the generator draws`, `every bitmap tip and paper loads as grayscale on first use`,
+`a failed fetch of a tip is tried again`, `the split-bristle mask changes across the stroke,
+not along it`, `every paper tiles without a seam`. The loader's test stands in for the
+browser's decoder; batch 2a's E2E paints with a bitmap tip in Chromium.
+
+`packages/image-editor/tests/brush-engine.test.ts`: `dabs fall at even steps along the way
+whatever the point density`, `a point's pressure scales the size from the smallest size up`,
+`a bitmap tip is empty outside its square`, `a single point is one dab`, `the pressure
+shapes map pressure from the least value up`, `the same seed and dab index give the same
+jitter`, `the same seed paints the same scattered stroke, another seed another`, `ink runs
+out after the same number of diameters at any size`, `a dry brush opens gaps where the mask
+is weak first`, `flow builds up to the dab's coverage and never past it`, `a low flow stroke
+builds up where it crosses itself, never past the opacity`, `grain belongs to the canvas:
+overlapping strokes sample the same value`, `grain empties the valleys at full amount`,
+`every preset names only known fields within their ranges`, `every preset paints a stroke
+that differs from Round`, `a flying-white stroke breaks up along its length as the ink runs
+out`. `tests/brush-paper.test.ts`: `a PNG keeps the paper beside its Info and reads it
+back`, `a PSD keeps the paper in its XMP and reads it back`.
+
 ## Retouch tools (owner, 2026-11-11)
 
 - **Clone stamp:** Alt-click sets the source point (a cross marks it); painting copies the
@@ -1233,7 +1396,7 @@ sections that open on demand. Every field of the panel is a field of the `brush`
 | Shape & taper   | Follow stroke          | `tip.angleFollowsStroke`      | off                                       | checkbox                         |
 | Shape & taper   | Taper start, Taper end | `dynamics.taperStart`, `…End` | 0–1,000 px, 0                             | number fields                    |
 | Dynamics        | Pressure › Size        | `dynamics.sizeCurve`          | off, linear, soft, firm; linear           | four named shapes (`radiogroup`) |
-| Dynamics        | Smallest size          | `dynamics.sizeMin`            | 0–100 %, 0                                | slider field                     |
+| Dynamics        | Smallest size          | `dynamics.sizeMin`            | 0–100 %, 20                               | slider field                     |
 | Dynamics        | Pressure › Flow        | `dynamics.flowCurve`          | off, linear, soft, firm; off              | four named shapes                |
 | Dynamics        | Least flow             | `dynamics.flowMin`            | 0–100 %, 0                                | slider field                     |
 | Dynamics        | Scatter                | `dynamics.scatter`            | 0–100 % of the size, 0                    | slider field                     |
@@ -1347,27 +1510,31 @@ idle (apps/web/config/shared-helpers.ts, `imageOnUse`; batch 1).
 
 Unit (`tests/brush-options.test.ts`): `the bar shows Preset, Size, Opacity, Flow, Smoothing
 and Brush settings for the brush`, `the smudge bar shows Strength instead of Opacity and
-Flow`, `the default preset paints as the brush did before presets`, `choosing a preset sets
-every field and keeps the Size and Opacity last used with it`, `a changed field marks the
-preset modified and Reset brings back its values but not Size and Opacity`, `Size and
-Opacity never mark a preset modified`, `brush, eraser and smudge keep their own presets`,
-`every Brush settings field names its op field and both take the same range`, `a section
-appears only when the tool uses it`, `Hardness is disabled for a bitmap tip`, `the angle dial
-steps 1° with the arrows and 15° with Shift`, `the pressure shapes map pressure to size from
-the smallest size up`, `with Pressure from speed off a mouse paints at full pressure`, `a
-fast mouse stroke is thinner with Pressure from speed on`, `the paper is the picture's and
-every brush stroke uses it`, `Save as my brush adds a My brushes row that paints the same and
-can be deleted`, `the comma and period keys step through the presets`, `Shift with a number
-sets the flow`, `Alt and a right-drag change the size sideways and the hardness up and down`,
-`after a pen has painted, a finger pans instead of painting`; (`tests/brush-presets.test.ts`)
-`every preset names only known fields within their ranges`, `every preset paints a stroke
-that differs from Round`; agent (`tests/agent-strokes.test.ts`) `a brush op with a preset
-paints as the tool with that preset chosen`, `the guide lists every preset and every field
-with its UI label`. E2E (`e2e/web/image-editor-brush-options.spec.ts`, Chromium; then the
-other engines once): `the preset picker opens from the bar, moves with the arrow keys and
-chooses with Enter`, `Brush settings stays open while painting and Escape closes it back to
-its button`, `on a phone the Brush settings button stays in view and the panel is a bottom
-sheet`, `a changed setting shows Modified and Reset clears it`.
+Flow`, `brush, eraser and smudge keep their own presets`, `every Brush settings field names
+its op field and both take the same range`, `a section appears only when the tool uses it,
+and Hardness is disabled for a bitmap tip`, `the angle dial steps 1° with the arrows and 15°
+with Shift`, `the paper is the picture's and every brush stroke uses it`, `Shift with a
+number sets the flow`; (`tests/brush-presets.test.ts`) `the default preset paints as the
+brush did before presets`, `choosing a preset sets every field and keeps the Size and
+Opacity last used with it`, `a changed field marks the preset modified and Reset brings back
+its values but not Size and Opacity`, `Size and Opacity never mark a preset modified`, `the
+comma and period keys step through the presets`, `Save as my brush adds a My brushes row that
+paints the same and can be deleted`, `My brushes holds at most 50, and a damaged store reads
+as none`, `with Pressure from speed off a mouse paints at full pressure`, `a fast mouse
+stroke is thinner with Pressure from speed on`; (`tests/brush-engine.test.ts`) `a point's
+pressure scales the size from the smallest size up`, `every preset names only known fields
+within their ranges`, `every preset paints a stroke that differs from Round`; agent
+(`tests/agent-strokes.test.ts`) `a brush op with a preset paints as the tool with that preset
+chosen`, `the guide lists every preset and every field with its UI label`. Still open (TODO
+Alpha): `Alt and a right-drag change the size sideways and the hardness up and down`, `after a
+pen has painted, a finger pans instead of painting`, the right-click picker at the pointer.
+E2E (`e2e/web/image-editor-brush-options.spec.ts`, Chromium; then the other engines once):
+`the preset picker opens from the bar, moves with the arrow keys and chooses with Enter`,
+`Brush settings stays open while painting and Escape closes it back to its button`, `a
+changed setting shows Modified and Reset clears it`, `a pen stroke with rising pressure is
+thinner where the pressure is light`, `a saved brush is in My brushes after a reload and can
+be deleted`, `a picture painted on xuan paper opens on xuan paper from its PNG`, `on a phone
+the Brush settings button stays in view and the panel is a bottom sheet`.
 
 ## Pixel art (owner decision, 2026-12-04; Alpha)
 

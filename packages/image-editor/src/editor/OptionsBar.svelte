@@ -5,6 +5,7 @@
   import { SlidersHorizontal } from '../vendor/lucide/icons'
   import SliderField from './SliderFieldLazy.svelte'
   import BrushSize from '../tools/BrushSize.svelte'
+  import PresetButton from '../brush/PresetButton.svelte'
   import { formatCombo } from '../keys'
   import { startMode } from './commands'
   import type { EditorState } from './state.svelte'
@@ -41,6 +42,7 @@
     {@const Options = ed.handler.options}
     <Options ctx={ed.ctx} handler={ed.handler} />
   {:else if brushes(ed.tool)}
+    <PresetButton {ed} />
     <BrushSize brush={ed.brush} label={ed.t('size')} />
     {#if ed.tool !== 'smudge'}
       <SliderField
@@ -50,16 +52,16 @@
         unit="%"
         bind:value={ed.brush.opacity}
         fieldClass="pe-number"
-        fieldAttrs={{ 'data-pe-opacity': '' }}
+        fieldAttrs={{ 'data-pe-opacity': '', title: ed.t('opacityTip') }}
       />
       <SliderField
-        label={ed.t('hardness')}
-        min={0}
+        label={ed.t('flow')}
+        min={1}
         max={100}
         unit="%"
-        bind:value={ed.brush.hardness}
+        bind:value={ed.brush.flow}
         fieldClass="pe-number"
-        fieldAttrs={{ 'data-pe-hardness': '' }}
+        fieldAttrs={{ 'data-pe-flow': '', title: ed.t('flowTip') }}
       />
     {/if}
     <SliderField
@@ -151,8 +153,7 @@
   }
   .pe-options > :global(*) {
     flex: none;
-  }
-  /* Brush settings stays at the bar's end edge when the bar scrolls sideways, so it is never off screen */
+  } /* Brush settings stays at the bar's end edge when the bar scrolls sideways, so it is never off screen */
   .pe-brush-settings-button {
     position: sticky;
     inset-inline-end: 0;

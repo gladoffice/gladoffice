@@ -7,7 +7,8 @@
  * the stroke lifts between them, so no line is drawn where the path was outside.
  */
 
-type Point = [number, number]
+/** x, y, and what a stroke's point may carry more (a pen's pressure, a time), cut with it */
+type Point = [number, number, ...number[]]
 
 /** how long the path inside the picture may be, in multiples of the picture's width plus height */
 const LENGTH_FACTOR = 100
@@ -68,7 +69,7 @@ function clipPath(path: readonly Point[], width: number, height: number, r: numb
       run = null
       continue
     }
-    const at = (k: number): Point => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]
+    const at = (k: number) => a.map((v, i) => v + ((b[i] ?? v) - v) * k) as Point
     const from = at(t[0])
     const to = at(t[1])
     length += Math.hypot(to[0] - from[0], to[1] - from[1])

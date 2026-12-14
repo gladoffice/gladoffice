@@ -9,7 +9,17 @@
  */
 import type { PictureDoc } from '../doc'
 import type { Key } from '../i18n'
-import { BRUSH_FIELDS, strokeLook, type BrushField, type BrushTool } from '../brush/fields'
+import {
+  BRUSH_FIELDS,
+  bitmapTip,
+  fieldValue,
+  strokeLook,
+  type BrushField,
+  type BrushTool,
+} from '../brush/fields'
+import type { GrayMap } from '../brush/grain'
+import { isPaperId, type PaperId, type TipId } from '../brush/ids'
+import { BRUSH_PRESETS, TOOL_START, presetById } from '../brush/presets'
 import { en as lateEn } from '../late/locales/en'
 import { en as mainEn } from '../locales/en'
 import { Stroke } from '../paint'
@@ -19,7 +29,7 @@ import { QuickGrow } from '../tools/select2/grow'
 import { strokeRuns } from './path'
 import type { OpError } from '@gladoffice/platform/op-catalog'
 import type { Field, OpDef } from './catalog'
-import { POINT } from './fields'
+import { POINT, num } from './fields'
 
 const points = (min: number, max: number, description: string): Field => ({
   type: 'array',
@@ -29,11 +39,20 @@ const points = (min: number, max: number, description: string): Field => ({
   required: true,
   description,
 })
-const PATH = points(
-  1,
-  2000,
-  'the stroke path, [x, y] picture pixels in order; one point is one dab',
-)
+const PATH: Field = {
+  type: 'array',
+  items: {
+    type: 'array',
+    items: num(),
+    minItems: 2,
+    maxItems: 4,
+  },
+  minItems: 1,
+  maxItems: 2000,
+  required: true,
+  description:
+    "the stroke path in order, each point [x, y] in picture pixels, [x, y, pressure] with a pen pressure 0–1 or [x, y, pressure, time] with the time in ms; one point is one dab. A pressure drives the brush's pressure curves (dynamics.sizeCurve, flowCurve; 1 when missing)",
+}
 const SIZE: Field = {
   type: 'number',
   min: 1,
@@ -43,8 +62,15 @@ const SIZE: Field = {
 /** the objects of BRUSH_FIELDS's dotted paths; later batches add fields to them, never a new op shape */
 const GROUP_NOTES: Record<string, string> = {
   tip: 'the brush tip; default a round tip. A painterly dab: {"shape":"bristle","roundness":35,"angle":90,"angleFollowsStroke":true}',
-  dynamics: 'what changes along the stroke',
+  dynamics: "what changes along the stroke: the tapers, the pen pressure's curves, the jitter",
+  texture: "the paper's grain under the stroke",
+  ink: 'the ink the stroke starts with and how fast it runs dry',
 }
+
+/** the built-in presets as the guide lists them: id, the app's name, the fields each sets */
+const PRESET_NOTE = `a built-in brush (the app's presets), applied first; any field given here changes it. Without one, the brush and eraser paint with round (the eraser at hardness 100) and the smudge with soft-round, as the tools start. ${BRUSH_PRESETS.map(
+  (p) => `${p.id} (${lateEn[p.name]}): ${JSON.stringify(p.values)}`,
+).join('; ')}`
 
 /** a brush field as an op field: its range, what it is, its default and its label in the app */
 function opField(f: BrushField): Field {
@@ -58,7 +84,10 @@ function opField(f: BrushField): Field {
 
 /** the fields of the `brush`, `eraser` and `smudge` ops, from the brush's field table */
 function brushOpFields(tool: BrushTool): Record<string, Field> {
-  const fields: Record<string, Field> = { points: PATH }
+  const fields: Record<string, Field> = {
+    points: PATH,
+    preset: { type: 'enum', values: BRUSH_PRESETS.map((p) => p.id), description: PRESET_NOTE },
+  }
   if (tool === 'brush')
     fields.color = { type: 'color', named: true, description: 'default foreground' }
   for (const f of BRUSH_FIELDS) {
@@ -74,6 +103,18 @@ function brushOpFields(tool: BrushTool): Record<string, Field> {
       fields: {},
     }) as Field & { type: 'object' }
     object.fields[name!] = opField(f)
+  }
+  fields.seed = {
+    type: 'number',
+    min: 0,
+    integer: true,
+    description:
+      'the seed of the jitter, the splashes and the bristles; the same seed paints the same stroke; default one from the first point',
+  }
+  fields.pressureFromSpeed = {
+    type: 'boolean',
+    description:
+      "points with times and no pen: the speed gives the pressure (fast is light), as the app's Pressure from speed",
   }
   fields.layer = LAYER
   return fields
@@ -101,6 +142,7 @@ export const STROKE_OPS: OpDef[] = [
     examples: [
       '{"op":"brush","points":[[40,60],[120,64],[200,90]],"color":"#e63946","size":12}',
       '{"op":"brush","points":[[40,60],[52,58]],"color":"#4a7fb5","size":10,"tip":{"shape":"bristle","roundness":35,"angle":90,"angleFollowsStroke":true},"dynamics":{"taperStart":3,"taperEnd":6}}',
+      '{"op":"brush","preset":"flying-white","points":[[60,200,0.6],[300,190,1],[620,210,0.8]],"color":"#111111","texture":{"paper":"xuan"}}',
     ],
   },
   {
@@ -183,6 +225,19 @@ interface StrokeHelpers {
   fail(message: string, reason?: 'out_of_range'): OpError
   /** the content-aware fill in this thread, where there is no Worker */
   fill?: Fill
+  /** a bitmap tip's or paper's maps where the files cannot be fetched (the command line: drawnBrushMedia) */
+  media?: (id: TipId | PaperId) => Promise<readonly GrayMap[]>
+}
+
+/** an op's brush: its preset's values with the op's own fields over them, group by group */
+export function opBrush(raw: Raw, tool: BrushTool = 'brush'): Raw {
+  // without a preset, the one the tool starts with in the editor
+  const preset = (presetById(raw.preset as string)?.values ??
+    (TOOL_START[tool] ?? TOOL_START.brush).values) as Raw
+  const out: Raw = { ...preset, ...raw }
+  for (const group of ['tip', 'dynamics', 'texture', 'ink'])
+    out[group] = { ...(preset[group] as Raw), ...(raw[group] as Raw) }
+  return out
 }
 
 type Raw = Record<string, unknown>
@@ -195,18 +250,23 @@ export async function strokeOp(
   h: StrokeHelpers,
 ): Promise<string> {
   const { width: W, height: H } = doc
-  const path = raw.points as [number, number][] | undefined
-  const size = (raw.size as number | undefined) ?? 16
+  const path = raw.points as [number, number, ...number[]][] | undefined
+  const brush = opBrush(raw, def.op as BrushTool)
+  const n = (key: string) => fieldValue(brush, key) as number
+  const size = n('size')
   // the path cut to the picture grown by the brush, so the dabs' work stays bounded (./path.ts)
-  // a flat tip's corner reaches past its radius, at most by √2
-  const tip = raw.tip as { shape?: string; roundness?: number } | undefined
-  const turned = (tip?.shape ?? 'round') !== 'round' || (tip?.roundness ?? 100) < 100
-  const reach = turned ? (size / 2) * Math.SQRT2 : size / 2
+  // a flat tip's corner reaches past its radius, at most by √2, and a scattered dab further
+  const turned = fieldValue(brush, 'tip.shape') !== 'round' || n('tip.roundness') < 100
+  const reach = (turned ? (size / 2) * Math.SQRT2 : size / 2) + (size * n('dynamics.scatter')) / 100
   const runs = () => strokeRuns(path!, W, H, reach, (message) => h.fail(message, 'out_of_range'))
   switch (def.op) {
     case 'selectLasso':
     case 'selectPolygon': {
-      const mask = lassoMask(W, H, path!)
+      const mask = lassoMask(
+        W,
+        H,
+        path!.map(([x, y]) => [x, y] as const),
+      )
       if (!bounds(mask, W, H))
         throw h.fail(`the outline encloses no pixel of the ${W} × ${H} picture`, 'out_of_range')
       return select(doc, def.name, mask, raw.mode, def.op === 'selectLasso' ? 'lasso' : 'polygon')
@@ -218,7 +278,7 @@ export async function strokeOp(
       const grow = new QuickGrow(src, size, first![0]![0], first![0]![1])
       for (const [x, y] of first!.slice(1)) grow.to(x, y)
       for (const run of rest) {
-        grow.jump(...run[0]!)
+        grow.jump(run[0]![0], run[0]![1])
         for (const [x, y] of run.slice(1)) grow.to(x, y)
       }
       return select(doc, def.name, grow.grown, raw.mode, 'quick selection')
@@ -230,22 +290,33 @@ export async function strokeOp(
   h.pick()
   h.needPixels()
   const parts = runs()
+  // the paper is the picture's: a stroke that names one lays the picture on it
+  const paper = (brush.texture as Raw).paper
+  if (isPaperId(paper)) doc.paper = paper
+  const load = h.media ?? (await import('../brush/media')).loadBrushMedia
+  const tip = bitmapTip(brush)
+  const tipMaps = tip ? await load(tip) : null
+  const paperMap = n('texture.grain') > 0 ? (await load(doc.paper))[0]! : null
   const layer = doc.layers[doc.active]!
   const edit = doc.begin(def.name, layer)
   if (!edit) return ''
   const stroke = new Stroke(layer.pixels, edit, {
     mode: def.op as 'brush' | 'eraser' | 'smudge',
     size,
-    opacity: ((raw.opacity as number | undefined) ?? 100) / 100,
-    hardness: ((raw.hardness as number | undefined) ?? 70) / 100,
+    opacity: n('opacity') / 100,
+    hardness: n('hardness') / 100,
     color: h.rgb((raw.color as string | undefined) ?? 'foreground'),
-    strength: ((raw.strength as number | undefined) ?? 60) / 100,
+    strength: n('strength') / 100,
     mask: doc.selection,
-    ...strokeLook(raw),
+    ...strokeLook(brush),
+    tipMaps,
+    paper: paperMap,
+    ...(raw.seed !== undefined ? { seed: raw.seed as number } : {}),
+    speedPressure: !!raw.pressureFromSpeed,
   })
   for (const run of parts) {
     stroke.lift()
-    for (const [x, y] of run) stroke.to(x, y, 1)
+    for (const [x, y, p, t] of run) stroke.to(x, y, p ?? 1, t)
   }
   stroke.finish()
   doc.commit(edit)

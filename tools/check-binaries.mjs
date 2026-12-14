@@ -38,6 +38,8 @@ const PICTURE_FOLDERS = [
   'apps/svg/samples/files/thumbs/',
   'apps/web/public/',
   'docs/assets/readme/',
+  // the brush's bitmap tips and papers, drawn by our own generator (docs/spec/image-editor.md, Brush engine)
+  'packages/image-editor/src/brush/media/',
   'packages/pdf2docx/ocr-helper/fixtures/',
   'packages/templates/src/fixtures/',
 ]

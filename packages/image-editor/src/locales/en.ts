@@ -501,4 +501,10 @@ export const en = {
   // the preview draws the found pixels red instead of filling them
   showMask: 'Show the mask',
   brushSettings: 'Brush settings',
+  // the options bar's brush fields and keys (Brush options UI › The options bar)
+  flow: 'Flow',
+  flowTip: 'How much paint each dab lays; overlapping dabs build up to the opacity.',
+  opacityTip: 'The most the stroke covers, however often it crosses itself.',
+  brushPreset: 'Brush preset',
+  brushPresetStep: 'Previous, next brush preset',
 }

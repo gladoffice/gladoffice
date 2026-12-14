@@ -94,7 +94,7 @@ const GROUP_SUMMARY: Record<Group, string> = {
   layer:
     'add, duplicate, delete, rename, reorder, visibility, opacity, blend mode, lock, group, ungroup, mask, merge, active, layer style, rasterize; move, align, flip and transform its pixels; layer via copy, delete selected',
   paint:
-    "fill, gradient, shape, text; brush, eraser and smudge strokes along points, with a tip (round, flat or bristle; roundness, angle, angleFollowsStroke) and taper (dynamics) for painterly strokes; they paint the layer's pixels, never its mask. editText changes a text layer; shapeLayer adds an editable shape layer, editShape changes one; pickColor reads a pixel's colour",
+    "fill, gradient, shape, text; brush, eraser and smudge strokes along points (each point may carry a pen pressure), from a built-in preset (ink: xieyi, flying white, ink wash; oil; watercolour; dry media; pens) and any brush field over it: tip (round, flat, bristle or a bitmap tip), taper, pressure curves, jitter (dynamics), grain on the picture's paper (texture), ink load and running dry (ink); they paint the layer's pixels, never its mask. editText changes a text layer; shapeLayer adds an editable shape layer, editShape changes one; pickColor reads a pixel's colour",
   pixel:
     'pixel art, exact pixels without anti-aliasing: the Pixel art mode, pencil strokes, set pixels from a list or from rows with a palette, the paint bucket',
   retouch:

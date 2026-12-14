@@ -6,6 +6,7 @@ import type { LayerData } from '../codec'
 import { flatten, isAdvanced, type Layer, type Pixels } from '../pixels'
 import { drawnPixels } from './canvas-codec'
 import type { SaveOptions, TiffCompression } from './save-options'
+import type { PaperId } from '../brush/ids'
 
 export type FormatRequest =
   | { op: 'decode-tiff'; bytes: Uint8Array }
@@ -17,7 +18,14 @@ export type FormatRequest =
   | { op: 'encode-png'; pixels: Pixels; colors: number; dither: boolean }
   | { op: 'encode-webp-lossless'; pixels: Pixels }
   | { op: 'encode-avif'; pixels: Pixels; quality: number }
-  | { op: 'encode-psd'; layers: LayerData[]; width: number; height: number; pixels: Pixels }
+  | {
+      op: 'encode-psd'
+      layers: LayerData[]
+      width: number
+      height: number
+      pixels: Pixels
+      paper?: PaperId
+    }
   | { op: 'encode-gif'; layers: LayerData[]; width: number; height: number; options: SaveOptions }
   | {
       op: 'encode-gif-frames'
@@ -32,13 +40,17 @@ export type FormatRequest =
 /** the file's own size, when the picture was scaled down to the editor's */
 type From = { from: { width: number; height: number } }
 /** a layered file at the editor's size; `pixels` its Normal layers flattened, when they are all Normal */
-export type LayeredReply = { width: number; height: number; layers: LayerData[]; plays?: number; pixels?: Pixels } & From
+export type LayeredReply = {
+  width: number
+  height: number
+  layers: LayerData[]
+  plays?: number
+  pixels?: Pixels
+  paper?: PaperId
+} & From
 
 export type FormatReply =
-  | { bytes: Uint8Array }
-  | ({ pixels: Pixels } & Partial<From>)
-  | LayeredReply
-  | { still: true }
+  { bytes: Uint8Array } | ({ pixels: Pixels } & Partial<From>) | LayeredReply | { still: true }
 
 /** a decoded picture scaled down to the editor's size (Off the page: here, not on the page) */
 async function fitted(pixels: Pixels): Promise<{ pixels: Pixels } & From> {
@@ -47,7 +59,12 @@ async function fitted(pixels: Pixels): Promise<{ pixels: Pixels } & From> {
 }
 
 /** a layered file's layers scaled down to the editor's size, and flattened when they are all Normal */
-async function fittedLayers(file: { width: number; height: number; layers: LayerData[]; plays?: number }): Promise<LayeredReply> {
+async function fittedLayers(file: {
+  width: number
+  height: number
+  layers: LayerData[]
+  plays?: number
+}): Promise<LayeredReply> {
   const { fitLayersToEditor } = await import('../size/fit-editor')
   const { width, height, layers } = fitLayersToEditor(file.width, file.height, file.layers)
   const list = layers as unknown as Layer[]
@@ -99,14 +116,30 @@ export async function answer(request: FormatRequest): Promise<FormatReply> {
     case 'encode-tiff':
       return { bytes: (await import('./tiff')).encodeTiff(request.pixels, request.compression) }
     case 'encode-png':
-      return { bytes: (await import('./png-indexed')).indexedPng(request.pixels, request.colors, request.dither) }
+      return {
+        bytes: (await import('./png-indexed')).indexedPng(
+          request.pixels,
+          request.colors,
+          request.dither,
+        ),
+      }
     case 'encode-webp-lossless':
       return { bytes: (await import('./webp-lossless')).webpLossless(request.pixels) }
     case 'encode-avif':
-      return { bytes: await (await import('./avif-encode')).avifBytes(request.pixels, request.quality) }
+      return {
+        bytes: await (await import('./avif-encode')).avifBytes(request.pixels, request.quality),
+      }
     case 'encode-psd': {
       const { encodePsd } = await import('./psd')
-      return { bytes: encodePsd(request.layers, request.width, request.height, request.pixels) }
+      return {
+        bytes: encodePsd(
+          request.layers,
+          request.width,
+          request.height,
+          request.pixels,
+          request.paper,
+        ),
+      }
     }
     case 'encode-gif': {
       const { encodeGif } = await import('./gif')
@@ -114,14 +147,23 @@ export async function answer(request: FormatRequest): Promise<FormatReply> {
     }
     case 'encode-gif-frames': {
       const { encodeGifFrames } = await import('../animation/gif-out')
-      return { bytes: encodeGifFrames(request.frames, request.width, request.height, request.plays, request.colors, request.dither) }
+      return {
+        bytes: encodeGifFrames(
+          request.frames,
+          request.width,
+          request.height,
+          request.plays,
+          request.colors,
+          request.dither,
+        ),
+      }
     }
   }
 }
 
-
 // the worker scope's class, looked up so that the page's tests can import this file
-const WorkerScope = (globalThis as { WorkerGlobalScope?: abstract new () => object }).WorkerGlobalScope
+const WorkerScope = (globalThis as { WorkerGlobalScope?: abstract new () => object })
+  .WorkerGlobalScope
 if (WorkerScope && self instanceof WorkerScope)
   self.onmessage = async (event: MessageEvent<{ id: number; request: FormatRequest }>) => {
     const { id, request } = event.data

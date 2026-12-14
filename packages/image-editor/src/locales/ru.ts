@@ -468,4 +468,9 @@ export default {
   maxSize: 'Максимальный размер',
   showMask: 'Показать маску',
   brushSettings: 'Brush settings',
+  flow: 'Flow',
+  flowTip: 'How much paint each dab lays; overlapping dabs build up to the opacity.',
+  opacityTip: 'The most the stroke covers, however often it crosses itself.',
+  brushPreset: 'Brush preset',
+  brushPresetStep: 'Previous, next brush preset',
 } satisfies Record<keyof typeof en, string>

@@ -53,13 +53,13 @@ describe('units inside number fields', () => {
     expect(unitOf($('[data-pe-font-size]'))).toBe('px')
   })
 
-  it("the brush's size in the options bar shows no unit, its opacity and hardness %", async () => {
+  it("the brush's size in the options bar shows no unit, its opacity and flow %", async () => {
     const { $ } = mountEditor()
     await press('b')
     await waitFor(() => expect($('[data-pe-size-field]')).not.toBeNull(), { timeout: 5000 })
     expect(unitOf($('[data-pe-size-field]'))).toBeUndefined()
     expect(unitOf($('[data-pe-opacity]'))).toBe('%')
-    expect(unitOf($('[data-pe-hardness]'))).toBe('%')
+    expect(unitOf($('[data-pe-flow]'))).toBe('%')
   })
 
   it('every slider field names its unit, but for counts and levels', () => {

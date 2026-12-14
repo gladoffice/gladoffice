@@ -8,6 +8,11 @@ import { fireEvent, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { applyImageOps, imageOpCatalogBody, inProcessFill, type ApplyEnv } from '../src/agent'
 import { createPictureAgentSurface } from '../src/agent/surface'
+import { drawnBrushMedia } from '../src/brush/draw-media'
+import { BRUSH_FIELDS } from '../src/brush/fields'
+import { BRUSH_PRESETS } from '../src/brush/presets'
+import { en as lateEn } from '../src/late/locales/en'
+import { en as mainEn } from '../src/locales/en'
 import { PictureDoc } from '../src/doc'
 import { paint } from '../src/packs/paint'
 import { blank, type Pixels } from '../src/pixels'
@@ -150,6 +155,38 @@ describe('paint strokes', () => {
     await ok(round, [{ op: 'brush', points: PATH }])
     expect(Buffer.from(round.layers[0]!.pixels.data).equals(Buffer.from(tool))).toBe(false)
   }, 30_000)
+
+  it('a brush op with a preset paints as the tool with that preset chosen', async () => {
+    // jsdom decodes no WebP: the tool's tip and paper are the drawn ones the files hold
+    await drawnBrushMedia('charcoal')
+    await drawnBrushMedia('smooth')
+    const tool = await byHand(async ($) => {
+      await fireEvent.click($('[data-pe-brush-preset]')!)
+      await fireEvent.click(await found($, '[data-pe-preset="charcoal"]', 5000))
+      await vi.waitFor(() => expect($('[data-pe-preset-picker]')).toBeNull())
+    })
+    const agent = new PictureDoc(80, 30, ramp())
+    // the tool's tip and paper load on first use; the op loads them itself
+    await ok(agent, [{ op: 'brush', points: PATH, preset: 'charcoal' }], {
+      fill: inProcessFill,
+      brushMedia: drawnBrushMedia,
+    })
+    const round = new PictureDoc(80, 30, ramp())
+    await ok(round, [{ op: 'brush', points: PATH }])
+    expect(Buffer.from(round.layers[0]!.pixels.data).equals(Buffer.from(tool))).toBe(false)
+    same(agent.layers[0]!.pixels.data, tool)
+  }, 30_000)
+
+  it('the guide lists every preset and every field with its UI label', () => {
+    const paintGuide = readGuide(opGroupTopics(imageOpCatalogBody()), { topic: 'paint' }).output
+    for (const p of BRUSH_PRESETS) {
+      expect(paintGuide).toContain(`${p.id} (${lateEn[p.name]})`)
+    }
+    for (const f of BRUSH_FIELDS) {
+      const label = f.section === 'bar' ? mainEn[f.label] : lateEn[f.label]
+      expect(paintGuide, f.path).toContain(`the app's ${label}`)
+    }
+  })
 
   it('tip and dynamics reject unknown fields and out-of-range values', async () => {
     const doc = new PictureDoc(40, 30, twoHalves())

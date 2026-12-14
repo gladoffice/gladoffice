@@ -184,6 +184,8 @@ export async function choose(ed: EditorState, next: ToolId) {
   }
   ed.patchDrag = ed.marquee = ed.lasso = null
   ed.tool = next
+  // Brush, Eraser and Smudge each keep their own preset and its changes (Brush options UI)
+  if (next === 'brush' || next === 'eraser' || next === 'smudge') ed.holdBrushOf(next)
   ed.handler = null
   if ('builtin' in def) return draw(ed)
   let made = ed.handlers.get(next)

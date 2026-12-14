@@ -10,16 +10,21 @@
   import type { EditorState } from '../editor/state.svelte'
   import { lateText, type LateKey } from '../late/strings.svelte'
   import AngleDial from './AngleDial.svelte'
+  import { isModified, presetName, resetPreset, saveMyBrush } from './choice'
   import {
     BRUSH_FIELDS,
     SECTIONS,
+    bitmapTip,
     setValueAt,
     valueAt,
     type BrushField,
     type BrushTool,
     type Section,
   } from './fields'
-  import { drawPreview, drawTip } from './preview'
+  import { pressureCurve, type PressureShape } from './curve'
+  import { isPaperId, isTipId, type PaperId } from './ids'
+  import { loadBrushMedia } from './media'
+  import { drawPreview, drawTip, mapsFor } from './preview'
 
   let { ed, id, onclose }: { ed: EditorState; id: string; onclose: () => void } = $props()
   const uid = $props.id()
@@ -27,17 +32,77 @@
   const tool = $derived(ed.tool as BrushTool)
   const rows = (section: Section) =>
     BRUSH_FIELDS.filter((f) => f.section === section && f.tools.includes(tool))
-  const SECTION_LABELS: Record<Section, LateKey> = { tip: 'sectionTip', shape: 'sectionShape' }
-  const TIP_LABELS: Record<string, LateKey> = {
+  const SECTION_LABELS: Record<Section, LateKey> = {
+    tip: 'sectionTip',
+    shape: 'sectionShape',
+    dynamics: 'sectionDynamics',
+    texture: 'sectionTexture',
+    ink: 'sectionInk',
+    wet: 'sectionWet',
+  }
+  const TILE_LABELS: Record<string, LateKey> = {
     round: 'tipRound',
     flat: 'tipFlat',
     bristle: 'tipBristle',
+    'bristle-round': 'tipBristleRound',
+    'bristle-split': 'tipBristleSplit',
+    'bristle-flat': 'tipBristleFlat',
+    knife: 'tipKnife',
+    chalk: 'tipChalk',
+    charcoal: 'tipCharcoal',
+    pencil: 'tipPencil',
+    splash: 'tipSplash',
+    wash: 'tipWash',
+    smooth: 'paperSmooth',
+    xuan: 'paperXuan',
+    watercolour: 'paperWatercolour',
+    pastel: 'paperPastel',
+    canvas: 'paperCanvas',
+  }
+  const SHAPE_LABELS: Record<string, LateKey> = {
+    off: 'curveOff',
+    linear: 'curveLinear',
+    soft: 'curveSoft',
+    firm: 'curveFirm',
   }
   /** a field's test hook: `data-pe-` and its name in kebab case (data-pe-taper-start) */
   const attr = (f: BrushField) =>
-    `data-pe-${f.path.split('.').pop()!.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`
-  const get = (f: BrushField) => valueAt(ed.brush, f.path)
-  const set = (f: BrushField, value: unknown) => setValueAt(ed.brush, f.path, value)
+    `data-pe-${f.path
+      .split('.')
+      .pop()!
+      .replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`
+  // the paper is the picture's, every other field the brush's
+  const get = (f: BrushField) => (f.path === 'texture.paper' ? ed.paper : valueAt(ed.brush, f.path))
+  const set = (f: BrushField, value: unknown) => {
+    if (f.path === 'texture.paper') {
+      if (isPaperId(value)) ed.setPaper(value)
+    } else setValueAt(ed.brush, f.path, value)
+  }
+  const bitmap = $derived(bitmapTip(ed.brush) !== null)
+  const disabled = (f: BrushField) => f.path === 'hardness' && bitmap
+
+  // an AI op may have set the picture's paper since the controls last showed it
+  $effect(() => {
+    ed.paper = ed.doc.paper
+  })
+  // a stroke starts synchronously: the brush's tip and the paper load as soon as they are named
+  $effect(() => {
+    const tip = bitmapTip(ed.brush)
+    if (tip) void loadBrushMedia(tip).catch(() => {})
+    if (ed.brush.texture.grain > 0) void loadBrushMedia(ed.paper).catch(() => {})
+  })
+
+  const name = $derived(presetName(ed.code, ed.brushPresets[tool]))
+  const modified = $derived(isModified(ed))
+  let naming = $state(false)
+  let newName = $state('')
+  let full = $state(false)
+  function save() {
+    if (!newName.trim()) return
+    full = !saveMyBrush(ed, newName)
+    naming = full
+    if (!full) newName = ''
+  }
 
   let preview = $state<HTMLCanvasElement>()
   // drawn again on the next frame after a change
@@ -45,15 +110,59 @@
     const values = $state.snapshot(ed.brush)
     const color = ed.ctx.rgb('foreground')
     const eraser = ed.tool === 'eraser'
+    const paper = ed.paper
     const canvas = preview
     if (!canvas) return
-    const frame = requestAnimationFrame(() => drawPreview(canvas, values, color, eraser))
-    return () => cancelAnimationFrame(frame)
+    let stop = false
+    const frame = requestAnimationFrame(async () => {
+      const maps = await mapsFor(values, paper)
+      if (!stop) drawPreview(canvas, values, color, eraser, maps)
+    })
+    return () => {
+      stop = true
+      cancelAnimationFrame(frame)
+    }
   })
 
-  /** a Tip tile's dab, drawn by the engine */
-  function tile(canvas: HTMLCanvasElement, shape: string) {
-    drawTip(canvas, $state.snapshot(ed.brush), shape)
+  /** a tile: a tip's dab or a paper's grain, drawn by the engine */
+  function tile(canvas: HTMLCanvasElement, value: string) {
+    const values = $state.snapshot(ed.brush)
+    if (isTipId(value))
+      void loadBrushMedia(value)
+        .catch(() => null)
+        .then((maps) => drawTip(canvas, values, value, maps))
+    else if (isPaperId(value))
+      void mapsFor({ ...values, size: 30, texture: { grain: 100 } }, value as PaperId).then(
+        (maps) =>
+          drawPreview(
+            canvas,
+            { ...values, size: 30, texture: { grain: 100 } },
+            [0, 0, 0],
+            false,
+            maps,
+          ),
+      )
+    else drawTip(canvas, values, value, null)
+  }
+
+  /** a pressure shape's button: its curve from the smallest share to full */
+  function curve(canvas: HTMLCanvasElement, shape: string) {
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+    const { width: w, height: h } = canvas
+    ctx.clearRect(0, 0, w, h)
+    ctx.strokeStyle = getComputedStyle(canvas).color
+    ctx.lineWidth = 1.5
+    ctx.beginPath()
+    for (let k = 0; k <= 16; k++) {
+      const p = k / 16
+      const v = pressureCurve(shape as PressureShape, 0, p)
+      const x = 3 + p * (w - 6)
+      const y = h - 3 - v * (h - 6)
+      if (k) ctx.lineTo(x, y)
+      else ctx.moveTo(x, y)
+    }
+    ctx.stroke()
   }
 
   function tilesKey(e: KeyboardEvent, f: BrushField & { type: 'enum' }) {
@@ -64,9 +173,7 @@
     const at = values.indexOf(get(f) as string)
     const next = values[(at + step + values.length) % values.length]!
     set(f, next)
-    ;(e.currentTarget as HTMLElement)
-      .querySelector<HTMLElement>(`[data-value="${next}"]`)
-      ?.focus()
+    ;(e.currentTarget as HTMLElement).querySelector<HTMLElement>(`[data-value="${next}"]`)?.focus()
   }
 </script>
 
@@ -95,6 +202,53 @@
       data-pe-brush-close>×</button
     >
   </div>
+  <div class="pe-brush-preset-head">
+    <button
+      type="button"
+      class="pe-text-button pe-brush-preset-name"
+      onclick={() => (ed.presetPickerOpen = true)}
+      data-pe-brush-preset-name>{name}</button
+    >
+    {#if modified}<span class="pe-brush-modified" data-pe-brush-modified>{t('presetModified')}</span
+      >{/if}
+    <button
+      type="button"
+      class="pe-text-button"
+      disabled={!modified}
+      onclick={() => resetPreset(ed)}
+      data-pe-brush-reset>{t('presetReset')}</button
+    >
+    <button
+      type="button"
+      class="pe-text-button"
+      aria-expanded={naming}
+      onclick={() => {
+        naming = !naming
+        full = false
+      }}
+      data-pe-brush-save>{t('saveMyBrush')}</button
+    >
+  </div>
+  {#if naming}
+    <!-- svelte-ignore a11y_autofocus -->
+    <input
+      class="pe-brush-name-field"
+      aria-label={t('myBrushName')}
+      placeholder={t('myBrushName')}
+      maxlength="64"
+      autofocus
+      bind:value={newName}
+      onkeydown={(e) => {
+        if (e.key === 'Enter') save()
+        else if (e.key === 'Escape') {
+          e.stopPropagation()
+          naming = false
+        }
+      }}
+      data-pe-brush-name
+    />
+    {#if full}<p class="pe-brush-note" role="alert">{t('myBrushesFull')}</p>{/if}
+  {/if}
   <div class="pe-brush-preview" role="img" aria-label={t('strokePreview')} data-pe-brush-preview>
     <canvas width="288" height="72" bind:this={preview}></canvas>
   </div>
@@ -124,7 +278,7 @@
                   aria-label={label}
                   tabindex="-1"
                   onkeydown={(e) => tilesKey(e, f)}
-                  data-pe-tip
+                  {...{ [f.path === 'texture.paper' ? 'data-pe-paper' : 'data-pe-tip']: '' }}
                 >
                   {#each f.values as value (value)}
                     {@const on = get(f) === value}
@@ -133,8 +287,8 @@
                       role="radio"
                       aria-checked={on}
                       tabindex={on ? 0 : -1}
-                      aria-label={t(TIP_LABELS[value]!)}
-                      title={t(TIP_LABELS[value]!)}
+                      aria-label={t(TILE_LABELS[value]!)}
+                      title={t(TILE_LABELS[value]!)}
                       class="pe-tip-tile"
                       data-value={value}
                       onclick={() => set(f, value)}
@@ -142,15 +296,61 @@
                     >
                   {/each}
                 </div>
+              {:else if f.control === 'shapes' && f.type === 'enum'}
+                <div class="pe-brush-row">
+                  <span>{label}</span>
+                  <div
+                    class="pe-curve-shapes"
+                    role="radiogroup"
+                    aria-label={label}
+                    tabindex="-1"
+                    onkeydown={(e) => tilesKey(e, f)}
+                    {...{ [attr(f)]: '' }}
+                  >
+                    {#each f.values as value (value)}
+                      {@const on = get(f) === value}
+                      <button
+                        type="button"
+                        role="radio"
+                        aria-checked={on}
+                        tabindex={on ? 0 : -1}
+                        aria-label={t(SHAPE_LABELS[value]!)}
+                        title={t(SHAPE_LABELS[value]!)}
+                        class="pe-curve-shape"
+                        data-value={value}
+                        onclick={() => set(f, value)}
+                        ><canvas width="24" height="24" use:curve={value}></canvas></button
+                      >
+                    {/each}
+                  </div>
+                </div>
+                {#if f.path === 'dynamics.flowCurve' || (f.path === 'dynamics.sizeCurve' && tool === 'smudge')}
+                  <label class="pe-brush-row"
+                    ><input
+                      type="checkbox"
+                      checked={ed.pressureFromSpeed}
+                      onchange={(e) => ed.setPressureFromSpeed(e.currentTarget.checked)}
+                      data-pe-pressure-from-speed
+                    />
+                    {t('pressureFromSpeed')}</label
+                  >
+                  {#if !ed.penUsed && !ed.pressureFromSpeed}<p class="pe-brush-note">
+                      {t('pressureNeedsPen')}
+                    </p>{/if}
+                {/if}
               {:else if f.control === 'slider' && f.type === 'number'}
                 <SliderField
                   {label}
+                  disabled={disabled(f)}
                   min={f.min}
                   max={f.max}
                   unit={f.unit}
                   bind:value={() => get(f) as number, (v) => set(f, v)}
                   fieldClass="pe-number"
-                  fieldAttrs={{ [attr(f)]: '' }}
+                  fieldAttrs={{
+                    [attr(f)]: '',
+                    ...(disabled(f) ? { title: t('hardnessBitmapTip') } : {}),
+                  }}
                 />
               {:else if (f.control === 'dial' || f.control === 'number') && f.type === 'number'}
                 <label class="pe-brush-row">
@@ -276,7 +476,47 @@
   }
   .pe-tip-tiles {
     display: flex;
+    flex-wrap: wrap;
     gap: 6px;
+  }
+  .pe-brush-preset-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+  }
+  .pe-brush-preset-name {
+    font-weight: 600;
+  }
+  .pe-brush-modified,
+  .pe-brush-note {
+    margin: 0;
+    color: var(--text-muted);
+  }
+  .pe-brush-name-field {
+    min-height: 28px;
+  }
+  .pe-curve-shapes {
+    display: flex;
+    gap: 4px;
+    margin-inline-start: auto;
+  }
+  .pe-curve-shape {
+    width: 28px;
+    height: 28px;
+    padding: 1px;
+    cursor: pointer;
+    color: inherit;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+  }
+  .pe-curve-shape[aria-checked='true'] {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  .pe-curve-shape canvas {
+    display: block;
   }
   .pe-tip-tile {
     padding: 0;

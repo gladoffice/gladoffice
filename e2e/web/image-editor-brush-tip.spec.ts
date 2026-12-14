@@ -50,7 +50,6 @@ test('the brush options bar sets a flat tip, its angle and taper, and a stroke p
     'brush',
   )
   await root.locator('[data-pe-size]').fill('20')
-  await root.locator('[data-pe-hardness]').fill('100')
 
   const settings = root.locator('[data-pe-brush-settings]')
   const panel = root.locator('[data-pe-brush-panel]')
@@ -69,6 +68,8 @@ test('the brush options bar sets a flat tip, its angle and taper, and a stroke p
 
   // a flat tip lying along the stroke: a thin line
   await open()
+  // Hardness is in the Tip section since Flow took its place on the bar
+  await panel.locator('[data-pe-hardness]').fill('100')
   await panel.locator('[data-pe-tip] [data-value="flat"]').click()
   await expect(panel.locator('[data-pe-tip] [data-value="flat"]')).toHaveAttribute(
     'aria-checked',

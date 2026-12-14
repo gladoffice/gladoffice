@@ -1,28 +1,40 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * The engine's drawings of a brush (docs/spec/image-editor.md, Brush options UI › Brush
- * settings): the live preview's S-curve and the Tip tiles' dabs, on paper (document content:
- * the same in both themes, never theme colours).
+ * settings, The preset picker): the live preview's and the picker rows' S-curve and the Tip
+ * tiles' dabs, on paper (document content: the same in both themes, never theme colours).
+ * `strokeCoverage` is the same stroke as numbers, for the contact sheet and the tests.
  */
 import { Stroke } from '../paint'
 import { blank, type Pixels } from '../pixels'
-import { strokeLook, type BrushValues } from './fields'
+import { bitmapTip, fieldValue, strokeLook } from './fields'
+import type { GrayMap } from './grain'
+import type { PaperId } from './ids'
+import { loadBrushMedia } from './media'
 
 const WHITE = [255, 255, 255, 255]
 const GREY = [128, 128, 128, 255]
 
-/** a stroke of `values` through `points` ([x, y, pressure]) on paper, as the canvas's pixels */
-function paint(
-  width: number,
-  height: number,
-  values: BrushValues,
-  points: [number, number, number][],
+/** what a stroke paints with beyond its values */
+export interface StrokeMaps {
+  tipMaps?: readonly GrayMap[] | null
+  paper?: GrayMap | null
+  seed?: number
+}
+
+/**
+ * a brush stroke of `values` (the op's units; a missing field takes its default) through
+ * `points` ([x, y, pressure]) on `pixels`, `size` in place of its own when given
+ */
+export function strokeOn(
+  pixels: Pixels,
+  values: object,
+  points: readonly (readonly [number, number, number])[],
   color: [number, number, number],
-  paper: number[],
-  size: number,
-): Pixels {
-  const pixels = blank(width, height)
-  for (let i = 0; i < pixels.data.length; i += 4) pixels.data.set(paper, i)
+  maps: StrokeMaps = {},
+  size?: number,
+): void {
+  const { width } = pixels
   const before = pixels.data.slice()
   const edit = {
     touch() {},
@@ -31,17 +43,63 @@ function paint(
       for (let c = 0; c < 4; c++) out[c] = before[i + c]!
     },
   }
+  const n = (path: string) => fieldValue(values, path) as number
   const stroke = new Stroke(pixels, edit, {
     mode: 'brush',
-    size,
-    opacity: values.opacity / 100,
-    hardness: values.hardness / 100,
+    size: size ?? n('size'),
+    opacity: n('opacity') / 100,
+    hardness: n('hardness') / 100,
     color,
     ...strokeLook(values),
+    tipMaps: maps.tipMaps ?? null,
+    paper: maps.paper ?? null,
+    seed: maps.seed ?? 1,
   })
   for (const [x, y, p] of points) stroke.to(x, y, p)
   stroke.finish()
-  return pixels
+}
+
+/** a stroke's coverage (0–1 a pixel, the opacity in it) over a `w` × `h` canvas, the most of it and `into`'s */
+export function strokeCoverage(
+  w: number,
+  h: number,
+  values: object,
+  points: readonly (readonly [number, number, number])[],
+  maps: StrokeMaps = {},
+  into = new Float32Array(w * h),
+): Float32Array {
+  const pixels = blank(w, h)
+  strokeOn(pixels, values, points, [0, 0, 0], maps)
+  for (let p = 0; p < into.length; p++) into[p] = Math.max(into[p]!, pixels.data[p * 4 + 3]! / 255)
+  return into
+}
+
+/** an S-curve across a w × h box, `margin` in from its ends, a pen's pressure rising and falling along it */
+export function sCurve(
+  w: number,
+  h: number,
+  margin: number,
+  count = 48,
+): [number, number, number][] {
+  return Array.from({ length: count + 1 }, (_, k) => {
+    const t = k / count
+    return [
+      margin + t * (w - 2 * margin),
+      h / 2 - Math.sin(t * 2 * Math.PI) * (h / 4),
+      0.3 + 0.7 * Math.sin(t * Math.PI),
+    ]
+  })
+}
+
+/** the tip and paper maps a drawing of `values` on `paper` needs, loaded; a file that cannot load draws without it */
+export async function mapsFor(values: object, paper: PaperId): Promise<StrokeMaps> {
+  const tip = bitmapTip(values)
+  const grain = (fieldValue(values, 'texture.grain') as number) > 0
+  const [tipMaps, papers] = await Promise.all([
+    tip ? loadBrushMedia(tip).catch(() => null) : null,
+    grain ? loadBrushMedia(paper).catch(() => null) : null,
+  ])
+  return { tipMaps, paper: papers?.[0] ?? null }
 }
 
 function show(canvas: HTMLCanvasElement, pixels: Pixels): void {
@@ -50,40 +108,55 @@ function show(canvas: HTMLCanvasElement, pixels: Pixels): void {
 }
 
 /**
- * the live preview: an S-curve across the canvas, a pen's pressure rising and falling along
- * it, the size kept to what fits; the eraser's in black over mid grey
+ * the live preview and a picker row: the S-curve on paper, the size kept to what fits; the
+ * eraser's in black over mid grey
  */
 export function drawPreview(
   canvas: HTMLCanvasElement,
-  values: BrushValues,
+  values: object,
   color: [number, number, number],
   eraser: boolean,
+  maps: StrokeMaps = {},
 ): void {
   const w = canvas.width
   const h = canvas.height
-  const points: [number, number, number][] = []
-  for (let k = 0; k <= 48; k++) {
-    const t = k / 48
-    points.push([12 + t * (w - 24), h / 2 - Math.sin(t * 2 * Math.PI) * (h / 4), Math.sin(t * Math.PI)])
-  }
-  const size = Math.min(values.size, h * 0.4)
-  show(canvas, paint(w, h, values, points, eraser ? [0, 0, 0] : color, eraser ? GREY : WHITE, size))
+  const pixels = blank(w, h)
+  const ground = eraser ? GREY : WHITE
+  for (let i = 0; i < pixels.data.length; i += 4) pixels.data.set(ground, i)
+  const size = Math.min(fieldValue(values, 'size') as number, h * 0.4)
+  strokeOn(pixels, values, sCurve(w, h, 12), eraser ? [0, 0, 0] : color, maps, size)
+  show(canvas, pixels)
 }
 
 /** a Tip tile: a short stroke of the tip `shape`, turned to show its width */
-export function drawTip(canvas: HTMLCanvasElement, values: BrushValues, shape: string): void {
+export function drawTip(
+  canvas: HTMLCanvasElement,
+  values: object,
+  shape: string,
+  tipMaps: readonly GrayMap[] | null,
+): void {
   const w = canvas.width
   const h = canvas.height
-  const tip = {
-    shape: shape as BrushValues['tip']['shape'],
-    roundness: shape === 'round' ? 100 : 35,
-    angle: 90,
-    angleFollowsStroke: true,
+  const pixels = blank(w, h)
+  for (let i = 0; i < pixels.data.length; i += 4) pixels.data.set(WHITE, i)
+  const look = {
+    ...values,
+    opacity: 100,
+    flow: 100,
+    tip: {
+      shape,
+      roundness: shape === 'flat' || shape === 'bristle' ? 35 : 100,
+      angle: 90,
+      angleFollowsStroke: true,
+    },
+    dynamics: {},
+    texture: {},
+    ink: {},
   }
-  const look = { ...values, opacity: 100, tip, dynamics: { taperStart: 0, taperEnd: 0 } }
   const points: [number, number, number][] = [
     [w * 0.3, h / 2, 1],
     [w * 0.7, h / 2, 1],
   ]
-  show(canvas, paint(w, h, look, points, [0, 0, 0], WHITE, h * 0.7))
+  strokeOn(pixels, look, points, [0, 0, 0], { tipMaps }, h * 0.7)
+  show(canvas, pixels)
 }

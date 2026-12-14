@@ -2,7 +2,7 @@
 // The image editor's pointer, touch and wheel input on the canvas (docs/spec/image-editor.md,
 // Code layout).
 import { untilAborted } from '@gladoffice/platform/worker-task'
-import { strokeLook } from '../brush/fields'
+import { strokeLook, strokeMedia } from '../brush/fields'
 import { Smoother, Stroke } from '../paint'
 import { lassoMask, rectMask, selectByColor, selectMode } from '../selection'
 import type { ToolPointer } from '../tools/context'
@@ -291,14 +291,18 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
           strength: brush.strength / 100,
           mask: doc.selection,
           ...strokeLook(brush),
+          ...strokeMedia(brush, doc.paper),
+          // a mouse or a finger paints at full pressure unless Pressure from speed is on
+          speedPressure: e.pointerType !== 'pen' && ed.pressureFromSpeed,
         })
+    if (e.pointerType === 'pen') ed.penUsed = true
     ed.stroke = {
       stroke: s,
       edit,
       smoother: new Smoother(exact ? 0 : brush.smoothing / 100, ed.view.zoom),
     }
     const [x, y] = ed.stroke.smoother.push(px, py)
-    s.to(x, y, pressureOf(e))
+    s.to(x, y, pressureOf(e), e.timeStamp)
     recomposite(ed, s.box)
     return
   }
@@ -403,7 +407,7 @@ export function onPointerMove(ed: EditorState, e: PointerEvent) {
     for (const ev of events.length ? events : [e]) {
       const [ex, ey] = toPicture(ed.view, ...local(ed, ev))
       const [x, y] = stroke.smoother.push(ex, ey, pressureOf(ev))
-      stroke.stroke.to(x, y, pressureOf(ev))
+      stroke.stroke.to(x, y, pressureOf(ev), ev.timeStamp)
     }
     recomposite(ed, stroke.stroke.box)
     return
@@ -496,7 +500,7 @@ async function release(ed: EditorState, e: PointerEvent) {
     // the pen catches up with the pointer: the stroke ends at the release point (Smoothing);
     // the commit recomposites the picture
     const end = ed.stroke.smoother.end()
-    if (end) ed.stroke.stroke.to(...end)
+    if (end) ed.stroke.stroke.to(...end, e.timeStamp)
     ed.stroke.stroke.finish?.()
     doc.commit(ed.stroke.edit)
     ed.stroke = null

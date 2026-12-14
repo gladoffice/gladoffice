@@ -13,6 +13,7 @@ import { LINE, splitLines } from '../text/layout'
 import { baseStyle, fromRuns, normalize, runsOf, type Run, type RunStyle } from '../text/runs'
 import { contentBox } from '../transform'
 import type { Affine } from '../text/affine'
+import { isPaperId, type PaperId } from '../brush/ids'
 
 /** the anchor's distance below the box's top, in the first line's largest size: the CSS baseline of a font with ascent 0.8 and descent 0.2 */
 const ANCHOR = (LINE - 1) / 2 + 0.8
@@ -133,15 +134,28 @@ export function textRecordToPsd(source: TextSource, pixels: Pixels): TextRecord 
 // not write, so these go in a GladOffice element of the file's XMP, by layer id
 const TAG = 'gladoffice:texts'
 
-/** the XMP packet that holds the text records (layer id → record), URI-encoded JSON so no markup needs escaping */
-export function textsXmp(records: Map<number, TextRecord>): string {
+/** the picture's paper (Brush options UI › Paper is the picture's), in the same element of the XMP */
+const PAPER_TAG = 'gladoffice:paper'
+
+/**
+ * the XMP packet that holds the text records (layer id → record), URI-encoded JSON so no
+ * markup needs escaping, and the picture's paper when it is not smooth
+ */
+export function textsXmp(records: Map<number, TextRecord>, paper?: PaperId): string {
   const json = encodeURIComponent(JSON.stringify(Object.fromEntries(records)))
   return (
     '<?xpacket begin="﻿" id="W5M0MpCehiHzreSzNTczkc9d"?>' +
     '<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">' +
     `<rdf:Description rdf:about="" xmlns:gladoffice="https://gladoffice.com/ns/image/1.0/"><${TAG}>${json}</${TAG}>` +
+    (paper && paper !== 'smooth' ? `<${PAPER_TAG}>${paper}</${PAPER_TAG}>` : '') +
     '</rdf:Description></rdf:RDF></x:xmpmeta><?xpacket end="w"?>'
   )
+}
+
+/** the paper a file's XMP names, if one we know */
+export function paperFromXmp(xmp: string | undefined): PaperId | undefined {
+  const paper = xmp && new RegExp(`<${PAPER_TAG}>([a-z]+)</${PAPER_TAG}>`).exec(xmp)?.[1]
+  return isPaperId(paper) ? paper : undefined
 }
 
 const frameOf = (v: unknown): Frame | undefined => {

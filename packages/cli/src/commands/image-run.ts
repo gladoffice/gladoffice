@@ -280,6 +280,9 @@ async function apply(
           const r = await applyImageOps(picture, some, {
             unavailable: (need) => elsewhere(need, needText),
             fill: inProcessFill,
+            // no WebP decoder here: the brush's tips and papers are drawn, as their files were
+            brushMedia: async (id) =>
+              (await import('@gladoffice/image-editor/brush/draw-media')).drawnBrushMedia(id),
             text: async (doc, spec) =>
               (await import('../formats/image-text')).headlessText(doc, spec),
             ...(find ? { subject: (p: Pixels) => subject(p, find) } : {}),

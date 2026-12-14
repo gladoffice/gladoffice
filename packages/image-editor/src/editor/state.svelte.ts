@@ -13,7 +13,13 @@ import { en, text as phrase, uiLang, type Key, type Strings } from '../i18n'
 import { formatCombo, keyTable } from '../keys'
 import type { Adjustments } from '../pending'
 import type { Smoother, Stroke } from '../paint'
-import { brushDefaults } from '../brush/fields'
+import { brushDefaults, type BrushTool, type BrushValues } from '../brush/fields'
+import type { PaperId } from '../brush/ids'
+import { TOOL_START } from '../brush/presets'
+import { readLocalPref, removeLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
+
+/** Brush settings › Mouse and finger: pressure from speed (Brush options UI › Without a pen) */
+const PRESSURE_FROM_SPEED = 'gladoffice.image.pressureFromSpeed'
 import type { Layer } from '../pixels'
 import { bounds, type SelectMode } from '../selection'
 import type { Affine } from '../text/affine'
@@ -100,12 +106,51 @@ export class EditorState {
   readonly handlers = new Map<ToolId, ToolHandler>()
 
   colors = $state({ foreground: '#000000', background: '#ffffff' })
-  /** the brush's fields in the op's units (src/brush/fields.ts), and the smoothing */
+  /** the brush's fields in the op's units (src/brush/fields.ts), and the smoothing: the values of `brushTool` */
   brush = $state({ ...brushDefaults(), smoothing: 10 })
+  /** the brush tool whose values `brush` holds; the others' wait in `toolBrushes` (Brush options UI › The preset picker) */
+  private brushTool: BrushTool = 'brush'
+  private readonly toolBrushes: Partial<Record<BrushTool, BrushValues>> = {
+    eraser: brushDefaults(TOOL_START.eraser.values),
+    smudge: brushDefaults(TOOL_START.smudge.values),
+  }
+  /** each brush tool's preset: a built-in id or a My brushes id */
+  brushPresets = $state<Record<BrushTool, string>>({
+    brush: TOOL_START.brush.preset,
+    eraser: TOOL_START.eraser.preset,
+    smudge: TOOL_START.smudge.preset,
+  })
+  /** brings tool `tool`'s own brush values into `brush`, keeping the smoothing */
+  holdBrushOf(tool: BrushTool): void {
+    if (tool === this.brushTool) return
+    const { smoothing, ...values } = $state.snapshot(this.brush)
+    this.toolBrushes[this.brushTool] = values
+    Object.assign(this.brush, this.toolBrushes[tool] ?? brushDefaults(), { smoothing })
+    this.brushTool = tool
+  }
+  /** Brush settings › Dynamics › Mouse and finger: pressure from speed (an editor setting, off by default) */
+  pressureFromSpeed = $state(readLocalPref(PRESSURE_FROM_SPEED) === 'true')
+  setPressureFromSpeed(on: boolean): void {
+    this.pressureFromSpeed = on
+    if (on) writeLocalPref(PRESSURE_FROM_SPEED, 'true')
+    else removeLocalPref(PRESSURE_FROM_SPEED)
+  }
+  /** a pen has painted in this session (Brush settings says pressure needs a pen until then) */
+  penUsed = $state(false)
+  /** the preset picker is open, under the bar's Preset button */
+  presetPickerOpen = $state(false)
+  /** the picture's paper as the controls show it (the document's own field is not reactive; an AI op may set that one) */
+  paper = $state<PaperId>('smooth')
+  /** chooses the picture's paper: saved with it, not an undo step (Brush options UI › Paper is the picture's) */
+  setPaper(paper: PaperId): void {
+    if (this.doc.paper === paper) return
+    this.doc.paper = this.paper = paper
+    this.host.onChange()
+  }
   /** the Brush settings panel: open, and its sections open (Brush options UI) */
   brushSettings = $state({
     open: false,
-    sections: { tip: true, shape: false } as Record<string, boolean>,
+    sections: { tip: true } as Record<string, boolean>,
   })
   readonly brushPanelId = `pe-brush-settings-${++editors}`
   /** opens or closes Brush settings; on a phone it and the Layers sheet take turns */
@@ -490,6 +535,7 @@ export class EditorState {
     this.host = host
     this.doc = untrack(() => host.doc)
     this.doc.inTurn = () => this.queue.ownsDocument
+    this.paper = this.doc.paper
     this.added = untrack(() => host.packs)
     const added = this.added
     this.rail = railGroups([...BUILTIN, ...added.flatMap((pack) => pack.tools)])

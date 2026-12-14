@@ -496,14 +496,17 @@ export const upscaleParts =
  * parts call), and what only the long actions import, on use: the paste (`paste.ts`), Remove
  * Background's merge (`cutout.ts`) and the PDF page picker (`formats/PdfPage.svelte`), and the
  * Brush settings panel with its dial and previews (`brush/BrushSettings.svelte`,
- * `brush/AngleDial.svelte`, `brush/preview.ts`; opened by the options bar's button or F5): ONE
+ * `brush/AngleDial.svelte`, `brush/preview.ts`; opened by the options bar's button or F5), the
+ * preset picker and its choosing (`brush/PresetPicker.svelte`, `brush/choice.ts`) and the brush
+ * media's loader (`brush/media.ts`: its 16 WebP tips and papers are the chunk's assets, so
+ * they join the editor's offline list): ONE
  * chunk, `long-actions`, which the
  * opened editor fetches while idle (shell-registry.ts, `likelyAfterOpen`). Left to Rollup the
  * small modules would be chunks of their own, each a request on first use, and the last three
  * joined a 287 KB Brotli chunk with three.js and Audio's encoders (2026-12-12).
  */
 export const imageOnUse =
-  /\/packages\/image-editor\/src\/(?:(?:editor\/(?:long-actions|inert-except|modal-answer)|selection-shapes|frame-reach|key-sections|align-offset|shape\/drop-source|paste|cutout|brush\/preview)\.ts$|(?:formats\/PdfPage|brush\/(?:BrushSettings|AngleDial))\.svelte(?:\?|$))/
+  /\/packages\/image-editor\/src\/(?:(?:editor\/(?:long-actions|inert-except|modal-answer)|selection-shapes|frame-reach|key-sections|align-offset|shape\/drop-source|paste|cutout|brush\/(?:preview|choice|media))\.ts$|(?:formats\/PdfPage|brush\/(?:BrushSettings|AngleDial|PresetPicker))\.svelte(?:\?|$))/
 
 /**
  * The image editor's late strings in one language (`late/locales/<lang>.ts`, loaded when a

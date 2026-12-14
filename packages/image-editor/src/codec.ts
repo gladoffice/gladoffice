@@ -8,6 +8,7 @@ import { canvasEncode, drawnPixels } from './formats/canvas-codec'
 import type { SaveOptions } from './formats/save-options'
 import type { LayeredReply } from './formats/formats.worker'
 import type { ImageInfo } from './agent/info'
+import type { PaperId } from './brush/ids'
 import { withoutHiddenColour } from '@gladoffice/cutout/colour'
 import { blank, flatten, isAdvanced, type Layer, type Pixels } from './pixels'
 // the save formats' small facts live with the format list, which the tab loads at once
@@ -68,6 +69,8 @@ export interface Decoded {
   truncated?: true
   /** a PNG's Info, from its text chunks (formats/png-info.ts) */
   info?: ImageInfo
+  /** the paper a PNG or PSD was painted on (Brush options UI › Paper is the picture's) */
+  paper?: PaperId
 }
 
 /** the file's own size, when `width` × `height` is larger than the editor's limits */
@@ -197,6 +200,7 @@ async function layered(
     type,
     layers: sized,
     ...scaledFrom(width, height),
+    ...(file.paper ? { paper: file.paper } : {}),
   }
 }
 
@@ -243,8 +247,11 @@ export async function decode(src: string | Blob, options: DecodeOptions = {}): P
   const decoded = await decodeFile(blob, all, options)
   // a PNG's Info (docs/spec/image-editor.md, Formats › Info): the reader loads for a PNG with text only
   if (pngText(all)) {
-    const info = (await import('./formats/png-info')).readPngInfo(all)
+    const { readPngInfo, readPngPaper } = await import('./formats/png-info')
+    const info = readPngInfo(all)
     if (info) decoded.info = info
+    const paper = readPngPaper(all)
+    if (paper) decoded.paper = paper
   }
   return decoded
 }
@@ -477,6 +484,7 @@ export async function encodeLayers(
   type: SaveType,
   options?: SaveOptions | number,
   active?: number,
+  paper?: PaperId,
 ): Promise<Blob> {
   const o = optionsOf(options)
   const flat = async () => withoutHiddenColour(await flatLayers(layers, width, height))
@@ -548,6 +556,7 @@ export async function encodeLayers(
                 width,
                 height,
                 pixels: await flat(),
+                ...(paper ? { paper } : {}),
               },
   )
   return new Blob([bytes.slice()], { type })

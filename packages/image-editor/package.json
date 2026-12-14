@@ -17,6 +17,7 @@
     "./size/fit-editor": "./src/size/fit-editor.ts",
     "./agent": "./src/agent/index.ts",
     "./agent/new-image": "./src/agent/new-image.ts",
+    "./brush/draw-media": "./src/brush/draw-media.ts",
     "./text/svg": "./src/text/svg.ts",
     "./pixels": "./src/pixels.ts",
     "./formats/tiff": "./src/formats/tiff.ts",
@@ -40,7 +41,8 @@
   },
   "scripts": {
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
-    "test": "vitest run"
+    "test": "vitest run",
+    "brush-media": "tsx scripts/brush-media.ts"
   },
   "dependencies": {
     "@embedpdf/pdfium": "^2.15.1",

@@ -21,6 +21,14 @@ function opField(op: string, path: string): Field | undefined {
   return fields[keys.at(-1)!]
 }
 
+/** chooses a preset in the picker, opened from the bar */
+async function choose($: (selector: string) => HTMLElement | null, id: string) {
+  await fireEvent.click($('[data-pe-brush-preset]')!)
+  const row = await found($, `[data-pe-preset="${id}"]`, 5000)
+  await fireEvent.click(row)
+  await waitFor(() => expect($('[data-pe-preset-picker]')).toBeNull())
+}
+
 describe('brush options', () => {
   beforeEach(stubBrowser)
   afterEach(() => vi.restoreAllMocks())
@@ -68,6 +76,102 @@ describe('brush options', () => {
     expect(angle).toBe(-1)
     await fireEvent.keyDown(dial, { key: 'Home' })
     expect(angle).toBe(0)
+  })
+
+  it('the bar shows Preset, Size, Opacity, Flow, Smoothing and Brush settings for the brush', async () => {
+    const { $, unmount } = mountEditor()
+    const bar = $('[data-pe-options]')!
+    // the slider fields load with the bar
+    await waitFor(() => expect(bar.querySelector('[data-pe-flow]')).not.toBeNull())
+    for (const hook of [
+      'data-pe-brush-preset',
+      'data-pe-opacity',
+      'data-pe-flow',
+      'data-pe-smoothing',
+      'data-pe-brush-settings',
+    ])
+      expect(bar.querySelector(`[${hook}]`), hook).not.toBeNull()
+    expect(bar.querySelector('[data-pe-hardness]')).toBeNull()
+    await waitFor(() => expect($('[data-pe-brush-preset]')!.textContent).toContain('Round'))
+    unmount()
+  })
+
+  it('the smudge bar shows Strength instead of Opacity and Flow', async () => {
+    const { $, unmount, component } = mountEditor()
+    component.context().chooseTool!('smudge')
+    await waitFor(() => expect($('[data-pe-strength]')).not.toBeNull())
+    expect($('[data-pe-opacity]')).toBeNull()
+    expect($('[data-pe-flow]')).toBeNull()
+    expect($('[data-pe-brush-preset]')).not.toBeNull()
+    unmount()
+  })
+
+  it('brush, eraser and smudge keep their own presets', async () => {
+    const { $, unmount, component } = mountEditor()
+    const ctx = component.context()
+    const brush = ctx.brush as unknown as { tip: { shape: string }; hardness: number }
+    await choose($, 'flying-white')
+    expect(brush.tip.shape).toBe('bristle-split')
+    ctx.chooseTool!('eraser')
+    await waitFor(() => expect(brush.tip.shape).toBe('round'))
+    expect(brush.hardness).toBe(100)
+    ctx.chooseTool!('brush')
+    await waitFor(() => expect(brush.tip.shape).toBe('bristle-split'))
+    await waitFor(() => expect($('[data-pe-brush-preset]')!.textContent).toContain('Flying white'))
+    unmount()
+  })
+
+  it('a section appears only when the tool uses it, and Hardness is disabled for a bitmap tip', async () => {
+    const { $, unmount, component } = mountEditor()
+    await fireEvent.keyDown(document.body, { key: 'F5', bubbles: true })
+    await found($, '[data-pe-brush-panel]', 5000)
+    const sections = () =>
+      [...document.querySelectorAll('[data-pe-brush-section]')].map((s) =>
+        s.getAttribute('data-pe-brush-section'),
+      )
+    expect(sections()).toEqual(['tip', 'shape', 'dynamics', 'texture', 'ink'])
+    expect($<HTMLInputElement>('[data-pe-hardness]')!.disabled).toBe(false)
+    await fireEvent.click($('[data-pe-tip] [data-value="chalk"]')!)
+    await waitFor(() => expect($<HTMLInputElement>('[data-pe-hardness]')!.disabled).toBe(true))
+    component.context().chooseTool!('eraser')
+    await waitFor(() => expect(sections()).toEqual(['tip', 'shape', 'dynamics', 'texture']))
+    component.context().chooseTool!('smudge')
+    await waitFor(() => expect(sections()).toEqual(['tip', 'shape', 'dynamics']))
+    unmount()
+  })
+
+  it('Shift with a number sets the flow', async () => {
+    const { unmount, component } = mountEditor()
+    const brush = component.context().brush as unknown as { flow: number; opacity: number }
+    await fireEvent.keyDown(document.body, {
+      key: '#',
+      code: 'Digit3',
+      shiftKey: true,
+      bubbles: true,
+    })
+    expect(brush.flow).toBe(30)
+    expect(brush.opacity).toBe(100)
+    await fireEvent.keyDown(document.body, {
+      key: ')',
+      code: 'Digit0',
+      shiftKey: true,
+      bubbles: true,
+    })
+    expect(brush.flow).toBe(100)
+    unmount()
+  })
+
+  it("the paper is the picture's and every brush stroke uses it", async () => {
+    const { $, unmount, doc } = mountEditor()
+    await fireEvent.keyDown(document.body, { key: 'F5', bubbles: true })
+    await found($, '[data-pe-brush-panel]', 5000)
+    await fireEvent.click($('[data-pe-brush-section="texture"] [aria-expanded]')!)
+    await fireEvent.click($('[data-pe-paper] [data-value="xuan"]')!)
+    expect(doc.paper).toBe('xuan')
+    // a preset never changes the paper
+    await choose($, 'chalk')
+    expect(doc.paper).toBe('xuan')
+    unmount()
   })
 
   it('F5 opens and closes Brush settings, and Escape in it closes it back to its button', async () => {

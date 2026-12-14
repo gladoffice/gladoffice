@@ -84,6 +84,8 @@ import { INFO_OP, setPictureInfo } from './info'
 import { NEW_IMAGE_OP, newImage } from './new-image'
 import { RECOGNIZE_TEXT_OP, recognizeText, type OcrRead } from './ocr'
 import type { Fill } from '../patch'
+import type { GrayMap } from '../brush/grain'
+import type { PaperId, TipId } from '../brush/ids'
 import type { FilterValues } from '../filters/def'
 
 /** what the ops that need more than pixels get from where they run */
@@ -116,6 +118,8 @@ export interface ApplyEnv {
   library?(name: string): Promise<{ pixels: Pixels; title: string } | null>
   /** the content-aware fill in this thread (spot healing where there is no Worker: `inProcessFill`) */
   fill?: Fill
+  /** the brush's bitmap tips and papers where their files cannot be fetched (the command line: drawnBrushMedia) */
+  brushMedia?: (id: TipId | PaperId) => Promise<readonly GrayMap[]>
   /** the filter `src/filters/<name>.ts` on `src`, in the filter worker (the page runs it without one) */
   filter?(name: string, values: FilterValues, src: Pixels): Promise<Pixels>
   /** why an op of this need cannot run here (the catalogue's reason without it) */
@@ -359,6 +363,7 @@ async function run(
       rgb: (color) => rgbOf(env, color),
       fail: (message, reason) => fail(message, def, reason),
       ...(env.fill ? { fill: env.fill } : {}),
+      ...(env.brushMedia ? { media: env.brushMedia } : {}),
     })
   switch (def.group) {
     case 'adjust': {

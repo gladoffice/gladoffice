@@ -40,7 +40,26 @@ const OWN: readonly KeyRow[] = [
     label: 'opacity',
     show: ['1 … 9', '0'],
   },
-  // Photoshop's Brush Settings key (Brush options UI)
+  // Photoshop's flow and preset keys and its Brush Settings key (Brush options UI)
+  {
+    id: 'flow',
+    section: 'tools',
+    keys: [
+      'Shift+1',
+      'Shift+2',
+      'Shift+3',
+      'Shift+4',
+      'Shift+5',
+      'Shift+6',
+      'Shift+7',
+      'Shift+8',
+      'Shift+9',
+      'Shift+0',
+    ],
+    label: 'flow',
+    show: ['Shift+1 … 9', 'Shift+0'],
+  },
+  { id: 'brushPreset', section: 'tools', keys: [',', '.'], label: 'brushPresetStep' },
   { id: 'brushSettings', section: 'tools', keys: ['F5'], label: 'brushSettings' },
   { id: 'commit', section: 'tools', keys: ['Enter'], label: 'commit' },
   { id: 'cancel', section: 'tools', keys: ['Escape'], label: 'cancel' },

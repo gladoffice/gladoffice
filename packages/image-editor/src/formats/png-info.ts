@@ -12,6 +12,7 @@ import {
   splitNames,
 } from '@gladoffice/gladformat/metadata'
 import type { ImageInfo } from '../agent/info'
+import { isPaperId, type PaperId } from '../brush/ids'
 
 /** the PNG keywords and their text, in the order written */
 function keywordsOf(info: ImageInfo): [string, string][] {
@@ -277,6 +278,34 @@ function pngTexts(b: Uint8Array): { texts: Map<string, string>; unread: Set<stri
 /** the Info a PNG's text chunks hold, or undefined */
 export function readPngInfo(png: Uint8Array): ImageInfo | undefined {
   return infoOf(pngTexts(png).texts)
+}
+
+/** the keyword of the picture's paper (docs/spec/image-editor.md, Brush options UI › Paper is the picture's) */
+const PAPER_KEYWORD = 'GladOffice paper'
+
+/** the paper a PNG was painted on, from its tEXt chunk; undefined when it names none we know */
+export function readPngPaper(png: Uint8Array): PaperId | undefined {
+  for (const c of chunksOf(png).reverse()) {
+    if (c.type !== 'tEXt' || keywordOf(c) !== PAPER_KEYWORD) continue
+    const paper = fromLatin1(c.data.subarray(PAPER_KEYWORD.length + 1))
+    return isPaperId(paper) ? paper : undefined
+  }
+  return undefined
+}
+
+/** `png` with the picture's paper in one tEXt chunk after IHDR (none for smooth, the default), in place of any before */
+export function withPngPaper(png: Uint8Array, paper: PaperId): Uint8Array {
+  const chunks = chunksOf(png)
+  const kept = chunks.slice(1).filter((c) => keywordOf(c) !== PAPER_KEYWORD)
+  if (kept.length === chunks.length - 1 && paper === 'smooth') return png
+  const head = chunks[0]?.end ?? 8
+  return concat([
+    png.subarray(0, head),
+    ...(paper === 'smooth'
+      ? []
+      : [pngChunk('tEXt', concat([latin1(PAPER_KEYWORD), [0], latin1(paper)]))]),
+    ...kept.map((c) => png.subarray(c.start, c.end)),
+  ])
 }
 
 /** the Info of the texts read, by keyword */

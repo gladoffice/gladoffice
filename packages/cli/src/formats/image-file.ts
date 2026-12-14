@@ -20,7 +20,7 @@ import { extension, readInput, writeOutput } from '../fs'
 import type { CommandContext } from '../registry'
 import { CliError, EXIT } from '../result'
 import { avifWasmPath } from '../resources'
-import type { LayerData } from '@gladoffice/image-editor/codec'
+import type { Decoded, LayerData } from '@gladoffice/image-editor/codec'
 import { startOptions } from '@gladoffice/image-editor/formats/save-options'
 import type { PictureDoc } from '@gladoffice/image-editor/doc'
 import type { Pixels } from '@gladoffice/image-editor/pixels'
@@ -109,6 +109,8 @@ export async function loadPicture(
   ])
   let layers: LayerData[] | undefined
   let pixels: Pixels
+  /** the paper a PSD was painted on (a PNG's is read with its Info below) */
+  let paper: Decoded['paper']
   if (!PLAIN.has(format))
     pixels = await browser.decode(bytes, `${basename(path)} (${NAMES[format]})`)
   else
@@ -140,6 +142,7 @@ export async function loadPicture(
       } else {
         const psd = (await import('@gladoffice/image-editor/formats/psd')).decodePsd(bytes)
         layers = psd.layers
+        paper = psd.paper
         // PSD's adjustment layers as the editor's
         if (layers.some((l) => l.psd))
           layers = (await import('@gladoffice/image-editor/layers/psd')).fromPsd(layers)
@@ -168,13 +171,21 @@ export async function loadPicture(
       message: `${basename(path)} is ${width} × ${height} px: opened scaled down to ${pixels.width} × ${pixels.height} px, as the app opens it (at most ${MAX_SIDE} px a side)`,
       suggestion: 'a file written from it has the smaller size',
     })
-  // a PNG's Info, from its text chunks (image-editor.md, Formats › Info)
-  const info =
-    format === 'png'
-      ? (await import('@gladoffice/image-editor/formats/png-info')).readPngInfo(bytes)
-      : undefined
+  // a PNG's Info and paper, from its text chunks (image-editor.md, Formats › Info)
+  let info: Decoded['info']
+  if (format === 'png') {
+    const { readPngInfo, readPngPaper } = await import('@gladoffice/image-editor/formats/png-info')
+    info = readPngInfo(bytes)
+    paper = readPngPaper(bytes)
+  }
   const doc = docFrom(
-    { pixels, type: format, ...(layers ? { layers } : {}), ...(info ? { info } : {}) },
+    {
+      pixels,
+      type: format,
+      ...(layers ? { layers } : {}),
+      ...(info ? { info } : {}),
+      ...(paper ? { paper } : {}),
+    },
     'Background',
   )
   // masks, blend modes, groups and adjustment layers composite (and merge) through the layer model, as in the app
@@ -268,10 +279,10 @@ export async function encodePicture(
         : pngBytes(flat)
       // the picture's Info as iTXt chunks, the source PNG's text kept (image-editor.md,
       // Formats › Info)
-      const { withPngInfo, PngTextError } =
+      const { withPngInfo, withPngPaper, PngTextError } =
         await import('@gladoffice/image-editor/formats/png-info')
       try {
-        return withPngInfo(png, doc.info, source)
+        return withPngPaper(withPngInfo(png, doc.info, source), doc.paper)
       } catch (err) {
         // a damaged text chunk of the source is never carried into a new file
         if (!(err instanceof PngTextError)) throw err
@@ -354,7 +365,13 @@ async function psdBytes(doc: PictureDoc, flat: Pixels): Promise<Uint8Array> {
     ...(l.mask ? { mask: { visible: l.mask.visible, pixels: l.mask.pixels } } : {}),
     ...(i === doc.active ? { active: true as const } : {}),
   }))
-  return encodePsd(await forPsd(layers, doc.width, doc.height), doc.width, doc.height, flat)
+  return encodePsd(
+    await forPsd(layers, doc.width, doc.height),
+    doc.width,
+    doc.height,
+    flat,
+    doc.paper,
+  )
 }
 
 interface Preview {

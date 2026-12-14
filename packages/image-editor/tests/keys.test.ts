@@ -20,7 +20,7 @@ const value = (el: Element | null) => Number((el as HTMLInputElement).value)
 
 describe('keys', () => {
   it('brackets change the brush size and number keys the opacity', async () => {
-    const { doc, $ } = mountEditor()
+    const { doc, $, component } = mountEditor()
     // the slider fields load right after the first paint (Budgets)
     await waitFor(() => expect($('[data-pe-opacity]')).not.toBeNull())
     expect(value($('[data-pe-size]'))).toBe(16)
@@ -29,12 +29,12 @@ describe('keys', () => {
     await press('[')
     await press('[')
     expect(value($('[data-pe-size]'))).toBe(11)
-    // with Shift, the hardness by 25 (the key is where [ and ] are)
+    // with Shift, the hardness by 25 (the key is where [ and ] are); Hardness is in Brush settings
     await press('}', { shiftKey: true, code: 'BracketRight' })
-    expect(value($('[data-pe-hardness]'))).toBe(95)
+    expect(component.context().brush.hardness).toBe(95)
     await press('{', { shiftKey: true, code: 'BracketLeft' })
     await press('{', { shiftKey: true, code: 'BracketLeft' })
-    expect(value($('[data-pe-hardness]'))).toBe(45)
+    expect(component.context().brush.hardness).toBe(45)
     // 1 … 9 are 10 % … 90 %, 0 is 100 %: the brush's opacity
     await press('3')
     expect(value($('[data-pe-opacity]'))).toBe(30)

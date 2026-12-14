@@ -341,7 +341,7 @@ export async function mountEditor(
       const point = doc.savePoint()
       const blob = await (
         await codec()
-      ).encodeLayers(doc.layers, doc.width, doc.height, type, options, doc.active)
+      ).encodeLayers(doc.layers, doc.width, doc.height, type, options, doc.active, doc.paper)
       bytes = new Uint8Array(await blob.arrayBuffer())
       // the picture's Info in a PNG (docs/spec/image-editor.md, Formats › Info), loaded on use;
       // the opened PNG's text chunks go with it (a PNG by its bytes, whatever its type says),
@@ -359,6 +359,9 @@ export async function mountEditor(
           )
         }
       }
+      // the picture's paper beside its Info, and an opened PNG's old one replaced
+      if (type === 'image/png' && (doc.paper !== 'smooth' || source))
+        bytes = (await import('./formats/png-info')).withPngPaper(bytes, doc.paper)
       written.set(bytes, point)
     } finally {
       editor?.context().release('save')

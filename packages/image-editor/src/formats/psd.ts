@@ -17,6 +17,7 @@ import type { LayerData } from '../codec'
 import { blank, type BlendMode, type Pixels } from '../pixels'
 import { styleFromPsd, styleToPsd } from './psd-effects'
 import {
+  paperFromXmp,
   textFromPsd,
   textRecordToPsd,
   textsFromXmp,
@@ -24,6 +25,7 @@ import {
   textToPsd,
   type TextRecord,
 } from './psd-text'
+import type { PaperId } from '../brush/ids'
 import { shapeFromPsd, shapeToPsd } from './psd-shape'
 
 // pixels as plain buffers, never a page canvas (premultiplied alpha would change them)
@@ -114,6 +116,7 @@ export function decodePsd(file: Uint8Array): {
   width: number
   height: number
   layers: LayerData[]
+  paper?: PaperId
 } {
   const psd = readPsd(file, { useImageData: true, skipThumbnail: true, skipLinkedFilesData: true })
   const { width, height } = psd
@@ -175,7 +178,8 @@ export function decodePsd(file: Uint8Array): {
       pixels: place(psd.imageData, 0, 0, width, height),
     })
   if (!layers.some((l) => !l.kind)) throw new Error('the PSD has no pictures')
-  return { width, height, layers }
+  const paper = paperFromXmp(psd.imageResources?.xmpMetadata)
+  return { width, height, layers, ...(paper ? { paper } : {}) }
 }
 
 /**
@@ -187,6 +191,7 @@ export function encodePsd(
   width: number,
   height: number,
   flat: Pixels,
+  paper?: PaperId,
 ): Uint8Array {
   const root: PsdLayer[] = []
   const groups = new Map<number, PsdLayer>()
@@ -253,7 +258,9 @@ export function encodePsd(
       children: root,
       imageResources: {
         ...(selected !== undefined ? { layerSelectionIds: [selected] } : {}),
-        ...(textRecords.size ? { xmpMetadata: textsXmp(textRecords) } : {}),
+        ...(textRecords.size || (paper && paper !== 'smooth')
+          ? { xmpMetadata: textsXmp(textRecords, paper) }
+          : {}),
       },
     },
     { noBackground: true },

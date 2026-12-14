@@ -71,6 +71,15 @@ function keyActions(ed: EditorState): Record<string, (e: KeyboardEvent) => unkno
       brush.hardness = Math.min(100, Math.max(0, brush.hardness + (eventKey(e) === ']' ? 25 : -25)))
     },
     amount: (e) => setAmount(ed, Number(eventKey(e)) * 10 || 100),
+    flow: (e) => {
+      if (ed.handler || (ed.tool !== 'brush' && ed.tool !== 'eraser')) return false
+      brush.flow = Number(eventKey(e)) * 10 || 100
+    },
+    brushPreset: (e) => {
+      if (ed.handler || !['brush', 'eraser', 'smudge'].includes(ed.tool)) return false
+      const step = eventKey(e) === '.' ? 1 : -1
+      void import('../brush/choice').then((m) => m.stepPreset(ed, step))
+    },
     brushSettings: () =>
       ['brush', 'eraser', 'smudge'].includes(ed.tool) ? ed.toggleBrushSettings() : false,
     commit: () => ed.queue.input(() => commitKey(ed)),

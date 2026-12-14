@@ -18,6 +18,7 @@ import {
 import type { Quad } from './transform'
 import type { ShapeSource } from './shape/model'
 import type { ImageInfo } from './agent/info'
+import type { PaperId } from './brush/ids'
 
 /** a place in a picture's history (`PictureDoc.savePoint`) */
 export interface SavePoint {
@@ -184,6 +185,11 @@ export class PictureDoc {
   }
   /** the picture's Info, read from and saved into a PNG (formats/png-info.ts; agent/info.ts sets it) */
   info?: ImageInfo
+  /**
+   * the paper every brush stroke lands on (Brush options UI › Paper is the picture's), saved in
+   * a PNG beside the Info and in a PSD's XMP, and read back on opening; not an undo step
+   */
+  paper: PaperId = 'smooth'
   /** Pixel art mode, the picture's own setting for the session (docs/spec/image-editor.md, Pixel art) */
   pixelArt = false
   /** set by a host on a picture opened from a file: its key (name and size, or address), for Pixel art */
@@ -737,6 +743,7 @@ export function docFrom(decoded: Decoded, background: string): PictureDoc {
   const doc = new PictureDoc(width, height, decoded.pixels, background)
   doc.fromFile = true
   if (decoded.info) doc.info = decoded.info
+  if (decoded.paper) doc.paper = decoded.paper
   if (decoded.layers?.length) {
     // the file's group ids become this document's
     const ids = new Map<number, number>()
