@@ -30,7 +30,10 @@
 // counted (9,684 B), though only one loads; the paste, Remove Background's merge and the PDF
 // page picker, hidden in a shared chunk before, now count in `long-actions` (+926 B with the
 // late strings' largest locale). The headroom stays what it was.
-export const IMAGE_EDITOR_BROTLI = 287_400
+// owner decision 2026-12-15 (287,400 → 312,320 B, 305 KiB; measured 311,091 B on
+// feat/brush-dynamics-1214): brush engine batches 1–3 in Alpha; first open trimmed by moving
+// the engine, presets and media to long-actions
+export const IMAGE_EDITOR_BROTLI = 312_320
 /**
  * docs/spec/image-editor.md (Full image editor, Budgets): the image editor's first open
  * (`editor-preload.json` → `opening.image`), Brotli: its size at the end of the tools series
@@ -73,7 +76,10 @@ export const IMAGE_EDITOR_BROTLI = 287_400
 // owner decision, 2026-12-11 (100,700 → 100,864 B, 98.5 KiB; measured 100,709 B on
 // feat/desktop-electron-10a): chunk-hash churn changes the Brotli size by tens of bytes; the
 // editor's code is unchanged
-export const PICTURE_FIRST_OPEN_BROTLI = 100_864
+// owner decision 2026-12-15 (100,864 → 101,888 B, 99.5 KiB; measured 101,580 B on
+// feat/brush-dynamics-1214): brush engine batches 1–3 in Alpha; first open trimmed by moving
+// the engine, presets and media to long-actions
+export const PICTURE_FIRST_OPEN_BROTLI = 101_888
 const PICTURE_PATCH_BROTLI = 20 * 1024
 const pictureModule = /packages\/image-editor\/src\//
 const patchModule = /packages\/image-editor\/src\/patch(?:match|\.worker)\.ts/

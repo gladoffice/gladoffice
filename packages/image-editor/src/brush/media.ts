@@ -6,7 +6,7 @@
 import type { GrayMap } from './grain'
 import { readyMedia, type PaperId, type TipId } from './ids'
 
-export { PAPER_IDS, TIP_IDS, TIP_SPACING } from './ids'
+export { PAPER_IDS, TIP_IDS } from './ids'
 
 // Literal paths, one per file, so the bundler emits each file and fetches none until asked.
 const URLS: Record<TipId | PaperId, URL[]> = {

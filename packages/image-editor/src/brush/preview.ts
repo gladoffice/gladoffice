@@ -26,7 +26,7 @@ export interface StrokeMaps {
  * a brush stroke of `values` (the op's units; a missing field takes its default) through
  * `points` ([x, y, pressure]) on `pixels`, `size` in place of its own when given
  */
-export function strokeOn(
+function strokeOn(
   pixels: Pixels,
   values: object,
   points: readonly (readonly [number, number, number])[],
@@ -77,7 +77,7 @@ export function strokeCoverage(
 }
 
 /** an S-curve across a w × h box, `margin` in from its ends, a pen's pressure rising and falling along it */
-export function sCurve(
+function sCurve(
   w: number,
   h: number,
   margin: number,

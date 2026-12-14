@@ -87,7 +87,7 @@ const mapsOf = (values: PresetValues, paper: GrayMap, seed = 1): StrokeMaps => {
 const preset = (id: string) => BRUSH_PRESETS.find((p) => p.id === id)!.values
 
 /** the demo strokes the owner judges the media by: flying white, xieyi, oil and chalk */
-export function demos(papers: Map<PaperId, GrayMap>): [string, Uint8Array, string][] {
+function demos(papers: Map<PaperId, GrayMap>): [string, Uint8Array, string][] {
   const out: [string, Uint8Array, string][] = []
   const xuan = papers.get('xuan')!
   const white = preset('flying-white')

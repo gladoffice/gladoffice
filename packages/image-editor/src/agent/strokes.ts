@@ -233,7 +233,7 @@ interface StrokeHelpers {
 }
 
 /** an op's brush: its preset's values with the op's own fields over them, group by group */
-export function opBrush(raw: Raw, tool: BrushTool = 'brush'): Raw {
+function opBrush(raw: Raw, tool: BrushTool = 'brush'): Raw {
   // without a preset, the one the tool starts with in the editor
   const start = TOOL_START[tool] ? tool : 'brush'
   const preset = (toolPresetValues(start, (raw.preset as string) ?? TOOL_START[start].preset) ??
