@@ -136,7 +136,16 @@ test('a code element plays and seeks on the canvas, with no network and no acces
   await expect.poll(async () => (await drawn(worker)).t, { timeout: 10_000 }).toBeGreaterThan(1.2)
   expect((await drawn(worker)).rgb).toEqual([0, 0, 255])
   await frame.locator('[data-code-play]').click()
-  const held = (await drawn(worker)).t
+  // a frame already on its way when Pause lands may still draw (Chromium under load)
+  let held = -1
+  await expect
+    .poll(async () => {
+      const before = (await drawn(worker)).t
+      await page.waitForTimeout(300)
+      held = (await drawn(worker)).t
+      return held === before
+    })
+    .toBe(true)
   await page.waitForTimeout(500)
   expect((await drawn(worker)).t).toBe(held)
 
