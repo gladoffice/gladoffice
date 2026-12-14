@@ -463,4 +463,3 @@ export function bitmapTip(values: object): TipId | null {
   const shape = fieldValue(values, 'tip.shape')
   return isTipId(shape) ? shape : null
 }
-
