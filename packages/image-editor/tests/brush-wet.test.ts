@@ -3,7 +3,8 @@
 // colour from where the brush has been, and a watercolour wash darkened at the whole
 // stroke's border and in the paper grain's valleys.
 import { describe, expect, it } from 'vitest'
-import { Wash, WetMix, wetKind, type Grain } from '../src/brush/wet'
+import { Wash, WetMix, wetKind, type Grain, type Original } from '../src/brush/wet'
+import { TileEdit } from '../src/history'
 import { dabsTo } from '../src/paint'
 import { blank, type Pixels } from '../src/pixels'
 
@@ -72,14 +73,39 @@ describe('wet media: colour pickup', () => {
 
   it('wetter paint carries picked colour further', () => {
     const redAt = (wetness: number) => {
-      const p = twoColours(80, 20)
+      // pick up red, then go on over white so only the carried red shows
+      const p = canvas(80, 20, (x) => (x < 40 ? [255, 0, 0] : [255, 255, 255]))
       const mix = new WetMix(p, { color: [255, 255, 255], size: 8, opacity: 1, hardness: 1, pickup: 0.6, wetness })
-      // pick up red, then go on over a white strip so only the carried red shows
-      for (let x = 44; x < 80; x++) for (let y = 0; y < 20; y++) p.data.set([255, 255, 255, 255], (y * 80 + x) * 4)
       drag([[6, 10], [76, 10]], 4, (x, y, r) => mix.dab(x, y, r))
       return 255 - px(p, 56, 10)[1]!
     }
     expect(redAt(0.9)).toBeGreaterThan(redAt(0.3) + 10)
+  })
+
+  it('the dab spacing does not change the balance of picked and brush colour', () => {
+    // a black brush on white: the reservoir settles between them by the two rates alone
+    const grey = (step: number, wetness: number) => {
+      const p = canvas(80, 20, () => [255, 255, 255])
+      const mix = new WetMix(p, { color: [0, 0, 0], size: 16, opacity: 1, hardness: 1, pickup: 0.9, wetness })
+      drag([[8, 10], [72, 10]], 8, (x, y, r) => mix.dab(x, y, r), step)
+      return px(p, 60, 10)[0]!
+    }
+    for (const wetness of [0, 0.5]) {
+      const [a, b, c] = [1, 2, 4].map((step) => grey(step, wetness))
+      expect(Math.abs(a! - b!)).toBeLessThanOrEqual(3)
+      expect(Math.abs(a! - c!)).toBeLessThanOrEqual(3)
+    }
+  })
+
+  it('pickup takes up only selected pixels', () => {
+    const p = twoColours(60, 20)
+    const mask = new Uint8Array(60 * 20)
+    for (let y = 0; y < 20; y++) for (let x = 30; x < 60; x++) mask[y * 60 + x] = 255
+    const mix = new WetMix(p, { color: [0, 255, 0], size: 8, opacity: 1, hardness: 1, pickup: 0.8, wetness: 1, mask })
+    drag([[6, 10], [54, 10]], 4, (x, y, r) => mix.dab(x, y, r))
+    // the red outside the selection never gets into the brush
+    for (let x = 30; x < 56; x++) expect(px(p, x, 10)[0]).toBeLessThanOrEqual(1)
+    expect(px(p, 10, 10)).toEqual([255, 0, 0, 255])
   })
 
   it('the dab spacing does not change the pickup', () => {
@@ -242,6 +268,19 @@ describe('wet media: fields', () => {
   })
 })
 
+describe('wet media: the layer before the stroke', () => {
+  it('TileEdit.originalRow reads a row across touched and untouched tiles as it was', () => {
+    const p = canvas(600, 4, (x) => [x % 256, 0, 0])
+    const before = new Uint8ClampedArray(p.data)
+    const edit = new TileEdit(() => p, 'brush')
+    edit.touch(250, 0, 300, 4)
+    p.data.fill(9, (600 + 250) * 4, (600 + 300) * 4)
+    const row = new Uint8ClampedArray(400 * 4)
+    edit.originalRow(100, 500, 1, row)
+    expect([...row]).toEqual([...before.subarray((600 + 100) * 4, (600 + 500) * 4)])
+  })
+})
+
 describe('wet media: performance', () => {
   it('a 500-dab stroke on a 2000 px canvas stays within the per-dab budget', () => {
     const size = 2000
@@ -251,28 +290,41 @@ describe('wet media: performance', () => {
       const t = (i / 100) % 2
       points.push([100 + 1800 * (t < 1 ? t : 2 - t), 300 + i * 3.5 + 80 * Math.sin(i / 8)])
     }
-    const time = (make: (p: Pixels) => { dab(x: number, y: number, r: number): void; finish?(): void }) => {
+    type Brush = { dab(x: number, y: number, r: number): void; finish?(): void }
+    // as the editor will call them: the undo tiles give the boxes and the pixels before the stroke
+    type Make = (p: Pixels, touch: (x0: number, y0: number, x1: number, y1: number) => void, original: Original) => Brush
+    const time = (make: Make, path = points, r = 30, step = r / 2) => {
       const p = canvas(size, size, (x) => (x < size / 2 ? [200, 40, 40] : [40, 40, 200]))
-      const brush = make(p)
+      const edit = new TileEdit(() => p, 'brush')
+      const brush = make(p, (...box) => edit.touch(...box), (x0, x1, y, out) => edit.originalRow(x0, x1, y, out))
       let dabs = 0
       const t0 = performance.now()
-      drag(points, 30, (x, y, r) => (dabs++, brush.dab(x, y, r)))
+      drag(path, r, (x, y, rr) => (dabs++, brush.dab(x, y, rr)), step)
       const t1 = performance.now()
       brush.finish?.()
       const t2 = performance.now()
       return { perDab: (t1 - t0) / dabs, finish: t2 - t1, dabs }
     }
-    const mix = time((p) => new WetMix(p, { color: [240, 220, 60], size: 60, opacity: 1, hardness: 0.6, pickup: 0.5, wetness: 0.7 }))
+    const mixOf = (size: number): Make => (p, touch, original) =>
+      new WetMix(p, { color: [240, 220, 60], size, opacity: 1, hardness: 0.6, pickup: 0.5, wetness: 0.7, touch }, original)
+    const mix = time(mixOf(60))
     const wash = time(
-      (p) =>
-        new Wash(p, { color: [30, 80, 160], size: 60, opacity: 0.4, hardness: 0.6, edgeDarkening: 0.8, granulation: 0.5, grain: noiseGrain(64) }),
+      (p, touch, original) =>
+        new Wash(
+          p,
+          { color: [30, 80, 160], size: 60, opacity: 0.4, hardness: 0.6, edgeDarkening: 0.8, granulation: 0.5, grain: noiseGrain(64), touch },
+          original,
+        ),
     )
+    // the largest brush, 300 px, at the wet brushes' spacing (an eighth of the size)
+    const big = time(mixOf(300), [[300, 1000], [1700, 1000]], 150, 300 / 8)
     console.info(
-      `wet mix ${mix.dabs} dabs: ${mix.perDab.toFixed(3)} ms a dab; wash ${wash.dabs} dabs: ${wash.perDab.toFixed(3)} ms a dab, finish ${wash.finish.toFixed(1)} ms`,
+      `wet mix ${mix.dabs} dabs: ${mix.perDab.toFixed(3)} ms a dab; 300 px: ${big.perDab.toFixed(2)} ms a dab; wash ${wash.dabs} dabs: ${wash.perDab.toFixed(3)} ms a dab, finish ${wash.finish.toFixed(1)} ms`,
     )
     expect(mix.dabs).toBeGreaterThan(400)
     expect(mix.perDab).toBeLessThan(4)
     expect(wash.perDab).toBeLessThan(4)
+    expect(big.perDab).toBeLessThan(40)
     // about 40 ms on the development machine; the room is for loaded CI runners
     expect(wash.finish).toBeLessThan(120)
   })

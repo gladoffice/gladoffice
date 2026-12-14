@@ -12,7 +12,8 @@ export type Cover = (dx: number, dy: number, r: number) => number
 export function roundCover(hardness: number): Cover {
   const hard = Math.min(0.99, Math.max(0, hardness))
   return (dx, dy, r) => {
-    const d = Math.hypot(dx, dy) / r
+    // sqrt, not Math.hypot: this runs for every pixel of every dab, and hypot is several times slower
+    const d = Math.sqrt(dx * dx + dy * dy) / r
     return d >= 1 ? 0 : d <= hard ? 1 : (1 - d) / (1 - hard)
   }
 }
@@ -22,6 +23,16 @@ export interface Grain {
   width: number
   height: number
   data: ArrayLike<number>
+}
+
+/** reads the layer as it was before the stroke: row `y` from `x0` to `x1` (exclusive), RGBA, into `out` from 0 (TileEdit.originalRow) */
+export type Original = (x0: number, x1: number, y: number, out: Uint8ClampedArray) => void
+
+/** an Original over a copy of the layer taken now */
+function snapshot(target: Pixels): Original {
+  const copy = new Uint8ClampedArray(target.data)
+  const w = target.width
+  return (x0, x1, y, out) => out.set(copy.subarray((y * w + x0) * 4, (y * w + x1) * 4))
 }
 
 interface WetOptions {
@@ -63,6 +74,9 @@ export function wetKind(wet: { pickup?: number; edgeDarkening?: number; granulat
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
 
+/** a rate per brush diameter for a share left after one diameter; capped, so 0 left means nearly all gone in a small step */
+const rate = (left: number) => -Math.log(Math.max(1e-4, Math.min(1, left)))
+
 /** the dab's box [x0, y0, x1, y1) on the canvas, or null when it is off the canvas */
 function dabBox(p: Pixels, cx: number, cy: number, r: number): [number, number, number, number] | null {
   const x0 = Math.max(0, Math.floor(cx - r))
@@ -72,77 +86,37 @@ function dabBox(p: Pixels, cx: number, cy: number, r: number): [number, number, 
   return x0 < x1 && y0 < y1 ? [x0, y0, x1, y1] : null
 }
 
-/** reads the pixel at (x, y) as it was before the stroke (TileEdit.original) */
-export type Original = (x: number, y: number, out: number[]) => void
-
-/** an Original over a copy of the layer taken now */
-function snapshot(target: Pixels): Original {
-  const copy = new Uint8ClampedArray(target.data)
-  const w = target.width
-  return (x, y, out) => {
-    const i = (y * w + x) * 4
-    out[0] = copy[i]!
-    out[1] = copy[i + 1]!
-    out[2] = copy[i + 2]!
-    out[3] = copy[i + 3]!
-  }
-}
-
-/**
- * The colour premultiplied by its alpha at (x, y), in pixel-centre units, bilinear and
- * clamped to the edges, into `out` at `at`. Premultiplied per tap, so a transparent
- * neighbour's RGB never bleeds in.
- */
-function samplePremul(read: Original, width: number, height: number, x: number, y: number, out: Float32Array, at: number, px: number[]) {
-  x = Math.min(width - 1, Math.max(0, x))
-  y = Math.min(height - 1, Math.max(0, y))
-  const x0 = Math.floor(x)
-  const y0 = Math.floor(y)
-  const fx = x - x0
-  const fy = y - y0
-  out[at] = out[at + 1] = out[at + 2] = out[at + 3] = 0
-  for (let t = 0; t < 4; t++) {
-    const w = (t & 1 ? fx : 1 - fx) * (t & 2 ? fy : 1 - fy)
-    if (w <= 0) continue
-    read(Math.min(width - 1, x0 + (t & 1)), Math.min(height - 1, y0 + (t >> 1)), px)
-    const k = (w * px[3]!) / 255
-    out[at] += px[0]! * k
-    out[at + 1] += px[1]! * k
-    out[at + 2] += px[2]! * k
-    out[at + 3] += w * px[3]!
-  }
-}
-
 /**
  * Colour pickup: the brush's reservoir, a premultiplied colour per tip pixel, moves with
- * the tip. Each dab lays it down, then takes up the layer's colour under the tip as it was
- * before the stroke and thins back towards the brush's colour, both by the way travelled.
- * Reading the layer before the stroke, not the paint this stroke just laid, is what keeps
- * the pickup independent of the dab spacing: denser dabs would otherwise cover the canvas
- * with the brush's own paint before it could be picked up.
+ * the tip. Each dab lays it down, then moves each covered reservoir pixel towards the
+ * layer's colour under it (as it was before the stroke, selected pixels only) and every
+ * reservoir pixel back towards the brush's colour. Both are rates per way travelled,
+ * solved exactly over the dab's step, so the dab spacing does not change the result.
  */
 export class WetMix {
   private readonly side: number
   private readonly carry: Float32Array
-  private readonly under: Float32Array
   private readonly paint: [number, number, number, number]
   private readonly cover: Cover
   private readonly original: Original
   private readonly mix = new Float32Array(4)
-  private readonly px = [0, 0, 0, 0]
+  private readonly under = new Float32Array(4)
+  private row = new Uint8ClampedArray(0)
+  /** the layer before the stroke under the dab, premultiplied, and its selection share */
+  private patch = new Float32Array(0)
+  private patchSel = new Float32Array(0)
   private last: [number, number] | null = null
 
   constructor(
     private target: Pixels,
     private o: MixOptions,
-    /** read only inside touched boxes or untouched pixels; a copy of `target` when left out */
+    /** a copy of `target` when left out */
     original?: Original,
   ) {
     this.side = Math.ceil(Math.max(1, o.size) + 2)
     this.paint = [o.color[0], o.color[1], o.color[2], 255]
     this.carry = new Float32Array(this.side * this.side * 4)
     for (let k = 0; k < this.carry.length; k += 4) this.carry.set(this.paint, k)
-    this.under = new Float32Array(this.carry.length)
     this.cover = o.cover ?? roundCover(o.hardness)
     this.original = original ?? (o.pickup > 0 ? snapshot(target) : () => {})
   }
@@ -150,22 +124,13 @@ export class WetMix {
   dab(cx: number, cy: number, r: number): void {
     const step = this.last ? Math.hypot(cx - this.last[0], cy - this.last[1]) : 0
     this.last = [cx, cy]
-    const { width, height, data } = this.target
+    const { width, data } = this.target
     const box = dabBox(this.target, cx, cy, r)
     if (!box) return
     const [x0, y0, x1, y1] = box
     this.o.touch?.(x0, y0, x1, y1)
-    const { side, carry, under, cover, mix } = this
+    const { side, carry, cover, mix } = this
     const h = side / 2 - 0.5
-    const reach = Math.min(h, r + 1)
-    // the layer before the stroke under the reservoir's cells the dab reaches
-    const j0 = Math.max(0, Math.floor(h - reach))
-    const j1 = Math.min(side, Math.ceil(h + reach) + 1)
-    if (this.o.pickup > 0 && step > 0)
-      for (let j = j0; j < j1; j++)
-        for (let i = j0; i < j1; i++)
-          samplePremul(this.original, width, height, cx - h + i - 0.5, cy - h + j - 0.5, under, (j * side + i) * 4, this.px)
-
     const opacity = clamp01(this.o.opacity)
     const mask = this.o.mask
     for (let y = y0; y < y1; y++)
@@ -190,21 +155,114 @@ export class WetMix {
         }
         data[i + 3] = a * 255
       }
-
-    // pickup and thinning by the way travelled, in brush diameters, so spacing does not matter
     const way = step / Math.max(1, 2 * r)
-    const take = 1 - Math.pow(1 - clamp01(this.o.pickup), way)
-    const keep = Math.pow(clamp01(this.o.wetness), way)
-    if (take <= 0 && keep >= 1) return
-    const paint = this.paint
+    if (way > 0) this.soak(cx, cy, r, way)
+  }
+
+  /**
+   * The reservoir over a way of `way` brush diameters. A covered pixel C moves towards both
+   * the layer's colour U (rate lp) and the paint P (rate lw); exactly, towards their
+   * balance E = (lp·U + lw·P) / (lp + lw) by the share 1 − e^−(lp+lw)·way. Uncovered pixels
+   * only thin back towards P.
+   */
+  private soak(cx: number, cy: number, r: number, way: number): void {
+    const { side, carry, paint, cover, under } = this
+    const h = side / 2 - 0.5
+    const lp = this.o.pickup > 0 ? rate(1 - this.o.pickup) : 0
+    const lw = rate(this.o.wetness)
+    const thin = Math.exp(-lw * way)
+    const full = Math.exp(-(lp + lw) * way)
+    const reach = Math.min(h, r + 1)
+    const j0 = Math.max(0, Math.floor(h - reach))
+    const j1 = Math.min(side, Math.ceil(h + reach) + 1)
+    // cell i sits at canvas x = cx - h + i; its sample, in pixel-centre units, 0.5 less
+    const ox = cx - h - 0.5
+    const oy = cy - h - 0.5
+    const patch = lp > 0 ? this.readPatch(Math.floor(ox + j0), Math.floor(oy + j0), Math.floor(ox + j1 - 1) + 2, Math.floor(oy + j1 - 1) + 2) : null
     for (let j = 0; j < side; j++)
       for (let i = 0; i < side; i++) {
         const k = (j * side + i) * 4
-        if (keep < 1) for (let c = 0; c < 4; c++) carry[k + c] = paint[c]! + (carry[k + c]! - paint[c]!) * keep
-        if (take <= 0 || j < j0 || j >= j1 || i < j0 || i >= j1) continue
-        const t = cover(i - h, j - h, r) > 0 ? take : 0
-        if (t > 0) for (let c = 0; c < 4; c++) carry[k + c] = carry[k + c]! + (under[k + c]! - carry[k + c]!) * t
+        let sel = 0
+        if (patch && j >= j0 && j < j1 && i >= j0 && i < j1 && cover(i - h, j - h, r) > 0)
+          sel = this.sample(patch, ox + i, oy + j)
+        const lu = lp * sel
+        if (lu <= 0) {
+          if (thin < 1) for (let c = 0; c < 4; c++) carry[k + c] = paint[c]! + (carry[k + c]! - paint[c]!) * thin
+          continue
+        }
+        const total = lu + lw
+        const f = sel === 1 ? full : Math.exp(-total * way)
+        for (let c = 0; c < 4; c++) {
+          const e = (lu * under[c]! + lw * paint[c]!) / total
+          carry[k + c] = e + (carry[k + c]! - e) * f
+        }
       }
+  }
+
+  private px0 = 0
+  private py0 = 0
+  private pw = 0
+  private ph = 0
+
+  /** the layer before the stroke over [x0, x1) × [y0, y1), clamped to the canvas, premultiplied, read a row at a time */
+  private readPatch(x0: number, y0: number, x1: number, y1: number): Float32Array {
+    const { width, height } = this.target
+    x0 = Math.max(0, x0)
+    y0 = Math.max(0, y0)
+    x1 = Math.min(width, x1)
+    y1 = Math.min(height, y1)
+    const w = Math.max(0, x1 - x0)
+    const hgt = Math.max(0, y1 - y0)
+    this.px0 = x0
+    this.py0 = y0
+    this.pw = w
+    this.ph = hgt
+    if (this.patch.length < w * hgt * 4) {
+      this.patch = new Float32Array(w * hgt * 4)
+      this.patchSel = new Float32Array(w * hgt)
+    }
+    if (this.row.length < w * 4) this.row = new Uint8ClampedArray(w * 4)
+    const { patch, patchSel, row } = this
+    const mask = this.o.mask
+    for (let y = 0; y < hgt; y++) {
+      this.original(x0, x1, y0 + y, row)
+      for (let x = 0; x < w; x++) {
+        const a = row[x * 4 + 3]! / 255
+        const o = (y * w + x) * 4
+        patch[o] = row[x * 4]! * a
+        patch[o + 1] = row[x * 4 + 1]! * a
+        patch[o + 2] = row[x * 4 + 2]! * a
+        patch[o + 3] = row[x * 4 + 3]!
+        patchSel[y * w + x] = mask ? mask[(y0 + y) * width + x0 + x]! / 255 : 1
+      }
+    }
+    return patch
+  }
+
+  /**
+   * The patch's premultiplied colour at canvas (x, y) in pixel-centre units, bilinear over
+   * the selected taps only, into `under`; returns the selected share of the taps (0: none).
+   */
+  private sample(patch: Float32Array, x: number, y: number): number {
+    const { pw, ph, patchSel, under } = this
+    if (!pw || !ph) return 0
+    x = Math.min(pw - 1, Math.max(0, x - this.px0))
+    y = Math.min(ph - 1, Math.max(0, y - this.py0))
+    const xa = Math.floor(x)
+    const ya = Math.floor(y)
+    const fx = x - xa
+    const fy = y - ya
+    under[0] = under[1] = under[2] = under[3] = 0
+    let sel = 0
+    for (let t = 0; t < 4; t++) {
+      const q = Math.min(ph - 1, ya + (t >> 1)) * pw + Math.min(pw - 1, xa + (t & 1))
+      const w = (t & 1 ? fx : 1 - fx) * (t & 2 ? fy : 1 - fy) * patchSel[q]!
+      if (w <= 0) continue
+      sel += w
+      for (let c = 0; c < 4; c++) under[c] += patch[q * 4 + c]! * w
+    }
+    if (sel > 0) for (let c = 0; c < 4; c++) under[c] /= sel
+    return sel
   }
 }
 
@@ -222,7 +280,7 @@ export class Wash {
   private readonly rowEnd: Int32Array
   private readonly original: Original
   private readonly cover: Cover
-  private readonly px = [0, 0, 0, 0]
+  private readonly row: Uint8ClampedArray
 
   constructor(
     private target: Pixels,
@@ -233,6 +291,7 @@ export class Wash {
     this.coverage = new Uint8Array(target.width * target.height)
     this.rowStart = new Int32Array(target.height).fill(target.width)
     this.rowEnd = new Int32Array(target.height)
+    this.row = new Uint8ClampedArray(target.width * 4)
     this.cover = o.cover ?? roundCover(o.hardness)
     this.original = original ?? snapshot(target)
   }
@@ -248,6 +307,7 @@ export class Wash {
     for (let y = y0; y < y1; y++) {
       this.rowStart[y] = Math.min(this.rowStart[y]!, x0)
       this.rowEnd[y] = Math.max(this.rowEnd[y]!, x1)
+      let read = false
       for (let x = x0; x < x1; x++) {
         const p = y * width + x
         let c = this.cover(x + 0.5 - cx, y + 0.5 - cy, r)
@@ -255,7 +315,11 @@ export class Wash {
         const c8 = Math.round(c * 255)
         if (c8 <= this.coverage[p]!) continue
         this.coverage[p] = c8
-        this.compose(p, x, y, 1)
+        if (!read) {
+          this.original(x0, x1, y, this.row)
+          read = true
+        }
+        this.compose(p, x, y, 1, (x - x0) * 4)
       }
     }
   }
@@ -300,7 +364,7 @@ export class Wash {
     const w = x1 - x0
     const h = y1 - y0
     const sw = w + 1
-    // at most 255 × 4 M for a whole 2000 × 2000 canvas: within an Int32
+    // a band's sum is at most 255 × its area (8192 × (64 + 2 × 90) px at the size limits): within an Int32
     const sat = new Int32Array(sw * (h + 1))
     for (let y = 0; y < h; y++) {
       let row = 0
@@ -314,7 +378,10 @@ export class Wash {
     for (let y = yb; y < ye; y++) {
       const ty = Math.max(0, y - y0 - r)
       const by = Math.min(h, y - y0 + r + 1)
-      for (let x = Math.max(x0, this.rowStart[y]!); x < Math.min(x1, this.rowEnd[y]!); x++) {
+      const start = Math.max(x0, this.rowStart[y]!)
+      const end = Math.min(x1, this.rowEnd[y]!)
+      let read = false
+      for (let x = start; x < end; x++) {
         const c = coverage[y * width + x]!
         if (!c) continue
         const lx = Math.max(0, x - x0 - r)
@@ -324,13 +391,17 @@ export class Wash {
         // the inside (density 1) already shows the plain wash the dabs drew; 1/512 of
         // density is under a byte's step at any opacity
         if (rise < 1 / 512) continue
-        this.compose(y * width + x, x, y, 1 + rise)
+        if (!read) {
+          this.original(start, end, y, this.row)
+          read = true
+        }
+        this.compose(y * width + x, x, y, 1 + rise, (x - start) * 4)
       }
     }
   }
 
-  /** the original pixel `p` with the wash over it at the stroke's coverage × `density` × the grain */
-  private compose(p: number, x: number, y: number, density: number): void {
+  /** pixel `p` from its original (`this.row` at `at`) with the wash over it at the stroke's coverage × `density` × the grain */
+  private compose(p: number, x: number, y: number, density: number, at: number): void {
     const { color, opacity, granulation, grain } = this.o
     if (grain && granulation > 0) {
       const g = grain.data[(y % grain.height) * grain.width + (x % grain.width)]! / 255
@@ -338,21 +409,20 @@ export class Wash {
     }
     const alpha = Math.min(1, clamp01(opacity) * (this.coverage[p]! / 255) * density)
     const i = p * 4
-    const src = this.px
-    this.original(x, y, src)
+    const src = this.row
     const data = this.target.data
-    const ab = src[3]! / 255
+    const ab = src[at + 3]! / 255
     const ao = alpha + ab * (1 - alpha)
     if (ao <= 0) {
-      data[i] = src[0]!
-      data[i + 1] = src[1]!
-      data[i + 2] = src[2]!
+      data[i] = src[at]!
+      data[i + 1] = src[at + 1]!
+      data[i + 2] = src[at + 2]!
       data[i + 3] = 0
       return
     }
     for (let c = 0; c < 3; c++) {
       const s = color[c]! / 255
-      const back = src[c]! / 255
+      const back = src[at + c]! / 255
       // W3C compositing: the multiply blend weighted by the backdrop's alpha, then source-over
       const blended = (1 - ab) * s + ab * back * s
       data[i + c] = ((alpha * blended + ab * back * (1 - alpha)) / ao) * 255

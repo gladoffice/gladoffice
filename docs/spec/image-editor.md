@@ -1065,35 +1065,43 @@ keep to the selection and report each box they are about to change first (the un
 - **Colour pickup** (`WetMix`; options `pickup` and `wetness`, 0–1): the brush holds a
   reservoir of paint the size of its tip, a colour per tip pixel, filled with the brush's
   colour. Each dab lays the reservoir down (by the dab's coverage × opacity, each dab over
-  the last), then takes up the layer's colour under the tip into it, by `pickup` per brush
-  diameter of way travelled, the same share in every reservoir pixel the tip covers (a share
-  that fell off with the tip's softness would leave the reservoir's rim the brush's colour,
-  which shows as an arc at every dab). Its dabs are an eighth of the size apart, as the
-  smudge's. It takes up the layer as it was before the stroke (the undo
-  tiles' copy), never the paint this stroke has just laid: otherwise denser dabs would cover
-  the canvas with the brush's own paint before it could be picked up, and the spacing would
-  decide how much colour is carried. So a stroke picks up earlier strokes' wet paint but not
-  its own where it crosses itself. Picked-up colour thins back towards the brush's colour as the
-  brush travels: `wetness` is the share of it still in the brush after a way of one brush
-  diameter (0: gone at once, 1: never). The reservoir moves with the tip and is read where
-  each pixel sits under it, so a drag carries the colour of the places behind the brush
-  forwards: the smudge's carried colour (Tools › Smudge, the same sampling), with the
-  brush's own paint added. Pickup and thinning go by the way travelled, not by the dab, so
-  the dab spacing does not change how far colour is carried. Colours mix premultiplied by
-  their alpha, so picking up transparent pixels thins the paint without darkening it. With
-  `pickup` 0 the brush lays its own colour.
+  the last); then, over the way the brush moved since the last dab, every reservoir pixel
+  the tip covers moves towards the layer's colour under it at the rate `pickup` (the share
+  of the reservoir's colour that is the layer's after one brush diameter of way, were there
+  no thinning), and every reservoir pixel moves back towards the brush's colour at the rate
+  `wetness` (the share of picked-up colour still in the brush after one diameter; 0: gone
+  almost at once, 1: never). The two rates are solved together and exactly over each step
+  (towards their balance `(pickup rate × layer + thinning rate × paint) / (sum)`), so the
+  dab spacing changes neither how far colour is carried nor the mix it settles at. The rate
+  is the same in every reservoir pixel the tip covers (one that fell off with the tip's
+  softness would leave the reservoir's rim the brush's colour, an arc at every dab). Its
+  dabs are an eighth of the size apart, as the smudge's.
+  - It takes up the layer as it was before the stroke (the undo tiles' copy,
+    `TileEdit.originalRow`), never the paint this stroke has just laid: otherwise denser
+    dabs would cover the canvas with the brush's own paint before it could be picked up. So
+    a stroke picks up earlier strokes' wet paint but not its own where it crosses itself.
+  - It takes up only selected pixels (each sample weighted by the selection, the rate by the
+    selected share), so colour from outside the selection never gets in.
+  - The reservoir moves with the tip and is read where each pixel sits under it, so a drag
+    carries the colour of the places behind the brush forwards: the smudge's carried colour
+    (Tools › Smudge, the same sampling), with the brush's own paint added. Colours mix
+    premultiplied by their alpha, so picking up transparent pixels thins the paint without
+    darkening it. With `pickup` 0 the brush lays its own colour.
 - **Watercolour wash** (`Wash`; options `edgeDarkening` 0–1 and `granulation` 0–1, an
   optional paper `grain`): a stroke is one wash. Each dab raises the stroke's coverage map
   (the most any dab gave a pixel, as the plain brush), and the layer shows the original
   pixels with the wash over them, so overlapping dabs never build up. The wash darkens what
   is under it as transparent paint does: multiply over painted pixels, normal into
-  transparent ones (the W3C compositing formula), at opacity × the pigment density.
+  transparent ones (the W3C compositing formula), at coverage × opacity × the pigment
+  density (at most 1). Opacity caps what overlapping dabs give; the pigment density (dark
+  edges, the grain's valleys) can take a pixel past it, as pooled pigment does.
   - Edge darkening is computed once, on the whole stroke's footprint, when the stroke ends
     (as the paint dries): the mean coverage within a square of radius 30 % of the brush size
     (at least 1 px; cut to the canvas, so a wash running off the canvas does not darken along
     its edge) is subtracted from the coverage, and the pigment density becomes
-    `1 + 2 × edgeDarkening × (coverage − mean)`, so the density rises towards the
-    footprint's border and is 1 in its inside. Never per dab: darkening each dab's outline
+    `1 + 2 × edgeDarkening × max(0, coverage − mean)`, so the density rises towards the
+    footprint's border and is 1 in its inside (and in a soft rim, whose coverage is below
+    its mean: only darkening, never lightening). Never per dab: darkening each dab's outline
     leaves rings along the stroke. While the stroke is painted it shows the plain wash.
   - Granulation: pigment settles in the paper's valleys. The grain is the picture's paper,
     a tiled grey picture anchored to the canvas (255 a peak; batch 2's papers), and the density is
@@ -1103,12 +1111,15 @@ keep to the selection and report each box they are about to change first (the un
     grown by the radius (a summed-area table per band), so a long zigzag stroke costs about
     its footprint, not its whole bounding box.
 - **Performance** (the dab engine runs on the main thread, as the smudge, so the brush
-  follows the pointer): a dab costs the tip's square (pickup) or the dab's box (wash); the
-  wash's finish costs one pass over its bands and one look per painted pixel, once. No
-  Worker, OffscreenCanvas or WebAssembly is needed at these costs (`tests/brush-wet.test.ts`,
-  `a 500-dab stroke on a 2000 px canvas stays within the per-dab budget`: a 60 px brush
-  zigzagging across the canvas twice; under 4 ms a dab and 120 ms for the finish on the test
-  runner, about 0.7 ms, 0.2 ms and 40 ms on the development machine).
+  follows the pointer): a dab costs the dab's box and, for the pickup, the reservoir pixels
+  the tip covers, the layer before the stroke read a row at a time; the wash's finish costs
+  one pass over its bands and one look per painted pixel, once. No Worker, OffscreenCanvas
+  or WebAssembly is needed at these costs (`tests/brush-wet.test.ts`, `a 500-dab stroke on a
+  2000 px canvas stays within the per-dab budget`, through a real `TileEdit`: a 60 px brush
+  zigzagging across the canvas twice, under 4 ms a dab and 120 ms for the finish, and a
+  300 px pickup brush, under 40 ms a dab; about 0.6 ms, 0.2 ms, 45 ms and 11–18 ms on the
+  development machine). A 300 px pickup dab is the one heavy case; its dabs are 37 px apart,
+  so a fast stroke still lays only a few dozen a second.
 - **Fields** (Brush options UI, its table: the Wet section of Brush settings, Brush only):
   `wet.wetness`, `wet.pickup`, `wet.edgeDarkening` and `wet.granulation`, 0–100 % each,
   default 0 (the engine takes them as 0–1). There is no medium switch: a stroke is a wash
@@ -1117,14 +1128,15 @@ keep to the selection and report each box they are about to change first (the un
   is the picture's paper (Brush options UI, `texture.paper`; Smooth has no grain, so it
   does not granulate), not a field of the wet group. Flow (batch 2): the pickup lays
   coverage × flow × opacity a dab (wet paint is moved, never stacked to a cap); the wash
-  takes coverage × flow into its coverage map, so it never passes Opacity.
+  takes coverage × flow into its coverage map, so overlapping dabs never pass Opacity.
 - **Presets** (batch 3's rows of `src/brush/presets.ts`, Brush options UI): Round wash
-  (edge darkening 60 %, granulation 40 %, opacity 45 %, hardness 50), Flat wash (the same
+  (edge darkening 60 %, granulation 40 %, opacity 45 %, hardness 80), Flat wash (the same
   with a flat tip), Wet on wet (pickup 40 %, wetness 80 %, soft round); Flat oil and Bristle
   oil take pickup 35 %, wetness 70 %.
 - **Wiring** (after batches 1 and 2 land): `Stroke` (`src/paint.ts`) calls `WetMix` or
   `Wash` per dab with the tip as the `cover` function, the TileEdit's `touch` and
-  `original`, and the picture's paper as `grain`; the `brush` op, the CLI and MCP take the
+  `originalRow`, and the picture's paper as `grain`, and calls the wash's `finish` when the
+  stroke ends; the `brush` op, the CLI and MCP take the
   fields through `src/brush/fields.ts` in the same change (One core, thin shells). Until
   then the functions have no caller but their tests and the demo harness
   (`bench/brush-wet-demo.ts`, which writes PNGs of each medium beside the plain opacity
@@ -1132,8 +1144,10 @@ keep to the selection and report each box they are about to change first (the un
 - Acceptance (`tests/brush-wet.test.ts`): `with no pickup the brush lays its own colour`,
   `a drag carries colour from where the brush has been`, `a plain opacity brush carries no
   colour`, `wetter paint carries picked colour further`, `the dab spacing does not change
-  the pickup`, `picking up transparent pixels thins the paint without darkening it`,
-  `pickup keeps to the selection`, `a wash does not build up where its dabs overlap`,
+  the balance of picked and brush colour`, `pickup takes up only selected pixels`, `the dab
+  spacing does not change the pickup`, `picking up transparent pixels thins the paint
+  without darkening it`, `pickup keeps to the selection`, `TileEdit.originalRow reads a row
+  across touched and untouched tiles as it was`, `a wash does not build up where its dabs overlap`,
   `edge darkening darkens the footprint's border, not its inside`, `edge darkening along a
   stroke leaves no rings`, `the wash shows plain until the stroke ends`, `granulation
   darkens the grain's valleys and keeps the mean`, `a wash multiplies over the colour
