@@ -77,12 +77,7 @@ export function strokeCoverage(
 }
 
 /** an S-curve across a w × h box, `margin` in from its ends, a pen's pressure rising and falling along it */
-function sCurve(
-  w: number,
-  h: number,
-  margin: number,
-  count = 48,
-): [number, number, number][] {
+function sCurve(w: number, h: number, margin: number, count = 48): [number, number, number][] {
   return Array.from({ length: count + 1 }, (_, k) => {
     const t = k / count
     return [
