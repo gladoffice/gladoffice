@@ -131,4 +131,13 @@ export default {
   denoiseAsNewLayer:
     'Podczas inteligentnego odszumiania warstwa została zmieniona, zablokowana lub usunięta. Wynik umieszczono na nowej warstwie.',
   denoising: 'Odszumianie…',
+  brushTip: 'Tip',
+  tipRound: 'Round',
+  tipFlat: 'Flat',
+  tipBristle: 'Bristle',
+  tipRoundness: 'Roundness',
+  tipAngle: 'Angle',
+  tipFollowStroke: 'Follow stroke',
+  taperStart: 'Taper start',
+  taperEnd: 'Taper end',
 } satisfies Record<keyof typeof en, string>

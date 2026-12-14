@@ -132,4 +132,13 @@ export default {
   denoiseAsNewLayer:
     'Lớp đã thay đổi, bị khóa hoặc bị xóa trong khi khử nhiễu thông minh, nên kết quả nằm trên một lớp mới.',
   denoising: 'Đang khử nhiễu…',
+  brushTip: 'Tip',
+  tipRound: 'Round',
+  tipFlat: 'Flat',
+  tipBristle: 'Bristle',
+  tipRoundness: 'Roundness',
+  tipAngle: 'Angle',
+  tipFollowStroke: 'Follow stroke',
+  taperStart: 'Taper start',
+  taperEnd: 'Taper end',
 } satisfies Record<keyof typeof en, string>

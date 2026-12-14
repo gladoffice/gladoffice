@@ -494,14 +494,15 @@ export const upscaleParts =
  * `shape/drop-source.ts`), and the busy editor's inert walk (`editor/inert-except.ts`; out of
  * the first open) and the standalone modal's turn (`editor/modal-answer.ts`, which only on-use
  * parts call), and what only the long actions import, on use: the paste (`paste.ts`), Remove
- * Background's merge (`cutout.ts`) and the PDF page picker (`formats/PdfPage.svelte`): ONE
+ * Background's merge (`cutout.ts`) and the PDF page picker (`formats/PdfPage.svelte`), and the
+ * brush tip and taper options (`tools/BrushTip.svelte`, shown after the first paint): ONE
  * chunk, `long-actions`, which the
  * opened editor fetches while idle (shell-registry.ts, `likelyAfterOpen`). Left to Rollup the
  * small modules would be chunks of their own, each a request on first use, and the last three
  * joined a 287 KB Brotli chunk with three.js and Audio's encoders (2026-12-12).
  */
 export const imageOnUse =
-  /\/packages\/image-editor\/src\/(?:(?:editor\/(?:long-actions|inert-except|modal-answer)|selection-shapes|frame-reach|key-sections|align-offset|shape\/drop-source|paste|cutout)\.ts$|formats\/PdfPage\.svelte(?:\?|$))/
+  /\/packages\/image-editor\/src\/(?:(?:editor\/(?:long-actions|inert-except|modal-answer)|selection-shapes|frame-reach|key-sections|align-offset|shape\/drop-source|paste|cutout)\.ts$|(?:formats\/PdfPage|tools\/BrushTip)\.svelte(?:\?|$))/
 
 /**
  * The image editor's late strings in one language (`late/locales/<lang>.ts`, loaded when a

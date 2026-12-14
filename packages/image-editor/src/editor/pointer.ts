@@ -289,6 +289,13 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
           color: ed.ctx.rgb('foreground'),
           strength: brush.strength / 100,
           mask: doc.selection,
+          tip: {
+            shape: brush.tip,
+            roundness: brush.roundness / 100,
+            angle: brush.angle,
+            angleFollowsStroke: brush.angleFollowsStroke,
+          },
+          dynamics: { taperStart: brush.taperStart, taperEnd: brush.taperEnd },
         })
     ed.stroke = {
       stroke: s,
@@ -495,6 +502,7 @@ async function release(ed: EditorState, e: PointerEvent) {
     // the commit recomposites the picture
     const end = ed.stroke.smoother.end()
     if (end) ed.stroke.stroke.to(...end)
+    ed.stroke.stroke.finish?.()
     doc.commit(ed.stroke.edit)
     ed.stroke = null
   }

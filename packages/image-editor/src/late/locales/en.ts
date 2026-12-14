@@ -144,4 +144,13 @@ export const en = {
   warpBend: 'Bend',
   warpDistortH: 'Horizontal Distortion',
   warpDistortV: 'Vertical Distortion',
+  brushTip: 'Tip',
+  tipRound: 'Round',
+  tipFlat: 'Flat',
+  tipBristle: 'Bristle',
+  tipRoundness: 'Roundness',
+  tipAngle: 'Angle',
+  tipFollowStroke: 'Follow stroke',
+  taperStart: 'Taper start',
+  taperEnd: 'Taper end',
 }

@@ -131,4 +131,13 @@ export default {
   denoiseAsNewLayer:
     'Во время шумоподавления слой изменили, заблокировали или удалили. Результат помещён на новый слой.',
   denoising: 'Подавление шума…',
+  brushTip: 'Tip',
+  tipRound: 'Round',
+  tipFlat: 'Flat',
+  tipBristle: 'Bristle',
+  tipRoundness: 'Roundness',
+  tipAngle: 'Angle',
+  tipFollowStroke: 'Follow stroke',
+  taperStart: 'Taper start',
+  taperEnd: 'Taper end',
 } satisfies Record<keyof typeof en, string>

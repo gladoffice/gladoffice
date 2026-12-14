@@ -129,4 +129,13 @@ export default {
   denoiseAsNewLayer:
     'เลเยอร์ถูกแก้ไข ล็อก หรือลบระหว่างการลดสัญญาณรบกวนอัจฉริยะ จึงสร้างเลเยอร์ใหม่สำหรับผลลัพธ์',
   denoising: 'กำลังลดสัญญาณรบกวน…',
+  brushTip: 'Tip',
+  tipRound: 'Round',
+  tipFlat: 'Flat',
+  tipBristle: 'Bristle',
+  tipRoundness: 'Roundness',
+  tipAngle: 'Angle',
+  tipFollowStroke: 'Follow stroke',
+  taperStart: 'Taper start',
+  taperEnd: 'Taper end',
 } satisfies Record<keyof typeof en, string>

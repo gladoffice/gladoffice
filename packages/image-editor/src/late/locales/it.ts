@@ -131,4 +131,13 @@ export default {
   denoiseAsNewLayer:
     'Durante la riduzione rumore intelligente, il livello è stato modificato, bloccato o eliminato. Il risultato è in un nuovo livello.',
   denoising: 'Riduzione del rumore…',
+  brushTip: 'Tip',
+  tipRound: 'Round',
+  tipFlat: 'Flat',
+  tipBristle: 'Bristle',
+  tipRoundness: 'Roundness',
+  tipAngle: 'Angle',
+  tipFollowStroke: 'Follow stroke',
+  taperStart: 'Taper start',
+  taperEnd: 'Taper end',
 } satisfies Record<keyof typeof en, string>

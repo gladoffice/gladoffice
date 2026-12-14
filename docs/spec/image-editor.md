@@ -229,8 +229,56 @@ fits the width and Ctrl+Alt+1 shows 100 %`, `the Zoom button's menu sets the Zoo
 ## Tools
 
 - **Brush** and **Eraser:** size, opacity, hardness, smoothing; a pen's pressure scales the
-  size. Round dabs at a quarter of the size apart; the eraser lowers alpha. One stroke is one
-  undo step. Alt/Option while painting picks the colour.
+  size. Dabs of the brush tip (below) at a quarter of the size apart; the eraser lowers alpha.
+  One stroke is one undo step. Alt/Option while painting picks the colour.
+- **Brush tip and taper** (owner decision, 2026-12-14; Alpha): Brush, Eraser and Smudge
+  share one dab engine (`Stroke`, `src/paint.ts`), and the three tools share its tip and
+  taper. The model has two parts, so later brushes (pressure along the agent's points, size
+  and flow curves, flow apart from opacity, scatter and jitter with a seed, bitmap tips,
+  paper grain, ink load and depletion, colour pickup, wetness) add fields to them without a
+  new op shape:
+  - **Tip** (`tip {shape, roundness, angle, angleFollowsStroke}`): `shape` is **Round** (a
+    circle or, with roundness below 100 %, an ellipse; the default and the only tip before
+    2026-12-14), **Flat** (a rectangle with rounded corners, a chisel or a flat brush) or
+    **Bristle** (the flat tip in streaks: a row of bristles across the tip's long axis, each
+    with its own strength and some dry, so a stroke leaves lines along its way, as a dry
+    flat brush does; the bristles' strengths come from the stroke's first point, so a stroke
+    is the same every time it is painted). `roundness` 1–100 % is the short axis over the
+    long one (default 100); `angle` −180° to 180° turns the long axis clockwise from the
+    picture's x axis (default 0); with `angleFollowsStroke` the angle is measured from the
+    stroke's direction instead (the direction smoothed over about a radius of the way, so a
+    hand's jitter does not shake it), so a flat tip at 90° paints its full width along any
+    curve. A following tip waits for the stroke's first move before its first dab; a stroke
+    that never moves gets one dab at `angle`. The dabs are spaced by the tip's reach along
+    the stroke's direction (a quarter of the size for a round tip, as before), so a thin
+    tip moved across its width leaves no gaps.
+  - **Dynamics** (`dynamics {taperStart, taperEnd}`): the size grows from nothing over the
+    stroke's first `taperStart` px of way and shrinks to nothing over its last `taperEnd`
+    px (0–1,000 px each, default 0; a stroke shorter than both together never reaches its
+    full size). Pixels, not a share of the stroke, because the app does not know a stroke's
+    length until it ends: with Taper end the dabs trail the pen by `taperEnd` px of way while
+    painting and the tail is painted on release. Taper changes the size only; opacity along
+    the stroke belongs to the later flow dynamics.
+  - The dabs are laid along the stroke's way by distance (arc length), so a path of many
+    close points and one of few far points paint alike; a dab's size, angle and taper are
+    taken at its place on the way.
+  - **Options bar:** Brush, Eraser and Smudge show **Tip** (a select: Round, Flat, Bristle),
+    **Roundness** (%), **Angle** (°), **Follow stroke** (a checkbox) and **Taper start**,
+    **Taper end** (px) after their other options; the part loads after the editor's first
+    paint (Budgets) with its words in the late dictionary. The values are the session's, as
+    the brush's other options. The brush cursor stays the circle of the size (Brush cursor,
+    below).
+  - Acceptance (`tests/brush-tip.test.ts`): `the default round tip paints as before`, `a flat
+tip at an angle paints a thin line along its long axis and a wide one across it`, `a tip
+that follows the stroke keeps its width along a turn`, `a bristle tip leaves streaks along
+the stroke, the same for the same stroke`, `taper start and end shrink the stroke's ends
+to a point`, `with taper end the tail is painted when the stroke finishes`, `dabs are
+spaced by arc length: dense and sparse points paint alike`, `a thin tip moved across
+its width leaves no gaps`, `the eraser and the smudge take the tip and the taper`;
+    agent (`tests/agent-strokes.test.ts`): `brush with a tip and taper paints as the tool
+with the same options`, `tip and dynamics reject unknown fields and out-of-range values`;
+    E2E (`e2e/web/image-editor-brush-tip.spec.ts`): `the brush options bar sets a flat tip,
+its angle and taper, and a stroke paints with them`.
 - **Smoothing** (owner, 2026-11-23; Photoshop's Smoothing in its pulled-string form): the
   stroke's pen trails the pointer on a string. Within a radius of the pen the pointer moves
   freely and the pen stays; past it the pen is pulled along behind the pointer, so a shaky
@@ -3630,17 +3678,24 @@ white), transparent?}`, the start card's Start drawing: a blank picture of one l
     `[x, y]` picture pixels in order, one point one dab; a path wholly outside the picture
     is rejected with `out_of_range`; a layer without pixels is rejected), `size` 1–300 px
     (default 16) and `hardness` 0–100 % (default 70), the brush's defaults. The stroke is the
-    Brush tool's (`Stroke`, src/paint.ts): round dabs a quarter of the size apart, a pixel
+    Brush tool's (`Stroke`, src/paint.ts): dabs of its tip a quarter of the size apart, a pixel
     never painted twice over, weighted by the selection, on the layer's pixels, never its
     mask.
-    - `brush {points, color?, size?, hardness?, opacity?, layer?}`: paints `color`
-      (`#rrggbb`, foreground or background; default the foreground colour); `opacity`
-      1–100 %, default 100.
-    - `eraser {points, size?, hardness?, opacity?, layer?}`: lowers the alpha under the path
-      by `opacity` (default 100: transparent).
-    - `smudge {points, size?, hardness?, strength?, layer?}`: drags the colour under the
-      first point along the path, each dab mixing the colour it carries with the pixels under
-      it; `strength` 1–100 %, default 60 (the tool's).
+    - `brush {points, color?, size?, hardness?, opacity?, tip?, dynamics?, layer?}`: paints
+      `color` (`#rrggbb`, foreground or background; default the foreground colour);
+      `opacity` 1–100 %, default 100.
+    - `eraser {points, size?, hardness?, opacity?, tip?, dynamics?, layer?}`: lowers the
+      alpha under the path by `opacity` (default 100: transparent).
+    - `smudge {points, size?, hardness?, strength?, tip?, dynamics?, layer?}`: drags the
+      colour under the first point along the path, each dab mixing the colour it carries
+      with the pixels under it; `strength` 1–100 %, default 60 (the tool's).
+    - `tip {shape?, roundness?, angle?, angleFollowsStroke?}` and `dynamics {taperStart?,
+taperEnd?}` are the tools' Brush tip and taper (Tools, above), with the same defaults;
+      unknown fields in them are rejected, so later fields (pressure, curves, flow, seed,
+      scatter, grain, ink load) can join them without changing what an op means today.
+      Example: a painterly dab is `{"op":"brush","points":[[40,60],[52,58]],"size":10,
+"tip":{"shape":"bristle","roundness":35,"angle":90,"angleFollowsStroke":true},
+"dynamics":{"taperStart":3,"taperEnd":6}}`.
   - **Path selections** (group `select`; `mode` replace, add or subtract, default replace,
     as the other select ops):
     - `selectLasso {points, mode?}`: the freehand outline through the points (3–2000), closed

@@ -12,7 +12,7 @@ import type { Step, TileEdit } from '../history'
 import { en, text as phrase, uiLang, type Key, type Strings } from '../i18n'
 import { formatCombo, keyTable } from '../keys'
 import type { Adjustments } from '../pending'
-import type { Smoother, Stroke } from '../paint'
+import type { Smoother, Stroke, TipShape } from '../paint'
 import type { Layer } from '../pixels'
 import { bounds, type SelectMode } from '../selection'
 import type { Affine } from '../text/affine'
@@ -97,7 +97,20 @@ export class EditorState {
   readonly handlers = new Map<ToolId, ToolHandler>()
 
   colors = $state({ foreground: '#000000', background: '#ffffff' })
-  brush = $state({ size: 16, opacity: 100, hardness: 70, smoothing: 10, strength: 60 })
+  brush = $state({
+    size: 16,
+    opacity: 100,
+    hardness: 70,
+    smoothing: 10,
+    strength: 60,
+    // Tools › Brush tip and taper: roundness in percent, angle in degrees, taper in px
+    tip: 'round' as TipShape,
+    roundness: 100,
+    angle: 0,
+    angleFollowsStroke: false,
+    taperStart: 0,
+    taperEnd: 0,
+  })
   tolerance = $state(15)
   contiguous = $state(true)
   featherRadius = $state(4)
@@ -256,7 +269,11 @@ export class EditorState {
   zoomOut = $state(false)
   altDown = $state(false)
   pan: { x: number; y: number; vx: number; vy: number } | null = null
-  stroke: { stroke: Pick<Stroke, 'to' | 'box'>; edit: TileEdit; smoother: Smoother } | null = null
+  stroke: {
+    stroke: Pick<Stroke, 'to' | 'box'> & Partial<Pick<Stroke, 'finish'>>
+    edit: TileEdit
+    smoother: Smoother
+  } | null = null
   /** the handler that got the pointer down, which gets its move and up */
   pointerTool: ToolHandler | null = null
   lastDown = { time: 0, x: 0, y: 0, clicks: 0 }

@@ -19,6 +19,12 @@
     loading = true
     void import('./ToolOptions.svelte').then((module) => (ToolOptions = module.default))
   })
+  /** the brush tip and taper: after the first paint, with the editor's long actions (Budgets) */
+  let BrushTip = $state<typeof import('../tools/BrushTip.svelte').default>()
+  $effect(() => {
+    if (!brushes(ed.tool) || BrushTip) return
+    void import('../tools/BrushTip.svelte').then((module) => (BrushTip = module.default))
+  })
 </script>
 
 <!-- a text box stays open while its options change (Tools › Text) -->
@@ -76,6 +82,7 @@
         fieldAttrs={{ 'data-pe-strength': '' }}
       />
     {/if}
+    {#if BrushTip}<BrushTip brush={ed.brush} lang={ed.code} />{/if}
   {:else if ToolOptions}
     <ToolOptions {ed} />
   {/if}

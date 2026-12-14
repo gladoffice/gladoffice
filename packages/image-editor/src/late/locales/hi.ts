@@ -132,4 +132,13 @@ export default {
   denoiseAsNewLayer:
     'स्मार्ट नॉइज़ रिडक्शन के दौरान लेयर बदल गई, लॉक हो गई या हटा दी गई। इसलिए नतीजा नई लेयर में है।',
   denoising: 'नॉइज़ कम किया जा रहा है…',
+  brushTip: 'Tip',
+  tipRound: 'Round',
+  tipFlat: 'Flat',
+  tipBristle: 'Bristle',
+  tipRoundness: 'Roundness',
+  tipAngle: 'Angle',
+  tipFollowStroke: 'Follow stroke',
+  taperStart: 'Taper start',
+  taperEnd: 'Taper end',
 } satisfies Record<keyof typeof en, string>

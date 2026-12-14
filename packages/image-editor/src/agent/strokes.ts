@@ -9,7 +9,7 @@
  */
 import type { PictureDoc } from '../doc'
 import type { Key } from '../i18n'
-import { Stroke } from '../paint'
+import { Stroke, TIP_SHAPES, type Dynamics, type Tip } from '../paint'
 import { fillSelection, type Fill } from '../patch'
 import { bounds, combine, lassoMask, type SelectMode } from '../selection'
 import { QuickGrow } from '../tools/select2/grow'
@@ -44,6 +44,55 @@ const HARDNESS: Field = {
   description: 'percent of the radius at full strength; default 70',
 }
 const OPACITY: Field = { type: 'number', min: 1, max: 100, description: 'percent; default 100' }
+/** Tools › Brush tip and taper; later brushes add fields here and in DYNAMICS, never a new op shape */
+const TIP: Field = {
+  type: 'object',
+  description:
+    'the brush tip; default a round tip. A painterly dab: {"shape":"bristle","roundness":35,"angle":90,"angleFollowsStroke":true}',
+  fields: {
+    shape: {
+      type: 'enum',
+      values: TIP_SHAPES,
+      description:
+        'round (circle or ellipse), flat (a chisel: rectangle with rounded corners) or bristle (flat, in streaks along the stroke); default round',
+    },
+    roundness: {
+      type: 'number',
+      min: 1,
+      max: 100,
+      description: "percent, the tip's short axis over its long one; default 100",
+    },
+    angle: {
+      type: 'number',
+      min: -180,
+      max: 180,
+      description: "degrees clockwise from the x axis to the tip's long axis; default 0",
+    },
+    angleFollowsStroke: {
+      type: 'boolean',
+      description:
+        "angle is measured from the stroke's direction (90: a flat tip's full width along any curve); default false",
+    },
+  },
+}
+const DYNAMICS: Field = {
+  type: 'object',
+  description: 'what changes along the stroke',
+  fields: {
+    taperStart: {
+      type: 'number',
+      min: 0,
+      max: 1000,
+      description: 'px of the way over which the size grows from a point; default 0',
+    },
+    taperEnd: {
+      type: 'number',
+      min: 0,
+      max: 1000,
+      description: 'px of the way over which the size shrinks to a point at the end; default 0',
+    },
+  },
+}
 const LAYER: Field = {
   type: 'number',
   min: 0,
@@ -69,16 +118,29 @@ export const STROKE_OPS: OpDef[] = [
       size: SIZE,
       hardness: HARDNESS,
       opacity: OPACITY,
+      tip: TIP,
+      dynamics: DYNAMICS,
       layer: LAYER,
     },
-    examples: ['{"op":"brush","points":[[40,60],[120,64],[200,90]],"color":"#e63946","size":12}'],
+    examples: [
+      '{"op":"brush","points":[[40,60],[120,64],[200,90]],"color":"#e63946","size":12}',
+      '{"op":"brush","points":[[40,60],[52,58]],"color":"#4a7fb5","size":10,"tip":{"shape":"bristle","roundness":35,"angle":90,"angleFollowsStroke":true},"dynamics":{"taperStart":3,"taperEnd":6}}',
+    ],
   },
   {
     op: 'eraser',
     group: 'paint',
     name: 'eraser',
     note: 'lowers the alpha under the path by opacity (100: transparent), inside the selection',
-    fields: { points: PATH, size: SIZE, hardness: HARDNESS, opacity: OPACITY, layer: LAYER },
+    fields: {
+      points: PATH,
+      size: SIZE,
+      hardness: HARDNESS,
+      opacity: OPACITY,
+      tip: TIP,
+      dynamics: DYNAMICS,
+      layer: LAYER,
+    },
   },
   {
     op: 'smudge',
@@ -95,6 +157,8 @@ export const STROKE_OPS: OpDef[] = [
         max: 100,
         description: 'percent of the colour carried along; default 60',
       },
+      tip: TIP,
+      dynamics: DYNAMICS,
       layer: LAYER,
     },
   },
@@ -179,7 +243,9 @@ export async function strokeOp(
   const path = raw.points as [number, number][] | undefined
   const size = (raw.size as number | undefined) ?? 16
   // the path cut to the picture grown by the brush, so the dabs' work stays bounded (./path.ts)
-  const runs = () => strokeRuns(path!, W, H, size / 2, (message) => h.fail(message, 'out_of_range'))
+  // a flat tip's corner reaches past its radius, at most by √2
+  const reach = raw.tip ? (size / 2) * Math.SQRT2 : size / 2
+  const runs = () => strokeRuns(path!, W, H, reach, (message) => h.fail(message, 'out_of_range'))
   switch (def.op) {
     case 'selectLasso':
     case 'selectPolygon': {
@@ -218,16 +284,30 @@ export async function strokeOp(
     color: h.rgb((raw.color as string | undefined) ?? 'foreground'),
     strength: ((raw.strength as number | undefined) ?? 60) / 100,
     mask: doc.selection,
+    ...strokeLook(raw),
   })
   for (const run of parts) {
     stroke.lift()
     for (const [x, y] of run) stroke.to(x, y, 1)
   }
+  stroke.finish()
   doc.commit(edit)
   const box = Number.isFinite(stroke.box[0]) ? stroke.box : null
   return box
     ? `${def.op} on #${doc.active}, box ${box.join(', ')}`
     : `${def.op} on #${doc.active}: no pixel under the path`
+}
+
+/** an op's `tip` and `dynamics` in the engine's units (roundness a fraction) */
+function strokeLook(raw: Raw): { tip?: Partial<Tip>; dynamics?: Partial<Dynamics> } {
+  const tip = raw.tip as (Partial<Tip> & { roundness?: number }) | undefined
+  return {
+    tip: tip && {
+      ...tip,
+      ...(tip.roundness === undefined ? {} : { roundness: tip.roundness / 100 }),
+    },
+    dynamics: raw.dynamics as Partial<Dynamics> | undefined,
+  }
 }
 
 /** the selection a path op makes, met with the current one, as a step named after its tool */

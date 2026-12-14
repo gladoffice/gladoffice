@@ -132,4 +132,13 @@ export default {
   denoiseAsNewLayer:
     'Během chytrého odšumění byla vrstva změněna, uzamčena nebo odstraněna. Výsledek proto najdete v nové vrstvě.',
   denoising: 'Probíhá odšumění…',
+  brushTip: 'Tip',
+  tipRound: 'Round',
+  tipFlat: 'Flat',
+  tipBristle: 'Bristle',
+  tipRoundness: 'Roundness',
+  tipAngle: 'Angle',
+  tipFollowStroke: 'Follow stroke',
+  taperStart: 'Taper start',
+  taperEnd: 'Taper end',
 } satisfies Record<keyof typeof en, string>

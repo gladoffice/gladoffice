@@ -329,6 +329,33 @@ describe('image command', () => {
     expect(pixel(path, 30, 20)).toEqual([0, 0, 255, 255])
   })
 
+  it('image apply paints a brush stroke with a tip and taper, and rejects a wrong tip', async () => {
+    const dir = tempDir()
+    const path = png(dir)
+    const ops = join(dir, 'ops.json')
+    const brush = {
+      op: 'brush',
+      points: [
+        [2, 15],
+        [38, 15],
+      ],
+      color: '#00ff00',
+      size: 12,
+      hardness: 100,
+      tip: { shape: 'flat', roundness: 20, angle: 0 },
+    }
+    writeFileSync(ops, JSON.stringify([{ ...brush, tip: { shape: 'fan' } }]))
+    const wrong = await cli(['image', 'apply', path, '--ops', ops], dir)
+    expect(wrong.code).not.toBe(0)
+    expect(wrong.stdout + wrong.stderr).toMatch(/tip\.shape: expected one of round, flat, bristle/)
+    // a flat tip along the stroke: a line about 2 px thick, not 12
+    writeFileSync(ops, JSON.stringify([brush]))
+    const r = await cli(['image', 'apply', path, '--ops', ops], dir)
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+    expect(pixel(path, 10, 15)).toEqual([0, 255, 0, 255])
+    expect(pixel(path, 10, 11)).toEqual([255, 0, 0, 255])
+  })
+
   it('image apply edits and applies a layer mask of a PNG on disk', async () => {
     const dir = tempDir()
     const path = png(dir)
@@ -758,5 +785,29 @@ describe('mcp image tools', () => {
     expect(pixel(path, 0, 0)).toEqual([0, 0, 255, 255])
     const guide = await call('guide', { domain: 'image', topic: 'size' })
     expect(guide.text).toContain('crop')
+  })
+
+  it('image_apply over MCP paints a brush stroke with a tip and taper', async () => {
+    const path = png(dir, 'mcp-tip.png')
+    const brush = {
+      op: 'brush',
+      points: [
+        [2, 15],
+        [38, 15],
+      ],
+      color: '#00ff00',
+      size: 12,
+      hardness: 100,
+      tip: { shape: 'flat', roundness: 20, angle: 90, angleFollowsStroke: true },
+      dynamics: { taperStart: 10, taperEnd: 10 },
+    }
+    const applied = await call('image_apply', { file: path, ops: [brush] })
+    expect(applied.isError, applied.text).toBe(false)
+    // full width in the middle, a point at the ends
+    expect(pixel(path, 20, 10)).toEqual([0, 255, 0, 255])
+    expect(pixel(path, 3, 10)[1]).toBe(0)
+    const guide = await call('guide', { domain: 'image', topic: 'paint' })
+    expect(guide.text).toContain('angleFollowsStroke')
+    expect(guide.text).toContain('taperEnd')
   })
 })

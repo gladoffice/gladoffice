@@ -131,4 +131,13 @@ export default {
   denoiseAsNewLayer:
     'Lapisan berubah, dikunci, atau dihapus saat pengurangan derau cerdas berjalan. Hasilnya ditempatkan pada lapisan baru.',
   denoising: 'Mengurangi derau…',
+  brushTip: 'Tip',
+  tipRound: 'Round',
+  tipFlat: 'Flat',
+  tipBristle: 'Bristle',
+  tipRoundness: 'Roundness',
+  tipAngle: 'Angle',
+  tipFollowStroke: 'Follow stroke',
+  taperStart: 'Taper start',
+  taperEnd: 'Taper end',
 } satisfies Record<keyof typeof en, string>

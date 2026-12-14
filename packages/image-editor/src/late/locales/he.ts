@@ -129,4 +129,13 @@ export default {
   denoiseAsNewLayer:
     'השכבה השתנתה, ננעלה או נמחקה במהלך הפחתת הרעש החכמה, ולכן התוצאה מוצגת בשכבה חדשה.',
   denoising: 'מתבצעת הפחתת רעש…',
+  brushTip: 'Tip',
+  tipRound: 'Round',
+  tipFlat: 'Flat',
+  tipBristle: 'Bristle',
+  tipRoundness: 'Roundness',
+  tipAngle: 'Angle',
+  tipFollowStroke: 'Follow stroke',
+  taperStart: 'Taper start',
+  taperEnd: 'Taper end',
 } satisfies Record<keyof typeof en, string>

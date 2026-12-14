@@ -130,4 +130,13 @@ export default {
   denoiseAsNewLayer:
     'تغيّرت الطبقة أو قُفلت أو حُذفت أثناء إزالة الضوضاء الذكية، لذا أُضيفت النتيجة في طبقة جديدة.',
   denoising: 'جارٍ إزالة الضوضاء…',
+  brushTip: 'Tip',
+  tipRound: 'Round',
+  tipFlat: 'Flat',
+  tipBristle: 'Bristle',
+  tipRoundness: 'Roundness',
+  tipAngle: 'Angle',
+  tipFollowStroke: 'Follow stroke',
+  taperStart: 'Taper start',
+  taperEnd: 'Taper end',
 } satisfies Record<keyof typeof en, string>

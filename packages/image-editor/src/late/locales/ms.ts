@@ -132,4 +132,13 @@ export default {
   denoiseAsNewLayer:
     'Lapisan berubah, dikunci atau dipadam semasa pengurangan hingar pintar berjalan. Hasilnya diletakkan pada lapisan baharu.',
   denoising: 'Sedang mengurangkan hingar…',
+  brushTip: 'Tip',
+  tipRound: 'Round',
+  tipFlat: 'Flat',
+  tipBristle: 'Bristle',
+  tipRoundness: 'Roundness',
+  tipAngle: 'Angle',
+  tipFollowStroke: 'Follow stroke',
+  taperStart: 'Taper start',
+  taperEnd: 'Taper end',
 } satisfies Record<keyof typeof en, string>

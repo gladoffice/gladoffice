@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// Brush, eraser and smudge (docs/spec/image-editor.md, Tools): round dabs a quarter of
-// the size apart along a smoothed path; a pen's pressure scales the size. A stroke never
+// Brush, eraser and smudge (docs/spec/image-editor.md, Tools; Brush tip and taper): dabs of
+// the tip a quarter of the size apart along a smoothed path, laid by distance along the way;
+// a pen's pressure and the taper scale the size. A stroke never
 // paints a pixel twice over (its coverage is the most any dab gave it), so opacity holds
 // along overlapping dabs. The selection mask limits every dab. The brush-like paint tools
 // (blur, sharpen, dodge, burn) use the same dabs with a filter of their own.
@@ -85,6 +86,47 @@ interface PaintOptions {
   mask?: Uint8Array | null
   /** mode 'filter': the tool's change of the pixels */
   filter?: DabFilter
+  /** the tip; missing fields take TIP's */
+  tip?: Partial<Tip>
+  /** what changes along the stroke; missing fields take DYNAMICS's */
+  dynamics?: Partial<Dynamics>
+}
+
+export type TipShape = 'round' | 'flat' | 'bristle'
+export const TIP_SHAPES: readonly TipShape[] = ['round', 'flat', 'bristle']
+
+/** the brush tip (docs/spec/image-editor.md, Tools › Brush tip and taper) */
+export interface Tip {
+  shape: TipShape
+  /** the short axis over the long one, 0.01–1 */
+  roundness: number
+  /** degrees clockwise from the picture's x axis to the long axis */
+  angle: number
+  /** `angle` is measured from the stroke's direction */
+  angleFollowsStroke: boolean
+}
+export const TIP: Readonly<Tip> = {
+  shape: 'round',
+  roundness: 1,
+  angle: 0,
+  angleFollowsStroke: false,
+}
+
+/** what changes along a stroke (Tools › Brush tip and taper); px of way */
+export interface Dynamics {
+  taperStart: number
+  taperEnd: number
+}
+export const DYNAMICS: Readonly<Dynamics> = { taperStart: 0, taperEnd: 0 }
+
+/** fields of the stroke's way buffer (Stroke.way): x, y, radius, distance, direction x, y */
+const F = 6
+
+/** a whole number from 0 to 2³² − 1 for `k` under `seed` (a bristle's strength) */
+function hash(seed: number, k: number): number {
+  let h = Math.imul(seed ^ Math.imul(k + 1, 0x9e3779b1), 0x85ebca6b)
+  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35)
+  return (h ^ (h >>> 16)) >>> 0
 }
 
 /** dab radius for a size and a pen pressure (0–1; 1 for a mouse) */
@@ -121,13 +163,36 @@ export function dabsTo(
   return [lx + (x - lx) * t, ly + (y - ly) * t, lr + (r - lr) * t]
 }
 
+/**
+ * A stroke of the brush, eraser, smudge or a brush-like tool. The pen's points join a way
+ * (`way`, from the segment the next dab lies on); `march` lays dabs along it by distance,
+ * each `spacing` of the tip's reach along the way after the last. Taper end holds the last
+ * `taperEnd` px of way back until `finish`, when the stroke's length is known.
+ */
 export class Stroke {
-  private last: [number, number, number] | null = null
   private coverage: Uint8Array
   private carry: Float32Array | null = null
   private px = [0, 0, 0, 0]
   /** the box the stroke has painted, [x0, y0, x1, y1) */
   box: [number, number, number, number] = [Infinity, Infinity, -Infinity, -Infinity]
+  private readonly tip: Tip
+  private readonly dyn: Dynamics
+  /** a round tip: the circle of the tools before tips (and its speed) */
+  private readonly plain: boolean
+  private readonly cos: number
+  private readonly sin: number
+  /** the bristles' strengths across the tip's long axis, from the first point */
+  private bristles: Float32Array | null = null
+  /** dabs a quarter of the size apart, the smudge's an eighth */
+  private readonly share: number
+  private way: number[] = []
+  /** the way so far, px */
+  private travelled = 0
+  /** the distance of the next dab */
+  private next = 0
+  private lifted = false
+  private dirX = NaN
+  private dirY = NaN
 
   constructor(
     private target: Pixels,
@@ -137,32 +202,172 @@ export class Stroke {
     this.coverage = new Uint8Array(
       o.mode === 'brush' || o.mode === 'eraser' ? target.width * target.height : 0,
     )
+    const tip = { ...TIP, ...o.tip }
+    tip.roundness = Math.min(1, Math.max(0.01, tip.roundness))
+    this.tip = tip
+    this.dyn = { ...DYNAMICS, ...o.dynamics }
+    this.plain = tip.shape === 'round' && tip.roundness === 1
+    this.cos = Math.cos((tip.angle * Math.PI) / 180)
+    this.sin = Math.sin((tip.angle * Math.PI) / 180)
+    this.share = o.mode === 'smudge' ? 0.25 : 0.5
+    // the carried colour's cells cover the largest dab, whatever the first one's size
+    if (o.mode === 'smudge') this.carrySide = Math.ceil(2 * dabRadius(o.size) + 2)
   }
 
   /** lifts the pen: the next point starts a new run of dabs (no line from the last one), the coverage kept */
   lift(): void {
-    this.last = null
+    this.lifted = true
   }
 
   /** continues the stroke to (x, y) with a pressure */
   to(x: number, y: number, pressure = 1): void {
-    // dabs a quarter of the size apart, the smudge's an eighth
-    this.last = dabsTo(
-      this.last,
-      x,
-      y,
-      dabRadius(this.o.size, pressure),
-      this.o.mode === 'smudge' ? 0.25 : 0.5,
-      (cx, cy, r) => this.dab(cx, cy, r),
-    )
+    const r = dabRadius(this.o.size, pressure)
+    const way = this.way
+    if (!way.length) {
+      if (!this.bristles && this.tip.shape === 'bristle') this.lay(x, y)
+      way.push(x, y, r, this.travelled, NaN, NaN)
+    } else {
+      const n = way.length - F
+      const dx = x - way[n]!
+      const dy = y - way[n + 1]!
+      const len = Math.hypot(dx, dy)
+      if (this.lifted) {
+        // a jump: no way between, no distance
+        way.push(x, y, r, this.travelled, this.dirX, this.dirY)
+      } else {
+        if (!len) return
+        this.travelled += len
+        // the direction follows the way over about a radius, so a hand's jitter does not shake the tip
+        const w = Number.isNaN(this.dirX) ? 1 : Math.min(1, len / Math.max(1, r))
+        const mx = (Number.isNaN(this.dirX) ? 0 : this.dirX * (1 - w)) + (dx / len) * w
+        const my = (Number.isNaN(this.dirY) ? 0 : this.dirY * (1 - w)) + (dy / len) * w
+        const m = Math.hypot(mx, my) || 1
+        this.dirX = mx / m
+        this.dirY = my / m
+        way.push(x, y, r, this.travelled, this.dirX, this.dirY)
+      }
+    }
+    this.lifted = false
+    this.march(false)
   }
 
-  private dab(cx: number, cy: number, r: number): void {
+  /** ends the stroke: the held-back tail of a taper end, or a following tip's dab that never moved */
+  finish(): void {
+    this.march(true)
+  }
+
+  /** lays the dabs up to the way's end, short of the taper end unless `final` */
+  private march(final: boolean): void {
+    const way = this.way
+    const n = way.length / F
+    if (!n) return
+    const { taperStart, taperEnd } = this.dyn
+    const limit = final ? this.travelled : this.travelled - taperEnd
+    const follows = this.tip.angleFollowsStroke
+    let i = 0
+    while (this.next <= limit + 1e-9) {
+      const s = this.next
+      let x: number, y: number, r: number, dx: number, dy: number
+      if (n === 1) {
+        // a following tip has no direction before the first move
+        if (follows && !final) break
+        ;[x, y, r] = way as [number, number, number]
+        dx = dy = NaN
+      } else {
+        while (i < n - 2 && way[(i + 1) * F + 3]! < s) i++
+        const a = i * F
+        const b = a + F
+        const run = way[b + 3]! - way[a + 3]!
+        const t = run > 0 ? Math.min(1, (s - way[a + 3]!) / run) : 1
+        x = way[a]! + (way[b]! - way[a]!) * t
+        y = way[a + 1]! + (way[b + 1]! - way[a + 1]!) * t
+        r = way[a + 2]! + (way[b + 2]! - way[a + 2]!) * t
+        dx = way[b + 4]!
+        dy = way[b + 5]!
+      }
+      let f = 1
+      if (taperStart > 0) f = Math.min(f, s / taperStart)
+      if (taperEnd > 0) f = Math.min(f, (this.travelled - s) / taperEnd)
+      r = Math.max(0.5, r * Math.max(0, f))
+      let c = this.cos
+      let sn = this.sin
+      if (follows && !Number.isNaN(dx)) {
+        c = dx * this.cos - dy * this.sin
+        sn = dy * this.cos + dx * this.sin
+      }
+      this.dab(x, y, r, c, sn)
+      this.next = s + this.spacing(r, c, sn, dx, dy)
+      if (n === 1) break
+    }
+    if (i) way.splice(0, i * F)
+  }
+
+  /** the tip's reach from its centre along the way's direction (dx, dy), times the share */
+  private spacing(r: number, c: number, s: number, dx: number, dy: number): number {
+    if (this.plain) return Math.max(1, r * this.share)
+    // no direction yet: the tip's shortest reach
+    if (Number.isNaN(dx)) return Math.max(1, r * this.tip.roundness * this.share)
+    const u = dx * c + dy * s
+    const v = (dy * c - dx * s) / this.tip.roundness
+    return Math.max(1, (r / Math.sqrt(u * u + v * v)) * this.share)
+  }
+
+  /** the bristles' strengths for a stroke from (x, y): some dry, the rest of uneven strength */
+  private lay(x: number, y: number): void {
+    const count = Math.min(48, Math.max(4, Math.round(this.o.size / 3)))
+    const seed = hash(Math.round(x) * 7919, Math.round(y))
+    this.bristles = new Float32Array(count)
+    for (let k = 0; k < count; k++) {
+      const h = hash(seed, k) / 0x100000000
+      this.bristles[k] = h < 0.2 ? 0.06 : 0.4 + 0.6 * ((h - 0.2) / 0.8)
+    }
+  }
+
+  /**
+   * the tip's strength at (dx, dy) from its centre, radius r, long axis at (c, s), hardness
+   * `hard`: 0 outside, 1 inside the hard core, falling off to the edge
+   */
+  private cover(dx: number, dy: number, r: number, c: number, s: number, hard: number): number {
+    let d: number
+    let streak = 1
+    if (this.plain) d = Math.hypot(dx, dy) / r
+    else {
+      const u = (dx * c + dy * s) / r
+      const v = (dy * c - dx * s) / (r * this.tip.roundness)
+      if (this.tip.shape === 'round') d = Math.sqrt(u * u + v * v)
+      else {
+        // a rectangle with rounded corners: the 4-norm
+        const u2 = u * u
+        const v2 = v * v
+        d = Math.sqrt(Math.sqrt(u2 * u2 + v2 * v2))
+        if (this.bristles && d < 1) streak = this.streak(u)
+      }
+    }
+    if (d >= 1) return 0
+    return (d <= hard ? 1 : (1 - d) / (1 - hard)) * streak
+  }
+
+  /** the bristles' strength at u (−1 to 1 along the long axis), smooth between bristles */
+  private streak(u: number): number {
+    const b = this.bristles!
+    const t = Math.min(b.length - 1, Math.max(0, ((u + 1) / 2) * b.length - 0.5))
+    const k = Math.floor(t)
+    const f = t - k
+    const e = f * f * (3 - 2 * f)
+    return b[k]! + (b[Math.min(b.length - 1, k + 1)]! - b[k]!) * e
+  }
+
+  /** a dab at (cx, cy) of radius r, the tip's long axis along (ca, sa) */
+  private dab(cx: number, cy: number, r: number, ca: number, sa: number): void {
     const { width, height, data } = this.target
-    const x0 = Math.max(0, Math.floor(cx - r))
-    const y0 = Math.max(0, Math.floor(cy - r))
-    const x1 = Math.min(width, Math.ceil(cx + r) + 1)
-    const y1 = Math.min(height, Math.ceil(cy + r) + 1)
+    const { plain } = this
+    // the tip's box: a rectangle of its axes turned by its angle holds every tip
+    const ex = plain ? r : r * Math.abs(ca) + r * this.tip.roundness * Math.abs(sa)
+    const ey = plain ? r : r * Math.abs(sa) + r * this.tip.roundness * Math.abs(ca)
+    const x0 = Math.max(0, Math.floor(cx - ex))
+    const y0 = Math.max(0, Math.floor(cy - ey))
+    const x1 = Math.min(width, Math.ceil(cx + ex) + 1)
+    const y1 = Math.min(height, Math.ceil(cy + ey) + 1)
     if (x0 >= x1 || y0 >= y1) return
     this.edit.touch(x0, y0, x1, y1)
     this.box = [
@@ -178,7 +383,7 @@ export class Stroke {
     let under: Float32Array | null = null
     if (mode === 'smudge') {
       // the picture under the carried colour's cells, sampled at their sub-pixel places
-      const side = (this.carrySide ||= Math.ceil(2 * r + 2))
+      const side = this.carrySide
       const h = side / 2 - 0.5
       under = new Float32Array(side * side * 4)
       for (let j = 0; j < side; j++)
@@ -202,9 +407,12 @@ export class Stroke {
     }
     for (let y = y0; y < y1; y++)
       for (let x = x0; x < x1; x++) {
-        const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy) / r
-        if (d >= 1) continue
-        let cov = d <= hard ? 1 : (1 - d) / (1 - hard)
+        let cov: number
+        if (plain) {
+          const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy) / r
+          if (d >= 1) continue
+          cov = d <= hard ? 1 : (1 - d) / (1 - hard)
+        } else cov = this.cover(x + 0.5 - cx, y + 0.5 - cy, r, ca, sa, hard)
         const p = y * width + x
         if (mask) cov *= mask[p]! / 255
         if (cov <= 0) continue
@@ -248,9 +456,9 @@ export class Stroke {
     const s = Math.min(1, Math.max(0, this.o.strength ?? 0.6))
     for (let j = 0; j < side; j++)
       for (let i = 0; i < side; i++) {
-        const d = Math.hypot(i - h, j - h) / r
-        if (d >= 1) continue
-        const k = s * (d <= hard ? 1 : (1 - d) / (1 - hard))
+        const cov = this.cover(i - h, j - h, r, ca, sa, hard)
+        if (!cov) continue
+        const k = s * cov
         for (let c = (j * side + i) * 4, e = c + 4; c < e; c++)
           carry[c] = carry[c]! + (under[c]! - carry[c]!) * (1 - k)
       }

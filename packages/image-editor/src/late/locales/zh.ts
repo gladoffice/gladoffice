@@ -124,4 +124,13 @@ export default {
   smartDenoise: '智能降噪',
   denoiseAsNewLayer: '智能降噪期间，图层已更改、锁定或删除，结果已放在新图层中。',
   denoising: '正在降噪…',
+  brushTip: 'Tip',
+  tipRound: 'Round',
+  tipFlat: 'Flat',
+  tipBristle: 'Bristle',
+  tipRoundness: 'Roundness',
+  tipAngle: 'Angle',
+  tipFollowStroke: 'Follow stroke',
+  taperStart: 'Taper start',
+  taperEnd: 'Taper end',
 } satisfies Record<keyof typeof en, string>

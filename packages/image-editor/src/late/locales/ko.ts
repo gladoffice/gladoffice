@@ -130,4 +130,13 @@ export default {
   denoiseAsNewLayer:
     '스마트 노이즈 제거 중에 레이어가 변경되거나 잠기거나 삭제되어 결과를 새 레이어에 넣었습니다.',
   denoising: '노이즈 제거 중…',
+  brushTip: 'Tip',
+  tipRound: 'Round',
+  tipFlat: 'Flat',
+  tipBristle: 'Bristle',
+  tipRoundness: 'Roundness',
+  tipAngle: 'Angle',
+  tipFollowStroke: 'Follow stroke',
+  taperStart: 'Taper start',
+  taperEnd: 'Taper end',
 } satisfies Record<keyof typeof en, string>

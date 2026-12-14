@@ -131,4 +131,13 @@ export default {
   denoiseAsNewLayer:
     'De laag is tijdens de slimme ruisonderdrukking gewijzigd, vergrendeld of verwijderd. Het resultaat staat daarom op een nieuwe laag.',
   denoising: 'Bezig met ruisonderdrukking…',
+  brushTip: 'Tip',
+  tipRound: 'Round',
+  tipFlat: 'Flat',
+  tipBristle: 'Bristle',
+  tipRoundness: 'Roundness',
+  tipAngle: 'Angle',
+  tipFollowStroke: 'Follow stroke',
+  taperStart: 'Taper start',
+  taperEnd: 'Taper end',
 } satisfies Record<keyof typeof en, string>

@@ -119,6 +119,60 @@ describe('paint strokes', () => {
     }
   }, 30_000)
 
+  it('brush with a tip and taper paints as the tool with the same options', async () => {
+    const set = async ($: (s: string) => HTMLElement | null, field: string, value: string) =>
+      fireEvent.input(await found<HTMLInputElement>($, `[data-pe-${field}]`, 5000), {
+        target: { value },
+      })
+    const tool = await byHand(async ($) => {
+      await set($, 'roundness', '30')
+      await set($, 'angle', '90')
+      await set($, 'taper-start', '6')
+      await set($, 'taper-end', '12')
+      await fireEvent.click(await found<HTMLInputElement>($, '[data-pe-follow-stroke]', 5000))
+    })
+    const agent = new PictureDoc(80, 30, ramp())
+    await ok(agent, [
+      {
+        op: 'brush',
+        points: PATH,
+        tip: { roundness: 30, angle: 90, angleFollowsStroke: true },
+        dynamics: { taperStart: 6, taperEnd: 12 },
+      },
+    ])
+    same(agent.layers[0]!.pixels.data, tool)
+    // and not as the round brush paints
+    const round = new PictureDoc(80, 30, ramp())
+    await ok(round, [{ op: 'brush', points: PATH }])
+    expect(Buffer.from(round.layers[0]!.pixels.data).equals(Buffer.from(tool))).toBe(false)
+  }, 30_000)
+
+  it('tip and dynamics reject unknown fields and out-of-range values', async () => {
+    const doc = new PictureDoc(40, 30, twoHalves())
+    const points = [
+      [5, 5],
+      [30, 20],
+    ]
+    for (const [extra, why] of [
+      [{ tip: { shape: 'fan' } }, /tip\.shape: expected one of round, flat, bristle/],
+      [{ tip: { roundness: 0 } }, /tip\.roundness: 0 is out of range/],
+      [{ tip: { angle: 270 } }, /tip\.angle: 270 is out of range/],
+      [{ tip: { grain: 1 } }, /grain/],
+      [{ dynamics: { taperEnd: -1 } }, /dynamics\.taperEnd: -1 is out of range/],
+      [{ dynamics: { flow: 50 } }, /flow/],
+      [{ tip: 'flat' }, /tip: expected an object/],
+    ] as const)
+      expect(
+        await applyImageOps(doc, [{ op: 'eraser', points, ...extra }]),
+        JSON.stringify(extra),
+      ).toMatchObject({ failure: { index: 0, error: expect.stringMatching(why) } })
+    same(doc.layers[0]!.pixels.data, twoHalves().data)
+    await ok(doc, [
+      { op: 'smudge', points, tip: { shape: 'flat' }, dynamics: { taperStart: 4 } },
+      { op: 'eraser', points, tip: { shape: 'bristle', angleFollowsStroke: true } },
+    ])
+  })
+
   it('brush paints its colour and opacity inside the selection only', async () => {
     const doc = new PictureDoc(40, 30, solid(40, 30, [255, 255, 255, 255]))
     doc.selection = boxMask(40, 30, [0, 0, 20, 30])

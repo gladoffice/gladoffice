@@ -132,4 +132,13 @@ export default {
   denoiseAsNewLayer:
     'A camada foi alterada, bloqueada ou excluída durante a redução de ruído inteligente. O resultado está em uma nova camada.',
   denoising: 'Reduzindo ruído…',
+  brushTip: 'Tip',
+  tipRound: 'Round',
+  tipFlat: 'Flat',
+  tipBristle: 'Bristle',
+  tipRoundness: 'Roundness',
+  tipAngle: 'Angle',
+  tipFollowStroke: 'Follow stroke',
+  taperStart: 'Taper start',
+  taperEnd: 'Taper end',
 } satisfies Record<keyof typeof en, string>

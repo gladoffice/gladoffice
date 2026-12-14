@@ -132,4 +132,13 @@ export default {
   denoiseAsNewLayer:
     'Le calque a été modifié, verrouillé ou supprimé pendant le débruitage intelligent. Le résultat est donc placé sur un nouveau calque.',
   denoising: 'Débruitage…',
+  brushTip: 'Tip',
+  tipRound: 'Round',
+  tipFlat: 'Flat',
+  tipBristle: 'Bristle',
+  tipRoundness: 'Roundness',
+  tipAngle: 'Angle',
+  tipFollowStroke: 'Follow stroke',
+  taperStart: 'Taper start',
+  taperEnd: 'Taper end',
 } satisfies Record<keyof typeof en, string>

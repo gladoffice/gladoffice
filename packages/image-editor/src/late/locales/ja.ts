@@ -131,4 +131,13 @@ export default {
   denoiseAsNewLayer:
     'スマートノイズ除去の実行中にレイヤーが変更、ロック、または削除されたため、結果を新しいレイヤーに配置しました。',
   denoising: 'ノイズ除去中…',
+  brushTip: 'Tip',
+  tipRound: 'Round',
+  tipFlat: 'Flat',
+  tipBristle: 'Bristle',
+  tipRoundness: 'Roundness',
+  tipAngle: 'Angle',
+  tipFollowStroke: 'Follow stroke',
+  taperStart: 'Taper start',
+  taperEnd: 'Taper end',
 } satisfies Record<keyof typeof en, string>
