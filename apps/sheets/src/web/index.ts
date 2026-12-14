@@ -6,7 +6,7 @@ import { htmlDir, htmlLang, isLang } from '@gladoffice/i18n'
 import { applyAiPanelPrefs, installScreenTips } from '@gladoffice/ui'
 import { App } from '../renderer/App'
 import { LocaleProvider, setModuleLang, t } from '../renderer/i18n/locale'
-import { installCanvasFontFallback, registerCellFontAliases } from '../renderer/cell-font-fallback'
+import { installCanvasFontFallback, registerCellDingbats } from '../renderer/cell-font-fallback'
 import { mountChrome } from '../chrome/mount'
 import { loadLanguage, onLanguageReady } from '../chrome/i18n'
 import { installDocumentFontTail } from './lazy-fonts'
@@ -44,7 +44,8 @@ export async function mountEditor(
   installScreenTips()
   installCanvasFontFallback()
   installDocumentFontTail()
-  await registerCellFontAliases()
+  // the alias faces load with the cells that use them (loadCellFonts)
+  await registerCellDingbats()
   // Chromium rejects with NetworkError when the bundled face cannot be fetched
   // (e.g. a first offline open before fonts were cached). Measuring with a
   // fallback face beats refusing to open the workbook.

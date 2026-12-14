@@ -5,6 +5,9 @@ import { expect, test, type Page } from '@playwright/test'
 import { configureProvider } from './agent-helpers'
 import { dropFile, editor, fallbackFileApis } from './helpers'
 
+// Provider requests must reach the route mock instead of the service worker.
+test.use({ serviceWorkers: 'block' })
+
 const email = [
   'From: Ann <ann@example.com>',
   'To: Bob <bob@example.com>',

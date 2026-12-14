@@ -5,6 +5,7 @@
  * origin's `code` page by apps/web/config/usercontent.ts with the worker's bundle as
  * GLADOFFICE_CODE_WORKER; the app never loads it.
  */
+import { codeSrc } from './model'
 import type { CodeInit, WorkerStart } from './protocol'
 
 declare const GLADOFFICE_CODE_WORKER: string
@@ -25,8 +26,8 @@ export function startWorker(
   const canvas = doc.createElement('canvas')
   canvas.style.cssText = 'display:block;width:100%;height:100%'
   doc.body.append(canvas)
-  // a blob: worker inherits this page's policy and opaque origin, so it reaches nothing
-  const worker = makeWorker(URL.createObjectURL(new Blob([source], { type: 'text/javascript' })))
+  // a data: worker inherits this page's policy, so it reaches nothing (code-layer.md, 2: why not blob:)
+  const worker = makeWorker(codeSrc(source))
   const offscreen = canvas.transferControlToOffscreen()
   const start: WorkerStart = { init, port, canvas: offscreen }
   worker.postMessage(start, [port, offscreen])

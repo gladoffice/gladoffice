@@ -15,6 +15,7 @@ import { buildSync } from 'esbuild'
 import {
   CODE_PAGE_POLICY,
   CODE_PAGE_SHOW,
+  CODE_SCRIPT_SOURCES,
   contentReceiver,
 } from '@gladoffice/artboard/code/page-policy.mjs'
 
@@ -144,10 +145,11 @@ function pageSources(appOrigins: readonly string[]): Record<ContentPage, PageSou
       sandbox: 'allow-scripts allow-popups allow-popups-to-escape-sandbox',
       isolated: false,
     },
-    // Present for websites and apps: the export's pages, their scripts as blob: scripts
+    // Present for websites and apps: the export's pages, their scripts as blob: scripts; the
+    // code frames' scripts too (a srcdoc frame inherits this policy)
     present: {
       scripts: [presentScript],
-      scriptSources: `'${codeFrameHash()}' blob:`,
+      scriptSources: `'${codeFrameHash()}' blob: ${CODE_SCRIPT_SOURCES}`,
       policy: `default-src 'none'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data: blob:; ${COMMON}`,
       sandbox: 'allow-scripts',
       isolated: true,
@@ -181,11 +183,11 @@ function pageSources(appOrigins: readonly string[]): Record<ContentPage, PageSou
       isolated: true,
     },
     // a code element's script on the host's clock (docs/spec/code-layer.md, 2): our scripts
-    // by hash; the worker and the author's script are blob: scripts, which inherit this
+    // by hash; the worker and the author's script are data: scripts, which inherit this
     // policy; no network
     code: {
       scripts: [inline(codePageScript()), contentReceiver(appOrigins, CODE_PAGE_SHOW)],
-      scriptSources: 'blob:',
+      scriptSources: CODE_SCRIPT_SOURCES,
       policy: CODE_PAGE_POLICY,
       sandbox: 'allow-scripts',
       isolated: true,
@@ -214,6 +216,27 @@ export function contentSite(appOrigins: readonly string[], named = true): Conten
   const files: Record<string, string> = {}
   const pages = {} as Record<ContentPage, string>
   const byFile = new Map<string, PageSource>()
+  const common: Record<string, string> = {
+    'X-Content-Type-Options': 'nosniff',
+    'Referrer-Policy': 'no-referrer',
+    'Cache-Control': named ? 'public, max-age=31536000, immutable' : 'no-cache',
+  }
+  const pageHeaders = (source: PageSource, frameAncestors: readonly string[] | null) => {
+    // a hash beside 'unsafe-inline' would turn it off: such a page lists no hash
+    const inline = source.scriptSources?.includes("'unsafe-inline'")
+    const scripts = [
+      ...(inline ? [] : source.scripts.map((script) => `'sha256-${hash(script)}'`)),
+      ...(source.scriptSources ? [source.scriptSources] : []),
+    ].join(' ')
+    const ancestors = frameAncestors ? `; frame-ancestors ${frameAncestors.join(' ')}` : ''
+    return {
+      ...common,
+      'Content-Type': 'text/html; charset=utf-8',
+      'Content-Security-Policy': `${source.policy}; script-src ${scripts}${ancestors}; sandbox ${source.sandbox}`,
+      'Cross-Origin-Resource-Policy': 'cross-origin',
+      ...(source.isolated ? { 'Cross-Origin-Embedder-Policy': 'require-corp' } : {}),
+    }
+  }
   for (const [page, source] of Object.entries(sources) as [ContentPage, PageSource][]) {
     const html =
       '<!doctype html>\n<!-- SPDX-License-Identifier: Apache-2.0 -->\n<html lang="en"><head><meta charset="utf-8">' +
@@ -221,8 +244,10 @@ export function contentSite(appOrigins: readonly string[], named = true): Conten
       '<title>GladOffice</title></head><body>' +
       source.scripts.map((script) => `<script>${script}</script>`).join('') +
       '</body></html>\n'
+    // the headers too: a page whose policy changes with the same markup (present, when the
+    // code frame's script does) must not come from a cache that keeps the old one for a year
     const file = named
-      ? `${page}.${hash(html)
+      ? `${page}.${hash(html + JSON.stringify(pageHeaders(source, null)))
           .replace(/[^a-z0-9]/gi, '')
           .slice(0, 12)}.html`
       : `${page}.html`
@@ -235,26 +260,7 @@ export function contentSite(appOrigins: readonly string[], named = true): Conten
     pages,
     headers(file, frameAncestors) {
       const source = byFile.get(file)
-      const common: Record<string, string> = {
-        'X-Content-Type-Options': 'nosniff',
-        'Referrer-Policy': 'no-referrer',
-        'Cache-Control': named ? 'public, max-age=31536000, immutable' : 'no-cache',
-      }
-      if (!source) return common
-      // a hash beside 'unsafe-inline' would turn it off: such a page lists no hash
-      const inline = source.scriptSources?.includes("'unsafe-inline'")
-      const scripts = [
-        ...(inline ? [] : source.scripts.map((script) => `'sha256-${hash(script)}'`)),
-        ...(source.scriptSources ? [source.scriptSources] : []),
-      ].join(' ')
-      const ancestors = frameAncestors ? `; frame-ancestors ${frameAncestors.join(' ')}` : ''
-      return {
-        ...common,
-        'Content-Type': 'text/html; charset=utf-8',
-        'Content-Security-Policy': `${source.policy}; script-src ${scripts}${ancestors}; sandbox ${source.sandbox}`,
-        'Cross-Origin-Resource-Policy': 'cross-origin',
-        ...(source.isolated ? { 'Cross-Origin-Embedder-Policy': 'require-corp' } : {}),
-      }
+      return source ? pageHeaders(source, frameAncestors) : common
     },
   }
 }

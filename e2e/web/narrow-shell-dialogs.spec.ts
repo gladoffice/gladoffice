@@ -17,6 +17,8 @@ test.use({
   viewport: { width: 390, height: 844 },
   hasTouch: true,
   actionTimeout: 15_000,
+  // provider requests must reach the route mock instead of the service worker
+  serviceWorkers: 'block',
 })
 test.beforeEach(async ({ page }) => startMobile(page, 'en'))
 
