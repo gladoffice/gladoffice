@@ -13,9 +13,8 @@ import { en, text as phrase, uiLang, type Key, type Strings } from '../i18n'
 import { formatCombo, keyTable } from '../keys'
 import type { Adjustments } from '../pending'
 import type { Smoother, Stroke } from '../paint'
-import { brushDefaults, type BrushTool, type BrushValues } from '../brush/fields'
+import { TOOL_START, brushDefaults, type BrushTool, type BrushValues } from '../brush/fields'
 import type { PaperId } from '../brush/ids'
-import { TOOL_START } from '../brush/presets'
 import { readLocalPref, removeLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
 
 /** Brush settings › Mouse and finger: pressure from speed (Brush options UI › Without a pen) */

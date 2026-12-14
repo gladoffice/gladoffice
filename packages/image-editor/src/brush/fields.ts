@@ -15,6 +15,18 @@ import type { GrayMap } from './grain'
 import { PAPER_IDS, TIP_IDS, isTipId, readyMedia, type PaperId, type TipId } from './ids'
 
 export type BrushTool = 'brush' | 'eraser' | 'smudge'
+
+/**
+ * What each tool starts with in the editor, and an op without a preset paints with: Round, the
+ * eraser's at hardness 100 (so an eraser after Flying white does not erase in streaks), and
+ * Soft round for the smudge (Brush options UI › The preset picker). Here, not in ./presets.ts,
+ * so the editor's first open does not carry the preset table.
+ */
+export const TOOL_START: Record<BrushTool, { preset: string; values: Record<string, unknown> }> = {
+  brush: { preset: 'round', values: {} },
+  eraser: { preset: 'round', values: { hardness: 100 } },
+  smudge: { preset: 'soft-round', values: { size: 40, hardness: 0 } },
+}
 /** the panel's sections in their order; batch 3 adds `wet` (WET_FIELDS) */
 export const SECTIONS = ['tip', 'shape', 'dynamics', 'texture', 'ink'] as const
 export type Section = (typeof SECTIONS)[number] | 'wet'

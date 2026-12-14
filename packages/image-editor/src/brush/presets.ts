@@ -7,7 +7,7 @@ import type { LateKey } from '../late/strings.svelte'
 import type { PressureShape } from './curve'
 import type { TipShape } from '../paint'
 import type { TipId } from './ids'
-import type { BrushTool } from './fields'
+import { TOOL_START, type BrushTool } from './fields'
 
 /** a brush's values as a preset or a saved brush names them: any field may be missing (its default) */
 export interface PresetValues {
@@ -63,7 +63,7 @@ const ACROSS = { angle: 90, angleFollowsStroke: true } as const
 
 export const BRUSH_PRESETS: readonly BrushPreset[] = [
   { id: 'round', name: 'presetRound', group: 'basic', values: {} },
-  { id: 'soft-round', name: 'presetSoftRound', group: 'basic', values: { size: 40, hardness: 0 } },
+  { id: 'soft-round', name: 'presetSoftRound', group: 'basic', values: TOOL_START.smudge.values },
   {
     id: 'airbrush',
     name: 'presetAirbrush',
@@ -316,17 +316,6 @@ export const BRUSH_PRESETS: readonly BrushPreset[] = [
 
 export const presetById = (id: string): BrushPreset | undefined =>
   BRUSH_PRESETS.find((p) => p.id === id)
-
-/**
- * What each tool starts with in the editor, and an op without a preset paints with: Round, the
- * eraser's at hardness 100 (so an eraser after Flying white does not erase in streaks), and
- * Soft round for the smudge (Brush options UI › The preset picker)
- */
-export const TOOL_START: Record<BrushTool, { preset: string; values: PresetValues }> = {
-  brush: { preset: 'round', values: {} },
-  eraser: { preset: 'round', values: { hardness: 100 } },
-  smudge: { preset: 'soft-round', values: presetById('soft-round')!.values },
-}
 
 /** built-in preset `id` as `tool` takes it: its starting preset with the tool's own values (the eraser's Round is hard) */
 export function toolPresetValues(tool: BrushTool, id: string): PresetValues | undefined {

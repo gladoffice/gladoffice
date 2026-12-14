@@ -14,12 +14,13 @@ import {
   bitmapTip,
   fieldValue,
   strokeLook,
+  TOOL_START,
   type BrushField,
   type BrushTool,
 } from '../brush/fields'
 import type { GrayMap } from '../brush/grain'
 import { isPaperId, type PaperId, type TipId } from '../brush/ids'
-import { BRUSH_PRESETS, TOOL_START, toolPresetValues } from '../brush/presets'
+import { BRUSH_PRESETS, toolPresetValues } from '../brush/presets'
 import { en as lateEn } from '../late/locales/en'
 import { en as mainEn } from '../locales/en'
 import { Stroke } from '../paint'
