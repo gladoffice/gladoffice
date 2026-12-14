@@ -210,8 +210,13 @@ export class Stroke {
     this.cos = Math.cos((tip.angle * Math.PI) / 180)
     this.sin = Math.sin((tip.angle * Math.PI) / 180)
     this.share = o.mode === 'smudge' ? 0.25 : 0.5
-    // the carried colour's cells cover the largest dab, whatever the first one's size
-    if (o.mode === 'smudge') this.carrySide = Math.ceil(2 * dabRadius(o.size) + 2)
+    // the carried colour's cells cover the largest dab, whatever the first one's size, and a
+    // turned flat tip's corners (√2 of the radius)
+    if (o.mode === 'smudge') {
+      const reach = dabRadius(o.size) * (this.plain ? 1 : Math.SQRT2)
+      this.carrySide = Math.ceil(2 * reach + 2)
+      this.under = new Float32Array(this.carrySide * this.carrySide * 4)
+    }
   }
 
   /** lifts the pen: the next point starts a new run of dabs (no line from the last one), the coverage kept */
@@ -232,8 +237,10 @@ export class Stroke {
       const dy = y - way[n + 1]!
       const len = Math.hypot(dx, dy)
       if (this.lifted) {
-        // a jump: no way between, no distance
-        way.push(x, y, r, this.travelled, this.dirX, this.dirY)
+        // a jump: no way between, no distance; the new run starts with a dab and its own direction
+        this.dirX = this.dirY = NaN
+        way.push(x, y, r, this.travelled, NaN, NaN)
+        this.next = Math.min(this.next, this.travelled)
       } else {
         if (!len) return
         this.travelled += len
@@ -241,9 +248,14 @@ export class Stroke {
         const w = Number.isNaN(this.dirX) ? 1 : Math.min(1, len / Math.max(1, r))
         const mx = (Number.isNaN(this.dirX) ? 0 : this.dirX * (1 - w)) + (dx / len) * w
         const my = (Number.isNaN(this.dirY) ? 0 : this.dirY * (1 - w)) + (dy / len) * w
-        const m = Math.hypot(mx, my) || 1
-        this.dirX = mx / m
-        this.dirY = my / m
+        const m = Math.hypot(mx, my)
+        // a turn back cancels the old direction: the segment's own
+        this.dirX = m > 1e-6 ? mx / m : dx / len
+        this.dirY = m > 1e-6 ? my / m : dy / len
+        // past a sharp turn a thin tip's spacing along the old direction would leave a gap:
+        // a dab at the corner, spaced from there along the new direction
+        if (!this.plain && this.next > this.travelled - len && this.turns(n, this.dirX, this.dirY))
+          this.next = this.travelled - len
         way.push(x, y, r, this.travelled, this.dirX, this.dirY)
       }
     }
@@ -274,7 +286,8 @@ export class Stroke {
         ;[x, y, r] = way as [number, number, number]
         dx = dy = NaN
       } else {
-        while (i < n - 2 && way[(i + 1) * F + 3]! < s) i++
+        // at a segment's end the next segment's start: a corner dab takes the new direction
+        while (i < n - 2 && way[(i + 1) * F + 3]! <= s) i++
         const a = i * F
         const b = a + F
         const run = way[b + 3]! - way[a + 3]!
@@ -298,18 +311,40 @@ export class Stroke {
       this.dab(x, y, r, c, sn)
       this.next = s + this.spacing(r, c, sn, dx, dy)
       if (n === 1) break
+      // the next segment turns sharply (Stroke.to): a dab at the corner
+      const end = (i + 1) * F
+      if (
+        !this.plain &&
+        i < n - 2 &&
+        this.next > way[end + 3]! &&
+        this.turns(end, way[end + F + 4]!, way[end + F + 5]!)
+      )
+        this.next = Math.max(s + 1e-6, way[end + 3]!)
     }
     if (i) way.splice(0, i * F)
+  }
+
+  /** whether (dx, dy) turns more than about 18° from the direction stored at way offset `at` */
+  private turns(at: number, dx: number, dy: number): boolean {
+    const px = this.way[at + 4]!
+    const py = this.way[at + 5]!
+    return !Number.isNaN(px) && px * dx + py * dy < 0.95
   }
 
   /** the tip's reach from its centre along the way's direction (dx, dy), times the share */
   private spacing(r: number, c: number, s: number, dx: number, dy: number): number {
     if (this.plain) return Math.max(1, r * this.share)
     // no direction yet: the tip's shortest reach
-    if (Number.isNaN(dx)) return Math.max(1, r * this.tip.roundness * this.share)
-    const u = dx * c + dy * s
-    const v = (dy * c - dx * s) / this.tip.roundness
-    return Math.max(1, (r / Math.sqrt(u * u + v * v)) * this.share)
+    const b = this.minor(r)
+    if (Number.isNaN(dx)) return Math.max(1, b * this.share)
+    const u = (dx * c + dy * s) / r
+    const v = (dy * c - dx * s) / b
+    return Math.max(1, this.share / Math.sqrt(u * u + v * v))
+  }
+
+  /** the tip's short half-axis: never under 0.75 px, so a thin tip still covers a pixel's centre */
+  private minor(r: number): number {
+    return Math.max(0.75, r * this.tip.roundness)
   }
 
   /** the bristles' strengths for a stroke from (x, y): some dry, the rest of uneven strength */
@@ -333,7 +368,7 @@ export class Stroke {
     if (this.plain) d = Math.hypot(dx, dy) / r
     else {
       const u = (dx * c + dy * s) / r
-      const v = (dy * c - dx * s) / (r * this.tip.roundness)
+      const v = (dy * c - dx * s) / this.minor(r)
       if (this.tip.shape === 'round') d = Math.sqrt(u * u + v * v)
       else {
         // a rectangle with rounded corners: the 4-norm
@@ -362,8 +397,9 @@ export class Stroke {
     const { width, height, data } = this.target
     const { plain } = this
     // the tip's box: a rectangle of its axes turned by its angle holds every tip
-    const ex = plain ? r : r * Math.abs(ca) + r * this.tip.roundness * Math.abs(sa)
-    const ey = plain ? r : r * Math.abs(sa) + r * this.tip.roundness * Math.abs(ca)
+    const b = plain ? r : this.minor(r)
+    const ex = plain ? r : r * Math.abs(ca) + b * Math.abs(sa)
+    const ey = plain ? r : r * Math.abs(sa) + b * Math.abs(ca)
     const x0 = Math.max(0, Math.floor(cx - ex))
     const y0 = Math.max(0, Math.floor(cy - ey))
     const x1 = Math.min(width, Math.ceil(cx + ex) + 1)
@@ -385,7 +421,7 @@ export class Stroke {
       // the picture under the carried colour's cells, sampled at their sub-pixel places
       const side = this.carrySide
       const h = side / 2 - 0.5
-      under = new Float32Array(side * side * 4)
+      under = this.under!
       for (let j = 0; j < side; j++)
         for (let i = 0; i < side; i++)
           bilinear(
@@ -399,7 +435,7 @@ export class Stroke {
           )
       if (!this.carry) {
         // the first dab picks up the colour under it (or, finger painting, the foreground colour)
-        this.carry = under
+        this.carry = under.slice()
         if (!(this.o.finger ?? smudgeFeel.finger)) return
         this.carry = new Float32Array(under.length)
         for (let k = 0; k < under.length; k += 4) this.carry.set([...color, 255], k)
@@ -465,6 +501,8 @@ export class Stroke {
   }
 
   private carrySide = 0
+  /** the smudge's sample of the picture under a dab, reused from dab to dab */
+  private under: Float32Array | null = null
   private mix = new Float32Array(4)
 }
 

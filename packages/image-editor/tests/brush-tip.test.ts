@@ -216,6 +216,35 @@ describe('brush tip', () => {
       { size: 40, tip: { shape: 'round', roundness: 0.05, angle: 90 } },
     )
     for (let x = 22; x <= 98; x++) expect(alpha(pixels, x, 40)).toBeGreaterThan(0)
+    // thinner than a pixel and on whole pixels: still a line (Codex review, 2026-12-14)
+    const hair = paint(
+      [
+        [20, 40],
+        [100, 40],
+      ],
+      { tip: { shape: 'flat', roundness: 0.05, angle: 90 } },
+    ).pixels
+    for (let x = 22; x <= 98; x++) expect(alpha(hair, x, 40), `x ${x}`).toBeGreaterThan(0)
+    // past a sharp turn, and after turning straight back
+    const corner = paint(
+      [
+        [20, 40],
+        [81, 40],
+        [81, 79],
+      ],
+      { size: 40, tip: { shape: 'flat', roundness: 0.1, angle: 90 }, h: 120 },
+    ).pixels
+    for (let y = 42; y <= 78; y++) expect(alpha(corner, 81, y), `y ${y}`).toBeGreaterThan(0)
+    const back = paint(
+      [
+        [20, 40],
+        [60, 40],
+        [55, 40],
+        [20, 40],
+      ],
+      { size: 20, tip: { shape: 'flat', roundness: 0.1, angle: 90, angleFollowsStroke: true } },
+    ).pixels
+    for (let x = 22; x <= 58; x++) expect(alpha(back, x, 40), `x ${x}`).toBeGreaterThan(0)
   })
 
   it('the eraser and the smudge take the tip and the taper', () => {

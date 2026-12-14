@@ -52,22 +52,50 @@ test('the brush options bar sets a flat tip, its angle and taper, and a stroke p
   await root.locator('[data-pe-size]').fill('20')
   await root.locator('[data-pe-hardness]').fill('100')
 
+  const settings = root.locator('[data-pe-brush-settings]')
+  const panel = root.locator('[data-pe-brush-panel]')
+  /** Brush settings open, its Shape & taper section open */
+  const open = async () => {
+    await settings.click()
+    await expect(panel).toBeVisible()
+    const shape = panel.locator('[data-pe-brush-section="shape"] [aria-expanded]')
+    if ((await shape.getAttribute('aria-expanded')) === 'false') await shape.click()
+  }
+  /** closed with its button, so the strokes below never pass under it */
+  const close = async () => {
+    await settings.click()
+    await expect(panel).toHaveCount(0)
+  }
+
   // a flat tip lying along the stroke: a thin line
-  await root.locator('[data-pe-tip]').click()
-  await root.locator('[role="option"][data-value="flat"]').click()
-  await expect(root.locator('[data-pe-tip]')).toContainText('Flat')
-  await root.locator('[data-pe-roundness]').fill('10')
+  await open()
+  await panel.locator('[data-pe-tip] [data-value="flat"]').click()
+  await expect(panel.locator('[data-pe-tip] [data-value="flat"]')).toHaveAttribute(
+    'aria-checked',
+    'true',
+  )
+  await panel.locator('[data-pe-roundness]').fill('10')
+  await close()
   await stroke(page, canvas, -60)
   await expect.poll(() => extent(canvas, 0, -60)).toBeGreaterThan(0)
   const thin = await extent(canvas, 0, -60)
 
   // turned by 90°: the tip's full width across the stroke
-  await root.locator('[data-pe-angle]').fill('90')
+  await open()
+  await panel.locator('[data-pe-angle]').fill('90')
+  await expect(panel.locator('[data-pe-angle-dial]')).toHaveAttribute('aria-valuenow', '90')
+  await close()
   await stroke(page, canvas, 0)
   await expect.poll(() => extent(canvas, 0, 0)).toBeGreaterThan(thin * 3)
 
-  // with a long taper end the stroke narrows towards its release point
-  await root.locator('[data-pe-taper-end]').fill('1000')
+  // with a long taper end the stroke narrows towards its release point; Escape closes the
+  // panel back to its button
+  await open()
+  await panel.locator('[data-pe-taper-end]').fill('1000')
+  await panel.locator('[data-pe-brush-close]').focus()
+  await page.keyboard.press('Escape')
+  await expect(panel).toHaveCount(0)
+  await expect(settings).toBeFocused()
   await stroke(page, canvas, 60)
   await expect.poll(() => extent(canvas, -100, 60)).toBeGreaterThan(0)
   expect(await extent(canvas, 100, 60)).toBeLessThan(await extent(canvas, -100, 60))

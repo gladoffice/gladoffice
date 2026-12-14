@@ -199,7 +199,9 @@ export async function strokeOp(
   const size = (raw.size as number | undefined) ?? 16
   // the path cut to the picture grown by the brush, so the dabs' work stays bounded (./path.ts)
   // a flat tip's corner reaches past its radius, at most by √2
-  const reach = raw.tip ? (size / 2) * Math.SQRT2 : size / 2
+  const tip = raw.tip as { shape?: string; roundness?: number } | undefined
+  const turned = (tip?.shape ?? 'round') !== 'round' || (tip?.roundness ?? 100) < 100
+  const reach = turned ? (size / 2) * Math.SQRT2 : size / 2
   const runs = () => strokeRuns(path!, W, H, reach, (message) => h.fail(message, 'out_of_range'))
   switch (def.op) {
     case 'selectLasso':

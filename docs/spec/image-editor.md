@@ -262,12 +262,13 @@ fits the width and Ctrl+Alt+1 shows 100 %`, `the Zoom button's menu sets the Zoo
   - The dabs are laid along the stroke's way by distance (arc length), so a path of many
     close points and one of few far points paint alike; a dab's size, angle and taper are
     taken at its place on the way.
-  - **Options bar:** Brush, Eraser and Smudge show **Tip** (a select: Round, Flat, Bristle),
-    **Roundness** (%), **Angle** (°), **Follow stroke** (a checkbox) and **Taper start**,
-    **Taper end** (px) after their other options; the part loads after the editor's first
-    paint (Budgets) with its words in the late dictionary. The values are the session's, as
-    the brush's other options. The brush cursor stays the circle of the size (Brush cursor,
-    below).
+  - **Where:** Tip, Roundness, Angle, Follow stroke and the tapers are in the Brush settings
+    panel's Tip and Shape & taper sections (Brush options UI, below), not on the bar; their
+    words are in the late dictionary. A dab at least 0.75 px across its short axis, so a
+    thin tip on whole pixels still paints a line; past a turn of more than about 18° a thin
+    tip lays a dab at the corner, so its spacing along the old direction leaves no gap. The
+    values are the session's, as the brush's other options. The brush cursor stays the
+    circle of the size (Brush cursor, below).
   - Acceptance (`tests/brush-tip.test.ts`): `the default round tip paints as before`, `a flat
 tip at an angle paints a thin line along its long axis and a wide one across it`, `a tip
 that follows the stroke keeps its width along a turn`, `a bristle tip leaves streaks along
@@ -277,8 +278,11 @@ spaced by arc length: dense and sparse points paint alike`, `a thin tip moved ac
 its width leaves no gaps`, `the eraser and the smudge take the tip and the taper`;
     agent (`tests/agent-strokes.test.ts`): `brush with a tip and taper paints as the tool
 with the same options`, `tip and dynamics reject unknown fields and out-of-range values`;
-    E2E (`e2e/web/image-editor-brush-tip.spec.ts`): `the brush options bar sets a flat tip,
-its angle and taper, and a stroke paints with them`.
+    batch 1 of Brush options UI (`tests/brush-options.test.ts`): `every Brush settings field
+names its op field and both take the same range`, `the angle dial steps 1° with the arrows
+and 15° with Shift`, `F5 opens and closes Brush settings, and Escape in it closes it back to
+its button`; E2E (`e2e/web/image-editor-brush-tip.spec.ts`): `the brush options bar sets a
+flat tip, its angle and taper, and a stroke paints with them` (through Brush settings).
 - **Smoothing** (owner, 2026-11-23; Photoshop's Smoothing in its pulled-string form): the
   stroke's pen trails the pointer on a string. Within a radius of the pen the pointer moves
   freely and the pen stays; past it the pen is pulled along behind the pointer, so a shaky
@@ -1333,8 +1337,11 @@ change (One core, thin shells).
 ### Budgets
 
 The bar's Preset button and Flow field load with the brush's options; the preset picker,
-the panel and the engine's preview drawing load on first use (`onUseAfterOpen`), joining the
-brush engine's chunk, so the editor's first open does not grow beyond the button.
+the panel and the engine's preview drawing load on first use, so the editor's first open does
+not grow beyond the button. The engine itself (`src/paint.ts`) and the field table
+(`src/brush/fields.ts`) are in the first open, since the brush is the tool it starts with; the
+panel, its dial and the previews join the `long-actions` chunk the opened editor fetches while
+idle (apps/web/config/shared-helpers.ts, `imageOnUse`; batch 1).
 
 ### Acceptance (test names)
 
