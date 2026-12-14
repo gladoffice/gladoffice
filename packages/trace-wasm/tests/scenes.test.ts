@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Checks the synthetic trace fixtures against their dimensions, reference colors and coverage.
 import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { expect, it } from 'vitest'
 import type { Rgba } from '../src/types'
 import { decodePng } from './png'
 import { syntheticIcon, syntheticLogo, syntheticScan } from './scenes'
 
-const references = '../tmp/trace-research/inputs'
+// the research inputs sit beside the checkout (AGENTS.md, temporary job files), not in git
+const references = join(import.meta.dirname, '../../../../tmp/trace-research/inputs')
 
 function meanRgbDifference(actual: Rgba, expected: Rgba, firstRow: number, endRow: number): number {
   expect([actual.width, actual.height]).toEqual([expected.width, expected.height])
