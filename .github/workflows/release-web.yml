@@ -64,6 +64,22 @@ jobs:
       - name: Version
         if: startsWith(github.ref, 'refs/tags/')
         run: node tools/ci/release-check.mjs "$GITHUB_REF_NAME"
+      # gladoffice.com serves the converter under /convert/ (docs/spec/architecture.md,
+      # Deploying the converter); without it the build writes an empty module list
+      - name: Office converter package
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=$(node -p "require('./apps/desktop/converter.json').tag")
+          asset=$(node -p "require('./apps/desktop/converter.json').asset")
+          sha=$(node -p "require('./apps/desktop/converter.json').sha256")
+          mkdir -p .cache/converter
+          gh release download "$tag" --pattern "$asset" --dir .cache/converter --clobber
+          echo "$sha  .cache/converter/$asset" | sha256sum -c -
+          tar -xzf ".cache/converter/$asset" -C .cache/converter
+          echo "GLADOFFICE_CONVERT_DIR=$PWD/.cache/converter/convert" >> "$GITHUB_ENV"
       # the addresses of docs/deploy-cloudflare.md step 5 (tools/tests/release-web-workflow.test.mjs
       # compares them): the build writes dist/ and one folder for each other site
       - name: Build the sites

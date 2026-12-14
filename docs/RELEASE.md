@@ -91,7 +91,7 @@ build's dist>` must say every model piece is on gladoffice.com (the apps downloa
    ```bash
    gh release create source-fdk-aac-free-2.0.3 -R gladoffice/gladoffice --title "Source: fdk-aac-free 2.0.3" \
      --notes "Unmodified source of the AAC encoder GladOffice ships (NOTICE, tools/aac-wasm)." \
-     ../tmp/aac-wasm-build/fdk-aac-free-2.0.3.tar.gz
+     ../keep/push-day/fdk-aac-free-2.0.3.tar.gz
    ```
 
 8. **After the release**: check the live sites against the release's manifest (below), the
@@ -201,7 +201,9 @@ is the attestation of the build that was deployed, not a rebuild.
 **The build and the deploy.** `.github/workflows/release-web.yml` runs on a `v*` tag, behind
 the release gate (`release-gate.yml`, as `desktop-release.yml` does), on GitHub's runners:
 
-1. `build` builds the tag's commit with every pack and the production addresses of
+1. `build` builds the tag's commit with every pack, the office converter pinned in
+   `apps/desktop/converter.json` (downloaded from its release and checked against its
+   SHA-256, as the desktop release does) and the production addresses of
    [deploy-cloudflare.md](deploy-cloudflare.md) step 5 (`bun run build:site`), runs the deploy
    guard `check-deploy` (it runs `check-web-build`), writes the manifest, packs the deployed folders into
    `gladoffice-web.tar.gz` and keeps it with the manifest as the workflow artifact
@@ -342,7 +344,8 @@ _headers and _redirects`, `a known site names its folders, an unknown one needs 
 `--sample checks every n-th file of the sorted list`, `the tool's table of deployed folders is
 the runbook's and the Workers'`, `the command line writes and checks a manifest and exits 1
 on a difference`; and in `tools/tests/release-web-workflow.test.mjs`: `the web release builds
-with the runbook's addresses behind the gate and keeps Cloudflare out of the build`, `the
+with the runbook's addresses behind the gate and keeps Cloudflare out of the build`, `the web
+release carries the desktop release's pinned office converter, checked against its hash`, `the
 manifest and the tarball are attested by their digests and the manifest is attached to the
 release`, `the tarball holds the folders the manifest lists`, `the deploy job runs only for a v
 tag on main, in the production environment, one at a time`, `the deploy job verifies the

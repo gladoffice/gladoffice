@@ -56,7 +56,7 @@ Context that `TODO.md` no longer spells out (its old detailed ledger is in the t
   tag, the release and the deploy only look up their green run (`docs/testing/ci.md`).
 - **First push.** The plan, the owner decisions and the full drop list are in the
   `TODO.md` item "First push"; the runbook and the filters of the 2026-11-07 rehearsal
-  were removed in the 2026-11-25 cleanup; the step still to run is in `../tmp/cutover/RUNBOOK.md`
+  were removed in the 2026-11-25 cleanup; the step still to run is in `../keep/push-day/RUNBOOK.md`
   (expected result: about 600 MiB).
 - **Templates.** Dot, the outside producer, has about 1,120 templates left; the launch
   does not wait for them. Codex template bursts wait for the Codex quota. Handoff and
