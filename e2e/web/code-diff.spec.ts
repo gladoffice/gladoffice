@@ -63,6 +63,12 @@ test('File › Compare with file on disk shows the edits since the save', async 
     })
   })
   await page.goto('/')
+  // the item is offered only with a file handle (code-text.md, Compare); a browser without
+  // File System Access has none, and the stand-in handle needs the origin private file system
+  test.skip(
+    await page.evaluate(() => typeof navigator.storage?.getDirectory !== 'function'),
+    'no origin private file system for a stand-in file handle (Playwright WebKit on Linux)',
+  )
   await writeDisk('alpha\nbeta\n')
   await page.getByRole('button', { name: 'Open or drop a file', exact: false }).click()
   const code = await editor(page, 'code')
