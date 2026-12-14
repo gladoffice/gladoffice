@@ -17,13 +17,13 @@ export function hash01(seed: number, index: number, channel: number): number {
 }
 
 /** `dynamics.scatter`, `sizeJitter` (shares 0–1) and `angleJitter` (degrees) */
-export interface Variation {
+interface Variation {
   scatter?: number
   sizeJitter?: number
   angleJitter?: number
 }
 
-export interface Jitter {
+interface Jitter {
   /** offset in diameters, picture axes */
   dx: number
   dy: number

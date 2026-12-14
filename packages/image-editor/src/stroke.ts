@@ -22,14 +22,14 @@ import type { Pixels } from './pixels'
 
 export const TIP_SHAPES: readonly TipShape[] = ['round', 'flat', 'bristle']
 
-export const TIP: Readonly<Tip> = {
+const TIP: Readonly<Tip> = {
   shape: 'round',
   roundness: 1,
   angle: 0,
   angleFollowsStroke: false,
 }
 
-export const DYNAMICS: Readonly<Dynamics> = {
+const DYNAMICS: Readonly<Dynamics> = {
   taperStart: 0,
   taperEnd: 0,
   sizeCurve: 'linear',

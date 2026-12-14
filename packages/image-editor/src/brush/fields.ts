@@ -464,4 +464,3 @@ export function bitmapTip(values: object): TipId | null {
   return isTipId(shape) ? shape : null
 }
 
-export type { PaperId }

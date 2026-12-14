@@ -31,10 +31,10 @@ export function bilinear(
 }
 
 /** a dab's coverage, 0–1, at offset (dx, dy) from its centre for radius r */
-export type Cover = (dx: number, dy: number, r: number) => number
+type Cover = (dx: number, dy: number, r: number) => number
 
 /** the round tip the Brush has had from the start: full inside `hardness` of the radius, then a linear falloff */
-export function roundCover(hardness: number): Cover {
+function roundCover(hardness: number): Cover {
   const hard = Math.min(0.99, Math.max(0, hardness))
   return (dx, dy, r) => {
     // sqrt, not Math.hypot: this runs for every pixel of every dab, and hypot is several times slower
@@ -76,14 +76,14 @@ interface WetOptions {
   touch?: (x0: number, y0: number, x1: number, y1: number) => void
 }
 
-export interface MixOptions extends WetOptions {
+interface MixOptions extends WetOptions {
   /** 0–1: the share of the canvas colour taken into the brush per brush diameter of way */
   pickup: number
   /** 0–1: the share of picked-up colour still in the brush after a brush diameter of way */
   wetness: number
 }
 
-export interface WashOptions extends WetOptions {
+interface WashOptions extends WetOptions {
   /** 0–1 */
   edgeDarkening: number
   /** 0–1; needs `grain` */
