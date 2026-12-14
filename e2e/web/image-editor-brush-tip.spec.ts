@@ -57,7 +57,7 @@ test('the brush options bar sets a flat tip, its angle and taper, and a stroke p
   const open = async () => {
     await settings.click()
     await expect(panel).toBeVisible()
-    const shape = panel.locator('[data-pe-brush-section="shape"] [aria-expanded]')
+    const shape = panel.locator('[data-pe-brush-section="shape"] h3 [aria-expanded]')
     if ((await shape.getAttribute('aria-expanded')) === 'false') await shape.click()
   }
   /** closed with its button, so the strokes below never pass under it */

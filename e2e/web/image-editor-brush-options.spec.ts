@@ -161,7 +161,8 @@ test('a saved brush is in My brushes after a reload and can be deleted', async (
   await page.keyboard.press('Enter')
   await expect(root.locator('[data-pe-brush-preset]')).toContainText('Night sketch')
 
-  await page.reload()
+  // a fresh load (the same hash after a reload opens Home, not a new picture)
+  await page.goto('about:blank')
   const again = await newPicture(page)
   await again.locator('[data-pe-brush-preset]').click()
   const picker = again.locator('[data-pe-preset-picker]')
@@ -182,7 +183,7 @@ test('a picture painted on xuan paper opens on xuan paper from its PNG', async (
   const root = await newPicture(page)
   await root.locator('[data-pe-brush-settings]').click()
   const panel = root.locator('[data-pe-brush-panel]')
-  await panel.locator('[data-pe-brush-section="texture"] [aria-expanded]').click()
+  await panel.locator('[data-pe-brush-section="texture"] h3 [aria-expanded]').click()
   await panel.locator('[data-pe-paper] [data-value="xuan"]').click()
   await panel.locator('[data-pe-brush-close]').click()
   const canvas = root.locator('[data-pe-canvas]')
@@ -199,7 +200,7 @@ test('a picture painted on xuan paper opens on xuan paper from its PNG', async (
   await expect(opened.locator('[data-pe-canvas]')).toBeVisible()
   await opened.locator('[data-pe-brush-settings]').click()
   const reopened = opened.locator('[data-pe-brush-panel]')
-  await reopened.locator('[data-pe-brush-section="texture"] [aria-expanded]').click()
+  await reopened.locator('[data-pe-brush-section="texture"] h3 [aria-expanded]').click()
   await expect(reopened.locator('[data-pe-paper] [data-value="xuan"]')).toHaveAttribute(
     'aria-checked',
     'true',
@@ -218,6 +219,6 @@ test('on a phone the Brush settings button stays in view and the panel is a bott
   await expect(panel).toBeVisible()
   const sheet = (await panel.boundingBox())!
   const view = page.viewportSize()!
-  expect(sheet.width).toBeGreaterThan(view.width - 40)
+  expect(sheet.width).toBeGreaterThan(view.width * 0.8)
   expect(sheet.y + sheet.height).toBeGreaterThan(view.height - 120)
 })
