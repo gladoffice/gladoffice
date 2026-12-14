@@ -6,7 +6,7 @@ import { fireEvent, render, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { imageOps, type Field } from '../src/agent/catalog'
 import AngleDial from '../src/brush/AngleDial.svelte'
-import { BRUSH_FIELDS } from '../src/brush/fields'
+import { BRUSH_FIELDS, fieldValue } from '../src/brush/fields'
 import { found, mountEditor, stubBrowser } from './harness'
 
 /** the op field at a table path (`tip.angle`) */
@@ -23,7 +23,8 @@ function opField(op: string, path: string): Field | undefined {
 
 /** chooses a preset in the picker, opened from the bar */
 async function choose($: (selector: string) => HTMLElement | null, id: string) {
-  await fireEvent.click($('[data-pe-brush-preset]')!)
+  // the Preset button loads at an idle moment after the first open
+  await fireEvent.click(await found($, '[data-pe-brush-preset]', 5000))
   const row = await found($, `[data-pe-preset="${id}"]`, 5000)
   await fireEvent.click(row)
   await waitFor(() => expect($('[data-pe-preset-picker]')).toBeNull())
@@ -109,14 +110,16 @@ describe('brush options', () => {
   it('brush, eraser and smudge keep their own presets', async () => {
     const { $, unmount, component } = mountEditor()
     const ctx = component.context()
-    const brush = ctx.brush as unknown as { tip: { shape: string }; hardness: number }
+    const brush = ctx.brush as unknown as { hardness: number }
+    // a group's field the tool has not set is at its default
+    const shape = () => fieldValue(brush, 'tip.shape')
     await choose($, 'flying-white')
-    expect(brush.tip.shape).toBe('bristle-split')
+    expect(shape()).toBe('bristle-split')
     ctx.chooseTool!('eraser')
-    await waitFor(() => expect(brush.tip.shape).toBe('round'))
+    await waitFor(() => expect(shape()).toBe('round'))
     expect(brush.hardness).toBe(100)
     ctx.chooseTool!('brush')
-    await waitFor(() => expect(brush.tip.shape).toBe('bristle-split'))
+    await waitFor(() => expect(shape()).toBe('bristle-split'))
     await waitFor(() => expect($('[data-pe-brush-preset]')!.textContent).toContain('Flying white'))
     unmount()
   })
@@ -129,7 +132,7 @@ describe('brush options', () => {
       [...document.querySelectorAll('[data-pe-brush-section]')].map((s) =>
         s.getAttribute('data-pe-brush-section'),
       )
-    expect(sections()).toEqual(['tip', 'shape', 'dynamics', 'texture', 'ink'])
+    expect(sections()).toEqual(['tip', 'shape', 'dynamics', 'texture', 'ink', 'wet'])
     expect($<HTMLInputElement>('[data-pe-hardness]')!.disabled).toBe(false)
     await fireEvent.click($('[data-pe-tip] [data-value="chalk"]')!)
     await waitFor(() => expect($<HTMLInputElement>('[data-pe-hardness]')!.disabled).toBe(true))

@@ -2,8 +2,9 @@
 // The image editor's pointer, touch and wheel input on the canvas (docs/spec/image-editor.md,
 // Code layout).
 import { untilAborted } from '@gladoffice/platform/worker-task'
-import { strokeLook, strokeMedia } from '../brush/fields'
-import { Smoother, Stroke } from '../paint'
+import { copyBrush } from '../brush/start'
+import { Smoother } from '../paint'
+import { PressedStroke } from './pressed-stroke'
 import { lassoMask, rectMask, selectByColor, selectMode } from '../selection'
 import type { ToolPointer } from '../tools/context'
 import { insideQuad, type Quad } from '../transform'
@@ -46,6 +47,7 @@ function fingers(ed: EditorState): Fingers {
 /** a second finger: what the first one started (a stroke, an outline, a drag) is dropped */
 export function dropGesture(ed: EditorState) {
   if (ed.stroke) {
+    if (ed.stroke.stroke instanceof PressedStroke) ed.stroke.stroke.drop()
     ed.stroke.edit.finish()?.undo()
     ed.stroke = null
     recomposite(ed)
@@ -280,21 +282,33 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
     if (!edit) return
     // Eraser › Pixel (Pixel art): whole pixels under a square tip, no smoothing
     const exact = tool === 'eraser' && ed.pixel.eraser && pixelArt.code
+    const target = doc.layer.pixels
+    const values = copyBrush(brush)
+    const { paper } = doc
+    const base = {
+      mode: tool,
+      size: brush.size,
+      opacity: brush.opacity / 100,
+      hardness: brush.hardness / 100,
+      color: ed.ctx.rgb('foreground'),
+      strength: brush.strength / 100,
+      mask: doc.selection,
+      // a mouse or a finger paints at full pressure unless Pressure from speed is on
+      speedPressure: e.pointerType !== 'pen' && ed.pressureFromSpeed,
+    }
     const s = exact
-      ? new exact.PixelStroke(doc.layer.pixels, edit, brush.size, [0, 0, 0, 0], doc.selection)
-      : new Stroke(doc.layer.pixels, edit, {
-          mode: tool,
-          size: brush.size,
-          opacity: brush.opacity / 100,
-          hardness: brush.hardness / 100,
-          color: ed.ctx.rgb('foreground'),
-          strength: brush.strength / 100,
-          mask: doc.selection,
-          ...strokeLook(brush),
-          ...strokeMedia(brush, doc.paper),
-          // a mouse or a finger paints at full pressure unless Pressure from speed is on
-          speedPressure: e.pointerType !== 'pen' && ed.pressureFromSpeed,
-        })
+      ? new exact.PixelStroke(target, edit, brush.size, [0, 0, 0, 0], doc.selection)
+      : new PressedStroke(
+          (m) =>
+            m.beginStroke(target, edit, base, values, paper, () => {
+              void import('../late/strings.svelte').then(
+                (late) => (ed.notice = late.lateText(ed.code, 'brushMediaFailed')),
+              )
+            }),
+          () => {
+            if (ed.stroke?.stroke === s) recomposite(ed, s.box)
+          },
+        )
     if (e.pointerType === 'pen') ed.penUsed = true
     ed.stroke = {
       stroke: s,
@@ -499,11 +513,17 @@ async function release(ed: EditorState, e: PointerEvent) {
   if (ed.stroke) {
     // the pen catches up with the pointer: the stroke ends at the release point (Smoothing);
     // the commit recomposites the picture
-    const end = ed.stroke.smoother.end()
-    if (end) ed.stroke.stroke.to(...end, e.timeStamp)
-    ed.stroke.stroke.finish?.()
-    doc.commit(ed.stroke.edit)
-    ed.stroke = null
+    const held = ed.stroke
+    const end = held.smoother.end()
+    if (end) held.stroke.to(...end, e.timeStamp)
+    // a stroke still waiting for its engine or media paints its points first (Brush engine › Loading)
+    const painted = held.stroke instanceof PressedStroke ? await held.stroke.ready : true
+    if (ed.stroke === held) {
+      held.stroke.finish?.()
+      if (painted) doc.commit(held.edit)
+      else held.edit.finish()?.undo()
+      ed.stroke = null
+    }
   }
   if (ed.grab) {
     const { quad: from, fresh } = ed.grab

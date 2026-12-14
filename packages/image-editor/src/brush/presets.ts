@@ -35,7 +35,6 @@ export interface PresetValues {
   }
   texture?: { grain?: number }
   ink?: { load?: number; depletion?: number }
-  /** batch 3: a preset that names these needs it to look right, and paints without them until then */
   wet?: { wetness?: number; pickup?: number; edgeDarkening?: number; granulation?: number }
 }
 
@@ -155,7 +154,7 @@ export const BRUSH_PRESETS: readonly BrushPreset[] = [
       dynamics: { sizeCurve: 'off', flowCurve: 'soft', flowMin: 60 },
       texture: { grain: 15 },
       ink: { depletion: 15 },
-      wet: { pickup: 35 },
+      wet: { pickup: 35, wetness: 70 },
     },
   },
   {
@@ -168,7 +167,7 @@ export const BRUSH_PRESETS: readonly BrushPreset[] = [
       dynamics: { sizeMin: 50 },
       texture: { grain: 15 },
       ink: { depletion: 15 },
-      wet: { pickup: 30 },
+      wet: { pickup: 35, wetness: 70 },
     },
   },
   {
@@ -195,7 +194,7 @@ export const BRUSH_PRESETS: readonly BrushPreset[] = [
       dynamics: { sizeMin: 40, sizeJitter: 10, angleJitter: 180 },
       texture: { grain: 30 },
       ink: { depletion: 15 },
-      wet: { wetness: 70, pickup: 15, edgeDarkening: 40, granulation: 30 },
+      wet: { edgeDarkening: 60, granulation: 40 },
     },
   },
   {
@@ -210,7 +209,7 @@ export const BRUSH_PRESETS: readonly BrushPreset[] = [
       dynamics: { sizeCurve: 'off' },
       texture: { grain: 30 },
       ink: { depletion: 15 },
-      wet: { wetness: 60, edgeDarkening: 40, granulation: 30 },
+      wet: { edgeDarkening: 60, granulation: 40 },
     },
   },
   {
@@ -218,12 +217,35 @@ export const BRUSH_PRESETS: readonly BrushPreset[] = [
     name: 'presetWetOnWet',
     group: 'watercolour',
     values: {
-      size: 80,
-      flow: 35,
+      size: 60,
+      hardness: 0,
+      dynamics: { sizeCurve: 'off' },
+      wet: { pickup: 40, wetness: 80 },
+    },
+  },
+  {
+    id: 'granulating-wash',
+    name: 'presetGranulatingWash',
+    group: 'watercolour',
+    values: {
+      size: 70,
+      flow: 50,
       tip: { shape: 'wash' },
-      dynamics: { sizeCurve: 'off', sizeJitter: 20, angleJitter: 180 },
-      texture: { grain: 15 },
-      wet: { wetness: 100, pickup: 40, edgeDarkening: 20 },
+      dynamics: { sizeMin: 40, angleJitter: 180 },
+      wet: { edgeDarkening: 30, granulation: 90 },
+    },
+  },
+  {
+    id: 'gouache',
+    name: 'presetGouache',
+    group: 'watercolour',
+    values: {
+      size: 30,
+      hardness: 60,
+      tip: { shape: 'flat', roundness: 70, ...ACROSS },
+      dynamics: { sizeCurve: 'off' },
+      texture: { grain: 10 },
+      wet: { pickup: 20, wetness: 40 },
     },
   },
   {

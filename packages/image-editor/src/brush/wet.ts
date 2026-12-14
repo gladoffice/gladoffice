@@ -2,8 +2,33 @@
 // Wet media (docs/spec/image-editor.md, Brush engine › Wet media): colour pickup (oil,
 // gouache) and the watercolour wash. Pure functions over a layer's RGBA bytes, called once
 // per dab by the dab engine, so tips, taper, spacing and pressure come from it unchanged.
-import { bilinear } from '../paint'
 import type { Pixels } from '../pixels'
+
+/** the colour at (x, y) of a `width` × `height` RGBA buffer, bilinear and clamped to its edges, into `out` at `at` (the smudge's and the pickup's carried colour) */
+export function bilinear(
+  src: ArrayLike<number>,
+  width: number,
+  height: number,
+  x: number,
+  y: number,
+  out: Float32Array,
+  at: number,
+): void {
+  x = Math.min(width - 1, Math.max(0, x))
+  y = Math.min(height - 1, Math.max(0, y))
+  const x0 = Math.floor(x)
+  const y0 = Math.floor(y)
+  const fx = x - x0
+  const fy = y - y0
+  const a = (y0 * width + x0) * 4
+  const b = (y0 * width + Math.min(width - 1, x0 + 1)) * 4
+  const c = (Math.min(height - 1, y0 + 1) * width + x0) * 4
+  const d = (Math.min(height - 1, y0 + 1) * width + Math.min(width - 1, x0 + 1)) * 4
+  for (let k = 0; k < 4; k++) {
+    const top = src[a + k]! + (src[b + k]! - src[a + k]!) * fx
+    out[at + k] = top + (src[c + k]! + (src[d + k]! - src[c + k]!) * fx - top) * fy
+  }
+}
 
 /** a dab's coverage, 0–1, at offset (dx, dy) from its centre for radius r */
 export type Cover = (dx: number, dy: number, r: number) => number

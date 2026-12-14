@@ -6,30 +6,20 @@
  * from it, so a label and its op field cannot drift. Values are in the op's units (percent,
  * degrees, px); `strokeLook` turns them into the engine's shares where a stroke starts.
  */
-import type { Dynamics, Tip, TipShape } from '../paint'
+import type { PaintOptions, Tip, TipShape } from '../paint'
 import { TIP_SHAPES } from '../paint'
 import type { Key } from '../i18n'
 import type { LateKey } from '../late/strings.svelte'
 import { PRESSURE_SHAPES, type PressureShape } from './curve'
 import type { GrayMap } from './grain'
 import { PAPER_IDS, TIP_IDS, isTipId, readyMedia, type PaperId, type TipId } from './ids'
+import { BAR_START, GROUPS, type BrushTool } from './start'
 
-export type BrushTool = 'brush' | 'eraser' | 'smudge'
+export { TOOL_START, type BrushTool } from './start'
 
-/**
- * What each tool starts with in the editor, and an op without a preset paints with: Round, the
- * eraser's at hardness 100 (so an eraser after Flying white does not erase in streaks), and
- * Soft round for the smudge (Brush options UI › The preset picker). Here, not in ./presets.ts,
- * so the editor's first open does not carry the preset table.
- */
-export const TOOL_START: Record<BrushTool, { preset: string; values: Record<string, unknown> }> = {
-  brush: { preset: 'round', values: {} },
-  eraser: { preset: 'round', values: { hardness: 100 } },
-  smudge: { preset: 'soft-round', values: { size: 40, hardness: 0 } },
-}
-/** the panel's sections in their order; batch 3 adds `wet` (WET_FIELDS) */
-export const SECTIONS = ['tip', 'shape', 'dynamics', 'texture', 'ink'] as const
-export type Section = (typeof SECTIONS)[number] | 'wet'
+/** the panel's sections in their order */
+export const SECTIONS = ['tip', 'shape', 'dynamics', 'texture', 'ink', 'wet'] as const
+export type Section = (typeof SECTIONS)[number]
 
 interface Common {
   /** the op's field: a name, or `group.name` inside the op's `tip`, `dynamics`, `texture` or `ink` object */
@@ -87,7 +77,7 @@ export const BRUSH_FIELDS: readonly BrushField[] = [
     min: 1,
     max: 300,
     unit: 'px',
-    default: 16,
+    default: BAR_START.size,
     description: 'the diameter',
   },
   {
@@ -100,7 +90,7 @@ export const BRUSH_FIELDS: readonly BrushField[] = [
     min: 1,
     max: 100,
     unit: '%',
-    default: 100,
+    default: BAR_START.opacity,
     description: 'the most the stroke covers, however often it crosses itself',
   },
   {
@@ -113,7 +103,7 @@ export const BRUSH_FIELDS: readonly BrushField[] = [
     min: 1,
     max: 100,
     unit: '%',
-    default: 100,
+    default: BAR_START.flow,
     description: 'how much paint each dab lays; overlapping dabs build up to the opacity',
   },
   {
@@ -126,7 +116,7 @@ export const BRUSH_FIELDS: readonly BrushField[] = [
     min: 1,
     max: 100,
     unit: '%',
-    default: 60,
+    default: BAR_START.strength,
     description: 'how much of the colour the stroke carries along',
   },
   {
@@ -145,7 +135,7 @@ export const BRUSH_FIELDS: readonly BrushField[] = [
     'hardness',
     'hardness',
     'tip',
-    70,
+    BAR_START.hardness,
     'the share of the radius at full strength; round and flat tips only',
   ),
   pct(
@@ -301,29 +291,50 @@ export const BRUSH_FIELDS: readonly BrushField[] = [
     'how fast the ink runs out with the way (its weak hairs stop first)',
     ['brush'],
   ),
-]
-
-/**
- * Batch 3's wet fields: the presets may name them already (they paint without them until
- * then), and the panel's Wet section and the ops take them once batch 3 lands.
- */
-export const WET_FIELDS: readonly BrushField[] = [
-  pct('wet.wetness', 'wetness', 'wet', 0, 'how wet the paint is', ['brush']),
-  pct('wet.pickup', 'pickup', 'wet', 0, 'how much colour the brush picks up from the picture', [
-    'brush',
-  ]),
-  pct('wet.edgeDarkening', 'edgeDarkening', 'wet', 0, 'how much the paint gathers at its edges', [
-    'brush',
-  ]),
-  pct('wet.granulation', 'granulation', 'wet', 0, 'how much pigment settles in the paper', [
-    'brush',
-  ]),
+  // the wet media (Brush engine › Wet media): no medium switch, the fields choose the engine
+  pct(
+    'wet.pickup',
+    'pickup',
+    'wet',
+    0,
+    "how much of the picture's colour the brush takes up and drags along (oil wet into wet, gouache): the share of its paint that is the picture's after one brush width of way",
+    ['brush'],
+  ),
+  pct(
+    'wet.wetness',
+    'wetness',
+    'wet',
+    0,
+    'with pickup: how long the picked-up colour stays in the brush, the share still in it after one brush width of way',
+    ['brush'],
+  ),
+  pct(
+    'wet.edgeDarkening',
+    'edgeDarkening',
+    'wet',
+    0,
+    "a watercolour wash: the pigment gathers at the stroke's border when it ends; above 0 the stroke is a transparent wash that multiplies over the picture and never builds up where it overlaps itself (pickup and wetness unused)",
+    ['brush'],
+  ),
+  pct(
+    'wet.granulation',
+    'granulation',
+    'wet',
+    0,
+    "a watercolour wash: the pigment settles in the paper's valleys (the picture's paper; smooth has none); above 0 the stroke is a wash",
+    ['brush'],
+  ),
 ]
 
 /** the fields a stroke reads: the person's brush (the picture's paper is not one of them) */
 export const STROKE_FIELDS = BRUSH_FIELDS.filter((f) => f.path !== 'texture.paper')
 
-/** a brush's values as an op names them: the bar's fields and the `tip`, `dynamics`, `texture` and `ink` objects */
+type Group = (typeof GROUPS)[number]
+
+/** a brush as the editor holds it: every group's fields once the table has filled it (`fillBrush`), only the bar's before */
+export type BrushState = Omit<BrushValues, Group> & { [G in Group]: Partial<BrushValues[G]> }
+
+/** a brush's values as an op names them: the bar's fields and the `tip`, `dynamics`, `texture`, `ink` and `wet` objects */
 export interface BrushValues {
   size: number
   opacity: number
@@ -344,6 +355,7 @@ export interface BrushValues {
   }
   texture: { grain: number }
   ink: { load: number; depletion: number }
+  wet: { pickup: number; wetness: number; edgeDarkening: number; granulation: number }
 }
 
 /** a field's value in `values` (by its path) */
@@ -372,7 +384,7 @@ export function setValueAt(values: object, path: string, value: unknown): void {
 export function fieldValue(values: object, path: string): number | string | boolean {
   const at = valueAt(values, path)
   if (at !== undefined) return at as number | string | boolean
-  fieldByPath ??= new Map([...BRUSH_FIELDS, ...WET_FIELDS].map((f) => [f.path, f]))
+  fieldByPath ??= new Map(BRUSH_FIELDS.map((f) => [f.path, f]))
   const field = fieldByPath.get(path)
   if (!field) throw new Error(`unknown brush field ${path}`)
   return field.default
@@ -380,24 +392,39 @@ export function fieldValue(values: object, path: string): number | string | bool
 
 /** every stroke field at its default, or at `values`' where it names one */
 export function brushDefaults(values: object = {}): BrushValues {
-  const out = { tip: {}, dynamics: {}, texture: {}, ink: {} } as BrushValues
+  const out = { tip: {}, dynamics: {}, texture: {}, ink: {}, wet: {} } as BrushValues
   for (const f of STROKE_FIELDS) setValueAt(out, f.path, fieldValue(values, f.path))
   return out
 }
 
-/** what a stroke takes from a brush's values, in the engine's units (src/paint.ts PaintOptions) */
-export interface StrokeLook {
-  tip: Partial<Tip>
-  dynamics: Partial<Dynamics>
-  flow: number
-  grain: number
-  ink: { load: number; depletion: number }
+/** what a stroke takes from a brush's values and its media, in the engine's units (src/paint.ts PaintOptions) */
+export type StrokeLook = Required<
+  Pick<PaintOptions, 'tip' | 'dynamics' | 'flow' | 'grain' | 'ink' | 'wet' | 'tipMaps' | 'paper'>
+>
+
+/** the media files a stroke of `values` on the picture's `paper` paints with: its bitmap tip, and the paper when its grain shows or a wash granulates on it */
+export function strokeMediaIds(values: object, paper: PaperId): (TipId | PaperId)[] {
+  const tip = bitmapTip(values)
+  const n = (path: string) => fieldValue(values, path) as number
+  const grains = n('texture.grain') > 0 || (n('wet.granulation') > 0 && paper !== 'smooth')
+  return [...(tip ? [tip] : []), ...(grains ? [paper] : [])]
 }
 
-/** an op's or the panel's values (any field may be missing: its default) in the engine's units */
-export function strokeLook(values: object): StrokeLook {
+/**
+ * An op's or the panel's values (any field may be missing: its default) in the engine's
+ * units, with the media `maps` gives for the picture's `paper` (those loaded so far by
+ * default; a missing one paints without it)
+ */
+export function strokeLook(
+  values: object,
+  paper: PaperId = 'smooth',
+  maps: (id: TipId | PaperId) => readonly GrayMap[] | null | undefined = (id) =>
+    readyMedia.get(id),
+): StrokeLook {
   const n = (path: string) => fieldValue(values, path) as number
   const share = (path: string) => n(path) / 100
+  const tip = bitmapTip(values)
+  const paperMap = maps(paper)?.[0] ?? null
   return {
     tip: {
       shape: fieldValue(values, 'tip.shape') as Tip['shape'],
@@ -419,6 +446,16 @@ export function strokeLook(values: object): StrokeLook {
     flow: share('flow'),
     grain: share('texture.grain'),
     ink: { load: share('ink.load'), depletion: share('ink.depletion') },
+    wet: {
+      pickup: share('wet.pickup'),
+      wetness: share('wet.wetness'),
+      edgeDarkening: share('wet.edgeDarkening'),
+      granulation: share('wet.granulation'),
+      // Smooth paper has no grain to granulate on (Brush engine › Wet media)
+      grain: paper === 'smooth' ? null : paperMap,
+    },
+    tipMaps: (tip && maps(tip)) || null,
+    paper: paperMap,
   }
 }
 
@@ -426,18 +463,6 @@ export function strokeLook(values: object): StrokeLook {
 export function bitmapTip(values: object): TipId | null {
   const shape = fieldValue(values, 'tip.shape')
   return isTipId(shape) ? shape : null
-}
-
-/** the tip maps and the paper a stroke of `values` on `paper` takes, where they have loaded (./media.ts) */
-export function strokeMedia(
-  values: object,
-  paper: PaperId,
-): { tipMaps: readonly GrayMap[] | null; paper: GrayMap | null } {
-  const tip = bitmapTip(values)
-  return {
-    tipMaps: (tip && readyMedia.get(tip)) || null,
-    paper: readyMedia.get(paper)?.[0] ?? null,
-  }
 }
 
 export type { PaperId }

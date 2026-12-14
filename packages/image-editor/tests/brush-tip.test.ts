@@ -4,7 +4,8 @@
 // dabs spaced by arc length.
 import { describe, expect, it } from 'vitest'
 import { PictureDoc } from '../src/doc'
-import { Stroke, type Dynamics, type Tip } from '../src/paint'
+import type { Dynamics, Tip } from '../src/paint'
+import { Stroke } from '../src/stroke'
 import { at, solid } from './harness'
 
 type Mode = 'brush' | 'eraser' | 'smudge'

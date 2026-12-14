@@ -15,8 +15,9 @@
     BRUSH_FIELDS,
     SECTIONS,
     bitmapTip,
+    fieldValue,
     setValueAt,
-    valueAt,
+    strokeMediaIds,
     type BrushField,
     type BrushTool,
     type Section,
@@ -72,7 +73,8 @@
       .pop()!
       .replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`
   // the paper is the picture's, every other field the brush's
-  const get = (f: BrushField) => (f.path === 'texture.paper' ? ed.paper : valueAt(ed.brush, f.path))
+  const get = (f: BrushField) =>
+    f.path === 'texture.paper' ? ed.paper : fieldValue(ed.brush, f.path)
   const set = (f: BrushField, value: unknown) => {
     if (f.path === 'texture.paper') {
       if (isPaperId(value)) ed.setPaper(value)
@@ -81,11 +83,10 @@
   const bitmap = $derived(bitmapTip(ed.brush) !== null)
   const disabled = (f: BrushField) => f.path === 'hardness' && bitmap
 
-  // a stroke starts synchronously: the brush's tip and the paper load as soon as they are named
+  // the brush's tip and the paper load as soon as they are named, so a stroke need not wait
   $effect(() => {
-    const tip = bitmapTip(ed.brush)
-    if (tip) void loadBrushMedia(tip).catch(() => {})
-    if (ed.brush.texture.grain > 0) void loadBrushMedia(ed.paper).catch(() => {})
+    for (const media of strokeMediaIds(ed.brush, ed.paper))
+      void loadBrushMedia(media).catch(() => {})
   })
 
   const name = $derived(presetName(ed.code, ed.brushPresets[tool]))
@@ -365,8 +366,8 @@
                   {#if f.control === 'dial'}
                     <AngleDial
                       bind:angle={() => get(f) as number, (v) => set(f, v)}
-                      roundness={ed.brush.tip.roundness}
-                      follows={ed.brush.tip.angleFollowsStroke}
+                      roundness={fieldValue(ed.brush, 'tip.roundness') as number}
+                      follows={fieldValue(ed.brush, 'tip.angleFollowsStroke') as boolean}
                       {label}
                     />
                   {/if}

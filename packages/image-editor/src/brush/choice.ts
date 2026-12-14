@@ -7,7 +7,16 @@
 import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
 import type { EditorState } from '../editor/state.svelte'
 import { lateText } from '../late/strings.svelte'
-import { STROKE_FIELDS, brushDefaults, setValueAt, valueAt, type BrushTool } from './fields'
+import {
+  STROKE_FIELDS,
+  brushDefaults,
+  fieldValue,
+  setValueAt,
+  strokeMediaIds,
+  valueAt,
+  type BrushTool,
+} from './fields'
+import { loadBrushMedia } from './media'
 import { BRUSH_PRESETS, presetById, toolPresetValues, type PresetValues } from './presets'
 
 const STORE = 'gladoffice.image.brushes'
@@ -102,6 +111,8 @@ export function choosePreset(ed: EditorState, id: string): void {
   remembered.set(`${tool}:${ed.brushPresets[tool]}`, { size: brush.size, opacity: brush.opacity })
   Object.assign(brush, brushDefaults(values), remembered.get(`${tool}:${id}`) ?? {})
   ed.brushPresets[tool] = id
+  // its tip and paper load now, so the first stroke need not wait for them
+  for (const media of strokeMediaIds(brush, ed.paper)) void loadBrushMedia(media).catch(() => {})
 }
 
 /** whether a field the tool uses differs from its preset's (Size and Opacity never count) */
@@ -115,7 +126,7 @@ export function isModified(ed: EditorState): boolean {
       f.path !== 'size' &&
       f.path !== 'opacity' &&
       f.tools.includes(tool) &&
-      valueAt(ed.brush, f.path) !== valueAt(want, f.path),
+      fieldValue(ed.brush, f.path) !== valueAt(want, f.path),
   )
 }
 

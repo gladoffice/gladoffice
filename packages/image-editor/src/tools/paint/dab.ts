@@ -4,7 +4,8 @@
 // one undo step a stroke, with a filter of their own under each dab.
 import type { TileEdit } from '../../history'
 import type { Key } from '../../i18n'
-import { Smoother, type DabFilter, type Stroke } from '../../paint'
+import { Smoother, type DabFilter } from '../../paint'
+import type { Stroke } from '../../stroke'
 import type { Pixels } from '../../pixels'
 import type { ToolContext, ToolHandler, ToolPointer } from '../context'
 import DabOptions from './DabOptions.svelte'

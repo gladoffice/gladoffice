@@ -5,9 +5,9 @@
  * tiles' dabs, on paper (document content: the same in both themes, never theme colours).
  * `strokeCoverage` is the same stroke as numbers, for the contact sheet and the tests.
  */
-import { Stroke } from '../paint'
+import { Stroke } from '../stroke'
 import { blank, type Pixels } from '../pixels'
-import { bitmapTip, fieldValue, strokeLook } from './fields'
+import { bitmapTip, fieldValue, strokeLook, strokeMediaIds } from './fields'
 import type { GrayMap } from './grain'
 import type { PaperId } from './ids'
 import { loadBrushMedia } from './media'
@@ -44,15 +44,17 @@ export function strokeOn(
     },
   }
   const n = (path: string) => fieldValue(values, path) as number
+  const look = strokeLook(values)
   const stroke = new Stroke(pixels, edit, {
     mode: 'brush',
     size: size ?? n('size'),
     opacity: n('opacity') / 100,
     hardness: n('hardness') / 100,
     color,
-    ...strokeLook(values),
+    ...look,
     tipMaps: maps.tipMaps ?? null,
     paper: maps.paper ?? null,
+    wet: { ...look.wet, grain: maps.paper ?? null },
     seed: maps.seed ?? 1,
   })
   for (const [x, y, p] of points) stroke.to(x, y, p)
@@ -94,7 +96,7 @@ export function sCurve(
 /** the tip and paper maps a drawing of `values` on `paper` needs, loaded; a file that cannot load draws without it */
 export async function mapsFor(values: object, paper: PaperId): Promise<StrokeMaps> {
   const tip = bitmapTip(values)
-  const grain = (fieldValue(values, 'texture.grain') as number) > 0
+  const grain = strokeMediaIds(values, paper).includes(paper)
   const [tipMaps, papers] = await Promise.all([
     tip ? loadBrushMedia(tip).catch(() => null) : null,
     grain ? loadBrushMedia(paper).catch(() => null) : null,

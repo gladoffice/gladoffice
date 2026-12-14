@@ -12,8 +12,10 @@ import type { Step, TileEdit } from '../history'
 import { en, text as phrase, uiLang, type Key, type Strings } from '../i18n'
 import { formatCombo, keyTable } from '../keys'
 import type { Adjustments } from '../pending'
-import type { Smoother, Stroke } from '../paint'
-import { TOOL_START, brushDefaults, type BrushTool, type BrushValues } from '../brush/fields'
+import type { Smoother } from '../paint'
+import type { BrushState } from '../brush/fields'
+import { TOOL_START, startBrush, type BrushTool } from '../brush/start'
+import type { Painting } from './pressed-stroke'
 import type { PaperId } from '../brush/ids'
 import { readLocalPref, removeLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
 
@@ -105,14 +107,14 @@ export class EditorState {
   readonly handlers = new Map<ToolId, ToolHandler>()
 
   colors = $state({ foreground: '#000000', background: '#ffffff' })
-  /** the brush's fields in the op's units (src/brush/fields.ts), and the smoothing: the values of `brushTool` */
-  brush = $state({ ...brushDefaults(), smoothing: 10 })
+  /**
+   * the brush's fields in the op's units (src/brush/fields.ts), and the smoothing: the values
+   * of `brushTool`; the bar's fields only until the field table loads (`fillBrush`)
+   */
+  brush = $state<BrushState & { smoothing: number }>({ ...startBrush('brush'), smoothing: 10 })
   /** the brush tool whose values `brush` holds; the others' wait in `toolBrushes` (Brush options UI › The preset picker) */
   private brushTool: BrushTool = 'brush'
-  private readonly toolBrushes: Partial<Record<BrushTool, BrushValues>> = {
-    eraser: brushDefaults(TOOL_START.eraser.values),
-    smudge: brushDefaults(TOOL_START.smudge.values),
-  }
+  private readonly toolBrushes: Partial<Record<BrushTool, BrushState>> = {}
   /** each brush tool's preset: a built-in id or a My brushes id */
   brushPresets = $state<Record<BrushTool, string>>({
     brush: TOOL_START.brush.preset,
@@ -124,7 +126,7 @@ export class EditorState {
     if (tool === this.brushTool) return
     const { smoothing, ...values } = $state.snapshot(this.brush)
     this.toolBrushes[this.brushTool] = values
-    Object.assign(this.brush, this.toolBrushes[tool] ?? brushDefaults(), { smoothing })
+    Object.assign(this.brush, this.toolBrushes[tool] ?? startBrush(tool), { smoothing })
     this.brushTool = tool
   }
   /** Brush settings › Dynamics › Mouse and finger: pressure from speed (an editor setting, off by default) */
@@ -318,7 +320,7 @@ export class EditorState {
   altDown = $state(false)
   pan: { x: number; y: number; vx: number; vy: number } | null = null
   stroke: {
-    stroke: Pick<Stroke, 'to' | 'box'> & Partial<Pick<Stroke, 'finish'>>
+    stroke: Painting
     edit: TileEdit
     smoother: Smoother
   } | null = null

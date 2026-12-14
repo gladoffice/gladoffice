@@ -5,7 +5,6 @@
   import { SlidersHorizontal } from '../vendor/lucide/icons'
   import SliderField from './SliderFieldLazy.svelte'
   import BrushSize from '../tools/BrushSize.svelte'
-  import PresetButton from '../brush/PresetButton.svelte'
   import { formatCombo } from '../keys'
   import { startMode } from './commands'
   import type { EditorState } from './state.svelte'
@@ -26,6 +25,16 @@
   $effect(() => {
     if (!brushes(ed.tool)) ed.brushSettings.open = false
   })
+  /** the Preset button: with the long-actions chunk, at an idle moment after the first open (Budgets) */
+  let PresetButton = $state<typeof import('../brush/PresetButton.svelte').default>()
+  $effect(() => {
+    if (PresetButton || !brushes(ed.tool)) return
+    const load = () =>
+      void import('../brush/PresetButton.svelte').then((module) => (PresetButton = module.default))
+    if (typeof requestIdleCallback !== 'function') return load()
+    const idle = requestIdleCallback(load, { timeout: 2000 })
+    return () => cancelIdleCallback(idle)
+  })
 </script>
 
 <!-- a text box stays open while its options change (Tools › Text) -->
@@ -42,7 +51,7 @@
     {@const Options = ed.handler.options}
     <Options ctx={ed.ctx} handler={ed.handler} />
   {:else if brushes(ed.tool)}
-    <PresetButton {ed} />
+    {#if PresetButton}<PresetButton {ed} />{:else}<span class="pe-preset-slot"></span>{/if}
     <BrushSize brush={ed.brush} label={ed.t('size')} />
     {#if ed.tool !== 'smudge'}
       <SliderField
@@ -124,6 +133,10 @@
 </div>
 
 <style>
+  /* the Preset button's place until it loads: its width without a name (PresetButton.svelte) */
+  .pe-preset-slot {
+    width: 64px;
+  }
   /* the options bar: one row of a fixed height whatever the tool; it scrolls sideways when narrow */
   .pe-options {
     flex: none;

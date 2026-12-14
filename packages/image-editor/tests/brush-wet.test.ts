@@ -5,7 +5,8 @@
 import { describe, expect, it } from 'vitest'
 import { Wash, WetMix, wetKind, type Grain, type Original } from '../src/brush/wet'
 import { TileEdit } from '../src/history'
-import { dabsTo, Stroke } from '../src/paint'
+import { dabsTo } from '../src/paint'
+import { Stroke } from '../src/stroke'
 import { blank, type Pixels } from '../src/pixels'
 
 type RGB = [number, number, number]

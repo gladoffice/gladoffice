@@ -13,6 +13,7 @@ export default defineConfig({
     setupFiles: [
       '../ui/tests/setup-popover.ts',
       'tests/settle-imports.ts',
+      'tests/stroke-engine.ts',
       '../ui/tests/settle-waits.ts',
     ],
   },

@@ -18,7 +18,7 @@ import { brushDefaults, type BrushTool } from '../src/brush/fields'
 import { presetById } from '../src/brush/presets'
 import { strokeCoverage } from '../src/brush/preview'
 import type { EditorState } from '../src/editor/state.svelte'
-import { Stroke } from '../src/paint'
+import { Stroke } from '../src/stroke'
 import { blank } from '../src/pixels'
 
 /** the editor state the choosing reads: the tool, its brush values and each tool's preset */

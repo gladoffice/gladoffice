@@ -3,7 +3,8 @@
 // smudge's feel with Finger painting, and the four-corner frame's edge handles.
 import { describe, expect, it, vi } from 'vitest'
 import { PictureDoc } from '../src/doc'
-import { smudgeFeel, Stroke } from '../src/paint'
+import { smudgeFeel } from '../src/paint'
+import { Stroke } from '../src/stroke'
 import { combine } from '../src/selection'
 import type { ToolContext, ToolHandler, ToolPointer } from '../src/tools/context'
 import { boxQuad, edgeHandles, moveEdge } from '../src/transform'

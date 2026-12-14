@@ -4,7 +4,8 @@
 // it. Plain TypeScript, shared by the tools (src/tools/focus.svelte.ts, tone.svelte.ts) and
 // the agent's retouch ops (src/agent/retouch.ts), which run in the command line too.
 import type { TileEdit } from '../../history'
-import { Stroke, type DabFilter } from '../../paint'
+import type { DabFilter } from '../../paint'
+import { Stroke } from '../../stroke'
 import type { Pixels } from '../../pixels'
 
 export type ToneRange = 'shadows' | 'midtones' | 'highlights'

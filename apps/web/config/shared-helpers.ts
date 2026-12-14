@@ -497,16 +497,20 @@ export const upscaleParts =
  * Background's merge (`cutout.ts`) and the PDF page picker (`formats/PdfPage.svelte`), and the
  * Brush settings panel with its dial and previews (`brush/BrushSettings.svelte`,
  * `brush/AngleDial.svelte`, `brush/preview.ts`; opened by the options bar's button or F5), the
- * preset picker and its choosing (`brush/PresetPicker.svelte`, `brush/choice.ts`) and the brush
- * media's loader (`brush/media.ts`: its 16 WebP tips and papers are the chunk's assets, so
- * they join the editor's offline list): ONE
+ * Preset button, the preset picker and its choosing (`brush/PresetButton.svelte`,
+ * `brush/PresetPicker.svelte`, `brush/choice.ts`, `brush/presets.ts`), the brush media's loader
+ * (`brush/media.ts`: its 16 WebP tips and papers are the chunk's assets, so they join the
+ * editor's offline list), and the stroke engine with its field table, bitmap tips, grain, ink,
+ * jitter and wet media (`stroke.ts`, `brush/{begin,fields,bristles,grain,ink,random,wet}.ts`;
+ * a press before they arrive waits for them, docs/spec/image-editor.md, Brush engine ›
+ * Loading): ONE
  * chunk, `long-actions`, which the
  * opened editor fetches while idle (shell-registry.ts, `likelyAfterOpen`). Left to Rollup the
  * small modules would be chunks of their own, each a request on first use, and the last three
  * joined a 287 KB Brotli chunk with three.js and Audio's encoders (2026-12-12).
  */
 export const imageOnUse =
-  /\/packages\/image-editor\/src\/(?:(?:editor\/(?:long-actions|inert-except|modal-answer)|selection-shapes|frame-reach|key-sections|align-offset|shape\/drop-source|paste|cutout|brush\/(?:preview|choice|media))\.ts$|(?:formats\/PdfPage|brush\/(?:BrushSettings|AngleDial|PresetPicker))\.svelte(?:\?|$))/
+  /\/packages\/image-editor\/src\/(?:(?:editor\/(?:long-actions|inert-except|modal-answer)|selection-shapes|frame-reach|key-sections|align-offset|shape\/drop-source|paste|cutout|stroke|brush\/(?:preview|choice|media|presets|begin|fields|bristles|grain|ink|random|wet))\.ts$|(?:formats\/PdfPage|brush\/(?:BrushSettings|AngleDial|PresetPicker|PresetButton))\.svelte(?:\?|$))/
 
 /**
  * The image editor's late strings in one language (`late/locales/<lang>.ts`, loaded when a

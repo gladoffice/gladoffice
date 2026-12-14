@@ -8,7 +8,7 @@
 // shape layer (Make shape; Layer model › Shape layers).
 import { capturePaintTarget } from '../editor/lock'
 import { lateText } from '../late/strings.svelte'
-import { Stroke } from '../paint'
+import { Stroke } from '../stroke'
 import type { Pending } from '../pending'
 import { fillSelected, lassoMask, type SelectMode } from '../selection'
 import type { Point } from '../transform'

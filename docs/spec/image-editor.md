@@ -232,7 +232,7 @@ fits the width and Ctrl+Alt+1 shows 100 %`, `the Zoom button's menu sets the Zoo
   size. Dabs of the brush tip (below) at a quarter of the size apart; the eraser lowers alpha.
   One stroke is one undo step. Alt/Option while painting picks the colour.
 - **Brush tip and taper** (owner decision, 2026-12-14; Alpha): Brush, Eraser and Smudge
-  share one dab engine (`Stroke`, `src/paint.ts`), and the three tools share its tip and
+  share one dab engine (`Stroke`, `src/stroke.ts`), and the three tools share its tip and
   taper. The model has two parts, so later brushes (pressure along the agent's points, size
   and flow curves, flow apart from opacity, scatter and jitter with a seed, bitmap tips,
   paper grain, ink load and depletion, colour pickup, wetness) add fields to them without a
@@ -1105,7 +1105,7 @@ pencil, pens, marker and airbrush convincingly. Batch 1 gives the tip its shape 
 Brush tip and taper). Batch 2 adds bitmap tips, the papers, the pressure shapes, ink
 depletion, seeded variation and the presets; it lands in two parts: 2b, the media, the
 pure functions, the field table and the presets below (`src/brush/`, no UI and no ops yet),
-and 2a, which wires them into the stroke (`src/paint.ts`), Brush options UI and
+and 2a, which wires them into the stroke (`src/stroke.ts`), Brush options UI and
 `image_apply`. Batch 3 adds wetness, pickup, edge darkening and granulation. Physical
 simulation (diffusion on xuan paper, blooms, impasto relief) stays out: textured deposition,
 pressure dynamics and depletion give a convincing stylised version of each medium at a
@@ -1159,7 +1159,7 @@ below zero (`grainCoverage`), so at full grain the valleys stay empty.
 
 ### Dynamics
 
-- **One stroke engine** (`Stroke`, `src/paint.ts`, batch 1's): the stroke's points (`x`,
+- **One stroke engine** (`Stroke`, `src/stroke.ts`, batch 1's): the stroke's points (`x`,
   `y`, a `pressure` 0–1, 1 when missing, and for Pressure from speed the `time` in ms) are
   kept as a way; dabs fall at even steps along its length (`march`), the pressure
   interpolated, each dab with its distance from the start and the direction of travel. The
@@ -1221,13 +1221,12 @@ up to that many degrees either way, and a tip with variants (the splashes) picks
 
 ### Presets
 
-`BRUSH_PRESETS` (`src/brush/presets.ts`) holds Brush options UI's 21 built-in presets in its
+`BRUSH_PRESETS` (`src/brush/presets.ts`) holds Brush options UI's 23 built-in presets in its
 order and groups, each an id, an English name, a group and its values as the op's own JSON:
 only the fields it changes, in the ops' units, the rest taking `BRUSH_FIELDS`' defaults
 (`fieldValue`). Round names nothing, so it paints as the brush before presets. No preset
-names the paper, which is the picture's. A preset that names `wet.*` fields needs batch 3 to
-look complete (Xieyi brush, Ink wash, Splashed ink, the oils, the watercolours; Wet on wet is
-wholly batch 3) and paints without them until then. A contact sheet of every tip, paper and
+names the paper, which is the picture's. The presets that name `wet.*` fields paint with the
+wet media (Wet media below). A contact sheet of every tip, paper and
 preset with the long flying-white, xieyi, oil and chalk demos (`brush-media -- --sheet
 <dir>`, painted by the editor's own `Stroke` through `strokeCoverage`) is how they are tuned.
 An op without a preset paints as its tool starts (`TOOL_START`): the brush with Round, the
@@ -1237,6 +1236,26 @@ has no WebP decoder, the tips and papers are drawn by the generator
 The picture's paper (`PictureDoc.paper`) is saved in a PNG as a `tEXt` chunk "GladOffice
 paper" beside the Info and in a PSD's XMP (`gladoffice:paper`), Smooth writing nothing; the
 editor, the agent and the CLI read it back.
+
+### Loading
+
+The brush is the tool the editor opens with, but only the plain bar and the smoothing are in
+its first open (Brush options UI › Budgets): the stroke engine (`Stroke`, `src/stroke.ts`) and
+everything a stroke reads (the field table, bitmap tips, grain, ink, jitter, wet media) load
+with the `long-actions` chunk while the opened editor is idle, and the WebP files of a tip or
+paper when a brush first names them (a preset chosen, a field changed in Brush settings).
+A press never paints wrong while they load: the stroke (`PressedStroke`,
+`src/editor/pressed-stroke.ts`) keeps the pen's points until the engine and the media its
+brush names (`strokeMediaIds`: the bitmap tip, and the picture's paper when its grain shows
+or a wash granulates on it) have arrived, then paints them all at once, and the release waits
+for that before the stroke becomes its undo step. A press made with everything loaded paints
+at once, as before. A media file that cannot load (offline before it was cached) is said in
+a notice and the stroke paints without it; an engine that cannot load paints nothing and
+leaves no undo step. The values are those of the press (a copy), so a change during the wait
+does not reach the stroke. A second finger during the wait drops the stroke as it does a
+painted one. Tests: `a press before the engine loads paints its points once it arrives`
+(`tests/pressed-stroke.test.ts`), `a stroke waits for its bitmap tip and paper` and `a tip
+that cannot load is said and the stroke paints without it` (`tests/brush-begin.test.ts`).
 
 ### Acceptance (test names)
 
@@ -1266,7 +1285,7 @@ Two ways of laying paint that a plain brush cannot fake with opacity: wet colour
 brush picks up and drags (oil wet-on-wet, gouache) and a transparent wash whose pigment
 gathers at its edges and in the paper's grain (watercolour). Both are pure functions over
 the layer's RGBA bytes (`src/brush/wet.ts`; no DOM), called once per dab by the dab engine
-(`Stroke`, `src/paint.ts`) with the dab's centre and radius, so they take the tip, taper,
+(`Stroke`, `src/stroke.ts`) with the dab's centre and radius, so they take the tip, taper,
 spacing and pressure of batches 1 and 2 unchanged; a dab's shape comes in as a coverage
 function of the offset from its centre (round with the brush's hardness by default). Both
 keep to the selection and report each box they are about to change first (the undo tiles).
@@ -1343,17 +1362,27 @@ per-dab budget`) holds each to a multiple of the plain Brush's time on the same 
   coverage × flow × opacity a dab (wet paint is moved, never stacked to a cap); the wash
   takes coverage × flow into its coverage map, so overlapping dabs never pass Opacity.
 - **Presets** (batch 3's rows of `src/brush/presets.ts`, Brush options UI): Round wash
-  (edge darkening 60 %, granulation 40 %, opacity 45 %, hardness 80), Flat wash (the same
-  with a flat tip), Wet on wet (pickup 40 %, wetness 80 %, soft round); Flat oil and Bristle
-  oil take pickup 35 %, wetness 70 %.
-- **Wiring** (after batches 1 and 2 land): `Stroke` (`src/paint.ts`) calls `WetMix` or
-  `Wash` per dab with the tip as the `cover` function, the TileEdit's `touch` and
-  `originalRow`, and the picture's paper as `grain`, and calls the wash's `finish` when the
-  stroke ends; the `brush` op, the CLI and MCP take the
-  fields through `src/brush/fields.ts` in the same change (One core, thin shells). Until
-  then the functions have no caller but their tests and the demo harness
-  (`bench/brush-wet-demo.ts`, which writes PNGs of each medium beside the plain opacity
-  brush).
+  (the wash tip at flow 45 %, edge darkening 60 %, granulation 40 %), Flat wash (the same
+  with a flat tip), Granulating wash (granulation 90 %, edge darkening 30 %), Wet on wet
+  (pickup 40 %, wetness 80 %, soft round: oil or gouache worked wet into wet), Gouache (a flat
+  tip, pickup 20 %, wetness 40 %); Flat oil and Bristle oil take pickup 35 %, wetness 70 %,
+  Palette knife pickup 50 %, Ink wash pickup 10 %.
+- **Wiring**: `Stroke` (`src/stroke.ts`) makes one `WetMix` or `Wash` per stroke of the
+  Brush (never the eraser or smudge) and hands it each dab: the dab's centre and a radius
+  whose square holds the turned tip, with the stroke's own coverage as the `cover` function
+  (the tip or bitmap tip at the dab's size and angle, the ink left, the paper's grain under
+  `texture.grain`, times the flow), the TileEdit's `touch` and `originalRow`, the selection,
+  and the picture's paper as `grain` (none on Smooth); a bristle bitmap tip's hairs are not
+  used by a wet stroke (its mask is). The reservoir holds a turned tip's corners (√2 of the
+  size). The wash's `finish` runs once when the stroke ends. Wet strokes lay their dabs an
+  eighth of the size apart, whatever the tip. The `brush` op, the CLI and MCP take the fields
+  through `src/brush/fields.ts` (One core, thin shells); the demo harness
+  (`bench/brush-wet-demo.ts`) writes PNGs of each medium beside the plain opacity brush.
+- Wiring tests (`tests/brush-wet-stroke.test.ts`): `a watercolour stroke darkens its edge
+  when it ends`, `an oil stroke drags the colour it crosses`, `a wet stroke keeps to the
+  selection and is one undo step`, `a wash on Smooth paper does not granulate`; E2E
+  (`e2e/web/image-editor-brush-options.spec.ts`): `a watercolour stroke darkens its edge`,
+  `an oil drag picks up colour`.
 - Acceptance (`tests/brush-wet.test.ts`): `with no pickup the brush lays its own colour`,
   `a drag carries colour from where the brush has been`, `a plain opacity brush carries no
 colour`, `wetter paint carries picked colour further`, `the dab spacing does not change
@@ -1459,7 +1488,7 @@ sections that open on demand. Every field of the panel is a field of the `brush`
   before presets: hardness 70, so the default brush paints as before), Soft round, Airbrush;
   Ink (Chinese ink painting): Xieyi brush (freehand), Gongbi line (fine outline), Flying white
   (dry brush), Ink wash (light wash), Splashed ink; Oil: Flat oil, Bristle oil, Palette knife; Watercolour: Round wash, Flat wash,
-  Wet on wet (batch 3); Dry media: Graphite pencil (not "Pencil", which is the pixel tool),
+  Wet on wet, Granulating wash, Gouache (batch 3); Dry media: Graphite pencil (not "Pencil", which is the pixel tool),
   Charcoal, Chalk, Soft pastel; Pens: Ink pen, Calligraphy pen, Marker. The names are UI
   strings (late dictionary), translated as every string is.
 - Each of Brush, Eraser and Smudge has its own current preset and its own changes to it for
@@ -1609,12 +1638,14 @@ change (One core, thin shells).
 
 ### Budgets
 
-The bar's Preset button and Flow field load with the brush's options; the preset picker,
-the panel and the engine's preview drawing load on first use, so the editor's first open does
-not grow beyond the button. The engine itself (`src/paint.ts`) and the field table
-(`src/brush/fields.ts`) are in the first open, since the brush is the tool it starts with; the
-panel, its dial and the previews join the `long-actions` chunk the opened editor fetches while
-idle (apps/web/config/shared-helpers.ts, `imageOnUse`; batch 1).
+The editor's first open carries only the bar's Size, Opacity, Flow, Smoothing and Strength
+with their defaults (`src/brush/start.ts`, which the field table takes them from), the
+smoothing (`src/paint.ts`) and the press that waits for the engine
+(`src/editor/pressed-stroke.ts`; Brush engine › Loading). The stroke engine (`src/stroke.ts`
+with the bitmap tips, grain, ink, jitter and wet media), the field table
+(`src/brush/fields.ts`), the presets, the Preset button (an empty slot of its width until
+then), the picker, the panel, its dial and the previews join the `long-actions` chunk the
+opened editor fetches while idle (apps/web/config/shared-helpers.ts, `imageOnUse`).
 
 ### Acceptance (test names)
 
@@ -4207,7 +4238,7 @@ white), transparent?}`, the start card's Start drawing: a blank picture of one l
     `[x, y]` picture pixels in order, one point one dab; a path wholly outside the picture
     is rejected with `out_of_range`; a layer without pixels is rejected), `size` 1–300 px
     (default 16) and `hardness` 0–100 % (default 70), the brush's defaults. The stroke is the
-    Brush tool's (`Stroke`, src/paint.ts): dabs of its tip a quarter of the size apart, a pixel
+    Brush tool's (`Stroke`, src/stroke.ts): dabs of its tip a quarter of the size apart, a pixel
     never painted twice over, weighted by the selection, on the layer's pixels, never its
     mask.
     - `brush {points, color?, size?, hardness?, opacity?, tip?, dynamics?, layer?}`: paints

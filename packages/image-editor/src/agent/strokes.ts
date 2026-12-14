@@ -11,19 +11,20 @@ import type { PictureDoc } from '../doc'
 import type { Key } from '../i18n'
 import {
   BRUSH_FIELDS,
-  bitmapTip,
   fieldValue,
   strokeLook,
+  strokeMediaIds,
   TOOL_START,
   type BrushField,
   type BrushTool,
 } from '../brush/fields'
+import { GROUPS } from '../brush/start'
 import type { GrayMap } from '../brush/grain'
 import { isPaperId, type PaperId, type TipId } from '../brush/ids'
 import { BRUSH_PRESETS, toolPresetValues } from '../brush/presets'
 import { en as lateEn } from '../late/locales/en'
 import { en as mainEn } from '../locales/en'
-import { Stroke } from '../paint'
+import { Stroke } from '../stroke'
 import { fillSelection, type Fill } from '../patch'
 import { bounds, combine, lassoMask, type SelectMode } from '../selection'
 import { QuickGrow } from '../tools/select2/grow'
@@ -66,6 +67,7 @@ const GROUP_NOTES: Record<string, string> = {
   dynamics: "what changes along the stroke: the tapers, the pen pressure's curves, the jitter",
   texture: "the paper's grain under the stroke",
   ink: 'the ink the stroke starts with and how fast it runs dry',
+  wet: 'wet media, brush only: pickup drags the picture\'s wet colour along (oil, gouache); edgeDarkening or granulation above 0 makes the stroke a transparent watercolour wash. A wash: {"edgeDarkening":60,"granulation":40} with opacity 45 on the paper "watercolour"',
 }
 
 /** the built-in presets as the guide lists them: id, the app's name, the fields each sets */
@@ -237,7 +239,7 @@ export function opBrush(raw: Raw, tool: BrushTool = 'brush'): Raw {
   const preset = (toolPresetValues(start, (raw.preset as string) ?? TOOL_START[start].preset) ??
     TOOL_START[start].values) as Raw
   const out: Raw = { ...preset, ...raw }
-  for (const group of ['tip', 'dynamics', 'texture', 'ink'])
+  for (const group of GROUPS)
     out[group] = { ...(preset[group] as Raw), ...(raw[group] as Raw) }
   return out
 }
@@ -296,9 +298,8 @@ export async function strokeOp(
   const paper = (brush.texture as Raw).paper
   if (isPaperId(paper)) doc.setPaper(paper)
   const load = h.media ?? (await import('../brush/media')).loadBrushMedia
-  const tip = bitmapTip(brush)
-  const tipMaps = tip ? await load(tip) : null
-  const paperMap = n('texture.grain') > 0 ? (await load(doc.paper))[0]! : null
+  const media = new Map<TipId | PaperId, readonly GrayMap[]>()
+  for (const id of strokeMediaIds(brush, doc.paper)) media.set(id, await load(id))
   const layer = doc.layers[doc.active]!
   const edit = doc.begin(def.name, layer)
   if (!edit) return ''
@@ -310,9 +311,7 @@ export async function strokeOp(
     color: h.rgb((raw.color as string | undefined) ?? 'foreground'),
     strength: n('strength') / 100,
     mask: doc.selection,
-    ...strokeLook(brush),
-    tipMaps,
-    paper: paperMap,
+    ...strokeLook(brush, doc.paper, (id) => media.get(id)),
     ...(raw.seed !== undefined ? { seed: raw.seed as number } : {}),
     speedPressure: !!raw.pressureFromSpeed,
   })

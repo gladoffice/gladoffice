@@ -214,6 +214,8 @@ export default {
   presetRoundWash: 'Round wash',
   presetFlatWash: 'Flat wash',
   presetWetOnWet: 'Wet on wet',
+  presetGouache: 'Gouache',
+  presetGranulatingWash: 'Granulating wash',
   presetGraphitePencil: 'Graphite pencil',
   presetCharcoal: 'Charcoal',
   presetChalk: 'Chalk',
@@ -221,4 +223,5 @@ export default {
   presetInkPen: 'Ink pen',
   presetCalligraphyPen: 'Calligraphy pen',
   presetMarker: 'Marker',
+  brushMediaFailed: "The brush's texture could not be loaded, so the stroke was painted without it.",
 } satisfies Record<keyof typeof en, string>

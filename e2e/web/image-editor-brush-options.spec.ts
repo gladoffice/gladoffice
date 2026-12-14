@@ -222,3 +222,99 @@ test('on a phone the Brush settings button stays in view and the panel is a bott
   expect(sheet.width).toBeGreaterThan(view.width * 0.8)
   expect(sheet.y + sheet.height).toBeGreaterThan(view.height - 120)
 })
+
+/** chooses a built-in preset from the bar's picker */
+async function choosePreset(root: Locator, page: Page, id: string) {
+  await root.locator('[data-pe-brush-preset]').click()
+  const picker = root.locator('[data-pe-preset-picker]')
+  await picker.locator(`[data-pe-preset="${id}"]`).click()
+  if (await picker.count()) await page.keyboard.press('Escape')
+}
+
+/** a mouse pointer event on the canvas at viewport offset (dx, dy) from its middle */
+function mouseAt(canvas: Locator, type: string, dx: number, dy: number) {
+  return canvas.evaluate(
+    (node, [type, dx, dy]) => {
+      const box = node.getBoundingClientRect()
+      const down = type !== 'pointerup'
+      node.dispatchEvent(
+        new PointerEvent(type as string, {
+          bubbles: true,
+          pointerId: 3,
+          pointerType: 'mouse',
+          isPrimary: true,
+          button: type === 'pointermove' ? -1 : 0,
+          buttons: down ? 1 : 0,
+          clientX: box.left + box.width / 2 + (dx as number),
+          clientY: box.top + box.height / 2 + (dy as number),
+        }),
+      )
+    },
+    [type, dx, dy] as const,
+  )
+}
+
+/** a mouse press at (from) moved in 30 steps to (to); released unless `up` is false */
+async function mouseStroke(
+  canvas: Locator,
+  from: [number, number],
+  to: [number, number],
+  up = true,
+) {
+  await mouseAt(canvas, 'pointerdown', ...from)
+  for (let k = 1; k <= 30; k++)
+    await mouseAt(
+      canvas,
+      'pointermove',
+      from[0] + ((to[0] - from[0]) * k) / 30,
+      from[1] + ((to[1] - from[1]) * k) / 30,
+    )
+  if (up) await mouseAt(canvas, 'pointerup', ...to)
+}
+
+/** the darkness (255 − red, summed) of the column at viewport offset dx, within ±40 of row dy */
+function darkness(canvas: Locator, dx: number, dy: number): Promise<number> {
+  return canvas.evaluate(
+    (node, [dx, dy]) => {
+      const c = node as HTMLCanvasElement
+      const k = c.width / c.getBoundingClientRect().width
+      const x = Math.floor(c.width / 2 + dx! * k)
+      const y0 = Math.floor(c.height / 2 + (dy! - 40) * k)
+      const d = c.getContext('2d')!.getImageData(x, y0, 1, Math.ceil(80 * k)).data
+      let n = 0
+      for (let i = 0; i < d.length; i += 4) n += 255 - d[i]!
+      return n
+    },
+    [dx, dy],
+  )
+}
+
+test('a watercolour stroke darkens its edge', async ({ page }) => {
+  const root = await newPicture(page)
+  const canvas = root.locator('[data-pe-canvas]')
+  await choosePreset(root, page, 'round-wash')
+  await expect(root.locator('[data-pe-brush-preset]')).toContainText('Round wash')
+  // the wash shows plain while it is painted, and dries with its pigment at the border
+  await mouseStroke(canvas, [-120, 0], [120, 0], false)
+  await expect.poll(() => darkness(canvas, 0, 0)).toBeGreaterThan(0)
+  const wet = await darkness(canvas, 0, 0)
+  await mouseAt(canvas, 'pointerup', 120, 0)
+  await expect.poll(() => darkness(canvas, 0, 0)).toBeGreaterThan(wet * 1.02)
+})
+
+test('an oil drag picks up colour', async ({ page }) => {
+  const root = await newPicture(page)
+  const canvas = root.locator('[data-pe-canvas]')
+  await expect(root.locator('[data-pe-brush-preset]')).toContainText('Round')
+  // a black line down the canvas, then a white oil drag across it to the right
+  await mouseStroke(canvas, [-60, -80], [-60, 80])
+  await expect.poll(() => darkness(canvas, -60, 0)).toBeGreaterThan(1000)
+  await canvas.hover()
+  await page.keyboard.press('x')
+  await choosePreset(root, page, 'wet-on-wet')
+  await expect(root.locator('[data-pe-brush-preset]')).toContainText('Wet on wet')
+  const before = await darkness(canvas, -20, 0)
+  await mouseStroke(canvas, [-120, 0], [60, 0])
+  // white paint alone leaves white white: the grey right of the line is the black it picked up
+  await expect.poll(() => darkness(canvas, -20, 0)).toBeGreaterThan(before + 200)
+})

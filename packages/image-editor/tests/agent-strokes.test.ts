@@ -161,7 +161,7 @@ describe('paint strokes', () => {
     await drawnBrushMedia('charcoal')
     await drawnBrushMedia('smooth')
     const tool = await byHand(async ($) => {
-      await fireEvent.click($('[data-pe-brush-preset]')!)
+      await fireEvent.click(await found($, '[data-pe-brush-preset]', 5000))
       await fireEvent.click(await found($, '[data-pe-preset="charcoal"]', 5000))
       await vi.waitFor(() => expect($('[data-pe-preset-picker]')).toBeNull())
     })

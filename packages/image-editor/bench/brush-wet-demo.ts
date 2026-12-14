@@ -11,7 +11,8 @@ import { join } from 'node:path'
 import { encodePng } from '@gladoffice/platform/png'
 import { Wash, WetMix, type Grain } from '../src/brush/wet'
 import { TileEdit } from '../src/history'
-import { dabsTo, Stroke } from '../src/paint'
+import { dabsTo } from '../src/paint'
+import { Stroke } from '../src/stroke'
 import { blank, type Pixels } from '../src/pixels'
 
 type RGB = [number, number, number]
