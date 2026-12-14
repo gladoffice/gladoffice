@@ -37,7 +37,10 @@ function checkout(t, suite = passing, dir = 'packages/sample', config) {
       name: 'root',
       private: true,
       workspaces: ['apps/*', 'packages/*'],
-      scripts: { 'test:affected': 'node tools/test-affected.mjs' },
+      scripts: {
+        'test:affected': 'node tools/test-affected.mjs',
+        'check:home-paths': 'echo ran-home-paths',
+      },
     }),
   )
   write('.gitignore', 'node_modules\n.DS_Store\n')
