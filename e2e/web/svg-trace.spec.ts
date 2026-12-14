@@ -67,9 +67,13 @@ async function openDrawing(page: Page, path: string, bytes: Buffer): Promise<Loc
   return editor(page, 'svg')
 }
 
-async function openTrace(svg: Locator) {
+/** `beforeTrace` runs once the context menu is open, before Trace image is pressed */
+async function openTrace(svg: Locator, beforeTrace?: () => Promise<void>) {
   await svg.locator('.artboard [data-node-id="pic"]').click({ button: 'right' })
-  await svg.getByRole('menuitem', { name: 'Trace image…' }).click()
+  const item = svg.getByRole('menuitem', { name: 'Trace image…' })
+  await expect(item).toBeVisible()
+  await beforeTrace?.()
+  await item.click()
   const dialog = svg.page().locator('[data-trace-dialog]')
   await expect(dialog).toBeVisible({ timeout: 60_000 })
   return dialog
@@ -110,8 +114,23 @@ test('Trace image turns the picture into one group per colour, as one undo step'
   const origin = new URL(page.url()).origin
   const requests: string[] = []
   page.on('request', (request) => requests.push(request.url()))
-  const before = loaded.length
-  const dialog = await openTrace(svg)
+  // the budget is what pressing Trace downloads: the editor's own idle-time chunks and what
+  // selecting the picture loads (layers, handles) come first, once nothing has loaded for a second
+  let before = 0
+  const dialog = await openTrace(svg, async () => {
+    await page.waitForLoadState('networkidle')
+    await expect
+      .poll(
+        async () => {
+          const seen = loaded.length
+          await page.waitForTimeout(1000)
+          return loaded.length === seen
+        },
+        { timeout: 30_000 },
+      )
+      .toBe(true)
+    before = loaded.length
+  })
   await traced(dialog)
   const opened = loaded.slice(before)
   expect(opened.some((r) => isTrace(r.url) && /\.wasm/.test(r.url))).toBe(true)

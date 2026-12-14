@@ -2155,6 +2155,22 @@ picture sites`.
     outside the folders that hold the app's own pictures (icons, README screenshots, test
     fixtures); a new such folder is a deliberate change to its list
     (`tools/tests/check-binaries.test.mjs`).
+- **Generated build inputs** (coordinator, 2026-12-14, after an Alpha candidate built without
+  `packages/trace-wasm/generated/` shipped a Trace that always failed). The WASM that
+  `bun run build:wasm` writes (`packages/trace-wasm/generated/trace.wasm`,
+  `packages/xlsx-wasm/generated/`) is git-ignored, and code loads it with
+  `new URL('../generated/<file>', import.meta.url)`. Vite only warns when such a file is
+  missing and leaves the address unchanged, so the built app gets a 404. The web build
+  refuses instead: a `new URL(…, import.meta.url)` whose file does not exist fails
+  `bun run build:web`, in a worker too, and names the file and `bun run build:wasm`
+  (`apps/web/config/build-inputs.ts`; test `a build whose code loads a generated file that is
+missing fails`, `apps/web/tests/build-inputs.test.ts`). A missing JS module of a generated
+  folder (the xlsx engine's `gladoffice_xlsx_wasm.js`) already fails the build as an
+  unresolved import. `node tools/check-web-build.mjs` checks the output as well: a
+  relative `new URL(…, import.meta.url)` in `assets/` whose file is not in the build fails
+  it (`a bundled file that loads a missing file by address fails the build check`,
+  `tools/tests/check-web-build-packs.test.mjs`). Libraries copied as they are outside
+  `assets/` (ONNX Runtime) are not checked: they name files they may never load.
 - **Site metadata** (for launch, 2026-10-23). Machine-readable files beside the app, for
   search engines and AI agents. Each names GladOffice only and links nothing but our own
   site (the JSON-LD's `@context` is `https://schema.org`):

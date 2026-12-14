@@ -1,0 +1,52 @@
+diff --git a/lib/es/index.js b/lib/es/index.js
+index 50a73efd76344fca453cda4fa644b5535bc8f255..668730c266ae5df339673e8268a8c8aed2a5c64b 100644
+--- a/lib/es/index.js
++++ b/lib/es/index.js
+@@ -581,8 +581,9 @@ const SheetsNote = (props) => {
+ 	}
+ 	const textareaRef = useRef(null);
+ 	const currentRender = renderManagerService.getRenderById(activePopup.unitId);
+-	const [note, setNote] = useState(null);
+-	useEffect(() => {
++	// Modified by GladOffice: the note is read before the first render, not in an effect after
++	// it, so text typed as the text area takes the focus is not reset to the note's old text
++	const [opened] = useState(() => {
+ 		var _ref, _note$width, _config$defaultNoteSi, _ref2, _note$height, _config$defaultNoteSi2;
+ 		const { unitId, subUnitId, row, col } = activePopup;
+ 		const note = noteModel.getNote(unitId, subUnitId, {
+@@ -591,21 +592,26 @@ const SheetsNote = (props) => {
+ 		});
+ 		const width = (_ref = (_note$width = note === null || note === void 0 ? void 0 : note.width) !== null && _note$width !== void 0 ? _note$width : config === null || config === void 0 || (_config$defaultNoteSi = config.defaultNoteSize) === null || _config$defaultNoteSi === void 0 ? void 0 : _config$defaultNoteSi.width) !== null && _ref !== void 0 ? _ref : 160;
+ 		const height = (_ref2 = (_note$height = note === null || note === void 0 ? void 0 : note.height) !== null && _note$height !== void 0 ? _note$height : config === null || config === void 0 || (_config$defaultNoteSi2 = config.defaultNoteSize) === null || _config$defaultNoteSi2 === void 0 ? void 0 : _config$defaultNoteSi2.height) !== null && _ref2 !== void 0 ? _ref2 : 72;
+-		if (!note) {
+-			const initNote = {
++		return {
++			saved: note,
++			note: note !== null && note !== void 0 ? note : {
+ 				id: generateRandomId(6),
+ 				width,
+ 				height,
+ 				note: ""
+-			};
+-			setNote(initNote);
+-			updateNote(initNote);
+-		} else setNote(note);
++			},
++			width,
++			height
++		};
++	});
++	const [note, setNote] = useState(opened.note);
++	useEffect(() => {
++		if (!opened.saved) updateNote(opened.note);
+ 		if (textareaRef.current) {
+-			textareaRef.current.style.width = `${width}px`;
+-			textareaRef.current.style.height = `${height}px`;
++			textareaRef.current.style.width = `${opened.width}px`;
++			textareaRef.current.style.height = `${opened.height}px`;
+ 		}
+-	}, [activePopup, textareaRef]);
++	}, [opened, textareaRef]);
+ 	useEffect(() => {
+ 		if (!activePopup || activePopup.temp || !activePopup.trigger) return;
+ 		if (!textareaRef.current) return;

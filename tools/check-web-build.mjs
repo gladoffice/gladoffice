@@ -94,6 +94,7 @@ import {
   styleSiteOwnFolders,
   templatePictureErrors,
   trueTypeFaceErrors,
+  unbundledUrlErrors,
   workerSiteErrors,
 } from './check-web-build/sites.mjs'
 
@@ -376,6 +377,7 @@ async function main() {
     if (!worker.includes(requirement))
       errors.push(`Service worker cache allowlist guard missing: ${requirement}`)
   const distFiles = siteFiles(dist)
+  errors.push(...unbundledUrlErrors(dist, distFiles))
   const pictureSites = report.pictureSites ?? []
   // the font sites, in order (a report from before 2026-11-19 names one, fontSite)
   const fontSites = report.fontSites ?? (report.fontSite ? [report.fontSite] : [])

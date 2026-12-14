@@ -15,6 +15,7 @@ import { localSites } from './config/local-sites'
 import { DEFAULT_SITE_URL, siteLangs, sitePages } from './config/site-pages'
 import { siteMeta } from './config/site-meta'
 import { packedFiles } from './config/packed-files'
+import { buildInputs } from './config/build-inputs'
 import { trimPreloads } from './config/preload-deps'
 import { sharedLibraryChunk } from './config/shared-library-chunk'
 import { workspaceAliases } from './config/workspace-aliases'
@@ -78,6 +79,8 @@ export default defineConfig(({ command }) => ({
   plugins: [
     // the template pictures and hosted fonts come from release packs: fail before bundling
     packedFiles(repoRoot, sparse),
+    // and the generated WASM (bun run build:wasm): a file `new URL` cannot find fails the build
+    buildInputs(),
     // the style, Help and docs sites from dist-styles/, dist-help/ and dist-docs/ on the paths a deploy
     // routes to their Workers (docs/spec/styles-site.md, Local review)
     localSites(repoRoot),

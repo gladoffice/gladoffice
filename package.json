@@ -19,7 +19,8 @@
   ],
   "trustedDependencies": [],
   "patchedDependencies": {
-    "fflate@0.8.3": "patches/fflate@0.8.3.patch"
+    "fflate@0.8.3": "patches/fflate@0.8.3.patch",
+    "@univerjs/sheets-note-ui@0.25.1": "patches/@univerjs%2Fsheets-note-ui@0.25.1.patch"
   },
   "scripts": {
     "postinstall": "node tools/zh-tw.mjs && node tools/packs/packs.mjs hint",
