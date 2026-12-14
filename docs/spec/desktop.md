@@ -792,7 +792,10 @@ so packing the same folder again gives the same hash. A tag is built only after 
 push tier and the full suite) and is smoke-tested before it is attached: the tag matches the
 app's version, the web build in the packages opens Home and a file of each family, the
 installed `.deb` passes `scripts/launch-check.mjs`, and the update feeds are checked
-(`docs/testing/ci.md` › Release gate). The release suites (`release-suite.yml`, started by hand) build every
+(`docs/testing/ci.md` › Release gate), and a desktop release also needs a green Desktop suite
+run on the commit that built each system it publishes. The Desktop suite (`desktop-suite.yml`,
+started by hand, apart from the web release suites so a desktop failure never holds up a web
+release) builds every
 desktop package as a check, without the converter (`GLADOFFICE_CONVERT_DIR` empty); on
 Windows that includes the MSIX, whose layout is also registered in developer mode and removed.
 The workflow has no macOS job yet (TODO.md, "Desktop release in the owner's order").

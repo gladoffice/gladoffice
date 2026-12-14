@@ -902,7 +902,7 @@ gladoffice.desktop`, so Electron's `WM_CLASS` matches the desktop file), `out/ma
   the layout beside `Assets/` and `AppxManifest.xml`; `Executable="gladoffice.exe"`.
 - **Where each is built.** Linux packages build on Linux;
   the Windows and macOS configurations are written and checked here but built only in CI
-  (step 10: the release suites' `desktop` job builds all three systems, `desktop-release.yml`
+  (step 10: the Desktop suite's `desktop` job, `desktop-suite.yml`, builds all three systems, `desktop-release.yml`
   the released Linux and Windows ones; docs/testing/ci.md). `verify-deb.mjs <deb>
 --native-licenses <stage>/resources/licenses` checks electron-builder's layout: the app in
   `/opt/GladOffice`, `Exec=/opt/GladOffice/gladoffice %F`, and the native notices with

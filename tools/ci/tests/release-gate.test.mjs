@@ -7,7 +7,9 @@ import { existsSync, readFileSync } from 'node:fs'
 import test from 'node:test'
 import {
   CONFIG,
+  DESKTOP_SUITE,
   PUSH_WORKFLOWS,
+  desktopSystemsOf,
   SUITES,
   isProduct,
   isSiteFile,
@@ -295,6 +297,112 @@ test('a suite run on the commit still going or failed is reported, with what to 
   // one green run is enough, even beside a failed one
   const both = { ...push(), 'full.yml': [run({ conclusion: 'failure' }), run({})] }
   assert.equal((await gate(github({ runs: both }).fetch)).ok, true)
+})
+
+test('a web release needs no desktop run: the desktop packages are the Desktop suite, apart from the web suites (owner’s release order, 2026-12-14)', async () => {
+  assert.equal(DESKTOP_SUITE.workflow, 'desktop-suite.yml')
+  const desktopSuite = readFileSync(new URL('.github/workflows/desktop-suite.yml', root), 'utf8')
+  assert.match(desktopSuite, /^on:\n {2}workflow_dispatch:\n/m)
+  assert.doesNotMatch(desktopSuite, /^ {2}(push|pull_request|workflow_run|schedule|release):/m)
+  // its run name carries the systems it built, which the gate reads back
+  assert.match(desktopSuite, /^run-name: Desktop suite \(\$\{\{ inputs\.systems \}\}\)$/m)
+  assert.deepEqual(desktopSystemsOf('Desktop suite (linux,windows,macos)'), [
+    'linux',
+    'windows',
+    'macos',
+  ])
+  assert.deepEqual(desktopSystemsOf('Desktop suite (linux)'), ['linux'])
+  for (const title of [
+    'Desktop suite',
+    'Release suite (full)',
+    undefined,
+    'Desktop suite (linux) x',
+  ])
+    assert.deepEqual(desktopSystemsOf(title), [], String(title))
+  // the web suites build no desktop package
+  const suite = readFileSync(new URL('.github/workflows/release-suite.yml', root), 'utf8')
+  assert.doesNotMatch(suite, /^ {2}desktop:/m)
+  assert.doesNotMatch(suite, /electron-builder|scripts\/package\.mjs|--project=electron/)
+  // a web release passes with a failed desktop run on the commit, and never asks for one
+  const { fetch, calls } = github({
+    runs: {
+      ...push(),
+      'full.yml': [run({})],
+      'desktop-suite.yml': [run({ conclusion: 'failure', display_title: 'Desktop suite (linux)' })],
+    },
+  })
+  assert.equal((await gate(fetch)).ok, true)
+  assert.ok(calls.every((call) => !call.url.includes('desktop-suite.yml')))
+  // wiring: only desktop-release.yml passes its systems to the gate
+  const gateYml = readFileSync(new URL('.github/workflows/release-gate.yml', root), 'utf8')
+  assert.match(gateYml, /DESKTOP: \$\{\{ inputs\.desktop-systems \}\}/)
+  assert.match(gateYml, /args\+=\(--desktop "\$DESKTOP"\)/)
+  const desktopRelease = readFileSync(
+    new URL('.github/workflows/desktop-release.yml', root),
+    'utf8',
+  )
+  assert.match(desktopRelease, /desktop-systems: \$\{\{ inputs\.systems \}\}/)
+  const web = readFileSync(new URL('.github/workflows/release-web.yml', root), 'utf8')
+  assert.doesNotMatch(web, /desktop-systems/)
+})
+
+test('a desktop release needs a green Desktop suite run on the commit itself that built every system it publishes', async () => {
+  const desktopRun = (systems, fields = {}) =>
+    run({ display_title: `Desktop suite (${systems})`, ...fields })
+  const release = (desktopRuns, desktop = ['linux']) =>
+    gate(
+      github({ runs: { ...push(), 'full.yml': [run({})], 'desktop-suite.yml': desktopRuns } })
+        .fetch,
+      { desktop },
+    )
+  // none, or only runs of other systems or another commit
+  for (const runs of [
+    [],
+    [desktopRun('windows')],
+    [desktopRun('linux', { head_sha: old })],
+    [run({ display_title: 'Desktop suite' })],
+  ]) {
+    const result = await release(runs)
+    assert.equal(result.ok, false)
+    assert.match(
+      failLine(result),
+      /^FAIL no Desktop suite run with linux on a{40}; trigger Desktop suite .*-f systems=/,
+    )
+  }
+  // green with the systems released, or more
+  for (const systems of ['linux', 'linux,windows,macos']) {
+    const result = await release([desktopRun(systems)])
+    assert.equal(result.ok, true, result.lines.join('\n'))
+    assert.match(result.lines.at(-1), /^PASS Desktop suite \(linux\) .*runs\/\d+$/)
+  }
+  // two systems need one run that built both
+  assert.equal(
+    (await release([desktopRun('linux'), desktopRun('windows')], ['linux', 'windows'])).ok,
+    false,
+  )
+  assert.equal((await release([desktopRun('linux,windows')], ['linux', 'windows'])).ok, true)
+  // failed or still going
+  for (const [fields, words] of [
+    [{ conclusion: 'failure' }, 'failed on .*; fix it, then trigger Desktop suite'],
+    [{ status: 'in_progress', conclusion: null }, 'still running on .*; run the gate again'],
+  ]) {
+    const result = await release([desktopRun('linux', fields)])
+    assert.equal(result.ok, false)
+    assert.match(failLine(result), new RegExp(`^FAIL Desktop suite \\(linux\\) ${words}`))
+  }
+  // the web suite's record is still needed
+  const noRecord = await gate(
+    github({ runs: { ...push(), 'desktop-suite.yml': [desktopRun('linux')] } }).fetch,
+    { desktop: ['linux'] },
+  )
+  assert.equal(noRecord.ok, false)
+  // the owner's skip, from the release's own input, skips this run too, loudly
+  const skipped = await gate(github({ runs: push() }).fetch, {
+    desktop: ['linux'],
+    ownerSkip: true,
+  })
+  assert.equal(skipped.ok, true)
+  assert.match(skipped.lines.at(-1), /nor a Desktop suite run$/)
 })
 
 test('the owner’s skip comes from the release input, passes without a record, loudly, but not without the push tier', async () => {

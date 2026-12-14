@@ -374,7 +374,10 @@ test('a release passes the release gate first and is smoke-tested before it is a
   const gate = read('../../../.github/workflows/release-gate.yml')
   // the gate is a reusable workflow that only reads runs: it starts no suite
   assert.match(gate, /on:\s+workflow_call:/)
-  assert.match(gate, /node tools\/ci\/release-gate\.mjs HEAD/)
+  assert.match(gate, /args=\(HEAD\)/)
+  assert.match(gate, /node tools\/ci\/release-gate\.mjs "\$\{args\[@\]\}"/)
+  // and a green Desktop suite run that built the systems this run publishes
+  assert.match(workflow, /desktop-systems: \$\{\{ inputs\.systems \}\}/)
   assert.match(gate, /actions: read/)
   assert.doesNotMatch(gate, /actions: write|contents: write|secrets\.|dispatches/)
   assert.match(gate, /value: \$\{\{ jobs\.gate\.outputs\.skipped \}\}/)
@@ -419,8 +422,8 @@ test('the release workflow packs the Store package on Windows and keeps it off t
   assert.doesNotMatch(workflow, /gh release upload[^\n]*store-assets/)
   assert.match(updates, /pattern: gladoffice-desktop-\*/)
   assert.equal(JSON.parse(read('../store.json')).asset, 'GladOffice-windows-x64.msix')
-  // the release suite packs it too and registers the layout before a tag is made
-  const suite = read('../../../.github/workflows/release-suite.yml')
+  // the Desktop suite packs it too and registers the layout before a release
+  const suite = read('../../../.github/workflows/desktop-suite.yml')
   assert.match(
     suite,
     /scripts\/msix\.mjs \.cache\/desktop-out\/win-unpacked msix-layout store-assets/,

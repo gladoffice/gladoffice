@@ -16,8 +16,12 @@
  * record (with a warning) comes from the release's own input, never from the commit:
  * RELEASE_GATE_OWNER_SKIP=1 in the environment (on GitHub set only by the dispatch input
  * `skip-release-suite` of desktop-release.yml; locally by the owner who deploys).
+ * A desktop release also needs a green Desktop suite run on the commit itself that built
+ * each system it publishes (--desktop linux,windows); a web release needs none, so a desktop
+ * failure never holds it up.
  *
  *   node tools/ci/release-gate.mjs [<commit, branch or tag>] [--tag <tag>] [--repo owner/name]
+ *     [--desktop <systems>]
  *
  * The commit defaults to HEAD; --tag defaults to GITHUB_REF_NAME when GITHUB_REF_TYPE is
  * `tag`, else to the v* tags at the commit. --repo [GITHUB_REPOSITORY] defaults to the origin
@@ -37,6 +41,16 @@ export const SUITES = {
   full: { workflow: 'full.yml', name: 'Release suite (full)' },
   lite: { workflow: 'release-lite.yml', name: 'Release suite (lite)' },
   sites: { workflow: 'release-sites.yml', name: 'Release suite (sites)' },
+}
+/**
+ * The desktop packages and tests, apart from the web suites so that a desktop failure never
+ * holds up a web release (the owner's release order, 2026-12-14). Its run name lists the
+ * systems it built: `Desktop suite (linux,windows)`.
+ */
+export const DESKTOP_SUITE = { workflow: 'desktop-suite.yml', name: 'Desktop suite' }
+/** the desktop systems a desktop suite run built, from its name; none for another name */
+export function desktopSystemsOf(title = '') {
+  return /^Desktop suite \(([a-z,]+)\)$/.exec(title)?.[1].split(',') ?? []
 }
 /** the newest ancestor runs compared with the commit before the gate gives up */
 const MAX_COMPARES = 20
@@ -101,9 +115,11 @@ export function isSiteFile(path, config = CONFIG) {
 /**
  * Checks `sha` in `repo` for a release tagged `tag` (none: formal). Resolves to
  * `{ ok, skipped, lines }`; rejects on an API error. `ownerSkip`: the owner's emergency skip
- * of the suite record, from the release's input (RELEASE_GATE_OWNER_SKIP).
+ * of the suite record, from the release's input (RELEASE_GATE_OWNER_SKIP). `desktop`: the
+ * systems a desktop release publishes, which need a green Desktop suite run on `sha` itself
+ * that built them all; a web release passes none.
  * @param {{ sha?: string, repo?: string, tag?: string, token?: string, ownerSkip?: boolean,
- *   fetch?: typeof globalThis.fetch, api?: string }} options
+ *   desktop?: string[], fetch?: typeof globalThis.fetch, api?: string }} options
  */
 export async function releaseGate({
   sha,
@@ -111,6 +127,7 @@ export async function releaseGate({
   tag,
   token,
   ownerSkip = false,
+  desktop = [],
   fetch = globalThis.fetch,
   api = 'https://api.github.com',
 }) {
@@ -156,7 +173,7 @@ export async function releaseGate({
 
   if (ownerSkip) {
     lines.push(
-      `WARNING release suite skipped by owner: RELEASE_GATE_OWNER_SKIP for ${sha}; no release-suite record was checked`,
+      `WARNING release suite skipped by owner: RELEASE_GATE_OWNER_SKIP for ${sha}; no release-suite record was checked${desktop.length ? `, nor a ${DESKTOP_SUITE.name} run` : ''}`,
     )
     return { ok: lines.every((l) => !l.startsWith('FAIL')), skipped: true, lines }
   }
@@ -241,6 +258,24 @@ export async function releaseGate({
         }; ${trigger(SUITES.sites)}`,
       )
   }
+
+  if (desktop.length) {
+    const systems = desktop.join(',')
+    // only runs that built every system released count; on this commit, as the packages are
+    const runs = (await runsOf(DESKTOP_SUITE.workflow, `head_sha=${sha}`)).filter((r) =>
+      desktop.every((system) => desktopSystemsOf(r.display_title).includes(system)),
+    )
+    const { state, run } = verdict(runs)
+    const start = `trigger ${DESKTOP_SUITE.name} on ${sha} with systems including ${systems} (gh workflow run ${DESKTOP_SUITE.workflow} --ref main -f systems=…, with main at that commit)`
+    lines.push(
+      {
+        green: `PASS ${DESKTOP_SUITE.name} (${systems}) ${run?.html_url}`,
+        running: `FAIL ${DESKTOP_SUITE.name} (${systems}) still running on ${sha}: ${run?.html_url}; run the gate again when it passes`,
+        red: `FAIL ${DESKTOP_SUITE.name} (${systems}) failed on ${sha}: ${run?.html_url}; fix it, then ${start}`,
+        missing: `FAIL no ${DESKTOP_SUITE.name} run with ${systems} on ${sha}; ${start}`,
+      }[state],
+    )
+  }
   return { ok: lines.every((line) => !line.startsWith('FAIL')), skipped: false, lines }
 }
 
@@ -287,7 +322,7 @@ function tagAt(sha) {
 async function main() {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
-    options: { tag: { type: 'string' }, repo: { type: 'string' } },
+    options: { tag: { type: 'string' }, repo: { type: 'string' }, desktop: { type: 'string' } },
   })
   const target = positionals[0] ?? 'HEAD'
   const sha = run('git', ['rev-parse', `${target}^{commit}`]) ?? target
@@ -304,6 +339,7 @@ async function main() {
         parseRepo(run('git', ['remote', 'get-url', 'origin']) ?? '')),
     token: process.env.GITHUB_TOKEN || process.env.GH_TOKEN || run('gh', ['auth', 'token']),
     ownerSkip: process.env.RELEASE_GATE_OWNER_SKIP === '1',
+    desktop: values.desktop?.split(',').filter(Boolean) ?? [],
     api: process.env.GITHUB_API_URL || undefined,
   })
   for (const line of result.lines) console.log(line)

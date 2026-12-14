@@ -31,7 +31,7 @@ on:
         options: [linux, windows, 'linux,windows']
         default: linux
       skip-release-suite:
-        description: 'Owner only, emergencies: release this tag without a release-suite record (run on the tag: gh workflow run desktop-release.yml --ref <tag> -f skip-release-suite=true)'
+        description: 'Owner only, emergencies: release this tag without a release-suite record or Desktop suite run; publishing still waits for the Environment desktop-release (gh workflow run desktop-release.yml --ref <tag> -f skip-release-suite=true)'
         type: boolean
         default: false
 permissions:
@@ -77,6 +77,8 @@ jobs:
     uses: ./.github/workflows/release-gate.yml
     with:
       owner-skip: ${{ inputs.skip-release-suite }}
+      # a green Desktop suite run on this commit that built every system released
+      desktop-systems: ${{ inputs.systems }}
     permissions:
       actions: read
       contents: read

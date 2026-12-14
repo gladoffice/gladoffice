@@ -6,7 +6,10 @@
 # hand, early, and the gate only looks their runs up through the GitHub API
 # (tools/ci/release-gate.mjs). Its input `owner-skip` is the owner's emergency skip of the
 # suite record (the caller sets it only from a dispatch input, never from a commit); its output
-# `skipped` is true when it was used. desktop-release.yml calls it for tags; a deploy
+# `skipped` is true when it was used. Its input `desktop-systems` (desktop-release.yml's
+# systems) also needs a green Desktop suite run (desktop-suite.yml) on the commit that built
+# them all; release-web.yml passes none, so a desktop failure never holds up the web
+# release. desktop-release.yml calls it for tags; a deploy
 # workflow calls it the same way:
 #
 #   jobs:
@@ -26,6 +29,10 @@ on:
         description: The owner's emergency skip of the release-suite record (set only from a dispatch input)
         type: boolean
         default: false
+      desktop-systems:
+        description: The systems a desktop release publishes (linux,windows), which need a green Desktop suite run on the commit; none for a web release
+        type: string
+        default: ''
     outputs:
       skipped:
         description: true when the owner skipped the release-suite record (the owner-skip input)
@@ -55,9 +62,9 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag }}
           RELEASE_GATE_OWNER_SKIP: ${{ inputs.owner-skip && '1' || '' }}
+          DESKTOP: ${{ inputs.desktop-systems }}
         run: |
-          if [ -n "$TAG" ]; then
-            node tools/ci/release-gate.mjs HEAD --tag "$TAG"
-          else
-            node tools/ci/release-gate.mjs HEAD
-          fi
+          args=(HEAD)
+          if [ -n "$TAG" ]; then args+=(--tag "$TAG"); fi
+          if [ -n "$DESKTOP" ]; then args+=(--desktop "$DESKTOP"); fi
+          node tools/ci/release-gate.mjs "${args[@]}"

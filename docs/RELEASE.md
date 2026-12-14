@@ -37,6 +37,11 @@ after the release it follows and before the next one (`1.0.0-alpha.1` <
    about 2-3 h. Both are estimates until the first real runs. After site-only edits
    (Help text, style pages) trigger `release-sites.yml` instead, about 30-60 min. A
    failed run opens the issue "Release suite (<level>) failing"; fix, push and trigger again.
+   Before a desktop release also trigger the Desktop suite on the commit you will tag, with
+   the systems you will release, such as
+   `gh workflow run desktop-suite.yml --ref main -f systems=linux` (the default is
+   `linux,windows,macos`; about 1-2 h). It is apart from the release suites: a desktop
+   failure holds up only the desktop release, never the web one.
 4. **The green run is the record.** After it, a change that touches no product file keeps
    it valid (below); anything else needs a new run of the suite.
 5. **Tag** the commit (`git tag v1.0.0-alpha.1 && git push origin v1.0.0-alpha.1`). The tag
@@ -81,7 +86,8 @@ after the release it follows and before the next one (`1.0.0-alpha.1` <
 
    (`systems`: `linux`, the default; a tag refuses `windows` until the installer is signed,
    and there is no macOS job before it is signed either; each system once per tag, a fix is
-   a new tag). The run passes the release gate, builds the chosen systems'
+   a new tag). The run passes the release gate (which here also needs a green Desktop suite
+   run on the tag's commit that built those systems, step 3), builds the chosen systems'
    packages once and smoke-tests them; its `updates` job then waits for your approval (the
    Environment `desktop-release`, [spec/desktop.md](spec/desktop.md), Owner steps for
    updates): check the tag and the systems, and approve. It attests the packages (GitHub
