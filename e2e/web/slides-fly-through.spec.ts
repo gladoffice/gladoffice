@@ -285,7 +285,7 @@ test('a depth road deck exports to HTML and the next slide flies in', async ({
   })
   // The flight is stepped on a paused clock, so it shows the same frames however busy the
   // machine is (a loaded one drew only its first and last, 2026-12-14).
-  await shown.clock.pauseAt(await shown.evaluate(() => Date.now() + 1_000))
+  await shown.clock.pauseAt(await shown.evaluate(() => Date.now() + 5_000))
   await shown.locator('body').press('ArrowRight')
   for (let i = 0; i < 100 && seen(await probeRows(shown), 'billboard').size <= 2; i++)
     await shown.clock.runFor(50)

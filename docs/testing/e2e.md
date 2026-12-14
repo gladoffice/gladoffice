@@ -120,7 +120,9 @@ load 17, and editors took over the 30 s expect default to open and opened at onc
   elements a scroll step adds, the canvas mutations while the editor should be idle, layouts
   and requests and bytes, the long tasks or frames of one run against another of the same
   run (the engine's frames against the browser's own animation, a cached pass against the
-  first). These are checked on every run.
+  first). These are checked on every run, except a share of frames that the load still moves
+  (frames lost to Motion's effects against the idle page: 10 of 43 fps were left at load 19),
+  which is a budget.
 - **A hang guard**: a limit far above what a busy machine takes (ten times or more), against
   an endless or quadratic run that takes seconds to hours; a comment with the words "hang
   guard" on the line or the three before it says so and gives the two times.

@@ -42,10 +42,12 @@ test('music Canon plays within a second, shows preparing, and seeks to 1:00', as
     timeout: 30_000,
   })
   const first = await page.evaluate(
-    () => (window as unknown as { musicStarts: number[] }).musicStarts[0]!,
+    () => (window as unknown as { musicStarts: number[] }).musicStarts[0],
   )
+  // a sound node started, however long it took
+  expect(first).toEqual(expect.any(Number))
   // the target is under about 1 s on first use
-  expectBudget(expect, 'Canon: Play to the first node, ms', first - clicked.at, 5_000)
+  expectBudget(expect, 'Canon: Play to the first node, ms', first! - clicked.at, 5_000)
 
   const clock = async () => {
     const [m, s] = (await music.locator('.music-clock').textContent())!.split(' / ')[0]!.split(':')

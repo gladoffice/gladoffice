@@ -24,12 +24,17 @@ const ENGINES =
   'docx-engine|pptx-engine|pptx-render|pptx-ops|xlsx-gateway|xlsx-wasm|pdf2docx|html2docx|file-parse|font-metrics|zip-gate'
 const TEST_FILE =
   /(?:^|\/)(?:tests?|e2e)\/.*\.(?:ts|mts|mjs|js)$|\.(?:test|spec)\.(?:ts|mts|mjs|js)$/
-const SKIP = new RegExp(`^packages/(?:${ENGINES})/|(?:^|/)node_modules/|\\.d\\.m?ts$`)
+// this check's own tests hold its refused examples as text
+const SKIP = new RegExp(
+  `^packages/(?:${ENGINES})/|(?:^|/)node_modules/|\\.d\\.m?ts$|^tools/tests/check-timing-asserts\\.test\\.mjs$`,
+)
 
+/** a file that reads a clock at all */
+const CLOCK = /\b(?:performance\.now|Date\.now)\(\)/
 const NOW = /\b(?:performance\.now|Date\.now)\(\)\s*-\s/
 // an upper limit only: a busy machine makes a lower one (it waited at least …) easier to meet
 const COMPARE = /\bexpect(?:\.soft)?\((.*)\)\s*\.(?:toBeLessThan|toBeLessThanOrEqual)\((.*)\)/
-const ASSERT = /\bassert(?:\.ok)?\((.*<.*)\)/
+const ASSERT = /\bassert(?:\.ok)?\((.*?)\s*<=?\s*(.*)\)/
 const ALLOWED = /hang guard/i
 /**
  * a subject that is only a name saying it is a time taken, such as one a page measured and
@@ -72,12 +77,12 @@ export function refused(text) {
   const lines = text.split('\n')
   const out = []
   lines.forEach((line, i) => {
-    const compare = COMPARE.exec(line)
-    const subject = (compare ?? ASSERT.exec(line))?.[1]
-    if (subject === undefined) return
+    const compare = COMPARE.exec(line) ?? ASSERT.exec(line)
+    if (!compare) return
+    const [, subject, limit] = compare
     if (!measured(subject) && !SAYS_TIME.test(subject)) return
     // a ratio within the same run: the limit is a time measured in the test too
-    if (compare && measured(compare[2])) return
+    if (measured(limit)) return
     if (lines.slice(Math.max(0, i - 3), i + 1).some((l) => ALLOWED.test(l))) return
     out.push(i + 1)
   })
@@ -89,7 +94,7 @@ export function check(files, read = (file) => readFileSync(join(ROOT, file), 'ut
   for (const file of files) {
     if (!TEST_FILE.test(file) || SKIP.test(file)) continue
     const text = read(file)
-    if (!NOW.test(text)) continue
+    if (!CLOCK.test(text)) continue
     for (const line of refused(text)) problems.push(`${file}:${line}`)
   }
   return problems

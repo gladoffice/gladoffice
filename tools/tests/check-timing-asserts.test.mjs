@@ -28,6 +28,13 @@ test('an elapsed time compared with a fixed upper limit is refused', () => {
     [3],
   )
   assert.deepEqual(refused('const t0 = Date.now()\nassert.ok(Date.now() - t0 < 2000)'), [2])
+  // two clock reads subtracted later
+  assert.deepEqual(
+    refused(
+      'const start = performance.now()\nconst end = performance.now()\nexpect(end - start).toBeLessThan(500)',
+    ),
+    [3],
+  )
   // a time a page measured and handed back, by its name
   assert.deepEqual(refused('const x = performance.now() - a\nexpect(openMs).toBeLessThan(5)'), [2])
 })
@@ -46,6 +53,12 @@ test('a hang guard, a ratio, a lower limit, a budget or a media time is fine', (
   )
   assert.deepEqual(
     refused(`${now}const took = performance.now() - t0\nexpect(took).toBeGreaterThan(110)`),
+    [],
+  )
+  assert.deepEqual(
+    refused(
+      `${now}const a = performance.now() - t0\nconst b = performance.now() - t0\nassert.ok(b < a * 2)\nassert.ok(1 < a)`,
+    ),
     [],
   )
   assert.deepEqual(
@@ -70,6 +83,17 @@ test('only test files outside the upstream engines are read', () => {
   assert.deepEqual(
     check(files, () => text),
     ['apps/docs/tests/a.test.ts:2', 'apps/docs/src/b.test.ts:2', 'e2e/web/c.spec.ts:2'],
+  )
+  // a file that reads a clock is read for a time the page handed back, too
+  const handed =
+    'const openMs = await page.evaluate(() => performance.now())\nexpect(openMs).toBeLessThan(500)'
+  assert.deepEqual(
+    check(['e2e/web/d.spec.ts'], () => handed),
+    ['e2e/web/d.spec.ts:2'],
+  )
+  assert.deepEqual(
+    check(['e2e/web/e.spec.ts'], () => 'expect(ms).toBeLessThan(5)'),
+    [],
   )
 })
 
