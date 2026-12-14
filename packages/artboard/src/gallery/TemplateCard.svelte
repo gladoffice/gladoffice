@@ -306,8 +306,9 @@
           ></video>
         {/if}
       {:else if template && near && PageThumbnail}
-        <!-- fill the card box with a scaled live render of page 1 -->
-        <div bind:contentRect={bounds} class="live">
+        <!-- fill the card box with a scaled live render of page 1; inert: a picture of the
+             template, not text of the card (accessibility.md, Home targets and contrast) -->
+        <div bind:contentRect={bounds} class="live" inert>
           {#if width > 0}
             <div class="card-scroll">
               <PageThumbnail
