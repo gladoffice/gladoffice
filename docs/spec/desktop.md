@@ -484,7 +484,9 @@ the main process, with our own minisign check before anything installs (owner de
 
 - **Source**: the release's packages and electron-updater's feed files at
   `https://github.com/gladoffice/gladoffice/releases`, written by the release workflow
-  ([Release workflow](#release-workflow)). Every update package carries a minisign
+  ([Release workflow](#release-workflow)), from the newest release that carries this
+  system's feed (a web-only release has none; desktop-electron.md, Updates › Which
+  release). Every update package carries a minisign
   signature made with the updater key (a `.minisig` asset beside it); the addon checks the
   downloaded file against the public key compiled into it, and only a valid signature leads
   to the install. electron-updater's own SHA-512 check stays as a second check. The private
@@ -692,9 +694,9 @@ to Partner Center ([Owner steps for the Microsoft Store](#owner-steps-for-the-mi
 ## Release assets
 
 `apps/desktop/release-assets.json` is the one place that names the release assets. The
-names carry no version, so
-`https://github.com/gladoffice/gladoffice/releases/latest/download/<name>` always gives
-the newest:
+names carry no version, so `releases/download/<tag>/<name>` differs between releases only
+in its tag, and `releases/latest/download/<name>` gives the newest desktop release's (only
+a desktop release is marked latest; [Release workflow](#release-workflow)):
 
 | Key              | Asset name                         |
 | ---------------- | ---------------------------------- |
@@ -708,7 +710,8 @@ electron-builder writes the packages under these names (`artifactName` in
 `latest-mac.yml`) beside it on the release. The `.dmg` joins the list when macOS is signed
 (owner decision 11 in desktop-electron.md). `node scripts/release-assets.mjs <bundle dir> <out dir>` copies one build's packages to
 these names; the Install dialog's `DESKTOP_DOWNLOADS` (`apps/web/src/install-offer.ts`)
-links them, and a test keeps both lists equal. The script fails when a kind has more than one file (a stale bundle) or no bundle
+links them from the release `apps/web/src/desktop-releases.json` names for each system
+(shell.md, Install), and a test keeps both lists equal. The script fails when a kind has more than one file (a stale bundle) or no bundle
 exists at all.
 The Store's MSIX is not a release asset (nobody can install it unsigned); its name,
 `GladOffice-windows-x64.msix`, is `asset` in `apps/desktop/store.json`
@@ -735,23 +738,42 @@ compare with the file's line in `SHA256SUMS`.
 
 ## Release workflow
 
-`.github/workflows/desktop-release.yml` runs on tags `v*` (and by hand): a Linux job
+Owner's release order, 2026-12-14: the web app goes live first and waits for no desktop
+work, then the Linux desktop, then Windows and macOS once signed. So a `v*` tag starts only
+`release-web.yml`, whose release is never marked "latest" (`--latest=false`), and
+`.github/workflows/desktop-release.yml` is run **by hand on a tag that already exists**
+(`gh workflow run desktop-release.yml --ref v1.0.0-alpha.N -f systems=linux`). Its input
+`systems` (`linux`, the default; `windows`; `linux,windows`) picks the package jobs, and
+the `updates` job signs and publishes what those built, so Linux releases alone and a later
+run adds Windows to the same release or a newer one. A dispatch on a branch builds check
+packages and publishes nothing. The run's
+`plan` job turns `systems` into the matrix: a Linux job
 (Ubuntu 22.04, so the AppImage and `.deb` run on older glibc), a Windows job and, once
 signing is set up, a macOS job download the converter package pinned in
 `apps/desktop/converter.json` (tag, asset name, SHA-256), verify its hash, build the web
 build with `GLADOFFICE_CONVERT_DIR` set, the addon and engine with `cargo build --release`,
 and the packages with `scripts/package.mjs`, inspect the `.deb` (`verify-deb.mjs`), collect
-the packages with `release-assets.mjs` and attach them to the tag's GitHub Release. With the
-updater key each update package also gets its minisign signature (`<asset>.minisig`, so a
-pull request build needs no key) and the release carries electron-updater's feed files; an
-`updates` job attests the packages (`actions/attest-build-provenance`), publishes
-`SHA256SUMS` and its `.minisig` ([Verifying a download](#verifying-a-download)) and builds the
-signed apt repository into the workflow artifact `gladoffice-apt-repository`. The `.deb` gets its debconf question (`deb-apt-source.mjs`,
+the packages with `release-assets.mjs` and keep them as workflow artifacts; the package
+jobs only read the repository. The `updates` job, the only one that writes to the release,
+runs in the GitHub Environment `desktop-release` (the owner approves each run; it holds the
+updater and apt keys), attests the packages (`actions/attest-build-provenance`), attaches
+them to the tag's GitHub Release (creating it with `--latest=false` when the web release has
+not), signs each update package with the updater key (`<asset>.minisig`, so a check build
+needs no key), checks the feeds of the systems built (`release-check.mjs --feeds <dir>
+--systems <systems>`), uploads the signatures, then the feeds, then `SHA256SUMS` and its
+`.minisig` over every desktop asset the release now holds, earlier runs' included
+([Verifying a download](#verifying-a-download)), and only then marks the release
+**latest** (`gh release edit --latest`), so GitHub's latest release is always a desktop
+release with its feeds up; without the updater key it publishes no feeds and marks
+nothing. With Linux among the systems it builds the signed apt repository into the
+workflow artifact `gladoffice-apt-repository`. A failed package job stops the run's
+publishing; run it again with the systems that passed. The `.deb` gets its debconf question (`deb-apt-source.mjs`,
 through `package.mjs`) before `verify-deb.mjs`. The Windows job also
 stages the Store layout from the unpacked app (`scripts/msix.mjs`), packs it with
 `makeappx` and keeps it as the workflow artifact `gladoffice-store-msix` (not on the
 release). The converter package is uploaded once by hand
-to that release (`gh release upload <tag> <asset>`); it changes only when the converter
+to that release (`gh release create <tag> --latest=false`, then `gh release upload <tag>
+<asset>`: a release made by hand is otherwise marked latest); it changes only when the converter
 does. On 2026-11-20 the pin moved from `convert-20261015.tar.gz` (tag `assets-20261015`) to
 `convert-20261113.tar.gz` (tag `assets-20261113`, 108,602,949 B): the 2026-11-13 package the
 web build carries, which also reads Pages, Numbers, Keynote, Visio and Publisher
@@ -764,9 +786,10 @@ installed `.deb` passes `scripts/launch-check.mjs`, and the update feeds are che
 (`docs/testing/ci.md` › Release gate). The release suites (`release-suite.yml`, started by hand) build every
 desktop package as a check, without the converter (`GLADOFFICE_CONVERT_DIR` empty); on
 Windows that includes the MSIX, whose layout is also registered in developer mode and removed.
-Today the workflow has no macOS job and always builds Windows beside Linux, and a `v*` tag
-starts it together with `release-web.yml`; releasing Linux alone and keeping web tags apart
-are open (TODO.md, "Desktop release in the owner's order").
+The workflow has no macOS job yet (TODO.md, "Desktop release in the owner's order").
+After a system's first release, `apps/web/src/desktop-releases.json` gets that release's
+tag, so the next web deploy's Install dialog offers it (shell.md, Install; RELEASE.md,
+step 7).
 
 ## Sizes
 
@@ -884,15 +907,21 @@ folder offline (two copies) before the first release**: a lost updater key means
 installed copy can ever update itself again; a lost apt key means every apt user must
 fetch a new key by hand.
 
-| GitHub secret (repository › Settings › Secrets and variables › Actions) | Value                                                      |
-| ----------------------------------------------------------------------- | ---------------------------------------------------------- |
-| `TAURI_SIGNING_PRIVATE_KEY`                                             | the contents of `keys/updater.key`                         |
-| `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`                                    | the contents of `keys/updater-key-password.txt`            |
-| `APT_GPG_PRIVATE_KEY`                                                   | the contents of `keys/apt-key-private.asc` (no passphrase) |
+First make the GitHub Environment the `updates` job runs in: repository › Settings ›
+Environments › New environment, named exactly `desktop-release`, with **Required
+reviewers** the owner alone and **Prevent self-review** off, deployment branches and tags
+limited to the tags `v*`. Then add the keys as that environment's secrets (Environment
+secrets, not repository secrets, so no other job can read them):
 
-The updater key is a minisign key: the release workflow signs each update package with it
-(`<asset>.minisig`), and the secrets keep their names when the workflow moves to
-electron-builder. The public halves are in the repository: the updater key compiled into the
+| Secret of the Environment `desktop-release` | Value                                                      |
+| ------------------------------------------- | ---------------------------------------------------------- |
+| `DESKTOP_UPDATE_KEY`                        | the contents of `keys/updater.key`                         |
+| `DESKTOP_UPDATE_KEY_PASSWORD`               | the contents of `keys/updater-key-password.txt`            |
+| `APT_GPG_PRIVATE_KEY`                       | the contents of `keys/apt-key-private.asc` (no passphrase) |
+
+The updater key is a minisign key (the one Tauri's updater used; its secrets were named
+`TAURI_SIGNING_PRIVATE_KEY[_PASSWORD]` until 2026-12-14): the release workflow signs each
+update package with it (`<asset>.minisig`) and `SHA256SUMS`. The public halves are in the repository: the updater key compiled into the
 addon (`keys/updater.key.pub`; `PUBLIC_KEY` in `native/core/src/updates.rs`), the apt key in
 `apps/desktop/apt/gladoffice.{gpg,asc}`. After a release: download the workflow artifact
 `gladoffice-apt-repository` and deploy it to the Cloudflare Pages project for
@@ -922,10 +951,12 @@ in the manifest are case-sensitive: paste them exactly.
    Nothing goes into GitHub secrets: the Store signs the package, so there is no key or
    certificate to keep.
 
-4. **Build**: tag the release as usual. When the Desktop release run is done, download its
-   workflow artifact `gladoffice-store-msix` (run page › Artifacts); it holds
-   `GladOffice-windows-x64.msix`. Without a release, run the workflow by hand
-   (`gh workflow run desktop-release.yml --ref next`) for a package to upload.
+4. **Build**: run the desktop release with Windows on the release's tag
+   (`gh workflow run desktop-release.yml --ref <tag> -f systems=windows`). When the run is
+   done, download its workflow artifact `gladoffice-store-msix` (run page › Artifacts); it
+   holds `GladOffice-windows-x64.msix`. Without a release, run it on a branch
+   (`gh workflow run desktop-release.yml --ref next -f systems=windows`) for a package to
+   upload.
 5. **First submission** (product › **Start your submission**):
    - **Pricing and availability**: Free; markets: all; visibility: public.
    - **Properties**: category Productivity, subcategory none; privacy policy URL

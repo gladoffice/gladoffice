@@ -659,17 +659,33 @@ domain" for this request, and AGENTS.md says so.
   and Updates & storage says who updates them, as today; **Check for updates** there makes no
   request either (`updatesSystemManaged`). A `.deb` without our apt source and an
   `.rpm` get a notice with **Download** (the release page in the browser).
-- **Download and install: electron-updater** with its GitHub provider, in the main process
-  (a runtime dependency; owner OK, 2026-12-10), run by `electron/updates.ts`. The download
+- **Download and install: electron-updater** with its generic provider pointed at one
+  GitHub release (Which release, below), in the main process (a runtime dependency; owner
+  OK, 2026-12-10), run by `electron/updates.ts`. The download
   follows the setting: the main process starts it when the policy says Install (Check and
   install automatically, on an AppImage or NSIS install) or on **Update now**, never for a
   package the app does not install itself, so electron-updater's own `autoDownload` stays
   off, as does `autoInstallOnAppQuit`: nothing installs without the check below.
+- **Which release.** A `v*` release may carry only the web app, and one system's packages
+  may come in a later release than another's (the owner's release order, 2026-12-14: web
+  first, then Linux, then Windows and macOS). So the app takes neither GitHub's newest
+  entry (electron-updater's GitHub provider takes the newest `alpha` entry for an Alpha
+  app, whatever it holds) nor GitHub's "latest": it reads the releases feed
+  (`https://github.com/gladoffice/gladoffice/releases.atom`, newest first, the last ten
+  releases) and asks, tag by tag (`v*` tags only), whether
+  `releases/download/<tag>/<feed>` exists (`HEAD`), the feed being this system's
+  (`latest-linux.yml` for the AppImage, `latest.yml` for Windows, `latest-mac.yml` for
+  macOS). The first release that has it goes to electron-updater's generic provider as
+  `https://github.com/gladoffice/gladoffice/releases/download/<tag>/`, which reads that feed
+  and downloads the package beside it; the addon decides, as before, whether its version is
+  newer. A web-only release, the converter's `assets-*` release and a release of another
+  system are passed over; when none of the ten has the feed, the check finds nothing
+  (Current); a failed request other than a 404 fails the check (`releaseWithFeed`).
 - **Our own signature check.** Every update package carries a minisign signature made with
   the updater key (a `.minisig` asset beside it, written by `scripts/release-assets.mjs`
-  with the key from the secrets `TAURI_SIGNING_PRIVATE_KEY` and
-  `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`, as today; prehashed, as minisign signs by
-  default). Its trusted comment names the release's version (`version:<version>`, from
+  with the key from the secrets `DESKTOP_UPDATE_KEY` and `DESKTOP_UPDATE_KEY_PASSWORD`: the
+  minisign key Tauri's updater used, under neutral names since 2026-12-14; prehashed, as
+  minisign signs by default). Its trusted comment names the release's version (`version:<version>`, from
   `apps/desktop/package.json`), so an older signed package offered as a newer version is
   refused, and the package's file name (`file:<name>`), which must be the release asset of
   the installed package (`release-assets.json`: the AppImage's for an AppImage, the Windows
@@ -777,7 +793,10 @@ Acceptance. Native (`cargo test`, `updates.rs`): `no_check_runs_before_the_first
 `a_deb_with_our_apt_source_and_a_store_install_never_ask_nor_check`,
 `a_skipped_version_is_not_offered_again_but_a_newer_one_is`,
 `an_update_without_a_valid_signature_is_deleted_and_never_installed`,
-`checks_once_a_day_and_never_when_turned_off`, `compares_versions_as_semver`. Page
+`checks_once_a_day_and_never_when_turned_off`, `compares_versions_as_semver`. Main process
+(`electron/updates.test.ts`): `the check takes the newest release that carries this
+system's feed, passing over web-only releases`, `no release with this system's feed is no
+update, and a failed request fails the check`. Page
 (`apps/web/tests/components/update-prompts.test.ts`): `the first run asks how to update after
 Home shows, with automatic install preselected`, `closing the first-run question leaves it
 unanswered and it asks again at the next start`, `the first-run question is not shown for a
