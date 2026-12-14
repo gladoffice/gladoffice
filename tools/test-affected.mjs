@@ -264,6 +264,15 @@ export function planChecks({ changed, workspaces, e2eImports, toolTests = [], ba
     )
   )
     commands.push('bun run check:storage-access')
+  // a test that compares elapsed time with a fixed limit (docs/testing/e2e.md, Timing in tests)
+  if (
+    changed.some(
+      (f) =>
+        /(?:^|\/)(?:tests?|e2e)\/|\.(?:test|spec)\.[cm]?[jt]s$/.test(f) ||
+        /^tools\/(?:check-timing-asserts|testing\/perf-gate)\.mjs$/.test(f),
+    )
+  )
+    commands.push('bun run check:timing-asserts')
   // a style-only setValue in Sheets drops the cell formula (quality.md, Code)
   if (changed.some((f) => f.startsWith('apps/sheets/src/')))
     commands.push('bun run check:sheets-style-writes')

@@ -486,7 +486,8 @@ describe('functions the headless engine adds', () => {
     expect(regexTest(`${'a'.repeat(40)}!`, '(a+)+$')).toBe('refused')
     expect(regexTest('a'.repeat(30_000), '^(a|aa)*$')).toBe('refused')
     expect(regexTest('a'.repeat(30_000), '.*.*.*x')).toBe('refused')
-    expect(performance.now() - start).toBeLessThan(1000)
+    // Hang guard: refusing takes milliseconds; backtracking through these runs for minutes
+    expect(performance.now() - start).toBeLessThan(5000)
   })
 
   it('regexTest reads \\v as PCRE2 does and refuses $ before a final line feed', () => {
@@ -509,6 +510,7 @@ describe('functions the headless engine adds', () => {
     // 1,000 characters at most, in both engines (regex_subset.rs MAX_PATTERN)
     expect(regexTest('a'.repeat(1000), 'a'.repeat(1000))).toBe(true)
     expect(regexTest('a'.repeat(1001), 'a'.repeat(1001))).toBe('refused')
+    // Hang guard: the linear check takes milliseconds on a busy machine, a quadratic one seconds
     expect(performance.now() - start).toBeLessThan(500)
   })
 

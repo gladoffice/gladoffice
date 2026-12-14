@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
+import { expectBudget } from '../../../../tools/testing/perf-gate.mjs'
 import {
   LAYERED_STROKE_KINDS,
   STROKE_KINDS,
@@ -236,7 +237,7 @@ describe('drawn lines', () => {
       })
     const took = performance.now() - start
     // a single frame's work on a fast machine; generous for CI
-    expect(took).toBeLessThan(1500)
+    expectBudget(expect, '200 drawn lines, ms', took, 1500)
     const again = performance.now()
     for (let i = 0; i < 200; i++)
       drawnGeometry({

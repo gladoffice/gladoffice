@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Placed and synthesized sounds (docs/spec/sound-effects.md, Placed and synthesized sounds).
 import { describe, expect, it } from 'vitest'
+import { expectBudget } from '../../../tools/testing/perf-gate.mjs'
 import { renderSfx } from '@gladoffice/music-core/sfx'
 import { peakFrame } from '@gladoffice/music-core/sfx-measure'
 import { renderSynth, SYNTH_PARAM_NAMES, SYNTH_RECIPES } from '@gladoffice/music-core/sfx-synth'
@@ -290,11 +291,9 @@ describe('placed and synthesized sounds', () => {
     const r = await apply(doc, ops)
     const mix = doc.tracks.map((t) => doc.renderTrack(t.id, 0, 13 * RATE))
     const ms = performance.now() - t0
-    console.log(`250 sound ops + rendering 3 tracks of 13 s at 48 kHz: ${Math.round(ms)} ms`)
     expect(r.summary).toHaveLength(250)
     expect(doc.tracks.map((t) => t.clips.length)).toEqual([84, 83, 83])
     expect(mix.every((ch) => ch.every((c) => c.every(Number.isFinite)))).toBe(true)
-    // a generous bound for a loaded machine
-    expect(ms).toBeLessThan(30_000)
+    expectBudget(expect, '250 sound ops + rendering 3 tracks of 13 s at 48 kHz, ms', ms, 30_000)
   })
 })

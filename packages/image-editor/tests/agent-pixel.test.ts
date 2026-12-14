@@ -113,6 +113,7 @@ describe('pixel art ops', () => {
         color: '#ff0000',
       },
     ])
+    // Hang guard: clipped, a few pixels; walked unclipped, two billion steps
     expect(performance.now() - started).toBeLessThan(2000)
     for (const x of [0, 15, 31]) expect(at(doc.layer.pixels, x, 16)).toEqual([255, 0, 0, 255])
     expect(at(doc.layer.pixels, 0, 15)).toEqual([0, 0, 0, 0])

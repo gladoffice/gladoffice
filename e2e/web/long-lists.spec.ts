@@ -7,6 +7,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
+import { expectBudget } from '../../tools/testing/perf-gate.mjs'
 import { dropFile, editor, fallbackFileApis } from './helpers'
 import { openPdf } from './pdf-helpers'
 
@@ -18,7 +19,11 @@ test.afterAll(() => {
 test.use({ deviceScaleFactor: Number(process.env.GLADOFFICE_LONG_LIST_DPR ?? 1) })
 test.skip(({ browserName }) => browserName !== 'chromium', 'Chromium performance guard')
 
-/** Scroll `screens` screens with time to render between, then time single scroll steps. */
+/**
+ * Scroll `screens` screens with time to render between, then time single scroll steps and
+ * count the elements each step adds (the step's render work, which the load of the machine
+ * does not change; the times are only printed: docs/testing/e2e.md, Timing in tests).
+ */
 async function scrollAndTime(scroller: Locator, screens: number) {
   return scroller.evaluate(async (el, screens) => {
     let blocked = 0
@@ -26,6 +31,13 @@ async function scrollAndTime(scroller: Locator, screens: number) {
       for (const entry of list.getEntries()) blocked += entry.duration
     })
     observer.observe({ type: 'longtask' })
+    let added = 0
+    const count = (records: MutationRecord[]) => {
+      for (const record of records)
+        for (const node of record.addedNodes)
+          if (node instanceof Element) added += 1 + node.getElementsByTagName('*').length
+    }
+    const mutations = new MutationObserver(count)
     const frames = () =>
       new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())))
     const rest = (ms: number) => new Promise((r) => setTimeout(r, ms))
@@ -35,17 +47,24 @@ async function scrollAndTime(scroller: Locator, screens: number) {
       await rest(250)
     }
     const steps: number[] = []
+    const stepAdded: number[] = []
+    mutations.observe(el, { childList: true, subtree: true })
     for (let i = 0; i < 5; i++) {
+      added = 0
       const start = performance.now()
       el.scrollTop += el.clientHeight
       await frames()
       steps.push(performance.now() - start)
       await rest(250)
+      count(mutations.takeRecords())
+      stepAdded.push(added)
     }
+    mutations.disconnect()
     observer.disconnect()
     return {
       scrollBlocked: Math.round(blocked),
       steps: steps.map((s) => Math.round(s)),
+      stepAdded,
       nodes: el.ownerDocument.getElementsByTagName('*').length,
       scrollTop: el.scrollTop,
     }
@@ -221,11 +240,15 @@ test('the template gallery keeps live renders near the viewport', async ({ page 
   const result = await scrollAndTime(gallery.locator('.template-gallery-body'), 20)
   const live = gallery.locator('[data-card-frame] [dir="ltr"]')
   const cards = await gallery.getByTestId('template-card').count()
+  console.log('Template gallery', JSON.stringify({ cards, ...result }))
   // the grid grew while scrolling, but only the cards near the screen render their page
   expect(cards).toBeGreaterThan(150)
   await expect.poll(() => live.count()).toBeLessThan(30)
   expect(result.nodes).toBeLessThan(10_000)
-  expect(Math.max(...result.steps)).toBeLessThan(400)
+  // a scroll step renders a screen of cards, not the grid (at most 1,218 elements with 192
+  // cards, 2026-12-14)
+  expect(Math.max(...result.stepAdded)).toBeLessThan(3_000)
+  expectBudget(expect, 'template gallery scroll step, ms', Math.max(...result.steps), 400)
 })
 
 test('scrolling templates keeps earlier fonts loaded', async ({ page }) => {

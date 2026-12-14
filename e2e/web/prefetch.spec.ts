@@ -3,11 +3,9 @@
 // main editors' openings after 10 s idle on an unmetered connection; the installed app
 // prefetches for offline use.
 import { expect, test, type Page } from '@playwright/test'
-import { editor, fallbackFileApis } from './helpers'
+import { editor, emulateConnection, fallbackFileApis, type Connection } from './helpers'
 
 test.skip(({ browserName }) => browserName !== 'chromium', 'navigator.connection is Chromium-only')
-
-type Connection = { type?: string; effectiveType?: string; saveData?: boolean }
 
 /**
  * Open Home with an emulated connection (and a usage history), as a browser tab or as the
@@ -18,12 +16,9 @@ async function openHome(
   connection: Connection,
   { history, installed = false }: { history?: object; installed?: boolean } = {},
 ) {
+  await emulateConnection(page, connection)
   await page.addInitScript(
-    ([connection, history, installed]) => {
-      Object.defineProperty(Navigator.prototype, 'connection', {
-        configurable: true,
-        get: () => ({ ...connection, addEventListener() {}, removeEventListener() {} }),
-      })
+    ([history, installed]) => {
       // iOS's flag for an app on the Home Screen, the simplest installed-app signal
       if (installed)
         Object.defineProperty(Navigator.prototype, 'standalone', {
@@ -32,7 +27,7 @@ async function openHome(
         })
       if (history) localStorage.setItem('gladoffice.shell.editorUse', JSON.stringify(history))
     },
-    [connection, history, installed] as const,
+    [history, installed] as const,
   )
   const requested: string[] = []
   page.on('request', (request) => requested.push(new URL(request.url()).pathname))

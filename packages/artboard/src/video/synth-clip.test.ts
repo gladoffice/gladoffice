@@ -3,6 +3,7 @@
 // Synthesized sound effects): read from a file, planned, read once, previewed and written
 // by HyperFrames.
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { expectBudget } from '../../../../tools/testing/perf-gate.mjs'
 import { readWav } from '@gladoffice/audio-core/wav'
 import { renderSynthClip } from '@gladoffice/audio-core/sound-clip'
 import type { ArtboardDocument, AudioClip } from '../types'
@@ -224,11 +225,16 @@ describe('synthesized clips', () => {
     // every clip plays whole, the first at once
     expect(scheduled).toBe(411)
     expect(late).toBe(audio.filter((c) => c.start < 50).length)
-    expect(firstMs).toBeLessThan(500)
+    expectBudget(expect, '411 synth clips: preview first clip, ms', firstMs, 500)
     process.stderr.write(
-      `411 synth clips, 40 s: preview first clip ${firstMs.toFixed(0)} ms, all ${previewMs.toFixed(0)} ms (render + schedule), export read ${readMs.toFixed(0)} ms, mix ${mixMs.toFixed(0)} ms\n`,
+      `411 synth clips, 40 s: all ${previewMs.toFixed(0)} ms (render + schedule), export read ${readMs.toFixed(0)} ms, mix ${mixMs.toFixed(0)} ms\n`,
     )
     // each is a few seconds at most on a laptop (measured: docs/spec/video.md, 1)
-    expect(previewMs + readMs + mixMs).toBeLessThan(30_000)
+    expectBudget(
+      expect,
+      '411 synth clips: preview, read and mix, ms',
+      previewMs + readMs + mixMs,
+      30_000,
+    )
   }, 60_000)
 })

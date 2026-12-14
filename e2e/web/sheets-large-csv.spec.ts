@@ -4,6 +4,7 @@
 import { expect, test } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
 import JSZip from 'jszip'
+import { expectBudget } from '../../tools/testing/perf-gate.mjs'
 import { closeActive, fallbackFileApis, saveDownload } from './helpers'
 import { cell, openSheet, rowCount } from './sheets-helpers'
 
@@ -41,13 +42,14 @@ test('a 40 MB CSV edits saves and reopens within its time budget', async ({
   lines.length = 0
   const started = Date.now()
   const frame = await openSheet(page, path)
-  await expect.poll(() => cell(frame, 'A1'), { timeout: TIME_BUDGET_MS }).toBe(16777216)
+  // waits, not budgets: the budgets below are checked on an idle machine or in CI only
+  // (docs/testing/e2e.md, Timing in tests)
+  await expect.poll(() => cell(frame, 'A1'), { timeout: 4 * TIME_BUDGET_MS }).toBe(16777216)
   await expect.poll(() => rowCount(frame), { timeout: READ_MS }).toBeGreaterThanOrEqual(rows)
   const elapsed = Date.now() - started
   testInfo.annotations.push({ type: 'open time', description: `${elapsed} ms` })
-  console.info(`a 47 MB CSV opened in ${elapsed} ms`)
   // A startup budget miss must not hide a save or reopen regression.
-  expect.soft(elapsed).toBeLessThan(TIME_BUDGET_MS)
+  expectBudget(expect.soft, 'a 47 MB CSV opened, ms', elapsed, TIME_BUDGET_MS)
   // nothing was cut, so no notice
   await expect(frame.locator('.app-toast.error')).toHaveCount(0)
   // Type into the selected A1 cell through the real grid editor.
@@ -69,7 +71,5 @@ test('a 40 MB CSV edits saves and reopens within its time budget', async ({
   const reopened = await openSheet(page, saved.path)
   await expect.poll(() => cell(reopened, 'A1'), { timeout: READ_MS }).toBe('large sheet edit')
   await expect.poll(() => cell(reopened, 'B1'), { timeout: READ_MS }).toBe(16777471)
-  const totalMs = Date.now() - started
-  console.info(`large CSV edit/save/reopen: ${totalMs} ms`)
-  expect(totalMs).toBeLessThan(90_000 * scale)
+  expectBudget(expect, 'large CSV edit/save/reopen, ms', Date.now() - started, 90_000 * scale)
 })

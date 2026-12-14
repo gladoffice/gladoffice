@@ -156,7 +156,8 @@ describe('hover and press in the style numbers', () => {
     const t = performance.now()
     expect(isEasing(long)).toBe(false)
     expect(isEasing(`cubic-bezier(.2,${'1'.repeat(60)},.3,1)`)).toBe(false)
-    expect(performance.now() - t).toBeLessThan(50)
+    // Hang guard: refused by its length at once; backtracking through 40,000 digits takes seconds
+    expect(performance.now() - t).toBeLessThan(1000)
   })
 
   it('numbers out of range are clamped', () => {

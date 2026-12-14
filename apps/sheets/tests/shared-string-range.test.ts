@@ -65,6 +65,7 @@ it('a large range of one long shared string reads within a memory and time bound
   const started = performance.now()
   result = await read()
   const grew = process.memoryUsage().rss - rss
+  // Hang guard: the memory bound below is the check; a gigabyte copied takes far longer
   expect(performance.now() - started).toBeLessThan(10_000)
   // the whole text sent per cell would be about a gigabyte
   expect(grew).toBeLessThan(300 * 1024 * 1024)

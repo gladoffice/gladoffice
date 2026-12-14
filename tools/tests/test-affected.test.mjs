@@ -124,6 +124,21 @@ test('planChecks adds the theme check for CSS, zh-TW for dictionaries, and skips
   assert.deepEqual(plan.e2e, [])
 })
 
+test('planChecks runs the timing-assertion check for a changed test', () => {
+  for (const changed of ['e2e/web/shell.spec.ts', 'packages/music-core/tests/score.test.ts'])
+    assert.ok(
+      planChecks({ changed: [changed], workspaces, e2eImports }).commands.includes(
+        'bun run check:timing-asserts',
+      ),
+    )
+  const source = planChecks({
+    changed: ['packages/music-core/src/score.ts'],
+    workspaces,
+    e2eImports,
+  })
+  assert.ok(!source.commands.includes('bun run check:timing-asserts'))
+})
+
 test('planChecks runs the Sheets style-write check for Sheets source', () => {
   const plan = planChecks({
     changed: ['apps/sheets/src/renderer/univer-sync/load.ts'],

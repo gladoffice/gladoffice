@@ -25,6 +25,7 @@ describe('math in the Markdown preview', () => {
     const start = performance.now()
     expect(containsMath(list)).toBe(false)
     expect(containsMath(`${list}\n\nEnd $x^2$`)).toBe(true)
+    // Hang guard: the linear scan takes milliseconds on a busy machine, the quadratic one seconds
     expect(performance.now() - start).toBeLessThan(1000)
   })
 

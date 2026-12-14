@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, test } from 'vitest'
 import { SphereGeometry } from 'three'
+import { expectBudget } from '../../../tools/testing/perf-gate.mjs'
 import {
   bevel,
   deleteElements,
@@ -679,10 +680,8 @@ describe('speed', () => {
         .v.find((v) => v !== a && Math.abs(pos(m, v)[1]) < 1e-6)!,
     )
     const bev = time(() => bevel(m, { mode: 'edge', edges: loop }, { width: 0.001, segments: 3 }))
-    console.log(
-      `50k faces: loop cut ${cut.toFixed(0)} ms, extrude ${ext.toFixed(0)} ms, bevel ${bev.toFixed(0)} ms`,
-    )
-    // about a quarter of a second each on an idle machine; the bound leaves room for a loaded one
-    for (const ms of [cut, ext, bev]) expect(ms).toBeLessThan(3000)
+    // about a quarter of a second each on an idle machine
+    for (const [label, ms] of Object.entries({ cut, ext, bev }))
+      expectBudget(expect, `50k faces: ${label}, ms`, ms, 3000)
   }, 30_000)
 })

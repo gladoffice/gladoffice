@@ -3,7 +3,15 @@
 // dialog, which traces in a worker and inserts one group per colour.
 import { writeFile } from 'node:fs/promises'
 import { expect, type Locator, type Page, test } from '@playwright/test'
-import { editor, fallbackFileApis, featureSvg, featureSvgOff, openFile } from './helpers'
+import { expectBudget } from '../../tools/testing/perf-gate.mjs'
+import {
+  editor,
+  emulateConnection,
+  fallbackFileApis,
+  featureSvg,
+  featureSvgOff,
+  openFile,
+} from './helpers'
 
 test.skip(!featureSvg, featureSvgOff)
 test.setTimeout(180_000)
@@ -89,6 +97,9 @@ test.beforeEach(async ({ page }) => {
 test('Trace image turns the picture into one group per colour, as one undo step', async ({
   page,
 }, testInfo) => {
+  // on a metered connection the shell preloads nothing while the user is idle: the window
+  // below counts only what pressing Trace fetched, however long a busy machine takes to settle
+  await emulateConnection(page, { saveData: true })
   const loaded: { url: string; bytes: number }[] = []
   page.on('response', async (response) => {
     if (!/\.(js|wasm|css)(\?|$)/.test(response.url())) return
@@ -252,6 +263,8 @@ test('Cancel stops the worker within a second', async ({ page }, testInfo) => {
   // timed from the click's return (not the test driver's own wait to click)
   const start = Date.now()
   await expect(dialog).toBeHidden()
-  expect((await closed) - start).toBeLessThan(1000)
+  // a worker closes only when it is ended: closing at all is the cancel; within a second is
+  // its budget
+  expectBudget(expect, 'Cancel to the worker closed, ms', (await closed) - start, 1000)
   await expect(svg.locator('.artboard [data-node-id="pic"]')).toHaveCount(1)
 })

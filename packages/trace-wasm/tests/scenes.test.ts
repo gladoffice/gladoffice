@@ -3,6 +3,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
+import { expectBudget } from '../../../tools/testing/perf-gate.mjs'
 import type { Rgba } from '../src/types'
 import { decodePng } from './png'
 import { syntheticIcon, syntheticLogo, syntheticScan } from './scenes'
@@ -47,10 +48,10 @@ it.each([
   ({ draw, width, height }) => {
     const firstStart = performance.now()
     const first = draw()
-    expect(performance.now() - firstStart).toBeLessThan(3_000)
+    expectBudget(expect, 'first draw, ms', performance.now() - firstStart, 3_000)
     const secondStart = performance.now()
     const second = draw()
-    expect(performance.now() - secondStart).toBeLessThan(3_000)
+    expectBudget(expect, 'second draw, ms', performance.now() - secondStart, 3_000)
 
     expect([first.width, first.height]).toEqual([width, height])
     expect(first.data).toBeInstanceOf(Uint8ClampedArray)

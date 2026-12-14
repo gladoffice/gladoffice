@@ -119,7 +119,10 @@ from another origin`, `an opened workbook requests nothing from another origin`,
   suite. They keep passing, with only selector changes, through every phase.
 - **Timing under load.** A performance budget in a unit test measures the test process's
   CPU time (`process.cpuUsage()`; Vitest's forks pool runs one file per process), not wall
-  time, which other processes stretch. A test waits for every lazy chunk it starts (a
+  time, which other processes stretch; a wall-clock budget, in a unit test or an E2E spec,
+  goes through `expectBudget`, checked only in CI or on an idle machine, and any other time a
+  test compares is a wait, a count, a ratio within the run or a hang guard
+  (docs/testing/e2e.md, Timing in tests; `bun run check:timing-asserts`). A test waits for every lazy chunk it starts (a
   chart renderer, a dialog body) before it ends, so no load outlives its file's
   environment, and a long sweep is split into one test per step so each step has the
   whole time limit.

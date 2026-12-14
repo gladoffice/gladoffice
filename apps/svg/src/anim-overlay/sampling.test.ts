@@ -4,6 +4,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { expectBudget } from '../../../../tools/testing/perf-gate.mjs'
 import { cachedPoseAt, poseAt } from '../bones/pose'
 import {
   bone,
@@ -313,16 +314,14 @@ describe('cost', () => {
     // median, so a busy test machine's stray pause does not decide it)
     steps.sort((a, b) => a - b)
     const median = steps[Math.floor(steps.length / 2)]
-    console.info(
-      `walker onion step: median ${median.toFixed(2)} ms, worst ${steps.at(-1)!.toFixed(2)} ms`,
-    )
-    expect(median).toBeLessThan(8)
-    // scrubbing back over the same frames samples nothing again
+    console.info(`walker onion step: worst ${steps.at(-1)!.toFixed(2)} ms`)
+    expectBudget(expect, 'walker onion step, median ms', median, 8)
+    // scrubbing back over the same frames samples nothing again: a small share of sampling
     const again = performance.now()
     for (let at = frames; at >= 1; at -= 1)
       for (const { time } of onionTimes((at * 1000) / project.fps, settings, project))
         ghostProjectAt(project, time)
-    expect((performance.now() - again) / frames).toBeLessThan(1)
+    expect((performance.now() - again) / frames).toBeLessThan(median / 2)
   })
 
   it('motion paths of many selected layers stay cheap', () => {
@@ -344,13 +343,13 @@ describe('cost', () => {
     const spent = performance.now() - start
     console.info(`motion paths of 2,000 selected layers: ${spent.toFixed(0)} ms`)
     expect(paths).toHaveLength(100)
-    // searching the document for each layer's groups at every sample ran for minutes here;
-    // the bound leaves room for a busy test machine (about 2 s measured at load 25)
-    expect(spent).toBeLessThan(5000)
-    // still layers alone sample nothing
+    // Hang guard: searching the document for each layer's groups at every sample ran for
+    // minutes here (about 2 s now at load 25)
+    expect(spent).toBeLessThan(30_000)
+    // still layers alone sample nothing: a small share of the hundred moving ones' time
     const still = performance.now()
     motionPaths(project, { boneId: null, nodeIds: nodes.slice(100).map((node) => node.id) })
-    expect(performance.now() - still).toBeLessThan(200)
+    expect(performance.now() - still).toBeLessThan(spent / 4)
   }, 30_000)
 
   it('bone-attached layers find their groups without searching the document per sample', () => {

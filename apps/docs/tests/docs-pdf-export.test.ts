@@ -508,13 +508,15 @@ describe('Docs PDF copy fonts', () => {
     const stuck = { status: 'loading', loaded: new Promise(() => {}) } as unknown as FontFace
     const started = Date.now()
     await facesLoaded(stuckDocument([stuck]), 50)
-    expect(Date.now() - started).toBeLessThan(1000)
+    // Hang guard: the 50 ms limit, not the face, ends the wait
+    expect(Date.now() - started).toBeLessThan(4000)
     // a face that has loaded while its loaded promise stays pending, as in WebKit
     const settled = { status: 'loading' as FontFaceLoadStatus, loaded: new Promise(() => {}) }
     setTimeout(() => (settled.status = 'loaded'), 20)
     const again = Date.now()
     await facesLoaded(stuckDocument([settled as unknown as FontFace]), 5000)
-    expect(Date.now() - again).toBeLessThan(1000)
+    // Hang guard: the face's status, not the 5,000 ms limit, ends this one
+    expect(Date.now() - again).toBeLessThan(4000)
   })
 })
 

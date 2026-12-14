@@ -7,6 +7,7 @@
  * targets are measured with `tools/measure-template-search.mjs`.
  */
 import { expect, test, type Browser, type Page } from '@playwright/test'
+import { expectBudget } from '../../tools/testing/perf-gate.mjs'
 import { fallbackFileApis } from './helpers'
 
 /** DevTools' "Fast 4G" preset (its NetworkManager's numbers) */
@@ -60,27 +61,30 @@ async function timeSearch(page: Page, query: string) {
 test.describe('the first template search in All', () => {
   test.skip(({ browserName }) => browserName !== 'chromium', 'network emulation is Chromium’s')
 
-  test('the first search in All shows its results within a few seconds, on Fast 4G too', async ({
-    browser,
-    baseURL,
-  }) => {
-    test.setTimeout(300_000)
-    const local = await openAll(browser, baseURL!)
-    const localMs = await timeSearch(local, 'birthday')
-    const count = await gallery(local).getByTestId('template-count').textContent()
-    const ids = await cardIds(local)
-    await local.context().close()
+  test(
+    'the first search in All shows its results within a few seconds, on Fast 4G too',
+    {
+      tag: '@perf',
+    },
+    async ({ browser, baseURL }) => {
+      test.setTimeout(300_000)
+      const local = await openAll(browser, baseURL!)
+      const localMs = await timeSearch(local, 'birthday')
+      const count = await gallery(local).getByTestId('template-count').textContent()
+      const ids = await cardIds(local)
+      await local.context().close()
 
-    const slow = await openAll(browser, baseURL!, FAST_4G)
-    const slowMs = await timeSearch(slow, 'birthday')
-    // the same results, in the same order, whatever the network
-    await expect(gallery(slow).getByTestId('template-count')).toHaveText(count!)
-    expect(await cardIds(slow)).toEqual(ids)
-    await slow.context().close()
-    test.info().annotations.push({ type: 'timing', description: `${localMs} / ${slowMs} ms` })
-    expect(localMs).toBeLessThan(LIMIT_MS)
-    expect(slowMs).toBeLessThan(LIMIT_FAST_4G_MS)
-  })
+      const slow = await openAll(browser, baseURL!, FAST_4G)
+      const slowMs = await timeSearch(slow, 'birthday')
+      // the same results, in the same order, whatever the network
+      await expect(gallery(slow).getByTestId('template-count')).toHaveText(count!)
+      expect(await cardIds(slow)).toEqual(ids)
+      await slow.context().close()
+      test.info().annotations.push({ type: 'timing', description: `${localMs} / ${slowMs} ms` })
+      expectBudget(expect, 'first search, ms', localMs, LIMIT_MS)
+      expectBudget(expect, 'first search on Fast 4G, ms', slowMs, LIMIT_FAST_4G_MS)
+    },
+  )
 
   test("a category's failed index file is answered from its search text", async ({
     browser,

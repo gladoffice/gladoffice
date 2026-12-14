@@ -6,6 +6,7 @@ import { expect, test, type Frame, type FrameLocator, type Page } from '@playwri
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { strFromU8, unzipSync } from 'fflate'
+import { expectBudget } from '../../tools/testing/perf-gate.mjs'
 import {
   exportHtml,
   openTemplate,
@@ -110,7 +111,8 @@ test('typing a slide number on a fly-through deck flies there', async ({ page })
     .poll(async () => seen(await probeRows(inner), 'near').size, { timeout: 15_000 })
     .toBeGreaterThan(5)
   await expect(frame.locator('.page-count')).toContainText(`${last} /`)
-  expect(Date.now() - started).toBeLessThan(10_000)
+  // the cap itself is the driver's (driver.test.ts); here only a budget for the whole jump
+  expectBudget(expect, 'jump to the last slide, ms', Date.now() - started, 10_000)
   await page.keyboard.press('Escape')
 })
 
@@ -268,6 +270,7 @@ test('a depth road deck exports to HTML and the next slide flies in', async ({
 }, testInfo) => {
   const { frame } = await openTemplate(page, ROAD)
   const dir = await exportHtml(page, frame, testInfo, 'road')
+  await page.clock.install()
   const { shown, errors } = await openExport(page, dir, 'fly-through-road.test')
   await shown.setViewportSize({ width: 1280, height: 720 })
   // the road's runtime draws behind the slides in place of their stills
@@ -280,11 +283,15 @@ test('a depth road deck exports to HTML and the next slide flies in', async ({
   await startProbes(shown, {
     billboard: { selector: '.artboard-slide', index: 1, read: 'style:transform' },
   })
+  // The flight is stepped on a paused clock, so it shows the same frames however busy the
+  // machine is (a loaded one drew only its first and last, 2026-12-14).
+  await shown.clock.pauseAt(await shown.evaluate(() => Date.now() + 1_000))
   await shown.locator('body').press('ArrowRight')
+  for (let i = 0; i < 100 && seen(await probeRows(shown), 'billboard').size <= 2; i++)
+    await shown.clock.runFor(50)
+  await shown.clock.resume()
   // the next slide is a billboard down the road: its transform changes as the camera flies
-  await expect
-    .poll(async () => seen(await probeRows(shown), 'billboard').size, { timeout: 15_000 })
-    .toBeGreaterThan(2)
+  expect(seen(await probeRows(shown), 'billboard').size).toBeGreaterThan(2)
   // arrived: the slide is current and stands flat again
   await expect(shown.locator('.artboard-slide').nth(1)).toHaveClass(/is-current/)
   await expect

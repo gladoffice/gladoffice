@@ -158,18 +158,29 @@ test('a website template whose texts sit below their minimum heights opens and s
   await page.goto('/#/templates/website-jakarta-play-courtyard-g8634')
   const use = page.locator('.template-preview').getByRole('button', { name: 'Use this template' })
   await expect(use).toBeEnabled({ timeout: 30_000 })
-  const start = Date.now()
   await use.click()
   const design = await editor(page, 'design')
-  await expect(design.locator('.artboard-page-shell [data-el-id]').first()).toBeVisible()
-  // the editor's frame answers, and still answers later: no measuring loop holds its thread
+  const canvas = design.locator('.artboard-page-shell').first()
+  await expect(canvas.locator('[data-el-id]').first()).toBeVisible()
+  // the editor's frame answers, and once settled leaves the canvas alone: a measuring loop
+  // redraws it again and again (counted, not timed: docs/testing/e2e.md, Timing in tests)
   const frame = (await page.locator('iframe[data-editor-kind="design"]').last().elementHandle())!
   const inside = (await frame.contentFrame())!
   const answers = () => inside.evaluate(() => new Promise((done) => requestAnimationFrame(done)))
   await answers()
-  expect(Date.now() - start).toBeLessThan(20_000)
-  await page.waitForTimeout(2_000)
-  const again = Date.now()
+  const redraws = () =>
+    canvas.evaluate(
+      (shell) =>
+        new Promise<number>((done) => {
+          let changes = 0
+          const watch = new MutationObserver((records) => (changes += records.length))
+          watch.observe(shell, { childList: true, subtree: true, attributes: true })
+          setTimeout(() => {
+            watch.disconnect()
+            done(changes)
+          }, 2_000)
+        }),
+    )
+  await expect.poll(redraws, { timeout: 60_000 }).toBe(0)
   await answers()
-  expect(Date.now() - again).toBeLessThan(1_000)
 })

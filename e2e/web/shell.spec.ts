@@ -14,6 +14,7 @@ import {
   homeCardName,
 } from './helpers'
 import { homeCategories } from '../../apps/web/src/file-kind'
+import { expectBudget } from '../../tools/testing/perf-gate.mjs'
 import { gladDocument } from './glad-file'
 
 // the cards and counts below have SVG and Video in them; feature-off.spec.ts checks a build
@@ -643,7 +644,8 @@ test('the Style row shows its names together with Made with', async ({ page }) =
     undefined,
     { timeout: 5_000 },
   )
-  expect((await linked.jsonValue()) as number).toBeLessThan(shown + 1_000)
+  const named = ((await linked.jsonValue()) as number) - shown
+  expectBudget(expect, 'style names after Made with, ms', named, 1_000)
   const first = styles.getByRole('link').first()
   await expect(first).toBeVisible()
   expect(await first.getAttribute('href')).toMatch(/^#\/templates\?style=[a-z0-9-]+$/)

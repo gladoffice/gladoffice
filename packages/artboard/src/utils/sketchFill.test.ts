@@ -164,7 +164,7 @@ describe('hand-drawn fills', () => {
       expect(pieces(g).length, style).toBeGreaterThan(100)
       expect(g.points, style).toBeLessThan(250_000)
     }
-    // generous for a loaded machine; it was tens of seconds without the budget
+    // Hang guard: it was tens of seconds without the point budget
     expect(performance.now() - start).toBeLessThan(10_000)
   })
 

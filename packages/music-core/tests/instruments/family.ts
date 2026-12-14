@@ -5,6 +5,7 @@
  * clicks, decay or sustain, and render time per second of note.
  */
 import { describe, expect, it } from 'vitest'
+import { expectBudget } from '../../../../tools/testing/perf-gate.mjs'
 import { mtof, type Params, type Voice } from '../../src/synth/instruments/voice'
 import { mulberry32 } from '../../src/synth/prng'
 
@@ -215,8 +216,9 @@ export function checkFamily(family: string, voices: Record<string, Voice>, optio
           best = Math.min(best, performance.now() - began)
           seconds = x.length / SR
         }
-        console.log(`${name}: ${(best / seconds).toFixed(1)} ms per note-second`)
-        expect(best / seconds).toBeLessThan(options.budget)
+        // a real-time budget: nine voices went over it at load 17 (docs/testing/e2e.md, Timing
+        // in tests)
+        expectBudget(expect, `${name}, ms per note-second`, best / seconds, options.budget)
       })
     }
   })

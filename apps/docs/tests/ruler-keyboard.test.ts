@@ -114,6 +114,7 @@ describe('rulerDims', () => {
   it('bounds corrupt geometry instead of hanging', () => {
     const start = Date.now()
     const dims = rulerDims(section({ pageWidth: 1e12, marginLeft: NaN }))
+    // Hang guard: a bounded ruler takes microseconds, a tick per inch of 1e12 never ends
     expect(Date.now() - start).toBeLessThan(5000)
     expect(dims.inches).toBeLessThanOrEqual(MAX_RULER_INCHES)
     expect(dims.pageWidth).toBeLessThanOrEqual(MAX_RULER_INCHES * 1440)
