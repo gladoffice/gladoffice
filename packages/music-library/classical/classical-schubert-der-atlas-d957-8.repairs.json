@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Schwanengesang, D. 957, No. 8 Der Atlas",
+  "composer": "Franz Schubert",
+  "composerDied": 1828,
+  "published": 1827,
+  "publication": "dated 1827 (Wikidata); composer died 1828",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Schubert,_Franz/Schwanengesang,_D.957/08_Der_Atlas/lc4985985.mxl",
+    "edition": "OpenScore Lieder; scores/Schubert,_Franz/Schwanengesang,_D.957/08_Der_Atlas/lc4985985.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,30 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Prelude and Fugue in G-sharp minor, BWV 887, Prelude",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "restore": [
+    {
+      "part": "P1",
+      "to": "harpsichord"
+    }
+  ],
+  "presentation": [
+    {
+      "field": "key",
+      "from": "B major",
+      "to": "G# minor",
+      "why": "the source names no mode"
+    }
+  ],
+  "batch": "bulk1 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/131084",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 131084; BWV 887 The Well-Tempered Clavier Part II Praeludium XVIII; archive mxl/8/8/QmQ9MWwC8sQA5gPokkEJ7W5dDXgnNipG439Wv5N5KJP5BS.mxl"
+  },
+  "checks": []
+}

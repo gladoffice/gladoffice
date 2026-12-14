@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "12 Lieder, No. 2 Sophia an Siegwart",
+  "composer": "Maria Theresia Paradis",
+  "composerDied": 1824,
+  "publication": "no date on record; composer died 1824",
+  "withoutWords": "no poet named",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Paradis,_Maria_Theresia_von/12_Lieder,_1786/02_Sophia_an_Siegwart/lc5842142.mxl",
+    "edition": "OpenScore Lieder; scores/Paradis,_Maria_Theresia_von/12_Lieder,_1786/02_Sophia_an_Siegwart/lc5842142.mxl"
+  },
+  "checks": []
+}

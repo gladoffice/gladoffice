@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Minuet in A major, K. 15i",
+  "composer": "Wolfgang Amadeus Mozart",
+  "composerDied": 1791,
+  "publication": "no date on record; composer died 1791",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/6219330",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 6219330; W.A. Mozart - Minuet in A K. 15i; archive mxl/8/14/QmQCV6CoLgAqSkdJRzw8Hmi3zMPfbauopWrD5vK7FuZkiN.mxl"
+  },
+  "checks": []
+}

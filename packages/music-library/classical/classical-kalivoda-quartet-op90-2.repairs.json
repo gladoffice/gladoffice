@@ -1,0 +1,21 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet No. 3, Op. 90, II Scherzo: Vivace",
+  "composer": "Jan Václav Kalivoda",
+  "composerDied": 1866,
+  "publication": "no date on record; composer died 1866",
+  "cut": {
+    "from": 266,
+    "to": 437
+  },
+  "presentation": [],
+  "batch": "bulk10 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-quartets",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/main/scores/Kalliwoda,_Johann_Wenzel/String_Quartet_No.3,_Op.90/sq7384409.mxl",
+    "edition": "OpenScore String Quartets; scores/Kalliwoda,_Johann_Wenzel/String_Quartet_No.3,_Op.90/sq7384409.mxl"
+  },
+  "checks": []
+}

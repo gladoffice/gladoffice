@@ -1,0 +1,28 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet in G minor, W 2a.1, I Più tosto lento",
+  "composer": "Giovanni Battista Viotti",
+  "composerDied": 1824,
+  "publication": "no date on record; composer died 1824",
+  "cut": {
+    "from": 1,
+    "to": 199
+  },
+  "presentation": [
+    {
+      "field": "key",
+      "from": "Bb major",
+      "to": "G minor",
+      "why": "the source names no mode; the title names the minor key and the last bar rests on its tonic"
+    }
+  ],
+  "batch": "bulk10 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-quartets",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/main/scores/Viotti,_Giovanni_Battista/String_Quartet_in_G_minor,_W_2a.1/sq11572051.mxl",
+    "edition": "OpenScore String Quartets; scores/Viotti,_Giovanni_Battista/String_Quartet_in_G_minor,_W_2a.1/sq11572051.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "When I Survey the Wondrous Cross, hymn tune HAMBURG",
+  "composer": "Lowell Mason",
+  "composerDied": 1872,
+  "publication": "no date on record; composer died 1872",
+  "presentation": [],
+  "batch": "bulk3 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5808390",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 5808390; When I survey the wondrous cross (53333); archive mxl/15/2/QmX3WpfuSjt23yggbj38EFVJsdmMQ3azE5Tr6W8JrYT5JU.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Trauer und Trost, Op. 3, No. 3 Ein Ton",
+  "composer": "Peter Cornelius",
+  "composerDied": 1874,
+  "publication": "no date on record; composer died 1874",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Cornelius,_Peter/Trauer_und_Trost,_Op.3/3_Ein_Ton/lc5045654.mxl",
+    "edition": "OpenScore Lieder; scores/Cornelius,_Peter/Trauer_und_Trost,_Op.3/3_Ein_Ton/lc5045654.mxl"
+  },
+  "checks": []
+}

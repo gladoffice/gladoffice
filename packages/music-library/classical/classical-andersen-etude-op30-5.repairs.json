@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "24 Études for Flute, Op. 30 No. 5 in D major",
+  "composer": "Joachim Andersen",
+  "composerDied": 1909,
+  "publication": "no date on record; composer died 1909",
+  "presentation": [],
+  "batch": "bulk1 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/6180199",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 6180199; Joachim Andersen Etudes op. 30/5 in D; archive mxl/0/0/Qma1v5iEQ8CujWc1AKJfSePiEfzfpSb9mw7Pkroe6fqGP5.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,21 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet No. 1 in F major, Op. 18 No. 1, III Scherzo: Allegro molto",
+  "composer": "Ludwig van Beethoven",
+  "composerDied": 1827,
+  "publication": "no date on record; composer died 1827",
+  "cut": {
+    "from": 424,
+    "to": 568
+  },
+  "presentation": [],
+  "batch": "bulk10 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-quartets",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/main/scores/Beethoven,_Ludwig_van/String_Quartet_No.1,_Op.18_No.1/sq8071278.mxl",
+    "edition": "OpenScore String Quartets; scores/Beethoven,_Ludwig_van/String_Quartet_No.1,_Op.18_No.1/sq8071278.mxl"
+  },
+  "checks": []
+}

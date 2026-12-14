@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Menuet in G minor",
+  "composer": "Élisabeth Jacquet de La Guerre",
+  "composerDied": 1729,
+  "publication": "no date on record; composer died 1729",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5940285",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5940285; Jacquet de la Guerre: Menuet en sol m; archive mxl/13/57/QmVZWW5MDxz3NRauDFF3FpejrQWPASJ5qwEqCpPj2sB7PG.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "La cumparsita (tango)",
+  "composer": "Gerardo Matos Rodríguez",
+  "composerDied": 1948,
+  "published": 1914,
+  "publication": "dated 1914 (Wikidata); composer died 1948",
+  "presentation": [],
+  "batch": "bulk1 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5893007",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5893007; La cumparsita; archive mxl/13/28/QmVk7Me2CRhrct17L4D8SiMBaHdpL2jYxCVaJJpTQDnVxj.mxl"
+  },
+  "checks": []
+}

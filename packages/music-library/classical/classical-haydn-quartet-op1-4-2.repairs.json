@@ -1,0 +1,21 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet in G major, Hob. III:4, Op. 1 No. 4, II Menuetto",
+  "composer": "Joseph Haydn",
+  "composerDied": 1809,
+  "publication": "no date on record; composer died 1809",
+  "cut": {
+    "from": 159,
+    "to": 218
+  },
+  "presentation": [],
+  "batch": "bulk10 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-quartets",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/main/scores/Haydn,_Joseph/String_Quartet_in_G_major,_Hob.III4,_Op.1_No.4/sq8807667.mxl",
+    "edition": "OpenScore String Quartets; scores/Haydn,_Joseph/String_Quartet_in_G_major,_Hob.III4,_Op.1_No.4/sq8807667.mxl"
+  },
+  "checks": []
+}

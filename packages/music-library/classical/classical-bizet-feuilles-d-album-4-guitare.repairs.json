@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Feuilles d’album, No. 4 Guitare",
+  "composer": "Georges Bizet",
+  "composerDied": 1875,
+  "publication": "no date on record; composer died 1875",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Bizet,_Georges/Feuilles_d’album/4_Guitare/lc5079521.mxl",
+    "edition": "OpenScore Lieder; scores/Bizet,_Georges/Feuilles_d’album/4_Guitare/lc5079521.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,24 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "L'estro armonico, Op. 3 No. 11 in D minor, RV 565, Largo e spiccato (Siciliano)",
+  "composer": "Antonio Vivaldi",
+  "composerDied": 1741,
+  "publication": "no date on record; composer died 1741",
+  "presentation": [
+    {
+      "field": "key",
+      "from": "F major",
+      "to": "D minor",
+      "why": "the source names no mode"
+    }
+  ],
+  "batch": "bulk3 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5003960",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5003960; Siciliano from L'Estro Armonico Op. 3 No. 11; archive mxl/1/20/QmbFwTwNtgfSs84AYUr58AYouQpZgEJ91qdzCHrGC5gHfC.mxl"
+  },
+  "checks": []
+}

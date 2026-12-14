@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Ring Forth, Ye Bells (SATB and piano)",
+  "composer": "Arthur Sullivan",
+  "composerDied": 1900,
+  "publication": "no date on record; composer died 1900",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5254431",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5254431; Ring forth ye Bells - SATB Sullivan; archive mxl/17/15/QmZdp5B7LJV3HPAoXrBK89ZdRc45TFKiXAmQfHRZAk7NBN.mxl"
+  },
+  "checks": []
+}

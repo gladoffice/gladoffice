@@ -1,0 +1,24 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Keyboard Sonata in E minor, K. 98",
+  "composer": "Domenico Scarlatti",
+  "composerDied": 1757,
+  "publication": "no date on record; composer died 1757",
+  "presentation": [
+    {
+      "field": "key",
+      "from": "G major",
+      "to": "E minor",
+      "why": "the source names no mode; the title names the minor key and the last bar rests on its tonic"
+    }
+  ],
+  "batch": "bulk3 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5123119",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5123119; Domenico Scarlatti - Sonata K. 98; archive mxl/8/23/QmQhzUSydUnjxi2oWuPA5d6XPY4Sqpp81q8TwUt8r45ZrE.mxl"
+  },
+  "checks": []
+}

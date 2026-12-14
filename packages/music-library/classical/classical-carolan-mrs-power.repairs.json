@@ -1,0 +1,24 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Mrs. Power (harp air, melody)",
+  "composer": "Turlough O'Carolan",
+  "composerDied": 1738,
+  "publication": "no date on record; composer died 1738",
+  "presentation": [
+    {
+      "track": "track1",
+      "from": "P1",
+      "to": "Piano",
+      "why": "the source names the part only by its id"
+    }
+  ],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5030998",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 5030998; Turlough Carolan - Mrs. Power; archive mxl/12/56/QmUzbfxaPnhj6DJBsNH1fCvWZvRcg8VbhQqKtDTDZjJbdJ.mxl"
+  },
+  "checks": []
+}

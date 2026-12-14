@@ -1,0 +1,21 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet No. 10 in E-flat major, Op. 51, IV Finale: Allegro assai",
+  "composer": "Antonín Dvořák",
+  "composerDied": 1904,
+  "publication": "no date on record; composer died 1904",
+  "cut": {
+    "from": 606,
+    "to": 1005
+  },
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-quartets",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/main/scores/Dvořák,_Antonín/String_Quartet_No.10,_Op.51/sq9137469.mxl",
+    "edition": "OpenScore String Quartets; scores/Dvořák,_Antonín/String_Quartet_No.10,_Op.51/sq9137469.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Lay a Garland, motet for eight-part choir",
+  "composer": "Robert Lucas de Pearsall",
+  "composerDied": 1856,
+  "publication": "no date on record; composer died 1856",
+  "presentation": [],
+  "batch": "bulk3 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5097304",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5097304; Lay a garland; archive mxl/10/21/QmSgJs6kspXH9TcVsfCxyAES98uMaf8eEzC8LJvXYmfsBX.mxl"
+  },
+  "checks": []
+}

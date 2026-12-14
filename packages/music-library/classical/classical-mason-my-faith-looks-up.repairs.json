@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "My Faith Looks Up to Thee, hymn tune OLIVET",
+  "composer": "Lowell Mason",
+  "composerDied": 1872,
+  "published": 1830,
+  "publication": "dated 1830 (Wikidata); composer died 1872",
+  "presentation": [],
+  "batch": "bulk3 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/648311",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 648311; My Faith Looks Up To Thee; archive mxl/11/38/QmTqXdJxmucij1cYs89y3Yxz8YZSR6dCY35415P3xmXP5v.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Liebe und Wein, Op. 50 No. 5, MWV G 26",
+  "composer": "Felix Mendelssohn",
+  "composerDied": 1847,
+  "publication": "no date on record; composer died 1847",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/6210599",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 6210599; Liebe und Wein; archive mxl/7/38/QmPqwj6x4LmcuGYsrS5PL2i8qvVRBWs3XDAyS2DJ5TqBQT.mxl"
+  },
+  "checks": []
+}

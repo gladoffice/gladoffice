@@ -1,0 +1,23 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Partita No. 3 in A minor, BWV 827, IV Sarabande",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "restore": [
+    {
+      "part": "P1",
+      "to": "harpsichord"
+    }
+  ],
+  "presentation": [],
+  "batch": "bulk2 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/130600",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 130600; BWV 827 Partita III Sarabande; archive mxl/3/37/QmdP9Agcn9xVSFqfHqELkWzeByheSDsd3rkrsb9c92kc6w.mxl"
+  },
+  "checks": []
+}

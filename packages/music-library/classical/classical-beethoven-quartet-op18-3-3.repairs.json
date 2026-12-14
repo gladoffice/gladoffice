@@ -1,0 +1,21 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet No. 3 in D major, Op. 18 No. 3, III Allegro",
+  "composer": "Ludwig van Beethoven",
+  "composerDied": 1827,
+  "publication": "no date on record; composer died 1827",
+  "cut": {
+    "from": 423,
+    "to": 594
+  },
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-quartets",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/main/scores/Beethoven,_Ludwig_van/String_Quartet_No.3,_Op.18_No.3/sq8907120.mxl",
+    "edition": "OpenScore String Quartets; scores/Beethoven,_Ludwig_van/String_Quartet_No.3,_Op.18_No.3/sq8907120.mxl"
+  },
+  "checks": []
+}

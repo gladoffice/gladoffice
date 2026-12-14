@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Turm und Flut, 6 Lieder Op. 19 No. 6",
+  "composer": "Johanna Kinkel",
+  "composerDied": 1858,
+  "publication": "no date on record; composer died 1858",
+  "presentation": [],
+  "batch": "bulk10 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Kinkel,_Johanna/6_Lieder,_Op.19/6_Turm_und_Flut/lc5989459.mxl",
+    "edition": "OpenScore Lieder; scores/Kinkel,_Johanna/6_Lieder,_Op.19/6_Turm_und_Flut/lc5989459.mxl"
+  },
+  "checks": []
+}

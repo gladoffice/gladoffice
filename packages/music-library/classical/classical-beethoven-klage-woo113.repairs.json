@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Klage, WoO 113 (song for voice and piano)",
+  "composer": "Ludwig van Beethoven",
+  "composerDied": 1827,
+  "publication": "no date on record; composer died 1827",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5702169",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5702169; Klage - Lied from L. V. Beethoven; archive mxl/2/43/QmcSiC2NGegj5wJpmDF1zHdWdZyyLkhgRbe8idj5pb2kM1.mxl"
+  },
+  "checks": []
+}

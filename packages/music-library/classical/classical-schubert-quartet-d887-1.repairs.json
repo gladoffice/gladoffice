@@ -1,0 +1,21 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet No. 15 in G major, D. 887, I Allegro molto moderato",
+  "composer": "Franz Schubert",
+  "composerDied": 1828,
+  "publication": "no date on record; composer died 1828",
+  "cut": {
+    "from": 1,
+    "to": 449
+  },
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-quartets",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/main/scores/Schubert,_Franz/String_Quartet_in_G_major,_D.887,_No.15/sq17329942.mxl",
+    "edition": "OpenScore String Quartets; scores/Schubert,_Franz/String_Quartet_in_G_major,_D.887,_No.15/sq17329942.mxl"
+  },
+  "checks": []
+}

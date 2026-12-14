@@ -1,0 +1,30 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Little Prelude in G minor, BWV 929",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "restore": [
+    {
+      "part": "P1",
+      "to": "harpsichord"
+    }
+  ],
+  "presentation": [
+    {
+      "field": "key",
+      "from": "Bb major",
+      "to": "G minor",
+      "why": "the source names no mode; the title names the minor key and the last bar rests on its tonic"
+    }
+  ],
+  "batch": "bulk3 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/131314",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 131314; BWV 929 Little Prelude in G minor; archive mxl/15/44/QmXtDFffQugXRZ6jWX43EkipawsUetMQQi3J9wHeXZc7ie.mxl"
+  },
+  "checks": []
+}

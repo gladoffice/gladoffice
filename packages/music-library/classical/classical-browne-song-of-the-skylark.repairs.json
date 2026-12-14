@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "The Song of the Skylark",
+  "composer": "Augusta Browne",
+  "composerDied": 1882,
+  "publication": "no date on record; composer died 1882",
+  "presentation": [],
+  "batch": "bulk10 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Browne,_Augusta/_/The_Song_of_the_Skylark/lc6589315.mxl",
+    "edition": "OpenScore Lieder; scores/Browne,_Augusta/_/The_Song_of_the_Skylark/lc6589315.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Le bon curé Patience (romance for voice and piano)",
+  "composer": "Loïsa Puget",
+  "composerDied": 1889,
+  "publication": "no date on record; composer died 1889",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Puget,_Loïsa/_/Le_bon_curé_patience/lc6669339.mxl",
+    "edition": "OpenScore Lieder; scores/Puget,_Loïsa/_/Le_bon_curé_patience/lc6669339.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Lamento della ninfa (Non havea Febo ancora), SV 163, Madrigals Book VIII",
+  "composer": "Claudio Monteverdi",
+  "composerDied": 1643,
+  "publication": "no date on record; composer died 1643",
+  "presentation": [],
+  "batch": "bulk2 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5571632",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5571632; Lamento della ninfa - Monteverdi; archive mxl/14/43/QmWSaf8DQv5m8KXGFvwYRPaqMUnez51nNczYhCwy8sQoks.mxl"
+  },
+  "checks": []
+}

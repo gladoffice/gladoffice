@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Songs of a Roving Celt, Op. 157, No. 3 The Sobbing of the Spey",
+  "composer": "Charles Villiers Stanford",
+  "composerDied": 1924,
+  "publication": "no date on record; composer died 1924",
+  "withoutWords": "poet without a death date",
+  "presentation": [],
+  "batch": "bulk10 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Stanford,_Charles_Villiers/Songs_of_a_Roving_Celt,_Op.157/3_The_Sobbing_of_the_Spey/lc6548234.mxl",
+    "edition": "OpenScore Lieder; scores/Stanford,_Charles_Villiers/Songs_of_a_Roving_Celt,_Op.157/3_The_Sobbing_of_the_Spey/lc6548234.mxl"
+  },
+  "checks": []
+}

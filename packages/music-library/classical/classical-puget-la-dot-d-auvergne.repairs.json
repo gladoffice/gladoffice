@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "La dot d’Auvergne",
+  "composer": "Loïsa Puget",
+  "composerDied": 1889,
+  "publication": "no date on record; composer died 1889",
+  "presentation": [],
+  "batch": "bulk10 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Puget,_Loïsa/_/La_dot_d’Auvergne/lc6667483.mxl",
+    "edition": "OpenScore Lieder; scores/Puget,_Loïsa/_/La_dot_d’Auvergne/lc6667483.mxl"
+  },
+  "checks": []
+}

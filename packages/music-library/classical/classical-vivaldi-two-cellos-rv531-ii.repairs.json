@@ -1,0 +1,24 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Concerto for Two Cellos in G minor, RV 531, II Largo",
+  "composer": "Antonio Vivaldi",
+  "composerDied": 1741,
+  "publication": "no date on record; composer died 1741",
+  "presentation": [
+    {
+      "field": "key",
+      "from": "F major",
+      "to": "G minor",
+      "why": "the source names no mode"
+    }
+  ],
+  "batch": "bulk4 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/6097828",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 6097828; Vivaldi A. Concerto per 2 Violoncelli in Sol minore 2 Largo; archive mxl/3/45/QmdTD7kWsqzThGhD1igGSpTC8C86rrxZY1CRN7RMavzDZZ.mxl"
+  },
+  "checks": []
+}

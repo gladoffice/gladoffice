@@ -1,0 +1,21 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet No. 2 in F major, Op. 41 No. 2, I Allegro vivace",
+  "composer": "Robert Schumann",
+  "composerDied": 1856,
+  "publication": "no date on record; composer died 1856",
+  "cut": {
+    "from": 1,
+    "to": 281
+  },
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-quartets",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/main/scores/Schumann,_Robert/String_Quartet_No.2,_Op.41_No.2/sq9160476.mxl",
+    "edition": "OpenScore String Quartets; scores/Schumann,_Robert/String_Quartet_No.2,_Op.41_No.2/sq9160476.mxl"
+  },
+  "checks": []
+}

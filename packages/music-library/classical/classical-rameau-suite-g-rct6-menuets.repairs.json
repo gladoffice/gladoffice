@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Nouvelles suites de pièces de clavecin, Suite in G, RCT 6, Menuet I and II",
+  "composer": "Jean-Philippe Rameau",
+  "composerDied": 1764,
+  "publication": "no date on record; composer died 1764",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5967817",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5967817; J.P. Rameau Suite en Sol Menuet I et II; archive mxl/0/11/QmabSE2w6GHpkzeknJA2xhgo2SsForzxPwcE4pHhEtgwqq.mxl"
+  },
+  "checks": []
+}

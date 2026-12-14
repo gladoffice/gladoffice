@@ -1,0 +1,23 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "English Suite No. 1 in A major, BWV 806, Bourrée I and II",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "restore": [
+    {
+      "part": "P1",
+      "to": "harpsichord"
+    }
+  ],
+  "presentation": [],
+  "batch": "bulk3 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/130366",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 130366; BWV 806 English Suite I Bourree I & II; archive mxl/16/49/QmYVC82fS28RS7yoEby3BNqEXaX7tTYpi32gzn6r6TN3gJ.mxl"
+  },
+  "checks": []
+}

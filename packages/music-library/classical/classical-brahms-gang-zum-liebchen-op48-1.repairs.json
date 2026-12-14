@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Der Gang zum Liebchen, Op. 48 No. 1",
+  "composer": "Johannes Brahms",
+  "composerDied": 1897,
+  "publication": "no date on record; composer died 1897",
+  "presentation": [],
+  "batch": "bulk3 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/3213131",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 3213131; Der Gang zum Lieben Johannes Brahms; archive mxl/9/15/QmRdVh1SkdmNmuXGFE9CUgkzgaHDVdBavU25EKVzzUmqwQ.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Piano Sonata No. 30 in E major, Op. 109, III Gesangvoll, mit innigster Empfindung (theme and variations)",
+  "composer": "Ludwig van Beethoven",
+  "composerDied": 1827,
+  "published": 1820,
+  "publication": "dated 1820 (Wikidata); composer died 1827",
+  "presentation": [],
+  "batch": "bulk5 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5928171",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5928171; Beethoven - Sonata 30 Mvt.3. Op.109. {Professional production score.}; archive mxl/1/1/Qmb2qR4rkTmjeZBrZhSNWucfZzwmkFE7LZR53uwNwXzCA3.mxl"
+  },
+  "checks": []
+}

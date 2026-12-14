@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Liturgy of St John Chrysostom, Op. 41: Dostoino yest (It is truly meet)",
+  "composer": "Pyotr Ilyich Tchaikovsky",
+  "composerDied": 1893,
+  "publication": "no date on record; composer died 1893",
+  "presentation": [],
+  "batch": "bulk1 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/2317291",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 2317291; Dostoino est (Tsjaikovski) SATBB; archive mxl/4/49/QmeVNch62f47az5iZK4qrF3t8EfBGPv8GiZhvgtsjZ525J.mxl"
+  },
+  "checks": []
+}

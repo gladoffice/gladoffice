@@ -1,0 +1,23 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "French Suite No. 6 in E major, BWV 817, I Allemande",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "restore": [
+    {
+      "part": "P1",
+      "to": "harpsichord"
+    }
+  ],
+  "presentation": [],
+  "batch": "bulk2 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/130208",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 130208; BWV 817 French Suite VI Allemande; archive mxl/11/5/QmT65unc8LuSVygBro7ECKSa1TrhXwBTkTPZ32zQUDKhFT.mxl"
+  },
+  "checks": []
+}

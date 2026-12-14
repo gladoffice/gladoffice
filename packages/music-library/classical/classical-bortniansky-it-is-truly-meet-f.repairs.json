@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "It Is Truly Meet, choral setting in F major",
+  "composer": "Dmitry Bortniansky",
+  "composerDied": 1825,
+  "publication": "no date on record; composer died 1825",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5746274",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 5746274; It is Truly Meet (F major) - Dmitri Bortniansky; archive mxl/4/9/QmeaWEqGdnTcTFRdd1rqJ2LVj1kDXuR5efUM7onotE28Kd.mxl"
+  },
+  "checks": []
+}

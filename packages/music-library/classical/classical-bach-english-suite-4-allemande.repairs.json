@@ -1,0 +1,23 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "English Suite No. 4 in F major, BWV 809, II Allemande",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "restore": [
+    {
+      "part": "P1",
+      "to": "harpsichord"
+    }
+  ],
+  "presentation": [],
+  "batch": "bulk4 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/130388",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 130388; BWV 809 English Suite IV Allemande; archive mxl/7/48/QmPvvhkJrLi4gWNAF31DYgBq8QBegCKiaBZEofCsVj7s9t.mxl"
+  },
+  "checks": []
+}

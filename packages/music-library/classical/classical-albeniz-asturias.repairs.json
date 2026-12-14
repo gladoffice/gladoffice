@@ -1,0 +1,25 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Suite española, Op. 47 No. 5, Asturias (Leyenda)",
+  "composer": "Isaac Albéniz",
+  "composerDied": 1909,
+  "published": 1892,
+  "publication": "published 1892 (the upload says so); composer died 1909",
+  "presentation": [
+    {
+      "field": "key",
+      "from": "Bb major",
+      "to": "G minor",
+      "why": "the source names no mode"
+    }
+  ],
+  "batch": "bulk6 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/6098445",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 6098445; Asturias; archive mxl/1/4/Qmb5NuVgSQPhVrei5UwHRAY8DQPHTuWETkqoN9WDyooPyi.mxl"
+  },
+  "checks": []
+}

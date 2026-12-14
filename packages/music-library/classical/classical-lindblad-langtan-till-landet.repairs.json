@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Längtan till landet, for male choir",
+  "composer": "Otto Lindblad",
+  "composerDied": 1864,
+  "publication": "no date on record; composer died 1864",
+  "presentation": [],
+  "batch": "bulk5 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/4871264",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 4871264; Längtan till landet; archive mxl/9/25/QmRifPD1C96FzYYoNFsmr7msbbbbJ3ASJjD1idHzPyoKVW.mxl"
+  },
+  "checks": []
+}

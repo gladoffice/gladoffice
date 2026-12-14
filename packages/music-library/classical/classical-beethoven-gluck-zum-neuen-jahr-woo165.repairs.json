@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Glück zum neuen Jahr, canon for four voices, WoO 165",
+  "composer": "Ludwig van Beethoven",
+  "composerDied": 1827,
+  "publication": "no date on record; composer died 1827",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/6077130",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 6077130; Glück zum neuen Jahr; archive mxl/5/0/Qmf1XewiSqHT6ZpiNf2B5ecms8jv8n4Z5THCg3a5S9rNLa.mxl"
+  },
+  "checks": []
+}

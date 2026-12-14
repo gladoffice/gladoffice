@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Nocturne No. 11 in E-flat major",
+  "composer": "John Field",
+  "composerDied": 1837,
+  "publication": "no date on record; composer died 1837",
+  "presentation": [],
+  "batch": "bulk5 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5899996",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5899996; John Field Nocturne No. 11; archive mxl/10/9/QmSaKShg5Vo42TB5nrUdMC6ZVcWgwx8cnANzLYnSNnD6H7.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,21 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet No. 1, Op. 19, BV 208, III Menuetto: Leggiero e grazioso",
+  "composer": "Ferruccio Busoni",
+  "composerDied": 1924,
+  "publication": "no date on record; composer died 1924",
+  "cut": {
+    "from": 414,
+    "to": 550
+  },
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-quartets",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/main/scores/Busoni,_Ferruccio/String_Quartet_No.1,_Op.19,_BV_208/sq11154985.mxl",
+    "edition": "OpenScore String Quartets; scores/Busoni,_Ferruccio/String_Quartet_No.1,_Op.19,_BV_208/sq11154985.mxl"
+  },
+  "checks": []
+}

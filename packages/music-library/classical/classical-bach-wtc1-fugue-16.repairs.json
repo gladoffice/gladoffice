@@ -1,0 +1,30 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Fugue in G minor, The Well-Tempered Clavier Book I, BWV 861",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "restore": [
+    {
+      "part": "P1",
+      "to": "harpsichord"
+    }
+  ],
+  "presentation": [
+    {
+      "field": "key",
+      "from": "Bb major",
+      "to": "G minor",
+      "why": "the source names no mode"
+    }
+  ],
+  "batch": "bulk1 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/130871",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 130871; BWV 861 The Well-Tempered Clavier Part I Fuga XVI; archive mxl/11/7/QmT8557j7B5uqKM1ceDAcJxgdM2BtSTRw3A3DiEkT5mPt2.mxl"
+  },
+  "checks": []
+}

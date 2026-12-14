@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "6 Lieder, Op. 25, No. 5 Im wunderschönen Monat Mai",
+  "composer": "Robert Franz",
+  "composerDied": 1892,
+  "publication": "no date on record; composer died 1892",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Franz,_Robert/6_Lieder,_Op.25/5_Im_wunderschönen_Monat_Mai/lc6813842.mxl",
+    "edition": "OpenScore Lieder; scores/Franz,_Robert/6_Lieder,_Op.25/5_Im_wunderschönen_Monat_Mai/lc6813842.mxl"
+  },
+  "checks": []
+}

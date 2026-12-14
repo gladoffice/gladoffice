@@ -1,0 +1,25 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "God Rest You Merry, Gentlemen, traditional carol harmonised by John Stainer (Christmas Carols New and Old, 1871)",
+  "composer": "John Stainer",
+  "composerDied": 1901,
+  "published": 1871,
+  "publication": "harmonisation published 1871 (Christmas Carols New and Old, Novello); composer died 1901",
+  "presentation": [
+    {
+      "field": "key",
+      "from": "G major",
+      "to": "E minor",
+      "why": "the source names no mode"
+    }
+  ],
+  "batch": "bulk6 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5887140",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5887140; God Rest Ye Merry Gentlemen; archive mxl/14/44/QmWtLRpjGHh6F9kMHDkehLFDx1HppjVRu4Zgb4ZDk82uW7.mxl"
+  },
+  "checks": []
+}

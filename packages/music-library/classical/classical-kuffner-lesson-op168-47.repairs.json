@@ -1,0 +1,24 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "60 Lessons for Two Guitars, Op. 168 No. 47",
+  "composer": "Joseph Küffner",
+  "composerDied": 1856,
+  "publication": "no date on record; composer died 1856",
+  "presentation": [],
+  "batch": "bulk1 (owner decisions 2026-12-11)",
+  "verification": "cross-checked",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5793815",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5793815; 60 Lessons for 2 Guitars Op.168/47 - Joseph Küffner (1776 - 1856); archive mxl/5/5/Qmf6ktqSKx4Vj2eTdkZocsKSFm2UevmB3Gyydo6BWcbHZb.mxl"
+  },
+  "checks": [
+    {
+      "corpus": "pdmx",
+      "url": "https://musescore.com/score/5793646",
+      "license": "CC0",
+      "edition": "PDMX v9 / MuseScore 5793646; 60 Lessons for 2 Guitars Op.168/47 - Joseph Küffner (1776 - 1856) - Tablature; archive mxl/17/21/QmZgvWr3ApY6kY21PxFrg18FiniMeh2adzFdJxTdVtdSjV.mxl"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Étude in E-flat major, Op. 10 No. 11",
+  "composer": "Frédéric Chopin",
+  "composerDied": 1849,
+  "publication": "no date on record; composer died 1849",
+  "presentation": [],
+  "batch": "bulk5 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/6043049",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 6043049; Frédéric Chopin: Étude in E-flat major Op.10 No.11 Arpeggio; archive mxl/0/18/QmaEgZXZy9V3eyonPSnvtFCifub5J155xqkyZUU5dRnggY.mxl"
+  },
+  "checks": []
+}

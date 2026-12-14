@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Dido and Aeneas, Z. 626, final chorus: With drooping wings",
+  "composer": "Henry Purcell",
+  "composerDied": 1695,
+  "publication": "no date on record; composer died 1695",
+  "presentation": [],
+  "batch": "bulk3 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/4198061",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 4198061; Purcell-Dido-and-Aeneas-Mvmt-39 With drooping wings Operakor; archive mxl/1/38/QmbqVtrZEpk7CRJEzxBBZRH1LddseVDA54cUQTqYQncAck.mxl"
+  },
+  "checks": []
+}

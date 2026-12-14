@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Dido and Aeneas, Z. 626, Act III, Come away, fellow sailors",
+  "composer": "Henry Purcell",
+  "composerDied": 1695,
+  "publication": "no date on record; composer died 1695",
+  "presentation": [],
+  "batch": "bulk4 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/4320526",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 4320526; DA2017 29 Chorus Come away fellow sailors; archive mxl/3/22/QmdGrmeF8WyF8sNQDzPp3Ft9G113L7fzC5xwec4v2jvco2.mxl"
+  },
+  "checks": []
+}

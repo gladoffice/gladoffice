@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Chorale prelude Vor deinen Thron tret ich hiermit, BWV 668",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "presentation": [],
+  "batch": "bulk4 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5915385",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5915385; BWV 668 - Before your throne I now appear - J.S.Bach; archive mxl/7/7/QmP8phMh3WHH4ABFL7QwcMcFBt1m94ZX8AtFdNKqXNp6CV.mxl"
+  },
+  "checks": []
+}

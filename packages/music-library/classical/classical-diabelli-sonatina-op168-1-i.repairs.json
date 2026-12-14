@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Sonatina in F major, Op. 168 No. 1, I",
+  "composer": "Anton Diabelli",
+  "composerDied": 1858,
+  "publication": "no date on record; composer died 1858",
+  "presentation": [],
+  "batch": "bulk5 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/6334153",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 6334153; Diabelli: Sonatina in F major op. 168 no. 1 - 1st movement; archive mxl/17/30/QmZLmH4rC6AGdK4MYd4L7bhADET4o9wRSjoVWYJRoW6mrV.mxl"
+  },
+  "checks": []
+}

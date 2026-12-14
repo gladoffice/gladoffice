@@ -1,0 +1,21 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet No. 9 in A major, K. 169, II Andante",
+  "composer": "Wolfgang Amadeus Mozart",
+  "composerDied": 1791,
+  "publication": "no date on record; composer died 1791",
+  "cut": {
+    "from": 118,
+    "to": 239
+  },
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-quartets",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/main/scores/Mozart,_Wolfgang_Amadeus/String_Quartet_No.9_in_A_major,_K.169/sq26846629.mxl",
+    "edition": "OpenScore String Quartets; scores/Mozart,_Wolfgang_Amadeus/String_Quartet_No.9_in_A_major,_K.169/sq26846629.mxl"
+  },
+  "checks": []
+}

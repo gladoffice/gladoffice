@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Church Sonata No. 17 in C major, K. 336 (336d)",
+  "composer": "Wolfgang Amadeus Mozart",
+  "composerDied": 1791,
+  "publication": "no date on record; composer died 1791",
+  "presentation": [],
+  "batch": "bulk4 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5002362",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5002362; Wolfgang Amadeus Mozart - Church Sonata in C major KV 336 / 336d; archive mxl/4/8/Qme9hsaTZPJXaMCyoo5gvKXCu8jssMa9tNE73M2Xf8qU19.mxl"
+  },
+  "checks": []
+}

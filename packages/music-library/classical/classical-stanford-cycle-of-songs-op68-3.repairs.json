@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "The Splendour Falls, A Cycle of Songs, Op. 68, No. 3",
+  "composer": "Charles Villiers Stanford",
+  "composerDied": 1924,
+  "publication": "no date on record; composer died 1924",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Stanford,_Charles_Villiers/A_Cycle_of_Songs,_Op.68/3_The_splendour_falls/lc6789660.mxl",
+    "edition": "OpenScore Lieder; scores/Stanford,_Charles_Villiers/A_Cycle_of_Songs,_Op.68/3_The_splendour_falls/lc6789660.mxl"
+  },
+  "checks": []
+}

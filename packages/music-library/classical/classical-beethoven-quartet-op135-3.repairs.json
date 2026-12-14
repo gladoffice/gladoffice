@@ -1,0 +1,21 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet No. 16 in F major, Op. 135, III Lento assai, cantante e tranquillo",
+  "composer": "Ludwig van Beethoven",
+  "composerDied": 1827,
+  "publication": "no date on record; composer died 1827",
+  "cut": {
+    "from": 469,
+    "to": 527
+  },
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-quartets",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/main/scores/Beethoven,_Ludwig_van/String_Quartet_No.16_in_F_major,_Op.135/sq12397213.mxl",
+    "edition": "OpenScore String Quartets; scores/Beethoven,_Ludwig_van/String_Quartet_No.16_in_F_major,_Op.135/sq12397213.mxl"
+  },
+  "checks": []
+}

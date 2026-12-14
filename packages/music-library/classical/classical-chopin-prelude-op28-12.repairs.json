@@ -1,0 +1,24 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Prelude in G-sharp minor, Op. 28 No. 12",
+  "composer": "Frédéric Chopin",
+  "composerDied": 1849,
+  "publication": "no date on record; composer died 1849",
+  "presentation": [
+    {
+      "field": "key",
+      "from": "B major",
+      "to": "G# minor",
+      "why": "the source names no mode; the title names the minor key and the last bar rests on its tonic"
+    }
+  ],
+  "batch": "bulk5 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/6272693",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 6272693; Frédéric Chopin: Prelude in G-sharp minor Op.28 No.12; archive mxl/4/1/Qme2p6FB8XxVyrWPk4bcggeTNh7QW28tukHSeJGCZaXyZY.mxl"
+  },
+  "checks": []
+}

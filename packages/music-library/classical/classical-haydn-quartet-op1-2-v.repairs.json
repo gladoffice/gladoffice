@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet in E-flat major, Op. 1 No. 2, V Finale: Presto",
+  "composer": "Joseph Haydn",
+  "composerDied": 1809,
+  "publication": "no date on record; composer died 1809",
+  "presentation": [],
+  "batch": "bulk3 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/6155087",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 6155087; Haydn String Quartet No.2 Op.1-2 Mvt.5; archive mxl/11/26/QmTjMNvY5uaMJmkBJXGndGQMuigFzkN9hCBvSscvWGBvnw.mxl"
+  },
+  "checks": []
+}

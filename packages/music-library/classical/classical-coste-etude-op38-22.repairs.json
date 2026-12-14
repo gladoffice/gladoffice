@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "25 Études de genre, Op. 38, Étude No. 22",
+  "composer": "Napoléon Coste",
+  "composerDied": 1883,
+  "publication": "no date on record; composer died 1883",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5643108",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5643108; Coste - Op. 38 - Etude 22; archive mxl/7/15/QmPdfB75bHLWRAXj5SWBtAsqtnVZ6Gq2qYAPwd4h9wWNJG.mxl"
+  },
+  "checks": []
+}

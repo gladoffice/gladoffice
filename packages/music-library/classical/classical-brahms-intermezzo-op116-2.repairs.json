@@ -1,0 +1,24 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Fantasien, Op. 116, No. 2: Intermezzo in A minor",
+  "composer": "Johannes Brahms",
+  "composerDied": 1897,
+  "publication": "no date on record; composer died 1897",
+  "presentation": [
+    {
+      "field": "key",
+      "from": "C major",
+      "to": "A minor",
+      "why": "the source names no mode; the title names the minor key and the last bar rests on its tonic"
+    }
+  ],
+  "batch": "bulk5 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/6367778",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 6367778; Intermezzo Op. 116 No. 2 (Johannes Brahms); archive mxl/12/21/QmUgYFhqprnmF5QujhEqcA8zPnePUdujuJV8CwvD4c95MB.mxl"
+  },
+  "checks": []
+}

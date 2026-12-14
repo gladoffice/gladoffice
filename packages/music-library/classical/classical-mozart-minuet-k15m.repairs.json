@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Minuet in F major, K. 15m",
+  "composer": "Wolfgang Amadeus Mozart",
+  "composerDied": 1791,
+  "publication": "no date on record; composer died 1791",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/6219523",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 6219523; W.A. Mozart - Minuet in F K. 15m; archive mxl/8/18/QmQE15XtA19p8r4gzthEDXiUGWDumAai1S3eimVEZkRAeY.mxl"
+  },
+  "checks": []
+}

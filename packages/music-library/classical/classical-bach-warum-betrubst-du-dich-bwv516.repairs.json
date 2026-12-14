@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Warum betrübst du dich und beugest dich zur Erden, BWV 516 (Schemelli Gesangbuch)",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "presentation": [],
+  "batch": "bulk5 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5840043",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5840043; Warum betrübst du dich (Aria) BWV 516; archive mxl/10/55/QmSYRne1m6cr4T9tNDxYUd7RQtRtXuQ2fjp7mqTHxWeSJb.mxl"
+  },
+  "checks": []
+}

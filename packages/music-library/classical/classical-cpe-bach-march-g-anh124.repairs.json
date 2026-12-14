@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "March in G major, BWV Anh. 124",
+  "composer": "Carl Philipp Emanuel Bach",
+  "composerDied": 1788,
+  "publication": "no date on record; composer died 1788",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5841506",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5841506; 03- Marche in Gmajor C.P.E. Bach; archive mxl/13/11/QmVbkKcaEgbmJG7CB1M1UCjKasRRCMMnZNFvkLBEiPZdrf.mxl"
+  },
+  "checks": []
+}

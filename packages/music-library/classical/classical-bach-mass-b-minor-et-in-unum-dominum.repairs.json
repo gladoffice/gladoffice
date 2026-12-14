@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Mass in B minor, BWV 232, Credo: Et in unum Dominum",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "hauptstimme",
+    "license": "CC0",
+    "url": "https://github.com/MarkGotham/Hauptstimme/blob/main/data/Bach,_Johann_Sebastian/B_Minor_Mass,_BWV.232/12/Bach_BWV.232_12.mxl",
+    "edition": "OpenScore Orchestra / Hauptstimme; Bach_BWV.232_12.mxl; CC0 score layer only, textual annotation layers excluded"
+  },
+  "checks": []
+}

@@ -1,0 +1,24 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Étude in F minor, Op. 25 No. 2",
+  "composer": "Frédéric Chopin",
+  "composerDied": 1849,
+  "publication": "no date on record; composer died 1849",
+  "presentation": [
+    {
+      "field": "key",
+      "from": "Ab major",
+      "to": "F minor",
+      "why": "the source names no mode; the title names the minor key and the last bar rests on its tonic"
+    }
+  ],
+  "batch": "bulk5 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5981144",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5981144; Chopin Etude Op. 25 No. 2 F MinorThe Bees; archive mxl/12/28/QmUkD6wP1EPZxe1mpMMgQeTVsMi427XzpC1EmKQp828Dpn.mxl"
+  },
+  "checks": []
+}

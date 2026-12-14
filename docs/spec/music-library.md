@@ -671,7 +671,8 @@ from a job file outside the repository (`--jobs <file>`, default
   `reports/popularity.md`) and
   `classical/<id>.repairs.json` (work, composer and dates, publication evidence, the primary
   and second encoding with licence, URL and archive path, the cross-check result, the
-  deviations with their rule). Then `classical.ts --only` adds them. `reports/classical-bulk.md`
+  deviations with their rule; never the path of the downloaded file on the importing machine,
+  test `no repair record names a file on the importing machine`). Then `classical.ts --only` adds them. `reports/classical-bulk.md`
   lists every row of the batch: imported, held (with the differing bars or the unexplained
   kinds) or rejected (with the reason).
 - **Names and descriptions.** English only, short and factual (Names and Descriptions above):

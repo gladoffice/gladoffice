@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Contredanse in G major, K. 15e",
+  "composer": "Wolfgang Amadeus Mozart",
+  "composerDied": 1791,
+  "publication": "no date on record; composer died 1791",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/6204361",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 6204361; W.A. Mozart - Contredanse in G K. 15e; archive mxl/3/51/QmdWxidrq2zjrku24dD7gY3Ry3nECLCyaFurJ5DEWmzGgF.mxl"
+  },
+  "checks": []
+}

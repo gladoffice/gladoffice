@@ -1,0 +1,28 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet No. 1 in A minor, Op. 41 No. 1, II Scherzo: Presto",
+  "composer": "Robert Schumann",
+  "composerDied": 1856,
+  "publication": "no date on record; composer died 1856",
+  "cut": {
+    "from": 375,
+    "to": 572
+  },
+  "presentation": [
+    {
+      "field": "key",
+      "from": "C major",
+      "to": "A minor",
+      "why": "the source names no mode; the title names the minor key and the last bar rests on its tonic"
+    }
+  ],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-quartets",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/main/scores/Schumann,_Robert/String_Quartet_No.1,_Op.41_No.1/sq9010547.mxl",
+    "edition": "OpenScore String Quartets; scores/Schumann,_Robert/String_Quartet_No.1,_Op.41_No.1/sq9010547.mxl"
+  },
+  "checks": []
+}

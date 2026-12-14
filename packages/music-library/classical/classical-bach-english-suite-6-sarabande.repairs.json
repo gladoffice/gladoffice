@@ -1,0 +1,30 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "English Suite No. 6 in D minor, BWV 811, IV Sarabande",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "restore": [
+    {
+      "part": "P1",
+      "to": "harpsichord"
+    }
+  ],
+  "presentation": [
+    {
+      "field": "key",
+      "from": "F major",
+      "to": "D minor",
+      "why": "the source names no mode; the title names the minor key and the last bar rests on its tonic"
+    }
+  ],
+  "batch": "bulk3 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/130423",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 130423; BWV 811 English Suite VI Sarabande; archive mxl/8/6/QmQ7RzxwesZqYS5kTa7hUvGw5gj9r1GDhpotmMoszmvG2s.mxl"
+  },
+  "checks": []
+}

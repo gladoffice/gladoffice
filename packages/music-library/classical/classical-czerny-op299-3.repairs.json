@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "The School of Velocity, Op. 299, No. 3",
+  "composer": "Carl Czerny",
+  "composerDied": 1857,
+  "publication": "no date on record; composer died 1857",
+  "presentation": [],
+  "batch": "bulk2 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/55817",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 55817; Czerny - School Of Velocity - Op. 299 No. 3; archive mxl/5/34/QmfNvPgreRuWGZmdcDxV1rUFJeg8pdzp2Z17EPijMMTfDH.mxl"
+  },
+  "checks": []
+}

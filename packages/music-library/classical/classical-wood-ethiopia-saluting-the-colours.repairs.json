@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Ethiopia Saluting the Colours (voice and piano)",
+  "composer": "Charles Wood",
+  "composerDied": 1926,
+  "publication": "no date on record; composer died 1926",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Wood,_Charles/_/Ethiopia_Saluting_the_Colours/lc6568070.mxl",
+    "edition": "OpenScore Lieder; scores/Wood,_Charles/_/Ethiopia_Saluting_the_Colours/lc6568070.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Ich sah ein Röschen am Wege stehn (song for voice and piano)",
+  "composer": "Carl Maria von Weber",
+  "composerDied": 1826,
+  "publication": "no date on record; composer died 1826",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/4788524",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 4788524; Ich sah ein Röschen am Wege stehn.; archive mxl/15/52/QmXxi7V2YiPhGr7TfWWAFtv8A9XCoP8YSge9XT9ww19GLG.mxl"
+  },
+  "checks": []
+}

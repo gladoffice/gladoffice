@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Österns natt",
+  "composer": "Helena Munktell",
+  "composerDied": 1919,
+  "publication": "no date on record; composer died 1919",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Munktell,_Helena/_/Österns_natt/lc6652787.mxl",
+    "edition": "OpenScore Lieder; scores/Munktell,_Helena/_/Österns_natt/lc6652787.mxl"
+  },
+  "checks": []
+}

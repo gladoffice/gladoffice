@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Weihnachtslieder, Op. 8, No. 5 Christus der Kinderfreund",
+  "composer": "Peter Cornelius",
+  "composerDied": 1874,
+  "publication": "no date on record; composer died 1874",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Cornelius,_Peter/Weihnachtslieder,_Op.8/5_Christus_der_Kinderfreund/lc7019213.mxl",
+    "edition": "OpenScore Lieder; scores/Cornelius,_Peter/Weihnachtslieder,_Op.8/5_Christus_der_Kinderfreund/lc7019213.mxl"
+  },
+  "checks": []
+}

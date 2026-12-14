@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Impertinence, HWV 494, for keyboard",
+  "composer": "George Frideric Handel",
+  "composerDied": 1759,
+  "publication": "no date on record; composer died 1759",
+  "presentation": [],
+  "batch": "bulk5 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/103943",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 103943; Impertinence HWV 494 - Haendel; archive mxl/2/35/Qmcoy66kBYb1u3xpnPyzD4xidHGTXQcXFk6aTvzXMQX6xS.mxl"
+  },
+  "checks": []
+}

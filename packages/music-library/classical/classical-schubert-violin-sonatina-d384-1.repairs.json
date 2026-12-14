@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Violin Sonatina in D major, D. 384, Op. 137 No. 1, I Allegro molto",
+  "composer": "Franz Schubert",
+  "composerDied": 1828,
+  "published": 1836,
+  "publication": "dated 1836 (Wikidata); composer died 1828",
+  "presentation": [],
+  "batch": "bulk2 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5854918",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5854918; Sonatina op.137/1 Allegro F. Schubert; archive mxl/9/6/QmR7ySQ8KDnKxpPtNSL9oyJrSi5frcL54RZYvVMvC639ty.mxl"
+  },
+  "checks": []
+}

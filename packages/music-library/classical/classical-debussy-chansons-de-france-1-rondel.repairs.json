@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "3 Chansons de France, No. 1 Rondel: Le temps a laissé son manteau",
+  "composer": "Claude Debussy",
+  "composerDied": 1918,
+  "publication": "no date on record; composer died 1918",
+  "withoutWords": "poet not found in Wikidata",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Debussy,_Claude/3_Chansons_de_France/01_Rondel_Le_temps_a_laissé_son_manteau/lc8830536.mxl",
+    "edition": "OpenScore Lieder; scores/Debussy,_Claude/3_Chansons_de_France/01_Rondel_Le_temps_a_laissé_son_manteau/lc8830536.mxl"
+  },
+  "checks": []
+}

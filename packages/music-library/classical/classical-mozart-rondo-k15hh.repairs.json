@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Rondo in F major, K. 15hh (London Sketchbook)",
+  "composer": "Wolfgang Amadeus Mozart",
+  "composerDied": 1791,
+  "published": 1773,
+  "publication": "dated 1773 (Wikidata); composer died 1791",
+  "presentation": [],
+  "batch": "bulk5 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/6238350",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 6238350; W.A. Mozart - Rondo in F K. 15hh; archive mxl/2/31/QmcmB7Rvh3DyQJ63EmKEnjxqUzC8toMRd3zk6CrT6mkJyB.mxl"
+  },
+  "checks": []
+}

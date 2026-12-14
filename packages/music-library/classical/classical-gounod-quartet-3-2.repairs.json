@@ -1,0 +1,21 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet No. 3 in A minor, II Allegretto quasi moderato",
+  "composer": "Charles Gounod",
+  "composerDied": 1893,
+  "publication": "no date on record; composer died 1893",
+  "cut": {
+    "from": 167,
+    "to": 251
+  },
+  "presentation": [],
+  "batch": "bulk10 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-quartets",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/main/scores/Gounod,_Charles/String_Quartet_No.3_in_A_minor/sq7434431.mxl",
+    "edition": "OpenScore String Quartets; scores/Gounod,_Charles/String_Quartet_No.3_in_A_minor/sq7434431.mxl"
+  },
+  "checks": []
+}

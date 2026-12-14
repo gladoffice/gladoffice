@@ -1,0 +1,30 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Prelude and Fugue in B-flat minor, BWV 867, Prelude",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "restore": [
+    {
+      "part": "P1",
+      "to": "harpsichord"
+    }
+  ],
+  "presentation": [
+    {
+      "field": "key",
+      "from": "Db major",
+      "to": "Bb minor",
+      "why": "the source names no mode; the title names the minor key and the last bar rests on its tonic"
+    }
+  ],
+  "batch": "bulk1 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/130882",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 130882; BWV 867 The Well-Tempered Clavier Part I Praeludium XXII; archive mxl/11/33/QmTnHpSCM6QRR3L8p77L2QeoMzx48JGfGvPAWABcy1Xryd.mxl"
+  },
+  "checks": []
+}

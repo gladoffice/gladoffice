@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Four Psalms, Op. 74, No. 4 I Himmelen",
+  "composer": "Edvard Grieg",
+  "composerDied": 1907,
+  "publication": "no date on record; composer died 1907",
+  "presentation": [],
+  "batch": "bulk2 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/2410086",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 2410086; 4. I Himmelen fra Fire salmer op. 74 Edvard Grieg; archive mxl/16/19/QmYfAhc93QggcX7HtZswP7Yy3HzBmCx6R8n1bpbxmCbAjE.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Keyboard Sonata in A major, K. 323",
+  "composer": "Domenico Scarlatti",
+  "composerDied": 1757,
+  "publication": "no date on record; composer died 1757",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/6036800",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 6036800; D. Scarlatti - Sonata A Major K. 323; archive mxl/1/44/QmbtqGpbZ6U9DECtd1YBPf2fXQP2kPyRnEU2A8odVEfzb1.mxl"
+  },
+  "checks": []
+}

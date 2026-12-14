@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "An Bertha, Op. 15, No. 2 Wie lieb ich dich hab",
+  "composer": "Peter Cornelius",
+  "composerDied": 1874,
+  "publication": "no date on record; composer died 1874",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Cornelius,_Peter/An_Bertha,_Op.15/2_Wie_lieb_ich_dich_hab/lc5062158.mxl",
+    "edition": "OpenScore Lieder; scores/Cornelius,_Peter/An_Bertha,_Op.15/2_Wie_lieb_ich_dich_hab/lc5062158.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,24 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "24 Caprices for Solo Violin, Op. 1, No. 4 in C minor",
+  "composer": "Niccolò Paganini",
+  "composerDied": 1840,
+  "publication": "no date on record; composer died 1840",
+  "presentation": [
+    {
+      "field": "key",
+      "from": "Eb major",
+      "to": "C minor",
+      "why": "the source names no mode; the title names the minor key and the last bar rests on its tonic"
+    }
+  ],
+  "batch": "bulk2 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5362196",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5362196; Solo Violin Caprice No. 4 in C Minor - N. Paganini Op. 1 No. 4; archive mxl/0/15/QmadY83jimBurdAJyzGZFVzFsQ8ivbCuQfHBq38ozB1JHo.mxl"
+  },
+  "checks": []
+}

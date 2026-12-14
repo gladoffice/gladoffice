@@ -1,0 +1,24 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Praeludium in E minor, BuxWV 143",
+  "composer": "Dietrich Buxtehude",
+  "composerDied": 1707,
+  "publication": "no date on record; composer died 1707",
+  "presentation": [
+    {
+      "field": "key",
+      "from": "G major",
+      "to": "E minor",
+      "why": "the source names no mode; the title names the minor key and the last bar rests on its tonic"
+    }
+  ],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5704253",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5704253; Buxtehude - Praeludium in E Minor. BuxWV 143. {Professional production score.}; archive mxl/0/31/QmampKumRjZ5uVRB3DZJYgBF8t5U6brLgWbAyfF57uYkvM.mxl"
+  },
+  "checks": []
+}

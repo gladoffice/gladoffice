@@ -1,0 +1,23 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "English Suite No. 6 in D minor, BWV 811, V Gavotte I and II",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "restore": [
+    {
+      "part": "P1",
+      "to": "harpsichord"
+    }
+  ],
+  "presentation": [],
+  "batch": "bulk3 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/130425",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 130425; BWV 811 English Suite VI Gavotte I & II; archive mxl/4/40/QmerySCCT5UpVzfoLz67SL7b4aps8guWhgmzvktjJ6xGW2.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Liebeslieder-Walzer, Op. 52, No. 14 Sieh', wie ist die Welle klar",
+  "composer": "Johannes Brahms",
+  "composerDied": 1897,
+  "publication": "no date on record; composer died 1897",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5750981",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 5750981; Sieh' wie ist die Welle klar Op. 52 No. 14 - Johannes Brahms; archive mxl/9/14/QmRCHAzkzhUNMGeZGa1hbaWDxNHbQcRd46Xh2diLp3BXy2.mxl"
+  },
+  "checks": []
+}

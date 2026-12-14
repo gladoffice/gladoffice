@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Metodo pratico di canto italiano, Lezione VII",
+  "composer": "Nicola Vaccai",
+  "composerDied": 1848,
+  "publication": "no date on record; composer died 1848",
+  "presentation": [],
+  "batch": "bulk3 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/2882266",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 2882266; Lezione VII; archive mxl/9/11/QmRbETaxkY4AeqmxnVPWW7p9Bkk46Pr7w8svePVqVHr9bF.mxl"
+  },
+  "checks": []
+}

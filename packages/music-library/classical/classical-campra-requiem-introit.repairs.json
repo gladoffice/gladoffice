@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Messe de Requiem, I Introit",
+  "composer": "André Campra",
+  "composerDied": 1744,
+  "publication": "no date on record; composer died 1744",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5510710",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5510710; Andre Campra - Messe de Requiem. [I. Introit.] {Professional production full score.}; archive mxl/2/30/QmcLv1zwL3j7ETrMPzwYWa6Mr4p29K1SDWJ3QR9GvrYyGG.mxl"
+  },
+  "checks": []
+}

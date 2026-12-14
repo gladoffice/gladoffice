@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Lieder des Leids, Op. 29, No. 1 Leb’ wohl, leb’ wohl du schöne Welt",
+  "composer": "Josephine Lang",
+  "composerDied": 1880,
+  "publication": "no date on record; composer died 1880",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Lang,_Josephine/Lieder_des_Leids,_Op.29/1_Leb’_wohl,_leb’_wohl_du_schöne_Welt/lc6070235.mxl",
+    "edition": "OpenScore Lieder; scores/Lang,_Josephine/Lieder_des_Leids,_Op.29/1_Leb’_wohl,_leb’_wohl_du_schöne_Welt/lc6070235.mxl"
+  },
+  "checks": []
+}

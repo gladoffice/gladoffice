@@ -1,0 +1,24 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "25 Melodic and Progressive Studies, Op. 60, No. 8",
+  "composer": "Matteo Carcassi",
+  "composerDied": 1853,
+  "publication": "no date on record; composer died 1853",
+  "presentation": [],
+  "batch": "bulk5 (owner decisions 2026-12-11)",
+  "verification": "cross-checked",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5738941",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5738941; Etude No.8 Op.60 - Matteo Carcassi (1792 - 1853); archive mxl/7/13/QmPcXanBnKBzaeBXnATxUhwM2bW7wfuunADNL3dpz5wSMo.mxl"
+  },
+  "checks": [
+    {
+      "corpus": "pdmx",
+      "url": "https://musescore.com/score/5738938",
+      "license": "CC0",
+      "edition": "PDMX v9 / MuseScore 5738938; Etude No.8 Op.60 - Matteo Carcassi (1792 - 1853) - Tablature; archive mxl/14/46/QmWuztsTspp3qPMRcNunknxeMrB7qE7DKv4sYVmawjTVUu.mxl"
+    }
+  ]
+}

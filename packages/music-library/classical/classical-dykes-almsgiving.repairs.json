@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "ALMSGIVING, hymn tune with the composer's harmony",
+  "composer": "John Bacchus Dykes",
+  "composerDied": 1876,
+  "publication": "no date on record; composer died 1876",
+  "presentation": [],
+  "batch": "bulk3 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/22067",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 22067; O Lord of Heaven and Earth and Sea; archive mxl/13/31/QmVmMBpmUqDvuc4Dvx1JMoienpFdqTSy1dK3y4kiyGdXWm.mxl"
+  },
+  "checks": []
+}

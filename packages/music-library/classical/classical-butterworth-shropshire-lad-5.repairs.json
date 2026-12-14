@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Six Songs from A Shropshire Lad, No. 5 The Lads in Their Hundreds",
+  "composer": "George Butterworth",
+  "composerDied": 1916,
+  "publication": "no date on record; composer died 1916",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Butterworth,_George/6_Songs_from_A_Shropshire_Lad/5_The_lads_in_their_hundreds/lc6214847.mxl",
+    "edition": "OpenScore Lieder; scores/Butterworth,_George/6_Songs_from_A_Shropshire_Lad/5_The_lads_in_their_hundreds/lc6214847.mxl"
+  },
+  "checks": []
+}

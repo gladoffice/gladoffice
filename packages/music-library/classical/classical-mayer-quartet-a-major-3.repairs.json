@@ -1,0 +1,21 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet in A major, III Scherzo",
+  "composer": "Emilie Mayer",
+  "composerDied": 1883,
+  "publication": "no date on record; composer died 1883",
+  "cut": {
+    "from": 354,
+    "to": 599
+  },
+  "presentation": [],
+  "batch": "bulk10 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-quartets",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/main/scores/Mayer,_Emilie/String_Quartet_in_A_Major/sq8818128.mxl",
+    "edition": "OpenScore String Quartets; scores/Mayer,_Emilie/String_Quartet_in_A_Major/sq8818128.mxl"
+  },
+  "checks": []
+}

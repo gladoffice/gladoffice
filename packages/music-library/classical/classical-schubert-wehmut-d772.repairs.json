@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Wehmut, Op. 22 No. 2, D. 772",
+  "composer": "Franz Schubert",
+  "composerDied": 1828,
+  "publication": "no date on record; composer died 1828",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Schubert,_Franz/Op.22/2_Wehmut,_D.772/lc6834474.mxl",
+    "edition": "OpenScore Lieder; scores/Schubert,_Franz/Op.22/2_Wehmut,_D.772/lc6834474.mxl"
+  },
+  "checks": []
+}

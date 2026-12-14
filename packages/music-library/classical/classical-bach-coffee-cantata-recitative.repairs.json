@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Schweigt stille, plaudert nicht (Coffee Cantata), BWV 211, I Recitative",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "published": 1729,
+  "publication": "dated 1729 (Wikidata); composer died 1750",
+  "presentation": [],
+  "batch": "bulk1 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/6253437",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 6253437; J.S. Bach - Cantata BWV 211 Coffee - I. Recitativ (Tenore); archive mxl/9/17/QmRej1BBnEdwQyuudUbGYUd437fabGubpfj9q9eqHuY3bx.mxl"
+  },
+  "checks": []
+}

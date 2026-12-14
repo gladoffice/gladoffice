@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Fantasia No. 10, TWV 33:10, Allegro (12 Fantasias for harpsichord)",
+  "composer": "Georg Philipp Telemann",
+  "composerDied": 1767,
+  "publication": "no date on record; composer died 1767",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/6281302",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 6281302; Georg Philipp Telemann: Fantasia 10 - Allegro / TWV 33; archive mxl/15/29/QmXKQprYKsniLeV6ayimejoKVBvCASH397YUZ5h7L3rSms.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Le chemin du ciel — Contes divins, No. 3",
+  "composer": "Augusta Holmès",
+  "composerDied": 1903,
+  "publication": "no date on record; composer died 1903",
+  "withoutWords": "no poet named",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Holmès,_Augusta_Mary_Anne/Contes_divins/3_Le_chemin_du_ciel/lc5904897.mxl",
+    "edition": "OpenScore Lieder; scores/Holmès,_Augusta_Mary_Anne/Contes_divins/3_Le_chemin_du_ciel/lc5904897.mxl"
+  },
+  "checks": []
+}

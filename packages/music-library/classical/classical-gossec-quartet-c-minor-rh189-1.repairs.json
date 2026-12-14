@@ -1,0 +1,21 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet in C minor, RH 189, I Allegretto",
+  "composer": "François-Joseph Gossec",
+  "composerDied": 1829,
+  "publication": "no date on record; composer died 1829",
+  "cut": {
+    "from": 1,
+    "to": 122
+  },
+  "presentation": [],
+  "batch": "bulk10 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-quartets",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/main/scores/Gossec,_François_Joseph/String_Quartet_in_C_minor,_RH_189/sq27571393.mxl",
+    "edition": "OpenScore String Quartets; scores/Gossec,_François_Joseph/String_Quartet_in_C_minor,_RH_189/sq27571393.mxl"
+  },
+  "checks": []
+}

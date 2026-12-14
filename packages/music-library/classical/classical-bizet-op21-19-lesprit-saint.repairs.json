@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "L’esprit saint, 20 Mélodies Op. 21 No. 19",
+  "composer": "Georges Bizet",
+  "composerDied": 1875,
+  "publication": "no date on record; composer died 1875",
+  "withoutWords": "anonymous or traditional",
+  "presentation": [],
+  "batch": "bulk10 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Bizet,_Georges/20_Mélodies,_Op.21/19_L’esprit_saint/lc6906944.mxl",
+    "edition": "OpenScore Lieder; scores/Bizet,_Georges/20_Mélodies,_Op.21/19_L’esprit_saint/lc6906944.mxl"
+  },
+  "checks": []
+}

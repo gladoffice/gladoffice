@@ -1,0 +1,42 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Ricercare con obligo del basso come appare",
+  "composer": "Girolamo Frescobaldi",
+  "composerDied": 1643,
+  "publication": "no date on record; composer died 1643",
+  "presentation": [
+    {
+      "track": "track1",
+      "from": "P1",
+      "to": "Piano I",
+      "why": "the source names the part only by its id"
+    },
+    {
+      "track": "track2",
+      "from": "P2",
+      "to": "Piano II",
+      "why": "the source names the part only by its id"
+    },
+    {
+      "track": "track3",
+      "from": "P3",
+      "to": "Piano III",
+      "why": "the source names the part only by its id"
+    },
+    {
+      "track": "track4",
+      "from": "P4",
+      "to": "Piano IV",
+      "why": "the source names the part only by its id"
+    }
+  ],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/4935165",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 4935165; Girolamo Frescobaldi - Ricercare con obligo del Basso come appare; archive mxl/14/16/QmWD8MPA6zCBpoxbMPVUEFcwNmScYtrRNGNuBq2zpHbB4P.mxl"
+  },
+  "checks": []
+}

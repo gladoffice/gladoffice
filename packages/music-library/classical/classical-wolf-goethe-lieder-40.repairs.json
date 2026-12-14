@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Goethe-Lieder, No. 40 Hoch beglückt in deiner Liebe",
+  "composer": "Hugo Wolf",
+  "composerDied": 1903,
+  "publication": "no date on record; composer died 1903",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Wolf,_Hugo/Goethe-Lieder/40_Hoch_beglückt_in_deiner_Liebe/lc4945676.mxl",
+    "edition": "OpenScore Lieder; scores/Wolf,_Hugo/Goethe-Lieder/40_Hoch_beglückt_in_deiner_Liebe/lc4945676.mxl"
+  },
+  "checks": []
+}

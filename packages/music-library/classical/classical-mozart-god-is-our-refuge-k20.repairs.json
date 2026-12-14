@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Motet God is our Refuge and Strength, K. 20",
+  "composer": "Wolfgang Amadeus Mozart",
+  "composerDied": 1791,
+  "publication": "no date on record; composer died 1791",
+  "presentation": [],
+  "batch": "bulk3 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/173356",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 173356; W.A. Mozart - God is our Refuge and Strength (KV 20); archive mxl/16/35/QmYoLiVYrBvJPMJ5PRZirhbVgcf1b5yLwy6sRbYNpBZcFu.mxl"
+  },
+  "checks": []
+}

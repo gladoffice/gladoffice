@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Der Zwerg, D. 771",
+  "composer": "Franz Schubert",
+  "composerDied": 1828,
+  "published": 1822,
+  "publication": "dated 1822 (Wikidata); composer died 1828",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Schubert,_Franz/Op.22/1_Der_Zwerg,_D.771/lc6838113.mxl",
+    "edition": "OpenScore Lieder; scores/Schubert,_Franz/Op.22/1_Der_Zwerg,_D.771/lc6838113.mxl"
+  },
+  "checks": []
+}

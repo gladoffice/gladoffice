@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Piano Trio No. 1 in E-flat major, Op. 1 No. 1, II Adagio cantabile",
+  "composer": "Ludwig van Beethoven",
+  "composerDied": 1827,
+  "publication": "no date on record; composer died 1827",
+  "presentation": [],
+  "batch": "bulk5 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5956515",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5956515; Pianotrio No. 1 II. Adagio cantabile; archive mxl/2/7/Qmc87skaSHxF1RHowSNDuHgkFUbYb8ovWMKwSZron2FbRR.mxl"
+  },
+  "checks": []
+}

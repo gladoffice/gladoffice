@@ -1,0 +1,21 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet No. 1, Op. 44, I Allegro assai",
+  "composer": "Charles Villiers Stanford",
+  "composerDied": 1924,
+  "publication": "no date on record; composer died 1924",
+  "cut": {
+    "from": 1,
+    "to": 323
+  },
+  "presentation": [],
+  "batch": "bulk10 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-quartets",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/main/scores/Stanford,_Charles_Villiers/String_Quartet_No.1,_Op.44/sq10517302.mxl",
+    "edition": "OpenScore String Quartets; scores/Stanford,_Charles_Villiers/String_Quartet_No.1,_Op.44/sq10517302.mxl"
+  },
+  "checks": []
+}

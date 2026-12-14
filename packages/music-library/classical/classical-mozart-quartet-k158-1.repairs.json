@@ -1,0 +1,21 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet No. 5 in F major, K. 158, I Allegro",
+  "composer": "Wolfgang Amadeus Mozart",
+  "composerDied": 1791,
+  "publication": "no date on record; composer died 1791",
+  "cut": {
+    "from": 1,
+    "to": 129
+  },
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-quartets",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/main/scores/Mozart,_Wolfgang_Amadeus/String_Quartet_No.5_in_F_major,_K.158/sq22923826.mxl",
+    "edition": "OpenScore String Quartets; scores/Mozart,_Wolfgang_Amadeus/String_Quartet_No.5_in_F_major,_K.158/sq22923826.mxl"
+  },
+  "checks": []
+}

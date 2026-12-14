@@ -1,0 +1,24 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Mass in B minor, BWV 232, Benedictus",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "presentation": [
+    {
+      "field": "key",
+      "from": "D major",
+      "to": "B minor",
+      "why": "the source names no mode; the title names the minor key and the last bar rests on its tonic"
+    }
+  ],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "hauptstimme",
+    "license": "CC0",
+    "url": "https://github.com/MarkGotham/Hauptstimme/blob/main/data/Bach,_Johann_Sebastian/B_Minor_Mass,_BWV.232/20/Bach_BWV.232_20.mxl",
+    "edition": "OpenScore Orchestra / Hauptstimme; Bach_BWV.232_20.mxl; CC0 score layer only, textual annotation layers excluded"
+  },
+  "checks": []
+}

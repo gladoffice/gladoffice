@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Fantasien, Op. 116, No. 4: Intermezzo in E major",
+  "composer": "Johannes Brahms",
+  "composerDied": 1897,
+  "publication": "no date on record; composer died 1897",
+  "presentation": [],
+  "batch": "bulk5 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/4793044",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 4793044; Intermezzo (E Major) Op. 116 No. 4; archive mxl/8/36/QmQp4aYX7v68aZyxMwiVqw8fCAsAkweQoRi8rKQB1c92X8.mxl"
+  },
+  "checks": []
+}

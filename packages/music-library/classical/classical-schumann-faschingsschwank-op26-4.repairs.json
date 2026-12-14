@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Faschingsschwank aus Wien, Op. 26, IV Intermezzo",
+  "composer": "Robert Schumann",
+  "composerDied": 1856,
+  "publication": "no date on record; composer died 1856",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5608925",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5608925; Intermezzo op 46 no 4 Schumann Faschingsschwank; archive mxl/14/46/QmWuDyEyvVyTnVYGcHxfds2nTyKCVPioB9kKn2Yxpdt967.mxl"
+  },
+  "checks": []
+}

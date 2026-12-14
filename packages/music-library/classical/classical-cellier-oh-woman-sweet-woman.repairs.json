@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Oh! Woman, Sweet Woman",
+  "composer": "Alfred Cellier",
+  "composerDied": 1891,
+  "publication": "no date on record; composer died 1891",
+  "presentation": [],
+  "batch": "bulk10 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Cellier,_Alfred/_/Oh!_Woman,_Sweet_Woman/lc6480111.mxl",
+    "edition": "OpenScore Lieder; scores/Cellier,_Alfred/_/Oh!_Woman,_Sweet_Woman/lc6480111.mxl"
+  },
+  "checks": []
+}

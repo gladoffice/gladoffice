@@ -1,0 +1,30 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Prelude in F-sharp minor, The Well-Tempered Clavier Book II, BWV 883",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "restore": [
+    {
+      "part": "P1",
+      "to": "harpsichord"
+    }
+  ],
+  "presentation": [
+    {
+      "field": "key",
+      "from": "A major",
+      "to": "F# minor",
+      "why": "the source names no mode"
+    }
+  ],
+  "batch": "bulk1 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/131076",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 131076; BWV 883 The Well-Tempered Clavier Part II Praeludium XIV; archive mxl/2/43/QmcSjesQidzMhLYbyjwG737aZioMhjftwDd9MDNSbJwTMn.mxl"
+  },
+  "checks": []
+}

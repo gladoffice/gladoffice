@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Sehnsucht nach dem Frühling, K. 596",
+  "composer": "Wolfgang Amadeus Mozart",
+  "composerDied": 1791,
+  "published": 1791,
+  "publication": "dated 1791 (Wikidata); composer died 1791",
+  "presentation": [],
+  "batch": "bulk2 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5644038",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5644038; Sehnsucht nach dem Frühling (Komm lieber Main); archive mxl/1/36/Qmbp6urJaG7uYv3iE8dSaPbfVW56JYSdDc7nSctjW55dfY.mxl"
+  },
+  "checks": []
+}

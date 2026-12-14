@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Wesendonck-Lieder (5 Gedichte für eine Frauenstimme), WWV 91, No. 1 Der Engel",
+  "composer": "Richard Wagner",
+  "composerDied": 1883,
+  "publication": "no date on record; composer died 1883",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Wagner,_Richard/5_Gedichte_für_eine_Frauenstimme_(Wesendonck-Lieder),_WWV_91/1_Der_Engel/lc5026068.mxl",
+    "edition": "OpenScore Lieder; scores/Wagner,_Richard/5_Gedichte_für_eine_Frauenstimme_(Wesendonck-Lieder),_WWV_91/1_Der_Engel/lc5026068.mxl"
+  },
+  "checks": []
+}

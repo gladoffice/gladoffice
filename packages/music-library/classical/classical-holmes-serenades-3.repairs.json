@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Les Sérénades, No. 3 Sérénade d’automne",
+  "composer": "Augusta Holmès",
+  "composerDied": 1903,
+  "publication": "no date on record; composer died 1903",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Holmès,_Augusta_Mary_Anne/Les_Sérénades/3_Sérénade_d’automne/lc5669857.mxl",
+    "edition": "OpenScore Lieder; scores/Holmès,_Augusta_Mary_Anne/Les_Sérénades/3_Sérénade_d’automne/lc5669857.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "36 Caprices, Op. 20 No. 7",
+  "composer": "Luigi Legnani",
+  "composerDied": 1877,
+  "publication": "no date on record; composer died 1877",
+  "presentation": [],
+  "batch": "bulk1 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5871538",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5871538; Luigi Legnani - Caprice No. 07; archive mxl/12/37/QmUPZ9eVhTQvsoioCisv5HNoFeqqgs6ErttzEjQKNqDscR.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,28 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet No. 1 in D minor, III Menuetto: Allegro",
+  "composer": "Juan Crisóstomo de Arriaga",
+  "composerDied": 1826,
+  "publication": "no date on record; composer died 1826",
+  "cut": {
+    "from": 320,
+    "to": 416
+  },
+  "presentation": [
+    {
+      "field": "key",
+      "from": "F major",
+      "to": "D minor",
+      "why": "the source names no mode; the title names the minor key and the last bar rests on its tonic"
+    }
+  ],
+  "batch": "bulk10 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-quartets",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/main/scores/Arriaga,_Juan_Crisóstomo_de/String_Quartet_No.1_in_D_minor/sq13744399.mxl",
+    "edition": "OpenScore String Quartets; scores/Arriaga,_Juan_Crisóstomo_de/String_Quartet_No.1_in_D_minor/sq13744399.mxl"
+  },
+  "checks": []
+}

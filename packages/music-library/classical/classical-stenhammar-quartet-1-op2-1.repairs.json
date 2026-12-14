@@ -1,0 +1,21 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet No. 1 in C major, Op. 2, I",
+  "composer": "Wilhelm Stenhammar",
+  "composerDied": 1927,
+  "publication": "no date on record; composer died 1927",
+  "cut": {
+    "from": 1,
+    "to": 218
+  },
+  "presentation": [],
+  "batch": "bulk10 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-quartets",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/main/scores/Stenhammar,_Wilhelm/String_Quartet_No.1,_Op.2/sq9767416.mxl",
+    "edition": "OpenScore String Quartets; scores/Stenhammar,_Wilhelm/String_Quartet_No.1,_Op.2/sq9767416.mxl"
+  },
+  "checks": []
+}

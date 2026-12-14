@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Dido and Aeneas, Z. 626, Belinda's song: Pursue thy conquest, Love",
+  "composer": "Henry Purcell",
+  "composerDied": 1695,
+  "publication": "no date on record; composer died 1695",
+  "presentation": [],
+  "batch": "bulk4 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/4308021",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 4308021; DA2017 11 Aria Belinda - Pursue thy conquest Love; archive mxl/16/53/QmYX2xrWZ2awtcfZETMkB6Yjo5TzxLhTxW2mFNgWJDms8E.mxl"
+  },
+  "checks": []
+}

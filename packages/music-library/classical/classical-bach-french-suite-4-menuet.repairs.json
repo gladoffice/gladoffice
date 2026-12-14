@@ -1,0 +1,23 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "French Suite No. 4 in E-flat major, BWV 815, Menuet",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "restore": [
+    {
+      "part": "P1",
+      "to": "harpsichord"
+    }
+  ],
+  "presentation": [],
+  "batch": "bulk2 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/130188",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 130188; BWV 815 French Suite IV Menuet; archive mxl/9/50/QmRwpbz6xJ6wcYyUaQnvP3hv1RRXxNjJVi2wVXoWmbXYo6.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Rêve de la bien-aimée, Op. 21",
+  "composer": "Georges Bizet",
+  "composerDied": 1875,
+  "publication": "no date on record; composer died 1875",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5931594",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5931594; Bizet Op.21: Rêve de la bien aimée; archive mxl/7/9/QmPaZzARBNCwYx1QeBcjjAGpGvjwQgLMySj17p6LdbgP1S.mxl"
+  },
+  "checks": []
+}

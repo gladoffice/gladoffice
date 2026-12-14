@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "A Hymn for Aviators",
+  "composer": "Hubert Parry",
+  "composerDied": 1918,
+  "publication": "no date on record; composer died 1918",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Parry,_Hubert/_/A_Hymn_for_Aviators/lc6205868.mxl",
+    "edition": "OpenScore Lieder; scores/Parry,_Hubert/_/A_Hymn_for_Aviators/lc6205868.mxl"
+  },
+  "checks": []
+}

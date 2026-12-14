@@ -1,0 +1,30 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Fughetta in C minor, BWV 961",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "presentation": [
+    {
+      "track": "track1",
+      "from": "P1",
+      "to": "Right hand",
+      "why": "the source names the part only by its id"
+    },
+    {
+      "track": "track2",
+      "from": "P2",
+      "to": "Left hand",
+      "why": "the source names the part only by its id"
+    }
+  ],
+  "batch": "bulk4 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/4575288",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 4575288; Johann Sebastian Bach - Fughetta; archive mxl/1/6/Qmb7Q1qtEU2Zdp2A4tPkFjWEoi38K2oxATptdaMss9THWy.mxl"
+  },
+  "checks": []
+}

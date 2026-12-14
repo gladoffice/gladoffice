@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Désespoir, VWV 1138",
+  "composer": "Pauline Viardot",
+  "composerDied": 1910,
+  "publication": "no date on record; composer died 1910",
+  "presentation": [],
+  "batch": "bulk10 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Viardot,_Pauline/_/Désespoir,_VWV_1138/lc6574450.mxl",
+    "edition": "OpenScore Lieder; scores/Viardot,_Pauline/_/Désespoir,_VWV_1138/lc6574450.mxl"
+  },
+  "checks": []
+}

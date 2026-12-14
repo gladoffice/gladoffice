@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "There is a lady sweet and kind",
+  "composer": "Peter Warlock",
+  "composerDied": 1930,
+  "publication": "no date on record; composer died 1930",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Warlock,_Peter/Songs/02_There_is_a_lady_sweet_and_kind/lc6196720.mxl",
+    "edition": "OpenScore Lieder; scores/Warlock,_Peter/Songs/02_There_is_a_lady_sweet_and_kind/lc6196720.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Two Concert Études, S. 145, II Gnomenreigen",
+  "composer": "Franz Liszt",
+  "composerDied": 1886,
+  "publication": "no date on record; composer died 1886",
+  "presentation": [],
+  "batch": "bulk5 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/6286567",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 6286567; Liszt: Gnomenreigen; archive mxl/0/31/QmamdBBXKFvbjB3W7dK7y1r3Qe8zDf6xfPe6rHAqcL5ywC.mxl"
+  },
+  "checks": []
+}

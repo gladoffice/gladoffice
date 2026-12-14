@@ -1,0 +1,30 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Fugue in F-sharp minor, The Well-Tempered Clavier Book I, BWV 859",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "restore": [
+    {
+      "part": "P1",
+      "to": "harpsichord"
+    }
+  ],
+  "presentation": [
+    {
+      "field": "key",
+      "from": "A major",
+      "to": "F# minor",
+      "why": "the source names no mode; the title names the minor key and the last bar rests on its tonic"
+    }
+  ],
+  "batch": "bulk1 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/130867",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 130867; BWV 859 The Well-Tempered Clavier Part I Fuga XIV; archive mxl/4/32/QmeMNW5DpXWdgQHkFhtgAxXX1ReaTHtYZtpQuycZTjioim.mxl"
+  },
+  "checks": []
+}

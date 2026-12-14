@@ -1,0 +1,23 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Prelude and Fugue in F-sharp major, BWV 858, Fugue",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "restore": [
+    {
+      "part": "P1",
+      "to": "harpsichord"
+    }
+  ],
+  "presentation": [],
+  "batch": "bulk1 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/130865",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 130865; BWV 858 The Well-Tempered Clavier Part I Fuga XIII; archive mxl/7/15/QmPdDv8FkV5mqeEkvvK4kNjtpFegqvz9PakXJ2SHK9pQeH.mxl"
+  },
+  "checks": []
+}

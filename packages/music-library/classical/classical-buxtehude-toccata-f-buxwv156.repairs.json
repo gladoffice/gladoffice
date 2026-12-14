@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Toccata in F major, BuxWV 156",
+  "composer": "Dietrich Buxtehude",
+  "composerDied": 1707,
+  "publication": "no date on record; composer died 1707",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5924212",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5924212; Buxtehude - Toccata in F Major. BuxWV 156. {Professional production score.}; archive mxl/15/8/QmX9AGDQ8jhMcSxL6wByRtUK59cAL6tSG4EQVAAydBNLS6.mxl"
+  },
+  "checks": []
+}

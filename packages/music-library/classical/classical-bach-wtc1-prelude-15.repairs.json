@@ -1,0 +1,23 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Prelude and Fugue in G major, BWV 860, Prelude",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "restore": [
+    {
+      "part": "P1",
+      "to": "harpsichord"
+    }
+  ],
+  "presentation": [],
+  "batch": "bulk1 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/130868",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 130868; BWV 860 The Well-Tempered Clavier Part I Praeludium XV; archive mxl/17/25/QmZivdCDapgehY7AS5hjgzrouvAY8BtuYR8qUJYg3Jrkn3.mxl"
+  },
+  "checks": []
+}

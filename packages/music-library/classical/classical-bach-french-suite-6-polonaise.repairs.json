@@ -1,0 +1,23 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "French Suite No. 6 in E major, BWV 817, V Polonaise",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "restore": [
+    {
+      "part": "P1",
+      "to": "harpsichord"
+    }
+  ],
+  "presentation": [],
+  "batch": "bulk3 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/130212",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 130212; BWV 817 French Suite VI Polonaise; archive mxl/8/32/QmQM8wVw3MF6rR5z3AJ8ienKpc2RMtKr9VVuS6iLfFBbYp.mxl"
+  },
+  "checks": []
+}

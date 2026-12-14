@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Guitare",
+  "composer": "Pauline Duchambge",
+  "composerDied": 1858,
+  "publication": "no date on record; composer died 1858",
+  "presentation": [],
+  "batch": "bulk10 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Duchambge,_Pauline/_/Guitare/lc6592539.mxl",
+    "edition": "OpenScore Lieder; scores/Duchambge,_Pauline/_/Guitare/lc6592539.mxl"
+  },
+  "checks": []
+}

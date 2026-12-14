@@ -1,0 +1,30 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Schaff's mit mir, Gott, BWV 514",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "presentation": [
+    {
+      "track": "track1",
+      "from": "P1",
+      "to": "Right hand",
+      "why": "the source names the part only by its id"
+    },
+    {
+      "track": "track2",
+      "from": "P2",
+      "to": "Left hand",
+      "why": "the source names the part only by its id"
+    }
+  ],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/4587535",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 4587535; Johann Sebastian Bach - Schaff's mit mir Gott; archive mxl/12/10/QmUAQv7PsWCJFAFSk1Ksz1UzaPFJe46s2PBqqNzZCyBhz2.mxl"
+  },
+  "checks": []
+}

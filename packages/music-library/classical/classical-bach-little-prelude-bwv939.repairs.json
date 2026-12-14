@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Little Prelude in C major, BWV 939",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "presentation": [],
+  "batch": "bulk1 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/558",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 558; Prelude in C; archive mxl/17/2/QmZ3RfASNhTtAmVg1sF7DUhxgPjNSWRfpijSrmvJfX14Bu.mxl"
+  },
+  "checks": []
+}

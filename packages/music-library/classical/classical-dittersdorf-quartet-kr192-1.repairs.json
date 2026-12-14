@@ -1,0 +1,21 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet in B-flat major, Kr. 192, I Moderato",
+  "composer": "Carl Ditters von Dittersdorf",
+  "composerDied": 1799,
+  "publication": "no date on record; composer died 1799",
+  "cut": {
+    "from": 1,
+    "to": 191
+  },
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-quartets",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/main/scores/Dittersdorf,_Carl_Ditters_von/String_Quartet_in_B-flat_major,_Kr.192/sq19626475.mxl",
+    "edition": "OpenScore String Quartets; scores/Dittersdorf,_Carl_Ditters_von/String_Quartet_in_B-flat_major,_Kr.192/sq19626475.mxl"
+  },
+  "checks": []
+}

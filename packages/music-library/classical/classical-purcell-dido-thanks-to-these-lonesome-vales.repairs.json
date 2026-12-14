@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Dido and Aeneas, Z. 626, Belinda's song: Thanks to these lonesome vales",
+  "composer": "Henry Purcell",
+  "composerDied": 1695,
+  "publication": "no date on record; composer died 1695",
+  "presentation": [],
+  "batch": "bulk4 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/4320251",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 4320251; DA2017 24a Aria Belinda - Thanks to these lonesome Vales; archive mxl/11/17/QmTefm7Bp4GpYH2TaxPFgZCMSUBAsfBvTMoW77cG3kxRR5.mxl"
+  },
+  "checks": []
+}

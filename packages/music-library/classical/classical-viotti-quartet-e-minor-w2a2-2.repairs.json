@@ -1,0 +1,21 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet in E minor, W 2a.2, II Andante sostenuto",
+  "composer": "Giovanni Battista Viotti",
+  "composerDied": 1824,
+  "publication": "no date on record; composer died 1824",
+  "cut": {
+    "from": 271,
+    "to": 335
+  },
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-quartets",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/main/scores/Viotti,_Giovanni_Battista/String_Quartet_in_E_minor,_W_2a.2/sq11246134.mxl",
+    "edition": "OpenScore String Quartets; scores/Viotti,_Giovanni_Battista/String_Quartet_in_E_minor,_W_2a.2/sq11246134.mxl"
+  },
+  "checks": []
+}

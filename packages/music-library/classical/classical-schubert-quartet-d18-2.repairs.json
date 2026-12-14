@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet No. 1 in G minor, D. 18, II Menuetto: con sordini",
+  "composer": "Franz Schubert",
+  "composerDied": 1828,
+  "published": 1810,
+  "publication": "dated 1810 (Wikidata); composer died 1828",
+  "cut": {
+    "from": 221,
+    "to": 314
+  },
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-quartets",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/main/scores/Schubert,_Franz/String_Quartet_in_G_minor,_D.18,_No.1/sq26227081.mxl",
+    "edition": "OpenScore String Quartets; scores/Schubert,_Franz/String_Quartet_in_G_minor,_D.18,_No.1/sq26227081.mxl"
+  },
+  "checks": []
+}

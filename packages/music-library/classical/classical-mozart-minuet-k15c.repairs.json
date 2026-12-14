@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Minuet in G major, K. 15c (London Sketchbook)",
+  "composer": "Wolfgang Amadeus Mozart",
+  "composerDied": 1791,
+  "publication": "no date on record; composer died 1791",
+  "presentation": [],
+  "batch": "bulk5 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/6204245",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 6204245; W.A. Mozart - Minuet in G K. 15c; archive mxl/1/26/QmbjiXNoTmLNHq6Xw8f6kWh2TBGGGcputXwLvsDE8oc8Fa.mxl"
+  },
+  "checks": []
+}

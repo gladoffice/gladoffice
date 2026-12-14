@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Crazy Jane",
+  "composer": "Harriett Abrams",
+  "composerDied": 1821,
+  "publication": "no date on record; composer died 1821",
+  "withoutWords": "poet without a death date",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Abrams,_Harriett/_/Crazy_Jane/lc6583907.mxl",
+    "edition": "OpenScore Lieder; scores/Abrams,_Harriett/_/Crazy_Jane/lc6583907.mxl"
+  },
+  "checks": []
+}

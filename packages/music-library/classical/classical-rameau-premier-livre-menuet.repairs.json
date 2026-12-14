@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Premier livre de pièces de clavecin, Menuet",
+  "composer": "Jean-Philippe Rameau",
+  "composerDied": 1764,
+  "publication": "no date on record; composer died 1764",
+  "presentation": [],
+  "batch": "bulk4 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5627760",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5627760; Rameau Jean-Philippe Premier Livre de Pièces de Clavecin - 9. Menuet; archive mxl/0/20/QmaF2dbp8JTATrq8dvVva3G3uf7wZMXGsXT9kLQi5K5PNM.mxl"
+  },
+  "checks": []
+}

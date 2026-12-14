@@ -1,0 +1,23 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Prelude in F major, The Well-Tempered Clavier Book II, BWV 880",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "restore": [
+    {
+      "part": "P1",
+      "to": "harpsichord"
+    }
+  ],
+  "presentation": [],
+  "batch": "bulk1 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/131069",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 131069; BWV 880 The Well-Tempered Clavier Part II Praeludium XI; archive mxl/7/25/QmPiikw9YUCvRnrr8XwHg2nyqdkLQ4PgMUodkEWp5CH8VQ.mxl"
+  },
+  "checks": []
+}

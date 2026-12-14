@@ -1,0 +1,24 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Fugue in A minor, HWV 609 (Six Fugues or Voluntaries)",
+  "composer": "George Frideric Handel",
+  "composerDied": 1759,
+  "publication": "no date on record; composer died 1759",
+  "presentation": [
+    {
+      "field": "key",
+      "from": "C major",
+      "to": "A minor",
+      "why": "the source names no mode; the title names the minor key and the last bar rests on its tonic"
+    }
+  ],
+  "batch": "bulk4 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/4847289",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 4847289; G. F. Handel: Fugue in A minor HWV 609; archive mxl/8/38/QmQqnAP6Ntv7vxj8GT9iaRN12pL9qXLdxjYcdj3V8Jck2i.mxl"
+  },
+  "checks": []
+}

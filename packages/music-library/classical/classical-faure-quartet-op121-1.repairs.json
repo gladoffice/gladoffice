@@ -1,0 +1,28 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet in E minor, Op. 121, I Allegro moderato",
+  "composer": "Gabriel Fauré",
+  "composerDied": 1924,
+  "publication": "no date on record; composer died 1924",
+  "cut": {
+    "from": 1,
+    "to": 206
+  },
+  "presentation": [
+    {
+      "field": "key",
+      "from": "G major",
+      "to": "E minor",
+      "why": "the source names no mode; the title names the minor key and the last bar rests on its tonic"
+    }
+  ],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-quartets",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/main/scores/Fauré,_Gabriel/String_Quartet,_Op.121/sq7358708.mxl",
+    "edition": "OpenScore String Quartets; scores/Fauré,_Gabriel/String_Quartet,_Op.121/sq7358708.mxl"
+  },
+  "checks": []
+}

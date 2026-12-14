@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Stoptime Rag",
+  "composer": "Scott Joplin",
+  "composerDied": 1917,
+  "published": 1910,
+  "publication": "dated 1910 (Wikidata); composer died 1917",
+  "presentation": [],
+  "batch": "bulk1 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/69479",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 69479; Stoptime Rag; archive mxl/11/5/QmT6yLeUtfrkcoyhpYbkRoZkuTWj4AtnPcrbF9W3a4fTxn.mxl"
+  },
+  "checks": []
+}

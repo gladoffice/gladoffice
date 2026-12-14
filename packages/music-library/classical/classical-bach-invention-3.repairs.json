@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Invention No. 3 in D major, BWV 774",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "presentation": [],
+  "batch": "bulk1 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/169974",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 169974; Invention No. 3 in D Major; archive mxl/4/34/QmeNUFmSqon2Whk5CWWA2PaYTAV9MTSMbKeE94HaF6h22b.mxl"
+  },
+  "checks": []
+}

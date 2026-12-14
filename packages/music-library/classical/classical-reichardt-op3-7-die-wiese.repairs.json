@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "12 Gesänge, Op. 3, No. 7 Die Wiese",
+  "composer": "Louise Reichardt",
+  "composerDied": 1826,
+  "publication": "no date on record; composer died 1826",
+  "withoutWords": "no poet named",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Reichardt,_Louise/12_Gesänge,_Op.3/07_Die_Wiese/lc5046362.mxl",
+    "edition": "OpenScore Lieder; scores/Reichardt,_Louise/12_Gesänge,_Op.3/07_Die_Wiese/lc5046362.mxl"
+  },
+  "checks": []
+}

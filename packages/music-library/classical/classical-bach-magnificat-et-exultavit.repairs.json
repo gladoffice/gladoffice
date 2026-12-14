@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Magnificat in E-flat major, BWV 243a, II Et exultavit spiritus meus",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "published": 1723,
+  "publication": "dated 1723 (Wikidata); composer died 1750",
+  "presentation": [],
+  "batch": "bulk1 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/2277871",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 2277871; BWV 243a: Magnificat in E-flat major 2 Et exultavit spiritus meus; archive mxl/13/47/QmVUs32cGZC7fe5RN2AaeWxiJEb9f2ht2EHCBNqa5z1RRM.mxl"
+  },
+  "checks": []
+}

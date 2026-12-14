@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Sangerhilsen, for male choir",
+  "composer": "Edvard Grieg",
+  "composerDied": 1907,
+  "publication": "no date on record; composer died 1907",
+  "presentation": [],
+  "batch": "bulk3 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/3888651",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 3888651; Sangerhilsen (Grieg); archive mxl/9/48/QmRv2ave6noKHiVVLTw7zpZArYGGc7w29STJzhGbGaQhCB.mxl"
+  },
+  "checks": []
+}

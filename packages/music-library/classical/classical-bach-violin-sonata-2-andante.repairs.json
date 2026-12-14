@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Sonata for Solo Violin No. 2 in A minor, BWV 1003, III Andante",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "presentation": [],
+  "batch": "bulk1 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/126845",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 126845; Bach Violin Sonata 2 in Am: Andante (BWV1003).; archive mxl/7/11/QmPbsNBkmnQyEYbRS8E5paTRD7C3VdDYk81MchQr76ju3Y.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "La miñona de Cataluña — Instrucción de música sobre la guitarra española",
+  "composer": "Gaspar Sanz",
+  "composerDied": 1710,
+  "publication": "no date on record; composer died 1710",
+  "presentation": [],
+  "batch": "bulk4 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/704936",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 704936; La miñona de Cataluña; archive mxl/0/15/QmadpaTc1jcUtGoHZSu2FkRrfpSjXpEUvRZdXEGgsc1pxQ.mxl"
+  },
+  "checks": []
+}

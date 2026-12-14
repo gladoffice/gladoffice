@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Étude in F major, Op. 25 No. 3 (uploaded under a wrong opus number)",
+  "composer": "Frédéric Chopin",
+  "composerDied": 1849,
+  "published": 1800,
+  "publication": "dated 1800 (Wikidata); composer died 1849",
+  "presentation": [],
+  "batch": "bulk5 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/6307507",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 6307507; Chopin Frédéric Études Op. 10 3. Étude in F major The Horseman; archive mxl/5/55/QmfYhkdqC3bvjB8pF4NYQ7LT5GGjf8zLX5eFuS9A7S3s72.mxl"
+  },
+  "checks": []
+}

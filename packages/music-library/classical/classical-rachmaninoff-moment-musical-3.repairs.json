@@ -1,0 +1,24 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Moments musicaux, Op. 16, No. 3 in B minor",
+  "composer": "Sergei Rachmaninoff",
+  "composerDied": 1943,
+  "publication": "no date on record; composer died 1943; date-unknown, composer active after 1930",
+  "presentation": [
+    {
+      "field": "key",
+      "from": "D major",
+      "to": "B minor",
+      "why": "the source names no mode; the title names the minor key and the last bar rests on its tonic"
+    }
+  ],
+  "batch": "bulk1 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/6261344",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 6261344; Rachmaninoff - Moment Musical No 3 in B Minor; archive mxl/16/35/QmYowyRmD2jiFvRNr6SaNrLLyxY8vX1eRmPs22RLMZExsp.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,25 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Keyboard Sonata in D minor, K. 1",
+  "composer": "Domenico Scarlatti",
+  "composerDied": 1757,
+  "published": 1739,
+  "publication": "dated 1739 (Wikidata); composer died 1757",
+  "presentation": [
+    {
+      "field": "key",
+      "from": "F major",
+      "to": "D minor",
+      "why": "the source names no mode; the title names the minor key and the last bar rests on its tonic"
+    }
+  ],
+  "batch": "bulk2 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/6219638",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 6219638; Sonata in D minor K.1; archive mxl/4/0/Qme1oJsp3c9L8EQAy3fQeB1gUCV6WJPuZ8GxpTP9iE1p2T.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "12 Gesänge, Op. 3, No. 3 Die Blume der Blumen",
+  "composer": "Louise Reichardt",
+  "composerDied": 1826,
+  "publication": "no date on record; composer died 1826",
+  "presentation": [],
+  "batch": "bulk10 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Reichardt,_Louise/12_Gesänge,_Op.3/03_Die_Blume_der_Blumen/lc5001980.mxl",
+    "edition": "OpenScore Lieder; scores/Reichardt,_Louise/12_Gesänge,_Op.3/03_Die_Blume_der_Blumen/lc5001980.mxl"
+  },
+  "checks": []
+}

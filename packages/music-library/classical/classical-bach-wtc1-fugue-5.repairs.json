@@ -1,0 +1,23 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Fugue in D major, The Well-Tempered Clavier Book I, BWV 850",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "restore": [
+    {
+      "part": "P1",
+      "to": "harpsichord"
+    }
+  ],
+  "presentation": [],
+  "batch": "bulk1 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/130838",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 130838; BWV 850 The Well-Tempered Clavier Part I Fuga V; archive mxl/11/22/QmTGoMZ9peP8oqwWCQ7NRrYJJw2rTiD1KY2dm4Ej8iEeNE.mxl"
+  },
+  "checks": []
+}

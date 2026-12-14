@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Six Studies after Caprices by Paganini, Op. 3, No. 2",
+  "composer": "Robert Schumann",
+  "composerDied": 1856,
+  "publication": "no date on record; composer died 1856",
+  "presentation": [],
+  "batch": "bulk4 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5600416",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5600416; Étude after Paganini's 9th Caprice - R. Schumann Op. 3 No. 2; archive mxl/17/43/QmZSs3Wcn9AnxDC6jyeiy7iNk3JriXicmAVjLvA5V2g71H.mxl"
+  },
+  "checks": []
+}

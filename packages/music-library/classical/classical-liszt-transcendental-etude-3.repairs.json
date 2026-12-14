@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Transcendental Étude No. 3 in F major (Paysage), S. 139",
+  "composer": "Franz Liszt",
+  "composerDied": 1886,
+  "published": 1852,
+  "publication": "dated 1852 (Wikidata); composer died 1886",
+  "presentation": [],
+  "batch": "bulk5 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/2204471",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 2204471; Paysage from Transcendental Études; archive mxl/2/31/QmcmpFpH9ugeoR9Djq7Ndk8DcPWg1LiBg7S4cNaLS9n4ys.mxl"
+  },
+  "checks": []
+}

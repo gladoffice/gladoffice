@@ -1,0 +1,23 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Prelude and Fugue in E-flat major, BWV 852, Prelude",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "restore": [
+    {
+      "part": "P1",
+      "to": "harpsichord"
+    }
+  ],
+  "presentation": [],
+  "batch": "bulk1 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/130842",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 130842; BWV 852 The Well-Tempered Clavier Part I Praeludium VII; archive mxl/5/24/QmfHBXqK7sFJqyvX4G49CoAKY9Jd5E4b44eQFQAioH637E.mxl"
+  },
+  "checks": []
+}

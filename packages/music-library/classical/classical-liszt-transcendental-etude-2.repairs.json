@@ -1,0 +1,25 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Transcendental Étude No. 2 in A minor (Molto vivace), S. 139/2",
+  "composer": "Franz Liszt",
+  "composerDied": 1886,
+  "published": 1852,
+  "publication": "dated 1852 (Wikidata); composer died 1886",
+  "presentation": [
+    {
+      "field": "key",
+      "from": "C major",
+      "to": "A minor",
+      "why": "the source names no mode; the title names the minor key and the last bar rests on its tonic"
+    }
+  ],
+  "batch": "bulk5 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/2198946",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 2198946; Études d'exécution transcendante S.139/2 Molto Vivace; archive mxl/11/42/QmTsg9oGNRUPYxttrFGzG75tJpyZxw1pTt9wZjfbDLvTq5.mxl"
+  },
+  "checks": []
+}

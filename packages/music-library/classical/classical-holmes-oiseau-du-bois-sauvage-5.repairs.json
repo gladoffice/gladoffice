@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "20 Mélodies, No. 5 C'est un oiseau du bois sauvage",
+  "composer": "Augusta Holmès",
+  "composerDied": 1903,
+  "publication": "no date on record; composer died 1903",
+  "withoutWords": "anonymous or traditional",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Holmès,_Augusta_Mary_Anne/20_Mélodies/05_C’est_un_oiseau_du_bois_sauvage/lc5001721.mxl",
+    "edition": "OpenScore Lieder; scores/Holmès,_Augusta_Mary_Anne/20_Mélodies/05_C’est_un_oiseau_du_bois_sauvage/lc5001721.mxl"
+  },
+  "checks": []
+}

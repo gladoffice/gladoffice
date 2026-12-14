@@ -1,0 +1,21 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet No. 12 in E-flat major, Op. 127, IV Finale",
+  "composer": "Ludwig van Beethoven",
+  "composerDied": 1827,
+  "publication": "no date on record; composer died 1827",
+  "cut": {
+    "from": 852,
+    "to": 1150
+  },
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-quartets",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/main/scores/Beethoven,_Ludwig_van/String_Quartet_No.12,_Op.127/sq10527526.mxl",
+    "edition": "OpenScore String Quartets; scores/Beethoven,_Ludwig_van/String_Quartet_No.12,_Op.127/sq10527526.mxl"
+  },
+  "checks": []
+}

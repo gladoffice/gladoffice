@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Gartenlieder, Op. 3, No. 2 Schöne Fremde",
+  "composer": "Fanny Mendelssohn",
+  "composerDied": 1847,
+  "publication": "no date on record; composer died 1847",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Hensel,_Fanny/Gartenlieder,_Op.3/2_Schöne_Fremde/lc6023075.mxl",
+    "edition": "OpenScore Lieder; scores/Hensel,_Fanny/Gartenlieder,_Op.3/2_Schöne_Fremde/lc6023075.mxl"
+  },
+  "checks": []
+}

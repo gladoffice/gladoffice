@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Missa brevis Sancti Joannis de Deo, Hob. XXII:7, V Benedictus",
+  "composer": "Joseph Haydn",
+  "composerDied": 1809,
+  "publication": "no date on record; composer died 1809",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5882967",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5882967; Missa brevis Sancti 05 Benedictus; archive mxl/10/31/QmSmgb4hKmU2WU3L6EN4M6NkENT9TuTQUTM12gZ8nA1US2.mxl"
+  },
+  "checks": []
+}

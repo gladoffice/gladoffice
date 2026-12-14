@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet No. 11 in E major, D. 353, I Allegro con fuoco",
+  "composer": "Franz Schubert",
+  "composerDied": 1828,
+  "published": 1816,
+  "publication": "dated 1816 (Wikidata); composer died 1828",
+  "cut": {
+    "from": 1,
+    "to": 232
+  },
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-quartets",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/main/scores/Schubert,_Franz/String_Quartet_in_E_major,_D.353,_No.11/sq27306670.mxl",
+    "edition": "OpenScore String Quartets; scores/Schubert,_Franz/String_Quartet_in_E_major,_D.353,_No.11/sq27306670.mxl"
+  },
+  "checks": []
+}

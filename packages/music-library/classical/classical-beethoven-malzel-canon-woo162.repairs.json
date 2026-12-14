@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Canon \"Ta ta ta, lieber Mälzel\", WoO 162",
+  "composer": "Ludwig van Beethoven",
+  "composerDied": 1827,
+  "publication": "no date on record; composer died 1827",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/6079422",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 6079422; An Mälzel; archive mxl/3/4/Qmd5He2L8mFdb9JeekoKwZzCfKAFz3rzUtSVjC9fySdk5c.mxl"
+  },
+  "checks": []
+}

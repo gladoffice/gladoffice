@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Trois études ou caprices, No. 1",
+  "composer": "Juan Crisóstomo de Arriaga",
+  "composerDied": 1826,
+  "publication": "no date on record; composer died 1826",
+  "presentation": [],
+  "batch": "bulk4 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/24697",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 24697; 1st Etude 3 Etudes ou Caprices; archive mxl/7/13/QmPcT9AE6g3qv7c3jDan1pqCDhT4WSapNjNDTndqMHHRci.mxl"
+  },
+  "checks": []
+}

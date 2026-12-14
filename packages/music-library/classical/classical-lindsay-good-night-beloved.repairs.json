@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Good night, good night beloved",
+  "composer": "Maria Lindsay",
+  "composerDied": 1898,
+  "publication": "no date on record; composer died 1898",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Lindsay,_Maria/_/Good_night,_good_night_beloved/lc6609481.mxl",
+    "edition": "OpenScore Lieder; scores/Lindsay,_Maria/_/Good_night,_good_night_beloved/lc6609481.mxl"
+  },
+  "checks": []
+}

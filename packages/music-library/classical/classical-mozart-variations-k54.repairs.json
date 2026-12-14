@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Six Variations in F major for piano, K. 54 (547b)",
+  "composer": "Wolfgang Amadeus Mozart",
+  "composerDied": 1791,
+  "publication": "no date on record; composer died 1791",
+  "presentation": [],
+  "batch": "bulk5 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/3605111",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 3605111; W.A. Mozart - 6 Variations in F Major K.54; archive mxl/15/35/QmXom3xfLqpDKxYrY64g6PeiDisGDxPfC3FDpSFCBRaXsc.mxl"
+  },
+  "checks": []
+}

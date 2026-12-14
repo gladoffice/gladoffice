@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Scène d'Hermione, VWV 1007",
+  "composer": "Pauline Viardot",
+  "composerDied": 1910,
+  "publication": "no date on record; composer died 1910",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Viardot,_Pauline/_/Scène_d’Hermione,_VWV_1007/lc6582062.mxl",
+    "edition": "OpenScore Lieder; scores/Viardot,_Pauline/_/Scène_d’Hermione,_VWV_1007/lc6582062.mxl"
+  },
+  "checks": []
+}

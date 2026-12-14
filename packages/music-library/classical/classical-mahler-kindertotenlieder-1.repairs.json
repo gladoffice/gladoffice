@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Kindertotenlieder, No. 1 Nun will die Sonn’ so hell aufgeh’n",
+  "composer": "Gustav Mahler",
+  "composerDied": 1911,
+  "publication": "no date on record; composer died 1911",
+  "presentation": [],
+  "batch": "bulk10 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Mahler,_Gustav/Kindertotenlieder/1_Nun_will_die_Sonn’_so_hell_aufgeh’n/lc5054519.mxl",
+    "edition": "OpenScore Lieder; scores/Mahler,_Gustav/Kindertotenlieder/1_Nun_will_die_Sonn’_so_hell_aufgeh’n/lc5054519.mxl"
+  },
+  "checks": []
+}

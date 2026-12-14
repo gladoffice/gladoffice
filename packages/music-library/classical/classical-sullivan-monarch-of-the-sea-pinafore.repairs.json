@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "H.M.S. Pinafore: I am the monarch of the sea (vocal score)",
+  "composer": "Arthur Sullivan",
+  "composerDied": 1900,
+  "publication": "no date on record; composer died 1900",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5167111",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5167111; I am the monarch of the sea - TMZSATB Sullivan; archive mxl/7/30/QmPLbQHGLR5CArWBKNXRbVa3MvozcNUAce1u5diUS59SwC.mxl"
+  },
+  "checks": []
+}

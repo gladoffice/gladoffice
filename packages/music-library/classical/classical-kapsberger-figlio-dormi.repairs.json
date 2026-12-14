@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Figlio dormi, lullaby for voice and basso continuo",
+  "composer": "Johann Hieronymus Kapsberger",
+  "composerDied": 1651,
+  "publication": "no date on record; composer died 1651",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5752549",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 5752549; Figlio dormi - Giovanni Girolamo Kapsperger; archive mxl/12/39/QmUQ6oM4Wnq997GQPv7YwW35YbCK27mkjgf2o95J44LdAX.mxl"
+  },
+  "checks": []
+}

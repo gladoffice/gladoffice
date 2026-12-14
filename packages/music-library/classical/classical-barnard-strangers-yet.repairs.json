@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Strangers Yet",
+  "composer": "Charlotte Alington Barnard",
+  "composerDied": 1869,
+  "publication": "no date on record; composer died 1869",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Barnard,_Charlotte_Alington/_/Strangers_Yet/lc6585571.mxl",
+    "edition": "OpenScore Lieder; scores/Barnard,_Charlotte_Alington/_/Strangers_Yet/lc6585571.mxl"
+  },
+  "checks": []
+}

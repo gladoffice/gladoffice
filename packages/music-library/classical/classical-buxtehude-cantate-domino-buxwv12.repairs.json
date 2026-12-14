@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Cantate Domino canticum novum, BuxWV 12",
+  "composer": "Dietrich Buxtehude",
+  "composerDied": 1707,
+  "publication": "no date on record; composer died 1707",
+  "presentation": [],
+  "batch": "bulk4 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5838786",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5838786; Buxtehude - Cantate Domino Canticum Novum. BuxWV 12. {Professional production full score.}; archive mxl/5/57/QmfZXGujn5mdj8rP9CRxi1hQ4t2Bh3FqQXdnbKVjYYjiE5.mxl"
+  },
+  "checks": []
+}

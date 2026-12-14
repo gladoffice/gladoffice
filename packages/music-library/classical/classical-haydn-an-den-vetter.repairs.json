@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "An den Vetter, part-song for three voices and keyboard",
+  "composer": "Joseph Haydn",
+  "composerDied": 1809,
+  "publication": "no date on record; composer died 1809",
+  "presentation": [],
+  "batch": "bulk4 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5971700",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5971700; Haydn An den Vetter; archive mxl/11/21/QmTgMv5Js5scf8FBAZUBs57VaJeeYt757LbJJARujBwLwN.mxl"
+  },
+  "checks": []
+}

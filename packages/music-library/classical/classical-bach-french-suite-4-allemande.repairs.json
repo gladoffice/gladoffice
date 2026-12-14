@@ -1,0 +1,23 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "French Suite No. 4 in E-flat major, BWV 815, I Allemande",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "restore": [
+    {
+      "part": "P1",
+      "to": "harpsichord"
+    }
+  ],
+  "presentation": [],
+  "batch": "bulk1 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/130183",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 130183; BWV 815 French Suite IV Alemande; archive mxl/7/24/QmPHXDFvzSkvC7owncPeicnJC5X9LLdhUHZV1NekQferX3.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Please Say You Will, song for voice and piano",
+  "composer": "Scott Joplin",
+  "composerDied": 1917,
+  "publication": "no date on record; composer died 1917",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Joplin,_Scott/_/Please_Say_You_Will/lc6304288.mxl",
+    "edition": "OpenScore Lieder; scores/Joplin,_Scott/_/Please_Say_You_Will/lc6304288.mxl"
+  },
+  "checks": []
+}

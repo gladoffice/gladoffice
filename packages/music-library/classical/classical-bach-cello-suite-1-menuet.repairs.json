@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Cello Suite No. 1 in G major, BWV 1007, V Menuet I and II",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/6200530",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 6200530; Bach Cello Suite in G 5th Movement; archive mxl/10/52/QmSxJFWam5F2Tg1sp5ZwHkqtbPPFQnhWg8aMcrQqyT61QQ.mxl"
+  },
+  "checks": []
+}

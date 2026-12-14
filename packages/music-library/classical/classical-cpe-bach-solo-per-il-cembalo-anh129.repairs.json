@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Solo per il cembalo, BWV Anh. 129",
+  "composer": "Carl Philipp Emanuel Bach",
+  "composerDied": 1788,
+  "publication": "no date on record; composer died 1788",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5719823",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5719823; Solo per il cembalo BWV Anhang 129; archive mxl/6/50/QmNwaEDFw1HgUa1qGzniK6bYXxVAtvYsaR2X9Bsvy9uSz2.mxl"
+  },
+  "checks": []
+}

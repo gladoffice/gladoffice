@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Suite in A minor, Sarabande, for harpsichord",
+  "composer": "Élisabeth Jacquet de La Guerre",
+  "composerDied": 1729,
+  "publication": "no date on record; composer died 1729",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5943073",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5943073; Élisabeth Jacquet de la Guerre: Sarabande en la Suite en la menor; archive mxl/3/54/QmdyVtiU7GvSezCAUXoNWmoQTnrENyPqTPyTVTdJDQNxBX.mxl"
+  },
+  "checks": []
+}

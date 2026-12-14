@@ -1,0 +1,24 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Partita No. 4 in D major, BWV 828, III Courante",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "published": 1728,
+  "publication": "dated 1728 (Wikidata); composer died 1750",
+  "restore": [
+    {
+      "part": "P1",
+      "to": "harpsichord"
+    }
+  ],
+  "presentation": [],
+  "batch": "bulk2 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/130616",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 130616; BWV 828 Partita IV Courante; archive mxl/17/33/QmZntvJgXbZPXBSp2hD8qiKdHFSuFPcVATUf8eMJ75VGo7.mxl"
+  },
+  "checks": []
+}

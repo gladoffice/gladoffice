@@ -1,0 +1,21 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet in A major, G. 213 (Op. 39), IV Allegretto giusto",
+  "composer": "Luigi Boccherini",
+  "composerDied": 1805,
+  "publication": "no date on record; composer died 1805",
+  "cut": {
+    "from": 180,
+    "to": 318
+  },
+  "presentation": [],
+  "batch": "bulk10 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-quartets",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/main/scores/Boccherini,_Luigi/String_Quartet_in_A_major,_G.213_(Op.39)/sq8454356.mxl",
+    "edition": "OpenScore String Quartets; scores/Boccherini,_Luigi/String_Quartet_in_A_major,_G.213_(Op.39)/sq8454356.mxl"
+  },
+  "checks": []
+}

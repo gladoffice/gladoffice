@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Marion, or Will ye gang to the burn side",
+  "composer": "Jane Mary Guest",
+  "composerDied": 1846,
+  "publication": "no date on record; composer died 1846",
+  "withoutWords": "poet not found in Wikidata",
+  "presentation": [],
+  "batch": "bulk10 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Guest,_Jane_Mary/_/Marion,_or_Will_ye_gang_to_the_burn_side/lc6622431.mxl",
+    "edition": "OpenScore Lieder; scores/Guest,_Jane_Mary/_/Marion,_or_Will_ye_gang_to_the_burn_side/lc6622431.mxl"
+  },
+  "checks": []
+}

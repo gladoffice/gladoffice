@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Six Concert Studies after Paganini's Caprices, Op. 3, No. 6",
+  "composer": "Robert Schumann",
+  "composerDied": 1856,
+  "publication": "no date on record; composer died 1856",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5640508",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5640508; Étude after Paganini's 16th Caprice - R. Schumann Op. 3 No. 6; archive mxl/6/15/QmNd9d23QRTeaoGX6cpP6tFRviG8wnb8KrpcM2wwVyd5nd.mxl"
+  },
+  "checks": []
+}

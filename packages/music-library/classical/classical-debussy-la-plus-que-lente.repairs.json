@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "La plus que lente, valse for piano, L. 121",
+  "composer": "Claude Debussy",
+  "composerDied": 1918,
+  "published": 1910,
+  "publication": "dated 1910 (Wikidata); composer died 1918",
+  "presentation": [],
+  "batch": "bulk5 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5663924",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5663924; Debussy Claude - La plus que lente; archive mxl/1/55/QmbYCixEYiqqLRZmHY18yk2pitQ4oMjzLmuLGN8EMFPRAx.mxl"
+  },
+  "checks": []
+}

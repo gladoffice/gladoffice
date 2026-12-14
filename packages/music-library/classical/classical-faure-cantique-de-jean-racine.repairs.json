@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Cantique de Jean Racine, Op. 11, for mixed choir and organ",
+  "composer": "Gabriel Fauré",
+  "composerDied": 1924,
+  "published": 1865,
+  "publication": "dated 1865 (Wikidata); composer died 1924",
+  "presentation": [],
+  "batch": "bulk5 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5818082",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5818082; Cantique de Jean Racine - Fauré; archive mxl/11/1/QmT2FHqL8twBf7rtEkG1e4PRd6bQBreDcnVLBpZNXXXSTB.mxl"
+  },
+  "checks": []
+}

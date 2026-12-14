@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Am Meer, Schwanengesang D. 957 No. 12",
+  "composer": "Franz Schubert",
+  "composerDied": 1828,
+  "published": 1827,
+  "publication": "dated 1827 (Wikidata); composer died 1828",
+  "presentation": [],
+  "batch": "bulk10 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Schubert,_Franz/Schwanengesang,_D.957/12_Am_Meer/lc4985965.mxl",
+    "edition": "OpenScore Lieder; scores/Schubert,_Franz/Schwanengesang,_D.957/12_Am_Meer/lc4985965.mxl"
+  },
+  "checks": []
+}

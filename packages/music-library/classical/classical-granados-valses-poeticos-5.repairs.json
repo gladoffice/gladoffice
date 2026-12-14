@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Valses poéticos, No. 5",
+  "composer": "Enrique Granados",
+  "composerDied": 1916,
+  "publication": "no date on record; composer died 1916",
+  "presentation": [],
+  "batch": "bulk5 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5367167",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5367167; 8 Poetic Waltzes 5; archive mxl/4/21/QmegPPuV3SW3mtKm9x2rqDHyCKyJxVDF67tACzE3SfrEHt.mxl"
+  },
+  "checks": []
+}

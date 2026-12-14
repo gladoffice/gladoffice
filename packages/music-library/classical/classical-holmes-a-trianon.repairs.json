@@ -1,0 +1,19 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "À Trianon",
+  "composer": "Augusta Holmès",
+  "composerDied": 1903,
+  "published": 1896,
+  "publication": "dated 1896 (Wikidata); composer died 1903",
+  "withoutWords": "no poet named",
+  "presentation": [],
+  "batch": "bulk10 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Holmès,_Augusta_Mary_Anne/_/À_Trianon/lc5930707.mxl",
+    "edition": "OpenScore Lieder; scores/Holmès,_Augusta_Mary_Anne/_/À_Trianon/lc5930707.mxl"
+  },
+  "checks": []
+}

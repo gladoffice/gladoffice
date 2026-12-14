@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Variation on a Waltz by Diabelli, S. 147",
+  "composer": "Franz Liszt",
+  "composerDied": 1886,
+  "publication": "no date on record; composer died 1886",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/6283557",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 6283557; Variation Über Einen Walzer Von Diabelli - Franz Liszt; archive mxl/17/46/QmZuY5Bo9tvfAymXCh9ahcRjDAtS4WSGM1ZrzecPXGbpUZ.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Winterreise, D. 911, No. 1 Gute Nacht",
+  "composer": "Franz Schubert",
+  "composerDied": 1828,
+  "publication": "no date on record; composer died 1828",
+  "presentation": [],
+  "batch": "bulk2 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/1015651",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 1015651; Gute Nacht; archive mxl/2/36/QmcpVGjgkDN62oDeSKSY3FCdK733BaSUCg4rjV5U1t5Mo6.mxl"
+  },
+  "checks": []
+}

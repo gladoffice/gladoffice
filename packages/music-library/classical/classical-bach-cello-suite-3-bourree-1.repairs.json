@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Cello Suite No. 3 in C major, BWV 1009, V Bourrée I",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "presentation": [],
+  "batch": "bulk1 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/89239",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 89239; J. S. Bach - Cello Suite n 3 BWV 1009 - 5. Bourrée I; archive mxl/0/38/QmaqAU4p4DdyxCjMRCKsByyJ2fuAf3gduDLBoC5Cfuc9Su.mxl"
+  },
+  "checks": []
+}

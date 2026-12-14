@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "A catch in the play The Knight of Malta (catch for three voices)",
+  "composer": "Henry Purcell",
+  "composerDied": 1695,
+  "publication": "no date on record; composer died 1695",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/4145046",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 4145046; A catch in the Play of the Knight of Malta; archive mxl/10/14/QmSCmgxF79dRWCmiCnDtsrsL9wRJpfdUF4AxTQJRPTaRNu.mxl"
+  },
+  "checks": []
+}

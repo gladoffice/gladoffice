@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Progressive Lesson, Op. 31 No. 9, Allegretto",
+  "composer": "Fernando Sor",
+  "composerDied": 1839,
+  "publication": "no date on record; composer died 1839",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/4875870",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 4875870; Fernando Sor - Opus 31.09 - Allegretto; archive mxl/16/43/QmYS5RgATGcwxTXVnzU3DrQ7oXnUPtazSfh3dvgnmyXcdr.mxl"
+  },
+  "checks": []
+}

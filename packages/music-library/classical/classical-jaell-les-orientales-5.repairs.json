@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Les Orientales, No. 5 Malédiction",
+  "composer": "Marie Jaëll",
+  "composerDied": 1925,
+  "publication": "no date on record; composer died 1925",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Jaëll,_Marie/Les_Orientales/5_Malédiction/lc6217488.mxl",
+    "edition": "OpenScore Lieder; scores/Jaëll,_Marie/Les_Orientales/5_Malédiction/lc6217488.mxl"
+  },
+  "checks": []
+}

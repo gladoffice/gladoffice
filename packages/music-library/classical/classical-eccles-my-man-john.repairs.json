@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "My Man John, catch for three voices",
+  "composer": "John Eccles",
+  "composerDied": 1735,
+  "publication": "no date on record; composer died 1735",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/3217436",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 3217436; My man John (a catch); archive mxl/10/45/QmSTDzP6hhVoPeaFT6P9u1MokL9prM3h7dHEkGQqbzj3h9.mxl"
+  },
+  "checks": []
+}

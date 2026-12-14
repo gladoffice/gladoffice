@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "The Stars and Stripes Forever, march (piano version)",
+  "composer": "John Philip Sousa",
+  "composerDied": 1932,
+  "published": 1897,
+  "publication": "published 1897 (The John Church Company); composer died 1932",
+  "presentation": [],
+  "batch": "bulk6 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/1014656",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 1014656; Stars and Stripes Forever; archive mxl/5/39/QmfQRgKvJD1HzBT8fe3sYsqEiDVk6wKysDxDokriTrhfVS.mxl"
+  },
+  "checks": []
+}

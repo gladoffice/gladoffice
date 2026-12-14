@@ -1,0 +1,21 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet No. 14 in A-flat major, Op. 105, II Molto vivace",
+  "composer": "Antonín Dvořák",
+  "composerDied": 1904,
+  "publication": "no date on record; composer died 1904",
+  "cut": {
+    "from": 205,
+    "to": 460
+  },
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-quartets",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/main/scores/Dvořák,_Antonín/String_Quartet_No.14,_Op.105/sq23996920.mxl",
+    "edition": "OpenScore String Quartets; scores/Dvořák,_Antonín/String_Quartet_No.14,_Op.105/sq23996920.mxl"
+  },
+  "checks": []
+}

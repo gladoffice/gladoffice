@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Organ Sonata No. 1 in E-flat major, BWV 525, II Adagio",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "presentation": [],
+  "batch": "bulk1 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/115448",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 115448; Organ Sonata N1 in E-flat major BWV 525 - II. Adagio; archive mxl/8/20/QmQFS11HBigsCEc9WyeLsmhph3KN5US6unPdbcNoPD5oAT.mxl"
+  },
+  "checks": []
+}

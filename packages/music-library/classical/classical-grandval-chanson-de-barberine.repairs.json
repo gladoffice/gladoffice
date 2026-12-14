@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Chanson de Barberine",
+  "composer": "Clémence de Grandval",
+  "composerDied": 1907,
+  "publication": "no date on record; composer died 1907",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Grandval,_Clémence_de/_/Chanson_de_Barberine/lc6625925.mxl",
+    "edition": "OpenScore Lieder; scores/Grandval,_Clémence_de/_/Chanson_de_Barberine/lc6625925.mxl"
+  },
+  "checks": []
+}

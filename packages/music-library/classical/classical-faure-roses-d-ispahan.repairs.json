@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Les roses d'Ispahan, Op. 39 No. 4",
+  "composer": "Gabriel Fauré",
+  "composerDied": 1924,
+  "publication": "no date on record; composer died 1924",
+  "presentation": [],
+  "batch": "bulk5 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5688019",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5688019; Faure- Les Roses d'Ispahan; archive mxl/10/28/QmSk1x26y998SHBfegJbeCFfVS2zEqpRCXCLdn38V7E1uv.mxl"
+  },
+  "checks": []
+}

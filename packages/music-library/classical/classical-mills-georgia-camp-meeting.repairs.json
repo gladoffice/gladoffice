@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "At a Georgia Camp Meeting, cakewalk for piano",
+  "composer": "Kerry Mills",
+  "composerDied": 1948,
+  "publication": "no date on record; composer died 1948; date-unknown, composer active after 1930",
+  "presentation": [],
+  "batch": "bulk5 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/131463",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 131463; At a Georgia camp meeting Mills 1897 Kerry Mills; archive mxl/10/13/QmScHzTHJGxJ2ifd6WBM6UJMX3t8P3CcHU4AnH3iaEhxkZ.mxl"
+  },
+  "checks": []
+}

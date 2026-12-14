@@ -1,0 +1,24 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Partita No. 4 in D major, BWV 828, VI Menuet",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "published": 1728,
+  "publication": "dated 1728 (Wikidata); composer died 1750",
+  "restore": [
+    {
+      "part": "P1",
+      "to": "harpsichord"
+    }
+  ],
+  "presentation": [],
+  "batch": "bulk2 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/130619",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 130619; BWV 828 Partita IV Menuet; archive mxl/9/53/QmRXZNv1cCjj8K9C4TP7ULkJuwgFFbuwWR5SF9PDL29aAE.mxl"
+  },
+  "checks": []
+}

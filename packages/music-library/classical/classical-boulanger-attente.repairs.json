@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Attente",
+  "composer": "Lili Boulanger",
+  "composerDied": 1918,
+  "publication": "no date on record; composer died 1918",
+  "presentation": [],
+  "batch": "bulk10 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Boulanger,_Lili/_/Attente/lc5983850.mxl",
+    "edition": "OpenScore Lieder; scores/Boulanger,_Lili/_/Attente/lc5983850.mxl"
+  },
+  "checks": []
+}

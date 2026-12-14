@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Gedenke doch, mein Geist, zurücke (Aria), BWV 509",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5721727",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5721727; Gedenke doch mein Geist zurücke (Aria) BWV 509; archive mxl/10/54/QmSyo5fp53iiJfgLrssdgR7U671H5abR8AawaQxGCQTj6w.mxl"
+  },
+  "checks": []
+}

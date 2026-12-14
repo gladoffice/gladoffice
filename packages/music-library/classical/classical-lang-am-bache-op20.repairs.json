@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Am Bache, Op. 20",
+  "composer": "Josephine Lang",
+  "composerDied": 1880,
+  "publication": "no date on record; composer died 1880",
+  "withoutWords": "no poet named",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Lang,_Josephine/_/Am_Bache,_Op.20/lc6093956.mxl",
+    "edition": "OpenScore Lieder; scores/Lang,_Josephine/_/Am_Bache,_Op.20/lc6093956.mxl"
+  },
+  "checks": []
+}

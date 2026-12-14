@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Dido and Aeneas, Z. 626, Aria and Chorus: Haste, haste to town",
+  "composer": "Henry Purcell",
+  "composerDied": 1695,
+  "publication": "no date on record; composer died 1695",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/4320506",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 4320506; DA2017 27 Aria and chorus - Haste haste to town; archive mxl/16/41/QmYRyNCYXq6wiRvzHjqgHKLyNBVePEAzP7FrcFimDCFxES.mxl"
+  },
+  "checks": []
+}

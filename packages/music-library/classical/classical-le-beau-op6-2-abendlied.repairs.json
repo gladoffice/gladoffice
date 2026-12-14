@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Abendlied, 2 Duette Op. 6 No. 2",
+  "composer": "Luise Adolpha Le Beau",
+  "composerDied": 1927,
+  "publication": "no date on record; composer died 1927",
+  "presentation": [],
+  "batch": "bulk10 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Le_Beau,_Luise_Adolpha/2_Duette,_Op.6/2_Abendlied/lc5883655.mxl",
+    "edition": "OpenScore Lieder; scores/Le_Beau,_Luise_Adolpha/2_Duette,_Op.6/2_Abendlied/lc5883655.mxl"
+  },
+  "checks": []
+}

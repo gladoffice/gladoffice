@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Volkslied, 6 Gesänge, Op. 14, No. 4",
+  "composer": "Robert Franz",
+  "composerDied": 1892,
+  "publication": "no date on record; composer died 1892",
+  "withoutWords": "anonymous or traditional",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Franz,_Robert/6_Gesänge,_Op.14/4_Volkslied/lc5118411.mxl",
+    "edition": "OpenScore Lieder; scores/Franz,_Robert/6_Gesänge,_Op.14/4_Volkslied/lc5118411.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,28 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet No. 9 in D minor, Op. 34, IV Finale: Poco allegro",
+  "composer": "Antonín Dvořák",
+  "composerDied": 1904,
+  "publication": "no date on record; composer died 1904",
+  "cut": {
+    "from": 693,
+    "to": 928
+  },
+  "presentation": [
+    {
+      "field": "key",
+      "from": "F major",
+      "to": "D minor",
+      "why": "the source names no mode; the title names the minor key and the last bar rests on its tonic"
+    }
+  ],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-quartets",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/main/scores/Dvořák,_Antonín/String_Quartet_No.9,_Op.34/sq28001095.mxl",
+    "edition": "OpenScore String Quartets; scores/Dvořák,_Antonín/String_Quartet_No.9,_Op.34/sq28001095.mxl"
+  },
+  "checks": []
+}

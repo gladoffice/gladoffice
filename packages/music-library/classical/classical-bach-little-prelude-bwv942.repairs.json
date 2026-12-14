@@ -1,0 +1,30 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Little Prelude in A minor, BWV 942",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "restore": [
+    {
+      "part": "P1",
+      "to": "harpsichord"
+    }
+  ],
+  "presentation": [
+    {
+      "field": "key",
+      "from": "C major",
+      "to": "A minor",
+      "why": "the source names no mode; the title names the minor key and the last bar rests on its tonic"
+    }
+  ],
+  "batch": "bulk2 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/131301",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 131301; BWV 942 Little Prelude in A minor; archive mxl/1/24/QmbHCxbhLU4rT8k58fX3cgKfRqRV8t4eVDmBxUjc5KhYk9.mxl"
+  },
+  "checks": []
+}

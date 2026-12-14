@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Visions fugitives, Op. 22, No. 10 Ridicolosamente",
+  "composer": "Sergei Prokofiev",
+  "composerDied": 1953,
+  "publication": "no date on record; composer died 1953; date-unknown, composer active after 1930",
+  "presentation": [],
+  "batch": "bulk3 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5339988",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5339988; Ridicolosamente; archive mxl/1/46/QmbugpTc8Mn4LijK68jAwSsJr966ZNuHdQQJcgsa77DR3W.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "24 Caprices, Op. 1, No. 19 in E-flat major",
+  "composer": "Niccolò Paganini",
+  "composerDied": 1840,
+  "publication": "no date on record; composer died 1840",
+  "presentation": [],
+  "batch": "bulk5 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5533483",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5533483; Solo Violin Caprice No. 19 in E-Flat Major - N. Paganini Op. 1 No. 19; archive mxl/3/24/QmdHQCH33rEmgG6meT9UxexCKvDfuAkieFEBf7aYAybi4o.mxl"
+  },
+  "checks": []
+}

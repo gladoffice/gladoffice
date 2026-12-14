@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "6 Gedichte, Op. 8, No. 3 Gondellied",
+  "composer": "Johanna Kinkel",
+  "composerDied": 1858,
+  "publication": "no date on record; composer died 1858",
+  "presentation": [],
+  "batch": "bulk10 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Kinkel,_Johanna/6_Gedichte,_Op.8/3_Gondellied/lc6130821.mxl",
+    "edition": "OpenScore Lieder; scores/Kinkel,_Johanna/6_Gedichte,_Op.8/3_Gondellied/lc6130821.mxl"
+  },
+  "checks": []
+}

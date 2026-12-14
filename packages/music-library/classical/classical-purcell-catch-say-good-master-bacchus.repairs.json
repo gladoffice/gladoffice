@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Say, good Master Bacchus, catch for three voices",
+  "composer": "Henry Purcell",
+  "composerDied": 1695,
+  "publication": "no date on record; composer died 1695",
+  "presentation": [],
+  "batch": "bulk8 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/2078846",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 2078846; Say good Master Bacchus (Purcell) KANON; archive mxl/9/9/QmRaLE9nrZSVazQiByuGho53BCTtjRYLfZNP9Fi77RJBHu.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Serres chaudes, Op. 24, No. 3 Lassitude",
+  "composer": "Ernest Chausson",
+  "composerDied": 1899,
+  "publication": "no date on record; composer died 1899",
+  "presentation": [],
+  "batch": "bulk7 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Chausson,_Ernest/Serres_chaudes,_Op.24/3_Lassitude/lc5057847.mxl",
+    "edition": "OpenScore Lieder; scores/Chausson,_Ernest/Serres_chaudes,_Op.24/3_Lassitude/lc5057847.mxl"
+  },
+  "checks": []
+}

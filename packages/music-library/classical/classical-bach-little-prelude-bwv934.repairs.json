@@ -1,0 +1,30 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Little Prelude in C minor, BWV 934 (Six Little Preludes, No. 2)",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "presentation": [
+    {
+      "track": "track1",
+      "from": "P1",
+      "to": "Right hand",
+      "why": "the source names the part only by its id"
+    },
+    {
+      "track": "track2",
+      "from": "P2",
+      "to": "Left hand",
+      "why": "the source names the part only by its id"
+    }
+  ],
+  "batch": "bulk1 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5107963",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 5107963; Johann Sebastian Bach - Praeludium; archive mxl/6/36/QmNpxzxYsHin8KL426sPUnSmKTqf1YBmCnJPG8nJ6BUsbx.mxl"
+  },
+  "checks": []
+}
