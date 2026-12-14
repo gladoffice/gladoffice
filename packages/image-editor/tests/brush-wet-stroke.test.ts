@@ -18,7 +18,10 @@ function picture(w: number, h: number, split = -1): Pixels {
   const p = blank(w, h)
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++)
-      p.data.set(split < 0 ? [255, 255, 255, 255] : x < split ? [255, 0, 0, 255] : [0, 0, 255, 255], (y * w + x) * 4)
+      p.data.set(
+        split < 0 ? [255, 255, 255, 255] : x < split ? [255, 0, 0, 255] : [0, 0, 255, 255],
+        (y * w + x) * 4,
+      )
   return p
 }
 
@@ -26,7 +29,12 @@ function paint(
   p: Pixels,
   values: object,
   points: [number, number][],
-  extra: { color?: [number, number, number]; mask?: Uint8Array; paper?: GrayMap; opacity?: number } = {},
+  extra: {
+    color?: [number, number, number]
+    mask?: Uint8Array
+    paper?: GrayMap
+    opacity?: number
+  } = {},
 ) {
   const edit = new TileEdit(() => p, 'brush')
   const look = strokeLook(values, extra.paper ? 'watercolour' : 'smooth', (id) =>
@@ -45,7 +53,11 @@ function paint(
   return { stroke, edit }
 }
 
-const darkness = (p: Pixels, x: number, y: number) => 255 * 3 - at(p, x, y).slice(0, 3).reduce((a, b) => a + b, 0)
+const darkness = (p: Pixels, x: number, y: number) =>
+  255 * 3 -
+  at(p, x, y)
+    .slice(0, 3)
+    .reduce((a, b) => a + b, 0)
 
 describe('wet media in the stroke', () => {
   it('a watercolour stroke darkens its edge when it ends', () => {
@@ -71,10 +83,15 @@ describe('wet media in the stroke', () => {
   it('an oil stroke drags the colour it crosses', () => {
     const drag = (values: object) => {
       const p = picture(120, 40, 50)
-      const { stroke } = paint(p, values, [
-        [20, 20],
-        [100, 20],
-      ], { color: [0, 200, 0] })
+      const { stroke } = paint(
+        p,
+        values,
+        [
+          [20, 20],
+          [100, 20],
+        ],
+        { color: [0, 200, 0] },
+      )
       stroke.finish()
       return at(p, 80, 20)
     }
@@ -89,10 +106,15 @@ describe('wet media in the stroke', () => {
     const p = picture(80, 40)
     const mask = new Uint8Array(80 * 40)
     for (let y = 0; y < 40; y++) for (let x = 0; x < 40; x++) mask[y * 80 + x] = 255
-    const { stroke, edit } = paint(p, { wet: { edgeDarkening: 50 } }, [
-      [10, 20],
-      [70, 20],
-    ], { mask })
+    const { stroke, edit } = paint(
+      p,
+      { wet: { edgeDarkening: 50 } },
+      [
+        [10, 20],
+        [70, 20],
+      ],
+      { mask },
+    )
     stroke.finish()
     expect(at(p, 20, 20)).not.toEqual([255, 255, 255, 255])
     expect(at(p, 60, 20)).toEqual([255, 255, 255, 255])
@@ -119,7 +141,14 @@ describe('wet media in the stroke', () => {
           touch: (...b: [number, number, number, number]) => (touched++, edit.touch(...b)),
           original: (x, y, out) => edit.original(x, y, out),
         },
-        { mode: 'brush', size: 40, opacity: 1, hardness: 0.8, color: [0, 0, 0], ...strokeLook(values) },
+        {
+          mode: 'brush',
+          size: 40,
+          opacity: 1,
+          hardness: 0.8,
+          color: [0, 0, 0],
+          ...strokeLook(values),
+        },
       )
       stroke.to(20, 20)
       stroke.to(180, 20)

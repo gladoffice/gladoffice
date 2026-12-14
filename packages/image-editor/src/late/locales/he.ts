@@ -220,5 +220,6 @@ export default {
   presetInkPen: 'Ink pen',
   presetCalligraphyPen: 'Calligraphy pen',
   presetMarker: 'Marker',
-  brushMediaFailed: "The brush's texture could not be loaded, so the stroke was painted without it.",
+  brushMediaFailed:
+    "The brush's texture could not be loaded, so the stroke was painted without it.",
 } satisfies Record<keyof typeof en, string>

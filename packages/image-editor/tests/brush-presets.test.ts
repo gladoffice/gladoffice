@@ -26,6 +26,7 @@ function editor(tool: BrushTool = 'brush') {
   return {
     tool,
     code: 'en',
+    paper: 'smooth',
     brush: { ...brushDefaults(), smoothing: 10 },
     brushPresets: { brush: 'round', eraser: 'round', smudge: 'soft-round' },
   } as unknown as EditorState

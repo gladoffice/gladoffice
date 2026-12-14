@@ -418,8 +418,7 @@ export function strokeMediaIds(values: object, paper: PaperId): (TipId | PaperId
 export function strokeLook(
   values: object,
   paper: PaperId = 'smooth',
-  maps: (id: TipId | PaperId) => readonly GrayMap[] | null | undefined = (id) =>
-    readyMedia.get(id),
+  maps: (id: TipId | PaperId) => readonly GrayMap[] | null | undefined = (id) => readyMedia.get(id),
 ): StrokeLook {
   const n = (path: string) => fieldValue(values, path) as number
   const share = (path: string) => n(path) / 100

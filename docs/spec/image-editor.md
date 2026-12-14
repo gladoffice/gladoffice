@@ -1375,12 +1375,13 @@ per-dab budget`) holds each to a multiple of the plain Brush's time on the same 
   and the picture's paper as `grain` (none on Smooth); a bristle bitmap tip's hairs are not
   used by a wet stroke (its mask is). The reservoir holds a turned tip's corners (√2 of the
   size). The wash's `finish` runs once when the stroke ends. Wet strokes lay their dabs an
-  eighth of the size apart, whatever the tip. The `brush` op, the CLI and MCP take the fields
+  eighth of the size apart, or a bitmap tip's own spacing where that is closer (further apart,
+  a hair mask's streaks show each dab as a rung). The `brush` op, the CLI and MCP take the fields
   through `src/brush/fields.ts` (One core, thin shells); the demo harness
   (`bench/brush-wet-demo.ts`) writes PNGs of each medium beside the plain opacity brush.
 - Wiring tests (`tests/brush-wet-stroke.test.ts`): `a watercolour stroke darkens its edge
-  when it ends`, `an oil stroke drags the colour it crosses`, `a wet stroke keeps to the
-  selection and is one undo step`, `a wash on Smooth paper does not granulate`; E2E
+when it ends`, `an oil stroke drags the colour it crosses`, `a wet stroke keeps to the
+selection and is one undo step`, `a wash on Smooth paper does not granulate`; E2E
   (`e2e/web/image-editor-brush-options.spec.ts`): `a watercolour stroke darkens its edge`,
   `an oil drag picks up colour`.
 - Acceptance (`tests/brush-wet.test.ts`): `with no pickup the brush lays its own colour`,

@@ -361,9 +361,11 @@ export class Stroke {
   /** the dab distance: the tip's reach from its centre along the way's direction (dx, dy), times the share */
   private spacing(r: number, c: number, s: number, dx: number, dy: number): number {
     // a bitmap tip's spacing is its own share of the reach's diameter, at least half a pixel;
-    // a wet brush's is an eighth of the size whatever its tip (Brush engine › Wet media)
-    const bitmap = this.bitmap && !this.wet ? this.bitmap : null
-    const share = bitmap ? 2 * TIP_SPACING[bitmap] : this.share
+    // a wet brush's an eighth of the size, or its bitmap tip's if closer: further apart, a
+    // hair mask's streaks show each dab (Brush engine › Wet media)
+    const bitmap = this.bitmap
+    const own = bitmap ? 2 * TIP_SPACING[bitmap] : this.share
+    const share = this.wet ? Math.min(own, this.share) : own
     const least = bitmap ? 0.5 : 1
     if (this.plain) return Math.max(least, r * share)
     // no direction yet: the tip's shortest reach

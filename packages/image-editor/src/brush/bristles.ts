@@ -32,14 +32,20 @@ const BRIDGE_FROM = 0.55
 const smooth = (t: number) => t * t * (3 - 2 * t)
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
 
-/** smooth value noise 0–1 along `t` (a lattice step a unit) for line `line` under `seed` */
-function wave(seed: number, line: number, t: number): number {
-  const i = Math.floor(t)
-  const a = hash01(seed, i, line)
-  return a + (hash01(seed, i + 1, line) - a) * smooth(t - i)
-}
-
 export class Bristles {
+  /** each noise line's lattice values by index + 1 (the way starts at −1 lattice step at most): every pixel of every dab reads them */
+  private readonly lattice = new Map<number, number[]>()
+
+  /** smooth value noise 0–1 along `t` (a lattice step a unit) for line `line` */
+  private wave(line: number, t: number): number {
+    const i = Math.floor(t)
+    let values = this.lattice.get(line)
+    if (!values) this.lattice.set(line, (values = []))
+    const a = (values[i + 1] ??= hash01(this.seed, i, line))
+    const b = (values[i + 2] ??= hash01(this.seed, i + 1, line))
+    return a + (b - a) * smooth(t - i)
+  }
+
   private readonly load = new Float32Array(TRACKS + 1)
   private readonly period = new Float32Array(TRACKS + 1)
   private readonly start = new Float32Array(TRACKS + 1)
@@ -82,11 +88,13 @@ export class Bristles {
    * there (inkAt).
    */
   deposit(map: GrayMap, u: number, v: number, along: number, left: number, ink: number): number {
+    // the mask is 0 past the tip's short axis, whatever the wobble along the long one
+    if (v < -1 || v > 1) return 0
     const b = ((u + 1) / 2) * BANDS
     const b0 = Math.floor(b)
     const t = along / (2.5 * this.size)
-    const w0 = wave(this.seed, 100 + b0, t)
-    const w = w0 + (wave(this.seed, 101 + b0, t) - w0) * smooth(b - b0)
+    const w0 = this.wave(100 + b0, t)
+    const w = w0 + (this.wave(101 + b0, t) - w0) * smooth(b - b0)
     const u2 = u + WOBBLE * (2 * w - 1)
     const m = sampleTip(map, u2, v)
     if (m <= 0) return 0
@@ -100,8 +108,8 @@ export class Bristles {
     const own = ink * this.load[k]!
     const wet = clamp01((own - BRIDGE_FROM) / (1 - BRIDGE_FROM))
     // a loaded hair's ink fills the gaps beside it; a drying one shows the hair itself
-    const body = 1 - Math.pow(1 - m, 1 + 12 * wet * wet)
-    const n = wave(this.seed, 32 + k, along / this.period[k]!)
+    const body = wet > 0 ? 1 - Math.pow(1 - m, 1 + 12 * wet * wet) : m
+    const n = this.wave(32 + k, along / this.period[k]!)
     // dry (inkDeposit's dryness): the paper shows where the hair's ink and its strength are
     // lowest first, a gap that lengthens as the dryness grows; what still touches stays dark
     const dryness = Math.max(0, 1 - own / DRY_BELOW)

@@ -17,7 +17,11 @@ const PER_DAB = 0.3
  * Blur (a 3 × 3 mean, mixed in by `strength()` %, 1–100, and the dab's falloff) or sharpen
  * (the difference from that mean added back, clamped) under each dab of `pixels`.
  */
-export function focusFilter(sharpen: boolean, { width, height, data }: Pixels, strength: () => number): DabFilter {
+export function focusFilter(
+  sharpen: boolean,
+  { width, height, data }: Pixels,
+  strength: () => number,
+): DabFilter {
   // the dab's box (and a pixel round it) as it was before the dab, so the mean reads no changed pixel
   let copy = new Uint8ClampedArray(0)
   let bx = 0
@@ -32,7 +36,10 @@ export function focusFilter(sharpen: boolean, { width, height, data }: Pixels, s
       bh = Math.min(height, y1 + 1) - by
       copy = new Uint8ClampedArray(bw * bh * 4)
       for (let y = 0; y < bh; y++)
-        copy.set(data.subarray(((by + y) * width + bx) * 4, ((by + y) * width + bx + bw) * 4), y * bw * 4)
+        copy.set(
+          data.subarray(((by + y) * width + bx) * 4, ((by + y) * width + bx + bw) * 4),
+          y * bw * 4,
+        )
     },
     pixel(p, x, y, cov) {
       const k = (cov * strength()) / 100
@@ -66,10 +73,16 @@ export function toneFilter(
       const i = p * 4
       const l = (0.299 * data[i]! + 0.587 * data[i + 1]! + 0.114 * data[i + 2]!) / 255
       // the share of the change this pixel's lightness gets in the range
-      const w = tone.range === 'shadows' ? (1 - l) ** 2 : tone.range === 'highlights' ? l * l : 4 * l * (1 - l)
+      const w =
+        tone.range === 'shadows'
+          ? (1 - l) ** 2
+          : tone.range === 'highlights'
+            ? l * l
+            : 4 * l * (1 - l)
       const k = ((cov * w * tone.exposure) / 100) * PER_DAB
       const dark = darkens()
-      for (let c = 0; c < 3; c++) data[i + c] = dark ? data[i + c]! * (1 - k) : data[i + c]! + (255 - data[i + c]!) * k
+      for (let c = 0; c < 3; c++)
+        data[i + c] = dark ? data[i + c]! * (1 - k) : data[i + c]! + (255 - data[i + c]!) * k
     },
   }
 }
@@ -83,5 +96,13 @@ export function filterStroke(
   mask: Uint8Array | null,
   filter: DabFilter,
 ): Stroke {
-  return new Stroke(pixels, edit, { mode: 'filter', size, opacity: 1, hardness, color: [0, 0, 0], mask, filter })
+  return new Stroke(pixels, edit, {
+    mode: 'filter',
+    size,
+    opacity: 1,
+    hardness,
+    color: [0, 0, 0],
+    mask,
+    filter,
+  })
 }

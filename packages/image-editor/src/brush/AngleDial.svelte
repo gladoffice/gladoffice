@@ -16,7 +16,9 @@
 
   function fromPointer(e: PointerEvent) {
     const box = (e.currentTarget as Element).getBoundingClientRect()
-    const a = (Math.atan2(e.clientY - box.y - box.height / 2, e.clientX - box.x - box.width / 2) * 180) / Math.PI
+    const a =
+      (Math.atan2(e.clientY - box.y - box.height / 2, e.clientX - box.x - box.width / 2) * 180) /
+      Math.PI
     angle = wrap(e.shiftKey ? Math.round(a / 15) * 15 : a)
   }
 
@@ -50,7 +52,12 @@
   <svg viewBox="-14 -14 28 28" aria-hidden="true">
     <circle r="13" class="pe-dial-ring" />
     {#if follows}<path d="M -11 0 H 9 M 6 -3 L 9 0 L 6 3" class="pe-dial-way" />{/if}
-    <ellipse rx="10" ry={Math.max(1, (10 * roundness) / 100)} transform="rotate({angle})" class="pe-dial-tip" />
+    <ellipse
+      rx="10"
+      ry={Math.max(1, (10 * roundness) / 100)}
+      transform="rotate({angle})"
+      class="pe-dial-tip"
+    />
   </svg>
 </span>
 

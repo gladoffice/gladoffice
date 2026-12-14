@@ -45,9 +45,19 @@ export class PressedStroke implements Painting {
         return true
       },
       // the engine could not load (offline before it was cached): the press paints nothing
-      () => false,
+      () => {
+        this.failedToLoad = true
+        return false
+      },
     )
   }
+
+  /** the stroke is still waiting for its engine or media (`ready` has not settled) */
+  get waiting(): boolean {
+    return !this.painting && !this.dropped && !this.failedToLoad
+  }
+  /** the engine could not load: the press paints nothing */
+  failedToLoad = false
 
   get box(): [number, number, number, number] {
     return this.painting?.box ?? NONE

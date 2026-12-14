@@ -239,8 +239,7 @@ export function opBrush(raw: Raw, tool: BrushTool = 'brush'): Raw {
   const preset = (toolPresetValues(start, (raw.preset as string) ?? TOOL_START[start].preset) ??
     TOOL_START[start].values) as Raw
   const out: Raw = { ...preset, ...raw }
-  for (const group of GROUPS)
-    out[group] = { ...(preset[group] as Raw), ...(raw[group] as Raw) }
+  for (const group of GROUPS) out[group] = { ...(preset[group] as Raw), ...(raw[group] as Raw) }
   return out
 }
 

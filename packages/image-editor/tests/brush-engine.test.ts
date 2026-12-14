@@ -239,6 +239,8 @@ describe('brush engine', () => {
       'round-wash',
       'flat-wash',
       'wet-on-wet',
+      'granulating-wash',
+      'gouache',
       'graphite-pencil',
       'charcoal',
       'chalk',

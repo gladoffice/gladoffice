@@ -517,7 +517,8 @@ async function release(ed: EditorState, e: PointerEvent) {
     const end = held.smoother.end()
     if (end) held.stroke.to(...end, e.timeStamp)
     // a stroke still waiting for its engine or media paints its points first (Brush engine › Loading)
-    const painted = held.stroke instanceof PressedStroke ? await held.stroke.ready : true
+    const s = held.stroke
+    const painted = s instanceof PressedStroke ? (s.waiting ? await s.ready : !s.failedToLoad) : true
     if (ed.stroke === held) {
       held.stroke.finish?.()
       if (painted) doc.commit(held.edit)

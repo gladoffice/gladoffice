@@ -62,9 +62,15 @@ describe('PressedStroke', () => {
 
   it('a press with everything loaded paints at once', async () => {
     const painting = recorder()
-    const first = new PressedStroke(() => recorder(), () => {})
+    const first = new PressedStroke(
+      () => recorder(),
+      () => {},
+    )
     await first.ready
-    const s = new PressedStroke(() => painting, () => {})
+    const s = new PressedStroke(
+      () => painting,
+      () => {},
+    )
     s.to(1, 1)
     expect(painting.points).toHaveLength(1)
   })
