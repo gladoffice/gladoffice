@@ -150,6 +150,6 @@ test('desktop CI preserves browser engines and does not add release or signing a
   assert.match(workflow, /^permissions:\s+contents: read\s*$/m)
   assert.doesNotMatch(
     workflow,
-    /secrets\.|contents: write|gh release|npm publish|TAURI_SIGNING|APPLE_CERTIFICATE|CSC_LINK|minisign -S/,
+    /secrets\.|contents: write|gh release|npm publish|DESKTOP_UPDATE_KEY|TAURI_SIGNING|APPLE_CERTIFICATE|CSC_LINK|minisign -S/,
   )
 })

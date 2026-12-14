@@ -107,6 +107,10 @@ test('the manifest and the tarball are attested by their digests and the manifes
     provenance,
     /gh release upload "\$GITHUB_REF_NAME" gladoffice-web-manifest\.txt --clobber/,
   )
+  // a web release is never GitHub's latest: that stays the newest desktop release, whose
+  // downloads and feeds it holds (the owner's release order, 2026-12-14: web first)
+  assert.match(provenance, /gh release create "\$GITHUB_REF_NAME" --latest=false /)
+  assert.doesNotMatch(workflow, /--latest(?!=false)|gh release edit/)
   // the tarball is large: it stays the workflow's artifact and is not uploaded to the release
   assert.doesNotMatch(provenance, /gh release upload[^\n]*tar\.gz/)
   // it builds nothing and checks nothing out

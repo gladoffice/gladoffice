@@ -160,6 +160,21 @@ test('update feed problems are each reported', () => {
   assert.deepEqual(feedProblems(feeds(), tag, without(`${assets['linux-deb']}.minisig`)), [])
 })
 
+test('a release of some systems needs only their feeds (the owner order: Linux first)', () => {
+  const linux = feeds()
+  delete linux['latest.yml']
+  assert.deepEqual(feedProblems(linux, tag, has, undefined, ['linux']), [])
+  assert.match(
+    feedProblems(linux, tag, has, undefined, ['linux', 'windows']).join(),
+    /no latest\.yml/,
+  )
+  const windows = feeds()
+  delete windows['latest-linux.yml']
+  assert.deepEqual(feedProblems(windows, tag, has, undefined, ['windows']), [])
+  assert.match(feedProblems(windows, tag, has, undefined, ['linux']).join(), /no latest-linux\.yml/)
+  assert.match(feedProblems(feeds(), tag, has, undefined, ['beos']).join(), /unknown system beos/)
+})
+
 test("a feed's sha512 is the asset's own, or the updater refuses the download", () => {
   const digests = { [assets['linux-appimage']]: 'abc==', [assets['linux-deb']]: 'def==' }
   digests[assets['windows-setup']] = 'ghi=='
