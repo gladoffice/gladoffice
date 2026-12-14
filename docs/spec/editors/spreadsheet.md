@@ -2329,6 +2329,15 @@ saves its drawing and undoes`.
   says "Advance options"). Acceptance (`univer-locale-switch.test.ts`):
   `no Univer string names Univer in any language`,
   `Univer's clipboard note, Name Manager title and Advanced options come from the Sheets dictionaries`.
+- **Notes.** Shift+F2 (and New Note) opens Univer's note popup on the active cell with
+  its text area focused, and the keys typed right away are the note's text, however busy
+  the page is. Univer's note view read the note in an effect after its first render: on a
+  busy page the first keys went into a text area React did not control yet, and the late
+  update then reset it to the note's old text, so the note was saved empty (Alpha
+  candidate run, 2026-12-14). `patches/@univerjs%2Fsheets-note-ui@0.25.1.patch` reads it
+  before the first render. Acceptance: `text typed as the note popup focuses is kept`
+  (`sheets-note-popup.test.ts`), `Sheets Shift+F2 opens the note editor on the active cell`
+  (E2E, `sheets-keys.nightly.spec.ts`).
 - **Language and theme.** The chrome reads the language from its store; the island
   runtime's `gladoffice-lang-changed` event updates it in the same frame as the React
   dictionaries. Colours come from the tokens, so the theme switch needs no code.
