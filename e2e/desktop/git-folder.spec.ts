@@ -3,12 +3,19 @@
 // (docs/spec/git-folder.md, Turning it on, Saving in a git folder, Version history in a git
 // folder; desktop-electron.md, Tests).
 import { execFileSync } from 'node:child_process'
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { expect, test } from '@playwright/test'
 import { editor, fileMenuItem } from '../web/helpers'
 import { launchApp } from './electron'
-import { answerDialogs, homeReady, openText, pickableTemp, stubDialogs } from './desktop-helpers'
+import {
+  answerDialogs,
+  homeReady,
+  openText,
+  pickableTemp,
+  removePickableTemp,
+  stubDialogs,
+} from './desktop-helpers'
 
 const git = (folder: string, ...args: string[]) =>
   execFileSync('git', ['-C', folder, ...args], { encoding: 'utf8', stdio: 'pipe' }).trim()
@@ -86,6 +93,6 @@ test('Version history turns on a git folder, Save with note makes a version, and
       await launched.close()
     }
   } finally {
-    await rm(root, { recursive: true, force: true })
+    await removePickableTemp(root)
   }
 })
