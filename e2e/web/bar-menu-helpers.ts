@@ -2,9 +2,13 @@
 // The narrow top bar's Menu (docs/spec/shell.md, Header › Narrow bar): at 650 px and narrower
 // every icon of the bar is a row of one Menu. These reach a bar control at any width.
 import { expect, type Locator, type Page } from '@playwright/test'
+import { appMounted } from './helpers'
 
-/** whether the bar shows its Menu in place of its icons */
-const narrowBar = (page: Page) => page.locator('#bar-menu-button').isVisible()
+/** whether the bar shows its Menu in place of its icons (the first paint has neither) */
+const narrowBar = async (page: Page) => {
+  await appMounted(page)
+  return page.locator('#bar-menu-button').isVisible()
+}
 
 /** opens the Menu and returns its list */
 export async function openBarMenu(page: Page): Promise<Locator> {

@@ -180,7 +180,9 @@ test('a code element plays and seeks on the canvas, with no network and no acces
     top: 'SecurityError',
     storage: 'SecurityError',
     cookie: 'SecurityError',
-    socket: expect.stringMatching(/TypeError|SecurityError|SyntaxError/),
+    // each engine refuses the socket its own way: Firefox's constructor throws its internal
+    // NS_ERROR_CONTENT_BLOCKED for the CSP block, the others fail the connection
+    socket: expect.stringMatching(/TypeError|SecurityError|SyntaxError|NS_ERROR_CONTENT_BLOCKED/),
   })
   // a picture from the app's own origin is refused by the page's policy too
   const picture = await code.evaluate(

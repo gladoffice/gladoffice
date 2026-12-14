@@ -121,7 +121,18 @@ export async function fileMenuItem(page: Page, name: RegExp, submenu?: RegExp): 
   await frame.getByRole('menuitem', { name }).click()
 }
 
+/**
+ * Waits for the app to replace the HTML's first paint (docs/spec/shell.md, Home › Heading
+ * first). Its scripts load at low priority, so right after `page.goto` the page can be the
+ * static heading alone: no Home button, no bar, no drop handler. `#panels` is the app's own;
+ * a page without the app's root (a site page, about:blank) has nothing to wait for.
+ */
+export async function appMounted(page: Page): Promise<void> {
+  await page.locator('#panels, body:not(:has(#app))').first().waitFor({ state: 'attached' })
+}
+
 export async function openFile(page: Page, path: string): Promise<void> {
+  await appMounted(page)
   const chooser = page.waitForEvent('filechooser')
   const home = page.getByRole('button', { name: 'Open or drop a file', exact: false })
   if (await home.isVisible()) await home.click()
@@ -337,6 +348,8 @@ export async function dropFile(
   bytes: Uint8Array,
   mimeType: string,
 ): Promise<void> {
+  // a drop on the first paint is lost: the app's drop handler is not there yet
+  await appMounted(page)
   const data = await page.evaluateHandle(
     ({ name, bytes, mimeType }) => {
       const transfer = new DataTransfer()
