@@ -19,6 +19,7 @@ import type {
   CanvasElement,
   ElementAnimation,
 } from '../../packages/artboard/src/types'
+import { expectBudget } from '../../tools/testing/perf-gate.mjs'
 import { dropFile, editor, fallbackFileApis } from './helpers'
 import { GLAD_MIME, gladBytes, groupBox } from './glad-file'
 
@@ -397,7 +398,7 @@ test('thirty elements animate at 60 fps without layout', async ({
   // the motion runs on the compositor: no layout while it plays (one as it starts), almost
   // no script
   expect(layouts).toBeLessThanOrEqual(3)
-  expect(script).toBeLessThan(2)
+  expectBudget(expect, 'script a frame, ms', script, 2)
 })
 
 test('batch 2 plays in the browser as the sampler says', async ({

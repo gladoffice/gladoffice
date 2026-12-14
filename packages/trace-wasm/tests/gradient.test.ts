@@ -2,6 +2,7 @@
 // Verifies that adjacent palette bands merge into linear and radial gradients, and that a
 // gently shaded large region is fitted as one.
 import { expect, it } from 'vitest'
+import { expectBudget } from '../../../tools/testing/perf-gate.mjs'
 import { mergeRamps } from '../src/gradient'
 import { mae } from '../src/metrics'
 import { quantize } from '../src/palette'
@@ -214,7 +215,7 @@ it.skipIf(!REAL)('merges the photo ramps in under eight seconds (a loaded machin
     expect(label).toBeLessThan(map.palette.length)
     expect(used.has(label)).toBe(true)
   }
-  expect(elapsed).toBeLessThan(8000)
+  expectBudget(expect, 'photo ramps merged, ms', elapsed, 8000)
 })
 
 it('Automatic traces a gently shaded background as one gradient, under its text', async () => {

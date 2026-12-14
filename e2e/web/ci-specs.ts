@@ -90,7 +90,7 @@ export const SLOW = [
   'code.spec.ts', // 1.0
   'template-card-shapes.spec.ts', // 1.0
   'interactive-slides.spec.ts', // 1.0
-  'template-search-time.spec.ts', // over 1 min; its timing limits are flaky under load (2026-12-02)
+  'template-search-time.spec.ts', // over 1 min
   // measured on Chromium, one worker, load about 20 (2026-11-22)
   'a11y-keyboard.spec.ts', // 2.5
   'label-in-name.spec.ts', // 1.1

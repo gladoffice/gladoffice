@@ -94,6 +94,7 @@ describe('unitedWinding', () => {
     }
     const start = performance.now()
     expect(unitedWinding(d)).toBe(d)
+    // Hang guard: 2,000 pieces compared point by point, pair by pair, take far longer
     expect(performance.now() - start).toBeLessThan(1000)
   })
 })

@@ -106,6 +106,7 @@ describe('open files', () => {
     const path = notes(env.GLADOFFICE_HOME!)
     const started = Date.now()
     expect((await applyText(path, env)).code).toBe(0)
+    // Hang guard: with nothing to ask the writer waits for nothing
     expect(Date.now() - started).toBeLessThan(5000)
     expect(await askOpen(env, path)).toEqual({ open: [], unanswered: [] })
   })
@@ -116,7 +117,8 @@ describe('open files', () => {
     app.openTabs = () => undefined
     const started = Date.now()
     const silent = await applyText(path, app.env)
-    expect(Date.now() - started).toBeLessThan(2500)
+    // Hang guard: the four-second wait alone takes 4,000 ms however fast the machine is
+    expect(Date.now() - started).toBeLessThan(3900)
     expect(silent.code).toBe(0)
     expect(readFileSync(path, 'utf8')).toContain('two')
     expect(silent.json().warnings).toBeUndefined()
@@ -152,14 +154,13 @@ describe('open files', () => {
       asked = app.openChecks.length
       expect(await apply()).toBe(0)
       expect(app.openChecks.length).toBeGreaterThan(asked)
-      // a silent endpoint is dropped: no second question, no second wait
+      // a silent endpoint is dropped: no second question, so no second wait (counted, not
+      // timed: a one-second wait and a busy machine's slow call look alike on the clock)
       app.openTabs = () => undefined
       expect(await apply()).toBe(0)
       asked = app.openChecks.length
-      const started = Date.now()
       expect(await apply()).toBe(0)
       expect(app.openChecks.length).toBe(asked)
-      expect(Date.now() - started).toBeLessThan(900)
       // five minutes later it is asked again, without a warning
       const now = Date.now
       Date.now = () => now() + 5 * 60_000 + 1

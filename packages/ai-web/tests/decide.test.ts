@@ -220,6 +220,7 @@ describe("decisions answer with the user's model", () => {
         timeoutMs: 50,
       }),
     ).rejects.toBeInstanceOf(ProviderError)
+    // Hang guard: the 50 ms limit, not the hanging fetch, ends the call
     expect(Date.now() - started).toBeLessThan(5000)
     const body = JSON.parse(hanging.mock.calls[0]![1].body as string)
     expect(body.thinking).toEqual({ type: 'disabled' })

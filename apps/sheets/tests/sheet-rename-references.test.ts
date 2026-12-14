@@ -575,6 +575,7 @@ describe('anchors, grid edges and writers (Codex r10)', () => {
     const source = await dataWith((sheet) => sheet.replace('</sheetData>', `${rows}</sheetData>`))
     const started = performance.now()
     const saved = await applyCellEditsToXlsx(source, [], insertRowOn('Data'))
+    // Hang guard: one pass over 8,000 formulas; a pass per formula takes far longer
     expect(performance.now() - started).toBeLessThan(4000)
     expect(await dataXml(saved.buffer)).toContain('<f>A8020*2</f>')
   })

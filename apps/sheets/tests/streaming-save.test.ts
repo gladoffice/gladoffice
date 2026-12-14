@@ -153,5 +153,6 @@ it('firstCellInside finds the first edited cell inside a range', () => {
   const pasted = Array.from({ length: 100_000 }, (_, row) => ({ row, column: 2001 }))
   const started = performance.now()
   expect(firstCellInside(pasted, tall)).toBeUndefined()
+  // Hang guard: indexed, milliseconds; every cell against every array is 10^8 tests
   expect(performance.now() - started).toBeLessThan(2000)
 })

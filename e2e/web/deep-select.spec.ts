@@ -2,6 +2,7 @@
 // Selecting inside groups (docs/spec/editors.md, Selecting inside groups) on a real website
 // template whose call-to-action text sits eleven groups deep.
 import { expect, test, type Frame, type FrameLocator, type Page } from '@playwright/test'
+import { expectBudget } from '../../tools/testing/perf-gate.mjs'
 import { editor } from './helpers'
 
 const TEMPLATE = 'website-mermaid-day-bristol-g33799'
@@ -98,7 +99,7 @@ test('ctrl-click selects a deep text directly and ctrl-double-click edits it', a
   await expect(frame.locator(`[data-el-id="${TEXT}"] [contenteditable="true"]`)).toBeVisible()
 })
 
-test('a double-click answers within 100 ms', async ({ page }) => {
+test('a double-click answers within 100 ms', { tag: '@perf' }, async ({ page }) => {
   const { frame, inner } = await open(page)
   const text = frame.locator(`[data-el-id="${TEXT}"]`).first()
   // from the dblclick event to the new selection in the page, and the task after it (the
@@ -120,6 +121,5 @@ test('a double-click answers within 100 ms', async ({ page }) => {
   await selected(frame, PATH[1]!)
   const took = await inner.waitForFunction(() => (window as unknown as { tookMs?: number }).tookMs)
   const ms = (await took.jsonValue()) as number
-  console.log(`double-click answered in ${ms.toFixed(1)} ms`)
-  expect(ms).toBeLessThan(100)
+  expectBudget(expect, 'double-click answered, ms', ms, 100)
 })

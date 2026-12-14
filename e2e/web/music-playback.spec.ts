@@ -3,6 +3,7 @@
 // Seeking): the library's Canon (4.5 minutes, six tracks) sounds soon after Play, shows
 // "Preparing sound…" until it does, and seeks to 1:00.
 import { expect, test } from '@playwright/test'
+import { expectBudget } from '../../tools/testing/perf-gate.mjs'
 import { editor, fallbackFileApis, openFile } from './helpers'
 
 const canon = 'packages/music-library/library/pieces/classical-pachelbel-canon.gladmusic'
@@ -41,12 +42,12 @@ test('music Canon plays within a second, shows preparing, and seeks to 1:00', as
     timeout: 30_000,
   })
   const first = await page.evaluate(
-    () => (window as unknown as { musicStarts: number[] }).musicStarts[0]!,
+    () => (window as unknown as { musicStarts: number[] }).musicStarts[0],
   )
-  const latency = first - clicked.at
-  console.info(`Canon: Play to the first node ${Math.round(latency)} ms`)
-  // the target is under about 1 s on first use; this machine is shared and loaded
-  expect(latency).toBeLessThan(5_000)
+  // a sound node started, however long it took
+  expect(first).toEqual(expect.any(Number))
+  // the target is under about 1 s on first use
+  expectBudget(expect, 'Canon: Play to the first node, ms', first! - clicked.at, 5_000)
 
   const clock = async () => {
     const [m, s] = (await music.locator('.music-clock').textContent())!.split(' / ')[0]!.split(':')

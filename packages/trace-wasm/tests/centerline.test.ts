@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Tests that binary ink traces to open strokes and closed loops.
 import { expect, test } from 'vitest'
+import { expectBudget } from '../../../tools/testing/perf-gate.mjs'
 import { centerlines } from '../src/centerline'
 import { scene } from './png'
 
@@ -129,8 +130,7 @@ test('The thresholded scan traces within one second with a plausible stroke widt
   const mask = Uint8Array.from({ length: width * height }, (_, i) => Number(data[4 * i]! < 128))
   const started = performance.now()
   const { subpaths, strokeWidth } = centerlines(mask, width, height)
-  const elapsed = performance.now() - started
-  expect(elapsed).toBeLessThan(1000)
+  expectBudget(expect, 'centerlines of the scan, ms', performance.now() - started, 1000)
   expect(subpaths.length).toBeGreaterThan(1)
   expect(strokeWidth).toBeGreaterThanOrEqual(1)
   expect(strokeWidth).toBeLessThanOrEqual(10)

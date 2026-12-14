@@ -330,6 +330,7 @@ describe('package rules', () => {
     )
     const started = performance.now()
     const rels = relsAfter(repairDocx(parts), parts)
+    // Hang guard: one look per relationship; a document search per relationship takes far longer
     expect(performance.now() - started).toBeLessThan(5_000)
     expect(rels).not.toContain('rIdGone')
     expect(rels.match(/TargetMode="External"/g)).toHaveLength(count)

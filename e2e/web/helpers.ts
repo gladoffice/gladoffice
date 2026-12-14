@@ -66,6 +66,21 @@ export async function allowClipboard(context: BrowserContext): Promise<void> {
     )
 }
 
+export type Connection = { type?: string; effectiveType?: string; saveData?: boolean }
+
+/**
+ * Report `connection` as `navigator.connection` from the page's first script. A metered one
+ * (`saveData`) turns the shell's idle preload off (apps/web/src/prefetch.ts, meteredHere).
+ */
+export async function emulateConnection(page: Page, connection: Connection): Promise<void> {
+  await page.addInitScript((connection) => {
+    Object.defineProperty(Navigator.prototype, 'connection', {
+      configurable: true,
+      get: () => ({ ...connection, addEventListener() {}, removeEventListener() {} }),
+    })
+  }, connection)
+}
+
 export async function fallbackFileApis(page: Page): Promise<void> {
   // Deliberately exercise the real input + download path on every engine.
   await page.addInitScript(() => {
@@ -169,6 +184,13 @@ export function homeCardName(action: string): RegExp {
   return new RegExp(`(?:: |：)${action.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`)
 }
 
+/**
+ * How long an editor may take to open: a wait, not a budget (docs/testing/e2e.md, Timing in
+ * tests). On a machine busy with builds and other runs, first opens passed the expect
+ * default of 30 s and opened at once alone (2026-12-14).
+ */
+const EDITOR_OPEN_MS = 120_000
+
 export async function editor(page: Page, kind: PageKind): Promise<Locator>
 export async function editor(page: Page, kind: IslandKind): Promise<FrameLocator>
 export async function editor(page: Page, kind: Kind): Promise<EditorRoot>
@@ -179,14 +201,19 @@ export async function editor(page: Page, kind: Kind): Promise<EditorRoot> {
   // one), so `.last()` could pick a hidden one. The root is pinned to that tab's panel by its
   // id, so it still finds the editor after the test goes Home or to another tab.
   const active = page.locator('.editor-panel:not([hidden])')
-  await expect(active.locator(`${host}[data-editor-kind="${kind}"]`)).toBeVisible()
-  await expect(active.locator('.editor-loading')).toHaveCount(0)
+  const open = { timeout: EDITOR_OPEN_MS }
+  await expect(active.locator(`${host}[data-editor-kind="${kind}"]`)).toBeVisible(open)
+  await expect(active.locator('.editor-loading')).toHaveCount(0, open)
   const panel = `[id="${await active.getAttribute('id')}"]`
   const frame = pageKinds.includes(kind)
     ? page.locator(`${panel} .editor-page[data-editor-kind="${kind}"]`)
     : page.frameLocator(`${panel} iframe[data-editor-kind="${kind}"]`)
-  await expect(frame.locator('.gladoffice-file-menu-trigger')).toBeVisible()
-  await expect(page.locator('.tab[aria-selected="true"]')).not.toHaveAttribute('title', /Opening…/)
+  await expect(frame.locator('.gladoffice-file-menu-trigger')).toBeVisible(open)
+  await expect(page.locator('.tab[aria-selected="true"]')).not.toHaveAttribute(
+    'title',
+    /Opening…/,
+    open,
+  )
   // a new image opens with its start card (docs/spec/image-editor.md, Start card): Start
   // drawing at the card's own size (1200 × 800, white) leaves the picture as it was and
   // keeps the card's controls from catching the specs' presses on the canvas

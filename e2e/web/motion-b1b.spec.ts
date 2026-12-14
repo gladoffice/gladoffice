@@ -14,6 +14,7 @@ import {
 } from '../../packages/artboard/src/utils/factory'
 import { samplePage } from '../../packages/artboard/src/animation/sample'
 import type { ArtboardDocument, ElementAnimation } from '../../packages/artboard/src/types'
+import { expectBudget } from '../../tools/testing/perf-gate.mjs'
 import { dropFile, editor, fallbackFileApis } from './helpers'
 import { GLAD_MIME, gladBytes } from './glad-file'
 
@@ -396,8 +397,9 @@ test('thirty elements with the new effects animate without layout', async ({
   console.log(testInfo.annotations.at(-1)!.description)
   // segments, clips, filters and two mask sprites: a few layouts when they mount, none after
   expect(layouts).toBeLessThanOrEqual(6)
-  expect(script).toBeLessThan(4)
+  expectBudget(expect, 'script a frame, ms', script, 4)
   // clips, filters and masks are painted: the frame rate follows the machine's paint speed
-  // (60 fps idle here, 40–60 on a loaded machine with software rendering), so only a floor
-  expect(played.fps).toBeGreaterThan(idle.fps * 0.35)
+  // (60 fps idle here, 40–60 on a loaded machine with software rendering, 10 of 43 at load
+  // 19), so only a floor, as a budget: the idle page's frames cost nothing to paint
+  expectBudget(expect, 'frames lost to the effects, share', 1 - played.fps / idle.fps, 0.65)
 })

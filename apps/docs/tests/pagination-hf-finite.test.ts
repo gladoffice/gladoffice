@@ -19,6 +19,7 @@ describe('formatPageNumber finite guard', () => {
         expect(out.length).toBeLessThan(100)
       }
     }
+    // Hang guard: fifteen short strings take microseconds; an unbounded loop never ends
     expect(Date.now() - start).toBeLessThan(5000)
   })
 
