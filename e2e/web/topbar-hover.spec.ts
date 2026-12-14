@@ -2,6 +2,7 @@
 // The top bar's hover (docs/spec/shell.md, Header › Tabs › Look): a translucent shade over
 // whatever the bar is, so it shows on Home's plain bar and on a file's shaded one.
 import { expect, test, type Page } from '@playwright/test'
+import { appMounted } from './helpers'
 
 test.use({ viewport: { width: 1400, height: 800 } })
 
@@ -58,3 +59,23 @@ for (const theme of ['light', 'dark'] as const)
         expect(difference, `${selector} ${rest} -> ${hovered}`).toBeGreaterThanOrEqual(10)
       }
     })
+
+// Firefox sends a leave towards nothing when the Menu opens under the resting pointer
+// (docs/spec/shell.md, Header › Information); the Menu must not take it for a leave.
+test('the Menu a mouse opens stays open while the pointer rests on it, and closes once it leaves', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  await appMounted(page)
+  const button = page.locator('#bar-menu-button')
+  const list = page.locator('#bar-menu-list')
+  await button.click()
+  await expect(list).toBeVisible()
+  // past the 250 ms a leave waits before closing
+  await page.waitForTimeout(600)
+  await expect(button).toHaveAttribute('aria-expanded', 'true')
+  await expect(list).toBeVisible()
+  await page.mouse.move(20, 700)
+  await expect(list).toBeHidden()
+})

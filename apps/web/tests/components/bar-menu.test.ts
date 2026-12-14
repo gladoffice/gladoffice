@@ -182,6 +182,41 @@ it('the Menu opens on hover and its submenu on hovering its row', () => {
   expect(list().hidden).toBe(true)
 })
 
+it('a leave towards no element while the pointer is still on the Menu keeps it open', () => {
+  vi.useFakeTimers()
+  open()
+  const root = document.querySelector<HTMLElement>('.bar-menu')!
+  pointer('pointerenter', root)
+  const under = { element: button() as Element | null }
+  // jsdom has no layout: the element at the point is what the test says
+  document.elementFromPoint = () => under.element
+  const leave = (relatedTarget: Element | null) => {
+    const event = new MouseEvent('pointerleave', { clientX: 10, clientY: 10, relatedTarget })
+    Object.assign(event, { pointerType: 'mouse' })
+    root.dispatchEvent(event)
+  }
+  leave(null)
+  vi.advanceTimersByTime(300)
+  expect(button().getAttribute('aria-expanded')).toBe('true')
+  // the next pointerover says where the pointer went: outside the Menu, it closes
+  under.element = document.body
+  pointer('pointerover', document.body)
+  vi.advanceTimersByTime(300)
+  expect(button().getAttribute('aria-expanded')).toBe('false')
+  // the pointer really left the window: nothing of the Menu is at its last point
+  pointer('pointerenter', root)
+  leave(null)
+  vi.advanceTimersByTime(300)
+  expect(button().getAttribute('aria-expanded')).toBe('false')
+  // a leave towards another element closes it whatever the point says
+  pointer('pointerenter', root)
+  under.element = button()
+  leave(document.body)
+  vi.advanceTimersByTime(300)
+  expect(button().getAttribute('aria-expanded')).toBe('false')
+  Reflect.deleteProperty(document, 'elementFromPoint')
+})
+
 it('arrow keys move into and out of a submenu, and Escape closes one level', async () => {
   open()
   fireEvent.keyDown(window, { key: 'Tab' })
