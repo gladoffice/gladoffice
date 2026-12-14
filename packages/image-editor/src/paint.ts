@@ -261,7 +261,7 @@ export class Stroke {
 }
 
 /** the colour at (x, y) of a `width` × `height` RGBA buffer, bilinear and clamped to its edges, into `out` at `at` */
-function bilinear(
+export function bilinear(
   src: ArrayLike<number>,
   width: number,
   height: number,
