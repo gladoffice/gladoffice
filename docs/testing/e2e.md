@@ -141,6 +141,15 @@ GLADOFFICE_HARNESS_CHECK=1 GLADOFFICE_TEST_URL=http://127.0.0.1:4174 \
   (2026-12-12, Playwright 1.62; Chromium and WebKit fail it as a browser offline does). A
   spec that needs such a request to fail offline blocks service workers in Firefox
   (`test.use({ serviceWorkers })` by `browserName`, as `tts-download.spec.ts`).
+- Shift+F10 and the Menu key reach the page as keydowns only in Playwright's Firefox: it makes
+  no `contextmenu` event from them, which a plain Firefox and Playwright's Chromium do
+  (2026-12-14, Playwright 1.62, Firefox 153). A spec that opens a menu from the browser's
+  keyboard `contextmenu` skips Firefox (`docs-context-menu.spec.ts`); menus that read the keys
+  themselves (Home's style cards, the tabs) still run there.
+- The app's scripts load at low priority after the static first paint (shell.md, Home ›
+  Heading first), and Firefox mounts the app late enough for a step right after `page.goto`
+  to find only that HTML. The shared helpers (`openFile`, `dropFile`, the bar-menu helpers)
+  wait for `appMounted` first; a spec that checks the shell without them does the same.
 
 ## Chromium service-worker crash
 
