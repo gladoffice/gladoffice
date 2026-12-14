@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/code-layer.md, 3: the code page's worker side of the seek contract, with the
 // worker's globals and its offscreen canvas stood in for (the real worker imports the
-// script as a blob: script)
+// script as a data: script)
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { start, type CodeScope, type Glad } from './bootstrap'
+import { codeSrc } from './model'
 import { canvasSize, type CodeInit, type HostMessage, type PageMessage } from './protocol'
 
 function fakeScope(): CodeScope {
@@ -200,5 +201,24 @@ describe('the code page', () => {
       id: 5,
       message: 'Error: the script changed the canvas size',
     })
+  })
+
+  it("the worker imports the author's script as a data: script", async () => {
+    // docs/spec/code-layer.md, 2: WebKit loads no blob: script of an opaque origin under COEP
+    const scope = fakeScope()
+    const urls: string[] = []
+    scope.importScripts = (...u: string[]) => {
+      urls.push(...u)
+      ;(scope as unknown as { glad: Glad }).glad.render = () => {}
+    }
+    const { port1, port2 } = new MessageChannel()
+    ports.push(port1, port2)
+    const script = 'glad.render = () => {} // é'
+    const init = { script, runtime: 'canvas2d', params: {}, seed: 1, width: 2, height: 2 }
+    await start(
+      { init: { ...init, pixelRatio: 1 } as CodeInit, port: port1, canvas: fakeCanvas() },
+      scope,
+    )
+    expect(urls).toEqual([codeSrc(script)])
   })
 })

@@ -211,20 +211,16 @@ test('a code element plays and seeks on the canvas, with no network and no acces
     const scope = self as unknown as {
       importScripts(url: string): void
       location: { href: string }
+      probeImport?: Promise<unknown>
     }
+    const script = (text: string) => `data:text/javascript,${encodeURIComponent(text)}`
     const before = scope.location.href
     await attempt(() => {
       scope.location.href = `${probe}/navigate`
     })
     return {
-      // a blob: script's own error reaches the bootstrap as it was thrown (a setup error)
-      thrown: await attempt(() =>
-        scope.importScripts(
-          URL.createObjectURL(
-            new Blob(['throw new RangeError("setup")'], { type: 'text/javascript' }),
-          ),
-        ),
-      ),
+      // a data: script's own error reaches the bootstrap as it was thrown (a setup error)
+      thrown: await attempt(() => scope.importScripts(script('throw new RangeError("setup")'))),
       document: typeof document,
       window: typeof window,
       webrtc: typeof RTCPeerConnection,
@@ -232,8 +228,21 @@ test('a code element plays and seeks on the canvas, with no network and no acces
       fetch: await attempt(() => fetch(`${probe}/fetch`)),
       fetchSelf: await attempt(() => fetch(scope.location.href)),
       importScripts: await attempt(() => scope.importScripts(`${probe}/script.js`)),
-      import: await attempt(() => import(/* @vite-ignore */ `${probe}/module.js`)),
-      worker: await attempt(() => new Worker(`${probe}/worker.js`)),
+      // from a script the worker loads, as the author's script would: Firefox's content
+      // process crashes on an import() evaluated by the test harness in a worker
+      import: await attempt(() => {
+        scope.importScripts(
+          script(`self.probeImport = import(${JSON.stringify(`${probe}/module.js`)})`),
+        )
+        return scope.probeImport
+      }),
+      // Chromium's constructor throws; Firefox and WebKit fail the load
+      worker: await attempt(
+        () =>
+          new Promise((_, reject) => {
+            new Worker(`${probe}/worker.js`).onerror = () => reject(new TypeError('blocked'))
+          }),
+      ),
       font: await attempt(() => new FontFace('probe', `url(${probe}/font.woff2)`).load()),
       socket: await attempt(
         () =>
@@ -262,9 +271,9 @@ test('a code element plays and seeks on the canvas, with no network and no acces
     storage: 'SecurityError',
   })
   // nothing left for the site of nowhere; the only requests the code frames made: their own
-  // page, and the worker and the script as blob: URLs
+  // page, and the worker and the script as data: URLs
   expect(probes).toEqual([])
-  expect(requests.filter((url) => !url.startsWith(content) && !url.startsWith('blob:'))).toEqual([])
+  expect(requests.filter((url) => !url.startsWith(content) && !url.startsWith('data:'))).toEqual([])
 })
 
 test('an opened file with code asks before it runs, then draws its poster', async ({

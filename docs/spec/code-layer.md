@@ -109,29 +109,31 @@ open WebRTC connections and add elements that load or prefetch, and no policy sh
 those (no CSP directive stops a frame navigating itself, and the app's `frame-src https:`
 allows the address for embeds); a worker has none of them (security review 2026-12-12).
 
-- **Policy**: `default-src 'none'; script-src 'sha256-<page>' 'sha256-<receiver>' blob:;
+- **Policy**: `default-src 'none'; script-src 'sha256-<page>' 'sha256-<receiver>' data:;
 style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data: blob:;
 connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors <app>; sandbox
 allow-scripts`, isolated (COEP `require-corp`, CORP `cross-origin`). No `allow-same-origin`:
   the page has an opaque origin however it is opened, so it reads no storage, cookie or
   page of the app, no other document and no AI key (they live on the app's origin). No
   `'unsafe-eval'` and no `'wasm-unsafe-eval'` (a later runtime may add the latter if it
-  needs it). The worker is made from a `blob:` URL of the page, so it inherits this policy
-  and the page's opaque origin (HTML: a worker from a local-scheme URL takes its creator's
-  policy container).
+  needs it). The worker is made from a `data:` URL, so it inherits this policy (HTML: a
+  worker from a local-scheme URL takes its creator's policy container) and has an opaque
+  origin of its own. Not `blob:`: WebKit refuses a `blob:` worker of an opaque origin under
+  COEP `require-corp`, and a `blob:` script that origin's worker makes (2026-12-14); a
+  `data:` URL names no server either, so the script sources stay local.
 - **Two parts.** The page (`packages/artboard/src/code/frame.ts`) makes the canvas, hands its
   drawing to an `OffscreenCanvas` (`transferControlToOffscreen`), starts the worker from the
   worker bundle it carries as text, and transfers to it the init, the app's port and the
   offscreen canvas; it listens to nothing from the worker and does nothing after. The worker
   (`packages/artboard/src/code/bootstrap.ts`) makes the context, the `glad` object and the
-  clock, runs the author's script (`importScripts` of a `blob:` URL it makes), and answers the
+  clock, runs the author's script (`importScripts` of its `data:` URL, `codeSrc`), and answers the
   port. The build bundles both into the page; the app never loads them.
 - **Every way out, shut** (the author's script runs in the worker only):
 
   | Channel                                                          | Shut by                                                                                       |
   | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
   | `fetch`, XHR, WebSocket, EventSource, WebTransport               | `connect-src 'none'` (inherited)                                                              |
-  | `importScripts`, `import()`, a nested `Worker`                   | `script-src` (`worker-src` falls back to it): our hashes, which name no URL, and `blob:` only |
+  | `importScripts`, `import()`, a nested `Worker`                   | `script-src` (`worker-src` falls back to it): our hashes, which name no URL, and `data:` only |
   | `FontFace` from a URL, a picture or file fetched for a bitmap    | `font-src` `data:` `blob:` only; `connect-src 'none'`                                         |
   | navigating itself, its parent or the top (`location = …`)        | a worker's `location` is read-only, and it has no `window`, `parent` or `top`                 |
   | WebRTC (STUN, TURN)                                              | `RTCPeerConnection` is not exposed in workers                                                 |
@@ -158,14 +160,18 @@ allow-scripts`, isolated (COEP `require-corp`, CORP `cross-origin`). No `allow-s
 - **Size**: the canvas is the element's box times the device pixel ratio (the export's scale
   in an export), at most 4096 px a side (`canvasSize` in `protocol.ts`, used by both ends).
 
-Acceptance (`apps/web/tests/usercontent.test.ts`): `the code page runs only its own and blob
+Acceptance (`apps/web/tests/usercontent.test.ts`): `the code page runs only its own and data
 scripts, loads nothing and connects nowhere`; (`code/frame.test.ts`) `the page gives the
-worker only the init, the port and the offscreen canvas`; (`code/runner.test.ts`) `the host
+worker only the init, the port and the offscreen canvas`; (`code/bootstrap.test.ts`) `the
+worker imports the author's script as a data: script`; (`code/runner.test.ts`) `the host
 talks to the code frame over its own port only`, `a page that never loads or a setup that
 never ends times out and stops the frame`, `a frame that never answers times out`; E2E
-(`e2e/web/code-layer.spec.ts`, Chromium): `a code element plays and seeks on the canvas, with
-no network and no access to the app` (in the worker, fetching, importing, starting a worker
-and navigating make no request, and there is no document and no `RTCPeerConnection`).
+(`e2e/web/code-layer.spec.ts`, Chromium, Firefox and WebKit): `a code element plays and seeks
+on the canvas, with no network and no access to the app` (in the worker, fetching, importing,
+starting a worker and navigating make no request, and there is no document and no
+`RTCPeerConnection`; the script's own `import()` is tried from a script the worker loads, as
+the author's script would: Firefox's content process crashes on an `import()` that the test
+harness evaluates in a worker).
 
 ## 3. The seek contract
 
@@ -409,7 +415,7 @@ code is sandboxed with no network): it runs as any site script does.
   `<iframe sandbox="allow-scripts" srcdoc=…>` (`aria-hidden`, no pointer events, filling the
   element's box): an opaque origin whose document is the code page's window script under a
   `<meta http-equiv="Content-Security-Policy">` with section 2's policy (that script by
-  hash, `blob:`, `connect-src 'none'`). The worker starts from a `blob:` URL there and
+  hash, `data:`, `connect-src 'none'`). The worker starts from a `data:` URL there and
   inherits that policy. The frame takes its init and port only from its parent, once, and
   the page drives it with `startCode` (section 3: the same watchdog, coalescing and replies).
   The `present` page's policy allows that script's hash too (a `srcdoc` frame also inherits
@@ -501,7 +507,7 @@ noted`; (`packages/cli/tests/code-export.test.ts`, a local Chrome) `--run-code e
 code's own frames, the same each time`, `without --run-code the export shows the poster and
 warns code_not_run`, `render --time --run-code draws the code at that moment`, `render
 --transitions --run-code draws the outgoing scene by its code too`;
-(`packages/cli/tests/code-page.test.ts`) `the CLI's code page runs only its own and blob
+(`packages/cli/tests/code-page.test.ts`) `the CLI's code page runs only its own and data
 scripts and connects nowhere`; (`packages/cli/tests/mcp-params.test.ts`) `a value that looks
 like a switch never becomes one`.
 

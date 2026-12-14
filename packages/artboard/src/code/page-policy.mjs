@@ -11,6 +11,13 @@ export const CODE_PAGE_POLICY =
   "default-src 'none'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; " +
   "font-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'"
 
+/**
+ * the code page's script sources beside its hashes: the worker and the author's script are
+ * data: scripts, which name no server and inherit the page's policy. Not blob:: WebKit
+ * refuses a blob: worker of an opaque origin under COEP require-corp (code-layer.md, 2).
+ */
+export const CODE_SCRIPT_SOURCES = 'data:'
+
 /** what the code page's receiver does with the app's message: start the worker (frame.ts) */
 export const CODE_PAGE_SHOW = 'function (data, ports) { gladofficeCode.answerParent(data, ports) }'
 

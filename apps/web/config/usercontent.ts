@@ -15,6 +15,7 @@ import { buildSync } from 'esbuild'
 import {
   CODE_PAGE_POLICY,
   CODE_PAGE_SHOW,
+  CODE_SCRIPT_SOURCES,
   contentReceiver,
 } from '@gladoffice/artboard/code/page-policy.mjs'
 
@@ -144,10 +145,11 @@ function pageSources(appOrigins: readonly string[]): Record<ContentPage, PageSou
       sandbox: 'allow-scripts allow-popups allow-popups-to-escape-sandbox',
       isolated: false,
     },
-    // Present for websites and apps: the export's pages, their scripts as blob: scripts
+    // Present for websites and apps: the export's pages, their scripts as blob: scripts; the
+    // code frames' scripts too (a srcdoc frame inherits this policy)
     present: {
       scripts: [presentScript],
-      scriptSources: `'${codeFrameHash()}' blob:`,
+      scriptSources: `'${codeFrameHash()}' blob: ${CODE_SCRIPT_SOURCES}`,
       policy: `default-src 'none'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data: blob:; ${COMMON}`,
       sandbox: 'allow-scripts',
       isolated: true,
@@ -181,11 +183,11 @@ function pageSources(appOrigins: readonly string[]): Record<ContentPage, PageSou
       isolated: true,
     },
     // a code element's script on the host's clock (docs/spec/code-layer.md, 2): our scripts
-    // by hash; the worker and the author's script are blob: scripts, which inherit this
+    // by hash; the worker and the author's script are data: scripts, which inherit this
     // policy; no network
     code: {
       scripts: [inline(codePageScript()), contentReceiver(appOrigins, CODE_PAGE_SHOW)],
-      scriptSources: 'blob:',
+      scriptSources: CODE_SCRIPT_SOURCES,
       policy: CODE_PAGE_POLICY,
       sandbox: 'allow-scripts',
       isolated: true,
