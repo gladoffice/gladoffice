@@ -170,11 +170,13 @@ worker imports the author's script as a data: script`; (`code/runner.test.ts`) `
 talks to the code frame over its own port only`, `a page that never loads or a setup that
 never ends times out and stops the frame`, `a frame that never answers times out`; E2E
 (`e2e/web/code-layer.spec.ts`, Chromium, Firefox and WebKit): `a code element plays and seeks
-on the canvas, with no network and no access to the app` (in the worker, fetching, importing,
-starting a worker and navigating make no request, and there is no document and no
-`RTCPeerConnection`; the script's own `import()` is tried from a script the worker loads, as
-the author's script would: Firefox's content process crashes on an `import()` that the test
-harness evaluates in a worker).
+on the canvas, with no network and no access to the app` (in the frame's window, in the worker
+and in two levels of nested `data:` workers that run: fetch, XHR, WebSocket, EventSource,
+`importScripts`, `import()` and a worker from a URL, and in the worker navigating and a
+`FontFace`, all aimed at a local server that records every connection, request and WebSocket
+handshake, and nothing reaches it; there is no document and no `RTCPeerConnection`; the ways
+out are tried from a script the worker loads, as the author's script would: Firefox's content
+process crashes on an `import()` that the test harness evaluates in a worker).
 
 ## 3. The seek contract
 
