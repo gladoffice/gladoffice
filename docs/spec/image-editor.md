@@ -3318,7 +3318,9 @@ Acceptance (`packages/image-editor/tests/looks.test.ts`):
   preset picker), each group a `group` named by its heading, each look an `option` named by
   the look's name, the chosen one `aria-selected` and outlined in the accent colour on the
   selected background, visible in both themes. The arrows, Home and End move through the
-  looks (up and down by the rendered rows) and the choice follows the focus, so each previews
+  looks (up and down by the rendered rows; left and right as the tiles flow, so in a
+  right-to-left language ArrowLeft goes to the next look, as in every `ListboxGrid`: the
+  brush presets and the 3D browsers too) and the choice follows the focus, so each previews
   in turn; the first look has the focus when the dialog opens (not chosen), so the keys work
   at once; Space chooses the focused look; Enter is OK and Escape Cancel, in the grid as in
   the dialog's fields.
@@ -3338,7 +3340,9 @@ Acceptance (`packages/image-editor/tests/looks-ui.test.ts`):
 - E2E (`e2e/web/image-editor-looks.spec.ts`): `looks: thumbnails come, a look previews,
 Amount 0 is the original, OK is one undo step`, `looks: Cancel restores the picture, the
 arrows move through the looks, Enter applies`, `looks: on a phone the dialog is a bottom
-sheet with one strip of looks`
+sheet with one strip of looks`, `looks: in a right-to-left language ArrowLeft goes to the
+next look`; `packages/ui/tests/listbox-grid.test.ts`: `left and right follow
+the direction: right to left, ArrowLeft goes to the next tile`
 
 ### Formats
 

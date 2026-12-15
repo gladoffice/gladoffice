@@ -14,7 +14,7 @@ Many subpath exports (see `package.json`); the ones that matter:
 - `./FileMenu.svelte`, `./QuickAccess.svelte`, `./file-menu-host`: the shared File menu.
 - `./svelte/*`: `Dropdown`, `MenuSelect`, `MenuButton` (a button that opens a menu of commands, music-library.md, Download), `EditableMenuSelect`, `ColorPicker`, `ColorDropdown`, `HsvPicker`, `HexField`, `ZoomGroup`, `SliderField` (a number field whose slider shows while it has the focus, shell.md, Slider field), `UnitField` and `UnitBox` (a number field with its unit inside, and the box that draws a unit inside any field; `./units` parses, converts and formats typed values with units; shell.md, Units inside number fields), `Icon`, `menu`, `reactive-strings` (a lazy
   dictionary whose labels follow when their language arrives), `listbox-grid` (arrow, Home, End and
-  Enter keys over a grid of option tiles).
+  Enter keys over a grid of option tiles; left and right follow the grid's text direction).
 - `./svelte/ShortcutsButton.svelte` and `./svelte/ShortcutsDialog.svelte`: every editor's Keyboard
   shortcuts button (the last control before Zoom out) and the list it opens, loaded on use
   (docs/spec/editors.md, Keyboard shortcuts button).

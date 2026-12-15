@@ -143,3 +143,24 @@ test('looks: on a phone the dialog is a bottom sheet with one strip of looks', a
   expect(await list.evaluate((n) => n.scrollWidth > n.clientWidth)).toBe(true)
   await expect(root.locator('[data-pe-dialog] [data-pe-adjust-ok]')).toBeInViewport()
 })
+
+test('looks: in a right-to-left language ArrowLeft goes to the next look', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('gladoffice.ui.language', 'ar'))
+  const root = await openPicture(page)
+  await root.locator('[data-pe-filter-menu]').click()
+  await root.locator('[data-pe-command-looks]').click()
+  const list = root.locator('[data-pe-dialog] [data-pe-looks]')
+  await expect(list).toHaveCSS('direction', 'rtl')
+  const options = list.getByRole('option')
+  // the first look has the focus when the dialog opens
+  await expect(options.first()).toBeFocused()
+  // the second tile sits left of the first, and ArrowLeft goes to it
+  const first = (await options.first().boundingBox())!
+  const second = (await options.nth(1).boundingBox())!
+  expect(second.x).toBeLessThan(first.x)
+  await page.keyboard.press('ArrowLeft')
+  await expect(options.nth(1)).toBeFocused()
+  await expect(options.nth(1)).toHaveAttribute('aria-selected', 'true')
+  await page.keyboard.press('ArrowRight')
+  await expect(options.first()).toBeFocused()
+})
