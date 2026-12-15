@@ -71,7 +71,7 @@ import {
 } from './catalog'
 import { validateOp } from './validate-op'
 import { retouchOp } from './retouch'
-import { AUTO_OP_NAMES, autoOp } from './auto'
+import { renderOpOf } from './auto'
 import { MODEL_OP_NAMES, modelOp } from './models'
 import { STROKE_OP_NAMES, strokeOp } from './strokes'
 import { pixelOp } from './pixel'
@@ -321,8 +321,9 @@ async function run(
   const name = (key: Key) => env.name?.(key) ?? en[key]
   const at = () => `#${doc.active}`
   if (def.op === INFO_OP) return setPictureInfo(doc, raw)
-  if (AUTO_OP_NAMES.has(def.op))
-    return autoOp(doc, def, raw, {
+  const renders = renderOpOf(def.op)
+  if (renders)
+    return renders(doc, def, raw, {
       pick: () => pick(doc, def, raw),
       needPixels: (editing) => needPixels(doc, def, editing),
       renderOn: (label, render) => renderOn(doc, label, render),

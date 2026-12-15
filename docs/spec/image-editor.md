@@ -3185,6 +3185,87 @@ it without`
   `smart denoise previews, applies in the background and undoes`, `a failed model download says
 so and Try again works`
 
+#### Looks (owner decision, 2026-12-15; Alpha)
+
+**Filter › Looks…**: about twenty colour and film presets, each a chain of the existing
+adjustments and filters (no pixel maths of their own), with an **Amount** slider (0–100 %, 100
+by default) that mixes the result with the original. One undo step "Looks" on the active pixel
+layer inside the selection, as the other filters. No model, no network.
+
+- **Core** (`src/looks/`, shared by the dialog, the AI's op and the command line):
+  - `looks.ts`: `export interface Look { id: string; group: 'film' | 'colour' | 'mono' | 'mood';
+steps: readonly LookStep[] }`, `LookStep = { kind: 'adjustment'; id; values } | { kind:
+'filter'; id; values; mix? }`: `id` is an adjustment registry id (`src/adjust/registry.ts`)
+    or a filter's name (`FilterDef.name`); `values` are laid over that adjustment's or filter's
+    defaults, key by key; `mix` (0–100, default 100) is how much of a filter step's result is
+    laid over its input, which is how Dreamy's glow is made from Gaussian blur.
+    `export const LOOKS: readonly Look[]` is in dialog order, by group.
+  - `render.ts`: `renderLook(src: Pixels, look: Look, amount: number, scale = 1): Pixels`
+    (`Pixels` is the editor's ImageData-shaped `{width, height, data}`, which the command line
+    has in Node, where there is no ImageData), pure: each step is the adjustment's own map (`renderOf`) or the filter's own `render`, in
+    order; then each colour channel is `src + (result − src) · amount / 100` (0 gives the
+    picture unchanged, 100 the chained steps), alpha untouched. `scale` is the preview's
+    downscale (a thumbnail, a copy at the zoom): every `px` field of a filter step is multiplied
+    by it, so a blur, the grain size or a pixel cell measured in picture pixels looks the same
+    on the small copy (the filters take a distance below their field's least: Film grain weakens
+    its grain as a reduced copy would, Gaussian blur's least radius changes next to nothing).
+  - `src/filters/look.ts`: the filter definition that the filter worker and the filter dialog's
+    session run (`{look, amount, scale}`; `scale` is its one `px` field, so the dialog's preview
+    on a scaled copy scales it as any other filter's distance). It is not a generic Filter menu
+    row and not a generic filter op: the Looks… dialog and `applyLook` are its own.
+  - Names: a late string per look, `look<Id>` in camelCase as the editor's other keys
+    (`lookVintageFilm`), and one per group, `lookGroupFilm`, `lookGroupColour`,
+    `lookGroupMono`, `lookGroupMood`; the menu row and the undo step use the main dictionary's
+    `looks` ("Looks"). English in every language until translated.
+- **The looks** (generic names; no other app's names or recipes):
+
+  | Group  | id               | Name              | What it does                                                                      |
+  | ------ | ---------------- | ----------------- | --------------------------------------------------------------------------------- |
+  | film   | `vintageFilm`    | Vintage film      | warm faded colour, lifted blacks, soft highlights, fine grain, a light vignette   |
+  | film   | `faded`          | Faded             | low contrast, lifted blacks, less colour                                          |
+  | film   | `instant`        | Instant           | an instant print: creamy highlights, cyan-green shadows, soft contrast, vignette  |
+  | film   | `lofi`           | Lo-fi             | a cheap camera: less resolution, softness, heavy grain, overexposed, dark corners |
+  | film   | `expiredFilm`    | Expired film      | shifted colour, weak contrast, raised blacks, coarse grain                        |
+  | film   | `crossProcessed` | Cross-processed   | hard contrast, yellow-green highlights, blue shadows, strong colour               |
+  | colour | `warm`           | Warm              | a warmer white balance                                                            |
+  | colour | `cool`           | Cool              | a cooler white balance                                                            |
+  | colour | `fresh`          | Fresh             | bright, airy pastels: lifted exposure, soft contrast, lighter colour              |
+  | colour | `goldenHour`     | Golden hour       | warm golden light, rich highlights                                                |
+  | colour | `tealOrange`     | Teal & orange     | the cinema grade: teal shadows, warm skin tones                                   |
+  | colour | `vivid`          | Vivid             | more colour and contrast                                                          |
+  | colour | `muted`          | Muted             | quieter colour, gentle contrast                                                   |
+  | colour | `food`           | Food              | warm and saturated, a touch brighter                                              |
+  | colour | `landscape`      | Landscape         | bluer skies, richer greens, clear contrast                                        |
+  | mono   | `blackWhite`     | Black & white     | a balanced black-and-white conversion                                             |
+  | mono   | `highContrastBw` | High-contrast B&W | deep blacks and bright whites                                                     |
+  | mono   | `sepia`          | Sepia             | warm brown monochrome                                                             |
+  | mono   | `silver`         | Silver            | cool, silvery monochrome                                                          |
+  | mood   | `night`          | Night             | a darker, blue night grade                                                        |
+  | mood   | `dreamy`         | Dreamy            | a soft glow (a blurred copy laid over) and lifted pastel tones                    |
+
+  The recipes were tuned on a contact sheet of portraits, landscapes, food and street photos
+  from the picture library: each look distinct, no harsh clipping of skin.
+
+- **AI op** `applyLook {look, amount?, layer?}` (filter group): `look` one of the ids above,
+  `amount` 0–100 (100); the same `renderLook` on the active layer inside the selection, one
+  step "Looks" (in the app it runs in the filter worker). The guide lists every id with its
+  one-line description. CLI and MCP run it as any `image_apply` op.
+
+Acceptance (`packages/image-editor/tests/looks.test.ts`):
+
+- `every look names only known adjustments and filters with values in range`
+- `the looks have unique ids, every group, a name and a description each`
+- `amount 0 leaves the picture as it is`
+- `amount 100 is the chained steps`
+- `amount mixes the result with the original per channel`
+- `a look is deterministic and leaves alpha untouched`
+- `a look on a thumbnail keeps the mean colour of the full-size result`
+- `the look filter runs in the filter worker by its file`
+- `applyLook applies a look inside the selection as one undo step`
+- `the app runs applyLook in its filter worker`
+- `applyLook refuses an unknown look and an amount out of range`
+- (`packages/cli/tests`) the op-parity guard and the API snapshot list `applyLook`
+
 ### Formats
 
 Owner decision, 2026-11-11. Each is a module of its own under `src/formats/`, loaded when

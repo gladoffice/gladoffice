@@ -13,6 +13,7 @@ import autoEnhanceFilter from '../filters/auto-enhance'
 import type { ApplyEnv } from './apply'
 import type { Field, OpDef } from './catalog'
 import { int, LAYER } from './fields'
+import { LOOK_OP, lookOp } from './look'
 
 const STRENGTH = int(
   0,
@@ -53,9 +54,10 @@ export const AUTO_OPS: OpDef[] = [
     examples: ['{"op":"autoEnhance","analyse":true}', '{"op":"autoEnhance","steps":{"sharpen":0}}'],
   },
 ]
-export const AUTO_OP_NAMES: ReadonlySet<string> = new Set(AUTO_OPS.map((d) => d.op))
+const AUTO_OP_NAMES: ReadonlySet<string> = new Set(AUTO_OPS.map((d) => d.op))
 
-interface Helpers {
+/** what an op that renders on the active layer gets from `image_apply` */
+export interface RenderHelpers {
   pick(): void
   needPixels(editing?: boolean): void
   /** `render` on the active layer inside the selection, a step named `label` */
@@ -68,7 +70,7 @@ export async function autoOp(
   doc: PictureDoc,
   def: OpDef,
   raw: Record<string, unknown>,
-  h: Helpers,
+  h: RenderHelpers,
 ) {
   // analyse reads a layer without making it the active one (it changes nothing)
   const was = { active: doc.active, target: doc.target }
@@ -101,3 +103,7 @@ export async function autoOp(
   } else h.renderOn(def.name, autoEnhanceFilter.render(values))
   return `autoEnhance on ${at}: ${findings}`
 }
+
+/** the runner of an op that renders on the active layer: an auto adjustment or applyLook */
+export const renderOpOf = (op: string) =>
+  AUTO_OP_NAMES.has(op) ? autoOp : op === LOOK_OP ? lookOp : null

@@ -511,4 +511,7 @@ export const en = {
   opacityTip: 'The most the stroke covers, however often it crosses itself.',
   brushPreset: 'Brush preset',
   brushPresetStep: 'Previous, next brush preset',
+  // Filter › Looks… (Looks): the menu row and undo step; the look filter's preview scale
+  looks: 'Looks',
+  scale: 'Scale',
 }

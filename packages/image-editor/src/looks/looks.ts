@@ -1,0 +1,328 @@
+// SPDX-License-Identifier: Apache-2.0
+// Filter › Looks… (docs/spec/image-editor.md, Looks): each look is a chain of the editor's
+// own adjustments and filters, so it has no pixel maths of its own. Plain data: the dialog,
+// the filter worker, the AI's op and the command line read the same list. The recipes were
+// tuned on a contact sheet of library photos (portraits, landscapes, food, street).
+import type { Values } from '../adjust/registry'
+import type { FilterValues } from '../filters/def'
+
+export type LookStep =
+  /** `id`: an adjustment's registry id; `values` are laid over its defaults, key by key */
+  | { kind: 'adjustment'; id: string; values: Values }
+  /** `id`: a filter's name; `mix` 0–100 (100): how much of the result is laid over the step's input */
+  | { kind: 'filter'; id: string; values: FilterValues; mix?: number }
+
+export interface Look {
+  id: string
+  group: 'film' | 'colour' | 'mono' | 'mood'
+  steps: readonly LookStep[]
+}
+
+export type LookGroup = Look['group']
+export const LOOK_GROUPS: readonly LookGroup[] = ['film', 'colour', 'mono', 'mood']
+
+type Point = [number, number]
+const adjust = (id: string, values: Values): LookStep => ({ kind: 'adjustment', id, values })
+const filter = (id: string, values: FilterValues, mix?: number): LookStep => ({
+  kind: 'filter',
+  id,
+  values,
+  ...(mix === undefined ? {} : { mix }),
+})
+const straight: Point[] = [
+  [0, 0],
+  [255, 255],
+]
+/** Curves with an RGB curve and, optionally, a red, a green and a blue one */
+const curves = (rgb: Point[], r = straight, g = straight, b = straight) =>
+  adjust('curves', { curves: [rgb, r, g, b] })
+const saturation = (saturation: number, hue = 0, lightness = 0) =>
+  adjust('hueSaturation', { hue, saturation, lightness })
+const temperature = (temperature: number, tint = 0) =>
+  adjust('temperatureTint', { temperature, tint })
+/** Colour balance's [cyan–red, magenta–green, yellow–blue] by tone */
+const balance = (shadows: number[], midtones: number[], highlights: number[]) =>
+  adjust('colorBalance', { shadows, midtones, highlights, preserveLuminosity: true })
+const grain = (amount: number, size: number, roughness: number, monochromatic = true) =>
+  filter('filmGrain', { amount, size, roughness, monochromatic })
+const vignette = (amount: number, size = 50, feather = 60, roundness = 0) =>
+  filter('vignette', { amount, size, feather, roundness })
+const mono = (values: Values = {}) => adjust('blackAndWhite', values)
+
+export const LOOKS: readonly Look[] = [
+  {
+    id: 'vintageFilm',
+    group: 'film',
+    steps: [
+      curves(
+        [
+          [0, 28],
+          [64, 74],
+          [192, 196],
+          [255, 238],
+        ],
+        [
+          [0, 8],
+          [255, 252],
+        ],
+        straight,
+        [
+          [0, 26],
+          [255, 220],
+        ],
+      ),
+      saturation(-18),
+      grain(22, 1.2, 50),
+      vignette(25, 60, 70),
+    ],
+  },
+  {
+    id: 'faded',
+    group: 'film',
+    steps: [
+      curves([
+        [0, 42],
+        [128, 132],
+        [255, 228],
+      ]),
+      saturation(-28),
+    ],
+  },
+  {
+    id: 'instant',
+    group: 'film',
+    steps: [
+      curves([
+        [0, 30],
+        [70, 80],
+        [190, 200],
+        [255, 240],
+      ]),
+      balance([-10, 8, 6], [4, 0, -4], [6, 0, -14]),
+      saturation(-10),
+      grain(14, 1, 40),
+      vignette(30, 55, 65),
+    ],
+  },
+  {
+    id: 'lofi',
+    group: 'film',
+    steps: [
+      filter('gaussianBlur', { radius: 2.5 }),
+      adjust('brightnessContrast', { brightness: 22, contrast: 18 }),
+      saturation(18),
+      grain(60, 2.5, 70),
+      vignette(55, 40, 60),
+    ],
+  },
+  {
+    id: 'expiredFilm',
+    group: 'film',
+    steps: [
+      balance([-6, 14, 10], [10, -10, 0], [0, 0, -16]),
+      curves([
+        [0, 36],
+        [128, 128],
+        [255, 222],
+      ]),
+      saturation(-14, 6),
+      grain(40, 2, 70, false),
+    ],
+  },
+  {
+    id: 'crossProcessed',
+    group: 'film',
+    steps: [
+      curves(
+        [
+          [0, 0],
+          [64, 58],
+          [192, 200],
+          [255, 255],
+        ],
+        [
+          [0, 0],
+          [64, 50],
+          [192, 212],
+          [255, 255],
+        ],
+        [
+          [0, 0],
+          [64, 54],
+          [192, 214],
+          [255, 255],
+        ],
+        [
+          [0, 44],
+          [128, 128],
+          [255, 196],
+        ],
+      ),
+      saturation(22),
+      vignette(20),
+    ],
+  },
+  { id: 'warm', group: 'colour', steps: [temperature(25, 3)] },
+  { id: 'cool', group: 'colour', steps: [temperature(-25, -2)] },
+  {
+    id: 'fresh',
+    group: 'colour',
+    steps: [
+      curves([
+        [0, 20],
+        [128, 146],
+        [255, 255],
+      ]),
+      adjust('brightnessContrast', { brightness: 8, contrast: -12 }),
+      saturation(-8),
+      temperature(-6),
+    ],
+  },
+  {
+    id: 'goldenHour',
+    group: 'colour',
+    steps: [
+      temperature(35, 6),
+      curves([
+        [0, 6],
+        [128, 134],
+        [255, 255],
+      ]),
+      saturation(10),
+      vignette(15),
+    ],
+  },
+  {
+    id: 'tealOrange',
+    group: 'colour',
+    steps: [
+      balance([-22, 0, 26], [8, 0, -10], [10, 0, -14]),
+      curves([
+        [0, 0],
+        [64, 56],
+        [192, 202],
+        [255, 255],
+      ]),
+      saturation(10),
+    ],
+  },
+  {
+    id: 'vivid',
+    group: 'colour',
+    steps: [
+      saturation(30),
+      curves([
+        [0, 0],
+        [64, 56],
+        [192, 202],
+        [255, 255],
+      ]),
+    ],
+  },
+  {
+    id: 'muted',
+    group: 'colour',
+    steps: [
+      saturation(-35),
+      curves([
+        [0, 18],
+        [128, 128],
+        [255, 240],
+      ]),
+    ],
+  },
+  {
+    id: 'food',
+    group: 'colour',
+    steps: [
+      temperature(12),
+      saturation(25),
+      adjust('brightnessContrast', { brightness: 8, contrast: 10 }),
+    ],
+  },
+  {
+    id: 'landscape',
+    group: 'colour',
+    steps: [
+      adjust('hslRanges', {
+        blues: { hue: 0, saturation: 25, lightness: -8 },
+        cyans: { hue: 0, saturation: 20, lightness: -5 },
+        greens: { hue: 0, saturation: 20, lightness: -5 },
+        yellows: { hue: 0, saturation: 10, lightness: 0 },
+      }),
+      curves([
+        [0, 0],
+        [64, 58],
+        [192, 200],
+        [255, 255],
+      ]),
+      filter('unsharpMask', { amount: 40, radius: 1.5, threshold: 2 }),
+    ],
+  },
+  { id: 'blackWhite', group: 'mono', steps: [mono()] },
+  {
+    id: 'highContrastBw',
+    group: 'mono',
+    steps: [
+      mono({ reds: 50, yellows: 70, greens: 40, cyans: 40, blues: 10, magentas: 70 }),
+      curves([
+        [0, 0],
+        [60, 36],
+        [196, 224],
+        [255, 255],
+      ]),
+    ],
+  },
+  {
+    id: 'sepia',
+    group: 'mono',
+    steps: [
+      mono({ tint: true, tintColor: '#a5835e' }),
+      curves([
+        [0, 14],
+        [255, 248],
+      ]),
+    ],
+  },
+  {
+    id: 'silver',
+    group: 'mono',
+    steps: [
+      mono({ tint: true, tintColor: '#7e8b98' }),
+      curves([
+        [0, 12],
+        [255, 246],
+      ]),
+    ],
+  },
+  {
+    id: 'night',
+    group: 'mood',
+    steps: [
+      curves([
+        [0, 0],
+        [128, 96],
+        [255, 226],
+      ]),
+      temperature(-40, 4),
+      saturation(-25),
+      vignette(40),
+    ],
+  },
+  {
+    id: 'dreamy',
+    group: 'mood',
+    steps: [
+      filter('gaussianBlur', { radius: 16 }, 40),
+      curves([
+        [0, 26],
+        [128, 142],
+        [255, 252],
+      ]),
+      saturation(-10),
+      temperature(5, 6),
+    ],
+  },
+]
+
+export const lookById = (id: string): Look | undefined => LOOKS.find((look) => look.id === id)

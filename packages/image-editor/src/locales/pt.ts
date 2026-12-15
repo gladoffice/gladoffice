@@ -479,4 +479,6 @@ export default {
   vignette: 'Vignette',
   roughness: 'Roughness',
   roundness: 'Roundness',
+  looks: 'Looks',
+  scale: 'Scale',
 } satisfies Record<keyof typeof en, string>
