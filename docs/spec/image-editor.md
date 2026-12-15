@@ -1383,7 +1383,9 @@ per-dab budget`) holds each to a multiple of the plain Brush's time on the same 
   `texture.grain`: the wash floods the tip's shape flat inside its half-strength outline,
   so the drying edge darkens the rim and not every fleck of a mottled mask or the paper's
   tooth, and its paper shows by granulation), the TileEdit's `touch` and `originalRow`, the selection,
-  and the picture's paper as `grain` (none on Smooth); a bristle bitmap tip's hairs are not
+  and the picture's paper as `grain` (none on Smooth; the previews, `src/brush/preview.ts`,
+  make their stroke's look the same way from the picture's paper, so a wash previews as it
+  paints); a bristle bitmap tip's hairs are not
   used by a wet stroke (its mask is). The reservoir holds a turned tip's corners (√2 of the
   size). The wash's `finish` runs once when the stroke ends. Wet strokes lay their dabs an
   eighth of the size apart, or a bitmap tip's own spacing where that is closer (further apart,
@@ -1402,7 +1404,8 @@ per-dab budget`) holds each to a multiple of the plain Brush's time on the same 
 - Wiring tests (`tests/brush-wet-stroke.test.ts`): `a watercolour stroke darkens its edge
 when it ends`, `an oil stroke drags the colour it crosses`, `a wet stroke keeps to the
 selection and is one undo step`, `a wash on Smooth paper does not granulate`, `the palette
-knife's thin edge shows no periodic tick along a straight stroke`; E2E
+knife's thin edge shows no periodic tick along a straight stroke`, `a wash's preview paints
+as its stroke, on Smooth paper and on a grained one`; E2E
   (`e2e/web/image-editor-brush-options.spec.ts`): `a watercolour stroke darkens its edge`,
   `an oil drag picks up colour`.
 - Acceptance (`tests/brush-wet.test.ts`): `with no pickup the brush lays its own colour`,

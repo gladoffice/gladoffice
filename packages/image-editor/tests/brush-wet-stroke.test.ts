@@ -7,6 +7,7 @@ import { drawTip } from '../src/brush/draw-media'
 import { strokeLook } from '../src/brush/fields'
 import type { GrayMap } from '../src/brush/grain'
 import { presetById } from '../src/brush/presets'
+import { strokeCoverage } from '../src/brush/preview'
 import { TileEdit } from '../src/history'
 import { blank, type Pixels } from '../src/pixels'
 import { Stroke } from '../src/stroke'
@@ -130,6 +131,36 @@ describe('wet media in the stroke', () => {
     const watercolour = strokeLook({ wet: { granulation: 100 } }, 'watercolour', () => [grain])
     expect(smooth.wet.grain).toBeNull()
     expect(watercolour.wet.grain).toBe(grain)
+  })
+
+  it("a wash's preview paints as its stroke, on Smooth paper and on a grained one", () => {
+    let s = 9
+    const data = new Uint8Array(64 * 64).map(() => (s = (s * 1103515245 + 12345) >>> 0) >>> 24)
+    const grain: GrayMap = { width: 64, height: 64, data }
+    const values = { size: 24, texture: { grain: 60 }, wet: { granulation: 90 } }
+    const points: [number, number, number][] = [
+      [20, 30, 1],
+      [60, 26, 0.7],
+      [100, 34, 1],
+    ]
+    for (const paper of ['smooth', 'watercolour'] as const) {
+      const p = blank(120, 60)
+      const edit = new TileEdit(() => p, 'brush')
+      const stroke = new Stroke(p, edit, {
+        mode: 'brush',
+        size: 24,
+        opacity: 1,
+        hardness: 0.7,
+        color: [0, 0, 0],
+        ...strokeLook(values, paper, (id) => (id === paper ? [grain] : null)),
+        seed: 1,
+      })
+      for (const [x, y, pressure] of points) stroke.to(x, y, pressure)
+      stroke.finish()
+      const real = Float32Array.from({ length: 120 * 60 }, (_, i) => p.data[i * 4 + 3]! / 255)
+      const shown = strokeCoverage(120, 60, values, points, { paper: grain, paperId: paper })
+      expect(shown, paper).toEqual(real)
+    }
   })
 
   it('wet strokes lay their dabs an eighth of the size apart', () => {
