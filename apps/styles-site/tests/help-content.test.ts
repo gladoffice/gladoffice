@@ -28,39 +28,55 @@ function arrayLengths(value: unknown, path = '', out: Record<string, number> = {
   return out
 }
 
-function structureDiffs(id: string, en: unknown, translations: [string, unknown][]) {
+/** every array whose length is not the English one less what the translation still owes */
+function structureDiffs(
+  id: string,
+  en: unknown,
+  translations: [string, unknown][],
+  owed: Record<string, number> = {},
+) {
   const want = arrayLengths(en)
   return translations.flatMap(([lang, data]) => {
     const have = arrayLengths(data)
     return Object.keys({ ...want, ...have })
-      .filter((path) => want[path] !== have[path])
+      .filter(
+        (path) =>
+          want[path] === undefined ||
+          have[path] === undefined ||
+          want[path] - have[path] !== (owed[path] ?? 0),
+      )
       .map(
         (path) =>
-          `${lang}/${id} ${path || '(page)'}: English ${want[path] ?? 'none'}, translation ${have[path] ?? 'none'}`,
+          `${lang}/${id} ${path || '(page)'}: English ${want[path] ?? 'none'}, translation ${have[path] ?? 'none'}` +
+          (owed[path] ? ` (owes ${owed[path]})` : ''),
       )
   })
 }
 
-// English changed on 2026-12-15 (543e8d95de: the GIF options and the command line) and the
-// translations are owed to Dot. The list only shrinks: an entry whose pages match fails the test.
-const ENGLISH_AHEAD = new Set([
-  'apps/video',
-  'convert/mov-to-gif',
-  'convert/mp4-to-gif',
-  'convert/webm-to-gif',
-])
+// English gained these items on 2026-12-15 (543e8d95de: the GIF options and the command line)
+// and every translation owes them to Dot: the items each array is short by, and nothing else.
+// The list only shrinks: a translation that catches up fails the test until its entry goes.
+const ENGLISH_AHEAD: Record<string, Record<string, number>> = {
+  'apps/video': { faq: 1, 'sections[0].list': 1 },
+  'convert/mov-to-gif': { faq: 1, steps: 1 },
+  'convert/mp4-to-gif': { faq: 1, steps: 1 },
+  'convert/webm-to-gif': { faq: 1, steps: 1 },
+}
 
 describe('help content', () => {
   it("a translated page has the English page's number of sections, list items, steps and questions", () => {
-    const diffsOf = (p: (typeof CONTENT.pages)[number]) =>
-      structureDiffs(p.id, p.en, Object.entries(p.byLang))
-    const ahead = CONTENT.pages.filter((p) => ENGLISH_AHEAD.has(p.id))
-    expect(ahead.map((p) => p.id).sort()).toEqual([...ENGLISH_AHEAD].sort())
-    expect(ahead.filter((p) => diffsOf(p).length === 0).map((p) => p.id)).toEqual([])
+    expect(
+      Object.keys(ENGLISH_AHEAD).filter((id) => !CONTENT.byId.has(id)),
+      'ENGLISH_AHEAD names a page that does not exist',
+    ).toEqual([])
     expect(
       structureDiffs('pages.json', CONTENT.index.en, Object.entries(CONTENT.index.byLang)),
     ).toEqual([])
-    expect(CONTENT.pages.filter((p) => !ENGLISH_AHEAD.has(p.id)).flatMap(diffsOf)).toEqual([])
+    expect(
+      CONTENT.pages.flatMap((p) =>
+        structureDiffs(p.id, p.en, Object.entries(p.byLang), ENGLISH_AHEAD[p.id]),
+      ),
+    ).toEqual([])
   })
 
   it('every help content file matches its schema', () => {

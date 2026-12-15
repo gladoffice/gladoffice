@@ -170,13 +170,21 @@ worker imports the author's script as a data: script`; (`code/runner.test.ts`) `
 talks to the code frame over its own port only`, `a page that never loads or a setup that
 never ends times out and stops the frame`, `a frame that never answers times out`; E2E
 (`e2e/web/code-layer.spec.ts`, Chromium, Firefox and WebKit): `a code element plays and seeks
-on the canvas, with no network and no access to the app` (in the frame's window, in the worker
-and in two levels of nested `data:` workers that run: fetch, XHR, WebSocket, EventSource,
-`importScripts`, `import()` and a worker from a URL, and in the worker navigating and a
-`FontFace`, all aimed at a local server that records every connection, request and WebSocket
-handshake, and nothing reaches it; there is no document and no `RTCPeerConnection`; the ways
-out are tried from a script the worker loads, as the author's script would: Firefox's content
-process crashes on an `import()` that the test harness evaluates in a worker).
+on the canvas, with no network and no access to the app`. The same ways out are tried in the
+frame's window, in the worker and in two levels of nested `data:` workers that run: fetch,
+XHR, a classic script from a URL (`importScripts` in a worker, a script element in the
+window), `import()`, WebSocket, EventSource, a worker from a URL and a `FontFace`, each over
+HTTP and WS and over HTTPS and WSS, at a local recorder that records every TCP connection,
+request and WebSocket handshake; nothing reaches it. Each way answers reached, the error that
+refused it, or silent after 5 s; only a refusal the browser reports passes, and silence fails.
+The recorder answers what it is asked (CORS allowed, a WebSocket handshake, an event stream,
+a worker script that says it ran), and before the code runs a page of its own and its worker
+reach it every way over both schemes (the test trusts its self-signed certificate,
+`e2e/web/fixtures/tls/`), so the probe shows a way that gets through. The window also cannot
+read its parent, top, storage or cookies or load a picture from the app; the worker has no
+document, no `window` and no `RTCPeerConnection` and cannot navigate. The ways out run from a
+script the worker loads, as the author's script would: Firefox's content process crashes on
+an `import()` that the test harness evaluates in a worker.
 
 ## 3. The seek contract
 
