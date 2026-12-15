@@ -215,10 +215,6 @@
     border-color: var(--accent);
     background: var(--bg-selected);
   }
-  .pe-look:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 1px;
-  }
   /* document content: the picture with the look, the same in both themes; the box shows
      while it is being made */
   .pe-look canvas {
