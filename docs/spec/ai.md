@@ -2229,6 +2229,10 @@ file by its bytes when its extension says another kind`). The package limits are
   PDF rendering checks each page, ruled page and contact sheet output path before
   writing it with `writeOutput`; checking only the output directory is insufficient.
   An output symlink outside the allowed roots is refused without changing its target.
+  An output that is a symlink is written through: its target (the canonical path the check
+  passed) gets the bytes, with the temporary file beside the target, and the link stays a
+  link; a link outside the roots to a file inside them is never replaced by the document
+  (2026-12-15 review; `a write to a symlink writes its target and keeps the link`).
   Threat model (coordinator decision, 2026-12-06): the CLI trusts the local file system
   against concurrent hostile processes. Races where another process swaps a folder or file
   between a check and the write (or between writing a file and serving its HTTP download)
