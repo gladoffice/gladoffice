@@ -40,7 +40,22 @@ export default defineConfig({
         launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH },
       },
     },
-    { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
+    {
+      name: 'firefox',
+      use: {
+        ...devices['Desktop Firefox'],
+        // The app asks for persistent storage after its first save (mobile.md, Keep local
+        // copies); headless Firefox hangs that prompt, unseen, over the viewport's top left,
+        // where it takes the pointer: a right-to-left bar's buttons there lose their hover
+        // (docs/testing/e2e.md, Firefox under Playwright). Answer it without a prompt.
+        launchOptions: {
+          firefoxUserPrefs: {
+            'dom.storageManager.prompt.testing': true,
+            'dom.storageManager.prompt.testing.allow': false,
+          },
+        },
+      },
+    },
     { name: 'webkit', use: { ...devices['Desktop Safari'] } },
   ],
   webServer: process.env.GLADOFFICE_TEST_URL

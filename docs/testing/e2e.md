@@ -192,6 +192,16 @@ GLADOFFICE_HARNESS_CHECK=1 GLADOFFICE_TEST_URL=http://127.0.0.1:4174 \
   (2026-12-14, Playwright 1.62, Firefox 153). A spec that opens a menu from the browser's
   keyboard `contextmenu` skips Firefox (`docs-context-menu.spec.ts`); menus that read the keys
   themselves (Home's style cards, the tabs) still run there.
+- The app asks for persistent storage after the first save (`persistentStorageRequest`,
+  [mobile.md](../spec/mobile.md), Keep local copies). Headless Firefox keeps that permission
+  prompt open, unseen, over the top left of the viewport (about x < 1000, y < 40 at 1440 px),
+  and the prompt takes the pointer there: the page gets a mouse exit with no related target,
+  so a hover menu in that area closes 250 ms after it opens. In a right-to-left language the
+  bar's language button sits there, and `image-editor-blend-labels.spec.ts` timed out
+  waiting for the language menu after Arabic (2026-12-15, Playwright 1.62, Firefox 153). The
+  Firefox project answers the prompt by preference (`dom.storageManager.prompt.testing`,
+  `playwright.config.ts`); a spec that sets its own `launchOptions` replaces that and must
+  add the two preferences if it hovers there.
 - The app's scripts load at low priority after the static first paint (shell.md, Home ›
   Heading first), and Firefox mounts the app late enough for a step right after `page.goto`
   to find only that HTML. The shared helpers (`openFile`, `dropFile`, the bar-menu helpers)
