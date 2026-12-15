@@ -2743,6 +2743,15 @@ are.
   picture's grain keeps when reduced by that much (the mean of blocks of 1 / scale pixels,
   measured on a patch of 24 × 24 blocks), so a reduced copy looks as the full picture would
   reduced.
+  - **Large pictures:** the grain is made a band of rows at a time (about 2 million pixels
+    a band, at least 64 rows), each band's noise running on past its top and bottom by the
+    same margin as past the picture's edges, wider than the blur's kernel, and drawn from
+    the same hash of the place, so the bands meet without a seam and the result is byte for
+    byte the whole picture's at once. Its working memory is a band's two planes instead of
+    several of the picture's size: on a 6000 × 4000 picture in Node
+    (`bench/film-grain-large.ts`, 2026-12-15, a loaded machine) the process's peak 553 → 348
+    MB at Size 1.5 and 632 → 352 MB at Size 8 in colour (the picture and its result are 192
+    MB of that), the time the same within the machine's noise (7–11 s and 74–77 s).
 - **Vignette** `{amount, size, feather, roundness}` (`src/filters/vignette.ts`): Amount −100
   to 100 % (40; above 0 darkens, below 0 lightens), Size 0–100 % (50), Feather 0–100 % (60),
   Roundness −100 to 100 (0). A pixel's distance r from the picture's centre is measured on an
@@ -2761,6 +2770,7 @@ Acceptance (`packages/image-editor/tests/film-filters.test.ts`):
 - `film grain is strongest in the midtones`
 - `a larger film grain size makes larger clumps`
 - `film grain on a reduced copy looks like the reduced picture`
+- `film grain in bands gives the same bytes as the whole picture at once`
 - `vignette darkens the corners, keeps the centre and is symmetric`
 - `vignette darkens steadily towards the edge and keeps the hue and alpha`
 - `a negative vignette lightens the corners`

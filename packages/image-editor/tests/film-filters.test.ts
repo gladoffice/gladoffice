@@ -2,12 +2,13 @@
 // @vitest-environment jsdom
 // Film grain and Vignette (docs/spec/image-editor.md, More adjustments and filters → Film grain
 // and Vignette).
+import { createHash } from 'node:crypto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { applyImageOps, imageOpCatalogBody } from '../src/agent'
 import { FILTERS } from '../src/agent/catalog'
 import { PictureDoc } from '../src/doc'
 import type { FilterDef, FilterValues } from '../src/filters/def'
-import filmGrain from '../src/filters/film-grain'
+import filmGrain, { addGrain } from '../src/filters/film-grain'
 import vignette from '../src/filters/vignette'
 import { filters } from '../src/packs/filters'
 import { blank, type Pixels } from '../src/pixels'
@@ -130,6 +131,32 @@ describe('film grain', () => {
     const tiny = run(filmGrain, solid(3, 3, [128, 128, 128, 255]), { size: 8, amount: 100 })
     expect(deviation(tiny, 128)).toBeLessThan(deviation(large, 128) * 2)
     expect(Math.abs(at(tiny, 0, 0)[0]! - 128)).toBeLessThan(100)
+  })
+
+  it('film grain in bands gives the same bytes as the whole picture at once', () => {
+    const src = blank(97, 301)
+    for (let i = 0; i < 97 * 301; i++)
+      src.data.set([(i * 7) & 255, (i * 13) & 255, (i * 29) & 255, 200 + (i % 56)], i * 4)
+    const sha = (p: Pixels) => createHash('sha256').update(p.data).digest('hex').slice(0, 16)
+    // the hashes of the filter before it worked in bands (one plane the picture's size)
+    const cases = [
+      [0.6, true, 50, '4d3a4de4ee39d4ba'],
+      [1.5, true, 50, '334a84ebfded9e17'],
+      [3, false, 0, '2f77c98eb54915de'],
+      [8, false, 100, '2f658bb04d3cd34f'],
+      [8, true, 50, '332fbbb1e66fd52c'],
+    ] as const
+    for (const [size, mono, roughness, before] of cases) {
+      const values = { amount: 80, size, roughness, monochromatic: mono }
+      expect(sha(run(filmGrain, src, values)), `size ${size}`).toBe(before)
+      const o = { amount: 0.8 * 24, size, rough: (roughness / 100) * 0.6, channels: mono ? 1 : 3 }
+      for (const rows of [1, 7, 64]) {
+        const banded = blank(97, 301)
+        banded.data.set(src.data)
+        addGrain(src, banded, o, rows)
+        expect(sha(banded), `size ${size}, ${rows} rows`).toBe(before)
+      }
+    }
   })
 })
 
