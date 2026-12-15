@@ -99,6 +99,7 @@ import { installAutofitLinePitch } from '../autofit-line-pitch'
 import { installHeaderUnhideDebounce } from '../load-perf-patches'
 import { installNumberAsTextAlertSeverity } from '../number-as-text-alert'
 import { installFormulaStreamHold } from '../formula-stream-hold'
+import { disposeUniver } from '../univer-dispose'
 import { installRichTextBidiFix } from '../rich-text-bidi-fix'
 import { installRtlTextDirectionFix } from '../rtl-text-fix'
 import { installRtlGridMirror } from '../rtl-grid-mirror'
@@ -944,7 +945,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
       if (lazyWorkbookRef.current === lazyState) lazyWorkbookRef.current = null
       clearLazyState(lazyState)
       if (lazyState) void window.desktopApi.closeWorkbook(lazyState.file.sessionId)
-      runtime.univer.dispose()
+      disposeUniver(runtime.univer)
       if (univerRef.current === runtime) univerRef.current = null
     }
     disposeSource()

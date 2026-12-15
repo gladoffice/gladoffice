@@ -38,7 +38,7 @@ import type { DataToolsContext } from '../src/renderer/data-tools-actions'
 import type { RibbonCommandContext } from '../src/renderer/ribbon-actions'
 import type { LazyWorkbookState, UniverRuntime } from '../src/renderer/univer-state'
 import { buildEditFixture } from './fixture-builder'
-import { disposeFormulaUniver } from './helpers/univer-teardown'
+import { disposeUniver } from '../src/renderer/univer-dispose'
 
 export function parityWorkbook(
   cells: Record<number, Record<number, ICellData>> = {},
@@ -126,7 +126,7 @@ export function parityWorkbook(
     ribbon,
     messages,
     select,
-    dispose: () => (formulas ? disposeFormulaUniver(univer) : univer.dispose()),
+    dispose: () => disposeUniver(univer),
     async save() {
       if (features.validation) recordDvChange(state.editJournal, sheet.getSheetId())
       const validations = features.validation
