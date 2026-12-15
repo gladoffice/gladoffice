@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { createHash } from 'node:crypto'
 import {
   cpSync,
   existsSync,
@@ -112,10 +113,14 @@ export function writeTemplateFiles(
     cpSync(motion, resolve(outDir, 'motion'), { recursive: true })
     files += readdirSync(motion).length
   }
-  for (const folder of ['catalog', 'search', 'library']) {
-    mkdirSync(resolve(outDir, folder), { recursive: true })
+  for (const [folder, to] of [
+    ['catalog', 'catalog'],
+    ['search', 'search'],
+    ['library', libraryFolder(templatesPackage)],
+  ] as const) {
+    mkdirSync(resolve(outDir, to), { recursive: true })
     for (const name of readdirSync(resolve(templatesPackage, 'src', folder))) {
-      cpSync(resolve(templatesPackage, 'src', folder, name), resolve(outDir, folder, name))
+      cpSync(resolve(templatesPackage, 'src', folder, name), resolve(outDir, to, name))
       files++
     }
   }
@@ -124,6 +129,23 @@ export function writeTemplateFiles(
     files++
   }
   return files
+}
+
+/**
+ * The picture index's folder in the template files, `library/<hash>/`, named by the content of
+ * its files (docs/spec/architecture.md, Templates, Picture index): its rows point into the
+ * head's tables by position, so a page reads the head and the shards of one build, never a
+ * head a cache kept from one release with a shard of the next.
+ */
+export function libraryFolder(templatesPackage: string): string {
+  const dir = resolve(templatesPackage, 'src', 'library')
+  const hash = createHash('sha256')
+  for (const name of readdirSync(dir).sort())
+    hash
+      .update(name)
+      .update('\0')
+      .update(readFileSync(resolve(dir, name)))
+  return `library/${hash.digest('hex').slice(0, 12)}/`
 }
 
 /** Whether the checkout has the video templates' motion previews (any poster in `assets/motion/`). */

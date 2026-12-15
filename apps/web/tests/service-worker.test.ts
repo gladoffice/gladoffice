@@ -78,6 +78,53 @@ it('registers the sites-only worker in the mobile app and none in the desktop ap
   expect(browser.search).toBe('')
 })
 
+it('Reload on an update another window already applied reloads at once', async () => {
+  // that window's worker took over this page too: no worker waits, and none will change
+  vi.stubEnv('PROD', true)
+  const old = worker('old')
+  const registration = { waiting: worker('next') as ServiceWorker | null, active: old }
+  Object.assign(registration, { addEventListener: vi.fn() })
+  const listen = vi.fn()
+  Object.defineProperty(navigator, 'serviceWorker', {
+    configurable: true,
+    value: { register: async () => registration, addEventListener: listen, controller: old },
+  })
+  Object.defineProperty(document, 'readyState', { configurable: true, value: 'complete' })
+  let apply: (() => void) | undefined
+  const reload = vi.fn()
+  registerServiceWorker((run) => (apply = run), vi.fn(), undefined, reload)
+  await vi.waitFor(() => expect(apply).toBeDefined())
+  registration.waiting = null
+  apply!()
+  expect(reload).toHaveBeenCalledOnce()
+  expect(listen).not.toHaveBeenCalledWith('controllerchange', expect.anything())
+})
+
+it("an editor frame names the shell's entry script under the web app's worker only", async () => {
+  const { editorPageUrl } = await import('../src/page-editors')
+  const script = document.createElement('script')
+  script.type = 'module'
+  script.src = new URL('assets/home-AbC123.js', document.baseURI).href
+  document.head.append(script)
+  try {
+    const controlled = (scriptURL: string | null) =>
+      Object.defineProperty(navigator, 'serviceWorker', {
+        configurable: true,
+        value: { controller: scriptURL && { scriptURL } },
+      })
+    controlled(null)
+    expect(new URL(editorPageUrl()).search).toBe('')
+    controlled(new URL('sw.js?sites', document.baseURI).href)
+    expect(new URL(editorPageUrl()).search).toBe('')
+    controlled(new URL('sw.js', document.baseURI).href)
+    const url = new URL(editorPageUrl())
+    expect(url.pathname.endsWith('/editor.html')).toBe(true)
+    expect(url.searchParams.get('shell')).toBe(new URL(script.src).pathname)
+  } finally {
+    script.remove()
+  }
+})
+
 /** A worker container whose `update()` finds `next`, a worker still installing. */
 function containerWithUpdate(
   next: (EventTarget & { state: string; postMessage: () => void }) | null,

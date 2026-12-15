@@ -834,6 +834,29 @@ it('an edit gets a recovery copy once input rests 3 seconds', async () => {
   }
 })
 
+it('the leave-page warning stays on for an edit no recovery copy holds, also once a reload was prepared', async () => {
+  // a reload for a new release waits for the service worker while the page stays editable
+  // (docs/spec/architecture.md, A release removes the previous release's lazy chunks)
+  workspace.startWorkspace()
+  let content = 'v0'
+  const tab = workspace.createTab('docs', (await platform.files.get('report'))!)
+  const context = await mount(tab, () => officeFile('report', 'Report.docx', content))
+  const leave = () => {
+    const event = new Event('beforeunload', { cancelable: true })
+    window.dispatchEvent(event)
+    return event.defaultPrevented
+  }
+  content = 'typed'
+  context.onDirty(true)
+  expect(leave()).toBe(true)
+  await workspace.prepareReload()
+  // the copy holds every edit: the reload may go
+  expect(leave()).toBe(false)
+  content = 'typed more'
+  context.onDirty(true)
+  expect(leave()).toBe(true)
+})
+
 it('typing keeps the recovery copy waiting', async () => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] })
   try {

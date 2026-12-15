@@ -37,8 +37,10 @@ const SIMILAR = 24
 /** a file of the index: from the template files in a build, from the package otherwise */
 async function readIndexFile<T>(file: string): Promise<T> {
   if (import.meta.env.GLADOFFICE_TEMPLATES_URL) {
-    const response = await fetch(new URL(`library/${file}`, filesBase()))
-    if (!response.ok) throw new Error(`library/${file}: HTTP ${response.status}`)
+    // this build's content-named folder (library/<hash>/): every file read is of one build
+    const path = `${import.meta.env.GLADOFFICE_LIBRARY || 'library/'}${file}`
+    const response = await fetch(new URL(path, filesBase()))
+    if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`)
     return response.json() as Promise<T>
   } else {
     return (await import('./catalog-bundled')).libraryFile(file) as Promise<T>

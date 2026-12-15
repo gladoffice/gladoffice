@@ -518,7 +518,15 @@ async function main() {
         }))
     : []
   errors.push(...pickerDataErrors(pickerFiles))
-  const libraryFolder = resolve(templateRoot, 'library')
+  // the picture index sits in a folder named by its content, library/<hash>/
+  // (apps/web/config/template-site.ts, libraryFolder)
+  const libraryRoot = resolve(templateRoot, 'library')
+  const libraryFolder =
+    (existsSync(libraryRoot) &&
+      readdirSync(libraryRoot)
+        .map((name) => resolve(libraryRoot, name))
+        .find((dir) => existsSync(resolve(dir, 'index.json')))) ||
+    libraryRoot
   const libraryFiles = existsSync(libraryFolder)
     ? readdirSync(libraryFolder).map((path) => ({
         path,

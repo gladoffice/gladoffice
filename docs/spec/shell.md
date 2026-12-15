@@ -3826,7 +3826,11 @@ null, "macos": null }`; null = not yet). The web app goes live before any deskto
   turns the choice back to light (files already kept stay, Storage's Clear offline
   downloads deletes them).
   It is resumable: a file the caches already hold is skipped and counted as done, so a
-  closed window, a lost connection or a new release continues where it stopped.
+  closed window, a lost connection or a new release continues where it stopped. It is done
+  only once the worker's caches hold every file of the plan (a full Cache Storage loses a
+  write without failing the answer); otherwise it ends as failed, and the next Download
+  fetches what is missing (`apps/web/tests/components/offline-full-download.test.ts`: `the
+full download is done only once the caches hold every file`).
 - **The choice** is stored in `localStorage['gladoffice.shell.offlineMode']` (`full` or
   `light`; light without it or with blocked storage). It is taken when an install
   button is pressed: with the browser's install prompt, an accepted prompt stores it and,

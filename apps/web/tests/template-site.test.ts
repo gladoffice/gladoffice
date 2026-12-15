@@ -27,6 +27,7 @@ import {
   allowSiteFetch,
   allowTemplateImages,
   hasMotionPreviews,
+  libraryFolder,
   templateSiteBase,
   writeTemplateFiles,
   writeTemplateSite,
@@ -330,6 +331,24 @@ describe('template site build', () => {
     expect(readdirSync(out).some((name) => name.endsWith('.json'))).toBe(false)
   })
 
+  it('writes the picture index into a folder named by its content', () => {
+    // a head and a shard cached in different releases never mix (architecture.md, Templates)
+    const root = tempDir('gladoffice-template-site-')
+    const pkg = join(root, 'templates')
+    for (const folder of ['templates', 'src/catalog', 'src/search', 'src/library'])
+      mkdirSync(join(pkg, folder), { recursive: true })
+    writeFileSync(join(pkg, 'src', 'library', 'index.json'), '{"subjects":["sea"]}')
+    writeFileSync(join(pkg, 'src', 'library', 'a.json'), '[[0]]')
+    const out = join(root, 'dist-tmpl')
+    const folder = libraryFolder(pkg)
+    expect(folder).toMatch(/^library\/[0-9a-f]{12}\/$/)
+    writeTemplateFiles(pkg, out, { pictures: false })
+    expect(readdirSync(join(out, folder)).sort()).toEqual(['a.json', 'index.json'])
+    expect(readdirSync(join(out, 'library'))).toEqual([folder.split('/')[1]])
+    writeFileSync(join(pkg, 'src', 'library', 'index.json'), '{"subjects":["sea","sky"]}')
+    expect(libraryFolder(pkg)).not.toBe(folder)
+  })
+
   it('writes every template into the shard its id resolves to', () => {
     const root = tempDir('gladoffice-template-site-')
     const pkg = join(root, 'templates')
@@ -475,7 +494,7 @@ it('writes category catalogues, search data and the picture index in either buil
     expect(words.keys.split('\n')).toContain('hello')
     const cjk = decodeCjk(gunzipSync(readFileSync(join(out, 'search/poster.cjk'))))
     expect(cjk.keys).toContain('茶'.charCodeAt(0))
-    expect(JSON.parse(readFileSync(join(out, 'library/index.json'), 'utf8'))).toEqual({
+    expect(JSON.parse(readFileSync(join(out, libraryFolder(pkg), 'index.json'), 'utf8'))).toEqual({
       version: 1,
     })
   }

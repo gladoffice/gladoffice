@@ -137,10 +137,14 @@ async function downloadBytes(url: URL, label: string): Promise<Blob> {
  * gets its own copy.
  */
 async function loadFromSite(id: string, site: string): Promise<Template> {
-  const shard = await downloadJson<Record<string, Template>>(
-    new URL(templateShardFile(id), site),
-    `Template ${id}`,
-  )
+  const file = new URL(templateShardFile(id), site)
+  let shard = await downloadJson<Record<string, Template>>(file, `Template ${id}`)
+  if (!Object.hasOwn(shard, id)) {
+    // The service worker answers a shard from its cache first, so a template published since
+    // that copy is not in it; a URL with a query passes the worker and any cache.
+    file.search = `?fresh=${Date.now()}`
+    shard = await downloadJson<Record<string, Template>>(file, `Template ${id}`)
+  }
   const template = Object.hasOwn(shard, id) ? shard[id] : undefined
   if (!template) throw new Error(`Template ${id}: not on the template site`)
   return resolveAssetRefs(template, pictureUrl)
