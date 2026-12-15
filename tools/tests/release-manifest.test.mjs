@@ -306,7 +306,9 @@ function workersFetch(files, requests = []) {
     const worker = workerFor(decodeURIComponent(pathname), workers)
     if (!worker) return new Response('no route', { status: 522 })
     const folder = worker.directory
-    const path = decodeURIComponent(pathname).slice(1).replace(/\.html$/, '')
+    const path = decodeURIComponent(pathname)
+      .slice(1)
+      .replace(/\.html$/, '')
     for (const candidate of path === '' || path.endsWith('/')
       ? [`${path}index.html`]
       : [path, `${path}.html`, `${path}/index.html`]) {
