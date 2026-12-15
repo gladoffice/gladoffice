@@ -164,3 +164,39 @@ test('looks: in a right-to-left language ArrowLeft goes to the next look', async
   await page.keyboard.press('ArrowRight')
   await expect(options.first()).toBeFocused()
 })
+
+for (const language of ['en', 'de'])
+  test(`looks: every caption shows its whole name on up to two lines, the rows aligned (${language})`, async ({
+    page,
+  }) => {
+    await page.addInitScript(
+      (code) => localStorage.setItem('gladoffice.ui.language', code),
+      language,
+    )
+    const root = await openPicture(page)
+    await root.locator('[data-pe-filter-menu]').click()
+    await root.locator('[data-pe-command-looks]').click()
+    const list = root.locator('[data-pe-dialog] [data-pe-looks]')
+    await expect(list).toBeVisible()
+    await expect(list.locator('[data-pe-look="highContrastBw"] span')).not.toBeEmpty()
+    const captions = await list.locator('[role="option"] span').evaluateAll((spans) =>
+      spans.map((s) => {
+        const style = getComputedStyle(s)
+        return {
+          text: s.textContent,
+          cut: s.scrollHeight > s.clientHeight + 1 || s.scrollWidth > s.clientWidth + 1,
+          lines: Math.round(s.scrollHeight / parseFloat(style.lineHeight)),
+          ellipsis: style.textOverflow === 'ellipsis',
+        }
+      }),
+    )
+    for (const caption of captions) {
+      expect(caption, caption.text ?? '').toMatchObject({ cut: false, ellipsis: false })
+      expect(caption.lines, caption.text ?? '').toBeLessThanOrEqual(2)
+    }
+    // a tile of one line and one of two are as high, so each row lines up
+    const heights = await list
+      .locator('[role="option"]')
+      .evaluateAll((tiles) => tiles.map((t) => Math.round(t.getBoundingClientRect().height)))
+    expect(new Set(heights).size).toBe(1)
+  })

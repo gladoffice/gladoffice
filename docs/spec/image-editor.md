@@ -3313,7 +3313,10 @@ Acceptance (`packages/image-editor/tests/looks.test.ts`):
   resize, `createImageBitmap`, where it has it); then each look on it at Amount 100 in the
   filter worker with the copy's `scale`, one after another in dialog order, each drawn when it
   comes (a tile is `aria-busy` until then). Closing the dialog stops the run under way and the
-  rest. The thumbnails are document content: the same in both themes.
+  rest. The thumbnails are document content: the same in both themes. Each look's name is
+  centred under its thumbnail on up to two balanced lines, never cut with an ellipsis ("High-
+  contrast B&W", a longer language's names); every tile keeps two lines' room, so the rows
+  stay aligned.
 - **Keys and screen readers:** the grid is a `listbox` (the shared `ListboxGrid`, as the brush
   preset picker), each group a `group` named by its heading, each look an `option` named by
   the look's name, the chosen one `aria-selected` and outlined in the accent colour on the
@@ -3341,7 +3344,8 @@ Acceptance (`packages/image-editor/tests/looks-ui.test.ts`):
 Amount 0 is the original, OK is one undo step`, `looks: Cancel restores the picture, the
 arrows move through the looks, Enter applies`, `looks: on a phone the dialog is a bottom
 sheet with one strip of looks`, `looks: in a right-to-left language ArrowLeft goes to the
-next look`; `packages/ui/tests/listbox-grid.test.ts`: `left and right follow
+next look`, `looks: every caption shows its whole name on up to two lines, the rows aligned`
+  (in English and German); `packages/ui/tests/listbox-grid.test.ts`: `left and right follow
 the direction: right to left, ArrowLeft goes to the next tile`
 
 ### Formats
