@@ -10,8 +10,11 @@ import type { SaveFormat } from '@gladoffice/platform'
 export type VideoCodec = 'avc' | 'vp9' | 'vp8'
 export type FormatId = 'webm' | 'mp4' | 'gif'
 
-/** how a format is written */
-export type Route = { kind: 'webcodecs' } | { kind: 'recorder'; mime: string } | { kind: 'gif' }
+/** how a format is written; a GIF with the width and rate chosen for this Save As */
+export type Route =
+  | { kind: 'webcodecs' }
+  | { kind: 'recorder'; mime: string }
+  | { kind: 'gif'; width?: number; fps?: number }
 
 /** what the browser can do (probed by `browserEnv`, given by the tests) */
 export interface EncodeEnv {

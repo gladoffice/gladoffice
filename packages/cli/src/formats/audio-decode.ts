@@ -3,18 +3,15 @@
  * Sound files Node cannot decode (docs/spec/audio.md, CLI and MCP): MP3, M4A/AAC, Ogg,
  * Opus and the sound of an MP4 or WebM go through the Audio editor's own decoder on the
  * CLI's design page in a local Chrome, Chromium or Edge (src/design-page-audio.ts). The
- * file goes in and the samples come back in base64 chunks under the DevTools message
- * limit, the latter as the headless export reads a page's file (`runPageExport`).
+ * file goes in (`handFileIn`) and the samples come back (`runPageExport`) in base64 chunks
+ * under the DevTools message limit.
  */
 import { basename } from 'node:path'
 import { sniffCodec, type Channels } from '@gladoffice/audio-core'
-import { designPageScript } from '../resources'
 import { CliError, EXIT, unavailable, BROWSER_INSTALL_HINT } from '../result'
-import { DiagramBrowser, findBrowser } from './diagrams'
-import { runPageExport } from './headless-export'
+import { findBrowser } from './diagrams'
+import { handFileIn, launchDesignPage, runPageExport } from './headless-export'
 
-/** bytes of the file per piece handed in (base64 makes a message of about 5.6 MB) */
-const IN_BYTES = 4 * 1024 * 1024
 /** a long file takes a while to decode (the page reports no progress meanwhile) */
 const DECODE_MS = 300_000
 
@@ -47,9 +44,8 @@ export async function decodeInBrowser(
   find: () => string | null = () => findBrowser(),
 ): Promise<BrowserDecoded> {
   const name = basename(file)
-  const executable = find()
-  if (!executable)
-    throw unavailable(
+  const browser = await launchDesignPage(name, find, () =>
+    unavailable(
       `${name}: opening this sound file needs Chrome, Chromium or Edge (the editor's decoder runs there), and none was found; WAV and FLAC open without one`,
       'browser',
       {
@@ -58,23 +54,10 @@ export async function decodeInBrowser(
         install_hint: BROWSER_INSTALL_HINT,
         detail: { supported: ['wav', 'flac'] },
       },
-    )
-  const browser = await DiagramBrowser.launch(executable, designPageScript).catch((err) => {
-    throw new CliError(
-      EXIT.conversion,
-      `${name}: the browser did not start (${err instanceof Error ? err.message : String(err)})`,
-      undefined,
-      { reason: 'conversion_failed' },
-    )
-  })
+    ),
+  )
   try {
-    await browser.evaluate('gladofficeAudioIn(null)')
-    for (let at = 0; at < bytes.length; at += IN_BYTES)
-      await browser.limit(
-        browser.evaluate(
-          `gladofficeAudioIn(${JSON.stringify(Buffer.from(bytes.subarray(at, at + IN_BYTES)).toString('base64'))})`,
-        ),
-      )
+    await handFileIn(browser, bytes)
     const { made, bytes: samples } = await runPageExport<PageAnswer>(
       browser,
       'gladofficeDecodeAudio()',

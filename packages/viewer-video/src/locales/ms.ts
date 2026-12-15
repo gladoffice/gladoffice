@@ -31,4 +31,12 @@ export default {
   // English until translated
   opusSound:
     'Audio menggunakan Opus kerana pelayar ini tidak dapat mengekod AAC. Sesetengah pemain dan aplikasi mungkin tidak dapat memainkannya',
+  // English until translated
+  gifTitle: 'Save as GIF',
+  gifWidth: 'Width',
+  gifFrameRate: 'Frame rate',
+  gifFps: '{n} fps',
+  save: 'Save',
+  cancel: 'Cancel',
+  close: 'Close',
 } satisfies Record<keyof typeof en, string>

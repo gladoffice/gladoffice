@@ -12,6 +12,7 @@ import type {
   RenderSource,
 } from '@gladoffice/scene3d-core/render'
 import { CONTAINERS, type EncodeEnv } from '@gladoffice/viewer-video/formats'
+import { GIF_START, gifSize } from '@gladoffice/viewer-video/gif-settings'
 import { unstampMp4 } from '@gladoffice/audio-core/encoders/mp4-times'
 import type { ExportFormat } from './plan'
 
@@ -55,8 +56,9 @@ export async function exportVideo(
     import('@gladoffice/scene3d-core/render'),
     format.id === 'gif' ? import('@gladoffice/viewer-video/gif') : null,
   ])
-  const fps = gif ? Math.min(request.fps, gif.GIF_MAX_FPS) : request.fps
-  const size = gif ? gif.gifSize(request.width, request.height) : request
+  // the Video viewer's GIF start values: at most 15 a second and 480 px wide
+  const fps = gif ? Math.min(request.fps, GIF_START.fps) : request.fps
+  const size = gif ? gifSize(request.width, request.height) : request
   // checked before anything is drawn; a GIF's length is its frames at its rate
   const { count } = frameSchedule(player.duration, fps, request.range)
   const frames = renderFrames(source, player, {
@@ -69,7 +71,7 @@ export async function exportVideo(
     onProgress: (done, total) => request.onProgress?.(done / total),
   })
   const bytes = gif
-    ? await writeGifFrames(gif, frames, size, count / fps)
+    ? await writeGifFrames(gif, frames, size, fps, count / fps)
     : await writeVideo(frames, format.id === 'mp4' ? 'mp4' : 'webm', request, env)
   return { bytes, mimeType: format.mimeType, extension: format.extension }
 }
@@ -139,6 +141,7 @@ async function writeGifFrames(
   gif: typeof import('@gladoffice/viewer-video/gif'),
   frames: Frames,
   size: { width: number; height: number },
+  fps: number,
   seconds: number,
 ): Promise<Uint8Array> {
   const canvas = document.createElement('canvas')
@@ -149,18 +152,23 @@ async function writeGifFrames(
   let last: Uint8ClampedArray | undefined
   try {
     // the writer asks for its frames in order, at the rate they were rendered at
-    return await gif.writeGif({ start: 0, end: seconds }, size, async () => {
-      const next = await frames.next()
-      if (next.done) {
-        if (!last) throw new EncodeError('No frame was rendered')
+    return await gif.writeGif(
+      { start: 0, end: seconds },
+      size,
+      async () => {
+        const next = await frames.next()
+        if (next.done) {
+          if (!last) throw new EncodeError('No frame was rendered')
+          return last
+        }
+        const { frame } = next.value
+        ctx.drawImage(frame, 0, 0, size.width, size.height)
+        frame.close()
+        last = ctx.getImageData(0, 0, size.width, size.height).data
         return last
-      }
-      const { frame } = next.value
-      ctx.drawImage(frame, 0, 0, size.width, size.height)
-      frame.close()
-      last = ctx.getImageData(0, 0, size.width, size.height).data
-      return last
-    })
+      },
+      { fps },
+    )
   } finally {
     await frames.return(undefined)
   }

@@ -31,4 +31,12 @@ export default {
   // English until translated
   opusSound:
     'Zvuk je ve formátu Opus, protože tento prohlížeč neumí kódovat do AAC. Některé přehrávače a aplikace ho nemusí přehrát',
+  // English until translated
+  gifTitle: 'Save as GIF',
+  gifWidth: 'Width',
+  gifFrameRate: 'Frame rate',
+  gifFps: '{n} fps',
+  save: 'Save',
+  cancel: 'Cancel',
+  close: 'Close',
 } satisfies Record<keyof typeof en, string>

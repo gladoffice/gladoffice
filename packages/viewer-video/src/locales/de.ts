@@ -33,4 +33,12 @@ export default {
   // English until translated
   opusSound:
     'Der Ton ist in Opus codiert, weil dieser Browser kein AAC codieren kann. Manche Wiedergabeprogramme und Apps können ihn möglicherweise nicht abspielen',
+  // English until translated
+  gifTitle: 'Save as GIF',
+  gifWidth: 'Width',
+  gifFrameRate: 'Frame rate',
+  gifFps: '{n} fps',
+  save: 'Save',
+  cancel: 'Cancel',
+  close: 'Close',
 } satisfies Record<keyof typeof en, string>

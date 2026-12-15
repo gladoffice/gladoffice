@@ -9,6 +9,7 @@ import { OFFICE_EXPORTS } from './office-routes'
 import { PDF_EXPORTS } from './pdf-routes'
 import { SVG_EXPORTS } from './svg-routes'
 import type { ExportArea } from './types'
+import { VIDEO_EXPORTS } from './video-routes'
 
 export const EXPORT_AREAS: readonly ExportArea[] = [
   OFFICE_EXPORTS,
@@ -16,6 +17,7 @@ export const EXPORT_AREAS: readonly ExportArea[] = [
   SVG_EXPORTS,
   IMAGE_EXPORTS,
   AUDIO_EXPORTS,
+  VIDEO_EXPORTS,
   MUSIC_EXPORTS,
   PDF_EXPORTS,
   DATA_EXPORTS,

@@ -21,10 +21,47 @@ import type { PathContext } from '../fs'
 import { CliError, EXIT } from '../result'
 import type { FontReport } from './design-fonts'
 import { openBrowser, openDesign } from './design-render'
-import { findBrowser, type DiagramBrowser } from './diagrams'
+import { designPageScript } from '../resources'
+import { DiagramBrowser, findBrowser } from './diagrams'
 
-/** bytes per chunk read back (base64 makes a DevTools message of about 5.6 MB) */
+/** bytes per chunk read back or handed in (base64 makes a DevTools message of about 5.6 MB) */
 const CHUNK_BYTES = 4 * 1024 * 1024
+
+/**
+ * The design page in the local browser `find` gives, for the file `name`; without a browser
+ * `missing()`'s error, one that does not start `conversion_failed`.
+ */
+export async function launchDesignPage(
+  name: string,
+  find: () => string | null,
+  missing: () => CliError,
+): Promise<DiagramBrowser> {
+  const executable = find()
+  if (!executable) throw missing()
+  return DiagramBrowser.launch(executable, designPageScript).catch((err) => {
+    throw new CliError(
+      EXIT.conversion,
+      `${name}: the browser did not start (${err instanceof Error ? err.message : String(err)})`,
+      undefined,
+      { reason: 'conversion_failed' },
+    )
+  })
+}
+
+/**
+ * Hands `bytes` to the page in base64 pieces under the DevTools message limit; the page's
+ * export takes them whole (`takeFileIn`, src/design-page-export.ts). A sound to decode
+ * (audio-decode.ts) and a video to convert (video-gif.ts) come in this way.
+ */
+export async function handFileIn(browser: DiagramBrowser, bytes: Uint8Array): Promise<void> {
+  await browser.evaluate('gladofficeFileIn(null)')
+  for (let at = 0; at < bytes.length; at += CHUNK_BYTES)
+    await browser.limit(
+      browser.evaluate(
+        `gladofficeFileIn(${JSON.stringify(Buffer.from(bytes.subarray(at, at + CHUNK_BYTES)).toString('base64'))})`,
+      ),
+    )
+}
 
 export interface PageExportOptions {
   /** the page's progress, each time it moves */

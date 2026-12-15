@@ -75,12 +75,14 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       { key: 'svgo', description: 'svg→svg: options JSON' },
       { key: 'text', choices: ['embed', 'outline', 'names'], description: 'svg→svg (names)' },
       { key: 'time', kind: 'number', description: 'svg: ms drawn' },
-      { key: 'width', kind: 'number', description: 'svg: px' },
+      { key: 'width', kind: 'number', description: 'svg: px; video→gif: 16-720 (480)' },
       { key: 'height', kind: 'number', description: 'svg: px' },
       { key: 'background', description: 'svg: #rrggbb|none' },
       { key: 'max_bytes', option: 'max-bytes', kind: 'number', description: 'svg png/webp' },
       // glad→mp4 (docs/spec/video.md, 6)
-      { key: 'fps', kind: 'number', description: 'video 30, gif/apng/webp 15' },
+      { key: 'fps', kind: 'number', description: 'video 30, gif/apng/webp 15; video→gif 1-24' },
+      { key: 'start', kind: 'number', description: 'video→gif: s' },
+      { key: 'end', kind: 'number', description: 'video→gif: s' },
       { key: 'resolution', description: 'video, gif: short side or page' },
       {
         key: 'quality',

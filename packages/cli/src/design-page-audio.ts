@@ -1,22 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Sound files the CLI cannot decode in Node (docs/spec/audio.md, CLI and MCP): the Audio
 // editor's own `decodeAudio` (the browser's decoder at the header's rate, the MP3 gapless
-// trim) on the CLI's design page. formats/audio-decode.ts hands the file in with
-// `gladofficeAudioIn` in base64 pieces, runs `gladofficeDecodeAudio` and reads the samples
-// back as the headless export's kept file (design-page-export.ts): every channel's float32
-// samples, one channel after the other.
+// trim) on the CLI's design page. formats/audio-decode.ts hands the file in (`handFileIn`),
+// runs `gladofficeDecodeAudio` and reads the samples back as the headless export's kept file
+// (design-page-export.ts): every channel's float32 samples, one channel after the other.
 import { decodeAudio, decodeFailure } from '@gladoffice/audio/decode'
-import { fromBase64 } from '@gladoffice/platform/base64'
-import { keepExport, startExport } from './design-page-export'
-
-let input: Uint8Array[] = []
-
-/** Adds a base64 piece of the file; `null` starts a new file. */
-function audioIn(piece: string | null): number {
-  if (piece === null) input = []
-  else input.push(fromBase64(piece))
-  return input.length
-}
+import { keepExport, startExport, takeFileIn } from './design-page-export'
 
 /** Decodes the file handed in; its layout, the samples kept for the CLI to read. */
 async function decodeIn(): Promise<
@@ -30,9 +19,7 @@ async function decodeIn(): Promise<
     }
   | { failure: 'cannotDecode' | 'damaged'; message: string }
 > {
-  const file = new Uint8Array(input.reduce((n, piece) => n + piece.length, 0))
-  input.reduce((at, piece) => (file.set(piece, at), at + piece.length), 0)
-  input = []
+  const file = takeFileIn()
   startExport()
   try {
     const decoded = await decodeAudio(file)
@@ -55,4 +42,4 @@ async function decodeIn(): Promise<
   }
 }
 
-Object.assign(globalThis, { gladofficeAudioIn: audioIn, gladofficeDecodeAudio: decodeIn })
+Object.assign(globalThis, { gladofficeDecodeAudio: decodeIn })

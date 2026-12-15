@@ -221,7 +221,7 @@ export const convertCommand: CommandDef = {
       name: 'fps',
       value: 'n',
       description:
-        "mp4, webm: frames a second, 1-60 (default 30; gif, apng, webp 15; svg: 1-120, the drawing's)",
+        "mp4, webm: frames a second, 1-60 (default 30; gif, apng, webp 15; svg: 1-120, the drawing's; video→gif: 1-24, default 15)",
     },
     {
       name: 'resolution',
@@ -231,7 +231,12 @@ export const convertCommand: CommandDef = {
     },
     // svg: `svg export`'s options (docs/spec/svg-editor.md, Samples, (f))
     { name: 'time', value: 'ms', description: 'svg→pdf/png/webp: the moment drawn (default 0)' },
-    { name: 'width', value: 'px', description: 'svg: output width (or --height, or --scale)' },
+    {
+      name: 'width',
+      value: 'px',
+      description:
+        'svg: output width (or --height, or --scale); video→gif: 16-720, default 480, never scaled up',
+    },
     { name: 'height', value: 'px', description: 'svg: output height' },
     { name: 'background', value: '#rrggbb|none', description: 'svg: the background' },
     { name: 'max-bytes', value: 'n', description: 'svg→png/webp: at most n bytes' },

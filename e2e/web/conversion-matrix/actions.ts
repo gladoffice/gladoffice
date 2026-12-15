@@ -135,6 +135,8 @@ export async function downloads(
   const answers = [
     page.locator('#continue-save'),
     page.locator('[data-pe-quality-ok]'),
+    // the Video viewer's GIF width and frame rate (viewers.md, Video): the start values
+    page.locator('[data-vv-gif-save]'),
     root.getByRole('dialog').getByRole('button', { name: /^Save as (CSV|TSV|JSON)$/ }),
   ]
   while (!done) {

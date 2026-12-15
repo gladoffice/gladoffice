@@ -32763,6 +32763,9 @@
         "embed_fonts": {
           "type": "string"
         },
+        "end": {
+          "type": "number"
+        },
         "exact": {
           "type": "boolean"
         },
@@ -32850,6 +32853,9 @@
         },
         "srt": {
           "type": "boolean"
+        },
+        "start": {
+          "type": "number"
         },
         "svgo": {
           "type": "string"
