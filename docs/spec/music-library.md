@@ -865,8 +865,15 @@ its library piece`, `tests/classical-bulk.test.ts`; words aside, whose lyric ver
   accidental spelling inferred" (route `export`), again only when it imports to exactly the
   library piece's notes; a piece neither route gives exactly has no score file and is listed.
   Words are not compared: their lyric versions are the library's. `classical/scores.json`
-  records each piece's route. The cluster route (the same work's MusicXML from the survey)
-  is not used yet.
+  records each piece's route. The cluster route (route `cluster`: another digital encoding of
+  the same work from the survey, PDMX, OpenScore, Hauptstimme or a Mutopia conversion, whole or
+  cut to one movement or to the measures the piece's own source was cut to) was tried on
+  2026-12-15 for the 107 pieces without a score file, under the same check, and gave none: 78
+  pieces hold the notes of a MIDI conversion (tracks `midi-*`, MIDI velocities), which no
+  MusicXML import gives; 16 have an encoding that `crossCheck` finds playing the same notes
+  but whose current import writes them differently (marks such as hairpins, pedal, sound
+  levels and tremolos, voices, rests), a near pair kept for a human; 13 have none closer. A score is never read from a print by AI for this (owner ban, 2026-12-11), so
+  these pieces keep the browser's export until a human settles them.
 
 **Download** (owner decision, 2026-12-11: both formats on every piece). Every piece's row has a
 **Download** button (`ml-download`) that opens a menu of exactly two formats: **GladOffice music
