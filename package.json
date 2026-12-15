@@ -142,6 +142,7 @@
     "@gladoffice/ebook": "*",
     "@gladoffice/gladsheet": "*",
     "@gladoffice/i18n": "*",
+    "@gladoffice/image-editor": "*",
     "@gladoffice/music-core": "*",
     "@gladoffice/office-convert": "*",
     "@gladoffice/ooxml-repair": "*",
