@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Filter › Remove Scratches & Dust (docs/spec/image-editor.md, Blur Background and Remove
 // Scratches & Dust): the marks `src/photo/scratches.ts` finds, filled by the Content-aware
-// fill; Show the mask draws them red instead, in the preview only (OK runs it off).
+// fill (or, on OK, the Smart fill model: ./run.ts, smartFiltered); Show the mask draws them red
+// instead, in the preview only (OK runs it off).
 import { fillDefects, findDefects, type Defects } from '../photo/scratches'
 import { within } from './blur'
 import { defineFilter } from './def'
@@ -16,6 +17,7 @@ export default defineFilter({
     sensitivity: 50,
     maxSize: 6,
     showMask: false as boolean,
+    marksOnly: false as boolean,
   }),
   fields: [
     { key: 'defects', kind: 'choice', options: DEFECTS },
@@ -32,6 +34,11 @@ export default defineFilter({
       maxSize,
     })
     dst.data.set(src.data)
+    // the Smart fill's first half (`smartFiltered`, ./run.ts): the model fills on the page
+    if (values.marksOnly) {
+      for (let q = 0; q < mask.length; q++) dst.data[q * 4 + 3] = mask[q] ? 255 : 0
+      return
+    }
     if (values.showMask) {
       for (let q = 0; q < mask.length; q++) if (mask[q]) dst.data.set([255, 0, 0], q * 4)
       return

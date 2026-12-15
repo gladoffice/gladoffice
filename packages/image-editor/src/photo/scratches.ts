@@ -96,8 +96,8 @@ function grow(mask: Uint8Array, w: number, h: number, r: number): Uint8Array {
  * The pixels of `src` that are dust or scratches (1) by the options: the luma's white and
  * black top-hats with a square of side maxSize + 2, seeds above a threshold that falls with
  * the sensitivity and rises with the noise, grown to their neighbours above half of it, each
- * 8-connected part kept by its shape unless it is a speck in a crowd of specks, the kept
- * parts grown by 1 px.
+ * 8-connected part kept by its shape unless it is a speck in a crowd of specks (a scratch
+ * keeps only its pixels clear of other marks), the kept parts grown by 1 px.
  */
 export function findDefects(src: Pixels, options: DefectOptions): Uint8Array {
   const { width: w, height: h, data } = src
@@ -138,7 +138,7 @@ export function findDefects(src: Pixels, options: DefectOptions): Uint8Array {
     return inside / all
   }
   const mask = new Uint8Array(n)
-  const mark = (parts: Part[]) => {
+  const mark = (parts: Part[], clear: (p: Part) => number[]) => {
     const cells = new Map<number, Part[]>()
     for (const p of parts) {
       if (p.across > speckSide) continue
@@ -160,7 +160,8 @@ export function findDefects(src: Pixels, options: DefectOptions): Uint8Array {
     for (const p of parts) {
       const scratch = isScratch(p.part.length, p.across)
       const speck = p.across <= speckSide && options.defects !== 'scratches' && sparse(p)
-      if (speck || (scratch && options.defects !== 'dust')) for (const q of p.part) mask[q] = 1
+      if (speck) for (const q of p.part) mask[q] = 1
+      else if (scratch && options.defects !== 'dust') for (const q of clear(p)) mask[q] = 1
     }
   }
   // light and dark marks apart: the strip of background between a dark scratch and a dark
@@ -180,9 +181,55 @@ export function findDefects(src: Pixels, options: DefectOptions): Uint8Array {
     light[q] = Math.min(light[q]!, y[q]! - m)
     dark[q] = Math.min(dark[q]!, m - y[q]!)
   }
-  mark(keepParts(light, w, h, high, shaped))
-  mark(keepParts(dark, w, h, high, shaped))
+  // a line in a crowd of lines is the picture's own (grass, twigs, wood grain, the edges of a
+  // stack of paper), never a print's scratch: only a scratch's pixels in clear ground go. The
+  // crowd is every mark larger than a speck, of either kind (stars are the specks' own rule)
+  const kinds = [seededParts(light, w, h, high), seededParts(dark, w, h, high)]
+  const lines = kinds.flat().filter((p) => p.across > speckSide)
+  const clear = clearOf(lines, w, h, LINE_REACH * size)
+  for (const parts of kinds)
+    mark(
+      parts.filter((p) => shaped(p.part.length, p.across)),
+      clear,
+    )
   return grow(mask, w, h, 1)
+}
+
+/** the square a scratch pixel's crowd is counted in: radius 5 × Max size */
+const LINE_REACH = 5
+/** the most of that square other marks may cover round a scratch pixel that goes */
+const LINE_CROWD = 0.06
+
+/**
+ * A part's pixels in clear ground: those where the pixels of `lines` cover at most LINE_CROWD
+ * of the square of radius `r` round them, beyond the part's own share of it (its mean width
+ * across the square).
+ */
+function clearOf(lines: Part[], w: number, h: number, r: number): (p: Part) => number[] {
+  r = Math.max(1, Math.round(r))
+  const W = w + 1
+  const on = new Uint8Array(w * h)
+  for (const { part } of lines) for (const q of part) on[q] = 1
+  const sums = new Uint32Array(W * (h + 1))
+  for (let y = 0; y < h; y++) {
+    let row = 0
+    for (let x = 0; x < w; x++) {
+      row += on[y * w + x]!
+      sums[(y + 1) * W + x + 1] = sums[y * W + x + 1]! + row
+    }
+  }
+  return ({ part, across }) => {
+    const most = LINE_CROWD + part.length / across / (2 * r + 1)
+    return part.filter((q) => {
+      const px = q % w
+      const py = (q - px) / w
+      const [x0, x1] = [Math.max(0, px - r), Math.min(w, px + r + 1)]
+      const [y0, y1] = [Math.max(0, py - r), Math.min(h, py + r + 1)]
+      const marked =
+        sums[y1 * W + x1]! - sums[y0 * W + x1]! - sums[y1 * W + x0]! + sums[y0 * W + x0]!
+      return marked <= most * (x1 - x0) * (y1 - y0)
+    })
+  }
 }
 
 /** the median of `y` in the square of radius `r` round pixel `q`, cut at the edges */
@@ -217,16 +264,9 @@ interface Part {
 
 /**
  * Each 8-connected part of the pixels whose `response` is at least half of `high` that holds
- * a seed of at least `high` and that `keep` accepts by its pixel count and the diagonal of its
- * box.
+ * a seed of at least `high`.
  */
-function keepParts(
-  response: Float32Array,
-  w: number,
-  h: number,
-  high: number,
-  keep: (count: number, across: number) => boolean,
-): Part[] {
+function seededParts(response: Float32Array, w: number, h: number, high: number): Part[] {
   const low = high / 2
   const seen = new Uint8Array(w * h)
   const stack = new Int32Array(w * h)
@@ -261,8 +301,7 @@ function keepParts(
         }
     }
     const across = Math.hypot(x1 - x0, y1 - y0)
-    if (seed && keep(part.length, across))
-      parts.push({ part, across, x: (x0 + x1) / 2, y: (y0 + y1) / 2 })
+    if (seed) parts.push({ part, across, x: (x0 + x1) / 2, y: (y0 + y1) / 2 })
   }
   return parts
 }

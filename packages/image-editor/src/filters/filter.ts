@@ -13,7 +13,7 @@ import type { AdjustSession } from '../adjust/registry'
 import { lateText } from '../late/strings.svelte'
 import type { CommandSurface, ToolContext } from '../tools/context'
 import FilterDialog from './FilterDialog.svelte'
-import { filtered, inWorker } from './run'
+import { filtered, inWorker, smartFiltered } from './run'
 
 export type { FilterDef, FilterValues } from './def'
 export { loadFilter } from './load'
@@ -49,7 +49,7 @@ async function runOnLayer(
   try {
     say(0)
     await nextPaint()
-    const result = await filtered(def, values, layer.pixels, signal, say)
+    const result = await smartFiltered(def, values, layer.pixels, signal, say)
     session.ok((_, dst) => dst.data.set(result.data))
     remember(ctx, def, values)
   } catch (error) {
