@@ -104,9 +104,12 @@ class FilterSession implements AdjustSession {
   set preview(on: boolean) {
     this.session.preview = on
   }
-  /** the values with their pixel distances scaled by `k`, for a preview on a scaled copy */
+  /**
+   * the values with their pixel distances scaled by `k`, for a preview on a scaled copy; `scale`
+   * tells a filter whose look depends on more than distances (Film grain) the copy's scale
+   */
   private scaled(values: FilterValues, k: number): FilterValues {
-    const scaled = { ...values }
+    const scaled: FilterValues = k < 1 ? { ...values, scale: k } : { ...values }
     for (const f of this.def.fields)
       if (f.kind === 'range' && f.px) scaled[f.key] = Number(values[f.key]) * k
     return scaled

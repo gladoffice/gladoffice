@@ -31,10 +31,36 @@ function narrowing(sigma: number): number {
   return Math.sqrt(sum)
 }
 
+/** how steeply a blurred field is pushed towards ±1: blurred noise alone reads as soft blotches */
+const STEEP = 1.4
+/** the weight of the half-size grains under grain over 2 px */
+const MID = 0.8
+
+/**
+ * the grain's contrast curve for a size, as a function of a unit-spread field that keeps unit
+ * spread: a blend (by how far the size is past a pixel) of the field and tanh of it, which gives
+ * the clumps the crisp edges of real grains
+ */
+function contrastCurve(size: number): (g: number) => number {
+  const t = Math.min(1, Math.max(0, (size - 1) / 2))
+  const curve = (g: number) => (1 - t) * g + t * Math.tanh(STEEP * g)
+  // the curve's spread over a normal distribution (a blurred field is near normal)
+  let sum = 0
+  let weights = 0
+  for (let g = -5; g <= 5; g += 0.01) {
+    const w = Math.exp((-g * g) / 2)
+    sum += w * curve(g) ** 2
+    weights += w
+  }
+  const k = 1 / Math.sqrt(sum / weights)
+  return (g) => curve(g) * k
+}
+
 /**
  * Fills `plane` with noise of unit spread that clumps at `size` px: white noise blurred with
- * σ size / 2. Below a pixel the grains average inside the pixel, so it is the pixel's own value
- * weakened by `size` (σ shrinks as 1 / √(grains a pixel holds)): a reduced copy keeps the look.
+ * σ size / 3, scaled back to unit spread and given crisp edges (contrastCurve). Below a pixel
+ * the grains average inside the pixel, so it is the pixel's own value weakened by `size` (σ
+ * shrinks as 1 / √(grains a pixel holds)): a reduced copy keeps the look.
  */
 function grainField(
   plane: Float32Array,
@@ -49,6 +75,8 @@ function grainField(
       for (let x = 0; x < width; x++) plane[y * width + x] = hash(x, y, layer) * k
     return
   }
+  const sigma = size / 4
+  const curve = contrastCurve(size)
   // the noise goes on past the edges: blurValues repeats its border values, which would
   // strengthen the grain along the edges (and on a tiny picture everywhere)
   const m = Math.ceil(2 * size) + 2
@@ -57,10 +85,62 @@ function grainField(
   const padded = new Float32Array(w * h)
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) padded[y * w + x] = hash(x - m, y - m, layer)
-  blurValues(padded, w, h, size / 2)
-  const k = 1 / (UNIFORM_SIGMA * narrowing(size / 2))
+  blurValues(padded, w, h, sigma)
+  const k = 1 / (UNIFORM_SIGMA * narrowing(sigma))
   for (let y = 0; y < height; y++)
-    for (let x = 0; x < width; x++) plane[y * width + x] = padded[(y + m) * w + x + m]! * k
+    for (let x = 0; x < width; x++) plane[y * width + x] = curve(padded[(y + m) * w + x + m]! * k)
+}
+
+/**
+ * Fills `grain` with the grain of unit spread for channel `c`: the grains of `size`, those of
+ * half the size under large grain (film has every size up to the largest; one size alone reads
+ * as a pattern) and, by `rough`, a fine layer a pixel across. `layer` is working space.
+ */
+function grainPlane(
+  grain: Float32Array,
+  layer: Float32Array,
+  width: number,
+  height: number,
+  c: number,
+  size: number,
+  rough: number,
+): void {
+  const mid = size > 2 ? MID : 0
+  const add = (weight: number) => {
+    for (let p = 0; p < grain.length; p++) grain[p]! += weight * layer[p]!
+  }
+  grainField(grain, width, height, c, size)
+  if (mid) {
+    grainField(layer, width, height, c + 3, size / 2)
+    add(mid)
+  }
+  if (rough) {
+    grainField(layer, width, height, c + 6, Math.min(size, 1))
+    add(rough)
+  }
+  const norm = 1 / Math.sqrt(1 + mid * mid + rough * rough)
+  for (let p = 0; p < grain.length; p++) grain[p]! *= norm
+}
+
+/**
+ * the spread left of the grain of `size` (full picture px) when the picture is reduced by
+ * `scale`: each pixel of the copy is the mean of a block of the full picture's, measured on a
+ * patch of 24 × 24 such blocks
+ */
+function reducedSpread(size: number, scale: number, rough: number): number {
+  const k = Math.max(1, Math.min(16, Math.round(1 / scale)))
+  const side = 24 * k
+  const grain = new Float32Array(side * side)
+  grainPlane(grain, new Float32Array(side * side), side, side, 0, size, rough)
+  let sum = 0
+  for (let by = 0; by < side; by += k)
+    for (let bx = 0; bx < side; bx += k) {
+      let mean = 0
+      for (let y = by; y < by + k; y++)
+        for (let x = bx; x < bx + k; x++) mean += grain[y * side + x]!
+      sum += (mean / (k * k)) ** 2
+    }
+  return Math.sqrt(sum / 576)
 }
 
 export default defineFilter({
@@ -73,26 +153,26 @@ export default defineFilter({
     { key: 'monochromatic', kind: 'check' },
   ],
   render: (values) => (src, dst, progress) => {
-    const amount = (within(values.amount, 0, 100) / 100) * STRENGTH
+    let amount = (within(values.amount, 0, 100) / 100) * STRENGTH
     // the zoomed preview and a thumbnail pass a size below the field's least
     const size = within(values.size, 0.01, 8)
-    const rough = (within(values.roughness, 0, 100) / 100) * 0.7
+    // Roughness mixes in a fine layer a pixel across (30 % at the default 50)
+    const rough = (within(values.roughness, 0, 100) / 100) * 0.6
     const { width, height } = src
     const s = src.data
     const d = dst.data
     d.set(s)
     if (!amount || !width || !height) return
+    // a reduced copy (the zoomed preview, a Looks thumbnail) says by how much: its grain gets
+    // the spread the full picture's grain keeps when reduced, which the copy's own texture,
+    // already averaged into its pixels, does not have
+    const scale = within(values.scale ?? 1, 0.001, 1)
+    if (scale < 1) amount *= reducedSpread(size / scale, scale, rough) / Math.min(1, size)
     const grain = new Float32Array(width * height)
-    const fine = rough ? new Float32Array(width * height) : null
-    // the finer layer adds spread: the sum is scaled back to unit spread
-    const norm = 1 / Math.sqrt(1 + rough * rough)
+    const layer = new Float32Array(width * height)
     const channels = values.monochromatic === false ? 3 : 1
     for (let c = 0; c < channels; c++) {
-      grainField(grain, width, height, c, size)
-      if (fine) {
-        grainField(fine, width, height, c + 3, size / 2)
-        for (let p = 0; p < grain.length; p++) grain[p] = (grain[p]! + rough * fine[p]!) * norm
-      }
+      grainPlane(grain, layer, width, height, c, size, rough)
       const [from, to] = channels === 1 ? [0, 3] : [c, c + 1]
       for (let p = 0, i = 0; p < grain.length; p++, i += 4) {
         const l = (0.299 * s[i]! + 0.587 * s[i + 1]! + 0.114 * s[i + 2]!) / 255
