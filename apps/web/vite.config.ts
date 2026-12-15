@@ -27,7 +27,6 @@ import { webBoundary } from './config/web-boundary'
 import { captureWorkerGraph } from './config/capture-worker-graph'
 import { selfContainedWorkers, FLY_THROUGH_RUNTIMES } from './config/self-contained-workers'
 import { workerEntryAlone } from './config/worker-entry-alone'
-import { workersWithoutSvelte } from './config/workers-without-svelte'
 import { retireServiceWorkerInDev } from './config/retire-service-worker-in-dev'
 import { productionPreviewHeaders } from './config/production-preview-headers'
 import { relativeHeadHash } from './config/svelte-head-hash'
@@ -206,7 +205,6 @@ export default defineConfig(({ command }) => ({
   worker: {
     format: 'es',
     plugins: () => [
-      workersWithoutSvelte(),
       pdfResolve(),
       mediabunnyWithoutNode(),
       webBoundary(),
