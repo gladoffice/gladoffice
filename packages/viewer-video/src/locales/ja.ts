@@ -32,4 +32,12 @@ export default {
   // English until translated
   opusSound:
     'このブラウザーではAACでエンコードできないため、音声はOpus形式です。一部のプレーヤーやアプリでは再生できない場合があります',
+  // English until translated
+  gifTitle: 'Save as GIF',
+  gifWidth: 'Width',
+  gifFrameRate: 'Frame rate',
+  gifFps: '{n} fps',
+  save: 'Save',
+  cancel: 'Cancel',
+  close: 'Close',
 } satisfies Record<keyof typeof en, string>

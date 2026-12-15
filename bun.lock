@@ -709,6 +709,7 @@
         "@gladoffice/viewer-kit": "*",
         "@gladoffice/viewer-notebook": "*",
         "@gladoffice/viewer-paged": "*",
+        "@gladoffice/viewer-video": "*",
         "@gladoffice/xlsx-gateway": "*",
         "@gladoffice/xlsx-wasm": "*",
         "@gladoffice/zip-gate": "*",

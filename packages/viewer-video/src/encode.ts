@@ -3,11 +3,12 @@
  * Writing a part of the video (docs/spec/viewers.md, Video › Save As). Each way loads only
  * on its own Save As: WebM and MP4 with WebCodecs through Mediabunny's conversion (copying
  * what it can, re-encoding the rest), else MediaRecorder recording the part as it plays;
- * GIF with gifenc from frames taken by seeking.
+ * GIF with gifenc from frames taken by seeking (video-gif.ts), at the width and rate chosen.
  */
 import { unstampMp4 } from '@gladoffice/audio-core/encoders/mp4-times'
 import type { Cut } from './cut'
 import type { FormatId, Route } from './formats'
+import { hiddenVideo, release, seek } from './hidden-video'
 import {
   copyOptions,
   mp4Audio,
@@ -42,7 +43,11 @@ export async function encodeRange(
   onProgress?: Progress,
   stop?: AbortSignal,
 ): Promise<Written> {
-  if (route.kind === 'gif') return { bytes: await gifOf(url, range, onProgress, stop), notices: [] }
+  if (route.kind === 'gif') {
+    const { videoGif } = await import('./video-gif')
+    const { bytes } = await videoGif(url, range, route, onProgress, stop)
+    return { bytes, notices: [] }
+  }
   if (route.kind === 'recorder') {
     const { bytes, sound } = await record(url, route.mime, range, onProgress, stop)
     // Chromium's recorder stamps the clock too (video.md, 4, No export time in the MP4)
@@ -150,29 +155,6 @@ async function convert(
   }
 }
 
-/** a hidden element on the same video, its first frame loaded */
-async function hiddenVideo(url: string): Promise<HTMLVideoElement> {
-  const video = document.createElement('video')
-  video.muted = true
-  video.playsInline = true
-  video.preload = 'auto'
-  video.src = url
-  await new Promise<void>((resolve, reject) => {
-    video.onloadeddata = () => resolve()
-    video.onerror = () => reject(new Error('This video cannot be played in this browser'))
-  })
-  return video
-}
-
-/** `video` at `t`, its frame ready to draw */
-function seek(video: HTMLVideoElement, t: number): Promise<void> {
-  return new Promise((resolve) => {
-    if (Math.abs(video.currentTime - t) < 1e-6 && video.readyState >= 2) return resolve()
-    video.addEventListener('seeked', () => resolve(), { once: true })
-    video.currentTime = t
-  })
-}
-
 /** MediaRecorder: the part recorded in real time as a hidden copy plays it; `stop` ends it */
 async function record(
   url: string,
@@ -224,40 +206,7 @@ async function record(
     for (const track of stream?.getTracks() ?? []) track.stop()
     throw error
   } finally {
-    video.removeAttribute('src')
-    video.load()
-  }
-}
-
-/** GIF: a frame every 1/15 s of the part, drawn at most 480 px wide; `stop` ends it */
-async function gifOf(
-  url: string,
-  range: Cut,
-  onProgress: Progress,
-  stop?: AbortSignal,
-): Promise<Uint8Array> {
-  stop?.throwIfAborted()
-  const [{ gifSize, writeGif }, video] = await Promise.all([import('./gif'), hiddenVideo(url)])
-  try {
-    const size = gifSize(video.videoWidth, video.videoHeight)
-    const canvas = document.createElement('canvas')
-    canvas.width = size.width
-    canvas.height = size.height
-    const ctx = canvas.getContext('2d', { willReadFrequently: true })!
-    return await writeGif(
-      range,
-      size,
-      async (t) => {
-        stop?.throwIfAborted()
-        await seek(video, t)
-        ctx.drawImage(video, 0, 0, size.width, size.height)
-        return ctx.getImageData(0, 0, size.width, size.height).data
-      },
-      onProgress,
-    )
-  } finally {
-    video.removeAttribute('src')
-    video.load()
+    release(video)
   }
 }
 

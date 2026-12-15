@@ -1,6 +1,6 @@
 {
   "about": "headless-parity.test.ts (docs/spec/agent-editors.md, Headless parity): same = in-app name → the headless tool or op doing the same job, or 'n/a: <why>' when the job has no meaning on a file; gaps = not headless yet, with the reason (Alpha: closed in this release; Beta; owner decision; switched off; no op in the app), and whether the live connection (live_tab_execute) still offers it; appGaps = headless ops the in-app assistant lacks; notOffered = <coverage area>:<command id> (<prefix>* for a group) of a UI command an AI surface does not offer, with the reason. Every list only shrinks: remove a closed gap and lower max with it; a new gap needs the owner's reason. Audit ids (AB1, P3…) are ../tmp/cli-parity/REPORT.md's.",
-  "max": 83,
+  "max": 82,
   "same": {
     "docs:get_document_context": "docs_read",
     "docs:read_blocks": "docs_read",
@@ -123,7 +123,6 @@
     "convert:ebook:pdf": "Beta: e-book to PDF (V1)",
     "convert:ebook:docx": "Beta: e-book to Word (V1)",
     "convert:video:webm": "owner decision: the video viewer transcodes in the app only (viewers.md; V6)",
-    "convert:video:gif": "owner decision: the video viewer transcodes in the app only (viewers.md; V6)",
     "convert:model:obj": "owner decision: the 3D model viewer converts in the app only (viewers.md; V7)",
     "convert:model:stl": "owner decision: the 3D model viewer converts in the app only (viewers.md; V7)",
     "convert:paged:pdf": "switched off: Beta formats (V9)",
@@ -134,7 +133,7 @@
     "convert:scene3d:stl": "switched off: 3D (D2)",
     "convert:scene3d:glb": "switched off: 3D (D2); the 3D editor saves GLB in the app",
     "convert:ebook:epub": "Beta: FB2, FBZ, CBZ, MOBI and AZW3 become EPUB through foliate-js's book in the app's DOM (viewers.md, CLI and MCP; V5); headless only, offered through the live connection (viewer_convert)",
-    "convert:video:mp4": "owner decision: the video viewer transcodes in the app only (viewers.md, CLI and MCP: no video tool in Alpha; V6); headless only, offered through the live connection (viewer_convert)",
+    "convert:video:mp4": "owner decision: the video viewer transcodes in the app only (viewers.md, CLI and MCP: no video tool in Alpha beside convert's GIF; V6); headless only, offered through the live connection (viewer_convert)",
     "convert:model:glb": "owner decision: the 3D model viewer converts in the app only (viewers.md, CLI and MCP: no 3D tool in Alpha; V7); headless only, offered through the live connection (viewer_convert)",
     "design:addEquation": "the formula is laid out and drawn by the browser (picture-ops.ts); headless only, offered through the live connection (design_apply); owner decision, 2026-12-07",
     "design:setEquation": "the formula is laid out and drawn by the browser (picture-ops.ts); headless only, offered through the live connection (design_apply); owner decision, 2026-12-07"

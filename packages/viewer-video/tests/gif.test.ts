@@ -1,6 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, test } from 'vitest'
-import { GIF_MAX_FPS, GIF_MAX_WIDTH, gifSize, gifTimes, writeGif } from '../src/gif'
+import { gifTimes, writeGif } from '../src/gif'
+import {
+  GIF_MAX_FPS,
+  GIF_MAX_WIDTH,
+  GIF_RATES,
+  GIF_START,
+  GIF_WIDTHS,
+  gifSettings,
+  gifSize,
+} from '../src/gif-settings'
 
 /** the frames of a GIF: each image's delay in centiseconds (walks the blocks) */
 function gifFrames(bytes: Uint8Array): number[] {
@@ -35,7 +44,7 @@ function gifFrames(bytes: Uint8Array): number[] {
 describe('GIF', () => {
   test('a GIF of a cut has the frames of that range', async () => {
     const cut = { start: 2, end: 3.2 }
-    const times = gifTimes(cut, GIF_MAX_FPS)
+    const times = gifTimes(cut, GIF_START.fps)
     expect(times).toHaveLength(18) // 1.2 s at 15 fps
     expect(times[0]).toBe(2)
     for (const t of times) {
@@ -65,11 +74,54 @@ describe('GIF', () => {
     expect(gifFrames(bytes)).toEqual([100])
   })
 
-  test('a GIF is at most 480 px wide and 15 frames a second', () => {
-    expect(gifSize(1920, 1080)).toEqual({ width: GIF_MAX_WIDTH, height: 270 })
+  test('GIF options clamp to the limits and fall back to the start values', () => {
+    expect(GIF_START).toEqual({ width: 480, fps: 15 })
+    expect(GIF_WIDTHS).toEqual([240, 360, 480, 720])
+    expect(GIF_RATES).toEqual([10, 12, 15, 24])
+    expect(gifSettings()).toEqual(GIF_START)
+    expect(gifSettings({ width: 360, fps: 24 })).toEqual({ width: 360, fps: 24 })
+    expect(gifSettings({ width: 4000, fps: 60 })).toEqual({
+      width: GIF_MAX_WIDTH,
+      fps: GIF_MAX_FPS,
+    })
+    expect(gifSettings({ width: 2, fps: 0 })).toEqual({ width: 16, fps: 1 })
+    expect(gifSettings({ width: 300.4, fps: 12.6 })).toEqual({ width: 300, fps: 13 })
+    expect(gifSettings({ width: Number.NaN, fps: '24' })).toEqual(GIF_START)
+    // a rate over the limit is taken at the limit
+    expect(gifTimes({ start: 0, end: 1 }, 60)).toHaveLength(GIF_MAX_FPS)
+  })
+
+  test('a GIF is never scaled up', () => {
+    expect(gifSize(1920, 1080)).toEqual({ width: 480, height: 270 })
+    expect(gifSize(1920, 1080, 720)).toEqual({ width: 720, height: 405 })
+    expect(gifSize(1920, 1080, 240)).toEqual({ width: 240, height: 135 })
     expect(gifSize(320, 240)).toEqual({ width: 320, height: 240 })
-    expect(gifTimes({ start: 0, end: 1 }, 60)).toHaveLength(15)
+    expect(gifSize(160, 120, 720)).toEqual({ width: 160, height: 120 })
+  })
+
+  test('a GIF has duration × fps frames within the cut', async () => {
+    for (const fps of GIF_RATES) {
+      const cut = { start: 1.5, end: 3.5 }
+      const times = gifTimes(cut, fps)
+      expect(times).toHaveLength(2 * fps)
+      expect(times[0]).toBe(cut.start)
+      expect(times.at(-1)!).toBeLessThan(cut.end)
+      expect(times[1]! - times[0]!).toBeCloseTo(1 / fps, 9)
+    }
     // a part shorter than a frame still has one
     expect(gifTimes({ start: 5, end: 5.01 }, 15)).toEqual([5])
+    // the written frames last the cut at the rate asked
+    const cut = { start: 0, end: 1 }
+    let n = 0
+    const bytes = await writeGif(
+      cut,
+      { width: 2, height: 2 },
+      // each frame its own grey, so none merges
+      async () => new Uint8ClampedArray(16).fill(n++ * 10).map((v, i) => (i % 4 === 3 ? 255 : v)),
+      { fps: 24 },
+    )
+    const delays = gifFrames(bytes)
+    expect(delays).toHaveLength(24)
+    expect(delays.reduce((a, b) => a + b, 0)).toBe(100)
   })
 })

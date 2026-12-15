@@ -29,4 +29,12 @@ export default {
   scaledDown: '此浏览器无法以此视频尺寸编码{format}：已保存为{width} × {height}',
   // English until translated
   opusSound: '此浏览器无法编码AAC，因此音频采用Opus。部分播放器和应用可能无法播放',
+  // English until translated
+  gifTitle: 'Save as GIF',
+  gifWidth: 'Width',
+  gifFrameRate: 'Frame rate',
+  gifFps: '{n} fps',
+  save: 'Save',
+  cancel: 'Cancel',
+  close: 'Close',
 } satisfies Record<keyof typeof en, string>

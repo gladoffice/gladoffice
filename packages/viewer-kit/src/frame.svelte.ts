@@ -125,8 +125,9 @@ export async function mountViewer(
   async function converted(
     converter: Converter,
     onProgress?: (done: number, total: number) => void,
+    ask = false,
   ): Promise<EditorCapture> {
-    const result = await converter.convert(onProgress ? { onProgress } : {})
+    const result = await converter.convert({ ...(onProgress ? { onProgress } : {}), ask })
     // not `instanceof Uint8Array`: bytes made in another realm (Node vs jsdom, an iframe) fail it
     const { bytes, notices } = ArrayBuffer.isView(result) ? { bytes: result } : result
     return {
@@ -157,7 +158,8 @@ export async function mountViewer(
       const converter = viewer.converters.find((c) => c.id === options?.format)
       if (!converter) return original
       const progress = options?.onProgress
-      return converted(converter, progress && (() => progress()))
+      const ask = !options?.background && !options?.agent && !options?.copy
+      return converted(converter, progress && (() => progress()), ask)
     },
     saveFormats: () =>
       viewer.converters.map(({ id, extensions, mimeType, notice }) => ({

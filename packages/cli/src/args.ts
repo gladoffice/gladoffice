@@ -93,6 +93,18 @@ export function flagStrings(args: ParsedArgs, name: string): string[] {
   return args.lists?.[name] ?? (one === undefined ? [] : [one])
 }
 
+/** a time in seconds, 0 or more; absent, undefined */
+export function flagSeconds(args: ParsedArgs, name: string): number | undefined {
+  const raw = flagString(args, name)
+  if (raw === undefined) return undefined
+  const n = Number(raw)
+  if (!Number.isFinite(n) || n < 0)
+    throw new CliError(EXIT.usage, `--${name} must be seconds, 0 or more`, undefined, {
+      reason: 'invalid_argument',
+    })
+  return n
+}
+
 export function flagBool(args: ParsedArgs, name: string): boolean {
   return args.flags[name] !== undefined
 }

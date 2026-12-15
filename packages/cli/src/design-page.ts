@@ -67,6 +67,8 @@ import './design-page-files'
 import './design-page-svg'
 // sound files Node cannot decode (audio read and apply on MP3, M4A, Ogg)
 import './design-page-audio'
+// a video file as a GIF (convert clip.mp4 --to gif)
+import './design-page-video-gif'
 
 // the chart renderer and PowerPoint (convert --to pptx) are the only capabilities these
 // pages reach (docs/spec/architecture.md, Artboard capabilities); the others would put

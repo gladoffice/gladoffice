@@ -10,7 +10,7 @@ import {
   statSync,
 } from 'node:fs'
 import { basename, dirname, extname, join } from 'node:path'
-import { flagBool, flagString, type ParsedArgs } from '../args'
+import { flagBool, flagSeconds, flagString, type ParsedArgs } from '../args'
 import { checkResult } from '../check'
 import {
   applyMusicOps,
@@ -143,17 +143,6 @@ function intFlag(args: ParsedArgs, name: string, min: number, max = Infinity): n
         reason: 'invalid_argument',
       },
     )
-  return n
-}
-
-function secondsFlag(args: ParsedArgs, name: string): number | undefined {
-  const raw = flagString(args, name)
-  if (raw === undefined) return undefined
-  const n = Number(raw)
-  if (!Number.isFinite(n) || n < 0)
-    throw new CliError(EXIT.usage, `--${name} must be seconds, 0 or more`, undefined, {
-      reason: 'invalid_argument',
-    })
   return n
 }
 
@@ -600,8 +589,8 @@ async function render(
     throw new CliError(EXIT.usage, '--bits must be 16 or 24', undefined, {
       reason: 'invalid_argument',
     })
-  const start = secondsFlag(args, 'start')
-  const end = secondsFlag(args, 'end')
+  const start = flagSeconds(args, 'start')
+  const end = flagSeconds(args, 'end')
   if (start !== undefined && end !== undefined && end <= start)
     throw new CliError(EXIT.usage, '--end must be after --start', undefined, {
       reason: 'invalid_argument',

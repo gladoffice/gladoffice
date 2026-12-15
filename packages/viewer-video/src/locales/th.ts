@@ -31,4 +31,12 @@ export default {
   // English until translated
   opusSound:
     'เสียงใช้ Opus เพราะเบราว์เซอร์นี้เข้ารหัส AAC ไม่ได้ เครื่องเล่นและแอปบางตัวจึงอาจเล่นเสียงไม่ได้',
+  // English until translated
+  gifTitle: 'Save as GIF',
+  gifWidth: 'Width',
+  gifFrameRate: 'Frame rate',
+  gifFps: '{n} fps',
+  save: 'Save',
+  cancel: 'Cancel',
+  close: 'Close',
 } satisfies Record<keyof typeof en, string>

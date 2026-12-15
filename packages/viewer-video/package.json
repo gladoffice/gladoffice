@@ -9,6 +9,8 @@
     ".": "./src/index.ts",
     "./formats": "./src/formats.ts",
     "./gif": "./src/gif.ts",
+    "./gif-settings": "./src/gif-settings.ts",
+    "./video-gif": "./src/video-gif.ts",
     "./media": "./src/media.ts"
   },
   "scripts": {

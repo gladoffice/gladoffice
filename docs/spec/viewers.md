@@ -317,7 +317,8 @@ the file.
   HTML, archives → ZIP (an entry that cannot be unpacked is left out with an
   `entries_skipped` warning naming it), Markdown and DOCX → EPUB. `guide("viewers")` lists
   the tools.
-  Video and 3D have no CLI tool in Alpha.
+  Video and 3D have no CLI tool in Alpha; `convert` writes a video as a GIF (Video, CLI and
+  MCP; 2026-12-15).
   As built (2026-11-12): the commands are `gladoffice ebook read`, `email read`,
   `notebook read`, `calendar read`, `archive read` and `font read` (`archive list` and
   `font info` are still taken, 2026-11-19), each with `--part`,
@@ -699,7 +700,19 @@ the tab closes); a file the browser cannot decode says so.
   exactly at the part and re-encoding the rest), else `MediaRecorder` recording the part in
   real time; a format the browser cannot encode is not listed (probed when the video
   opens). GIF: frames taken by seeking, drawn to a canvas, `gifenc` (already in the
-  repository), at most 15 fps and 480 px wide. Each writer loads on its own Save As.
+  repository). Each writer loads on its own Save As.
+- **Save As GIF options** (owner request, 2026-12-15): after the shell's type chooser, a
+  small dialog asks the **Width** (240, 360, **480** or 720 px) and the **Frame rate** (10,
+  12, **15** or 24 fps) with the shared Select, then Save or Cancel (Cancel writes nothing).
+  A video narrower than the width keeps its own width: a GIF is never scaled up, and its
+  height follows the aspect. The frames are taken every 1/fps s from the part's start to its
+  end (`gifTimes`), identical neighbours merged into one longer frame. The dialog starts at
+  the values chosen last in the tab. An AI's save and a batch conversion ask nothing and
+  take the values chosen last, else 480 px and 15 fps (agent-rpc.md, No editor dialog on an
+  AI save). The core (`gif.ts`, DOM-free: the choices, `gifSettings` clamping a width to
+  16–720 px and a rate to 1–24 fps, `gifSize`, `gifTimes`, `writeGif`; `video-gif.ts`: the
+  frames from a hidden `<video>` and a canvas) is the one the CLI and MCP run in a local
+  Chrome (CLI and MCP below).
 - What a WebM or MP4 holds (`plan.ts`, DOM-free): an MP4 H.264 video and AAC sound (what
   players expect; video.md, 4 → MP4 sound is AAC: an Opus track is re-encoded as AAC, by
   the browser's encoder or else the bundled one, which Save As MP4 loads and registers with
@@ -736,6 +749,15 @@ the tab closes); a file the browser cannot decode says so.
   bundled AAC encoder's Worker, a MediaRecorder recording with its hidden video (closed
   while the hidden video still loads or seeks, no recording starts), a GIF between frames.
 - The tab reports playing sound to the shell (`onPlaying`).
+- **CLI and MCP** (owner request, 2026-12-15): `gladoffice convert clip.mp4 --to gif`
+  (also `.webm`, `.mov`, `.m4v`; the MCP `convert` tool with `to: "gif"`) runs the same
+  `video-gif.ts` on the CLI's design page in a local Chrome, Chromium or Edge, with
+  `--width <px>` (16–720, default 480, never scaled up), `--fps <n>` (1–24, default 15),
+  `--start <s>` and `--end <s>` (the part, clamped to the video; default the whole video).
+  `detail` gives `width`, `height`, `fps`, `frames` (the moments taken, before identical
+  ones merge), `start` and `end`. Without a browser: `unavailable` (`detail.needs:
+"browser"`); a video the browser cannot decode: `conversion_failed`. WebM and MP4 from a
+  video stay in the app (headless-parity.json).
 
 Format ids: `webm`, `mp4`, `gif`.
 
@@ -757,10 +779,14 @@ track kept in the MP4 readies the AAC encoder for the writer, who may re-encode 
 writer copies sound from its warm-up packet and re-encodes the picture of a cut`, `surround
 sound the bundled AAC encoder cannot keep stays Opus`, `closing the viewer stops a
 MediaRecorder Save As and its hidden video`, `closing the viewer stops a GIF Save As between
-frames`, `a WebM cut copies sound it cannot decode from the first packet in the part`, `Save
+frames`, `GIF options clamp to the limits and fall back to the start values`, `a GIF is
+never scaled up`, `a GIF has duration × fps frames within the cut`, `Save As GIF asks the
+width and frame rate; Cancel writes nothing; an AI save takes the last`, `a WebM cut copies sound it cannot decode from the first packet in the part`, `Save
 As MP4 of an AAC MP4 keeps its sound where no AAC encoder runs` (`encode-copy.test.ts`: the
 real conversion in Node, where only copies are possible). E2E (`e2e/web/video.spec.ts`): `a WebM plays, grabs a
-frame as a PNG and saves a cut`; (`e2e/web/viewers-video.nightly.spec.ts`): `Save As MP4
+frame as a PNG and saves a cut`, `Save As GIF asks the width and frame rate and writes
+them`; (`packages/cli/tests/video-gif.test.ts`) `convert writes a video as a GIF with the
+width, frame rate and part asked`; (`e2e/web/viewers-video.nightly.spec.ts`): `Save As MP4
 writes AAC sound, with the bundled encoder where the browser has none`.
 
 ## 3D model (`model`)
