@@ -1393,7 +1393,7 @@ per-dab budget`) holds each to a multiple of the plain Brush's time on the same 
   the last dab, the full share every quarter of the radius (`1 − (1 − s)^(step / (r/4))`), so a
   bitmap tip's close dabs do not each repaint the band and tick it. When its step is over
   half a pixel it lays that share from two places spread evenly along the step (each half
-  the share, its coverage and reservoir read at that place; four places measured no
+  the share, its coverage and reservoir read at that place, the last place the dab itself and the paper's grain read under the pixel; four places measured no
   smoother at twice the cost): a part of the tip
   only a few dabs wide, such as the palette knife's thin edge, is otherwise under two dabs
   at one pixel and three at the next, and shows as a faint periodic tick along the stroke
@@ -1409,6 +1409,7 @@ as its stroke, on Smooth paper and on a grained one`; E2E
   (`e2e/web/image-editor-brush-options.spec.ts`): `a watercolour stroke darkens its edge`,
   `an oil drag picks up colour`.
 - Acceptance (`tests/brush-wet.test.ts`): `with no pickup the brush lays its own colour`,
+  `a pickup dab paints round its own centre, however far its step`, `a pickup dab's places along its step read the paper under the pixel, not under the tip`,
   `a drag carries colour from where the brush has been`, `a plain opacity brush carries no
 colour`, `wetter paint carries picked colour further`, `the dab spacing does not change
 the balance of picked and brush colour`, `pickup takes up only selected pixels`, `the dab
@@ -1646,7 +1647,7 @@ sideways, 1–300), left shrinks it, up hardens by 1 % every 2 screen px and dow
 (0–100 %). The brush outline stays at the press place instead of following the pointer: a
 ring of the size with a second ring at the hardness (where the full strength ends), and the
 size and hardness written beside it, drawn on the canvas's overlay in the outline's black
-and white. Releasing keeps the values (tool options: not an undo step); its code loads with
+and white. The drag is its pointer's alone: another pointer neither changes nor ends it. Releasing keeps the values (tool options: not an undo step); its code loads with
 the brush cursor (`src/editor/brush-cursor.ts`, just after the first open). Every control of the bar and the panel is reached with Tab in reading order, has a
 visible label or an accessible name from its label, is 28 px high on a desktop (24 px for
 sliders) and 44 px on a touch screen, and shows a pointer cursor; colours come from the
@@ -1665,7 +1666,9 @@ you write a helper).
   comes down on the canvas is a palm: it is ignored until it lifts (no pan, no paint, no
   end to the pen's stroke). A pen that comes down while fingers are panning or pinching ends
   that gesture, and those fingers are palms from then on, so a palm resting before the pen
-  never moves the picture under it.
+  never moves the picture under it. A finger's pan follows that finger alone (a pen hovering
+  beside it does not move it), and once a pen has been used a finger's long press opens no
+  preset picker.
 - The previews always show a pen's rising and falling pressure: they show what the brush
   can do.
 

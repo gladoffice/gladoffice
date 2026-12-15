@@ -73,6 +73,55 @@ describe('wet media: colour pickup', () => {
     expect(px(p, 10, 2)).toEqual([255, 0, 0, 255])
   })
 
+  it('a pickup dab paints round its own centre, however far its step', () => {
+    for (const step of [0.4, 5, 30]) {
+      const p = canvas(80, 40, () => null)
+      const mix = new WetMix(p, {
+        color: [0, 255, 0],
+        size: 40,
+        opacity: 1,
+        hardness: 1,
+        pickup: 0.5,
+        wetness: 1,
+      })
+      mix.dab(20, 20, 20)
+      mix.dab(20 + step, 20, 20)
+      // the tip's far edge, a pixel inside the second dab's reach
+      expect(px(p, Math.floor(20 + step + 18.5), 20)[3], `step ${step}`).toBeGreaterThan(0)
+    }
+  })
+
+  it("a pickup dab's places along its step read the paper under the pixel, not under the tip", () => {
+    const p = canvas(60, 30, () => null)
+    let off = 0
+    let read = 0
+    const at = [10.3, 15.2]
+    const mix = new WetMix(p, {
+      color: [0, 255, 0],
+      size: 12,
+      opacity: 1,
+      hardness: 1,
+      pickup: 0.5,
+      wetness: 1,
+      // Stroke.wetCover reads the paper at the dab's centre plus (px, py) plus (dx, dy)
+      cover: (dx, dy, r, px, py) => {
+        // the reservoir's own reads (its cells, not the canvas's pixels) give no place
+        if (px === undefined || py === undefined) return Math.hypot(dx, dy) < r ? 1 : 0
+        const x = at[0]! + px + dx - 0.5
+        const y = at[1]! + py + dy - 0.5
+        off = Math.max(off, Math.abs(x - Math.round(x)), Math.abs(y - Math.round(y)))
+        read++
+        return Math.hypot(dx, dy) < r ? 1 : 0
+      },
+    })
+    mix.dab(at[0]!, at[1]!, 6)
+    at[0] = 12.1
+    at[1] = 15.9
+    mix.dab(at[0], at[1], 6)
+    expect(read).toBeGreaterThan(0)
+    expect(off).toBeLessThan(1e-9)
+  })
+
   it('a drag carries colour from where the brush has been', () => {
     const p = twoColours(60, 20)
     const mix = new WetMix(p, {

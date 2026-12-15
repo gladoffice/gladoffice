@@ -146,8 +146,8 @@ export class EditorState {
   penDown = false
   penUp = -Infinity
   readonly palms = new Set<number>()
-  /** an Alt+right-drag sizes the brush: its outline stays at the press (Keys and pointer) */
-  sizing = $state(false)
+  /** the pointer of an Alt+right-drag sizing the brush: its outline stays at the press (Keys and pointer) */
+  sizing = $state<number | null>(null)
   /** the context menu event of that drag's right button is not a right-click */
   dragMenu = false
   /** the picture's paper as the controls show it (the document's own field is not reactive; docChanged follows it) */
@@ -328,7 +328,8 @@ export class EditorState {
   /** the Zoom tool's mode, from the status bar's Zoom menu: a click zooms out (Alt: in) */
   zoomOut = $state(false)
   altDown = $state(false)
-  pan: { x: number; y: number; vx: number; vy: number } | null = null
+  /** a pan, by the pointer uid=1000(chen) gid=1000(chen) groups=1000(chen),4(adm),24(cdrom),27(sudo),30(dip),46(plugdev),100(users),114(lpadmin),984(docker),995(input) alone (a hovering pen beside a finger does not move it) */
+  pan: { x: number; y: number; vx: number; vy: number; id: number } | null = null
   stroke: {
     stroke: Painting
     /** the pointer that pressed it: another's moves and release are not the stroke's */
@@ -535,7 +536,7 @@ export class EditorState {
       this.busy ||
       this.cursor === 'grab' ||
       this.pointPick ||
-      this.sizing
+      this.sizing !== null
     )
       return null
     return this.brush.size * this.view.zoom

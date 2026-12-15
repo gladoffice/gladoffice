@@ -34,8 +34,10 @@ export function onContextMenu(ed: EditorState, e: MouseEvent) {
   e.preventDefault()
   // the right button of an Alt+right-drag is no right-click (Brush options UI › Keys and pointer)
   if (ed.dragMenu) return void (ed.dragMenu = false)
-  // the brushes: the preset picker at the pointer (Brush options UI › The preset picker)
-  if (!ed.handler && BRUSHES.includes(ed.tool)) {
+  // the brushes: the preset picker at the pointer (Brush options UI › The preset picker); not
+  // a dialog's eyedropper, nor a finger's long press once a pen is in use (Pen, finger and mouse)
+  const touch = (e as PointerEvent).pointerType === 'touch'
+  if (!ed.handler && BRUSHES.includes(ed.tool) && !ed.pointPick && !(touch && ed.penUsed)) {
     ed.presetPickerAt = [e.clientX, e.clientY]
     ed.presetPickerOpen = true
     return
@@ -194,6 +196,8 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
   // palm, ignored until it lifts; a pen ends the fingers' pan or pinch, its fingers palms too
   if (e.pointerType === 'touch' && (ed.penDown || e.timeStamp - ed.penUp < 500))
     return void ed.palms.add(e.pointerId)
+  // the brush drag is one pointer's
+  if (ed.sizing !== null) return
   if (e.pointerType === 'pen') {
     ed.penUsed = ed.penDown = true
     if (ed.touches.size) {
@@ -242,7 +246,7 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
     }
     // once a pen has been used, a finger pans instead of painting
     if (ed.penUsed) {
-      ed.pan = { x: sx, y: sy, vx: ed.view.x, vy: ed.view.y }
+      ed.pan = { x: sx, y: sy, vx: ed.view.x, vy: ed.view.y, id: e.pointerId }
       return
     }
   }
@@ -257,7 +261,7 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
   const using = ed.held ?? ed.tool
   if (e.button === 1 || using === 'hand') {
     e.preventDefault()
-    ed.pan = { x: sx, y: sy, vx: ed.view.x, vy: ed.view.y }
+    ed.pan = { x: sx, y: sy, vx: ed.view.x, vy: ed.view.y, id: e.pointerId }
     refreshCursor(ed)
     return
   }
@@ -270,7 +274,7 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
     BRUSHES.includes(ed.tool)
   ) {
     ed.dragMenu = true
-    ed.pointerTool = ed.cursorCode.brushDrag(ed, sx, sy)
+    ed.pointerTool = ed.cursorCode.brushDrag(ed, sx, sy, e.pointerId)
     return draw(ed)
   }
   if (e.button !== 0 && !(e.button === 2 && ed.handler?.rightButton)) return
@@ -437,7 +441,7 @@ function duplicateForMove(ed: EditorState) {
 }
 
 export function onPointerMove(ed: EditorState, e: PointerEvent) {
-  if (!ed.canvas || ed.palms.has(e.pointerId)) return
+  if (!ed.canvas || ed.palms.has(e.pointerId) || (ed.sizing ?? e.pointerId) !== e.pointerId) return
   const [sx, sy] = local(ed, e)
   if (ed.touches.has(e.pointerId)) {
     ed.touches.set(e.pointerId, [sx, sy])
@@ -455,7 +459,9 @@ export function onPointerMove(ed: EditorState, e: PointerEvent) {
   // the hover outline of the layer a click would pick
   if (ed.tool === 'move') mover.code?.hover(ed, e)
   if (ed.pan) {
-    ed.view = { ...ed.view, x: ed.pan.vx + sx - ed.pan.x, y: ed.pan.vy + sy - ed.pan.y }
+    const { pan } = ed
+    if (e.pointerId === pan.id)
+      ed.view = { ...ed.view, x: pan.vx + sx - pan.x, y: pan.vy + sy - pan.y }
     return
   }
   if (ed.handler || ed.pointerTool) {
@@ -524,7 +530,9 @@ export function onPointerUp(ed: EditorState, e: PointerEvent): Promise<void> {
     ed.penDown = false
     ed.penUp = e.timeStamp
   }
-  if (ed.palms.delete(e.pointerId)) return Promise.resolve()
+  // a palm, or a pointer beside the one panning or sizing the brush
+  if (ed.palms.delete(e.pointerId) || (ed.sizing ?? ed.pan?.id ?? e.pointerId) !== e.pointerId)
+    return Promise.resolve()
   const running = releasing.get(ed)
   if (running) return running
   if (!held(ed) && !ed.pan && !ed.touches.has(e.pointerId)) return Promise.resolve()

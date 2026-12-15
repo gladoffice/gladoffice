@@ -87,15 +87,21 @@ const MOST = 300
  * the press, a second ring where the full strength ends, the two numbers beside it.
  */
 export function brushDrag(
-  ed: { brush: { size: number; hardness: number }; view: { zoom: number }; sizing: boolean },
+  ed: {
+    brush: { size: number; hardness: number }
+    view: { zoom: number }
+    vw: number
+    sizing: number | null
+  },
   sx: number,
   sy: number,
+  pointer: number,
 ) {
   const { size, hardness } = ed.brush
   const { zoom } = ed.view
   const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, Math.round(v)))
-  ed.sizing = true
-  const end = () => void (ed.sizing = false)
+  ed.sizing = pointer
+  const end = () => void (ed.sizing = null)
   return {
     down() {},
     move(p: { sx: number; sy: number }) {
@@ -119,11 +125,15 @@ export function brushDrag(
         }
       const label = `${ed.brush.size} px · ${ed.brush.hardness} %`
       c.font = '12px sans-serif'
+      // right of the ring, else left of it, else inside the view's edge
+      const w = c.measureText(label).width
+      let x = sx + r + 8
+      if (x + w > ed.vw - 4) x = Math.max(4, Math.min(sx - r - 8 - w, ed.vw - 4 - w))
       c.lineWidth = 3
       c.strokeStyle = '#fff'
-      c.strokeText(label, sx + r + 8, sy + 4)
+      c.strokeText(label, x, sy + 4)
       c.fillStyle = '#000'
-      c.fillText(label, sx + r + 8, sy + 4)
+      c.fillText(label, x, sy + 4)
     },
   }
 }

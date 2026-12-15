@@ -1217,6 +1217,18 @@
       "status": "covered"
     },
     {
+      "id": "key.brushDrag",
+      "label": "brushDrag",
+      "surface": "shortcut",
+      "defined": "packages/image-editor/src/keys.ts",
+      "tests": [
+        "packages/image-editor/tests/brush-pointer.test.ts › Alt and a right-drag change the size sideways and the hardness up and down",
+        "packages/image-editor/tests/brush-pointer.test.ts › Ctrl+Alt and a drag do it too (Ctrl+Option on macOS)",
+        "e2e/web/image-editor-brush-options.spec.ts › Alt and a right-drag change the size sideways and the hardness up and down"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "key.commit",
       "label": "commit",
       "surface": "shortcut",

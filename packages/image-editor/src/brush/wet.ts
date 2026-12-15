@@ -30,8 +30,11 @@ export function bilinear(
   }
 }
 
-/** a dab's coverage, 0–1, at offset (dx, dy) from its centre for radius r */
-type Cover = (dx: number, dy: number, r: number) => number
+/**
+ * a dab's coverage, 0–1, at offset (dx, dy) from its centre for radius r; (px, py) is how far
+ * the tip stands from the dab's centre, so the paper read stays under the pixel
+ */
+type Cover = (dx: number, dy: number, r: number, px?: number, py?: number) => number
 
 /** the round tip the Brush has had from the start: full inside `hardness` of the radius, then a linear falloff */
 function roundCover(hardness: number): Cover {
@@ -198,10 +201,11 @@ export class WetMix {
         let b0 = data[i + 2]! * a
         let laid = false
         for (let j = 0; j < n; j++) {
-          const t = (step * (j + 0.5 - n)) / n
+          // the places end at the dab itself: a single one is the dab
+          const t = (step * (j + 1 - n)) / n
           const dx = x + 0.5 - cx - ux * t
           const dy = y + 0.5 - cy - uy * t
-          let s = cover(dx, dy, r) * opacity * sel
+          let s = cover(dx, dy, r, ux * t, uy * t) * opacity * sel
           if (s <= 0) continue
           if (k < 1) s = 1 - Math.pow(1 - Math.min(s, 0.999), k)
           bilinear(carry, side, side, dx + h, dy + h, mix, 0)

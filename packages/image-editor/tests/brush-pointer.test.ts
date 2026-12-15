@@ -73,7 +73,15 @@ describe('the brushes on the canvas', () => {
     expect(brush.hardness).toBe(Math.min(100, hardness + 10))
     pointer(canvas, 'pointermove', { x: 110, y: 140, ...right })
     expect(brush.hardness).toBe(hardness - 20)
-    pointer(canvas, 'pointerup', { x: 110, y: 140, ...right })
+    // another pointer neither changes nor ends it
+    const other = { id: 5, type: 'touch' as const }
+    pointer(canvas, 'pointerdown', { x: 300, y: 300, ...other })
+    pointer(canvas, 'pointermove', { x: 10, y: 10, ...other })
+    pointer(canvas, 'pointerup', { x: 10, y: 10, ...other })
+    expect([brush.size, brush.hardness]).toEqual([Math.round(size + 20 / zoom), hardness - 20])
+    pointer(canvas, 'pointermove', { x: 100, y: 140, ...right })
+    expect(brush.size).toBe(size)
+    pointer(canvas, 'pointerup', { x: 100, y: 140, ...right })
     await waitFor(() => expect(component.held()).toBe(false))
     // the drag paints nothing and is no step
     expect(steps()).toBe(0)
@@ -93,7 +101,7 @@ describe('the brushes on the canvas', () => {
   })
 
   it('after a pen has pressed, a finger pans instead of painting', async () => {
-    const { canvas, ctx, steps, unmount, P } = await editor()
+    const { $, canvas, ctx, steps, unmount, P } = await editor()
     const pen = { type: 'pen' as const, id: 2 }
     pointer(canvas, 'pointerdown', { ...P(10, 15), ...pen, at: 1000 })
     pointer(canvas, 'pointermove', { ...P(20, 15), ...pen, at: 1010 })
@@ -104,9 +112,24 @@ describe('the brushes on the canvas', () => {
     pointer(canvas, 'pointerdown', { x: 100, y: 100, ...finger, at: 2000 })
     pointer(canvas, 'pointermove', { x: 130, y: 120, ...finger, at: 2010 })
     expect([ctx.view.x - x, ctx.view.y - y]).toEqual([30, 20])
+    // a pen hovering beside it does not move it
+    pointer(canvas, 'pointermove', { x: 300, y: 300, type: 'pen', id: 2, buttons: 0, at: 2015 })
+    expect([ctx.view.x - x, ctx.view.y - y]).toEqual([30, 20])
     pointer(canvas, 'pointerup', { x: 130, y: 120, ...finger, at: 2020 })
     await Promise.resolve()
     expect(steps()).toBe(1)
+    // nor does a finger's long press open the preset picker
+    await found($, '[data-pe-brush-preset]', 5000)
+    canvas.dispatchEvent(
+      new PointerEvent('contextmenu', {
+        pointerType: 'touch',
+        clientX: 90,
+        clientY: 90,
+        bubbles: true,
+      }),
+    )
+    await new Promise((done) => setTimeout(done, 50))
+    expect($('[data-pe-preset-picker]')).toBeNull()
     unmount()
   })
 
