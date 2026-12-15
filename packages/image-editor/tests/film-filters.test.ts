@@ -113,13 +113,18 @@ describe('film grain', () => {
   })
 
   it('film grain on a reduced copy looks like the reduced picture', () => {
-    for (const size of [1, 4]) {
+    for (const size of [1, 1.5, 4]) {
       const full = reduce(run(filmGrain, solid(160, 160, [128, 128, 128, 255]), { size }), 4)
       const copy = run(filmGrain, solid(40, 40, [128, 128, 128, 255]), { size: size / 4 })
       const ratio = deviation(copy, 128) / deviation(full, 128)
-      expect(ratio, `size ${size}`).toBeGreaterThan(0.6)
-      expect(ratio, `size ${size}`).toBeLessThan(1.6)
+      expect(ratio, `size ${size}`).toBeGreaterThan(0.7)
+      expect(ratio, `size ${size}`).toBeLessThan(1.4)
     }
+    // the edges and a tiny picture carry no stronger grain than the middle of a large one
+    const large = run(filmGrain, solid(120, 120, [128, 128, 128, 255]), { size: 8, amount: 100 })
+    const tiny = run(filmGrain, solid(3, 3, [128, 128, 128, 255]), { size: 8, amount: 100 })
+    expect(deviation(tiny, 128)).toBeLessThan(deviation(large, 128) * 2)
+    expect(Math.abs(at(tiny, 0, 0)[0]! - 128)).toBeLessThan(100)
   })
 })
 
@@ -142,21 +147,12 @@ describe('vignette', () => {
     // round: a circle about the centre, so a point straight up darkens as one straight across
     const round = run(vignette, solid(81, 41, [180, 180, 180, 255]), { roundness: 100, size: 20 })
     expect(at(round, 40, 0)).toEqual(at(round, 20, 20))
-    // the corners sit on the ellipse at every roundness: Size 100 leaves a wide picture as it is
+    // the ellipse passes through the corners at any roundness: Size 100 starts there
+    const wide = solid(400, 100, [128, 128, 128, 255])
     for (const roundness of [-100, -50, 50])
-      expect(
-        at(
-          run(vignette, solid(192, 108, [200, 200, 200, 255]), {
-            amount: 100,
-            size: 100,
-            feather: 5,
-            roundness,
-          }),
-          0,
-          0,
-        ),
-        `${roundness}`,
-      ).toEqual([200, 200, 200, 255])
+      expect([...run(vignette, wide, { size: 100, roundness }).data], `${roundness}`).toEqual([
+        ...wide.data,
+      ])
   })
 
   it('vignette darkens steadily towards the edge and keeps the hue and alpha', () => {
