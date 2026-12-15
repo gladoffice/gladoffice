@@ -203,10 +203,14 @@ export async function releaseGate({
       const diff = await get(`/compare/${candidate.head_sha}...${sha}`)
       // `ahead`: the run's commit is an ancestor of the released one
       if (diff.status !== 'ahead' && diff.status !== 'identical') continue
-      const files = (diff.files ?? []).map((f) => f.filename)
+      // a rename is a change at both paths: a file moved out of the product left the app
+      const files = (diff.files ?? []).flatMap((f) =>
+        f.previous_filename ? [f.previous_filename, f.filename] : [f.filename],
+      )
+      const listed = diff.files?.length ?? 0
       const changed =
-        files.length >= MAX_FILES
-          ? [`(${files.length} or more files changed)`]
+        listed >= MAX_FILES
+          ? [`(${listed} or more files changed)`]
           : files.filter((f) => isProduct(f))
       if (changed.every(allowed)) return { run: candidate, changed }
       // an older record only has more changes since it

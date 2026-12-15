@@ -416,7 +416,9 @@ other Markdown, `.status/` and notes. A product file in the sites' own paths
 (`apps/styles-site/`, `e2e/styles-site/`, `wrangler.styles.toml`, `wrangler.help.toml`,
 `wrangler.docs.toml`) is a **site file**: when every product change since the full or
 lite record is one, a green Release suite (sites) on a later commit covers it. Any other
-product change needs full or lite again.
+product change needs full or lite again. A renamed or moved file counts at both of its
+paths, so a file moved out of the product (`apps/web/public/x` to `docs/x`) is still a
+product change.
 
 The gate prints which run and commit it accepted and what changed since, or what to
 trigger.

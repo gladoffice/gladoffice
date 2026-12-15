@@ -67,7 +67,14 @@ function github({ runs = {}, compare = {}, message = 'A change' } = {}) {
     if ((m = /^\/repos\/[^/]+\/[^/]+\/compare\/([0-9a-f]+)\.\.\.([0-9a-f]+)$/.exec(path))) {
       assert.equal(m[2], sha)
       const diff = compare[m[1]] ?? { status: 'diverged', files: [] }
-      return json({ status: diff.status, files: diff.files.map((filename) => ({ filename })) })
+      return json({
+        status: diff.status,
+        // a rename is `old -> new`, as the API gives `previous_filename` and `filename`
+        files: diff.files.map((name) => {
+          const [from, to] = name.split(' -> ')
+          return to ? { filename: to, previous_filename: from } : { filename: from }
+        }),
+      })
     }
     if (/^\/repos\/[^/]+\/[^/]+\/commits\/[0-9a-f]{40}$/.test(path))
       return json({ sha, commit: { message } })
@@ -225,6 +232,16 @@ test('a product change since the newest record needs a new run', async () => {
   )
   // the older record is not looked at: it has every change the newer one has
   assert.ok(!calls.some((call) => call.url.includes(`/compare/${older}`)))
+})
+
+test('a file moved out of the product since the record is a product change', async () => {
+  const runs = { ...push(), 'full.yml': [run({ head_sha: old })] }
+  const compare = {
+    [old]: { status: 'ahead', files: ['apps/web/public/logo.svg -> docs/assets/logo.svg'] },
+  }
+  const result = await gate(github({ runs, compare }).fetch)
+  assert.equal(result.ok, false)
+  assert.match(failLine(result), /older than product changes: apps\/web\/public\/logo\.svg/)
 })
 
 test('a record on a commit that is not an ancestor does not count', async () => {
