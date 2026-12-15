@@ -52,6 +52,8 @@ function stepRender(step: LookStep, scale: number): Render {
   const def = LOOK_FILTERS.get(step.id)
   if (!def) throw new Error(`a look names an unknown filter: ${step.id}`)
   const values = { ...def.defaults(), ...step.values } as FilterValues
+  // as the filter dialog's preview: Film grain's strength depends on the copy's scale too
+  if (scale < 1) values.scale = scale
   for (const f of def.fields)
     if (f.kind === 'range' && f.px) values[f.key] = Number(values[f.key]) * scale
   return def.render(values)

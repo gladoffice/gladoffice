@@ -177,6 +177,16 @@ describe('looks', () => {
     }
   })
 
+  it('a look on a reduced copy gives Film grain the copy scale, as the filter dialog does', () => {
+    const src = photo(80, 60)
+    const values = { amount: 60, size: 2.5, roughness: 70, monochromatic: true }
+    const look = { steps: [{ kind: 'filter', id: 'filmGrain', values }] } as unknown as Look
+    const grain = LOOK_FILTERS.get('filmGrain')!
+    const want = blank(80, 60)
+    grain.render({ ...grain.defaults(), ...values, size: 2.5 * 0.25, scale: 0.25 })(src, want)
+    expect(renderLook(src, look, 100, 0.25).data).toEqual(want.data)
+  })
+
   it('the look filter imports no Svelte component and not the adjustment registry', () => {
     const src = resolve(dirname(fileURLToPath(import.meta.url)), '../src')
     // every relative module a file reaches by value (static and dynamic imports, re-exports)
