@@ -33,10 +33,13 @@ vi.mock('../src/media', () => ({
 
 /** the stop signals Save As conversions were given, each answered only when stopped */
 const conversions: AbortSignal[] = []
+/** the routes they were given (a GIF's carries its width and rate) */
+const routes: unknown[] = []
 vi.mock('../src/encode', () => ({
   encodeRange: (...args: unknown[]) => {
     const signal = args.at(-1) as AbortSignal
     conversions.push(signal)
+    routes.push(args[3])
     return new Promise((_, reject) =>
       signal.addEventListener('abort', () => reject(new Error('cancelled'))),
     )
@@ -112,14 +115,60 @@ test('closing the viewer cancels a Save As in progress', async () => {
   video = stubVideo('load', 64)
   const { handle } = await open()
   // jsdom encodes nothing, so GIF is the format offered; Save As hears the viewer's stop,
-  // which cancels a WebM or MP4 conversion (encode.ts)
-  const saving = handle!.save({ format: 'gif' }).catch(() => 'stopped')
+  // which cancels a WebM or MP4 conversion (encode.ts); an AI's save asks no options
+  const saving = handle!.save({ format: 'gif', agent: true }).catch(() => 'stopped')
   await vi.waitFor(() => expect(conversions).toHaveLength(1))
   expect(conversions[0]!.aborted).toBe(false)
   handle!.dispose()
   expect(conversions[0]!.aborted).toBe(true)
   expect(await saving).toBe('stopped')
 })
+
+test('Save As GIF asks the width and frame rate; Cancel writes nothing; an AI save takes the last', async () => {
+  reader.tracks = [{ type: 'video' }]
+  video = stubVideo('load', 64)
+  const { handle } = await open()
+  const dialog = () =>
+    vi.waitFor(() => {
+      const found = container.querySelector<HTMLElement>('[data-vv-gif]')
+      expect(found).not.toBeNull()
+      return found!
+    })
+  const before = routes.length
+  const cancelled = handle!.save({ format: 'gif' })
+  const asked = await dialog()
+  expect(asked.textContent).toContain('Width')
+  expect(asked.textContent).toContain('Frame rate')
+  asked
+    .querySelector<HTMLButtonElement>('.gladoffice-dialog-actions button[type="button"]')!
+    .click()
+  await expect(cancelled).rejects.toMatchObject({ name: 'AbortError' })
+  expect(routes).toHaveLength(before)
+  expect(container.querySelector('[data-vv-gif]')).toBeNull()
+
+  // 720 px at 24 fps, picked in the shared Selects
+  void handle!.save({ format: 'gif' }).catch(() => {})
+  const shown = await dialog()
+  for (const [field, value] of [
+    ['[data-vv-gif-width]', '720'],
+    ['[data-vv-gif-fps]', '24'],
+  ] as const) {
+    shown.querySelector<HTMLElement>(field)!.click()
+    flushSync()
+    document.querySelector<HTMLElement>(`[role="option"][data-value="${value}"]`)!.click()
+    flushSync()
+  }
+  shown.querySelector<HTMLButtonElement>('[data-vv-gif-save]')!.click()
+  await vi.waitFor(() => expect(routes).toHaveLength(before + 1))
+  expect(routes.at(-1)).toEqual({ kind: 'gif', width: 720, fps: 24 })
+  // an AI's save asks nothing and takes the values chosen last
+  void handle!.save({ format: 'gif', agent: true }).catch(() => {})
+  await vi.waitFor(() => expect(routes).toHaveLength(before + 2))
+  expect(container.querySelector('[data-vv-gif]')).toBeNull()
+  expect(routes.at(-1)).toEqual({ kind: 'gif', width: 720, fps: 24 })
+  handle!.dispose()
+  // the dialog's chunk and the shared Select compile on first use
+}, 60_000)
 
 test('a file the reader cannot read or that has no track fails as damaged, not as a browser limit', async () => {
   for (const tracks of ['unreadable', []] as (typeof reader)['tracks'][]) {

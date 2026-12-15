@@ -41,9 +41,6 @@
     },
     {
       "text": "Linien und Punkte werden als Linien und Punkte geschrieben, nicht als Flächen."
-    },
-    {
-      "text": "Deaktivieren Sie vor dem Speichern **Drahtgitter**. Solange es aktiv ist, wird GLB als Linien statt Flächen geschrieben."
     }
   ],
   "sections": [

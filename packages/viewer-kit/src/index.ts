@@ -12,10 +12,13 @@ export interface Converter extends SaveFormat {
   /**
    * the converted file's bytes; loads its own writer on first use. With `notices`, what the
    * conversion changed (no sound, scaled down), in the UI language, for the shell to show
-   * once the file is written.
+   * once the file is written. `ask`: the user's own Save As, so a format with options (the
+   * video's GIF) may ask them in a dialog, and reject with an `AbortError` on Cancel; else
+   * it asks nothing (agent-rpc.md, No editor dialog on an AI save).
    */
   convert(options: {
     onProgress?(done: number, total: number): void
+    ask?: boolean
   }): Promise<Uint8Array | { bytes: Uint8Array; notices?: string[] }>
 }
 

@@ -2713,7 +2713,9 @@ the shared filter dialog and its zoomed preview (the px fields scale with it), a
 
 - **Motion blur** `{angle, blurDistance}`: each pixel the average (colours weighted by alpha)
   of the pixels on a line through it, Distance 1–200 px (10) long at Angle −180° to 180° (0,
-  horizontal; counter-clockwise); the edges repeat the border pixels.
+  horizontal; counter-clockwise); the edges repeat the border pixels. A running sum along
+  each line keeps its cost the same at any distance (a pixel-by-pixel line at 150 px took
+  over 30 s on a 1200 × 800 picture in WebKit).
 - **High pass** `{radius}` 0.1–250 px (10): mid grey plus the difference from a Gaussian blur
   of that radius; flat areas turn grey, detail stands out (for sharpening on a layer set to
   Overlay).
@@ -2729,6 +2731,7 @@ the shared filter dialog and its zoomed preview (the px fields scale with it), a
 Acceptance (`packages/image-editor/tests/filters2.test.ts`):
 
 - `motion blur smears along its angle and not across it`
+- `motion blur's cost does not grow with its distance`
 - `high pass turns flat areas grey and keeps the edges`
 - `median removes a speck and keeps an edge`
 - `emboss lights edges from its angle on grey`

@@ -507,8 +507,8 @@ take the daily palette.
   for word (owner decision, 2026-12-01): "Working across the apps" into Getting started,
   "Using the keyboard" and the shortcuts button and zoom keys into Keyboard shortcuts, and
   "AI on your own coding agent", "Copy the prompt to your own AI tool" and "Built-in AI
-  models" into Setting up AI. A translated hub keeps its old sections until that language's
-  guides are delivered (Guide pages, Translations).
+  models" into Setting up AI. Every language's guides are delivered, so every translated
+  hub keeps only that one section too (2026-12-15).
 - Every page ends with the styles site's footer.
 - **Section headings** (design review, 2026-11-13): a section whose content is a grid or a
   diagram (features, steps, kept and changes, conversions, related) has its heading full width
@@ -739,7 +739,7 @@ repeats an app, format or conversion page and links to them instead.
   sitemap) in the languages whose Help strings and editor names are delivered: all 21.
 - **Translations.** Guides go to Dot as whole pages, as the other Help pages did; a
   translated guide is the same JSON without `src`. Until a language's guides arrive, its
-  hub keeps the sections that moved, and its guides are fallback pages (Languages).
+  guides are fallback pages (Languages).
   `node tools/i18n-untranslated.mjs --list` lists the Help strings left in English and every
   English Help page with no file in a language.
 
@@ -941,8 +941,12 @@ Unit (`apps/styles-site/tests/help*.test.ts`):
 - `every help content file matches its schema`
 - `every English fact names a source`
 - `the local-agent section names the interface's own labels in every language` checks that
-  all five bold labels match the language's interface strings exactly, in the AI guide where
-  the language has it, else in the hub's section that moved there.
+  all five bold labels match the language's interface strings exactly, in its AI guide.
+- `a translated page has the English page's number of sections, list items, steps and
+questions`: the same count at every array of the page, the hub included (the test's
+  `ENGLISH_AHEAD` names the pages whose English changed and whose translations are owed;
+  it only shrinks). A translation never has an item the English has dropped; an item is
+  removed from every language in the change that removes it from the English.
 - `a page has any number of its own questions, or none`
 - `no question asks about a promise of the whole suite`
 - `no question duplicates a conversion page`

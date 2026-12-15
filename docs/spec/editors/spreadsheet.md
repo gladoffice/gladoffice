@@ -57,6 +57,14 @@ parts along`, `whole-part reads above the engine's allocation limit are refused`
   Acceptance: `yearfrac_matches_excel_cached_whole_days`, `live date formulas use the
 workbook epoch`, `YEARFRAC truncates times and uses actual/actual`, `1904 formula
 durations display negatives and rounded zero`.
+- **Closing a workbook (2026-12-15):** the editor disposes Univer through one helper
+  (`disposeUniver`, `apps/sheets/src/renderer/univer-dispose.ts`, which the Sheets tests
+  use too). A workbook closed within a second of a formula calculation starting raised an
+  uncaught "Locale not initialized" in the console, because Univer's calculation trigger
+  leaves its progress-label timer pending after dispose; the helper switches that label
+  off for the instance first. Acceptance (`apps/sheets/tests/univer-dispose.test.ts`):
+  `leaves no timer behind that throws once Univer is disposed`, `disposes a Univer without
+the formula plugin`, `Univer's own dispose still leaves the progress timer that throws`.
 - **Formula results the corpus checks (2026-11-24, found by the value-fidelity harness,
   `tools/sheets-fidelity`; extended 2026-11-25):** in live recalculation (Univer), with the
   editor's patches (`apps/sheets/src/renderer/formula-functions.ts`, `formula-excel-fixes.ts`,

@@ -11,8 +11,10 @@
  * Smart Denoise model until its pack is published (docs/spec/image-editor.md, Smart Denoise), and the
  * video templates' motion previews until their first pack is published (docs/spec/
  * architecture.md, Templates, Motion previews), the classical MusicXML scores until their first
- * pack is published (docs/spec/music-library.md, MusicXML pack) and the maps' data until its
- * pack is published (docs/spec/map-element.md, 1); then remove each folder.
+ * pack is published (docs/spec/music-library.md, MusicXML pack), the maps' data until its
+ * pack is published (docs/spec/map-element.md, 1) and the desktop app's spelling
+ * dictionaries until their pack is published (docs/spec/desktop-electron.md, Spelling in the
+ * documents editor); then remove each folder.
  */
 export const OPTIONAL_FOLDERS = [
   'packages/model-library/files/',
@@ -24,6 +26,7 @@ export const OPTIONAL_FOLDERS = [
   'packages/templates/assets/motion/',
   'packages/geo/files/',
   'packages/music-library/library/scores/',
+  'packages/fonts/dict/',
 ]
 
 /** Whether a repository-relative path is in an optional packed folder. */

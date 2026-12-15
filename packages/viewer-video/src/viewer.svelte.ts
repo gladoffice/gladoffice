@@ -7,6 +7,8 @@ import { playbackReporter } from '@gladoffice/platform/playback'
 import { baseName, type Converter, type Viewer } from '@gladoffice/viewer-kit'
 import { rangeOf, type Cut } from './cut'
 import { browserEnv, videoFormats } from './formats'
+import { GIF_START, type GifSettings } from './gif-settings'
+import { finiteDuration } from './hidden-video'
 import { stringsFor, text, uiLang, type Key, type Strings } from './i18n'
 import VideoView from './VideoView.svelte'
 
@@ -33,17 +35,7 @@ async function loaded(video: HTMLVideoElement): Promise<void> {
     video.onloadedmetadata = () => resolve()
     video.onerror = () => reject(new Error('unsupported'))
   })
-  if (Number.isFinite(video.duration)) return
-  // the browser finds the length once asked to play from far beyond it
-  await new Promise<void>((resolve) => {
-    video.ondurationchange = () => {
-      if (Number.isFinite(video.duration)) resolve()
-    }
-    video.ontimeupdate = () => resolve()
-    video.currentTime = Number.MAX_SAFE_INTEGER
-  })
-  video.ondurationchange = video.ontimeupdate = null
-  video.currentTime = 0
+  await finiteDuration(video)
 }
 
 export async function openVideo(file: OfficeFile, context: EditorContext): Promise<Viewer> {
@@ -94,16 +86,32 @@ export async function openVideo(file: OfficeFile, context: EditorContext): Promi
   // closing the viewer cancels a Save As still converting (and the AAC encoder's Worker)
   const closing = new AbortController()
   const formats = await videoFormats(browserEnv(video.videoWidth, video.videoHeight))
+  // the GIF's width and rate chosen last in this tab; an AI's save takes them unasked
+  let gifChoice: GifSettings = { ...GIF_START }
   const converters: Converter[] = formats.map(({ route, ...format }) => ({
     ...format,
-    async convert({ onProgress }) {
+    async convert({ onProgress, ask }) {
+      if (route.kind === 'gif' && ask && root) {
+        const { askGif } = await import('./ask-gif')
+        const t = (key: Key, params?: Record<string, string>) =>
+          text(ui.strings, ui.lang, key, params)
+        const chosen = await askGif(
+          root,
+          gifChoice,
+          t,
+          onProgress && (() => onProgress(0, 0)),
+          closing.signal,
+        )
+        if (!chosen) throw new DOMException('Save canceled', 'AbortError')
+        gifChoice = chosen
+      }
       try {
         const { encodeRange } = await import('./encode')
         const { bytes, notices } = await encodeRange(
           blob,
           url,
           format.id,
-          route,
+          route.kind === 'gif' ? { ...route, ...gifChoice } : route,
           rangeOf(ui.cut, video.duration),
           onProgress,
           closing.signal,

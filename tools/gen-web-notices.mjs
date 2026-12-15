@@ -21,6 +21,34 @@ const FONT = /\.(?:otf|ttf|woff2?|pfb)(?:[-.][\w-]*\.gz)?$/i
 const slash = (path) => path.replaceAll('\\', '/')
 const sorted = (items) => [...items].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
 const read = (path) => readFileSync(path, 'utf8')
+
+/**
+ * A dictionary's README as text: many are in the 8-bit encoding their affix file names on its
+ * SET line (README_ru_RU.txt in KOI8-R beside ru_RU.aff), else Windows-1252.
+ */
+export function dictionaryReadme(path) {
+  const bytes = readFileSync(path)
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes)
+  } catch {
+    const name = basename(path)
+      .replace(/^README[_-]/, '')
+      .replace(/\.txt$/, '')
+    const aff = [`${name}.aff`, `${name.replace('_', '-')}.aff`]
+      .map((file) => join(dirname(path), file))
+      .find((file) => existsSync(file))
+    const set = aff && /^SET\s+(\S+)/m.exec(readFileSync(aff, 'latin1'))?.[1]
+    for (const label of [set, 'windows-1252']) {
+      if (!label || /^utf-?8$/i.test(label)) continue
+      try {
+        return new TextDecoder(label).decode(bytes)
+      } catch {
+        // an encoding name TextDecoder does not know
+      }
+    }
+    return new TextDecoder('windows-1252').decode(bytes)
+  }
+}
 const json = (path) => JSON.parse(read(path))
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex')
 
@@ -352,6 +380,10 @@ export function generateWebNotices({
   // speech's model, voices and G2P data, written into tts/ after the notices when the build
   // ships them (packages/tts/files/; docs/spec/tts.md, 1 and 6)
   speech = false,
+  // the desktop app's spelling dictionaries, served from the font site's dict/ when the build
+  // has them (packages/fonts/dict/; docs/spec/desktop-electron.md, Spelling in the documents
+  // editor)
+  dictionaries = false,
   // lottie-web, inlined into the content origin's Lottie page (apps/web/config/usercontent.ts;
   // docs/spec/architecture.md, Outside content)
   contentSite = false,
@@ -434,6 +466,24 @@ export function generateWebNotices({
       'https://github.com/megvii-research/NAFNet',
       textsAt(join(assets, 'denoise')),
       'NAFNet by Megvii Research, converted to ONNX with fp16 weights by GladOffice (ASSET-MODIFICATIONS.md). Trained on SIDD, which its authors publish under the MIT License.',
+    )
+  }
+
+  // the README of each dictionary names its authors and licence
+  const dictionarySources = join(root, 'packages/fonts/dict/source')
+  if (dictionaries && existsSync(dictionarySources)) {
+    const readmes = sorted(walk(dictionarySources))
+      .filter((path) => /^README/.test(basename(path)))
+      .map((path) => ({
+        file: slash(relative(dictionarySources, path)),
+        text: dictionaryReadme(path),
+      }))
+    add(
+      "Spelling dictionaries: Chromium's hunspell_dictionaries (desktop app, served from the font site's dict/)",
+      'GPL-2.0, GPL-3.0, LGPL-2.1, LGPL-3.0 or MPL-1.1 for most; Apache-2.0, MIT or BSD-like for some; see each README',
+      'https://chromium.googlesource.com/chromium/deps/hunspell_dictionaries',
+      [...textsAt(dictionarySources, true), ...readmes],
+      "Chromium's .bdic builds of the dictionaries, unchanged; each dictionary's .dic, .aff and .dic_delta sources are served beside them in dict/source/ (tools/spell-dicts.mjs).",
     )
   }
 
@@ -620,7 +670,9 @@ export function generateWebNotices({
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   /** @type {Record<string, string>} */
   const options = {}
-  const argv = process.argv.filter((arg) => arg !== '--cutout' && arg !== '--speech')
+  const argv = process.argv.filter(
+    (arg) => arg !== '--cutout' && arg !== '--speech' && arg !== '--dictionaries',
+  )
   for (let index = 2; index < argv.length; index += 2) {
     const flag = argv[index]
     if (
@@ -628,7 +680,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       !argv[index + 1]
     ) {
       console.error(
-        'Usage: node tools/gen-web-notices.mjs [--root REPO] [--graph dist/gladoffice-build.json] [--dist DIST] [--fonts FONT_DIR] [--output FILE] [--cutout] [--speech]',
+        'Usage: node tools/gen-web-notices.mjs [--root REPO] [--graph dist/gladoffice-build.json] [--dist DIST] [--fonts FONT_DIR] [--output FILE] [--cutout] [--speech] [--dictionaries]',
       )
       process.exit(1)
     }
@@ -646,6 +698,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
             // as the web build does: Remove Background's runtime and model are shipped
             cutout: process.argv.includes('--cutout'),
             speech: process.argv.includes('--speech'),
+            dictionaries: process.argv.includes('--dictionaries'),
           }),
         ),
       ),

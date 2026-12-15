@@ -2103,6 +2103,11 @@ the picture site`, `a picture's name gives its picture site`).
     group `music-scores`, optional until its first pack is published. The build copies them
     with the rest of the music library, so `check-web-build` finds them in the library's
     `scores/` folder (`dist-music/scores/` or the template files' `music/scores/`).
+  - The desktop app's spelling dictionaries (`packages/fonts/dict/`, written by
+    `tools/spell-dicts.mjs`: Chromium's `.bdic` files and their sources; desktop-electron.md,
+    Spelling in the documents editor) are a packed folder, group `dict`, optional until its
+    first pack is published. A build with font sites copies them into the first one's
+    `dict/`, where `check-web-build` checks them against their pins.
   - Stay in git: the editor-bundled fonts (`apps/docs/src/renderer/fonts/`,
     `apps/pdf/assets/fonts/`, `packages/ui/src/fonts/` (the metric-compatible Office faces and the two
     sub-kilobyte brand wordmark subsets, shell.md, Brand wordmark),

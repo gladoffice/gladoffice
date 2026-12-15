@@ -38,9 +38,6 @@
     },
     {
       "text": "Cały STL staje się jedną siatką. STL nie ma części ani nazw do zachowania."
-    },
-    {
-      "text": "Wyłącz opcję **Siatka** przed zapisem: gdy jest włączona, GLB zapisuje się jako linie zamiast powierzchni."
     }
   ],
   "sections": [

@@ -37,7 +37,7 @@ import {
 import { ensureLazyRangeLoaded } from '../src/renderer/univer-sync'
 import type { OpExecutorContext } from '../src/renderer/op-executor'
 import type { AgentContext, Reply } from '@gladoffice/platform'
-import { disposeFormulaUniver } from './helpers/univer-teardown'
+import { disposeUniver } from '../src/renderer/univer-dispose'
 export function value<T>(reply: Reply<T>): T {
   if (!reply.ok) throw new Error(`${reply.code}: ${reply.message}`)
   return reply.value
@@ -315,7 +315,7 @@ export function workbookFixture(
       if (visualInstallTimerRef.current) clearTimeout(visualInstallTimerRef.current)
       if (sparklineTimerRef.current) clearTimeout(sparklineTimerRef.current)
       refs.lazyWorkbookRef.current = null
-      disposeFormulaUniver(univer)
+      disposeUniver(univer)
     },
   }
 }

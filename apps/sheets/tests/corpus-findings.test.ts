@@ -74,7 +74,8 @@ describe('workbook corpus findings', () => {
   // From about 15 MB the converted sheet still broke the 64 MiB part limit (a 43 MB,
   // 1,000,000-row CSV made 181 MB of sheet XML). The engine builds the sheet from the
   // text itself, as the bridge opens a CSV (editors/spreadsheet.md, Large CSVs).
-  it("a 40 MB CSV saves edits and reopens at Excel's row limit", { timeout: 180_000 }, async () => {
+  // hang guard: about 90 s alone, past 180 s with the full suite at load 10–30
+  it("a 40 MB CSV saves edits and reopens at Excel's row limit", { timeout: 600_000 }, async () => {
     const rows = 1_048_576
     const countries = ['AU","AUS","Australia', 'CN","CHN","China', 'FR","FRA","France']
     const lines: string[] = []

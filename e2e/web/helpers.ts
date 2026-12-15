@@ -284,7 +284,7 @@ export async function saveDownload(
   format?: string,
   /** Audio's Save As MP3 or Ogg Opus: the bitrate to choose, kbit/s (else the one shown) */
   bitrate?: number,
-  /** the Image tab's save options card: what to set on it before OK */
+  /** the Image tab's save options card, or the Video viewer's GIF options: what to set before OK */
   choose?: (card: Locator) => Promise<void>,
 ): Promise<{ path: string; bytes: Buffer; download: Download }> {
   const next = page.waitForEvent('download')
@@ -295,10 +295,12 @@ export async function saveDownload(
     await chooser.getByRole('button', { name: 'Save', exact: true }).click()
     // the Image tab asks for the quality of a JPEG, WebP or AVIF before writing it
     // (docs/spec/image-editor.md, Full image editor → Formats): OK keeps the value shown;
-    // the Audio tab asks the bitrate of an MP3 or Ogg Opus (docs/spec/audio.md, Formats)
+    // the Audio tab asks the bitrate of an MP3 or Ogg Opus (docs/spec/audio.md, Formats);
+    // the Video viewer the width and frame rate of a GIF (docs/spec/viewers.md, Video)
     const quality = page.locator('[data-pe-quality-ok]')
     const rate = page.locator('[data-au-bitrate-save]')
-    const shown = (dialog: typeof quality, name: 'quality' | 'bitrate') =>
+    const gif = page.locator('[data-vv-gif-save]')
+    const shown = (dialog: typeof quality, name: 'quality' | 'bitrate' | 'gif') =>
       dialog.waitFor({ state: 'visible' }).then(
         () => name,
         () => 'download' as const,
@@ -307,10 +309,15 @@ export async function saveDownload(
       next.then(() => 'download' as const),
       shown(quality, 'quality'),
       shown(rate, 'bitrate'),
+      shown(gif, 'gif'),
     ])
     if (first === 'quality') {
       await choose?.(page.locator('[data-pe-save-options]'))
       await quality.click()
+    }
+    if (first === 'gif') {
+      await choose?.(page.locator('[data-vv-gif]'))
+      await gif.click()
     }
     if (first === 'bitrate') {
       if (bitrate) {

@@ -13,12 +13,12 @@ export const MUSIC_OPTIONS: readonly OptionDef[] = [
   {
     name: 'start',
     value: 'seconds',
-    description: 'music → sound: start at this second (default 0)',
+    description: 'music → sound, video → gif: start at this second (default 0)',
   },
   {
     name: 'end',
     value: 'seconds',
-    description: 'music → sound: stop at this second (default: the end)',
+    description: 'music → sound, video → gif: stop at this second (default: the end)',
   },
   {
     name: 'no-accompaniment',

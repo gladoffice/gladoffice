@@ -916,15 +916,18 @@ async function run(s: Session, path: string, outcome: Outcome, choice?: string) 
     await pickMenu(chooser, choice!)
     const save = chooser.getByRole('button', { name: 'Save', exact: true })
     // the Image tab asks for the quality of a lossy type first; the Audio tab asks the
-    // bitrate of an MP3 or Ogg Opus (docs/spec/audio.md, Formats): OK keeps the one shown
+    // bitrate of an MP3 or Ogg Opus (docs/spec/audio.md, Formats), the Video viewer a GIF's
+    // width and frame rate (viewers.md, Video): OK keeps the one shown
     const quality = page.locator('[data-pe-quality-ok]')
     const bitrate = page.locator('[data-au-bitrate-save]')
+    const gifOptions = page.locator('[data-vv-gif-save]')
     const file = outcome.types[choice!]!
     const start = async () => {
       await save.click()
       await Promise.race([
         quality.click({ timeout: 30_000 }).catch(() => {}),
         bitrate.click({ timeout: 30_000 }).catch(() => {}),
+        gifOptions.click({ timeout: 30_000 }).catch(() => {}),
         expect
           .poll(() => s.downloads.length, { timeout: 30_000 })
           .toBeGreaterThan(0)

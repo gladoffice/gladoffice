@@ -38,9 +38,6 @@
     },
     {
       "text": "Tutto l'STL diventa una mesh. STL non ha parti o nomi da conservare."
-    },
-    {
-      "text": "Disattiva **Fil di ferro** prima di salvare: quando è attivo, il GLB viene scritto come linee anziché superfici."
     }
   ],
   "sections": [

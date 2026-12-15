@@ -38,9 +38,6 @@
     },
     {
       "text": "Le STL entier devient un seul maillage. STL ne contient ni pièces ni noms à conserver."
-    },
-    {
-      "text": "Désactivez **Fil de fer** avant d’enregistrer : tant qu’il est activé, le GLB est écrit sous forme de lignes plutôt que de surfaces."
     }
   ],
   "sections": [

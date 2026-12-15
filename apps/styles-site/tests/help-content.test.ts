@@ -17,7 +17,52 @@ function* objects(value: unknown, path = ''): Generator<[Record<string, unknown>
   }
 }
 
+// A translation has no `src`, so the English one's is left out of the comparison.
+function arrayLengths(value: unknown, path = '', out: Record<string, number> = {}) {
+  if (Array.isArray(value)) {
+    out[path] = value.length
+    for (const [i, v] of value.entries()) arrayLengths(v, `${path}[${i}]`, out)
+  } else if (value && typeof value === 'object')
+    for (const [k, v] of Object.entries(value))
+      if (k !== 'src') arrayLengths(v, path ? `${path}.${k}` : k, out)
+  return out
+}
+
+function structureDiffs(id: string, en: unknown, translations: [string, unknown][]) {
+  const want = arrayLengths(en)
+  return translations.flatMap(([lang, data]) => {
+    const have = arrayLengths(data)
+    return Object.keys({ ...want, ...have })
+      .filter((path) => want[path] !== have[path])
+      .map(
+        (path) =>
+          `${lang}/${id} ${path || '(page)'}: English ${want[path] ?? 'none'}, translation ${have[path] ?? 'none'}`,
+      )
+  })
+}
+
+// English changed on 2026-12-15 (543e8d95de: the GIF options and the command line) and the
+// translations are owed to Dot. The list only shrinks: an entry whose pages match fails the test.
+const ENGLISH_AHEAD = new Set([
+  'apps/video',
+  'convert/mov-to-gif',
+  'convert/mp4-to-gif',
+  'convert/webm-to-gif',
+])
+
 describe('help content', () => {
+  it("a translated page has the English page's number of sections, list items, steps and questions", () => {
+    const diffsOf = (p: (typeof CONTENT.pages)[number]) =>
+      structureDiffs(p.id, p.en, Object.entries(p.byLang))
+    const ahead = CONTENT.pages.filter((p) => ENGLISH_AHEAD.has(p.id))
+    expect(ahead.map((p) => p.id).sort()).toEqual([...ENGLISH_AHEAD].sort())
+    expect(ahead.filter((p) => diffsOf(p).length === 0).map((p) => p.id)).toEqual([])
+    expect(
+      structureDiffs('pages.json', CONTENT.index.en, Object.entries(CONTENT.index.byLang)),
+    ).toEqual([])
+    expect(CONTENT.pages.filter((p) => !ENGLISH_AHEAD.has(p.id)).flatMap(diffsOf)).toEqual([])
+  })
+
   it('every help content file matches its schema', () => {
     expect(CONTENT.issues.map(formatIssue)).toEqual([])
     expect(CONTENT.pages.length).toBeGreaterThan(0)

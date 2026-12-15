@@ -165,6 +165,34 @@ test('the classical MusicXML scores are checked in the music library they were b
   assert.match(own.errors.join('\n'), /dist-music\/scores\/classical-bach-air\.mxl/)
 })
 
+test('the spelling dictionaries are checked on the first font site', (t) => {
+  const DICT = 'bdic bytes'
+  const dictionaries = { 'packages/fonts/dict/en-us-10-2.bdic': pin(DICT) }
+  const report = { fontSites: ['https://font0.example/'] }
+  const good = folder(t, {
+    'dist-font/manifest.json': FONTS,
+    'dist-font/dict/en-us-10-2.bdic': DICT,
+  })
+  assert.deepEqual(
+    packedCopyErrors({ dist: join(good, 'dist'), report, pins: dictionaries }).errors,
+    [],
+  )
+  const stale = folder(t, {
+    'dist-font/manifest.json': FONTS,
+    'dist-font/dict/en-us-10-2.bdic': 'bdic bytez',
+  })
+  assert.match(
+    packedCopyErrors({ dist: join(stale, 'dist'), report, pins: dictionaries }).errors.join('\n'),
+    /dist-font\/dict\/en-us-10-2\.bdic/,
+  )
+  // optional until its pack is published: a build without the folder only warned
+  const none = folder(t, { 'dist-font/manifest.json': FONTS })
+  assert.deepEqual(
+    packedCopyErrors({ dist: join(none, 'dist'), report, pins: dictionaries }).errors,
+    [],
+  )
+})
+
 test('a bundled file that loads a missing file by address fails the build check', (t) => {
   const built = {
     'assets/trace-worker-1.js': 'fetch(new URL("../generated/trace.wasm", import.meta.url))',

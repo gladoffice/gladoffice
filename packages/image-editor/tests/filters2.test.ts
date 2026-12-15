@@ -39,7 +39,8 @@ function dot(w: number, h: number, x: number, y: number): Pixels {
 /** black on the left half, white on the right */
 function halves(w: number, h: number): Pixels {
   const p = solid(w, h, [255, 255, 255, 255])
-  for (let y = 0; y < h; y++) for (let x = 0; x < w / 2; x++) p.data.set([0, 0, 0, 255], (y * w + x) * 4)
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w / 2; x++) p.data.set([0, 0, 0, 255], (y * w + x) * 4)
   return p
 }
 
@@ -55,6 +56,30 @@ describe('further filters', () => {
     const upright = run(motionBlur, dot(21, 21, 10, 10), { angle: 90, blurDistance: 8 })
     expect(at(upright, 10, 13)[0]).toBeLessThan(255)
     expect(at(upright, 13, 10)).toEqual([255, 255, 255, 255])
+    // counter-clockwise with y down: 45° runs up and right
+    const rising = run(motionBlur, dot(21, 21, 10, 10), { angle: 45, blurDistance: 8 })
+    expect(at(rising, 12, 8)[0]).toBeLessThan(255)
+    expect(at(rising, 8, 8)).toEqual([255, 255, 255, 255])
+    expect(at(rising, 12, 12)).toEqual([255, 255, 255, 255])
+  })
+
+  it("motion blur's cost does not grow with its distance", () => {
+    /** the source reads per pixel at `blurDistance` and `angle` */
+    const reads = (blurDistance: number, angle: number) => {
+      const src = dot(120, 90, 60, 45)
+      let count = 0
+      const data = new Proxy(src.data, {
+        get(target, key) {
+          if (typeof key === 'string' && /^\d+$/.test(key)) count++
+          const value = Reflect.get(target, key) as unknown
+          return typeof value === 'function' ? value.bind(target) : value
+        },
+      })
+      run(motionBlur, { ...src, data }, { angle, blurDistance })
+      return count / (120 * 90)
+    }
+    for (const angle of [0, 30, 90, -135])
+      expect(reads(200, angle)).toBeLessThan(3 * reads(10, angle))
   })
 
   it('high pass turns flat areas grey and keeps the edges', () => {
@@ -106,7 +131,10 @@ describe('further filters', () => {
     const body = imageOpCatalogBody()
     for (const id of NEW) expect(body.ops.find((e) => e.op === id)?.group, id).toBe('filter')
     const agent = new PictureDoc(20, 9, halves(20, 9))
-    await applyImageOps(agent, [{ op: 'median', radius: 2 }, { op: 'highPass', radius: 2 }])
+    await applyImageOps(agent, [
+      { op: 'median', radius: 2 },
+      { op: 'highPass', radius: 2 },
+    ])
     expect(at(agent.layers[0]!.pixels, 3, 4)).toEqual([128, 128, 128, 255])
     const bad = await applyImageOps(agent, [{ op: 'motionBlur', blurDistance: 500 }])
     expect(bad).toMatchObject({ failure: { error: expect.stringMatching(/blurDistance/) } })

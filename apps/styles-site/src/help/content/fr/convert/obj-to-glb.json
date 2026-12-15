@@ -41,9 +41,6 @@
     },
     {
       "text": "Les lignes et points de l’OBJ restent des lignes et points, pas des surfaces."
-    },
-    {
-      "text": "Désactivez **Fil de fer** avant d’enregistrer : sinon, le GLB est écrit en lignes plutôt qu’en surfaces."
     }
   ],
   "sections": [

@@ -1,22 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { assert, expect, it } from 'vitest'
 import { escapeMarkup } from '@gladoffice/platform/escape'
-import type { GuidePage, IndexPages, Section } from '../src/help/lib/schema'
+import type { GuidePage, Section } from '../src/help/lib/schema'
 import { renderText } from '../src/help/lib/text'
 
-/**
- * A language's "AI on your own coding agent" section: in its AI guide where the language has
- * one, else in its hub, where the section was until the guides (help-site.md, Guide pages).
- */
 function localAgentSection(content: URL, lang: string): Section | undefined {
-  const guide = new URL(`${lang}/guides/ai.json`, content)
-  if (existsSync(guide)) {
-    const page: GuidePage = JSON.parse(readFileSync(guide, 'utf8'))
-    return page.sections?.find((s) => s.h2 === 'AI on your own coding agent') ?? page.sections?.[4]
-  }
-  const pages: IndexPages = JSON.parse(readFileSync(new URL(`${lang}/pages.json`, content), 'utf8'))
-  return pages.hub.sections[2]
+  const page: GuidePage = JSON.parse(
+    readFileSync(new URL(`${lang}/guides/ai.json`, content), 'utf8'),
+  )
+  return page.sections?.find((s) => s.h2 === 'AI on your own coding agent') ?? page.sections?.[4]
 }
 
 it("the local-agent section names the interface's own labels in every language", () => {

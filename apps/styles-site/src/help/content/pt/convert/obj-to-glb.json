@@ -41,9 +41,6 @@
     },
     {
       "text": "Linhas e pontos no OBJ são gravados como linhas e pontos, não superfícies."
-    },
-    {
-      "text": "Desative **Estrutura de arame** antes de salvar: enquanto estiver ativado, o GLB é gravado como linhas em vez de superfícies."
     }
   ],
   "sections": [

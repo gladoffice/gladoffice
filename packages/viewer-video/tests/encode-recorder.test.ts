@@ -90,6 +90,7 @@ test('closing the viewer stops a GIF Save As between frames', async () => {
     if (v) queueMicrotask(() => this.onloadeddata?.(new Event('loadeddata')))
   })
   vi.spyOn(proto, 'readyState', 'get').mockReturnValue(4)
+  vi.spyOn(proto, 'duration', 'get').mockReturnValue(600)
   vi.spyOn(HTMLVideoElement.prototype, 'videoWidth', 'get').mockReturnValue(64)
   vi.spyOn(HTMLVideoElement.prototype, 'videoHeight', 'get').mockReturnValue(48)
   let seeks = 0

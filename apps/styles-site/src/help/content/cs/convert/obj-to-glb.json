@@ -41,9 +41,6 @@
     },
     {
       "text": "Čáry a body v OBJ se zapíšou jako čáry a body, nikoli plochy."
-    },
-    {
-      "text": "Před uložením vypněte **Drátěný model**: dokud je zapnutý, zapisuje se GLB jako čáry místo ploch."
     }
   ],
   "sections": [
