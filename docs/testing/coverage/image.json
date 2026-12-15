@@ -1153,6 +1153,37 @@
       "status": "covered"
     },
     {
+      "id": "key.flow",
+      "label": "flow",
+      "surface": "shortcut",
+      "defined": "packages/image-editor/src/keys.ts",
+      "tests": [
+        "packages/image-editor/tests/brush-options.test.ts › Shift with a number sets the flow"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "key.brushPreset",
+      "label": "brushPresetStep",
+      "surface": "shortcut",
+      "defined": "packages/image-editor/src/keys.ts",
+      "tests": [
+        "packages/image-editor/tests/brush-presets.test.ts › the comma and period keys step through the presets",
+        "e2e/web/image-editor-brush-options.spec.ts › the preset picker opens from the bar, moves with the arrow keys and chooses with Enter"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "key.brushSettings",
+      "label": "brushSettings",
+      "surface": "shortcut",
+      "defined": "packages/image-editor/src/keys.ts",
+      "tests": [
+        "packages/image-editor/tests/brush-options.test.ts › F5 opens and closes Brush settings, and Escape in it closes it back to its button"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "key.commit",
       "label": "commit",
       "surface": "shortcut",
