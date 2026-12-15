@@ -14,14 +14,15 @@ function fakeSession(active: string[] = ['en-US']) {
 }
 
 describe('spelling in the documents editor', () => {
-  it('Linux offers no spelling language and sets none', () => {
+  it('Linux offers and sets the languages our own dictionaries serve, keeping the one in use', () => {
     const session = fakeSession(['en-US'])
     const commands = spellCommands(session, 'linux')
-    expect(session.setSpellCheckerLanguages).toHaveBeenCalledWith([])
-    session.setSpellCheckerLanguages.mockClear()
-    expect(commands.spell_languages()).toEqual({ active: [], available: [] })
-    expect(commands.spell_set_languages(['en-US'])).toEqual({ active: [], available: [] })
     expect(session.setSpellCheckerLanguages).not.toHaveBeenCalled()
+    expect(commands.spell_languages()).toEqual({
+      active: ['en-US'],
+      available: ['de-DE', 'en-GB', 'en-US'],
+    })
+    expect(commands.spell_set_languages(['de-DE']).active).toEqual(['de-DE'])
   })
 
   it('Hunspell dictionaries come from our own site only, on Windows as on Linux', () => {

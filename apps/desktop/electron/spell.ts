@@ -14,7 +14,7 @@ type SpellSession = Pick<
 
 // Chromium downloads Hunspell dictionaries from Google on Linux, and on Windows for a
 // language the system has no proofing for, even with `spellcheck: false` (seen 2026-12-10):
-// they come from our own site, which hosts none yet
+// they come from our own site (tools/spell-dicts.mjs), under lower-case names
 const DICTIONARIES = 'https://font0.gladoffice.com/dict/'
 
 /**
@@ -34,10 +34,8 @@ export function spellCommands(
   changed: () => void = () => {},
 ) {
   session.setSpellCheckerDictionaryDownloadURL(DICTIONARIES)
-  const linux = platform === 'linux'
-  if (linux) session.setSpellCheckerLanguages([])
-  // Linux would fetch a dictionary at once; macOS ignores the setter and picks the language itself
-  const fixed = linux || platform === 'darwin'
+  // macOS ignores the setter and picks the language itself
+  const fixed = platform === 'darwin'
   const languages = () =>
     fixed
       ? { active: [], available: [] }

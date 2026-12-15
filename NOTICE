@@ -418,6 +418,17 @@ BIZ UDGothic Project Authors, designed by Type Bank for Morisawa and distributed
 Google Fonts, is under SIL OFL 1.1. Its WOFF2 files are served unchanged from
 packages/fonts/hosted/font1-bizudgothic, with the complete OFL.txt beside them.
 
+Spelling dictionaries
+
+The desktop app's spelling dictionaries are Chromium's Hunspell dictionaries
+(https://chromium.googlesource.com/chromium/deps/hunspell_dictionaries, commit
+cee14e319bb7603a1157bb4d1e216be64ee82b77), served unchanged from the font site's dict/
+(packages/fonts/dict, made by tools/spell-dicts.mjs). Each dictionary keeps its own
+licence: most are under the GPL, LGPL or MPL (several tri-licensed), some under the Apache
+License 2.0, the MIT License or a BSD-like licence. Each dictionary's README (its authors
+and licence), the licence texts and its .dic, .aff and .dic_delta sources are served beside
+the dictionaries in dict/source/, and are listed in licenses/THIRD-PARTY-NOTICES.txt.
+
 byeskills
 
 packages/stylepick (the style catalogue, its prompt fragments and keywords, and the

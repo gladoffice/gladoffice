@@ -110,6 +110,23 @@ test('missing full text fails without overwriting an existing artifact', (t) => 
   )
 })
 
+test("the spelling dictionaries' licences are listed with their sources", (t) => {
+  const root = fixture(t)
+  const first = pkg(root, 'plain')
+  put(root, 'packages/fonts/dict/en-us-10-2.bdic', 'bdic')
+  put(root, 'packages/fonts/dict/source/COPYING', mit)
+  put(root, 'packages/fonts/dict/source/README_en_US.txt', 'SCOWL, Kevin Atkinson\n')
+  put(root, 'packages/fonts/dict/source/af_ZA/README_af_ZA.txt', 'Afrikaans, LGPL\n')
+  const graph = { modules: { entry: [first] } }
+  const without = readFileSync(generateWebNotices({ root, graph }).output, 'utf8')
+  assert.doesNotMatch(without, /hunspell_dictionaries/)
+  const text = readFileSync(generateWebNotices({ root, graph, dictionaries: true }).output, 'utf8')
+  assert.match(text, /Spelling dictionaries: Chromium's hunspell_dictionaries/)
+  assert.match(text, /--- README_en_US\.txt ---\nSCOWL, Kevin Atkinson/)
+  assert.match(text, /--- af_ZA\/README_af_ZA\.txt ---\nAfrikaans, LGPL/)
+  assert.match(text, /dict\/source\//)
+})
+
 test('preserves all nested licenses, NOTICE and copyright texts byte for byte', (t) => {
   const root = fixture(t)
   const first = pkg(root, 'nested')

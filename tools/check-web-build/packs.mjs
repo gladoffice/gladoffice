@@ -47,6 +47,10 @@ function packedOutputs(dist, report) {
       to: fontSites.length ? fontSites : [resolve(dist, 'fonts')],
       hashAll: false,
     },
+    // only a build with font sites serves the desktop app's dictionaries
+    ...(fontSites.length
+      ? [{ folder: 'packages/fonts/dict/', to: [resolve(fontSites[0], 'dict')], hashAll: true }]
+      : []),
     {
       folder: 'packages/templates/assets/img/',
       to: pictureSites.length ? pictureSites : [resolve(templates, 'img')],

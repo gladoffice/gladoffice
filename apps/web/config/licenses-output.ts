@@ -5,7 +5,7 @@ import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, relative, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { walk } from './bundle-files'
-import { hostedFonts, outDir, repoRoot } from './build-env'
+import { fontsUrls, hostedFonts, outDir, repoRoot } from './build-env'
 
 /** Writes dist/licenses/ for the main and worker modules of `moduleGraph`. */
 export async function writeLicenses(moduleGraph: Record<string, string[]>): Promise<void> {
@@ -66,6 +66,7 @@ export async function writeLicenses(moduleGraph: Record<string, string[]>): Prom
       fonts?: string
       cutout?: boolean
       speech?: boolean
+      dictionaries?: boolean
       contentSite?: boolean
     }): unknown
   }
@@ -85,6 +86,8 @@ export async function writeLicenses(moduleGraph: Record<string, string[]>): Prom
     cutout: true,
     // speech's model, voices and data, when the build ships them
     speech: true,
+    // the desktop app's spelling dictionaries, when the build serves them from a font site
+    dictionaries: !!fontsUrls,
     // lottie-web, in the content origin's Lottie page (config/usercontent.ts)
     contentSite: true,
   })
