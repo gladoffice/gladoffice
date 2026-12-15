@@ -13481,6 +13481,46 @@
         },
         "group": "layer"
       },
+      "applyLook": {
+        "fields": {
+          "amount": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "number"
+          },
+          "layer": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "look": {
+            "enum": [
+              "vintageFilm",
+              "faded",
+              "instant",
+              "lofi",
+              "expiredFilm",
+              "crossProcessed",
+              "warm",
+              "cool",
+              "fresh",
+              "goldenHour",
+              "tealOrange",
+              "vivid",
+              "muted",
+              "food",
+              "landscape",
+              "blackWhite",
+              "highContrastBw",
+              "sepia",
+              "silver",
+              "night",
+              "dreamy"
+            ],
+            "required": true
+          }
+        },
+        "group": "filter"
+      },
       "autoColor": {
         "fields": {
           "layer": {

@@ -1,0 +1,85 @@
+// SPDX-License-Identifier: Apache-2.0
+// A look's pixel map (docs/spec/image-editor.md, Looks): the steps' own maps in order (the
+// adjustments' `renderOf`, the filters' `render`), then Amount mixes the result with the
+// picture. Pure, so the filter worker, the AI's op and the command line give the same pixels.
+import { adjustmentDef, renderOf, type Values } from '../adjust/registry'
+import type { Render } from '../adjust/maths'
+import type { FilterDef, FilterValues } from '../filters/def'
+import filmGrain from '../filters/film-grain'
+import gaussianBlur from '../filters/gaussian-blur'
+import unsharpMask from '../filters/unsharp-mask'
+import vignette from '../filters/vignette'
+import { blank, type Pixels } from '../pixels'
+import type { Look, LookStep } from './looks'
+
+/** the filters a look may name, by name (imported, not loaded: the filter worker runs a look whole) */
+export const LOOK_FILTERS: ReadonlyMap<string, FilterDef> = new Map(
+  [filmGrain, gaussianBlur, unsharpMask, vignette].map((def) => [def.name as string, def]),
+)
+
+const isObject = (v: unknown): v is Values => !!v && typeof v === 'object' && !Array.isArray(v)
+
+/** `given` over `base`, objects key by key (a range of Selective colour or HSL by colour) */
+function over(base: Values, given: Values): Values {
+  const out: Values = { ...base }
+  for (const [k, v] of Object.entries(given))
+    out[k] = isObject(v) && isObject(out[k]) ? over(out[k], v) : v
+  return out
+}
+
+function stepRender(step: LookStep, scale: number): Render {
+  if (step.kind === 'adjustment') {
+    const def = adjustmentDef(step.id)
+    if (!def) throw new Error(`a look names an unknown adjustment: ${step.id}`)
+    return renderOf(def, over(def.defaults(), step.values))
+  }
+  const def = LOOK_FILTERS.get(step.id)
+  if (!def) throw new Error(`a look names an unknown filter: ${step.id}`)
+  const values = { ...def.defaults(), ...step.values } as FilterValues
+  for (const f of def.fields)
+    if (f.kind === 'range' && f.px) values[f.key] = Number(values[f.key]) * scale
+  return def.render(values)
+}
+
+/** `a` toward `b` by `k` (0–1), colour channels only; alpha is `a`'s */
+function mixInto(a: Pixels, b: Pixels, k: number, out: Pixels): void {
+  const s = a.data
+  const r = b.data
+  const d = out.data
+  for (let i = 0; i < s.length; i += 4) {
+    d[i] = s[i]! + (r[i]! - s[i]!) * k
+    d[i + 1] = s[i + 1]! + (r[i + 1]! - s[i + 1]!) * k
+    d[i + 2] = s[i + 2]! + (r[i + 2]! - s[i + 2]!) * k
+    d[i + 3] = s[i + 3]!
+  }
+}
+
+/**
+ * `look` on `src` as new pixels, mixed with `src` by `amount` (0–100 %). `scale` is the
+ * downscale of a preview copy: the filters' distances in picture pixels shrink with it.
+ */
+export function renderLook(
+  src: Pixels,
+  look: Look,
+  amount: number,
+  scale = 1,
+  progress?: (share: number) => void,
+): Pixels {
+  const k = Math.min(100, Math.max(0, Number(amount) || 0)) / 100
+  const out = blank(src.width, src.height)
+  if (k === 0) {
+    out.data.set(src.data)
+    return out
+  }
+  let from = src
+  look.steps.forEach((step, i) => {
+    const to = blank(src.width, src.height)
+    const share = progress && ((s: number) => progress((i + s) / look.steps.length))
+    stepRender(step, scale)(from, to, share)
+    const mix = step.kind === 'filter' ? (step.mix ?? 100) : 100
+    if (mix < 100) mixInto(from, to, mix / 100, to)
+    from = to
+  })
+  mixInto(src, from, k, out)
+  return out
+}

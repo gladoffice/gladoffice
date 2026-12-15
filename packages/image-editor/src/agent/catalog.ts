@@ -20,6 +20,7 @@ import {
   type OpEntry,
 } from '@gladoffice/platform/op-catalog'
 import { AUTO_OPS } from './auto'
+import { LOOK_OP_DEF } from './look'
 import { RETOUCH_OPS } from './retouch'
 import { STROKE_OPS } from './strokes'
 import { LAYER_EXTRA_OPS } from './layer-extras'
@@ -30,6 +31,7 @@ import { NEW_IMAGE_OP_DEF } from './new-image'
 import { PIXEL_OPS, RESAMPLE } from './pixel'
 import { RECOGNIZE_TEXT_OP_DEF } from './ocr'
 import { COORD, int, LAYER, num, POINT, req, TEXT_LOOK, WARP } from './fields'
+import { HINTS } from './hints'
 import { colorizeShipped } from '@gladoffice/cutout/folder'
 
 /** a field's type (a small JSON schema the validator, the guide and the tools share) */
@@ -146,118 +148,6 @@ const COLOR = (description?: string): Field => ({
 
 // ── the adjustments and filters, from their registries ─────────────
 
-/** ranges and choices the registry's slider list does not give, by adjustment and path (`*` an item) */
-/** a tone level of an 8-bit channel */
-const LEVEL = '8-bit level units'
-const SLIDER = 'slider units, 0 unchanged'
-const BW = (colour: string) => ({
-  min: -200,
-  max: 300,
-  description: `percent: how light ${colour} turn`,
-})
-const HINTS: Record<string, Partial<Field>> = {
-  'brightnessContrast.brightness': { description: SLIDER },
-  'brightnessContrast.contrast': { description: SLIDER },
-  'hueSaturation.hue': { description: 'degrees around the colour wheel, 0 unchanged' },
-  'hueSaturation.saturation': { description: 'percent, 0 unchanged' },
-  'hueSaturation.lightness': { description: 'percent, 0 unchanged' },
-  'hslRanges.hue': { description: 'degrees around the colour wheel, 0 unchanged' },
-  'hslRanges.saturation': { description: 'percent, 0 unchanged' },
-  'hslRanges.lightness': { description: 'percent, 0 unchanged' },
-  'photoFilter.density': { description: 'percent of the filter colour' },
-  'temperatureTint.temperature': {
-    description: 'percent toward warm (+) or cool (-), 0 unchanged',
-  },
-  'temperatureTint.tint': { description: 'percent toward magenta (+) or green (-), 0 unchanged' },
-  'channelMixer.red': { description: 'percent of the source red channel' },
-  'channelMixer.green': { description: 'percent of the source green channel' },
-  'channelMixer.blue': { description: 'percent of the source blue channel' },
-  'channelMixer.constant': { description: 'percent of white added' },
-  'selectiveColor.cyan': { description: 'percent of cyan ink, 0 unchanged' },
-  'selectiveColor.magenta': { description: 'percent of magenta ink, 0 unchanged' },
-  'selectiveColor.yellow': { description: 'percent of yellow ink, 0 unchanged' },
-  'selectiveColor.black': { description: 'percent of black ink, 0 unchanged' },
-  'emboss.angle': { description: 'degrees, the light direction' },
-  'emboss.amount': { description: 'percent strength' },
-  'motionBlur.angle': { description: 'degrees, the direction of the motion' },
-  'levels.channels': {
-    description:
-      'RGB, then red, green and blue: given items change those channels; default {black:0,gamma:1,white:255,low:0,high:255}',
-  },
-  'levels.channels.*.black': {
-    min: 0,
-    max: 255,
-    integer: true,
-    description: `input black point, ${LEVEL}`,
-  },
-  'levels.channels.*.white': {
-    min: 0,
-    max: 255,
-    integer: true,
-    description: `input white point, ${LEVEL}`,
-  },
-  'levels.channels.*.gamma': {
-    min: 0.1,
-    max: 9.99,
-    description: 'midtone gamma, a factor: 1 unchanged, > 1 lighter',
-  },
-  'levels.channels.*.low': {
-    min: 0,
-    max: 255,
-    integer: true,
-    description: `output black, ${LEVEL}`,
-  },
-  'levels.channels.*.high': {
-    min: 0,
-    max: 255,
-    integer: true,
-    description: `output white, ${LEVEL}`,
-  },
-  'curves.curves': {
-    description:
-      'RGB, then red, green and blue: given items change those channels; each a list of [input, output] points',
-  },
-  'curves.curves.*.*.*': { min: 0, max: 255, description: LEVEL },
-  'colorBalance.shadows': { description: '[cyan-red, magenta-green, yellow-blue]' },
-  'colorBalance.midtones': { description: '[cyan-red, magenta-green, yellow-blue]' },
-  'colorBalance.highlights': { description: '[cyan-red, magenta-green, yellow-blue]' },
-  'colorBalance.shadows.*': { min: -100, max: 100, description: SLIDER },
-  'colorBalance.midtones.*': { min: -100, max: 100, description: SLIDER },
-  'colorBalance.highlights.*': { min: -100, max: 100, description: SLIDER },
-  'blackAndWhite.reds': BW('reds'),
-  'blackAndWhite.yellows': BW('yellows'),
-  'blackAndWhite.greens': BW('greens'),
-  'blackAndWhite.cyans': BW('cyans'),
-  'blackAndWhite.blues': BW('blues'),
-  'blackAndWhite.magentas': BW('magentas'),
-  'threshold.level': {
-    min: 1,
-    max: 255,
-    integer: true,
-    description: `${LEVEL}: pixels whose luma reaches it turn white`,
-  },
-  'gradientMap.colors': { values: ['foregroundToBackground', 'twoColors'] },
-  // the filters' fields that are not distances in px
-  'addNoise.amount': { description: 'percent' },
-  'filmGrain.amount': { description: 'percent: at 100 a midtone varies by about 24 levels (σ)' },
-  'filmGrain.roughness': { description: 'percent: mixes in a finer grain at half the size' },
-  'vignette.amount': { description: 'percent: above 0 darkens the edges, below 0 lightens them' },
-  'vignette.size': {
-    description: 'percent of the centre-to-corner distance where the vignette starts',
-  },
-  'vignette.feather': {
-    description: 'percent of the centre-to-corner distance over which it reaches full strength',
-  },
-  'vignette.roundness': { description: '0 follows the picture aspect, 100 a circle' },
-  'reduceNoise.strength': {
-    description: 'steps: how different a colour may be and still count as similar',
-  },
-  'reduceNoise.preserveDetails': { description: 'percent' },
-  'unsharpMask.amount': { description: 'percent' },
-  'removeScratches.sensitivity': { description: 'percent: higher finds fainter marks' },
-  'unsharpMask.threshold': { description: `${LEVEL}: the least difference sharpened` },
-}
-
 /** a slider's field with the hints for its path (its unit) */
 const hinted = (field: Field, path: string): Field => ({ ...field, ...HINTS[path] }) as Field
 
@@ -348,6 +238,8 @@ const found = import.meta.glob<{ default: FilterDef }>(
     '!../filters/auto-enhance.ts',
     // Blur Background's: its op is blurBackground of the picture group (it needs the cut-out model)
     '!../filters/blur-background.ts',
+    // Looks' map: its op is applyLook (agent/look.ts), by the look's id
+    '!../filters/look.ts',
   ],
   { eager: true },
 )
@@ -864,6 +756,7 @@ export function imageOps(withColorize = colorizeShipped()): OpDef[] {
     ...ADJUSTMENTS.map(adjustOp),
     ...AUTO_OPS,
     ...FILTERS.map(filterOp),
+    LOOK_OP_DEF,
     ...OTHER,
     LAYER_STYLE_OP,
     ...RETOUCH_OPS,

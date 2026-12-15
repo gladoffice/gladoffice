@@ -1,0 +1,237 @@
+// SPDX-License-Identifier: Apache-2.0
+// Filter › Looks… (docs/spec/image-editor.md, Looks): the looks are chains of the editor's own
+// adjustments and filters, mixed with the picture by Amount; `applyLook` is their AI op.
+import { describe, expect, it } from 'vitest'
+import { adjustmentDef, renderOf, type AdjustmentDef } from '../src/adjust/registry'
+import { applyImageOps, imageOpCatalogBody } from '../src/agent'
+import { LOOK_NOTES } from '../src/agent/look'
+import { validateOp } from '../src/agent/validate-op'
+import { PictureDoc } from '../src/doc'
+import { loadFilter } from '../src/filters/filter'
+import { runFilter } from '../src/filters/filter.worker'
+import { en as late } from '../src/late/locales/en'
+import { LOOK_GROUPS, LOOKS, lookById, type Look } from '../src/looks/looks'
+import { LOOK_FILTERS, renderLook } from '../src/looks/render'
+import { blank, type Pixels } from '../src/pixels'
+import { boxMask } from './harness'
+
+/** a photo-like test picture: smooth colour gradients, a bright and a dark patch, some texture */
+function photo(w: number, h: number, alpha = 255): Pixels {
+  const p = blank(w, h)
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4
+      const u = x / w
+      const v = y / h
+      const t = ((x * 7 + y * 13) % 17) - 8
+      p.data[i] = 40 + 180 * u + t
+      p.data[i + 1] = 60 + 140 * v + t
+      p.data[i + 2] = 200 - 150 * u * v + t
+      p.data[i + 3] = alpha === 255 ? 255 : (x * 5 + y) % 256
+    }
+  return p
+}
+
+/** the chained steps without the mix, each at full strength, from the registries */
+function chained(src: Pixels, look: Look): Pixels {
+  let from = src
+  for (const step of look.steps) {
+    const to = blank(src.width, src.height)
+    if (step.kind === 'adjustment') {
+      const def = adjustmentDef(step.id) as AdjustmentDef
+      const values = structuredClone(def.defaults()) as Record<string, unknown>
+      for (const [k, v] of Object.entries(step.values))
+        values[k] =
+          v && typeof v === 'object' && !Array.isArray(v)
+            ? { ...(values[k] as object), ...(v as object) }
+            : v
+      renderOf(def, values)(from, to)
+    } else {
+      const def = LOOK_FILTERS.get(step.id)!
+      def.render({ ...def.defaults(), ...step.values })(from, to)
+      const k = (step.mix ?? 100) / 100
+      for (let i = 0; i < to.data.length; i += 4)
+        for (let c = i; c < i + 3; c++)
+          to.data[c] = from.data[c]! + (to.data[c]! - from.data[c]!) * k
+    }
+    from = to
+  }
+  return from
+}
+
+const mean = (p: Pixels) => {
+  const sum = [0, 0, 0]
+  for (let i = 0; i < p.data.length; i += 4) for (let c = 0; c < 3; c++) sum[c]! += p.data[i + c]!
+  return sum.map((s) => s / (p.data.length / 4))
+}
+
+/** `p` reduced by an integer factor, each pixel the mean of its block */
+function reduced(p: Pixels, f: number): Pixels {
+  const w = Math.floor(p.width / f)
+  const h = Math.floor(p.height / f)
+  const out = blank(w, h)
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++)
+      for (let c = 0; c < 4; c++) {
+        let s = 0
+        for (let j = 0; j < f; j++)
+          for (let i = 0; i < f; i++) s += p.data[((y * f + j) * p.width + x * f + i) * 4 + c]!
+        out.data[(y * w + x) * 4 + c] = s / (f * f)
+      }
+  return out
+}
+
+describe('looks', () => {
+  it('every look names only known adjustments and filters with values in range', () => {
+    for (const look of LOOKS)
+      for (const step of look.steps) {
+        const where = `${look.id}: ${step.id}`
+        if (step.kind === 'adjustment') expect(adjustmentDef(step.id), where).toBeDefined()
+        else {
+          expect(LOOK_FILTERS.get(step.id), where).toBeDefined()
+          if (step.mix !== undefined) expect(step.mix).toBeGreaterThanOrEqual(0)
+          if (step.mix !== undefined) expect(step.mix).toBeLessThanOrEqual(100)
+        }
+        // each step is a valid image_apply op of that adjustment or filter: its fields and ranges
+        expect(() => validateOp({ op: step.id, ...step.values }), where).not.toThrow()
+      }
+  })
+
+  it('the looks have unique ids, every group, a name and a description each', () => {
+    expect(new Set(LOOKS.map((l) => l.id)).size).toBe(LOOKS.length)
+    expect(LOOKS.length).toBeGreaterThanOrEqual(20)
+    expect(new Set(LOOKS.map((l) => l.group))).toEqual(new Set(LOOK_GROUPS))
+    const keys = late as Record<string, string>
+    for (const group of LOOK_GROUPS) {
+      const key = `lookGroup${group[0]!.toUpperCase()}${group.slice(1)}`
+      expect(keys[key], key).toBeTruthy()
+    }
+    for (const look of LOOKS) {
+      const key = `look${look.id[0]!.toUpperCase()}${look.id.slice(1)}`
+      expect(keys[key], key).toBeTruthy()
+      expect(LOOK_NOTES[look.id], look.id).toBeTruthy()
+      expect(look.steps.length).toBeGreaterThan(0)
+    }
+    // the dialog lists them by group
+    const order = LOOKS.map((l) => LOOK_GROUPS.indexOf(l.group))
+    expect(order).toEqual([...order].sort((a, b) => a - b))
+  })
+
+  it('amount 0 leaves the picture as it is', () => {
+    const src = photo(24, 16)
+    for (const look of LOOKS) expect(renderLook(src, look, 0).data, look.id).toEqual(src.data)
+  })
+
+  it('amount 100 is the chained steps', () => {
+    const src = photo(24, 16)
+    for (const look of LOOKS) {
+      const want = chained(src, look)
+      for (let i = 3; i < want.data.length; i += 4) want.data[i] = src.data[i]!
+      expect(renderLook(src, look, 100).data, look.id).toEqual(want.data)
+    }
+  })
+
+  it('amount mixes the result with the original per channel', () => {
+    const src = photo(24, 16)
+    for (const look of LOOKS) {
+      const full = renderLook(src, look, 100)
+      const half = renderLook(src, look, 50)
+      for (let i = 0; i < src.data.length; i += 4)
+        for (let c = i; c < i + 3; c++)
+          expect(
+            Math.abs(half.data[c]! - (src.data[c]! + full.data[c]!) / 2),
+            look.id,
+          ).toBeLessThanOrEqual(1)
+      // every look changes the picture
+      expect(full.data).not.toEqual(src.data)
+    }
+  })
+
+  it('a look is deterministic and leaves alpha untouched', () => {
+    const src = photo(24, 16, 0)
+    for (const look of LOOKS) {
+      const a = renderLook(src, look, 80)
+      expect(renderLook(src, look, 80).data, look.id).toEqual(a.data)
+      for (let i = 3; i < a.data.length; i += 4) expect(a.data[i]).toBe(src.data[i])
+    }
+    // the picture given is not changed
+    expect(src.data).toEqual(photo(24, 16, 0).data)
+  })
+
+  it('a look on a thumbnail keeps the mean colour of the full-size result', () => {
+    const big = photo(320, 240)
+    const small = reduced(big, 4)
+    for (const look of LOOKS) {
+      const full = mean(renderLook(big, look, 100))
+      const thumb = mean(renderLook(small, look, 100, 0.25))
+      for (let c = 0; c < 3; c++)
+        expect(Math.abs(full[c]! - thumb[c]!), `${look.id} channel ${c}`).toBeLessThan(2.5)
+    }
+  })
+
+  it('the look filter runs in the filter worker by its file', async () => {
+    const def = await loadFilter('look')
+    expect(def.file).toBe('look')
+    const src = photo(24, 16)
+    const look = lookById('vintageFilm')!
+    const values = { look: 'vintageFilm', amount: 60, scale: 0.5 }
+    const out = await runFilter({ name: 'look', values, src })
+    expect(out.data).toEqual(renderLook(src, look, 60, 0.5).data)
+    // the dialog's preview on a scaled copy scales the look's distances
+    expect(def.fields).toEqual([expect.objectContaining({ key: 'scale', px: true })])
+  })
+})
+
+describe('applyLook', () => {
+  it('applyLook applies a look inside the selection as one undo step', async () => {
+    const src = photo(40, 20)
+    const want = renderLook(src, lookById('sepia')!, 70)
+    const doc = new PictureDoc(40, 20, photo(40, 20))
+    doc.selection = boxMask(40, 20, [0, 0, 20, 20])
+    const result = await applyImageOps(doc, [{ op: 'applyLook', look: 'sepia', amount: 70 }])
+    expect(result).toMatchObject({ changed: true })
+    expect(doc.history.steps.map((s) => s.label)).toEqual(['looks'])
+    const got = doc.layer.pixels.data
+    for (let y = 0; y < 20; y++)
+      for (let x = 0; x < 40; x++) {
+        const i = (y * 40 + x) * 4
+        const from = x < 20 ? want.data : src.data
+        expect([...got.subarray(i, i + 4)]).toEqual([...from.subarray(i, i + 4)])
+      }
+    // the guide lists every look with its line
+    const entry = imageOpCatalogBody().ops.find((e) => e.op === 'applyLook')!
+    expect(entry.group).toBe('filter')
+    for (const look of LOOKS) expect(entry.note).toContain(`${look.id} (${LOOK_NOTES[look.id]})`)
+    // the look's map is no generic filter op of its own
+    expect(imageOpCatalogBody().ops.some((e) => e.op === 'looks')).toBe(false)
+  })
+
+  it('the app runs applyLook in its filter worker', async () => {
+    const want = renderLook(photo(16, 16), lookById('cool')!, 100)
+    const doc = new PictureDoc(16, 16, photo(16, 16))
+    const calls: unknown[] = []
+    await applyImageOps(doc, [{ op: 'applyLook', look: 'cool' }], {
+      filter: async (name, values, pixels) => {
+        calls.push({ name, values })
+        return runFilter({ name, values, src: pixels })
+      },
+    })
+    expect(calls).toEqual([{ name: 'look', values: { look: 'cool', amount: 100, scale: 1 } }])
+    expect(doc.layer.pixels.data).toEqual(want.data)
+  })
+
+  it('applyLook refuses an unknown look and an amount out of range', async () => {
+    const doc = new PictureDoc(8, 8, photo(8, 8))
+    const unknown = await applyImageOps(doc, [{ op: 'applyLook', look: 'vintage' }])
+    expect(unknown).toMatchObject({
+      failure: { error: expect.stringMatching(/look: expected one of .*vintageFilm/) },
+    })
+    const high = await applyImageOps(doc, [{ op: 'applyLook', look: 'warm', amount: 120 }])
+    expect(high).toMatchObject({
+      failure: { error: expect.stringMatching(/amount: 120 is out of range/) },
+    })
+    const none = await applyImageOps(doc, [{ op: 'applyLook' }])
+    expect(none).toMatchObject({ failure: { error: expect.stringMatching(/look: required/) } })
+    expect(doc.history.steps).toHaveLength(0)
+  })
+})
