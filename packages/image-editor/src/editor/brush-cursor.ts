@@ -49,7 +49,7 @@ const ringSvg = (size: number) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}">${ring(size / 2, (size - 4) / 2)}</svg>`
 
 /** the outline element's picture: the cursor's double ring for a brush `diameter` screen px wide, 4 px larger */
-export const ringImage = (diameter: number) =>
+const ringImage = (diameter: number) =>
   `url("data:image/svg+xml,${encodeURIComponent(ringSvg(Math.ceil(diameter) + 4))}")`
 
 /** places the outline element of a large brush (`diameter` screen px) centred on the viewport point (x, y): a transform, no layout */
@@ -64,7 +64,7 @@ export function moveRing(el: HTMLElement, x: number, y: number, diameter: number
  * in `pointerrawupdate` where the browser has it (the soonest event), else `pointermove`,
  * with no redraw of the canvas and no framework update.
  */
-export function followRing(ed: { ringEl?: HTMLElement | undefined; brushRing: number | null }) {
+function followRing(ed: { ringEl?: HTMLElement | undefined; brushRing: number | null }) {
   return (canvas: HTMLCanvasElement) => {
     const type = 'onpointerrawupdate' in window ? 'pointerrawupdate' : 'pointermove'
     const follow = (e: Event) => {
@@ -90,11 +90,7 @@ const BRUSHES = ['brush', 'eraser', 'smudge']
  * lifts; a pen ends the fingers' pan or pinch, and those fingers are palms from then on; while
  * the brush drag runs, no other press starts.
  */
-export function brushPress(
-  ed: EditorState,
-  e: PointerEvent,
-  dropGesture: (ed: EditorState) => void,
-) {
+function brushPress(ed: EditorState, e: PointerEvent, dropGesture: (ed: EditorState) => void) {
   ed.dragMenu = false
   if (e.pointerType === 'touch' && (ed.penDown || e.timeStamp - ed.penUp < 500))
     return !!ed.palms.add(e.pointerId)
@@ -116,7 +112,7 @@ export function brushPress(
  * picker at the pointer; true when taken. The right button of the brush drag is no
  * right-click; nor is a dialog's eyedropper or a finger's long press once a pen is in use.
  */
-export function brushMenu(ed: EditorState, e: MouseEvent) {
+function brushMenu(ed: EditorState, e: MouseEvent) {
   if (ed.dragMenu) return !(ed.dragMenu = false)
   if (ed.handler || !BRUSHES.includes(ed.tool) || ed.pointPick) return false
   if ((e as PointerEvent).pointerType === 'touch' && ed.penUsed) return false
@@ -131,7 +127,7 @@ export function brushMenu(ed: EditorState, e: MouseEvent) {
  * harder, 1 % every 2 screen px. The outline stays at the press, a second ring where the full
  * strength ends, the two numbers beside it.
  */
-export function brushDrag(ed: EditorState, e: PointerEvent, sx: number, sy: number) {
+function brushDrag(ed: EditorState, e: PointerEvent, sx: number, sy: number) {
   if (
     !(e.button === 2 || (e.button === 0 && e.ctrlKey)) ||
     ed.handler ||
@@ -180,3 +176,6 @@ export function brushDrag(ed: EditorState, e: PointerEvent, sx: number, sy: numb
   }
   return true
 }
+
+// one object for EditorState.cursorCode, so the first open spells none of the names (Budgets)
+export const brushCode = { brushCursor, followRing, ringImage, brushDrag, brushPress, brushMenu }

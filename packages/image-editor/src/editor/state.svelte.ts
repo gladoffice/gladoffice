@@ -543,13 +543,7 @@ export class EditorState {
   })
   /** the canvas's CSS cursor: the brush outline where a cursor image can be it, else hidden for the outline element */
   /** the brush cursor's code (`./brush-cursor`), fetched right after the first open (Budgets); until then the plain cursor */
-  cursorCode =
-    $state.raw<
-      Pick<
-        typeof import('./brush-cursor'),
-        'brushCursor' | 'followRing' | 'ringImage' | 'brushDrag' | 'brushPress' | 'brushMenu'
-      >
-    >()
+  cursorCode = $state.raw<(typeof import('./brush-cursor'))['brushCode']>()
   canvasCursor = $derived(
     this.brushRing === null || !this.cursorCode
       ? this.cursor
@@ -559,17 +553,7 @@ export class EditorState {
   ringEl = $state<HTMLElement>()
 
   constructor(host: Host, starting: boolean) {
-    void import('./brush-cursor').then(
-      ({ brushCursor, followRing, ringImage, brushDrag, brushPress, brushMenu }) =>
-        (this.cursorCode = {
-          brushCursor,
-          followRing,
-          ringImage,
-          brushDrag,
-          brushPress,
-          brushMenu,
-        }),
-    )
+    void import('./brush-cursor').then(({ brushCode }) => (this.cursorCode = brushCode))
     this.host = host
     this.doc = untrack(() => host.doc)
     this.doc.inTurn = () => this.queue.ownsDocument
