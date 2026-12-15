@@ -100,9 +100,10 @@ function brushOpFields(tool: BrushTool): Record<string, Field> {
       fields[name!] = opField(f)
       continue
     }
+    const note = GROUP_NOTES[group]
     const object = (fields[group] ??= {
       type: 'object',
-      description: GROUP_NOTES[group],
+      ...(note === undefined ? {} : { description: note }),
       fields: {},
     }) as Field & { type: 'object' }
     object.fields[name!] = opField(f)

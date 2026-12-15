@@ -312,9 +312,9 @@ export class WetMix {
       const w = (t & 1 ? fx : 1 - fx) * (t & 2 ? fy : 1 - fy) * patchSel[q]!
       if (w <= 0) continue
       sel += w
-      for (let c = 0; c < 4; c++) under[c] += patch[q * 4 + c]! * w
+      for (let c = 0; c < 4; c++) under[c] = under[c]! + patch[q * 4 + c]! * w
     }
-    if (sel > 0) for (let c = 0; c < 4; c++) under[c] /= sel
+    if (sel > 0) for (let c = 0; c < 4; c++) under[c] = under[c]! / sel
     return sel
   }
 }
