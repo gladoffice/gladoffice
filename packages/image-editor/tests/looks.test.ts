@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Filter › Looks… (docs/spec/image-editor.md, Looks): the looks are chains of the editor's own
 // adjustments and filters, mixed with the picture by Amount; `applyLook` is their AI op.
+import { readFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { adjustmentDef, renderOf, type AdjustmentDef } from '../src/adjust/registry'
 import { applyImageOps, imageOpCatalogBody } from '../src/agent'
@@ -11,7 +14,7 @@ import { loadFilter } from '../src/filters/filter'
 import { runFilter } from '../src/filters/filter.worker'
 import { en as late } from '../src/late/locales/en'
 import { LOOK_GROUPS, LOOKS, lookById, type Look } from '../src/looks/looks'
-import { LOOK_FILTERS, renderLook } from '../src/looks/render'
+import { LOOK_ADJUSTMENTS, LOOK_FILTERS, renderLook } from '../src/looks/render'
 import { blank, type Pixels } from '../src/pixels'
 import { boxMask } from './harness'
 
@@ -86,8 +89,13 @@ describe('looks', () => {
     for (const look of LOOKS)
       for (const step of look.steps) {
         const where = `${look.id}: ${step.id}`
-        if (step.kind === 'adjustment') expect(adjustmentDef(step.id), where).toBeDefined()
-        else {
+        if (step.kind === 'adjustment') {
+          // the worker's map is the registry definition's own
+          const def = adjustmentDef(step.id)!
+          const map = LOOK_ADJUSTMENTS.get(step.id)!
+          expect(def, where).toBeDefined()
+          expect([map.table, map.apply], where).toEqual([def.table, def.apply])
+        } else {
           expect(LOOK_FILTERS.get(step.id), where).toBeDefined()
           if (step.mix !== undefined) expect(step.mix).toBeGreaterThanOrEqual(0)
           if (step.mix !== undefined) expect(step.mix).toBeLessThanOrEqual(100)
@@ -167,6 +175,32 @@ describe('looks', () => {
       for (let c = 0; c < 3; c++)
         expect(Math.abs(full[c]! - thumb[c]!), `${look.id} channel ${c}`).toBeLessThan(2.5)
     }
+  })
+
+  it('the look filter imports no Svelte component and not the adjustment registry', () => {
+    const src = resolve(dirname(fileURLToPath(import.meta.url)), '../src')
+    // every relative module a file reaches by value (static and dynamic imports, re-exports)
+    const graph = (entry: string) => {
+      const seen = new Set<string>()
+      const visit = (file: string) => {
+        if (seen.has(file)) return
+        seen.add(file)
+        if (!file.endsWith('.ts')) return
+        const text = readFileSync(file, 'utf8')
+        for (const [, a, b] of text.matchAll(
+          /^(?:import|export) (?!type )[^'"]*?from '(\.[^']+)'|import\('(\.[^']+)'\)/gm,
+        )) {
+          const target = resolve(dirname(file), (a ?? b)!)
+          visit(/\.(ts|svelte)$/.test(target) ? target : `${target}.ts`)
+        }
+      }
+      visit(entry)
+      return [...seen]
+    }
+    const bad = (files: string[]) => files.filter((f) => /\.svelte$|adjust\/registry\.ts$/.test(f))
+    expect(bad(graph(`${src}/filters/look.ts`))).toEqual([])
+    // the scan sees a definition's dialog
+    expect(bad(graph(`${src}/adjust/curves.adjustment.ts`)).length).toBeGreaterThan(0)
   })
 
   it('the look filter runs in the filter worker by its file', async () => {

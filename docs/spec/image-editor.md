@@ -3202,13 +3202,17 @@ steps: readonly LookStep[] }`, `LookStep = { kind: 'adjustment'; id; values } | 
     `export const LOOKS: readonly Look[]` is in dialog order, by group.
   - `render.ts`: `renderLook(src: Pixels, look: Look, amount: number, scale = 1): Pixels`
     (`Pixels` is the editor's ImageData-shaped `{width, height, data}`, which the command line
-    has in Node, where there is no ImageData), pure: each step is the adjustment's own map (`renderOf`) or the filter's own `render`, in
-    order; then each colour channel is `src + (result − src) · amount / 100` (0 gives the
+    has in Node, where there is no ImageData), pure: each step is the adjustment's own map or
+    the filter's own `render`, in order; then each colour channel is `src + (result − src) · amount / 100` (0 gives the
     picture unchanged, 100 the chained steps), alpha untouched. `scale` is the preview's
     downscale (a thumbnail, a copy at the zoom): every `px` field of a filter step is multiplied
     by it, so a blur, the grain size or a pixel cell measured in picture pixels looks the same
     on the small copy (the filters take a distance below their field's least: Film grain weakens
     its grain as a reduced copy would, Gaussian blur's least radius changes next to nothing).
+    The adjustments' defaults and maps a look uses live in `src/adjust/maps.ts`, which their
+    definitions spread: a definition names its dialog, a Svelte component, and the filter
+    worker is bundled without Svelte's compiler, so nothing a look reaches imports the
+    registry or a component.
   - `src/filters/look.ts`: the filter definition that the filter worker and the filter dialog's
     session run (`{look, amount, scale}`; `scale` is its one `px` field, so the dialog's preview
     on a scaled copy scales it as any other filter's distance). It is not a generic Filter menu
@@ -3260,6 +3264,7 @@ Acceptance (`packages/image-editor/tests/looks.test.ts`):
 - `amount mixes the result with the original per channel`
 - `a look is deterministic and leaves alpha untouched`
 - `a look on a thumbnail keeps the mean colour of the full-size result`
+- `the look filter imports no Svelte component and not the adjustment registry`
 - `the look filter runs in the filter worker by its file`
 - `applyLook applies a look inside the selection as one undo step`
 - `the app runs applyLook in its filter worker`

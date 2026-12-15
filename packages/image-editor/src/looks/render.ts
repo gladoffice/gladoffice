@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // A look's pixel map (docs/spec/image-editor.md, Looks): the steps' own maps in order (the
-// adjustments' `renderOf`, the filters' `render`), then Amount mixes the result with the
-// picture. Pure, so the filter worker, the AI's op and the command line give the same pixels.
-import { adjustmentDef, renderOf, type Values } from '../adjust/registry'
+// adjustments' from `adjust/maps.ts`, the filters' `render`), then Amount mixes the result
+// with the picture. Pure, so the filter worker, the AI's op and the command line give the same
+// pixels. The worker is bundled without Svelte: nothing here may reach the adjustment registry,
+// whose definitions name their dialogs (tests/looks.test.ts checks the import graph).
+import * as maps from '../adjust/maps'
+import type { Values } from '../adjust/registry'
 import type { Render } from '../adjust/maths'
 import type { FilterDef, FilterValues } from '../filters/def'
 import filmGrain from '../filters/film-grain'
@@ -11,6 +14,19 @@ import unsharpMask from '../filters/unsharp-mask'
 import vignette from '../filters/vignette'
 import { blank, type Pixels } from '../pixels'
 import type { Look, LookStep } from './looks'
+
+/** the adjustments a look may name, by registry id */
+export const LOOK_ADJUSTMENTS: ReadonlyMap<string, maps.PixelMap> = new Map(
+  [
+    maps.brightnessContrast,
+    maps.hueSaturation,
+    maps.temperatureTint,
+    maps.curves,
+    maps.colorBalance,
+    maps.hslRanges,
+    maps.blackAndWhite,
+  ].map((def) => [def.id, def as unknown as maps.PixelMap]),
+)
 
 /** the filters a look may name, by name (imported, not loaded: the filter worker runs a look whole) */
 export const LOOK_FILTERS: ReadonlyMap<string, FilterDef> = new Map(
@@ -29,9 +45,9 @@ function over(base: Values, given: Values): Values {
 
 function stepRender(step: LookStep, scale: number): Render {
   if (step.kind === 'adjustment') {
-    const def = adjustmentDef(step.id)
+    const def = LOOK_ADJUSTMENTS.get(step.id)
     if (!def) throw new Error(`a look names an unknown adjustment: ${step.id}`)
-    return renderOf(def, over(def.defaults(), step.values))
+    return maps.renderOf(def, over(def.defaults(), step.values))
   }
   const def = LOOK_FILTERS.get(step.id)
   if (!def) throw new Error(`a look names an unknown filter: ${step.id}`)

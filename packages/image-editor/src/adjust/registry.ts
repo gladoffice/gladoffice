@@ -10,7 +10,6 @@ import type { LateKey } from '../late/strings.svelte'
 import type { Rgb } from './auto'
 import type { Pixels } from '../pixels'
 import type { DialogExports, DialogProps, ToolContext } from '../tools/context'
-import { tables, type Render } from './maths'
 
 /** an adjustment's values (numbers, flags, lists: whatever its dialog sets; plain data) */
 export type Values = Record<string, unknown>
@@ -97,11 +96,4 @@ export function adjustmentDef(id: string): AdjustmentDef | undefined {
   return ADJUSTMENTS.find((def) => def.id === id)
 }
 
-/** the adjustment as a pixel map */
-export function renderOf(def: AdjustmentDef, values: Values): Render {
-  if (def.table) {
-    const t = def.table(values)
-    return t instanceof Uint8Array ? tables(t) : tables(t[0], t[1], t[2])
-  }
-  return (src, dst) => def.apply!(values, src, dst)
-}
+export { renderOf } from './maps'
