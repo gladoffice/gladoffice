@@ -532,6 +532,13 @@ export function userCacheDir(env = process.env, platform = process.platform) {
 }
 
 /**
+ * A pack its source does not have (a 404, no such release asset or local file): only this
+ * lets an optional pack be skipped as not published yet. A failed or damaged download of a
+ * published one must stop the fetch, or a release build ships without its feature.
+ */
+const notPublished = (message) => Object.assign(new Error(message), { notPublished: true })
+
+/**
  * Brings a pack to `dest`: from a local directory laid out like the release
  * downloads (`<dir>/<tag>/<name>`), or over HTTPS. With a token and a GitHub
  * source, the release API is used, which also serves private repositories.
@@ -547,7 +554,7 @@ async function obtainPack(
   mkdirSync(dirname(dest), { recursive: true })
   if (!/^https?:\/\//.test(source)) {
     const from = join(source, tag, name)
-    if (!existsSync(from)) throw new Error(`Pack ${name} is not in ${source}`)
+    if (!existsSync(from)) throw notPublished(`Pack ${name} is not in ${source}`)
     if (statSync(from).size !== bytes || sha256File(from) !== sha256)
       throw new Error(`Pack ${from} does not match packs.json`)
     return from
@@ -560,13 +567,15 @@ async function obtainPack(
     const api = `https://api.github.com/repos/${lock.repo}/releases/tags/${tag}`
     const auth = { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' }
     const res = await fetch(api, { headers: auth })
+    if (res.status === 404) throw notPublished(`Release ${tag}: HTTP 404`)
     if (!res.ok) throw new Error(`Release ${tag}: HTTP ${res.status}`)
     const asset = (await res.json()).assets?.find((a) => a.name === name)
-    if (!asset) throw new Error(`Release ${tag} has no ${name}; was it uploaded?`)
+    if (!asset) throw notPublished(`Release ${tag} has no ${name}; was it uploaded?`)
     url = asset.url
     Object.assign(headers, { Authorization: `Bearer ${token}`, Accept: 'application/octet-stream' })
   }
   const res = await fetch(url, { headers, redirect: 'follow' })
+  if (res.status === 404) throw notPublished(`${url}: HTTP 404`)
   if (!res.ok || !res.body) throw new Error(`${url}: HTTP ${res.status}`)
   const tmp = `${dest}.part`
   const out = openSync(tmp, 'w')
@@ -599,8 +608,8 @@ async function obtainPack(
  * archived one), each pack is extracted once into `<cacheDir>/extracted/<pack>/`, read-only
  * and checked against the pins, and the checkout's files are hard links to it (`placeFile`),
  * so any number of worktrees cost no further disk; a store that exists serves a fetch
- * without the pack. A pack of an optional group that cannot be obtained is skipped, not an
- * error: it is not published yet. Returns { packs, files } fetched and `unpublished`, the
+ * without the pack. A pack of an optional group that its source does not have is skipped,
+ * not an error: it is not published yet (`notPublished`). Returns { packs, files } fetched and `unpublished`, the
  * optional packs skipped.
  * @param {string} root
  * @param {{ files: Record<string, [string, number, string]>, packs: Record<string, { tag: string, bytes: number, sha256: string }>, repo: string }} lock
@@ -668,7 +677,7 @@ export async function fetchPacks(
       try {
         path = await obtainPack(source, lock, name, dest, { token })
       } catch (error) {
-        if (!optional) throw error
+        if (!optional || !error?.notPublished) throw error
         unpublished.push(name)
         log?.(
           `${name}: not published yet, ${want.size} file(s) left out; give a local copy with --from <dir> (<dir>/${lock.packs[name].tag}/${name})`,
