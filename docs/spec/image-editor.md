@@ -965,7 +965,7 @@ options bar is a slider field`.
   `extra` row. Separators part a menu's groups: Edit (Undo, Redo | Cut, Copy, Paste, Paste in place | Content-aware fill),
   Select (the selection rows | the fills and Select subject | Feather), Image (see below),
   Layer (Rasterize layer only, owner 2026-11-23; the Layers panel's other commands could join
-  it later), Filter (each pack's filters).
+  it later), Filter (Looks… | each pack's filters | Smart; Looks › The dialog).
   **The Image menu has submenus** (owner decision, 2026-11-21; Photoshop's Image menu):
   **Adjustments ▸** | Auto Tone, Auto Color, Auto Enhance… (Auto adjustments) | Image size…, Smart Upscale & Enhance…, Canvas size…, Fit canvas to content | **Image rotation ▸**
   | Remove background…, Recognize text (OCR)… | Insert from image library… (what other
@@ -3266,6 +3266,54 @@ Acceptance (`packages/image-editor/tests/looks.test.ts`):
 - `the app runs applyLook in its filter worker`
 - `applyLook refuses an unknown look and an amount out of range`
 - (`packages/cli/tests`) the op-parity guard and the API snapshot list `applyLook`
+
+##### The dialog
+
+- **Menu row:** **Looks…** heads the Filter menu, a group of its own before the packs' filters
+  (`data-pe-command-looks`, `data-command="image.filter.looks"`), so Search commands finds it
+  too. The row is the menu rows' own (`src/editor/menu-rows.ts`), not a pack's command: the
+  dialog (`src/looks/LooksDialog.svelte`, `src/looks/open.ts`) and the looks load on first use,
+  and the first open grows by nothing (Budgets). It runs as a pack's command does (what is
+  under way applied first, on the layer and selection at the click); a locked or empty layer
+  says why and opens nothing.
+- **The dialog** beside the canvas, in the adjustments' frame (Preview, Reset, Cancel, OK):
+  the looks in a grid of thumbnails under their group headings (Film, Colour, Black & white,
+  Mood, in `LOOK_GROUPS` order), then **Amount** 0–100 % (100), a slider field. No look is
+  chosen when it opens; clicking one chooses it and previews it on the canvas at Amount
+  through the filter dialog's session (`filterSession`: on the active layer or its mask,
+  inside the selection, weighted by it; a large layer previews on a copy at the zoom, its
+  `scale` field scaled with it; the run in the filter worker, the newest values winning). OK
+  applies the chosen look as one undo step "Looks" (nothing chosen: no step), and Ctrl/⌘+Alt+F
+  repeats it; Cancel, Escape and the close button leave the layer as it was. Reset drops the
+  choice and the preview and sets Amount back to 100.
+- **Thumbnails:** a small copy of the layer, or of the selection's box, 96 px on its long side
+  times the device pixel ratio, made once when the dialog opens (the browser's own averaging
+  resize, `createImageBitmap`, where it has it); then each look on it at Amount 100 in the
+  filter worker with the copy's `scale`, one after another in dialog order, each drawn when it
+  comes (a tile is `aria-busy` until then). Closing the dialog stops the run under way and the
+  rest. The thumbnails are document content: the same in both themes.
+- **Keys and screen readers:** the grid is a `listbox` (the shared `ListboxGrid`, as the brush
+  preset picker), each group a `group` named by its heading, each look an `option` named by
+  the look's name, the chosen one `aria-selected` and outlined in the accent colour on the
+  selected background, visible in both themes. The arrows, Home and End move through the
+  looks (up and down by the rendered rows) and the choice follows the focus, so each previews
+  in turn; Space chooses the focused look; Enter is OK and Escape Cancel, in the grid as in
+  the dialog's fields.
+- **Phone** (up to 639 px wide): the dialog is a bottom sheet over the canvas (as Brush
+  settings), the looks one strip that scrolls across, each group's heading over its tiles,
+  64 px tiles; on a touch screen each tile is at least 44 px.
+
+Acceptance (`packages/image-editor/tests/looks-ui.test.ts`):
+
+- `the Filter menu starts with Looks… and opens the looks in their groups`
+- `a chosen look previews, OK applies it as one undo step and Cancel leaves the layer`
+- `Amount 0 applies the original pixels, and a look stays inside the selection`
+- `the arrows move through the looks and preview each, Enter applies and Escape cancels`
+- `the thumbnails are each look on one small copy, made one after another and stopped on close`
+- E2E (`e2e/web/image-editor-looks.spec.ts`): `looks: thumbnails come, a look previews,
+Amount 0 is the original, OK is one undo step`, `looks: Cancel restores the picture, the
+arrows move through the looks, Enter applies`, `looks: on a phone the dialog is a bottom
+sheet with one strip of looks`
 
 ### Formats
 

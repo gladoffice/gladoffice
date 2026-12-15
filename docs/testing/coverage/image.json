@@ -1828,6 +1828,20 @@
       "status": "covered"
     },
     {
+      "id": "menu.looks",
+      "label": "looks",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/editor/menu-rows.ts",
+      "tests": [
+        "packages/image-editor/tests/looks-ui.test.ts › the Filter menu starts with Looks… and opens the looks in their groups",
+        "packages/image-editor/tests/looks-ui.test.ts › a chosen look previews, OK applies it as one undo step and Cancel leaves the layer",
+        "packages/image-editor/tests/looks-ui.test.ts › the arrows move through the looks and preview each, Enter applies and Escape cancels",
+        "e2e/web/image-editor-looks.spec.ts › looks: thumbnails come, a look previews, Amount 0 is the original, OK is one undo step",
+        "e2e/web/image-editor-looks.spec.ts › looks: on a phone the dialog is a bottom sheet with one strip of looks"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "adjustmentLayer.levels",
       "label": "levels",
       "surface": "menu",
