@@ -3,20 +3,20 @@
 // IPC calls). Validators check types and bounds only; paths are never resolved here, as the
 // addon checks each one against the grants.
 
-type Check = (value: unknown, name: string) => unknown
+export type Check = (value: unknown, name: string) => unknown
 
-function refuse(name: string): never {
+export function refuse(name: string): never {
   throw new Error(`Refused: ${name} is not valid.`)
 }
 
 const PATH = 32_768
 
-const text =
+export const text =
   (max: number): Check =>
   (value, name) =>
     typeof value === 'string' && value.length <= max ? value : refuse(name)
 
-const whole =
+export const whole =
   (max: number): Check =>
   (value, name) =>
     Number.isSafeInteger(value) && (value as number) >= 0 && (value as number) <= max
@@ -31,7 +31,7 @@ const oneOf =
     values.includes(value as string) ? value : refuse(name)
 
 // napi takes null for an absent Option
-const optional =
+export const optional =
   (check: Check): Check =>
   (value, name) =>
     value === undefined || value === null ? null : check(value, name)
@@ -42,9 +42,9 @@ const atMost =
   (value, name) =>
     value === undefined || value === null ? max : whole(max)(value, name)
 
-const READ_CEILING = 2 ** 31
+export const READ_CEILING = 2 ** 31
 
-const list =
+export const list =
   (check: Check, max: number): Check =>
   (value, name) =>
     Array.isArray(value) && value.length <= max
@@ -90,7 +90,7 @@ const path = text(PATH)
 const id = text(128)
 const filters = list(record({ name: text(256), extensions: list(text(64), 256) }), 64)
 
-interface Command {
+export interface Command {
   /** the named arguments, in the order the addon's function takes them */
   readonly args?: Record<string, Check>
   /** takes bytes as the call's body, the addon's last argument */
@@ -203,11 +203,21 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
     ...shell,
     args: { settings: json(1024 * 1024), language: optional(text(35)) },
   },
+  // the quick bar's shortcut and the recent file it asked the main window to open
+  // (electron/quickbar.ts; desktop.md, Quick bar)
+  quickbar_settings: { ...shell, electron: true },
+  quickbar_set_shortcut: { ...shell, electron: true, args: { shortcut: optional(text(64)) } },
+  quickbar_recent: { ...shell, electron: true },
 }
 
 /** The addon's arguments for a call, or a refusal. */
-export function checkCall(command: string, args: unknown, body: unknown): unknown[] {
-  const known = Object.hasOwn(COMMANDS, command) ? COMMANDS[command] : undefined
+export function checkCall(
+  command: string,
+  args: unknown,
+  body: unknown,
+  table: Readonly<Record<string, Command>> = COMMANDS,
+): unknown[] {
+  const known = Object.hasOwn(table, command) ? table[command] : undefined
   if (!known) throw new Error(`Unknown command: ${command.slice(0, 64)}`)
   const checked = fields(known.args ?? {}, args, 'arguments')
   if (!known.body) return body === undefined ? checked : refuse('body')

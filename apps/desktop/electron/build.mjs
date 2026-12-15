@@ -28,4 +28,9 @@ await build({
   },
 })
 await build({ ...shared, entryPoints: [`${here}preload.ts`], outfile: `${here}out/preload.cjs` })
+await build({
+  ...shared,
+  entryPoints: [`${here}quickbar-preload.ts`],
+  outfile: `${here}out/quickbar-preload.cjs`,
+})
 await build({ ...shared, entryPoints: [`${here}compute.ts`], outfile: `${here}out/compute.cjs` })

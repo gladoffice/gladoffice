@@ -117,7 +117,7 @@ const config: KnipConfig = {
     },
     'apps/desktop': {
       // the Electron bundles' entries, bundled by electron/build.mjs
-      entry: ['electron/{main,preload,compute}.ts'],
+      entry: ['electron/{main,preload,quickbar-preload,compute}.ts'],
       // run as `bunx tauri`: `tauri icon` in scripts/icons.mjs, and the mobile app's build
       // (apps/mobile/src-tauri, docs/spec/mobile.md, Building)
       ignoreDependencies: ['@tauri-apps/cli'],
@@ -166,6 +166,8 @@ const config: KnipConfig = {
       entry: [
         // html2docx.html's own script (Code & Text's HTML → Word frame).
         'src/html2docx-host.ts',
+        // quickbar.html's own script (the desktop app's quick bar window).
+        'src/quickbar/main.ts',
         // Read with readFileSync and inlined into the static site pages.
         'site/*.js',
       ],

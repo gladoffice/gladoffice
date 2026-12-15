@@ -298,7 +298,11 @@
     "maintainer": "Tom Chen & GladOffice contributors <packages@gladoffice.com>",
     "vendor": "GladOffice",
     "executableArgs": ["%F"],
-    "syncDesktopName": true
+    "syncDesktopName": true,
+    "desktop": {
+      "entry": { "Actions": "quickbar;" },
+      "desktopActions": { "quickbar": { "Name": "Quick bar", "Exec": "gladoffice --quickbar" } }
+    }
   },
   "deb": {
     "packageName": "gladoffice",

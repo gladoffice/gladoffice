@@ -54,6 +54,7 @@ test('the addon is unpacked from the asar and the engine and libraries are resou
     'package.json',
     'out/main.cjs',
     'out/preload.cjs',
+    'out/quickbar-preload.cjs',
     'out/compute.cjs',
     'native/gladoffice-desktop-node.node',
     { from: '/d', to: 'dist' },

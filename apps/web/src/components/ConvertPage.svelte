@@ -7,7 +7,7 @@
   import { untrack } from 'svelte'
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import type { OfficeFile } from '@gladoffice/platform'
-  import { allTargetExtensions, conversions } from '@gladoffice/platform/conversions'
+  import { allTargetExtensions } from '@gladoffice/platform/conversions'
   import type { ConversionCategory } from '@gladoffice/platform/conversions'
   import { nextPaint } from '@gladoffice/platform/yield-to-main'
   import {
@@ -41,6 +41,7 @@
     PDF_PICTURE_START,
     startMode,
     startTarget,
+    targetName,
     targetsOf,
     type Listed,
     type Mode,
@@ -164,15 +165,8 @@
   $effect(() => () => controller?.abort())
 
   /** a target's name, as Save as type says it */
-  function targetLabel(ext: string, listed?: readonly Listed[]): string {
-    for (const entry of listed ?? files) {
-      const choice = choiceFor(entry, ext)
-      if (choice) return saveFormatLabel(choice.kind, choice.target.id, ext)
-    }
-    const kind = conversions.find((entry) => entry.targets.some((target) => target.ext === ext))
-    const target = kind?.targets.find((entry) => entry.ext === ext)
-    return saveFormatLabel(kind?.kind, target?.id ?? ext, ext)
-  }
+  const targetLabel = (ext: string, listed?: readonly Listed[]) =>
+    targetName(ext, listed ?? files, saveFormatLabel)
   /** a format menu's entries (a long list: the shared MenuSelect, shell.md › UI consistency) */
   const formatOptions = (menu: readonly string[], listed?: readonly Listed[]) =>
     menu.map((ext) => ({ value: ext, label: targetLabel(ext, listed) }))

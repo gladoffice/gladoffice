@@ -8,6 +8,7 @@ import { existsSync, lstatSync, readdirSync } from 'node:fs'
 import { listPackage, statFile } from '@electron/asar'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { BUNDLES } from '../electron/layout.ts'
 
 const MiB = 1024 * 1024
 const MB = 1000 * 1000
@@ -69,8 +70,8 @@ export function measure(dir) {
   return rows
 }
 
-/** out/'s only files in the asar: the main process, the preload and the compute process. */
-const BUNDLES = new Set(['/out/main.cjs', '/out/preload.cjs', '/out/compute.cjs'])
+/** out/'s only files in the asar: electron/build.mjs's bundles. */
+const BUNDLE_PATHS = new Set(BUNDLES.map((bundle) => `/out/${bundle}`))
 
 /**
  * Files of each unpacked app's asar that should not be there: in out/, anything but the
@@ -86,7 +87,8 @@ export function strayFiles(dir, limit = 60 * MB) {
       const entry = statFile(packed, listed.slice(1), false)
       const path = listed.replaceAll('\\', '/')
       if (!('size' in entry)) return []
-      if (path.startsWith('/out/') && !BUNDLES.has(path)) return [`${path}: not one of the bundles`]
+      if (path.startsWith('/out/') && !BUNDLE_PATHS.has(path))
+        return [`${path}: not one of the bundles`]
       return entry.size > limit
         ? [`${path}: ${entry.size.toLocaleString('en')} B, over ${limit.toLocaleString('en')} B`]
         : []

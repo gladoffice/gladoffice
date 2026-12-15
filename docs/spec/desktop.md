@@ -314,6 +314,136 @@ All of this already exists and is unchanged by the Alpha work:
   integration tool, if any, does that. Windows and Linux have no bundles: a document
   folder opens from the app, or when its path is given on the command line.
 
+## Quick bar and file manager menus
+
+Owner decision, 2026-12-15 (Alpha; Beta is not acceptable): the desktop app has a **quick bar**
+and entries in the file managers' menus, on Linux, Windows and macOS. Both convert with the
+code Batch convert uses, the shared conversion table and its runner
+([conversions.md](conversions.md), 10.1 and 10.3), so a file comes out as Batch convert, an
+editor's Save As or Export would write it, in the formats `gladoffice convert` names by
+category. The CLI and MCP already convert (`convert`; conversions.md, Batch convert in the CLI
+and MCP): nothing new reaches them and the parity guard is unchanged. Nothing leaves the
+computer.
+
+### The quick bar
+
+- **The window.** A small window (640 × 400 px, no frame, always on top, not in the taskbar),
+  centred on the display under the pointer, that follows the app's theme and language (read
+  again each time it shows). Keyboard first: the field has the focus; ↑ and ↓ move through
+  the list, Enter runs the highlighted entry, Esc closes the bar (while a conversion runs, Esc
+  cancels it first). The field is a combobox over a listbox of options
+  (`aria-activedescendant`); progress and results are announced in a polite live region.
+- **Opening it.**
+  - The **shortcut** (below), from anywhere while GladOffice runs; pressed again while the bar
+    has the focus, it closes the bar.
+  - **`gladoffice --quickbar [file…]`**: the file manager menus, the Linux launcher's Quick bar
+    action, or a system shortcut the user binds to it. If GladOffice is not running, it starts
+    with the quick bar alone; the main window opens when an entry needs it (Open, a recent
+    file), and closing the bar then quits the app. Files given within 2 s of the last ones are
+    added to the list (Explorer starts the app once per selected file); later ones replace it.
+    A running conversion keeps its files; the bar shows the new list once it is done.
+  - A file **dropped** on the bar or **pasted** into it (Ctrl/⌘V) is added the same way;
+    **Choose files…** asks with the system's picker.
+- **Entries**, ranked by the shared search ranking (`rank`, `@gladoffice/i18n/search-rank`;
+  command-search.md, Ranking), at most 8. Each is found by its words in the interface language
+  and by its extensions, so "pdf to docx" works in every language; JPG, WebP and AVIF from
+  pictures also answer to compress, smaller and shrink.
+  - **With files**: **Convert to {format}** for every target the listed files reach (Batch
+    convert's One format for all: `targetsOf`; a file that cannot be written in it is skipped
+    with its reason), the type's most useful target first (`startTarget`, conversions.md,
+    10.2), named as Save as type names it; then **Open in GladOffice** and **Choose other
+    files…**.
+  - **Without files**: once something is typed, **{FROM} to {TO}…** for every format the table
+    opens and each real target it reaches (pictures as one source: **Pictures to {TO}…**);
+    choosing one asks for the files with the system's picker, filtered to that source, and
+    converts them. Then the **recent files** (Home's list, newest first; the five newest with an
+    empty field), which open in the main window, **Open a file…** and **Open GladOffice**.
+- **Converting** runs in the quick bar's own page, one file after another, each through
+  `convertFiles` (conversions.md, 10.3) with the editors' defaults (what a Save As with
+  `agent: true` takes). The bar says "Converting {current} of {total}…" and offers Cancel.
+- **Results.** Each converted file is written **beside its source**, named as Batch convert
+  names it, never over another file (`report (2).pdf`, …). A folder that refuses the write
+  (read-only, no permission) and a file without a path (pasted picture data) put it in the
+  Downloads folder; a paste that mixes the two keeps the files with a path. A file that cannot
+  be read or written is listed with its reason and the others go on. Each result is listed with **Open** (in the main window, as a launch file)
+  and **Show in folder** (the system's file manager, the file selected); a file that could
+  not be converted is listed with its reason, and the editors' notes as Batch convert lists
+  them. The focus moves to the first Open.
+- **What the page sees.** The main process keeps the paths of the files given to the bar and of
+  the results it wrote; the bar's page knows their names and sizes, reads a given file's bytes
+  and hands a result's bytes back through its own channel (desktop-electron.md, The quick bar
+  window). It grants the main window nothing: Open hands the path over as a launch file does.
+
+### The shortcut
+
+- **Ctrl+Alt+Space** on Windows and Linux, **⌃⌥⌘Space** on macOS, **on** by default. Why
+  these: Alt+Space opens the window menu on Windows and most Linux desktops (and PowerToys
+  Run); Ctrl+Space and Ctrl+Shift+Space switch input methods (IBus, fcitx, the Windows IMEs)
+  and complete code in editors; on macOS ⌘Space is Spotlight, ⌥⌘Space the Finder search
+  window, ⌃Space and ⌃⌥Space switch input sources and ⌃⌘Space opens Emoji & Symbols.
+  Ctrl+Alt+Space and ⌃⌥⌘Space are taken by none of the three systems or their input methods
+  by default. Where Ctrl+Alt is AltGr and AltGr+Space types a character (a no-break space in a
+  few layouts), the user changes the shortcut or turns it off.
+- **Settings › Quick bar** (desktop app only): **Open the quick bar with a shortcut** (on or
+  off), the shortcut, changed by pressing the new keys in its field (Ctrl, Alt or ⌘, Shift
+  optional, with a letter, a digit, Space or F1–F12; Esc leaves it as it was), and **Reset**.
+  When the system refuses the shortcut (another program holds it, or a Wayland desktop
+  without the global shortcuts portal), the section says "Another program uses this shortcut,
+  or the system does not allow it. Choose another one." The main process keeps the setting in
+  `quickbar.json` in the app's data folder and registers it at start.
+- **Wayland.** The main process turns on Chromium's `GlobalShortcutsPortal`, so GNOME 48 and
+  later and KDE Plasma 6 ask the user once to allow the shortcut. Elsewhere on Wayland it
+  cannot be registered (the setting says so); `gladoffice --quickbar` bound as a system
+  shortcut works there. Wayland leaves keeping the bar on top and giving it the focus to the
+  compositor. Electron notes that GNOME 50.0 and 50.1 refuse the portal's shortcuts for an app
+  whose id is not reverse-DNS; the app's id is `gladoffice` (its desktop file's name), so on
+  those versions the shortcut may do nothing while the setting shows it on (TODO.md).
+- The shortcut lives as long as the app runs; starting GladOffice at sign-in or keeping it in
+  the tray is not part of Alpha (TODO.md).
+
+### File manager menus
+
+Each entry starts `gladoffice --quickbar <file…>` (Convert) or `gladoffice <file…>` (Open). The
+menus' words are English: the installers and the system files carry no translations yet
+(TODO.md).
+
+| System                        | What the user sees on a file                                                                                                                                                                                                                   | Where it comes from                                                                                                                                                                                                              |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Windows (NSIS installer)      | **GladOffice ›** with **Open with GladOffice** and **Convert with GladOffice…**; on Windows 11 under Show more options                                                                                                                         | the installer's registry hive (the user's or the machine's), `Software\Classes\SystemFileAssociations\.<ext>\shell\GladOffice` (`MUIVerb`, `SubCommands`, `shell\open`, `shell\convert`), removed on uninstall, not on an update |
+| Windows (Store package)       | Open with only                                                                                                                                                                                                                                 | a packaged app's Explorer menu needs a COM handler (`desktop4:FileExplorerContextMenus`): later                                                                                                                                  |
+| Linux, KDE Dolphin (`.deb`)   | **GladOffice ›** with **Convert with GladOffice…** and **Open with GladOffice**                                                                                                                                                                | `/usr/share/kio/servicemenus/gladoffice.desktop`, a service menu (`X-KDE-Submenu`)                                                                                                                                               |
+| Linux, Cinnamon Nemo (`.deb`) | **Convert with GladOffice…**                                                                                                                                                                                                                   | `/usr/share/nemo/actions/gladoffice-convert.nemo_action`                                                                                                                                                                         |
+| Linux, GNOME Files (Nautilus) | Open With › GladOffice; no Convert entry: Nautilus takes menu entries only from its Python extension package, not installed by default                                                                                                         | the desktop file's MIME types                                                                                                                                                                                                    |
+| Linux, Xfce Thunar            | Open With › GladOffice; Convert only as the user's own custom action (`gladoffice --quickbar %F`)                                                                                                                                              | the desktop file's MIME types                                                                                                                                                                                                    |
+| Linux, every desktop          | the launcher's right-click menu: **Quick bar**                                                                                                                                                                                                 | the desktop file's action (`Actions=quickbar`)                                                                                                                                                                                   |
+| Linux AppImage                | the launcher's Quick bar once an AppImage integration tool installs its desktop file, if the tool rewrites the action's `Exec` too (unverified; the action runs `gladoffice`, which only the `.deb` puts on the PATH); no file manager entries | the AppImage's desktop file (an AppImage installs no system files)                                                                                                                                                               |
+| macOS                         | Open With › GladOffice; no Convert entry in Alpha                                                                                                                                                                                              | a Finder Quick Action needs an app extension or a Services provider (`NSServices` and a native `servicesProvider`), which Electron does not offer (below)                                                                        |
+
+- **Which files.** Every format GladOffice is associated with (File associations, above) and
+  every format the conversion table's picture, sound, video and e-book kinds open
+  (`menuExtensions`, `scripts/package.mjs`): Windows and Nemo by extension, Dolphin by MIME type
+  (the associations' types and `image/*`, `audio/*`, `video/*`, `application/epub+zip`).
+  Code, text and data files not associated (`.js`, `.json`, …) get no entry.
+- **macOS, once its signing exists**: an Action extension (`com.apple.services`, a few lines of
+  Swift signed with the app) that runs `open -b com.gladoffice.app --args --quickbar <file>`,
+  so Finder shows Quick Actions › Convert with GladOffice. Until then the shortcut and Open
+  With are the ways in.
+
+Acceptance (`apps/desktop/electron/quickbar.test.ts`): `a quick bar launch names only existing
+files`, `files given within two seconds are added, later ones replace them`, `the shortcut is
+on by default with a default that suits each system`, `a broken setting gives the default and
+an invalid shortcut is never stored`, `a result never replaces a file and goes to Downloads when
+its folder refuses it`, `the quick bar's calls are checked`;
+(`apps/web/tests/quickbar-entries.test.ts`) `with files the bar offers every target they reach,
+the most useful first`, `pdf to docx finds the PDF to DOCX conversion in any language`,
+`compress image finds the lossy picture targets`, `without a query the bar shows the five newest
+recent files and Open a file`, `a pressed key combination becomes a shortcut only with Ctrl,
+Alt or Command`; (`apps/web/tests/components/quickbar.test.ts`) `the quick bar converts its file
+and lists the result with Open and Show in folder`, `Esc cancels a running conversion, then
+closes the bar`; (`apps/desktop/scripts/file-associations.test.mjs`) `the Windows menu offers
+Open and Convert for every menu format and the uninstall removes it`, `the Linux menus cover the
+same formats and start the quick bar`.
+
 ## Dialog start folder
 
 Owner decision, 2026-12-03 (Alpha). The open and save dialogs (`pick_open_files`,

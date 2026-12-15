@@ -168,6 +168,10 @@ export type AppCommand =
   | 'offline_pause'
   | 'offline_remove'
   | 'offline_set_no_network'
+  // the quick bar (desktop.md, Quick bar and file manager menus)
+  | 'quickbar_settings'
+  | 'quickbar_set_shortcut'
+  | 'quickbar_recent'
 
 export function appCommand<T = void>(
   command: AppCommand,
@@ -186,6 +190,18 @@ export function onOfflineStatus(listener: (status: unknown) => void): () => void
   const app = electron()
   if (!app) throw new UnsupportedCapabilityError('App events')
   return app.on('offline-status', listener)
+}
+
+/**
+ * A recent file the quick bar asks the main window to open: its id in the files store. Only the
+ * Electron app has a quick bar; elsewhere nothing is heard.
+ */
+export function onQuickBarOpenRecent(listener: (id: string) => void): () => void {
+  const app = electron()
+  if (!app) return () => {}
+  return app.on('quickbar-open-recent', (id) => {
+    if (typeof id === 'string') listener(id)
+  })
 }
 
 interface PathHandle extends BrowserFileHandle {

@@ -37,6 +37,7 @@ export {
   isDesktopFrame,
   onDesktopOpen,
   onOfflineStatus,
+  onQuickBarOpenRecent,
   onUpdateStatus,
   onWindowCloseRequested,
   windowCommand,

@@ -32,6 +32,7 @@
   import { notify } from '../lib/notices.svelte'
   import { settingsText as s } from '../settings/strings.svelte'
   import OfflineSettings from './OfflineSettings.svelte'
+  import QuickBarSettings from './QuickBarSettings.svelte'
   import SettingsBackup from './SettingsBackup.svelte'
 
   let dialog = $state<HTMLDialogElement>()
@@ -241,6 +242,7 @@
     </section>
     {#if platform.app === 'desktop'}
       <OfflineSettings />
+      <QuickBarSettings />
     {/if}
     <SettingsBackup />
   </div>

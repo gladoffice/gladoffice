@@ -29,6 +29,8 @@ import { answersPermission, guardedCommands } from './agent-guard'
 import { choose, confirmAgents, dialogCommands } from './dialogs'
 import { answer, makeGate, type Caller } from './gate'
 import { debuggingSwitch, launchArgv } from './launch'
+import { quickBarLaunch } from './quickbar'
+import { startQuickBar } from './quickbar-window'
 import { APP_HOST, desktopCsp, serveApp, serveContent } from './serve'
 import {
   EmbedPreview,
@@ -56,6 +58,10 @@ const CSP = desktopCsp(__GLADOFFICE_CSP__)
 
 // a packaged app answers no one who started it with a debugger (IPC calls, Launches)
 if (app.isPackaged && debuggingSwitch(process.argv)) app.exit(1)
+
+// a Wayland session registers the quick bar's shortcut through the desktop portal
+if (process.platform === 'linux')
+  app.commandLine.appendSwitch('enable-features', 'GlobalShortcutsPortal')
 
 // before `ready`, as Electron requires; `standard` gives the schemes real origins, `secure`
 // makes them trustworthy, which cross-origin isolation and WebCodecs need
@@ -137,6 +143,9 @@ let offline: OfflineStore | undefined
 let lastInput = 0
 const embeds = new EmbedPreview()
 let agents: ReturnType<typeof guardedCommands> | undefined
+let quickbar: ReturnType<typeof startQuickBar> | undefined
+// a recent file the quick bar opens waits until the page asks for it (quickbar_recent)
+let recent: { waiting: string | null; heard: boolean } = { waiting: null, heard: false }
 const guard = new CloseGuard()
 let closeFallback: ReturnType<typeof setTimeout> | undefined
 // macOS can hand files over before `ready`, when the addon is not loaded yet
@@ -249,9 +258,12 @@ function createWindow(): void {
   })
   current.on('closed', () => {
     window = null
+    // a hidden quick bar would keep the app running with no window to show
+    quickbar?.destroy()
   })
   current.webContents.on('did-start-navigation', (details) => {
     if (!details.isMainFrame || details.isSameDocument) return
+    recent.heard = false
     guard.pageLoading()
     embeds.end()
     addon?.pageLoading()
@@ -434,6 +446,36 @@ function deliver(opened: unknown): void {
   if (opened) send('open-files', opened)
 }
 
+/** the main window in front, made first when the app ran for the quick bar alone */
+function frontWindow(): void {
+  if (!window) return createWindow()
+  if (window.isMinimized()) window.restore()
+  window.focus()
+}
+
+function startBar(native: Addon): ReturnType<typeof startQuickBar> {
+  return startQuickBar({
+    origin: APP_ORIGIN,
+    preload: join(__dirname, 'quickbar-preload.cjs'),
+    userData: app.getPath('userData'),
+    ownFolders: [app.getPath('userData'), process.resourcesPath],
+    downloads: () => app.getPath('downloads'),
+    openPaths(paths) {
+      // a new window's page asks for them (get_launch_files)
+      const opened = native.launchFiles(paths)
+      if (window) deliver(opened)
+      frontWindow()
+    },
+    openRecent(id) {
+      frontWindow()
+      if (recent.heard) send('quickbar-open-recent', id)
+      else recent.waiting = id
+    },
+    openApp: frontWindow,
+    hasMainWindow: () => !!window,
+  })
+}
+
 function serveCommands(
   native: Addon,
   updating: Updates,
@@ -492,11 +534,20 @@ function serveCommands(
       shell.openExternal(native.updatesDownloadUrl(native.updates_get().status.version)),
     // the page clears its own storage and reloads
     clear_app_data: async () => {
+      quickbar?.forget()
+      recent.waiting = null
       await native.clear_app_data()
       await session.defaultSession.clearStorageData()
       await session.defaultSession.clearCache()
       await offline?.remove()
       await offline?.setNoNetwork(false)
+    },
+    quickbar_settings: () => quickbar?.settings(),
+    quickbar_set_shortcut: (shortcut: string | null) => quickbar?.setShortcut(shortcut),
+    quickbar_recent: () => {
+      const waiting = recent.waiting
+      recent = { waiting: null, heard: true }
+      return waiting
     },
   }
   const gate = makeGate({ origin: APP_ORIGIN, addon: native, electron })
@@ -530,22 +581,34 @@ function serveCommands(
 if (!app.requestSingleInstanceLock()) {
   app.quit()
 } else {
+  // Explorer starts one launch per selected file, some while the first is still starting
+  const earlyLaunches: [string[], string][] = []
+  const launched = (argv: string[], cwd: string, native: Addon) => {
+    const given = quickBarLaunch(launchArgv(argv, !app.isPackaged), cwd)
+    if (given) return quickbar?.open(given)
+    const opened = native.launchArgs(launchArgv(argv, !app.isPackaged), cwd)
+    if (window) deliver(opened)
+    frontWindow()
+  }
   app.on('second-instance', (_, argv, cwd) => {
-    deliver(addon?.launchArgs(launchArgv(argv, !app.isPackaged), cwd))
-    if (!window) return
-    if (window.isMinimized()) window.restore()
-    window.focus()
+    if (addon) launched(argv, cwd, addon)
+    else earlyLaunches.push([argv, cwd])
   })
   app.on('open-file', (event, path) => {
     event.preventDefault()
-    if (addon) deliver(addon.launchFiles([path]))
-    else earlyFiles.push(path)
+    if (!addon) return void earlyFiles.push(path)
+    const opened = addon.launchFiles([path])
+    if (window) deliver(opened)
+    frontWindow()
   })
+  // the Dock icon of an app running for the quick bar alone
+  app.on('activate', () => addon && !window && createWindow())
   app.on('window-all-closed', () => app.quit())
   app.on('quit', (_, exitCode) => {
     if (exitCode === 0) updates?.quitting()
   })
   app.on('will-quit', () => {
+    quickbar?.stop()
     compute.stop()
     addon?.shutdown()
   })
@@ -580,11 +643,19 @@ if (!app.requestSingleInstanceLock()) {
         )
       addon = startAddon()
       updates = startUpdates(addon)
+      quickbar = startBar(addon)
+      quickbar.registerShortcut()
       serveCommands(addon, updates, spelling)
-      // queued until the page asks (get_launch_files)
-      addon.launchArgs(launchArgv(process.argv, !app.isPackaged), process.cwd())
-      if (earlyFiles.length) addon.launchFiles(earlyFiles.splice(0))
-      createWindow()
+      const argv = launchArgv(process.argv, !app.isPackaged)
+      // a quick bar launch opens the bar alone (desktop.md, Quick bar)
+      const given = quickBarLaunch(argv, process.cwd())
+      // the others are queued until the page asks (get_launch_files)
+      if (!given) addon.launchArgs(argv, process.cwd())
+      const early = earlyFiles.splice(0)
+      if (early.length) addon.launchFiles(early)
+      if (given) quickbar.open(given)
+      if (!given || early.length) createWindow()
+      for (const [later, cwd] of earlyLaunches.splice(0)) launched(later, cwd, addon)
     })
     .catch(failedStart)
 }
