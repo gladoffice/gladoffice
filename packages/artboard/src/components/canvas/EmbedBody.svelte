@@ -9,7 +9,14 @@
   import { mediaIsStill } from '../../media/playing.svelte'
   import { contentFrame } from '@gladoffice/ui/content-frame'
   import { EMBED_REFERRER, embedOf, embedPlaceholderSvg, snippetDocument } from '../../embed/embed'
-  import { canPreviewEmbeds, embedPlace, embedUi, guardedPreview } from '../../embed/preview.svelte'
+  import {
+    canPreviewEmbeds,
+    embedPlace,
+    embedUi,
+    guardedPreview,
+    isPreviewing,
+    previewable,
+  } from '../../embed/preview.svelte'
 
   /**
    * Embedded content (docs/spec/editors.md, Embeds): its placeholder, never the content,
@@ -23,8 +30,8 @@
   const here = $derived(
     place === 'show' ? canvasHost.presenting() : place === 'canvas' && !canvasHost.presenting(),
   )
-  const parsed = $derived(place ? embedOf(el) : null)
-  const previewing = $derived(here && !!parsed && embedUi.previewing === el.id)
+  const parsed = $derived(place && previewable(el.id) ? embedOf(el) : null)
+  const previewing = $derived(here && !!parsed && isPreviewing(el.id))
   const supported = canPreviewEmbeds()
   /** the button's text size in page pixels: it scales with the element, as its placeholder */
   const button = $derived(Math.max(12, Math.min(40, Math.min(el.width, el.height) * 0.055)))

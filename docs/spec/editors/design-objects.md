@@ -405,7 +405,11 @@ turns a page address into a player address.
   canvas the placeholder adds "Embedded content — press Preview to load" and a
   **Preview** button; the embed toolbar has Preview / Stop preview. Preview loads the
   content in place for this session only: selecting another element, leaving the page
-  or reloading returns to the placeholder. The frame: an iframe embed in
+  or reloading returns to the placeholder. Preview is bound to the element's id; an
+  element whose id is not a non-empty string (a `null` id in a crafted file) has no
+  Preview button and never previews, so nothing loads on open whatever the file holds
+  (2026-12-16 review; `an embed whose id is not a string loads nothing on open`,
+  `packages/artboard/src/embed/embed.test.ts`). The frame: an iframe embed in
   `sandbox="allow-scripts allow-same-origin allow-popups allow-presentation"` (its own
   origin, never the editor's), a snippet in the content origin's `embed` page (the snippet
   sent by `postMessage` once the page says it is ready), sandboxed with only `allow-scripts`
