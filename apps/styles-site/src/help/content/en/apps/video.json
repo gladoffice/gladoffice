@@ -75,10 +75,11 @@
     {
       "glyph": "images",
       "title": "Make an animated GIF",
-      "text": "Save As **Animated GIF** turns the part into a looping GIF. It works in every browser that plays the video.",
+      "text": "Save As **Animated GIF** turns the part into a looping GIF, after a dialog asks for its **Width** and **Frame rate**. It works in every browser that plays the video.",
       "src": [
-        "docs/spec/viewers.md › Video",
+        "docs/spec/viewers.md › Video (Save As GIF options)",
         "packages/viewer-video/src/gif.ts writeGif repeat: 0",
+        "packages/viewer-video/src/GifDialog.svelte",
         "packages/viewer-video/tests/gif.test.ts a GIF of a cut has the frames of that range"
       ]
     },
@@ -134,10 +135,21 @@
           "src": ["node_modules/mediabunny/src/conversion.ts alpha default discard"]
         },
         {
-          "text": "An animated GIF takes a frame every 1/15 of a second, so it has at most 15 frames a second. A video wider than 480 px is scaled down to 480 px wide; a smaller one keeps its size. Each frame gets its own palette of up to 256 colours, frames that do not change are merged into one longer frame, and the GIF loops forever. A GIF has no sound. There is no length limit, so mark a short part to keep the file small.",
+          "text": "Save As **Animated GIF** asks for the **Width**, 240, 360, 480 or 720 px, and the **Frame rate**, 10, 12, 15 or 24 fps. The dialog starts at 480 px and 15 fps, then at the values you chose last in that tab; **Cancel** writes nothing. A batch conversion and an AI's save ask nothing and take the values chosen last, else 480 px and 15 fps.",
           "src": [
-            "packages/viewer-video/src/gif.ts gifTimes, gifSize, writeGif quantize 256, same, repeat: 0",
-            "packages/viewer-video/tests/gif.test.ts a GIF is at most 480 px wide and 15 frames a second"
+            "docs/spec/viewers.md › Video (Save As GIF options)",
+            "packages/viewer-video/src/gif-settings.ts GIF_WIDTHS, GIF_RATES, GIF_START",
+            "packages/viewer-video/src/ask-gif.ts askGif",
+            "packages/viewer-video/tests/open.test.ts Save As GIF asks the width and frame rate; Cancel writes nothing; an AI save takes the last"
+          ]
+        },
+        {
+          "text": "The GIF takes as many evenly spaced frames of the part each second as the **Frame rate**. A video wider than the **Width** is scaled down to it and a narrower one keeps its own width, so a GIF is never scaled up; its height follows the video's shape. Each frame gets its own palette of up to 256 colours, frames that do not change are merged into one longer frame, and the GIF loops forever. A GIF has no sound. There is no length limit, so mark a short part, and choose a smaller **Width** and a lower **Frame rate**, to keep the file small.",
+          "src": [
+            "packages/viewer-video/src/gif.ts gifTimes, writeGif quantize 256, same, repeat: 0",
+            "packages/viewer-video/src/gif-settings.ts gifSize",
+            "packages/viewer-video/tests/gif.test.ts a GIF is never scaled up",
+            "packages/viewer-video/tests/gif.test.ts a GIF has duration × fps frames within the cut"
           ]
         }
       ]
@@ -169,6 +181,16 @@
         "docs/spec/viewers.md › The viewer frame",
         "docs/spec/shell.md › Shared editor File menu (viewer)",
         "docs/spec/video.md › 2. The shell (Home card), 11. Video and audio elements as clips"
+      ]
+    },
+    {
+      "q": "Can I make a GIF from a video on the command line?",
+      "a": "Yes, for an MP4, WebM, MOV or M4V, on a computer with Chrome, Chromium or Edge. `gladoffice convert clip.mp4 --to gif` writes `clip.gif` beside the video, made by the same code as Save As. `--width` takes 16 to 720 px (480 by default, never scaled up), `--fps` 1 to 24 (15 by default), and `--start` and `--end` (in seconds) keep only the part between them; without them the whole video is used. An agent you connect over MCP can do the same with the `convert` tool.",
+      "src": [
+        "docs/spec/viewers.md › Video (CLI and MCP)",
+        "docs/spec/conversions.md › Video routes",
+        "packages/cli/src/exports/video.ts produce, wholeFlag",
+        "packages/cli/tests/video-gif.test.ts convert writes a video as a GIF with the width, frame rate and part asked"
       ]
     }
   ],

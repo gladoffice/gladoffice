@@ -1,6 +1,6 @@
 {
   "title": "Convert WebM to GIF free, in your browser, no upload | GladOffice",
-  "description": "Turn a WebM screen or browser recording into a looping GIF on your own device. 15 frames a second, up to 480 px wide. Free, no upload, no account.",
+  "description": "Turn a WebM screen or browser recording into a looping GIF on your own device. Pick a width up to 720 px and 10 to 24 frames a second. Free, no upload, no account.",
   "h1": "Convert WebM to GIF",
   "lead": "Turn a WebM recording into a GIF that shows inline wherever an image does.",
   "app": "video",
@@ -27,28 +27,44 @@
     },
     {
       "title": "Save as GIF",
-      "text": "Choose File › Save As, pick **Animated GIF (.gif)** under Save as type, and choose where to save.",
+      "text": "Choose File › Save As and pick **Animated GIF (.gif)** under Save as type.",
       "src": [
         "apps/web/src/i18n/en.ts saveFormat_video_gif",
         "docs/spec/viewers.md › The viewer frame"
+      ]
+    },
+    {
+      "title": "Choose the width and frame rate",
+      "text": "The **Save as GIF** dialog asks for the **Width** (240, 360, 480 or 720 px) and the **Frame rate** (10, 12, 15 or 24 fps), and starts at 480 px and 15 fps. Press **Save**, then choose where to save. **Cancel** writes nothing.",
+      "src": [
+        "docs/spec/viewers.md › Video (Save As GIF options)",
+        "packages/viewer-video/src/gif-settings.ts GIF_WIDTHS, GIF_RATES, GIF_START",
+        "packages/viewer-video/src/locales/en.ts gifTitle, gifWidth, gifFrameRate, gifFps, save, cancel",
+        "packages/viewer-video/src/GifDialog.svelte"
       ]
     }
   ],
   "kept": [
     {
-      "text": "The part you marked, one frame every 1/15 of a second.",
-      "src": ["packages/viewer-video/src/gif.ts gifTimes"]
+      "text": "The part you marked: a frame every 1/15 of a second, or as often as the **Frame rate** you choose.",
+      "src": [
+        "packages/viewer-video/src/gif.ts gifTimes",
+        "packages/viewer-video/src/gif-settings.ts GIF_RATES, GIF_START"
+      ]
     },
     {
       "text": "The real timing, even when a recording's frame rate varies: frames are taken by time, not counted.",
       "src": [
-        "packages/viewer-video/src/encode.ts gifOf seek",
+        "packages/viewer-video/src/video-gif.ts videoGif seek",
         "packages/viewer-video/src/gif.ts gifTimes"
       ]
     },
     {
-      "text": "The image size, up to 480 px wide.",
-      "src": ["packages/viewer-video/src/gif.ts gifSize"]
+      "text": "The image size, up to the **Width** you choose. A recording narrower than that is never scaled up.",
+      "src": [
+        "packages/viewer-video/src/gif-settings.ts gifSize",
+        "packages/viewer-video/tests/gif.test.ts a GIF is never scaled up"
+      ]
     }
   ],
   "changes": [
@@ -57,8 +73,8 @@
       "src": ["packages/viewer-video/src/gif.ts writeFrame (palette, delay, repeat only)"]
     },
     {
-      "text": "A recording wider than 480 px is scaled down: 1280 × 720 becomes 480 × 270.",
-      "src": ["packages/viewer-video/src/gif.ts gifSize"]
+      "text": "A recording wider than the **Width** you choose is scaled down: at the default 480 px, 1280 × 720 becomes 480 × 270.",
+      "src": ["packages/viewer-video/src/gif-settings.ts GIF_START, gifSize"]
     },
     {
       "text": "Each frame has at most 256 colours.",
@@ -93,6 +109,15 @@
       "q": "Does it work in every browser?",
       "a": "Yes, in every browser that plays the WebM. Animated GIF needs no video encoder from the browser, so it is always in Save As.",
       "src": ["packages/viewer-video/src/formats.ts videoFormats gif always"]
+    },
+    {
+      "q": "Can I make the GIF from a WebM on the command line?",
+      "a": "Yes, on a computer with Chrome, Chromium or Edge. `gladoffice convert clip.webm --to gif` writes `clip.gif` beside the recording, and `--width` (16 to 720 px) and `--fps` (1 to 24) set what the dialog's **Width** and **Frame rate** set.",
+      "src": [
+        "docs/spec/viewers.md › Video (CLI and MCP)",
+        "docs/spec/conversions.md › Video routes",
+        "packages/cli/src/exports/video.ts produce"
+      ]
     }
   ]
 }

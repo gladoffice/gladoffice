@@ -1,6 +1,6 @@
 {
   "title": "Convert MP4 to GIF free, in your browser, no upload | GladOffice",
-  "description": "Make an animated GIF from a part of an MP4 video on your own device. Up to 480 px wide at 15 frames a second, looping. Free, no upload, no watermark.",
+  "description": "Make an animated GIF from a part of an MP4 video on your own device. Choose 240 to 720 px wide and 10 to 24 frames a second. Free, no upload, no watermark.",
   "h1": "Convert MP4 to GIF",
   "lead": "Pick a few seconds of a video and turn them into a looping GIF for a chat, a document or a bug report.",
   "app": "video",
@@ -32,19 +32,30 @@
     },
     {
       "title": "Save as GIF",
-      "text": "Choose File › Save As, pick **Animated GIF (.gif)** under Save as type, and choose where to save.",
+      "text": "Choose File › Save As and pick **Animated GIF (.gif)** under Save as type.",
       "src": [
         "apps/web/src/i18n/en.ts saveFormat_video_gif",
         "docs/spec/viewers.md › Shell, Save as type"
+      ]
+    },
+    {
+      "title": "Choose the width and frame rate",
+      "text": "The **Save as GIF** dialog asks for the **Width** (240, 360, 480 or 720 px) and the **Frame rate** (10, 12, 15 or 24 fps), and starts at 480 px and 15 fps. Press **Save**, then choose where to save. **Cancel** writes nothing.",
+      "src": [
+        "docs/spec/viewers.md › Video (Save As GIF options)",
+        "packages/viewer-video/src/gif-settings.ts GIF_WIDTHS, GIF_RATES, GIF_START",
+        "packages/viewer-video/src/locales/en.ts gifTitle, gifWidth, gifFrameRate, gifFps, save, cancel",
+        "packages/viewer-video/src/GifDialog.svelte"
       ]
     }
   ],
   "kept": [
     {
-      "text": "Every moment of the part, one frame every 1/15 of a second.",
+      "text": "Every moment of the part: a frame every 1/15 of a second, or as often as the **Frame rate** you choose.",
       "src": [
         "packages/viewer-video/src/gif.ts gifTimes",
-        "packages/viewer-video/tests/gif.test.ts a GIF of a cut has the frames of that range"
+        "packages/viewer-video/tests/gif.test.ts a GIF of a cut has the frames of that range",
+        "packages/viewer-video/tests/gif.test.ts a GIF has duration × fps frames within the cut"
       ]
     },
     {
@@ -52,18 +63,24 @@
       "src": ["packages/viewer-video/src/gif.ts writeGif endCs, delay"]
     },
     {
-      "text": "The shape of the image. A video up to 480 px wide keeps its size.",
-      "src": ["packages/viewer-video/src/gif.ts gifSize"]
+      "text": "The shape of the image. A video narrower than the **Width** you choose keeps its own size: a GIF is never scaled up.",
+      "src": [
+        "packages/viewer-video/src/gif-settings.ts gifSize",
+        "packages/viewer-video/tests/gif.test.ts a GIF is never scaled up"
+      ]
     }
   ],
   "changes": [
     {
-      "text": "A wider video is scaled down to 480 px wide: a 1920 × 1080 video becomes a 480 × 270 GIF.",
-      "src": ["packages/viewer-video/src/gif.ts GIF_MAX_WIDTH, gifSize"]
+      "text": "A video wider than the **Width** you choose is scaled down to it: at the default 480 px, a 1920 × 1080 video becomes a 480 × 270 GIF.",
+      "src": ["packages/viewer-video/src/gif-settings.ts GIF_START, gifSize"]
     },
     {
-      "text": "A 30 or 60 frames a second video becomes 15 frames a second.",
-      "src": ["packages/viewer-video/src/gif.ts GIF_MAX_FPS, gifTimes"]
+      "text": "A 30 or 60 frames a second video becomes a GIF of 15 frames a second, or of 24 at most if you choose that **Frame rate**.",
+      "src": [
+        "packages/viewer-video/src/gif-settings.ts GIF_RATES, GIF_MAX_FPS",
+        "packages/viewer-video/src/gif.ts gifTimes"
+      ]
     },
     {
       "text": "Each frame has at most 256 colours, so smooth gradients can show bands.",
@@ -85,10 +102,11 @@
     {
       "h2": "Keep the GIF small",
       "paragraphs": [
-        "A GIF compresses far less than an MP4, and the Video app sets no length limit. Every second of video adds up to 15 frames, so mark only the seconds you need. Frames that do not change are stored once, which helps with screen recordings and still scenes."
+        "A GIF compresses far less than an MP4, and the Video app sets no length limit. Every second of video adds as many frames as the **Frame rate**, 15 by default, so mark only the seconds you need. A smaller **Width** and a lower **Frame rate** also make the file smaller. Frames that do not change are stored once, which helps with screen recordings and still scenes."
       ],
       "src": [
         "packages/viewer-video/src/gif.ts gifTimes, same",
+        "packages/viewer-video/src/gif-settings.ts GIF_WIDTHS, GIF_RATES",
         "packages/viewer-video/tests/gif.test.ts identical frames merge into one longer frame",
         "general: GIF LZW compression compared with video codecs"
       ]
@@ -111,6 +129,15 @@
       "src": [
         "packages/viewer-video/src/formats.ts videoFormats gif always",
         "packages/viewer-video/src/gif.ts gifenc"
+      ]
+    },
+    {
+      "q": "Can I make the GIF from the command line?",
+      "a": "Yes, on a computer with Chrome, Chromium or Edge. `gladoffice convert clip.mp4 --to gif` writes `clip.gif` beside the video, and `--width`, `--fps`, `--start` and `--end` set the width, the frame rate and the part. The [Video app](apps/video) page lists their limits.",
+      "src": [
+        "docs/spec/viewers.md › Video (CLI and MCP)",
+        "docs/spec/conversions.md › Video routes",
+        "packages/cli/src/exports/video.ts produce"
       ]
     }
   ],

@@ -1,6 +1,6 @@
 {
   "title": "Convert MOV to GIF free, in your browser, no upload | GladOffice",
-  "description": "Turn a Mac screen recording or iPhone MOV into a looping GIF on your device. Mark the seconds you need, save at up to 480 px wide. Free, no upload, no account.",
+  "description": "Turn a Mac screen recording or iPhone MOV into a looping GIF on your device. Mark the seconds you need, pick a width up to 720 px. Free, no upload, no account.",
   "h1": "Convert MOV to GIF",
   "lead": "Turn a screen recording or a phone clip into a GIF you can paste into an issue, a chat or a how-to.",
   "app": "video",
@@ -28,21 +28,34 @@
     },
     {
       "title": "Save as GIF",
-      "text": "Choose File › Save As, pick **Animated GIF (.gif)** under Save as type, and choose where to save.",
+      "text": "Choose File › Save As and pick **Animated GIF (.gif)** under Save as type.",
       "src": [
         "apps/web/src/i18n/en.ts saveFormat_video_gif",
         "docs/spec/viewers.md › The viewer frame"
+      ]
+    },
+    {
+      "title": "Choose the width and frame rate",
+      "text": "The **Save as GIF** dialog asks for the **Width** (240, 360, 480 or 720 px) and the **Frame rate** (10, 12, 15 or 24 fps), and starts at 480 px and 15 fps. Press **Save**, then choose where to save. **Cancel** writes nothing.",
+      "src": [
+        "docs/spec/viewers.md › Video (Save As GIF options)",
+        "packages/viewer-video/src/gif-settings.ts GIF_WIDTHS, GIF_RATES, GIF_START",
+        "packages/viewer-video/src/locales/en.ts gifTitle, gifWidth, gifFrameRate, gifFps, save, cancel",
+        "packages/viewer-video/src/GifDialog.svelte"
       ]
     }
   ],
   "kept": [
     {
-      "text": "The marked part, one frame every 1/15 of a second, with its real timing.",
-      "src": ["packages/viewer-video/src/gif.ts gifTimes, writeGif delay"]
+      "text": "The marked part with its real timing: a frame every 1/15 of a second, or as often as the **Frame rate** you choose.",
+      "src": [
+        "packages/viewer-video/src/gif.ts gifTimes, writeGif delay",
+        "packages/viewer-video/src/gif-settings.ts GIF_RATES, GIF_START"
+      ]
     },
     {
       "text": "The proportions of the recording, including portrait iPhone video.",
-      "src": ["packages/viewer-video/src/gif.ts gifSize"]
+      "src": ["packages/viewer-video/src/gif-settings.ts gifSize"]
     },
     {
       "text": "Still stretches stay cheap: frames that do not change are stored once, as one longer frame.",
@@ -54,12 +67,12 @@
   ],
   "changes": [
     {
-      "text": "Screen recordings on a Retina display are wide, and the GIF is at most 480 px wide: a 2880 × 1800 recording becomes 480 × 300, so small text gets hard to read. Record a smaller area of the screen for readable text.",
-      "src": ["packages/viewer-video/src/gif.ts GIF_MAX_WIDTH, gifSize"]
+      "text": "Screen recordings on a Retina display are wide, and the GIF is at most as wide as the **Width** you choose, 720 px at the most: a 2880 × 1800 recording becomes 480 × 300 at the default 480 px, so small text gets hard to read. Record a smaller area of the screen for readable text.",
+      "src": ["packages/viewer-video/src/gif-settings.ts GIF_WIDTHS, GIF_START, gifSize"]
     },
     {
-      "text": "A portrait 1080 × 1920 phone video becomes 480 × 853.",
-      "src": ["packages/viewer-video/src/gif.ts gifSize"]
+      "text": "A portrait 1080 × 1920 phone video becomes 480 × 853 at the default **Width**, which is the GIF's own width, not its longer side.",
+      "src": ["packages/viewer-video/src/gif-settings.ts gifSize"]
     },
     {
       "text": "Each frame is reduced to at most 256 colours.",
@@ -86,15 +99,27 @@
   "faq": [
     {
       "q": "How long can the GIF be?",
-      "a": "There is no limit, but every second adds up to 15 frames. Keep it to the few seconds that show the point.",
-      "src": ["packages/viewer-video/src/gif.ts gifTimes"]
+      "a": "There is no limit, but every second adds as many frames as the **Frame rate**, 15 by default and 24 at most. Keep it to the few seconds that show the point.",
+      "src": [
+        "packages/viewer-video/src/gif.ts gifTimes",
+        "packages/viewer-video/src/gif-settings.ts GIF_START, GIF_MAX_FPS"
+      ]
     },
     {
       "q": "Does the GIF keep the mouse clicks and highlights of my recording?",
-      "a": "Yes, whatever is drawn in the video frames is in the GIF, at 15 frames a second. Very short flashes can fall between two frames.",
+      "a": "Yes, whatever is drawn in the video frames is in the GIF, at 15 frames a second unless you choose another **Frame rate**. Very short flashes can fall between two frames, and a higher rate leaves fewer such gaps.",
       "src": [
-        "packages/viewer-video/src/encode.ts gifOf drawImage",
+        "packages/viewer-video/src/video-gif.ts videoGif drawImage",
         "packages/viewer-video/src/gif.ts gifTimes"
+      ]
+    },
+    {
+      "q": "Can I make the GIF from a MOV on the command line?",
+      "a": "Yes, for a recording that Chrome, Chromium or Edge on your computer plays. `gladoffice convert recording.mov --to gif` writes `recording.gif` beside it, and `--start` and `--end` (in seconds) keep only the part between them.",
+      "src": [
+        "docs/spec/viewers.md › Video (CLI and MCP)",
+        "docs/spec/conversions.md › Video routes",
+        "packages/cli/src/exports/video.ts produce"
       ]
     }
   ],
