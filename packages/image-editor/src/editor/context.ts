@@ -116,7 +116,7 @@ export function closeDialog(ed: EditorState, how: 'ok' | 'cancel') {
     ed.dismissDialog(request)
   }
 }
-export function runCommand(ed: EditorState, command: CommandDef) {
+export function runCommand(ed: EditorState, command: Pick<CommandDef, 'enabled' | 'run'>) {
   if (command.enabled && !command.enabled(ed.ctx)) return
   // a dialog an earlier command waits on in its turn is replaced, not waited for (Busy)
   if (ed.dialog?.holdsTurn && !ed.busy) closeDialog(ed, 'cancel')

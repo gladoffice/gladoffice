@@ -103,7 +103,9 @@ describe('Smart Denoise', () => {
     expect(rows.at(-1)!.hasAttribute('data-pe-command-colorize')).toBe(true)
     expect(rows.at(-1)!.textContent).toContain('Colorize…')
     expect(rows.at(-3)!.getAttribute('role')).toBe('separator')
-    expect(rows[0]!.hasAttribute('data-pe-command-blurry')).toBe(true)
+    // Looks… first, on its own (Looks › The dialog), then the packs' filters
+    expect(rows[0]!.hasAttribute('data-pe-command-looks')).toBe(true)
+    expect(rows[2]!.hasAttribute('data-pe-command-blurry')).toBe(true)
   })
 
   it('a build without the denoise pack has no Smart Denoise row', async () => {

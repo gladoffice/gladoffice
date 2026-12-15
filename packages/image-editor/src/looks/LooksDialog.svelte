@@ -1,0 +1,267 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Filter › Looks… (docs/spec/image-editor.md, Looks): the looks in their groups, each a
+     thumbnail of the picture (or the selection) with it, made in the filter worker one after
+     another; the chosen one previews on the canvas at Amount through the filter dialog's
+     session; OK is one undo step, Cancel restores. A bottom sheet with one strip on a phone. -->
+<script lang="ts">
+  import type { Attachment } from 'svelte/attachments'
+  import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'
+  import { ListboxGrid } from '@gladoffice/ui/svelte/listbox-grid'
+  import Buttons from '../adjust/Buttons.svelte'
+  import type { AdjustSession } from '../adjust/registry'
+  import type { FilterDef } from '../filters/def'
+  import type { Pixels } from '../pixels'
+  import type { DialogProps } from '../tools/context'
+  import { LOOK_GROUPS, LOOKS, type Look } from './looks'
+  import { groupName, lookName, renderThumbs } from './open'
+
+  let {
+    ctx,
+    close,
+    def,
+    session,
+    small,
+  }: DialogProps & {
+    def: FilterDef
+    session: AdjustSession
+    small: () => Promise<{ pixels: Pixels; scale: number }>
+  } = $props()
+  const uid = $props.id()
+  const code = $derived(ctx.lang ?? 'en')
+
+  const groups = LOOK_GROUPS.map((id) => ({
+    id,
+    looks: LOOKS.filter((l) => l.group === id),
+  })).filter((g) => g.looks.length)
+  const ordered = groups.flatMap((g) => g.looks)
+
+  let chosen = $state<string | null>(null)
+  let amount = $state(100)
+  let thumbs = $state.raw<Record<string, Pixels>>({})
+
+  const grid = new ListboxGrid()
+
+  // the thumbnails, one look after another, stopped when the dialog closes
+  $effect(() => {
+    const run = new AbortController()
+    void small()
+      .then((copy) =>
+        renderThumbs(def, copy, ordered, run.signal, (look, pixels) => {
+          if (!run.signal.aborted) thumbs = { ...thumbs, [look.id]: pixels }
+        }),
+      )
+      .catch(() => {})
+    return () => run.abort()
+  })
+
+  $effect(() => {
+    void ctx.version
+    void session.preview
+    if (chosen) session.show({ look: chosen, amount, scale: 1 })
+  })
+
+  export function ok() {
+    if (chosen) session.ok({ look: chosen, amount, scale: 1 })
+    else session.cancel()
+  }
+  export function cancel() {
+    session.cancel()
+  }
+
+  function choose(look: Look) {
+    chosen = look.id
+    grid.active = ordered.indexOf(look)
+  }
+
+  function onkeydown(e: KeyboardEvent) {
+    // the editor leaves a listbox its keys: Enter and Escape are OK and Cancel here too
+    if (e.key === 'Enter' || e.key === 'Escape') {
+      e.preventDefault()
+      e.stopPropagation()
+      if (e.key === 'Enter') ok()
+      else cancel()
+      return close()
+    }
+    if (e.key === ' ') {
+      e.preventDefault()
+      return choose(ordered[grid.active]!)
+    }
+    grid.onKey(e, ordered, choose)
+    // the selection follows the focus, so the arrows preview each look in turn
+    if (e.defaultPrevented) chosen = ordered[grid.active]!.id
+  }
+
+  /** draws the look's thumbnail once it has come */
+  const thumb =
+    (id: string): Attachment<HTMLCanvasElement> =>
+    (canvas) => {
+      const pixels = thumbs[id]
+      if (!pixels) return
+      canvas.width = pixels.width
+      canvas.height = pixels.height
+      canvas
+        .getContext('2d')
+        ?.putImageData(
+          new ImageData(pixels.data as Uint8ClampedArray<ArrayBuffer>, pixels.width, pixels.height),
+          0,
+          0,
+        )
+    }
+</script>
+
+<Buttons
+  {ctx}
+  {session}
+  title={def.name}
+  reset={() => {
+    chosen = null
+    amount = 100
+    session.cancel()
+  }}
+  ok={() => (ok(), close())}
+  cancel={() => (cancel(), close())}
+>
+  <!-- svelte-ignore a11y_interactive_supports_focus -->
+  <div
+    class="pe-looks"
+    role="listbox"
+    aria-label={ctx.t(def.name)}
+    bind:this={grid.element}
+    {onkeydown}
+    data-pe-looks
+  >
+    {#each groups as group (group.id)}
+      <div class="pe-looks-group" role="group" aria-labelledby="{uid}-{group.id}">
+        <div class="pe-looks-heading" id="{uid}-{group.id}" role="presentation">
+          {groupName(code, group.id)}
+        </div>
+        <div class="pe-looks-tiles" role="presentation">
+          {#each group.looks as look (look.id)}
+            {@const index = ordered.indexOf(look)}
+            <div
+              role="option"
+              class="pe-look"
+              tabindex={index === grid.active ? 0 : -1}
+              aria-selected={look.id === chosen}
+              aria-busy={!thumbs[look.id]}
+              onclick={() => choose(look)}
+              onkeydown={() => {}}
+              data-pe-look={look.id}
+            >
+              <canvas width="1" height="1" {@attach thumb(look.id)}></canvas>
+              <span>{lookName(code, look)}</span>
+            </div>
+          {/each}
+        </div>
+      </div>
+    {/each}
+  </div>
+  <SliderField
+    class="pe-adjust-slider"
+    label={ctx.t('amount')}
+    min={0}
+    max={100}
+    unit="%"
+    bind:value={amount}
+    disabled={!chosen}
+    fieldClass="pe-number"
+    fieldAttrs={{ 'data-pe-look-amount': '' }}
+  />
+</Buttons>
+
+<style>
+  .pe-looks {
+    /* THUMB in ./open.ts */
+    --pe-look-size: 96px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    /* four tiles a row */
+    width: calc(4 * (var(--pe-look-size) + 12px) + 3 * 4px);
+    max-width: 100%;
+    max-height: min(50vh, 420px);
+    overflow-y: auto;
+  }
+  .pe-looks-heading {
+    font-weight: 600;
+    padding: 2px;
+  }
+  .pe-looks-tiles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .pe-look {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    width: calc(var(--pe-look-size) + 12px);
+    padding: 4px;
+    box-sizing: border-box;
+    cursor: pointer;
+    border: 2px solid transparent;
+    border-radius: var(--radius-sm);
+  }
+  .pe-look:hover {
+    background: var(--bg-hover);
+  }
+  .pe-look[aria-selected='true'] {
+    border-color: var(--accent);
+    background: var(--bg-selected);
+  }
+  .pe-look:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  /* document content: the picture with the look, the same in both themes; the box shows
+     while it is being made */
+  .pe-look canvas {
+    display: block;
+    width: var(--pe-look-size);
+    height: var(--pe-look-size);
+    object-fit: contain;
+    border-radius: var(--radius-sm);
+    background: var(--bg-hover);
+  }
+  .pe-look span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+  }
+  /* a phone: a bottom sheet over the canvas (as Brush settings), the looks one strip that
+     scrolls across, each group's heading over its tiles */
+  @media (max-width: 639px) {
+    :global(.pe-dialog:has(.pe-looks)) {
+      top: auto;
+      bottom: 0;
+      inset-inline: 0;
+      max-width: none;
+      max-height: 70%;
+      border-radius: var(--radius-md) var(--radius-md) 0 0;
+    }
+    .pe-looks {
+      --pe-look-size: 64px;
+      flex-direction: row;
+      width: auto;
+      max-height: none;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+    .pe-looks-tiles {
+      flex-wrap: nowrap;
+    }
+    .pe-looks-heading {
+      position: sticky;
+      inset-inline-start: 0;
+      white-space: nowrap;
+    }
+  }
+  @media (pointer: coarse) {
+    .pe-look {
+      min-height: 44px;
+    }
+  }
+</style>

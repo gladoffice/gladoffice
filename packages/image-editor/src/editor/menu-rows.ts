@@ -171,6 +171,21 @@ function colorizeRow(ed: EditorState): Row {
   }
 }
 
+/**
+ * Looks… (docs/spec/image-editor.md, Looks), the Filter menu's first row: run as a pack's
+ * command is, on the layer requested at the click; its dialog loads on first use
+ */
+const looksCommand: Pick<CommandDef, 'run'> = {
+  run: async (ctx, surface) => (await import('../looks/open')).openLooks(ctx, surface),
+}
+const looksRow = (ed: EditorState): Row => ({
+  id: 'looks',
+  label: `${ed.t('looks')}…`,
+  run: () => runCommand(ed, looksCommand),
+  disabled: ed.busy,
+  mark: 'data-pe-command-looks',
+})
+
 /** the packs' commands for a menu, one section for each pack */
 const packSections = (ed: EditorState, id: BarMenu): Section[] =>
   ed.added.map((pack) => pack.commands.filter((c) => c.menu === id).map((c) => commandRow(ed, c)))
@@ -362,7 +377,7 @@ function sections(ed: EditorState, id: BarMenu, canUndo: boolean, canRedo: boole
           : id === 'layer'
             ? [[rasterizeRow(ed)]]
             : id === 'filter'
-              ? [...packSections(ed, id), smartFilters(ed)]
+              ? [[looksRow(ed)], ...packSections(ed, id), smartFilters(ed)]
               : packSections(ed, id)
   return all.filter((section) => section.length)
 }
