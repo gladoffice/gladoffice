@@ -21,6 +21,34 @@ const FONT = /\.(?:otf|ttf|woff2?|pfb)(?:[-.][\w-]*\.gz)?$/i
 const slash = (path) => path.replaceAll('\\', '/')
 const sorted = (items) => [...items].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
 const read = (path) => readFileSync(path, 'utf8')
+
+/**
+ * A dictionary's README as text: many are in the 8-bit encoding their affix file names on its
+ * SET line (README_ru_RU.txt in KOI8-R beside ru_RU.aff), else Windows-1252.
+ */
+export function dictionaryReadme(path) {
+  const bytes = readFileSync(path)
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes)
+  } catch {
+    const name = basename(path)
+      .replace(/^README[_-]/, '')
+      .replace(/\.txt$/, '')
+    const aff = [`${name}.aff`, `${name.replace('_', '-')}.aff`]
+      .map((file) => join(dirname(path), file))
+      .find((file) => existsSync(file))
+    const set = aff && /^SET\s+(\S+)/m.exec(readFileSync(aff, 'latin1'))?.[1]
+    for (const label of [set, 'windows-1252']) {
+      if (!label || /^utf-?8$/i.test(label)) continue
+      try {
+        return new TextDecoder(label).decode(bytes)
+      } catch {
+        // an encoding name TextDecoder does not know
+      }
+    }
+    return new TextDecoder('windows-1252').decode(bytes)
+  }
+}
 const json = (path) => JSON.parse(read(path))
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex')
 
@@ -446,12 +474,15 @@ export function generateWebNotices({
   if (dictionaries && existsSync(dictionarySources)) {
     const readmes = sorted(walk(dictionarySources))
       .filter((path) => /^README/.test(basename(path)))
-      .map((path) => ({ file: slash(relative(dictionarySources, path)), text: read(path) }))
+      .map((path) => ({
+        file: slash(relative(dictionarySources, path)),
+        text: dictionaryReadme(path),
+      }))
     add(
       "Spelling dictionaries: Chromium's hunspell_dictionaries (desktop app, served from the font site's dict/)",
       'GPL-2.0, GPL-3.0, LGPL-2.1, LGPL-3.0 or MPL-1.1 for most; Apache-2.0, MIT or BSD-like for some; see each README',
       'https://chromium.googlesource.com/chromium/deps/hunspell_dictionaries',
-      [...textsAt(dictionarySources), ...readmes],
+      [...textsAt(dictionarySources, true), ...readmes],
       "Chromium's .bdic builds of the dictionaries, unchanged; each dictionary's .dic, .aff and .dic_delta sources are served beside them in dict/source/ (tools/spell-dicts.mjs).",
     )
   }

@@ -534,9 +534,12 @@ menu; there is no page API for more).
   for a word the checker accepts (or a word over 100 characters), else Chromium's
   suggestions, an empty list when it has none. Windows and macOS use the system's checker.
   Linux uses Chromium's Hunspell dictionaries from our own font site (Linux dictionaries,
-  below): the language in use (at first the app language's, Chromium's own choice) is
-  downloaded once into the profile; until it has arrived, or when it cannot (offline, the
-  no-network switch), every word is accepted and nothing is marked. Every session Chromium makes starts loading the
+  below): the language in use (at first the app language's, Chromium's own choice) is held
+  until the no-network switch is read and the request guard is on (`resume()`), then
+  downloaded once into the profile, and every tab checks again when it is ready
+  (`spellcheck-dictionary-initialized` sends `spelling-changed`); until then, or when it
+  cannot arrive (offline, the no-network switch), every word is accepted and nothing is
+  marked. Every session Chromium makes starts loading the
   app language's Hunspell dictionary at once, and on Linux downloads it (seen 2026-12-13): the
   default session is set up first thing when the app is ready, and the sessions that show no
   page (offline downloads, updates) get no spelling language at all

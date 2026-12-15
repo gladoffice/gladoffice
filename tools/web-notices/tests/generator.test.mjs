@@ -117,6 +117,14 @@ test("the spelling dictionaries' licences are listed with their sources", (t) =>
   put(root, 'packages/fonts/dict/source/COPYING', mit)
   put(root, 'packages/fonts/dict/source/README_en_US.txt', 'SCOWL, Kevin Atkinson\n')
   put(root, 'packages/fonts/dict/source/af_ZA/README_af_ZA.txt', 'Afrikaans, LGPL\n')
+  put(root, 'packages/fonts/dict/source/fo_FO/LICENSE_en_US.txt', mit)
+  // "Словарь" in KOI8-R, the encoding its affix file names
+  put(root, 'packages/fonts/dict/source/ru_RU.aff', 'SET KOI8-R\n')
+  put(
+    root,
+    'packages/fonts/dict/source/README_ru_RU.txt',
+    Buffer.from([0xf3, 0xcc, 0xcf, 0xd7, 0xc1, 0xd2, 0xd8, 0x0a]),
+  )
   const graph = { modules: { entry: [first] } }
   const without = readFileSync(generateWebNotices({ root, graph }).output, 'utf8')
   assert.doesNotMatch(without, /hunspell_dictionaries/)
@@ -125,6 +133,8 @@ test("the spelling dictionaries' licences are listed with their sources", (t) =>
   assert.match(text, /--- README_en_US\.txt ---\nSCOWL, Kevin Atkinson/)
   assert.match(text, /--- af_ZA\/README_af_ZA\.txt ---\nAfrikaans, LGPL/)
   assert.match(text, /dict\/source\//)
+  assert.match(text, /--- fo_FO\/LICENSE_en_US\.txt ---/)
+  assert.match(text, /--- README_ru_RU\.txt ---\nСловарь/)
 })
 
 test('preserves all nested licenses, NOTICE and copyright texts byte for byte', (t) => {

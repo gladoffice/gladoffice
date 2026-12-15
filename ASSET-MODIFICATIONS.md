@@ -1538,3 +1538,15 @@ the globe's rule (Globe places, above): Somaliland's and Northern Cyprus's outli
 into Somalia and Cyprus (their states and places too), Siachen is kept as land of no country,
 and a country takes the globe's neutral short name where the globe has one ("Mainland China",
 "DR Congo", "United States" and others), Natural Earth's names kept as search names.
+
+## Spelling dictionaries (packages/fonts/dict, the dict pack)
+
+`tools/spell-dicts.mjs` copies Chromium's Hunspell dictionaries from
+https://chromium.googlesource.com/chromium/deps/hunspell_dictionaries at commit
+cee14e319bb7603a1157bb4d1e216be64ee82b77 (the `.bdic` versions Electron 45.7.0 asks for; the
+files are byte-equal to Electron 45.7.0's `hunspell_dictionaries.zip`). Contents unchanged.
+Each language's newest `.bdic` (47; the older `sh-3-0`, `sr-3-0` and `uk-UA-4-0` and the test
+`xx-XX` left out) is renamed to lower case (`en-US-10-2.bdic` → `en-us-10-2.bdic`), the name
+Electron requests; every other file of the repository but its scripts (`*.py`,
+`codereview.settings`, `.gitignore`) keeps its name and path under `source/`. Licences:
+NOTICE, Spelling dictionaries.

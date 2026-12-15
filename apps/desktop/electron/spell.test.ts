@@ -17,7 +17,10 @@ describe('spelling in the documents editor', () => {
   it('Linux offers and sets the languages our own dictionaries serve, keeping the one in use', () => {
     const session = fakeSession(['en-US'])
     const commands = spellCommands(session, 'linux')
-    expect(session.setSpellCheckerLanguages).not.toHaveBeenCalled()
+    // nothing downloads before the no-network switch is read
+    expect(session.setSpellCheckerLanguages).toHaveBeenCalledWith([])
+    expect(commands.spell_languages().active).toEqual([])
+    commands.resume()
     expect(commands.spell_languages()).toEqual({
       active: ['en-US'],
       available: ['de-DE', 'en-GB', 'en-US'],
