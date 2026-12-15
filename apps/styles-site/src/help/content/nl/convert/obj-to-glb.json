@@ -41,9 +41,6 @@
     },
     {
       "text": "Lijnen en punten in de OBJ worden als lijnen en punten geschreven, niet als oppervlakken."
-    },
-    {
-      "text": "Schakel **Draadmodel** uit voordat je opslaat: zolang het aanstaat, wordt de GLB als lijnen geschreven in plaats van oppervlakken."
     }
   ],
   "sections": [

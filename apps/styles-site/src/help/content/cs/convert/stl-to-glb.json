@@ -38,9 +38,6 @@
     },
     {
       "text": "Celé STL se změní na jednu síť. STL nemá části ani názvy, které by se daly zachovat."
-    },
-    {
-      "text": "Před uložením vypněte **Drátěný model**: dokud je zapnutý, zapisuje se GLB jako čáry místo ploch."
     }
   ],
   "sections": [

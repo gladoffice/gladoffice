@@ -41,9 +41,6 @@
     },
     {
       "text": "Las líneas y puntos del OBJ se escriben como líneas y puntos, no como superficies."
-    },
-    {
-      "text": "Desactiva **Malla** antes de guardar: mientras está activa, el GLB se escribe como líneas en lugar de superficies."
     }
   ],
   "sections": [

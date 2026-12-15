@@ -38,9 +38,6 @@
     },
     {
       "text": "Todo el STL pasa a ser una malla. STL no tiene partes ni nombres que conservar."
-    },
-    {
-      "text": "Desactiva **Malla** antes de guardar: mientras está activa, el GLB se escribe como líneas en lugar de superficies."
     }
   ],
   "sections": [

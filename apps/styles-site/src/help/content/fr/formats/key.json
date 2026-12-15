@@ -48,10 +48,6 @@
         },
         {
           "text": "Le convertisseur ne répertorie pas encore les éléments perdus depuis Keynote : comparez donc le résultat à l’original."
-        },
-        {
-          "text": "Les fichiers Apple Pages et Numbers ne s’ouvrent pas encore ; leur prise en charge arrive dans la version Beta.",
-          "coming": true
         }
       ]
     }

@@ -41,9 +41,6 @@
     },
     {
       "text": "Linie i punkty OBJ zapisują się jako linie i punkty, nie powierzchnie."
-    },
-    {
-      "text": "Wyłącz opcję **Siatka** przed zapisem: gdy jest włączona, GLB zapisuje się jako linie zamiast powierzchni."
     }
   ],
   "sections": [
