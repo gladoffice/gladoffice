@@ -9,7 +9,7 @@ import type { CommandDef, CommandSurface, Pack, ToolContext } from '../tools/con
 const kebab = (id: string): string => id.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)
 
 /** the filter `src/filters/<id in kebab case>.ts` in its dialog (filters/filter.ts loads it) */
-const filter = (id: string): CommandDef => ({
+const filter = (id: CommandDef['name']): CommandDef => ({
   id,
   name: id,
   menu: 'filter',
