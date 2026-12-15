@@ -329,6 +329,10 @@ export const en = {
   blurDistance: 'Distance',
   embossHeight: 'Height',
   cellSize: 'Cell size',
+  filmGrain: 'Film grain',
+  vignette: 'Vignette',
+  roughness: 'Roughness',
+  roundness: 'Roundness',
   // formats and size
   imageSize: 'Image size',
   percent: 'Percent',

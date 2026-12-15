@@ -58,7 +58,9 @@ export default {
   'image.filter.blurBackground':
     'bokeh, portrait blur, portrait mode, depth of field, background blur, lens blur, blur behind subject',
   'image.filter.unsharpMask': 'sharpen, sharpness, crisp, detail',
-  'image.filter.addNoise': 'grain, film grain, noise',
+  'image.filter.addNoise': 'grain, noise, speckle',
+  'image.filter.filmGrain': 'film grain, grain, analog, analogue, film look, noise',
+  'image.filter.vignette': 'vignette, dark corners, darken edges, lens vignetting, edge falloff',
   'image.filter.reduceNoise': 'denoise, noise reduction, smooth, clean up',
   'image.filter.removeScratches':
     'dust, scratches, specks, spots, despeckle, old photo, restore photo, photo repair, film scan, scanned print',

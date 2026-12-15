@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The filters pack (package J): the Filter menu's Gaussian blur, Unsharp mask, Add noise,
-// Reduce noise, Pixelate and the further filters (Motion blur, High pass, Median, Emboss, Find edges) (docs/spec/image-editor.md, More adjustments and filters),
+// Film grain, Reduce noise, Pixelate, Vignette and the further filters (Motion blur, High pass, Median, Emboss, Find edges) (docs/spec/image-editor.md, More adjustments and filters),
 // and the photo fixes beside their twins (Blur Background, Remove Scratches & Dust).
 // Each filter, and the dialog they share, loads when its menu row is first chosen;
 // Ctrl/⌘+Alt+F (the editor's key) repeats the last one applied.
@@ -49,6 +49,13 @@ const commands: CommandDef[] = [
   },
   { id: 'addNoise', name: 'addNoise', menu: 'filter', dialog: true, run: runFilter('add-noise') },
   {
+    id: 'filmGrain',
+    name: 'filmGrain',
+    menu: 'filter',
+    dialog: true,
+    run: runFilter('film-grain'),
+  },
+  {
     id: 'reduceNoise',
     name: 'reduceNoise',
     menu: 'filter',
@@ -63,6 +70,7 @@ const commands: CommandDef[] = [
     run: runFilter('remove-scratches'),
   },
   { id: 'pixelate', name: 'pixelate', menu: 'filter', dialog: true, run: runFilter('pixelate') },
+  { id: 'vignette', name: 'vignette', menu: 'filter', dialog: true, run: runFilter('vignette') },
   // Further filters (docs/spec/image-editor.md, More adjustments and filters → Further filters)
   {
     id: 'motionBlur',

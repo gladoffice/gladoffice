@@ -2703,6 +2703,53 @@ Acceptance (`packages/image-editor/tests/filters2.test.ts`):
 - `the further filters are Filter menu rows and image_apply ops; find edges acts at once`
 - E2E (`e2e/web/image-editor-filters.spec.ts`): `motion blur previews, applies and undoes`
 
+#### Film grain and Vignette (owner decision, 2026-12-15; Alpha)
+
+Two filters the Looks recipes use, also on their own: rows of the Filter menu with the shared
+filter dialog (Film grain… right after Add noise, Vignette… right after Pixelate),
+`image_apply` ops of the filter group (their fields from the definitions, as the further
+filters), run in the filter worker. Both keep alpha, and Amount 0 leaves the pixels as they
+are.
+
+- **Film grain** `{amount, size, roughness, monochromatic}` (`src/filters/film-grain.ts`):
+  Amount 0–100 % (25; at 100 % a midtone varies by about 24 levels, σ), Size 0.5–8 px (1.5),
+  Roughness 0–100 % (50), Monochromatic (on). The grain is value noise: random values on a
+  grid Size pixels apart, smoothly interpolated, so it clumps at that size instead of
+  speckling pixel by pixel. Roughness mixes in a second, finer layer at half the size, so the
+  clumps grow uneven (the sum is scaled back to the same spread). A grain's values are a hash of its
+  grid point and a fixed seed, so the preview, OK, a repeat and the tests give the same grain.
+  It is weighted by the pixel's luma as on film: by 4·L·(1 − L) (L 0–1), strongest in the
+  midtones and none in pure black or white. Monochromatic adds one grain to red, green and
+  blue; without it each channel has its own. Size is a px field: the zoomed preview (and a
+  caller such as Looks, on a thumbnail) scales it with the copy. Below one pixel the grain is
+  a pixel's own value with its strength times the size, which is how averaging finer grain
+  into one pixel weakens it, so a reduced copy looks as the full picture would reduced.
+- **Vignette** `{amount, size, feather, roundness}` (`src/filters/vignette.ts`): Amount −100
+  to 100 % (40; above 0 darkens, below 0 lightens), Size 0–100 % (50), Feather 0–100 % (60),
+  Roundness −100 to 100 (0). A pixel's distance r from the picture's centre is measured on an
+  ellipse through the corners (r = 1 there): Roundness 0 follows the picture's aspect, 100 is
+  a circle, negative values stretch it beyond the aspect. The vignette starts at r = Size and
+  reaches its full strength over Feather (a smoothstep from Size to Size + Feather, at least
+  0.01). The change is made in linear light (gamma 2.2), so the hue is kept and nothing is
+  washed grey: a darkening multiplies each channel by 2^(−3 · Amount · f) (Amount 100 % takes
+  three stops off at full strength), a lightening does the same to the distance from white.
+  The result depends only on the distance, so it is symmetric about both centre lines and
+  changes steadily towards the edge.
+
+Acceptance (`packages/image-editor/tests/film-filters.test.ts`):
+
+- `film grain is the same on every run and keeps alpha`
+- `film grain is strongest in the midtones`
+- `a larger film grain size makes larger clumps`
+- `film grain on a reduced copy looks like the reduced picture`
+- `vignette darkens the corners, keeps the centre and is symmetric`
+- `vignette darkens steadily towards the edge and keeps the hue and alpha`
+- `a negative vignette lightens the corners`
+- `amount 0 leaves the picture unchanged`
+- `film grain and vignette are Filter menu rows and image_apply ops`
+- E2E (`e2e/web/image-editor-filters.spec.ts`): `film grain and vignette apply from the Filter
+menu`
+
 #### Blur Background and Remove Scratches & Dust (owner decision, 2026-12-10; Alpha, moved from Beta the same day)
 
 Two photo fixes of the Beta plan (`docs/research/beta-plans/photo-ai.md`, rows 2 and 3) that

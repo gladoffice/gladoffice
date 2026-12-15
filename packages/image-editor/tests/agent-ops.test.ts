@@ -120,6 +120,8 @@ const FILTER_VALUES: Record<string, Record<string, unknown>> = {
   emboss: { angle: 45, embossHeight: 2, amount: 150 },
   findEdges: {},
   removeScratches: { sensitivity: 100, maxSize: 2 },
+  filmGrain: { amount: 60, size: 1 },
+  vignette: { amount: 80, size: 20 },
 }
 
 describe('adjustment and filter ops', () => {

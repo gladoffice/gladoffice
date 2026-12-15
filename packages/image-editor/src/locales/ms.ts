@@ -471,4 +471,8 @@ export default {
   opacityTip: 'The most the stroke covers, however often it crosses itself.',
   brushPreset: 'Brush preset',
   brushPresetStep: 'Previous, next brush preset',
+  filmGrain: 'Film grain',
+  vignette: 'Vignette',
+  roughness: 'Roughness',
+  roundness: 'Roundness',
 } satisfies Record<keyof typeof en, string>

@@ -87,7 +87,7 @@ const COLORIZE_SUMMARY = 'colorize a black and white photo, '
 
 const GROUP_SUMMARY: Record<Group, string> = {
   adjust: 'apply an adjustment to pixels, add an adjustment layer, or edit its settings',
-  filter: 'the Filter menu: blur, sharpen, noise, pixelate',
+  filter: 'the Filter menu: blur, sharpen, noise, film grain, vignette, pixelate',
   size: 'crop, image size, canvas size, fit canvas to content, flip, rotate',
   select:
     "the selection: all, none, invert, feather, rectangle, ellipse, by colour, subject, by description, lasso and polygon from points, quick selection from seed points, from a layer's pixels",
@@ -239,6 +239,16 @@ const HINTS: Record<string, Partial<Field>> = {
   'gradientMap.colors': { values: ['foregroundToBackground', 'twoColors'] },
   // the filters' fields that are not distances in px
   'addNoise.amount': { description: 'percent' },
+  'filmGrain.amount': { description: 'percent: at 100 a midtone varies by about 24 levels (σ)' },
+  'filmGrain.roughness': { description: 'percent: mixes in a finer grain at half the size' },
+  'vignette.amount': { description: 'percent: above 0 darkens the edges, below 0 lightens them' },
+  'vignette.size': {
+    description: 'percent of the centre-to-corner distance where the vignette starts',
+  },
+  'vignette.feather': {
+    description: 'percent of the centre-to-corner distance over which it reaches full strength',
+  },
+  'vignette.roundness': { description: '0 follows the picture aspect, 100 a circle' },
   'reduceNoise.strength': {
     description: 'steps: how different a colour may be and still count as similar',
   },
