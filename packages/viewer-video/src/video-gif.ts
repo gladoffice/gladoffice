@@ -5,7 +5,7 @@
  * The viewer's Save As and the CLI's page (packages/cli/src/design-page-video-gif.ts) run
  * this one function.
  */
-import { clampCut, type Cut } from './cut'
+import type { Cut } from './cut'
 import { gifTimes, writeGif } from './gif'
 import { gifSettings, gifSize, type GifSettings } from './gif-settings'
 import { finiteDuration, hiddenVideo, release, seek } from './hidden-video'
@@ -40,7 +40,10 @@ export async function videoGif(
     stop?.throwIfAborted()
     if (!video.videoWidth) throw new Error("This browser cannot show this video's picture")
     const duration = await finiteDuration(video)
-    const range = clampCut({ start: part.start ?? 0, end: part.end ?? duration }, duration)
+    // clamped to the video only: a part asked for is never widened to the viewer's shortest cut
+    const start = Math.min(duration, Math.max(0, part.start ?? 0))
+    const range = { start, end: Math.min(duration, Math.max(start, part.end ?? duration)) }
+    if (range.end <= range.start) throw new Error("The part starts at or after the video's end")
     const size = gifSize(video.videoWidth, video.videoHeight, maxWidth)
     const canvas = document.createElement('canvas')
     canvas.width = size.width

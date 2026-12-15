@@ -34,11 +34,20 @@ export async function finiteDuration(video: HTMLVideoElement): Promise<number> {
   return video.duration
 }
 
-/** `video` at `t`, its frame ready to draw */
+/** `video` at `t`, its frame ready to draw; a decoding error rejects */
 export function seek(video: HTMLVideoElement, t: number): Promise<void> {
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     if (Math.abs(video.currentTime - t) < 1e-6 && video.readyState >= 2) return resolve()
-    video.addEventListener('seeked', () => resolve(), { once: true })
+    const settle = (error?: Error) => {
+      video.removeEventListener('seeked', sought)
+      video.removeEventListener('error', failed)
+      if (error) reject(error)
+      else resolve()
+    }
+    const sought = () => settle()
+    const failed = () => settle(new Error(`The video could not be read at ${t} s`))
+    video.addEventListener('seeked', sought)
+    video.addEventListener('error', failed)
     video.currentTime = t
   })
 }

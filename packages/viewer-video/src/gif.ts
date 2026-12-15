@@ -12,6 +12,8 @@ import { GIFEncoder, applyPalette, quantize } from 'gifenc'
 import type { Cut } from './cut'
 import { GIF_MAX_FPS, GIF_START } from './gif-settings'
 
+const MAX_DELAY_CS = 0xffff
+
 /** the moments the frames are taken at: from the start, `fps` (at most 24) a second */
 export function gifTimes(range: Cut, fps: number): number[] {
   const rate = Math.min(GIF_MAX_FPS, fps)
@@ -46,8 +48,11 @@ export async function writeGif(
     if (!held) return
     const palette = quantize(held.rgba, 256, { format: 'rgb565' })
     const index = applyPalette(held.rgba, palette, 'rgb565')
-    const delay = Math.max(1, toCs - cs(held.from)) * 10
-    gif.writeFrame(index, width, height, { palette, delay, repeat: 0 })
+    // a GIF delay holds at most 65,535 cs: a longer still is the same frame again
+    for (let left = Math.max(1, toCs - cs(held.from)); left > 0; left -= MAX_DELAY_CS) {
+      const delay = Math.min(left, MAX_DELAY_CS) * 10
+      gif.writeFrame(index, width, height, { palette, delay, repeat: 0 })
+    }
   }
   for (let n = 0; n < times.length; n++) {
     const rgba = await grab(times[n]!)
@@ -57,7 +62,7 @@ export async function writeGif(
     }
     onProgress?.(n + 1, times.length)
   }
-  flush(Math.max(endCs, cs(held ? held.from + 1 : 1)))
+  flush(endCs)
   gif.finish()
   return gif.bytes()
 }

@@ -27,6 +27,7 @@ describe('video → gif', () => {
       [['--fps', '30'], '--fps 30 is not a whole number from 1 to 24'],
       [['--width', '1000'], '--width 1000 is not a whole number from 16 to 720'],
       [['--start', '0.8', '--end', '0.2'], '--end 0.2 is not after --start 0.8'],
+      [['--end', '0'], '--end 0 is not after --start 0'],
     ] as const) {
       const r = await cli(['convert', input, '--to', 'gif', ...flags], dir)
       expect(r.code, r.stdout).not.toBe(0)

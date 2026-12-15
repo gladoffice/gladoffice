@@ -123,5 +123,26 @@ describe('GIF', () => {
     const delays = gifFrames(bytes)
     expect(delays).toHaveLength(24)
     expect(delays.reduce((a, b) => a + b, 0)).toBe(100)
+    // the last frame ends with the cut, not a whole frame later
+    const sum = (d: number[]) => d.reduce((a, b) => a + b, 0)
+    const slow = await writeGif(
+      { start: 0, end: 1.2 },
+      { width: 2, height: 2 },
+      async () => new Uint8ClampedArray(16).fill(n++ * 10).map((v, i) => (i % 4 === 3 ? 255 : v)),
+      { fps: 1 },
+    )
+    expect(gifFrames(slow)).toEqual([100, 20])
+    // a still longer than a GIF delay holds (65,535 cs) is the same frame again
+    const still = new Uint8ClampedArray(16).fill(90)
+    const long = await writeGif(
+      { start: 0, end: 700 },
+      { width: 2, height: 2 },
+      async () => still,
+      {
+        fps: 1,
+      },
+    )
+    expect(gifFrames(long)).toEqual([65_535, 4_465])
+    expect(sum(gifFrames(long))).toBe(70_000)
   })
 })

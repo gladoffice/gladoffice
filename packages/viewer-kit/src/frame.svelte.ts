@@ -158,7 +158,8 @@ export async function mountViewer(
       const converter = viewer.converters.find((c) => c.id === options?.format)
       if (!converter) return original
       const progress = options?.onProgress
-      const ask = !options?.background && !options?.agent && !options?.copy
+      // not `copy`: the shell writes every viewer Save As as a copy (save.ts, isCopy)
+      const ask = !options?.background && !options?.agent
       return converted(converter, progress && (() => progress()), ask)
     },
     saveFormats: () =>

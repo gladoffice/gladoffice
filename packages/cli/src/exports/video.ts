@@ -48,8 +48,8 @@ export async function produce(call: ExportCall): Promise<Produced> {
   const fps = wholeFlag(args, 'fps', 1, GIF_MAX_FPS, GIF_START.fps)
   const start = flagSeconds(args, 'start')
   const end = flagSeconds(args, 'end')
-  if (start !== undefined && end !== undefined && end <= start)
-    throw new CliError(EXIT.usage, `--end ${end} is not after --start ${start}`, undefined, {
+  if (end !== undefined && end <= (start ?? 0))
+    throw new CliError(EXIT.usage, `--end ${end} is not after --start ${start ?? 0}`, undefined, {
       reason: 'invalid_argument',
     })
   const name = basename(input)

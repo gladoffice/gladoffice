@@ -13,12 +13,15 @@ export async function askGif(
   value: GifSettings,
   t: (key: Key, params?: Record<string, string>) => string,
   onProgress?: () => void,
+  stop?: AbortSignal,
 ): Promise<GifSettings | null> {
   // the shell's capture waits for an answer: the dialog keeps it alive
   const alive = setInterval(() => onProgress?.(), 20_000)
   let view: ReturnType<typeof mount> | undefined
   try {
     return await new Promise<GifSettings | null>((done) => {
+      // the viewer closing answers Cancel
+      stop?.addEventListener('abort', () => done(null), { once: true })
       view = mount(GifDialog, { target, props: { value, t, done } })
     })
   } finally {

@@ -95,7 +95,13 @@ export async function openVideo(file: OfficeFile, context: EditorContext): Promi
         const { askGif } = await import('./ask-gif')
         const t = (key: Key, params?: Record<string, string>) =>
           text(ui.strings, ui.lang, key, params)
-        const chosen = await askGif(root, gifChoice, t, onProgress && (() => onProgress(0, 0)))
+        const chosen = await askGif(
+          root,
+          gifChoice,
+          t,
+          onProgress && (() => onProgress(0, 0)),
+          closing.signal,
+        )
         if (!chosen) throw new DOMException('Save canceled', 'AbortError')
         gifChoice = chosen
       }
