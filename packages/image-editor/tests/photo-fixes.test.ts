@@ -360,9 +360,19 @@ describe('Remove Scratches & Dust', () => {
         if (y < 140) scratch[y * w + x] = 1
         p.data.set([30, 30, 30, 255], (y * w + x) * 4)
       }
+    // another, 5 px wide, by the left edge, where the square round it is cut short (its own
+    // pixels counted in the whole square instead, 33 % of it was found); the 2 px of sky
+    // between it and the edge are a light mark of their own and crowd it a little
+    const edge = new Uint8Array(w * h)
+    for (let y = 10; y < 140; y++)
+      for (let x = 2; x < 7; x++) {
+        edge[y * w + x] = 1
+        p.data.set([30, 30, 30, 255], (y * w + x) * 4)
+      }
     const found = findDefects(p, OPTIONS)
     expect(share(found, blades)).toBeLessThanOrEqual(0.05)
     expect(share(found, scratch)).toBeGreaterThanOrEqual(0.9)
+    expect(share(found, edge)).toBeGreaterThanOrEqual(0.8)
   })
 
   it('remove scratches and dust raises the PSNR of a damaged picture and leaves a clean one nearly as it was', () => {

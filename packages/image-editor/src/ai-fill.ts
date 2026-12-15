@@ -234,26 +234,34 @@ export async function fillMarksByAi(
     }
   const fill = aiFill(run)
   const at = (c: number, size: number) => Math.max(0, Math.min(size - AI_SIZE, c - MARK_CONTEXT))
+  // a picture narrower or lower than the window is mirrored out to it, never scaled
+  const mirror = (v: number, size: number) => {
+    const m = v % (2 * size)
+    return m < size ? m : 2 * size - 1 - m
+  }
+  const S = AI_SIZE
   for (const [i, [cx, cy]] of cells.entries()) {
     const [x0, y0] = [at(cx, w), at(cy, h)]
-    const [bw, bh] = [Math.min(w, x0 + AI_SIZE) - x0, Math.min(h, y0 + AI_SIZE) - y0]
-    const data = new Uint8ClampedArray(bw * bh * 4)
-    const hole = new Uint8Array(bw * bh)
-    for (let y = 0; y < bh; y++) {
-      const from = (y + y0) * w + x0
-      data.set(p.data.subarray(from * 4, (from + bw) * 4), y * bw * 4)
-      hole.set(mask.subarray(from, from + bw), y * bw)
-    }
+    const [bw, bh] = [Math.min(w - x0, S), Math.min(h - y0, S)]
+    const data = new Uint8ClampedArray(S * S * 4)
+    const hole = new Uint8Array(S * S)
+    for (let y = 0; y < S; y++)
+      for (let x = 0; x < S; x++) {
+        const from = (y0 + mirror(y, bh)) * w + x0 + mirror(x, bw)
+        data.set(p.data.subarray(from * 4, from * 4 + 4), (y * S + x) * 4)
+        hole[y * S + x] = mask[from]!
+      }
     const share = (s: number) => onProgress?.((i + s) / cells.length)
-    const out = await fill({ width: bw, height: bh, data }, hole, share, signal)
+    const out = await fill({ width: S, height: S, data }, hole, share, signal)
     for (let y = cy; y < Math.min(h, cy + MARK_CELL); y++)
       for (let x = cx; x < Math.min(w, cx + MARK_CELL); x++) {
         if (!mask[y * w + x]) continue
-        const from = ((y - y0) * bw + x - x0) * 4
+        const from = ((y - y0) * S + x - x0) * 4
         p.data.set(out.subarray(from, from + 4), (y * w + x) * 4)
       }
     share(1)
   }
+  onProgress?.(1)
 }
 
 /**

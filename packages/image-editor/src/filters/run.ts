@@ -75,15 +75,19 @@ export async function smartFiltered(
   if (!def.patchFill || !aiFillShipped()) return filtered(def, values, src, signal, progress)
   const half = (from: number) => (share: number) => progress?.(from + share / 2)
   const marks = await filtered(def, { ...values, marksOnly: true }, src, signal, half(0))
+  half(0)(1)
   const mask = new Uint8Array(src.width * src.height)
   for (let q = 0; q < mask.length; q++) mask[q] = marks.data[q * 4 + 3] ? 1 : 0
   marks.data.set(src.data)
   try {
     const { fillMarksByAi } = await import('../ai-fill')
     await fillMarksByAi(marks, mask, fill, half(0.5), signal)
+    // with no marks no cell ran, so nothing else saw a Cancel made meanwhile
+    signal?.throwIfAborted()
     return marks
   } catch (error) {
-    if (isPlatformCancellation(error) || signal?.aborted) throw error
+    signal?.throwIfAborted()
+    if (isPlatformCancellation(error)) throw error
     // the model could not load or run (offline before its download, a failing backend)
     return filtered(def, values, src, signal, progress)
   }

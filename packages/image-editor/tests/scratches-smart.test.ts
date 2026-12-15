@@ -126,11 +126,14 @@ describe('Remove Scratches & Dust: Smart fill', () => {
       run,
     )
     const found = findDefects(damaged, OPTIONS)
-    // a picture smaller than the model is scaled to it and back, so the green is a little mixed
-    const greenish = ([r, g, b]: number[]) => r! < 60 && g! > 200 && b! < 60
-    for (let q = 0; q < found.length; q++)
-      if (found[q]) expect(greenish(rgb(out, q))).toBe(true)
-      else expect(rgb(out, q)).toEqual(rgb(damaged, q))
+    // a picture smaller than the model is mirrored out to it, never scaled: the green is pure,
+    // and the hole is every mark of the mirrored window, grown by a pixel
+    let wrong = 0
+    for (let q = 0; q < found.length; q++) {
+      const want = found[q] ? GREEN : rgb(damaged, q)
+      if (rgb(out, q).some((v, c) => v !== want[c])) wrong++
+    }
+    expect(wrong).toBe(0)
     expect(holes).toHaveLength(1)
     expect(progress.at(-1)).toBe(1)
     // the dialog's OK goes the same way, as one undo step
@@ -142,7 +145,7 @@ describe('Remove Scratches & Dust: Smart fill', () => {
     await fireEvent.click($('[data-pe-dialog] [data-pe-adjust-ok]')!)
     await waitFor(() => expect(doc.history.steps.map((s) => s.label)).toEqual(['removeScratches']))
     const q = found.indexOf(1)
-    expect(greenish(rgb(doc.layer.pixels, q))).toBe(true)
+    expect(rgb(doc.layer.pixels, q)).toEqual(GREEN)
   })
 
   it('without the pack, or when the model fails, OK fills with the Content-aware fill', async () => {
@@ -174,5 +177,14 @@ describe('Remove Scratches & Dust: Smart fill', () => {
       smartFiltered(removeScratches, values(), damaged, stop.signal, undefined, cancelling),
     ).rejects.toMatchObject({ name: 'AbortError' })
     expect(damaged.data).toEqual(before)
+    // a flat picture has no marks and no cell runs: a Cancel made meanwhile still counts
+    const late = new AbortController()
+    const flat: Pixels = {
+      width: 64,
+      height: 64,
+      data: new Uint8ClampedArray(64 * 64 * 4).fill(90),
+    }
+    const found = smartFiltered(removeScratches, values(), flat, late.signal, () => late.abort())
+    await expect(found).rejects.toMatchObject({ name: 'AbortError' })
   })
 })

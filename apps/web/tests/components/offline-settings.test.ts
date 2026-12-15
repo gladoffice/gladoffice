@@ -100,8 +100,11 @@ it('each choice shows what is kept of its size and downloads its own tier', asyn
     '488.3 kB of 1.9 MB on this computer',
   )
   expect($('[data-tier="everything"] small')!.textContent).toBe('0 byte of 8.6 MB on this computer')
-  button('everything').click()
+  button('essentials').click()
   await vi.waitFor(() => expect(commands()).toEqual(['offline_download']))
+  expect(app.sent.at(-1)).toEqual(['offline_download', { tier: 'essentials' }])
+  button('everything').click()
+  await vi.waitFor(() => expect(commands()).toEqual(['offline_download', 'offline_download']))
   expect(app.sent.at(-1)).toEqual(['offline_download', { tier: 'everything' }])
   // a tier already kept in full has nothing left to download
   push({ ...idle(), essentials: { bytes: 2_000_000, kept: 2_000_000 } })

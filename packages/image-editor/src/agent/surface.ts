@@ -162,11 +162,12 @@ export function createPictureAgentSurface(
         import('../filters/load'),
         import('../filters/run'),
       ])
-      // each new tenth keeps the call alive past the RPC's deadline (agent-rpc.md, Long calls)
-      let tenth = -1
+      // each new hundredth keeps the call alive past the RPC's deadline (agent-rpc.md, Long
+      // calls): a Smart fill's cell can take seconds, and a tenth is several cells
+      let step = -1
       return smartFiltered(await loadFilter(name), values, src, run.signal, (share) => {
-        const done = Math.floor(share * 10)
-        if (done !== tenth) run.progress({ done: (tenth = done), total: 10 })
+        const done = Math.floor(share * 100)
+        if (done !== step) run.progress({ done: (step = done), total: 100 })
       })
     },
     text: async (doc: PictureDoc, spec: TextSpec) => {

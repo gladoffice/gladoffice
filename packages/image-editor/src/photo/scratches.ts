@@ -219,7 +219,7 @@ function clearOf(lines: Part[], w: number, h: number, r: number): (p: Part) => n
     }
   }
   return ({ part, across }) => {
-    const most = LINE_CROWD + part.length / across / (2 * r + 1)
+    const width = part.length / across
     return part.filter((q) => {
       const px = q % w
       const py = (q - px) / w
@@ -227,7 +227,10 @@ function clearOf(lines: Part[], w: number, h: number, r: number): (p: Part) => n
       const [y0, y1] = [Math.max(0, py - r), Math.min(h, py + r + 1)]
       const marked =
         sums[y1 * W + x1]! - sums[y0 * W + x1]! - sums[y1 * W + x0]! + sums[y0 * W + x0]!
-      return marked <= most * (x1 - x0) * (y1 - y0)
+      // the part's own pixels in the square: its width along the square's longer side, which
+      // the frame cuts short by an edge
+      const own = width * Math.max(x1 - x0, y1 - y0)
+      return marked - own <= LINE_CROWD * (x1 - x0) * (y1 - y0)
     })
   }
 }

@@ -118,7 +118,12 @@ test('remove scratches previews, shows the mask in the preview only and applies 
   await expect.poll(() => hasRed(canvas), { timeout: SLOW }).toBe(true)
   await expect(history.getByRole('button')).toHaveText(['Open', 'Brush'])
 
-  // OK treats Show the mask as off: one step, the scratch filled, nothing red
+  // OK treats Show the mask as off: one step, the scratch filled, nothing red; the build ships
+  // the inpaint pack, so the Smart fill model fills it, from our own origin
+  const model: string[] = []
+  page.context().on('request', (request) => {
+    if (request.url().endsWith('/migan_pipeline_fp16.onnx')) model.push(request.url())
+  })
   await dialog.locator('[data-pe-adjust-ok]').click()
   await expect(dialog).toHaveCount(0)
   await expect(history.getByRole('button')).toHaveText(
@@ -127,6 +132,8 @@ test('remove scratches previews, shows the mask in the preview only and applies 
   )
   await expect.poll(() => darkest(canvas)).toBeGreaterThan(200)
   expect(await hasRed(canvas)).toBe(false)
+  expect(model.length).toBeGreaterThan(0)
+  expect(model.every((url) => url.startsWith(`${new URL(page.url()).origin}/cutout/`))).toBe(true)
 
   await root.getByRole('button', { name: 'Undo', exact: true }).click()
   await expect.poll(() => darkest(canvas)).toBeLessThan(100)

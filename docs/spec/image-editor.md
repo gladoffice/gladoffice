@@ -2821,7 +2821,8 @@ language until their translation.
   with 60 specks 80–88 %). Lines that crowd are the picture's own too (grass, twigs, wood
   grain, the edges of a stack of paper, star trails): of a scratch only the pixels go round
   which the parts larger than a speck, of either kind, cover at most 6 % of the square of
-  radius 5 × Max size beyond the scratch's own mean width; a scratch that runs from a clear sky
+  radius 5 × Max size beyond the scratch's own pixels there (its mean width along the square's
+  longer side, which the frame cuts short by an edge); a scratch that runs from a clear sky
   into grass goes in the sky and stays in the grass (owner's tuning pass, 2026-12-15; the
   owner's scans in `fixtures-local/photo-ai/` were not on the machine, so it was measured on
   library photos: found on clean photos at the defaults before → after, a starry mountain
@@ -2845,9 +2846,12 @@ language until their translation.
   Smart option's worker, download and Cancel) then fills them at full size, never scaled: the
   picture is cut into cells of 384 px, and each cell that holds marks goes to the model in the
   512 × 512 window round it (64 px of context on every side, moved inside the picture at its
-  edges). Every mark in the window is hole to the model, but only the cell's marks are
+  edges; a picture narrower or lower than 512 px is mirrored out to the window, never
+  scaled). Every mark in the window is hole to the model, but only the cell's marks are
   written, so a mark across two cells is filled from both sides. The share done is half the
-  finding and half the cells filled (the first cell's part is the model's download). Where the
+  finding and half the cells filled (the first cell's part is the model's download); the op
+  reports each new hundredth to the agent, as a cell can take seconds (agent-rpc.md, Long
+  calls). A Cancel counts even when no mark was found and no cell ran. Where the
   model cannot load or run (offline before its first download, a failing backend) the filter
   runs again with the Content-aware fill, so OK still repairs; Cancel stops either. The
   preview (Show the mask too) and the command line (which has no model) keep the
@@ -2890,7 +2894,9 @@ drawn in code with scripted damage, `tests/damaged-photo.ts`):
   the edges before the share), and 15 dust specks on that sky still found at 90 % or more
 - `the detector leaves lines in a crowd of lines alone and still finds a scratch in clear ground`:
   grass of dark blades 9 px apart, at most 5 % of the blade pixels found (99.9 % before the
-  crowd of lines), and a scratch across the sky above it found at 90 % or more
+  crowd of lines), a scratch across the sky above it found at 90 % or more, and a 5 px
+  scratch by the left edge at 80 % or more (33 % while its own pixels were counted in the
+  whole square)
 - `remove scratches and dust raises the PSNR of a damaged picture and leaves a clean one nearly as it was`
   (measured: 23.0 dB damaged, 27.8 dB repaired; the test asks for 4 dB more)
 - `show the mask paints the found pixels red in the preview only`
@@ -2904,7 +2910,8 @@ during the Smart fill leaves the layer as it was`
   `image apply blurs the background with the cut-out model`
 - E2E (`e2e/web/image-editor-photo-fixes.spec.ts`, Chromium): `blur background finds the subject,
 previews, applies as one undo step`, `remove scratches previews, shows the mask in the preview
-only and applies as one undo step`
+only and applies as one undo step` (its OK fills with the Smart fill model, asked for from our
+  own origin)
 
 #### Auto adjustments (owner decision, 2026-12-10; Alpha)
 
