@@ -47,7 +47,9 @@ keeps its behaviour and its spec.
   library is an `AsyncTask` (napi-rs) or runs on the addon's own Tokio runtime; the main
   process's event loop never waits on it. The bridge endpoint and the agent host keep their
   Tokio code unchanged.
-- **One window.** The app keeps one main window (`main`); editors stay frames inside it. No
+- **One window.** The app keeps one main window (`main`); editors stay frames inside it. The
+  quick bar (desktop.md, Quick bar) is the only other window, with a preload and a channel of
+  its own (The quick bar window, below). No
   `window.open`: `setWindowOpenHandler` denies every request and hands an `http:` or `https:`
   URL to `shell.openExternal` (the external-link rule in AGENTS.md), one per click or key
   press within a second of it: Electron has no popup blocker, and a script in a previewed
@@ -399,7 +401,9 @@ agree:
   answers `{ ok }` or `{ error }` and the preload unwraps it.
 - **Events.** One channel, `gladoffice:event`, `(name, payload)`, sent to the main window
   only: `window-maximized`, `close-requested`, `open-files`, `bridge-mail`,
-  `agent-message`, `agent-permission-answered`, `update-status`.
+  `agent-message`, `agent-permission-answered`, `update-status`, `quickbar-open-recent` (the
+  quick bar window has its own channel, `gladoffice:quickbar-event`: `quickbar-files`,
+  `quickbar-shown`).
 - **The gate's checks, in order.** The sender is the main window and the calling frame's
   origin is `app://gladoffice` (the top frame or an editor frame; a content frame, and a
   sandboxed frame, whose origin is opaque, are refused); the command is in `COMMANDS`; a
@@ -516,6 +520,68 @@ asked for while the window waits for a pending version asks nothing more`.
 - **Downloads.** Chromium saves only the page's own downloads (`blob:app://gladoffice/…`,
   `downloadFile`); any other download, from an embed or a content frame, is cancelled
   (`will-download`). Test: `only the app's own downloads are saved` (`policy.test.ts`).
+
+### The quick bar window
+
+The quick bar (desktop.md, Quick bar; `electron/quickbar.ts`) is a second `BrowserWindow` on
+`app://gladoffice/quickbar.html`, with the main window's web preferences (sandbox, context
+isolation, no Node) and the default session, so every rule above (origins, headers, the
+request guard, navigation, permissions, downloads) holds for it too. It is made on first use
+and hidden by Esc; when the main window closes it is destroyed with it, so the app quits as
+before, and when the app runs for the bar alone, closing the bar quits it.
+
+- **Its own preload, its own channel.** `quickbar-preload.ts` exposes `gladofficeQuickBar`
+  only: `call(command, args, body?)` on `gladoffice:quickbar`, `on(event, listener)` and
+  `add(files)`. It has no `gladofficeDesktop`, so the platform in the bar's page and in the
+  editors it converts with is the web one (`appIpc` finds no app IPC): they reach no addon
+  command, and native compute is not used there (the WASM path, as in a browser). The main
+  process answers a quick bar call only from the bar's own web contents, its top frame, at
+  `app://gladoffice`; a call from the main window on that channel, and a quick bar call on
+  `gladoffice:invoke`, are refused.
+- **Calls** (each checked as the gate checks: exact keys, types, bounds; `QUICKBAR_COMMANDS`):
+  `files` (the given files' numbers, names and sizes; a path keeps its number while the app
+  runs, so a list replaced during a conversion never turns a number into another file),
+  `read { index }` (a given file's bytes, at most
+  2 GiB), `pick { extensions }` (the system's picker, modal to the bar, filtered to those
+  extensions or to none; the picked files replace the list), `write { index, name }` with the
+  result's bytes (beside given file `index`, or in Downloads for `null`; `name` a conversion's
+  kind of name: at most 255 characters with an extension, no separator, no `:` (a Windows
+  stream), not hidden, no Windows device name, no trailing dot or space, and no extension that
+  runs (`exe`, `bat`, `lnk`, `desktop`, `sh`, …); written with `wx` under the
+  first free name, answered with the result's number), `open_source { index }`,
+  `open_result { id }`, `reveal_result { id }`, `open_recent { id }` (sent to the main page as
+  `quickbar-open-recent`, which opens it as Home does; a page still loading asks for it once with
+  `quickbar_recent`), `open_file` (the system's open picker,
+  then the picked files open in the main window), `open_app`, `clear` and `hide`. Opening a
+  path goes through the addon's `launchFiles`, as a launch does (granted, then delivered or
+  queued); a main window that does not exist yet is made first.
+- **What the page can name.** Only files the user gave the bar: a launch's paths (`--quickbar`,
+  existing regular files, resolved against the launch's folder), a picker's, or a dropped or
+  pasted `File`'s path (`webUtils.getPathForFile` in the preload; a `File` the page made has
+  none, and the preload takes only a real array of real `File`s, so `add` cannot be fed a
+  path). Each is kept by its real path (a link followed once, when given) and refused inside the
+  app's own folders (its data folder, its resources). The page names files and results by
+  number and never sends a path; a result's folder is its source's. Clear app data makes the bar
+  forget every file and result (and closes it).
+- **Early launches.** A second launch that arrives while the first is still starting (Explorer
+  starts one per selected file) waits and is handled once the app is up; a macOS `open-file`
+  before `ready` and a `--quickbar` launch are both honoured.
+- **Launch.** `--quickbar` on the command line (the first instance's or a second launch's)
+  hands the files after it to the bar and nothing to the addon's `launchArgs`; a first
+  instance started so opens no main window. Linux: `app.commandLine.appendSwitch('enable-features',
+'GlobalShortcutsPortal')` before `ready`, so a Wayland session registers the shortcut through
+  the desktop portal.
+- **Shortcut.** `globalShortcut.register` with the setting (`quickbar.json`: `{ shortcut }`,
+  an accelerator or `null` for off); `quickbar_settings` and `quickbar_set_shortcut { shortcut }`
+  (main window, top frame) read and change it; a shortcut the system refuses is kept as the
+  setting (the next start tries again) and answered `registered: false`. Accelerators are
+  checked (`validShortcut`: one or more of `Control`, `Alt`, `Shift`, `Command` (macOS only)
+  with one key, `A`–`Z`, `0`–`9`, `Space` or `F1`–`F12`, and at least one modifier other than
+  Shift) before `register`, which throws on text it cannot read. Unregistered at `will-quit`.
+
+Acceptance (Vitest, `apps/desktop/electron/quickbar.test.ts`): the tests listed in desktop.md,
+Quick bar and file manager menus; (`gate.test.ts`) `the commands are the addon's exports and
+Electron's own` covers `quickbar_settings` and `quickbar_set_shortcut`.
 
 Acceptance (Vitest, `apps/desktop/electron/*.test.ts`): `an unknown command is refused`,
 `a frame of another origin is refused`, `an editor frame may call, but not a top-frame-only

@@ -44,6 +44,70 @@ export function refreshFeed(feed, file) {
 }
 
 /**
+ * The formats the file managers' menus appear on (docs/spec/desktop.md, Quick bar and file
+ * manager menus): every associated one, and what the conversion table's picture, sound, video
+ * and e-book kinds open. Code and data files get none. windows/file-associations.nsh lists the
+ * same (GLADOFFICE_MENU_TYPES; file-associations.test.mjs).
+ */
+export function menuExtensions(associations, kinds) {
+  const media = kinds.filter((kind) =>
+    ['images', 'audio', 'video', 'ebook'].includes(kind.category),
+  )
+  return [
+    ...new Set([...associations.flatMap((a) => a.ext), ...media.flatMap((kind) => kind.opens)]),
+  ]
+}
+
+/** where the .deb installs each menu file */
+const MENU_FILES = {
+  'gladoffice-servicemenu.desktop': '/usr/share/kio/servicemenus/gladoffice.desktop',
+  'gladoffice-convert.nemo_action': '/usr/share/nemo/actions/gladoffice-convert.nemo_action',
+}
+
+/** Dolphin's service menu (by MIME type) and Nemo's action (by extension). */
+export function linuxMenus(associations, kinds) {
+  const types = [
+    ...new Set(associations.map((a) => a.mimeType)),
+    'image/*',
+    'audio/*',
+    'video/*',
+    'application/epub+zip',
+  ]
+  return {
+    'gladoffice-servicemenu.desktop': [
+      '[Desktop Entry]',
+      'Type=Service',
+      // Plasma 5 reads the service type, Plasma 6 the folder
+      'X-KDE-ServiceTypes=KonqPopupMenu/Plugin',
+      `MimeType=${types.join(';')};`,
+      'Actions=convert;open;',
+      'X-KDE-Submenu=GladOffice',
+      '',
+      '[Desktop Action convert]',
+      'Name=Convert with GladOffice…',
+      'Icon=gladoffice',
+      'Exec=gladoffice --quickbar %F',
+      '',
+      '[Desktop Action open]',
+      'Name=Open with GladOffice',
+      'Icon=gladoffice',
+      'Exec=gladoffice %F',
+      '',
+    ].join('\n'),
+    'gladoffice-convert.nemo_action': [
+      '[Nemo Action]',
+      'Name=Convert with GladOffice…',
+      'Comment=Convert the selected files with the GladOffice quick bar',
+      'Exec=gladoffice --quickbar %F',
+      'Icon-Name=gladoffice',
+      'Selection=notnone',
+      `Extensions=${menuExtensions(associations, kinds).join(';')};`,
+      '',
+    ].join('\n'),
+  }
+}
+
+/**
  * electron-builder's configuration for one build: electron-builder.json with each system's
  * form of the association list. electron-builder would write its own MIME definition for
  * every type on Linux (redefining application/pdf and the rest), so Linux gets the MIME
@@ -68,6 +132,7 @@ export function builderConfig(base, { stage, output, dist, content, version }) {
   config.deb.fpm = [
     `${join(desktop, 'resources/gladoffice.xml')}=/usr/share/mime/packages/gladoffice.xml`,
     `${join(desktop, 'apt/gladoffice.gpg')}=/usr/share/gladoffice/gladoffice.gpg`,
+    ...Object.entries(MENU_FILES).map(([file, path]) => `${join(stage, 'menus', file)}=${path}`),
     `${join(dist, 'licenses')}/=/usr/share/doc/gladoffice/licenses`,
     `${join(stage, 'resources/licenses')}/=/usr/share/doc/gladoffice/native-licenses`,
   ]
@@ -205,7 +270,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     withoutLibraries: values['without-libraries'],
     version,
   })
-  const config = builderConfig(readJson(join(desktop, 'electron-builder.json')), {
+  const base = readJson(join(desktop, 'electron-builder.json'))
+  const kinds = readJson(join(repo, 'packages/platform/src/conversions.json')).kinds
+  mkdirSync(join(stage, 'menus'))
+  for (const [file, text] of Object.entries(linuxMenus(base.fileAssociations, kinds)))
+    writeFileSync(join(stage, 'menus', file), text)
+  const config = builderConfig(base, {
     stage,
     output: out,
     dist: resolve(values.dist),

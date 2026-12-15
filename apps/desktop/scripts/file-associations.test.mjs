@@ -8,7 +8,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { builderConfig } from './package.mjs'
+import { builderConfig, linuxMenus, menuExtensions } from './package.mjs'
 
 const read = (path) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8')
 const config = JSON.parse(read('../electron-builder.json'))
@@ -193,8 +193,8 @@ function windowsMachine() {
       let line = raw.trim()
       macro.params.forEach((param, index) => (line = line.replaceAll(`\${${param}}`, args[index])))
       if (!line || line.startsWith(';')) continue
-      const words = [...line.matchAll(/"([^"]*)"|(\S+)/g)].map(([, quoted, bare]) =>
-        (quoted ?? bare).replace(/\$R0/g, () => vars.$R0),
+      const words = [...line.matchAll(/"([^"]*)"|'([^']*)'|(\S+)/g)].map(
+        ([, quoted, single, bare]) => (quoted ?? single ?? bare).replace(/\$R0/g, () => vars.$R0),
       )
       const [op, ...rest] = words
       if (op === '${IfNot}' && rest[0] === '${isUpdated}') {
@@ -226,6 +226,7 @@ function windowsMachine() {
       else if (op === 'WriteRegStr') write(rest[1], rest[2], rest[3])
       else if (op === 'DeleteRegValue') deleteValue(rest[1], rest[2])
       else if (op === 'DeleteRegKey' && rest[0] === '/ifempty') deleteKey(rest[2], true)
+      else if (op === 'DeleteRegKey') deleteKey(rest[1], false)
       else if (op !== 'System::Call') assert.fail(`the model does not run: ${line}`)
     }
   }
@@ -404,4 +405,87 @@ test('the Linux MIME definitions cover every GladOffice format the desktop file 
   assert.equal(built.fileAssociations, undefined)
   assert.equal(built.linux.fileAssociations, undefined)
   assert.deepEqual(config.linux.executableArgs, ['%F'])
+})
+
+// The file managers' menus (docs/spec/desktop.md, Quick bar and file manager menus)
+const kinds = JSON.parse(read('../../../packages/platform/src/conversions.json')).kinds
+const MENU = (ext) => `Software\\Classes\\SystemFileAssociations\\.${ext}\\shell\\GladOffice`
+
+test('the Windows menu offers Open and Convert for every menu format and the uninstall removes it', () => {
+  const nsh = read('../windows/file-associations.nsh')
+  const list = /!macro GLADOFFICE_MENU_TYPES MACRO\n([\s\S]*?)!macroend/.exec(nsh)
+  assert.ok(list, 'the hook lists the menu types')
+  const listed = [...list[1].matchAll(/!insertmacro \$\{MACRO\} "([^"]+)"/g)].map(([, ext]) => ext)
+  const extensions = menuExtensions(associations, kinds)
+  assert.deepEqual(listed, extensions)
+  for (const ext of ['docx', 'pdf', 'png', 'heic', 'mp3', 'mp4', 'epub', 'svg'])
+    assert.ok(extensions.includes(ext), ext)
+  // a code file is no document: no menu on every .js and .json
+  for (const ext of ['js', 'json', 'py']) assert.ok(!extensions.includes(ext), ext)
+
+  const machine = windowsMachine()
+  const other = 'Software\\Classes\\SystemFileAssociations\\.png\\shell\\Other\\command'
+  machine.write(other, '', 'Other.exe "%1"')
+  machine.install()
+  machine.install()
+  for (const ext of extensions) {
+    assert.equal(machine.read(MENU(ext), 'MUIVerb'), 'GladOffice', ext)
+    // an empty SubCommands makes the shell subkey a cascading menu
+    assert.ok(machine.keyExists(MENU(ext)) && machine.read(MENU(ext), 'SubCommands') === '', ext)
+    assert.equal(machine.read(`${MENU(ext)}\\shell\\open`, 'MUIVerb'), 'Open with GladOffice')
+    assert.equal(machine.read(`${MENU(ext)}\\shell\\open\\command`, ''), '"$appExe" "%1"')
+    assert.equal(
+      machine.read(`${MENU(ext)}\\shell\\convert`, 'MUIVerb'),
+      'Convert with GladOffice...',
+    )
+    assert.equal(
+      machine.read(`${MENU(ext)}\\shell\\convert\\command`, ''),
+      '"$appExe" --quickbar "%1"',
+    )
+  }
+  machine.uninstall()
+  for (const ext of extensions) {
+    assert.ok(!machine.keyExists(MENU(ext)), ext)
+    if (ext !== 'png')
+      assert.ok(!machine.keyExists(`Software\\Classes\\SystemFileAssociations\\.${ext}`), ext)
+  }
+  // another program's entry on the same type stays
+  assert.equal(machine.read(other, ''), 'Other.exe "%1"')
+})
+
+test('the Linux menus cover the same formats and start the quick bar', () => {
+  const menus = linuxMenus(associations, kinds)
+  const dolphin = menus['gladoffice-servicemenu.desktop']
+  assert.match(dolphin, /^\[Desktop Entry\]\nType=Service\n/)
+  assert.match(dolphin, /^X-KDE-Submenu=GladOffice$/m)
+  assert.match(dolphin, /^Actions=convert;open;$/m)
+  const mimes = /^MimeType=(.*);$/m.exec(dolphin)[1].split(';')
+  for (const type of new Set(associations.map((a) => a.mimeType)))
+    assert.ok(mimes.includes(type), type)
+  for (const type of ['image/*', 'audio/*', 'video/*', 'application/epub+zip'])
+    assert.ok(mimes.includes(type), type)
+  assert.match(dolphin, /^Exec=gladoffice --quickbar %F$/m)
+  assert.match(dolphin, /^Exec=gladoffice %F$/m)
+  const nemo = menus['gladoffice-convert.nemo_action']
+  assert.match(nemo, /^\[Nemo Action\]\n/)
+  assert.match(nemo, /^Exec=gladoffice --quickbar %F$/m)
+  assert.equal(/^Extensions=(.*);$/m.exec(nemo)[1], menuExtensions(associations, kinds).join(';'))
+  // the .deb installs both where the file managers read them
+  const built = builderConfig(config, { stage: '/s', output: '/o', dist: '/d', content: '/c' })
+  assert.ok(
+    built.deb.fpm.includes(
+      '/s/menus/gladoffice-servicemenu.desktop=/usr/share/kio/servicemenus/gladoffice.desktop',
+    ),
+  )
+  assert.ok(
+    built.deb.fpm.includes(
+      '/s/menus/gladoffice-convert.nemo_action=/usr/share/nemo/actions/gladoffice-convert.nemo_action',
+    ),
+  )
+  // every launcher's right-click menu: Quick bar (the desktop file's action)
+  assert.equal(config.linux.desktop.entry.Actions, 'quickbar;')
+  assert.deepEqual(config.linux.desktop.desktopActions.quickbar, {
+    Name: 'Quick bar',
+    Exec: 'gladoffice --quickbar',
+  })
 })

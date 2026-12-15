@@ -109,6 +109,110 @@
   Pop $R0
 !macroend
 
+; Explorer's menu on a file (docs/spec/desktop.md, Quick bar and file manager menus): GladOffice ›
+; Open with GladOffice and Convert with GladOffice..., on every associated format and on the
+; pictures, sounds, videos and e-books the conversion table opens (menuExtensions in
+; scripts/package.mjs; file-associations.test.mjs keeps the two lists equal). Under
+; SystemFileAssociations, so no program's default or class changes.
+!macro GLADOFFICE_MENU_TYPES MACRO
+  !insertmacro ${MACRO} "docx"
+  !insertmacro ${MACRO} "docm"
+  !insertmacro ${MACRO} "dotx"
+  !insertmacro ${MACRO} "dotm"
+  !insertmacro ${MACRO} "doc"
+  !insertmacro ${MACRO} "odt"
+  !insertmacro ${MACRO} "rtf"
+  !insertmacro ${MACRO} "xlsx"
+  !insertmacro ${MACRO} "xlsm"
+  !insertmacro ${MACRO} "xltx"
+  !insertmacro ${MACRO} "xltm"
+  !insertmacro ${MACRO} "xls"
+  !insertmacro ${MACRO} "xlsb"
+  !insertmacro ${MACRO} "ods"
+  !insertmacro ${MACRO} "csv"
+  !insertmacro ${MACRO} "tsv"
+  !insertmacro ${MACRO} "pptx"
+  !insertmacro ${MACRO} "pptm"
+  !insertmacro ${MACRO} "ppsx"
+  !insertmacro ${MACRO} "potx"
+  !insertmacro ${MACRO} "potm"
+  !insertmacro ${MACRO} "ppsm"
+  !insertmacro ${MACRO} "pdf"
+  !insertmacro ${MACRO} "glad"
+  !insertmacro ${MACRO} "gladdoc"
+  !insertmacro ${MACRO} "gladsheet"
+  !insertmacro ${MACRO} "gladaudio"
+  !insertmacro ${MACRO} "md"
+  !insertmacro ${MACRO} "markdown"
+  !insertmacro ${MACRO} "txt"
+  !insertmacro ${MACRO} "gladmusic"
+  !insertmacro ${MACRO} "musicxml"
+  !insertmacro ${MACRO} "mxl"
+  !insertmacro ${MACRO} "mid"
+  !insertmacro ${MACRO} "midi"
+  !insertmacro ${MACRO} "abc"
+  !insertmacro ${MACRO} "png"
+  !insertmacro ${MACRO} "jpg"
+  !insertmacro ${MACRO} "webp"
+  !insertmacro ${MACRO} "jpeg"
+  !insertmacro ${MACRO} "gif"
+  !insertmacro ${MACRO} "avif"
+  !insertmacro ${MACRO} "tif"
+  !insertmacro ${MACRO} "tiff"
+  !insertmacro ${MACRO} "psd"
+  !insertmacro ${MACRO} "bmp"
+  !insertmacro ${MACRO} "ico"
+  !insertmacro ${MACRO} "tga"
+  !insertmacro ${MACRO} "heic"
+  !insertmacro ${MACRO} "heif"
+  !insertmacro ${MACRO} "jxl"
+  !insertmacro ${MACRO} "dng"
+  !insertmacro ${MACRO} "cr2"
+  !insertmacro ${MACRO} "cr3"
+  !insertmacro ${MACRO} "nef"
+  !insertmacro ${MACRO} "arw"
+  !insertmacro ${MACRO} "orf"
+  !insertmacro ${MACRO} "rw2"
+  !insertmacro ${MACRO} "raf"
+  !insertmacro ${MACRO} "svg"
+  !insertmacro ${MACRO} "mp3"
+  !insertmacro ${MACRO} "wav"
+  !insertmacro ${MACRO} "m4a"
+  !insertmacro ${MACRO} "flac"
+  !insertmacro ${MACRO} "ogg"
+  !insertmacro ${MACRO} "aac"
+  !insertmacro ${MACRO} "opus"
+  !insertmacro ${MACRO} "epub"
+  !insertmacro ${MACRO} "mobi"
+  !insertmacro ${MACRO} "azw3"
+  !insertmacro ${MACRO} "azw"
+  !insertmacro ${MACRO} "fb2"
+  !insertmacro ${MACRO} "fbz"
+  !insertmacro ${MACRO} "cbz"
+  !insertmacro ${MACRO} "mp4"
+  !insertmacro ${MACRO} "webm"
+  !insertmacro ${MACRO} "mov"
+  !insertmacro ${MACRO} "m4v"
+!macroend
+
+; An empty SubCommands makes the verb a cascading menu of the verbs under its own shell key.
+; The words stay ASCII: this file is read in the build machine's code page.
+!macro GLADOFFICE_MENU EXT
+  WriteRegStr SHCTX "Software\Classes\SystemFileAssociations\.${EXT}\shell\GladOffice" "MUIVerb" "GladOffice"
+  WriteRegStr SHCTX "Software\Classes\SystemFileAssociations\.${EXT}\shell\GladOffice" "Icon" "$appExe"
+  WriteRegStr SHCTX "Software\Classes\SystemFileAssociations\.${EXT}\shell\GladOffice" "SubCommands" ""
+  WriteRegStr SHCTX "Software\Classes\SystemFileAssociations\.${EXT}\shell\GladOffice\shell\open" "MUIVerb" "Open with GladOffice"
+  WriteRegStr SHCTX "Software\Classes\SystemFileAssociations\.${EXT}\shell\GladOffice\shell\open\command" "" '"$appExe" "%1"'
+  WriteRegStr SHCTX "Software\Classes\SystemFileAssociations\.${EXT}\shell\GladOffice\shell\convert" "MUIVerb" "Convert with GladOffice..."
+  WriteRegStr SHCTX "Software\Classes\SystemFileAssociations\.${EXT}\shell\GladOffice\shell\convert\command" "" '"$appExe" --quickbar "%1"'
+!macroend
+
+!macro GLADOFFICE_NO_MENU EXT
+  DeleteRegKey SHCTX "Software\Classes\SystemFileAssociations\.${EXT}\shell\GladOffice"
+  DeleteRegKey /ifempty SHCTX "Software\Classes\SystemFileAssociations\.${EXT}\shell"
+  DeleteRegKey /ifempty SHCTX "Software\Classes\SystemFileAssociations\.${EXT}"
+!macroend
+
 !macro customInit
   !insertmacro GLADOFFICE_OTHER_TYPES GLADOFFICE_KEEP_EARLIER
   !insertmacro GLADOFFICE_OWN_TYPES GLADOFFICE_KEEP_EARLIER
@@ -116,6 +220,7 @@
 
 !macro customInstall
   !insertmacro GLADOFFICE_OTHER_TYPES GLADOFFICE_OPEN_WITH
+  !insertmacro GLADOFFICE_MENU_TYPES GLADOFFICE_MENU
   ; Explorer reads the changed associations now, not at the next sign-in
   System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
 !macroend
@@ -124,6 +229,7 @@
   ${IfNot} ${isUpdated}
     !insertmacro GLADOFFICE_OTHER_TYPES GLADOFFICE_CLOSE_WITH
     !insertmacro GLADOFFICE_OWN_TYPES GLADOFFICE_CLOSE_WITH
+    !insertmacro GLADOFFICE_MENU_TYPES GLADOFFICE_NO_MENU
     System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
   ${EndIf}
 !macroend

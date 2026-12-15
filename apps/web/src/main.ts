@@ -43,6 +43,7 @@ import {
   confirmReload,
   hasUnsavedWork,
   prepareReload,
+  openFile,
   openFromSystem,
   restoreSession,
   startWorkspace,
@@ -56,6 +57,7 @@ import {
   appCommand,
   desktopBridgeChannel,
   onDesktopOpen,
+  onQuickBarOpenRecent,
   onWindowCloseRequested,
   platform,
   setDialogHost,
@@ -327,7 +329,18 @@ void restoreSession(
     void import('./lib/showcase').then((m) => m.openMotionShowcase(startupShowcase.key))
 })
 
-if (platform.app === 'desktop') void onDesktopOpen(openFromSystem)
+if (platform.app === 'desktop') {
+  void onDesktopOpen(openFromSystem)
+  // a recent file the quick bar picked opens here (desktop-electron.md, The quick bar window):
+  // the one it picked before this page listened, then each later one
+  const openRecent = (id: string | null) =>
+    id &&
+    void platform.files.get(id).then((file) => {
+      if (file) void openFile(file)
+    })
+  onQuickBarOpenRecent(openRecent)
+  void appCommand<string | null>('quickbar_recent').then(openRecent, () => undefined)
+}
 // the default Region follows the system's regional format (shell.md, Settings › Region)
 if (platform.app === 'desktop')
   void Promise.all([

@@ -51,6 +51,24 @@ export function choiceFor(listed: Listed, extension: string): Choice | undefined
   )
 }
 
+/**
+ * a target's name as Save as type says it (`label`: saveFormatLabel): through the first listed
+ * file that reaches it, else through the first kind that writes it
+ */
+export function targetName(
+  ext: string,
+  listed: readonly Listed[],
+  label: (kind: EditorKind | undefined, id: string, ext: string) => string,
+): string {
+  for (const entry of listed) {
+    const choice = choiceFor(entry, ext)
+    if (choice) return label(choice.kind, choice.target.id, ext)
+  }
+  const kind = conversions.find((entry) => entry.targets.some((target) => target.ext === ext))
+  const target = kind?.targets.find((entry) => entry.ext === ext)
+  return label(kind?.kind, target?.id ?? ext, ext)
+}
+
 /** the categories present, in the order their first file was listed */
 export const categoriesOf = (files: readonly Listed[]): ConversionCategory[] => [
   ...new Set(files.flatMap((listed) => (listed.category ? [listed.category] : []))),
