@@ -175,7 +175,10 @@ with its kept thumbnail`, `Remove offline copy deletes only files named by a SHA
 file cut short is fetched again`, `a request for a file a paused download was fetching still
 gets it`, `the list is taken without blocking and the start waits only for the switch`;
 (`apps/web/tests/components/offline-settings.test.ts`) `a stopped download says why in the
-page's words`; (`apps/desktop/electron/agent-guard.test.ts`) `with no network an
+page's words`, `each choice shows what is kept of its size and downloads its own tier`, `a
+running download shows its progress and Pause, and no second download starts`, `the no-network
+switch shows the kept state, is sent as it changes and stops downloads`, `Remove offline copy
+shows only when files are kept, and asks the main process`; (`apps/desktop/electron/agent-guard.test.ts`) `with no network an
 AI request is refused, except to this computer`, `with no network no local agent starts`;
 (`apps/web` AI panel) `the offline refusals have their own problem text`;
 (`apps/desktop/scripts/offline-list.test.mjs`) `the offline list pins
