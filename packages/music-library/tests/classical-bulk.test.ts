@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The cross-checked bulk import (docs/spec/music-library.md, Cross-checked bulk import).
+import { createHash } from 'node:crypto'
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -227,18 +228,23 @@ describe('cross-checked bulk import', () => {
       const meta = JSON.parse(readFileSync(join(PACKAGE, 'classical', file), 'utf8'))
       if (/^bulk\d/.test(meta.from)) expect(index.scores[meta.id], meta.id).toBeDefined()
     }
-    for (const id of Object.keys(index.scores)) {
+    // the pack build imports every file before it is listed (classical-scores.ts, classical-bulk.ts);
+    // here every file must be the listed bytes, and every tenth is imported again: all 1,910
+    // take longer than the test may run
+    const ids = Object.keys(index.scores).sort()
+    for (const [n, id] of ids.entries()) {
       let pack: Uint8Array
       try {
         pack = new Uint8Array(readFileSync(join(scores, `${id}.mxl`)))
       } catch {
         continue // the packed scores are not fetched in this checkout
       }
+      expect(createHash('sha256').update(pack).digest('hex'), id).toBe(index.scores[id].sha256)
+      if (n % 10) continue
       const piece = parseMusicFile(
         readFileSync(join(PACKAGE, 'library', 'pieces', `${id}.gladmusic`)),
       )
       expect(sameNotes((await importMusicXml(pack)).doc, piece), id).toBe(true)
     }
-    // each of about 600 score files is imported once
   }, 900_000)
 })
