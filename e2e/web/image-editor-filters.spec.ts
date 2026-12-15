@@ -126,3 +126,51 @@ test('motion blur previews, applies and undoes', async ({ page }) => {
   await root.getByRole('button', { name: 'Undo', exact: true }).click()
   await expect.poll(() => centre(canvas)).toBeLessThan(20)
 })
+
+/** the red channel of a 24 × 24 block near the canvas's top-left corner */
+async function corner(canvas: Locator): Promise<number[]> {
+  return canvas.evaluate((node) => {
+    const c = node as HTMLCanvasElement
+    const x = Math.floor(c.width * 0.02)
+    const y = Math.floor(c.height * 0.02)
+    const data = c.getContext('2d')!.getImageData(x, y, 24, 24).data
+    return Array.from({ length: 24 * 24 }, (_, i) => data[i * 4]!)
+  })
+}
+
+// Film grain and Vignette (docs/spec/image-editor.md, More adjustments and filters)
+test('film grain and vignette apply from the Filter menu', async ({ page }) => {
+  await page.goto('/#/new/image')
+  const root = await editor(page, 'image')
+  const canvas = root.locator('[data-pe-canvas]')
+  await expect(canvas).toBeVisible()
+  await expect.poll(() => centre(canvas)).toBe(255)
+  const history = root.locator('[data-pe-panel="history"]')
+  const dialog = root.locator('[data-pe-dialog]')
+
+  // Vignette…: the corners darken, the centre stays white
+  await root.locator('[data-pe-filter-menu]').click()
+  await root.locator('[data-pe-command-vignette]').click()
+  await expect(dialog.locator('[data-pe-filter-field="amount"]')).toBeVisible()
+  await dialog.locator('[data-pe-adjust-ok]').click()
+  await expect(history.getByRole('button')).toHaveText(['Open', 'Vignette'])
+  await expect.poll(async () => (await corner(canvas))[0]).toBeLessThan(200)
+  expect(await centre(canvas)).toBe(255)
+
+  // Film grain…, coarse: the darkened corner turns grainy; the white centre has no grain
+  const flat = await corner(canvas)
+  await root.locator('[data-pe-filter-menu]').click()
+  await root.locator('[data-pe-command-filmGrain]').click()
+  const size = dialog.locator('[data-pe-filter-field="size"]')
+  await expect(size).toBeVisible()
+  await size.fill('6')
+  await size.press('Escape')
+  await dialog.locator('[data-pe-adjust-ok]').click()
+  await expect(history.getByRole('button')).toHaveText(['Open', 'Vignette', 'Film grain'])
+  await expect
+    .poll(async () => (await corner(canvas)).filter((v, i) => Math.abs(v - flat[i]!) > 2).length)
+    .toBeGreaterThan(100)
+  expect(await centre(canvas)).toBe(255)
+  await root.getByRole('button', { name: 'Undo', exact: true }).click()
+  await expect.poll(async () => (await corner(canvas)).join()).toBe(flat.join())
+})

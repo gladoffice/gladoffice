@@ -36,8 +36,12 @@ export default defineFilter({
     const hh = height / 2
     const hd = Math.hypot(hw, hh)
     const e = 1 - round
-    const ax = hd * ((Math.SQRT2 * hw) / hd) ** e
-    const ay = hd * ((Math.SQRT2 * hh) / hd) ** e
+    const rx = hd * ((Math.SQRT2 * hw) / hd) ** e
+    const ry = hd * ((Math.SQRT2 * hh) / hd) ** e
+    // scaled so that the ellipse passes through the corners at any roundness
+    const corner = Math.hypot(hw / rx, hh / ry)
+    const ax = rx * corner
+    const ay = ry * corner
     const lighten = amount < 0
     const stops = STOPS * Math.abs(amount)
     for (let y = 0; y < height; y++) {

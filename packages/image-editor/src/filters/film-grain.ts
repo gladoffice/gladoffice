@@ -43,16 +43,24 @@ function grainField(
   layer: number,
   size: number,
 ): void {
-  for (let y = 0; y < height; y++)
-    for (let x = 0; x < width; x++) plane[y * width + x] = hash(x, y, layer)
   if (size <= 1) {
     const k = size / UNIFORM_SIGMA
-    for (let i = 0; i < plane.length; i++) plane[i]! *= k
+    for (let y = 0; y < height; y++)
+      for (let x = 0; x < width; x++) plane[y * width + x] = hash(x, y, layer) * k
     return
   }
-  blurValues(plane, width, height, size / 2)
+  // the noise goes on past the edges: blurValues repeats its border values, which would
+  // strengthen the grain along the edges (and on a tiny picture everywhere)
+  const m = Math.ceil(2 * size) + 2
+  const w = width + 2 * m
+  const h = height + 2 * m
+  const padded = new Float32Array(w * h)
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) padded[y * w + x] = hash(x - m, y - m, layer)
+  blurValues(padded, w, h, size / 2)
   const k = 1 / (UNIFORM_SIGMA * narrowing(size / 2))
-  for (let i = 0; i < plane.length; i++) plane[i]! *= k
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) plane[y * width + x] = padded[(y + m) * w + x + m]! * k
 }
 
 export default defineFilter({
@@ -74,11 +82,6 @@ export default defineFilter({
     const d = dst.data
     d.set(s)
     if (!amount || !width || !height) return
-    const weight = new Float32Array(width * height)
-    for (let p = 0, i = 0; p < weight.length; p++, i += 4) {
-      const l = (0.299 * s[i]! + 0.587 * s[i + 1]! + 0.114 * s[i + 2]!) / 255
-      weight[p] = amount * 4 * l * (1 - l)
-    }
     const grain = new Float32Array(width * height)
     const fine = rough ? new Float32Array(width * height) : null
     // the finer layer adds spread: the sum is scaled back to unit spread
@@ -92,7 +95,8 @@ export default defineFilter({
       }
       const [from, to] = channels === 1 ? [0, 3] : [c, c + 1]
       for (let p = 0, i = 0; p < grain.length; p++, i += 4) {
-        const n = weight[p]! * grain[p]!
+        const l = (0.299 * s[i]! + 0.587 * s[i + 1]! + 0.114 * s[i + 2]!) / 255
+        const n = amount * 4 * l * (1 - l) * grain[p]!
         for (let k = i + from; k < i + to; k++) d[k] = s[k]! + n
       }
       progress?.((c + 1) / channels)
