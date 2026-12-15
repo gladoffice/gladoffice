@@ -66,12 +66,7 @@ export interface RenderHelpers {
   filter?: ApplyEnv['filter']
 }
 
-export async function autoOp(
-  doc: PictureDoc,
-  def: OpDef,
-  raw: Record<string, unknown>,
-  h: RenderHelpers,
-) {
+async function autoOp(doc: PictureDoc, def: OpDef, raw: Record<string, unknown>, h: RenderHelpers) {
   // analyse reads a layer without making it the active one (it changes nothing)
   const was = { active: doc.active, target: doc.target }
   h.pick()

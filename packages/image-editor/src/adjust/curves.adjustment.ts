@@ -1,25 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Curves (docs/spec/image-editor.md, Adjustments): a curve for RGB and one a channel.
-import { curveTable, type Point } from './maths'
+import { curves, straight, type Curves as V } from './maps'
+import type { Point } from './maths'
 import { defineAdjustment } from './registry'
 
-type V = { curves: Point[][] }
-
-const straight = (): Point[] => [
-  [0, 0],
-  [255, 255],
-]
-
 export default defineAdjustment<V>({
-  id: 'curves',
+  ...curves,
   name: 'curves',
   order: 30,
-  defaults: () => ({ curves: [straight(), straight(), straight(), straight()] }),
-  table: ({ curves }) => {
-    const [all, ...each] = curves.map((points) => curveTable(points))
-    const [r, g, b] = each.map((table) => table.map((v) => all![v]!))
-    return [r!, g!, b!]
-  },
   dialog: () => import('./Curves.svelte'),
   psd: {
     type: 'curves',

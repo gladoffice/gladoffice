@@ -18,8 +18,7 @@ export interface Look {
   steps: readonly LookStep[]
 }
 
-export type LookGroup = Look['group']
-export const LOOK_GROUPS: readonly LookGroup[] = ['film', 'colour', 'mono', 'mood']
+export const LOOK_GROUPS: readonly Look['group'][] = ['film', 'colour', 'mono', 'mood']
 
 type Point = [number, number]
 const adjust = (id: string, values: Values): LookStep => ({ kind: 'adjustment', id, values })
@@ -71,6 +70,7 @@ export const LOOKS: readonly Look[] = [
           [255, 220],
         ],
       ),
+      temperature(8),
       saturation(-18),
       grain(22, 1.2, 50),
       vignette(25, 60, 70),
@@ -109,17 +109,17 @@ export const LOOKS: readonly Look[] = [
     group: 'film',
     steps: [
       filter('gaussianBlur', { radius: 2.5 }),
-      adjust('brightnessContrast', { brightness: 22, contrast: 18 }),
+      adjust('brightnessContrast', { brightness: 6, contrast: 12 }),
       saturation(18),
       grain(60, 2.5, 70),
-      vignette(55, 40, 60),
+      vignette(45, 45, 70),
     ],
   },
   {
     id: 'expiredFilm',
     group: 'film',
     steps: [
-      balance([-6, 14, 10], [10, -10, 0], [0, 0, -16]),
+      balance([-6, 10, 8], [8, -6, 0], [0, 0, -14]),
       curves([
         [0, 36],
         [128, 128],
@@ -169,26 +169,26 @@ export const LOOKS: readonly Look[] = [
     group: 'colour',
     steps: [
       curves([
-        [0, 20],
-        [128, 146],
+        [0, 24],
+        [128, 158],
         [255, 255],
       ]),
-      adjust('brightnessContrast', { brightness: 8, contrast: -12 }),
-      saturation(-8),
-      temperature(-6),
+      saturation(-4),
+      temperature(-4),
     ],
   },
   {
     id: 'goldenHour',
     group: 'colour',
     steps: [
-      temperature(35, 6),
+      temperature(20, 4),
+      balance([0, 0, 0], [6, 0, -8], [10, 0, -20]),
       curves([
         [0, 6],
         [128, 134],
         [255, 255],
       ]),
-      saturation(10),
+      saturation(8),
       vignette(15),
     ],
   },
@@ -235,9 +235,13 @@ export const LOOKS: readonly Look[] = [
     id: 'food',
     group: 'colour',
     steps: [
-      temperature(12),
-      saturation(25),
-      adjust('brightnessContrast', { brightness: 8, contrast: 10 }),
+      temperature(10),
+      saturation(18),
+      curves([
+        [0, 0],
+        [128, 138],
+        [255, 255],
+      ]),
     ],
   },
   {
@@ -245,9 +249,9 @@ export const LOOKS: readonly Look[] = [
     group: 'colour',
     steps: [
       adjust('hslRanges', {
-        blues: { hue: 0, saturation: 25, lightness: -8 },
-        cyans: { hue: 0, saturation: 20, lightness: -5 },
-        greens: { hue: 0, saturation: 20, lightness: -5 },
+        blues: { hue: 0, saturation: 25, lightness: -4 },
+        cyans: { hue: 0, saturation: 20, lightness: -3 },
+        greens: { hue: 0, saturation: 20, lightness: -3 },
         yellows: { hue: 0, saturation: 10, lightness: 0 },
       }),
       curves([
@@ -299,13 +303,14 @@ export const LOOKS: readonly Look[] = [
     id: 'night',
     group: 'mood',
     steps: [
+      saturation(-35),
+      balance([-5, 0, 20], [-8, 0, 15], [0, 0, 5]),
       curves([
         [0, 0],
-        [128, 96],
-        [255, 226],
+        [128, 90],
+        [255, 215],
       ]),
-      temperature(-40, 4),
-      saturation(-25),
+      temperature(-20, 6),
       vignette(40),
     ],
   },
