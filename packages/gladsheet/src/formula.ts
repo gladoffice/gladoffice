@@ -3,55 +3,24 @@
 // written relative to the formula's own row (`E@`, `E@-1`, `@-1:@+1`) and back, and whether a
 // formula refers to a sheet's rows by number (for layout marks). A small tokenizer: strings,
 // sheet prefixes and structured references are skipped, function names are protected.
-import { colLetters, colNumber } from './a1'
+import {
+  AFTER,
+  CELL,
+  COLRANGE,
+  ROWRANGE,
+  SHEET,
+  STR,
+  STRUCT,
+  groups,
+} from '@gladoffice/ooxml-repair/formula-shift'
+
+export { shiftFormula } from '@gladoffice/ooxml-repair/formula-shift'
 
 /** a reference within this many rows of the formula's own row is written relative */
 const NEAR = 8
 
-const STR = `"(?:[^"]|"")*"`
-const SHEET_NAME = `(?:'(?:[^']|'')+'|[A-Za-z0-9_.\\u0080-\\uffff]+)`
-const SHEET = `${SHEET_NAME}!`
-const STRUCT = `\\[[^\\]]*\\](?:\\[[^\\]]*\\])*`
-const AFTER = `(?![A-Za-z0-9_(.!])`
-const COLRANGE = `(?<![A-Za-z0-9_.])\\$?[A-Za-z]{1,3}:\\$?[A-Za-z]{1,3}${AFTER}`
-const ROWRANGE = `(?<![A-Za-z0-9_.$@])\\$?\\d+:\\$?\\d+${AFTER}`
-const CELL = `(?<![A-Za-z0-9_.])(?<cd>\\$?)(?<cl>[A-Za-z]{1,3})(?<rd>\\$?)(?<rw>\\d+)${AFTER}`
 /** a reference qualified with a sheet: the whole of it, so its rows are never made relative */
 const SHEETREF = `${SHEET}(?:\\$?[A-Za-z]{1,3}\\$?\\d+(?::\\$?[A-Za-z]{1,3}\\$?\\d+)?|\\$?\\d+:\\$?\\d+|\\$?[A-Za-z]{1,3}:\\$?[A-Za-z]{1,3})${AFTER}`
-
-const SHIFT = new RegExp(
-  `(?<str>${STR})|(?<sheet>${SHEET})|(?<struct>${STRUCT})|(?<colrange>${COLRANGE})|(?<rowrange>${ROWRANGE})|(?<cell>${CELL})`,
-  'g',
-)
-
-const groups = (args: unknown[]) => args[args.length - 1] as Record<string, string | undefined>
-
-const shiftCol = (tok: string, d: number): string => {
-  if (tok.startsWith('$')) return tok
-  const n = Math.max(1, colNumber(tok.toUpperCase()) + d)
-  return tok === tok.toUpperCase() ? colLetters(n) : colLetters(n).toLowerCase()
-}
-const shiftRow = (tok: string, d: number): string =>
-  tok.startsWith('$') ? tok : String(Number(tok) + d)
-
-/** The formula as if it were copied by (dRow, dCol): relative references move, `$` ones stay. */
-export function shiftFormula(text: string, dRow: number, dCol: number): string {
-  return text.replace(SHIFT, (m, ...args) => {
-    const g = groups(args)
-    if (g.str !== undefined || g.sheet !== undefined || g.struct !== undefined) return m
-    if (g.colrange !== undefined) {
-      const [a, b] = m.split(':') as [string, string]
-      return shiftCol(a, dCol) + ':' + shiftCol(b, dCol)
-    }
-    if (g.rowrange !== undefined) {
-      const [a, b] = m.split(':') as [string, string]
-      return shiftRow(a, dRow) + ':' + shiftRow(b, dRow)
-    }
-    const { cd = '', cl = '', rd = '', rw = '' } = g
-    const col = cd ? cd + cl : shiftCol(cl, dCol)
-    return col + (rd ? rd + rw : String(Number(rw) + dRow))
-  })
-}
 
 const ENC = new RegExp(
   `(?<str>${STR})|(?<sheetref>${SHEETREF})|(?<sheet>${SHEET})|(?<struct>${STRUCT})|(?<colrange>${COLRANGE})|(?<rowrange>${ROWRANGE})|(?<cell>${CELL})`,

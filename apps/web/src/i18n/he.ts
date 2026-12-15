@@ -789,6 +789,8 @@ export default {
   hiddenDataRemove: 'הסרה',
   hiddenDataRemoved: 'הנתונים המוסתרים הוסרו. המסמך נפתח מחדש, ומעכשיו אפשר לבטל רק שינויים חדשים.',
   hiddenDataFailed: 'לא ניתן לבדוק את המסמך: {error}',
+  hiddenDataChanged:
+    'The document changed while hidden data was being removed, so nothing was removed. Try again.',
   hiddenDataProperties: 'מאפייני המסמך',
   hiddenDataPersonalInfo: 'מידע אישי',
   hiddenDataComments: 'הערות (כולל הערות רגילות)',

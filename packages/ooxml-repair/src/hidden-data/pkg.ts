@@ -25,7 +25,32 @@ interface Doc {
   head: string
   root: El
   tail: string
+  utf16: boolean
 }
+
+/**
+ * Relationship types that an element names by its id (`r:embed`, `r:id`, `o:relid`, `relId`):
+ * when no attribute of a changed part names one any more, its content went (an accepted
+ * deletion's picture, a cleared cell's hyperlink), so it goes too.
+ */
+const NAMED_BY_ID = new Set([
+  'image',
+  'oleObject',
+  'package',
+  'hyperlink',
+  'chart',
+  'diagramData',
+  'diagramLayout',
+  'diagramQuickStyle',
+  'diagramColors',
+  'diagramDrawing',
+  'video',
+  'audio',
+  'media',
+  'control',
+  'subDocument',
+  'aFChunk',
+])
 
 /**
  * Elements that exist only to carry a relationship: they go with it (an attribute on any
@@ -123,10 +148,16 @@ export class Pkg {
     if (!this.docs.has(name)) {
       const bytes = this.has(name) ? this.bytesOf(name) : undefined
       let doc: Doc | null = null
-      if (bytes && bytes[0] !== 0xff && bytes[0] !== 0xfe) {
-        const source = new TextDecoder().decode(bytes)
+      if (bytes) {
+        const utf16 =
+          bytes[0] === 0xff && bytes[1] === 0xfe
+            ? 'utf-16le'
+            : bytes[0] === 0xfe && bytes[1] === 0xff
+              ? 'utf-16be'
+              : undefined
+        const source = new TextDecoder(utf16 ?? 'utf-8').decode(bytes)
         const parsed = parse(source)
-        if (parsed) doc = { ...parsed, tail: source.slice(parsed.root.e) }
+        if (parsed) doc = { ...parsed, tail: source.slice(parsed.root.e), utf16: !!utf16 }
       }
       this.docs.set(name, doc)
     }
@@ -245,9 +276,24 @@ export class Pkg {
     }
   }
 
+  /** Drop the id-named relationships of `source` (its text `text`) that nothing in it names. */
+  private dropUnnamed(source: string, text: string): void {
+    const named = new Set([...text.matchAll(/=\s*(["'])(.*?)\1/g)].map((m) => m[2]))
+    for (const r of this.rels(source))
+      if (NAMED_BY_ID.has(r.type) && !named.has(r.id)) this.dropRel(source, r.id)
+  }
+
   /** The package rebuilt (the original bytes when nothing changed), then repaired. */
   async save(kind: Kind): Promise<Uint8Array> {
     if (!this.changed()) return this.bytes
+    for (const [name, doc] of [...this.docs])
+      if (doc?.root.dirty && this.has(name) && !name.endsWith('.rels'))
+        this.dropUnnamed(name, serialize(doc.root))
+    for (const [name, bytes] of [...this.written])
+      if (this.has(name) && /\.(xml|vml)$/i.test(name))
+        this.dropUnnamed(name, new TextDecoder().decode(bytes))
+    // a picture of the first page as last saved: it can show what was just removed
+    for (const part of this.targets('', 'thumbnail')) this.remove(part)
     this.tidy()
     // a zip time outside 1980-2099 (a broken writer's) cannot be written back
     const zipTime = (d: Date | undefined) =>
@@ -261,7 +307,13 @@ export class Pkg {
       const content =
         this.written.get(n) ??
         (doc?.root.dirty
-          ? encoder.encode(doc.head + serialize(doc.root) + doc.tail)
+          ? encoder.encode(
+              (doc.utf16
+                ? doc.head.replace(/(encoding\s*=\s*["'])UTF-16(?:LE|BE)?(["'])/i, '$1UTF-8$2')
+                : doc.head) +
+                serialize(doc.root) +
+                doc.tail,
+            )
           : this.data[n]!)
       entries[n] = [
         content,

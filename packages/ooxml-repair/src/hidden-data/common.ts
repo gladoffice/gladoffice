@@ -3,6 +3,7 @@
 // properties, custom XML, picture metadata, external links, macros.
 import { children, walk } from '../xml'
 import { jpegMetadata, stripJpegMetadata } from './jpeg'
+import { pngMetadata, stripPngMetadata } from './png'
 import { localName, removeEl, textOf, type Pkg } from './pkg'
 
 export interface Found {
@@ -91,17 +92,22 @@ export const customXml: Handler = {
   },
 }
 
+const FORMATS = [
+  { test: /\.(jpe?g|jfif)$/i, meta: jpegMetadata, strip: stripJpegMetadata },
+  { test: /\.png$/i, meta: pngMetadata, strip: stripPngMetadata },
+]
+
 const pictures = (pkg: Pkg) =>
-  pkg
-    .parts()
-    .filter((n) => /\.(jpe?g|jfif)$/i.test(n))
-    .map((name) => ({ name, meta: jpegMetadata(pkg.bytesOf(name)!) }))
-    .filter((p) => p.meta)
+  pkg.parts().flatMap((name) => {
+    const format = FORMATS.find((f) => f.test.test(name))
+    const meta = format?.meta(pkg.bytesOf(name)!)
+    return format && meta ? [{ name, meta, strip: format.strip }] : []
+  })
 
 export const pictureMetadata: Handler = {
-  inspect: (pkg) => found(pictures(pkg).map((p) => `${p.name}: ${p.meta!.kinds.join(', ')}`)),
+  inspect: (pkg) => found(pictures(pkg).map((p) => `${p.name}: ${p.meta.kinds.join(', ')}`)),
   remove(pkg) {
-    for (const { name } of pictures(pkg)) pkg.write(name, stripJpegMetadata(pkg.bytesOf(name)!))
+    for (const { name, strip } of pictures(pkg)) pkg.write(name, strip(pkg.bytesOf(name)!))
   },
 }
 

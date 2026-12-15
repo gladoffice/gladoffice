@@ -18,7 +18,7 @@
   import { notify } from '../lib/notices.svelte'
   import { ui } from '../lib/ui.svelte'
   import { type Tab, findTab } from '../lib/workspace/state.svelte'
-  import { captureTab } from '../lib/workspace/save'
+  import { captureRev, captureTab } from '../lib/workspace/save'
   import { hiddenDataKind, reopenUnsaved } from '../lib/workspace/tabs'
 
   const LABELS: Record<HiddenCategory, ShellKey> = {
@@ -78,15 +78,26 @@
     notify(() => t('hiddenDataFailed', { error: messageForError(error) }), true)
   }
 
-  /** the chosen categories out of the document as it is now (an edit may have come meanwhile) */
+  /**
+   * the chosen categories out of the document as it is now (an edit may have come meanwhile);
+   * the tab reopens only while it still holds that capture's revision, so an edit made while
+   * the removal runs is never replaced
+   */
   async function remove(open: Tab, categories: HiddenCategory[]): Promise<void> {
     const kind = hiddenDataKind(open)
     if (!kind || !categories.length) return
     const file = await captureTab(open)
+    const rev = captureRev(file) ?? open.editRev
+    const current = () => !open.closed && open.editRev <= rev
     const bytes = await removeHiddenData(file.bytes, kind, categories)
     if (bytes === file.bytes) return
-    if (await reopenUnsaved(open, { ...file, bytes, lastModified: Date.now() }, { carried: true }))
-      notify(() => t('hiddenDataRemoved'))
+    const next = await reopenUnsaved(
+      open,
+      { ...file, bytes, lastModified: Date.now() },
+      { carried: true, canClose: current },
+    )
+    if (next) notify(() => t('hiddenDataRemoved'))
+    else if (!open.closed && !current()) notify(() => t('hiddenDataChanged'), true)
   }
 </script>
 

@@ -812,6 +812,8 @@ export default {
   hiddenDataRemoved:
     'छिपा हुआ डेटा हटा दिया गया। दस्तावेज़ फिर से खोला गया है। अब केवल नए बदलाव पूर्ववत किए जा सकते हैं।',
   hiddenDataFailed: 'दस्तावेज़ की जाँच नहीं हो सकी: {error}',
+  hiddenDataChanged:
+    'The document changed while hidden data was being removed, so nothing was removed. Try again.',
   hiddenDataProperties: 'दस्तावेज़ के गुण',
   hiddenDataPersonalInfo: 'व्यक्तिगत जानकारी',
   hiddenDataComments: 'टिप्पणियाँ और नोट्स',

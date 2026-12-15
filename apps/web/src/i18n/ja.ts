@@ -821,6 +821,8 @@ export default {
   hiddenDataRemoved:
     '非表示のデータを削除しました。ドキュメントを開き直したため、「元に戻す」の履歴がリセットされました。',
   hiddenDataFailed: 'ドキュメントを検査できませんでした：{error}',
+  hiddenDataChanged:
+    'The document changed while hidden data was being removed, so nothing was removed. Try again.',
   hiddenDataProperties: 'ドキュメントのプロパティ',
   hiddenDataPersonalInfo: '個人情報',
   hiddenDataComments: 'コメントとメモ',

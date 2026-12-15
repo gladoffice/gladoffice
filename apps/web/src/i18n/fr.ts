@@ -837,6 +837,8 @@ export default {
   hiddenDataRemove: 'Supprimer',
   hiddenDataRemoved:
     'Données masquées supprimées. La réouverture du document a réinitialisé l’historique d’annulation.',
+  hiddenDataChanged:
+    'The document changed while hidden data was being removed, so nothing was removed. Try again.',
   hiddenDataFailed: 'Impossible d’inspecter le document : {error}',
   hiddenDataProperties: 'Propriétés du document',
   hiddenDataPersonalInfo: 'Informations personnelles',

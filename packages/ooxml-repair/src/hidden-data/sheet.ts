@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Excel's categories (docs/spec/office-hidden-data.md): notes and threaded comments,
 // hidden sheets, hidden rows and columns, linked workbooks.
-import { attr, children, make, serialize, setAttr, touch, type El } from '../xml'
+import { shiftFormula } from '../formula-shift'
+import { attr, children, make, removeAttr, serialize, setAttr, touch, type El } from '../xml'
 import { dropPartTitles, externalRels, found, named, type Handler } from './common'
 import { decode, localName, removeEl, textOf, type Pkg } from './pkg'
 
@@ -79,35 +80,66 @@ const outsideStrings = (formula: string, change: (part: string) => string) =>
     .map((part, i) => (i % 2 ? part : change(part)))
     .join('')
 
-const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const REF =
   '(?:\\$?[A-Za-z]{1,3}\\$?\\d+(?::\\$?[A-Za-z]{1,3}\\$?\\d+)?|\\$?[A-Za-z]{1,3}:\\$?[A-Za-z]{1,3}|\\$?\\d+:\\$?\\d+|#REF!|[A-Za-z_][\\w.]*)'
+const NAME = '[A-Za-z_À-￿][\\w.À-￿]*'
+/** a sheet prefix, `Data!`, `'My data'!` or a 3-D one (`Jan:Mar!`, `'Jan 1:Mar 3'!`) */
+const SHEET_REF = new RegExp(`(^|[^\\w.'\\]])('(?:[^']|'')+'|${NAME}(?::${NAME})?)!${REF}`, 'g')
 
-/** References into the named sheets become `#REF!`. */
+/** References into the named sheets, also as either end of a 3-D reference, become `#REF!`. */
 function dropSheetRefs(formula: string, names: string[]): string {
   if (!names.length) return formula
-  const forms = names.flatMap((n) => [
-    `'${escape(n.replace(/'/g, "''"))}'`,
-    ...(/^[A-Za-z_À-￿][\w.À-￿]*$/.test(n) ? [escape(n)] : []),
-  ])
-  const re = new RegExp(`(^|[^\\w.'\\]])(?:${forms.join('|')})!${REF}`, 'gi')
-  return outsideStrings(formula, (part) => part.replace(re, '$1#REF!'))
+  const gone = new Set(names.map((n) => n.toLowerCase()))
+  return outsideStrings(formula, (part) =>
+    part.replace(SHEET_REF, (m, before: string, sheet: string) => {
+      const bare = sheet.startsWith("'") ? sheet.slice(1, -1).replace(/''/g, "'") : sheet
+      // a sheet name cannot hold a colon, so one splits a 3-D reference's ends
+      return bare.split(':').some((n) => gone.has(n.toLowerCase())) ? `${before}#REF!` : m
+    }),
+  )
 }
 
-/** Whether a formula names a linked workbook (`[1]Data!A1`) outside its strings. */
+/**
+ * Whether a formula names a linked workbook (`[1]Data!A1`, `'[1]My data'!A1`, `[1]!Name`)
+ * outside its strings; a table reference (`Budget[2025]`) is none.
+ */
 const hasExternal = (formula: string) =>
-  formula.split(/("(?:[^"]|"")*")/).some((part, i) => i % 2 === 0 && /\[\d+\]/.test(part))
+  formula
+    .split(/("(?:[^"]|"")*")/)
+    .some((part, i) => i % 2 === 0 && /(^|[^\w.\]])'?\[\d+\][^![\]"(),]*'?!/.test(part))
 
-/** Drop a cell's formula (its last value stays) and, for a shared one, its dependents'. */
-function dropFormulas(sheet: El, cells: El[]): void {
-  const shared = new Set<string>()
-  for (const f of cells) {
-    if (attr(f, 't') === 'shared' && attr(f, 'ref') !== undefined) shared.add(attr(f, 'si') ?? '')
-    removeEl(f)
+const cellAt = (ref: string | undefined) => {
+  const m = ref ? /^([A-Za-z]{1,3})(\d+)$/.exec(ref) : null
+  return m ? { col: COLUMN(m[1]!), row: Number(m[2]) } : undefined
+}
+
+/**
+ * Drop a cell's formula (its last value stays). The cells that share a dropped shared formula
+ * lose theirs too, or with `keepShared` get it written out on their own (shifted from its first
+ * cell), so a visible cell keeps working when only the first cell was cleared.
+ */
+function dropFormulas(sheet: El, cells: El[], keepShared = false): void {
+  const shared = new Map<string, El>()
+  for (const f of cells)
+    if (attr(f, 't') === 'shared' && attr(f, 'ref') !== undefined)
+      shared.set(attr(f, 'si') ?? '', f)
+  for (const f of cells) removeEl(f)
+  if (!shared.size) return
+  for (const f of named(sheet, 'f')) {
+    const master = attr(f, 't') === 'shared' ? shared.get(attr(f, 'si') ?? '') : undefined
+    if (!master) continue
+    const from = cellAt(attr(master.parent!, 'r'))
+    const to = cellAt(attr(f.parent!, 'r'))
+    if (!keepShared || !from || !to) {
+      removeEl(f)
+      continue
+    }
+    const text = shiftFormula(textOf(master), to.row - from.row, to.col - from.col)
+    f.open = '<' + f.open.slice(1).split(/[\s>/]/)[0] + '>'
+    f.close = `</${f.open.slice(1, -1)}>`
+    f.kids = [xmlText(text)]
+    touch(f)
   }
-  if (shared.size)
-    for (const f of named(sheet, 'f'))
-      if (attr(f, 't') === 'shared' && shared.has(attr(f, 'si') ?? '')) removeEl(f)
 }
 
 const sheetNotes = (pkg: Pkg, s: Sheet) => {
@@ -124,8 +156,19 @@ const sheetNotes = (pkg: Pkg, s: Sheet) => {
 
 const VML_SHAPE = /<v:shape\b[\s\S]*?<\/v:shape>/g
 
+const personLists = (pkg: Pkg) => pkg.targets(pkg.main, 'person')
+
+/** The people of threaded comments, listed when no comment is left to name them. */
+const people = (pkg: Pkg) =>
+  personLists(pkg).flatMap((p) =>
+    named(pkg.xml(p), 'person').map((el) => `person: ${decode(attr(el, 'displayName') ?? '')}`),
+  )
+
 export const sheetComments: Handler = {
-  inspect: (pkg) => found(present(pkg).flatMap((s) => sheetNotes(pkg, s))),
+  inspect: (pkg) => {
+    const list = present(pkg).flatMap((s) => sheetNotes(pkg, s))
+    return found(list.length ? list : people(pkg))
+  },
   remove(pkg) {
     for (const s of present(pkg)) {
       for (const type of ['comments', 'threadedComment'])
@@ -144,8 +187,46 @@ export const sheetComments: Handler = {
           )
       }
     }
-    for (const p of pkg.targets(pkg.main, 'person')) pkg.remove(p)
+    for (const p of personLists(pkg)) pkg.remove(p)
   },
+}
+
+/**
+ * Every formula's last value and every chart's cached data go and the workbook is calculated
+ * on load: a value computed from a removed sheet (directly, through another cell or INDIRECT)
+ * must not stay in a cache.
+ */
+function dropCaches(pkg: Pkg): void {
+  for (const s of present(pkg))
+    for (const f of named(pkg.xml(s.part), 'f')) {
+      const cell = f.parent!
+      for (const v of children(cell).filter((k) => localName(k) === 'v')) removeEl(v)
+      removeAttr(cell, 't')
+    }
+  for (const part of pkg.parts().filter((p) => /^xl\/charts\/[^/]+\.xml$/.test(p)))
+    for (const cache of named(pkg.xml(part), 'numCache', 'strCache', 'multiLvlStrCache'))
+      removeEl(cache)
+  const book = pkg.xml(pkg.main)!
+  const calc = named(book, 'calcPr')[0]
+  if (calc) setAttr(calc, 'fullCalcOnLoad', '1')
+  else {
+    const at = children(book).findIndex((k) =>
+      [
+        'oleSize',
+        'customWorkbookViews',
+        'pivotCaches',
+        'smartTagPr',
+        'smartTagTypes',
+        'webPublishing',
+        'fileRecoveryPr',
+        'webPublishObjects',
+        'extLst',
+      ].includes(localName(k)),
+    )
+    const el = make(book, '<x:calcPr fullCalcOnLoad="1"/>')
+    book.kids.splice(at < 0 ? book.kids.length : book.kids.indexOf(children(book)[at]!), 0, el)
+    touch(book)
+  }
 }
 
 const isHidden = (s: Sheet) => s.state === 'hidden' || s.state === 'veryHidden'
@@ -190,9 +271,12 @@ export const hiddenSheets: Handler = {
     for (const el of named(book, 'definedName')) rewrite(el, change)
     for (const part of pkg.parts().filter((p) => /^xl\/(worksheets|charts)\/[^/]+\.xml$/.test(p)))
       for (const el of named(pkg.xml(part), ...FORMULAS)) rewrite(el, change)
+    dropCaches(pkg)
     blankStrings(pkg, strings)
     dropCalcChain(pkg)
     dropPartTitles(pkg)
+    if (!present(pkg).some((s) => pkg.targets(s.part, 'threadedComment').length))
+      for (const p of personLists(pkg)) pkg.remove(p)
   },
 }
 
@@ -236,7 +320,21 @@ export const hiddenRowsColumns: Handler = {
       dropFormulas(
         root,
         cells.flatMap(({ el }) => children(el).filter((k) => localName(k) === 'f')),
+        true,
       )
+      // a hyperlink on a cleared cell can hold what it showed (a mailto: address)
+      const cleared = cells.map(({ el }) => cellAt(attr(el, 'r'))).filter((c) => c !== undefined)
+      for (const link of named(root, 'hyperlink')) {
+        const [a, b = a] = (attr(link, 'ref') ?? '').split(':').map(cellAt)
+        if (!a || !b) continue
+        if (
+          cleared.some((c) => c.row >= a.row && c.row <= b.row && c.col >= a.col && c.col <= b.col)
+        ) {
+          const list = link.parent!
+          removeEl(link)
+          if (!children(list).length) removeEl(list)
+        }
+      }
       for (const { el } of cells) {
         const tag = el.open.slice(1).split(/[\s>/]/)[0]!
         const keep = ['r', 's'].map((a) =>

@@ -828,6 +828,8 @@ export default {
   hiddenDataRemoved:
     'Скрытые данные удалены. Документ открыт заново, поэтому отменять можно только новые действия.',
   hiddenDataFailed: 'Не удалось проверить документ: {error}',
+  hiddenDataChanged:
+    'The document changed while hidden data was being removed, so nothing was removed. Try again.',
   hiddenDataProperties: 'Свойства документа',
   hiddenDataPersonalInfo: 'Персональные данные',
   hiddenDataComments: 'Примечания и заметки',

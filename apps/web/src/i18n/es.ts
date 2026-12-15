@@ -831,6 +831,8 @@ export default {
   hiddenDataRemoved:
     'Se quitaron los datos ocultos. Se volvió a abrir el documento y se reinició el historial de Deshacer.',
   hiddenDataFailed: 'No se pudo inspeccionar el documento: {error}',
+  hiddenDataChanged:
+    'The document changed while hidden data was being removed, so nothing was removed. Try again.',
   hiddenDataProperties: 'Propiedades del documento',
   hiddenDataPersonalInfo: 'Información personal',
   hiddenDataComments: 'Comentarios y notas',

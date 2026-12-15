@@ -33,12 +33,23 @@ const slideComments = (pkg: Pkg) =>
       .map((cm) => label(s, textOf(cm))),
   )
 
+const authorLists = (pkg: Pkg) =>
+  ['commentAuthors', 'authors'].flatMap((type) => pkg.targets(pkg.main, type))
+
+/** The comment authors, listed when no comment is left to name them (their slide went). */
+const authors = (pkg: Pkg) =>
+  authorLists(pkg).flatMap((p) =>
+    named(pkg.xml(p), 'cmAuthor', 'author').map((a) => `author: ${attr(a, 'name') ?? ''}`),
+  )
+
 export const slideCommentsHandler: Handler = {
-  inspect: (pkg) => found(slideComments(pkg)),
+  inspect: (pkg) => {
+    const list = slideComments(pkg)
+    return found(list.length ? list : authors(pkg))
+  },
   remove(pkg) {
     for (const s of slides(pkg)) for (const p of pkg.targets(s.part, 'comments')) pkg.remove(p)
-    for (const type of ['commentAuthors', 'authors'])
-      for (const p of pkg.targets(pkg.main, type)) pkg.remove(p)
+    for (const p of authorLists(pkg)) pkg.remove(p)
   },
 }
 
@@ -58,17 +69,29 @@ export const hiddenSlides: Handler = {
     for (const el of named(pkg.xml(pkg.main), 'sldId'))
       if (el.name !== 'p:sldId' && ids.has(attr(el, 'id') ?? '')) removeEl(el)
     dropPartTitles(pkg)
+    const commented = slides(pkg).some((s) =>
+      pkg.rels(s.part).some((r) => r.type === 'comments' && pkg.has(r.part)),
+    )
+    if (!commented) for (const p of authorLists(pkg)) pkg.remove(p)
   },
 }
 
 const notesPages = (pkg: Pkg) =>
   slides(pkg).flatMap((s) => pkg.targets(s.part, 'notesSlide').map((part) => ({ s, part })))
 
+/** A notes page's text, or `(picture)` for one that holds only pictures. */
+function notesText(pkg: Pkg, part: string): string {
+  const root = pkg.xml(part)
+  const text = root ? textOf(root).trim() : ''
+  if (text) return text
+  return named(root, 'pic', 'graphicFrame').length ? '(picture)' : ''
+}
+
 export const notes: Handler = {
   inspect: (pkg) =>
     found(
       notesPages(pkg)
-        .map(({ s, part }) => label(s, textOf(pkg.xml(part)!)))
+        .map(({ s, part }) => label(s, notesText(pkg, part)))
         .filter((item) => !item.endsWith(': ')),
     ),
   remove(pkg) {

@@ -825,6 +825,8 @@ export const en = {
   hiddenDataRemoved:
     'Hidden data removed. The document was reopened, so Undo starts again from here.',
   hiddenDataFailed: 'Could not inspect the document: {error}',
+  hiddenDataChanged:
+    'The document changed while hidden data was being removed, so nothing was removed. Try again.',
   hiddenDataProperties: 'Document properties',
   hiddenDataPersonalInfo: 'Personal information',
   hiddenDataComments: 'Comments and notes',
