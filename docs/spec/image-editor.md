@@ -1389,13 +1389,20 @@ per-dab budget`) holds each to a multiple of the plain Brush's time on the same 
   eighth of the size apart, or a bitmap tip's own spacing where that is closer (further apart,
   a hair mask's streaks show each dab as a rung); a mix dab lays its paint for the way since
   the last dab, the full share every quarter of the radius (`1 − (1 − s)^(step / (r/4))`), so a
-  bitmap tip's close dabs do not each repaint the band and tick it. Along a segment of the
+  bitmap tip's close dabs do not each repaint the band and tick it. When its step is over
+  half a pixel it lays that share from two places spread evenly along the step (each half
+  the share, its coverage and reservoir read at that place; four places measured no
+  smoother at twice the cost): a part of the tip
+  only a few dabs wide, such as the palette knife's thin edge, is otherwise under two dabs
+  at one pixel and three at the next, and shows as a faint periodic tick along the stroke
+  at 400 %. Along a segment of the
   way the direction of a following tip turns from the last segment's to this one's. The `brush` op, the CLI and MCP take the fields
   through `src/brush/fields.ts` (One core, thin shells); the demo harness
   (`bench/brush-wet-demo.ts`) writes PNGs of each medium beside the plain opacity brush.
 - Wiring tests (`tests/brush-wet-stroke.test.ts`): `a watercolour stroke darkens its edge
 when it ends`, `an oil stroke drags the colour it crosses`, `a wet stroke keeps to the
-selection and is one undo step`, `a wash on Smooth paper does not granulate`; E2E
+selection and is one undo step`, `a wash on Smooth paper does not granulate`, `the palette
+knife's thin edge shows no periodic tick along a straight stroke`; E2E
   (`e2e/web/image-editor-brush-options.spec.ts`): `a watercolour stroke darkens its edge`,
   `an oil drag picks up colour`.
 - Acceptance (`tests/brush-wet.test.ts`): `with no pickup the brush lays its own colour`,

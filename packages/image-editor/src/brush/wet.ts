@@ -106,6 +106,9 @@ const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
 /** the most a granulating wash's density moves with the grain, either way */
 const GRANULE = 0.3
 
+/** the most places a pickup dab lays its paint from along its way (WetMix.dab) */
+const SUBSTEPS = 2
+
 /** a rate per brush diameter for a share left after one diameter; capped, so 0 left means nearly all gone in a small step */
 const rate = (left: number) => -Math.log(Math.max(1e-4, Math.min(1, left)))
 
@@ -165,6 +168,13 @@ export class WetMix {
     // the radius: a bitmap tip's dabs, far closer, would each repaint the band and leave
     // the edge of every dab as a tick across the stroke
     const lay = this.last ? Math.min(1, step / Math.max(0.5, radius / 4)) : 1
+    // and it lays it from two places along that way when the way is over half a pixel: a
+    // part of the tip a few dabs wide (the palette knife's thin edge) would otherwise be
+    // under two dabs at one pixel and three at the next, a periodic tick (four places
+    // measured no smoother, at twice the cost)
+    const n = lay < 1 ? Math.min(SUBSTEPS, Math.ceil(step * 2)) : 1
+    const ux = step ? (cx - this.last![0]) / step : 0
+    const uy = step ? (cy - this.last![1]) / step : 0
     this.last = [cx, cy]
     const { width, data } = this.target
     const box = dabBox(this.target, cx, cy, r)
@@ -175,27 +185,40 @@ export class WetMix {
     const h = side / 2 - 0.5
     const opacity = clamp01(this.o.opacity)
     const mask = this.o.mask
+    const k = lay < 1 ? lay / n : 1
     for (let y = y0; y < y1; y++)
       for (let x = x0; x < x1; x++) {
-        const dx = x + 0.5 - cx
-        const dy = y + 0.5 - cy
-        let s = cover(dx, dy, r) * opacity
         const p = y * width + x
-        if (mask) s *= mask[p]! / 255
-        if (s <= 0) continue
-        if (lay < 1) s = 1 - Math.pow(1 - Math.min(s, 0.999), lay)
-        bilinear(carry, side, side, dx + h, dy + h, mix, 0)
+        const sel = mask ? mask[p]! / 255 : 1
+        if (sel <= 0) continue
         const i = p * 4
-        const da = data[i + 3]! / 255
-        const a = da + (mix[3]! / 255 - da) * s
+        let a = data[i + 3]! / 255
+        let r0 = data[i]! * a
+        let g0 = data[i + 1]! * a
+        let b0 = data[i + 2]! * a
+        let laid = false
+        for (let j = 0; j < n; j++) {
+          const t = (step * (j + 0.5 - n)) / n
+          const dx = x + 0.5 - cx - ux * t
+          const dy = y + 0.5 - cy - uy * t
+          let s = cover(dx, dy, r) * opacity * sel
+          if (s <= 0) continue
+          if (k < 1) s = 1 - Math.pow(1 - Math.min(s, 0.999), k)
+          bilinear(carry, side, side, dx + h, dy + h, mix, 0)
+          laid = true
+          a += (mix[3]! / 255 - a) * s
+          r0 += (mix[0]! - r0) * s
+          g0 += (mix[1]! - g0) * s
+          b0 += (mix[2]! - b0) * s
+        }
+        if (!laid) continue
         if (a <= 0) {
           data[i + 3] = 0
           continue
         }
-        for (let c = 0; c < 3; c++) {
-          const prem = data[i + c]! * da
-          data[i + c] = (prem + (mix[c]! - prem) * s) / a
-        }
+        data[i] = r0 / a
+        data[i + 1] = g0 / a
+        data[i + 2] = b0 / a
         data[i + 3] = a * 255
       }
     const way = step / Math.max(1, 2 * radius)

@@ -3,8 +3,10 @@
 // Wiring): the Brush's stroke hands each dab to the wash or the pickup with its own tip as
 // the cover, the undo tiles' copy as the layer before the stroke and the picture's paper.
 import { describe, expect, it } from 'vitest'
+import { drawTip } from '../src/brush/draw-media'
 import { strokeLook } from '../src/brush/fields'
 import type { GrayMap } from '../src/brush/grain'
+import { presetById } from '../src/brush/presets'
 import { TileEdit } from '../src/history'
 import { blank, type Pixels } from '../src/pixels'
 import { Stroke } from '../src/stroke'
@@ -158,5 +160,37 @@ describe('wet media in the stroke', () => {
     // touched by the stroke and by its medium)
     expect(dabs({})).toBe(17)
     expect(dabs({ wet: { pickup: 50 } })).toBeGreaterThanOrEqual(33)
+  })
+
+  it("the palette knife's thin edge shows no periodic tick along a straight stroke", () => {
+    const p = picture(260, 120)
+    for (let i = 0; i < p.data.length; i += 4) p.data.set([190, 40, 40, 255], i)
+    const knife = drawTip('knife')
+    const values = presetById('palette-knife')!.values
+    const edit = new TileEdit(() => p, 'brush')
+    const stroke = new Stroke(p, edit, {
+      mode: 'brush',
+      size: 40,
+      opacity: 1,
+      hardness: 0.7,
+      color: [240, 200, 40],
+      ...strokeLook(values, 'smooth', (id) => (id === 'knife' ? knife : null)),
+      seed: 1,
+    })
+    for (let x = 20; x <= 240; x += 3) stroke.to(x, 60, 1)
+    stroke.finish()
+    // a row along the stroke changes only slowly (the ink running out); a tick is a change
+    // from one pixel to the next that its neighbours two away do not share
+    let worst = 0
+    for (let y = 30; y < 92; y++) {
+      let sum = 0
+      for (let x = 62; x < 168; x++)
+        for (let c = 0; c < 3; c++) {
+          const v = (x: number) => p.data[(y * p.width + x) * 4 + c]!
+          sum += Math.abs(v(x) - (v(x - 2) + v(x + 2)) / 2)
+        }
+      worst = Math.max(worst, sum / (106 * 3))
+    }
+    expect(worst).toBeLessThan(1)
   })
 })
