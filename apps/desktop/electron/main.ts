@@ -217,7 +217,7 @@ function createWindow(): void {
       nodeIntegration: false,
       nodeIntegrationInSubFrames: false,
       webSecurity: true,
-      // the system's checker on Windows and macOS; on Linux spell.ts sets no dictionary
+      // the system's checker on Windows and macOS; on Linux our own dictionaries (spell.ts)
       spellcheck: true,
     },
   })
@@ -564,6 +564,11 @@ if (!app.requestSingleInstanceLock()) {
       // the no-network switch holds from the first request
       await kept.store.switchRead
       protect(kept)
+      // a dictionary that arrives after the tabs asked: their answers were "accepted"
+      session.defaultSession.on('spellcheck-dictionary-initialized', () =>
+        send('spelling-changed', null),
+      )
+      spelling.resume()
       // the page has its own menus and shortcuts: Electron's default menu would add Reload and
       // DevTools (kept in a development run). macOS keeps the app and Edit menus, which its
       // copy and paste shortcuts need.

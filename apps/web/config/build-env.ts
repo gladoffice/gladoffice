@@ -75,6 +75,11 @@ export const fontsUrls = process.env.GLADOFFICE_FONTS_URL
 export const fontSiteDirs = (fontsUrls ?? []).map((_, n) =>
   resolve(repoRoot, n ? `dist-font${n}` : 'dist-font'),
 )
+// the desktop app's spelling dictionaries, copied the same way into the first font site's
+// dict/ (docs/spec/desktop-electron.md, Spelling in the documents editor); absent until fetched
+const spellDictionaries = resolve(repoRoot, 'packages/fonts/dict')
+export const writeSpellDictionaries = (outDir: string) =>
+  existsSync(spellDictionaries) ? writeMusicLibrary(spellDictionaries, outDir) : 0
 export const ownFonts = 'fonts/'
 // stylepick's style data, made before the engine is bundled, served beside the template
 // files (config/stylepick-data.ts)

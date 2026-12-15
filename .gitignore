@@ -97,6 +97,8 @@ packages/templates/.render/
 /packages/templates/assets/motion/
 # the classical MusicXML scores, packed the same way (music-library.md, MusicXML pack)
 /packages/music-library/library/scores/
+# the desktop app's spelling dictionaries, packed the same way (desktop-electron.md, Spelling in the documents editor)
+/packages/fonts/dict/
 
 # Traditional Chinese dictionaries, generated from the zh ones by tools/zh-tw.mjs
 # (docs/spec/i18n.md → Traditional Chinese)
