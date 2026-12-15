@@ -427,10 +427,20 @@ test('the owner’s skip comes from the release input, passes without a record, 
   assert.doesNotMatch(desktop, /^ {2}(push|pull_request|workflow_run|schedule|release):/m)
 })
 
-test('the push tier must have passed on the commit itself: pull-request runs do not count', async () => {
+test('the push tier must have passed on the commit itself: pull-request runs and runs by hand do not count', async () => {
   for (const [name, runsOf, words] of [
     ['missing', [], 'has no run'],
     ['pull request only', [run({ event: 'pull_request' })], 'has no run'],
+    // a run by hand has no `before`: its changed-file checks compared nothing
+    [
+      'a run by hand after a failed push',
+      [
+        run({ event: 'push', conclusion: 'failure', created_at: '2026-01-01T00:00:00Z' }),
+        run({ event: 'workflow_dispatch', created_at: '2026-01-02T00:00:00Z' }),
+      ],
+      'failed',
+    ],
+    ['by hand only', [run({ event: 'workflow_dispatch' })], 'has no run'],
     ['failed', [run({ event: 'push', conclusion: 'failure' })], 'failed'],
     ['running', [run({ event: 'push', status: 'in_progress', conclusion: null })], 'still running'],
   ]) {

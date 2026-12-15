@@ -337,8 +337,11 @@ node tools/ci/release-gate.mjs main --tag v1.0.1
 
 It never starts a workflow. It passes when:
 
-1. **Push tier:** on that exact commit `ci.yml` and `web.yml` each have a successful run
-   that was not a pull request's (a pull request's run tested a merge commit).
+1. **Push tier:** on that exact commit `ci.yml` and `web.yml` each have a successful run of
+   the push itself. A pull request's run tested a merge commit, and a run started by hand has
+   no `before` commit, so its changed-file checks (formatting, skill versions, binaries, the
+   picture sites) compare nothing and pass; neither counts. A push run that failed or was
+   cancelled is re-run from its page (Re-run jobs keeps the push and its base).
 2. **Release-suite record**, by the tag (`--tag`; on GitHub the tag being released; else the
    strictest `v*` tag at the commit; none counts as formal):
 
