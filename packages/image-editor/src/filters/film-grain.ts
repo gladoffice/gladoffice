@@ -3,7 +3,7 @@
 // Vignette): a blurred noise field that clumps at Size pixels, weighted by luma as on film. The
 // noise is a hash of the pixel's place and a fixed seed, so a preview, OK and a repeat agree.
 import { blurValues, within } from './blur'
-import { defineFilter } from './def'
+import { defineFilter, type FilterValues } from './def'
 
 /** the grain's spread (σ, in levels) on a midtone at Amount 100 % */
 const STRENGTH = 24
@@ -166,7 +166,8 @@ export default defineFilter({
     // a reduced copy (the zoomed preview, a Looks thumbnail) says by how much: its grain gets
     // the spread the full picture's grain keeps when reduced, which the copy's own texture,
     // already averaged into its pixels, does not have
-    const scale = within(values.scale ?? 1, 0.001, 1)
+    // not a field: only a reduced copy's caller sets it (filter.ts, Looks)
+    const scale = within((values as FilterValues).scale ?? 1, 0.001, 1)
     if (scale < 1) amount *= reducedSpread(size / scale, scale, rough) / Math.min(1, size)
     const grain = new Float32Array(width * height)
     const layer = new Float32Array(width * height)
