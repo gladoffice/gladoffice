@@ -1,41 +1,58 @@
 // SPDX-License-Identifier: Apache-2.0
 // Filter › Film grain (docs/spec/image-editor.md, More adjustments and filters → Film grain and
-// Vignette): value noise that clumps at Size pixels, weighted by luma as on film. Its values
-// are a hash of the grid point and a fixed seed, so a preview, OK and a repeat agree.
-import { within } from './blur'
+// Vignette): a blurred noise field that clumps at Size pixels, weighted by luma as on film. The
+// noise is a hash of the pixel's place and a fixed seed, so a preview, OK and a repeat agree.
+import { blurValues, within } from './blur'
 import { defineFilter } from './def'
 
 /** the grain's spread (σ, in levels) on a midtone at Amount 100 % */
 const STRENGTH = 24
 const SEED = 0x5f3759df
+/** the spread of a uniform value in [−1, 1) */
+const UNIFORM_SIGMA = 1 / Math.sqrt(3)
 
-/** a hash of (x, y, channel) as a number in [−1, 1) (lowbias32) */
-function hash(x: number, y: number, c: number): number {
-  let k = Math.imul(x, 0x27d4eb2d) ^ Math.imul(y, 0x165667b1) ^ Math.imul(c + 1, 0x9e3779b9) ^ SEED
+/** a hash of (x, y, layer) as a number in [−1, 1) (lowbias32) */
+function hash(x: number, y: number, layer: number): number {
+  let k = Math.imul(x, 0x27d4eb2d) ^ Math.imul(y, 0x165667b1) ^ Math.imul(layer + 1, 0x9e3779b9)
+  k ^= SEED
   k = Math.imul(k ^ (k >>> 16), 0x7feb352d)
   k = Math.imul(k ^ (k >>> 15), 0x846ca68b)
   return ((k ^ (k >>> 16)) >>> 0) / 2147483648 - 1
 }
 
-const smooth = (t: number) => t * t * (3 - 2 * t)
+/** how much blurring with σ `sigma` narrows white noise's spread: √Σk² of blurValues' kernel */
+function narrowing(sigma: number): number {
+  const side = 2 * Math.ceil(4 * sigma + 2) + 1
+  const impulse = new Float32Array(side * side)
+  impulse[(side * side - 1) / 2] = 1
+  blurValues(impulse, side, side, sigma)
+  let sum = 0
+  for (const k of impulse) sum += k * k
+  return Math.sqrt(sum)
+}
 
 /**
- * Value noise of cell `cell` px at (x, y), about unit spread. Below a pixel the cells average
- * inside the pixel, so the noise is the pixel's own value weakened by `cell` (its σ shrinks as
- * 1 / √(cells a pixel holds)): a reduced copy keeps the grain's look.
+ * Fills `plane` with noise of unit spread that clumps at `size` px: white noise blurred with
+ * σ size / 2. Below a pixel the grains average inside the pixel, so it is the pixel's own value
+ * weakened by `size` (σ shrinks as 1 / √(grains a pixel holds)): a reduced copy keeps the look.
  */
-function valueNoise(x: number, y: number, c: number, cell: number): number {
-  if (cell <= 1) return hash(x, y, c) * 1.73 * cell
-  const gx = (x + 0.5) / cell
-  const gy = (y + 0.5) / cell
-  const x0 = Math.floor(gx)
-  const y0 = Math.floor(gy)
-  const tx = smooth(gx - x0)
-  const ty = smooth(gy - y0)
-  const top = hash(x0, y0, c) + (hash(x0 + 1, y0, c) - hash(x0, y0, c)) * tx
-  const bottom = hash(x0, y0 + 1, c) + (hash(x0 + 1, y0 + 1, c) - hash(x0, y0 + 1, c)) * tx
-  // interpolation narrows uniform values' spread (σ 0.58 → about 0.4): scaled back
-  return (top + (bottom - top) * ty) * 2.4
+function grainField(
+  plane: Float32Array,
+  width: number,
+  height: number,
+  layer: number,
+  size: number,
+): void {
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) plane[y * width + x] = hash(x, y, layer)
+  if (size <= 1) {
+    const k = size / UNIFORM_SIGMA
+    for (let i = 0; i < plane.length; i++) plane[i]! *= k
+    return
+  }
+  blurValues(plane, width, height, size / 2)
+  const k = 1 / (UNIFORM_SIGMA * narrowing(size / 2))
+  for (let i = 0; i < plane.length; i++) plane[i]! *= k
 }
 
 export default defineFilter({
@@ -51,28 +68,34 @@ export default defineFilter({
     const amount = (within(values.amount, 0, 100) / 100) * STRENGTH
     // the zoomed preview and a thumbnail pass a size below the field's least
     const size = within(values.size, 0.01, 8)
-    const rough = within(values.roughness, 0, 100) / 100
-    const channels = values.monochromatic === false ? 3 : 1
-    // the finer layer adds spread; dividing by the sum's σ keeps Amount's meaning
-    const norm = 1 / Math.sqrt(1 + rough * rough * 0.5)
+    const rough = (within(values.roughness, 0, 100) / 100) * 0.7
     const { width, height } = src
     const s = src.data
     const d = dst.data
-    const n = [0, 0, 0]
-    for (let y = 0; y < height; y++) {
-      for (let x = 0; x < width; x++) {
-        const i = (y * width + x) * 4
-        const l = (0.299 * s[i]! + 0.587 * s[i + 1]! + 0.114 * s[i + 2]!) / 255
-        const weight = amount * 4 * l * (1 - l)
-        for (let c = 0; c < channels; c++) {
-          let v = valueNoise(x, y, c, size)
-          if (rough > 0) v = (v + rough * 0.7 * valueNoise(x, y, c + 3, size / 2)) * norm
-          n[c] = weight * v
-        }
-        for (let c = 0; c < 3; c++) d[i + c] = s[i + c]! + n[channels === 1 ? 0 : c]!
-        d[i + 3] = s[i + 3]!
+    d.set(s)
+    if (!amount || !width || !height) return
+    const weight = new Float32Array(width * height)
+    for (let p = 0, i = 0; p < weight.length; p++, i += 4) {
+      const l = (0.299 * s[i]! + 0.587 * s[i + 1]! + 0.114 * s[i + 2]!) / 255
+      weight[p] = amount * 4 * l * (1 - l)
+    }
+    const grain = new Float32Array(width * height)
+    const fine = rough ? new Float32Array(width * height) : null
+    // the finer layer adds spread: the sum is scaled back to unit spread
+    const norm = 1 / Math.sqrt(1 + rough * rough)
+    const channels = values.monochromatic === false ? 3 : 1
+    for (let c = 0; c < channels; c++) {
+      grainField(grain, width, height, c, size)
+      if (fine) {
+        grainField(fine, width, height, c + 3, size / 2)
+        for (let p = 0; p < grain.length; p++) grain[p] = (grain[p]! + rough * fine[p]!) * norm
       }
-      if (progress && (y & 63) === 63) progress(y / height)
+      const [from, to] = channels === 1 ? [0, 3] : [c, c + 1]
+      for (let p = 0, i = 0; p < grain.length; p++, i += 4) {
+        const n = weight[p]! * grain[p]!
+        for (let k = i + from; k < i + to; k++) d[k] = s[k]! + n
+      }
+      progress?.((c + 1) / channels)
     }
   },
 })

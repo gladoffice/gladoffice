@@ -14714,6 +14714,34 @@
         },
         "group": "paint"
       },
+      "filmGrain": {
+        "fields": {
+          "amount": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "number"
+          },
+          "layer": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "monochromatic": {
+            "type": "boolean"
+          },
+          "roughness": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "number"
+          },
+          "size": {
+            "maximum": 8,
+            "minimum": 0.5,
+            "type": "number",
+            "unit": "px"
+          }
+        },
+        "group": "filter"
+      },
       "findEdges": {
         "fields": {
           "layer": {
@@ -17009,6 +17037,35 @@
         },
         "group": "picture",
         "needs": "app"
+      },
+      "vignette": {
+        "fields": {
+          "amount": {
+            "maximum": 100,
+            "minimum": -100,
+            "type": "number"
+          },
+          "feather": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "number"
+          },
+          "layer": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "roundness": {
+            "maximum": 100,
+            "minimum": -100,
+            "type": "number"
+          },
+          "size": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "group": "filter"
       }
     },
     "music": {

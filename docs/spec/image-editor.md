@@ -2713,11 +2713,12 @@ are.
 
 - **Film grain** `{amount, size, roughness, monochromatic}` (`src/filters/film-grain.ts`):
   Amount 0–100 % (25; at 100 % a midtone varies by about 24 levels, σ), Size 0.5–8 px (1.5),
-  Roughness 0–100 % (50), Monochromatic (on). The grain is value noise: random values on a
-  grid Size pixels apart, smoothly interpolated, so it clumps at that size instead of
-  speckling pixel by pixel. Roughness mixes in a second, finer layer at half the size, so the
-  clumps grow uneven (the sum is scaled back to the same spread). A grain's values are a hash of its
-  grid point and a fixed seed, so the preview, OK, a repeat and the tests give the same grain.
+  Roughness 0–100 % (50), Monochromatic (on). The grain is a blurred noise field: a random
+  value a pixel, blurred with σ Size / 2 (the Gaussian blur's own blur) and scaled back to its
+  spread, so it clumps at that size instead of speckling pixel by pixel, with no grid in it.
+  Roughness mixes in a second, finer field at half the size, so the clumps grow uneven (the sum
+  is scaled back to the same spread). The random values are a hash of the pixel's place and a
+  fixed seed, so the preview, OK, a repeat and the tests give the same grain.
   It is weighted by the pixel's luma as on film: by 4·L·(1 − L) (L 0–1), strongest in the
   midtones and none in pure black or white. Monochromatic adds one grain to red, green and
   blue; without it each channel has its own. Size is a px field: the zoomed preview (and a

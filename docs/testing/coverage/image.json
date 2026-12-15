@@ -262,7 +262,9 @@
         "packages/image-editor/src/filters/high-pass.ts",
         "packages/image-editor/src/filters/median.ts",
         "packages/image-editor/src/filters/emboss.ts",
-        "packages/image-editor/src/filters/find-edges.ts"
+        "packages/image-editor/src/filters/find-edges.ts",
+        "packages/image-editor/src/filters/film-grain.ts",
+        "packages/image-editor/src/filters/vignette.ts"
       ],
       "pattern": "^  name: '(\\w+)'",
       "flags": "m",
@@ -1002,6 +1004,26 @@
       "tests": [
         "packages/image-editor/tests/filters2.test.ts › find edges makes flat areas white and edges dark",
         "packages/image-editor/tests/filters2.test.ts › the further filters are Filter menu rows and image_apply ops; find edges acts at once"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "command.filmGrain",
+      "label": "filmGrain",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/filters.ts",
+      "tests": [
+        "packages/image-editor/tests/film-filters.test.ts › film grain and vignette are Filter menu rows and image_apply ops"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "command.vignette",
+      "label": "vignette",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/filters.ts",
+      "tests": [
+        "packages/image-editor/tests/film-filters.test.ts › film grain and vignette are Filter menu rows and image_apply ops"
       ],
       "status": "covered"
     },
@@ -3304,6 +3326,28 @@
       "tests": [
         "packages/image-editor/tests/agent-ops.test.ts › every filter op filters the layer inside the selection",
         "packages/image-editor/tests/filters2.test.ts › the further filters are Filter menu rows and image_apply ops; find edges acts at once"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.filmGrain",
+      "label": "filmGrain",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › every filter op filters the layer inside the selection",
+        "packages/image-editor/tests/film-filters.test.ts › film grain and vignette are Filter menu rows and image_apply ops"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.vignette",
+      "label": "vignette",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › every filter op filters the layer inside the selection",
+        "packages/image-editor/tests/film-filters.test.ts › film grain and vignette are Filter menu rows and image_apply ops"
       ],
       "status": "covered"
     },

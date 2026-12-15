@@ -38,6 +38,8 @@ const SOURCES = [
   // audio and music read, apply, render and the sound ops run these engines
   'packages/audio-core/src',
   'packages/music-core/src',
+  // image read and apply run the image editor's ops and filters (build.mjs, PICTURE_SRC)
+  'packages/image-editor/src',
   // svg read, apply, create and export use the SVG editor's model and exporters
   'apps/svg/src',
   // Word and Excel to PDF run the Docs and Sheets editors (office-page.mjs)
