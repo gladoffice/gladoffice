@@ -809,7 +809,7 @@ node tools/auto-animate.mjs <id…> [--all-video] [--presentations] [--category 
   segments, count ups and strokes mid-way, and the burned-in captions), through the CLI's own path: `gladoffice design create --template`
   makes the document, `gladoffice render --time` draws each frame
   (`tools/lib/render-at-time.mjs`). `ms` is on the video's clock (the whole video), or on
-  scene `n`'s with `--pages n`; one file a moment, `.render/<slug>/t<ms>.png` (with
+  scene `n`'s with `--pages n` (1-based, as everywhere in this tool); one file a moment, `.render/<slug>/t<ms>.png` (with
   `--pages n`, `p<n>-t<ms>.png`). Look at a frame where a timed element should not be
   there yet, while it moves, and at the end of each scene. It needs Chrome, Chromium or
   Edge, as `gladoffice render` does; the first run builds the CLI. Without `--time` the

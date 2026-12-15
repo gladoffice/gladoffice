@@ -44,7 +44,8 @@ export function renderCalls({ template, work, times, page }) {
       glad,
       '--time',
       String(time),
-      ...(page ? ['--page', String(page)] : []),
+      // the CLI counts a .glad's pages from 0
+      ...(page === undefined ? [] : ['--page', String(page - 1)]),
       '--out',
       work,
       '--json',

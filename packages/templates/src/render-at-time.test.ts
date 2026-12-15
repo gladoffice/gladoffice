@@ -47,9 +47,20 @@ describe('frames at a moment', () => {
     ])
     expect(calls[0]).toContain('mobile-video-x')
     expect(calls[2]).toEqual(
-      expect.arrayContaining(['--time', '900', '--page', '2', '--out', '/w']),
+      expect.arrayContaining(['--time', '900', '--page', '1', '--out', '/w']),
     )
     expect(renderCalls({ template: 't', work: '/w', times: [5] })[1]).not.toContain('--page')
+  })
+
+  it("takes the page 1-based and gives the CLI's render its 0-based --page, so an 8-page film's last scene draws", () => {
+    const pageFlag = (page: number) => {
+      const call = renderCalls({ template: 't', work: '/w', times: [0], page })[1]!
+      return call[call.indexOf('--page') + 1]
+    }
+    expect(pageFlag(1)).toBe('0')
+    expect(pageFlag(8)).toBe('7')
+    // the frame keeps the number the author gave
+    expect(frameName(0, 8)).toBe('p8-t0.png')
   })
 
   it.skipIf(!chrome)(
