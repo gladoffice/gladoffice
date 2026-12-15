@@ -229,7 +229,7 @@ describe('cross-checked bulk import', () => {
       if (/^bulk\d/.test(meta.from)) expect(index.scores[meta.id], meta.id).toBeDefined()
     }
     // the pack build imports every file before it is listed (classical-scores.ts, classical-bulk.ts);
-    // here every file must be the listed bytes, and every tenth is imported again: all 1,910
+    // here every file must be the listed bytes, and every tenth is imported again: all 1,926
     // take longer than the test may run
     const ids = Object.keys(index.scores).sort()
     for (const [n, id] of ids.entries()) {

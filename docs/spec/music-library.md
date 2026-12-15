@@ -841,10 +841,12 @@ export of the `.gladmusic`:
   every bar of every track, note for note (`every classical score file imports to the notes of
 its library piece`, `tests/classical-bulk.test.ts`; words aside, whose lyric versions are the
   library's). The pack build imports every file before it lists it; the test checks every
-  file against its pin and imports every tenth again (all 1,910 take longer than a test runs).
+  file against its pin and imports every tenth again (all 1,926 take longer than a test runs).
 - **Outside git.** The `.mxl` files and the README are a packed group, `music-scores`
   (`packages/music-library/library/scores/`; architecture.md, Large files outside git),
-  optional until its pack is published (pinned 2026-12-15 as `assets-20261215scores`; the
+  optional until its pack is published (pinned 2026-12-15 as `assets-20261215scores2`, the
+  whole group in one pack after the near pairs, replacing `assets-20261215scores`, which was
+  never uploaded; the
   scripts write the day of the run as the identification date, so a rebuild on another day
   either sets each file's date back to its pinned bytes' date, as the 2026-12-15 rebuild did,
   or changes its pins):
@@ -872,8 +874,27 @@ its library piece`, `tests/classical-bulk.test.ts`; words aside, whose lyric ver
   pieces hold the notes of a MIDI conversion (tracks `midi-*`, MIDI velocities), which no
   MusicXML import gives; 16 have an encoding that `crossCheck` finds playing the same notes
   but whose current import writes them differently (marks such as hairpins, pedal, sound
-  levels and tremolos, voices, rests), a near pair kept for a human; 13 have none closer. A score is never read from a print by AI for this (owner ban, 2026-12-11), so
-  these pieces keep the browser's export until a human settles them.
+  levels and tremolos, voices, rests), a near pair; 13 have none closer. A score is never read
+  from a print by AI for this (owner ban, 2026-12-11), so the MIDI pieces and the 13 keep the
+  browser's export until a human settles them.
+- **Near pairs** (owner decision, 2026-12-15, as proposed): the 16 near pairs get a score file
+  the class-B way (Re-import with the current importers, Class B), notes being equal instead of
+  improved. Every one of their encodings is the piece's own recorded MusicXML input, so the
+  library piece takes the current import of that input (its marks, voices, rests and tempo
+  marks: in Dvořák's Largo and Grieg's Arietta the import adds tempo ramps, so their length
+  in seconds grows by under 2 %), with the library score's tracks (names, instruments, mix),
+  master, meta and seed kept, the record's `review` following its report, and the source score
+  `<classical source>/reimport-g/<id>.gladmusic`. A piece the library keeps without words gets
+  none from the import (Après un rêve, Ave Maria, E lucevan le stelle); Ständchen and Der
+  Lindenbaum keep their words, now versioned in the meta's language (`de`) instead of `und`.
+  The score file is then that input with its identification rewritten (route `source`), not
+  an export of the import, exactly as class B's pieces got theirs, so Download › MusicXML and
+  the library piece give the same notes and marks. A piece went in only when a script showed,
+  for the import against the library score and again for the rebuilt library piece against
+  the one before, the same notes (pitch, onset and duration per track, its voices merged,
+  grace notes included), bars, form, global, keys, time signatures, pickups and repeats, and
+  when its score file passes the pack's same-notes check (`sameNotes`); all 16 did
+  (`../tmp/music-scores-near-1215/`: gen.ts, verify.ts, scores.ts).
 
 **Download** (owner decision, 2026-12-11: both formats on every piece). Every piece's row has a
 **Download** button (`ml-download`) that opens a menu of exactly two formats: **GladOffice music

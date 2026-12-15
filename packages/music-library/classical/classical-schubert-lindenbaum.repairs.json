@@ -53,35 +53,33 @@
     "ownerDecision": "2026-10-26",
     "batch": "top500",
     "status": "pending",
-    "scoreIssues": [
-      {
-        "severity": "warning",
-        "code": "hairpin-open",
-        "message": "the diminuendo has no end (a \"end\" hairpin or a dynamic)",
-        "track": "track2",
-        "note": 7,
-        "section": "score",
-        "bar": 81
-      }
-    ],
+    "scoreIssues": [],
     "deviations": [
       {
         "kind": "approximated",
         "part": "Pianoforte",
         "measure": 22,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Pianoforte",
         "measure": 37,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Pianoforte",
         "measure": 41,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "what": "hairpin with no end closed at the part's last event",
+        "explained": "harmless by rule: a hairpin with no end reaches its level at the last note, not at the end of the score (owner decision, 2026-12-11: notes exact, playback marks approximated)"
       }
     ]
   },

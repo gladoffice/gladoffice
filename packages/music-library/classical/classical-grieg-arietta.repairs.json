@@ -47,339 +47,439 @@
     "ownerDecision": "2026-10-26",
     "batch": "top200",
     "status": "pending",
-    "scoreIssues": [
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 3,
-        "track": "track1",
-        "section": "score",
-        "bar": 12,
-        "voice": 3
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 4,
-        "track": "track1",
-        "section": "score",
-        "bar": 12,
-        "voice": 3
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 3,
-        "track": "track1",
-        "section": "score",
-        "bar": 22,
-        "voice": 3
-      },
-      {
-        "severity": "warning",
-        "code": "grace-dangling",
-        "message": "a grace note with no note after it in its voice and bar is not played",
-        "note": 4,
-        "track": "track1",
-        "section": "score",
-        "bar": 22,
-        "voice": 3
-      },
-      {
-        "severity": "warning",
-        "code": "hairpin-open",
-        "message": "the diminuendo has no end (a \"end\" hairpin or a dynamic)",
-        "track": "track1",
-        "note": 1,
-        "section": "score",
-        "bar": 23
-      },
-      {
-        "severity": "warning",
-        "code": "slur-open",
-        "message": "slur 3 has no end",
-        "track": "track2",
-        "note": 2,
-        "value": 3,
-        "section": "score",
-        "bar": 17
-      },
-      {
-        "severity": "warning",
-        "code": "slur-open",
-        "message": "slur 1 has no end",
-        "track": "track2",
-        "note": 1,
-        "value": 1,
-        "section": "score",
-        "bar": 23
-      }
-    ],
+    "scoreIssues": [],
     "deviations": [
-      { "kind": "dropped", "part": "Piano", "measure": 1, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 2, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 4, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 5, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 6, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 7, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 8, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 9, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 10, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 11, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 12, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 13, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 14, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 16, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 17, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 18, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 19, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 20, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 21, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 22, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 23, "what": "fingering" },
-      { "kind": "dropped", "part": "Piano", "measure": 23, "what": "barline fermata" },
       {
-        "kind": "approximated",
+        "kind": "kept",
         "part": "Piano",
         "measure": 1,
-        "what": "voice gap filled with rests"
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
       },
       {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 1,
-        "what": "underfull voice padded with rests"
-      },
-      {
-        "kind": "approximated",
+        "kind": "kept",
         "part": "Piano",
         "measure": 2,
-        "what": "voice gap filled with rests"
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
       },
       {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 2,
-        "what": "underfull voice padded with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 3,
-        "what": "voice gap filled with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 3,
-        "what": "underfull voice padded with rests"
-      },
-      {
-        "kind": "approximated",
+        "kind": "kept",
         "part": "Piano",
         "measure": 4,
-        "what": "voice gap filled with rests"
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
       },
       {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 4,
-        "what": "underfull voice padded with rests"
-      },
-      {
-        "kind": "approximated",
+        "kind": "kept",
         "part": "Piano",
         "measure": 5,
-        "what": "voice gap filled with rests"
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
       },
       {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 5,
-        "what": "underfull voice padded with rests"
-      },
-      {
-        "kind": "approximated",
+        "kind": "kept",
         "part": "Piano",
         "measure": 6,
-        "what": "voice gap filled with rests"
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
       },
       {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 6,
-        "what": "underfull voice padded with rests"
-      },
-      {
-        "kind": "approximated",
+        "kind": "kept",
         "part": "Piano",
         "measure": 7,
-        "what": "voice gap filled with rests"
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
       },
       {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 7,
-        "what": "underfull voice padded with rests"
-      },
-      {
-        "kind": "approximated",
+        "kind": "kept",
         "part": "Piano",
         "measure": 8,
-        "what": "voice gap filled with rests"
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
       },
       {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 8,
-        "what": "underfull voice padded with rests"
-      },
-      {
-        "kind": "approximated",
+        "kind": "kept",
         "part": "Piano",
         "measure": 9,
-        "what": "voice gap filled with rests"
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
       },
       {
-        "kind": "approximated",
+        "kind": "kept",
         "part": "Piano",
-        "measure": 9,
-        "what": "underfull voice padded with rests"
+        "measure": 10,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
       },
       {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 11,
-        "what": "voice gap filled with rests"
-      },
-      {
-        "kind": "approximated",
+        "kind": "kept",
         "part": "Piano",
         "measure": 11,
-        "what": "underfull voice padded with rests"
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
       },
       {
-        "kind": "approximated",
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 12,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
         "part": "Piano",
         "measure": 13,
-        "what": "voice gap filled with rests"
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
       },
       {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 13,
-        "what": "underfull voice padded with rests"
-      },
-      {
-        "kind": "approximated",
+        "kind": "kept",
         "part": "Piano",
         "measure": 14,
-        "what": "voice gap filled with rests"
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
       },
       {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 14,
-        "what": "underfull voice padded with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 15,
-        "what": "voice gap filled with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 15,
-        "what": "underfull voice padded with rests"
-      },
-      {
-        "kind": "approximated",
+        "kind": "kept",
         "part": "Piano",
         "measure": 16,
-        "what": "voice gap filled with rests"
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
       },
       {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 16,
-        "what": "underfull voice padded with rests"
-      },
-      {
-        "kind": "approximated",
+        "kind": "kept",
         "part": "Piano",
         "measure": 17,
-        "what": "voice gap filled with rests"
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
       },
       {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 17,
-        "what": "underfull voice padded with rests"
-      },
-      {
-        "kind": "approximated",
+        "kind": "kept",
         "part": "Piano",
         "measure": 18,
-        "what": "voice gap filled with rests"
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
       },
       {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 18,
-        "what": "underfull voice padded with rests"
-      },
-      {
-        "kind": "approximated",
+        "kind": "kept",
         "part": "Piano",
         "measure": 19,
-        "what": "voice gap filled with rests"
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
       },
       {
-        "kind": "approximated",
+        "kind": "kept",
         "part": "Piano",
-        "measure": 19,
-        "what": "underfull voice padded with rests"
+        "measure": 20,
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
       },
       {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 21,
-        "what": "voice gap filled with rests"
-      },
-      {
-        "kind": "approximated",
+        "kind": "kept",
         "part": "Piano",
         "measure": 21,
-        "what": "underfull voice padded with rests"
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
       },
       {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 23,
-        "what": "voice gap filled with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Piano",
-        "measure": 23,
-        "what": "underfull voice padded with rests"
-      },
-      {
-        "kind": "approximated",
+        "kind": "kept",
         "part": "Piano",
         "measure": 22,
-        "what": "direction moved to nearest following voice event"
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
       },
       {
-        "kind": "dropped",
+        "kind": "kept",
         "part": "Piano",
         "measure": 23,
-        "what": "direction after final voice event"
+        "what": "fingering",
+        "explained": "harmless by rule: fingering is not sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 23,
+        "what": "barline fermata",
+        "explained": "harmless by rule: a fermata on a barline does not hold the bar (owner decision, 2026-12-11: notes exact, playback marks approximated)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 1,
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 1,
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 2,
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 2,
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 3,
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 3,
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 4,
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 4,
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 5,
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 5,
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 6,
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 6,
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 7,
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 7,
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 8,
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 8,
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 9,
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 9,
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 11,
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 11,
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 13,
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 13,
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 14,
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 14,
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 15,
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 15,
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 16,
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 16,
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 17,
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 17,
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 18,
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 18,
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 19,
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 19,
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 21,
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 21,
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 23,
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 23,
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Piano",
+        "measure": 23,
+        "what": "direction after final voice event",
+        "explained": "harmless by rule: a mark after the last note has nothing to play (owner decision, 2026-12-11: notes exact, playback marks approximated)"
+      },
+      {
+        "kind": "approximated",
+        "what": "hairpin with no end closed at the part's last event",
+        "explained": "harmless by rule: a hairpin with no end reaches its level at the last note, not at the end of the score (owner decision, 2026-12-11: notes exact, playback marks approximated)"
       }
     ]
   },
@@ -389,6 +489,10 @@
       "from": "Lyric Pieces, Op.12 No.1 Arietta · NEEDS REVIEW",
       "to": "Arietta — Lyric Pieces, Op. 12 No. 1"
     },
-    { "field": "composer", "from": null, "to": "Edvard Grieg" }
+    {
+      "field": "composer",
+      "from": null,
+      "to": "Edvard Grieg"
+    }
   ]
 }

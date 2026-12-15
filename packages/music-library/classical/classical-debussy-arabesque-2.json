@@ -3,6 +3,7 @@
   "id": "classical-debussy-arabesque-2",
   "name": "Arabesque No. 2",
   "popularity": 46,
+  "verification": "single-source",
   "work": "Deux arabesques — No.2",
   "composer": "Claude Debussy",
   "description": "Set in G major, this second arabesque for piano has a brisk four-beat pulse that can carry a bright game scene or an upbeat video.",
@@ -11,5 +12,5 @@
   "moods": ["energetic", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/debussy-arabesque-2.gladmusic"
+  "from": "reimport-g/debussy-arabesque-2.gladmusic"
 }

@@ -65,9 +65,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 47 is outside clarinet's range 50-94",
+        "message": "pitch 47 is outside clarinet's range 49-94",
         "value": 47,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -78,9 +78,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 47 is outside clarinet's range 50-94",
+        "message": "pitch 47 is outside clarinet's range 49-94",
         "value": 47,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 2,
@@ -91,9 +91,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 47 is outside clarinet's range 50-94",
+        "message": "pitch 47 is outside clarinet's range 49-94",
         "value": 47,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -104,9 +104,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 47 is outside clarinet's range 50-94",
+        "message": "pitch 47 is outside clarinet's range 49-94",
         "value": 47,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -117,9 +117,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 47 is outside clarinet's range 50-94",
+        "message": "pitch 47 is outside clarinet's range 49-94",
         "value": 47,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 2,
@@ -130,9 +130,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 47 is outside clarinet's range 50-94",
+        "message": "pitch 47 is outside clarinet's range 49-94",
         "value": 47,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -143,9 +143,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 47 is outside clarinet's range 50-94",
+        "message": "pitch 47 is outside clarinet's range 49-94",
         "value": 47,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 2,
@@ -156,9 +156,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 47 is outside clarinet's range 50-94",
+        "message": "pitch 47 is outside clarinet's range 49-94",
         "value": 47,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -169,9 +169,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 47 is outside clarinet's range 50-94",
+        "message": "pitch 47 is outside clarinet's range 49-94",
         "value": 47,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 2,
@@ -182,9 +182,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 47 is outside clarinet's range 50-94",
+        "message": "pitch 47 is outside clarinet's range 49-94",
         "value": 47,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -195,9 +195,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 47 is outside clarinet's range 50-94",
+        "message": "pitch 47 is outside clarinet's range 49-94",
         "value": 47,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 2,
@@ -208,9 +208,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 45 is outside clarinet's range 50-94",
+        "message": "pitch 45 is outside clarinet's range 49-94",
         "value": 45,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -221,9 +221,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 45 is outside clarinet's range 50-94",
+        "message": "pitch 45 is outside clarinet's range 49-94",
         "value": 45,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 2,
@@ -234,9 +234,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 43 is outside clarinet's range 50-94",
+        "message": "pitch 43 is outside clarinet's range 49-94",
         "value": 43,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -247,9 +247,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 43 is outside clarinet's range 50-94",
+        "message": "pitch 43 is outside clarinet's range 49-94",
         "value": 43,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 2,
@@ -260,9 +260,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 42 is outside clarinet's range 50-94",
+        "message": "pitch 42 is outside clarinet's range 49-94",
         "value": 42,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 3,
@@ -273,9 +273,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 42 is outside clarinet's range 50-94",
+        "message": "pitch 42 is outside clarinet's range 49-94",
         "value": 42,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 4,
@@ -286,9 +286,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 37 is outside clarinet's range 50-94",
+        "message": "pitch 37 is outside clarinet's range 49-94",
         "value": 37,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -299,9 +299,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 37 is outside clarinet's range 50-94",
+        "message": "pitch 37 is outside clarinet's range 49-94",
         "value": 37,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 2,
@@ -312,9 +312,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 40 is outside clarinet's range 50-94",
+        "message": "pitch 40 is outside clarinet's range 49-94",
         "value": 40,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -325,9 +325,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 40 is outside clarinet's range 50-94",
+        "message": "pitch 40 is outside clarinet's range 49-94",
         "value": 40,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 2,
@@ -338,9 +338,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 45 is outside clarinet's range 50-94",
+        "message": "pitch 45 is outside clarinet's range 49-94",
         "value": 45,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -351,9 +351,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 45 is outside clarinet's range 50-94",
+        "message": "pitch 45 is outside clarinet's range 49-94",
         "value": 45,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 2,
@@ -364,9 +364,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 42 is outside clarinet's range 50-94",
+        "message": "pitch 42 is outside clarinet's range 49-94",
         "value": 42,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 2,
@@ -377,9 +377,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 47 is outside clarinet's range 50-94",
+        "message": "pitch 47 is outside clarinet's range 49-94",
         "value": 47,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -390,9 +390,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 47 is outside clarinet's range 50-94",
+        "message": "pitch 47 is outside clarinet's range 49-94",
         "value": 47,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -403,9 +403,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 47 is outside clarinet's range 50-94",
+        "message": "pitch 47 is outside clarinet's range 49-94",
         "value": 47,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 2,
@@ -416,9 +416,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 47 is outside clarinet's range 50-94",
+        "message": "pitch 47 is outside clarinet's range 49-94",
         "value": 47,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -429,9 +429,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 47 is outside clarinet's range 50-94",
+        "message": "pitch 47 is outside clarinet's range 49-94",
         "value": 47,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 2,
@@ -442,9 +442,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 47 is outside clarinet's range 50-94",
+        "message": "pitch 47 is outside clarinet's range 49-94",
         "value": 47,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -455,9 +455,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 47 is outside clarinet's range 50-94",
+        "message": "pitch 47 is outside clarinet's range 49-94",
         "value": 47,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -468,9 +468,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 47 is outside clarinet's range 50-94",
+        "message": "pitch 47 is outside clarinet's range 49-94",
         "value": 47,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -481,9 +481,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 47 is outside clarinet's range 50-94",
+        "message": "pitch 47 is outside clarinet's range 49-94",
         "value": 47,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 2,
@@ -494,9 +494,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 47 is outside clarinet's range 50-94",
+        "message": "pitch 47 is outside clarinet's range 49-94",
         "value": 47,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -507,9 +507,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 47 is outside clarinet's range 50-94",
+        "message": "pitch 47 is outside clarinet's range 49-94",
         "value": 47,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 2,
@@ -520,9 +520,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 47 is outside clarinet's range 50-94",
+        "message": "pitch 47 is outside clarinet's range 49-94",
         "value": 47,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -533,9 +533,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 47 is outside clarinet's range 50-94",
+        "message": "pitch 47 is outside clarinet's range 49-94",
         "value": 47,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 2,
@@ -546,9 +546,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 47 is outside clarinet's range 50-94",
+        "message": "pitch 47 is outside clarinet's range 49-94",
         "value": 47,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -559,9 +559,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 47 is outside clarinet's range 50-94",
+        "message": "pitch 47 is outside clarinet's range 49-94",
         "value": 47,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 2,
@@ -572,9 +572,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 47 is outside clarinet's range 50-94",
+        "message": "pitch 47 is outside clarinet's range 49-94",
         "value": 47,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -585,9 +585,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 47 is outside clarinet's range 50-94",
+        "message": "pitch 47 is outside clarinet's range 49-94",
         "value": 47,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 2,
@@ -598,9 +598,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 47 is outside clarinet's range 50-94",
+        "message": "pitch 47 is outside clarinet's range 49-94",
         "value": 47,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -611,9 +611,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 47 is outside clarinet's range 50-94",
+        "message": "pitch 47 is outside clarinet's range 49-94",
         "value": 47,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 2,
@@ -624,9 +624,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 47 is outside clarinet's range 50-94",
+        "message": "pitch 47 is outside clarinet's range 49-94",
         "value": 47,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -637,9 +637,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 47 is outside clarinet's range 50-94",
+        "message": "pitch 47 is outside clarinet's range 49-94",
         "value": 47,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 2,
@@ -650,9 +650,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 47 is outside clarinet's range 50-94",
+        "message": "pitch 47 is outside clarinet's range 49-94",
         "value": 47,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -663,9 +663,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 47 is outside clarinet's range 50-94",
+        "message": "pitch 47 is outside clarinet's range 49-94",
         "value": 47,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 2,
@@ -676,9 +676,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 45 is outside clarinet's range 50-94",
+        "message": "pitch 45 is outside clarinet's range 49-94",
         "value": 45,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -689,9 +689,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 45 is outside clarinet's range 50-94",
+        "message": "pitch 45 is outside clarinet's range 49-94",
         "value": 45,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -702,9 +702,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 45 is outside clarinet's range 50-94",
+        "message": "pitch 45 is outside clarinet's range 49-94",
         "value": 45,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -716,9 +716,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 43 is outside clarinet's range 50-94",
+        "message": "pitch 43 is outside clarinet's range 49-94",
         "value": 43,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -729,9 +729,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 42 is outside clarinet's range 50-94",
+        "message": "pitch 42 is outside clarinet's range 49-94",
         "value": 42,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 3,
@@ -742,9 +742,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 42 is outside clarinet's range 50-94",
+        "message": "pitch 42 is outside clarinet's range 49-94",
         "value": 42,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 4,
@@ -755,9 +755,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 40 is outside clarinet's range 50-94",
+        "message": "pitch 40 is outside clarinet's range 49-94",
         "value": 40,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -768,9 +768,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 40 is outside clarinet's range 50-94",
+        "message": "pitch 40 is outside clarinet's range 49-94",
         "value": 40,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -781,9 +781,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 45 is outside clarinet's range 50-94",
+        "message": "pitch 45 is outside clarinet's range 49-94",
         "value": 45,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -794,9 +794,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 45 is outside clarinet's range 50-94",
+        "message": "pitch 45 is outside clarinet's range 49-94",
         "value": 45,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 2,
@@ -807,9 +807,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 33 is outside clarinet's range 50-94",
+        "message": "pitch 33 is outside clarinet's range 49-94",
         "value": 33,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -820,9 +820,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 33 is outside clarinet's range 50-94",
+        "message": "pitch 33 is outside clarinet's range 49-94",
         "value": 33,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 2,
@@ -833,9 +833,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 42 is outside clarinet's range 50-94",
+        "message": "pitch 42 is outside clarinet's range 49-94",
         "value": 42,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 2,
@@ -846,9 +846,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 42 is outside clarinet's range 50-94",
+        "message": "pitch 42 is outside clarinet's range 49-94",
         "value": 42,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 3,
@@ -859,9 +859,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 42 is outside clarinet's range 50-94",
+        "message": "pitch 42 is outside clarinet's range 49-94",
         "value": 42,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -872,9 +872,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 42 is outside clarinet's range 50-94",
+        "message": "pitch 42 is outside clarinet's range 49-94",
         "value": 42,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 2,
@@ -885,9 +885,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 35 is outside clarinet's range 50-94",
+        "message": "pitch 35 is outside clarinet's range 49-94",
         "value": 35,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -898,9 +898,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 35 is outside clarinet's range 50-94",
+        "message": "pitch 35 is outside clarinet's range 49-94",
         "value": 35,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 2,
@@ -911,22 +911,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 49 is outside clarinet's range 50-94",
-        "value": 49,
-        "min": 50,
-        "max": 94,
-        "preset": "clarinet",
-        "note": 2,
-        "track": "track7",
-        "section": "score",
-        "bar": 32
-      },
-      {
-        "severity": "warning",
-        "code": "out-of-range",
-        "message": "pitch 42 is outside clarinet's range 50-94",
+        "message": "pitch 42 is outside clarinet's range 49-94",
         "value": 42,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -937,9 +924,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 42 is outside clarinet's range 50-94",
+        "message": "pitch 42 is outside clarinet's range 49-94",
         "value": 42,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 2,
@@ -950,9 +937,9 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 35 is outside clarinet's range 50-94",
+        "message": "pitch 35 is outside clarinet's range 49-94",
         "value": 35,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 1,
@@ -963,25 +950,15 @@
       {
         "severity": "warning",
         "code": "out-of-range",
-        "message": "pitch 35 is outside clarinet's range 50-94",
+        "message": "pitch 35 is outside clarinet's range 49-94",
         "value": 35,
-        "min": 50,
+        "min": 49,
         "max": 94,
         "preset": "clarinet",
         "note": 2,
         "track": "track9",
         "section": "score",
         "bar": 33
-      },
-      {
-        "severity": "warning",
-        "code": "slur-open",
-        "message": "slur 1 has no end",
-        "track": "track16",
-        "note": 2,
-        "value": 1,
-        "section": "score",
-        "bar": 1
       }
     ],
     "deviations": [
@@ -989,55 +966,64 @@
         "kind": "approximated",
         "part": "English Horn",
         "measure": 1,
-        "what": "transposing instrument converted to sounding MIDI pitches"
+        "what": "transposing instrument converted to sounding MIDI pitches",
+        "explained": "harmless by rule: written pitches stored at the pitch they sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "A Clarinet 1",
         "measure": 1,
-        "what": "transposing instrument converted to sounding MIDI pitches"
+        "what": "transposing instrument converted to sounding MIDI pitches",
+        "explained": "harmless by rule: written pitches stored at the pitch they sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "A Clarinet 2",
         "measure": 1,
-        "what": "transposing instrument converted to sounding MIDI pitches"
+        "what": "transposing instrument converted to sounding MIDI pitches",
+        "explained": "harmless by rule: written pitches stored at the pitch they sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "A Bass Clarinet",
         "measure": 1,
-        "what": "transposing instrument converted to sounding MIDI pitches"
+        "what": "transposing instrument converted to sounding MIDI pitches",
+        "explained": "harmless by rule: written pitches stored at the pitch they sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Contrabassoon",
         "measure": 1,
-        "what": "transposing instrument converted to sounding MIDI pitches"
+        "what": "transposing instrument converted to sounding MIDI pitches",
+        "explained": "harmless by rule: written pitches stored at the pitch they sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "F Horn 1",
         "measure": 1,
-        "what": "transposing instrument converted to sounding MIDI pitches"
-      },
-      {
-        "kind": "approximated",
-        "part": "F Horn 1",
-        "measure": 29,
-        "what": "strong-accent as accent"
+        "what": "transposing instrument converted to sounding MIDI pitches",
+        "explained": "harmless by rule: written pitches stored at the pitch they sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "F Horn 2",
         "measure": 1,
-        "what": "transposing instrument converted to sounding MIDI pitches"
+        "what": "transposing instrument converted to sounding MIDI pitches",
+        "explained": "harmless by rule: written pitches stored at the pitch they sound (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "kept",
+        "part": "Cavaradossi",
+        "measure": 25,
+        "what": "breath-mark",
+        "explained": "harmless by rule: a breath mark or caesura takes no written time (owner decision, 2026-12-11)"
       },
       {
         "kind": "approximated",
-        "part": "F Horn 2",
-        "measure": 29,
-        "what": "strong-accent as accent"
+        "part": "Contrabass",
+        "measure": 1,
+        "what": "transposing instrument converted to sounding MIDI pitches",
+        "explained": "harmless by rule: written pitches stored at the pitch they sound (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
@@ -1046,388 +1032,228 @@
         "what": "conflicting key; first part's value used"
       },
       {
-        "kind": "dropped",
-        "part": "Cavaradossi",
-        "measure": 6,
-        "what": "lyrics"
-      },
-      {
-        "kind": "dropped",
-        "part": "Cavaradossi",
-        "measure": 8,
-        "what": "lyrics"
-      },
-      {
-        "kind": "dropped",
-        "part": "Cavaradossi",
-        "measure": 9,
-        "what": "lyrics"
-      },
-      {
-        "kind": "dropped",
-        "part": "Cavaradossi",
-        "measure": 10,
-        "what": "lyrics"
-      },
-      {
-        "kind": "dropped",
-        "part": "Cavaradossi",
-        "measure": 11,
-        "what": "lyrics"
-      },
-      {
-        "kind": "dropped",
-        "part": "Cavaradossi",
-        "measure": 12,
-        "what": "lyrics"
-      },
-      {
-        "kind": "dropped",
-        "part": "Cavaradossi",
-        "measure": 13,
-        "what": "lyrics"
-      },
-      {
-        "kind": "dropped",
-        "part": "Cavaradossi",
-        "measure": 15,
-        "what": "lyrics"
-      },
-      {
-        "kind": "dropped",
-        "part": "Cavaradossi",
-        "measure": 16,
-        "what": "lyrics"
-      },
-      {
-        "kind": "dropped",
-        "part": "Cavaradossi",
-        "measure": 17,
-        "what": "lyrics"
-      },
-      {
-        "kind": "dropped",
-        "part": "Cavaradossi",
+        "kind": "approximated",
+        "part": "Bassoon",
         "measure": 18,
-        "what": "lyrics"
-      },
-      {
-        "kind": "dropped",
-        "part": "Cavaradossi",
-        "measure": 19,
-        "what": "lyrics"
-      },
-      {
-        "kind": "dropped",
-        "part": "Cavaradossi",
-        "measure": 20,
-        "what": "lyrics"
-      },
-      {
-        "kind": "dropped",
-        "part": "Cavaradossi",
-        "measure": 21,
-        "what": "lyrics"
-      },
-      {
-        "kind": "dropped",
-        "part": "Cavaradossi",
-        "measure": 22,
-        "what": "lyrics"
-      },
-      {
-        "kind": "dropped",
-        "part": "Cavaradossi",
-        "measure": 23,
-        "what": "lyrics"
-      },
-      {
-        "kind": "dropped",
-        "part": "Cavaradossi",
-        "measure": 24,
-        "what": "lyrics"
-      },
-      {
-        "kind": "dropped",
-        "part": "Cavaradossi",
-        "measure": 25,
-        "what": "breath-mark"
-      },
-      {
-        "kind": "dropped",
-        "part": "Cavaradossi",
-        "measure": 25,
-        "what": "lyrics"
-      },
-      {
-        "kind": "dropped",
-        "part": "Cavaradossi",
-        "measure": 26,
-        "what": "lyrics"
-      },
-      {
-        "kind": "dropped",
-        "part": "Cavaradossi",
-        "measure": 27,
-        "what": "lyrics"
-      },
-      {
-        "kind": "dropped",
-        "part": "Cavaradossi",
-        "measure": 28,
-        "what": "lyrics"
-      },
-      {
-        "kind": "dropped",
-        "part": "Cavaradossi",
-        "measure": 29,
-        "what": "lyrics"
-      },
-      {
-        "kind": "dropped",
-        "part": "Cavaradossi",
-        "measure": 30,
-        "what": "lyrics"
-      },
-      {
-        "kind": "dropped",
-        "part": "Cavaradossi",
-        "measure": 31,
-        "what": "lyrics"
-      },
-      {
-        "kind": "approximated",
-        "part": "Contrabass",
-        "measure": 1,
-        "what": "transposing instrument converted to sounding MIDI pitches"
-      },
-      {
-        "kind": "approximated",
-        "part": "English Horn",
-        "measure": 1,
-        "what": "conflicting key; first part's value used"
-      },
-      {
-        "kind": "approximated",
-        "part": "A Clarinet 1",
-        "measure": 1,
-        "what": "conflicting key; first part's value used"
-      },
-      {
-        "kind": "approximated",
-        "part": "A Clarinet 2",
-        "measure": 1,
-        "what": "conflicting key; first part's value used"
-      },
-      {
-        "kind": "approximated",
-        "part": "A Bass Clarinet",
-        "measure": 1,
-        "what": "conflicting key; first part's value used"
-      },
-      {
-        "kind": "approximated",
-        "part": "F Horn 1",
-        "measure": 1,
-        "what": "conflicting key; first part's value used"
-      },
-      {
-        "kind": "approximated",
-        "part": "F Horn 2",
-        "measure": 1,
-        "what": "conflicting key; first part's value used"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Bassoon",
         "measure": 18,
-        "what": "voice gap filled with rests"
-      },
-      {
-        "kind": "approximated",
-        "part": "Bassoon",
-        "measure": 18,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Bassoon",
         "measure": 19,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Bassoon",
         "measure": 20,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Bassoon",
         "measure": 20,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Bassoon",
         "measure": 21,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Bassoon",
         "measure": 21,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Bassoon",
         "measure": 23,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Bassoon",
         "measure": 23,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Bassoon",
         "measure": 24,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Bassoon",
         "measure": 24,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Bassoon",
         "measure": 25,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Bassoon",
         "measure": 28,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Harp",
         "measure": 1,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Harp",
         "measure": 1,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Harp",
         "measure": 14,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Viola",
         "measure": 18,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Viola",
         "measure": 18,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Viola",
         "measure": 19,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Viola",
         "measure": 19,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Viola",
         "measure": 20,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Viola",
         "measure": 20,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Viola",
         "measure": 21,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Viola",
         "measure": 22,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Viola",
         "measure": 23,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Viola",
         "measure": 23,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Viola",
         "measure": 24,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Viola",
         "measure": 25,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Viola",
         "measure": 26,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Viola",
         "measure": 26,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Viola",
         "measure": 27,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Viola",
         "measure": 28,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       }
     ]
   },

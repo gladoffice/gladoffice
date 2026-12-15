@@ -3,6 +3,7 @@
   "id": "classical-schubert-unfinished-1",
   "name": "Unfinished Symphony — Symphony No. 8, D. 759, I",
   "popularity": 77,
+  "verification": "single-source",
   "work": "Symphony No.8 Unfinished, D.759 — I",
   "composer": "Franz Schubert",
   "description": "Strings, woodwinds, brass, timpani and choir come together in this opening symphonic movement in B minor. Its flowing three-beat pulse suits a long, reflective scene in a video or game.",
@@ -11,6 +12,6 @@
   "moods": ["flowing", "reflective"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/schubert-unfinished-1.gladmusic",
+  "from": "reimport-g/schubert-unfinished-1.gladmusic",
   "key": "B minor"
 }

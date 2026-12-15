@@ -3,6 +3,7 @@
   "id": "classical-schubert-lindenbaum",
   "name": "Der Lindenbaum — Winterreise, D. 911, V",
   "popularity": 65,
+  "verification": "curated",
   "work": "Winterreise, D.911 — V Der Lindenbaum",
   "composer": "Franz Schubert",
   "description": "In the fifth song from Winterreise, choir and piano move at an easy pace in three. The gentle sway and bright E major sound make a calm backdrop for slides or study.",
@@ -11,6 +12,6 @@
   "moods": ["calm", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top500/schubert-lindenbaum.gladmusic",
+  "from": "reimport-g/schubert-lindenbaum.gladmusic",
   "lyrics": ["de"]
 }

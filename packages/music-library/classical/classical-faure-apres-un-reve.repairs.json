@@ -57,135 +57,103 @@
     "status": "pending",
     "scoreIssues": [],
     "deviations": [
-      { "kind": "dropped", "part": "Voice", "measure": 2, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 3, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 4, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 5, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 6, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 7, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 8, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 9, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 10, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 11, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 12, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 13, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 14, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 15, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 17, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 18, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 19, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 20, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 21, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 22, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 23, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 24, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 25, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 26, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 27, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 28, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 29, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 30, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 31, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 32, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 33, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 34, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 35, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 36, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 37, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 38, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 39, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 40, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 41, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 42, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 43, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 44, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 45, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 47, "what": "lyrics" },
-      { "kind": "dropped", "part": "Piano", "measure": 16, "what": "arpeggiate" },
-      { "kind": "dropped", "part": "Piano", "measure": 17, "what": "arpeggiate" },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 17,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 17,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 31,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 31,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 35,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 35,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 39,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 39,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 40,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 40,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 42,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 42,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 48,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 48,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       }
     ]
   },
@@ -195,6 +163,11 @@
       "from": "Après un rêve, Op.7 No.1 · NEEDS REVIEW",
       "to": "Après un rêve, Op. 7 No. 1"
     },
-    { "field": "key", "from": "Eb major", "to": "C minor", "why": "Après un rêve is in C minor" }
+    {
+      "field": "key",
+      "from": "Eb major",
+      "to": "C minor",
+      "why": "Après un rêve is in C minor"
+    }
   ]
 }

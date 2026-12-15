@@ -3,6 +3,7 @@
   "id": "classical-saint-saens-swan",
   "name": "The Swan — The Carnival of the Animals, XIII",
   "popularity": 89,
+  "verification": "single-source",
   "work": "Le carnaval des animaux — XIII Le cygne The Swan",
   "composer": "Camille Saint-Saëns",
   "description": "Cello and piano move at a gentle pace in this G major movement from The Carnival of the Animals. Its spacious 6/4 pulse leaves room for meditation or a quiet slideshow.",
@@ -11,5 +12,5 @@
   "moods": ["calm", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/saint-saens-swan.gladmusic"
+  "from": "reimport-g/saint-saens-swan.gladmusic"
 }

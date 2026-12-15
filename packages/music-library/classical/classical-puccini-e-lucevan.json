@@ -3,6 +3,7 @@
   "id": "classical-puccini-e-lucevan",
   "name": "E lucevan le stelle — Tosca",
   "popularity": 72,
+  "verification": "single-source",
   "work": "Tosca — E lucevan le stelle",
   "composer": "Giacomo Puccini",
   "description": "Harp, strings and woodwinds are among the colors in this orchestral version of a tenor aria from Tosca. Its slow B minor pulse suits a reflective video ending.",
@@ -11,6 +12,6 @@
   "moods": ["calm", "reflective"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/puccini-e-lucevan.gladmusic",
+  "from": "reimport-g/puccini-e-lucevan.gladmusic",
   "key": "B minor"
 }
