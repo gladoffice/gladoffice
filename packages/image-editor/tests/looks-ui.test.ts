@@ -92,7 +92,7 @@ describe('Looks dialog', () => {
     expect([...doc.layer.pixels.data]).toEqual(before)
   })
 
-  it('Amount 0 applies the original pixels, and a look stays inside the selection', async () => {
+  it('Amount 0 keeps the original pixels with no step, and a look stays inside the selection', async () => {
     const doc = new PictureDoc(40, 30, photo(40, 30))
     doc.selection = boxMask(40, 30, [0, 0, 20, 30])
     const { $ } = mountEditor({ doc, packs: [filters] })
@@ -102,7 +102,9 @@ describe('Looks dialog', () => {
     const amount = $('[data-pe-look-amount]') as HTMLInputElement
     await fireEvent.input(amount, { target: { value: '0' } })
     await fireEvent.click($('[data-pe-dialog] [data-pe-adjust-ok]')!)
-    await waitFor(() => expect(doc.history.steps.length).toBeLessThan(2))
+    // the layer as it was, and no empty step
+    expect($('[data-pe-dialog]')).toBeNull()
+    expect(doc.history.steps.length).toBe(0)
     expect([...doc.layer.pixels.data]).toEqual(before)
 
     await openLooks($)
@@ -137,6 +139,33 @@ describe('Looks dialog', () => {
     await fireEvent.keyDown(again, { key: 'Enter' })
     expect($('[data-pe-dialog]')).toBeNull()
     await waitFor(() => expect(doc.history.steps.length).toBe(1))
+  })
+
+  it('a layer locked while the dialog is open keeps its pixels and loses the preview on OK', async () => {
+    vi.stubGlobal('requestAnimationFrame', (run: FrameRequestCallback) => (run(0), 1))
+    const { $, doc, edit } = mountEditor({
+      doc: new PictureDoc(40, 30, photo(40, 30)),
+      packs: [filters],
+    })
+    const before = [...doc.layer.pixels.data]
+    await openLooks($)
+    await fireEvent.click(options($)[0]!)
+    await edit(() => (doc.layer.locked = true))
+    await fireEvent.click($('[data-pe-dialog] [data-pe-adjust-ok]')!)
+    expect($('[data-pe-dialog]')).toBeNull()
+    await new Promise((done) => setTimeout(done, 50))
+    expect(doc.history.steps.length).toBe(0)
+    expect([...doc.layer.pixels.data]).toEqual(before)
+  })
+
+  it('the first look has the focus when the dialog opens, and the arrows choose at once', async () => {
+    const { $ } = mountEditor({ doc: new PictureDoc(40, 30, photo(40, 30)), packs: [filters] })
+    const list = await openLooks($)
+    await waitFor(() => expect(document.activeElement).toBe(options($)[0]))
+    expect(options($).some((o) => o.getAttribute('aria-selected') === 'true')).toBe(false)
+    await fireEvent.keyDown(list, { key: 'ArrowRight' })
+    expect(options($)[1]!.getAttribute('aria-selected')).toBe('true')
+    await waitFor(() => expect(document.activeElement).toBe(options($)[1]))
   })
 
   it('the thumbnails are each look on one small copy, made one after another and stopped on close', async () => {

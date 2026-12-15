@@ -3282,10 +3282,12 @@ Acceptance (`packages/image-editor/tests/looks.test.ts`):
   chosen when it opens; clicking one chooses it and previews it on the canvas at Amount
   through the filter dialog's session (`filterSession`: on the active layer or its mask,
   inside the selection, weighted by it; a large layer previews on a copy at the zoom, its
-  `scale` field scaled with it; the run in the filter worker, the newest values winning). OK
-  applies the chosen look as one undo step "Looks" (nothing chosen: no step), and Ctrl/⌘+Alt+F
-  repeats it; Cancel, Escape and the close button leave the layer as it was. Reset drops the
-  choice and the preview and sets Amount back to 100.
+  `scale` field scaled with it; the run in the filter worker, the newest values winning). At
+  Amount 0 the canvas shows the layer itself, with no run. OK applies the chosen look as one
+  undo step "Looks" (nothing chosen, or Amount 0: no step), and Ctrl/⌘+Alt+F repeats it;
+  Cancel, Escape and the close button leave the layer as it was, as does a layer locked while
+  the dialog is open (OK then only takes the preview away; this holds for every filter
+  dialog). Reset drops the choice and the preview and sets Amount back to 100.
 - **Thumbnails:** a small copy of the layer, or of the selection's box, 96 px on its long side
   times the device pixel ratio, made once when the dialog opens (the browser's own averaging
   resize, `createImageBitmap`, where it has it); then each look on it at Amount 100 in the
@@ -3297,7 +3299,8 @@ Acceptance (`packages/image-editor/tests/looks.test.ts`):
   the look's name, the chosen one `aria-selected` and outlined in the accent colour on the
   selected background, visible in both themes. The arrows, Home and End move through the
   looks (up and down by the rendered rows) and the choice follows the focus, so each previews
-  in turn; Space chooses the focused look; Enter is OK and Escape Cancel, in the grid as in
+  in turn; the first look has the focus when the dialog opens (not chosen), so the keys work
+  at once; Space chooses the focused look; Enter is OK and Escape Cancel, in the grid as in
   the dialog's fields.
 - **Phone** (up to 639 px wide): the dialog is a bottom sheet over the canvas (as Brush
   settings), the looks one strip that scrolls across, each group's heading over its tiles,
@@ -3307,7 +3310,9 @@ Acceptance (`packages/image-editor/tests/looks-ui.test.ts`):
 
 - `the Filter menu starts with Looks… and opens the looks in their groups`
 - `a chosen look previews, OK applies it as one undo step and Cancel leaves the layer`
-- `Amount 0 applies the original pixels, and a look stays inside the selection`
+- `Amount 0 keeps the original pixels with no step, and a look stays inside the selection`
+- `a layer locked while the dialog is open keeps its pixels and loses the preview on OK`
+- `the first look has the focus when the dialog opens, and the arrows choose at once`
 - `the arrows move through the looks and preview each, Enter applies and Escape cancels`
 - `the thumbnails are each look on one small copy, made one after another and stopped on close`
 - E2E (`e2e/web/image-editor-looks.spec.ts`): `looks: thumbnails come, a look previews,

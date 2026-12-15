@@ -39,7 +39,8 @@ async function runOnLayer(
   session: Session,
 ): Promise<void> {
   const layer = session.surface.target()
-  if (!layer || !hasPixels(ctx, layer)) return
+  // a layer locked while the dialog was open: its preview goes, the layer stays as it is
+  if (!layer || !hasPixels(ctx, layer)) return session.cancel()
   const values = applied(def, shown)
   ctx.hold('filter')
   const signal = ctx.cancellable()

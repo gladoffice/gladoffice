@@ -142,6 +142,21 @@ describe('vignette', () => {
     // round: a circle about the centre, so a point straight up darkens as one straight across
     const round = run(vignette, solid(81, 41, [180, 180, 180, 255]), { roundness: 100, size: 20 })
     expect(at(round, 40, 0)).toEqual(at(round, 20, 20))
+    // the corners sit on the ellipse at every roundness: Size 100 leaves a wide picture as it is
+    for (const roundness of [-100, -50, 50])
+      expect(
+        at(
+          run(vignette, solid(192, 108, [200, 200, 200, 255]), {
+            amount: 100,
+            size: 100,
+            feather: 5,
+            roundness,
+          }),
+          0,
+          0,
+        ),
+        `${roundness}`,
+      ).toEqual([200, 200, 200, 255])
   })
 
   it('vignette darkens steadily towards the edge and keeps the hue and alpha', () => {

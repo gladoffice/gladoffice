@@ -108,6 +108,7 @@ const DIRECT = [
   'image.filter.gaussianBlur',
   'image.filter.highPass',
   'image.filter.liquify',
+  'image.filter.looks',
   'image.filter.median',
   'image.filter.motionBlur',
   'image.filter.pixelate',

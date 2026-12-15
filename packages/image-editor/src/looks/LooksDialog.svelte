@@ -57,11 +57,16 @@
   $effect(() => {
     void ctx.version
     void session.preview
-    if (chosen) session.show({ look: chosen, amount, scale: 1 })
+    // Amount 0 is the layer itself: no run on a reduced copy, which would show it coarser
+    if (chosen && amount > 0) session.show({ look: chosen, amount, scale: 1 })
+    else session.cancel()
   })
 
+  // the focus on the first look, so the arrows work at once; nothing is chosen until a key or click
+  $effect(() => grid.focusTile(0, ordered.length))
+
   export function ok() {
-    if (chosen) session.ok({ look: chosen, amount, scale: 1 })
+    if (chosen && amount > 0) session.ok({ look: chosen, amount, scale: 1 })
     else session.cancel()
   }
   export function cancel() {
