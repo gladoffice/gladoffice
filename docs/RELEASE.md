@@ -321,7 +321,15 @@ the folder>`, redirects followed, the response body as served, decompressed); it
 the table `SITES` in the tool (the folders of [deploy-cloudflare.md](deploy-cloudflare.md)
 step 5 and their addresses), and `--folder NAME` (repeatable) names the folders of any other
 address or directory instead: such a target serves that folder's files at its root (`--check
-http://127.0.0.1:4179/ --folder dist`, `--check ./dist --folder dist`). `_headers` and
+http://127.0.0.1:4179/ --folder dist`, `--check ./dist --folder dist`). The style site, the
+Help site and the docs (`dist-styles`, `dist-help`, `dist-docs`) are Workers of their own on
+gladoffice.com, which answer only their routes (`sitemap-<section>-*`, `[/<lang>]/<section>` and
+what is under it); the app's Worker answers every other path. So a page of theirs is read at
+the address its Worker serves it (`help.html` at `/help`, `de/help.html` at `/de/help`,
+`styles/index.html` at `/styles/`), their not-found page `404.html` through a path under
+their route that no build writes (status 404 and that page's bytes), and a file whose address
+no route of its Worker takes is a problem, never skipped (`a section Worker's pages are read
+on its own routes and its not-found page through a missing path`). `_headers` and
 `_redirects` are not served by any host and are skipped on an address. `--concurrency N`
 (default 16) sets the parallel reads, `--sample N` checks about N files spread evenly over the
 sorted list (a spot check of a site with tens of thousands of files), and `--manifest FILE`

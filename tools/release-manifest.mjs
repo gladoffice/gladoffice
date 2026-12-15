@@ -57,6 +57,21 @@ export const SITES = Object.freeze({
 })
 export const DEPLOYED_FOLDERS = Object.keys(SITES)
 
+/**
+ * The folders of gladoffice.com that a Worker of their own serves, and its section. Such a
+ * Worker answers only `sitemap-<section>-*` and `[/<lang>]/<section>[/…]` (its wrangler file);
+ * any other path reaches the app's Worker, so `help.html` must be read at `/help`, where
+ * `html_handling` "auto-trailing-slash" serves it, and the folder's `404.html` through a
+ * missing path of the section (compared with the wrangler files by the test).
+ */
+export const SECTIONS = Object.freeze({
+  'dist-styles': 'styles',
+  'dist-help': 'help',
+  'dist-docs': 'docs',
+})
+/** a path under a section that no build writes, so its Worker answers its not-found page */
+const NOT_BUILT = 'gladoffice-release-manifest-check-not-a-page'
+
 /** the files a host reads as configuration and never serves (at the root of a folder) */
 const NOT_SERVED = new Set(['_headers', '_redirects'])
 /** the problem lines printed for one target before "and N more" */
@@ -162,8 +177,12 @@ export function parseManifest(text) {
 const folderOf = (path) => path.slice(0, path.indexOf('/'))
 const restOf = (path) => path.slice(path.indexOf('/') + 1)
 
-/** the hash of the body at `url` (and the body when `keep`), or why not: a 404 is `missing`; a server error or a dropped connection is tried again */
-async function readSite(fetchSite, url, retryDelayMs, keep = false) {
+/**
+ * the hash of the body at `url` (and the body when `keep`), or why not: a 404 is `missing`,
+ * unless `notFoundPage` (the body of a 404 is then what is checked); a server error or a
+ * dropped connection is tried again
+ */
+async function readSite(fetchSite, url, retryDelayMs, keep = false, notFoundPage = false) {
   for (let attempt = 0; ; attempt++) {
     let detail
     let again = true
@@ -172,7 +191,7 @@ async function readSite(fetchSite, url, retryDelayMs, keep = false) {
         redirect: 'follow',
         headers: { 'user-agent': 'gladoffice-release-manifest' },
       })
-      if (response.ok) {
+      if (notFoundPage ? response.status === 404 : response.ok) {
         const hash = createHash('sha256')
         const chunks = []
         for await (const chunk of response.body ?? []) {
@@ -182,6 +201,8 @@ async function readSite(fetchSite, url, retryDelayMs, keep = false) {
         return { state: 'ok', hash: hash.digest('hex'), body: Buffer.concat(chunks) }
       }
       await response.body?.cancel()
+      if (notFoundPage && response.ok)
+        return { state: 'error', detail: `HTTP ${response.status}, not the not-found page` }
       if (response.status === 404) return { state: 'missing' }
       detail = `HTTP ${response.status}`
       again = response.status >= 500 || response.status === 429
@@ -202,8 +223,28 @@ function siteBase(address) {
 }
 
 /** where a manifest entry is served under `base`: the path inside its folder, every segment escaped */
-const siteUrl = (base, entry) =>
-  new URL(restOf(entry.path).split('/').map(encodeURIComponent).join('/'), base).href
+const siteUrl = (base, entry) => new URL(escapePath(restOf(entry.path)), base).href
+const escapePath = (path) => path.split('/').map(encodeURIComponent).join('/')
+
+/**
+ * Where an entry is read on a site: `{ url }`, `{ url, notFoundPage: true }` for a section's
+ * not-found page, or `{ outside }` for a section file that no route of its Worker answers.
+ */
+function placeOnSite(base, entry) {
+  const section = SECTIONS[folderOf(entry.path)]
+  if (!section) return { url: siteUrl(base, entry) }
+  const path = restOf(entry.path)
+  if (path === '404.html')
+    return { url: new URL(`${section}/${NOT_BUILT}`, base).href, notFoundPage: true }
+  const served = path.endsWith('index.html')
+    ? path.slice(0, -'index.html'.length)
+    : path.replace(/\.html$/, '')
+  const routed =
+    path.startsWith(`sitemap-${section}-`) ||
+    new RegExp(`^(?:[a-z]{2}(?:-[A-Z]{2})?/)?${section}(?:/|$)`).test(served)
+  if (!routed) return { outside: `no route of the ${section} Worker answers /${served}` }
+  return { url: new URL(escapePath(served), base).href }
+}
 
 /** the hash of a local file (or why not) */
 async function readLocal(path) {
@@ -237,7 +278,7 @@ export async function checkManifest(entries, target, options = {}) {
 
   let folders
   let notChecked = []
-  let where // the place of an entry in the target: an address or a path
+  let where // the place of an entry in the target: a place on a site or a path
   if (isAddress(target)) {
     const base = siteBase(target)
     folders =
@@ -249,7 +290,7 @@ export async function checkManifest(entries, target, options = {}) {
       throw new Error(
         `${base.href} is not a site of the manifest: name the folders it serves with --folder NAME`,
       )
-    where = (entry) => siteUrl(base, entry)
+    where = (entry) => placeOnSite(base, entry)
   } else {
     if (!isDirectory(target))
       throw new Error(`${target} is neither a directory nor an http(s) address`)
@@ -266,9 +307,12 @@ export async function checkManifest(entries, target, options = {}) {
   const step = sample ? Math.ceil(wanted.length / sample) : 1
   const chosen = wanted.filter((_, i) => i % step === 0)
 
-  const answers = await inParallel(chosen, concurrency, (entry) =>
-    isAddress(target) ? readSite(fetchSite, where(entry), retryDelayMs) : readLocal(where(entry)),
-  )
+  const answers = await inParallel(chosen, concurrency, async (entry) => {
+    if (!isAddress(target)) return readLocal(where(entry))
+    const place = where(entry)
+    if (place.outside) return { state: 'error', detail: place.outside }
+    return readSite(fetchSite, place.url, retryDelayMs, false, place.notFoundPage)
+  })
   const problems = []
   chosen.forEach((entry, i) => {
     const answer = answers[i]
