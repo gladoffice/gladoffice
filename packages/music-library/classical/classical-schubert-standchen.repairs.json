@@ -55,53 +55,13 @@
     "ownerDecision": "2026-10-26",
     "batch": "top200",
     "status": "pending",
-    "scoreIssues": [
-      {
-        "severity": "warning",
-        "code": "hairpin-open",
-        "message": "the diminuendo has no end (a \"end\" hairpin or a dynamic)",
-        "track": "track3",
-        "note": 2,
-        "section": "score",
-        "bar": 57
-      }
-    ],
+    "scoreIssues": [],
     "deviations": [
-      { "kind": "dropped", "part": "Voice", "measure": 5, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 6, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 7, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 8, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 11, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 12, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 13, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 14, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 17, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 18, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 19, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 20, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 21, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 22, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 23, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 24, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 25, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 26, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 27, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 28, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 37, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 38, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 39, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 40, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 41, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 42, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 43, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 46, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 47, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 48, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 49, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 50, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 51, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 52, "what": "lyrics" },
-      { "kind": "dropped", "part": "Voice", "measure": 53, "what": "lyrics" }
+      {
+        "kind": "approximated",
+        "what": "hairpin with no end closed at the part's last event",
+        "explained": "harmless by rule: a hairpin with no end reaches its level at the last note, not at the end of the score (owner decision, 2026-12-11: notes exact, playback marks approximated)"
+      }
     ]
   },
   "presentation": [

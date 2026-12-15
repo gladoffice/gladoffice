@@ -51,138 +51,136 @@
     "deviations": [
       {
         "kind": "approximated",
-        "part": "Violoncello",
-        "measure": 24,
-        "what": "strong-accent as accent"
-      },
-      { "kind": "dropped", "part": "Piano", "measure": 1, "what": "arpeggiate" },
-      { "kind": "dropped", "part": "Piano", "measure": 2, "what": "arpeggiate" },
-      { "kind": "dropped", "part": "Piano", "measure": 3, "what": "arpeggiate" },
-      { "kind": "dropped", "part": "Piano", "measure": 4, "what": "arpeggiate" },
-      { "kind": "dropped", "part": "Piano", "measure": 5, "what": "arpeggiate" },
-      { "kind": "dropped", "part": "Piano", "measure": 6, "what": "arpeggiate" },
-      { "kind": "dropped", "part": "Piano", "measure": 7, "what": "arpeggiate" },
-      { "kind": "dropped", "part": "Piano", "measure": 8, "what": "arpeggiate" },
-      { "kind": "dropped", "part": "Piano", "measure": 9, "what": "arpeggiate" },
-      { "kind": "dropped", "part": "Piano", "measure": 18, "what": "arpeggiate" },
-      { "kind": "dropped", "part": "Piano", "measure": 19, "what": "arpeggiate" },
-      { "kind": "dropped", "part": "Piano", "measure": 20, "what": "arpeggiate" },
-      { "kind": "dropped", "part": "Piano", "measure": 21, "what": "arpeggiate" },
-      { "kind": "dropped", "part": "Piano", "measure": 27, "what": "arpeggiate" },
-      { "kind": "dropped", "part": "Piano", "measure": 28, "what": "arpeggiate" },
-      {
-        "kind": "approximated",
         "part": "Piano",
         "measure": 1,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 1,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 2,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 2,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 3,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 3,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 5,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 5,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 6,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 6,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 9,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 9,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 18,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 18,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 19,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 19,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 27,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Piano",
         "measure": 27,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Violoncello",
         "measure": 25,
-        "what": "direction moved to nearest following voice event"
+        "what": "direction moved to nearest following voice event",
+        "explained": "harmless by rule: the placement of a dynamic, hairpin, words, rehearsal mark or octave line (owner-delegated rule, 2026-10-24)"
       }
     ]
   },
@@ -192,6 +190,10 @@
       "from": "Le carnaval des animaux — XIII Le cygne The Swan · NEEDS REVIEW",
       "to": "The Swan — The Carnival of the Animals, XIII"
     },
-    { "field": "composer", "from": "C. Saint-Saëns", "to": "Camille Saint-Saëns" }
+    {
+      "field": "composer",
+      "from": "C. Saint-Saëns",
+      "to": "Camille Saint-Saëns"
+    }
   ]
 }

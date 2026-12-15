@@ -3,6 +3,7 @@
   "id": "classical-grieg-arietta",
   "name": "Arietta — Lyric Pieces, Op. 12 No. 1",
   "popularity": 45,
+  "verification": "single-source",
   "work": "Lyric Pieces, Op.12 No.1 Arietta",
   "composer": "Edvard Grieg",
   "description": "This E-flat major arietta for solo piano flows with an easy two-beat pulse. In less than half a minute, it brings a slideshow to a bright close.",
@@ -11,5 +12,5 @@
   "moods": ["flowing", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/grieg-arietta.gladmusic"
+  "from": "reimport-g/grieg-arietta.gladmusic"
 }

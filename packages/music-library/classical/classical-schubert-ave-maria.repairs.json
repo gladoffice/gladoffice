@@ -61,40 +61,49 @@
     "ownerDecision": "2026-10-26",
     "batch": "top200",
     "status": "pending",
-    "scoreIssues": [
+    "scoreIssues": [],
+    "deviations": [
       {
-        "severity": "warning",
-        "code": "hairpin-open",
-        "message": "the diminuendo has no end (a \"end\" hairpin or a dynamic)",
-        "track": "track2",
-        "note": 2,
-        "section": "score",
-        "bar": 16
+        "kind": "approximated",
+        "what": "hairpin with no end closed at the part's last event",
+        "explained": "harmless by rule: a hairpin with no end reaches its level at the last note, not at the end of the score (owner decision, 2026-12-11: notes exact, playback marks approximated)"
       },
       {
-        "severity": "warning",
-        "code": "slur-open",
-        "message": "slur 1 has no end",
-        "track": "track2",
-        "note": 20,
-        "value": 1,
-        "section": "score",
-        "bar": 2
+        "kind": "dropped",
+        "measure": 2,
+        "what": "slur start with no stop left out",
+        "explained": "harmless by rule: a slur with no end is neither drawn nor played (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "dropped",
+        "measure": 2,
+        "what": "slur start with no stop left out",
+        "explained": "harmless by rule: a slur with no end is neither drawn nor played (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "dropped",
+        "measure": 2,
+        "what": "slur start with no stop left out",
+        "explained": "harmless by rule: a slur with no end is neither drawn nor played (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "dropped",
+        "measure": 2,
+        "what": "slur start with no stop left out",
+        "explained": "harmless by rule: a slur with no end is neither drawn nor played (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "dropped",
+        "measure": 1,
+        "what": "slur start with no stop left out",
+        "explained": "harmless by rule: a slur with no end is neither drawn nor played (owner-delegated rule, 2026-10-24)"
+      },
+      {
+        "kind": "dropped",
+        "measure": 1,
+        "what": "slur start with no stop left out",
+        "explained": "harmless by rule: a slur with no end is neither drawn nor played (owner-delegated rule, 2026-10-24)"
       }
-    ],
-    "deviations": [
-      { "kind": "dropped", "part": "Singstimme Voice", "measure": 3, "what": "lyrics" },
-      { "kind": "dropped", "part": "Singstimme Voice", "measure": 4, "what": "lyrics" },
-      { "kind": "dropped", "part": "Singstimme Voice", "measure": 5, "what": "lyrics" },
-      { "kind": "dropped", "part": "Singstimme Voice", "measure": 6, "what": "lyrics" },
-      { "kind": "dropped", "part": "Singstimme Voice", "measure": 7, "what": "lyrics" },
-      { "kind": "dropped", "part": "Singstimme Voice", "measure": 8, "what": "lyrics" },
-      { "kind": "dropped", "part": "Singstimme Voice", "measure": 9, "what": "lyrics" },
-      { "kind": "dropped", "part": "Singstimme Voice", "measure": 10, "what": "lyrics" },
-      { "kind": "dropped", "part": "Singstimme Voice", "measure": 11, "what": "lyrics" },
-      { "kind": "dropped", "part": "Singstimme Voice", "measure": 12, "what": "lyrics" },
-      { "kind": "dropped", "part": "Singstimme Voice", "measure": 13, "what": "lyrics" },
-      { "kind": "dropped", "part": "Singstimme Voice", "measure": 14, "what": "lyrics" }
     ]
   },
   "presentation": [

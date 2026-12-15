@@ -3,6 +3,7 @@
   "id": "classical-faure-apres-un-reve",
   "name": "Après un rêve, Op. 7 No. 1",
   "popularity": 66,
+  "verification": "curated",
   "work": "Après un rêve, Op.7 No.1",
   "composer": "Gabriel Fauré",
   "description": "Choir and piano give Fauré's song a slow, swaying pulse in 3/4. Its reflective C minor mood suits a quiet game scene or the closing moments of a video.",
@@ -11,6 +12,6 @@
   "moods": ["calm", "reflective"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/faure-apres-un-reve.gladmusic",
+  "from": "reimport-g/faure-apres-un-reve.gladmusic",
   "key": "C minor"
 }

@@ -53,210 +53,560 @@
     "ownerDecision": "2026-10-26",
     "batch": "top500",
     "status": "pending",
-    "scoreIssues": [
-      {
-        "severity": "warning",
-        "code": "hairpin-open",
-        "message": "the diminuendo has no end (a \"end\" hairpin or a dynamic)",
-        "track": "track1",
-        "note": 1,
-        "section": "score",
-        "bar": 179
-      },
-      {
-        "severity": "warning",
-        "code": "hairpin-open",
-        "message": "the diminuendo has no end (a \"end\" hairpin or a dynamic)",
-        "track": "track2",
-        "note": 1,
-        "section": "score",
-        "bar": 179
-      },
-      {
-        "severity": "warning",
-        "code": "hairpin-open",
-        "message": "the diminuendo has no end (a \"end\" hairpin or a dynamic)",
-        "track": "track3",
-        "note": 1,
-        "section": "score",
-        "bar": 179
-      },
-      {
-        "severity": "warning",
-        "code": "hairpin-open",
-        "message": "the diminuendo has no end (a \"end\" hairpin or a dynamic)",
-        "track": "track4",
-        "note": 1,
-        "section": "score",
-        "bar": 179
-      }
-    ],
+    "scoreIssues": [],
     "deviations": [
-      { "kind": "dropped", "part": "Violin 1", "measure": 25, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violin 1", "measure": 26, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violin 1", "measure": 29, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violin 1", "measure": 30, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violin 1", "measure": 33, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violin 1", "measure": 34, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violin 1", "measure": 37, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violin 1", "measure": 38, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violin 1", "measure": 40, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violin 1", "measure": 42, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violin 1", "measure": 73, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violin 1", "measure": 76, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violin 1", "measure": 77, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violin 1", "measure": 112, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violin 1", "measure": 116, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violin 1", "measure": 117, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violin 1", "measure": 120, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violin 1", "measure": 121, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violin 1", "measure": 124, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violin 1", "measure": 125, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violin 1", "measure": 127, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violin 1", "measure": 129, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violin 1", "measure": 134, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violin 1", "measure": 135, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violin 1", "measure": 138, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violin 1", "measure": 139, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violin 1", "measure": 142, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violin 1", "measure": 143, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violin 1", "measure": 146, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violin 1", "measure": 147, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violin 1", "measure": 149, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violin 1", "measure": 151, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violin 1", "measure": 166, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violin 1", "measure": 170, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violin 1", "measure": 171, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violin 1", "measure": 176, "what": "detached-legato" },
+      {
+        "kind": "kept",
+        "part": "Violin 1",
+        "measure": 25,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin 1",
+        "measure": 26,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin 1",
+        "measure": 29,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin 1",
+        "measure": 30,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin 1",
+        "measure": 33,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin 1",
+        "measure": 34,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin 1",
+        "measure": 37,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin 1",
+        "measure": 38,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin 1",
+        "measure": 40,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin 1",
+        "measure": 42,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin 1",
+        "measure": 73,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin 1",
+        "measure": 76,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin 1",
+        "measure": 77,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin 1",
+        "measure": 112,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin 1",
+        "measure": 116,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin 1",
+        "measure": 117,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin 1",
+        "measure": 120,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin 1",
+        "measure": 121,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin 1",
+        "measure": 124,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin 1",
+        "measure": 125,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin 1",
+        "measure": 127,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin 1",
+        "measure": 129,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin 1",
+        "measure": 134,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin 1",
+        "measure": 135,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin 1",
+        "measure": 138,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin 1",
+        "measure": 139,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin 1",
+        "measure": 142,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin 1",
+        "measure": 143,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin 1",
+        "measure": 146,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin 1",
+        "measure": 147,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin 1",
+        "measure": 149,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin 1",
+        "measure": 151,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin 1",
+        "measure": 166,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin 1",
+        "measure": 170,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin 1",
+        "measure": 171,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin 1",
+        "measure": 176,
+        "what": "detached-legato"
+      },
       {
         "kind": "dropped",
         "part": "Violin 2",
         "measure": 24,
-        "what": "sound dynamics 35.56 disagrees with p"
+        "what": "sound dynamics 35.56 disagrees with p",
+        "explained": "harmless by rule: a playback hint that differs from the written dynamic (owner-delegated rule, 2026-10-24)"
       },
       {
-        "kind": "dropped",
+        "kind": "kept",
         "part": "Violin 2",
-        "measure": 92,
-        "what": "sound dynamics without a written dynamic"
+        "measure": 134,
+        "what": "detached-legato"
       },
-      { "kind": "dropped", "part": "Violin 2", "measure": 134, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violin 2", "measure": 135, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violin 2", "measure": 138, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violin 2", "measure": 139, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violin 2", "measure": 142, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violin 2", "measure": 143, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violin 2", "measure": 146, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violin 2", "measure": 147, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violin 2", "measure": 149, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violin 2", "measure": 151, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violin 2", "measure": 177, "what": "detached-legato" },
       {
-        "kind": "dropped",
-        "part": "Viola",
-        "measure": 82,
-        "what": "sound dynamics without a written dynamic"
+        "kind": "kept",
+        "part": "Violin 2",
+        "measure": 135,
+        "what": "detached-legato"
       },
-      { "kind": "dropped", "part": "Viola", "measure": 104, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Viola", "measure": 105, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Viola", "measure": 157, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Viola", "measure": 158, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Viola", "measure": 178, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violoncello", "measure": 2, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violoncello", "measure": 3, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violoncello", "measure": 6, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violoncello", "measure": 7, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violoncello", "measure": 10, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violoncello", "measure": 11, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violoncello", "measure": 14, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violoncello", "measure": 15, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violoncello", "measure": 17, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violoncello", "measure": 19, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violoncello", "measure": 68, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violoncello", "measure": 69, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violoncello", "measure": 112, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violoncello", "measure": 113, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violoncello", "measure": 116, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violoncello", "measure": 117, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violoncello", "measure": 120, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violoncello", "measure": 121, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violoncello", "measure": 124, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violoncello", "measure": 125, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violoncello", "measure": 127, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violoncello", "measure": 129, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violoncello", "measure": 162, "what": "detached-legato" },
-      { "kind": "dropped", "part": "Violoncello", "measure": 163, "what": "detached-legato" },
+      {
+        "kind": "kept",
+        "part": "Violin 2",
+        "measure": 138,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin 2",
+        "measure": 139,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin 2",
+        "measure": 142,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin 2",
+        "measure": 143,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin 2",
+        "measure": 146,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin 2",
+        "measure": 147,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin 2",
+        "measure": 149,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin 2",
+        "measure": 151,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violin 2",
+        "measure": 177,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Viola",
+        "measure": 104,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Viola",
+        "measure": 105,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Viola",
+        "measure": 157,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Viola",
+        "measure": 158,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Viola",
+        "measure": 178,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violoncello",
+        "measure": 2,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violoncello",
+        "measure": 3,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violoncello",
+        "measure": 6,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violoncello",
+        "measure": 7,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violoncello",
+        "measure": 10,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violoncello",
+        "measure": 11,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violoncello",
+        "measure": 14,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violoncello",
+        "measure": 15,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violoncello",
+        "measure": 17,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violoncello",
+        "measure": 19,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violoncello",
+        "measure": 68,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violoncello",
+        "measure": 69,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violoncello",
+        "measure": 112,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violoncello",
+        "measure": 113,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violoncello",
+        "measure": 116,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violoncello",
+        "measure": 117,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violoncello",
+        "measure": 120,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violoncello",
+        "measure": 121,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violoncello",
+        "measure": 124,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violoncello",
+        "measure": 125,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violoncello",
+        "measure": 127,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violoncello",
+        "measure": 129,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violoncello",
+        "measure": 162,
+        "what": "detached-legato"
+      },
+      {
+        "kind": "kept",
+        "part": "Violoncello",
+        "measure": 163,
+        "what": "detached-legato"
+      },
       {
         "kind": "approximated",
         "part": "Violin 1",
         "measure": 52,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Violin 2",
         "measure": 56,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Violin 2",
         "measure": 64,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Violoncello",
         "measure": 94,
-        "what": "voice gap filled with rests"
+        "what": "voice gap filled with rests",
+        "explained": "harmless by rule: rests fill a gap between notes (owner-delegated rule, 2026-10-24)"
       },
       {
         "kind": "approximated",
         "part": "Violoncello",
         "measure": 94,
-        "what": "underfull voice padded with rests"
+        "what": "underfull voice padded with rests",
+        "explained": "harmless by rule: rests pad an underfull voice (owner-delegated rule, 2026-10-24)"
       },
       {
-        "kind": "dropped",
+        "kind": "kept",
         "part": "Violin 1",
         "measure": 180,
-        "what": "direction after final voice event"
+        "what": "direction after final voice event",
+        "explained": "harmless by rule: a mark after the last note has nothing to play (owner decision, 2026-12-11: notes exact, playback marks approximated)"
       },
       {
-        "kind": "approximated",
-        "part": "Violin 2",
-        "measure": 43,
-        "what": "direction moved to nearest following voice event"
-      },
-      {
-        "kind": "dropped",
+        "kind": "kept",
         "part": "Violin 2",
         "measure": 180,
-        "what": "direction after final voice event"
+        "what": "direction after final voice event",
+        "explained": "harmless by rule: a mark after the last note has nothing to play (owner decision, 2026-12-11: notes exact, playback marks approximated)"
       },
       {
         "kind": "approximated",
         "part": "Viola",
         "measure": 179,
-        "what": "colliding dyn; last mark used"
+        "what": "colliding dyn; last mark used",
+        "explained": "harmless by rule: two dynamics or hairpins at one note: the last plays (owner decision, 2026-12-11: notes exact, playback marks approximated)"
       },
       {
-        "kind": "dropped",
+        "kind": "kept",
         "part": "Viola",
         "measure": 180,
-        "what": "direction after final voice event"
+        "what": "direction after final voice event",
+        "explained": "harmless by rule: a mark after the last note has nothing to play (owner decision, 2026-12-11: notes exact, playback marks approximated)"
+      },
+      {
+        "kind": "kept",
+        "part": "Violoncello",
+        "measure": 180,
+        "what": "direction after final voice event",
+        "explained": "harmless by rule: a mark after the last note has nothing to play (owner decision, 2026-12-11: notes exact, playback marks approximated)"
       },
       {
         "kind": "approximated",
-        "part": "Violoncello",
-        "measure": 43,
-        "what": "direction moved to nearest following voice event"
+        "what": "hairpin with no end closed at the part's last event",
+        "explained": "harmless by rule: a hairpin with no end reaches its level at the last note, not at the end of the score (owner decision, 2026-12-11: notes exact, playback marks approximated)"
       },
       {
-        "kind": "dropped",
-        "part": "Violoncello",
-        "measure": 180,
-        "what": "direction after final voice event"
+        "kind": "approximated",
+        "what": "hairpin with no end closed at the part's last event",
+        "explained": "harmless by rule: a hairpin with no end reaches its level at the last note, not at the end of the score (owner decision, 2026-12-11: notes exact, playback marks approximated)"
+      },
+      {
+        "kind": "approximated",
+        "what": "hairpin with no end closed at the part's last event",
+        "explained": "harmless by rule: a hairpin with no end reaches its level at the last note, not at the end of the score (owner decision, 2026-12-11: notes exact, playback marks approximated)"
+      },
+      {
+        "kind": "approximated",
+        "what": "hairpin with no end closed at the part's last event",
+        "explained": "harmless by rule: a hairpin with no end reaches its level at the last note, not at the end of the score (owner decision, 2026-12-11: notes exact, playback marks approximated)"
       }
     ]
   },

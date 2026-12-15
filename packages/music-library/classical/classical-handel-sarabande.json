@@ -3,6 +3,7 @@
   "id": "classical-handel-sarabande",
   "name": "Sarabande — Keyboard Suite in D minor, HWV 437",
   "popularity": 83,
+  "verification": "single-source",
   "work": "Keyboard Suite in D minor, HWV 437 — Sarabande",
   "composer": "George Frideric Handel",
   "description": "A solo harpsichord carries this D minor sarabande in a flowing three-beat rhythm. Its reflective mood suits a quiet game scene or an extended stretch of study.",
@@ -11,6 +12,6 @@
   "moods": ["flowing", "reflective"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/handel-sarabande.gladmusic",
+  "from": "reimport-g/handel-sarabande.gladmusic",
   "key": "D minor"
 }

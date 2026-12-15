@@ -3,6 +3,7 @@
   "id": "classical-schubert-ave-maria",
   "name": "Ave Maria — Ellens Gesang III, D. 839",
   "popularity": 93,
+  "verification": "curated",
   "work": "Ellens Gesang III Ave Maria, D.839",
   "composer": "Franz Schubert",
   "description": "Choir and piano give this B-flat major Ave Maria a calm, luminous sound. Its slow pulse leaves room for reflection at an event or during meditation.",
@@ -11,5 +12,5 @@
   "moods": ["calm", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/schubert-ave-maria.gladmusic"
+  "from": "reimport-g/schubert-ave-maria.gladmusic"
 }

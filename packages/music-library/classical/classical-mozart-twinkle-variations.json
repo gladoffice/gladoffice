@@ -3,6 +3,7 @@
   "id": "classical-mozart-twinkle-variations",
   "name": "Twinkle, Twinkle, Little Star Variations — K. 265",
   "popularity": 87,
+  "verification": "single-source",
   "work": "12 Variations on Ah vous dirai-je maman, K.265",
   "composer": "Wolfgang Amadeus Mozart",
   "description": "The piano reworks the Twinkle tune in twelve variations. A bright C major sound and a lively two-beat pulse make this a playful choice for children's games or animation.",
@@ -11,5 +12,5 @@
   "moods": ["energetic", "bright"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/mozart-twinkle-variations.gladmusic"
+  "from": "reimport-g/mozart-twinkle-variations.gladmusic"
 }

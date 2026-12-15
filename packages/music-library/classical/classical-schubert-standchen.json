@@ -3,6 +3,7 @@
   "id": "classical-schubert-standchen",
   "name": "Ständchen — Schwanengesang, D. 957, IV",
   "popularity": 86,
+  "verification": "curated",
   "work": "Schwanengesang, D.957 — IV Ständchen",
   "composer": "Franz Schubert",
   "description": "This D minor serenade from Schwanengesang pairs choir and piano in a slow triple meter. Its gentle sway suits a reflective slideshow or a quiet moment at an event.",
@@ -11,6 +12,7 @@
   "moods": ["calm", "reflective"],
   "uses": ["background", "study"],
   "loopable": false,
-  "from": "top200/schubert-standchen.gladmusic",
-  "key": "D minor"
+  "from": "reimport-g/schubert-standchen.gladmusic",
+  "key": "D minor",
+  "lyrics": ["de"]
 }
