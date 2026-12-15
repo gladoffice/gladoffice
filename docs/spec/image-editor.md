@@ -3213,7 +3213,9 @@ steps: readonly LookStep[] }`, `LookStep = { kind: 'adjustment'; id; values } | 
   - `src/filters/look.ts`: the filter definition that the filter worker and the filter dialog's
     session run (`{look, amount, scale}`; `scale` is its one `px` field, so the dialog's preview
     on a scaled copy scales it as any other filter's distance). It is not a generic Filter menu
-    row and not a generic filter op: the Looks… dialog and `applyLook` are its own.
+    row and not a generic filter op: the Looks… dialog and `applyLook` are its own. The worker
+    takes the adjustments' registry with it; their dialogs' lazy `.svelte` imports resolve to an
+    empty module in the worker builds (`apps/web/config/workers-without-svelte.ts`).
   - Names: a late string per look, `look<Id>` in camelCase as the editor's other keys
     (`lookVintageFilm`), and one per group, `lookGroupFilm`, `lookGroupColour`,
     `lookGroupMono`, `lookGroupMood`; the menu row and the undo step use the main dictionary's
