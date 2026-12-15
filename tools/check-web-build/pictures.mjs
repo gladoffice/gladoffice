@@ -33,7 +33,9 @@
 // owner decision 2026-12-15 (287,400 → 312,320 B, 305 KiB; measured 311,091 B on
 // feat/brush-dynamics-1214): brush engine batches 1–3 in Alpha; first open trimmed by moving
 // the engine, presets and media to long-actions
-export const IMAGE_EDITOR_BROTLI = 312_320
+// owner decision 2026-12-15 (312,320 → 322,560 B, 315 KiB; measured 320,411 B on
+// feat/looks-1215): Looks, Film grain and Vignette, all loaded on use; first open unchanged
+export const IMAGE_EDITOR_BROTLI = 322_560
 /**
  * docs/spec/image-editor.md (Full image editor, Budgets): the image editor's first open
  * (`editor-preload.json` → `opening.image`), Brotli: its size at the end of the tools series
