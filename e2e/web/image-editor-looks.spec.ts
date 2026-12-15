@@ -35,6 +35,13 @@ async function openPicture(page: Page) {
   return root
 }
 
+async function newPicture(page: Page) {
+  await page.goto('/#/new/image')
+  const root = await editor(page, 'image')
+  await expect(root.locator('[data-pe-canvas]')).toBeVisible()
+  return root
+}
+
 async function openLooks(root: Locator) {
   await root.locator('[data-pe-filter-menu]').click()
   const row = root.locator('[data-pe-command-looks]')
@@ -146,7 +153,8 @@ test('looks: on a phone the dialog is a bottom sheet with one strip of looks', a
 
 test('looks: in a right-to-left language ArrowLeft goes to the next look', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('gladoffice.ui.language', 'ar'))
-  const root = await openPicture(page)
+  // a new picture: opening a file goes through English names
+  const root = await newPicture(page)
   await root.locator('[data-pe-filter-menu]').click()
   await root.locator('[data-pe-command-looks]').click()
   const list = root.locator('[data-pe-dialog] [data-pe-looks]')
@@ -173,7 +181,7 @@ for (const language of ['en', 'de'])
       (code) => localStorage.setItem('gladoffice.ui.language', code),
       language,
     )
-    const root = await openPicture(page)
+    const root = await newPicture(page)
     await root.locator('[data-pe-filter-menu]').click()
     await root.locator('[data-pe-command-looks]').click()
     const list = root.locator('[data-pe-dialog] [data-pe-looks]')
