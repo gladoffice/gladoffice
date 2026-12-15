@@ -5,11 +5,12 @@
 # builds the three sites of gladoffice.com and the asset sites on GitHub's runners with the
 # production addresses of docs/deploy-cloudflare.md step 5, checks them, writes the SHA-256
 # manifest of every deployed file and packs the deployed folders; `provenance` attests the
-# manifest and the tarball with GitHub artifact attestations and attaches the manifest to the
-# release; `on-main` refuses a tag whose commit is not in main; `deploy` waits for the owner's
-# approval (the Environment `production`), verifies the attestation and every file, deploys
-# exactly that tarball to Cloudflare (docs/deploy-cloudflare.md, steps 6 and 8) and checks the
-# live sites against the manifest. The Cloudflare token exists only in `deploy`, in one step.
+# manifest and the tarball with GitHub artifact attestations; `on-main` refuses a tag whose
+# commit is not in main; `deploy` waits for the owner's approval (the Environment
+# `production`), verifies the attestation and every file, deploys exactly that tarball to
+# Cloudflare (docs/deploy-cloudflare.md, steps 6 and 8) and checks the live sites against the
+# manifest; `publish` then attaches the manifest to the release, so only a live build has one.
+# The Cloudflare token exists only in `deploy`, in one step.
 # A run by hand without a tag builds and keeps the artifact and attests and deploys nothing.
 # The web app goes live first and waits for no desktop work (owner's release order,
 # 2026-12-14): a tag starts no desktop job (desktop-release.yml is run by hand), and the
@@ -126,10 +127,9 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    # the only job that signs (id-token) or writes to the release; it builds nothing
+    # the only job that signs (id-token); it builds and publishes nothing
     permissions:
       attestations: write
-      contents: write
       id-token: write
     steps:
       - name: The build
@@ -142,27 +142,6 @@ jobs:
           subject-path: |
             gladoffice-web.tar.gz
             gladoffice-web-manifest.txt
-      # the release may not exist yet: desktop-release.yml creates it the same way and one wins.
-      # Never latest: .../releases/latest and its downloads must stay a desktop release's
-      # (desktop-release.yml marks one once its feeds are up).
-      - name: Attach the manifest to the release
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          # no checkout in this job: gh needs the repository by name
-          GH_REPO: ${{ github.repository }}
-          SKIPPED: ${{ needs.gate.outputs.skipped }}
-        run: |
-          set -euo pipefail
-          notes=""
-          if [ "$SKIPPED" = "true" ]; then
-            notes="Release suite skipped by owner (the skip-release-suite input of this run)."
-            echo "::warning::$notes"
-          fi
-          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 \
-            || gh release create "$GITHUB_REF_NAME" --latest=false --title "GladOffice $GITHUB_REF_NAME" --notes "$notes" \
-            || gh release view "$GITHUB_REF_NAME" >/dev/null
-          gh release upload "$GITHUB_REF_NAME" gladoffice-web-manifest.txt --clobber
   # a tag off main may build and release, but it is never deployed; failing here, before the
   # approval, keeps the owner from being asked about it
   on-main:
@@ -269,8 +248,9 @@ jobs:
       # keep the previous release's content pages (a window open on it still asks for them):
       # the files of the newest other release's manifest that this build does not write are
       # fetched from the live site, checked against that attested manifest's hashes and put
-      # into the folder before the upload. One release back; none to carry on a first release
-      # or one without a manifest.
+      # into the folder before the upload. Only a build that went live has its manifest on its
+      # release (publish, below), so the newest release with one is the live build; one
+      # release back, and none to carry on a first release.
       - name: Keep the previous release's content pages
         shell: bash
         env:
@@ -278,16 +258,18 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          previous=$(gh release list --limit 30 --json tagName --jq '[.[].tagName | select(startswith("v") and . != env.GITHUB_REF_NAME)] | .[0] // empty')
+          previous=""
+          for tag in $(gh release list --limit 30 --json tagName --jq '[.[].tagName | select(startswith("v") and . != env.GITHUB_REF_NAME)] | .[]'); do
+            if gh release view "$tag" --json assets --jq '.assets[].name' | grep -qx gladoffice-web-manifest.txt; then
+              previous=$tag
+              break
+            fi
+          done
           if [ -z "$previous" ]; then
-            echo "no previous release: no content pages to keep"
+            echo "no previous release with a web manifest: no content pages to keep"
             exit 0
           fi
-          assets=$(gh release view "$previous" --json assets --jq '.assets[].name')
-          if ! grep -qx gladoffice-web-manifest.txt <<< "$assets"; then
-            echo "::warning::$previous has no file manifest: its content pages are not kept"
-            exit 0
-          fi
+          echo "the live build is $previous"
           mkdir previous
           gh release download "$previous" --pattern gladoffice-web-manifest.txt --dir previous
           gh attestation verify previous/gladoffice-web-manifest.txt --repo "$GITHUB_REPOSITORY" \
@@ -336,3 +318,40 @@ jobs:
           done
           echo "::error::the live sites do not match the release manifest (the lines above name the files)"
           exit 1
+  # The manifest goes on the release only once its build is live: the next deploy carries pages
+  # from the newest release that has one, and a refused or failed deploy (or a rebuild of a
+  # deployed tag) must not replace the manifest of the build that is live (docs/RELEASE.md).
+  # The release may not exist yet: desktop-release.yml creates it the same way and one wins.
+  # Never latest: .../releases/latest and its downloads must stay a desktop release's
+  # (desktop-release.yml marks one once its feeds are up).
+  publish:
+    needs: [gate, deploy]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # the only job that writes to the release; it builds and signs nothing
+    permissions:
+      contents: write
+    steps:
+      - name: The build
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: gladoffice-web
+      - name: Attach the manifest to the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # no checkout in this job: gh needs the repository by name
+          GH_REPO: ${{ github.repository }}
+          SKIPPED: ${{ needs.gate.outputs.skipped }}
+        run: |
+          set -euo pipefail
+          notes=""
+          if [ "$SKIPPED" = "true" ]; then
+            notes="Release suite skipped by owner (the skip-release-suite input of this run)."
+            echo "::warning::$notes"
+          fi
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 \
+            || gh release create "$GITHUB_REF_NAME" --latest=false --title "GladOffice $GITHUB_REF_NAME" --notes "$notes" \
+            || gh release view "$GITHUB_REF_NAME" >/dev/null
+          gh release upload "$GITHUB_REF_NAME" gladoffice-web-manifest.txt --clobber
