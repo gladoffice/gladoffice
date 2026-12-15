@@ -157,7 +157,8 @@ describe('keys', () => {
     for (const row of rows) {
       const shown = list.querySelector(`[data-shortcut-row="${row.id}"]`)
       expect(shown, row.id).not.toBeNull()
-      if (row.id === 'toolNext') continue
+      // shown in words
+      if (row.showText) continue
       expect([...shown!.querySelectorAll('kbd')].map((k) => k.textContent)).toEqual(
         shownKeys(row, false),
       )
@@ -166,6 +167,10 @@ describe('keys', () => {
     expect(
       [...list.querySelectorAll('[data-shortcut-row="toolNext"] kbd')].map((k) => k.textContent),
     ).toEqual(["Shift and the tool's letter"])
+    // the brush drag is a pointer gesture, in words too
+    expect(list.querySelector('[data-shortcut-row="brushDrag"]')!.textContent).toContain(
+      'Alt+right-drag',
+    )
     expect(list.querySelector('[data-shortcut-row="tool:blur"] dt')!.textContent).toBe('Smudge')
     expect(list.textContent).toContain('Ctrl+Alt+Shift+N')
     // Escape closes it; the status bar's keyboard button opens it

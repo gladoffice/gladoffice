@@ -1502,7 +1502,10 @@ sections that open on demand. Every field of the panel is a field of the `brush`
   letters moves to it, Enter or a click chooses and closes, Escape closes with the focus
   back on the Preset button. `,` and `.` on the canvas choose the previous and next preset in
   this order without opening the picker (Photoshop's keys). A right-click on the canvas with
-  Brush, Eraser or Smudge opens the picker at the pointer.
+  Brush, Eraser or Smudge opens the same picker at the pointer (its top-left corner there,
+  kept inside the window; a bottom sheet on a phone), with the current preset focused and the
+  same keys; Escape or a choice closes it with the focus back on the canvas. The right-click
+  that ends or starts an Alt+right-drag (Keys and pointer) does not open it.
 - **Choosing a preset** sets every field of the panel to the preset's values (a field the
   preset does not name takes its default). **Size and Opacity are the person's:** each preset
   remembers the Size and Opacity last used with it in the session and starts at its own
@@ -1635,7 +1638,16 @@ sections that open on demand. Every field of the panel is a field of the `brush`
 | Alt+right-drag (Windows, Linux); Ctrl+Option+drag (macOS) | sideways: size; up and down: hardness, with the brush outline and its number shown (Photoshop's; Alt alone keeps picking the colour)            |
 
 The new keys join `src/keys.ts`, so they show in the Keyboard shortcuts list and its test
-holds. Every control of the bar and the panel is reached with Tab in reading order, has a
+holds (the drag as words, "Brush size and hardness: Alt+right-drag", "Ctrl+Option+drag" on
+macOS). **The drag:** with Brush, Eraser or Smudge, Alt with the right button, or Ctrl+Alt with
+the primary one (Ctrl+Option on macOS, where Ctrl turns a click into a right-click), pressed on the canvas does not paint; while it is held, moving
+right grows the size by 2 px a screen px over the zoom (the ring's edge follows the pointer
+sideways, 1–300), left shrinks it, up hardens by 1 % every 2 screen px and down softens it
+(0–100 %). The brush outline stays at the press place instead of following the pointer: a
+ring of the size with a second ring at the hardness (where the full strength ends), and the
+size and hardness written beside it, drawn on the canvas's overlay in the outline's black
+and white. Releasing keeps the values (tool options: not an undo step); its code loads with
+the brush cursor (`src/editor/brush-cursor.ts`, just after the first open). Every control of the bar and the panel is reached with Tab in reading order, has a
 visible label or an accessible name from its label, is 28 px high on a desktop (24 px for
 sliders) and 44 px on a touch screen, and shows a pointer cursor; colours come from the
 theme tokens except the previews' paper and paint (document content); nothing is a native
@@ -1646,9 +1658,14 @@ you write a helper).
 ### Pen, finger and mouse
 
 - A pen's pressure drives the curves; its tilt is not used in Alpha.
-- **Touch while a pen is used:** once a pen has painted in the session, a finger on the
-  canvas pans and pinches instead of painting (palm rejection, as Procreate and Photoshop on
-  iPad do); without a pen, a finger paints as today.
+- **Touch while a pen is used:** once a pen has pressed on the canvas in the session, one
+  finger on the canvas pans and two pinch instead of painting, with any tool (palm
+  rejection, as Procreate and Photoshop on iPad do); without a pen, a finger paints as
+  today. **Palms:** while a pen is on the canvas, and for 500 ms after it lifts, a touch that
+  comes down on the canvas is a palm: it is ignored until it lifts (no pan, no paint, no
+  end to the pen's stroke). A pen that comes down while fingers are panning or pinching ends
+  that gesture, and those fingers are palms from then on, so a palm resting before the pen
+  never moves the picture under it.
 - The previews always show a pen's rising and falling pressure: they show what the brush
   can do.
 
@@ -1691,16 +1708,19 @@ stroke is thinner with Pressure from speed on`; (`tests/brush-engine.test.ts`) `
 pressure scales the size from the smallest size up`, `every preset names only known fields
 within their ranges`, `every preset paints a stroke that differs from Round`; agent
 (`tests/agent-strokes.test.ts`) `a brush op with a preset paints as the tool with that preset
-chosen`, `the guide lists every preset and every field with its UI label`. Still open (TODO
-Alpha): `Alt and a right-drag change the size sideways and the hardness up and down`, `after a
-pen has painted, a finger pans instead of painting`, the right-click picker at the pointer.
+chosen`, `the guide lists every preset and every field with its UI label`;
+(`tests/brush-pointer.test.ts`) `Alt and a right-drag change the size sideways and the
+hardness up and down`, `Ctrl+Alt and a drag do it too (Ctrl+Option on macOS)`, `after a pen has pressed, a
+finger pans instead of painting`, `a touch while the pen is down or within 500 ms of its lift
+is ignored`, `a pen ends a finger's pan and that finger stays ignored`, `a right-click opens
+the preset picker at the pointer, and not after an Alt+right-drag`.
 E2E (`e2e/web/image-editor-brush-options.spec.ts`, Chromium; then the other engines once):
 `the preset picker opens from the bar, moves with the arrow keys and chooses with Enter`,
 `Brush settings stays open while painting and Escape closes it back to its button`, `a
 changed setting shows Modified and Reset clears it`, `a pen stroke with rising pressure is
 thinner where the pressure is light`, `a saved brush is in My brushes after a reload and can
 be deleted`, `a picture painted on xuan paper opens on xuan paper from its PNG`, `on a phone
-the Brush settings button stays in view and the panel is a bottom sheet`.
+the Brush settings button stays in view and the panel is a bottom sheet`, `a right-click on the canvas opens the preset picker at the pointer, with its keys`, `Alt and a right-drag change the size sideways and the hardness up and down`.
 
 ## Pixel art (owner decision, 2026-12-04; Alpha)
 

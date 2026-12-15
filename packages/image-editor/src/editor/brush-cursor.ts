@@ -2,7 +2,8 @@
 // The brush cursor (docs/spec/image-editor.md, Tools › Brush cursor): the pointer itself is
 // the brush outline, a CSS cursor drawn from an SVG circle, so it moves with the system
 // pointer and never lags. Browsers ignore a cursor image over 128 × 128 px: a larger circle
-// is an outline element moved in the pointer event itself (`moveRing`).
+// is an outline element moved in the pointer event itself (`moveRing`). It also holds the
+// Alt+right-drag that sizes the brush (Brush options UI › Keys and pointer).
 
 /** the largest cursor image browsers take, in CSS px */
 export const CURSOR_LIMIT = 128
@@ -10,7 +11,8 @@ export const CURSOR_LIMIT = 128
 const TINY = 8
 
 /** an SVG as a CSS cursor with its hotspot at (h, h), the crosshair where images are not taken */
-const cursorOf = (svg: string, h: number) => `url("data:image/svg+xml,${encodeURIComponent(svg)}") ${h} ${h}, crosshair`
+const cursorOf = (svg: string, h: number) =>
+  `url("data:image/svg+xml,${encodeURIComponent(svg)}") ${h} ${h}, crosshair`
 
 /** a thin dark circle inside a thin light one, so it shows on any colour */
 const ring = (c: number, r: number) =>
@@ -27,9 +29,13 @@ export function brushCursor(diameter: number): string | null {
     // a small crosshair, the brush's circle round its middle
     const s = 21
     const c = 10.5
-    const arm = (d: string) => `<path d="${d}" stroke="#fff" stroke-width="3"/><path d="${d}" stroke="#000"/>`
+    const arm = (d: string) =>
+      `<path d="${d}" stroke="#fff" stroke-width="3"/><path d="${d}" stroke="#000"/>`
     const cross = ['M10.5 1v6', 'M10.5 14v6', 'M1 10.5h6', 'M14 10.5h6'].map(arm).join('')
-    return cursorOf(`<svg xmlns="http://www.w3.org/2000/svg" width="${s}" height="${s}">${cross}${ring(c, r)}</svg>`, 10)
+    return cursorOf(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${s}" height="${s}">${cross}${ring(c, r)}</svg>`,
+      10,
+    )
   }
   const size = Math.ceil(diameter) + 4
   if (size > CURSOR_LIMIT) return null
@@ -41,7 +47,8 @@ const ringSvg = (size: number) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}">${ring(size / 2, (size - 4) / 2)}</svg>`
 
 /** the outline element's picture: the cursor's double ring for a brush `diameter` screen px wide, 4 px larger */
-export const ringImage = (diameter: number) => `url("data:image/svg+xml,${encodeURIComponent(ringSvg(Math.ceil(diameter) + 4))}")`
+export const ringImage = (diameter: number) =>
+  `url("data:image/svg+xml,${encodeURIComponent(ringSvg(Math.ceil(diameter) + 4))}")`
 
 /** places the outline element of a large brush (`diameter` screen px) centred on the viewport point (x, y): a transform, no layout */
 export function moveRing(el: HTMLElement, x: number, y: number, diameter: number): void {
@@ -67,5 +74,56 @@ export function followRing(ed: { ringEl?: HTMLElement | undefined; brushRing: nu
     }
     canvas.addEventListener(type, follow)
     return () => canvas.removeEventListener(type, follow)
+  }
+}
+
+/** the brush's largest size, as the `]` key keeps it */
+const MOST = 300
+
+/**
+ * The Alt+right-drag (Ctrl+Alt+drag) that sizes the brush from the press at screen (sx, sy)
+ * (Brush options UI › Keys and pointer): sideways 2 px of size a screen px over the zoom, so
+ * the ring's edge follows the pointer; up harder, 1 % every 2 screen px. The outline stays at
+ * the press, a second ring where the full strength ends, the two numbers beside it.
+ */
+export function brushDrag(
+  ed: { brush: { size: number; hardness: number }; view: { zoom: number }; sizing: boolean },
+  sx: number,
+  sy: number,
+) {
+  const { size, hardness } = ed.brush
+  const { zoom } = ed.view
+  const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, Math.round(v)))
+  ed.sizing = true
+  const end = () => void (ed.sizing = false)
+  return {
+    down() {},
+    move(p: { sx: number; sy: number }) {
+      ed.brush.size = clamp(size + (2 * (p.sx - sx)) / zoom, 1, MOST)
+      ed.brush.hardness = clamp(hardness + (sy - p.sy) / 2, 0, 100)
+    },
+    up: end,
+    cancel: () => (end(), true),
+    overlay(c: CanvasRenderingContext2D) {
+      const r = Math.max(0.5, (ed.brush.size * zoom) / 2)
+      for (const radius of [r, (r * ed.brush.hardness) / 100])
+        for (const [colour, width] of [
+          ['#fff', 3],
+          ['#000', 1],
+        ] as const) {
+          c.beginPath()
+          c.arc(sx, sy, Math.max(0.5, radius), 0, 2 * Math.PI)
+          c.strokeStyle = colour
+          c.lineWidth = width
+          c.stroke()
+        }
+      const label = `${ed.brush.size} px · ${ed.brush.hardness} %`
+      c.font = '12px sans-serif'
+      c.lineWidth = 3
+      c.strokeStyle = '#fff'
+      c.strokeText(label, sx + r + 8, sy + 4)
+      c.fillStyle = '#000'
+      c.fillText(label, sx + r + 8, sy + 4)
+    },
   }
 }

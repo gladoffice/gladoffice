@@ -3,7 +3,7 @@
 // Keyboard shortcuts list both read `keyTable`, so they cannot differ. Keys are written as
 // 'Mod+Shift+D': Mod is Ctrl (⌘ on macOS), then Alt, Shift and the key (a letter, a digit,
 // a symbol or a key name such as Backspace or ArrowLeft).
-import { platformShortcuts, type Lang } from '@gladoffice/i18n'
+import { IS_MAC, platformShortcuts, type Lang } from '@gladoffice/i18n'
 import type { Key } from './i18n'
 import type { CommandDef, ModeDef } from './tools/context'
 import type { RailGroup } from './tools/registry'
@@ -61,6 +61,15 @@ const OWN: readonly KeyRow[] = [
   },
   { id: 'brushPreset', section: 'tools', keys: [',', '.'], label: 'brushPresetStep' },
   { id: 'brushSettings', section: 'tools', keys: ['F5'], label: 'brushSettings' },
+  // a pointer gesture, handled on the canvas (Brush options UI › Keys and pointer)
+  {
+    id: 'brushDrag',
+    section: 'tools',
+    keys: [],
+    label: 'brushDrag',
+    showText: IS_MAC ? 'brushDragKeysMac' : 'brushDragKeys',
+    passive: true,
+  },
   { id: 'commit', section: 'tools', keys: ['Enter'], label: 'commit' },
   { id: 'cancel', section: 'tools', keys: ['Escape'], label: 'cancel' },
   { id: 'swapColors', section: 'colors', keys: ['X'], label: 'swapColors' },

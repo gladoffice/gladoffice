@@ -138,8 +138,18 @@ export class EditorState {
   }
   /** a pen has painted in this session (Brush settings says pressure needs a pen until then) */
   penUsed = $state(false)
-  /** the preset picker is open, under the bar's Preset button */
+  /** the preset picker is open, under the bar's Preset button or at `presetPickerAt` */
   presetPickerOpen = $state(false)
+  /** where a right-click on the canvas opened the picker (window px) */
+  presetPickerAt = $state<[number, number] | null>(null)
+  /** palm rejection (Pen, finger and mouse): a pen is on the canvas, when one last lifted, the touches taken for palms */
+  penDown = false
+  penUp = -Infinity
+  readonly palms = new Set<number>()
+  /** an Alt+right-drag sizes the brush: its outline stays at the press (Keys and pointer) */
+  sizing = $state(false)
+  /** the context menu event of that drag's right button is not a right-click */
+  dragMenu = false
   /** the picture's paper as the controls show it (the document's own field is not reactive; docChanged follows it) */
   paper = $state<PaperId>('smooth')
   /** chooses the picture's paper, an undo step saved with it (Brush options UI › Paper is the picture's) */
@@ -519,13 +529,26 @@ export class EditorState {
       ? this.handler.brushOutline
       : ['brush', 'eraser', 'smudge'].includes(this.tool)
     // a dialog's armed eyedropper shows its crosshair instead
-    if (!outlined || this.held || this.busy || this.cursor === 'grab' || this.pointPick) return null
+    if (
+      !outlined ||
+      this.held ||
+      this.busy ||
+      this.cursor === 'grab' ||
+      this.pointPick ||
+      this.sizing
+    )
+      return null
     return this.brush.size * this.view.zoom
   })
   /** the canvas's CSS cursor: the brush outline where a cursor image can be it, else hidden for the outline element */
   /** the brush cursor's code (`./brush-cursor`), fetched right after the first open (Budgets); until then the plain cursor */
   cursorCode =
-    $state.raw<Pick<typeof import('./brush-cursor'), 'brushCursor' | 'followRing' | 'ringImage'>>()
+    $state.raw<
+      Pick<
+        typeof import('./brush-cursor'),
+        'brushCursor' | 'followRing' | 'ringImage' | 'brushDrag'
+      >
+    >()
   canvasCursor = $derived(
     this.brushRing === null || !this.cursorCode
       ? this.cursor
@@ -536,8 +559,8 @@ export class EditorState {
 
   constructor(host: Host, starting: boolean) {
     void import('./brush-cursor').then(
-      ({ brushCursor, followRing, ringImage }) =>
-        (this.cursorCode = { brushCursor, followRing, ringImage }),
+      ({ brushCursor, followRing, ringImage, brushDrag }) =>
+        (this.cursorCode = { brushCursor, followRing, ringImage, brushDrag }),
     )
     this.host = host
     this.doc = untrack(() => host.doc)
