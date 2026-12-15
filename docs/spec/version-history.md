@@ -31,11 +31,16 @@ Code & Text, Image, SVG Vector, Audio, Music and 3D.
 - **The file is the recent file.** Versions belong to the platform file id the shell uses for
   Recent files (`OfficeFile.id`), which a file keeps across saves and Save As.
 - **No duplicate.** A save whose bytes equal the newest version of the file (same digest)
-  keeps nothing new.
-- **What the first save replaced.** When a file has no version yet, its first save also keeps
-  the copy that save replaces (the stored copy of the opened file, read before the save writes
-  it), dated by that file's own last-modified time, unless its bytes equal the saved ones. So
-  the document as it was opened can be restored after the first save. The tab holds that copy
+  keeps nothing new, unless it keeps what it replaced (below); then the saved bytes are the
+  newest version again.
+- **What a save replaced.** A tab's first save of a file also keeps the copy that save
+  replaces (the stored copy of the opened file, read before the save writes it) when its
+  bytes differ both from the saved ones and from the file's newest version: the file's first
+  save, or a file another program changed since its last save here (saved here, edited in
+  Word, reopened, restored and saved: the Word edits stay a version; 2026-12-16 review). It is
+  dated by that file's own last-modified time, kept after the newest version and before this
+  save when that clock is off. So the document as it was opened can be restored after the
+  save. The tab holds that copy
   for its file id until a record of that file has succeeded: a first record that fails (an
   IndexedDB error) is retried with the same copy by the tab's next save, which would otherwise
   read the already overwritten file.
@@ -153,6 +158,7 @@ Store (`apps/web/tests/version-store.test.ts`):
 - `each save keeps a version, newest first, with its time, name and size`
 - `a save identical to the newest version keeps no second copy`
 - `the first save also keeps the copy it replaced, dated by that file`
+- `a save keeps the copy it replaced when the file changed since its newest version`
 - `a file keeps its last 20 versions, the oldest pruned first`
 - `all versions stay under 200 MiB, the oldest of any file pruned first` (a version over the
   cap is not kept)

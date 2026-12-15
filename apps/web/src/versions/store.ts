@@ -104,8 +104,8 @@ export function createVersionStore({
 
   return {
     /**
-     * Keep `saved` as its file's newest version, unless it equals that one; on the file's
-     * first version, `replaced` (the stored copy the save replaced) is kept first.
+     * Keep `saved` as its file's newest version, unless it equals that one; `replaced` (the
+     * stored copy the save replaced) is kept first when it differs from that newest version.
      */
     async record(
       saved: OfficeFile,
@@ -130,14 +130,22 @@ export function createVersionStore({
         const own = index
           .filter((entry) => entry.fileId === saved.id)
           .sort((a, b) => b.savedAt - a.savedAt)
-        if (own[0]?.digest === digest) return { entries: index }
+        const newest = own[0]
+        // what the save replaced, when it is not the newest version: the file as first opened,
+        // or as another program left it since the last save here
+        const keepReplaced =
+          old !== undefined && old !== digest && old !== newest?.digest
+        if (newest?.digest === digest && !keepReplaced) return { entries: index }
         const added: { entry: VersionEntry; bytes: Uint8Array }[] = []
-        // a file's clock can be wrong or in the future: the copy it replaced is older
-        if (!own.length && before && old !== undefined && old !== digest)
+        // a file's clock can be wrong: the copy it replaced is dated after the newest version
+        // and before this save
+        if (keepReplaced && before) {
+          const after = newest ? newest.savedAt + 1 : -Infinity
           added.push({
-            entry: entryFor(before, Math.min(before.lastModified, at - 1), old),
+            entry: entryFor(before, Math.min(Math.max(before.lastModified, after), at - 1), old),
             bytes: before.bytes,
           })
+        }
         added.push({ entry: entryFor(saved, at, digest), bytes: saved.bytes })
         return { entries: prune([...index, ...added.map(({ entry }) => entry)]), added }
       })

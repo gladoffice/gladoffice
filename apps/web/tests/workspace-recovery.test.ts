@@ -713,6 +713,37 @@ it('two different files with the same name, time and size open in two tabs', asy
   expect(workspace.workspace.tabs).toHaveLength(2)
 })
 
+it('after Save As, reopening the original opens it in a tab of its own', async () => {
+  const { createPlatform } = await import('@gladoffice/platform')
+  platform = createPlatform({ storage, pickers: () => pickers })
+  f.platform = platform
+  let elsewhere = ''
+  pickers = {
+    showSaveFilePicker: async () => ({
+      name: 'Final.docx',
+      kind: 'file',
+      getFile: async () => new File([elsewhere], 'Final.docx'),
+      createWritable: async () => ({
+        write: async (bytes: Uint8Array) => (elsewhere = new TextDecoder().decode(bytes)),
+        close: async () => {},
+      }),
+    }),
+  }
+  const original = { ...officeFile('draft', 'Report.docx', 'v0'), lastModified: 5 }
+  await workspace.openFile(original)
+  const tab = workspace.workspace.tabs[0]!
+  const context = await mount(tab, () => officeFile('draft', 'Report.docx', 'v0'))
+  context.onDirty(true)
+  expect(await workspace.saveTab(tab, true)).toBe(true)
+  expect(tab.file?.name).toBe('Final.docx')
+  // the unchanged original, picked again without a file handle (a new id)
+  await workspace.openFile({ ...officeFile('draft-again', 'Report.docx', 'v0'), lastModified: 5 })
+  expect(workspace.workspace.tabs.map((each) => each.file?.name)).toEqual([
+    'Final.docx',
+    'Report.docx',
+  ])
+})
+
 it('recovery copies no tab claims are offered in one notice, to restore or discard', async () => {
   type Action = { label: () => string; run(): void }
   const offer = () => {

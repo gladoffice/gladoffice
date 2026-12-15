@@ -3194,8 +3194,12 @@ to restore or discard`.
     `a declined recovery copy is not restored after a reload`.
   - Opening a file that a tab already shows switches to that tab: the same platform
     file, or, when the browser gives no file handle, the same name, time, size and
-    content. Name, time and size alone never make two files one. Test: `two different
-files with the same name, time and size open in two tabs`.
+    content. Name, time and size alone never make two files one. A save that asked where
+    (Save As) and an outside tool's save drop that fingerprint: the tab no longer shows the
+    file it was opened from, so picking that file again opens it in its own tab, never in
+    the Save As tab, whose saves would go to the other file (2026-12-16 review). Tests: `two different
+files with the same name, time and size open in two tabs`, `after Save As, reopening the
+original opens it in a tab of its own`.
   - Closing a clean tab removes only the last recovery copy written by that tab,
     atomically checking its contents before removal. A copy written by another window
     survives. Acceptance: `closing a clean window preserves another window recovery`

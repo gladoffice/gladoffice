@@ -623,6 +623,9 @@ export async function saveTab(
     await removeOwnRecovery(tab)
     // a file adopted in another format: the editor reopens on it in its place
     if (reopens) reopen = saved
+    // a save that asked where may have left the opened file: a later pick of that file must
+    // not find this tab by its fingerprint (shell.md, Recovery: opening a file a tab shows)
+    if (asksWhere) tab.openedAs = undefined
     tab.file = saved
     tab.title = saved.name
     tab.named = true
@@ -722,6 +725,7 @@ export async function markTabSaved(tab: Tab, file: OfficeFile, revision: number)
     await removeOwnRecovery(tab)
     const previous = tab.outsideFileId
     tab.outsideFileId = stored.id
+    tab.openedAs = undefined
     tab.file = stored
     tab.seed = undefined
     tab.title = stored.name
