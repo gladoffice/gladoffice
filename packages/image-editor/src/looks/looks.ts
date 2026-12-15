@@ -18,8 +18,7 @@ export interface Look {
   steps: readonly LookStep[]
 }
 
-export type LookGroup = Look['group']
-export const LOOK_GROUPS: readonly LookGroup[] = ['film', 'colour', 'mono', 'mood']
+export const LOOK_GROUPS: readonly Look['group'][] = ['film', 'colour', 'mono', 'mood']
 
 type Point = [number, number]
 const adjust = (id: string, values: Values): LookStep => ({ kind: 'adjustment', id, values })
