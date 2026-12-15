@@ -482,6 +482,57 @@ test("the previous release's pages that the new build does not write are carried
   )
 })
 
+test("a carried page keeps its own header rules, from the previous release's page-headers.json checked against its manifest", async () => {
+  const rules = JSON.stringify({
+    'show.a.html': ['! Content-Security-Policy', 'Content-Security-Policy: old a'],
+    'show.b.html': ['! Content-Security-Policy', 'Content-Security-Policy: framed b'],
+  })
+  const entries = () =>
+    [...previousEntries(), entryOf('dist-usercontent/page-headers.json', rules)].sort((a, b) =>
+      Buffer.compare(Buffer.from(a.path), Buffer.from(b.path)),
+    )
+  const site = {
+    [`${USER}show.b.html`]: 'page b',
+    [`${USER}embed.c.html`]: 'page c',
+    [`${USER}sub/present.d.html`]: 'page d',
+    [`${USER}page-headers.json`]: rules,
+  }
+  const files = {
+    'dist-usercontent/show.a.html': 'page a, this build',
+    'dist-usercontent/page-headers.json': '{}',
+    'dist-usercontent/_headers': '/*\n  X: new\n',
+  }
+  await withFiles(files, async (root) => {
+    const report = await carryOver(entries(), 'dist-usercontent', root, {
+      from: USER,
+      fetch: fakeFetch(site),
+    })
+    assert.equal(report.carried.length, 3)
+    assert.equal(
+      readFileSync(join(root, 'dist-usercontent', '_headers'), 'utf8'),
+      '/*\n  X: new\n/show.b.html\n  ! Content-Security-Policy\n  Content-Security-Policy: framed b\n',
+    )
+    // the new build's own list stays
+    assert.equal(readFileSync(join(root, 'dist-usercontent', 'page-headers.json'), 'utf8'), '{}')
+  })
+  // rules that are not the attested ones: nothing is written
+  await withFiles(files, async (root) => {
+    await assert.rejects(
+      carryOver(entries(), 'dist-usercontent', root, {
+        from: USER,
+        fetch: fakeFetch({ ...site, [`${USER}page-headers.json`]: '{"show.b.html":["X: 1"]}' }),
+        retryDelayMs: 0,
+      }),
+      /page-headers\.json/,
+    )
+    assert.deepEqual(readdirSync(join(root, 'dist-usercontent')).sort(), [
+      '_headers',
+      'page-headers.json',
+      'show.a.html',
+    ])
+  })
+})
+
 test('a page that differs from the previous manifest or cannot be read is not carried over, and nothing is written', async () => {
   await withFiles({ 'dist-usercontent/show.a.html': 'page a, this build' }, async (root) => {
     const options = (site) => ({ from: USER, fetch: fakeFetch(site), retryDelayMs: 0 })

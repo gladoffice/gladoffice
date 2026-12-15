@@ -74,6 +74,8 @@ const NOT_BUILT = 'gladoffice-release-manifest-check-not-a-page'
 
 /** the files a host reads as configuration and never serves (at the root of a folder) */
 const NOT_SERVED = new Set(['_headers', '_redirects'])
+/** a folder's list of each page's own `_headers` lines (apps/web/config/usercontent.ts) */
+const PAGE_HEADERS = 'page-headers.json'
 /** the problem lines printed for one target before "and N more" */
 const PROBLEM_LINES = 50
 const RETRIES = 2
@@ -379,11 +381,49 @@ export async function carryOver(previous, folder, root, options = {}) {
       throw new Error(`${siteUrl(base, entry)} is not the file the previous manifest lists`)
     else kept.push({ path: entry.path, body: answer.body })
   })
+  const rules = kept.length ? await pageRules(previous, folder, base, fetchSite, retryDelayMs) : {}
+  const added = kept.flatMap(({ path }) => {
+    const lines = rules[restOf(path)]
+    return lines ? [`/${restOf(path)}`, ...lines.map((line) => `  ${line}`)] : []
+  })
   for (const { path, body } of kept) {
     mkdirSync(dirname(join(root, path)), { recursive: true })
     writeFileSync(join(root, path), body)
   }
+  if (added.length) {
+    const headers = join(root, folder, '_headers')
+    const text = isFile(headers) ? await readFile(headers, 'utf8') : ''
+    writeFileSync(
+      headers,
+      `${text}${text && !text.endsWith('\n') ? '\n' : ''}${added.join('\n')}\n`,
+    )
+  }
   return { carried: kept.map((file) => file.path), absent }
+}
+
+/**
+ * The previous release's `_headers` lines of each page of `folder` (its `page-headers.json`,
+ * `{ "<page>": ["<line>", …] }`), read from the live site and checked against the previous
+ * manifest: a carried page without its own rule would get only the site-wide policy, which
+ * lets nothing frame it or run (docs/deploy-cloudflare.md, step 6). None when that release
+ * wrote no such list.
+ */
+async function pageRules(previous, folder, base, fetchSite, retryDelayMs) {
+  const entry = previous.find((e) => e.path === `${folder}/${PAGE_HEADERS}`)
+  if (!entry) return {}
+  const answer = await readSite(fetchSite, siteUrl(base, entry), retryDelayMs, true)
+  if (answer.state !== 'ok' || answer.hash !== entry.hash)
+    throw new Error(
+      `${siteUrl(base, entry)} is not the file the previous manifest lists${answer.detail ? ` (${answer.detail})` : ''}`,
+    )
+  const rules = JSON.parse(answer.body.toString('utf8'))
+  for (const [page, lines] of Object.entries(rules))
+    if (
+      !Array.isArray(lines) ||
+      lines.some((line) => typeof line !== 'string' || /[\r\n]/.test(line))
+    )
+      throw new Error(`${PAGE_HEADERS}: the rule of ${page} is not a list of lines`)
+  return rules
 }
 
 const LABEL = { differs: 'DIFFERS', missing: 'MISSING', extra: 'EXTRA', error: 'ERROR' }

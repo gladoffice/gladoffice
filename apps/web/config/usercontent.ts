@@ -288,14 +288,20 @@ export function writeContentSite(dir: string, siteUrl: string): ContentSite {
     '  X-Content-Type-Options: nosniff',
   ]
   const desktop: Record<string, Record<string, string>> = {}
+  const own: Record<string, string[]> = {}
   for (const [file, html] of Object.entries(site.files)) {
     writeFileSync(resolve(dir, file), html)
-    rules.push(`/${file}`, '  ! Content-Security-Policy')
-    for (const [name, value] of Object.entries(site.headers(file, app)))
-      rules.push(`  ${name}: ${value}`)
+    own[file] = [
+      '! Content-Security-Policy',
+      ...Object.entries(site.headers(file, app)).map(([name, value]) => `${name}: ${value}`),
+    ]
+    rules.push(`/${file}`, ...own[file].map((line) => `  ${line}`))
     desktop[file] = site.headers(file, null)
   }
   writeFileSync(resolve(dir, '_headers'), `${rules.join('\n')}\n`)
+  // the next release's deploy keeps this release's pages for windows still open on it, and
+  // gives them these rules again (tools/release-manifest.mjs --carry-over)
+  writeFileSync(resolve(dir, 'page-headers.json'), `${JSON.stringify(own, null, 2)}\n`)
   writeFileSync(resolve(dir, 'desktop-headers.json'), `${JSON.stringify(desktop, null, 2)}\n`)
   return site
 }

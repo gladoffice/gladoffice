@@ -197,8 +197,12 @@ working. A Pages upload replaces the site's files, so the release workflow keeps
 before the upload it fetches the files that the previous release's manifest lists for
 `dist-usercontent/` and the new build does not write from the live site, checks each against
 that manifest's hashes and adds them to the folder (RELEASE.md, The web build's manifest and
-provenance). One release back only: a page two releases old is gone, and a deploy by hand
-keeps what you keep.
+provenance). A page needs its own `_headers` rule (its CSP, which lets the app frame it and
+its scripts run; without one it gets the site-wide `default-src 'none'; frame-ancestors
+'none'`), so the build also writes each page's rule lines to `page-headers.json`, and the
+carry-over appends the rules of the pages it keeps to the new `_headers`, from the previous
+release's `page-headers.json`, checked against that manifest's hash too. One release back
+only: a page two releases old is gone, and a deploy by hand keeps what you keep.
 
 ## 7. Large media (not in Alpha)
 

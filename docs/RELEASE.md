@@ -264,7 +264,11 @@ the release gate (`release-gate.yml`, as `desktop-release.yml` does), on GitHub'
       and `release-manifest.mjs --carry-over` fetches the files it lists for
       `dist-usercontent/` that this build does not write from the live site, checks each
       against that manifest's hash and adds them to the folder, all or none (a page that
-      differs fails the job; one not on the site is only reported). One release back, never
+      differs fails the job; one not on the site is only reported). The rules of the pages it
+      keeps are appended to the new `_headers`, from the previous release's
+      `page-headers.json` (each page's `_headers` lines, written by the build), fetched and
+      checked against that manifest's hash like the pages; a carried page without its rule
+      would get the site-wide `default-src 'none'; frame-ancestors 'none'`. One release back, never
       further: this is what keeps a window open on the previous release working, as step 6 of
       [deploy-cloudflare.md](deploy-cloudflare.md) asks, since a Pages upload replaces the
       site's files. These pages are not in this release's manifest (the live check lists no extra
