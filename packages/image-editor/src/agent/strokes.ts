@@ -53,7 +53,7 @@ const PATH: Field = {
   maxItems: 2000,
   required: true,
   description:
-    "the stroke path in order, each point [x, y] in picture pixels, [x, y, pressure] with a pen pressure 0–1 or [x, y, pressure, time] with the time in ms; one point is one dab. A pressure drives the brush's pressure curves (dynamics.sizeCurve, flowCurve; 1 when missing)",
+    "the stroke path in order, each point [x, y] in picture pixels, [x, y, pressure] with a pen pressure 0–1 or [x, y, pressure, time] with the time in milliseconds; one point is one dab. A pressure drives the brush's pressure curves (dynamics.sizeCurve, flowCurve; 1 when missing)",
 }
 const SIZE: Field = {
   type: 'number',

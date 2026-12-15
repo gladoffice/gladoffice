@@ -13638,10 +13638,88 @@
           "color": {
             "type": "string"
           },
+          "dynamics": {
+            "properties": {
+              "angleJitter": {
+                "maximum": 180,
+                "minimum": 0,
+                "type": "number"
+              },
+              "flowCurve": {
+                "enum": [
+                  "off",
+                  "linear",
+                  "soft",
+                  "firm"
+                ]
+              },
+              "flowMin": {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "number"
+              },
+              "scatter": {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "number"
+              },
+              "sizeCurve": {
+                "enum": [
+                  "off",
+                  "linear",
+                  "soft",
+                  "firm"
+                ]
+              },
+              "sizeJitter": {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "number"
+              },
+              "sizeMin": {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "number"
+              },
+              "taperEnd": {
+                "maximum": 1000,
+                "minimum": 0,
+                "type": "number"
+              },
+              "taperStart": {
+                "maximum": 1000,
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "type": "object"
+          },
+          "flow": {
+            "maximum": 100,
+            "minimum": 1,
+            "type": "number",
+            "unit": "%"
+          },
           "hardness": {
             "maximum": 100,
             "minimum": 0,
-            "type": "number"
+            "type": "number",
+            "unit": "%"
+          },
+          "ink": {
+            "properties": {
+              "depletion": {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "number"
+              },
+              "load": {
+                "maximum": 100,
+                "minimum": 1,
+                "type": "number"
+              }
+            },
+            "type": "object"
           },
           "layer": {
             "minimum": 0,
@@ -13650,14 +13728,15 @@
           "opacity": {
             "maximum": 100,
             "minimum": 1,
-            "type": "number"
+            "type": "number",
+            "unit": "%"
           },
           "points": {
             "items": {
               "items": {
                 "type": "number"
               },
-              "maxItems": 2,
+              "maxItems": 4,
               "minItems": 2,
               "type": "array"
             },
@@ -13666,11 +13745,123 @@
             "required": true,
             "type": "array"
           },
+          "preset": {
+            "enum": [
+              "round",
+              "soft-round",
+              "airbrush",
+              "xieyi",
+              "gongbi-line",
+              "flying-white",
+              "ink-wash",
+              "splashed-ink",
+              "flat-oil",
+              "bristle-oil",
+              "palette-knife",
+              "round-wash",
+              "flat-wash",
+              "wet-on-wet",
+              "granulating-wash",
+              "gouache",
+              "graphite-pencil",
+              "charcoal",
+              "chalk",
+              "soft-pastel",
+              "ink-pen",
+              "calligraphy-pen",
+              "marker"
+            ]
+          },
+          "pressureFromSpeed": {
+            "type": "boolean"
+          },
+          "seed": {
+            "minimum": 0,
+            "type": "integer"
+          },
           "size": {
             "maximum": 300,
             "minimum": 1,
             "type": "number",
             "unit": "px"
+          },
+          "texture": {
+            "properties": {
+              "grain": {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "number"
+              },
+              "paper": {
+                "enum": [
+                  "smooth",
+                  "xuan",
+                  "watercolour",
+                  "pastel",
+                  "canvas"
+                ]
+              }
+            },
+            "type": "object"
+          },
+          "tip": {
+            "properties": {
+              "angle": {
+                "maximum": 180,
+                "minimum": -180,
+                "type": "number"
+              },
+              "angleFollowsStroke": {
+                "type": "boolean"
+              },
+              "roundness": {
+                "maximum": 100,
+                "minimum": 1,
+                "type": "number"
+              },
+              "shape": {
+                "enum": [
+                  "round",
+                  "flat",
+                  "bristle",
+                  "bristle-round",
+                  "bristle-split",
+                  "bristle-flat",
+                  "knife",
+                  "chalk",
+                  "charcoal",
+                  "pencil",
+                  "splash",
+                  "wash"
+                ]
+              }
+            },
+            "type": "object"
+          },
+          "wet": {
+            "properties": {
+              "edgeDarkening": {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "number"
+              },
+              "granulation": {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "number"
+              },
+              "pickup": {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "number"
+              },
+              "wetness": {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "type": "object"
           }
         },
         "group": "paint"
@@ -14310,10 +14501,73 @@
       },
       "eraser": {
         "fields": {
+          "dynamics": {
+            "properties": {
+              "angleJitter": {
+                "maximum": 180,
+                "minimum": 0,
+                "type": "number"
+              },
+              "flowCurve": {
+                "enum": [
+                  "off",
+                  "linear",
+                  "soft",
+                  "firm"
+                ]
+              },
+              "flowMin": {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "number"
+              },
+              "scatter": {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "number"
+              },
+              "sizeCurve": {
+                "enum": [
+                  "off",
+                  "linear",
+                  "soft",
+                  "firm"
+                ]
+              },
+              "sizeJitter": {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "number"
+              },
+              "sizeMin": {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "number"
+              },
+              "taperEnd": {
+                "maximum": 1000,
+                "minimum": 0,
+                "type": "number"
+              },
+              "taperStart": {
+                "maximum": 1000,
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "type": "object"
+          },
+          "flow": {
+            "maximum": 100,
+            "minimum": 1,
+            "type": "number",
+            "unit": "%"
+          },
           "hardness": {
             "maximum": 100,
             "minimum": 0,
-            "type": "number"
+            "type": "number",
+            "unit": "%"
           },
           "layer": {
             "minimum": 0,
@@ -14322,14 +14576,15 @@
           "opacity": {
             "maximum": 100,
             "minimum": 1,
-            "type": "number"
+            "type": "number",
+            "unit": "%"
           },
           "points": {
             "items": {
               "items": {
                 "type": "number"
               },
-              "maxItems": 2,
+              "maxItems": 4,
               "minItems": 2,
               "type": "array"
             },
@@ -14338,11 +14593,98 @@
             "required": true,
             "type": "array"
           },
+          "preset": {
+            "enum": [
+              "round",
+              "soft-round",
+              "airbrush",
+              "xieyi",
+              "gongbi-line",
+              "flying-white",
+              "ink-wash",
+              "splashed-ink",
+              "flat-oil",
+              "bristle-oil",
+              "palette-knife",
+              "round-wash",
+              "flat-wash",
+              "wet-on-wet",
+              "granulating-wash",
+              "gouache",
+              "graphite-pencil",
+              "charcoal",
+              "chalk",
+              "soft-pastel",
+              "ink-pen",
+              "calligraphy-pen",
+              "marker"
+            ]
+          },
+          "pressureFromSpeed": {
+            "type": "boolean"
+          },
+          "seed": {
+            "minimum": 0,
+            "type": "integer"
+          },
           "size": {
             "maximum": 300,
             "minimum": 1,
             "type": "number",
             "unit": "px"
+          },
+          "texture": {
+            "properties": {
+              "grain": {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "number"
+              },
+              "paper": {
+                "enum": [
+                  "smooth",
+                  "xuan",
+                  "watercolour",
+                  "pastel",
+                  "canvas"
+                ]
+              }
+            },
+            "type": "object"
+          },
+          "tip": {
+            "properties": {
+              "angle": {
+                "maximum": 180,
+                "minimum": -180,
+                "type": "number"
+              },
+              "angleFollowsStroke": {
+                "type": "boolean"
+              },
+              "roundness": {
+                "maximum": 100,
+                "minimum": 1,
+                "type": "number"
+              },
+              "shape": {
+                "enum": [
+                  "round",
+                  "flat",
+                  "bristle",
+                  "bristle-round",
+                  "bristle-split",
+                  "bristle-flat",
+                  "knife",
+                  "chalk",
+                  "charcoal",
+                  "pencil",
+                  "splash",
+                  "wash"
+                ]
+              }
+            },
+            "type": "object"
           }
         },
         "group": "paint"
@@ -16180,10 +16522,54 @@
       },
       "smudge": {
         "fields": {
+          "dynamics": {
+            "properties": {
+              "angleJitter": {
+                "maximum": 180,
+                "minimum": 0,
+                "type": "number"
+              },
+              "scatter": {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "number"
+              },
+              "sizeCurve": {
+                "enum": [
+                  "off",
+                  "linear",
+                  "soft",
+                  "firm"
+                ]
+              },
+              "sizeJitter": {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "number"
+              },
+              "sizeMin": {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "number"
+              },
+              "taperEnd": {
+                "maximum": 1000,
+                "minimum": 0,
+                "type": "number"
+              },
+              "taperStart": {
+                "maximum": 1000,
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "type": "object"
+          },
           "hardness": {
             "maximum": 100,
             "minimum": 0,
-            "type": "number"
+            "type": "number",
+            "unit": "%"
           },
           "layer": {
             "minimum": 0,
@@ -16194,7 +16580,7 @@
               "items": {
                 "type": "number"
               },
-              "maxItems": 2,
+              "maxItems": 4,
               "minItems": 2,
               "type": "array"
             },
@@ -16202,6 +16588,40 @@
             "minItems": 1,
             "required": true,
             "type": "array"
+          },
+          "preset": {
+            "enum": [
+              "round",
+              "soft-round",
+              "airbrush",
+              "xieyi",
+              "gongbi-line",
+              "flying-white",
+              "ink-wash",
+              "splashed-ink",
+              "flat-oil",
+              "bristle-oil",
+              "palette-knife",
+              "round-wash",
+              "flat-wash",
+              "wet-on-wet",
+              "granulating-wash",
+              "gouache",
+              "graphite-pencil",
+              "charcoal",
+              "chalk",
+              "soft-pastel",
+              "ink-pen",
+              "calligraphy-pen",
+              "marker"
+            ]
+          },
+          "pressureFromSpeed": {
+            "type": "boolean"
+          },
+          "seed": {
+            "minimum": 0,
+            "type": "integer"
           },
           "size": {
             "maximum": 300,
@@ -16212,7 +16632,42 @@
           "strength": {
             "maximum": 100,
             "minimum": 1,
-            "type": "number"
+            "type": "number",
+            "unit": "%"
+          },
+          "tip": {
+            "properties": {
+              "angle": {
+                "maximum": 180,
+                "minimum": -180,
+                "type": "number"
+              },
+              "angleFollowsStroke": {
+                "type": "boolean"
+              },
+              "roundness": {
+                "maximum": 100,
+                "minimum": 1,
+                "type": "number"
+              },
+              "shape": {
+                "enum": [
+                  "round",
+                  "flat",
+                  "bristle",
+                  "bristle-round",
+                  "bristle-split",
+                  "bristle-flat",
+                  "knife",
+                  "chalk",
+                  "charcoal",
+                  "pencil",
+                  "splash",
+                  "wash"
+                ]
+              }
+            },
+            "type": "object"
           }
         },
         "group": "paint"

@@ -46,6 +46,7 @@
 
 ### Added
 
+- `image apply` (MCP `image_apply`) `brush`, `eraser` and `smudge` paint with the app's brush engine: `preset` (a built-in brush, applied first), `flow`, `seed`, `pressureFromSpeed` and the objects `tip`, `dynamics` (tapers, pressure curves, jitter), `texture` (the paper) and, for the brush, `ink` and `wet` (oil pickup, a watercolour wash); a point may carry a pen pressure and a time, `[x, y, pressure, time]` (docs/spec/image-editor.md, Brush engine: tips, grain, dynamics, presets).
 - `docs apply` (MCP `docs_apply`) `setImageProperties` takes `position` (`top-left` … `bottom-right`): the Layout tab's Position gallery, square wrapping and a place aligned in the margins, for picture blocks and pictures in a line of text (docs/spec/docs-shared-agent.md).
 - `music apply` (MCP `music_apply`) `paste`: a pasted event's tuplet takes up to 64 notes in the time of up to 64 (`tuplet.n`, `tuplet.m`; was 32), as the score model now allows (docs/spec/music/score-model.md, Larger tuplets).
 - `image apply` and MCP `image_apply` run the `text` op here (it was refused with `unavailable`): the editor's own layout drawn by resvg's WebAssembly build (`@resvg/resvg-wasm`, shipped as `dist/resvg.wasm`) in GladOffice fonts only, never the system's; `sans-serif` and `serif` draw in Noto Sans and Source Serif 4, a family that is not here is rejected (`op_rejected`, exit 1), vertical text and `editText` stay the app's (docs/spec/image-editor.md, Text without the app).
