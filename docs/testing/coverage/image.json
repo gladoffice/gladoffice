@@ -58,7 +58,8 @@
     {
       "id": "adjustment-layer-menu",
       "files": [
-        "packages/image-editor/src/adjust/*.adjustment.ts"
+        "packages/image-editor/src/adjust/*.adjustment.ts",
+        "packages/image-editor/src/adjust/maps.ts"
       ],
       "pattern": "^  id: '(\\w+)'",
       "flags": "m",
@@ -243,7 +244,8 @@
     {
       "id": "adjust-ops",
       "files": [
-        "packages/image-editor/src/adjust/*.adjustment.ts"
+        "packages/image-editor/src/adjust/*.adjustment.ts",
+        "packages/image-editor/src/adjust/maps.ts"
       ],
       "pattern": "^  id: '(\\w+)'",
       "flags": "m",
