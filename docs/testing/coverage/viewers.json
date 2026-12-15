@@ -1429,7 +1429,8 @@
       "defined": "packages/viewer-video/src/formats.ts",
       "tests": [
         "packages/viewer-video/tests/gif.test.ts › a GIF of a cut has the frames of that range",
-        "packages/viewer-video/tests/gif.test.ts › a GIF is at most 480 px wide and 15 frames a second"
+        "packages/viewer-video/tests/gif.test.ts › GIF options clamp to the limits and fall back to the start values",
+        "packages/viewer-video/tests/gif.test.ts › a GIF is never scaled up"
       ],
       "status": "covered"
     },
