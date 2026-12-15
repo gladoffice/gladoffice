@@ -165,6 +165,21 @@ it("a save keeps a version of the tab's file; a copy, a viewer's conversion and 
   expect(f.store.record).not.toHaveBeenCalled()
 })
 
+it('closing the desktop window waits for the version a save is still keeping', async () => {
+  let recorded!: () => void
+  f.store.record.mockImplementationOnce(() => new Promise<void>((done) => (recorded = done)))
+  const tab = await mounted()
+  expect(await workspace.saveTab(tab)).toBe(true)
+  await settle()
+  let settled = false
+  const waiting = workspace.localVersionsSettled().then(() => (settled = true))
+  await settle()
+  expect(settled).toBe(false)
+  recorded()
+  await waiting
+  expect(settled).toBe(true)
+})
+
 it('a failed version record is reported and the save still succeeds', async () => {
   f.store.record.mockRejectedValueOnce(new Error('quota'))
   const tab = await mounted()
@@ -213,6 +228,11 @@ it('removing a recent file removes its versions', async () => {
   await workspace.forgetRecent({ ...source, id: 'old' })
   expect(f.files.forget).toHaveBeenCalledWith(['old'])
   expect(f.store.forget).toHaveBeenCalledWith(['old'])
+  // the versions go first: when they cannot, the recent file stays, so Remove can be retried
+  f.files.forget.mockClear()
+  f.store.forget.mockRejectedValueOnce(new Error('blocked'))
+  await workspace.forgetRecent({ ...source, id: 'old' })
+  expect(f.files.forget).not.toHaveBeenCalled()
 })
 
 it("an editor's compare formats reach the tab once mounted, and compare hands it the version", async () => {
@@ -401,6 +421,17 @@ it('Restore is disabled for a version in another format', async () => {
   expect(await versions.restoreVersion(tab, entry('Report.md'))).toBeUndefined()
   expect(workspace.workspace.tabs.includes(tab)).toBe(true)
   expect(f.store.read).not.toHaveBeenCalled()
+})
+
+it('Restore is disabled in a window where the file is read-only', async () => {
+  // another window edits the file: a restore here would replace that window's recovery copy
+  const tab = await mounted()
+  tab.openElsewhere = true
+  expect(versions.canRestore(tab, entry())).toBe(false)
+  expect(await versions.restoreVersion(tab, entry())).toBeUndefined()
+  expect(f.store.read).not.toHaveBeenCalled()
+  tab.openElsewhere = false
+  expect(versions.canRestore(tab, entry())).toBe(true)
 })
 
 it('Inspect document is offered for Word, Excel and PowerPoint files in their editors', async () => {

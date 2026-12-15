@@ -12,13 +12,15 @@ const extensionOf = (name: string) => /\.([^./\\]+)$/.exec(name)?.[1]?.toLowerCa
 /**
  * A version the tab's file can take: the same format as the file now, and, for a browser
  * version (it names its file), a version of this file. A git version (git folder) has no
- * file id: its history is the tab's own file's.
+ * file id: its history is the tab's own file's. Never in a window where the file is read-only:
+ * the editing window's recovery copy would be replaced (shell.md, Same file in several windows).
  */
 export const canRestore = (
   tab: Tab,
   entry: Pick<VersionEntry, 'name'> & Partial<Pick<VersionEntry, 'fileId'>>,
 ): boolean =>
   !!tab.file &&
+  !tab.openElsewhere &&
   (entry.fileId === undefined || entry.fileId === tab.file.id) &&
   extensionOf(entry.name) === extensionOf(tab.file.name)
 

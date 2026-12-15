@@ -51,8 +51,9 @@ export async function clearRecent(): Promise<void> {
   })
   if (!confirmed) return
   try {
-    await platform.files.forget(ids)
+    // the versions first: a failure leaves the recent files, so Clear history can be retried
     await forgetVersions(ids)
+    await platform.files.forget(ids)
   } catch (error) {
     notify(() => t('storageUnavailable', { error: messageForError(error) }), true)
   }
@@ -87,8 +88,8 @@ export function toggleStar(file: OfficeFile): Promise<void> {
 export async function forgetRecent(file: OfficeFile): Promise<void> {
   if (workspace.tabs.some((tab) => tab.file?.id === file.id)) return
   try {
-    await platform.files.forget([file.id])
     await forgetVersions([file.id])
+    await platform.files.forget([file.id])
   } catch (error) {
     notify(() => t('storageUnavailable', { error: messageForError(error) }), true)
   }

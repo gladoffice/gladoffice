@@ -42,6 +42,7 @@ import {
   ai,
   confirmReload,
   hasUnsavedWork,
+  localVersionsSettled,
   prepareReload,
   openFile,
   openFromSystem,
@@ -350,12 +351,16 @@ if (platform.app === 'desktop')
     ([locale, regions]) => regions.learnSystemRegion(locale),
     () => undefined,
   )
-// any close of the window asks about unsaved changes, then waits for a git version a save is
-// still making (desktop-electron.md, Unsaved changes on close; git-folder.md, Saving)
+// any close of the window asks about unsaved changes, then waits for a version a save is
+// still making, local or git (desktop-electron.md, Unsaved changes on close; git-folder.md,
+// Saving; version-history.md, What is kept)
 if (platform.app === 'desktop')
   void onWindowCloseRequested(
-    async () =>
-      platform.gitFolder && import('./git-folder/shell').then((git) => git.versionsSettled()),
+    () =>
+      Promise.all([
+        localVersionsSettled(),
+        platform.gitFolder && import('./git-folder/shell').then((git) => git.versionsSettled()),
+      ]),
     () => import('./lib/workspace/close-window').then((close) => close.closeUnsavedTabs()),
   ).catch((error: unknown) => console.error('GladOffice could not hold the window close', error))
 // the app's own update checks (docs/spec/desktop.md, Updates), and the first-run question

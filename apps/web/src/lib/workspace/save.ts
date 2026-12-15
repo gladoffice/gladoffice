@@ -328,7 +328,7 @@ function keepVersion(
   replaced?: Promise<OfficeFile | undefined>,
   from?: string,
 ) {
-  void import('../../versions/store')
+  const write = import('../../versions/store')
     .then(({ versionStore }) => versionStore().record(saved, replaced, from))
     .then(() => {
       tab.versionKept = saved.id
@@ -342,6 +342,16 @@ function keepVersion(
         true,
       )
     })
+  versionWrites.add(write)
+  void write.then(() => versionWrites.delete(write))
+}
+
+/** versions a save is still keeping: a save is done (and its tab clean) before them */
+const versionWrites = new Set<Promise<void>>()
+
+/** The versions saves are still keeping, kept: what closing the desktop window waits for. */
+export async function localVersionsSettled(): Promise<void> {
+  while (versionWrites.size) await Promise.all([...versionWrites])
 }
 
 /** kinds that adopt a file in another format in place, never reopening (shell.md, Save state) */

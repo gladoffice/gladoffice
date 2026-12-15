@@ -219,6 +219,18 @@ it('overlapping records and forgets work from the current index and leave no str
   expect(memory.store('files').size).toBe(1)
 })
 
+it('a forget waits for a record of the same file still under way', async () => {
+  // a large save still hashing (or reading the copy it replaced) when the file leaves Recent
+  let read!: (file: OfficeFile) => void
+  const replaced = new Promise<OfficeFile>((resolve) => (read = resolve))
+  const recording = versions.record(file('private'), replaced)
+  const forgetting = versions.forget(['report'])
+  read(file('as opened'))
+  await Promise.all([recording, forgetting])
+  expect(await versions.list('report')).toEqual([])
+  expect(memory.store('files').size).toBe(0)
+})
+
 it('bytes no entry names are deleted by the next record or forget', async () => {
   memory.store('files').set('stray', new Uint8Array(3))
   await save(file('one'))
