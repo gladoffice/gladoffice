@@ -11,7 +11,7 @@ import type { CommandSurface, ToolContext } from '../tools/context'
 import { filterSession, hasPixels, loadFilter } from '../filters/filter'
 import type { FilterDef } from '../filters/def'
 import { filtered } from '../filters/run'
-import type { Look, LookGroup } from './looks'
+import type { Look } from './looks'
 
 /** a thumbnail's long side in CSS pixels (--pe-look-size in LooksDialog.svelte) */
 const THUMB = 96
@@ -20,7 +20,7 @@ const THUMB = 96
 const cap = (id: string) => `${id[0]!.toUpperCase()}${id.slice(1)}`
 export const lookName = (code: string, look: Look): string =>
   lateText(code, `look${cap(look.id)}` as LateKey)
-export const groupName = (code: string, group: LookGroup): string =>
+export const groupName = (code: string, group: Look['group']): string =>
   lateText(code, `lookGroup${cap(group)}` as LateKey)
 
 /**
