@@ -197,6 +197,15 @@
       "min": 1
     },
     {
+      "id": "look-op",
+      "files": [
+        "packages/image-editor/src/agent/look.ts"
+      ],
+      "pattern": "LOOK_OP = '(\\w+)'",
+      "prefix": "op.",
+      "min": 1
+    },
+    {
       "id": "retouch-ops",
       "files": [
         "packages/image-editor/src/agent/retouch.ts"
@@ -1204,6 +1213,18 @@
       "defined": "packages/image-editor/src/keys.ts",
       "tests": [
         "packages/image-editor/tests/brush-options.test.ts › F5 opens and closes Brush settings, and Escape in it closes it back to its button"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "key.brushDrag",
+      "label": "brushDrag",
+      "surface": "shortcut",
+      "defined": "packages/image-editor/src/keys.ts",
+      "tests": [
+        "packages/image-editor/tests/brush-pointer.test.ts › Alt and a right-drag change the size sideways and the hardness up and down",
+        "packages/image-editor/tests/brush-pointer.test.ts › Ctrl+Alt and a drag do it too (Ctrl+Option on macOS)",
+        "e2e/web/image-editor-brush-options.spec.ts › Alt and a right-drag change the size sideways and the hardness up and down"
       ],
       "status": "covered"
     },
@@ -3364,6 +3385,18 @@
       "tests": [
         "packages/image-editor/tests/agent-ops.test.ts › every filter op filters the layer inside the selection",
         "packages/image-editor/tests/film-filters.test.ts › film grain and vignette are Filter menu rows and image_apply ops"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.applyLook",
+      "label": "applyLook",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/look.ts",
+      "tests": [
+        "packages/image-editor/tests/looks.test.ts › applyLook applies a look inside the selection as one undo step",
+        "packages/image-editor/tests/looks.test.ts › the app runs applyLook in its filter worker",
+        "packages/image-editor/tests/looks.test.ts › applyLook refuses an unknown look and an amount out of range"
       ],
       "status": "covered"
     },

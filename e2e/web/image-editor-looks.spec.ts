@@ -35,6 +35,13 @@ async function openPicture(page: Page) {
   return root
 }
 
+async function newPicture(page: Page) {
+  await page.goto('/#/new/image')
+  const root = await editor(page, 'image')
+  await expect(root.locator('[data-pe-canvas]')).toBeVisible()
+  return root
+}
+
 async function openLooks(root: Locator) {
   await root.locator('[data-pe-filter-menu]').click()
   const row = root.locator('[data-pe-command-looks]')
@@ -143,3 +150,61 @@ test('looks: on a phone the dialog is a bottom sheet with one strip of looks', a
   expect(await list.evaluate((n) => n.scrollWidth > n.clientWidth)).toBe(true)
   await expect(root.locator('[data-pe-dialog] [data-pe-adjust-ok]')).toBeInViewport()
 })
+
+test('looks: in a right-to-left language ArrowLeft goes to the next look', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('gladoffice.ui.language', 'ar'))
+  // a new picture: opening a file goes through English names
+  const root = await newPicture(page)
+  await root.locator('[data-pe-filter-menu]').click()
+  await root.locator('[data-pe-command-looks]').click()
+  const list = root.locator('[data-pe-dialog] [data-pe-looks]')
+  await expect(list).toHaveCSS('direction', 'rtl')
+  const options = list.getByRole('option')
+  // the first look has the focus when the dialog opens
+  await expect(options.first()).toBeFocused()
+  // the second tile sits left of the first, and ArrowLeft goes to it
+  const first = (await options.first().boundingBox())!
+  const second = (await options.nth(1).boundingBox())!
+  expect(second.x).toBeLessThan(first.x)
+  await page.keyboard.press('ArrowLeft')
+  await expect(options.nth(1)).toBeFocused()
+  await expect(options.nth(1)).toHaveAttribute('aria-selected', 'true')
+  await page.keyboard.press('ArrowRight')
+  await expect(options.first()).toBeFocused()
+})
+
+for (const language of ['en', 'de'])
+  test(`looks: every caption shows its whole name on up to two lines, the rows aligned (${language})`, async ({
+    page,
+  }) => {
+    await page.addInitScript(
+      (code) => localStorage.setItem('gladoffice.ui.language', code),
+      language,
+    )
+    const root = await newPicture(page)
+    await root.locator('[data-pe-filter-menu]').click()
+    await root.locator('[data-pe-command-looks]').click()
+    const list = root.locator('[data-pe-dialog] [data-pe-looks]')
+    await expect(list).toBeVisible()
+    await expect(list.locator('[data-pe-look="highContrastBw"] span')).not.toBeEmpty()
+    const captions = await list.locator('[role="option"] span').evaluateAll((spans) =>
+      spans.map((s) => {
+        const style = getComputedStyle(s)
+        return {
+          text: s.textContent,
+          cut: s.scrollHeight > s.clientHeight + 1 || s.scrollWidth > s.clientWidth + 1,
+          lines: Math.round(s.scrollHeight / parseFloat(style.lineHeight)),
+          ellipsis: style.textOverflow === 'ellipsis',
+        }
+      }),
+    )
+    for (const caption of captions) {
+      expect(caption, caption.text ?? '').toMatchObject({ cut: false, ellipsis: false })
+      expect(caption.lines, caption.text ?? '').toBeLessThanOrEqual(2)
+    }
+    // a tile of one line and one of two are as high, so each row lines up
+    const heights = await list
+      .locator('[role="option"]')
+      .evaluateAll((tiles) => tiles.map((t) => Math.round(t.getBoundingClientRect().height)))
+    expect(new Set(heights).size).toBe(1)
+  })

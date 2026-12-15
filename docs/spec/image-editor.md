@@ -1383,22 +1383,33 @@ per-dab budget`) holds each to a multiple of the plain Brush's time on the same 
   `texture.grain`: the wash floods the tip's shape flat inside its half-strength outline,
   so the drying edge darkens the rim and not every fleck of a mottled mask or the paper's
   tooth, and its paper shows by granulation), the TileEdit's `touch` and `originalRow`, the selection,
-  and the picture's paper as `grain` (none on Smooth); a bristle bitmap tip's hairs are not
+  and the picture's paper as `grain` (none on Smooth; the previews, `src/brush/preview.ts`,
+  make their stroke's look the same way from the picture's paper, so a wash previews as it
+  paints); a bristle bitmap tip's hairs are not
   used by a wet stroke (its mask is). The reservoir holds a turned tip's corners (√2 of the
   size). The wash's `finish` runs once when the stroke ends. Wet strokes lay their dabs an
   eighth of the size apart, or a bitmap tip's own spacing where that is closer (further apart,
   a hair mask's streaks show each dab as a rung); a mix dab lays its paint for the way since
   the last dab, the full share every quarter of the radius (`1 − (1 − s)^(step / (r/4))`), so a
-  bitmap tip's close dabs do not each repaint the band and tick it. Along a segment of the
+  bitmap tip's close dabs do not each repaint the band and tick it. When its step is over
+  half a pixel it lays that share from two places spread evenly along the step (each half
+  the share, its coverage and reservoir read at that place, the last place the dab itself and the paper's grain read under the pixel; four places measured no
+  smoother at twice the cost): a part of the tip
+  only a few dabs wide, such as the palette knife's thin edge, is otherwise under two dabs
+  at one pixel and three at the next, and shows as a faint periodic tick along the stroke
+  at 400 %. Along a segment of the
   way the direction of a following tip turns from the last segment's to this one's. The `brush` op, the CLI and MCP take the fields
   through `src/brush/fields.ts` (One core, thin shells); the demo harness
   (`bench/brush-wet-demo.ts`) writes PNGs of each medium beside the plain opacity brush.
 - Wiring tests (`tests/brush-wet-stroke.test.ts`): `a watercolour stroke darkens its edge
 when it ends`, `an oil stroke drags the colour it crosses`, `a wet stroke keeps to the
-selection and is one undo step`, `a wash on Smooth paper does not granulate`; E2E
+selection and is one undo step`, `a wash on Smooth paper does not granulate`, `the palette
+knife's thin edge shows no periodic tick along a straight stroke`, `a wash's preview paints
+as its stroke, on Smooth paper and on a grained one`; E2E
   (`e2e/web/image-editor-brush-options.spec.ts`): `a watercolour stroke darkens its edge`,
   `an oil drag picks up colour`.
 - Acceptance (`tests/brush-wet.test.ts`): `with no pickup the brush lays its own colour`,
+  `a pickup dab paints round its own centre, however far its step`, `a pickup dab's places along its step read the paper under the pixel, not under the tip`,
   `a drag carries colour from where the brush has been`, `a plain opacity brush carries no
 colour`, `wetter paint carries picked colour further`, `the dab spacing does not change
 the balance of picked and brush colour`, `pickup takes up only selected pixels`, `the dab
@@ -1492,7 +1503,10 @@ sections that open on demand. Every field of the panel is a field of the `brush`
   letters moves to it, Enter or a click chooses and closes, Escape closes with the focus
   back on the Preset button. `,` and `.` on the canvas choose the previous and next preset in
   this order without opening the picker (Photoshop's keys). A right-click on the canvas with
-  Brush, Eraser or Smudge opens the picker at the pointer.
+  Brush, Eraser or Smudge opens the same picker at the pointer (its top-left corner there,
+  kept inside the window; a bottom sheet on a phone), with the current preset focused and the
+  same keys; Escape or a choice closes it with the focus back on the canvas. The right-click
+  that ends or starts an Alt+right-drag (Keys and pointer) does not open it.
 - **Choosing a preset** sets every field of the panel to the preset's values (a field the
   preset does not name takes its default). **Size and Opacity are the person's:** each preset
   remembers the Size and Opacity last used with it in the session and starts at its own
@@ -1625,7 +1639,16 @@ sections that open on demand. Every field of the panel is a field of the `brush`
 | Alt+right-drag (Windows, Linux); Ctrl+Option+drag (macOS) | sideways: size; up and down: hardness, with the brush outline and its number shown (Photoshop's; Alt alone keeps picking the colour)            |
 
 The new keys join `src/keys.ts`, so they show in the Keyboard shortcuts list and its test
-holds. Every control of the bar and the panel is reached with Tab in reading order, has a
+holds (the drag as words, "Brush size and hardness: Alt+right-drag", "Ctrl+Option+drag" on
+macOS). **The drag:** with Brush, Eraser or Smudge, Alt with the right button, or Ctrl+Alt with
+the primary one (Ctrl+Option on macOS, where Ctrl turns a click into a right-click), pressed on the canvas does not paint; while it is held, moving
+right grows the size by 2 px a screen px over the zoom (the ring's edge follows the pointer
+sideways, 1–300), left shrinks it, up hardens by 1 % every 2 screen px and down softens it
+(0–100 %). The brush outline stays at the press place instead of following the pointer: a
+ring of the size with a second ring at the hardness (where the full strength ends), and the
+size and hardness written beside it, drawn on the canvas's overlay in the outline's black
+and white. The drag is its pointer's alone: another pointer neither changes nor ends it. Releasing keeps the values (tool options: not an undo step); its code loads with
+the brush cursor (`src/editor/brush-cursor.ts`, just after the first open). Every control of the bar and the panel is reached with Tab in reading order, has a
 visible label or an accessible name from its label, is 28 px high on a desktop (24 px for
 sliders) and 44 px on a touch screen, and shows a pointer cursor; colours come from the
 theme tokens except the previews' paper and paint (document content); nothing is a native
@@ -1636,9 +1659,16 @@ you write a helper).
 ### Pen, finger and mouse
 
 - A pen's pressure drives the curves; its tilt is not used in Alpha.
-- **Touch while a pen is used:** once a pen has painted in the session, a finger on the
-  canvas pans and pinches instead of painting (palm rejection, as Procreate and Photoshop on
-  iPad do); without a pen, a finger paints as today.
+- **Touch while a pen is used:** once a pen has pressed on the canvas in the session, one
+  finger on the canvas pans and two pinch instead of painting, with any tool (palm
+  rejection, as Procreate and Photoshop on iPad do); without a pen, a finger paints as
+  today. **Palms:** while a pen is on the canvas, and for 500 ms after it lifts, a touch that
+  comes down on the canvas is a palm: it is ignored until it lifts (no pan, no paint, no
+  end to the pen's stroke). A pen that comes down while fingers are panning or pinching ends
+  that gesture, and those fingers are palms from then on, so a palm resting before the pen
+  never moves the picture under it. A finger's pan follows that finger alone (a pen hovering
+  beside it does not move it), and once a pen has been used a finger's long press opens no
+  preset picker.
 - The previews always show a pen's rising and falling pressure: they show what the brush
   can do.
 
@@ -1681,16 +1711,19 @@ stroke is thinner with Pressure from speed on`; (`tests/brush-engine.test.ts`) `
 pressure scales the size from the smallest size up`, `every preset names only known fields
 within their ranges`, `every preset paints a stroke that differs from Round`; agent
 (`tests/agent-strokes.test.ts`) `a brush op with a preset paints as the tool with that preset
-chosen`, `the guide lists every preset and every field with its UI label`. Still open (TODO
-Alpha): `Alt and a right-drag change the size sideways and the hardness up and down`, `after a
-pen has painted, a finger pans instead of painting`, the right-click picker at the pointer.
+chosen`, `the guide lists every preset and every field with its UI label`;
+(`tests/brush-pointer.test.ts`) `Alt and a right-drag change the size sideways and the
+hardness up and down`, `Ctrl+Alt and a drag do it too (Ctrl+Option on macOS)`, `after a pen has pressed, a
+finger pans instead of painting`, `a touch while the pen is down or within 500 ms of its lift
+is ignored`, `a pen ends a finger's pan and that finger stays ignored`, `a right-click opens
+the preset picker at the pointer, and not after an Alt+right-drag`.
 E2E (`e2e/web/image-editor-brush-options.spec.ts`, Chromium; then the other engines once):
 `the preset picker opens from the bar, moves with the arrow keys and chooses with Enter`,
 `Brush settings stays open while painting and Escape closes it back to its button`, `a
 changed setting shows Modified and Reset clears it`, `a pen stroke with rising pressure is
 thinner where the pressure is light`, `a saved brush is in My brushes after a reload and can
 be deleted`, `a picture painted on xuan paper opens on xuan paper from its PNG`, `on a phone
-the Brush settings button stays in view and the panel is a bottom sheet`.
+the Brush settings button stays in view and the panel is a bottom sheet`, `a right-click on the canvas opens the preset picker at the pointer, with its keys`, `Alt and a right-drag change the size sideways and the hardness up and down`.
 
 ## Pixel art (owner decision, 2026-12-04; Alpha)
 
@@ -2736,6 +2769,15 @@ are.
   picture's grain keeps when reduced by that much (the mean of blocks of 1 / scale pixels,
   measured on a patch of 24 × 24 blocks), so a reduced copy looks as the full picture would
   reduced.
+  - **Large pictures:** the grain is made a band of rows at a time (about 2 million pixels
+    a band, at least 64 rows), each band's noise running on past its top and bottom by the
+    same margin as past the picture's edges, wider than the blur's kernel, and drawn from
+    the same hash of the place, so the bands meet without a seam and the result is byte for
+    byte the whole picture's at once. Its working memory is a band's two planes instead of
+    several of the picture's size: on a 6000 × 4000 picture in Node
+    (`bench/film-grain-large.ts`, 2026-12-15, a loaded machine) the process's peak 553 → 348
+    MB at Size 1.5 and 632 → 352 MB at Size 8 in colour (the picture and its result are 192
+    MB of that), the time the same within the machine's noise (7–11 s and 74–77 s).
 - **Vignette** `{amount, size, feather, roundness}` (`src/filters/vignette.ts`): Amount −100
   to 100 % (40; above 0 darkens, below 0 lightens), Size 0–100 % (50), Feather 0–100 % (60),
   Roundness −100 to 100 (0). A pixel's distance r from the picture's centre is measured on an
@@ -2754,6 +2796,7 @@ Acceptance (`packages/image-editor/tests/film-filters.test.ts`):
 - `film grain is strongest in the midtones`
 - `a larger film grain size makes larger clumps`
 - `film grain on a reduced copy looks like the reduced picture`
+- `film grain in bands gives the same bytes as the whole picture at once`
 - `vignette darkens the corners, keeps the centre and is symmetric`
 - `vignette darkens steadily towards the edge and keeps the hue and alpha`
 - `a negative vignette lightens the corners`
@@ -3355,12 +3398,17 @@ Acceptance (`packages/image-editor/tests/looks.test.ts`):
   resize, `createImageBitmap`, where it has it); then each look on it at Amount 100 in the
   filter worker with the copy's `scale`, one after another in dialog order, each drawn when it
   comes (a tile is `aria-busy` until then). Closing the dialog stops the run under way and the
-  rest. The thumbnails are document content: the same in both themes.
+  rest. The thumbnails are document content: the same in both themes. Each look's name is
+  centred under its thumbnail on up to two balanced lines, never cut with an ellipsis ("High-
+  contrast B&W", a longer language's names); every tile keeps two lines' room, so the rows
+  stay aligned.
 - **Keys and screen readers:** the grid is a `listbox` (the shared `ListboxGrid`, as the brush
   preset picker), each group a `group` named by its heading, each look an `option` named by
   the look's name, the chosen one `aria-selected` and outlined in the accent colour on the
   selected background, visible in both themes. The arrows, Home and End move through the
-  looks (up and down by the rendered rows) and the choice follows the focus, so each previews
+  looks (up and down by the rendered rows; left and right as the tiles flow, so in a
+  right-to-left language ArrowLeft goes to the next look, as in every `ListboxGrid`: the
+  brush presets and the 3D browsers too) and the choice follows the focus, so each previews
   in turn; the first look has the focus when the dialog opens (not chosen), so the keys work
   at once; Space chooses the focused look; Enter is OK and Escape Cancel, in the grid as in
   the dialog's fields.
@@ -3380,7 +3428,10 @@ Acceptance (`packages/image-editor/tests/looks-ui.test.ts`):
 - E2E (`e2e/web/image-editor-looks.spec.ts`): `looks: thumbnails come, a look previews,
 Amount 0 is the original, OK is one undo step`, `looks: Cancel restores the picture, the
 arrows move through the looks, Enter applies`, `looks: on a phone the dialog is a bottom
-sheet with one strip of looks`
+sheet with one strip of looks`, `looks: in a right-to-left language ArrowLeft goes to the
+next look`, `looks: every caption shows its whole name on up to two lines, the rows aligned`
+  (in English and German); `packages/ui/tests/listbox-grid.test.ts`: `left and right follow
+the direction: right to left, ArrowLeft goes to the next tile`
 
 ### Formats
 

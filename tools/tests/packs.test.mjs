@@ -106,6 +106,8 @@ describe('packing', () => {
     )
     assert.equal(groupOf('packages/music-library/library/pieces/lofi-01.gladmusic'), null)
     assert.equal(groupOf('packages/geo/files/countries.json'), 'geo')
+    assert.equal(groupOf('packages/fonts/dict/en-us-10-2.bdic'), 'dict')
+    assert.equal(groupOf('packages/fonts/hosted/manifest.json'), 'fonts')
     const lock = readLock(root)
     const made = pack(root, lock, { outDir: temp(), tag: 'assets-20261018' })
     assert.deepEqual(made, ['img-20261018-01.tar', 'fonts-20261018-01.tar'])
@@ -286,6 +288,7 @@ describe('fetching', () => {
       'motion',
       'music-scores',
       'geo',
+      'dict',
     ])
     const clone = tree({})
     writeLock(clone, lock)
@@ -394,6 +397,7 @@ describe('fetching', () => {
       'motion',
       'music-scores',
       'geo',
+      'dict',
     ])
     assert.throws(() => groupsOption('pictures'), /--only takes img or fonts/)
   })

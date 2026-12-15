@@ -32,6 +32,7 @@ import {
  */
 export function onContextMenu(ed: EditorState, e: MouseEvent) {
   e.preventDefault()
+  if (ed.cursorCode?.brushMenu(ed, e)) return
   if (ed.tool !== 'move' || ed.moving || ed.mode || !ed.canvas) return
   const layers = layersAt(ed.doc, ...toPicture(ed.view, ...local(ed, e)))
   if (!layers.length) return
@@ -179,6 +180,7 @@ export function refreshCursor(ed: EditorState) {
 }
 export function onPointerDown(ed: EditorState, e: PointerEvent) {
   const { doc, canvas, brush } = ed
+  if (ed.cursorCode?.brushPress(ed, e, dropGesture)) return
   // an open dialog's eyedropper takes the press (Auto adjustments; ToolContext.pickPoint)
   if (ed.pointPick && ed.dialog && e.button === 0 && canvas && !ed.busy) {
     const done = ed.pointPick
@@ -216,6 +218,11 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
       ed.pinching = { ...fingers(ed), view: ed.view }
       return
     }
+    // once a pen has been used, a finger pans instead of painting
+    if (ed.penUsed) {
+      ed.pan = { x: sx, y: sy, vx: ed.view.x, vy: ed.view.y, id: e.pointerId }
+      return
+    }
   }
   const [px, py] = toPicture(ed.view, sx, sy)
   const now = performance.now()
@@ -228,10 +235,11 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
   const using = ed.held ?? ed.tool
   if (e.button === 1 || using === 'hand') {
     e.preventDefault()
-    ed.pan = { x: sx, y: sy, vx: ed.view.x, vy: ed.view.y }
+    ed.pan = { x: sx, y: sy, vx: ed.view.x, vy: ed.view.y, id: e.pointerId }
     refreshCursor(ed)
     return
   }
+  if (e.altKey && ed.cursorCode?.brushDrag(ed, e, sx, sy)) return draw(ed)
   if (e.button !== 0 && !(e.button === 2 && ed.handler?.rightButton)) return
   if (ed.text) commitText(ed)
   if (using === 'zoom' || using === 'zoomTool') {
@@ -315,7 +323,6 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
             if (ed.stroke?.stroke === s) recomposite(ed, s.box)
           },
         )
-    if (e.pointerType === 'pen') ed.penUsed = true
     ed.stroke = {
       stroke: s,
       pointer: e.pointerId,
@@ -397,7 +404,7 @@ function duplicateForMove(ed: EditorState) {
 }
 
 export function onPointerMove(ed: EditorState, e: PointerEvent) {
-  if (!ed.canvas) return
+  if (!ed.canvas || ed.palms.has(e.pointerId) || (ed.sizing ?? e.pointerId) !== e.pointerId) return
   const [sx, sy] = local(ed, e)
   if (ed.touches.has(e.pointerId)) {
     ed.touches.set(e.pointerId, [sx, sy])
@@ -415,7 +422,9 @@ export function onPointerMove(ed: EditorState, e: PointerEvent) {
   // the hover outline of the layer a click would pick
   if (ed.tool === 'move') mover.code?.hover(ed, e)
   if (ed.pan) {
-    ed.view = { ...ed.view, x: ed.pan.vx + sx - ed.pan.x, y: ed.pan.vy + sy - ed.pan.y }
+    const { pan } = ed
+    if (e.pointerId === pan.id)
+      ed.view = { ...ed.view, x: pan.vx + sx - pan.x, y: pan.vy + sy - pan.y }
     return
   }
   if (ed.handler || ed.pointerTool) {
@@ -480,6 +489,13 @@ export function onPointerMove(ed: EditorState, e: PointerEvent) {
 const releasing = new WeakMap<EditorState, Promise<void>>()
 /** The tool ends its gesture once, even when the physical release arrives afterward. */
 export function onPointerUp(ed: EditorState, e: PointerEvent): Promise<void> {
+  if (e.pointerType === 'pen') {
+    ed.penDown = false
+    ed.penUp = e.timeStamp
+  }
+  // a palm, or a pointer beside the one panning or sizing the brush
+  if (ed.palms.delete(e.pointerId) || (ed.sizing ?? ed.pan?.id ?? e.pointerId) !== e.pointerId)
+    return Promise.resolve()
   const running = releasing.get(ed)
   if (running) return running
   if (!held(ed) && !ed.pan && !ed.touches.has(e.pointerId)) return Promise.resolve()

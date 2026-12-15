@@ -38,9 +38,6 @@
     },
     {
       "text": "De hele STL wordt één mesh. STL heeft geen onderdelen of namen om te bewaren."
-    },
-    {
-      "text": "Schakel **Draadmodel** uit voordat je opslaat: zolang het aanstaat, wordt de GLB als lijnen geschreven in plaats van oppervlakken."
     }
   ],
   "sections": [

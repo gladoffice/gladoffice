@@ -41,9 +41,6 @@
     },
     {
       "text": "Linee e punti nell'OBJ vengono scritti come linee e punti, non come superfici."
-    },
-    {
-      "text": "Disattiva **Fil di ferro** prima di salvare: quando è attivo, il GLB viene scritto come linee anziché superfici."
     }
   ],
   "sections": [

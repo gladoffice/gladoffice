@@ -2,7 +2,16 @@
 // The code layer (docs/spec/code-layer.md): Insert › Code in Design runs the starter in a
 // frame of the content origin's `code` page; the Code popover's script, Play and Time drive
 // it through the seek contract; the frame has an opaque origin and reaches nothing.
-import { expect, test, type Frame, type Page, type Worker } from '@playwright/test'
+import { createServer } from 'node:http'
+import type { AddressInfo } from 'node:net'
+import {
+  expect,
+  test,
+  type BrowserContext,
+  type Frame,
+  type Page,
+  type Worker,
+} from '@playwright/test'
 import { createDocument } from '@gladoffice/artboard/utils/factory'
 import type { CodeElement } from '../../packages/artboard/src/types'
 import { GLAD_MIME, gladBytes, gladDocument } from './glad-file'
@@ -10,8 +19,132 @@ import { dropFile, editor, fallbackFileApis, saveDownload } from './helpers'
 
 test.setTimeout(120_000)
 
-/** a site of nowhere (RFC 2606): the route below answers it, so a request is seen, not sent */
-const PROBE = 'https://probe.gladoffice.invalid'
+let closeProbe: (() => void) | undefined
+test.afterEach(() => {
+  closeProbe?.()
+  closeProbe = undefined
+})
+
+/**
+ * a local server that records every connection, request and WebSocket handshake that reaches
+ * it: the address every way out tries, so a hole shows as a record whatever the browser tells
+ * the page (a route sees no WebSocket handshake)
+ */
+async function recorder(context: BrowserContext) {
+  const seen: string[] = []
+  const server = createServer((request, response) => {
+    seen.push(`${request.method} ${request.url}`)
+    response.end()
+  })
+  server.on('connection', () => seen.push('connection'))
+  server.on('upgrade', (request, socket) => {
+    seen.push(`upgrade ${request.url}`)
+    socket.destroy()
+  })
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+  const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`
+  // it does see what this browser sends it: a page of its own reaches it, socket and all
+  const control = await context.newPage()
+  await control.goto(`${url}/control`)
+  await control.evaluate(
+    (ws) =>
+      new Promise((resolve) => {
+        new WebSocket(`${ws}/control`).onerror = resolve
+      }),
+    url.replace(/^http/, 'ws'),
+  )
+  await control.close()
+  expect(seen).toContain('GET /control')
+  expect(seen).toContain('upgrade /control')
+  seen.length = 0
+  return {
+    url,
+    seen,
+    close: () => {
+      server.closeAllConnections()
+      server.close()
+    },
+  }
+}
+
+/**
+ * every way out a worker's script has, tried from a script the worker loads (Firefox's content
+ * process crashes on an import() the test harness evaluates in a worker), then the same again
+ * in a nested data: worker that runs, `depth` levels down. Its own text is the nested worker's
+ * script, so it may use nothing from outside itself.
+ */
+async function waysOut(probe: string, depth: number): Promise<Record<string, unknown>> {
+  const attempt = async (what: () => unknown) => {
+    try {
+      await what()
+      return 'reached'
+    } catch (error) {
+      return (error as Error)?.name ?? String(error)
+    }
+  }
+  // a connection that opens counts as reached; a refused, failed or silent one does not
+  const opens = (open: () => object) =>
+    new Promise((resolve, reject) => {
+      const target = open() as { onopen: unknown; onerror: unknown }
+      target.onopen = resolve
+      target.onerror = () => reject(new TypeError('blocked'))
+      setTimeout(() => reject(new TypeError('silent')), 5000)
+    })
+  const scope = self as unknown as {
+    importScripts(url: string): void
+    probeImport?: Promise<unknown>
+  }
+  const script = (text: string) => `data:text/javascript,${encodeURIComponent(text)}`
+  const child =
+    depth > 0
+      ? await new Promise((resolve) => {
+          let nested: globalThis.Worker
+          try {
+            nested = new Worker(
+              script(
+                `(${waysOut})(${JSON.stringify(probe)}, ${depth - 1}).then((r) => postMessage(r))`,
+              ),
+            )
+          } catch (error) {
+            resolve({ ran: false, start: (error as Error).name })
+            return
+          }
+          nested.onmessage = (event) => resolve(event.data)
+          nested.onerror = (event) => {
+            event.preventDefault()
+            resolve({ ran: false, start: event.message })
+          }
+          setTimeout(() => resolve({ ran: false, start: 'silent' }), 60_000)
+        })
+      : null
+  const ws = probe.replace(/^http/, 'ws')
+  return {
+    ran: true,
+    fetch: await attempt(() => fetch(`${probe}/fetch`)),
+    xhr: await attempt(
+      () =>
+        new Promise((resolve, reject) => {
+          const xhr = new XMLHttpRequest()
+          xhr.open('GET', `${probe}/xhr`)
+          xhr.onload = resolve
+          xhr.onerror = () => reject(new TypeError('blocked'))
+          xhr.send()
+        }),
+    ),
+    importScripts: await attempt(() => scope.importScripts(`${probe}/script.js`)),
+    import: await attempt(() => {
+      scope.importScripts(
+        script(`self.probeImport = import(${JSON.stringify(`${probe}/module.js`)})`),
+      )
+      return scope.probeImport
+    }),
+    socket: await attempt(() => opens(() => new WebSocket(`${ws}/socket`))),
+    eventSource: await attempt(() => opens(() => new EventSource(`${probe}/events`))),
+    // Chromium's constructor throws; Firefox and WebKit fail the load
+    worker: await attempt(() => opens(() => new Worker(`${probe}/worker.js`))),
+    child,
+  }
+}
 
 const SCRIPT = `glad.render = (t) => {
   glad.ctx.fillStyle = t < 1 ? 'rgb(255, 0, 0)' : 'rgb(0, 0, 255)'
@@ -82,6 +215,9 @@ test('a code element plays and seeks on the canvas, with no network and no acces
   const app = new URL(test.info().project.use.baseURL!)
   // the local content server, ten ports up (docs/spec/architecture.md, Outside content)
   const content = `${app.protocol}//${app.hostname}:${Number(app.port) + 10}/code`
+  // the server every way out tries to reach
+  const probe = await recorder(page.context())
+  closeProbe = probe.close
   const requests: string[] = []
   // what reached a server: Chromium reports a request the page's policy blocked too, as failed
   page.on('requestfinished', (request) => {
@@ -92,13 +228,8 @@ test('a code element plays and seeks on the canvas, with no network and no acces
     } catch {
       /* not a frame's */
     }
-    if (from.startsWith(content) || request.url().startsWith(PROBE)) requests.push(request.url())
-  })
-  // a site of nowhere the worker tries to reach: any request that leaves for it is counted
-  const probes: string[] = []
-  await page.context().route(`${PROBE}/**`, (route) => {
-    probes.push(route.request().url())
-    return route.fulfill({ status: 204 })
+    if (from.startsWith(content) || request.url().startsWith(probe.url))
+      requests.push(request.url())
   })
 
   const frame = await newDesign(page)
@@ -151,35 +282,47 @@ test('a code element plays and seeks on the canvas, with no network and no acces
 
   // the frame: an opaque origin on the content origin, no network, nothing of the app
   expect(code.url().startsWith(content)).toBe(true)
-  const reach = await code.evaluate(async (appUrl) => {
-    const attempt = async (what: () => unknown) => {
-      try {
-        await what()
-        return 'reached'
-      } catch (error) {
-        return (error as Error).name
+  const reach = await code.evaluate(
+    async ([appUrl, probeUrl]) => {
+      const attempt = async (what: () => unknown) => {
+        try {
+          await what()
+          return 'reached'
+        } catch (error) {
+          return (error as Error).name
+        }
       }
-    }
-    return {
-      origin: window.origin,
-      // the author's script never runs in the page's window
-      glad: typeof (window as unknown as { glad?: object }).glad,
-      fetch: await attempt(() => fetch(appUrl)),
-      fetchSelf: await attempt(() => fetch(location.href)),
-      parent: await attempt(() => window.parent.document.title),
-      top: await attempt(() => window.top!.location.href),
-      storage: await attempt(() => localStorage.length),
-      cookie: await attempt(() => document.cookie),
-      socket: await attempt(
-        () =>
-          new Promise((resolve, reject) => {
-            const socket = new WebSocket(appUrl.replace(/^http/, 'ws'))
-            socket.onopen = resolve
-            socket.onerror = () => reject(new TypeError('blocked'))
-          }),
-      ),
-    }
-  }, app.origin)
+      const opens = (open: () => WebSocket | EventSource) =>
+        new Promise((resolve, reject) => {
+          const target = open()
+          target.onopen = resolve
+          target.onerror = () => reject(new TypeError('blocked'))
+          setTimeout(() => reject(new TypeError('silent')), 5000)
+        })
+      return {
+        origin: window.origin,
+        // the author's script never runs in the page's window
+        glad: typeof (window as unknown as { glad?: object }).glad,
+        fetch: await attempt(() => fetch(appUrl)),
+        fetchSelf: await attempt(() => fetch(location.href)),
+        parent: await attempt(() => window.parent.document.title),
+        top: await attempt(() => window.top!.location.href),
+        storage: await attempt(() => localStorage.length),
+        cookie: await attempt(() => document.cookie),
+        socket: await attempt(() => opens(() => new WebSocket(appUrl.replace(/^http/, 'ws')))),
+        probeFetch: await attempt(() => fetch(`${probeUrl}/frame-fetch`)),
+        probeSocket: await attempt(() =>
+          opens(() => new WebSocket(`${probeUrl.replace(/^http/, 'ws')}/frame-socket`)),
+        ),
+        eventSource: await attempt(() => opens(() => new EventSource(`${probeUrl}/frame-events`))),
+      }
+    },
+    [app.origin, probe.url],
+  )
+  // each engine refuses a socket its own way: Firefox's constructor throws its internal
+  // NS_ERROR_CONTENT_BLOCKED for the CSP block, the others fail the connection; what reached
+  // the recorder (below) is the proof
+  const refused = expect.not.stringMatching(/^reached$/)
   expect(reach).toEqual({
     origin: 'null',
     glad: 'undefined',
@@ -189,9 +332,10 @@ test('a code element plays and seeks on the canvas, with no network and no acces
     top: 'SecurityError',
     storage: 'SecurityError',
     cookie: 'SecurityError',
-    // each engine refuses the socket its own way: Firefox's constructor throws its internal
-    // NS_ERROR_CONTENT_BLOCKED for the CSP block, the others fail the connection
     socket: expect.stringMatching(/TypeError|SecurityError|SyntaxError|NS_ERROR_CONTENT_BLOCKED/),
+    probeFetch: 'TypeError',
+    probeSocket: refused,
+    eventSource: refused,
   })
   // a picture from the app's own origin is refused by the page's policy too
   const picture = await code.evaluate(
@@ -207,81 +351,72 @@ test('a code element plays and seeks on the canvas, with no network and no acces
   expect(picture).toBe('blocked')
 
   // the worker, where the script runs: no document, no window, no WebRTC, no way to
-  // navigate, and every load and connection refused (docs/spec/code-layer.md, 2)
-  const inWorker = await worker.evaluate(async (probe) => {
-    const attempt = async (what: () => unknown) => {
-      try {
-        await what()
-        return 'reached'
-      } catch (error) {
-        return (error as Error).name
+  // navigate, and every load and connection refused, in nested workers too (docs/spec/code-layer.md, 2)
+  const inWorker = await worker.evaluate(
+    async ([probe, ways]) => {
+      const attempt = async (what: () => unknown) => {
+        try {
+          await what()
+          return 'reached'
+        } catch (error) {
+          return (error as Error).name
+        }
       }
-    }
-    const scope = self as unknown as {
-      importScripts(url: string): void
-      location: { href: string }
-      probeImport?: Promise<unknown>
-    }
-    const script = (text: string) => `data:text/javascript,${encodeURIComponent(text)}`
-    const before = scope.location.href
-    await attempt(() => {
-      scope.location.href = `${probe}/navigate`
-    })
-    return {
-      // a data: script's own error reaches the bootstrap as it was thrown (a setup error)
-      thrown: await attempt(() => scope.importScripts(script('throw new RangeError("setup")'))),
-      document: typeof document,
-      window: typeof window,
-      webrtc: typeof RTCPeerConnection,
-      navigated: scope.location.href !== before,
-      fetch: await attempt(() => fetch(`${probe}/fetch`)),
-      fetchSelf: await attempt(() => fetch(scope.location.href)),
-      importScripts: await attempt(() => scope.importScripts(`${probe}/script.js`)),
-      // from a script the worker loads, as the author's script would: Firefox's content
-      // process crashes on an import() evaluated by the test harness in a worker
-      import: await attempt(() => {
-        scope.importScripts(
-          script(`self.probeImport = import(${JSON.stringify(`${probe}/module.js`)})`),
-        )
-        return scope.probeImport
-      }),
-      // Chromium's constructor throws; Firefox and WebKit fail the load
-      worker: await attempt(
-        () =>
-          new Promise((_, reject) => {
-            new Worker(`${probe}/worker.js`).onerror = () => reject(new TypeError('blocked'))
-          }),
-      ),
-      font: await attempt(() => new FontFace('probe', `url(${probe}/font.woff2)`).load()),
-      socket: await attempt(
-        () =>
-          new Promise((resolve, reject) => {
-            const socket = new WebSocket(`${probe.replace(/^https/, 'wss')}/socket`)
-            socket.onopen = resolve
-            socket.onerror = () => reject(new TypeError('blocked'))
-          }),
-      ),
-      storage: await attempt(() => indexedDB.open('probe')),
-    }
-  }, PROBE)
+      const scope = self as unknown as {
+        importScripts(url: string): void
+        location: { href: string }
+        probeWays?: Promise<unknown>
+      }
+      const script = (text: string) => `data:text/javascript,${encodeURIComponent(text)}`
+      // from a script the worker loads, as the author's script would; two nested workers down
+      scope.importScripts(script(`self.probeWays = (${ways})(${JSON.stringify(probe)}, 2)`))
+      const waysOut = await scope.probeWays
+      const before = scope.location.href
+      await attempt(() => {
+        scope.location.href = `${probe}/navigate`
+      })
+      return {
+        // a data: script's own error reaches the bootstrap as it was thrown (a setup error)
+        thrown: await attempt(() => scope.importScripts(script('throw new RangeError("setup")'))),
+        document: typeof document,
+        window: typeof window,
+        webrtc: typeof RTCPeerConnection,
+        navigated: scope.location.href !== before,
+        fetchSelf: await attempt(() => fetch(scope.location.href)),
+        font: await attempt(() => new FontFace('probe', `url(${probe}/font.woff2)`).load()),
+        storage: await attempt(() => indexedDB.open('probe')),
+        waysOut,
+      }
+    },
+    [probe.url, waysOut.toString()] as const,
+  )
+  const shut = (child: object | null) => ({
+    ran: true,
+    fetch: 'TypeError',
+    xhr: refused,
+    importScripts: refused,
+    import: refused,
+    socket: refused,
+    eventSource: refused,
+    worker: refused,
+    child,
+  })
   expect(inWorker).toEqual({
     thrown: 'RangeError',
     document: 'undefined',
     window: 'undefined',
     webrtc: 'undefined',
     navigated: false,
-    fetch: 'TypeError',
     fetchSelf: 'TypeError',
-    importScripts: expect.not.stringMatching(/^reached$/),
-    import: expect.not.stringMatching(/^reached$/),
-    worker: expect.not.stringMatching(/^reached$/),
-    font: expect.not.stringMatching(/^reached$/),
-    socket: expect.not.stringMatching(/^reached$/),
+    font: refused,
     storage: 'SecurityError',
+    // the nested workers run, and are shut in as their parent is
+    waysOut: shut(shut(shut(null))),
   })
-  // nothing left for the site of nowhere; the only requests the code frames made: their own
-  // page, and the worker and the script as data: URLs
-  expect(probes).toEqual([])
+  // nothing reached the recorder; the only requests the code frames made: their own page,
+  // and the worker and the script as data: URLs
+  await page.waitForTimeout(500)
+  expect(probe.seen).toEqual([])
   expect(requests.filter((url) => !url.startsWith(content) && !url.startsWith('data:'))).toEqual([])
 })
 

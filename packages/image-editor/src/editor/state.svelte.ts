@@ -138,8 +138,18 @@ export class EditorState {
   }
   /** a pen has painted in this session (Brush settings says pressure needs a pen until then) */
   penUsed = $state(false)
-  /** the preset picker is open, under the bar's Preset button */
+  /** the preset picker is open, under the bar's Preset button or at `presetPickerAt` */
   presetPickerOpen = $state(false)
+  /** where a right-click on the canvas opened the picker (window px) */
+  presetPickerAt = $state<[number, number] | null>(null)
+  /** palm rejection (Pen, finger and mouse): a pen is on the canvas, when one last lifted, the touches taken for palms */
+  penDown = false
+  penUp = -Infinity
+  readonly palms = new Set<number>()
+  /** the pointer of an Alt+right-drag sizing the brush: its outline stays at the press (Keys and pointer) */
+  sizing = $state<number | null>(null)
+  /** the context menu event of that drag's right button is not a right-click */
+  dragMenu = false
   /** the picture's paper as the controls show it (the document's own field is not reactive; docChanged follows it) */
   paper = $state<PaperId>('smooth')
   /** chooses the picture's paper, an undo step saved with it (Brush options UI › Paper is the picture's) */
@@ -318,7 +328,8 @@ export class EditorState {
   /** the Zoom tool's mode, from the status bar's Zoom menu: a click zooms out (Alt: in) */
   zoomOut = $state(false)
   altDown = $state(false)
-  pan: { x: number; y: number; vx: number; vy: number } | null = null
+  /** a pan, by the pointer uid=1000(chen) gid=1000(chen) groups=1000(chen),4(adm),24(cdrom),27(sudo),30(dip),46(plugdev),100(users),114(lpadmin),984(docker),995(input) alone (a hovering pen beside a finger does not move it) */
+  pan: { x: number; y: number; vx: number; vy: number; id: number } | null = null
   stroke: {
     stroke: Painting
     /** the pointer that pressed it: another's moves and release are not the stroke's */
@@ -519,13 +530,20 @@ export class EditorState {
       ? this.handler.brushOutline
       : ['brush', 'eraser', 'smudge'].includes(this.tool)
     // a dialog's armed eyedropper shows its crosshair instead
-    if (!outlined || this.held || this.busy || this.cursor === 'grab' || this.pointPick) return null
+    if (
+      !outlined ||
+      this.held ||
+      this.busy ||
+      this.cursor === 'grab' ||
+      this.pointPick ||
+      this.sizing !== null
+    )
+      return null
     return this.brush.size * this.view.zoom
   })
   /** the canvas's CSS cursor: the brush outline where a cursor image can be it, else hidden for the outline element */
   /** the brush cursor's code (`./brush-cursor`), fetched right after the first open (Budgets); until then the plain cursor */
-  cursorCode =
-    $state.raw<Pick<typeof import('./brush-cursor'), 'brushCursor' | 'followRing' | 'ringImage'>>()
+  cursorCode = $state.raw<(typeof import('./brush-cursor'))['brushCode']>()
   canvasCursor = $derived(
     this.brushRing === null || !this.cursorCode
       ? this.cursor
@@ -535,10 +553,7 @@ export class EditorState {
   ringEl = $state<HTMLElement>()
 
   constructor(host: Host, starting: boolean) {
-    void import('./brush-cursor').then(
-      ({ brushCursor, followRing, ringImage }) =>
-        (this.cursorCode = { brushCursor, followRing, ringImage }),
-    )
+    void import('./brush-cursor').then(({ brushCode }) => (this.cursorCode = brushCode))
     this.host = host
     this.doc = untrack(() => host.doc)
     this.doc.inTurn = () => this.queue.ownsDocument

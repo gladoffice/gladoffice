@@ -25,9 +25,16 @@
     ed,
     id,
     anchor,
+    at = null,
     onclose,
-  }: { ed: EditorState; id: string; anchor: HTMLElement; onclose: (focusBack: boolean) => void } =
-    $props()
+  }: {
+    ed: EditorState
+    id: string
+    anchor: HTMLElement
+    /** a right-click's place on the window: the picker opens there instead of under the button */
+    at?: [number, number] | null
+    onclose: (focusBack: boolean) => void
+  } = $props()
   const uid = $props.id()
   const t = (key: LateKey) => lateText(ed.code, key)
   const tool = $derived(ed.tool as BrushTool)
@@ -65,10 +72,19 @@
   const grid = new ListboxGrid()
   const panel = $derived(grid.element)
 
-  // under the button, kept inside the window
+  // under the button or at the right-click, kept inside the window
   const box = $derived(anchor.getBoundingClientRect())
-  const left = $derived(Math.max(8, Math.min(box.left, window.innerWidth - 528)))
-  const top = $derived(box.bottom + 4)
+  const left = $derived(Math.max(8, Math.min(at ? at[0] : box.left, window.innerWidth - 528)))
+  const top = $derived(at ? Math.max(8, Math.min(at[1], window.innerHeight - 320)) : box.bottom + 4)
+  // a fixed box is placed in its containing block, which is the editor's pane (the shell's
+  // `contain: strict`), not the window: the pane's corner, measured once the picker is in it
+  let origin = $state([0, 0])
+  const inPane: Attachment<HTMLElement> = (node) => {
+    const r = node.getBoundingClientRect()
+    // not laid out (a phone's bottom sheet ignores the place anyway)
+    if (!r.width) return
+    origin = [r.left - parseFloat(node.style.left), r.top - parseFloat(node.style.top)]
+  }
 
   $effect(() => {
     const at = Math.max(
@@ -141,9 +157,10 @@
 <div
   {id}
   class="pe-preset-picker"
-  style:left="{left}px"
-  style:top="{top}px"
+  style:left="{left - origin[0]}px"
+  style:top="{top - origin[1]}px"
   style:max-height="calc(100vh - {top + 8}px)"
+  {@attach inPane}
   role="listbox"
   aria-label={ed.t('brushPreset')}
   bind:this={grid.element}

@@ -41,9 +41,6 @@
     },
     {
       "text": "Garis dan titik dalam OBJ ditulis sebagai garis dan titik, bukan permukaan."
-    },
-    {
-      "text": "Nonaktifkan **Kerangka kawat** sebelum menyimpan: saat aktif, GLB ditulis sebagai garis, bukan permukaan."
     }
   ],
   "sections": [

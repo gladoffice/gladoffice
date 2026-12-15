@@ -73,6 +73,9 @@ const FOLDERS = {
   'music-scores': 'packages/music-library/library/scores/',
   // the maps' Natural Earth data (docs/spec/map-element.md, 1)
   geo: 'packages/geo/files/',
+  // the desktop app's spelling dictionaries, served from the font site's dict/
+  // (docs/spec/desktop-electron.md, Spelling in the documents editor)
+  dict: 'packages/fonts/dict/',
 }
 const GROUPS = Object.keys(FOLDERS)
 /** Groups whose pack is not published yet (optional.mjs): their files may be missing */

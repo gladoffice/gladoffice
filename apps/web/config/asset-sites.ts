@@ -42,6 +42,7 @@ import {
   templatesUrl,
   writeModelLibrary,
   writeGeoFiles,
+  writeSpellDictionaries,
 } from './build-env'
 
 /** The asset sites a build has, beside dist, with dist/_headers allowing them. */
@@ -93,6 +94,8 @@ export function writeAssetSites(): void {
     writeFontSites(hostedFonts, fontSiteDirs, sites).forEach((count, n) =>
       console.log(`\nFont site for ${sites[n]}: ${count} files in ${fontSiteDirs[n]}`),
     )
+    const dict = resolve(fontSiteDirs[0]!, 'dict')
+    console.log(`Spelling dictionaries: ${writeSpellDictionaries(dict)} files in ${dict}`)
   }
 }
 

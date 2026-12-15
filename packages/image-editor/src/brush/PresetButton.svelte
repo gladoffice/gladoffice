@@ -46,7 +46,10 @@
   aria-haspopup="listbox"
   aria-expanded={ed.presetPickerOpen}
   aria-controls={ed.presetPickerOpen ? `${uid}-picker` : undefined}
-  onclick={() => (ed.presetPickerOpen = !ed.presetPickerOpen)}
+  onclick={() => {
+    ed.presetPickerAt = null
+    ed.presetPickerOpen = !ed.presetPickerOpen
+  }}
   data-command="image.brushPreset"
   data-pe-brush-preset
   ><canvas width="48" height="20" bind:this={thumb}></canvas><span class="pe-preset-name"
@@ -58,9 +61,12 @@
       {ed}
       id="{uid}-picker"
       anchor={button}
+      at={ed.presetPickerAt}
       onclose={(focusBack: boolean) => {
         ed.presetPickerOpen = false
-        if (focusBack) button?.focus()
+        // opened by a right-click on the canvas: the focus goes back there
+        if (focusBack) (ed.presetPickerAt ? ed.canvas : button)?.focus()
+        ed.presetPickerAt = null
       }}
     />{/await}
 {/if}

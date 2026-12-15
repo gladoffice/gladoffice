@@ -225,12 +225,22 @@
     border-radius: var(--radius-sm);
     background: var(--bg-hover);
   }
+  /* up to two balanced lines, never an ellipsis; two lines' room in every tile keeps the
+     rows aligned */
   .pe-look span {
-    max-width: 100%;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
     overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    max-width: 100%;
+    min-height: 2.5em;
     font-size: 12px;
+    line-height: 1.25;
+    text-align: center;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+    hyphens: auto;
   }
   /* a phone: a bottom sheet over the canvas (as Brush settings), the looks one strip that
      scrolls across, each group's heading over its tiles */

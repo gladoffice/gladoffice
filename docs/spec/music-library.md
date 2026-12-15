@@ -840,10 +840,15 @@ export of the `.gladmusic`:
 - **Same notes.** Importing a piece's `.mxl` gives exactly the notes of its library piece:
   every bar of every track, note for note (`every classical score file imports to the notes of
 its library piece`, `tests/classical-bulk.test.ts`; words aside, whose lyric versions are the
-  library's).
+  library's). The pack build imports every file before it lists it; the test checks every
+  file against its pin and imports every tenth again (all 1,910 take longer than a test runs).
 - **Outside git.** The `.mxl` files and the README are a packed group, `music-scores`
   (`packages/music-library/library/scores/`; architecture.md, Large files outside git),
-  optional until its pack is published: fetched by `bun run assets:fetch` and copied by the
+  optional until its pack is published (pinned 2026-12-15 as `assets-20261215scores`; the
+  scripts write the day of the run as the identification date, so a rebuild on another day
+  either sets each file's date back to its pinned bytes' date, as the 2026-12-15 rebuild did,
+  or changes its pins):
+  fetched by `bun run assets:fetch` and copied by the
   build with the rest of the library, so they are served from the library's `scores/` folder
   (beside `pieces/`, on the template site or the library's own origin, an R2 bucket; never a
   third-party URL), and `check-web-build` checks the copies against their pins. The catalogue

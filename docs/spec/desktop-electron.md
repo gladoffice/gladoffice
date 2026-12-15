@@ -331,9 +331,8 @@ same-origin`, `Referrer-Policy: no-referrer` and the web's `Permissions-Policy`.
 - **No runtime requests of Electron's own.** Spelling: Windows and macOS use the system's
   checker (no download). On Linux Chromium fetches Hunspell dictionaries, from Google by
   default and even with the window's `spellcheck: false` (seen 2026-12-10): the download URL
-  points at our own font site (`https://font0.gladoffice.com/dict/`) and no language is set,
-  so nothing is fetched until our own dictionaries are hosted (Spelling in the documents
-  editor, below). No crash reporter upload; no remote debugging port in a release. The only
+  points at our own font site (`https://font0.gladoffice.com/dict/`), which hosts them
+  (Spelling in the documents editor, below). No crash reporter upload; no remote debugging port in a release. The only
   outgoing requests stay those of [desktop-network.md](desktop-network.md) and AGENTS.md.
 - **The guard behind them.** A session `webRequest` filter cancels, and logs once per host,
   any http(s) or WebSocket request to a site that is not our own (the https origins the CSP
@@ -533,22 +532,27 @@ menu; there is no page API for more).
 
 - **Checker.** The preload's `spelling(word)` answers synchronously through `webFrame`: `null`
   for a word the checker accepts (or a word over 100 characters), else Chromium's
-  suggestions, an empty list when it has none. Windows and macOS use the system's checker. On
-  Linux no language is set until our own dictionaries are hosted, so every word is accepted,
-  nothing is marked and nothing is fetched. Every session Chromium makes starts loading the
+  suggestions, an empty list when it has none. Windows and macOS use the system's checker.
+  Linux uses Chromium's Hunspell dictionaries from our own font site (Linux dictionaries,
+  below): the language in use (at first the app language's, Chromium's own choice) is held
+  until the no-network switch is read and the request guard is on (`resume()`), then
+  downloaded once into the profile, and every tab checks again when it is ready
+  (`spellcheck-dictionary-initialized` sends `spelling-changed`); until then, or when it
+  cannot arrive (offline, the no-network switch), every word is accepted and nothing is
+  marked. Every session Chromium makes starts loading the
   app language's Hunspell dictionary at once, and on Linux downloads it (seen 2026-12-13): the
   default session is set up first thing when the app is ready, and the sessions that show no
   page (offline downloads, updates) get no spelling language at all
   (`a session that shows no page loads no dictionary`).
 - **Commands** (`electron/spell.ts`, served by the main process; an editor frame may call
-  them): `spell_languages` answers `{ active, available }`, both empty on Linux and on macOS
-  (whose checker picks the language itself and ignores the setter);
+  them): `spell_languages` answers `{ active, available }`, both empty on macOS (whose
+  checker picks the language itself and ignores the setter);
   `spell_set_languages { languages }` (at most 32 codes) keeps only available ones, sets them
-  when any is left and answers like `spell_languages`, and sets nothing on Linux or macOS;
+  when any is left and answers like `spell_languages`, and sets nothing on macOS;
   `spell_add_word { word }` adds the trimmed word (1 to 100 characters) to the session's
   dictionary. The dictionary download URL is our own site on every system: Windows also
-  falls back to a Hunspell download for a language the system has no proofing for, and such a
-  language checks nothing until our dictionaries are hosted.
+  falls back to a Hunspell download for a language the system has no proofing for, from the
+  same files.
 - **Red lines.** The page draws its own wavy underline (`docs-spelling`, the CSS Custom
   Highlight API: no DOM, saved file or layout change) under misspelled words in the page's
   text: the body, headers, footers and text boxes (whose own editors turn the browser's
@@ -569,12 +573,21 @@ menu; there is no page API for more).
   as its own undo step (typing beside it never joins it), only while the word is still
   there. These entries check their own
   editor, so they also work in a header, footer or text box.
-- **Linux dictionaries (open).** `setSpellCheckerDictionaryDownloadURL` already points at
-  `https://font0.gladoffice.com/dict/`; hosting the `.bdic` files of Chromium's
-  `hunspell_dictionaries` there, with each language's licence in NOTICE and on the Licences &
-  credits page, then setting the user's language on Linux, is a TODO line.
+- **Linux dictionaries.** `tools/spell-dicts.mjs` takes Chromium's `hunspell_dictionaries` at
+  the commit whose `.bdic` versions Electron's Chromium asks for (`DICTIONARIES_COMMIT`;
+  change it with the Electron version), writes each language's newest `.bdic` (47 languages,
+  the test language `xx-XX` left out) under the lower-case name Electron asks for
+  (`de-de-3-0.bdic`, checked 2026-12-15 with Electron 45.7.0), and puts the repository's
+  `.dic`, `.aff` and `.dic_delta` files, READMEs and licence files beside them in `source/`
+  (most dictionaries are GPL, LGPL or MPL: their sources are served with them). The folder,
+  `packages/fonts/dict/`, is the packed group `dict` (architecture.md, Large files outside
+  git), optional until its pack is published; the build copies it into the first font site's
+  `dict/` (`dist-font/dict/`), and `check-web-build` checks the copies against their pins. The
+  licences are on the Licences & credits page (the web notices' Spelling dictionaries
+  section) and in NOTICE. The dictionaries are not in offline mode's pinned list: Chromium
+  keeps a downloaded one in the profile.
 
-Acceptance: `electron/spell.test.ts` (`Linux offers no spelling language and sets none`,
+Acceptance: `electron/spell.test.ts` (`Linux offers and sets the languages our own dictionaries serve, keeping the one in use`,
 `Hunspell dictionaries come from our own site only, on Windows as on Linux`, `macOS offers
 no language menu, as its checker picks the language itself`, `only available spelling
 languages are set`, `Add to Dictionary adds the trimmed word`, `a word added or a language
@@ -584,8 +597,11 @@ tab clears its cached answers and draws again),
 text get the spelling highlight`, `the word at the caret is not marked while it is typed`,
 `only blocks near the window are read`, `no spelling marks without the desktop checker`, `a suggestion replaces the word as one
 undoable edit`, `the spelling entries lead the context menu with Add to Dictionary and the
-languages`), `e2e/desktop/spell.spec.ts` (`spelling on Linux: the commands answer, no
-language is set and every word is accepted`).
+languages`), `e2e/desktop/spell.spec.ts` (`spelling on Linux: the commands offer the hosted
+languages and set one`), `tools/tests/spell-dicts.test.mjs` (`each language's newest
+dictionary is served, without the test language`), `tools/tests/check-web-build-packs.test.mjs`
+(`the spelling dictionaries are checked on the first font site`), the web notices' test
+(`the spelling dictionaries' licences are listed with their sources`).
 
 ## Loading code under the app scheme
 

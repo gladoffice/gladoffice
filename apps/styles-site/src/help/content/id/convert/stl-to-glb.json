@@ -38,9 +38,6 @@
     },
     {
       "text": "Seluruh STL menjadi satu mesh. STL tidak memiliki bagian atau nama untuk dipertahankan."
-    },
-    {
-      "text": "Nonaktifkan **Kerangka kawat** sebelum menyimpan: saat aktif, GLB ditulis sebagai garis, bukan permukaan."
     }
   ],
   "sections": [

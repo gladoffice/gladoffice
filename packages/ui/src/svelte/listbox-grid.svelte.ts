@@ -2,7 +2,9 @@
 
 /**
  * Arrow, Home, End and Enter keys for a grid of `role="option"` tiles, in their rendered
- * order (the 3D model and scene browsers, the brush presets); up and down go by the rendered rows.
+ * order (the 3D model and scene browsers, the brush presets, the looks); left and right follow
+ * the grid's direction (right to left, ArrowLeft is the next tile); up and down go by the
+ * rendered rows.
  */
 export class ListboxGrid {
   element = $state<HTMLDivElement>()
@@ -46,12 +48,14 @@ export class ListboxGrid {
   onKey<T>(event: KeyboardEvent, results: readonly T[], pick: (entry: T) => void) {
     const last = results.length - 1
     let next = this.active
+    // the tiles flow with the text: right to left, ArrowLeft goes on to the next one
+    const back = this.element && getComputedStyle(this.element).direction === 'rtl' ? 1 : -1
     switch (event.key) {
       case 'ArrowRight':
-        next++
+        next -= back
         break
       case 'ArrowLeft':
-        next--
+        next += back
         break
       case 'ArrowDown':
         next = this.vertical(next, 1)

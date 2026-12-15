@@ -19,6 +19,8 @@ const GREY = [128, 128, 128, 255]
 export interface StrokeMaps {
   tipMaps?: readonly GrayMap[] | null
   paper?: GrayMap | null
+  /** the picture's paper `paper` is the grain of (Smooth when left out) */
+  paperId?: PaperId
   seed?: number
 }
 
@@ -44,7 +46,11 @@ function strokeOn(
     },
   }
   const n = (path: string) => fieldValue(values, path) as number
-  const look = strokeLook(values)
+  // the real stroke's look (begin.ts), so a wash on Smooth paper does not granulate here either
+  const paperId = maps.paperId ?? 'smooth'
+  const look = strokeLook(values, paperId, (id) =>
+    id === paperId ? maps.paper && [maps.paper] : maps.tipMaps,
+  )
   const stroke = new Stroke(pixels, edit, {
     mode: 'brush',
     size: size ?? n('size'),
@@ -52,9 +58,6 @@ function strokeOn(
     hardness: n('hardness') / 100,
     color,
     ...look,
-    tipMaps: maps.tipMaps ?? null,
-    paper: maps.paper ?? null,
-    wet: { ...look.wet, grain: maps.paper ?? null },
     seed: maps.seed ?? 1,
   })
   for (const [x, y, p] of points) stroke.to(x, y, p)
@@ -96,7 +99,7 @@ export async function mapsFor(values: object, paper: PaperId): Promise<StrokeMap
     tip ? loadBrushMedia(tip).catch(() => null) : null,
     grain ? loadBrushMedia(paper).catch(() => null) : null,
   ])
-  return { tipMaps, paper: papers?.[0] ?? null }
+  return { tipMaps, paper: papers?.[0] ?? null, paperId: paper }
 }
 
 function show(canvas: HTMLCanvasElement, pixels: Pixels): void {

@@ -48,10 +48,6 @@
         },
         {
           "text": "El conversor aún no enumera lo que no se trasladó desde Keynote, así que compara el resultado con el original."
-        },
-        {
-          "text": "Los archivos Pages y Numbers de Apple aún no se abren; la compatibilidad llegará en Beta.",
-          "coming": true
         }
       ]
     }

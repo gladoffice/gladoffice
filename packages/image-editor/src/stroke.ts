@@ -472,7 +472,7 @@ export class Stroke {
    * the dab `wetDab` names): the tip, the ink left, the paper's grain and the flow, as the
    * plain brush's dab reads them
    */
-  private readonly wetCover = (dx: number, dy: number): number => {
+  private readonly wetCover = (dx: number, dy: number, _r = 0, px = 0, py = 0): number => {
     const d = this.wetDab!
     const { look } = d
     let cov = this.cover(dx, dy, d.r, d.c, d.s, this.hard(), look.map)
@@ -487,7 +487,8 @@ export class Stroke {
     }
     if (this.o.ink) cov = inkDeposit(cov, look.ink)
     const paper = this.o.grain ? (this.o.paper ?? null) : null
-    if (paper) cov = grainCoverage(cov, sampleGrain(paper, d.cx + dx, d.cy + dy, 1), this.o.grain!)
+    if (paper)
+      cov = grainCoverage(cov, sampleGrain(paper, d.cx + px + dx, d.cy + py + dy, 1), this.o.grain!)
     return cov * look.rawFlow
   }
 

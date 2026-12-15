@@ -4,6 +4,7 @@
 // noise is a hash of the pixel's place and a fixed seed, so a preview, OK and a repeat agree.
 import { blurValues, within } from './blur'
 import { defineFilter, type FilterValues } from './def'
+import type { Pixels } from '../pixels'
 
 /** the grain's spread (σ, in levels) on a midtone at Amount 100 % */
 const STRENGTH = 24
@@ -60,7 +61,8 @@ function contrastCurve(size: number): (g: number) => number {
  * Fills `plane` with noise of unit spread that clumps at `size` px: white noise blurred with
  * σ size / 3, scaled back to unit spread and given crisp edges (contrastCurve). Below a pixel
  * the grains average inside the pixel, so it is the pixel's own value weakened by `size` (σ
- * shrinks as 1 / √(grains a pixel holds)): a reduced copy keeps the look.
+ * shrinks as 1 / √(grains a pixel holds)): a reduced copy keeps the look. The plane's first
+ * row is the picture's row `top`.
  */
 function grainField(
   plane: Float32Array,
@@ -68,23 +70,26 @@ function grainField(
   height: number,
   layer: number,
   size: number,
+  top: number,
 ): void {
   if (size <= 1) {
     const k = size / UNIFORM_SIGMA
     for (let y = 0; y < height; y++)
-      for (let x = 0; x < width; x++) plane[y * width + x] = hash(x, y, layer) * k
+      for (let x = 0; x < width; x++) plane[y * width + x] = hash(x, y + top, layer) * k
     return
   }
   const sigma = size / 4
   const curve = contrastCurve(size)
   // the noise goes on past the edges: blurValues repeats its border values, which would
-  // strengthen the grain along the edges (and on a tiny picture everywhere)
+  // strengthen the grain along the edges (and on a tiny picture everywhere). The margin is
+  // wider than the blur's kernel (3σ), so a band's rows are blurred exactly as the whole
+  // picture's: the bands of `applyGrain` meet without a seam
   const m = Math.ceil(2 * size) + 2
   const w = width + 2 * m
   const h = height + 2 * m
   const padded = new Float32Array(w * h)
   for (let y = 0; y < h; y++)
-    for (let x = 0; x < w; x++) padded[y * w + x] = hash(x - m, y - m, layer)
+    for (let x = 0; x < w; x++) padded[y * w + x] = hash(x - m, y - m + top, layer)
   blurValues(padded, w, h, sigma)
   const k = 1 / (UNIFORM_SIGMA * narrowing(sigma))
   for (let y = 0; y < height; y++)
@@ -94,7 +99,8 @@ function grainField(
 /**
  * Fills `grain` with the grain of unit spread for channel `c`: the grains of `size`, those of
  * half the size under large grain (film has every size up to the largest; one size alone reads
- * as a pattern) and, by `rough`, a fine layer a pixel across. `layer` is working space.
+ * as a pattern) and, by `rough`, a fine layer a pixel across, over the picture's rows from
+ * `top`. `layer` is working space; both may be longer than the plane.
  */
 function grainPlane(
   grain: Float32Array,
@@ -104,22 +110,24 @@ function grainPlane(
   c: number,
   size: number,
   rough: number,
+  top = 0,
 ): void {
+  const n = width * height
   const mid = size > 2 ? MID : 0
   const add = (weight: number) => {
-    for (let p = 0; p < grain.length; p++) grain[p]! += weight * layer[p]!
+    for (let p = 0; p < n; p++) grain[p]! += weight * layer[p]!
   }
-  grainField(grain, width, height, c, size)
+  grainField(grain, width, height, c, size, top)
   if (mid) {
-    grainField(layer, width, height, c + 3, size / 2)
+    grainField(layer, width, height, c + 3, size / 2, top)
     add(mid)
   }
   if (rough) {
-    grainField(layer, width, height, c + 6, Math.min(size, 1))
+    grainField(layer, width, height, c + 6, Math.min(size, 1), top)
     add(rough)
   }
   const norm = 1 / Math.sqrt(1 + mid * mid + rough * rough)
-  for (let p = 0; p < grain.length; p++) grain[p]! *= norm
+  for (let p = 0; p < n; p++) grain[p]! *= norm
 }
 
 /**
@@ -169,18 +177,44 @@ export default defineFilter({
     // not a field: only a reduced copy's caller sets it (filter.ts, Looks)
     const scale = within((values as FilterValues).scale ?? 1, 0.001, 1)
     if (scale < 1) amount *= reducedSpread(size / scale, scale, rough) / Math.min(1, size)
-    const grain = new Float32Array(width * height)
-    const layer = new Float32Array(width * height)
     const channels = values.monochromatic === false ? 3 : 1
-    for (let c = 0; c < channels; c++) {
-      grainPlane(grain, layer, width, height, c, size, rough)
-      const [from, to] = channels === 1 ? [0, 3] : [c, c + 1]
-      for (let p = 0, i = 0; p < grain.length; p++, i += 4) {
-        const l = (0.299 * s[i]! + 0.587 * s[i + 1]! + 0.114 * s[i + 2]!) / 255
-        const n = amount * 4 * l * (1 - l) * grain[p]!
-        for (let k = i + from; k < i + to; k++) d[k] = s[k]! + n
-      }
-      progress?.((c + 1) / channels)
-    }
+    addGrain(src, dst, { amount, size, rough, channels }, bandRows(width), progress)
   },
 })
+
+/** a band's rows: about 2 M pixels (8 MB a plane), at least 64 rows, so the margins stay a small share */
+const bandRows = (width: number) => Math.max(64, Math.floor(2_000_000 / width))
+
+/**
+ * Adds the grain to `dst` (a copy of `src`) a band of `rows` rows at a time: each band's
+ * planes are made with their own margins (grainField), so the result is the same, byte for
+ * byte, whatever the band, and a 24 MP picture needs a band's planes, not several of its own
+ * size (Film grain and Vignette › Large pictures)
+ */
+export function addGrain(
+  src: Pixels,
+  dst: Pixels,
+  o: { amount: number; size: number; rough: number; channels: number },
+  rows: number,
+  progress?: (share: number) => void,
+): void {
+  const { width, height } = src
+  const s = src.data
+  const d = dst.data
+  const band = Math.min(rows, height)
+  const grain = new Float32Array(width * band)
+  const layer = new Float32Array(width * band)
+  for (let top = 0; top < height; top += band) {
+    const h = Math.min(band, height - top)
+    for (let c = 0; c < o.channels; c++) {
+      grainPlane(grain, layer, width, h, c, o.size, o.rough, top)
+      const [from, to] = o.channels === 1 ? [0, 3] : [c, c + 1]
+      for (let p = 0, i = top * width * 4; p < width * h; p++, i += 4) {
+        const l = (0.299 * s[i]! + 0.587 * s[i + 1]! + 0.114 * s[i + 2]!) / 255
+        const n = o.amount * 4 * l * (1 - l) * grain[p]!
+        for (let k = i + from; k < i + to; k++) d[k] = s[k]! + n
+      }
+    }
+    progress?.((top + h) / height)
+  }
+}

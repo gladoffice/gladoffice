@@ -75,6 +75,11 @@ test('the preset picker opens from the bar, moves with the arrow keys and choose
   await button.click()
   const picker = root.locator('[data-pe-preset-picker]')
   await expect(picker).toBeVisible()
+  // just under the button, though the editor's pane holds its fixed boxes
+  const under = (await button.boundingBox())!
+  const placed = (await picker.boundingBox())!
+  expect(Math.abs(placed.y - (under.y + under.height + 4))).toBeLessThan(2)
+  expect(Math.abs(placed.x - under.x)).toBeLessThan(2)
   await expect(picker.locator('[data-pe-preset="round"]')).toBeFocused()
   await page.keyboard.press('ArrowRight')
   await expect(picker.locator('[data-pe-preset="soft-round"]')).toBeFocused()
@@ -94,6 +99,66 @@ test('the preset picker opens from the bar, moves with the arrow keys and choose
   await root.locator('[data-pe-canvas]').hover()
   await page.keyboard.press('.')
   await expect(button).toContainText('Airbrush')
+})
+
+test('a right-click on the canvas opens the preset picker at the pointer, with its keys', async ({
+  page,
+}) => {
+  const root = await newPicture(page)
+  const canvas = root.locator('[data-pe-canvas]')
+  const button = root.locator('[data-pe-brush-preset]')
+  await expect(button).toContainText('Round')
+  const box = (await canvas.boundingBox())!
+  const [x, y] = [box.x + 60, box.y + 50]
+  await page.mouse.click(x, y, { button: 'right' })
+  const picker = root.locator('[data-pe-preset-picker]')
+  await expect(picker).toBeVisible()
+  const at = (await picker.boundingBox())!
+  // its top-left at the pointer, lifted where it would leave the window
+  const bottom = await page.evaluate(() => window.innerHeight - 320)
+  expect(Math.abs(at.x - x)).toBeLessThan(2)
+  expect(Math.abs(at.y - Math.min(y, bottom))).toBeLessThan(2)
+  await expect(picker.locator('[data-pe-preset="round"]')).toBeFocused()
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('Enter')
+  await expect(picker).toHaveCount(0)
+  await expect(button).toContainText('Soft round')
+  await expect(canvas).toBeFocused()
+  // Escape closes it back to the canvas
+  await page.mouse.click(x, y, { button: 'right' })
+  await expect(picker).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(picker).toHaveCount(0)
+  await expect(canvas).toBeFocused()
+})
+
+test('Alt and a right-drag change the size sideways and the hardness up and down', async ({
+  page,
+}) => {
+  const root = await newPicture(page)
+  const canvas = root.locator('[data-pe-canvas]')
+  await root.locator('[data-pe-brush-settings]').click()
+  const hardness = root.locator('[data-pe-brush-panel] [data-pe-hardness]')
+  const size = root.locator('[data-pe-options] [data-pe-size]')
+  await expect(hardness).toHaveValue('70')
+  const before = Number(await size.inputValue())
+  const history = root.locator('[data-pe-panel="history"]').getByRole('button')
+  const steps = await history.count()
+  const box = (await canvas.boundingBox())!
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2]
+  await page.mouse.move(x, y)
+  await page.keyboard.down('Alt')
+  await page.mouse.down({ button: 'right' })
+  await page.mouse.move(x + 30, y, { steps: 5 })
+  await expect.poll(async () => Number(await size.inputValue())).toBeGreaterThan(before)
+  await expect(hardness).toHaveValue('70')
+  await page.mouse.move(x + 30, y - 40, { steps: 5 })
+  await expect(hardness).toHaveValue('90')
+  await page.mouse.up({ button: 'right' })
+  await page.keyboard.up('Alt')
+  // no stroke, no picker
+  await expect(root.locator('[data-pe-preset-picker]')).toHaveCount(0)
+  await expect(history).toHaveCount(steps)
 })
 
 test('Brush settings stays open while painting and Escape closes it back to its button', async ({

@@ -78,7 +78,9 @@ export function draw(ed: EditorState) {
 }
 
 function paint(ed: EditorState) {
-  const { canvas, vw, vh, doc, patchDrag, ants, antsOffset, marquee, lasso, moving, handler } = ed
+  const { canvas, vw, vh, doc, patchDrag, ants, antsOffset, marquee, lasso, moving } = ed
+  // the gesture under way draws over the canvas (the brush drag belongs to no tool), else the tool
+  const handler = ed.pointerTool ?? ed.handler
   if (!canvas || !vw || !vh) return
   const dpr = window.devicePixelRatio || 1
   if (canvas.width !== Math.round(vw * dpr) || canvas.height !== Math.round(vh * dpr)) {

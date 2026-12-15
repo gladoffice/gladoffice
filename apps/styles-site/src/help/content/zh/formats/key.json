@@ -48,10 +48,6 @@
         },
         {
           "text": "转换器尚不会列出Keynote中未能保留的内容，请与原件比较结果。"
-        },
-        {
-          "text": "暂时无法打开Apple的Pages和Numbers文件，支持即将在Beta版本推出。",
-          "coming": true
         }
       ]
     }
