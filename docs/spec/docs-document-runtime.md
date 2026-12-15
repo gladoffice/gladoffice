@@ -163,10 +163,14 @@ documents; dropping them on save would lose data). Every rendering of the docume
 allowed `href`: a refused link keeps the link look but has no `href`, so a click
 does nothing. Open Hyperlink on such a link still follows only the targets it
 accepts itself (http, https, bare `www.` as https, bookmarks). A pasted relationship
-id is never reused; saving allocates its own.
+id is never reused; saving allocates its own. A picture carried in pasted Markdown
+itself (`![chart](data:image/png;base64,…)`) keeps its address when it is a PNG, JPEG
+or GIF, the formats the document saves; the link allowlist applies to links, not to
+pictures (2026-12-16 review).
 
 - `Docs link allowlist accepts http, https, mailto and bookmarks only`
 - `Docs paste turns links with unsafe targets into plain text`
+- `keeps a picture embedded in the Markdown` (`apps/docs/tests/markdown-paste-sanitize.test.ts`)
 - `Docs AI output turns links with unsafe targets into plain text`
 - `Docs import keeps hyperlinks with refused targets without a navigable href`
 - `a link the allowlist refuses keeps its target on save and is not clickable`

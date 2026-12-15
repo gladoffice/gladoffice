@@ -14,6 +14,7 @@ import {
 } from '@gladoffice/docx-engine'
 import { CHART_MAX_WIDTH_PX, chartTitleRowPx } from '../protected-render'
 import { isStraightLineKind } from '../shape-svg'
+import { PERSISTABLE_IMAGE_URL } from '../sanitize-markdown-html'
 import { type ImageResizeHandle, IMAGE_RESIZE_HANDLES } from './protected-node'
 
 /** Protected whole-unit blocks: images, passthrough (charts, math, ...). */
@@ -24,8 +25,6 @@ import { type ImageResizeHandle, IMAGE_RESIZE_HANDLES } from './protected-node'
  * main process writes image + <img> html; in-document paste rebuilds the
  * picture through DocProtected's img parse rule.
  */
-/** formats pmDocToSavePlan can rebuild into the docx (see imageFromProtectedAttrs) */
-const PERSISTABLE_IMAGE_URL = /^data:image\/(?:png|jpeg|gif);base64,/
 
 /** an SVG picture's SVG and PNG from a copied picture's meta payload; null for any other */
 export function svgPictureOfMeta(

@@ -29,6 +29,9 @@ export interface Message {
   inline: Attachment[]
 }
 
+/** whether the plain body has text: an automated mail's blank plain version gives way to its HTML */
+export const hasPlainBody = (message: Message): boolean => !!message.text?.trim()
+
 /** an attachment as a file to open or save, dated when the message was sent */
 export const attachmentFile = (message: Message, attachment: Attachment): OfficeFile => ({
   id: crypto.randomUUID(),

@@ -132,6 +132,7 @@ export function htmlText(html: string): string {
     .replace(/<(style|script|head)[\s\S]*?<\/\1>/gi, '')
     .replace(/<br\s*\/?>/gi, '\n')
     .replace(/<\/(p|div|tr|li|h[1-6]|blockquote|table|pre)>/gi, '$&\n')
+    .replace(/<\/t[dh]>/gi, '$&\t')
   const text =
     new DOMParser().parseFromString(trustedHtml(marked), 'text/html').body.textContent ?? ''
   return text
