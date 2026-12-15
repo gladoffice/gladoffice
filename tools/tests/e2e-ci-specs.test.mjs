@@ -354,3 +354,24 @@ test('the picture-site mode serves every picture site up to the one new pictures
       `dist-img${n || ''}`,
     )
 })
+
+test('every shared web build carries the content site, and a server the tests wait for fails the step when it never answers', () => {
+  // the preview refuses to start without dist-usercontent/_headers (apps/web/config/usercontent-site.ts)
+  for (const [name, artifact] of [
+    ['web.yml', 'web-dist'],
+    ['release-suite.yml', 'web-dist-full'],
+  ]) {
+    const upload = workflow(name).split(`name: ${artifact}\n          path: |`)[1]
+    assert.ok(upload, `${name} uploads ${artifact}`)
+    assert.match(upload.split('include-hidden-files')[0], /^\s+dist-usercontent$/m, name)
+  }
+  for (const name of readdirSync(new URL('.github/workflows/', repo))) {
+    const text = workflow(name)
+    // a bare wait loop goes on to the tests when the server never started
+    assert.doesNotMatch(text, /curl -fsS[^\n]*&& (?:break|exit 0)/, name)
+    for (const step of text
+      .split(/\n\s+- name: /)
+      .filter((s) => /vite preview|serve-static\.mjs [^\n]*&$/m.test(s)))
+      assert.match(step, /tools\/ci\/wait-for-url\.sh /, `${name}: ${step.split('\n')[0]}`)
+  }
+})

@@ -197,7 +197,7 @@ jobs:
         run: |
           set -euo pipefail
           bunx vite preview --config apps/web/vite.config.ts --port 4174 --strictPort > preview.log 2>&1 &
-          for _ in {1..60}; do curl -fsS http://127.0.0.1:4174/ > /dev/null && break; sleep 1; done
+          tools/ci/wait-for-url.sh preview.log http://127.0.0.1:4174/
           node tools/smoke-deploy.mjs --main http://127.0.0.1:4174/ --only app-loads,files-open
       # The installed Linux package starts, with its own sandbox, and its page reaches the
       # addon (scripts/launch-check.mjs, no display; a packaged app takes no debugging
