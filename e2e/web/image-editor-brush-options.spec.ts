@@ -75,6 +75,11 @@ test('the preset picker opens from the bar, moves with the arrow keys and choose
   await button.click()
   const picker = root.locator('[data-pe-preset-picker]')
   await expect(picker).toBeVisible()
+  // just under the button, though the editor's pane holds its fixed boxes
+  const under = (await button.boundingBox())!
+  const placed = (await picker.boundingBox())!
+  expect(Math.abs(placed.y - (under.y + under.height + 4))).toBeLessThan(2)
+  expect(Math.abs(placed.x - under.x)).toBeLessThan(2)
   await expect(picker.locator('[data-pe-preset="round"]')).toBeFocused()
   await page.keyboard.press('ArrowRight')
   await expect(picker.locator('[data-pe-preset="soft-round"]')).toBeFocused()
@@ -109,8 +114,10 @@ test('a right-click on the canvas opens the preset picker at the pointer, with i
   const picker = root.locator('[data-pe-preset-picker]')
   await expect(picker).toBeVisible()
   const at = (await picker.boundingBox())!
+  // its top-left at the pointer, lifted where it would leave the window
+  const bottom = await page.evaluate(() => window.innerHeight - 320)
   expect(Math.abs(at.x - x)).toBeLessThan(2)
-  expect(Math.abs(at.y - y)).toBeLessThan(2)
+  expect(Math.abs(at.y - Math.min(y, bottom))).toBeLessThan(2)
   await expect(picker.locator('[data-pe-preset="round"]')).toBeFocused()
   await page.keyboard.press('ArrowRight')
   await page.keyboard.press('Enter')
