@@ -547,7 +547,7 @@ export class EditorState {
     $state.raw<
       Pick<
         typeof import('./brush-cursor'),
-        'brushCursor' | 'followRing' | 'ringImage' | 'brushDrag'
+        'brushCursor' | 'followRing' | 'ringImage' | 'brushDrag' | 'brushPress' | 'brushMenu'
       >
     >()
   canvasCursor = $derived(
@@ -559,10 +559,7 @@ export class EditorState {
   ringEl = $state<HTMLElement>()
 
   constructor(host: Host, starting: boolean) {
-    void import('./brush-cursor').then(
-      ({ brushCursor, followRing, ringImage, brushDrag }) =>
-        (this.cursorCode = { brushCursor, followRing, ringImage, brushDrag }),
-    )
+    void import('./brush-cursor').then((code) => (this.cursorCode = code))
     this.host = host
     this.doc = untrack(() => host.doc)
     this.doc.inTurn = () => this.queue.ownsDocument

@@ -32,16 +32,7 @@ import {
  */
 export function onContextMenu(ed: EditorState, e: MouseEvent) {
   e.preventDefault()
-  // the right button of an Alt+right-drag is no right-click (Brush options UI › Keys and pointer)
-  if (ed.dragMenu) return void (ed.dragMenu = false)
-  // the brushes: the preset picker at the pointer (Brush options UI › The preset picker); not
-  // a dialog's eyedropper, nor a finger's long press once a pen is in use (Pen, finger and mouse)
-  const touch = (e as PointerEvent).pointerType === 'touch'
-  if (!ed.handler && BRUSHES.includes(ed.tool) && !ed.pointPick && !(touch && ed.penUsed)) {
-    ed.presetPickerAt = [e.clientX, e.clientY]
-    ed.presetPickerOpen = true
-    return
-  }
+  if (ed.cursorCode?.brushMenu(ed, e)) return
   if (ed.tool !== 'move' || ed.moving || ed.mode || !ed.canvas) return
   const layers = layersAt(ed.doc, ...toPicture(ed.view, ...local(ed, e)))
   if (!layers.length) return
@@ -187,26 +178,9 @@ export function refreshCursor(ed: EditorState) {
               ? (mover.code?.cursor(ed) ?? 'move')
               : (handler?.cursor ?? 'crosshair')
 }
-const BRUSHES = ['brush', 'eraser', 'smudge']
-
 export function onPointerDown(ed: EditorState, e: PointerEvent) {
   const { doc, canvas, brush } = ed
-  ed.dragMenu = false
-  // palm rejection (Pen, finger and mouse): a touch while a pen is down or just lifted is a
-  // palm, ignored until it lifts; a pen ends the fingers' pan or pinch, its fingers palms too
-  if (e.pointerType === 'touch' && (ed.penDown || e.timeStamp - ed.penUp < 500))
-    return void ed.palms.add(e.pointerId)
-  // the brush drag is one pointer's
-  if (ed.sizing !== null) return
-  if (e.pointerType === 'pen') {
-    ed.penUsed = ed.penDown = true
-    if (ed.touches.size) {
-      for (const id of ed.touches.keys()) ed.palms.add(id)
-      ed.touches.clear()
-      ed.pinching = null
-      dropGesture(ed)
-    }
-  }
+  if (ed.cursorCode?.brushPress(ed, e, dropGesture)) return
   // an open dialog's eyedropper takes the press (Auto adjustments; ToolContext.pickPoint)
   if (ed.pointPick && ed.dialog && e.button === 0 && canvas && !ed.busy) {
     const done = ed.pointPick
@@ -265,18 +239,7 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
     refreshCursor(ed)
     return
   }
-  // Alt+right-drag, or Ctrl+Alt+drag (Ctrl+Option on macOS), sizes the brush (Keys and pointer)
-  if (
-    e.altKey &&
-    (e.button === 2 || (e.button === 0 && e.ctrlKey)) &&
-    !ed.handler &&
-    ed.cursorCode &&
-    BRUSHES.includes(ed.tool)
-  ) {
-    ed.dragMenu = true
-    ed.pointerTool = ed.cursorCode.brushDrag(ed, sx, sy, e.pointerId)
-    return draw(ed)
-  }
+  if (e.altKey && ed.cursorCode?.brushDrag(ed, e, sx, sy)) return draw(ed)
   if (e.button !== 0 && !(e.button === 2 && ed.handler?.rightButton)) return
   if (ed.text) commitText(ed)
   if (using === 'zoom' || using === 'zoomTool') {

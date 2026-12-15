@@ -3,7 +3,9 @@
 // the brush outline, a CSS cursor drawn from an SVG circle, so it moves with the system
 // pointer and never lags. Browsers ignore a cursor image over 128 × 128 px: a larger circle
 // is an outline element moved in the pointer event itself (`moveRing`). It also holds the
-// Alt+right-drag that sizes the brush (Brush options UI › Keys and pointer).
+// Alt+right-drag that sizes the brush, the right-click picker and palm rejection, all
+// loaded after the first open (Brush options UI).
+import type { EditorState } from './state.svelte'
 
 /** the largest cursor image browsers take, in CSS px */
 export const CURSOR_LIMIT = 128
@@ -80,29 +82,69 @@ export function followRing(ed: { ringEl?: HTMLElement | undefined; brushRing: nu
 /** the brush's largest size, as the `]` key keeps it */
 const MOST = 300
 
+const BRUSHES = ['brush', 'eraser', 'smudge']
+
 /**
- * The Alt+right-drag (Ctrl+Alt+drag) that sizes the brush from the press at screen (sx, sy)
- * (Brush options UI › Keys and pointer): sideways 2 px of size a screen px over the zoom, so
- * the ring's edge follows the pointer; up harder, 1 % every 2 screen px. The outline stays at
- * the press, a second ring where the full strength ends, the two numbers beside it.
+ * A press before any tool sees it (Brush options UI › Pen, finger and mouse): true when it is
+ * taken. A touch while a pen is down or within 500 ms of its lift is a palm, ignored until it
+ * lifts; a pen ends the fingers' pan or pinch, and those fingers are palms from then on; while
+ * the brush drag runs, no other press starts.
  */
-export function brushDrag(
-  ed: {
-    brush: { size: number; hardness: number }
-    view: { zoom: number }
-    vw: number
-    sizing: number | null
-  },
-  sx: number,
-  sy: number,
-  pointer: number,
+export function brushPress(
+  ed: EditorState,
+  e: PointerEvent,
+  dropGesture: (ed: EditorState) => void,
 ) {
+  ed.dragMenu = false
+  if (e.pointerType === 'touch' && (ed.penDown || e.timeStamp - ed.penUp < 500))
+    return !!ed.palms.add(e.pointerId)
+  if (ed.sizing !== null) return true
+  if (e.pointerType === 'pen') {
+    ed.penUsed = ed.penDown = true
+    if (ed.touches.size) {
+      for (const id of ed.touches.keys()) ed.palms.add(id)
+      ed.touches.clear()
+      ed.pinching = null
+      dropGesture(ed)
+    }
+  }
+  return false
+}
+
+/**
+ * A right-click on the canvas with a brush (Brush options UI › The preset picker): the preset
+ * picker at the pointer; true when taken. The right button of the brush drag is no
+ * right-click; nor is a dialog's eyedropper or a finger's long press once a pen is in use.
+ */
+export function brushMenu(ed: EditorState, e: MouseEvent) {
+  if (ed.dragMenu) return !(ed.dragMenu = false)
+  if (ed.handler || !BRUSHES.includes(ed.tool) || ed.pointPick) return false
+  if ((e as PointerEvent).pointerType === 'touch' && ed.penUsed) return false
+  ed.presetPickerAt = [e.clientX, e.clientY]
+  return (ed.presetPickerOpen = true)
+}
+
+/**
+ * The Alt+right-drag (Ctrl+Alt+drag, Ctrl+Option on macOS) that sizes the brush from the press
+ * at screen (sx, sy) (Brush options UI › Keys and pointer); true when the press starts it.
+ * Sideways 2 px of size a screen px over the zoom, so the ring's edge follows the pointer; up
+ * harder, 1 % every 2 screen px. The outline stays at the press, a second ring where the full
+ * strength ends, the two numbers beside it.
+ */
+export function brushDrag(ed: EditorState, e: PointerEvent, sx: number, sy: number) {
+  if (
+    !(e.button === 2 || (e.button === 0 && e.ctrlKey)) ||
+    ed.handler ||
+    !BRUSHES.includes(ed.tool)
+  )
+    return false
   const { size, hardness } = ed.brush
   const { zoom } = ed.view
   const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, Math.round(v)))
-  ed.sizing = pointer
+  ed.sizing = e.pointerId
+  ed.dragMenu = true
   const end = () => void (ed.sizing = null)
-  return {
+  ed.pointerTool = {
     down() {},
     move(p: { sx: number; sy: number }) {
       ed.brush.size = clamp(size + (2 * (p.sx - sx)) / zoom, 1, MOST)
@@ -136,4 +178,5 @@ export function brushDrag(
       c.fillText(label, x, sy + 4)
     },
   }
+  return true
 }
