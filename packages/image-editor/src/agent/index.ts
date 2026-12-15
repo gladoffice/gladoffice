@@ -8,10 +8,12 @@ export { previewOf, readImage, READ_SECTIONS } from './read'
 
 import type { Fill } from '../patch'
 import { inpaint } from '../patchmatch'
-import { usePatchFill } from '../photo/scratches'
+import * as scratches from '../photo/scratches'
+import { useDetector } from '../filters/remove-scratches'
 
-// no Worker here: Remove Scratches & Dust fills in this thread
-usePatchFill(inpaint)
+// no Worker here: Remove Scratches & Dust finds and fills in this thread
+scratches.usePatchFill(inpaint)
+useDetector(scratches)
 
 /** the content-aware fill in this thread, for `ApplyEnv.fill` where there is no Worker (the command line) */
 export const inProcessFill: Fill = async (picture, hole) => {

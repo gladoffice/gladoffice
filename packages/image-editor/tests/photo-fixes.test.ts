@@ -340,6 +340,41 @@ describe('Remove Scratches & Dust', () => {
     expect(share(findDefects(dusty.damaged, OPTIONS), dusty.dust)).toBeGreaterThanOrEqual(0.9)
   })
 
+  it('the detector leaves lines in a crowd of lines alone and still finds a scratch in clear ground', () => {
+    // a field of grass: thin dark blades 9 px apart, each a scratch by its shape; above it a
+    // clear sky that one dark scratch crosses, on into the grass
+    const [w, h] = [400, 300]
+    const p = solid(w, h, [150, 170, 210, 255])
+    const blades = new Uint8Array(w * h)
+    const scratch = new Uint8Array(w * h)
+    for (let y = 150; y < h; y++)
+      for (let x = 0; x < w; x++) {
+        p.data.set([120, 140, 60, 255], (y * w + x) * 4)
+        if ((x + Math.round((h - y) / 6)) % 9 < 2) {
+          p.data.set([40, 50, 20, 255], (y * w + x) * 4)
+          blades[y * w + x] = 1
+        }
+      }
+    for (let y = 10; y < 250; y++)
+      for (const x of [200, 201]) {
+        if (y < 140) scratch[y * w + x] = 1
+        p.data.set([30, 30, 30, 255], (y * w + x) * 4)
+      }
+    // another, 5 px wide, by the left edge, where the square round it is cut short (its own
+    // pixels counted in the whole square instead, 33 % of it was found); the 2 px of sky
+    // between it and the edge are a light mark of their own and crowd it a little
+    const edge = new Uint8Array(w * h)
+    for (let y = 10; y < 140; y++)
+      for (let x = 2; x < 7; x++) {
+        edge[y * w + x] = 1
+        p.data.set([30, 30, 30, 255], (y * w + x) * 4)
+      }
+    const found = findDefects(p, OPTIONS)
+    expect(share(found, blades)).toBeLessThanOrEqual(0.05)
+    expect(share(found, scratch)).toBeGreaterThanOrEqual(0.9)
+    expect(share(found, edge)).toBeGreaterThanOrEqual(0.8)
+  })
+
   it('remove scratches and dust raises the PSNR of a damaged picture and leaves a clean one nearly as it was', () => {
     // measured 2026-12-10: 23.0 dB damaged, 27.8 dB repaired, the clean one unchanged
     const before = psnr(damaged, clean)

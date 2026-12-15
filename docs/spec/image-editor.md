@@ -2861,15 +2861,53 @@ language until their translation.
   frame, and that circle is about 6 % of a 4:3 frame, so a kind of speck counts as texture from
   about 90 to the frame on. Dust is sparse, so a scan that dust has covered that densely keeps
   it (measured: 160 × 120 with 30 specks 87–98 % found; 1600 × 1200 with 30 specks 95 %,
-  with 60 specks 80–88 %). The kept parts, grown
+  with 60 specks 80–88 %). Lines that crowd are the picture's own too (grass, twigs, wood
+  grain, the edges of a stack of paper, star trails): of a scratch only the pixels go round
+  which the parts larger than a speck, of either kind, cover at most 6 % of the square of
+  radius 5 × Max size beyond the scratch's own pixels there (its mean width along the square's
+  longer side, which the frame cuts short by an edge); a scratch that runs from a clear sky
+  into grass goes in the sky and stays in the grass (owner's tuning pass, 2026-12-15; the
+  owner's scans in `fixtures-local/photo-ai/` were not on the machine, so it was measured on
+  library photos: found on clean photos at the defaults before → after, a starry mountain
+  0.01 → 0.01 %, a canyon at night 0.92 → 0.36 %, a peak under stars 2.5 → 0.42 %, an
+  observatory under stars 1.3 → 0.44 %, star trails 3.2 → 2.5 %, a garden table still life
+  4.2 → 1.4 %, a tree on a grass hill 5.5 → 0.53 %; scripted scratches on the same photos
+  60–100 % found, 91–100 % before, the rest left where they cross texture; the scenes drawn
+  in code unchanged). The kept parts, grown
   by 1 px, are filled by the Content-aware
   fill (PatchMatch, `inpaint`), each group of parts within its own box (parts closer than the
   fill's margin, 2 × Max size + 16 px, share one), in the same worker. Show the mask changes
   only the preview: the found pixels are drawn red instead of filled; OK, Repeat filter and
   the op treat it as off (a filter field marked `preview`). Like every filter's preview it
   runs on the zoom's copy, so a mark thinner than a screen pixel may show only at a closer
-  zoom; OK finds it at full size. The Smart fill model is not used
-  here (it would need its own worker).
+  zoom; OK finds it at full size.
+- **Smart fill of the marks** (owner, 2026-12-10; TODO Alpha › b38z): where the build ships
+  the Smart fill model (the `inpaint` pack, `aiFillShipped`), OK, Repeat Filter and the app's
+  `removeScratches` op fill the marks with it instead of the Content-aware fill. The filter
+  worker finds the marks only (the internal value `marksOnly`, never a field: the marks come
+  back as the alpha of its answer); the page's AI fill (`fillMarksByAi`, `src/ai-fill.ts`: the
+  Smart option's worker, download and Cancel) then fills them at full size, never scaled: the
+  picture is cut into cells of 384 px, and each cell that holds marks goes to the model in the
+  512 × 512 window round it (64 px of context on every side, moved inside the picture at its
+  edges; a picture narrower or lower than 512 px is mirrored out to the window, never
+  scaled). Every mark in the window is hole to the model, but only the cell's marks are
+  written, so a mark across two cells is filled from both sides. The share done is half the
+  finding and half the cells filled (the first cell's part is the model's download); the op
+  reports each new hundredth to the agent, as a cell can take seconds (agent-rpc.md, Long
+  calls). A Cancel counts even when no mark was found and no cell ran. Where the
+  model cannot load or run (offline before its first download, a failing backend) the filter
+  runs again with the Content-aware fill, so OK still repairs; Cancel stops either. The
+  preview (Show the mask too) and the command line (which has no model) keep the
+  Content-aware fill; without the pack nothing changes. The detector and its fill are given
+  to the filter only where it runs (`useDetector`: the filter worker, the command line), so the
+  page's chunks never carry them: that made room in the editor's budget for this fill
+  (2026-12-15). Measured 2026-12-15 (scripted damage on
+  three library photos at 1600 px, PSNR over the found pixels, Content-aware fill → Smart
+  fill): a garden still life 14.0 → 15.3 dB, a tree on a grass hill 19.5 → 20.4 dB, a peak
+  under stars 22.3 → 22.1 dB; on the flat scene drawn in code the Content-aware fill is
+  closer (51.6 against 29.7 dB). It is slower: 12–15 cells took 103–147 s on WebAssembly
+  under Bun on a loaded machine, the Content-aware fill 7–23 s there (a browser with WebGPU,
+  or the desktop's native runtime, is faster; not measured yet).
 - **Ops:** `blurBackground {blur?, feather?, blurSubject?, layer?}` (alias `invert` →
   `blurSubject`), group picture, needs the cut-out model, rejected when the model finds no
   subject; it runs on the command line with the cut-out model as `removeBackground` does.
@@ -2900,15 +2938,26 @@ drawn in code with scripted damage, `tests/damaged-photo.ts`):
 - `the detector leaves stars at the photo’s edges alone`: 800 × 600 of sky to every edge with
   270 stars, at most 1 % of the star pixels found in the band along each edge (about 5 % at
   the edges before the share), and 15 dust specks on that sky still found at 90 % or more
+- `the detector leaves lines in a crowd of lines alone and still finds a scratch in clear ground`:
+  grass of dark blades 9 px apart, at most 5 % of the blade pixels found (99.9 % before the
+  crowd of lines), a scratch across the sky above it found at 90 % or more, and a 5 px
+  scratch by the left edge at 80 % or more (33 % while its own pixels were counted in the
+  whole square)
 - `remove scratches and dust raises the PSNR of a damaged picture and leaves a clean one nearly as it was`
   (measured: 23.0 dB damaged, 27.8 dB repaired; the test asks for 4 dB more)
 - `show the mask paints the found pixels red in the preview only`
+- (`tests/scratches-smart.test.ts`, a stand-in model) `marksOnly answers the marks as the
+alpha of the picture`, `the Smart fill fills every mark at full size, cell by cell, writing
+only the cell's marks`, `with the inpaint pack OK fills the marks with the Smart fill model`,
+  `without the pack, or when the model fails, OK fills with the Content-aware fill`, `a Cancel
+during the Smart fill leaves the layer as it was`
 - `the new rows follow Gaussian blur and Reduce noise; removeScratches is a filter op without showMask`
 - CLI (`packages/cli/tests/image-photo-fixes.test.ts`): `image apply removes scratches from a file`,
   `image apply blurs the background with the cut-out model`
 - E2E (`e2e/web/image-editor-photo-fixes.spec.ts`, Chromium): `blur background finds the subject,
 previews, applies as one undo step`, `remove scratches previews, shows the mask in the preview
-only and applies as one undo step`
+only and applies as one undo step` (its OK fills with the Smart fill model, asked for from our
+  own origin)
 
 #### Auto adjustments (owner decision, 2026-12-10; Alpha)
 

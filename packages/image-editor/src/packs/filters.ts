@@ -6,13 +6,19 @@
 // Ctrl/⌘+Alt+F (the editor's key) repeats the last one applied.
 import type { CommandDef, CommandSurface, Pack, ToolContext } from '../tools/context'
 
-/** opens the filter `src/filters/<name>.ts` in its dialog (filters/filter.ts loads it) */
-const runFilter =
-  (name: string) =>
-  async (ctx: ToolContext, surface?: CommandSurface): Promise<void> => {
+const kebab = (id: string): string => id.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)
+
+/** the filter `src/filters/<id in kebab case>.ts` in its dialog (filters/filter.ts loads it) */
+const filter = (id: string): CommandDef => ({
+  id,
+  name: id,
+  menu: 'filter',
+  dialog: true,
+  run: async (ctx, surface) => {
     const { loadFilter, openFilter } = await import('../filters/filter')
-    openFilter(ctx, await loadFilter(name), surface)
-  }
+    openFilter(ctx, await loadFilter(kebab(id)), surface)
+  },
+})
 
 /** applies the filter `src/filters/<name>.ts` at once, with its defaults (a filter without fields) */
 const applyAtOnce =
@@ -24,13 +30,7 @@ const applyAtOnce =
   }
 
 const commands: CommandDef[] = [
-  {
-    id: 'gaussianBlur',
-    name: 'gaussianBlur',
-    menu: 'filter',
-    dialog: true,
-    run: runFilter('gaussian-blur'),
-  },
+  filter('gaussianBlur'),
   // it finds the subject before its dialog opens
   {
     id: 'blurBackground',
@@ -40,48 +40,18 @@ const commands: CommandDef[] = [
     run: async (ctx, surface) =>
       (await import('../photo/blur-background-command')).blurBackground(ctx, surface),
   },
-  {
-    id: 'unsharpMask',
-    name: 'unsharpMask',
-    menu: 'filter',
-    dialog: true,
-    run: runFilter('unsharp-mask'),
-  },
-  { id: 'addNoise', name: 'addNoise', menu: 'filter', dialog: true, run: runFilter('add-noise') },
-  {
-    id: 'filmGrain',
-    name: 'filmGrain',
-    menu: 'filter',
-    dialog: true,
-    run: runFilter('film-grain'),
-  },
-  {
-    id: 'reduceNoise',
-    name: 'reduceNoise',
-    menu: 'filter',
-    dialog: true,
-    run: runFilter('reduce-noise'),
-  },
-  {
-    id: 'removeScratches',
-    name: 'removeScratches',
-    menu: 'filter',
-    dialog: true,
-    run: runFilter('remove-scratches'),
-  },
-  { id: 'pixelate', name: 'pixelate', menu: 'filter', dialog: true, run: runFilter('pixelate') },
-  { id: 'vignette', name: 'vignette', menu: 'filter', dialog: true, run: runFilter('vignette') },
+  filter('unsharpMask'),
+  filter('addNoise'),
+  filter('filmGrain'),
+  filter('reduceNoise'),
+  filter('removeScratches'),
+  filter('pixelate'),
+  filter('vignette'),
   // Further filters (docs/spec/image-editor.md, More adjustments and filters → Further filters)
-  {
-    id: 'motionBlur',
-    name: 'motionBlur',
-    menu: 'filter',
-    dialog: true,
-    run: runFilter('motion-blur'),
-  },
-  { id: 'highPass', name: 'highPass', menu: 'filter', dialog: true, run: runFilter('high-pass') },
-  { id: 'median', name: 'median', menu: 'filter', dialog: true, run: runFilter('median') },
-  { id: 'emboss', name: 'emboss', menu: 'filter', dialog: true, run: runFilter('emboss') },
+  filter('motionBlur'),
+  filter('highPass'),
+  filter('median'),
+  filter('emboss'),
   { id: 'findEdges', name: 'findEdges', menu: 'filter', run: applyAtOnce('find-edges') },
 ]
 
