@@ -2714,17 +2714,25 @@ are.
 - **Film grain** `{amount, size, roughness, monochromatic}` (`src/filters/film-grain.ts`):
   Amount 0–100 % (25; at 100 % a midtone varies by about 24 levels, σ), Size 0.5–8 px (1.5),
   Roughness 0–100 % (50), Monochromatic (on). The grain is a blurred noise field: a random
-  value a pixel, blurred with σ Size / 2 (the Gaussian blur's own blur) and scaled back to its
-  spread, so it clumps at that size instead of speckling pixel by pixel, with no grid in it.
-  Roughness mixes in a second, finer field at half the size, so the clumps grow uneven (the sum
-  is scaled back to the same spread). The random values are a hash of the pixel's place and a
-  fixed seed, so the preview, OK, a repeat and the tests give the same grain.
+  value a pixel (running on past the picture's edges), blurred with σ Size / 4 (the Gaussian
+  blur's own blur), scaled back to unit spread and passed through a contrast curve (a blend,
+  by how far Size is past 1 px, of the value and tanh(1.4 × value), scaled back to unit spread
+  again) that gives the clumps the crisp edges of real grains; it has no grid in it. Grain over
+  2 px adds grains of half its size at weight 0.8 (film has every size up to the largest; one
+  size alone reads as a pattern), and Roughness mixes in a fine layer a pixel across (weight
+  0.6 × Roughness, so 0.3 at the default). The sum is scaled back to unit spread, so Amount
+  means the same at every size. The random values are a hash of the pixel's place and a fixed
+  seed, so the preview, OK, a repeat and the tests give the same grain.
   It is weighted by the pixel's luma as on film: by 4·L·(1 − L) (L 0–1), strongest in the
   midtones and none in pure black or white. Monochromatic adds one grain to red, green and
   blue; without it each channel has its own. Size is a px field: the zoomed preview (and a
   caller such as Looks, on a thumbnail) scales it with the copy. Below one pixel the grain is
   a pixel's own value with its strength times the size, which is how averaging finer grain
-  into one pixel weakens it, so a reduced copy looks as the full picture would reduced.
+  into one pixel weakens it. A reduced copy also passes `scale` (the zoomed preview passes its
+  factor; an op has no such field): the grain's strength is then set to the spread the full
+  picture's grain keeps when reduced by that much (the mean of blocks of 1 / scale pixels,
+  measured on a patch of 24 × 24 blocks), so a reduced copy looks as the full picture would
+  reduced.
 - **Vignette** `{amount, size, feather, roundness}` (`src/filters/vignette.ts`): Amount −100
   to 100 % (40; above 0 darkens, below 0 lightens), Size 0–100 % (50), Feather 0–100 % (60),
   Roundness −100 to 100 (0). A pixel's distance r from the picture's centre is measured on an

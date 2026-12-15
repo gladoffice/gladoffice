@@ -104,9 +104,11 @@ describe('film grain', () => {
     const grey = solid(96, 96, [128, 128, 128, 255])
     const fine = run(filmGrain, grey, { size: 1, roughness: 0 })
     const coarse = run(filmGrain, grey, { size: 6, roughness: 0 })
-    // neighbours three pixels apart are alike in coarse grain and unrelated in fine grain
-    expect(correlation(coarse, 3)).toBeGreaterThan(0.4)
-    expect(Math.abs(correlation(fine, 3))).toBeLessThan(0.15)
+    // neighbours a few pixels apart are alike in coarse grain and unrelated in fine grain
+    expect(correlation(coarse, 2)).toBeGreaterThan(0.35)
+    expect(correlation(coarse, 3)).toBeGreaterThan(0.15)
+    expect(Math.abs(correlation(fine, 2))).toBeLessThan(0.1)
+    expect(Math.abs(correlation(fine, 3))).toBeLessThan(0.1)
     // roughness adds a finer layer: neighbours grow less alike
     const rough = run(filmGrain, grey, { size: 6, roughness: 100 })
     expect(correlation(rough, 3)).toBeLessThan(correlation(coarse, 3))
@@ -115,7 +117,10 @@ describe('film grain', () => {
   it('film grain on a reduced copy looks like the reduced picture', () => {
     for (const size of [1, 1.5, 4]) {
       const full = reduce(run(filmGrain, solid(160, 160, [128, 128, 128, 255]), { size }), 4)
-      const copy = run(filmGrain, solid(40, 40, [128, 128, 128, 255]), { size: size / 4 })
+      const copy = run(filmGrain, solid(40, 40, [128, 128, 128, 255]), {
+        size: size / 4,
+        scale: 0.25,
+      })
       const ratio = deviation(copy, 128) / deviation(full, 128)
       expect(ratio, `size ${size}`).toBeGreaterThan(0.7)
       expect(ratio, `size ${size}`).toBeLessThan(1.4)
