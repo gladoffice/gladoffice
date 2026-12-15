@@ -1849,7 +1849,13 @@ loaded again on the next search` (`packages/artboard/src/agent/svg-assets-tools.
   of different lengths, a redrawn figure's pieces among them, are one value. With `--write`
   only the changed values are rewritten in the template's text (tools/lib/json-text-edit.mjs), every other byte kept. An asset whose
   redraw no longer fits the film (another view, a part missing) stays on its recorded pack
-  and is logged for a new drawing; its elements keep their `assetPack`.
+  and is logged for a new drawing; its elements keep their `assetPack`. A regenerated
+  group's `assetPack` names the pack that pins its bundle in `packs.json`. Where a film's
+  generator is gone (the job folders are not kept), **base** is the template as first
+  imported (its git history, before the repository's later edits) and **next** is that file
+  with each stale group rebuilt from the redrawn asset by the converter of section 11
+  (`assetElements`), after a check that the converter reproduces the recorded drawing at the
+  group's scale; the merge is the same.
 - **Map outlines** (owner decision, 2026-12-03). The world, the seven continents and a few
   regions are drawn in-house from Natural Earth (public domain; assets-sources.md, Map data) by
   `node tools/svg-assets/natural-earth.mjs --data <folder> --out <folder>`, which reads the
