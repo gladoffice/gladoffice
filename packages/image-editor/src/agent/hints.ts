@@ -105,7 +105,9 @@ export const HINTS: Record<string, Partial<Field>> = {
   'vignette.feather': {
     description: 'percent of the centre-to-corner distance over which it reaches full strength',
   },
-  'vignette.roundness': { description: '0 follows the picture aspect, 100 a circle' },
+  'vignette.roundness': {
+    description: 'percent: 0 follows the picture aspect, 100 a circle',
+  },
   'reduceNoise.strength': {
     description: 'steps: how different a colour may be and still count as similar',
   },
