@@ -23,11 +23,13 @@ export async function runFilter(
 ): Promise<Pixels> {
   const def = await loadFilter(request.name)
   if (def.patchFill) {
-    const [{ usePatchFill }, { inpaint }] = await Promise.all([
+    const [scratches, { inpaint }, { useDetector }] = await Promise.all([
       import('../photo/scratches'),
       import('../patchmatch'),
+      import('./remove-scratches'),
     ])
-    usePatchFill(inpaint)
+    scratches.usePatchFill(inpaint)
+    useDetector(scratches)
   }
   const dst = blank(request.src.width, request.src.height)
   def.render(request.values, request.data)(request.src, dst, progress)

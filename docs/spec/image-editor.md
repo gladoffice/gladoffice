@@ -2898,7 +2898,10 @@ language until their translation.
   model cannot load or run (offline before its first download, a failing backend) the filter
   runs again with the Content-aware fill, so OK still repairs; Cancel stops either. The
   preview (Show the mask too) and the command line (which has no model) keep the
-  Content-aware fill; without the pack nothing changes. Measured 2026-12-15 (scripted damage on
+  Content-aware fill; without the pack nothing changes. The detector and its fill are given
+  to the filter only where it runs (`useDetector`: the filter worker, the command line), so the
+  page's chunks never carry them: that made room in the editor's budget for this fill
+  (2026-12-15). Measured 2026-12-15 (scripted damage on
   three library photos at 1600 px, PSNR over the found pixels, Content-aware fill → Smart
   fill): a garden still life 14.0 → 15.3 dB, a tree on a grass hill 19.5 → 20.4 dB, a peak
   under stars 22.3 → 22.1 dB; on the flat scene drawn in code the Content-aware fill is

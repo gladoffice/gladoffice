@@ -9,8 +9,9 @@ import { PictureDoc } from '../src/doc'
 import removeScratches from '../src/filters/remove-scratches'
 import { filtered, smartFiltered } from '../src/filters/run'
 import { filters } from '../src/packs/filters'
-import { inpaint } from '../src/patchmatch'
-import { findDefects, usePatchFill } from '../src/photo/scratches'
+// the command line's registration: the detector and the patch fill run in this thread
+import '../src/agent'
+import { findDefects } from '../src/photo/scratches'
 import type { Pixels } from '../src/pixels'
 import { damage, PH, psnr, PW, scene } from './damaged-photo'
 import { clickMenu, mountEditor, stubBrowser } from './harness'
@@ -35,7 +36,6 @@ vi.mock('../src/ai-fill', async (actual) => {
   }
 })
 
-usePatchFill(inpaint)
 beforeEach(stubBrowser)
 afterEach(() => {
   document.body.innerHTML = ''
