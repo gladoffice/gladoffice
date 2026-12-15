@@ -559,7 +559,17 @@ export class EditorState {
   ringEl = $state<HTMLElement>()
 
   constructor(host: Host, starting: boolean) {
-    void import('./brush-cursor').then((code) => (this.cursorCode = code))
+    void import('./brush-cursor').then(
+      ({ brushCursor, followRing, ringImage, brushDrag, brushPress, brushMenu }) =>
+        (this.cursorCode = {
+          brushCursor,
+          followRing,
+          ringImage,
+          brushDrag,
+          brushPress,
+          brushMenu,
+        }),
+    )
     this.host = host
     this.doc = untrack(() => host.doc)
     this.doc.inTurn = () => this.queue.ownsDocument
