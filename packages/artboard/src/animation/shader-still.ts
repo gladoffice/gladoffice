@@ -44,8 +44,12 @@ export function shaderLook(el: CanvasElement): ShaderLook | null {
  * The document for a static export that does not draw the page's DOM (PowerPoint): each
  * shape with a shader background carries its still frame as a stretched picture fill over
  * its designed gradient, or the gradient alone without WebGL. The document is not changed.
+ * Given `pageIndexes`, only those pages get their stills (an export of chosen pages).
  */
-export function withShaderStills(doc: ArtboardDocument): ArtboardDocument {
+export function withShaderStills(
+  doc: ArtboardDocument,
+  pageIndexes?: readonly number[],
+): ArtboardDocument {
   let changed = false
   const map = (els: CanvasElement[]): CanvasElement[] =>
     els.map((el) => {
@@ -63,7 +67,8 @@ export function withShaderStills(doc: ArtboardDocument): ArtboardDocument {
       else delete out.fillImage
       return out
     })
-  const pages = doc.pages.map((page) => {
+  const pages = doc.pages.map((page, index) => {
+    if (pageIndexes && !pageIndexes.includes(index)) return page
     const elements = map(page.elements)
     return elements === page.elements ? page : { ...page, elements }
   })

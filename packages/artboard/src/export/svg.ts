@@ -928,10 +928,10 @@ export async function exportSvg(
   } = {},
 ): Promise<Blob> {
   // a shader background as at rest on the canvas: its gradient and still frame, which win
-  // over a hand-drawn fill (docs/spec/motion.md, 9.14)
+  // over a hand-drawn fill (docs/spec/motion.md, 9.14); on the exported pages only
   const { withShaderStills } = await import('../animation/shader-still')
   const ready = await inlineBlobImages(
-    withShaderStills(drawableDocument(doc, t('Needs a newer GladOffice'), t('Code'))),
+    withShaderStills(drawableDocument(doc, t('Needs a newer GladOffice'), t('Code')), pageIndexes),
   )
   if (pageIndexes.some((i) => hasChart(ready.pages[i]?.elements ?? []))) await loadChartRenderer()
   const missing = new Set<string>()
