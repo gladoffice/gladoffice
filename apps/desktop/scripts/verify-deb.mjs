@@ -2,11 +2,12 @@
 import { createHash } from 'node:crypto'
 import { lstatSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { basename, join, resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
 import { debianVersion } from './deb-version.mjs'
+import { LINUX_APP_ID } from './package.mjs'
 import { readNativeNoticeDirectory } from './native-notices.mjs'
 
 function dpkg(args) {
@@ -61,7 +62,7 @@ export function packageSources() {
 // electron-builder installs the app in /opt and links /usr/bin/gladoffice from its postinst
 const executable = 'opt/GladOffice/gladoffice'
 const electronLicenses = ['LICENSE.electron.txt', 'LICENSES.chromium.html']
-const mimeResource = 'usr/share/mime/packages/gladoffice.xml'
+const mimeResource = `usr/share/mime/packages/${LINUX_APP_ID}.xml`
 const licenseDestination = 'usr/share/doc/gladoffice/licenses'
 const requiredLicenseFiles = [
   'LICENSE',
@@ -111,7 +112,7 @@ function licenseInventory(directory, packaged = false, prefix = '') {
 function inspectPayload(directory, licensesDirectory, check) {
   const payload = { mime: null, licensesSource: resolve(licensesDirectory), licenses: [] }
   try {
-    const source = fileBytes(join(desktop, 'resources/gladoffice.xml'))
+    const source = fileBytes(join(desktop, `resources/${LINUX_APP_ID}.xml`))
     const packaged = fileBytes(payloadPath(directory, mimeResource), true)
     payload.mime = { path: mimeResource, sha256: digest(packaged) }
     check(
@@ -248,8 +249,14 @@ export function verifyDeb(
     const launchers = entries.filter(({ text }) => desktopEntry(text).Name === config.productName)
     check('launcher', launchers.length === 1, `${launchers.length} matching application launchers`)
     if (launchers.length === 1) {
-      const { text } = launchers[0]
+      const { file, text } = launchers[0]
       const entry = desktopEntry(text)
+      // the desktop file's name is the app id the window and the shortcut portal name
+      check(
+        'app-id',
+        basename(file) === `${LINUX_APP_ID}.desktop` && entry.StartupWMClass === LINUX_APP_ID,
+        `${basename(file)}, StartupWMClass ${entry.StartupWMClass ?? 'missing'}`,
+      )
       check('exec', entry.Exec === `/${executable} %F`, entry.Exec ?? 'Missing Exec')
       check(
         'identity',
