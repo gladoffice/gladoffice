@@ -377,6 +377,38 @@ describe('fetching', () => {
     }
   })
 
+  test('an optional pack the release API lists is published: a 404 on its download fails', async () => {
+    const MODELS = 'packages/model-library/files/'
+    const root = tree({ ...FILES, [`${MODELS}models/a.glb`]: 'glb' })
+    const lock = readLock(root)
+    const release = temp()
+    pack(root, lock, { outDir: release, tag: 'assets-1' })
+    const assets = ['img-1-01.tar', 'fonts-1-01.tar', 'models-1-01.tar']
+    const fetchMock = mock.method(globalThis, 'fetch', async (url) => {
+      if (String(url).startsWith('https://api.github.com/'))
+        return Response.json({
+          assets: assets.map((name) => ({ name, url: `https://api.example/assets/${name}` })),
+        })
+      const name = String(url).split('/').at(-1)
+      if (name === 'models-1-01.tar') return new Response('Not Found', { status: 404 })
+      return new Response(readFileSync(join(release, 'assets-1', name)))
+    })
+    try {
+      const clone = tree({})
+      writeLock(clone, lock)
+      await assert.rejects(
+        fetchPacks(clone, lock, {
+          source: `https://github.com/${lock.repo}/releases/download`,
+          token: 'test-token',
+          cacheDir: temp(),
+        }),
+        /models-1-01\.tar: HTTP 404/,
+      )
+    } finally {
+      fetchMock.mock.restore()
+    }
+  })
+
   test('keeps a file edited locally unless asked to replace it', async () => {
     const { clone, lock, release } = packedClone()
     mkdirSync(join(clone, IMG), { recursive: true })

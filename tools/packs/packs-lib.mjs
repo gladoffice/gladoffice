@@ -563,6 +563,8 @@ async function obtainPack(
   let url = `${base}/${tag}/${name}`
   /** @type {Record<string, string>} */
   const headers = {}
+  // the release API listing the asset proves it published: a 404 for it after that is a failure
+  let listed = false
   if (token && base === defaultSource(lock)) {
     const api = `https://api.github.com/repos/${lock.repo}/releases/tags/${tag}`
     const auth = { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' }
@@ -572,10 +574,11 @@ async function obtainPack(
     const asset = (await res.json()).assets?.find((a) => a.name === name)
     if (!asset) throw notPublished(`Release ${tag} has no ${name}; was it uploaded?`)
     url = asset.url
+    listed = true
     Object.assign(headers, { Authorization: `Bearer ${token}`, Accept: 'application/octet-stream' })
   }
   const res = await fetch(url, { headers, redirect: 'follow' })
-  if (res.status === 404) throw notPublished(`${url}: HTTP 404`)
+  if (res.status === 404 && !listed) throw notPublished(`${url}: HTTP 404`)
   if (!res.ok || !res.body) throw new Error(`${url}: HTTP ${res.status}`)
   const tmp = `${dest}.part`
   const out = openSync(tmp, 'w')
