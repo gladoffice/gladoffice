@@ -676,13 +676,15 @@ Opens ipynb (nbformat 4; 3 is upgraded on reading). Read only.
   markers).
 - Highlighting covers Python and JavaScript or TypeScript kernels (the Lezer parsers Code &
   Text uses); other languages show as plain text. A Markdown cell shows in the page after
-  DOMPurify, without style elements or attributes; links open in a new tab on a click.
+  DOMPurify, without style elements or attributes, classes or ids (it cannot take the app's
+  own look or names); links open in a new tab on a click.
 - Package entry `packages/viewer-notebook/src/index.ts`; Save As format ids `html`, `pdf`,
   `py`.
 
 Acceptance (`packages/viewer-notebook/tests/`): `cells render in order with their
 execution counts`, `a picture output shows and a script output never runs`, `ANSI colours
-in an error become styled text`, `Save As PY joins the code with cell markers`, `Save As
+in an error become styled text`, `a Markdown cell keeps no class, id or style of its own on the
+app's page`, `Save As PY joins the code with cell markers`, `Save As
 HTML is one page without outside references`.
 
 ## Video (`video`)

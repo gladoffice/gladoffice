@@ -84,8 +84,9 @@ export async function sanitizeHtml(
     TRUSTED_TYPES_POLICY: htmlPolicy() as Config['TRUSTED_TYPES_POLICY'],
     WHOLE_DOCUMENT: whole,
     FORCE_BODY: true,
-    // a fragment shows in the page itself: it may not restyle it
-    ...(whole ? { ADD_TAGS: ['style'] } : { FORBID_ATTR: ['style'] }),
+    // a fragment shows in the page itself: it may not restyle it, nor take the app's own
+    // classes or ids to pass for its controls
+    ...(whole ? { ADD_TAGS: ['style'] } : { FORBID_ATTR: ['style', 'class', 'id'] }),
     ADD_ATTR: ['target'],
     FORBID_TAGS: [
       'base',

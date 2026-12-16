@@ -120,6 +120,14 @@ test('cells render in order with their execution counts', async () => {
   expect(html).toContain('<span class="tok-keyword">import</span>')
 })
 
+test("a Markdown cell keeps no class, id or style of its own on the app's page", async () => {
+  const tools = await loadTools('python')
+  const html = await tools.markdown(
+    '<p class="gladoffice-dialog-primary" id="app-root" style="color:red">Click</p>',
+  )
+  expect(html).toBe('<p>Click</p>')
+})
+
 test('nbformat 3 is upgraded on reading', () => {
   const parsed = parseNotebook(
     JSON.stringify({
