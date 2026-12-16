@@ -568,6 +568,10 @@ describe("PDF's idle part", () => {
     // nothing from the shell's entry chunk, which Rollup would cut out into a chunk of its own
     const startup = readFileSync(resolve(repo, 'apps/web/src/lib/desktop-startup.ts'), 'utf8')
     expect(startup).not.toMatch(/^import (?!type )[^\n]*'\.\/update-prompts\.svelte'/m)
+    // the hidden editor frames take the editor page alone: the page editors' loaders from there
+    // cut page-editors out of the shell's entry
+    const hidden = readFileSync(resolve(repo, 'apps/web/src/hidden-editor.ts'), 'utf8')
+    expect(hidden).not.toMatch(/^import (?!type )[^\n]*'\.\/page-editors'/m)
     // the close guards unsaved work: registered at once, never after a lazy load
     expect(main).toMatch(/void onWindowCloseRequested\(/)
   })

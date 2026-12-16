@@ -25,7 +25,7 @@ import type { ExportSettings } from '@gladoffice/platform/export-settings'
 import type { Lang } from '@gladoffice/i18n'
 import { editorControlFor } from './agent-endpoint'
 import { captureEditor } from './capture-editor'
-import { editorPageUrl } from './page-editors'
+import { editorPageUrl } from './editor-page-url'
 import type { EditorToShell, ShellToEditor } from './protocol'
 
 interface EditorModule {
