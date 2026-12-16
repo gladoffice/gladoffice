@@ -23,6 +23,7 @@ import {
   type ParsedEmbed,
 } from './embed'
 import { embedLiveContext, embedUi } from './preview.svelte'
+import { contentUrl } from '@gladoffice/ui/content-frame'
 
 const YOUTUBE =
   '<iframe width="560" height="315" src="https://www.youtube.com/embed/dQw4w9WgXcQ?si=x&amp;start=3" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>'
@@ -296,6 +297,33 @@ describe('embeds on the canvas', () => {
     editor.clearSelection()
     flushSync()
     expect(host.querySelector('iframe')).toBeNull()
+    void unmount(app)
+  })
+
+  it("a script snippet loads nothing until Preview, then runs on the content origin's embed page, never this one", () => {
+    const el = createEmbed(ok(TWEET), { x: 0, y: 0, width: 550, height: 400 })
+    const doc = createDocument({ width: 1280, height: 720 })
+    doc.pages[0]!.elements = [el]
+    editor.loadDoc(doc)
+    const host = document.body.appendChild(document.createElement('div'))
+    const app = mount(PageRenderer, {
+      target: host,
+      props: { page: editor.doc.pages[0]!, width: 1280, height: 720 },
+      context: embedLiveContext('canvas'),
+    })
+    flushSync()
+    expect(host.querySelector('iframe, script')).toBeNull()
+    expect(host.innerHTML).not.toContain('widgets.js')
+    host.querySelector<HTMLButtonElement>('[data-embed-preview]')!.click()
+    flushSync()
+    const frame = host.querySelector('iframe')!
+    expect(frame.dataset.embedFrame).toBe('snippet')
+    expect(frame.getAttribute('src')).toBe(contentUrl('embed'))
+    expect(frame.hasAttribute('srcdoc')).toBe(false)
+    expect(frame.getAttribute('sandbox')).toBe(
+      'allow-scripts allow-popups allow-popups-to-escape-sandbox',
+    )
+    expect(host.querySelector('script')).toBeNull()
     void unmount(app)
   })
 

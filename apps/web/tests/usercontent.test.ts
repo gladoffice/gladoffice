@@ -228,6 +228,25 @@ describe('the content site', () => {
     ])
   })
 
+  it('the present frame runs only its own bootstrap and blob scripts and loads nothing', () => {
+    // docs/spec/editors/website-app.md, Present: pictures, clips and fonts only data: and
+    // blob:, no connections, no forms; a wildcard here would let a page call home
+    const policy = policyOf('present')
+    expect(policy.get('default-src')).toBe("'none'")
+    expect(policy.get('style-src')).toBe("'unsafe-inline'")
+    for (const kind of ['img-src', 'media-src', 'font-src'])
+      expect(policy.get(kind)?.split(' '), kind).toEqual(['data:', 'blob:'])
+    expect(policy.get('form-action')).toBe("'none'")
+    // left out, so default-src 'none' applies
+    for (const kind of ['connect-src', 'frame-src', 'child-src', 'worker-src', 'object-src'])
+      expect(policy.has(kind), kind).toBe(false)
+    expect(policy.get('sandbox')).toBe('allow-scripts')
+    expect(scriptsOf('present')).toHaveLength(1)
+    const scripts = policy.get('script-src')!
+    expect(scripts).toContain('blob:')
+    expect(scripts).not.toMatch(/unsafe|https?:|\*/)
+  })
+
   it('the code page runs only its own and data scripts, loads nothing and connects nowhere', () => {
     // docs/spec/code-layer.md, 2: our two scripts by hash; the worker and the author's
     // script are data: scripts, which inherit this policy
