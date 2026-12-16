@@ -1296,8 +1296,8 @@ allow-scripts` (with popups for `show` and `embed`): an opaque origin however it
         the app, out of reach of its storage, its windows and the desktop app's IPC (no
         preload in subframes). The app takes its ready and its answers from that frame at the
         content origin, not `null` (`a same-origin content page is answered only from the
-content origin`, `packages/ui/tests/content-frame-ready.test.ts`). All but `embed` are isolated (COEP `require-corp`, CORP `cross-origin`); an
-        embed loads other sites' scripts and is framed `credentialless` (Chromium). The
+content origin`, `packages/ui/tests/content-frame-ready.test.ts`). All but `embed` are
+        isolated (COEP `require-corp`, CORP `cross-origin`); an embed loads other sites' scripts and is framed `credentialless` (Chromium). The
         site's `/*` rule refuses everything else (`default-src 'none'; frame-ancestors
 'none'`).
       - Messages, checked both ways: the page sends `gladoffice-content-ready` to its

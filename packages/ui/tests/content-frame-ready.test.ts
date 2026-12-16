@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 // The app answers a content page's ready only from that frame, at the opaque origin a
-// sandboxed page has (docs/spec/architecture.md, Outside content, Messages, checked both ways).
+// sandboxed page has, or for the one named exception at the content origin
+// (docs/spec/architecture.md, Outside content, Messages, checked both ways).
 import { afterEach, expect, it, vi } from 'vitest'
 import { CONTENT_SANDBOX, contentOrigin, sendWhenReady } from '../src/content-frame'
 
