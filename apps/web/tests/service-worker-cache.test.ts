@@ -356,7 +356,7 @@ describe('service worker across a release', () => {
     // the URL string, never the page's Request: a request with the page's headers would need
     // a CORS preflight, which the static file hosts do not answer
     expect(next.network.mock.calls.map(([request]) => request)).toEqual(urls)
-    for (const call of next.network.mock.calls)
+    for (const call of next.network.mock.calls as unknown as [string, RequestInit][])
       expect(call[1]).toMatchObject({ mode: 'cors', credentials: 'omit' })
   })
 
