@@ -66,9 +66,15 @@ after the release it follows and before the next one (`1.0.0-alpha.1` <
    hand instead (the job cannot run, or an emergency), take **that** build, never a local one:
 
    ```bash
+   tag=v1.0.0-alpha.1
    gh run download <run id> -R gladoffice/gladoffice -n gladoffice-web   # the tarball and the manifest (they may land in a folder named gladoffice-web)
-   gh attestation verify gladoffice-web.tar.gz -R gladoffice/gladoffice  # built by that workflow, from the tag
-   git clone https://github.com/gladoffice/gladoffice release && cd release && git checkout v1.0.0-alpha.1
+   git clone https://github.com/gladoffice/gladoffice release && cd release && git checkout "$tag"
+   # both built by release-web.yml from this tag and this commit, as the deploy job checks:
+   # an artifact of another run or release fails here
+   verify() { gh attestation verify "$1" -R gladoffice/gladoffice \
+     --signer-workflow gladoffice/gladoffice/.github/workflows/release-web.yml \
+     --source-ref "refs/tags/$tag" --source-digest "$(git rev-parse HEAD)"; }
+   verify ../gladoffice-web.tar.gz && verify ../gladoffice-web-manifest.txt
    tar -xzf ../gladoffice-web.tar.gz                                     # the deployed folders, at the root
    bun install --frozen-lockfile --ignore-scripts                        # the deploy checks need the sources, not a build
    node tools/release-manifest.mjs --check . --manifest ../gladoffice-web-manifest.txt
@@ -80,8 +86,9 @@ after the release it follows and before the next one (`1.0.0-alpha.1` <
    ([deploy-cloudflare.md](deploy-cloudflare.md), steps 6 and 8; no build step). The deploy
    commands run the release gate and the deploy guard again, with the commit's tag, and stop
    when either fails; run first, they can no longer stop the Workers' upload after the asset
-   sites already took the new release. The folders are bound to the tag by the attested
-   manifest; a local build is never deployed this way (a deploy of folders built by hand is
+   sites already took the new release. Stop at the first command that fails. The folders are
+   bound to the tag by the two attestations, each tied to the tag and its commit, and the
+   manifest check; a local build is never deployed this way (a deploy of folders built by hand is
    not bound to the gated commit; TODO.md).
 
 7. **Desktop release**, by hand, when the web release is live, on its tag (or a later one):
@@ -270,8 +277,9 @@ the release gate (`release-gate.yml`, as `desktop-release.yml` does), on GitHub'
       against that manifest's hash and adds them to the folder, all or none (a page that
       differs fails the job; one not on the site is only reported). The rules of the pages it
       keeps are appended to the new `_headers`, from the previous release's
-      `page-headers.json` (each page's `_headers` lines, written by the build), fetched and
-      checked against that manifest's hash like the pages; a carried page without its rule
+      `page-headers.<hash>.json` (each page's `_headers` lines, written by the build, named by
+      its content), carried and checked like a page, so it stays on the site and a deploy that
+      stopped after this folder's upload can be retried; a carried page without its rule
       would get the site-wide `default-src 'none'; frame-ancestors 'none'`. One release back, never
       further: this is what keeps a window open on the previous release working, as step 6 of
       [deploy-cloudflare.md](deploy-cloudflare.md) asks, since a Pages upload replaces the
