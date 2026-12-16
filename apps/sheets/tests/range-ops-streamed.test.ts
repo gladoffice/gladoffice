@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { parseAddress } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { executeCopyRange } from '../src/renderer/op-executor/range-copy'
 import { executeFillRange } from '../src/renderer/op-executor/range-fill'
+import { executeConvertToValues } from '../src/renderer/op-executor/range-rewrite'
 import { readCopySourceDirect } from '../src/renderer/univer-sync'
 import type { OpRun } from '../src/renderer/op-executor/types'
 import type { LazyWorkbookState } from '../src/renderer/univer-state'
@@ -153,6 +154,44 @@ describe('fill_range in value mode', () => {
         makeRun(state, sheet),
       ),
     ).rejects.toThrow(/D2.*copy_range/)
+    expect(written.size).toBe(0)
+  })
+})
+
+describe('convert_to_values in value mode', () => {
+  it('freezes file formulas that only the index knows to their cached values', async () => {
+    const setValues = vi.fn()
+    const { sheet } = fakeSheet(
+      new Map([
+        ['1:3', { v: 12, t: 2 }],
+        ['2:3', { v: 'plain' }],
+      ]),
+    )
+    const chunkSheet = {
+      ...sheet,
+      getRange: (...args: Parameters<typeof sheet.getRange>) => ({
+        ...sheet.getRange(...args),
+        setValues,
+      }),
+    }
+    const state = valueModeState(new Map([['1:3', '=B2*C2']]))
+    await executeConvertToValues(
+      { op: 'convert_to_values', sheetId: 's1', range: 'D2:D3' },
+      makeRun(state, chunkSheet),
+    )
+    expect(setValues).toHaveBeenCalledWith({ 1: { 3: { v: 12, t: 2, f: null, si: null } } })
+  })
+
+  it('refuses once structural edits leave the index unusable', async () => {
+    const { sheet, written } = fakeSheet(new Map([['1:3', { v: 12 }]]))
+    const state = valueModeState(new Map([['1:3', '=B2*C2']]))
+    state.editJournal.structuralOps.set('s1', [{ kind: 'insert-rows', index: 0, count: 1 }])
+    await expect(
+      executeConvertToValues(
+        { op: 'convert_to_values', sheetId: 's1', range: 'D2:D3' },
+        makeRun(state, sheet),
+      ),
+    ).rejects.toThrow(/save and reopen/)
     expect(written.size).toBe(0)
   })
 })
