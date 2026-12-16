@@ -21,6 +21,10 @@ import {
   citationKind,
   pluginProperties,
 } from '../../../tools/corpus/citation-fields.mjs'
+import { cleanPastedHtml } from '../src/renderer/paste-html-cleanup'
+
+// jsdom has no ClipboardEvent; ProseMirror's pasteHTML only needs the constructor
+;(globalThis as { ClipboardEvent?: unknown }).ClipboardEvent ??= class extends Event {}
 
 type Parsed = Awaited<ReturnType<typeof parseDocx>>
 
@@ -274,6 +278,37 @@ describe('plugin citation fields', () => {
         '(RXoe, 2019)',
         '(PXoe, 2018)',
       ])
+    } finally {
+      editor.destroy()
+    }
+  })
+
+  it('a citation copied and pasted inside the editor keeps its code', async () => {
+    const { editor, parsed } = await open()
+    // the document editor's own paste cleanup
+    editor.view.setProps({ transformPastedHTML: (html) => cleanPastedHtml(html) })
+    try {
+      const was = original()
+      const copyPaste = (start: string, text: string) => {
+        const from = positionOf(editor.state.doc, start, text)
+        const slice = editor.state.doc.slice(from, from + text.length)
+        const html = editor.view.serializeForClipboard(slice).dom.innerHTML
+        const { pos, node } = paragraph(editor.state.doc, 'Closing')
+        editor.commands.setTextSelection(pos + 1 + node.content.size)
+        editor.view.pasteHTML(html)
+      }
+      copyPaste('Zotero says', '(Doe, 2020)')
+      copyPaste('EndNote says', '(Doe 2020)')
+      const now = await save(editor, parsed)
+      const zotero = was.fields.find((f) => citationKind(f.instr) === 'ZOTERO_ITEM')!
+      const endNote = was.fields.find((f) => citationKind(f.instr) === 'EN.CITE')!
+      expect(now.fields.map((f) => f.code)).toEqual([
+        ...was.fields.map((f) => f.code),
+        zotero.code,
+        endNote.code,
+      ])
+      expect(now.fields.slice(-2).map((f) => f.result)).toEqual(['(Doe, 2020)', '(Doe 2020)'])
+      expect(now.props).toEqual(was.props)
     } finally {
       editor.destroy()
     }

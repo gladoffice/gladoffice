@@ -39,6 +39,7 @@ import {
 } from './text-effects'
 import { CITATION_FIELD_RE, symbolGlyph, symbolPuaChar } from '@gladoffice/docx-engine'
 import { symbolFontCovers } from '../font-check'
+import { heldField, tagCopied } from './math-clipboard'
 
 /**
  * Custom schema mirroring the docx-engine Block model 1:1.
@@ -463,19 +464,26 @@ export const InstrFieldMark = Mark.create({
     // beginXml: preserved w:fldChar begin run (form-field ffData) for verbatim write-back
     // fieldId/fieldPart are runtime-only and keep cross-paragraph Zotero fields addressable.
     // code: a citation's or an unmodeled field's code as read (EndNote's EN.CITE.DATA
-    // record, an IF's nested fields...), written back as it was; rendered so a copy pasted in
-    // the editor keeps it. simple: read from a w:fldSimple with these other attributes
-    // (w:fldLock...), written back as one
+    // record, an IF's nested fields...), written back as it was. simple: read from a
+    // w:fldSimple with these other attributes (w:fldLock...), written back as one.
+    // All of these save into the file as they are, so pasted HTML never supplies them:
+    // only a field copied within GladOffice comes back, from its token (math-clipboard.ts)
     return {
-      instr: { default: '' },
-      beginXml: { default: null },
-      dirty: { default: false },
+      instr: { default: '', parseHTML: (el: HTMLElement) => heldField(el)?.instr ?? '' },
+      beginXml: { default: null, parseHTML: (el: HTMLElement) => heldField(el)?.beginXml ?? null },
+      dirty: { default: false, parseHTML: (el: HTMLElement) => heldField(el)?.dirty === true },
       fieldId: { default: null, rendered: false },
       fieldPart: { default: null, rendered: false },
-      code: { default: null },
-      // written into the file as is, so never taken from pasted HTML
-      simple: { default: null, rendered: false, parseHTML: () => null },
+      code: { default: null, parseHTML: (el: HTMLElement) => heldField(el)?.code ?? null },
+      simple: { default: null, parseHTML: (el: HTMLElement) => heldField(el)?.simple ?? null },
+      /** a copy's token, only in the copied HTML; never read back */
+      clip: { default: null as string | null },
     }
+  },
+  addProseMirrorPlugins() {
+    return [
+      new Plugin({ key: new PluginKey('docsClipboard'), props: { transformCopied: tagCopied } }),
+    ]
   },
   parseHTML() {
     return [{ tag: 'span[data-instr-field]' }]
@@ -489,6 +497,7 @@ export const InstrFieldMark = Mark.create({
         'data-instr-field': instruction,
         class: `doc-ref-field${zoteroClass}`,
         title: t('editorFieldHint', { instr: instruction }),
+        ...(mark.attrs.clip ? { 'data-field-clip': String(mark.attrs.clip) } : {}),
       },
       0,
     ]

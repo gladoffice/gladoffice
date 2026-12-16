@@ -6,7 +6,6 @@ import { PressSelectionSync } from '../press-selection'
 import { Node } from '@tiptap/core'
 import { UndoRedo } from '@tiptap/extensions'
 import type { Node as PmNode } from '@tiptap/pm/model'
-import { Plugin, PluginKey } from '@tiptap/pm/state'
 import {
   cssAutoLineMult,
   cssLeadTop,
@@ -30,7 +29,7 @@ import {
 import { dkBackground } from '../dark-page'
 import { fillInk } from '../shading-ink'
 import { inlineMathLatex, inlineMathML } from '../equation'
-import { heldMath, tagCopiedMath } from '../math-clipboard'
+import { heldMath } from '../math-clipboard'
 import {
   BoldMark,
   CommentMark,
@@ -520,14 +519,6 @@ export const DocInlineMath = Node.create({
       /** a copy's token, only in the copied HTML; never read back */
       clip: { default: null as string | null, parseHTML: () => null },
     }
-  },
-  addProseMirrorPlugins() {
-    return [
-      new Plugin({
-        key: new PluginKey('mathClipboard'),
-        props: { transformCopied: tagCopiedMath },
-      }),
-    ]
   },
   parseHTML() {
     return [{ tag: 'span[data-inline-math]' }]
