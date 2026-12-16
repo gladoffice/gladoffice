@@ -148,6 +148,42 @@ describe('music spacing', () => {
     target.remove()
   })
 
+  it("music spacing: a voice's rest moved clear of the other voice stays inside the drawing", () => {
+    const rest: NoteEvent = { pitch: null, dur: { base: 4 } }
+    for (const staff of [
+      // voice 2 rests under middle C: its rest goes below the staff
+      [
+        q(60),
+        q(60),
+        q(60),
+        q(60),
+        { ...rest, voice: 2 },
+        q(69, { voice: 2 }),
+        q(69, { voice: 2, dur: { base: 2 } }),
+      ],
+      // voice 1 rests over voice 2's high A: its rest goes above the staff
+      [
+        rest,
+        q(77),
+        q(77, { dur: { base: 2 } }),
+        ...[81, 81, 81, 81].map((p) => q(p, { voice: 2 })),
+      ],
+    ]) {
+      const spec = system([staff])
+      const spaced = { ...spec, ...staffSpacing(spec) }
+      const target = document.body.appendChild(document.createElement('div'))
+      const drawn = drawSystem(target, spaced)[0]!.staves[0]!
+      const space = (drawn.bottom - drawn.top) / 4
+      const moved = drawn.events.find((e) => e.rest)!
+      const y = moved.heads[0]!
+      expect(Math.abs(y - (drawn.top + drawn.bottom) / 2)).toBeGreaterThan(2 * space)
+      // a quarter rest's ink is one and a half spaces each side of its line
+      expect(y - 1.5 * space).toBeGreaterThanOrEqual(0)
+      expect(y + 1.5 * space).toBeLessThanOrEqual(spaced.height)
+      target.remove()
+    }
+  })
+
   it('music spacing: a twelve-staff system of plain notes is at least a third shorter than with fixed spacing', () => {
     const doc: MusicDoc = newScore()
     const melody = doc.tracks.find((t) => t.kind === 'notes')!

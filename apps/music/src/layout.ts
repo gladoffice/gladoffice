@@ -29,6 +29,9 @@ import {
   isRest,
   OTTAVA_SHIFT,
   ottavaBar,
+  overlaps,
+  REST_CLEARANCE,
+  REST_INK,
   staffVoices,
   timeOrder,
   timeStaff,
@@ -418,6 +421,9 @@ const CLEAR = 14
 const NAME = 28
 /** below the last staff */
 const FOOT = 16
+const STAFF_SPACE = STAFF / 4
+/** VexFlow's names of the rests REST_INK measures, by `dur.base` */
+const REST_NAMES: Record<number, string> = { 1: 'w', 2: 'h', 4: 'q' }
 /** the stem from the farthest head: 3.5 spaces, longer with flags and beams */
 const stemLength = (base: number) => (base >= 64 ? 52 : base >= 32 ? 45 : base >= 8 ? 38 : 35)
 
@@ -455,9 +461,30 @@ function staffRoom(spec: SystemSpec, s: number) {
     const lines = ottavaBar(events, ottava)
     ottava = lines.out
     const multi = staffVoices(events).length > 1
+    const timed = multi ? timeOrder(events).filter((t) => !t.event.grace) : []
+    const shift = (e: StaffEvent) => {
+      const line = lines.at.get(e)
+      return clef === 'percussion' || !line ? 0 : OTTAVA_SHIFT[line]
+    }
     let barWords = 0
     for (const e of events) {
       const line = lines.at.get(e)
+      if (isRest(e) && multi) {
+        // a voice's rest moves clear of the other voices' heads (notation-notes.ts,
+        // placeVoiceRests): its whole glyph, rounded up a space, beyond them
+        const rest = timed.find((t) => t.event === e)
+        const ink = REST_INK[REST_NAMES[e.dur.base] ?? String(e.dur.base)]
+        const ys = !rest
+          ? []
+          : timed
+              .filter((t) => t.voice !== rest.voice && !isRest(t.event) && overlaps(t, rest))
+              .flatMap((t) => headYs(t.event, clef, key, shift(t.event)))
+        if (rest && ink && ys.length) {
+          const glyph = 5 + (REST_CLEARANCE + ink[0] + ink[1] + 1) * STAFF_SPACE
+          if (rest.voice % 2) top = Math.min(top, Math.min(...ys) - glyph)
+          else bottom = Math.max(bottom, Math.max(...ys) + glyph)
+        }
+      }
       if (line) {
         if (line === '8vb' || line === '15mb') bottom = Math.max(bottom, STAFF + 60)
         else top = Math.min(top, -36)
