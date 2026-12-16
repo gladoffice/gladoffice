@@ -38,6 +38,7 @@ import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT } from '../result'
 import { allRoutes, OFFICE_FAMILY } from './convert'
 import { dedicatedFor } from '../exports/dedicated'
+import { markupFlag } from '../exports/office-routes'
 import { exportArea } from '../exports/routes'
 import type { Produced } from '../exports/types'
 import { escapeMarkup } from '@gladoffice/platform/escape'
@@ -109,6 +110,8 @@ async function convertFile(
   ctx: CommandContext,
 ): Promise<{ output: string; detail: Record<string, unknown> }> {
   const from = extension(input)
+  // only a Word document's PDF reads --markup; every other route would ignore it
+  markupFlag(args, from === 'gladdoc' ? 'docx' : (OFFICE_FAMILY[from] ?? from))
   const targets = allRoutes()[from]
   if (!targets?.includes(to)) {
     throw new CliError(
