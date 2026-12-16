@@ -154,7 +154,7 @@ describe('the full map', () => {
     })
     const plane = part(map, 'Vehicle: Tokyo → San Francisco')
     expect(plane.animation!.path).toMatch(/M.*M/)
-    const kf = path.keyframes({ path: plane.animation!.path!, params: { orient: true } } as never)
+    const kf = path.keyframes!({ path: plane.animation!.path!, params: { orient: true } } as never)
     for (let i = 1; i < kf.length; i++) {
       const [a, b] = [kf[i - 1]!, kf[i]!]
       // a long step is the jump at the edge, taken at once

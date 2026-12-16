@@ -333,7 +333,7 @@ describe('scene command', () => {
     expect(none.code).not.toBe(0)
     expect(none.json().message).toContain('the model library is not installed')
     // a .glb file of one's own still goes in
-    expect(JSON.stringify(none.json())).toContain('"page":0,"src":"<file>.glb"')
+    expect(none.json().suggestion).toContain('{"op":"addModel3d","page":0,"src":"<file>.glb"}')
     const noneAdd = await cli(
       [
         'model3d',
