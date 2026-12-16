@@ -189,6 +189,16 @@ export function stepShown(pages: Page[], from: number, dir: 1 | -1, order?: numb
 }
 
 /**
+ * The slide a custom show opens on: its first one not hidden, or its first when all are
+ * hidden; undefined without a custom show
+ */
+export function showStart(pages: Page[], order: number[] | undefined): number | undefined {
+  if (!order) return undefined
+  const first = stepShown(pages, -1, 1, order)
+  return first >= 0 ? first : order[0]
+}
+
+/**
  * The slide Next turns to in a show: `stepShown` forward, and from the last slide the
  * first again when the show loops until Esc (design-slide-tools.md, Present button and
  * its menu). `from` itself at the end of a show that does not loop, and when no other slide

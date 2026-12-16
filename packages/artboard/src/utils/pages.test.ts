@@ -9,6 +9,7 @@ import {
   pageHeight,
   remapPageLinks,
   showOrder,
+  showStart,
   stepShown,
 } from './pages'
 import {
@@ -94,6 +95,13 @@ describe('pages', () => {
     expect(linkOf((pages[1].elements[0] as unknown as { children: unknown[] }).children[0])).toBe(
       'A',
     )
+  })
+  it('a custom show starts on its first shown slide', () => {
+    const pages = [createPage(), { ...createPage(), hidden: true }, createPage()] as Page[]
+    expect(showStart(pages, [1, 2, 0])).toBe(2)
+    expect(showStart(pages, [1])).toBe(1)
+    expect(showStart(pages, [])).toBeUndefined()
+    expect(showStart(pages, undefined)).toBeUndefined()
   })
   it('remapPageLinks follows links on words to the new page ids', () => {
     const text = createText({ text: 'see next' })

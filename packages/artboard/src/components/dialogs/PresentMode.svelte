@@ -6,7 +6,14 @@
   import { ChevronLeft, ChevronRight, Volume2, VolumeOff, X } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
-  import { hiddenNext, nextShown, pageHeight, showOrder, stepShown } from '../../utils/pages'
+  import {
+    hiddenNext,
+    nextShown,
+    pageHeight,
+    showOrder,
+    showStart,
+    stepShown,
+  } from '../../utils/pages'
   import { safeLinkUrl, slideStep } from '../../utils/links'
   import { resolveKind } from '../../export/html/kind'
   import { sectionRanges } from '../../sections/sections'
@@ -55,7 +62,7 @@
 
   /** a custom show plays only its slides, in its order, from its first */
   const order = untrack(() => showOrder(editor.doc, ui.customShow))
-  let index = $state(order?.[0] ?? untrack(() => editor.pageIndex))
+  let index = $state(untrack(() => showStart(editor.doc.pages, order) ?? editor.pageIndex))
   // however the show ends, the next one plays every slide again (but the presenter view
   // that Alt+F5 hands the show to plays the same custom show)
   $effect(() => () => {
