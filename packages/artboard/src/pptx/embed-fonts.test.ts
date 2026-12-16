@@ -13,6 +13,7 @@ import { validatePptx, xmllintAvailable } from '../../../../tools/ooxml-validate
 import { gladFontSetting } from '../export/glad-fonts'
 import { createDocument, createText } from '../utils/factory'
 import { embedPptxFonts } from './embed-fonts'
+import { DEFAULT_ZIP_LIMITS } from '@gladoffice/zip-gate'
 
 // a real face under a test family name
 const ttf = new Uint8Array(
@@ -76,6 +77,15 @@ describe('embedPptxFonts', () => {
     expect(eot.getUint32(12, true)).toBe(0)
     expect(eot.getUint16(34, true)).toBe(0x504c)
     expect(eot.getUint32(28, true)).toBe(400)
+  })
+
+  it('a deck its fonts push past the limits GladOffice opens is refused, not written', async () => {
+    const small = { ...DEFAULT_ZIP_LIMITS, maxTotalBytes: 200_000 }
+    const plain = await deck()
+    expect(Object.values(unzipSync(plain)).reduce((n, b) => n + b.length, 0)).toBeLessThan(
+      small.maxTotalBytes,
+    )
+    await expect(embedPptxFonts(plain, [face('regular')], ON, small)).rejects.toThrow(/limit/)
   })
 
   it('an embedded pptx font decodes back to the face that was written', async () => {

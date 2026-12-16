@@ -440,26 +440,30 @@ describe('.glad text runs', () => {
     expect(h.path).toBeUndefined()
   })
 
-  it('a shape path keeps 20,000 characters, a map part 500,000', () => {
+  it('a shape path keeps 500,000 characters, in a map or out of one', () => {
     const doc = createDocument({ name: 'paths', width: 100, height: 100 })
     const path = (n: number) => 'M0 0' + 'L1 1'.repeat(n)
-    // 20,000 characters exactly is kept, one more is dropped
-    const fits = createShape({ path: path(4999) })
-    const over = createShape({ path: path(4999) + '1' })
+    // 500,000 characters exactly is kept, one more is dropped; a map's land taken out of its
+    // map (Ungroup) keeps its path as it did inside
+    const fits = createShape({ path: path(124999) })
+    const over = createShape({ path: path(124999) + '1' })
     const long = path(30000)
+    const land = createShape({ name: 'Land', path: long })
     const map = createGroup({
       map: { region: 'world' },
       children: [createShape({ name: 'Land', path: long }), createShape({ path: path(130000) })],
     })
-    doc.pages[0].elements.push(fits, over, map)
-    expect(fits.path!.length).toBe(20000)
-    const [f, o, m] = parseGladOfficeFile(serializeDoc(doc)).pages[0].elements as [
+    doc.pages[0].elements.push(fits, over, land, map)
+    expect(fits.path!.length).toBe(500000)
+    const [f, o, l, m] = parseGladOfficeFile(serializeDoc(doc)).pages[0].elements as [
+      ShapeElement,
       ShapeElement,
       ShapeElement,
       GroupElement,
     ]
     expect(f.path).toBe(fits.path)
     expect(o.path).toBeUndefined()
+    expect(l.path).toBe(long)
     expect((m.children[0] as ShapeElement).path).toBe(long)
     expect((m.children[1] as ShapeElement).path).toBeUndefined()
   })
