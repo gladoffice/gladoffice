@@ -22,6 +22,15 @@
       "min": 15
     },
     {
+      "id": "pack-filter-commands",
+      "files": [
+        "packages/image-editor/src/packs/filters.ts"
+      ],
+      "pattern": "\\bfilter\\('(\\w+)'\\)",
+      "prefix": "command.",
+      "min": 12
+    },
+    {
       "id": "pack-modes",
       "files": [
         "packages/image-editor/src/packs/*.ts"
