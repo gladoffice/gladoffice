@@ -21,10 +21,12 @@ export function signDetached(
     key: id.privateKey,
     certificate: id.certificate,
     digestAlgorithm: forge.pki.oids.sha256,
+    // DER orders a SET by encoding, and forge writes them as listed: shortest first
+    // (contentType 24 bytes, signingTime 28 or 30, messageDigest 47).
     authenticatedAttributes: [
       { type: forge.pki.oids.contentType, value: forge.pki.oids.data },
-      { type: forge.pki.oids.messageDigest },
       { type: forge.pki.oids.signingTime, value: signingTime as unknown as string },
+      { type: forge.pki.oids.messageDigest },
     ],
   });
   p7.sign({ detached: true });

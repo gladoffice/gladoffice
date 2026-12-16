@@ -21,7 +21,7 @@ import {
   PERMISSION,
 } from '@/engine/pdfium/security';
 import { readAnnotations, ANNOT } from '@/engine/pdfium/annots';
-import { createSelfSignedId } from '@/engine/sign';
+import { createSelfSignedId, signDocument } from '@/engine/sign';
 import AddFilesDialog from '@/app/add-files/AddFilesDialog.svelte';
 import CompareDialog from '@/app/components/dialogs/CompareDialog.svelte';
 import MeasureDialog from '@/app/components/dialogs/MeasureDialog.svelte';
@@ -326,13 +326,46 @@ it('PDF sign dialog loads an ID with Enter and certifies the document', async ()
   click(screen.getByRole('option', { name: t('dialogs.sign.level3') }));
   click(screen.getByTestId('sign-submit'));
   await waitFor(() => expect(close).toHaveBeenCalledOnce(), { timeout: 10000 });
-  expect(protectActions.verify()[0]).toMatchObject({
+  expect((await protectActions.verifyDetailed())[0]).toMatchObject({
     intact: true,
     signer: 'Dialog Signer',
     reason: 'Approved',
     docMdp: 3,
   });
   expect(viewStore.getState().leftPanel).toBe('signatures');
+  expect(signStore.getState().id).toBeNull();
+});
+
+it('the sign dialog forgets the unlocked digital ID when it closes', async () => {
+  const { id } = await createSelfSignedId({ name: 'Closing Signer', password: 'x', days: 5 });
+  setup(SignDialog);
+  flushSync(() => signStore.getState().setId(id));
+  expect(screen.getByTestId('sign-id-label')).toHaveTextContent('Closing Signer');
+  await unmount(mounted.pop()!);
+  expect(signStore.getState().id).toBeNull();
+  signStore.getState().setId(id);
+  await documentStore
+    .getState()
+    .openBytes({ name: 'other.pdf', bytes: await makeFixture('blank') });
+  expect(signStore.getState().id).toBeNull();
+});
+
+it('the sign dialog refuses a document certified with no changes', async () => {
+  const { id } = await createSelfSignedId({ name: 'Certifier', password: 'x', days: 5 });
+  const certified = await signDocument(await makeFixture('text'), { id, pageIndex: 0, certify: 1 });
+  await documentStore.getState().openBytes({ name: 'certified.pdf', bytes: certified });
+  signStore.getState().setId(id);
+  setup(SignDialog);
+  expect(screen.getByText(t('signatures.docMdp.1'))).toBeInTheDocument();
+  expect(screen.getByTestId('sign-submit')).toBeDisabled();
+});
+
+it('cancelling the digital ID save creates nothing', async () => {
+  saveAs.mockResolvedValue({ ok: false, cancelled: true });
+  const id = await protectActions.createId({ name: 'Unsaved', password: 'x', years: 1 });
+  expect(id).toBeNull();
+  expect(signStore.getState().id).toBeNull();
+  expect(uiStore.getState().errorDialog).toBeNull();
 });
 
 it('PDF password dialog retries an encrypted file and error dialog dismisses its message', async () => {

@@ -366,6 +366,7 @@ The phase ledger with status and next command is in [`/TODO.md`](../../TODO.md).
 
 - [PDF agent](pdf-agent.md) defines the catalog, input checks, protected sources and tail-only run undo.
 - [Manual redaction scope](pdf-redaction-text-scope.md) defines exact Unicode terms and bounded annotation cleanup.
+- [PDF digital signatures](pdf-digital-signatures.md) defines when a signature is valid, revocation evidence, signing and the private key's lifetime.
 
 ## Current integration and acceptance references
 

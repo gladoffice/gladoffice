@@ -12,6 +12,27 @@ import {
   verifyTimestamp,
 } from './pki';
 import { readValidationData } from './ltv';
+import { sameBytes as equalBytes } from '@gladoffice/platform/same-bytes';
+
+// Any purpose, email protection, document signing, Microsoft document signing, Adobe
+// Authentic Documents Trust: the purposes PDF readers accept for a document signature.
+const DOCUMENT_PURPOSES = [
+  '2.5.29.37.0',
+  '1.3.6.1.5.5.7.3.4',
+  '1.3.6.1.5.5.7.3.36',
+  '1.3.6.1.4.1.311.10.3.12',
+  '1.2.840.113583.1.1.5',
+];
+/** Why the certificate's extended key usage rules out a document signature, if it does. */
+function purposeError(cert: pki.Certificate): string | undefined {
+  const purposes = (
+    cert.extensions?.find((e) => e.extnID === '2.5.29.37')?.parsedValue as
+      pki.ExtKeyUsage | undefined
+  )?.keyPurposes;
+  if (purposes && !purposes.some((p) => DOCUMENT_PURPOSES.includes(p)))
+    return 'Certificate purposes do not include document signing';
+  return undefined;
+}
 
 /** Offline verification against explicitly configured roots and embedded DSS data. */
 export async function verifySignaturesDetailed(
@@ -19,9 +40,10 @@ export async function verifySignaturesDetailed(
   bytes: Uint8Array,
   trusted: Uint8Array[] = [],
 ): Promise<SignatureReport[]> {
-  const jobs: { report: SignatureReport; cms: Uint8Array; data: Uint8Array }[] = [];
-  const reports = verifySignatures(doc, bytes, (report, cms, data) =>
-    jobs.push({ report, cms, data }),
+  const jobs: { report: SignatureReport; cms: Uint8Array; data: Uint8Array; range: Uint8Array }[] =
+    [];
+  const reports = verifySignatures(doc, bytes, (report, cms, data, range) =>
+    jobs.push({ report, cms, data, range }),
   );
   const roots = trusted.map((b) => pki.Certificate.fromBER(asBuffer(b)));
   let materials = emptyMaterials();
@@ -31,12 +53,29 @@ export async function verifySignaturesDetailed(
   } catch (e) {
     materialsError = e instanceof Error ? e.message : String(e);
   }
-  for (const { report, cms: der, data } of jobs) {
+  for (const { report, cms: der, data, range } of jobs) {
     report.trusted = false;
     report.ltv =
       materials.crls.length || materials.ocsps.length || materialsError ? 'incomplete' : 'absent';
     try {
+      if (report.subFilter === 'ETSI.RFC3161') {
+        // A document timestamp: the token's imprint is the byte range's digest.
+        const stamp = await verifyTimestamp(der, range, roots, undefined, materials);
+        report.intact = true;
+        report.error = undefined;
+        report.signer = certName(stamp.signerCertificate);
+        report.signingTime = stamp.time;
+        report.certificateValid = true;
+        report.trusted = stamp.trusted && !materialsError;
+        report.chainError = report.trusted ? undefined : (stamp.error ?? materialsError);
+        continue;
+      }
       const cms = cmsData(der);
+      // `data` is what verifySignatures established the CMS must sign; PKI.js verifies
+      // encapsulated content instead of `data` whenever the CMS has some.
+      const content = cms.encapContentInfo.eContent?.getValue();
+      if (content && !equalBytes(new Uint8Array(content), data))
+        throw new Error('The signature carries its own content');
       const result = await cms.verify({
         signer: 0,
         data: asBuffer(data),
@@ -66,6 +105,8 @@ export async function verifySignaturesDetailed(
             new Uint8Array(stamps[0]!.values[0]!.toBER(false)),
             signer.signature.valueBlock.valueHexView,
             roots,
+            undefined,
+            materials,
           );
           report.timestamp = {
             time: tsa.time,
@@ -86,7 +127,11 @@ export async function verifySignaturesDetailed(
       const certificates = (cms.certificates ?? []).filter(
         (c): c is pki.Certificate => c instanceof pki.Certificate,
       );
-      const chain = await validateChain(cert, certificates, roots, date, materials);
+      // Evidence that cannot be read may hold a revocation: trust nothing then.
+      const refused = purposeError(cert) ?? materialsError;
+      const chain = refused
+        ? { result: false, resultMessage: refused }
+        : await validateChain(cert, certificates, roots, date, materials);
       report.trusted = chain.result;
       report.chainError = chain.result ? undefined : chain.resultMessage;
       if (
