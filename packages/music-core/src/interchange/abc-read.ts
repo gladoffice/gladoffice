@@ -566,6 +566,10 @@ export function readTune(fileHeader: string[], lines: string[], report: ReportFn
           if ((v.barAcc.get(where) ?? v.key.alts[letter]) === alt) v.tiedFrom.set(where, p)
         }
     }
+    // a pitch a tie brought in was written without its accidental: its letter still holds it
+    const main = item.event.pitch
+    if (item.spell && main !== null && tied.includes(main))
+      v.tiedFrom.set(`${item.spell.letter}:${item.spell.octave}`, main)
   }
 
   const NOTE = /^((?:\^\^|\^\/?|__|_\/?|=)?)([A-Ga-g])([,']*)(\d*(?:\/+\d*)*)/

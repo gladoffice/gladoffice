@@ -195,6 +195,9 @@ describe('music ABC import', () => {
     const held = importAbc(tune('^F2 F2 f2 F2-|F2 F6|')).doc
     expect(pitches(track(held, 0))).toEqual([66, 66, 77, 66])
     expect(pitches(track(held, 1))).toEqual([66, 65])
+    // and on through every bar the tie goes on
+    const still = importAbc(tune('^F8-|F8-|F8|')).doc
+    expect([0, 1, 2].map((b) => track(still, b)[0]!.pitch)).toEqual([66, 66, 66])
     // lengths that are no single value become tied notes
     const long = importAbc(tune('C5 z3|')).doc
     expect(track(long, 0)).toEqual([
