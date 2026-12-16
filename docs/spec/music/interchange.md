@@ -1324,7 +1324,9 @@ import Worker`, `a notation file opened through the Worker names the XML part li
   `onUseAfterOpen` and `workerPartsOnUse`; shell.md, Idle preload of the main editors).
   Neither are the ABC and MIDI converters of Export (`exportNotation`, in the importer's
   module) nor the audio export's encoder Worker (`workersOnUse`): each loads with the first
-  export of its kind and is kept for an offline first use.
+  export of its kind and is kept for an offline first use, the FLAC and MP3 encoders that
+  Worker loads on use with it (`workerPartsOnUse`; `a Music audio export finds the encode
+Worker's FLAC and MP3 encoders offline`, `apps/web/tests/editor-preload.test.ts`).
   Conversions use a fresh
   file id and the source basename with `.gladmusic`, so saving cannot overwrite
   the source's platform handle. Generic `.xml` stays Code & Text in the shell.

@@ -149,6 +149,53 @@ it("a Music import finds the import Worker and its ZIP checks offline, not the s
   expect(preload.firstOpenAssets.music).not.toContain('assets/index-Z.js')
 })
 
+it("a Music audio export finds the encode Worker's FLAC and MP3 encoders offline", async () => {
+  vi.resetModules()
+  const { editorSources } = await import('../config/build-env')
+  const { workerImportGraph, workerModuleGraph } = await import('../config/capture-worker-graph')
+  const { editorPreload } = await import('../config/editor-preload')
+  const { bundle, chunks } = bundleFor(editorSources)
+  const asset = (fileName: string, source: string) =>
+    (bundle[fileName] = { type: 'asset', fileName, source } as unknown as OutputBundle[string])
+  const music = bundle['assets/music.js'] as OutputChunk
+  music.dynamicImports = ['assets/audio-encode-E.js']
+  const encode = {
+    type: 'chunk',
+    fileName: 'assets/audio-encode-E.js',
+    modules: { '/repo/apps/music/src/audio-encode.ts': {} },
+    imports: [],
+    dynamicImports: [],
+    code: 'new URL("audio-worker-A.js",import.meta.url)',
+  } as unknown as OutputChunk
+  bundle[encode.fileName] = encode
+  chunks.push(encode)
+  // the Worker loads each encoder with the first export of its format
+  asset('assets/audio-worker-A.js', 'import("./flac-F.js");import("./encode-N.js")')
+  asset('assets/flac-F.js', '')
+  asset('assets/encode-N.js', 'import("./mp3-M.js")')
+  asset('assets/mp3-M.js', '')
+  Object.assign(workerImportGraph, {
+    'worker:assets/audio-worker-A.js': ['assets/flac-F.js', 'assets/encode-N.js'],
+    'worker:assets/flac-F.js': [],
+    'worker:assets/encode-N.js': ['assets/mp3-M.js'],
+    'worker:assets/mp3-M.js': [],
+  })
+  Object.assign(workerModuleGraph, {
+    'worker:assets/flac-F.js': ['packages/music-core/src/flac.ts'],
+    'worker:assets/encode-N.js': ['packages/audio-core/src/encoders/encode.ts'],
+    'worker:assets/mp3-M.js': ['packages/audio-core/src/encoders/mp3.ts'],
+  })
+  const fail = (message: string): never => {
+    throw new Error(message)
+  }
+  const preload = editorPreload(bundle, chunks, [], fail)
+  const lists = JSON.parse(preload.source) as Record<string, Record<string, string[]>>
+  for (const file of ['assets/audio-worker-A.js', 'assets/flac-F.js', 'assets/mp3-M.js']) {
+    expect(preload.editorAssets.music, file).toContain(file)
+    expect(lists.opening!.music, file).not.toContain(file)
+  }
+})
+
 it("a new Docs file made offline finds the .docx build Worker's lazy parts (field check, OOXML repair)", async () => {
   vi.resetModules()
   const { editorSources } = await import('../config/build-env')
