@@ -351,6 +351,22 @@ describe('svg command', () => {
     expect(missing.json().message).toContain('none.json')
   })
 
+  it("svg apply replaceMarkup replaces the drawing headless, as Code mode's Apply does", async () => {
+    const dir = tempDir()
+    const file = join(dir, 'drawing.svg')
+    expect(
+      (await cli(['svg', 'create', '--out', file, '--width', '10', '--height', '10'], dir)).code,
+    ).toBe(0)
+    const markup =
+      '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="48"><rect width="10" height="10"/></svg>'
+    const ops = writeOps(dir, [{ op: 'replaceMarkup', markup }])
+    const r = await cli(['svg', 'apply', file, '--ops', ops], dir)
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+    const drawing = opened(file).project
+    expect(drawing).toMatchObject({ width: 64, height: 48 })
+    expect(Object.keys(drawing.nodes)).toHaveLength(1)
+  })
+
   it('svg apply best-effort keeps the valid ops beside a missing Lottie file and a bad palette', async () => {
     const dir = tempDir()
     const file = join(dir, 'drawing.svg')

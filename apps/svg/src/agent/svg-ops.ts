@@ -27,6 +27,7 @@ import { BONE_APPLY } from './svg-ops-bones'
 import { importShapeKit, needsShapeKit, type ShapeKit } from './shape-ops'
 import { traceBatch, type HrefTracer, type Traced } from './trace-op'
 import { lottieBatch, type Imported } from './lottie-op'
+import { markupReader, type MarkupReader } from './markup-op'
 export type { HrefTracer } from './trace-op'
 export { SVG_OP_NAMES, svgOpCatalogBody, svgGuide } from './svg-ops-catalog'
 export type { SvgOpGroup, SvgOpName } from './svg-ops-catalog'
@@ -107,7 +108,8 @@ export async function applySvgOps(
   if (needsClipper(ops)) clip = await loadClipper()
   const shapes = needsShapeKit(project, ops) ? await importShapeKit() : undefined
   const traced = await traceBatch(project, ops, tracer)
-  return applySvgOpsWith(project, ops, clip, shapes, traced, await lottieBatch(ops))
+  const lotties = await lottieBatch(ops)
+  return applySvgOpsWith(project, ops, clip, shapes, traced, lotties, await markupReader(ops))
 }
 
 /**
@@ -122,6 +124,7 @@ export function applySvgOpsWith(
   shapes?: ShapeKit,
   traced?: Map<number, Traced>,
   lotties?: Map<number, Imported>,
+  markup?: MarkupReader,
 ): SvgOpsResult {
   const ops = canonicalSvgOps(given)
   let next = project
@@ -135,6 +138,7 @@ export function applySvgOpsWith(
         ...(shapes ? { shapes } : {}),
         ...(traced?.has(index) ? { traced: traced.get(index)! } : {}),
         ...(lotties?.has(index) ? { lottie: lotties.get(index)! } : {}),
+        ...(markup ? { markup } : {}),
         created: [],
         warnings: [],
       }

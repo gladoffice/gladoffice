@@ -493,6 +493,18 @@
       "status": "covered"
     },
     {
+      "id": "menu.view.codeMode",
+      "label": "Code mode",
+      "surface": "menu",
+      "defined": "apps/svg/src/components/MenuBar/MenuBar.svelte",
+      "tests": [
+        "apps/svg/src/store/mode.test.ts › Code mode is Design with the pane, and Design or Animate leaves it",
+        "apps/svg/src/components/CodePane/CodePane.test.ts › Apply replaces the drawing in one undo step",
+        "e2e/web/svg-code-mode.spec.ts › Code mode shows the markup, Apply changes the drawing and Undo brings it back"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "menu.view.onionSkin",
       "label": "Onion skin",
       "surface": "menu",
@@ -3146,6 +3158,18 @@
         "apps/svg/src/agent/lottie-op.test.ts › refuses a file that is no Lottie and a file not read in",
         "apps/svg/src/agent/surface.test.ts › importLottie replaces the drawing with an attached Lottie file in one undo step",
         "packages/cli/tests/svg.test.ts › svg apply runs an asset's motions and swatches, an anchor and a Lottie import headless"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.svg_apply.replaceMarkup",
+      "label": "replaceMarkup",
+      "surface": "ai-op",
+      "defined": "apps/svg/src/agent/svg-ops-catalog.ts",
+      "tests": [
+        "apps/svg/src/agent/markup-op.test.ts › replaces the drawing as Code mode's Apply does",
+        "apps/svg/src/agent/markup-op.test.ts › rejects markup that does not parse",
+        "packages/cli/tests/svg.test.ts › svg apply replaceMarkup replaces the drawing headless, as Code mode's Apply does"
       ],
       "status": "covered"
     },

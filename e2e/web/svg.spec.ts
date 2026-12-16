@@ -264,7 +264,7 @@ test.describe('on a phone', () => {
     ).toBe(true)
 
     // the timeline fits under the canvas in Animate
-    await svg.getByRole('radio', { name: 'Animate' }).click()
+    await svg.locator('[data-command="svg.mode.animate"]').click()
     const timeline = (await svg.getByRole('region', { name: 'Timeline' }).boundingBox())!
     expect(timeline.x + timeline.width).toBeLessThanOrEqual(390)
     expect(timeline.y).toBeGreaterThanOrEqual(canvasBox.y)

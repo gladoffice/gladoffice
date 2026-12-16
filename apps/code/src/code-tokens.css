@@ -1,0 +1,50 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Code & Text's accent and syntax colours, also for the code field other editors show
+   (CodeField.svelte), in the same three theme blocks as packages/ui/src/tokens.css (light,
+   dark, system-dark fallback). The accent is the Code kind colour, which the shared tokens
+   switch per theme. */
+:is(.gladoffice-code, .code-field) {
+  --accent: var(--kind-code-accent);
+  --accent-dark: var(--kind-code-accent-hover);
+  --code-on-accent: var(--kind-code-on-accent);
+  --code-font: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+  --code-active-line: color-mix(in srgb, var(--kind-code-accent) 6%, transparent);
+  --code-selection: color-mix(in srgb, var(--kind-code-accent) 22%, transparent);
+  --code-search-match: rgb(234 179 8 / 35%);
+  --code-keyword: #7c3aed;
+  --code-string: #047857;
+  --code-number: #b45309;
+  --code-comment: #6b7280;
+  --code-type: #1d4ed8;
+  --code-property: #9d174d;
+  --code-function: #0e7490;
+  --code-invalid: #dc2626;
+}
+[data-theme='dark'] :is(.gladoffice-code, .code-field) {
+  --code-active-line: color-mix(in srgb, var(--kind-code-accent) 7%, transparent);
+  --code-selection: color-mix(in srgb, var(--kind-code-accent) 25%, transparent);
+  --code-search-match: rgb(234 179 8 / 30%);
+  --code-keyword: #c4b5fd;
+  --code-string: #6ee7b7;
+  --code-number: #fcd34d;
+  --code-comment: #9ca3af;
+  --code-type: #93c5fd;
+  --code-property: #f9a8d4;
+  --code-function: #67e8f9;
+  --code-invalid: #fca5a5;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']):not([data-theme='dark']) :is(.gladoffice-code, .code-field) {
+    --code-active-line: color-mix(in srgb, var(--kind-code-accent) 7%, transparent);
+    --code-selection: color-mix(in srgb, var(--kind-code-accent) 25%, transparent);
+    --code-search-match: rgb(234 179 8 / 30%);
+    --code-keyword: #c4b5fd;
+    --code-string: #6ee7b7;
+    --code-number: #fcd34d;
+    --code-comment: #9ca3af;
+    --code-type: #93c5fd;
+    --code-property: #f9a8d4;
+    --code-function: #67e8f9;
+    --code-invalid: #fca5a5;
+  }
+}

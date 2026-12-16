@@ -764,4 +764,12 @@ export default {
   'io.lottie.markersIgnored':
     'لا تدعم مجموعة ميزات Lottie المستخدمة هنا علامات أطراف الخطوط، لذا استُبعدت من التصدير.',
   'shortcuts.regions': 'التنقّل بين الشريط العلوي والمحرر',
+  // English until Dot translates them (TODO.md, Strings for Dot)
+  'mode.code': 'Code mode',
+  'menu.view.codeMode': 'Code Mode',
+  'code.region': 'Code',
+  'code.apply': 'Apply',
+  'code.discard': 'Discard',
+  'code.notApplied': 'Not applied',
+  'code.error': 'Nothing changed: {error}',
 } satisfies Record<EnglishKey, string>

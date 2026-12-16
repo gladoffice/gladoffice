@@ -1,0 +1,84 @@
+// SPDX-License-Identifier: Apache-2.0
+// Code mode's pane (docs/spec/svg-editor.md, Code mode).
+import { EditorView } from '@codemirror/view'
+import { render } from '@testing-library/svelte'
+import { flushSync } from 'svelte'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { serializeSvgFile } from '../../io/svg-file'
+import { createDefaultProject } from '../../model/factories'
+import { Editor, editorContext } from '../../store/editor.svelte'
+import { enterMode } from '../../store/mode'
+import { ReplaceProjectCommand } from '../../utils/file-operations'
+import CodePane from './CodePane.svelte'
+
+afterEach(() => document.body.replaceChildren())
+
+const PLAIN =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="48"><rect width="10" height="10"/></svg>'
+
+function setup() {
+  const editor = new Editor({ project: { ...createDefaultProject(), name: 'Drawing' } })
+  enterMode(editor, 'code')
+  const view = render(CodePane, { context: editorContext(editor) })
+  const field = EditorView.findFromDOM(view.container.querySelector<HTMLElement>('.cm-editor')!)!
+  const text = () => field.state.doc.toString()
+  const type = (markup: string) => {
+    field.dispatch({ changes: { from: 0, to: field.state.doc.length, insert: markup } })
+    flushSync()
+  }
+  const button = (command: string) =>
+    view.container.querySelector<HTMLButtonElement>(`[data-command="svg.code.${command}"]`)!
+  return { editor, view, text, type, button }
+}
+
+describe('the code pane', () => {
+  it('the pane shows what Save writes and follows an undo', async () => {
+    const { editor, text, view } = setup()
+    const before = editor.document.project
+    expect(view.getByRole('region', { name: 'Code' })).toBeTruthy()
+    expect(text()).toBe(serializeSvgFile(before))
+    editor.document.execute(ReplaceProjectCommand({ ...before, width: 321 }, 'test'))
+    await vi.waitFor(() => expect(text()).toContain('width="321"'))
+    editor.document.undo()
+    await vi.waitFor(() => expect(text()).toBe(serializeSvgFile(before)))
+  })
+
+  it('Apply replaces the drawing in one undo step', () => {
+    const { editor, type, button } = setup()
+    const before = editor.document.project
+    expect(button('apply').disabled).toBe(true)
+    type(PLAIN)
+    button('apply').click()
+    flushSync()
+    expect(editor.document.project).toMatchObject({ name: 'Drawing', width: 64, height: 48 })
+    editor.document.undo()
+    expect(editor.document.project).toBe(before)
+    expect(editor.document.canUndo()).toBe(false)
+  })
+
+  it('invalid markup shows the error and changes nothing', () => {
+    const { editor, type, button, view } = setup()
+    const before = editor.document.project
+    type('<svg xmlns="http://www.w3.org/2000/svg"><rect></svg>')
+    button('apply').click()
+    flushSync()
+    expect(view.getByRole('alert').textContent).toMatch(/^Nothing changed: \S/)
+    expect(editor.document.project).toBe(before)
+    expect(editor.document.canUndo()).toBe(false)
+  })
+
+  it('unapplied edits are marked and kept across a canvas edit', async () => {
+    const { editor, type, button, text, view } = setup()
+    type(PLAIN)
+    expect(view.getByText('Not applied')).toBeTruthy()
+    editor.document.execute(
+      ReplaceProjectCommand({ ...editor.document.project, width: 99 }, 'test'),
+    )
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    expect(text()).toBe(PLAIN)
+    button('discard').click()
+    flushSync()
+    expect(text()).toContain('width="99"')
+    expect(view.queryByText('Not applied')).toBeNull()
+  })
+})

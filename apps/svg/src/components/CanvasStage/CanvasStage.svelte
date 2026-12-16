@@ -239,9 +239,9 @@
 
   // A mode change shows or hides the timeline: fit the artboard into the new view, once
   // the layout has settled.
-  let fittedMode = editor.mode.mode
+  let fittedMode: string = editor.mode.mode
   $effect(() => {
-    const mode = editor.mode.mode
+    const mode = editor.mode.code ? 'code' : editor.mode.mode
     if (mode === fittedMode) return
     fittedMode = mode
     const frame = requestAnimationFrame(() => editor.viewport.fit())

@@ -362,10 +362,56 @@ origin only`, `Preview original animation plays the Lottie on the content origin
 
 ## Editing and animation
 
-- Two modes: **Design** (the static artwork; no timeline) and **Animate** (timeline,
-  playhead, auto-key). A document with animation opens in Animate. Entering Animate turns
-  auto-key on, so Animate records by default (the user may turn it off); Design turns it
-  off. Every mode change fits the artboard into the view again, as the canvas changes size.
+- Three modes: **Design** (the static artwork; no timeline), **Animate** (timeline,
+  playhead, auto-key) and **Code** (below). A document with animation opens in Animate.
+  Entering Animate turns auto-key on, so Animate records by default (the user may turn it
+  off); Design and Code turn it off. Every mode change fits the artboard into the view
+  again, as the canvas changes size. The top bar's mode switch is three icon buttons (owner
+  decision, 2026-12-16), each named only by its tooltip and accessible name, "Design mode",
+  "Animate mode", "Code mode": Design an anchor on a curve with its two handles, Animate a
+  running figure with three speed lines (both drawn in `Icon.svelte` in Lucide's 24-unit,
+  2-px stroke style), Code Lucide's `code-xml` (`</>`); tests select them by
+  `data-command="svg.mode.<mode>"`. The View menu shows the same three as checked items with
+  their text labels. Shift+A toggles Design and Animate (from Code it goes to Animate); Code
+  has no key of its own.
+- <a id="code-mode"></a>**Code mode** (owner decisions, 2026-12-16): Design mode with the
+  drawing's markup in a code pane beside the canvas (canvas left, code right; on a phone,
+  under the canvas). The canvas keeps Design's tools, selection and Properties.
+  - **What it shows:** exactly what Save writes (`serializeSvgFile`), in Code & Text's code
+    field (`@gladoffice/code/code-field`: CodeMirror with Code & Text's colours and keys, the
+    XML syntax and line numbers; no search panel, whose labels CodeMirror does not
+    translate). It follows every edit, undo and redo included, about 200 ms after the last
+    one; the new text replaces only the part that changed, so the scroll position and the
+    cursor stay where they were.
+  - **Editing:** the user types in the pane; nothing reaches the drawing until **Apply**
+    (the pane's button, or Ctrl/Cmd+Enter in the pane). Apply reads the text as an opened
+    `.svg` is read, through the core `drawingFromMarkup` (`io/svg-file.ts`): the markup is
+    parsed into the model, never put into the page. When its artwork still matches its
+    GladOffice model, the model is kept (animation and bones too); when the artwork was
+    edited, the artwork wins and is imported as any SVG, as **Open the markup instead**
+    does. The result replaces the drawing as ONE undoable step, in the same tab and file,
+    under the drawing's own name. Markup that does not parse changes nothing: the pane
+    shows the parser's message (the browser's own text) until the next Apply.
+  - **Unapplied edits:** while the pane's text differs from the drawing, the pane says
+    "Not applied" beside Apply and **Discard** (back to the drawing's markup), and edits on
+    the canvas do not overwrite it. Leaving Code mode keeps the pane and its text (with its
+    own undo history) for the tab's life, hidden; coming back shows it as it was. The draft
+    is not part of the document: Save writes the drawing, and closing the tab drops it
+    (the simplest correct behaviour: no extra dialog).
+  - **Keys:** in the pane Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z and Ctrl/Cmd+Y undo and redo the
+    typing, not the drawing; Escape (with the search panel closed) moves the focus to the
+    canvas. The pane is a labelled region ("Code"), after the canvas in the focus order.
+  - **Lazy:** the pane, its code field and CodeMirror load the first time Code mode is
+    entered (`codePane`, `src/lazy-parts.ts`), in no first open. Strings are in the
+    editor's dictionaries (`code.*`).
+  - Acceptance: `store/mode.test.ts`: `Code mode is Design with the pane, and Design or
+Animate leaves it`; `io/svg-markup.test.ts`: `markup round trip keeps the drawing`, `edited
+artwork wins over the model`, `invalid markup throws the parser's message`;
+    `components/CodePane/CodePane.test.ts`: `the pane shows what Save writes and follows an
+undo`, `Apply replaces the drawing in one undo step`, `invalid markup shows the error and
+changes nothing`, `unapplied edits are marked and kept across a canvas edit`;
+    `e2e/web/svg-code-mode.spec.ts`: `Code mode shows the markup, Apply changes the drawing and
+Undo brings it back`.
 - **Loop** (play once): a **Loop** checkbox beside Duration and Frame rate in the
   timeline's settings, on by default. It is part of the document: undoable, saved in the
   metadata (File format, Loop or play once), set by the agent's `setTiming` op (`loop`).
@@ -1637,7 +1683,11 @@ the Motion menu does, and names the drawing's motions when refused`). On a rigge
     `lottieBatch` imports it before the ops run, as `traceBatch` traces (2026-12-07, parity
     audit S5; `importLottie replaces the drawing with a Lottie JSON or dotLottie file,
 keeping its name; later ops edit it`, `importLottie replaces the drawing with an attached
-Lottie file in one undo step`).
+Lottie file in one undo step`). `replaceMarkup {markup}` replaces the drawing with SVG
+    markup through the same `drawingFromMarkup` as Code mode's Apply (the drawing keeps its
+    name; the importer's notes are `svg_import` warnings; markup that does not parse is
+    rejected with the parser's message; `replaceMarkup replaces the drawing as Code mode's
+Apply does`, `replaceMarkup rejects markup that does not parse`).
 - **In the app:** `EditorHandle.agent` is the shared `AgentSurface` with the tools
   `svg_read`, `svg_apply` and `guide {topic}`. A batch of ops is ONE undo step through
   the editor's command history, like the user's own edits; the selection and playhead are

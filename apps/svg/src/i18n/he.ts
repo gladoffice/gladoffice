@@ -752,4 +752,12 @@ export default {
   'props.marker.bar': 'קו רוחבי',
   'io.lottie.markersIgnored': 'הייצוא ל־Lottie אינו תומך בסמנים בקצות הקווים, ולכן הם הושמטו.',
   'shortcuts.regions': 'מעבר בין הסרגל העליון לעורך',
+  // English until Dot translates them (TODO.md, Strings for Dot)
+  'mode.code': 'Code mode',
+  'menu.view.codeMode': 'Code Mode',
+  'code.region': 'Code',
+  'code.apply': 'Apply',
+  'code.discard': 'Discard',
+  'code.notApplied': 'Not applied',
+  'code.error': 'Nothing changed: {error}',
 } satisfies Record<EnglishKey, string>

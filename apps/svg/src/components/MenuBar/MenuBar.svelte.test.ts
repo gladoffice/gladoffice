@@ -119,12 +119,15 @@ describe('the menu bar', () => {
     flushSync()
     const shortcuts = () =>
       view.getAllByRole('menuitemradio').map((item) => item.querySelector('kbd')?.textContent)
-    // the mode that is on has no shortcut: Shift+A switches to the other one
-    expect(shortcuts()).toEqual([
-      editor.mode.mode === 'design' ? undefined : 'Shift+A',
-      editor.mode.mode === 'animate' ? undefined : 'Shift+A',
-    ])
-    expect(shortcuts().filter(Boolean)).toHaveLength(1)
+    // Shift+A toggles Design and Animate: shown on the mode it switches to, never on Code
+    expect(editor.mode.mode).toBe('animate')
+    expect(shortcuts()).toEqual(['Shift+A', undefined, undefined])
+    view.getAllByRole('menuitemradio')[2]!.click()
+    flushSync()
+    expect([editor.mode.mode, editor.mode.code]).toEqual(['design', true])
+    view.getByRole('button', { name: 'View' }).click()
+    flushSync()
+    expect(shortcuts()).toEqual([undefined, 'Shift+A', undefined])
   })
 
   it('menu shortcuts name the platform modifier, never Ctrl/Cmd', () => {

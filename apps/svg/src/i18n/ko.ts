@@ -777,4 +777,12 @@ export default {
   'props.marker.bar': '막대',
   'io.lottie.markersIgnored': '이 Lottie 내보내기는 선 끝 마커를 지원하지 않아 제외했습니다.',
   'shortcuts.regions': '상단 표시줄과 편집기 사이에서 포커스 이동',
+  // English until Dot translates them (TODO.md, Strings for Dot)
+  'mode.code': 'Code mode',
+  'menu.view.codeMode': 'Code Mode',
+  'code.region': 'Code',
+  'code.apply': 'Apply',
+  'code.discard': 'Discard',
+  'code.notApplied': 'Not applied',
+  'code.error': 'Nothing changed: {error}',
 } satisfies Record<EnglishKey, string>

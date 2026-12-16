@@ -36,8 +36,15 @@ export const en = {
   'menu.assetsTip': 'Insert from SVG asset library',
 
   'mode.switch': 'Editor mode',
-  'mode.design': 'Design',
-  'mode.animate': 'Animate',
+  'mode.design': 'Design mode',
+  'mode.animate': 'Animate mode',
+  'mode.code': 'Code mode',
+  'menu.view.codeMode': 'Code Mode',
+  'code.region': 'Code',
+  'code.apply': 'Apply',
+  'code.discard': 'Discard',
+  'code.notApplied': 'Not applied',
+  'code.error': 'Nothing changed: {error}',
 
   'toolbar.label': 'Drawing tools',
   'tool.select': 'Select',

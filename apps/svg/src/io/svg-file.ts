@@ -243,6 +243,22 @@ function markupOnly(text: string, fileName: string): OpenedSvg {
 }
 
 /**
+ * Markup typed in Code mode or given to the replaceMarkup op, read as an opened file is, but
+ * the artwork wins when it no longer matches the model: that is the edit the user made
+ * (docs/spec/svg-editor.md, Code mode). Markup that does not parse throws the parser's text.
+ */
+export function drawingFromMarkup(text: string, name: string) {
+  const error = new DOMParser()
+    .parseFromString(trustedHtml(text), 'image/svg+xml')
+    .querySelector('parsererror')
+  // Chromium wraps its message between two headings, in a div
+  if (error) throw new Error((error.querySelector('div') ?? error).textContent?.trim())
+  const opened = readSvgFile(text, `${name}.svg`)
+  const chosen = opened.markupDiffers ? opened.importMarkup() : opened
+  return { project: { ...chosen.project, name }, warnings: chosen.warnings }
+}
+
+/**
  * Opens an `.svg`: the project model from its GladOffice metadata when that is present and
  * valid (also when the markup differs from it: `markupDiffers`), otherwise an import of the
  * SVG itself.

@@ -284,9 +284,12 @@ class SelectionState {
  */
 class ModeState {
   mode = $state<EditorMode>('animate')
+  /** Code mode is Design with the code pane (svg-editor.md, Code mode). */
+  code = $state(false)
 
-  setMode(mode: EditorMode): void {
+  setMode(mode: EditorMode, code = false): void {
     this.mode = mode
+    this.code = code
   }
 }
 
