@@ -6,6 +6,8 @@ import {
   MUSIC_MIME,
   groupReport,
   isMusicPackage,
+  keepsSounds,
+  loadVoiceCheck,
   measureRanges,
   type InterchangeNote,
   type MixNote,
@@ -580,6 +582,8 @@ export async function mountEditor(
       if (readBack.has(doc)) bytes = serialize(doc)
       else
         try {
+          // a song whose sounds were kept in this session never loaded the check on open
+          if (keepsSounds(doc)) await loadVoiceCheck()
           bytes = serializeReadable(doc)
           readBack.add(doc)
         } catch (error) {
