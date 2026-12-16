@@ -7,6 +7,7 @@
 import { adjustmentDef, renderOf } from '../adjust/registry'
 import { blank, clone, styled, type BlendMode, type Layer, type Pixels } from '../pixels'
 import { nativeCanvas, type NativeCanvas } from './native-blend'
+import { maskValue } from './mask-value'
 import { styledBox } from './style'
 
 type Box = [number, number, number, number]
@@ -70,14 +71,6 @@ function blendColor(mode: BlendMode, cb: Rgb, cs: Rgb): Rgb {
     default:
       return setLum([...cb], lum(cs))
   }
-}
-
-/** a mask's value (0–1) at picture pixel `p`: its grey (luma) times its alpha */
-export function maskValue(mask: Uint8ClampedArray, p: number): number {
-  const i = p * 4
-  return (
-    ((0.299 * mask[i]! + 0.587 * mask[i + 1]! + 0.114 * mask[i + 2]!) / 255) * (mask[i + 3]! / 255)
-  )
 }
 
 /** the layer's mask, when it has one switched on */

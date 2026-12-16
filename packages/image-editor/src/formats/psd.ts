@@ -14,7 +14,7 @@ import {
   type PixelData,
 } from 'ag-psd'
 import type { LayerData } from '../codec'
-import { maskValue } from '../layers/composite'
+import { maskValue } from '../layers/mask-value'
 import { blank, type BlendMode, type Pixels } from '../pixels'
 import { styleFromPsd, styleToPsd } from './psd-effects'
 import {
