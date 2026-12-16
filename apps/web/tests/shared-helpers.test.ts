@@ -577,13 +577,27 @@ describe("PDF's idle part", () => {
     // zod's switch must run before any editor module: never with shell-core, which imports the
     // shell's dictionary; with the import-free site links, as before the quick bar
     expect(sharedLibraryChunk('/repo/apps/web/src/zod-jitless.ts')).toBe('site-links')
-    expect(sharedLibraryChunk('/repo/apps/web/src/site-links.ts')).toBe('site-links')
+    for (const file of [
+      'apps/web/src/site-links.ts',
+      'apps/web/src/brand.ts',
+      'apps/web/src/offline-pref.ts',
+      'packages/platform/src/file-stem.ts',
+      'packages/platform/src/native-sheets-engines.ts',
+      'packages/platform/src/package-formats.ts',
+    ]) {
+      expect(sharedLibraryChunk(`/repo/${file}`)).toBe('site-links')
+      // none imports anything, so the chunk takes nothing else in
+      expect(readFileSync(resolve(repo, file), 'utf8')).not.toMatch(/^import (?!type )/m)
+    }
     // the quick bar's recent files, the Region and the update checks: desktop only, so out of
     // the shell's entry, in a chunk only the shell's page imports
     const main = readFileSync(resolve(repo, 'apps/web/src/main.ts'), 'utf8')
     expect(main).toMatch(/import\('\.\/lib\/desktop-startup'\)/)
     expect(main).not.toMatch(/onQuickBarOpenRecent|system_region|followUpdates/)
     expect(sharedLibraryChunk('/repo/apps/web/src/lib/desktop-startup.ts')).toBeUndefined()
+    // nothing from the shell's entry chunk, which Rollup would cut out into a chunk of its own
+    const startup = readFileSync(resolve(repo, 'apps/web/src/lib/desktop-startup.ts'), 'utf8')
+    expect(startup).not.toMatch(/^import (?!type )[^\n]*'\.\/update-prompts\.svelte'/m)
     // the close guards unsaved work: registered at once, never after a lazy load
     expect(main).toMatch(/void onWindowCloseRequested\(/)
   })

@@ -169,8 +169,10 @@ export function sharedLibraryChunk(id: string): string | undefined {
   // the shell's modules the quick bar's page shares (config/shared-helpers.ts)
   if (shellCore.test(path)) return 'shell-core'
   if (libraryInsert.test(path)) return 'library-insert'
-  // zod's switch and the site links, both without imports, stay one chunk as before the quick
-  // bar's page split them (2026-12-15): the switch running early anywhere is what it is for
+  // zod's switch, the site links and the other small shell modules without imports that the
+  // quick bar's page, the editor page or a lazy part share with the shell: one chunk, not one
+  // each (2026-12-15: seven requests and about 0.3 KB Brotli in the shell's initial
+  // JavaScript); the switch running early anywhere is what it is for
   if (siteLinks.test(path)) return 'site-links'
   // three.js (config/scene3d-chunks.ts)
   return editorControlChunk(path) ?? scene3dChunk(path)
@@ -180,7 +182,8 @@ const svelteRuntime =
 const preloadHelper = '\0vite/preload-helper.js'
 const reactCore =
   /\/node_modules\/react\/(?:index|jsx-runtime|cjs\/react(?:-jsx-runtime)?\.production)\.js/
-const siteLinks = /\/apps\/web\/src\/(?:site-links|zod-jitless)\.ts$/
+const siteLinks =
+  /\/(?:apps\/web\/src\/(?:site-links|zod-jitless|brand|offline-pref)|packages\/platform\/src\/(?:file-stem|native-sheets-engines|package-formats))\.ts$/
 const shellLanguage = /\/packages\/i18n\/src\/(?:index|key-names)\.ts$/
 const offThread =
   /\/packages\/markdown-docx\/src\/(?:off-thread|markup-jobs|diagrams-core)\.ts$|\/packages\/platform\/src\/(?:timed-worker|content-digest-off-page|content-digest-job)\.ts$|\/node_modules\/w3c-keyname\//

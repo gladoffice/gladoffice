@@ -39,8 +39,8 @@ const { default: UpdateSettingPrompt } =
   await import('../../src/components/UpdateSettingPrompt.svelte')
 const { default: UpdateReadyPrompt } = await import('../../src/components/UpdateReadyPrompt.svelte')
 const { default: AppUpdatesDialog } = await import('../../src/components/AppUpdatesDialog.svelte')
-const { askFirstRunIfUnanswered, followUpdates, updatePrompts } =
-  await import('../../src/lib/update-prompts.svelte')
+const { updatePrompts } = await import('../../src/lib/update-prompts.svelte')
+const { askFirstRunIfUnanswered, followUpdates } = await import('../../src/lib/desktop-updates')
 const { workspace } = await import('../../src/lib/workspace.svelte')
 const { install } = await import('../../src/lib/install.svelte')
 
@@ -84,7 +84,7 @@ const base = {
 /** a start of the app: the page asks the app whether the question was answered */
 const start = async (info: Record<string, unknown>) => {
   app.info = info
-  await askFirstRunIfUnanswered()
+  await askFirstRunIfUnanswered(updatePrompts)
   await show(UpdateSettingPrompt)
 }
 const settingDialog = () => document.querySelector<HTMLDialogElement>('#update-setting-prompt')!
@@ -157,7 +157,7 @@ it('the first-run question is not shown for a .deb with our apt source or a Stor
 /** the app's own check found a version this package installs, with the setting Ask me */
 const found = async (version = '0.2.0') => {
   const notices: unknown[] = []
-  await followUpdates((line) => notices.push(line))
+  await followUpdates(updatePrompts, (line) => notices.push(line))
   await show(UpdateReadyPrompt)
   app.listener?.({ state: 'available', version, action: 'offer' })
   await settle()

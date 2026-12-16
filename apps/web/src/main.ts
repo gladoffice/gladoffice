@@ -73,6 +73,7 @@ import {
 import { listenForBridge, listenForDesktopBridge } from './page-bridge-listener'
 import { applyStoredOnReturn, gateAppAi, settingsRefresh, setUsable } from './lib/ai-in-use.svelte'
 import { startTitleBar } from './lib/title-bar.svelte'
+import { updatePrompts } from './lib/update-prompts.svelte'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { followMotionLevel } from '@gladoffice/platform/motion-level'
 import { migrateStoredAiConfiguration } from './settings/stored-keys'
@@ -334,7 +335,7 @@ void restoreSession(
 if (platform.app === 'desktop') {
   void onDesktopOpen(openFromSystem)
   // the quick bar's recent files, the Region and the update checks
-  void import('./lib/desktop-startup').then((m) => m.startDesktop())
+  void import('./lib/desktop-startup').then((m) => m.startDesktop(updatePrompts))
 }
 // any close of the window asks about unsaved changes, then waits for a version a save is
 // still making, local or git (desktop-electron.md, Unsaved changes on close; git-folder.md,

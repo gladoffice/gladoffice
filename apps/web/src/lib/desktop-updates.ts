@@ -108,3 +108,16 @@ export function listenForUpdates(
     if (line) show(line)
   })
 }
+
+/** the page's update prompts (update-prompts.svelte.ts), passed in so this stays off the page */
+interface Prompts {
+  firstRun: boolean
+  ready: string | undefined
+}
+
+export async function askFirstRunIfUnanswered(prompts: Prompts): Promise<void> {
+  if (asksFirstRun(await updateInfo())) prompts.firstRun = true
+}
+
+export const followUpdates = (prompts: Prompts, show: (line: UpdateLine) => void) =>
+  listenForUpdates(show, (version) => (prompts.ready = version))
