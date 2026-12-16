@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Home's Recent files: the list, stars and order.
-import { type OfficeFile, platform } from '@gladoffice/platform'
+import { type OfficeFile, PlatformError, platform } from '@gladoffice/platform'
 import { type RecentSort, keptStars } from '../../recent-order'
 import { askConfirm } from '../dialogs.svelte'
 import { messageForError } from '../error-message'
@@ -63,7 +63,12 @@ export async function clearRecent(): Promise<void> {
 /** A forgotten file's versions go with the copy kept of it (docs/spec/version-history.md). */
 async function forgetVersions(ids: string[]): Promise<void> {
   const { versionStore } = await import('../../versions/store')
-  await versionStore().forget(ids)
+  await versionStore()
+    .forget(ids)
+    .catch((error: unknown) => {
+      // a browser with no local storage at all kept no versions
+      if (!(error instanceof PlatformError && error.code === 'storage-unavailable')) throw error
+    })
 }
 
 function saveStars(starred: string[]): Promise<void> {
