@@ -161,6 +161,13 @@ for (const [name, customMime] of [
   ['wrong glob', mimeDefinition.replace('*.glad', '*.json')],
   ['wrong MIME type', mimeDefinition.replace('vnd.gladoffice.design+zip', 'zip')],
   ['malformed XML', mimeDefinition.replace('</mime-info>', '')],
+  [
+    'no MusicXML types',
+    mimeDefinition.replace(
+      / *<mime-type type="application\/vnd\.recordare[\s\S]*?<\/mime-type>\n/g,
+      '',
+    ),
+  ],
 ]) {
   test(`deb inspection rejects ${name} custom MIME metadata`, { skip: !hasDpkg }, () => {
     const artifact = fixture({ customMime })
@@ -297,6 +304,37 @@ test(
         assert.ok(subclasses.split('\n').includes(`${type} ${parent}`), ext)
         // a package without its name is still one: the stored mimetype first (gladdoc.md, The ZIP form)
         if (parent === 'application/zip') assert.ok(magic.includes(`mimetype${type}`), ext)
+      }
+    } finally {
+      rmSync(directory, { recursive: true, force: true })
+    }
+  },
+)
+
+test(
+  'custom MIME definition adds MusicXML scores by glob, as XML and ZIP',
+  {
+    skip:
+      process.platform !== 'linux' || spawnSync('update-mime-database', ['-v']).error !== undefined,
+  },
+  () => {
+    const directory = mkdtempSync(join(tmpdir(), 'gladoffice-mime-musicxml-'))
+    try {
+      mkdirSync(join(directory, 'packages'))
+      writeFileSync(join(directory, 'packages/com.gladoffice.GladOffice.xml'), mimeDefinition)
+      const result = spawnSync('update-mime-database', [directory], {
+        encoding: 'utf8',
+        timeout: 10000,
+      })
+      assert.equal(result.status, 0, result.stderr)
+      const globs = readFileSync(join(directory, 'globs2'), 'utf8').split('\n')
+      const subclasses = readFileSync(join(directory, 'subclasses'), 'utf8').split('\n')
+      for (const [type, ext, parent] of [
+        ['application/vnd.recordare.musicxml+xml', 'musicxml', 'application/xml'],
+        ['application/vnd.recordare.musicxml', 'mxl', 'application/zip'],
+      ]) {
+        assert.ok(globs.includes(`50:${type}:*.${ext}`), ext)
+        assert.ok(subclasses.includes(`${type} ${parent}`), ext)
       }
     } finally {
       rmSync(directory, { recursive: true, force: true })

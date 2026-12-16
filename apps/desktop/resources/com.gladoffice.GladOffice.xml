@@ -45,4 +45,16 @@
     <sub-class-of type="application/json"/>
     <glob pattern="*.gladmusic"/>
   </mime-type>
+  <!-- Not ours: shared-mime-info lacks MusicXML, so no file manager offers GladOffice for a
+       score (owner decision, 2026-12-16; docs/spec/desktop.md, File associations) -->
+  <mime-type type="application/vnd.recordare.musicxml+xml">
+    <comment>MusicXML score</comment>
+    <sub-class-of type="application/xml"/>
+    <glob pattern="*.musicxml"/>
+  </mime-type>
+  <mime-type type="application/vnd.recordare.musicxml">
+    <comment>Compressed MusicXML score</comment>
+    <sub-class-of type="application/zip"/>
+    <glob pattern="*.mxl"/>
+  </mime-type>
 </mime-info>

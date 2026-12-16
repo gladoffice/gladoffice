@@ -320,7 +320,15 @@ All of this already exists and is unchanged by the Alpha work:
     `OpenWithProgids` entry, the kept `<class>_backup` value, an empty default or one naming
     GladOffice's removed class, and an `OpenWithProgids` key or extension key left empty, for
     the other formats and for GladOffice's own. Linux has no rank: the desktop file
-    lists every MIME type and the desktop environment keeps the user's defaults. The
+    lists every MIME type and the desktop environment keeps the user's defaults.
+    `com.gladoffice.GladOffice.xml` holds GladOffice's own types, with one exception (owner
+    decision, 2026-12-16): it also defines MusicXML's two registered types,
+    `application/vnd.recordare.musicxml+xml` (`*.musicxml`, an XML file) and
+    `application/vnd.recordare.musicxml` (`*.mxl`, a ZIP file), by glob and superclass only.
+    Distributions' shared-MIME databases up to at least shared-mime-info 2.4 define neither, so
+    without them a file manager knows no type for a score and never offers GladOffice in Open
+    With. The definitions use the registered names a newer database would use, so they merge
+    with its own; they set no default application, so GladOffice is only offered. The
     Store package declares every type (MSIX, below); Windows asks the user before it
     changes a default for a packaged app.
 
@@ -1053,7 +1061,7 @@ an alternate handler`, `GladOffice owns .gladaudio, both forms`, `the Windows in
 keeps the earlier default for every format GladOffice did not invent`, `another program whose
 class has a plain name keeps its default and its class`, `updating and then uninstalling
 leaves no own format pointing at a removed class`, `the Linux MIME definitions cover every
-GladOffice format the desktop file names`.
+GladOffice format and MusicXML, nothing else`.
 
 Native (`cargo test`, `native/core/src/launch_files.rs`):
 `document_folders_given_at_launch_open_as_folders`,

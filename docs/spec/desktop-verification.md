@@ -40,7 +40,13 @@ payload requirements, which `scripts/package.mjs` hands electron-builder as the 
   magic rule for the stored `mimetype` entry a `.glad` package starts with (a ZIP local
   header, then `mimetypeapplication/vnd.gladoffice.design+zip` at offset 30, as EPUB's rule;
   editors/design.md, The .glad file).
-  It does not redefine system MIME types, install generated MIME caches, set a
+  The same file defines GladOffice's other own types (`.gladdoc`, `.gladsheet` and
+  `.gladaudio` the same way, `.gladmusic` as JSON) and, as the one exception to "own types
+  only" (owner decision, 2026-12-16; desktop.md, File associations), MusicXML's
+  `application/vnd.recordare.musicxml+xml` (`*.musicxml`, superclass `application/xml`) and
+  `application/vnd.recordare.musicxml` (`*.mxl`, superclass `application/zip`), which the
+  distribution's database lacks, so file managers offer GladOffice in Open With.
+  It does not redefine other system MIME types, install generated MIME caches, set a
   default application or add maintainer scripts. The distribution's shared-MIME
   database integration remains responsible for its normal installed update.
 - The complete build-produced `dist/licenses` directory is copied unchanged into
@@ -86,10 +92,11 @@ Acceptance criteria (`<case>` names one test per listed case):
 - `deb inspection rejects an executable script in place of the ELF binary`
 - `deb inspection rejects missing advertised MIME associations`
 - `deb inspection rejects a missing application launcher`
-- `custom MIME definition compiles to a case-insensitive gladoffice glob and JSON superclass`
+- `custom MIME definition compiles to a case-insensitive gladoffice glob, ZIP superclass and magic`
+- `custom MIME definition adds MusicXML scores by glob, as XML and ZIP`
 - `deb inspection preserves the complete build license inventory byte for byte`
 - `deb inspection rejects <case> custom MIME metadata` (missing, wrong glob, wrong
-  MIME type, malformed XML)
+  MIME type, malformed XML, no MusicXML types)
 - `deb inspection rejects <case> payload` (missing NOTICE, altered nested license,
   extra, empty, symlinked or executable license, symlinked license directory)
 - `deb inspection fails closed on expected build inputs: <case>` (missing directory,

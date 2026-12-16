@@ -378,12 +378,28 @@ test('uninstalling leaves no key of GladOffice behind, for its own formats too',
   assert.equal(other.read(DOCX, ''), '')
 })
 
-test('the Linux MIME definitions cover every GladOffice format the desktop file names', () => {
+test('the Linux MIME definitions cover every GladOffice format and MusicXML, nothing else', () => {
   const xml = read('../resources/com.gladoffice.GladOffice.xml')
   const types = [...xml.matchAll(/<mime-type type="([^"]+)">([\s\S]*?)<\/mime-type>/g)]
   const defined = Object.fromEntries(types.map(([, type, body]) => [type, body]))
   const mimes = Object.values(own).map(({ mime }) => mime)
-  assert.deepEqual(Object.keys(defined).sort(), mimes.sort())
+  // the one exception to own types only (owner decision, 2026-12-16): the system lacks them
+  const musicxml = {
+    musicxml: ['application/vnd.recordare.musicxml+xml', 'application/xml'],
+    mxl: ['application/vnd.recordare.musicxml', 'application/zip'],
+  }
+  const borrowed = Object.values(musicxml).map(([mime]) => mime)
+  assert.deepEqual(Object.keys(defined).sort(), [...mimes, ...borrowed].sort())
+  for (const [ext, [mime, parent]] of Object.entries(musicxml)) {
+    assert.ok(
+      associations.some((a) => a.ext.includes(ext) && a.mimeType === mime),
+      ext,
+    )
+    assert.match(defined[mime], new RegExp(`<glob pattern="\\*\\.${ext}"/>`), ext)
+    assert.ok(defined[mime].includes(`<sub-class-of type="${parent}"/>`), ext)
+    // a score's own type: never a magic rule that could claim other XML or ZIP files
+    assert.doesNotMatch(defined[mime], /<magic/, ext)
+  }
   for (const [ext, { mime }] of Object.entries(own)) {
     const body = defined[mime]
     assert.match(body, new RegExp(`<glob pattern="\\*\\.${ext}"/>`), ext)
