@@ -72,11 +72,17 @@ after the release it follows and before the next one (`1.0.0-alpha.1` <
    tar -xzf ../gladoffice-web.tar.gz                                     # the deployed folders, at the root
    bun install --frozen-lockfile --ignore-scripts                        # the deploy checks need the sources, not a build
    node tools/release-manifest.mjs --check . --manifest ../gladoffice-web-manifest.txt
+   node tools/packs/packs.mjs fetch --only fonts                          # the pinned hosted fonts, which the build check compares with the font sites
+   node tools/ci/release-gate.mjs && node tools/check-deploy.mjs          # every guard of `bun run deploy`, before anything is uploaded
    ```
 
-   Then upload the asset sites and run `bun run deploy` from that checkout
+   Only when both pass, upload the asset sites and run `bun run deploy` from that checkout
    ([deploy-cloudflare.md](deploy-cloudflare.md), steps 6 and 8; no build step). The deploy
-   commands run the release gate first, with the commit's tag, and stop when it fails.
+   commands run the release gate and the deploy guard again, with the commit's tag, and stop
+   when either fails; run first, they can no longer stop the Workers' upload after the asset
+   sites already took the new release. The folders are bound to the tag by the attested
+   manifest; a local build is never deployed this way (a deploy of folders built by hand is
+   not bound to the gated commit; TODO.md).
 
 7. **Desktop release**, by hand, when the web release is live, on its tag (or a later one):
 
