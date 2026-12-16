@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// Metadata segments of a JPEG (Exif, XMP, IPTC, comments), found and cut without
-// touching the coded picture (docs/spec/office-hidden-data.md, picture-metadata).
+// Metadata segments of a JPEG (Exif, XMP, IPTC, comments, Content Credentials), found and cut
+// without touching the coded picture (docs/spec/office-hidden-data.md, picture-metadata).
 
 interface JpegMetadata {
-  /** what the picture carries: Exif, GPS, XMP, IPTC, comment */
+  /** what the picture carries: Exif, GPS, XMP, IPTC, comment, C2PA */
   kinds: string[]
   /** the Exif orientation, when there is one */
   orientation?: number
