@@ -264,7 +264,11 @@ const CHECKS = {
         `${page}: CSP script-src has no hash`,
       )
       expect(/;\s*sandbox allow-scripts\b/.test(csp), `${page}: CSP has no sandbox`)
-      expect(!/allow-same-origin/.test(csp), `${page}: CSP sandbox allows the same origin`)
+      // the one named exception (docs/spec/architecture.md, Outside content): HTML to Word
+      expect(
+        page.startsWith('html2docx.') || !/allow-same-origin/.test(csp),
+        `${page}: CSP sandbox allows the same origin`,
+      )
       expect(
         csp.includes(`frame-ancestors ${origin(sites.main)}`),
         `${page}: framed by others than ${origin(sites.main)}`,

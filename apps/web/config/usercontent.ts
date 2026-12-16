@@ -202,7 +202,10 @@ function pageSources(appOrigins: readonly string[]): Record<ContentPage, PageSou
         contentReceiver(appOrigins, 'function (data) { gladofficeHtml2docx.answer(data) }'),
       ],
       policy: `default-src 'none'; style-src 'unsafe-inline'; ${LOCAL_FILES}; ${COMMON}`,
-      sandbox: 'allow-scripts',
+      // the one named exception (architecture.md, Outside content): html2canvas copies the
+      // page into a child frame and reads it, which a page of another opaque origin refuses;
+      // the page keeps the content origin, never the app's
+      sandbox: 'allow-scripts allow-same-origin',
       isolated: true,
     },
   }

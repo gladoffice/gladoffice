@@ -23,7 +23,15 @@ export const CONTENT_SANDBOX: Readonly<Record<ContentPage, string>> = {
   'svg-run': 'allow-scripts',
   lottie: 'allow-scripts',
   'measure-hyperframes': 'allow-scripts',
-  html2docx: 'allow-scripts',
+  // the one named exception (architecture.md, Outside content): html2canvas reads a child
+  // frame of its own, which another opaque origin would refuse; still not the app's origin
+  html2docx: 'allow-scripts allow-same-origin',
+}
+
+/** the origin a framed content page's messages come from: its own one, else opaque */
+export function contentFrameOrigin(frame: HTMLIFrameElement): string {
+  const flags = (frame.getAttribute('sandbox') ?? '').split(/\s+/)
+  return flags.includes('allow-same-origin') ? contentOrigin() : 'null'
 }
 
 // each read as `import.meta.env.<name>`, which the build replaces by its value: a read of the
@@ -61,20 +69,25 @@ const readyFrames = new WeakSet<HTMLIFrameElement>()
 /**
  * Sends `message` to `frame` once its content page says it is ready, and again whenever it
  * reloads; at once when the page is ready already (the content changed, the page did not).
- * Only that frame's ready counts; the frame is sandboxed, so its origin is opaque ("null")
+ * Only that frame's ready counts, from the origin its sandbox gives it (`contentFrameOrigin`),
  * and the message goes to it alone. Returns a function that stops listening.
  */
 export function sendWhenReady(
   frame: HTMLIFrameElement,
   message: Record<string, unknown>,
 ): () => void {
-  const send = () =>
-    frame.contentWindow?.postMessage({ ...message, type: 'gladoffice-content' }, '*')
+  // an opaque origin can only be addressed as '*'; the frame is the only receiver either way
+  const send = (origin: string) =>
+    frame.contentWindow?.postMessage(
+      { ...message, type: 'gladoffice-content' },
+      origin === 'null' ? '*' : origin,
+    )
   const ready = (event: MessageEvent) => {
-    if (event.source !== frame.contentWindow || event.origin !== 'null') return
+    const origin = contentFrameOrigin(frame)
+    if (event.source !== frame.contentWindow || event.origin !== origin) return
     if ((event.data as { type?: unknown } | null)?.type !== 'gladoffice-content-ready') return
     readyFrames.add(frame)
-    send()
+    send(origin)
   }
   addEventListener('message', ready)
   return () => removeEventListener('message', ready)

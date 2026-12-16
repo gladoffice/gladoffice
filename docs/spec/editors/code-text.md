@@ -130,10 +130,12 @@ nowhere and in-page links still scroll`, `reports whether anything was removed`.
   express (gradients, icons, decorated boxes) becomes a picture. html2docx drives a
   browser page, so the app runs it inside one, on the content origin (owner decision,
   2026-12-16; architecture.md, Outside content): a hidden frame of its `html2docx` page,
-  sandboxed `allow-scripts` without same-origin, gets the source once it says it is ready,
+  sandboxed `allow-scripts allow-same-origin` (the one named exception on the content
+  origin: html2canvas reads a child frame of its own, which a page without same-origin
+  cannot; architecture.md, Outside content), gets the source once it says it is ready,
   replaces its own document with the sanitised page (`apps/web/src/html2docx-page.ts`),
   runs the converter there, takes screenshots with html2canvas and sends the .docx to its
-  parent alone; the app takes it only from that frame (origin `null`), and the export goes
+  parent alone; the app takes it only from that frame at the content origin, and the export goes
   to the shell like the Markdown one. The page cannot reach its frame element, so for a
   wider layout it asks its parent to resize the frame (`gladoffice-html2docx-viewport`,
   sizes the app clamps to 1–8,192 px). The page's policy allows scripts by hash only, so

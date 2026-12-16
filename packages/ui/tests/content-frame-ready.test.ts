@@ -3,7 +3,7 @@
 // The app answers a content page's ready only from that frame, at the opaque origin a
 // sandboxed page has (docs/spec/architecture.md, Outside content, Messages, checked both ways).
 import { afterEach, expect, it, vi } from 'vitest'
-import { sendWhenReady } from '../src/content-frame'
+import { CONTENT_SANDBOX, contentOrigin, sendWhenReady } from '../src/content-frame'
 
 afterEach(() => document.body.replaceChildren())
 
@@ -38,4 +38,23 @@ it('the app answers only its own frame’s ready, from the opaque origin, with t
   // once it stops listening, a reload's ready is not answered
   ready(frame.contentWindow, 'null')
   expect(posted).toHaveBeenCalledOnce()
+})
+
+it('a same-origin content page is answered only from the content origin', () => {
+  // the one named exception (architecture.md, Outside content): html2docx keeps its origin
+  const { frame, posted } = framed()
+  frame.setAttribute('sandbox', CONTENT_SANDBOX.html2docx)
+  expect(frame.getAttribute('sandbox')).toContain('allow-same-origin')
+  const stop = sendWhenReady(frame, { html: '<p>x</p>' })
+  ready(frame.contentWindow, 'null')
+  ready(frame.contentWindow, location.origin)
+  ready(frame.contentWindow, 'https://attacker.example')
+  expect(posted).not.toHaveBeenCalled()
+  ready(frame.contentWindow, contentOrigin())
+  expect(posted).toHaveBeenCalledOnce()
+  expect(posted).toHaveBeenCalledWith(
+    { html: '<p>x</p>', type: 'gladoffice-content' },
+    contentOrigin(),
+  )
+  stop()
 })

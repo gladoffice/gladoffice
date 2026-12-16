@@ -37,7 +37,11 @@ describe('the content site', () => {
     for (const page of Object.keys(site.pages) as ContentPage[]) {
       const policy = policyOf(page)
       expect(policy.get('sandbox'), page).toMatch(/^allow-scripts\b/)
-      expect(policy.get('sandbox'), page).not.toMatch(/allow-same-origin|allow-top-navigation/)
+      expect(policy.get('sandbox'), page).not.toMatch(/allow-top-navigation/)
+      // the one named exception keeps the content origin (html2canvas reads a child frame)
+      if (page === 'html2docx')
+        expect(policy.get('sandbox')).toBe('allow-scripts allow-same-origin')
+      else expect(policy.get('sandbox'), page).not.toMatch(/allow-same-origin/)
       expect(policy.get('frame-ancestors'), page).toBe(APP)
       expect(policy.get('base-uri'), page).toBe("'none'")
       expect(policy.get('default-src'), page).toBe("'none'")
@@ -260,7 +264,7 @@ describe('the content site', () => {
     )
     expect(policy.get('connect-src')).toBe("'none'")
     expect(policy.get('img-src')).toBe('data: blob:')
-    expect(policy.get('sandbox')).toBe('allow-scripts')
+    expect(policy.get('sandbox')).toBe('allow-scripts allow-same-origin')
     // as a browser parses the page: the bundles' text (`<!--` and the like) ends no script
     // early, so each is the script its hash names
     const parsed = new JSDOM(site.files[site.pages.html2docx]!).window.document.scripts

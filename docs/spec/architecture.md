@@ -1286,7 +1286,17 @@ nor offers a reload`.
         nothing loaded but `data:`/`blob:` (an embed: `https:`), `connect-src 'none'` but
         for an embed, `base-uri 'none'`, `frame-ancestors` the app's origin, and `sandbox
 allow-scripts` (with popups for `show` and `embed`): an opaque origin however it is
-        opened. All but `embed` are isolated (COEP `require-corp`, CORP `cross-origin`); an
+        opened. One named exception (owner decision, 2026-12-16): `html2docx` is sandboxed
+        `allow-scripts allow-same-origin`, so it has the content origin itself, never the
+        app's. html2canvas draws a page by copying it into a child frame and reading that
+        frame's document; in a page without same-origin the child gets another opaque origin,
+        every read is refused, and what Word cannot express would come out with no picture.
+        The page still runs only its own scripts (by hash), loads nothing but `data:` and
+        `blob:`, connects nowhere, is framed by the app only and stays on another origin than
+        the app, out of reach of its storage, its windows and the desktop app's IPC (no
+        preload in subframes). The app takes its ready and its answers from that frame at the
+        content origin, not `null` (`a same-origin content page is answered only from the
+content origin`, `packages/ui/tests/content-frame-ready.test.ts`). All but `embed` are isolated (COEP `require-corp`, CORP `cross-origin`); an
         embed loads other sites' scripts and is framed `credentialless` (Chromium). The
         site's `/*` rule refuses everything else (`default-src 'none'; frame-ancestors
 'none'`).
