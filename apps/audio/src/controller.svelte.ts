@@ -64,11 +64,7 @@ export class AudioController {
   /** seconds recorded so far, shown as the time while recording */
   elapsed = $state(0)
   level = $state(0)
-  #busy = $state(0)
-  /**
-   * Working…: each step sets it and clears it in a finally; steps may overlap (Play's mix
-   * while an effect's dialog loads), so it holds until the last one ends.
-   */
+  #busy = $state(0) // Working… holds until the last of overlapping steps ends
   get busy(): boolean {
     return this.#busy > 0
   }
