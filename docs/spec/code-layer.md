@@ -510,7 +510,8 @@ element with `--run-code`, none without). Each one that runs is a clip of its pa
 seconds into the page (its `time` hides it outside its span, as any element), at the
 export's scale, through one runner per page, closed with the page. Same file, same frames:
 the seed comes from the element's id and every frame is a capture at its moment (the
-frame's own moment, also on a page's last frame, which shows the page's end pose). A frame
+frame's own moment, also on a page's last frame, which shows the page's end pose; never
+rounded, so `Math.floor(t * fps)` counts every frame once). A frame
 is drawn at the opacity of the element and its groups that no step sets (what the still
 picture has; a step's opacity is applied as for any layer), each once. A code
 element that does not run (untrusted, not `seek`, an unknown runtime) and a frame whose
@@ -523,6 +524,7 @@ Acceptance (`export/video/code.test.ts`): `code that runs becomes a clip on the 
 `the last frame's code draws that frame's moment, not the page's end`, `a code frame keeps
 the opacity of the element and its groups`, `code that does not run keeps its poster and is
 noted`, `a frame whose capture fails shows the poster and is noted`;
+(`export/video/artwork-reader.test.ts`) `a code clip gets the exact moment of every frame`;
 (`packages/cli/tests/code-export.test.ts`, a local Chrome) `--run-code exports the
 code's own frames, the same each time`, `without --run-code the export shows the poster and
 warns code_not_run`, `render --time --run-code draws the code at that moment`, `render

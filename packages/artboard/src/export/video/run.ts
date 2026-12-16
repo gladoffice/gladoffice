@@ -134,7 +134,7 @@ const ARTWORK_KEEP = 256 * 1024 * 1024
  * else holding its last moment), each moment drawn on the page by `draw` (the worker cannot
  * decode SVG); a moment already drawn is reused while the frames kept fit ARTWORK_KEEP.
  */
-function artworkReader(
+export function artworkReader(
   duration: number,
   loop: boolean,
   draw: (ms: number) => Promise<Picture | null>,
@@ -147,8 +147,14 @@ function artworkReader(
   return {
     async frame(seconds) {
       const ms = seconds * 1000
+      // a code element (no end) gets the frame's exact moment: rounded, frame 1 at 30 fps
+      // would be 33.33 ms, and a script counting Math.floor(t * 30) would draw frame 0 again
       let at =
-        duration > 0 ? Math.round((loop ? ms % duration : Math.min(ms, duration)) * 100) / 100 : 0
+        duration === Infinity
+          ? ms
+          : duration > 0
+            ? Math.round((loop ? ms % duration : Math.min(ms, duration)) * 100) / 100
+            : 0
       if (loop && at >= duration) at = 0
       if (kept.has(at)) return kept.get(at)!
       const image = ((await draw(at))?.image ?? null) as Frame | null
