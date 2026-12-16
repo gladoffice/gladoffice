@@ -141,6 +141,69 @@ describe('3D model', () => {
     for (const [input] of fetch.mock.calls) expect(String(input)).not.toMatch(/^data:/)
   })
 
+  test('a glTF whose buffer is inside it opens, and its outside pictures are left blank, named and never fetched', async () => {
+    // the browser's path, where three reads pictures with fetch, createImageBitmap and self.URL:
+    // Node's own path never asks the loader for an outside picture, so the barrier goes unused
+    vi.stubGlobal('createImageBitmap', async () => ({ width: 1, height: 1, close() {} }))
+    vi.stubGlobal('self', globalThis)
+    const real = globalThis.fetch
+    const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation((input, init) => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
+      if (url.startsWith('data:') || url.startsWith('blob:')) return real(input, init)
+      return Promise.reject(new TypeError(`network request to ${url}`))
+    })
+    try {
+      const positions = new Float32Array([0, 0, 0, 1, 0, 0, 1, 1, 0])
+      const uvs = new Float32Array([0, 0, 1, 0, 1, 1])
+      const bytes = new Uint8Array(positions.byteLength + uvs.byteLength)
+      bytes.set(new Uint8Array(positions.buffer), 0)
+      bytes.set(new Uint8Array(uvs.buffer), positions.byteLength)
+      const tracker = 'https://tracker.example/pixel.png'
+      const gltf = {
+        asset: { version: '2.0' },
+        scene: 0,
+        scenes: [{ nodes: [0] }],
+        nodes: [{ mesh: 0 }],
+        meshes: [{ primitives: [{ attributes: { POSITION: 0, TEXCOORD_0: 1 }, material: 0 }] }],
+        materials: [{ pbrMetallicRoughness: { baseColorTexture: { index: 0 } } }],
+        textures: [{ source: 0 }],
+        images: [{ uri: tracker }],
+        buffers: [
+          {
+            byteLength: bytes.length,
+            uri: `data:application/octet-stream;base64,${Buffer.from(bytes).toString('base64')}`,
+          },
+        ],
+        bufferViews: [
+          { buffer: 0, byteOffset: 0, byteLength: positions.byteLength },
+          { buffer: 0, byteOffset: positions.byteLength, byteLength: uvs.byteLength },
+        ],
+        accessors: [
+          {
+            bufferView: 0,
+            componentType: 5126,
+            count: 3,
+            type: 'VEC3',
+            min: [0, 0, 0],
+            max: [1, 1, 0],
+          },
+          { bufferView: 1, componentType: 5126, count: 3, type: 'VEC2' },
+        ],
+      }
+      const { object, missing } = await loadModel(utf8(JSON.stringify(gltf)), 'tracked.gltf')
+      expect(triangles(object)).toBe(1)
+      expect(missing).toEqual([tracker])
+      const mesh = object.children[0] as Mesh
+      expect((mesh.material as MeshStandardMaterial).map?.image).toMatchObject({
+        width: 1,
+        height: 1,
+      })
+      for (const [input] of fetch.mock.calls) expect(String(input)).toMatch(/^(data|blob):/)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
   test('an OBJ with no OBJ statement is unreadable', async () => {
     const noise = new Uint8Array([0x7d, 0x2e, 0xe8, 0x08, 0x0a, 0x9b, 0xf3, 0x75, 0x16, 0x73, 0x97])
     await expect(loadModel(noise, 'bad.obj')).rejects.toThrow(ModelError)
