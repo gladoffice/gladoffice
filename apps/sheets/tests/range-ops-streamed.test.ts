@@ -1,0 +1,142 @@
+// SPDX-License-Identifier: Apache-2.0
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { parseAddress } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import { executeCopyRange } from '../src/renderer/op-executor/range-copy'
+import { readCopySourceDirect } from '../src/renderer/univer-sync'
+import type { OpRun } from '../src/renderer/op-executor/types'
+import type { LazyWorkbookState } from '../src/renderer/univer-state'
+
+/// Range ops on a workbook opened in value mode: file formulas stay in the
+/// harvested index, never in the grid's formula model.
+
+vi.mock('../src/renderer/univer-sync', () => ({
+  readCopySourceDirect: vi.fn(),
+  pinStreamedPrecedents: vi.fn(async () => true),
+  applyRangeInLoadedChunks: vi.fn(
+    async (_r: unknown, _ref: unknown, _s: unknown, bounds: unknown, apply: (b: unknown) => void) =>
+      apply(bounds),
+  ),
+  applyJournalOverlay: vi.fn(),
+  loadVisibleRange: vi.fn(),
+  pushVisualUndo: vi.fn(),
+}))
+vi.mock('../src/renderer/plan-operations', () => ({
+  carryCopyFormulasPlan: vi.fn(() => ({ ok: true, needs: new Map() })),
+}))
+vi.mock('../src/renderer/style-replay-undo', () => ({ replaceRangeStyles: vi.fn() }))
+
+type GridCell = { v?: string | number | boolean | null; f?: string | null; t?: number }
+
+function fakeSheet(cells: Map<string, GridCell>) {
+  const written = new Map<string, GridCell>()
+  const range = (startRow: number, startColumn: number, rows = 1, columns = 1) => {
+    const grid = <T>(read: (cell: GridCell | undefined) => T): T[][] =>
+      Array.from({ length: rows }, (_, r) =>
+        Array.from({ length: columns }, (_, c) => read(cells.get(`${startRow + r}:${startColumn + c}`))),
+      )
+    return {
+      getCellDatas: () => grid((cell) => cell ?? null),
+      getValues: () => grid((cell) => cell?.v ?? null),
+      getFormulas: () => grid((cell) => cell?.f ?? ''),
+      getValue: () => cells.get(`${startRow}:${startColumn}`)?.v ?? null,
+      getFormula: () => cells.get(`${startRow}:${startColumn}`)?.f ?? '',
+      setValues: (matrix: GridCell[][]) =>
+        matrix.forEach((row, r) =>
+          row.forEach((cell, c) => written.set(`${startRow + r}:${startColumn + c}`, cell)),
+        ),
+    }
+  }
+  return {
+    written,
+    sheet: {
+      getSheetId: () => 's1',
+      getSheetName: () => 'Sheet1',
+      getMaxRows: () => 100,
+      getRange: (rowOrAddress: number | string, column?: number, rows?: number, columns?: number) => {
+        if (typeof rowOrAddress === 'string') {
+          const address = parseAddress(rowOrAddress)
+          return range(address.row, address.column)
+        }
+        return range(rowOrAddress, column ?? 0, rows, columns)
+      },
+    },
+  }
+}
+
+function valueModeState(formulaText = new Map<string, string>()): LazyWorkbookState {
+  return {
+    formulaMode: false,
+    flags: { preloadComplete: true },
+    file: { sheets: [{ id: 's1', name: 'Sheet1', rowCount: 100, columnCount: 10 }] },
+    editJournal: {
+      cells: new Map(),
+      structuralOps: new Map(),
+      bulkConstantFills: new Map(),
+      sheets: { added: new Set(), removed: new Set() },
+    },
+    formulaText: new Map([['s1', formulaText]]),
+    loadedRanges: new Map(),
+  } as unknown as LazyWorkbookState
+}
+
+function makeRun(state: LazyWorkbookState, sheet: unknown): OpRun {
+  const runtime = {
+    univerAPI: { getActiveWorkbook: () => ({ getWorkbook: () => ({ getStyles: () => null }) }) },
+  }
+  return {
+    ctx: {
+      runtime,
+      state,
+      lazyWorkbookRef: { current: state },
+      setMessage: () => {},
+      setPendingEdits: () => {},
+    },
+    workbook: null,
+    sheetById: () => sheet,
+    plannedOps: [],
+    plannedCellContents: new Map(),
+    imageData: new Map(),
+    notices: [],
+    markApplied: () => {},
+    userFacing: false,
+    assertCurrent: () => {},
+  } as unknown as OpRun
+}
+
+const directCell = (cell: Partial<Record<'v' | 'f' | 'fileFormula', unknown>>) => ({
+  v: null,
+  t: null,
+  s: null,
+  f: null,
+  fileFormula: null,
+  ...cell,
+})
+
+describe('copy_range Paste Values in value mode', () => {
+  beforeEach(() => vi.mocked(readCopySourceDirect).mockReset())
+
+  it('pastes the computed result of a formula typed this session', async () => {
+    // the direct read gives a journaled formula with no value; the grid holds its result
+    vi.mocked(readCopySourceDirect).mockResolvedValue([[directCell({ f: '=A2*B2' })]] as never)
+    const { sheet, written } = fakeSheet(new Map([['1:2', { v: 42, f: '=A2*B2' }]]))
+    const state = valueModeState()
+    await executeCopyRange(
+      { op: 'copy_range', sheetId: 's1', source: 'C2', target: 'D2', paste: 'values' },
+      makeRun(state, sheet),
+    )
+    expect(written.get('1:3')).toMatchObject({ v: 42, f: null })
+  })
+
+  it('refuses when the session formula has no result in the grid', async () => {
+    vi.mocked(readCopySourceDirect).mockResolvedValue([[directCell({ f: '=A2*B2' })]] as never)
+    const { sheet, written } = fakeSheet(new Map())
+    await expect(
+      executeCopyRange(
+        { op: 'copy_range', sheetId: 's1', source: 'C2', target: 'D2', paste: 'values' },
+        makeRun(valueModeState(), sheet),
+      ),
+    ).rejects.toThrow(/C2/)
+    expect(written.size).toBe(0)
+  })
+})
