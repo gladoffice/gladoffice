@@ -974,11 +974,14 @@ a clip or a 3D model that could not be written, a picture that could not be read
 the animation effects it plays as another one or leaves out. Only the first count as left
 out (`exportLosses` in `packages/pptx-artboard/src/export-paint.ts`, shared by the app's
 toast, the save onto a .pptx and the CLI's warning): the second leave their element in the
-file. The editor's toast (Export › PowerPoint and a save onto a .pptx, the save worker's
-included) says both in one: `{count} elements could not be exported to PowerPoint` and
-`PowerPoint plays the animations of {count} elements as others or leaves them out`
-(`export/pptx-notice.ts`; `saving onto a PowerPoint file says when it plays animations as
-others`, `mount.test.ts`). An element without a name of its own is written under PowerPoint's default name
+file. The editor's toast (Export › PowerPoint, where it is the closing toast in place of
+"Exported", and a save onto a .pptx, the save worker's included) says both in one:
+`{count} elements could not be exported to PowerPoint` and `PowerPoint plays {count}
+animation effects as others or leaves them out` (each effect counted once, as
+`exportLosses` lists them; `export/pptx-notice.ts`). A recovery capture says nothing, and
+what it wrote is said at the next save, whose own notice no longer has it (the capture
+already wrote those slides): `saving onto a PowerPoint file says when it plays animations as
+others`, `mount.test.ts`. An element without a name of its own is written under PowerPoint's default name
 (`Video 3`), never under its `.glad` id. Acceptance: `approximated animation effects are not
 counted as elements left out` (`tests/export.test.ts`), `an unnamed clip is written under
 PowerPoint's name, not its id` (`tests/media.test.ts`), `the PowerPoint warning names each
@@ -1014,10 +1017,11 @@ validates`.
 - **Gradient angle** is written with `scaled="1"` (E/generate.ts:1097): an angle that is not
   a multiple of 90° on a non-square box draws differently. Shapes can pass `rawFillXml` to
   `setElementFill` to write `scaled="0"`; backgrounds cannot.
-- **Transition duration:** the engine writes no `spd`/`p14:dur` (E/generate.ts:1536).
-  Patching `slide.bodySuffix` in the new package can add `spd`. The slides op
-  `setTransition` takes `duration` (ms) and writes it as that `spd` (fast up to 600 ms, med
-  up to 875 ms, slow above), as the export does.
+- **Transition duration:** the engine writes no `spd`/`p14:dur` (E/generate.ts:1536), but
+  for a morph its own `spd="slow" p14:dur="800"`. Patching `slide.bodySuffix` in the new
+  package can add `spd`. The slides op `setTransition` takes `duration` (ms) and writes it as
+  that `spd` (fast up to 600 ms, med up to 875 ms, slow above), as the export does, over
+  the engine's own; where the engine wrote a `p14:dur` (a morph), the exact ms too.
 - **Animation effects** `typewriter` and `count-up` (played as wipe and fade), `loop`,
   `hover` and `scroll` steps and `scroll-parallax` (left out), the page camera when it has
   more than three depth layers or moves an element touching the slide's edge (`drift`).

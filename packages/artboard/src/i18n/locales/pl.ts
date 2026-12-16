@@ -292,8 +292,8 @@ export default {
   'No notes for this slide': 'Brak notatek do tego slajdu',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'Edytowalne slajdy (.pptx)',
-  'PowerPoint plays the animations of {count} elements as others or leaves them out':
-    'PowerPoint plays the animations of {count} elements as others or leaves them out',
+  'PowerPoint plays {count} animation effects as others or leaves them out':
+    'PowerPoint plays {count} animation effects as others or leaves them out',
   '{count} elements could not be exported to PowerPoint':
     'Nie udało się wyeksportować do PowerPointa elementów: {count}',
   'Show or hide the page strip': 'Pokaż lub ukryj pasek stron',

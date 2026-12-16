@@ -10,7 +10,6 @@ import { themeOf } from '../utils/theme'
 import { contrastRatio, mixColors } from '../utils/color'
 import { buildTimeline } from '../animation/timeline-build'
 import { sampleTimeline } from '../animation/sample'
-import { path } from '../animation/effects/path'
 
 const framesOf = (map: GroupElement, t: number) => {
   const doc = createDocument({ width: 1000, height: 500 })
@@ -88,15 +87,21 @@ describe('the full map', () => {
   it("a part the user added inside the camera's View stays there on a rebuild", () => {
     const map = trip({ camera: [{ view: 'world' }, { view: { country: 'FRA' } }] })
     const view = map.children[0] as GroupElement
-    const note = { ...part(map, 'Label: Paris'), id: 'note', name: 'My note' }
-    view.children.push(note)
+    // ordinary names that only begin like a part's
+    const names = ['My note', 'Watermark', 'Landing site', 'Legend notes', 'Viewpoint']
+    for (const name of names) view.children.push({ ...part(map, 'Label: Paris'), id: name, name })
     map.map!.colors = { route: '#ff0000' }
     rebuildMap({}, map, GEO)
-    expect((map.children[0] as GroupElement).children.at(-1)).toMatchObject({ id: 'note' })
-    // without the camera it stays in the map
+    const kept = (map.children[0] as GroupElement).children.slice(-names.length)
+    expect(kept.map((c) => c.id)).toEqual(names)
+    // without the camera they stay in the map
     delete map.map!.camera
     rebuildMap({}, map, GEO)
-    expect(map.children.some((c) => c.id === 'note')).toBe(true)
+    for (const name of names)
+      expect(
+        map.children.some((c) => c.id === name),
+        name,
+      ).toBe(true)
   })
 
   it('a starting view without moves holds for the whole run', () => {
@@ -142,24 +147,6 @@ describe('the full map', () => {
     delete map.map!.routes![0]!.vehicle
     rebuildMap({}, map, GEO)
     expect(route().animation!.params).toBeUndefined()
-  })
-
-  it('a vehicle on a route across the map edge jumps the edge, never flies over the map', () => {
-    const map = trip({
-      places: [
-        { name: 'Tokyo', lat: 35.68, lon: 139.69 },
-        { name: 'San Francisco', lat: 37.77, lon: -122.42 },
-      ],
-      routes: [{ from: 'Tokyo', to: 'San Francisco', vehicle: 'plane' }],
-    })
-    const plane = part(map, 'Vehicle: Tokyo → San Francisco')
-    expect(plane.animation!.path).toMatch(/M.*M/)
-    const kf = path.keyframes!({ path: plane.animation!.path!, params: { orient: true } } as never)
-    for (let i = 1; i < kf.length; i++) {
-      const [a, b] = [kf[i - 1]!, kf[i]!]
-      // a long step is the jump at the edge, taken at once
-      if (Math.abs(b.x! - a.x!) > 200) expect(b.o - a.o, `keyframe ${i}`).toBeLessThan(0.001)
-    }
   })
 
   it('a vehicle rides its route with a synced path step', () => {

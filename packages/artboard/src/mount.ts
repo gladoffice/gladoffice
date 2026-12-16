@@ -507,6 +507,7 @@ export async function mountEditor(
     : undefined
   // Save onto the PowerPoint file: the VBA project stays until the chosen type drops it
   const savePptx = source ? withFontsAndInfo((doc) => source.save(doc), true) : undefined
+  let unsaid = { skipped: 0, effects: new Set<string>() }
   /** the document as a .glad file, with the faces its setting chooses */
   const gladBytes = async (doc: ArtboardDocument) => {
     const [{ writeGlad }, embedding] = await Promise.all([
@@ -740,8 +741,15 @@ export async function mountEditor(
           }
         }
         settle(captured, background)
-        const notice = background ? null : pptxLossNotice(skipped, effects)
-        if (notice) toast(notice)
+        // a recovery capture writes onto the file too, and the next save's notice no longer
+        // has what it wrote: kept until a save the user sees
+        unsaid.skipped = Math.max(unsaid.skipped, skipped)
+        for (const e of effects ?? []) unsaid.effects.add(e)
+        if (!background) {
+          const notice = pptxLossNotice(unsaid.skipped, [...unsaid.effects])
+          unsaid = { skipped: 0, effects: new Set() }
+          if (notice) toast(notice)
+        }
         const name = options?.format ? `${stem}.${options.format}` : fileName!
         // a .pptx never holds a VBA project
         const kept = format === 'pptx' ? await macroFree(bytes) : bytes

@@ -7,6 +7,7 @@ import { GEO } from '../map/fixtures/geo'
 import { mapContext } from './map-context'
 import { newMap } from '../map/build'
 import { MAP_STEP_MS } from '../types-map'
+import { KEYFRAME_LIMITS } from '../animation/effects/keyframes'
 import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
 
 const doc = () => createDocument({ width: 1920, height: 1080 })
@@ -155,6 +156,37 @@ describe('map ops', () => {
     expect(back.map!.values).toEqual({ FRA: 1e15 })
   })
 
+  it("a camera's keyframes stay within what the document check keeps", () => {
+    const steps = (r: ReturnType<typeof ok>) =>
+      mapIn(r).children.flatMap((c) =>
+        c.name === 'View' ? [c, ...(c as GroupElement).children] : [c],
+      )
+    // an overshooting ease past the closest zoom, and a close-up far off a large page's centre
+    for (const [width, ops] of [
+      [1920, [{ op: 'addMapCameraMove', id: 'm', view: 'Rome', zoom: 100, easing: 'overshoot' }]],
+      [
+        1920,
+        [{ op: 'addMapCameraMove', id: 'm', view: 'Rome', zoom: 100, easing: 'spring-bouncy' }],
+      ],
+      [3840, [{ op: 'setMapCamera', id: 'm', view: [139, 35, 140, 36] }]],
+    ] as const) {
+      const r = ok(
+        run(
+          [{ op: 'addMap', page: 0, id: 'm' }, ...ops],
+          createDocument({ width, height: (width * 9) / 16 }),
+        ),
+      )
+      for (const el of steps(r))
+        for (const a of [el.animation, ...(el.animations ?? [])])
+          if (a?.effect === 'keyframes')
+            for (const k of JSON.parse(String(a.params!.kf)) as Record<string, number>[])
+              for (const p of ['scale', 'x', 'y'] as const) {
+                const [lo, hi] = KEYFRAME_LIMITS[p]
+                if (k[p] !== undefined) expect(k[p] >= lo && k[p] <= hi, `${p} ${k[p]}`).toBe(true)
+              }
+    }
+  })
+
   it("setMapRoute with null timing gives the route the map's own again", () => {
     const route = (r: ReturnType<typeof ok>) =>
       mapIn(r).children.find((c) => c.name === 'Route: Paris → Rome')!.animation!
@@ -179,6 +211,21 @@ describe('map ops', () => {
       ),
     )
     expect(route(cleared)).toMatchObject({ duration: own.duration, delay: own.delay })
+    // a time set in the Animate panel lives on the step only: null gives the map's own too
+    const panel = structuredClone(cleared.doc)
+    Object.assign(
+      (panel.pages[0]!.elements[0] as GroupElement).children.find(
+        (c) => c.name === 'Route: Paris → Rome',
+      )!.animation!,
+      { duration: 8000, delay: 2000 },
+    )
+    const back = ok(
+      run(
+        [{ op: 'setMapRoute', id: 'm', from: 'Paris', to: 'Rome', duration: null, delay: null }],
+        panel,
+      ),
+    )
+    expect(route(back)).toMatchObject({ duration: own.duration, delay: own.delay })
   })
 
   it('a camera keeps at most 16 stops, so its keyframes fit', () => {

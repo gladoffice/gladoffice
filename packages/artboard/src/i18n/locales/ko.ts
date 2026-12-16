@@ -290,8 +290,8 @@ export default {
   'No notes for this slide': '이 슬라이드에는 노트가 없습니다',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': '편집 가능한 슬라이드 (.pptx)',
-  'PowerPoint plays the animations of {count} elements as others or leaves them out':
-    'PowerPoint plays the animations of {count} elements as others or leaves them out',
+  'PowerPoint plays {count} animation effects as others or leaves them out':
+    'PowerPoint plays {count} animation effects as others or leaves them out',
   '{count} elements could not be exported to PowerPoint':
     '요소 {count}개를 PowerPoint로 내보내지 못했습니다',
   'Show or hide the page strip': '페이지 목록 표시 또는 숨기기',

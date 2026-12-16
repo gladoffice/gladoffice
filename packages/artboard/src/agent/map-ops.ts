@@ -354,9 +354,8 @@ export function applyMapOp(doc: ArtboardDocument, op: MapOp, context: OpContext)
     case 'setMapRoute': {
       const route = map.routes?.find((r) => r.from === op.from && r.to === op.to)
       if (!route) throw new OpError(`the map has no route from "${op.from}" to "${op.to}"`)
-      const cleared = (['duration', 'delay'] as const).filter(
-        (key) => op[key] === null && route[key] !== undefined,
-      )
+      // null gives the map's own back, also over a time set in the Animate panel
+      const cleared = (['duration', 'delay'] as const).filter((key) => op[key] === null)
       clearRouteTiming(group, route, cleared)
       styleRoute(route, op)
       break

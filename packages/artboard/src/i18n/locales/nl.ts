@@ -293,8 +293,8 @@ export default {
   'No notes for this slide': 'Geen notities voor deze dia',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'Bewerkbare dia’s (.pptx)',
-  'PowerPoint plays the animations of {count} elements as others or leaves them out':
-    'PowerPoint plays the animations of {count} elements as others or leaves them out',
+  'PowerPoint plays {count} animation effects as others or leaves them out':
+    'PowerPoint plays {count} animation effects as others or leaves them out',
   '{count} elements could not be exported to PowerPoint':
     '{count} elementen konden niet naar PowerPoint worden geëxporteerd',
   'Show or hide the page strip': 'Paginastrook tonen of verbergen',

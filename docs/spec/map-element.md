@@ -257,7 +257,10 @@ interface MapRoute {
   (default 2000 ms), its zoom interpolated on its logarithm and sampled every tenth of the
   move, eased by `easing` (one of EASING_IDS but `on-twos` and `on-threes`, which step a whole
   step's time, not a move inside it; default `glide`). A stop's scale is at most 100
-  (`MAP_ZOOM_MAX`, the keyframes' own limit), its frame centred all the same. The camera is
+  (`MAP_ZOOM_MAX`, the keyframes' own limit), and less where its move would pass the
+  keyframes' ±100,000 px (a close-up far from a large map's centre), its frame centred all
+  the same; an easing's overshoot stops there too. The ops take a `zoom` up to 100; a file's
+  stop up to 1,000 is read and drawn at that scale. The camera is
   one step, so its last move ends by 20,000 ms (`MAP_STEP_MS`, the longest any step runs in
   the document check): `addMapCameraMove` refuses a move that would end later, and `at` and
   `duration` are each at most 20,000. A starting view with no moves holds for the whole run.
@@ -291,8 +294,9 @@ interface MapRoute {
   route's follower dot is then off (`follower: 'none'`); without a vehicle the rider is the
   Animate panel's (a rebuild keeps it), and the dot comes back when a vehicle is removed. The
   vehicle is hidden until its route starts: a `fade` entrance (250 ms) synced to the route.
-  On a route broken at the map's edge the vehicle jumps the gap: a `path` step's pieces end
-  and begin 0.01 % of its run apart, never travelling across the map between them.
+  On a route broken at the map's edge the vehicle still crosses the map between the two
+  pieces for a moment: a `path` step travels a jump between its pieces (left for later,
+  TODO.md).
 - **Route styles and timing.** A route's own `color` (the route, its arrow and its
   vehicle), `width` (px, 0.5–40), `dash` (the shape's `strokeStyle`), `arrow` (a part
   `Arrow: <from> → <to>`, a filled triangle along the route's last segment that pops with
@@ -347,12 +351,12 @@ keeps the map's box`, `a full map survives save and reopen`, `a world map's land
 and reopen`, `a part the user added inside the camera's View stays there on a rebuild`, `a
 starting view without moves holds for the whole run`, `a zoom past the keyframes scale keeps
 its place in the middle`, `a route's cleared timing goes back to the map's own; a rebuild
-keeps its rider`, `a vehicle on a route across the map edge jumps the edge, never flies over
-the map`;
+keeps its rider`;
 (`packages/artboard/src/agent/map-ops.test.ts`): `camera, route style and value ops change
 the spec`, `a map op that leaves the box off the page warns`, `a map that covers the whole
 page does not warn`, `a map op writes only what the file and the document check keep`,
-`setMapRoute with null timing gives the route the map's own again`;
+`a camera's keyframes stay within what the document check keeps`, `setMapRoute with null
+timing gives the route the map's own again`;
 (`packages/artboard/src/map/MapControls.test.ts`): `the map panel warns
 when its change leaves the map off the page`, `the map panel's vehicles and colours follow a
 language switch`;

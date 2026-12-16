@@ -53,16 +53,18 @@ async function carVideo(dir: string) {
 }
 
 /** samples inside the car's box drawn in `a` that are white page again in `b` */
-function uncovered(a: PNG, b: PNG): number {
+function uncovered(a: PNG, b: PNG, keep = false): number {
   const ink = (png: PNG, i: number) => 765 - png.data[i]! - png.data[i + 1]! - png.data[i + 2]! > 60
   let n = 0
   for (let y = 40; y < 340; y += 2)
     for (let x = 120; x < 520; x += 2) {
       const i = (y * a.width + x) * 4
-      if (ink(a, i) && !ink(b, i)) n++
+      if (ink(a, i) && ink(b, i) === keep) n++
     }
   return n
 }
+/** samples inside the car's box drawn in both */
+const shared = (a: PNG, b: PNG) => uncovered(a, b, true)
 
 describe('gladoffice design: 3D clips for outside agents', () => {
   it('addModel3d takes a library id and a .glb path in the CLI', async () => {
@@ -175,8 +177,14 @@ describe('gladoffice design: 3D clips for outside agents', () => {
         return PNG.sync.read(readFileSync(out.json().detail.files[0].path))
       }
       // under the fade the car is at the end of its scene, not back at its starting pose
-      const [start, fading] = [await shot(0), await shot(1100, ['--transitions'])]
+      const [start, turned, fading] = [
+        await shot(0),
+        await shot(990),
+        await shot(1100, ['--transitions']),
+      ]
       expect(uncovered(start, fading)).toBeGreaterThan(200)
+      // and it is there: drawn where the scene's own last frame draws it
+      expect(shared(turned, fading)).toBeGreaterThan(0.8 * shared(turned, turned))
     },
     300_000,
   )

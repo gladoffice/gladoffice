@@ -290,8 +290,8 @@ export default {
   'No notes for this slide': 'ไม่มีบันทึกย่อสำหรับสไลด์นี้',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'สไลด์ที่แก้ไขได้ (.pptx)',
-  'PowerPoint plays the animations of {count} elements as others or leaves them out':
-    'PowerPoint plays the animations of {count} elements as others or leaves them out',
+  'PowerPoint plays {count} animation effects as others or leaves them out':
+    'PowerPoint plays {count} animation effects as others or leaves them out',
   '{count} elements could not be exported to PowerPoint':
     'ส่งออกองค์ประกอบ {count} รายการไปยัง PowerPoint ไม่ได้',
   'Show or hide the page strip': 'แสดงหรือซ่อนแถบหน้า',

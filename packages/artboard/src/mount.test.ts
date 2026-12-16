@@ -988,15 +988,26 @@ describe('saving and the unsaved state', () => {
         doc: { ...createDocument({ width: 960, height: 540 }), kind: 'deck' as const },
         report: { compat: [], items: [] },
         loaded() {},
-        save: async () => ({ bytes: pptxStub('saved'), skipped: 0, effects: ['Title', 'Logo'] }),
+        // a write onto the last one: what a recovery capture wrote is not in the next notice
+        save: async () => ({
+          bytes: pptxStub('saved'),
+          skipped: 0,
+          effects: writes++ ? [] : ['typewriter', 'count-up'],
+        }),
       }),
     })
+    let writes = 0
     const handle = await mountEditor(container(), ctx)
     clearToast()
+    await handle.save({ background: true })
+    expect(lastToast()?.text ?? null).toBeNull()
     await handle.save()
     expect(lastToast()?.text).toBe(
-      'PowerPoint plays the animations of 2 elements as others or leaves them out',
+      'PowerPoint plays 2 animation effects as others or leaves them out',
     )
+    clearToast()
+    await handle.save()
+    expect(lastToast()?.text ?? null).toBeNull()
     handle.dispose()
   })
 

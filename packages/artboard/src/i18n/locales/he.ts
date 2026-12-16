@@ -290,8 +290,8 @@ export default {
   'No notes for this slide': 'אין הערות לשקופית זו',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'שקופיות הניתנות לעריכה (.pptx)',
-  'PowerPoint plays the animations of {count} elements as others or leaves them out':
-    'PowerPoint plays the animations of {count} elements as others or leaves them out',
+  'PowerPoint plays {count} animation effects as others or leaves them out':
+    'PowerPoint plays {count} animation effects as others or leaves them out',
   '{count} elements could not be exported to PowerPoint':
     'לא ניתן היה לייצא {count} רכיבים אל PowerPoint',
   'Show or hide the page strip': 'הצגה או הסתרה של סרגל העמודים',

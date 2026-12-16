@@ -290,8 +290,8 @@ export default {
   'No notes for this slide': 'इस स्लाइड के लिए कोई नोट्स नहीं हैं',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'संपादन योग्य स्लाइड (.pptx)',
-  'PowerPoint plays the animations of {count} elements as others or leaves them out':
-    'PowerPoint plays the animations of {count} elements as others or leaves them out',
+  'PowerPoint plays {count} animation effects as others or leaves them out':
+    'PowerPoint plays {count} animation effects as others or leaves them out',
   '{count} elements could not be exported to PowerPoint':
     '{count} तत्व PowerPoint में निर्यात नहीं हो सके',
   'Show or hide the page strip': 'पेज स्ट्रिप दिखाएँ या छिपाएँ',

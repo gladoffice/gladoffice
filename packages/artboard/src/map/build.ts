@@ -746,8 +746,9 @@ function legendOf(
 
 const vehicleName = (r: { from: string; to: string }) => `Vehicle: ${r.from} → ${r.to}`
 
+// whole names, so a layer of the user's own called "Watermark" or "Viewpoint" is theirs
 const NAMED =
-  /^(Water|Land|States|View|Legend|Values \d|(Highlight|Route|Arrow|Vehicle|Marker|Label): )/
+  /^((Water|Land|States|View|Legend|Values \d+)$|(Highlight|Route|Arrow|Vehicle|Marker|Label): )/
 
 /** the old parts' ids, animations and times kept; new parts' default steps appended */
 function keepAndAnimate(children: CanvasElement[], parts: CanvasElement[], spec: MapSpec) {
