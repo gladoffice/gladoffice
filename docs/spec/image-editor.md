@@ -3848,11 +3848,11 @@ one chunk on use; the worker side stays out`.
       step that changes no saved bytes (the Pixel art mode) leaves the saved revision as it
       was. The queue's code (`command-queue.svelte.ts`, `prepareCommand`) is in the first
       open; the long actions it runs (`src/editor/long-actions.ts`) stay out of it, fetched
-      while idle after it. `inertExcept` comes with them (first-open budget), so a hold makes
-      the editor's root wholly inert in the same frame and hands over to `inertExcept` once
-      its chunk is there; until then (a slow or failed download) the notice's Cancel is inert
-      too and Escape cancels (review 2026-12-16; `a hold makes the editor inert in the same
-      frame, before the walk that frees the notice has loaded`). _While held:_
+      while idle after it. `inertExcept` comes with them (first-open budget), so a hold taken
+      before that chunk has arrived leaves the controls taking pointer input until it does
+      (the keys are checked at once); a click then queues behind the job (review 2026-12-16;
+      the fix, a whole-root `inert` in the same frame, waits for first-open room: TODO.md).
+      _While held:_
       the whole editor is inert but what is marked `data-busy-exempt` (the job's notice with its
       Cancel, Smart Upscale & Enhance's and Remove Background's dialogs; `inertExcept`), which
       covers every control (menus and Feather, options, mode buttons, Layers column, frame
