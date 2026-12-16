@@ -127,11 +127,18 @@ export function mathTokens(xml: string): string[] {
   return tokens
 }
 
-/** Numeric references in raw XML, before the named ampersand is decoded. */
-function decodeNumericCharRefs(text: string): string {
+const NAMED_REFS: Record<string, string> = { lt: '<', gt: '>', quot: '"', apos: "'", amp: '&' }
+
+/**
+ * Full decode, for raw XML slices that never passed through the parser. One pass, so a
+ * reference's result is never decoded again (`&#38;lt;` is the text `&lt;`, not `<`).
+ */
+export function decodeEntities(text: string): string {
+  if (!text.includes('&')) return text
   return text.replace(
-    /&#(?:x([0-9a-f]+)|([0-9]+));/gi,
-    (entity, hex: string | undefined, decimal: string | undefined) => {
+    /&(?:#x([0-9a-f]+)|#([0-9]+)|(lt|gt|quot|apos|amp));/gi,
+    (entity, hex: string | undefined, decimal: string | undefined, named: string | undefined) => {
+      if (named) return NAMED_REFS[named] ?? entity
       const codePoint = parseInt(hex ?? decimal ?? '', hex ? 16 : 10)
       return Number.isFinite(codePoint) &&
         codePoint >= 0 &&
@@ -141,16 +148,6 @@ function decodeNumericCharRefs(text: string): string {
         : entity
     },
   )
-}
-
-/** Full decode, for raw XML slices that never passed through the parser. */
-export function decodeEntities(text: string): string {
-  return decodeNumericCharRefs(text)
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&apos;/g, "'")
-    .replace(/&amp;/g, '&')
 }
 
 export const EMU_PER_PX = 9525
