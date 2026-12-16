@@ -796,6 +796,17 @@ describe('artboard agent surface', () => {
     expect((byId('title') as TextElement).text).toBe('Hello {{Name}}')
   })
 
+  it('run undo answers not-latest once the user undid it and made another edit', async () => {
+    const { begin, undo } = open(design())
+    const run = await begin('run')
+    await run.call('design_apply', { ops: [{ op: 'setText', id: 'title', text: 'AI text' }] })
+    await run.end()
+    editor.undo()
+    editor.updateElements(['box'], { x: 5 })
+    expect(await undo('run')).toBe('not-latest')
+    expect(byId('box')!.x).toBe(5)
+  })
+
   it('a run whose history is gone is forgotten', async () => {
     const { begin, undo } = open(design())
     const run = await begin('old')
