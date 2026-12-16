@@ -93,7 +93,7 @@ export const watchUpdates = (listener: typeof watcher) => (watcher = listener)
  * Listen for the app's own checks: a version this package installs goes to `ask` (Ask me,
  * docs/spec/desktop-electron.md); anything else worth telling, `show` puts up as a notice.
  */
-export function listenForUpdates(
+function listenForUpdates(
   show: (line: UpdateLine) => void,
   ask: (version: string) => void,
 ): Promise<void> {

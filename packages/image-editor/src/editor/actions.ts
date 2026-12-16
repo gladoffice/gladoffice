@@ -68,7 +68,7 @@ export async function smartCommand(ed: EditorState, kind: SmartKind) {
   ed.smartJobs[kind] = opening
   try {
     await ed.enqueue(
-      () => import('../size/upscale-command').then((m) => m.smartPicture(ed, layer, kind)),
+      async () => (await (await import('./on-use')).upscaleCommand()).smartPicture(ed, layer, kind),
       { finish: true },
     )
   } finally {
@@ -86,7 +86,7 @@ export async function colorize(ed: EditorState) {
   colorizing.add(ed)
   try {
     await ed.enqueue(
-      () => import('../size/colorize-command').then((m) => m.colorizePicture(ed, layer)),
+      async () => (await (await import('./on-use')).colorizeCommand()).colorizePicture(ed, layer),
       { finish: true },
     )
   } finally {

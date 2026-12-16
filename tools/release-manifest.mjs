@@ -311,7 +311,7 @@ export async function checkManifest(entries, target, options = {}) {
 
   const answers = await inParallel(chosen, concurrency, async (entry) => {
     if (!isAddress(target)) return readLocal(where(entry))
-    const place = where(entry)
+    const place = /** @type {ReturnType<typeof placeOnSite>} */ (where(entry))
     if (place.outside) return { state: 'error', detail: place.outside }
     return readSite(fetchSite, place.url, retryDelayMs, false, place.notFoundPage)
   })

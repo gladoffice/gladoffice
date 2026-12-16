@@ -52,6 +52,7 @@
       <div class="gladoffice-dialog-header">
         <h2 class="gladoffice-dialog-title" id="vv-gif-title">{t('gifTitle')}</h2>
         <button
+          data-close
           type="button"
           class="gladoffice-dialog-close"
           aria-label={t('close')}

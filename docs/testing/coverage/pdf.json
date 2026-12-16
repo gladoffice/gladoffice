@@ -1781,6 +1781,17 @@
       "status": "covered"
     },
     {
+      "id": "dialog.removeMetadata",
+      "label": "Remove metadata (signed PDF)",
+      "surface": "dialog",
+      "defined": "apps/pdf/src/app/stores/uiStore.ts",
+      "tests": [
+        "apps/pdf/tests/app/svelte-remaining-dialogs.test.ts › Remove metadata on a signed PDF warns first and removes only when confirmed"
+      ],
+      "status": "partial",
+      "note": "The dialog's warning, Cancel and confirm are driven; the Protect tab's choice to open it for a signed PDF is not."
+    },
+    {
       "id": "dialog.imageTools",
       "surface": "dialog",
       "defined": "apps/pdf/src/app/stores/uiStore.ts",

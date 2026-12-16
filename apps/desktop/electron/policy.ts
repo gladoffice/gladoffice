@@ -6,7 +6,7 @@ import { APP_HOST } from './serve'
 const APP_ORIGIN = `app://${APP_HOST}`
 
 /** An address on the app's own origin: the origin itself or any URL of it. */
-export function isAppUrl(url: string): boolean {
+function isAppUrl(url: string): boolean {
   try {
     const { protocol, host } = new URL(url)
     return protocol === 'app:' && host === APP_HOST

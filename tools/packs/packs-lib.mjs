@@ -680,7 +680,8 @@ export async function fetchPacks(
       try {
         path = await obtainPack(source, lock, name, dest, { token })
       } catch (error) {
-        if (!optional || !error?.notPublished) throw error
+        if (!optional || !(/** @type {{ notPublished?: boolean }} */ (error)?.notPublished))
+          throw error
         unpublished.push(name)
         log?.(
           `${name}: not published yet, ${want.size} file(s) left out; give a local copy with --from <dir> (<dir>/${lock.packs[name].tag}/${name})`,

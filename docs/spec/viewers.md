@@ -646,7 +646,10 @@ parsers.
   language; a repeating event is one row with its rule as text; times in the reader's
   time zone, all-day events as dates with their last day). CSV is UTF-8 with a byte-order
   mark, RFC 4180 quoting, and a value a spreadsheet would run as a formula written as
-  text. The repository's only xlsx writer is the Sheets engine and its WASM, too heavy for
+  text: one starting with `=`, `@`, a tab or CR, or with `+` or `-` unless the rest is only
+  digits, spaces, dashes, dots and parentheses, as in a number or a phone number (`a value
+starting with + or - stays as it is in the CSV only when the rest is digits, spaces, dashes,
+dots and parentheses`). The repository's only xlsx writer is the Sheets engine and its WASM, too heavy for
   a table of text, so XLSX is our own minimal writer (inline strings, bold headings,
   zipped with fflate), loaded only on Save As XLSX.
 - Package entry `packages/viewer-calendar/src/index.ts`; Save As format ids `csv`, `xlsx`.

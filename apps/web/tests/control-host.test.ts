@@ -14,7 +14,7 @@ import type {
 const f = vi.hoisted(() => ({
   settings: {
     get: vi.fn(async (_key: string, fallback: unknown) => fallback),
-    set: vi.fn(async () => {}),
+    set: vi.fn(async (_key: string, _value: unknown) => {}),
   },
   autosave: {
     put: vi.fn(async () => {}),

@@ -23,7 +23,10 @@ vi.mock('../../src/prefetch', () => ({
 }))
 // no editor mounts unless a test lends the panel one: the panel shows what the tab says
 const editors = vi.hoisted(() => ({}) as Record<string, unknown>)
-vi.mock('../../src/page-editors', () => ({ pageEditors: editors }))
+vi.mock('../../src/page-editors', async (original) => ({
+  ...(await original<typeof import('../../src/page-editors')>()),
+  pageEditors: editors,
+}))
 vi.mock('../../src/lib/install.svelte', () => ({
   installEntry: () => true,
   appUpdatesEntry: () => false,

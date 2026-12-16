@@ -585,7 +585,10 @@ function refused<T>(work: () => T): T {
   }
 }
 
-/** `stretchRhythm` (docs/spec/music/format-ops.md, Song ops). */
+/**
+ * `stretchRhythm` (docs/spec/music/format-ops.md, Song ops).
+ * @public ops.ts loads this module in a Promise.all, where knip cannot follow it
+ */
 export function stretchRhythm(
   doc: MusicDoc,
   op: Extract<MusicOp, { op: 'stretchRhythm' }>,

@@ -578,7 +578,8 @@ it('a tab Restore reopened and recovered after a restart still asks before its S
   await workspace.prepareReload()
   const [, session] = vi
     .mocked(platform.settings.set)
-    .mock.calls.findLast(([key]) => key === 'shell.session') as unknown as [
+    .mock.calls.filter(([key]) => key === 'shell.session')
+    .at(-1) as unknown as [
     string,
     { tabs: { id: string; restoredFrom?: string }[]; active: string },
   ]

@@ -96,8 +96,10 @@ export function contactRows(contacts: Contact[], strings: Strings): string[][] {
 /** CSV (RFC 4180) with a UTF-8 byte-order mark, so spreadsheet programs read it as UTF-8 */
 export function writeCsv(rows: string[][]): Uint8Array {
   const cell = (value: string) => {
-    // a value a spreadsheet would run as a formula is written as text (a phone number stays)
-    const safe = /^[=@\t\r]|^[+-][^\d\s(]/.test(value) ? `'${value}` : value
+    // a value a spreadsheet would run as a formula is written as text; after + or - only a
+    // number or a phone number stays, which no spreadsheet can turn into a call
+    const formula = /^[=@\t\r]|^[+-](?![\d ().-]+$)/.test(value)
+    const safe = formula ? `'${value}` : value
     return /[",\r\n]/.test(safe) || safe !== value ? `"${safe.replace(/"/g, '""')}"` : safe
   }
   const text = rows.map((row) => row.map(cell).join(',')).join('\r\n') + '\r\n'

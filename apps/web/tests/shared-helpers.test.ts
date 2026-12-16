@@ -555,7 +555,10 @@ describe("PDF's idle part", () => {
     const main = readFileSync(resolve(repo, 'apps/web/src/main.ts'), 'utf8')
     // imported from a module without a top-level await: Rollup counts every dynamic import of a
     // module with one (main.ts) as awaited, and splits the shell's chunks for it
-    expect(main).toMatch(/has\('quickbar'\)\) \{\n\s+void loadQuickBar\(\)/)
+    // and the shell's start is skipped, never held by an await: the bar's chunks import from the
+    // shell's entry chunk, which would then never finish evaluating
+    expect(main).toMatch(/has\('quickbar'\)\) void loadQuickBar\(\)\nelse \{/)
+    expect(main).not.toMatch(/new Promise<never>/)
     expect(main).not.toMatch(/import\('\.\/quickbar\//)
     const load = readFileSync(resolve(repo, 'apps/web/src/quickbar/load.ts'), 'utf8')
     expect(load).toMatch(/import\('\.\/main'\)/)
