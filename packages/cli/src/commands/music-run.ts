@@ -820,7 +820,11 @@ export function stalePages(beside: string, out: string, written: readonly string
   const ext = extname(out).toLowerCase()
   const stem = `${out.slice(0, out.length - ext.length)}-`.toLowerCase()
   const dir = dirname(beside)
-  const number = (name: string) => name.slice(stem.length, name.length - ext.length)
+  // the page number cut from the lower-case name: lower case may change a name's length (İ)
+  const number = (name: string) => {
+    const lower = name.toLowerCase()
+    return lower.slice(stem.length, lower.length - ext.length)
+  }
   const done = new Set(written.map((path) => path.toLowerCase()))
   let names: string[]
   try {

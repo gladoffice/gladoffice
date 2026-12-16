@@ -710,6 +710,11 @@ describe('music command', () => {
     expect(stalePages(written[0]!, 'x.png', [...written, join(dir, 'X-3.PNG')])).toEqual(
       ['X-4.PNG', 'x-10.png'].map((name) => join(dir, name)),
     )
+    // lower case makes İ two characters
+    writeFileSync(join(dir, 'İstanbul-3.png'), '')
+    expect(stalePages(join(dir, 'İstanbul.png'), 'İstanbul.png', [])).toEqual([
+      join(dir, 'İstanbul-3.png'),
+    ])
   })
 
   it('convert turns gladmusic into MusicXML and MIDI and back', async () => {
