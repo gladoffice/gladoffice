@@ -7,12 +7,12 @@
  * file with no route is skipped with the refusal's reason.
  */
 import { existsSync, mkdirSync, readdirSync, statSync } from 'node:fs'
-import { basename, extname, join, relative, resolve, sep } from 'node:path'
+import { basename, dirname, extname, join, relative, resolve, sep } from 'node:path'
 import { categoryOf, conversions } from '@gladoffice/platform/conversions'
 import { mapLimited } from '@gladoffice/platform/map-limited'
 import { jobWeight } from './convert-pool'
 import { flagString, flagStrings, type ParsedArgs } from '../args'
-import { assertAllowed, resolveInput } from '../fs'
+import { assertAllowed, resolveInput, sameFile } from '../fs'
 import { isPackagePath } from '../package-folder'
 import type { CommandContext } from '../registry'
 import { CliError, EXIT, newerFormatError, type CommandResult, type ErrorReason } from '../result'
@@ -195,7 +195,12 @@ async function batch(
     })
 
   // planned in input order first: targets and unique names (a.pdf, a-2.pdf) as a serial run
-  const taken = new Set<string>()
+  // the inputs in the out folder are taken too: --force never writes over a file of the batch
+  const taken = new Set(
+    inputs
+      .filter((input) => sameFile(dirname(input), outDir))
+      .map((input) => basename(input).toLowerCase()),
+  )
   const planned = inputs.map((input) => {
     const category = categoryOf(basename(input))
     const to = (category && targets.byCategory.get(category)) ?? targets.all

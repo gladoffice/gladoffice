@@ -128,6 +128,21 @@ describe('convert on several files', () => {
     expect(noOut.json().code).toBe('missing_argument')
   }, 180_000)
 
+  it('an output never replaces an input of the batch', async () => {
+    const dir = folder({ 'a.md': '# A\n', 'a.html': '<p>mine</p>' })
+    const r = await run(
+      ['convert', 'a.md', 'a.html', '--to', 'html', '--out', '.', '--force', '--json'],
+      { cwd: dir },
+    )
+    expect(r.code, r.stdout).toBe(0)
+    const outputs = r
+      .json()
+      .detail.converted.map((c: { output: string }) => c.output.split(/[\\/]/).pop())
+    expect(outputs).not.toContain('a.html')
+    expect(outputs).toContain('a-2.html')
+    expect(readFileSync(join(dir, 'a.html'), 'utf8')).toBe('<p>mine</p>')
+  }, 180_000)
+
   it('one input keeps the single-file behaviour', async () => {
     const dir = folder({ 'a.md': '# A\n' })
     const r = await run(['convert', 'a.md', '--to', 'html', '--json'], { cwd: dir })

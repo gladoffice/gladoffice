@@ -1765,14 +1765,17 @@ is skipped with the refusal's code, message and suggestion. The result lists `co
 output paths), `files` (every file written, a route's page pictures each, so an HTTP client gets
 a link to each: `detail.file_urls`) and `skipped` (`{ input, code, message, suggestion? }`, the error envelope's words), and the exit code is 0 when at least one file
 converted, else the exit code of the first refusal's code. One input without `--out` or with a file `--out`
-behaves as before. The MCP `convert` tool takes `files` (an array of paths and globs) in
+behaves as before. Output names are unique in the batch (`a.pdf`, `a-2.pdf`), and an input of
+the batch in the out folder counts as taken, so even with `--force` no output replaces an input
+(`convert a.docx a.pdf --to docs=pdf --out .` writes `a-2.pdf`). The MCP `convert` tool takes `files` (an array of paths and globs) in
 place of `file` when there are several, `to` as above and `out` as the folder; its schema
 stays within the MCP budget (`packages/cli/tests/mcp.test.ts`), trimming descriptions where
 needed.
 
 Acceptance (`packages/cli/tests/convert-batch.test.ts`): `convert takes several paths and
 globs into an out folder`, `--to per category picks each file's target`, `a file with no
-route is skipped with its reason and the others convert`, `one input keeps the single-file
+route is skipped with its reason and the others convert`, `an output never replaces an input of
+the batch`, `one input keeps the single-file
 behaviour`; (`packages/cli/tests/mcp.test.ts`) `the convert tool converts a batch` and the
 existing size budget.
 
