@@ -279,6 +279,10 @@
 
 ### Changed
 
+- Map ops (`design apply`, MCP `design_apply`) take only what a saved map keeps and `design apply` accepts: `addMapRoute` and `setMapRoute` `delay` at most 10,000 ms; `addMapCameraMove` `zoom` at most 100, `at` and `duration` at most 20,000 ms, a move that would end after 20,000 ms refused, and no `on-twos` or `on-threes` easing; `setMapValues` numbers between −10¹⁵ and 10¹⁵. `setMapRoute` with `duration` or `delay` null gives the route its own timing back.
+- `model3d search` (MCP `model3d_library_search`) shows the `addModel3d` op with its `page`, and without the model library suggests a `.glb` of one's own (the 3D guide only in a build with 3D scenes).
+- `slides apply` `setTransition` with `duration` sets a morph's own speed and length too (`spd`, `p14:dur`), which the engine wrote as 800 ms.
+- `render --time` draws a moving 3D model without its poster under it, and with `--transitions` the outgoing scene's model at its own moment.
 - `design check` and the website HTML export no longer give `form_unsent` for a calculator (a page whose controls are all number inputs beside a calculated result), which computes and never sends; any other form controls are still warned, a single field with no button too.
 - `docs apply` `insertBookmark` encloses its paragraph's text (on a caption, its label and number, as Word's caption bookmarks), so a REF to it in Word shows that text; it was an empty bookmark, which Word's REF shows blank.
 - `docs check` (MCP `docs_check`) no longer reports `broken_ref` for a REF to a bookmark on a caption kept as Word wrote it.

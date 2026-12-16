@@ -214,8 +214,8 @@ async function searchLibrary(args: ParsedArgs): Promise<CommandResult> {
   const library = cliLibrary()
   if (!library)
     throw unavailable(LIBRARY_NOT_INSTALLED, 'library:models', {
-      suggestion:
-        'add an object as a recipe instead (`gladoffice guide 3d gallery`, `gladoffice guide 3d recipe`)',
+      // the 3D guide exists only in a build with 3D scenes
+      suggestion: `add a model of your own to a design or video with {"op":"addModel3d","page":0,"src":"<file>.glb"}${FEATURE_3D ? ', or an object as a recipe (`gladoffice guide 3d gallery`, `gladoffice guide 3d recipe`)' : ''}`,
       install_hint: MODEL_LIBRARY_HINT,
     })
   const category = flagString(args, 'category')
@@ -231,7 +231,7 @@ async function searchLibrary(args: ParsedArgs): Promise<CommandResult> {
   return {
     summary: results.length
       ? [
-          `${results.length} model(s); add one to a design or video with {"op":"addModel3d","src":"model:<id>"}${FEATURE_3D ? ', to a 3D scene with {"op":"add","node":{"kind":"model","library":"<id>"}}' : ''}`,
+          `${results.length} model(s); add one to a design or video with {"op":"addModel3d","page":0,"src":"model:<id>"}${FEATURE_3D ? ', to a 3D scene with {"op":"add","node":{"kind":"model","library":"<id>"}}' : ''}`,
           ...results.map(
             (r) =>
               `  ${r.id}  "${r.name}"  ${r.category}  ${r.size.join(' × ')} m  ${r.triangles} triangles`,
