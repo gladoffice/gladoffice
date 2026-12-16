@@ -286,6 +286,33 @@ test('every body part of a mixed message is kept in order', () => {
   )
   expect(plainThenHtml.html).toContain('Intro</pre><p>Table</p>')
   expect(plainThenHtml.text).toBeUndefined()
+  // a blank plain version is none: a plain footer after it cannot stand for the whole body
+  const blankThenFooter = parseEml(
+    crlf([
+      'Content-Type: multipart/mixed; boundary="m"',
+      '',
+      '--m',
+      'Content-Type: multipart/alternative; boundary="a"',
+      '',
+      '--a',
+      'Content-Type: text/plain',
+      '',
+      ' ',
+      '--a',
+      'Content-Type: text/html',
+      '',
+      '<p>The news</p>',
+      '--a--',
+      '--m',
+      'Content-Type: text/plain',
+      '',
+      'Unsubscribe',
+      '--m--',
+      '',
+    ]),
+  )
+  expect(blankThenFooter.text).toBeUndefined()
+  expect(blankThenFooter.html).toContain('<p>The news</p><pre')
 })
 
 test('a Content-ID part the body does not show is an attachment', async () => {
@@ -296,7 +323,7 @@ test('a Content-ID part the body does not show is an attachment', async () => {
       '--m',
       'Content-Type: text/html',
       '',
-      '<p>Logo:</p><img src="cid:logo@x">',
+      '<p>Logo:</p><img src="cid:logo@x"> <a href="cid:contract@x">the contract</a>',
       '--m',
       'Content-Type: image/png',
       'Content-ID: <logo@x>',
@@ -324,6 +351,8 @@ test('a Content-ID part the body does not show is an attachment', async () => {
 test('the PDF of an HTML-only table keeps its cells apart', () => {
   const table = '<table><tr><td>2</td><td>15.00</td></tr><tr><td>1</td><td>3.50</td></tr></table>'
   expect(htmlText(table)).toBe('2\t15.00\n1\t3.50')
+  // end tags HTML lets a table leave out
+  expect(htmlText('<table><tr><td>2<td>15.00<tr><td>1<td>3.50</table>')).toBe('2\t15.00\n1\t3.50')
   // a blank plain version gives way to the HTML text
   expect(hasPlainBody({ text: ' \r\n' } as Message)).toBe(false)
   expect(hasPlainBody({ text: 'Hi' } as Message)).toBe(true)

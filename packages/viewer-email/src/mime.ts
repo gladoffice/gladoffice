@@ -8,6 +8,7 @@ import { fromBase64 } from '@gladoffice/platform/base64'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import {
   binaryString,
+  cidOf,
   decodeCharset,
   safeName,
   stringBytes,
@@ -41,12 +42,15 @@ export function parseEml(bytes: Uint8Array): Message {
   const plainComplete = { ok: true }
   walk(root, message, 0, (body) => addBody(message, body, plainComplete))
   if (!plainComplete.ok) delete message.text
-  // a part the HTML body does not show is an attachment, whatever its Content-ID
-  const shown = message.html?.toLowerCase() ?? ''
+  // a part the HTML body does not show (a picture's `src`, as the sanitizer resolves it) is an
+  // attachment, whatever its Content-ID
+  const shown = new Set(
+    [...(message.html ?? '').matchAll(/\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi)].map((m) =>
+      cidOf(m[1] ?? m[2] ?? m[3]!),
+    ),
+  )
   message.inline = message.inline.filter((part) => {
-    const id = part.contentId!.toLowerCase()
-    if ([id, `<${id}>`, encodeURIComponent(id)].some((cid) => shown.includes(`cid:${cid}`)))
-      return true
+    if (shown.has(part.contentId!.toLowerCase())) return true
     message.attachments.push(part)
     return false
   })
@@ -259,13 +263,15 @@ function walk(part: Part, message: Message, depth: number, add: (body: Body) => 
       for (const child of children(part, boundary)) walk(child, message, depth + 1, add)
       return
     }
-    // the versions of one body: the first plain and the first HTML one
+    // the versions of one body: the first plain and the first HTML one; a blank plain version
+    // is none, so an HTML-only body is not hidden by a plain footer after it
     const versions: Body = {}
     for (const child of children(part, boundary))
       walk(child, message, depth + 1, (body) => {
-        versions.text ??= body.text
+        if (body.text?.trim()) versions.text ??= body.text
         versions.html ??= body.html
       })
+    if (versions.html === undefined && versions.text === undefined) versions.text = ''
     add(versions)
     return
   }

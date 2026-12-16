@@ -601,13 +601,15 @@ Outlook stores beside it shows).
   content, in a sandboxed frame on the content origin; else plain text), and the
   attachments as a list.
 - **Bodies and parts** (2026-12-16 review): inside a `multipart/alternative` the first
-  plain and the first HTML body are the two versions of one text; outside one (a
-  `multipart/mixed` with text before and after a photo) every body part is kept in order,
-  a later plain part shown under the HTML one as plain text. A part with a Content-ID is
-  hidden from the list only when the HTML body shows it (`cid:`); any other is an
-  attachment, and a `cid:` picture marked as an attachment still shows in the body
-  (`every body part of a mixed message is kept in order`, `a Content-ID part the body
-does not show is an attachment`, `packages/viewer-email/tests/email.test.ts`).
+  plain and the first HTML body are the two versions of one text (a blank plain version
+  counts as none); outside one (a `multipart/mixed` with text before and after a photo)
+  every body part is kept in order, a later plain part shown under the HTML one as plain
+  text. A part with a Content-ID is hidden from the list only when the HTML body shows it
+  as a picture (`src="cid:…"`, the one reference the sanitizer resolves); any other is an
+  attachment, a link to it (`href="cid:…"`) included, and a `cid:` picture marked as an
+  attachment still shows in the body (`every body part of a mixed message is kept in
+order`, `a Content-ID part the body does not show is an attachment`,
+  `packages/viewer-email/tests/email.test.ts`).
 - An attachment opens in its editor or viewer in a new tab (`openNew`) or is saved as a
   file.
 - **Save As** PDF (headers and body) and EML (a msg becomes an eml with its attachments;
