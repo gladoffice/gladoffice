@@ -441,6 +441,10 @@ selection and its presets appear without the AI mark when the mark cannot load`
 appear without the AI mark when the mark cannot load` (`packages/artboard/src/ai-mark-failure.test.ts`)
     and `Sheets Ask AI on a selection appears without the AI mark when the mark cannot load`
     (`apps/sheets/tests/ai-mark-failure.test.ts`; a failed load never takes the Sheets editor down),
+    `a part whose load fails renders nothing, keeps the tree mounted and loads on its next use`
+    (Sheets loads its selection Ask on use with `lazyOnUse`, never `React.lazy`, whose
+    rejection would unmount the controller that holds the workbook;
+    `apps/sheets/tests/ai-selection-ask-lazy.test.ts`),
     `Sheets Ask AI is placed for its width without the mark once the mark has failed` (the same
     file), `the AI mark keeps its English tooltip when the French dictionary cannot load` and
     `the one AI mark loader gives the Svelte mark and its React parts from one load`
