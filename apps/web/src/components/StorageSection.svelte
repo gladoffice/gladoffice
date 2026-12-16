@@ -78,8 +78,21 @@
   /** what Clear all data could not clear (the desktop app names the file) */
   let clearAllError = $state('')
 
+  /** another window shows a document with unsaved work (its recovery copy would go too) */
+  let unsavedThere = $state(false)
+  const unsaved = () => hasUnsavedWork() || unsavedThere
+  const checkOtherWindows = async () =>
+    (unsavedThere = await import('../lib/workspace/file-lock')
+      .then((locks) => locks.unsavedInOtherWindows())
+      .catch(() => false))
+
+  async function toggleClearAll(): Promise<void> {
+    confirmClearAll = !confirmClearAll
+    if (confirmClearAll) await checkOtherWindows()
+  }
+
   async function clearEverything(): Promise<void> {
-    if (hasUnsavedWork()) return
+    if (hasUnsavedWork() || (await checkOtherWindows())) return
     clearAllError = ''
     try {
       await store.clearAll()
@@ -124,7 +137,7 @@
         aria-expanded={confirmClearAll}
         aria-controls="install-clear-all-confirm"
         aria-describedby={store.clearAllNote ? 'install-clear-all-note' : undefined}
-        onclick={() => (confirmClearAll = !confirmClearAll)}>{t('installClearAll')}</button
+        onclick={() => void toggleClearAll()}>{t('installClearAll')}</button
       >
       {#if store.clearAllNote}
         <p class="install-storage-note" id="install-clear-all-note">{store.clearAllNote}</p>
@@ -148,7 +161,7 @@
         <li>{t('installClearAllOffline')}</li>
       </ul>
       <p>{t('installClearAllKept')}</p>
-      {#if hasUnsavedWork()}
+      {#if unsaved()}
         <p class="install-danger-text" id="install-clear-all-unsaved">
           {t('installClearAllUnsaved')}
         </p>
@@ -156,7 +169,7 @@
       <div class="install-panel-buttons">
         <button class="quiet-button" onclick={() => (confirmClearAll = false)}>{t('cancel')}</button
         >
-        {#if !hasUnsavedWork()}
+        {#if !unsaved()}
           <button
             class="quiet-button danger-button"
             id="install-clear-all-confirm-button"

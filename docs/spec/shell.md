@@ -3882,11 +3882,20 @@ null, "macos": null }`; null = not yet). The web app goes live before any deskto
     recent-files list, AI provider keys, the recovery copies of unsaved documents (in the
     danger colour: they cannot be brought back), and the offline downloads and the app's
     offline files; files saved on the computer are not affected. With a tab that has
-    unsaved changes it refuses ("Save or close them first") and offers no confirm button.
+    unsaved changes it refuses ("Save or close them first") and offers no confirm button;
+    so it does when another window shows a document that has a recovery copy (its file's
+    Web Lock held by that window, Same file in several windows; `unsavedInOtherWindows`),
+    checked when the confirmation opens and again on confirm: that window's unsaved work
+    would go with the databases. A recovery copy no window shows is what it deletes.
     Confirmed, it unregisters the service worker and deletes every Cache Storage cache,
     every IndexedDB database of the origin (`indexedDB.databases()`, else
-    `gladoffice-browser-v1`), localStorage and sessionStorage, then loads a fresh Home at
-    the app's base address.
+    `gladoffice-browser-v1` and `gladoffice-versions-v1`), localStorage and sessionStorage,
+    then loads a fresh Home at the app's base address. A database it cannot list or delete
+    may still hold documents and keys: the rest is cleared, the dialog says what failed
+    ("Some data could not be cleared: …") and nothing reloads (2026-12-16 review). Tests:
+    `clearing all data reports a database it could not delete, after clearing the rest`,
+    `Clear all data refuses while another window has unsaved work`,
+    `another window with an unsaved document blocks Clear all data; this window’s own do not`.
   - **How to uninstall**, only in the installed app: a disclosure saying that a web app
     cannot remove itself, then the steps: Chrome or Edge on a computer (the app window's
     ⋮ › Uninstall GladOffice), Android (touch and hold the icon › Uninstall), iPhone and

@@ -4,6 +4,7 @@
 // use. A tab refused the lock is read-only; Edit here steals it, and the window that loses it
 // becomes read-only. Loaded with the session's first file (state.svelte.ts), in the
 // `file-lock` chunk with its strip (config/shared-helpers.ts): never in a first open.
+import { platform } from '@gladoffice/platform'
 import { isViewer } from '../../file-kind'
 import { autosave, unsavedEdit } from './save'
 import type { Tab } from './state.svelte'
@@ -19,6 +20,7 @@ interface Claim {
 
 /** by file id */
 const claims = new Map<string, Claim>()
+const LOCK_PREFIX = 'gladoffice-file:'
 
 /** The browser's Web Locks, where it has them (secure contexts only). */
 const lockManager = (): LockManager | undefined =>
@@ -36,7 +38,7 @@ function ask(locks: LockManager, id: string, claim: Claim, steal: boolean): void
   const asked = ++claim.asked
   const current = () => claims.get(id) === claim && claim.asked === asked
   locks
-    .request(`gladoffice-file:${id}`, steal ? { steal: true } : { ifAvailable: true }, (lock) => {
+    .request(`${LOCK_PREFIX}${id}`, steal ? { steal: true } : { ifAvailable: true }, (lock) => {
       // a stale answer gives a granted lock straight back
       if (!current()) return undefined
       setElsewhere(claim.tab, !lock)
@@ -81,6 +83,24 @@ export function syncFileLocks(tabs: readonly Tab[]): void {
       claims.set(id, claim)
       ask(locks, id, claim, false)
     }
+}
+
+/**
+ * Whether another window shows a document that has a recovery copy: Clear all data would
+ * delete that window's unsaved work (shell.md, Install › Storage). A copy no window shows
+ * (an orphan) does not count, nor does this window's own (its tabs are asked directly).
+ */
+export async function unsavedInOtherWindows(): Promise<boolean> {
+  const locks = lockManager()
+  if (!locks) return false
+  const ours = new Set([...claims].filter(([, claim]) => claim.release).map(([id]) => id))
+  const [snapshot, copies] = await Promise.all([locks.query(), platform.autosave.list()])
+  const shown = new Set(
+    (snapshot.held ?? []).flatMap(({ name }) =>
+      name?.startsWith(LOCK_PREFIX) ? [name.slice(LOCK_PREFIX.length)] : [],
+    ),
+  )
+  return copies.some((copy) => shown.has(copy.id) && !ours.has(copy.id))
 }
 
 /** Edit here: take the file's lock from the window that holds it, without waiting. */
