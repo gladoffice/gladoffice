@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { RefObject, Dispatch, SetStateAction } from 'react'
-import type { UniverRuntime, LazyWorkbookState } from '../univer-state'
+import { activeSheetTarget, type UniverRuntime, type LazyWorkbookState } from '../univer-state'
 import type { SheetsChrome } from '../../chrome/store.svelte'
 import type { WorkbookOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import type { CsvChoice } from '@gladoffice/xlsx-gateway/gateway/csv-import'
@@ -97,6 +97,14 @@ export function ribbonDispatch(deps: RibbonDispatchDeps) {
     setFormulaBarVisible,
     reopenText,
   } = deps
+  /** a failed load (offline before the idle fetch) says why; the next use tries again */
+  const withPageLayout = (
+    run: (actions: typeof import('../page-layout-actions')) => unknown,
+  ): Promise<void> =>
+    pageLayout().then(
+      async (actions) => void (await run(actions)),
+      (error: unknown) => setMessage(error instanceof Error ? error.message : String(error)),
+    )
   /** App-scope refs/state bundle for the extracted ribbon dispatcher (ribbon-actions.ts). */
   function ribbonContext(): RibbonCommandContext {
     return {
@@ -123,14 +131,16 @@ export function ribbonDispatch(deps: RibbonDispatchDeps) {
       visualContext,
       dataToolsContext,
       pivotContext,
-      handlePageLayoutCommand: (rest) =>
-        void pageLayout().then(
-          (actions) => actions.handlePageLayoutCommand(pageLayoutContext(), rest),
-          // a failed load (offline before the idle fetch) says why; the next use tries again
-          (error: unknown) => setMessage(error instanceof Error ? error.message : String(error)),
-        ),
-      handleExportPdf: async () => (await pageLayout()).handleExportPdf(pageLayoutContext()),
-      handlePrint: async () => (await pageLayout()).handlePrint(pageLayoutContext()),
+      handlePageLayoutCommand: (rest) => {
+        // the sheet and selection the command was chosen on, not where a click went meanwhile
+        const target = activeSheetTarget(univerRef.current)
+        return withPageLayout((actions) =>
+          actions.handlePageLayoutCommand(pageLayoutContext(), rest, target),
+        )
+      },
+      handleExportPdf: () =>
+        withPageLayout((actions) => actions.handleExportPdf(pageLayoutContext())),
+      handlePrint: () => withPageLayout((actions) => actions.handlePrint(pageLayoutContext())),
       handleExportCsv: (format) => handleExportCsvImpl(csvExportContext(), format),
       // the HTML writer loads on use (docs/spec/conversions.md, Budgets)
       handleExportHtml: async () => {

@@ -30,7 +30,13 @@ import {
   type HeaderFooterPictureSlot,
 } from './print-settings'
 import { installedVisualFrames, type InstalledVisualFrame } from './visual-state'
-import type { LazyWorkbookState, UniverRuntime, UniverWorksheet } from './univer-state'
+import {
+  activeSheetTarget,
+  type LazyWorkbookState,
+  type SheetTarget,
+  type UniverRuntime,
+  type UniverWorksheet,
+} from './univer-state'
 
 import type { PageLayoutContext } from './header-footer-apply'
 import { applyWorkbookTheme } from './workbook-theme'
@@ -56,7 +62,11 @@ const PAGE_SETUP_OP_FIELDS = new Set([
   'printArea',
 ])
 
-export function handlePageLayoutCommand(ctx: PageLayoutContext, rest: string): void {
+export function handlePageLayoutCommand(
+  ctx: PageLayoutContext,
+  rest: string,
+  target: SheetTarget = activeSheetTarget(ctx.univerRef.current),
+): void {
   const runtime = ctx.univerRef.current
   const state = ctx.lazyWorkbookRef.current
   if (!runtime) return
@@ -64,7 +74,7 @@ export function handlePageLayoutCommand(ctx: PageLayoutContext, rest: string): v
     ctx.setMessage(t('appPageSetupNeedsFile'))
     return
   }
-  const worksheet = runtime.univerAPI.getActiveWorkbook()?.getActiveSheet()
+  const worksheet = target.sheet
   const sheetId = worksheet?.getSheetId()
   if (!sheetId || isSheetRemoved(state.editJournal, sheetId)) return
   const recordDirect = (patch: PageSetupJournalState, note: string): void => {
@@ -168,7 +178,7 @@ export function handlePageLayoutCommand(ctx: PageLayoutContext, rest: string): v
         record({ printArea: null }, t('appPrintAreaCleared'))
         return
       }
-      const range = runtime.univerAPI.getActiveWorkbook()?.getActiveRange()
+      const range = target.range
       if (!range) {
         ctx.setMessage(t('appSelectPrintRange'))
         return
@@ -213,7 +223,7 @@ export function handlePageLayoutCommand(ctx: PageLayoutContext, rest: string): v
         record({ rowBreaks: [], colBreaks: [] }, t('appBreaksReset'))
         return
       }
-      const range = runtime.univerAPI.getActiveWorkbook()?.getActiveRange()
+      const range = target.range
       if (!range || !worksheet) {
         ctx.setMessage(t('appBreaksNeedCell'))
         return
@@ -261,7 +271,7 @@ export function handlePageLayoutCommand(ctx: PageLayoutContext, rest: string): v
         record({ printTitles: '1:1' }, t('appRow1Repeats'))
         return
       }
-      const range = runtime.univerAPI.getActiveWorkbook()?.getActiveRange()
+      const range = target.range
       if (!range) {
         ctx.setMessage(t('appSelectRepeatRows'))
         return
