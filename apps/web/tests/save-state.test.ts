@@ -5,6 +5,7 @@
 // captures named by id.
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import {
+  SaveRefusedError,
   type EditorCapture,
   type EditorContext,
   type EditorHandle,
@@ -546,4 +547,33 @@ it('a derived document has no file of its own, so its first Save As adopts the f
   source.editor.context.openNew!(file('derived', 'Report.docx'))
   const derived = workspace.workspace.tabs.at(-1)!
   expect([derived.file, derived.seed?.id, derived.dirty]).toEqual([undefined, 'derived', true])
+})
+
+it('a refused save keeps the file and its notice offers Save As', async () => {
+  const { tab, editor } = await mounted(file('book', 'Book.docx'))
+  editor.edit()
+  editor.capture = () => {
+    throw new SaveRefusedError('This workbook uses XML features GladOffice can’t safely rewrite')
+  }
+  expect(await workspace.saveTab(tab)).toBe(false)
+  expect(f.files.save).not.toHaveBeenCalled()
+  expect(tab.dirty).toBe(true)
+  const [message, error, action] = f.notify.mock.calls.at(-1)!
+  expect(message()).toBe('saveFailed')
+  expect(error).toBeInstanceOf(Error)
+  expect(action.label()).toBe('saveAs')
+  // the offer is a Save As; refused again, its notice offers nothing more
+  f.notify.mockClear()
+  action.run()
+  await vi.waitFor(() => expect(f.notify).toHaveBeenCalled())
+  expect(saves(editor)).toHaveLength(2)
+  expect(f.notify.mock.calls.at(-1)![2]).toBeUndefined()
+  expect(f.files.save).not.toHaveBeenCalled()
+  // any other failure offers nothing
+  f.notify.mockClear()
+  editor.capture = () => {
+    throw new Error('Cannot save')
+  }
+  expect(await workspace.saveTab(tab)).toBe(false)
+  expect(f.notify.mock.calls.at(-1)![2]).toBeUndefined()
 })

@@ -19,6 +19,7 @@ import type { TextOpened } from './engine-tasks'
 import { importable, isGladsheet, MIME, type CsvSource, type Source } from './importable'
 import type { CsvChoice } from '@gladoffice/xlsx-gateway/gateway/csv-import'
 import { selectWorkbookSnapshot } from './snapshot-bytes'
+import { saveFailure } from './save-refused'
 import { csvBytes } from './csv-bytes'
 import { captureDisplayFrame } from './screen-capture'
 import { showConversionProgress } from './convert-progress'
@@ -583,7 +584,7 @@ export async function createSheetsBridge(
     reportCloseSaveResult: (ok: boolean, reason?: string) => {
       if (!exporting) return
       // the editor's reason reaches the shell (a recovery copy's notice says why)
-      if (!ok) return saveReject?.(new Error(reason || t('appSaveSerializeFailed')))
+      if (!ok) return saveReject?.(saveFailure(reason || t('appSaveSerializeFailed')))
       // nothing edited: the original bytes, without their values when the workbook was
       // converted from another format (spreadsheet.md, Conversions)
       if (useOriginal && valuesChangedSessions.has(current.metadata.sessionId)) {
