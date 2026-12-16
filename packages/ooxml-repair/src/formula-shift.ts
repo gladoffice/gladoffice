@@ -26,8 +26,11 @@ export const STR = `"(?:[^"]|"")*"`
 /** what a name may hold: `税率A1` is a defined name, never the cell A1 after two letters */
 const NAME_CHAR = `A-Za-z0-9_.\\u0080-\\uffff`
 const BARE_SHEET = `[${NAME_CHAR}]+`
-/** one sheet or a 3-D range of them (`Q1:Q4!`, whose first end is no cell) */
-const SHEET_NAME = `(?:'(?:[^']|'')+'|${BARE_SHEET}(?::${BARE_SHEET})?)`
+/**
+ * one sheet or a 3-D range of them (`Q1:Q4!`, whose first end is no cell); never right after
+ * a `!`, where `A1:Sheet1!` is a range's first cell and the second's sheet
+ */
+const SHEET_NAME = `(?:'(?:[^']|'')+'|(?<!!)${BARE_SHEET}:${BARE_SHEET}|${BARE_SHEET})`
 export const SHEET = `${SHEET_NAME}!`
 export const STRUCT = `\\[[^\\]]*\\](?:\\[[^\\]]*\\])*`
 export const AFTER = `(?![${NAME_CHAR}(!])`

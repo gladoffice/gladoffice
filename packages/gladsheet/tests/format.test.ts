@@ -196,6 +196,8 @@ describe('formulas', () => {
   it('a shared formula keeps a 3-D range of sheets and a name that ends like a cell', () => {
     expect(shiftFormula('SUM(Q1:Q4!B2)', 1, 0)).toBe('SUM(Q1:Q4!B3)')
     expect(shiftFormula('B2*税率A1', 1, 0)).toBe('B3*税率A1')
+    // a range whose second cell names its sheet again is no 3-D range
+    expect(shiftFormula('SUM(Sheet1!A1:Sheet1!B5)', 1, 0)).toBe('SUM(Sheet1!A2:Sheet1!B6)')
     expect(encodeFormula('SUM(Q1:Q4!B5)+B5*税率A1', 5)).toEqual({
       text: 'SUM(Q1:Q4!B5)+B@*税率A1',
       abs: false,
