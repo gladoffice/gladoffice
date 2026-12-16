@@ -68,6 +68,7 @@ import { BONE_PROPERTIES, type SvgOpName } from './svg-ops-catalog'
 import { setInfo } from './info-op'
 import { traceImageOp, type Traced } from './trace-op'
 import { importLottieOp, type Imported } from './lottie-op'
+import { replaceMarkupOp, type MarkupReader } from './markup-op'
 
 export interface Context {
   clip?: Clipper
@@ -77,6 +78,8 @@ export interface Context {
   traced?: Traced
   /** an importLottie op's drawing (lottie-op.ts, lottieBatch) */
   lottie?: Imported
+  /** replaceMarkup's reader (markup-op.ts, markupReader) */
+  markup?: MarkupReader
   created: string[]
   /** what the op did that the caller may not expect (the result lists them) */
   warnings: { code: string; message: string }[]
@@ -906,5 +909,6 @@ export const APPLY = {
   },
   setDocumentInfo: (project, op) => setInfo(project, op),
   importLottie: importLottieOp,
+  replaceMarkup: replaceMarkupOp,
   ...ASSET_APPLY,
 } satisfies Partial<Record<SvgOpName, Apply>>

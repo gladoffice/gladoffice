@@ -14,6 +14,7 @@ import {
   type PixelData,
 } from 'ag-psd'
 import type { LayerData } from '../codec'
+import { maskValue } from '../layers/mask-value'
 import { blank, type BlendMode, type Pixels } from '../pixels'
 import { styleFromPsd, styleToPsd } from './psd-effects'
 import {
@@ -182,6 +183,17 @@ export function decodePsd(file: Uint8Array): {
   return { width, height, layers, ...(paper ? { paper } : {}) }
 }
 
+// ag-psd writes only a mask's red channel, while the editor reads grey times alpha (an eraser
+// on a mask lowers its alpha): an opaque grey keeps erased parts hidden after reopening
+function psdMask(mask: Pixels): Pixels {
+  const out = blank(mask.width, mask.height)
+  for (let p = 0; p < mask.width * mask.height; p++) {
+    const v = Math.round(maskValue(mask.data, p) * 255)
+    out.data.set([v, v, v, 255], p * 4)
+  }
+  return out
+}
+
 /**
  * A PSD with each layer (name, visibility, opacity, blend mode, mask), its groups and the
  * adjustment layers given as ag-psd's (`psd`), with the flattened picture.
@@ -244,7 +256,7 @@ export function encodePsd(
         bottom: height,
         defaultColor: 0,
         disabled: !layer.mask.visible,
-        imageData: layer.mask.pixels,
+        imageData: psdMask(layer.mask.pixels),
       }
     const into =
       layer.parent !== undefined && known.has(layer.parent) ? groupOf(layer.parent).children! : root

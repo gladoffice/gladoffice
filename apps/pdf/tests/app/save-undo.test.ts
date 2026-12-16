@@ -18,6 +18,9 @@ import { EditTextCommand } from '@/engine/text/commands/EditTextCommand';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { extractPageText } from '@/engine/pdfium/text';
 import { countSignatures } from '@/engine/sign/verify';
+import { createField, FIELD, readFields } from '@/engine/pdfium/forms';
+import { formActions } from '@/app/forms/formActions';
+import { makeFixture } from '../engine/helpers/fixtures';
 import { createSelfSignedId, signDocument } from '@/engine/sign';
 import { recordToasts } from './toasts';
 
@@ -139,6 +142,30 @@ it('PDF Save keeps the text history of an unsigned document so Undo after Save r
   expect(await text(second.bytes)).not.toContain('lazy cat');
   expect(documentStore.getState().dirty).toBe(false);
   expect(toasts).toEqual([]);
+});
+
+it('PDF Save while typing in a form field waits for the commit its blur starts, so the saved file has the value', async () => {
+  const blank = await PdfDocument.open(await makeFixture('blank'));
+  createField(blank, 0, {
+    type: FIELD.TEXTFIELD,
+    rect: { left: 72, bottom: 700, right: 300, top: 724 },
+    name: 'name',
+  });
+  await open(blank.save());
+  blank.dispose();
+  const input = document.createElement('input');
+  input.addEventListener('blur', () => void formActions.setValue(0, 0, 'Ada'));
+  document.body.append(input);
+  input.focus();
+
+  const file = await save();
+  input.remove();
+  const saved = await PdfDocument.open(file.bytes);
+  try {
+    expect(readFields(saved, 0)[0]?.value).toBe('Ada');
+  } finally {
+    saved.dispose();
+  }
 });
 
 it('PDF Save of a signed document appends an incremental update, restarts the text history and says so', async () => {

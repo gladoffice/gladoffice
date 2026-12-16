@@ -7,8 +7,10 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { importSvg } from './svg-import'
-import { readSvgFile, serializeSvgFile } from './svg-file'
+import { drawingFromMarkup, readSvgFile, serializeSvgFile } from './svg-file'
 import { sanitizeCss, sanitizeMarkup } from './svg-preserve'
+import { deserializeProject, serializeProject } from './project-file'
+import { createDefaultProject, createForeign } from '../model/factories'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..')
 const SVG = 'xmlns="http://www.w3.org/2000/svg"'
@@ -168,6 +170,73 @@ describe('an imported SVG keeps no frame, script or remote load', () => {
   })
 })
 
+/** `<!-->` opens a comment to XML but is a whole one to HTML, which the canvas parses with */
+const SMUGGLED = `<!--><foreignObject width="2000" height="2000"><iframe ${XHTML} src="https://attacker.example/"></iframe></foreignObject>-->`
+
+/** the elements the HTML parser builds from kept markup, as the canvas draws it */
+function asCanvasDraws(markup: string): string[] {
+  const host = document.createElement('div')
+  host.innerHTML = `<svg ${SVG}>${markup}</svg>`
+  return Array.from(host.querySelectorAll('*')).map((element) => element.localName)
+}
+
+describe('kept markup carries no comment, processing instruction or CDATA', () => {
+  it('a comment in an opened file smuggles no frame onto the page', () => {
+    const svg = `<svg ${SVG} width="100" height="100"><switch>${SMUGGLED}<?xml-stylesheet href="https://attacker.example/a.css"?><rect width="5" height="5"/></switch><defs><clipPath id="c">${SMUGGLED}<rect width="1" height="1"/></clipPath></defs></svg>`
+    const observer = new MutationObserver(() => {})
+    observer.observe(document, { childList: true, subtree: true })
+    const opened = readSvgFile(svg, 'switch.svg')
+    const attached = observer
+      .takeRecords()
+      .flatMap((record) => Array.from(record.addedNodes))
+      .filter((node): node is Element => node.nodeType === 1)
+      .flatMap((node) => [node, ...Array.from(node.querySelectorAll('*'))])
+      .map((element) => element.localName)
+    observer.disconnect()
+    expect(attached).not.toContain('iframe')
+    expect(JSON.stringify(opened.project)).not.toMatch(/<!--|<\?|attacker/)
+    for (const node of Object.values(opened.project.nodes))
+      if (node.type === 'foreign') expect(asCanvasDraws(node.markup)).not.toContain('iframe')
+    expect(asCanvasDraws(opened.project.preserved?.defs ?? '')).not.toContain('iframe')
+    // a comment is not a script: no warning for it
+    expect(JSON.stringify(opened.warnings)).not.toContain('io.svg.scriptStripped')
+  })
+
+  it('Code mode and replaceMarkup keep no comment', () => {
+    const read = drawingFromMarkup(
+      `<svg ${SVG} width="100" height="100"><switch>${SMUGGLED}<rect width="5" height="5"/></switch></svg>`,
+      'Code',
+    )
+    expect(JSON.stringify(read.project)).not.toMatch(/<!--|attacker/)
+  })
+
+  it('markup from a saved project and the markup editor keep no comment', () => {
+    expect(sanitizeMarkup(`<g>${SMUGGLED}<rect width="2" height="2"/></g>`).markup).toBe(
+      '<g><rect width="2" height="2"/></g>',
+    )
+    // CDATA stays as its text
+    expect(sanitizeMarkup('<text><![CDATA[a < b]]></text>').markup).toBe('<text>a &lt; b</text>')
+    const project = createDefaultProject()
+    const foreign = createForeign({
+      id: 'foreign',
+      name: 'Foreign',
+      tag: 'switch',
+      markup: `<switch>${SMUGGLED}</switch>`,
+    })
+    const restored = deserializeProject(
+      serializeProject({
+        ...project,
+        nodes: { ...project.nodes, [foreign.id]: foreign },
+        rootIds: [...project.rootIds, foreign.id],
+        preserved: { rootAttributes: {}, head: [], defs: `<g>${SMUGGLED}</g>` },
+      }),
+    ).project
+    const loaded = restored.nodes.foreign
+    expect(loaded.type === 'foreign' && asCanvasDraws(loaded.markup)).not.toContain('iframe')
+    expect(asCanvasDraws(restored.preserved?.defs ?? '')).not.toContain('iframe')
+  })
+})
+
 /** the animation an SVG carries: SMIL elements, @keyframes and animation properties */
 function animationOf(svg: string) {
   return {
@@ -257,10 +326,9 @@ function animationBindings(svg: string): Record<string, string> {
 }
 
 describe('an SVG animated by its own CSS saves with its animation', () => {
-  // the importer writes the rules' declarations onto the elements as attributes, and
-  // `animation` is no presentation attribute: browsers ignore it, so the saved drawing
-  // stands still (TODO.md, SVG editor: CSS animation bindings lost on save)
-  it.fails('every element keeps its CSS animation binding after open and save', () => {
+  // `animation` is no presentation attribute (browsers ignore it there), so a consumed rule
+  // keeps its animation as a rule of the kept stylesheet, and an inline one stays in `style`
+  it('every element keeps its CSS animation binding after open and save', () => {
     const svg =
       `<svg ${SVG} width="200" height="100"><style>` +
       `@keyframes spin { from { transform: rotate(0deg) } to { transform: rotate(360deg) } }` +
@@ -279,6 +347,95 @@ describe('an SVG animated by its own CSS saves with its animation', () => {
     const saved = serializeSvgFile(readSvgFile(svg, 'spinner.svg').project)
     expect(animationOf(saved).keyframes).toBeGreaterThanOrEqual(2)
     expect(animationBindings(saved)).toEqual(animationBindings(svg))
+  })
+
+  it("a rule's animation stays in the stylesheet, so later rules and inline style still win", () => {
+    const svg =
+      `<svg ${SVG} width="100" height="100"><style>` +
+      `@keyframes spin { to { transform: rotate(360deg) } }` +
+      `.x { fill: #ff0000; animation: spin 2s infinite }` +
+      `@media (prefers-reduced-motion: reduce) { .x { animation: none } }</style>` +
+      `<rect class="x" id="r1" width="40" height="40"/>` +
+      `<rect class="x" id="r2" x="50" width="40" height="40" style="animation-name: none"/></svg>`
+    const saved = serializeSvgFile(readSvgFile(svg, 'calm.svg').project)
+    const doc = new DOMParser().parseFromString(saved, 'image/svg+xml')
+    const css = [...doc.querySelectorAll('style')].map((style) => style.textContent).join('\n')
+    expect(css.indexOf('.x { animation: spin 2s infinite }')).toBeGreaterThanOrEqual(0)
+    expect(css.indexOf('.x { animation: spin 2s infinite }')).toBeLessThan(css.indexOf('@media'))
+    const style = (id: string) => doc.getElementById(id)?.getAttribute('style') ?? ''
+    expect(style('r1')).not.toContain('animation')
+    expect(style('r2')).toMatch(/animation-name:\s*none/)
+    expect(doc.getElementById('r1')?.getAttribute('class')).toBe('x')
+  })
+
+  /** the saved file's kept stylesheet and the element of `id`'s style attribute */
+  const savedCss = (svg: string) => {
+    const saved = serializeSvgFile(readSvgFile(svg, 'drawing.svg').project)
+    const doc = new DOMParser().parseFromString(saved, 'image/svg+xml')
+    return {
+      saved,
+      css: [...doc.querySelectorAll('style')].map((style) => style.textContent).join('\n'),
+      style: (id: string) => doc.getElementById(id)?.getAttribute('style') ?? '',
+    }
+  }
+
+  it('a prefixed animation stays in the stylesheet before its reduced-motion override', () => {
+    const { css, style } = savedCss(
+      `<svg ${SVG} width="100" height="100"><style>` +
+        `@-webkit-keyframes spin { to { transform: rotate(360deg) } }` +
+        `.x { -webkit-animation: spin 2s infinite }` +
+        `@media (prefers-reduced-motion: reduce) { .x { -webkit-animation: none } }</style>` +
+        `<rect class="x" id="r" width="40" height="40"/></svg>`,
+    )
+    const rule = css.indexOf('.x { -webkit-animation: spin 2s infinite }')
+    expect(rule).toBeGreaterThanOrEqual(0)
+    expect(rule).toBeLessThan(css.indexOf('@media'))
+    expect(style('r')).not.toContain('animation')
+  })
+
+  it('an inline !important declaration still wins over a kept !important rule', () => {
+    const { style } = savedCss(
+      `<svg ${SVG} width="100" height="100"><style>` +
+        `@-webkit-keyframes spin { to { transform: rotate(360deg) } }` +
+        `.x { -webkit-animation: spin 2s infinite !important }</style>` +
+        `<rect class="x" id="r" style="-webkit-animation: none !important" width="40" height="40"/></svg>`,
+    )
+    expect(style('r')).toMatch(/-webkit-animation:\s*none\s*!important/)
+  })
+
+  it('a spinner keeps transform-box and transform-origin with its animation', () => {
+    const { css, style } = savedCss(
+      `<svg ${SVG} width="100" height="100"><style>` +
+        `@keyframes spin { to { transform: rotate(360deg) } }` +
+        `.s { transform-box: fill-box; transform-origin: center; animation: spin 1s linear infinite }` +
+        `</style><rect class="s" id="s" x="40" y="40" width="20" height="20"/></svg>`,
+    )
+    expect(css).toContain(
+      '.s { transform-box: fill-box; transform-origin: center; animation: spin 1s linear infinite }',
+    )
+    expect(style('s')).toBe('')
+  })
+
+  it("a rule's declarations kept as CSS are sanitised like the rest of the stylesheet", () => {
+    const { saved } = savedCss(
+      `<svg ${SVG} width="100" height="100"><style>` +
+        `@keyframes a { to { opacity: 0 } }` +
+        `.x { animation: a 1s; background-image: url(https://example.com/x.png); fill: url(https://example.com/p) }` +
+        `</style><rect class="x" id="r" width="40" height="40"/></svg>`,
+    )
+    expect(saved).not.toContain('example.com')
+    expect(saved).toContain('animation: a 1s')
+  })
+
+  it('open, save, open and save again writes the same file', () => {
+    const svg =
+      `<svg ${SVG} width="100" height="100"><style>` +
+      `@keyframes spin { to { transform: rotate(360deg) } }` +
+      `#a { fill: #336699; transform-origin: center; animation: spin 2s infinite }` +
+      `@media (prefers-reduced-motion: reduce) { #a { animation: none } }</style>` +
+      `<rect id="a" width="40" height="40"/><circle id="c" cx="70" cy="70" r="9" style="animation: spin 3s"/></svg>`
+    const once = serializeSvgFile(readSvgFile(svg, 'twice.svg').project)
+    expect(serializeSvgFile(readSvgFile(once, 'twice.svg').project)).toBe(once)
   })
 })
 

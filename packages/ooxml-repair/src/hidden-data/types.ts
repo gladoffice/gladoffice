@@ -40,15 +40,52 @@ export const HIDDEN_DATA_DELETES_CONTENT: readonly HiddenCategory[] = [
   'macros',
 ]
 
+/** a field an item names, by the English words the CLI prints for it */
+const FIELDS = {
+  author: 'author',
+  'last-modified-by': 'last modified by',
+  title: 'title',
+  subject: 'subject',
+  keywords: 'keywords',
+  description: 'description',
+  category: 'category',
+  status: 'status',
+  'last-printed': 'last printed',
+  company: 'company',
+  manager: 'manager',
+  'hyperlink-base': 'hyperlink base',
+  variable: 'variable',
+  template: 'template',
+  person: 'person',
+} as const
+
+export type HiddenItemField = keyof typeof FIELDS
+
+/**
+ * One thing found, its words from the file (`text`) apart from the ones an interface says in
+ * its own language: the field it is the value of, or the slide it is on (`pictures`: a notes
+ * page that holds only pictures, no text).
+ */
+export interface HiddenItem {
+  text: string
+  field?: HiddenItemField
+  slide?: number
+  pictures?: true
+}
+
+/** An item as the CLI and MCP print it: `author: Jane Doe`, `slide 3: (picture)`. */
+export function itemText(item: HiddenItem): string {
+  const text = item.pictures ? '(picture)' : item.text
+  if (item.slide !== undefined) return `slide ${item.slide}: ${text}`
+  return item.field ? `${FIELDS[item.field]}: ${text}` : text
+}
+
 export interface HiddenFinding {
   category: HiddenCategory
   /** how many: properties, comments, changes, runs, sheets, cells, slides, parts, pictures… */
   count: number
-  /**
-   * short, untranslated items for the reader: `author: Jane Doe`, a sheet's name,
-   * `slide 3`, `photo.jpg: GPS`; at most 20
-   */
-  items: string[]
+  /** short items for the reader (a property, a sheet's name, a slide's notes); at most 20 */
+  items: HiddenItem[]
 }
 
 export const isHiddenCategory = (id: string): id is HiddenCategory =>

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createBlankProject, createDefaultProject } from '../model/factories'
-import { defaultModeForProject, enterMode, toggleMode } from './mode'
+import { defaultModeForProject, enterMode, toggleMode, viewModeOf } from './mode'
 import { Editor } from './editor.svelte'
 
 let editor = new Editor()
@@ -87,6 +87,24 @@ describe('mode store', () => {
     expect(editor.playback.playing).toBe(true)
     expect(editor.playback.currentTime).toBe(450)
     expect(editor.timeline.autoKey).toBe(true)
+  })
+
+  it('Code mode is Design with the pane, and Design or Animate leaves it', () => {
+    Object.assign(editor.playback, { currentTime: 600, playing: true })
+    Object.assign(editor.timeline, { autoKey: true })
+
+    enterMode(editor, 'code')
+
+    expect([editor.mode.mode, editor.mode.code]).toEqual(['design', true])
+    expect(viewModeOf(editor)).toBe('code')
+    expect([editor.playback.playing, editor.playback.currentTime]).toEqual([false, 0])
+    expect(editor.timeline.autoKey).toBe(false)
+    enterMode(editor, 'design')
+    expect(viewModeOf(editor)).toBe('design')
+    enterMode(editor, 'code')
+    // Shift+A from Code goes to Animate
+    toggleMode(editor)
+    expect([editor.mode.mode, editor.mode.code]).toEqual(['animate', false])
   })
 
   it('defaultModeForProject picks animate only for projects that carry tracks', () => {

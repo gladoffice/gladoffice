@@ -109,8 +109,10 @@ function boneless(): Project {
         [0, 10, { kind: 'preset', name: 'easeInOutCubic' }],
         [600, 90],
       ]),
+      // eased like the move up to its end: one timing function for both, so no frame samples
       track('box', 'rotation', [
-        [0, 0],
+        [0, 0, { kind: 'preset', name: 'easeInOutCubic' }],
+        [600, 27],
         [1000, 45],
       ]),
       track('box', 'opacity', [

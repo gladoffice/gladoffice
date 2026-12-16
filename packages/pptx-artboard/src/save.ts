@@ -378,6 +378,10 @@ export async function savePptxOnto(
           return c.type === 'group' ? own.concat(inKept(c.children)) : own
         })
       const animated = page.elements.flatMap((e) => {
+        // an element written again animates every shape it was written as, a group's
+        // flattened children included, as a fresh export does
+        const again = kept.has(e.id) ? [] : rewritten.filter((w) => w.top === e.id)
+        if (again.length) return again.flatMap((w) => animatedOf(w.spid, w.el))
         const spids = map[e.id]
         const own = Array.isArray(spids) && spids[0] != null ? animatedOf(spids[0], e) : []
         return e.type === 'group' && kept.has(e.id) ? own.concat(inKept(e.children)) : own

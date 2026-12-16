@@ -362,7 +362,15 @@ export async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     const guard = protectSheetGuard(state, op.sheetId, op.protected)
     if (guard) throw new Error(guard)
     const original = state.sheetProtections.get(op.sheetId)?.protected ?? false
+    const before = state.editJournal.sheetProtection.get(op.sheetId)
     recordSheetProtection(state.editJournal, op.sheetId, op.protected, original)
+    const after = state.editJournal.sheetProtection.get(op.sheetId)
+    const restore = (desired: boolean | undefined) => () => {
+      if (desired === undefined) state.editJournal.sheetProtection.delete(op.sheetId)
+      else state.editJournal.sheetProtection.set(op.sheetId, desired)
+      if (lazyWorkbookRef.current === state) setPendingEdits(journalSize(state.editJournal))
+    }
+    pushVisualUndo(runtime, { undo: restore(before), redo: restore(after) })
     run.markApplied()
     return
   } else if (op.op === 'set_filter') {

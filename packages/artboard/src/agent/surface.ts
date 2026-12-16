@@ -161,6 +161,8 @@ interface RunSteps {
   steps: number
   /** a user step landed between two of the run's steps */
   split: boolean
+  /** the store's `branches` after its last step */
+  branches: number
 }
 
 /** `restyle_design`'s `items` (design item → option id), or why they are not */
@@ -385,6 +387,7 @@ export function createArtboardAgentSurface(
   const edit = (runId: string, change: () => boolean, whole = false) => {
     const before = store.doc
     const past = store.past
+    const branches = store.branches
     const previous = runs.get(runId)
     if (!change()) return false
     if (whole) store.opened++
@@ -398,13 +401,19 @@ export function createArtboardAgentSurface(
     runs.set(runId, {
       first: previous?.first ?? before,
       steps: (previous?.steps ?? 0) + 1,
-      split: !stepped || (!!previous && (previous.split || !latest(previous, past))),
+      split: !stepped || (!!previous && (previous.split || !latest(previous, past, branches))),
+      branches: store.branches,
     })
     return true
   }
-  /** The run's steps still end the history: no user step came after them. */
-  const latest = (entry: RunSteps, past = store.past) =>
-    past.length >= entry.steps && past[past.length - entry.steps] === entry.first
+  /**
+   * The run's steps still end the history: no user step came after them, and none took
+   * their place after they were undone.
+   */
+  const latest = (entry: RunSteps, past = store.past, branches = store.branches) =>
+    entry.branches === branches &&
+    past.length >= entry.steps &&
+    past[past.length - entry.steps] === entry.first
   const pageIndexOf = (doc: ArtboardDocument, value: unknown) => {
     const index = typeof value === 'number' ? value : Number(value)
     if (!Number.isInteger(index) || index < 0 || index >= doc.pages.length)

@@ -16,6 +16,7 @@ import {
   removeBulkConstantFill,
   restoreJournalCells,
 } from '../edit-journal'
+import { indexedFormulaText } from '../formula-view'
 import { journalSuppression } from '../univer-state'
 import {
   applyRangeInLoadedChunks,
@@ -24,7 +25,7 @@ import {
   pushVisualUndo,
 } from '../univer-sync'
 import type { PlannedOp, OpRun } from './types'
-import { guardedChunk } from './range-chunks'
+import { guardedChunk, richCellText } from './range-chunks'
 
 export async function executeClearRange(
   op: Extract<PlannedOp, { op: 'clear_range' }>,
@@ -99,6 +100,22 @@ export async function executeFillRange(
         ? journalCellContentAt(lazyState.editJournal, sourceSheetId, sourceRow, sourceColumn)
         : { found: false as const }
       const raw = cell.getCellDatas()[0]?.[0]
+      // Value mode keeps file formulas out of the grid: filling would repeat
+      // the cached result. copy_range recovers them from the index.
+      if (
+        lazyState &&
+        !lazyState.formulaMode &&
+        plannedCell === undefined &&
+        !journalCell.found &&
+        !cell.getFormula() &&
+        indexedFormulaText(lazyState, sourceSheetId, sourceRow, sourceColumn)
+      ) {
+        throw new Error(
+          `fill_range: source cell ${formatAddress(sourceRow, sourceColumn)} holds a file formula ` +
+            'that fill_range cannot read while the workbook is loaded with cached values — use ' +
+            'copy_range from the source to each target block instead, which carries the formula.',
+        )
+      }
       const style = raw?.s ? (fillStyles?.getStyleByCell(raw) ?? null) : null
       rowCells.push({
         value:
@@ -108,6 +125,7 @@ export async function executeFillRange(
               ? journalCell.value
               : ((plainCellValue(raw?.v, raw?.t) ??
                   cell.getValue() ??
+                  richCellText(raw) ??
                   null) as FillSourceCell['value']),
         formula:
           plannedCell !== undefined

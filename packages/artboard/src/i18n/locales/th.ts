@@ -3355,4 +3355,7 @@ export default {
   'Zoom to a country or place': 'ซูมไปยังประเทศหรือสถานที่',
   'The map reaches off the page; move or resize it':
     'แผนที่บางส่วนเลยขอบหน้าออกไป ให้ย้ายหรือปรับขนาดแผนที่',
+  'The map already has {name}': 'The map already has {name}',
+  'No city or country called {name} in the map data':
+    'No city or country called {name} in the map data',
 } satisfies Record<keyof typeof en, string>

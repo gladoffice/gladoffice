@@ -23,7 +23,7 @@ export function colNumber(s: string): number {
 }
 
 export const STR = `"(?:[^"]|"")*"`
-/** what a name may hold: `税率A1` is a defined name, never the cell A1 after two letters */
+/** what a name may hold: a CJK name ending in `A1` is a defined name, never the cell A1 after two letters */
 const NAME_CHAR = `A-Za-z0-9_.\\u0080-\\uffff`
 const BARE_SHEET = `[${NAME_CHAR}]+`
 /**

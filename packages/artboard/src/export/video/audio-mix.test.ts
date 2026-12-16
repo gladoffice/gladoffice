@@ -58,6 +58,20 @@ describe('mixWindow', () => {
     expect(looped[framesIn(310)]).toBe(0)
   })
 
+  it('a trimmed, looped audio-row clip repeats only what follows its offset, as the preview does', () => {
+    const ramp = new Float32Array(framesIn(100)).map((_, i) => i / 10_000)
+    const sources = new Map([['data:a', [ramp]]])
+    const total = framesIn(1000)
+    const s = sound({ offset: 40, duration: 300, loop: true })
+    const [track] = mixWindow([s], sources, 0, total, total)
+    // the second pass starts at the offset again, never at the trimmed intro
+    expect(track[framesIn(60)]).toBeCloseTo(ramp[framesIn(40)]!, 6)
+    expect(track[framesIn(70)]).toBeCloseTo(ramp[framesIn(50)]!, 6)
+    // a scene's media keeps looping from its source's start
+    const [media] = mixWindow([{ ...s, role: 'media' }], sources, 0, total, total)
+    expect(media[framesIn(60)]).toBeCloseTo(ramp[0]!, 6)
+  })
+
   it("the mix is cut at the video's end and never clips", () => {
     const sources = new Map([['data:a', [flat(2000, 0.9)]]])
     const total = framesIn(1000)

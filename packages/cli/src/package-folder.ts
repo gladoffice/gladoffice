@@ -39,6 +39,7 @@ import {
   isFolderJunk,
   keepLineEnds,
   packageMimetype,
+  STAGED_COPY,
   TEXT_ENTRY,
   writeAudioFolder,
 } from '@gladoffice/platform/package-folder'
@@ -738,15 +739,39 @@ export async function writePackageFolder(
 
   // the folder is not re-checked between the plan and the writes: another program changing
   // it during a save is out of scope (docs/spec/gladdoc.md, Known limits)
+  // a full disk leaves the folder as it was, as the app's writer (`STAGED_COPY`): the new
+  // files, then a copy of each replacing file beside it, and only then the replacements
   const written: string[] = []
-  for (const { name, out, fresh } of writes) {
-    const path = at(name)
-    mkdirSync(dirname(path), { recursive: true })
-    // a new file is created exclusively: a name the walk skips (desktop.ini) or an NTFS
-    // short name of another file may already be there
-    const there = () => anotherName(name, 'a file the folder listing did not show is in its place')
-    writeOutput(path, out, fresh ? there : undefined)
-    written.push(name)
+  const replacing = writes.filter((w) => !w.fresh)
+  const copies = replacing.map((w, i) => join(dirname(at(w.name)), `${STAGED_COPY}${i}`))
+  let copied = 0
+  try {
+    for (const { name, out } of writes.filter((w) => w.fresh)) {
+      const path = at(name)
+      mkdirSync(dirname(path), { recursive: true })
+      // a new file is created exclusively: a name the walk skips (desktop.ini) or an NTFS
+      // short name of another file may already be there
+      const there = () =>
+        anotherName(name, 'a file the folder listing did not show is in its place')
+      writeOutput(path, out, there)
+      written.push(name)
+    }
+    for (; copied < copies.length; copied++) writeOutput(copies[copied]!, replacing[copied]!.out)
+  } catch (error) {
+    for (const path of [...copies.slice(0, copied + 1), ...written.map(at)])
+      rmSync(path, { force: true })
+    const made = [...folders].filter((f) => !listing.kinds.has(f)).map(at)
+    for (const folder of made.sort((a, b) => b.length - a.length))
+      try {
+        rmdirSync(folder)
+      } catch {
+        // not empty, or gone: left
+      }
+    throw error
+  }
+  for (const [i, { name, out }] of replacing.entries()) {
+    rmSync(copies[i]!, { force: true })
+    writeOutput(at(name), out)
   }
   // then the removals, one by one, never recursive; their folders only when left empty
   const removed: string[] = []
@@ -759,7 +784,7 @@ export async function writePackageFolder(
   }
   // then each folder a removal touched, once, deepest first
   pruneEmpty(emptied, root)
-  return { written, removed }
+  return { written: writes.map((w) => w.name), removed }
 }
 
 export { readOnlyPackage } from './write-guard'

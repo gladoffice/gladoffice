@@ -809,4 +809,13 @@ export default {
   'io.lottie.markersIgnored':
     'Markierungen an Linienenden gehören nicht zum unterstützten Lottie-Funktionsumfang und wurden ausgelassen.',
   'shortcuts.regions': 'Zwischen der oberen Leiste und dem Editor wechseln',
+  // English until Dot translates them (TODO.md, Strings for Dot)
+  'mode.code': 'Code mode',
+  'menu.view.codeMode': 'Code Mode',
+  'code.region': 'Code',
+  'code.apply': 'Apply',
+  'code.discard': 'Discard',
+  'code.notApplied': 'Not applied',
+  'code.error': 'Nothing changed: {error}',
+  'code.loadFailed': 'The code editor could not be loaded. Open Code mode again to try again.',
 } satisfies Record<EnglishKey, string>

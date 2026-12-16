@@ -454,9 +454,9 @@ describe('panel buttons and menus that open things', { timeout: 30_000 }, () => 
     flushSync()
     await vi.waitFor(() => expect(document.querySelector('.export-dialog')).not.toBeNull())
 
-    const mode = view.getByRole('radiogroup', { name: 'Editor mode' })
-    ;[...mode.querySelectorAll<HTMLButtonElement>('button')]
-      .find((button) => button.textContent === 'Animate')!
+    view
+      .getByRole('radiogroup', { name: 'Editor mode' })
+      .querySelector<HTMLButtonElement>('[data-command="svg.mode.animate"]')!
       .click()
     flushSync()
     expect(editor.mode.mode).toBe('animate')

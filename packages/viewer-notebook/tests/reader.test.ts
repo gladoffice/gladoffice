@@ -61,7 +61,7 @@ test('cells read with their text outputs', async () => {
       type: 'code',
       execution: 1,
       source: 'print("hi")\ndf',
-      outputs: ['hi\n', 'a1', '[picture: image/png]', 'ValueError: bad'],
+      outputs: ['hi\n', 'a\t1', '[picture: image/png]', 'ValueError: bad'],
     },
   ])
   expect(JSON.stringify(data)).not.toContain(PNG)

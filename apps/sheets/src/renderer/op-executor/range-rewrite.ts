@@ -5,6 +5,7 @@ import { parseRange, formatAddress } from '@gladoffice/xlsx-gateway/domain/cell-
 import { computeSortedRowOrder } from '@gladoffice/xlsx-gateway/domain/sort-range'
 import { sortKeyOffsets, sortKeys } from '@gladoffice/xlsx-gateway/domain/sort-keys'
 import { replaceOccurrences } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
+import { indexedFormulaText } from '../formula-view'
 import { applyRangeInLoadedChunks } from '../univer-sync'
 import type { PlannedOp, OpRun } from './types'
 import { awaitFormulaResults, guardedChunk, richCellText } from './range-chunks'
@@ -20,6 +21,21 @@ export async function executeConvertToValues(
   // only the formula cells, one command per chunk — non-formula
   // cells, including rich text, are never touched.
   const targetSheet = sheetById(op.sheetId)
+  // Value mode keeps file formulas in the harvested index, not the grid;
+  // after a row or column shift that index no longer matches the grid.
+  const lazy = lazyWorkbookRef.current
+  const fileFormulasOutsideGrid = lazy !== null && !lazy.formulaMode
+  if (
+    fileFormulasOutsideGrid &&
+    (lazy.editJournal.structuralOps.get(op.sheetId)?.length ?? 0) > 0 &&
+    (lazy.formulaText.get(op.sheetId)?.size ?? 0) > 0
+  ) {
+    throw new Error(
+      `convert_to_values on "${targetSheet.getSheetName()}": rows or columns were inserted or ` +
+        'deleted on this sheet this session, so its file formulas cannot be located while the ' +
+        'workbook is loaded with cached values. Ask the user to save and reopen it, then retry.',
+    )
+  }
   await awaitFormulaResults(state, targetSheet, parseRange(op.range))
   run.assertCurrent()
   await applyRangeInLoadedChunks(
@@ -53,7 +69,11 @@ export async function executeConvertToValues(
       let touched = 0
       for (let row = chunk.startRow; row <= chunk.endRow; row += 1) {
         for (let column = chunk.startColumn; column <= chunk.endColumn; column += 1) {
-          if (!formulas[row - chunk.startRow]?.[column - chunk.startColumn]) continue
+          if (
+            !formulas[row - chunk.startRow]?.[column - chunk.startColumn] &&
+            !(fileFormulasOutsideGrid && indexedFormulaText(lazy, op.sheetId, row, column))
+          )
+            continue
           const raw = rawCells[row - chunk.startRow]?.[column - chunk.startColumn]
           const display = displays[row - chunk.startRow]?.[column - chunk.startColumn] ?? null
           let value = (raw?.v as string | number | boolean | null | undefined) ?? null

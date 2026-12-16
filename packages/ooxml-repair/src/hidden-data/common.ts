@@ -7,10 +7,11 @@ import { gifMetadata, stripGifMetadata } from './gif'
 import { pngMetadata, stripPngMetadata } from './png'
 import { stripWebpMetadata, webpMetadata } from './webp'
 import { localName, removeEl, textOf, type Pkg } from './pkg'
+import type { HiddenItem, HiddenItemField } from './types'
 
 export interface Found {
   count: number
-  items: string[]
+  items: HiddenItem[]
 }
 
 export interface Handler {
@@ -18,24 +19,26 @@ export interface Handler {
   remove(pkg: Pkg): void
 }
 
-export const found = (items: string[], count = items.length): Found | null =>
-  count ? { count, items } : null
+export const found = (items: (string | HiddenItem)[], count = items.length): Found | null =>
+  count
+    ? { count, items: items.map((item) => (typeof item === 'string' ? { text: item } : item)) }
+    : null
 
-const CORE: Record<string, string> = {
+const CORE: Record<string, HiddenItemField> = {
   creator: 'author',
-  lastModifiedBy: 'last modified by',
+  lastModifiedBy: 'last-modified-by',
   title: 'title',
   subject: 'subject',
   keywords: 'keywords',
   description: 'description',
   category: 'category',
   contentStatus: 'status',
-  lastPrinted: 'last printed',
+  lastPrinted: 'last-printed',
 }
-const APP: Record<string, string> = {
+const APP: Record<string, HiddenItemField> = {
   Company: 'company',
   Manager: 'manager',
-  HyperlinkBase: 'hyperlink base',
+  HyperlinkBase: 'hyperlink-base',
 }
 
 const propertyParts = (pkg: Pkg) => ({
@@ -45,12 +48,12 @@ const propertyParts = (pkg: Pkg) => ({
 })
 
 /** The named fields of a properties part, with their values. */
-function fields(pkg: Pkg, part: string | undefined, labels: Record<string, string>) {
+function fields(pkg: Pkg, part: string | undefined, labels: Record<string, HiddenItemField>) {
   const root = part ? pkg.xml(part) : null
   return root
     ? children(root)
         .filter((el) => localName(el) in labels)
-        .map((el) => ({ el, label: labels[localName(el)]!, value: textOf(el).trim() }))
+        .map((el) => ({ el, field: labels[localName(el)]!, value: textOf(el).trim() }))
     : []
 }
 
@@ -65,7 +68,7 @@ export const properties: Handler = {
     return found([
       ...[...fields(pkg, core, CORE), ...fields(pkg, app, APP)]
         .filter((f) => f.value)
-        .map((f) => `${f.label}: ${f.value}`),
+        .map((f) => ({ field: f.field, text: f.value })),
       ...customProperties(pkg, custom).map(
         (el) => `${/\sname="([^"]*)"/.exec(el.open)?.[1] ?? ''}: ${textOf(el).trim()}`,
       ),

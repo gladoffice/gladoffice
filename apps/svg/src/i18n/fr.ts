@@ -804,4 +804,13 @@ export default {
   'io.lottie.markersIgnored':
     'Les marqueurs d’extrémité de ligne ont été omis : le sous-ensemble Lottie utilisé ne les prend pas en charge.',
   'shortcuts.regions': 'Basculer entre la barre supérieure et l’éditeur',
+  // English until Dot translates them (TODO.md, Strings for Dot)
+  'mode.code': 'Code mode',
+  'menu.view.codeMode': 'Code Mode',
+  'code.region': 'Code',
+  'code.apply': 'Apply',
+  'code.discard': 'Discard',
+  'code.notApplied': 'Not applied',
+  'code.error': 'Nothing changed: {error}',
+  'code.loadFailed': 'The code editor could not be loaded. Open Code mode again to try again.',
 } satisfies Record<EnglishKey, string>

@@ -319,7 +319,8 @@ export function exportAbcText(score: MusicDoc): { text: string; report: Intercha
           const first = ti === 0
           let barTempo: number | undefined
           if (first) {
-            const target = ramp && ramp.at === b ? ramp.bpm : (bar.tempo ?? sectionTempo)
+            // a bar's own tempo starts at its downbeat and ends the ramp, as playback does
+            const target = bar.tempo ?? (ramp && ramp.at === b ? ramp.bpm : sectionTempo)
             if (ramp && ramp.at === b) ramp = undefined
             if (bar.tempo !== undefined) sectionTempo = bar.tempo
             if (target !== tempo) barTempo = target

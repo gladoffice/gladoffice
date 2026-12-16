@@ -1042,13 +1042,33 @@ describe('renaming a file', () => {
     expect(move).toHaveBeenCalledWith('renamed.docx')
     expect((await platform.files.recent()).map((entry) => entry.name)).toEqual(['renamed.docx'])
 
-    // no move(), or a move that fails: the handle stays and the next save asks where
+    // a move that fails: the handle is forgotten and the next save asks where
     move.mockRejectedValueOnce(new DOMException('no', 'NotAllowedError'))
     expect(await platform.files.rename!(opened!.id, 'again.docx')).toBe('save-as')
     expect(moved.handle.name).toBe('renamed.docx')
     expect((await platform.files.recent()).map((entry) => entry.name)).toEqual(['again.docx'])
-    delete (moved.handle as { move?: unknown }).move
-    expect(await platform.files.rename!(opened!.id, 'third.docx')).toBe('save-as')
+    expect(await platform.files.rename!(opened!.id, 'third.docx')).toBe('none')
+    expect(move).toHaveBeenCalledTimes(2)
+  })
+
+  it('a file renamed without a move is never saved over its old name, also after a reload', async () => {
+    const { storage } = fixture()
+    const original = mockHandle('original.docx')
+    const chosen = mockHandle('renamed.docx')
+    const showSaveFilePicker = vi.fn(async () => chosen.handle)
+    const options = {
+      storage,
+      pickers: () => ({ showOpenFilePicker: async () => [original.handle], showSaveFilePicker }),
+      createId: () => 'disk-1',
+    }
+    const [opened] = await createPlatform(options).files.open()
+    expect(await createPlatform(options).files.rename!(opened!.id, 'renamed.docx')).toBe('save-as')
+    // reopened from Recent in a new session: the tab has no Save As promise of its own
+    const reloaded = createPlatform(options)
+    const reopened = (await reloaded.files.get(opened!.id))!
+    await reloaded.files.save(reopened)
+    expect(showSaveFilePicker).toHaveBeenCalled()
+    expect(original.writer.write).not.toHaveBeenCalled()
   })
 
   it('a file without a handle only changes its recent name', async () => {

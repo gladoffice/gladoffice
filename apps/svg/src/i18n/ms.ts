@@ -796,4 +796,13 @@ export default {
   'io.lottie.markersIgnored':
     'Penanda di hujung garisan tidak termasuk dalam ciri Lottie yang disokong dan tidak disertakan.',
   'shortcuts.regions': 'Beralih antara bar atas dengan editor',
+  // English until Dot translates them (TODO.md, Strings for Dot)
+  'mode.code': 'Code mode',
+  'menu.view.codeMode': 'Code Mode',
+  'code.region': 'Code',
+  'code.apply': 'Apply',
+  'code.discard': 'Discard',
+  'code.notApplied': 'Not applied',
+  'code.error': 'Nothing changed: {error}',
+  'code.loadFailed': 'The code editor could not be loaded. Open Code mode again to try again.',
 } satisfies Record<EnglishKey, string>

@@ -8,6 +8,7 @@
   import Toolbar from './components/Toolbar/Toolbar.svelte'
   import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts.svelte'
   import { usePlayback } from './hooks/usePlayback.svelte'
+  import { codePane } from './lazy-parts'
   import { setEditor, type Editor } from './store/editor.svelte'
   import { htmlLang, isLang } from '@gladoffice/i18n'
   import type { FrontSignal } from '@gladoffice/platform/front'
@@ -32,11 +33,17 @@
   usePlayback(editor, front)
 
   const mode = $derived(editor.mode.mode)
+  // the pane stays once Code mode was used (svg-editor.md, Code mode)
+  let codeUsed = $state(false)
+  $effect(() => {
+    if (editor.mode.code) codeUsed = true
+  })
+  const CodePane = $derived(codeUsed ? codePane.need() : undefined)
 </script>
 
 <!-- Focusable, so a click anywhere in the editor keeps its shortcuts with this tab. -->
 <div
-  class="gladoffice-svg"
+  class={['gladoffice-svg', editor.mode.code && 'is-code']}
   data-theme={editor.theme}
   lang={isLang(editor.locale) ? htmlLang(editor.locale) : editor.locale}
   tabindex="-1"
@@ -46,6 +53,11 @@
   <PanelErrorBoundary panelKey="panel.canvas" fallbackClassName="canvas-stage">
     <CanvasStage />
   </PanelErrorBoundary>
+  {#if CodePane}
+    <PanelErrorBoundary panelKey="code.region" fallbackClassName="code-pane">
+      <CodePane />
+    </PanelErrorBoundary>
+  {/if}
   <PanelErrorBoundary panelKey="panel.inspector" fallbackClassName="side-panel">
     <SidePanel />
   </PanelErrorBoundary>

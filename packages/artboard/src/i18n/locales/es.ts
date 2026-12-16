@@ -3457,4 +3457,7 @@ export default {
   'Zoom to a country or place': 'Acercar la vista a un país o lugar',
   'The map reaches off the page; move or resize it':
     'Parte del mapa queda fuera de la página; muévelo o cambia su tamaño',
+  'The map already has {name}': 'The map already has {name}',
+  'No city or country called {name} in the map data':
+    'No city or country called {name} in the map data',
 } satisfies Record<keyof typeof en, string>

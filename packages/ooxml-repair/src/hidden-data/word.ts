@@ -235,9 +235,16 @@ export const personalInfo: Handler = {
     const names = [...new Set(authored(pkg).map((el) => attr(el, 'w:author')!))]
     const people = pkg.targets(pkg.main, 'people')
     return found([
-      ...vars.map((v) => `variable: ${attr(v, 'w:name') ?? ''}`),
-      ...(template ? [`template: ${(templateRel?.target ?? '').split(/[\\/]/).pop() || '?'}`] : []),
-      ...names.map((n) => `author: ${n}`),
+      ...vars.map((v) => ({ field: 'variable' as const, text: attr(v, 'w:name') ?? '' })),
+      ...(template
+        ? [
+            {
+              field: 'template' as const,
+              text: (templateRel?.target ?? '').split(/[\\/]/).pop() || '?',
+            },
+          ]
+        : []),
+      ...names.map((n) => ({ field: 'author' as const, text: n })),
       ...(people.length && !names.length ? people : []),
     ])
   },

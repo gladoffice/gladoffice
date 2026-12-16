@@ -732,4 +732,13 @@ export default {
   'props.marker.bar': '短线',
   'io.lottie.markersIgnored': '当前支持的Lottie功能不包括线端标记，导出时已略过。',
   'shortcuts.regions': '在顶栏与编辑器之间切换焦点',
+  // English until Dot translates them (TODO.md, Strings for Dot)
+  'mode.code': 'Code mode',
+  'menu.view.codeMode': 'Code Mode',
+  'code.region': 'Code',
+  'code.apply': 'Apply',
+  'code.discard': 'Discard',
+  'code.notApplied': 'Not applied',
+  'code.error': 'Nothing changed: {error}',
+  'code.loadFailed': 'The code editor could not be loaded. Open Code mode again to try again.',
 } satisfies Record<EnglishKey, string>

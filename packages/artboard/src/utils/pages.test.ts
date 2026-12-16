@@ -9,6 +9,7 @@ import {
   pageHeight,
   remapPageLinks,
   showOrder,
+  showStart,
   stepShown,
 } from './pages'
 import {
@@ -20,6 +21,7 @@ import {
   docFromTemplate,
 } from './factory'
 import { clonePageWithNewIds } from './resize'
+import { createTable } from './table'
 import type { CanvasElement, GroupElement, Page, Template } from '../types'
 import routeSync from './fixtures/route-sync-template.json'
 
@@ -94,6 +96,32 @@ describe('pages', () => {
     expect(linkOf((pages[1].elements[0] as unknown as { children: unknown[] }).children[0])).toBe(
       'A',
     )
+  })
+  it('a custom show starts on its first shown slide', () => {
+    const pages = [createPage(), { ...createPage(), hidden: true }, createPage()] as Page[]
+    expect(showStart(pages, [1, 2, 0])).toBe(2)
+    expect(showStart(pages, [1])).toBe(1)
+    expect(showStart(pages, [])).toBeUndefined()
+    expect(showStart(pages, undefined)).toBeUndefined()
+  })
+  it('remapPageLinks follows links on words to the new page ids', () => {
+    const text = createText({ text: 'see next' })
+    text.paragraphs = [{ runs: [{ text: 'see ' }, { text: 'next', href: 'page:b' }] }]
+    const table = createTable({ rows: 1, cols: 1 })
+    table.rows[0]!.cells[0]!.paragraphs = [{ runs: [{ text: 'back', href: 'page:a' }] }]
+    const pages = [
+      { ...createPage(), id: 'a', elements: [text, table] },
+      { ...createPage(), id: 'b', elements: [] },
+    ] as Page[]
+    remapPageLinks(
+      pages,
+      new Map([
+        ['a', 'A'],
+        ['b', 'B'],
+      ]),
+    )
+    expect(text.paragraphs[0]!.runs.map((r) => r.href)).toEqual([undefined, 'page:B'])
+    expect(table.rows[0]!.cells[0]!.paragraphs![0]!.runs[0]!.href).toBe('page:A')
   })
   it('docFromTemplate keeps page fields, sets kind and remaps links', () => {
     const doc = docFromTemplate({

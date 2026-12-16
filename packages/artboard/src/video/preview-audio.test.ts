@@ -80,6 +80,37 @@ describe('preview audio', () => {
     audio.close()
   })
 
+  it('a fade in as long as the clip still ramps up in the preview', async () => {
+    const ramps: [number, number][] = []
+    const param = {
+      setValueAtTime() {},
+      linearRampToValueAtTime: (g: number, at: number) => ramps.push([g, at]),
+    }
+    class FakeContext {
+      currentTime = 10
+      state = 'running'
+      destination = {}
+      createBuffer = () => ({ copyToChannel() {} })
+      createGain = () => ({ gain: param, connect: (n: unknown) => n, disconnect() {} })
+      createBufferSource = () => ({
+        connect: (n: unknown) => n,
+        disconnect() {},
+        stop() {},
+        start() {},
+      })
+      close = async () => {}
+    }
+    vi.stubGlobal('AudioContext', FakeContext)
+    vi.spyOn(performance, 'now').mockImplementation(() => 0)
+    const audio = previewAudio()
+    await audio.start([clip({ src: 'pop', start: 0, duration: 100, fadeIn: 100 })], 0)
+    // up to its full volume at its end, 100 ms after it starts
+    expect(ramps).toHaveLength(1)
+    expect(ramps[0]![0]).toBe(1)
+    expect(ramps[0]![1]).toBeCloseTo(10.1)
+    audio.close()
+  })
+
   it('the preview schedules the duck and the rate', async () => {
     const ramps: [number, number][] = []
     const starts: number[][] = []

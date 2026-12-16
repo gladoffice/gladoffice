@@ -327,12 +327,11 @@ export async function exportVideo(
     for (const i of [...sessions.keys()]) source.release(i)
   }
 
-  const done = (out: { blob: Blob; ext: string }): VideoExportResult => ({
-    ...out,
-    notes: [...notes],
-    simplified,
-    skipped,
-  })
+  const done = (out: { blob: Blob; ext: string }): VideoExportResult => {
+    // the file can be finished before a late Cancel reaches the encoder: Cancel still wins
+    if (hooks.signal?.aborted) throw abortError()
+    return { ...out, notes: [...notes], simplified, skipped }
+  }
 
   // a Cancel during the awaits above (the caption font) came before the frames listen for it
   if (hooks.signal?.aborted) throw abortError()

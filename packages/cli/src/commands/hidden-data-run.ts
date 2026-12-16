@@ -10,6 +10,7 @@ import {
   HIDDEN_DATA_DEFAULTS,
   inspectHiddenParts,
   isHiddenCategory,
+  itemText,
   removeHiddenData,
   type HiddenCategory,
 } from '@gladoffice/ooxml-repair/hidden-data'
@@ -84,7 +85,7 @@ export const inspect: CommandDef['run'] = async (args, ctx) => {
   const categories = found.map((f) => ({
     id: f.category,
     count: f.count,
-    items: f.items,
+    items: f.items.map(itemText),
     default: HIDDEN_DATA_DEFAULTS.includes(f.category),
   }))
   return {

@@ -154,6 +154,7 @@ function transformCss(transform: Transform): string {
     `translate(${formatSvgNumber(transform.x)}px, ${formatSvgNumber(transform.y)}px)`,
     `rotate(${formatSvgNumber(transform.rotation)}deg)`,
     `scale(${formatSvgNumber(transform.scaleX)}, ${formatSvgNumber(transform.scaleY)})`,
+    ...(transform.skewX ? [`skewX(${formatSvgNumber(transform.skewX)}deg)`] : []),
   ].join(' ')
 }
 
@@ -172,24 +173,11 @@ function transformAt(
   return transform
 }
 
-function transformEasingAt(tracks: readonly AnimTrack[], time: number): Easing {
-  for (const track of tracks) {
-    const exactIndex = track.keyframes.findIndex((keyframe) => keyframe.time === time)
-    if (exactIndex >= 0 && exactIndex < track.keyframes.length - 1) {
-      return track.keyframes[exactIndex].easing
-    }
-  }
-  for (const track of tracks) {
-    const easing = easingAt(track, time)
-    if (easing.kind !== 'hold') return easing
-  }
-  return { kind: 'hold' }
-}
-
 function transformAnimationPoints(
   node: SceneNode,
   tracks: ReadonlyMap<AnimatableProperty, AnimTrack>,
   duration: number,
+  fps: number,
 ): AnimationPoint[] {
   const transformTracks = TRANSFORM_PROPERTIES.map((property) => tracks.get(property))
     .filter((track): track is AnimTrack => track !== undefined)
@@ -202,20 +190,9 @@ function transformAnimationPoints(
     ]
   }
 
-  const times = new Set<number>([0, duration])
-  for (const track of transformTracks) {
-    for (const keyframe of track.keyframes) {
-      if (keyframe.time >= 0 && keyframe.time <= duration) times.add(keyframe.time)
-    }
-  }
-  return [...times]
-    .sort((left, right) => left - right)
-    .map((time) => ({
-      time,
-      offset: time / duration,
-      value: transformCss(transformAt(node, tracks, time)),
-      easing: transformEasingAt(transformTracks, time),
-    }))
+  return keyedPoints(transformTracks, duration, fps, (time) =>
+    transformCss(transformAt(node, tracks, time)),
+  )
 }
 
 function cssValue(property: CssProperty, value: KeyframeValue): string {
@@ -433,27 +410,39 @@ function frameTimesBetween(start: number, end: number, fps: number): number[] {
   return times
 }
 
-/**
- * The keyframes of a bone's local transform. Keys keep their easing; a segment where the
- * bone's properties need different timing functions is sampled per frame, linearly.
- */
+/** The keyframes of a bone's local transform (`keyedPoints`). */
 function boneAnimationPoints(
   animation: Exclude<BoneAnimation, { kind: 'static' }>,
   duration: number,
   fps: number,
 ): AnimationPoint[] {
-  const linear: Easing = { kind: 'linear' }
   if (animation.kind === 'baked') {
     return animation.samples.map((sample) => ({
       time: sample.timeMs,
       offset: sample.timeMs / duration,
       value: boneTransformCss(sample),
-      easing: linear,
+      easing: { kind: 'linear' },
     }))
   }
   const tracks = boneKeys(animation)
+  return keyedPoints(Object.values(tracks), duration, fps, (time) =>
+    boneTransformCss(keyedBoneAt(animation, tracks, time)),
+  )
+}
+
+/**
+ * One transform written from several property tracks: keys keep their easing, and a segment
+ * where the tracks need different timing functions is sampled per frame, linearly.
+ */
+function keyedPoints(
+  tracks: AnimTrack[],
+  duration: number,
+  fps: number,
+  valueAt: (time: number) => string,
+): AnimationPoint[] {
+  const linear: Easing = { kind: 'linear' }
   const times = new Set<number>([0, duration])
-  for (const track of Object.values(tracks)) {
+  for (const track of tracks) {
     for (const keyframe of track.keyframes) {
       if (keyframe.time >= 0 && keyframe.time <= duration) times.add(keyframe.time)
     }
@@ -462,14 +451,14 @@ function boneAnimationPoints(
   const point = (time: number, easing: Easing): AnimationPoint => ({
     time,
     offset: time / duration,
-    value: boneTransformCss(keyedBoneAt(animation, tracks, time)),
+    value: valueAt(time),
     easing,
   })
   const points: AnimationPoint[] = []
   for (let index = 0; index < ordered.length - 1; index += 1) {
     const start = ordered[index]
     const end = ordered[index + 1]
-    const easings = Object.values(tracks).map((track) => segmentEasing(track.keyframes, start, end))
+    const easings = tracks.map((track) => segmentEasing(track.keyframes, start, end))
     const moving = easings.filter((easing) => easing !== 'constant')
     const shared = moving[0] === undefined ? linear : moving[0]
     if (shared && moving.every((easing) => easing !== null && sameEasing(easing, shared))) {
@@ -766,7 +755,7 @@ export function exportAnimatedSvg(
       keyframeRules.push(
         keyframesRule(
           name,
-          transformAnimationPoints(node, tracks, project.duration),
+          transformAnimationPoints(node, tracks, project.duration, project.fps),
           (value) => `transform:${String(value)};`,
         ),
       )

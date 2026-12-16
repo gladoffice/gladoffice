@@ -77,6 +77,8 @@
   async function show(next: Item[]): Promise<void> {
     if (progress) return void (waiting = next)
     items = next
+    // the previous files' conversions must not run against these while their plans are read
+    listed = []
     const plans = await Promise.all(
       next.map(async (item) =>
         listFile(

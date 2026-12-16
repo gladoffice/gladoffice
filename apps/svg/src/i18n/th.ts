@@ -758,4 +758,13 @@ export default {
   'io.lottie.markersIgnored':
     'ชุดฟังก์ชัน Lottie ที่ใช้อยู่ไม่รองรับสัญลักษณ์ที่ปลายเส้น จึงไม่รวมสัญลักษณ์เหล่านี้ในไฟล์ที่ส่งออก',
   'shortcuts.regions': 'สลับระหว่างแถบด้านบนกับตัวแก้ไข',
+  // English until Dot translates them (TODO.md, Strings for Dot)
+  'mode.code': 'Code mode',
+  'menu.view.codeMode': 'Code Mode',
+  'code.region': 'Code',
+  'code.apply': 'Apply',
+  'code.discard': 'Discard',
+  'code.notApplied': 'Not applied',
+  'code.error': 'Nothing changed: {error}',
+  'code.loadFailed': 'The code editor could not be loaded. Open Code mode again to try again.',
 } satisfies Record<EnglishKey, string>

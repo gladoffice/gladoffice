@@ -224,7 +224,21 @@ self.addEventListener('activate', event => event.waitUntil((async () => {
   const before = await activeRelease();
   // a worker from before the record: the release whose caches came last
   const previous = before === undefined ? versions.filter(version => version !== VERSION).at(-1) : before !== VERSION ? before : undefined;
-  await Promise.all(names.filter(name => /^gladoffice-(?:shell|assets)-/.test(name) && !name.endsWith('-' + VERSION) && (!previous || !name.endsWith('-' + previous))).map(name => caches.delete(name)));
+  const dropped = names.filter(name => /^gladoffice-(?:shell|assets)-/.test(name) && !name.endsWith('-' + VERSION) && (!previous || !name.endsWith('-' + previous)));
+  // a hashed file this release shares with a dropped one, never fetched since (the page
+  // counted it as held), would be gone for offline use
+  try {
+    for (const name of dropped) {
+      const old = await caches.open(name);
+      for (const request of await old.keys()) {
+        if (!ALLOWED.has(request.url) || !BUILT.some(folder => request.url.startsWith(folder))) continue;
+        const assets = await caches.open(ASSET_CACHE);
+        if (!(await (await caches.open(SHELL_CACHE)).match(request)) && !(await assets.match(request)))
+          await assets.put(request, await old.match(request));
+      }
+    }
+  } catch { /* a file not copied is fetched again when next used */ }
+  await Promise.all(dropped.map(name => caches.delete(name)));
   try { await (await caches.open(RELEASE_CACHE)).put(ACTIVE_RELEASE, new Response(VERSION)); } catch { /* the next activation keeps the newest other release */ }
   // The converter modules, OCR data and heavy files of another release are gone from the server;
   // whatever this release still uses stays.

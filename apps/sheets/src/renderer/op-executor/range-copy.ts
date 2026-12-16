@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 /** The range-level copy op (op-executor.ts). */
 import type { IStyleData } from '@univerjs/core'
-import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import { formatAddress, parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { offsetFormulaRefs } from '@gladoffice/xlsx-gateway/domain/formula-shift'
 import {
   copyTargetBounds,
@@ -18,8 +18,23 @@ import {
   applyRangeInLoadedChunks,
   pinStreamedPrecedents,
 } from '../univer-sync'
+import type { UniverWorksheet } from '../univer-state'
 import type { PlannedOp, OpRun } from './types'
 import { awaitFormulaResults, guardedChunk, richCellText, pastedFormulaValue } from './range-chunks'
+
+function sessionFormulaResult(
+  sheet: UniverWorksheet,
+  row: number,
+  column: number,
+): { v: string | number | boolean | null; t: number | null } {
+  const raw = sheet.getRange(row, column, 1, 1).getCellDatas()[0]?.[0]
+  if (raw?.f && raw.v != null)
+    return { v: raw.v as string | number | boolean, t: (raw.t as number | undefined) ?? null }
+  throw new Error(
+    `copy_range with paste "values": the formula in ${formatAddress(row, column)} has no ` +
+      'computed result in the grid yet — read the cell to let it calculate, then retry the copy.',
+  )
+}
 
 export async function executeCopyRange(
   op: Extract<PlannedOp, { op: 'copy_range' }>,
@@ -78,13 +93,15 @@ export async function executeCopyRange(
     for (let row = 0; row < directSource.length; row += 1) {
       const rowIn = directSource[row]
       if (!rowIn) continue
-      sourceCells[row] = rowIn.map((cell) => ({
-        v: cell.v,
-        t: cell.t,
-        s: cell.s,
-        display: cell.v,
-        f: cell.f,
-      }))
+      sourceCells[row] = rowIn.map((cell, column) => {
+        // The sidecar holds a formula typed this session without its result;
+        // only the grid has computed it.
+        const result =
+          paste === 'values' && cell.f
+            ? sessionFormulaResult(sourceSheet, src.startRow + row, src.startColumn + column)
+            : cell
+        return { v: result.v, t: result.t, s: cell.s, display: result.v, f: cell.f }
+      })
     }
   }
   if (!directSource)
@@ -136,7 +153,7 @@ export async function executeCopyRange(
   const filtered = op.filterColumn !== undefined
   const sourceRows = filteredCopySourceRows(op, (row, column) => {
     const cell = sourceCells[row - src.startRow]?.[column - src.startColumn]
-    return matchableCellText(cell?.display ?? null)
+    return matchableCellText(cell?.display ?? cell?.v ?? null)
   })
   if (sourceRows === null) {
     throw new Error(

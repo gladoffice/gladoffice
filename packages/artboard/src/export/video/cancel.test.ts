@@ -80,4 +80,47 @@ describe('video export cancel', () => {
     job.abort()
     await expect(exporting).rejects.toMatchObject({ name: 'AbortError' })
   }, 5000)
+
+  it('a Cancel while the worker finishes the file is not undone by its finished file', async () => {
+    let started: (() => void) | undefined
+    vi.stubGlobal(
+      'Worker',
+      class {
+        onmessage: ((e: { data: unknown }) => void) | null = null
+        constructor() {
+          started = () => undefined
+        }
+        // the worker had finished the file when the Cancel reached it
+        postMessage(msg: { type: string }) {
+          if (msg.type === 'cancel')
+            this.onmessage?.({ data: { type: 'done', blob: new Blob(['mp4']), ext: 'mp4' } })
+        }
+        terminate() {}
+      },
+    )
+    vi.stubGlobal(
+      'OffscreenCanvas',
+      class {
+        getContext() {
+          return null
+        }
+      },
+    )
+    const { exportVideo } = await import('./index')
+    const page = { ...createPage(), advanceAfter: 1000 }
+    const doc: ArtboardDocument = {
+      ...createDocument({ width: 640, height: 360 }),
+      kind: 'video',
+      pages: [page],
+    }
+    const job = new AbortController()
+    const exporting = exportVideo(
+      doc,
+      { format: 'mp4', resolution: 'page', fps: 10, perPage: 1000, pages: [0] },
+      { onProgress: () => {}, signal: job.signal },
+    )
+    await vi.waitFor(() => expect(started).toBeDefined())
+    job.abort()
+    await expect(exporting).rejects.toMatchObject({ name: 'AbortError' })
+  }, 5000)
 })

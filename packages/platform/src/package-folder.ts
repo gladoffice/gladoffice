@@ -346,7 +346,10 @@ interface Found {
 }
 
 interface Plan {
-  writes: { path: string; bytes: Uint8Array }[]
+  /** `fresh`: no file is there to replace */
+  writes: { path: string; bytes: Uint8Array; fresh: boolean }[]
+  /** the folders the writes make, parents first */
+  made: string[]
   /** the owned files the document no longer has, by the paths the folder spells */
   removals: string[]
   /** the folders that held them, deepest first: removed when they are left empty */
@@ -536,7 +539,7 @@ async function planWrite(
     if (size > limits.entry || held > limits.total) readable = false
   }
   if (!readable) owns = () => false
-  const plan: Plan = { writes: [], removals: [], emptied: [], entries: new Map() }
+  const plan: Plan = { writes: [], made: [], removals: [], emptied: [], entries: new Map() }
   let total = 0
   for (const path of writeOrder(files)) {
     const bytes = files.get(path)!
@@ -551,6 +554,7 @@ async function planWrite(
         throw notInPlace(actual + next.name)
       if (!next) {
         next = { name: part, kind: 'directory', children: new Map(), dots: 0, planned: true }
+        plan.made.push(actual + part)
         node.children!.set(fold(part), next)
       }
       node = next
@@ -591,7 +595,7 @@ async function planWrite(
     if (out.length > limits.entry || total > limits.total) throw tooLarge(path, limits)
     node.children!.set(fold(name), { name, kind: 'file', planned: true })
     plan.entries.set(path, out)
-    if (!same) plan.writes.push({ path, bytes: out })
+    if (!same) plan.writes.push({ path, bytes: out, fresh: !found })
   }
   // the owned files the document no longer has, then the folders that held only such files;
   // says whether anything stays in `node`
@@ -656,6 +660,9 @@ async function planWrite(
   return plan
 }
 
+/** a copy a save writes beside a file it replaces: a dot-file, so no reader lists it */
+export const STAGED_COPY = '.gladoffice-save-'
+
 /** Carry the plan out: the writes in order, then, only once every write has succeeded, the
  * owned files, each looked at again as it goes, then the folders left empty. */
 async function carryOut(
@@ -672,11 +679,8 @@ async function carryOut(
     folders.set(prefix, found)
     return found
   }
-  const written: string[] = []
-  for (const write of plan.writes) {
-    await (await folderAt(parentOf(write.path), true)).write(baseName(write.path), write.bytes)
-    written.push(write.path)
-  }
+  const write = async (path: string, bytes: Uint8Array) =>
+    (await folderAt(parentOf(path), true)).write(baseName(path), bytes)
   // a folder gone meanwhile (or no folder now) has nothing left to remove; any other error
   // fails the save
   const remove = async (path: string, kind: 'file' | 'directory') => {
@@ -686,9 +690,34 @@ async function carryOut(
     })
     await folder?.remove(baseName(path), kind)
   }
+  // A full disk must not mix old and new files: the new files, then a copy of each replacing
+  // file beside it; a copy goes just before its file is replaced, freeing the room it needs.
+  const created: string[] = []
+  const replacing = plan.writes.filter((w) => !w.fresh)
+  const copies = replacing.map((w, i) => `${parentOf(w.path)}${STAGED_COPY}${i}`)
+  let copied = 0
+  try {
+    for (const w of plan.writes.filter((w) => w.fresh)) {
+      // listed first: a browser makes the file before its bytes land, so a failed write leaves
+      // it empty, as a failed copy may be half written
+      created.push(w.path)
+      await write(w.path, w.bytes)
+    }
+    for (; copied < copies.length; copied++) await write(copies[copied]!, replacing[copied]!.bytes)
+  } catch (error) {
+    for (const path of [...copies.slice(0, copied + 1), ...created])
+      await remove(path, 'file').catch(() => {})
+    for (const path of [...plan.made].reverse()) await remove(path, 'directory').catch(() => {})
+    throw error
+  }
+  for (const [i, w] of replacing.entries()) {
+    await remove(copies[i]!, 'file')
+    await write(w.path, w.bytes)
+  }
   for (const path of plan.removals) await remove(path, 'file')
   for (const path of plan.emptied) await remove(path, 'directory')
-  return { written, removed: [...plan.removals, ...plan.emptied], entries: plan.entries }
+  const removed = [...plan.removals, ...plan.emptied]
+  return { written: plan.writes.map((w) => w.path), removed, entries: plan.entries }
 }
 
 const utf8Length = (text: string) => new TextEncoder().encode(text).length

@@ -172,7 +172,11 @@ map survives save and reopen` (`.glad` round trip), `the render draws a map's pa
   remove button), Routes (from and to picked from the places, straight or not; remove),
   Highlighted countries (add by name; remove), States and provinces (a switch) and the
   colours (land, water, border, highlight, route). Each change is one undo step through the
-  ops of section 5, the same code as the agent's.
+  ops of section 5, the same code as the agent's. A name the map data does not know, or a
+  place the map has already, is told in the interface language (`No city or country called
+{name} in the map data`, `The map already has {name}`), never the op's message for agents,
+  which asks for a lat and lon the panel has no field for (`the map panel tells an unknown or
+repeated place in the interface language`, `MapControls.test.ts`).
 - English strings only until the translators' package; their keys are listed in the
   change's report for Dot.
 

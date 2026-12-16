@@ -40,7 +40,8 @@ vi.mock('@gladoffice/ooxml-repair/hidden-data', async (original) => ({
   removeHiddenData: f.remove,
 }))
 vi.mock('../../src/i18n/runtime.svelte', () => ({
-  t: (key: string) => key,
+  t: (key: string, params?: Record<string, unknown>) =>
+    params ? `${key}(${Object.values(params).join(', ')})` : key,
   currentLang: () => 'en',
 }))
 vi.mock('../../src/lib/notices.svelte', () => ({ notify: f.notify }))
@@ -86,9 +87,16 @@ const boxes = (dialog: HTMLElement) => [
 
 it('lists the categories found with their counts, ticked by default, and warns where content goes', async () => {
   const dialog = await open([
-    { category: 'properties', count: 2, items: ['author: Jane Doe', 'company: Acme Corp'] },
+    {
+      category: 'properties',
+      count: 2,
+      items: [
+        { field: 'author', text: 'Jane Doe' },
+        { field: 'company', text: 'Acme Corp' },
+      ],
+    },
     { category: 'comments', count: 1, items: [] },
-    { category: 'hidden-text', count: 1, items: ['secret'] },
+    { category: 'hidden-text', count: 1, items: [{ text: 'secret' }] },
   ])
   expect(dialog.open).toBe(true)
   expect(dialog.classList).toContain('gladoffice-dialog')
@@ -100,7 +108,8 @@ it('lists the categories found with their counts, ticked by default, and warns w
   const row = (category: string) => dialog.querySelector(`[data-category="${category}"]`)!
   expect(row('properties').textContent).toContain('hiddenDataProperties')
   expect(row('properties').querySelector('.hidden-data-count')!.textContent).toBe('2')
-  expect(row('properties').textContent).toContain('author: Jane Doe')
+  expect(row('properties').textContent).toContain('hiddenDataItemAuthor(Jane Doe)')
+  expect(row('hidden-text').textContent).toContain('secret')
   expect(row('hidden-text').querySelector('.hidden-data-warning')).not.toBeNull()
   expect(row('comments').querySelector('.hidden-data-warning')).toBeNull()
   // Cancel, then the primary Remove, last
@@ -153,6 +162,33 @@ it('an edit made while Remove runs keeps the tab and removes nothing', async () 
   expect(f.notify.mock.calls[0]![1]).toBe(true)
 })
 
+it("an item's field and slide are data, said in the interface language", async () => {
+  const dialog = await open([
+    {
+      category: 'properties',
+      count: 2,
+      items: [{ field: 'last-modified-by', text: 'John Roe' }, { text: 'Client: Contoso' }],
+    },
+    {
+      category: 'notes',
+      count: 2,
+      items: [
+        { slide: 3, text: 'Say hello' },
+        { slide: 4, text: '', pictures: true },
+      ],
+    },
+  ])
+  const items = (category: string) =>
+    [...dialog.querySelectorAll(`[data-category="${category}"] .hidden-data-items li`)].map(
+      (li) => li.textContent,
+    )
+  expect(items('properties')).toEqual(['hiddenDataItemLastModifiedBy(John Roe)', 'Client: Contoso'])
+  expect(items('notes')).toEqual([
+    'hiddenDataItemSlide(3, Say hello)',
+    'hiddenDataItemSlidePictures(4)',
+  ])
+})
+
 it('Remove is disabled with nothing ticked', async () => {
   const dialog = await open([{ category: 'comments', count: 3, items: [] }])
   expect(button(dialog, 'remove')!.disabled).toBe(true)
@@ -160,7 +196,7 @@ it('Remove is disabled with nothing ticked', async () => {
 
 it('Edit… opens Document properties in the tab', async () => {
   const dialog = await open([
-    { category: 'properties', count: 1, items: ['author: Jane Doe'] },
+    { category: 'properties', count: 1, items: [{ field: 'author', text: 'Jane Doe' }] },
     { category: 'comments', count: 1, items: [] },
   ])
   // only the Document properties row has it
@@ -186,7 +222,7 @@ it('reports a failed ZIP check in the dialog notice', async () => {
   f.inspect.mockImplementationOnce(() => inspectHiddenData(f.captured.bytes, 'xlsx'))
   const dialog = await open([])
   await vi.waitFor(() => expect(f.notify).toHaveBeenCalled())
-  expect(f.notify.mock.calls[0]![0]()).toBe('hiddenDataFailed')
+  expect(f.notify.mock.calls[0]![0]()).toMatch(/^hiddenDataFailed\(/)
   expect(dialog.open).toBe(false)
   expect(dialog.textContent).not.toContain('hiddenDataNone')
 })

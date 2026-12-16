@@ -251,3 +251,25 @@ describe('radial gradient round-trip', () => {
     expect(second.nodes.sun!.transform).toEqual(first.nodes.sun!.transform)
   })
 })
+
+describe('kept SMIL on a shape', () => {
+  it("an animated coordinate stays the shape's own, so the animation moves it where it did", () => {
+    const { project } = importSvg(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="100">' +
+        '<circle id="dot" cx="250" cy="50" r="10"><animate attributeName="cx" values="250;350;250" dur="2s" repeatCount="indefinite"/></circle>' +
+        '<rect id="bar" x="20" y="10" width="10" height="10"><animate attributeName="y" values="10;60;10" dur="1s" repeatCount="indefinite"/></rect></svg>',
+    )
+    const saved = exportStaticSvg(project)
+    expect(saved).toMatch(/<circle[^>]* cx="250" cy="50"/)
+    expect(saved).toMatch(/<rect[^>]* x="20" y="10"/)
+    expect(saved).not.toContain('translate(')
+  })
+
+  it('a kept animateTransform still acts on a transform of its own', () => {
+    const { project } = importSvg(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="100">' +
+        '<rect id="spin" transform="translate(20 10)" width="10" height="10"><animateTransform attributeName="transform" type="rotate" additive="sum" from="0" to="360" dur="1s"/></rect></svg>',
+    )
+    expect(exportStaticSvg(project)).toContain('translate(20 10)')
+  })
+})

@@ -166,6 +166,11 @@ class EditorStore {
   snapLines = $state.raw<SnapLine[]>([])
   past = $state.raw<ArtboardDocument[]>([])
   future = $state.raw<ArtboardDocument[]>([])
+  /**
+   * The redo branches a new step threw away: an AI run's Undo run reads it, since the same
+   * history depth may then hold the user's step in place of the run's (agent/surface.ts)
+   */
+  branches = 0
   /** unsaved changes flag for autosave */
   dirty = $state(false)
   /**
@@ -264,6 +269,11 @@ class EditorStore {
   #checkpoint() {
     if (this.#gestureStart) return
     this.past = [...this.past.slice(-(HISTORY_LIMIT - 1)), this.doc]
+    this.#dropFuture()
+  }
+
+  #dropFuture() {
+    if (this.future.length) this.branches++
     this.future = []
   }
 
@@ -395,7 +405,7 @@ class EditorStore {
     }
     // the visit is one undo step: history inside it starts empty
     this.past = []
-    this.future = []
+    this.#dropFuture()
     this.pageIndex = Math.min(1, this.doc.pages.length - 1)
     this.selection = []
   }
@@ -509,7 +519,7 @@ class EditorStore {
     // wipe the redo stack, or flip the dirty flag
     if (start && this.doc !== start) {
       this.past = [...this.past.slice(-(HISTORY_LIMIT - 1)), start]
-      this.future = []
+      this.#dropFuture()
       this.dirty = true
     }
   }

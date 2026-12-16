@@ -488,6 +488,17 @@ describe('Standard MIDI File interchange', () => {
     expect(report.some((r) => /pedal/i.test(r.what))).toBe(false)
     full(doc)
   })
+  it('music MIDI export writes pedal marks inside a note at their own time', () => {
+    const cc = (at: number, value: number): Wire => ({ at, data: [0xb0, 64, value] })
+    const doc = importMidi(
+      smf([[...note(0, 480, 60), ...note(480, 960, 62), cc(240, 127), cc(720, 0)]]),
+    ).doc
+    const again = importMidi(exportMidi(doc).bytes).doc
+    const events = (d: MusicDoc) => d.sections[0]!.bars[0]!.notes[d.tracks[0]!.id]!
+    expect(events(again)[0]!.pedalAt).toEqual(events(doc)[0]!.pedalAt)
+    expect(events(again)[1]!.pedalAt).toEqual(events(doc)[1]!.pedalAt)
+    expect(played(again)).toEqual(played(doc))
+  })
   it('music MIDI keeps pedal and mid-bar tempo times exactly', () => {
     const cc = (at: number, value: number): Wire => ({ at, data: [0xb0, 64, value] })
     const { doc, report } = importMidi(

@@ -713,6 +713,15 @@ it('two different files with the same name, time and size open in two tabs', asy
   expect(workspace.workspace.tabs).toHaveLength(2)
 })
 
+it('an identical copy in another folder, opened through its own file handle, opens in a tab of its own', async () => {
+  const original = { ...officeFile('client-a', 'Report.txt', 'same'), lastModified: 5 }
+  await workspace.openFile(original)
+  // a handle-backed file's id is its identity: a copy must not save into the original
+  platform.files.diskReader = (id) => (id === 'client-b' ? async () => new Uint8Array() : undefined)
+  await workspace.openFile({ ...officeFile('client-b', 'Report.txt', 'same'), lastModified: 5 })
+  expect(workspace.workspace.tabs.map((tab) => tab.file?.id)).toEqual(['client-a', 'client-b'])
+})
+
 it.each([
   ['Save As', true],
   ['a Save that asks where (a file without a handle)', false],

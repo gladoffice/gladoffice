@@ -789,4 +789,13 @@ export default {
   'io.lottie.markersIgnored':
     'Dấu ở hai đầu đường không thuộc phần tính năng Lottie được hỗ trợ nên đã bị bỏ qua.',
   'shortcuts.regions': 'Chuyển giữa thanh trên cùng và trình chỉnh sửa',
+  // English until Dot translates them (TODO.md, Strings for Dot)
+  'mode.code': 'Code mode',
+  'menu.view.codeMode': 'Code Mode',
+  'code.region': 'Code',
+  'code.apply': 'Apply',
+  'code.discard': 'Discard',
+  'code.notApplied': 'Not applied',
+  'code.error': 'Nothing changed: {error}',
+  'code.loadFailed': 'The code editor could not be loaded. Open Code mode again to try again.',
 } satisfies Record<EnglishKey, string>
