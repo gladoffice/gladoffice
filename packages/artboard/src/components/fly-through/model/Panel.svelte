@@ -76,7 +76,7 @@
       {flyThrough.name}
     </p>{/if}
   {#if flyThrough?.kind === 'model' && !flyThrough.src}<p class="hint">
-      {t('Pick a model for the 3D model|3D object')}
+      {t('Pick a file for the 3D model|3D object')}
     </p>{/if}
   <div class="row">
     {#if pickLibraryModel}

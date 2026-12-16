@@ -2974,7 +2974,7 @@ export default {
   '3D model|fly-through kind': 'אובייקט תלת־ממדי',
   'Model|3D object': 'מודל',
   'From a file|3D object': 'מקובץ',
-  'Pick a model for the 3D model|3D object': 'בחירת מודל לאובייקט התלת־ממדי',
+  'Pick a file for the 3D model|3D object': 'בחירת מודל לאובייקט התלת־ממדי',
   'Pose on this slide|3D object': 'תנוחת האובייקט בשקופית זו',
   'X|3D object pose': 'X',
   'Y|3D object pose': 'Y',

@@ -3088,7 +3088,7 @@ export default {
   '3D model|fly-through kind': '3D-Objekt',
   'Model|3D object': 'Modell',
   'From a file|3D object': 'Aus einer Datei',
-  'Pick a model for the 3D model|3D object': 'Modell für das 3D-Objekt auswählen',
+  'Pick a file for the 3D model|3D object': 'Modell für das 3D-Objekt auswählen',
   'Pose on this slide|3D object': 'Pose auf dieser Folie',
   'X|3D object pose': 'X',
   'Y|3D object pose': 'Y',

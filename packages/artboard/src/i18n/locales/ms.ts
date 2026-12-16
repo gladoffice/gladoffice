@@ -3081,7 +3081,7 @@ export default {
   '3D model|fly-through kind': 'Objek 3D',
   'Model|3D object': 'Model',
   'From a file|3D object': 'Daripada fail',
-  'Pick a model for the 3D model|3D object': 'Pilih model untuk objek 3D',
+  'Pick a file for the 3D model|3D object': 'Pilih model untuk objek 3D',
   'Pose on this slide|3D object': 'Kedudukan pada slaid ini',
   'X|3D object pose': 'X',
   'Y|3D object pose': 'Y',

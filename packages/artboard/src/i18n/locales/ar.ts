@@ -2991,7 +2991,7 @@ export default {
   '3D model|fly-through kind': 'كائن ثلاثي الأبعاد',
   'Model|3D object': 'النموذج',
   'From a file|3D object': 'من ملف',
-  'Pick a model for the 3D model|3D object': 'اختر نموذجًا للكائن الثلاثي الأبعاد',
+  'Pick a file for the 3D model|3D object': 'اختر نموذجًا للكائن الثلاثي الأبعاد',
   'Pose on this slide|3D object': 'وضعية الكائن في هذه الشريحة',
   'X|3D object pose': 'X',
   'Y|3D object pose': 'Y',

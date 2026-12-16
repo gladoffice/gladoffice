@@ -3062,7 +3062,7 @@ export default {
   '3D model|fly-through kind': '3D-объект',
   'Model|3D object': 'Модель',
   'From a file|3D object': 'Из файла',
-  'Pick a model for the 3D model|3D object': 'Выбрать модель для 3D-объекта',
+  'Pick a file for the 3D model|3D object': 'Выбрать модель для 3D-объекта',
   'Pose on this slide|3D object': 'Положение на этом слайде',
   'X|3D object pose': 'X',
   'Y|3D object pose': 'Y',

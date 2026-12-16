@@ -3133,7 +3133,7 @@ export const en = {
   '3D model|fly-through kind': '3D model|fly-through kind',
   'Model|3D object': 'Model|3D object',
   'From a file|3D object': 'From a file|3D object',
-  'Pick a model for the 3D model|3D object': 'Pick a model for the 3D model|3D object',
+  'Pick a file for the 3D model|3D object': 'Pick a file for the 3D model|3D object',
   'Pose on this slide|3D object': 'Pose on this slide|3D object',
   'Pose on this scene|3D object': 'Pose on this scene|3D object',
   'X|3D object pose': 'X|3D object pose',
