@@ -130,6 +130,7 @@ the tab is saved (shell.md, Save state).
 - `Docs Svelte root enables insertion dialogs before a formatting dialog has opened`
 - `Docs Svelte root scopes zoom wheel events to the owning document`
 - `Docs saved baseline includes an uncommitted subeditor draft and its undo`
+- `Docs saved while a subeditor draft holds edits: a later draft edit is dirty, its undo is clean`
 
 Keyboard commands ignore composing events. Proofreading checks the live provider
 capability and document edit permission before showing confirmation or creating an

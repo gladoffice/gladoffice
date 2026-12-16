@@ -610,7 +610,8 @@
       "surface": "file",
       "defined": "packages/ebook/src/convert/index.ts",
       "tests": [
-        "packages/ebook/tests/convert.test.ts › a book becomes a DOCX with its chapters as headings"
+        "packages/ebook/tests/convert.test.ts › a book becomes a DOCX with its chapters as headings",
+        "packages/ebook/tests/convert.test.ts › a book becomes a DOCX whose chapters keep their pictures"
       ],
       "status": "covered"
     },
@@ -1281,7 +1282,8 @@
       "surface": "file",
       "defined": "packages/viewer-calendar/src/formats.ts",
       "tests": [
-        "packages/viewer-calendar/tests/calendar.test.ts › events save as CSV with one row each"
+        "packages/viewer-calendar/tests/calendar.test.ts › events save as CSV with one row each",
+        "packages/viewer-calendar/tests/calendar.test.ts › a value a spreadsheet would run as a formula is written as text in the CSV, and a phone number stays"
       ],
       "status": "covered"
     },

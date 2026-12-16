@@ -48,8 +48,9 @@ Part of [editors.md](../editors.md).
   `styles_without_cell_styles_are_refused`,
   `colors_outside_the_importers_tables_are_refused`, `empty_comment_runs_are_refused`,
   `browser_rejects_underdeclared_decompression_and_empty_archives`; (unit,
-  `apps/sheets/tests/archive-source.test.ts`) `the first part read brings the small
-parts along`, `whole-part reads above the engine's allocation limit are refused`.
+  `apps/sheets/tests/sidecar-session-recovery.test.ts`) `reopens the workbook after a crash
+and reapplies its edits`; (unit, `apps/sheets/tests/archive-source.test.ts`) `the first
+part read brings the small parts along`, `whole-part reads above the engine's allocation limit are refused`.
 - **Excel dates:** Workbook `date1904` applies to date-producing functions and date
   components in live recalculation; negative durations and rounded zero display in
   1904 mode. `YEARFRAC` drops time components and basis 1 uses Excel's actual/actual
@@ -930,7 +931,10 @@ workbooks`, `xlsm opens and keeps its macros on save`.
       Acceptance: `delimited-save labels follow every loaded language and keep the chosen format`.
     - Acceptance: `single-sheet plain values need no delimited warning`,
       `formulas, another sheet and styles need a delimited warning`,
-      `non-value workbook features need a delimited warning`,
+      `non-value workbook features need a delimited warning`, (on the live workbook,
+      `apps/sheets/tests/delimited-save-live.test.ts`) `a note added to a plain sheet needs
+a delimited warning` and the same for conditional formatting, a validation rule and a
+      filter,
       `CSV and TSV saves keep their identity and use the text exporter`,
       `choosing xlsx captures a workbook and cancelling writes nothing`,
       `delimited recovery captures preserve workbook features as xlsx`,

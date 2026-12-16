@@ -59,7 +59,9 @@ describe.skipIf(!HAS_GIT)('layout marks and the check (plain git)', () => {
     const c = save({ insertAt: [1] }, base)
     const d = save({ insertAt: [6], summary: { C2: '=Orders!D9' } }, base)
     expect(marks(d)).toHaveLength(2)
-    const moveId = marks(d).find((k) => dec(d.get(k)!).startsWith('move'))!.slice(-10, -4)
+    const moveId = marks(d)
+      .find((k) => dec(d.get(k)!).startsWith('move'))!
+      .slice(-10, -4)
     const [refs] = markTexts(d, 'refs')
     // against the move mark the same save wrote, so one branch alone raises nothing
     expect(refs).toMatch(new RegExp(`^refs after ${moveId}\\n`))
@@ -81,6 +83,37 @@ describe.skipIf(!HAS_GIT)('layout marks and the check (plain git)', () => {
     const [refs] = markTexts(a, 'refs')
     expect(refs).toMatch(/\ncell [a-km-z2-9]{6} [a-km-z2-9]{6} D\n/)
     expect(checkGladsheet(a)).toEqual([])
+  })
+
+  it('a defined name written against an older row layout is a review issue naming it', () => {
+    const base = save({})
+    const a = save({ insertAt: [10] }, base)
+    const b = save({ names: [{ name: 'Items', ref: 'Orders!$D$3:$D$32' }] }, base)
+    expect(markTexts(b, 'refs')).toHaveLength(1)
+    expect(markTexts(b, 'refs')[0]).toMatch(/^refs after start\nname \S+ Items\n$/)
+    expect(checkGladsheet(b)).toEqual([])
+    const m = gitMerge(base, a, b)
+    expect(m.clean).toBe(true)
+    const stale = review(m.files).filter((i) => i.code === 'stale-refs')
+    expect(stale).toHaveLength(1)
+    expect(stale[0]).toMatchObject({ sheet: 'Orders' })
+    expect(stale[0]!.cells).toContain('Items')
+  })
+
+  it('a merged range written against an older row layout is a review issue naming it', () => {
+    const base = save({})
+    const a = save({ insertAt: [10] }, base)
+    const merged = orders({})
+    merged.merges!.Orders!.push('A36:D36')
+    const b = xlsxToGladsheet(xlsxOf(merged), { previous: base, reviewed: false })
+    expect(markTexts(b, 'refs')).toHaveLength(1)
+    expect(markTexts(b, 'refs')[0]).toMatch(/^refs after start\nline \S+ .*A36:D36/)
+    const m = gitMerge(base, a, b)
+    expect(m.clean).toBe(true)
+    const stale = review(m.files).filter((i) => i.code === 'stale-refs')
+    expect(stale).toHaveLength(1)
+    expect(stale[0]).toMatchObject({ sheet: 'Orders' })
+    expect(stale[0]!.cells!.join(' ')).toContain('A36:D36')
   })
 
   it('a merge of value edits and a row insert raises no review issue', () => {

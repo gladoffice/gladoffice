@@ -170,6 +170,89 @@ describe('gladoffice merge with records', () => {
     expect((await documentXml(none)).match(/<w:tr\b/g)).toHaveLength(2)
   })
 
+  it('two records that would write the same file are refused', async () => {
+    const dir = tempDir()
+    const docx = await template(dir, LETTER)
+    // equal after the file-name cleaning: "/" and ":" both become "-"
+    const data = JSON.stringify([
+      { name: 'A/B', date: 'Monday' },
+      { name: 'C', date: 'Tuesday' },
+      { name: 'A:B', date: 'Friday' },
+    ])
+    const r = await run([
+      'merge',
+      docx,
+      '--data',
+      data,
+      '--out',
+      join(dir, 'letter-{{name}}.docx'),
+      '--split',
+      '--json',
+    ])
+    expect(r.code).toBe(1)
+    expect(r.json().message).toMatch(/two records would write the same file/)
+    for (const name of ['letter-A-B.docx', 'letter-C.docx'])
+      expect(existsSync(join(dir, name)), name).toBe(false)
+  })
+
+  it('each record starts a new page with the template page size, margins and headers', async () => {
+    const dir = tempDir()
+    const plain = await template(dir, LETTER)
+    const R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
+    const files = unzipSync(readFileSync(plain))
+    const section = `<w:sectPr><w:headerReference w:type="default" r:id="rIdLetterhead"/><w:type w:val="continuous"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="2268" w:right="1134" w:bottom="1134" w:left="1701" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr>`
+    files['word/document.xml'] = strToU8(
+      strFromU8(files['word/document.xml']!)
+        .replace(/<w:document\b/, `<w:document xmlns:r="${R}"`)
+        .replace(/xmlns:r="[^"]*"(?=[^>]*xmlns:r=)/, '')
+        .replace(/<w:sectPr\b[^]*?<\/w:sectPr>|<w:sectPr\/>/, section),
+    )
+    files['word/header9.xml'] = strToU8(
+      `<w:hdr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:p><w:r><w:t>ACME LETTERHEAD</w:t></w:r></w:p></w:hdr>`,
+    )
+    files['word/_rels/document.xml.rels'] = strToU8(
+      strFromU8(files['word/_rels/document.xml.rels']!).replace(
+        '</Relationships>',
+        `<Relationship Id="rIdLetterhead" Type="${R}/header" Target="header9.xml"/></Relationships>`,
+      ),
+    )
+    files['[Content_Types].xml'] = strToU8(
+      strFromU8(files['[Content_Types].xml']!).replace(
+        '</Types>',
+        '<Override PartName="/word/header9.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/></Types>',
+      ),
+    )
+    const docx = join(dir, 'letterhead.docx')
+    writeFileSync(docx, zipSync(files))
+    const out = join(dir, 'letters.docx')
+    const data = JSON.stringify([
+      { name: 'Ada', date: 'Monday' },
+      { name: 'Lin', date: 'Tuesday' },
+      { name: 'Sam', date: 'Friday' },
+    ])
+    const r = await run(['merge', docx, '--data', data, '--out', out, '--json'])
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+    const xml = await documentXml(out)
+    const sections = xml.match(/<w:sectPr\b[^]*?<\/w:sectPr>/g)!
+    expect(sections).toHaveLength(3)
+    for (const s of sections) {
+      expect(s).toContain('<w:pgSz w:w="11906" w:h="16838"/>')
+      expect(s).toMatch(/<w:pgMar w:top="2268" w:right="1134" w:bottom="1134" w:left="1701"/)
+      expect(s).toMatch(/<w:headerReference w:type="default" r:id="rIdLetterhead"\/>/)
+      // no type means a new page; a continuous section would run a letter on after the last
+      expect(s).not.toMatch(/<w:type w:val="(continuous|nextColumn)"\/>/)
+    }
+    // the records are split exactly at the section breaks, in order
+    const text = (s: string) => s.replace(/<[^>]+>/g, '')
+    const pieces = xml.split(/<w:sectPr\b[^]*?<\/w:sectPr>/)
+    expect(text(pieces[0]!)).toContain('Dear Ada')
+    expect(text(pieces[1]!)).toContain('Dear Lin')
+    expect(text(pieces[1]!)).not.toContain('Ada')
+    expect(text(pieces[2]!)).toContain('Dear Sam')
+    const zip = await JSZip.loadAsync(readFileSync(out))
+    expect(await zip.file('word/header9.xml')!.async('string')).toContain('ACME LETTERHEAD')
+  })
+
   it('records merge into one file for docx only', async () => {
     const dir = tempDir()
     const xlsx = join(dir, 'table.json')

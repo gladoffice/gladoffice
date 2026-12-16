@@ -11,7 +11,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { isGladsheetZip, unpackGladsheet } from '@gladoffice/gladsheet'
+import { isGladsheetZip, packGladsheet, unpackGladsheet } from '@gladoffice/gladsheet'
 import { unzipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import { readPackageFolder } from '../src/package-folder'
@@ -261,6 +261,33 @@ describe('gladoffice and .gladsheet', () => {
       minor: 0,
     })
     expect((await cells(copy)).rows[8]![1]).toBe(2)
+  })
+
+  it('a packed gladsheet of a newer minor opens read-only: no write goes over the file', async () => {
+    const dir = tempDir()
+    const file = join(dir, 'newer.gladsheet')
+    expect((await run(['convert', XLSX, file])).code).toBe(0)
+    const files = unpackGladsheet(new Uint8Array(readFileSync(file)))
+    const meta = Buffer.from(files.get('workbook.json')!).toString('utf-8')
+    files.set(
+      'workbook.json',
+      new Uint8Array(Buffer.from(meta.replace('"minor": 0,', '"minor": 1,\n  "colour": "red",'))),
+    )
+    writeFileSync(file, packGladsheet(files))
+    const before = readFileSync(file)
+    const check = await run(['gladsheet', 'check', file])
+    expect(check.code, check.stderr).toBe(0)
+    expect(check.stdout).toContain('made by a newer GladOffice')
+    const cellsFile = join(dir, 'cells.json')
+    writeFileSync(cellsFile, JSON.stringify([{ cell: 'B9', value: 2 }]))
+    const refused = await run(['sheet', 'apply', file, '--cells', cellsFile, '--json'])
+    expect(refused.code).toBe(2)
+    expect(refused.json().code).toBe('output_exists')
+    expect(refused.stdout + refused.stderr).toContain('newer GladOffice')
+    expect((await run(['convert', XLSX, file, '--force'])).code).toBe(2)
+    expect((await run(['gladsheet', 'check', file, '--reviewed'])).code).toBe(2)
+    expect(readFileSync(file).equals(before)).toBe(true)
+    expect((await cells(file)).rows.length).toBeGreaterThan(0)
   })
 
   it('gladsheet check names a conflict marker', async () => {

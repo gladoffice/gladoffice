@@ -120,6 +120,8 @@ Acceptance criteria:
 - `refuses AI chart-sheet cell writes without blocking save or undo of worksheet edits`
 - `refuses native chart-sheet writes and duplication before the model changes`
 - `an uncommitted Sheets cell draft marks the tab unsaved and protects reload`
+- `typing in the formula bar marks the tab unsaved and protects reload`,
+  `merely opening an editor remains clean` (`apps/sheets/tests/editor-draft-unsaved.test.ts`)
 - `Goal Seek accepts a formatted Arabic target and saves the solved cells`
 - `reads back Arabic formatted numbers including negative values and grouping`
 
