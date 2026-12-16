@@ -19,6 +19,51 @@ import { type StringKey, t } from '../i18n/locale'
 import { type PivotEditContext, findPivotAt, pivotEditTarget } from '../pivot-actions'
 import { type LazyWorkbookState, pivotSourceSheetName, type UniverRuntime } from '../univer-state'
 
+/** A find_replace over cells an earlier op in the batch writes. Its per-cell
+ * expansion reads the grid before the batch, so it would overwrite that
+ * write with a replace of the old text. */
+export function findReplaceAfterWriteError(
+  operations: readonly WorkbookOperation[],
+): string | null {
+  const written: { sheetId: string; bounds: RangeBounds; op: string }[] = []
+  for (const op of operations) {
+    if (op.op === 'find_replace') {
+      const range = parseRange(op.range)
+      const earlier = written.find(
+        (entry) =>
+          entry.sheetId === op.sheetId &&
+          entry.bounds.startRow <= range.endRow &&
+          entry.bounds.endRow >= range.startRow &&
+          entry.bounds.startColumn <= range.endColumn &&
+          entry.bounds.endColumn >= range.startColumn,
+      )
+      if (earlier) {
+        return (
+          `find_replace on ${op.range} overlaps cells an earlier ${earlier.op} in this batch ` +
+          'writes; it would replace in their old text and undo that write. Put both changes in ' +
+          'one find_replace or propose it in a separate batch after this one.'
+        )
+      }
+      written.push({ sheetId: op.sheetId, bounds: range, op: op.op })
+    } else if (op.op === 'set_cell' || op.op === 'set_formula' || op.op === 'clear_cell') {
+      written.push({ sheetId: op.sheetId, bounds: parseRange(op.address), op: op.op })
+    } else if (op.op === 'set_range' && (op.range ?? op.start)) {
+      const anchor = parseRange((op.range ?? op.start) as string)
+      written.push({
+        sheetId: op.sheetId,
+        bounds: {
+          startRow: anchor.startRow,
+          endRow: anchor.startRow + op.values.length - 1,
+          startColumn: anchor.startColumn,
+          endColumn: anchor.startColumn + (op.values[0]?.length ?? 1) - 1,
+        },
+        op: op.op,
+      })
+    }
+  }
+  return null
+}
+
 /** Ops that shift cells, which the save refuses on a file pivot's source sheet. */
 const PIVOT_SOURCE_SHIFT_OPS = new Set([
   'insert_rows',

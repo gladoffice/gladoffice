@@ -44,7 +44,11 @@ import {
 } from './univer-sync'
 import type { UniverRuntime, LazyWorkbookState } from './univer-state'
 import { convertibleType } from './visual-state'
-import { lazyGateError, editPivotTarget } from './plan-operations/gates'
+import {
+  lazyGateError,
+  editPivotTarget,
+  findReplaceAfterWriteError,
+} from './plan-operations/gates'
 import {
   type StreamedRefSheet,
   streamedRefSheetList,
@@ -87,6 +91,8 @@ export function proposeOperations(
         summary,
         operations,
       })
+      const replaceError = findReplaceAfterWriteError(batch.operations)
+      if (replaceError) return { ok: false, error: replaceError }
       // find_replace and sort_range plan against the grid; unloaded cells
       // read as empty and would silently miss matches / sort real rows as
       // blanks — fail early instead. Ranges above the per-cell expansion cap

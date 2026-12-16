@@ -427,6 +427,37 @@ describe('proposeOperations: gate rejection (lazy workbook)', () => {
     expect(elsewhere.ok).toBe(true)
   })
 
+  it('rejects a find_replace over cells an earlier op in the batch writes', () => {
+    const outcome = proposeOperations(
+      lazyContext(lazyState()),
+      [
+        { op: 'find_replace', sheetId: 'sh1', range: 'A1', find: 'Old', replace: 'New' },
+        { op: 'find_replace', sheetId: 'sh1', range: 'A1:B2', find: 'West', replace: 'East' },
+      ],
+      'test',
+    )
+    expect(outcome.ok).toBe(false)
+    if (!outcome.ok) expect(outcome.error).toMatch(/find_replace on A1:B2 overlaps.*find_replace/)
+    const afterSetCell = proposeOperations(
+      lazyContext(lazyState()),
+      [
+        { op: 'set_cell', sheetId: 'sh1', address: 'B2', value: 'Old West' },
+        { op: 'find_replace', sheetId: 'sh1', range: 'A1:B2', find: 'Old', replace: 'New' },
+      ],
+      'test',
+    )
+    expect(afterSetCell.ok).toBe(false)
+    const disjoint = proposeOperations(
+      lazyContext(lazyState()),
+      [
+        { op: 'find_replace', sheetId: 'sh1', range: 'A1', find: 'Old', replace: 'New' },
+        { op: 'find_replace', sheetId: 'sh1', range: 'B1', find: 'West', replace: 'East' },
+      ],
+      'test',
+    )
+    expect(disjoint.ok).toBe(true)
+  })
+
   it('still proposes the same ops on non-gated sheets', () => {
     const outcome = propose(lazyState(), { op: 'insert_rows', sheetId: 'sh1', row: 2, count: 1 })
     expect(outcome.ok).toBe(true)
