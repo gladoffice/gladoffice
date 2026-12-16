@@ -80,7 +80,9 @@ about 15 h for the corpus; 4 workers about 1.5 s a file; 6 workers about 1.27 s 
   `ok` without a PDF is dropped.
 - **Worker k** takes files `k, k+N, k+2N, …` of each kind (docx, then xlsx, then pptx) and, for
   each, starts a **child** PowerShell with a fresh Office (a long-lived Office hung in an earlier
-  round).
+  round). PowerPoint runs a single instance that every caller shares, so worker 0 takes all
+  `.pptx` files, one at a time, and a child refuses to start while another PowerPoint runs (it
+  would join it, and quit or kill it at the end): close PowerPoint before a run.
 - **Watchdog**: 180 s per file, or 20 s of a blocking Office dialog; the dialog's text goes into
   `note`.
 - **Each child names its own Office process**, which is what makes parallel runs safe. Word: the

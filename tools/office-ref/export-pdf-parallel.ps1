@@ -103,6 +103,10 @@ if ($OneKind) {
         } finally { $wb.Close($false); Release $wb }
       }
       'ppt' {
+        # PowerPoint runs one instance: New-Object would join one that is open and Quit would
+        # close it. The worker's previous PowerPoint may still be closing.
+        for ($i = 0; $i -lt 20 -and (Get-Process POWERPNT -ErrorAction SilentlyContinue); $i++) { Start-Sleep -Milliseconds 500 }
+        if (Get-Process POWERPNT -ErrorAction SilentlyContinue) { throw 'PowerPoint is already running: close it, this script needs its own' }
         $app = New-Object -ComObject PowerPoint.Application
         $p = [uint32]0; try { [void][Dlg]::GetWindowThreadProcessId([IntPtr]$app.HWND, [ref]$p) } catch { }; Claim $p
         $app.DisplayAlerts = 1
@@ -140,7 +144,10 @@ if ($Worker -ge 0) {
     if (-not (Test-Path $src)) { continue }
     $dst = Join-Path $out $k.folder; New-Item -ItemType Directory -Force -Path $dst | Out-Null
     $list = @(Get-ChildItem $src -Filter $k.filter | Sort-Object Name)
-    for ($i = $Worker; $i -lt $list.Count; $i += $Workers) {
+    # one PowerPoint at a time (a single instance, see the child): worker 0 takes them all
+    $first = $Worker; $step = $Workers
+    if ($k.kind -eq 'ppt') { $first = if ($Worker) { $list.Count } else { 0 }; $step = 1 }
+    for ($i = $first; $i -lt $list.Count; $i += $step) {
       $f = $list[$i]
       $pdf = Join-Path $dst ($f.BaseName + '.pdf')
       if (Test-Path $pdf) { continue }
