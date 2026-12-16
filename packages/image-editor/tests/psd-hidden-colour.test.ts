@@ -26,7 +26,7 @@ describe('a PSD and hidden colours', () => {
       [{ name: 'Cut-out', visible: true, opacity: 1, pixels }],
       2,
       1,
-      'image/psd',
+      'image/vnd.adobe.photoshop',
     )
     const bytes = new Uint8Array(await blob.arrayBuffer())
     const composite = readPsd(bytes, {
