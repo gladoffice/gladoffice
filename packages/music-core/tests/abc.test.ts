@@ -677,6 +677,22 @@ describe('music ABC export', () => {
     expect(track(back, 0, 'melody', 0)).toEqual([{ pitch: 60, dur: { base: 1 } }])
   })
 
+  it('music ABC writes a bar tempo at its own bar when a ramp ends there', () => {
+    const doc = newScore('Ramp then tempo')
+    doc.tracks = doc.tracks.filter((t) => t.kind === 'notes')
+    doc.global.bpm = 120
+    const whole = { notes: { melody: [{ pitch: 60, dur: { base: 1 } }] } }
+    doc.sections[0]!.bars = [
+      { ...whole, ramp: { bpm: 80, bars: 1 } },
+      { ...whole, tempo: 140 },
+      whole,
+    ]
+    const { text } = exportAbc(doc)
+    const bodyBars = text.slice(text.indexOf('\n', text.indexOf('K:'))).split('|')
+    expect(bodyBars[1]).toContain('[Q:1/4=140]')
+    expect(text).not.toContain('[Q:1/4=80]')
+  })
+
   it('music ABC reports export losses', () => {
     const doc = newScore('Losses')
     doc.tracks = doc.tracks.filter((t) => t.kind === 'notes')
