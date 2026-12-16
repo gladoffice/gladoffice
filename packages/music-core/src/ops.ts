@@ -32,7 +32,8 @@ import { loadVoiceCheck, MusicFileError, serializeReadable } from './file'
  */
 let stretchRhythm: (typeof import('./ops/stretch'))['stretchRhythm'] | undefined
 export async function loadStretchRhythm(): Promise<void> {
-  const [stretch] = await Promise.all([import('./ops/stretch'), loadVoiceCheck()])
+  // a song without kept sounds stretches when the check cannot load (one with them is refused)
+  const [stretch] = await Promise.all([import('./ops/stretch'), loadVoiceCheck().catch(() => {})])
   stretchRhythm ??= stretch.stretchRhythm
 }
 
