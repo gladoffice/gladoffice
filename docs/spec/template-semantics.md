@@ -401,7 +401,8 @@ class="<kind>">` with `aria-labelledby` its heading's id; a band with no heading
 - A user's own picture: the alt is what they write (How roles are set); empty means
   decorative. **Owner decision, 2026-11-27 (Alpha):** the HTML export dialog lists pictures
   without alt text as a notice, never blocking. Documents' accessibility checks stay Beta
-  (accessibility.md); this notice is the only one in Alpha.
+  (accessibility.md); this notice is the only one in Alpha. Which pictures it lists, and the
+  CLI's matching warning: editors/website-app.md, Semantic HTML export, Missing alt text.
 
 #### Documents without roles
 

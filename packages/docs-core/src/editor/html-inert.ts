@@ -19,6 +19,8 @@ export const HTML_PARSED_ATTRIBUTES: Readonly<Record<string, readonly string[]>>
   docTableHeader: ['colspan', 'rowspan'],
   // an inline equation copied within GladOffice, by its token (math-clipboard.ts)
   docInlineMath: ['omml', 'latex', 'text'],
+  // a field copied within GladOffice, by its token (math-clipboard.ts)
+  instrField: ['instr', 'beginXml', 'dirty', 'code', 'simple'],
 }
 
 const fromNothing = () => null

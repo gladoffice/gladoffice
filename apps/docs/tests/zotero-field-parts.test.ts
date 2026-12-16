@@ -202,6 +202,35 @@ describe('Zotero field parts are recomputed before saving', () => {
     }
   })
 
+  it('two pasted citations side by side with one instruction and different codes save as two fields', async () => {
+    const parsed = await parseDocx(await buildBlankDocx())
+    const editor = openEditor(parsed.blocks)
+    try {
+      // EndNote's citations share `ADDIN EN.CITE`; each one's record is in its code
+      const cite = (record: string) => ({
+        type: 'instrField',
+        attrs: {
+          instr: 'ADDIN EN.CITE',
+          code:
+            '<w:r><w:fldChar w:fldCharType="begin"/></w:r>' +
+            `<w:r><w:instrText xml:space="preserve"> ADDIN EN.CITE </w:instrText></w:r>` +
+            `<w:r><w:instrText>${record}</w:instrText></w:r>` +
+            '<w:r><w:fldChar w:fldCharType="separate"/></w:r>',
+        },
+      })
+      editor.commands.insertContent([
+        { type: 'text', text: '(Doe)', marks: [cite('A')] },
+        { type: 'text', text: '(Roe)', marks: [cite('B')] },
+      ])
+      const { xml } = await saveAndReopen(editor, parsed)
+      expect([tokenCount(xml, 'begin'), tokenCount(xml, 'end')]).toEqual([2, 2])
+      expect(xml).toContain('<w:instrText>A</w:instrText>')
+      expect(xml).toContain('<w:instrText>B</w:instrText>')
+    } finally {
+      editor.destroy()
+    }
+  })
+
   it('two pasted copies of a citation with text between them save as two fields', async () => {
     const parsed = await parseDocx(await buildBlankDocx())
     const editor = openEditor(parsed.blocks)

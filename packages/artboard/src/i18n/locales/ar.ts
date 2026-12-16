@@ -293,6 +293,9 @@ export default {
   'Editable slides (.pptx)': 'شرائح قابلة للتحرير (.pptx)',
   'PowerPoint plays {count} animation effects as others or leaves them out':
     'PowerPoint plays {count} animation effects as others or leaves them out',
+  'Pictures without alt text: {list}': 'Pictures without alt text: {list}',
+  'Picture|missing alt text': 'Picture',
+  '{count} more|missing alt text': '{count} more',
   '{count} elements could not be exported to PowerPoint':
     'تعذّر تصدير {count} من العناصر إلى PowerPoint',
   'Show or hide the page strip': 'إظهار شريط الصفحات أو إخفاؤه',

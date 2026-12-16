@@ -4,7 +4,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { isDirectoryHandle } from '../src/directory-handle'
 import { createPlatform } from '../src/platform'
-import { onDesktopOpen, pathHandleStorage, desktopPickers } from '../src/desktop'
+import {
+  desktopPickers,
+  desktopPlatformOptions,
+  droppedFileHandle,
+  onDesktopOpen,
+  pathHandleStorage,
+} from '../src/desktop'
 import type { PlatformStorage, StorageMutation, StoreName, StoredHandle } from '../src/types'
 import './doc-format'
 import { fakeElectron, removeFakeElectron } from './fake-electron'
@@ -143,6 +149,28 @@ describe('desktop files', () => {
     await platform.files.save({ ...opened!, bytes: new TextEncoder().encode('# Changed') })
     expect(files['/home/me/notes.md']).toBe('# Changed')
     expect(platform.files.lastSaveResult(opened!.id)?.method).toBe('file-system')
+  })
+
+  it('a dropped file opens from its path, granted first, and saves back in place', async () => {
+    const files: Record<string, string> = { '/home/me/notes.md': '# Hello' }
+    const { app, calls } = fakeDesktop(files, {})
+    const dropped = new File(['# Hello'], 'notes.md', { type: 'text/markdown' })
+    app.paths.set(dropped, '/home/me/notes.md')
+    const options = desktopPlatformOptions()
+    expect(options.handleOf).toBe(droppedFileHandle)
+    const platform = createPlatform({ ...options, storage: pathHandleStorage(new MemoryStorage()) })
+    const opened = await platform.files.fromFile(dropped)
+    expect(app.granted).toEqual(['/home/me/notes.md'])
+    expect(calls[0]).toEqual({ command: 'read_file', args: { path: '/home/me/notes.md' } })
+    expect(platform.files.path?.(opened.id)).toBe('/home/me/notes.md')
+    await platform.files.save({ ...opened, bytes: new TextEncoder().encode('# Changed') })
+    expect(files['/home/me/notes.md']).toBe('# Changed')
+    expect(platform.files.lastSaveResult(opened.id)?.method).toBe('file-system')
+
+    // a File the page built itself has no path: a copy of its own, saved with Save As
+    const built = await platform.files.fromFile(new File(['x'], 'built.md'))
+    expect(platform.files.path?.(built.id)).toBeUndefined()
+    expect(app.granted).toEqual(['/home/me/notes.md'])
   })
 
   it('remembers the path across restarts and reuses the file ID', async () => {
