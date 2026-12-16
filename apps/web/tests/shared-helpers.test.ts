@@ -546,4 +546,36 @@ describe("PDF's idle part", () => {
       )
     }
   })
+
+  it('the shell modules the quick bar page shares stay one shell-core chunk', () => {
+    // left to Rollup, the quick bar's entry split them into six chunks: the shell's initial
+    // JavaScript went over its 150 KB (155,573 B)
+    for (const file of [
+      'apps/web/src/language.ts',
+      'apps/web/src/protocol.ts',
+      'apps/web/src/shell-registry.ts',
+      'apps/web/src/agent-endpoint.ts',
+      'apps/web/src/save-format-label.ts',
+      'apps/web/src/settings/stored-keys.ts',
+      'apps/web/src/templates.ts',
+      'apps/web/src/page-editors.ts',
+      'packages/platform/src/library-insert.ts',
+      'packages/ui/src/region-keys.ts',
+    ]) {
+      expect(readFileSync(resolve(repo, file), 'utf8')).toBeTruthy()
+      expect(sharedLibraryChunk(`/repo/${file}`)).toBe('shell-core')
+    }
+    // zod's switch must run before any editor module: never with shell-core, which imports the
+    // shell's dictionary; with the import-free site links, as before the quick bar
+    expect(sharedLibraryChunk('/repo/apps/web/src/zod-jitless.ts')).toBe('site-links')
+    expect(sharedLibraryChunk('/repo/apps/web/src/site-links.ts')).toBe('site-links')
+    // the quick bar's recent files: desktop only, so out of the shell's entry
+    const main = readFileSync(resolve(repo, 'apps/web/src/main.ts'), 'utf8')
+    expect(main).toMatch(/import\('\.\/lib\/desktop-startup'\)/)
+    expect(main).not.toMatch(/onQuickBarOpenRecent|system_region/)
+    // the close guards unsaved work: registered at once, never after a lazy load
+    expect(main).toMatch(/void onWindowCloseRequested\(/)
+    for (const file of ['workspace/close-window', 'desktop-startup'])
+      expect(sharedLibraryChunk(`/repo/apps/web/src/lib/${file}.ts`)).toBe('git-folder')
+  })
 })
