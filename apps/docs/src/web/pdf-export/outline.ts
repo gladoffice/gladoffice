@@ -93,6 +93,23 @@ export function addOutline(pdf: PDFDocument, headings: readonly OutlineHeading[]
 }
 
 /**
+ * The text of `heading` the page shows: No Markup hides deleted text with `display: none`,
+ * which `textContent` still reads into the bookmark (docs-pdf-export.md, Markup).
+ */
+function shownText(heading: HTMLElement): string {
+  const view = heading.ownerDocument.defaultView!
+  const walker = heading.ownerDocument.createTreeWalker(heading, NodeFilter.SHOW_TEXT)
+  let text = ''
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    let shown = true
+    for (let el = node.parentElement; shown && el && el !== heading; el = el.parentElement)
+      shown = view.getComputedStyle(el).display !== 'none'
+    if (shown) text += (node as Text).data
+  }
+  return text
+}
+
+/**
  * The headings a sheet shows (its page): every heading block whose top lies inside the
  * page's text window, with its top in CSS px from the sheet's top. A heading the preview
  * clips to another page belongs to the page where it starts.
@@ -106,7 +123,7 @@ export function sheetHeadings(sheet: HTMLElement): { title: string; level: numbe
     const window = heading.closest('.pv-clip')?.getBoundingClientRect() ?? origin
     const box = heading.getBoundingClientRect()
     if (box.height <= 0 || box.top < window.top - 1 || box.top >= window.bottom) continue
-    const title = heading.textContent ?? ''
+    const title = shownText(heading)
     if (title.trim())
       out.push({ title, level: Number(heading.localName[1]), top: box.top - origin.top })
   }
