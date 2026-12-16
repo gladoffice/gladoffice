@@ -150,7 +150,7 @@ describe('music spacing', () => {
 
   it("music spacing: a voice's rest moved clear of the other voice stays inside the drawing", () => {
     const rest: NoteEvent = { pitch: null, dur: { base: 4 } }
-    for (const staff of [
+    const staves: NoteEvent[][] = [
       // voice 2 rests under middle C: its rest goes below the staff
       [
         q(60),
@@ -179,7 +179,8 @@ describe('music spacing', () => {
         q(53, { voice: 4 }),
         q(53, { voice: 4, dur: { base: 2 } }),
       ],
-    ]) {
+    ]
+    for (const staff of staves) {
       const spec = system([staff])
       const spaced = { ...spec, ...staffSpacing(spec) }
       const target = document.body.appendChild(document.createElement('div'))
