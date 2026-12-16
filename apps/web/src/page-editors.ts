@@ -4,21 +4,6 @@ import { FEATURE_3D, FEATURE_SVG } from '@gladoffice/platform/features'
 import type { EditorModule } from './lib/workspace.svelte'
 
 /**
- * The editor frame's page. Under a service worker it names this shell's entry script, so a
- * window still on the previous release after another window took an update gets that
- * release's editor, not one that speaks to a newer shell (architecture.md, Service worker).
- */
-export function editorPageUrl(): string {
-  const url = new URL('editor.html', document.baseURI)
-  const entry = document.querySelector<HTMLScriptElement>('script[type="module"][src]')?.src
-  const worker = navigator.serviceWorker?.controller
-  // the mobile app's worker (sw.js?sites) leaves its own pages to the app
-  if (entry && worker && !new URL(worker.scriptURL).searchParams.has('sites'))
-    url.searchParams.set('shell', new URL(entry).pathname)
-  return url.href
-}
-
-/**
  * Svelte editors that mount directly in the shell page. Every other kind runs
  * as an island in its own iframe (editor.html). Each loader is a lazy chunk.
  */

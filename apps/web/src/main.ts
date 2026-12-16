@@ -52,7 +52,6 @@ import {
 import { startIdlePrefetch } from './prefetch'
 import { readOfflineMode } from './offline-pref'
 import { resumesFullDownload } from './install'
-import { askFirstRunIfUnanswered, followUpdates } from './lib/update-prompts.svelte'
 import {
   desktopBridgeChannel,
   onDesktopOpen,
@@ -63,7 +62,6 @@ import {
 } from '@gladoffice/platform'
 import { askConfirm } from './lib/dialogs.svelte'
 import { version } from './brand'
-import { registerServiceWorker, takeNewestWorker } from './service-worker'
 import {
   servesBuild,
   sessionStore,
@@ -74,9 +72,20 @@ import {
 import { listenForBridge, listenForDesktopBridge } from './page-bridge-listener'
 import { applyStoredOnReturn, gateAppAi, settingsRefresh, setUsable } from './lib/ai-in-use.svelte'
 import { startTitleBar } from './lib/title-bar.svelte'
+import { updatePrompts } from './lib/update-prompts.svelte'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { followMotionLevel } from '@gladoffice/platform/motion-level'
 import { migrateStoredAiConfiguration } from './settings/stored-keys'
+import { loadQuickBar } from './quickbar/load'
+
+// The desktop quick bar's window loads this page as `?quickbar` (desktop.md, Quick bar and file
+// manager menus) and gets the bar, not the shell. One page, so the bar takes no chunks of its
+// own out of the shell's: as quickbar.html, a second entry, it put the shell's initial
+// JavaScript over its 150 KB. The await that never settles stops the shell's start below.
+if (new URLSearchParams(location.search).has('quickbar')) {
+  void loadQuickBar()
+  await new Promise<never>(() => {})
+}
 
 // the shared converter runner, owned by the shell before any editor iframe imports the converter
 pageRunner()
@@ -146,11 +155,36 @@ startWorkspace()
 shellUp()
 // after the first paint, in one chunk: the app's rule for middle, Ctrl and ⌘ clicks (shell.md,
 // Links to routes), the libraries' search in any language (libraries.md, 9) and the icons'
-// hover motion (shell.md, Icon hover motion)
+// hover motion (shell.md, Icon hover motion), and the service worker's registration
+const serviceWorker = () => import('./service-worker')
 setTimeout(() => {
   void import('./middle-click').then((module) => module.followMiddleClicks())
   void import('./library-search').then((module) => module.provideLibrarySearch())
   void import('./icon-motion')
+  void serviceWorker().then(({ registerServiceWorker }) =>
+    registerServiceWorker(
+      (apply) =>
+        notify(
+          () => t('updateReady'),
+          false,
+          {
+            label: () => t('reload'),
+            run: () => {
+              void confirmReload().then(async (yes) => {
+                if (yes) await prepareReload().then(apply)
+              })
+            },
+          },
+          { key: 'new-release' },
+        ),
+      (error) =>
+        notify(
+          () => (error === undefined ? t('offlineCacheFull') : t('offlineCacheFailed', { error })),
+          true,
+        ),
+      platform.app,
+    ),
+  )
 }, 500)
 // an editor's question or message is the shell's own dialog, in every mode (shell.md, UI consistency)
 setDialogHost({
@@ -169,28 +203,6 @@ if (platform.app === 'desktop')
     import('./lib/page-bridge.svelte').then((bridge) => bridge.loadDesktopBridge(channel)),
   ).catch((error: unknown) => console.error('GladOffice could not start the bridge', error))
 
-registerServiceWorker(
-  (apply) =>
-    notify(
-      () => t('updateReady'),
-      false,
-      {
-        label: () => t('reload'),
-        run: () => {
-          void confirmReload().then(async (yes) => {
-            if (yes) await prepareReload().then(apply)
-          })
-        },
-      },
-      { key: 'new-release' },
-    ),
-  (error) =>
-    notify(
-      () => (error === undefined ? t('offlineCacheFull') : t('offlineCacheFailed', { error })),
-      true,
-    ),
-  platform.app,
-)
 // a browser tab preloads the main editors after 10 s idle; an installed app prefetches
 // editors for offline use; the app shells prefetch nothing (shell.md, No editor before the first open)
 startIdlePrefetch(
@@ -225,6 +237,9 @@ const reloadNow = () =>
   void prepareReload()
     .catch(() => undefined)
     .then(() => location.reload())
+// loaded after the first paint, as a rule long before a stale chunk; if its own load fails,
+// the reload goes on as when the takeover gives up
+const takeNewestWorker = () => serviceWorker().then((module) => module.takeNewestWorker())
 const reloadForNewRelease = () =>
   void takeNewestWorker()
     .catch(() => undefined)
@@ -334,8 +349,8 @@ void restoreSession(
 
 if (platform.app === 'desktop') {
   void onDesktopOpen(openFromSystem)
-  // the quick bar's recent files and the Region
-  void import('./lib/desktop-startup').then((m) => m.startDesktop())
+  // the quick bar's recent files, the Region and the update checks
+  void import('./lib/desktop-startup').then((m) => m.startDesktop(updatePrompts))
 }
 // any close of the window asks about unsaved changes, then waits for a version a save is
 // still making, local or git (desktop-electron.md, Unsaved changes on close; git-folder.md,
@@ -349,24 +364,6 @@ if (platform.app === 'desktop')
       ]),
     () => import('./lib/workspace/close-window').then((close) => close.closeUnsavedTabs()),
   ).catch((error: unknown) => console.error('GladOffice could not hold the window close', error))
-// the app's own update checks (docs/spec/desktop.md, Updates), and the first-run question
-// until it is answered (docs/spec/desktop-electron.md, First run)
-if (platform.app === 'desktop') {
-  askFirstRunIfUnanswered().catch((error: unknown) =>
-    console.error('GladOffice could not read the update setting', error),
-  )
-  void followUpdates(({ key, version, button }) =>
-    notify(
-      () => t(key, { version: version ?? '' }),
-      false,
-      button && {
-        label: () => t(button.key),
-        run: () =>
-          void import('./lib/desktop-updates').then((m) => m.runUpdateCommand(button.command)),
-      },
-    ),
-  ).catch((error: unknown) => console.error('GladOffice could not follow updates', error))
-}
 ;(
   window as Window & {
     launchQueue?: { setConsumer(consumer: (params: { files: BrowserFileHandle[] }) => void): void }

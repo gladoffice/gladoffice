@@ -191,10 +191,12 @@ export function editorControlChunk(path: string): string | undefined {
  * (docs/spec/libraries.md, 9). The icons' hover motion (`icon-motion.ts`, its stylesheet
  * about 1.2 KB Brotli; shell.md, Icon hover motion) rides along too: in the shell's first CSS
  * it put Docs' first open over its budget (968,830 B of 946 KiB), and nothing moves before a
- * hover.
+ * hover. So does the shell's service worker code (`service-worker.ts`, about 1 KB): it
+ * registers after `load` anyway, and in the shell's entry it put the initial JavaScript at
+ * 153,576 B of 153,600 (2026-12-16).
  */
 export const middleClick =
-  /\/(?:packages\/(?:ui\/src\/in-app-clicks|platform\/src\/search-lexicon)|apps\/web\/src\/(?:middle-click|library-search|icon-motion))\.ts$/
+  /\/(?:packages\/(?:ui\/src\/in-app-clicks|platform\/src\/search-lexicon)|apps\/web\/src\/(?:middle-click|library-search|icon-motion|service-worker))\.ts$/
 
 /**
  * The design editor's capability registry (about 1 KB, docs/spec/architecture.md, Artboard
@@ -310,12 +312,10 @@ export const versionHistory =
  * imports them would list all of this chunk's dependencies, 179 B Brotli in every first open.
  * The window's unsaved-changes question (`close-window`, desktop-electron.md, Unsaved changes
  * on close), the desktop's alone too and loaded with it on a close, joins it, so no first
- * open carries it, and so does the desktop window's startup (`desktop-startup`: the quick
- * bar's recent files and the Region), which the desktop app loads at
- * once: in the shell's entry it cost the web's initial JavaScript bytes it never runs.
+ * open carries it.
  */
 export const gitFolder =
-  /\/apps\/web\/src\/(?:git-folder\/(?:shell|commit|messages|ai-commits)|lib\/(?:workspace\/close-window|desktop-startup))\.ts(?:\?|$)/
+  /\/apps\/web\/src\/(?:git-folder\/(?:shell|commit|messages|ai-commits)|lib\/workspace\/close-window)\.ts(?:\?|$)/
 
 /**
  * Same file in several windows (docs/spec/shell.md): the lock code and its read-only strip as
@@ -610,16 +610,3 @@ export const oggOpus = /\/packages\/audio-core\/src\/encoders\/(?:encode|opus|re
  * and Audio's idle preload then fetched that chunk's video export imports (140 files, not 26).
  */
 export const audioFlac = /\/packages\/(?:audio|music)-core\/src\/flac\.ts$/
-
-/**
- * The shell's own modules that the desktop quick bar's page (quickbar.html) imports too, with
- * the shell modules Rollup kept beside them, as one chunk, `shell-core`: the shell's initial
- * JavaScript loads them all. Left to Rollup, the quick bar's entry cut the shell's
- * `library-insert` chunk in three and took small chunks out of `state.svelte` and the entry:
- * six requests more and 2.6 KB Brotli more in the shell's initial JavaScript (155,573 B of
- * 153,600, 2026-12-15). None runs code at import; the quick bar loads the few it does not use.
- * The Save As type names import the shell's dictionary, whose chunk imports `language`: the
- * two chunks import each other, which is safe as neither reads the other's exports at import.
- */
-export const shellCore =
-  /\/(?:apps\/web\/src\/(?:agent-(?:endpoint|host-rpc|queue-rpc|view-rpc|writer-rpc)|capture-(?:editor|state)|file-kind|focus-guard|language|open-with-choices|protocol|rpc-shapes|shell-registry|stale-build|template-counts|save-format-label|settings\/stored-keys|templates|page-editors)|packages\/(?:agent-core\/src\/images|platform\/src\/(?:agent-rpc|agent-surface|error-report|features|library-insert|video-categories|zip-head)|ui\/src\/region-keys))\.ts$/

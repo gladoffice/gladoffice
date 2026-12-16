@@ -172,7 +172,7 @@ const dark = choice === 'dark' || (choice !== 'light' && matchMedia('(prefers-co
 document.documentElement.dataset.theme = dark ? 'dark' : 'light'
 const lang = ${choiceOf('gladoffice.ui.language')}
 const english = lang ? lang === 'en' : /^en\\b/i.test(navigator.languages[0] ?? navigator.language)
-if (english && !/[?&]lang=/i.test(location.search) && (!location.hash || location.hash.startsWith('#/new/')) && ${choiceOf('gladoffice.home.heading')} !== 'hidden')
+if (english && !/[?&](?:lang=|quickbar)/i.test(location.search) && (!location.hash || location.hash.startsWith('#/new/')) && ${choiceOf('gladoffice.home.heading')} !== 'hidden')
   document.documentElement.dataset.firstPaint = ''
 })()`),
     )
