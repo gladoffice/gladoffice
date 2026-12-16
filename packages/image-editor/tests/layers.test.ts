@@ -228,6 +228,16 @@ describe('layer model', () => {
     expect(doc.history.steps.at(-1)!.label).toBe('ungroupLayers')
   })
 
+  it('the last pixel layer is never deleted, nor the group it is in', () => {
+    const doc = new PictureDoc(1, 1, solid(1, 1, [255, 255, 255, 255]))
+    install(doc)
+    groupLayer(doc, 'Group 1')
+    expect(doc.layers.map((l) => l.name)).toEqual(['Background', 'Group 1'])
+    doc.removeLayer(0)
+    doc.removeLayer(1)
+    expect(doc.layers.map((l) => l.name)).toEqual(['Background', 'Group 1'])
+  })
+
   it('a pass-through group at half opacity over transparency fades its layers, not their colour', () => {
     const clear = layer(1, [0, 0, 0, 0])
     const red = layer(2, [255, 0, 0, 255], { parent: 9 })

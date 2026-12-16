@@ -155,10 +155,11 @@ function setParent(layer: Layer, parent: number | undefined): void {
   else layer.parent = parent
 }
 
-/** deletes a layer, or a group with its layers (one step); the last layer stays */
+/** deletes a layer, or a group with its layers (one step); the last pixel layer stays */
 function removeLayer(doc: PictureDoc, i: number): void {
   const [start, end] = range(doc.layers, i)
-  if (end - start + 1 >= doc.layers.length) return
+  // a picture without a pixel layer saves a PSD that cannot be opened again
+  if (!doc.layers.some((l, j) => (j < start || j > end) && !l.kind)) return
   // a group with a locked layer in it stays, as in Photoshop
   const locked = doc.layers.slice(start, end + 1).find((l) => l.locked)
   if (locked && doc.lockedLayer(locked)) return
