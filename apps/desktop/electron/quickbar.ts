@@ -191,11 +191,19 @@ async function writeFree(folder: string, name: string, bytes: Uint8Array): Promi
   throw new Error(`No free name for ${name}`)
 }
 
-/** what no conversion writes and a click on would run */
+/**
+ * what no conversion writes and a click on would run or follow (Windows, macOS, Linux); a
+ * name with a hyphen in its extension (`library-ms`, `settingcontent-ms`) has none here and
+ * is refused already
+ */
 const RUNS = new Set(
-  'app bat cmd com command cpl desktop dll exe hta jar js jse lnk msi msp pif ps1 reg scr sh sys url vbe vbs ws wsf wsh'.split(
-    ' ',
-  ),
+  [
+    'app application appx bat chm cmd com command cpl desktop dll exe fileloc gadget hta inetloc',
+    'ins isp jar jnlp js jse lnk msc msi msix msp pif ps1 psm1 reg run scf scr sh sys terminal',
+    'url vbe vbs webloc workflow ws wsf wsh',
+  ]
+    .join(' ')
+    .split(' '),
 )
 // Windows: the device names in any case, with or without an extension
 const DEVICE = /^(?:con|prn|aux|nul|com\d|lpt\d)(?:\.|$)/i

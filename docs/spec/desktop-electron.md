@@ -553,7 +553,9 @@ before, and when the app runs for the bar alone, closing the bar quits it.
   result's bytes (beside given file `index`, or in Downloads for `null`; `name` a conversion's
   kind of name: at most 255 characters with an extension, no separator, no `:` (a Windows
   stream), not hidden, no Windows device name, no trailing dot or space, and no extension that
-  runs (`exe`, `bat`, `lnk`, `desktop`, `sh`, …); written with `wx` under the
+  runs or is followed on a click (`exe`, `bat`, `lnk`, `msc`, `chm`, `desktop`, `sh`, `run`,
+  macOS's `terminal`, `webloc` and `workflow`, …; an extension with a hyphen, as Windows'
+  `library-ms`, is refused too); written with `wx` under the
   first free name, answered with the result's number), `open_source { index }`,
   `open_result { id }`, `reveal_result { id }`, `open_recent { id }` (sent to the main page as
   `quickbar-open-recent`, which opens it as Home does; a page still loading asks for it once with
