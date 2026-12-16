@@ -14,7 +14,9 @@ import {
 } from './msix.mjs'
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8')
-const config = appConfig()
+// a version the Store takes, not the checkout's: a tester tag (1.0.0-alpha.1.test.2) has none,
+// and only the Windows release that makes the package refuses it (release-check.mjs --store)
+const config = { ...appConfig(), version: '1.0.0-alpha.1' }
 const store = JSON.parse(read('../store.json'))
 const manifest = appxManifest(config, store)
 const all = (pattern) => [...manifest.matchAll(pattern)].map((match) => match.slice(1))
