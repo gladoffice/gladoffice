@@ -3220,7 +3220,8 @@ to restore or discard`.
     fingerprint: the tab no longer shows the
     file it was opened from, so picking that file again opens it in its own tab, never in
     the Save As tab, whose saves would go to the other file (2026-12-16 review). Tests: `two different
-files with the same name, time and size open in two tabs`, `after Save As, reopening the
+files with the same name, time and size open in two tabs`, `an identical copy in another
+folder, opened through its own file handle, opens in a tab of its own`, `after Save As, reopening the
 original opens it in a tab of its own` (also after a Save that asks where).
   - Closing a clean tab removes only the last recovery copy written by that tab,
     atomically checking its contents before removal. A copy written by another window
