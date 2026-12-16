@@ -992,9 +992,14 @@ describe('releases and the host (docs/spec/architecture.md, Service worker)', ()
     await v1.put(`${SCOPE}assets/shared-AAAA.js`, new Response('kept chunk'))
     await v1.put(`${SCOPE}assets/gone-BBBB.js`, new Response('v1 only'))
     await v1.put(`${SCOPE}index.html`, new Response('v1 shell'))
+    await v1.put(`${SCOPE}assets/index-CCCC.js`, new Response('shell chunk'))
     stores.set('gladoffice-assets-v1', v1)
-    const assets = ['assets/shared-AAAA.js', 'index.html']
+    const assets = ['assets/shared-AAAA.js', 'assets/index-CCCC.js', 'index.html']
     await worker('v2', assets, stores).activate()
+    // v3's install precached its shell chunk
+    const shell = new MemoryCache()
+    await shell.put(`${SCOPE}assets/index-CCCC.js`, new Response('shell chunk'))
+    stores.set('gladoffice-shell-v3', shell)
     const v3 = worker('v3', assets, stores)
     await v3.activate()
     expect(stores.has('gladoffice-assets-v1')).toBe(false)
@@ -1003,6 +1008,8 @@ describe('releases and the host (docs/spec/architecture.md, Service worker)', ()
     // only the build's hashed files this release uses: never another release's shell page
     expect(own.entries.has(`${SCOPE}assets/gone-BBBB.js`)).toBe(false)
     expect(own.entries.has(`${SCOPE}index.html`)).toBe(false)
+    // one this release's shell cache holds already is not stored twice
+    expect(own.entries.has(`${SCOPE}assets/index-CCCC.js`)).toBe(false)
     v3.network.mockRejectedValue(new TypeError('Failed to fetch'))
     expect(await v3.get('assets/shared-AAAA.js')).toBe('kept chunk')
   })

@@ -233,7 +233,8 @@ self.addEventListener('activate', event => event.waitUntil((async () => {
       for (const request of await old.keys()) {
         if (!ALLOWED.has(request.url) || !BUILT.some(folder => request.url.startsWith(folder))) continue;
         const assets = await caches.open(ASSET_CACHE);
-        if (!(await assets.match(request))) await assets.put(request, await old.match(request));
+        if (!(await (await caches.open(SHELL_CACHE)).match(request)) && !(await assets.match(request)))
+          await assets.put(request, await old.match(request));
       }
     }
   } catch { /* a file not copied is fetched again when next used */ }
