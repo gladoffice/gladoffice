@@ -179,6 +179,26 @@ describe('lazyGateError', () => {
     ).toBeNull()
   })
 
+  it('blocks sort_range in value mode or while loading, as the ribbon does', () => {
+    const sort = {
+      op: 'sort_range',
+      sheetId: 'sh1',
+      range: 'A1:B5',
+      byColumn: 'A',
+      order: 'asc',
+    } as const
+    const streamed = lazyState({ formulaMode: false, flags: { preloadComplete: true } })
+    const gate = lazyGateFailure(streamed, sort as WorkbookOperation)
+    expect(gate?.reason).toContain('sort_range needs the whole workbook loaded')
+    expect(gate?.messageKey).toBe('appNeedFullLoadSort')
+    const loading = lazyState({ flags: { preloadComplete: false } })
+    expect(lazyGateError(loading, sort as WorkbookOperation)).toContain('sort_range')
+    expect(lazyGateError(lazyState(), sort as WorkbookOperation)).toBeNull()
+    const added = lazyState({ formulaMode: false })
+    added.editJournal.sheets.added.add('sh1')
+    expect(lazyGateError(added, sort as WorkbookOperation)).toBeNull()
+  })
+
   it('blocks writes on a sheet whose XML is above the save-patch cap', () => {
     const state = lazyState({
       file: {

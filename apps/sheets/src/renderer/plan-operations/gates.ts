@@ -108,8 +108,11 @@ export function lazyGateFailure(
   }
   // The App's BeforeCommandExecute gate on Text to Columns and the range
   // shifts: content rewrites need every row in the grid, with live formulas.
+  // In value mode file formulas live outside the grid, so a sort would
+  // write them back as constants.
   if (
-    (operation.op === 'text_to_columns' ||
+    (operation.op === 'sort_range' ||
+      operation.op === 'text_to_columns' ||
       operation.op === 'insert_cells' ||
       operation.op === 'delete_cells' ||
       operation.op === 'subtotal' ||
