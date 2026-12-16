@@ -96,7 +96,7 @@ export async function tracePicture(
   const kind = settings.preset
   const rgba = withoutSubject(picture, settings, extras)
   const clean = prepass(rgba, kind)
-  const bw = settings.mode === 'bw' || kind === 'lineart'
+  const bw = settings.mode === 'bw'
   let map = bw
     ? binarize(clean, kind === 'lineart')
     : quantize(clean, {
@@ -114,7 +114,8 @@ export async function tracePicture(
   )
   const bands = map
   let gradients = new Map<number, Gradient>()
-  if (settings.gradients && !bw) {
+  // a strict palette's colours are the only fills, so its bands never merge into ramps
+  if (settings.gradients && !bw && !settings.palette?.strict) {
     ;({ map, gradients } = mergeRamps(map, clean))
     for (const [c, gradient] of regionGradients(map, clean, gradients)) gradients.set(c, gradient)
   }

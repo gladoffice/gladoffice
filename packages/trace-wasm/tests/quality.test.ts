@@ -275,6 +275,39 @@ describe('Trace image quality, on pictures drawn in code', () => {
     expect(share).toBeLessThan(0.2)
   })
 
+  it('Line art in Colour mode keeps the colour of its ink', async () => {
+    const width = 200
+    const height = 120
+    const data = new Uint8ClampedArray(width * height * 4).fill(255)
+    for (let y = 40; y < 80; y++)
+      for (let x = 20; x < 180; x++)
+        if (y < 46 || y >= 74 || x < 26 || x >= 174)
+          data.set([200, 20, 20, 255], (y * width + x) * 4)
+    const picture = { width, height, data }
+    const result = await tracePicture(await testCore(), picture, {
+      ...presetSettings('lineart'),
+      mode: 'color',
+    })
+    const inks = result.shapes.map((s) => result.palette[s.color]!)
+    expect(inks.some(([r, g, b]) => r > 150 && g < 80 && b < 80)).toBe(true)
+  })
+
+  it('a strict palette keeps its colours with Gradients on: no shape is filled with a gradient', async () => {
+    const colors: Rgb[] = [
+      [20, 30, 80],
+      [255, 255, 255],
+    ]
+    const { result } = await traced('synthetic-icon', scene('icon'), {
+      gradients: true,
+      palette: { colors, strict: true },
+    })
+    expect(result.shapes.length).toBeGreaterThan(0)
+    for (const shape of result.shapes) {
+      expect(shape.gradient).toBeUndefined()
+      expect(colors).toContainEqual(result.palette[shape.color])
+    }
+  })
+
   it('Cut out shapes share their edges and leave no gap', async () => {
     const { result, rgba } = await traced('synthetic-icon', scene('icon'), { layers: 'cutout' })
     expect(gapShare(result, rgba)).toBeLessThan(0.001)
