@@ -101,6 +101,10 @@ function git(repo, ...cmd) {
   return r.status === 0 ? r.stdout.trim() : ''
 }
 
+const BOM = String.fromCharCode(0xfeff)
+export const readList = (text) =>
+  (text.startsWith(BOM) ? text.slice(1) : text).split(/\r?\n/).filter(Boolean)
+
 export const selectionOf = (files) =>
   createHash('sha256').update(files.join('\n')).digest('hex').slice(0, 16)
 
@@ -188,15 +192,23 @@ async function waitForRoom(args) {
   }
 }
 
+/** Kills a worker and everything it started (Windows has no process groups). */
+function killTree(pid) {
+  if (process.platform === 'win32') {
+    spawnSync('taskkill', ['/pid', String(pid), '/T', '/F'], { stdio: 'ignore' })
+    return
+  }
+  try {
+    process.kill(-pid, 'SIGKILL')
+  } catch {
+    // already gone
+  }
+}
+
 const children = new Set()
 for (const signal of ['SIGINT', 'SIGTERM'])
   process.on(signal, () => {
-    for (const pid of children)
-      try {
-        process.kill(-pid, 'SIGKILL')
-      } catch {
-        // already gone
-      }
+    for (const pid of children) killTree(pid)
     process.exit(130)
   })
 
@@ -258,13 +270,7 @@ function runWorker(args, spec, out, job, files) {
     }
     if (current && Date.now() - since > args.fileMs) killed = 'timeout'
     else if (treeRssMb(child.pid) > args.memMb * 1.5) killed = 'oom'
-    if (killed) {
-      try {
-        process.kill(-child.pid, 'SIGKILL')
-      } catch {
-        // already gone
-      }
-    }
+    if (killed) killTree(child.pid)
   }, 2000)
   return new Promise((resolveRun) => {
     child.on('exit', (code) => {
@@ -307,9 +313,7 @@ async function main() {
   const dirs = args.dirs ? String(args.dirs).split(',') : spec.dirs.map((d) => join(corpus, d))
   // the workers run in the app's folder: every path against the caller's
   let files = (
-    args.files
-      ? readFileSync(args.files, 'utf8').split('\n').filter(Boolean)
-      : corpusFiles(spec.pattern, dirs)
+    args.files ? readList(readFileSync(args.files, 'utf8')) : corpusFiles(spec.pattern, dirs)
   ).map((file) => resolve(file))
   if (args.sample) files = sample(files, args.sample, args.seed)
   const run =

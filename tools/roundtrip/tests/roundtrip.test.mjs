@@ -17,19 +17,21 @@ import {
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { zipSync } from 'fflate'
-import { xmllintAvailable } from '../../corpus/corpus.mjs'
+import { CorpusTimeout, xmllintAvailable } from '../../corpus/corpus.mjs'
 import {
   idProblems,
   packageCheck,
+  pptxDiagramLoss,
   pptxSlideParts,
   problemKind,
   structure,
+  withoutFormulaResults,
   xlsxCalcChainPart,
   xlsxSheetPart,
 } from '../checks.mjs'
-import { engineBuild, resumeConflict, sample, selectionOf } from '../run.mjs'
+import { engineBuild, readList, resumeConflict, sample, selectionOf } from '../run.mjs'
 import { compareRuns, readRecords, summarize } from '../report.mjs'
-import { keepSaved } from '../workers/worker-loop.mjs'
+import { keepSaved, timeoutOf } from '../workers/worker-loop.mjs'
 
 const enc = new TextEncoder()
 const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
@@ -293,6 +295,97 @@ test('kept saves of two files with one name do not overwrite each other', () => 
     else process.env.RT_KEEP = before
     rmSync(dir, { recursive: true, force: true })
   }
+})
+
+test('a file list written on Windows reads as on Linux', () => {
+  const bom = String.fromCharCode(0xfeff)
+  assert.deepEqual(readList(`${bom}a.docx\r\nb.docx\r\n\r\n`), ['a.docx', 'b.docx'])
+})
+
+test("the workbook engine client's time limit is a timeout, other errors are not", () => {
+  const engine = new Error('Spreadsheet worker timed out; reopen the workbook to recover')
+  assert.ok(timeoutOf(engine) instanceof CorpusTimeout)
+  const ours = new CorpusTimeout('timed out after 5 ms')
+  assert.equal(timeoutOf(ours), ours)
+  assert.equal(timeoutOf(new Error('the value timed out in a formula')), null)
+})
+
+test('the formula-results pass is excused only for formula values and array ranges', () => {
+  const cells = (entries) => new Map([['S', new Map(entries)]])
+  const cell = (value, formula = null, ref = null) => JSON.stringify([value, formula, ref])
+  // B1 spills to B1:B3 before the save; after it only to B1:B2; D1 is a plain value
+  const before = cells([
+    ['0:1', cell(1, '=SEQUENCE(3)', 'B1:B3')],
+    ['1:1', cell(2)],
+    ['2:1', cell(3)],
+    ['0:3', cell('x')],
+    ['0:4', cell(5, '=1+4')],
+  ])
+  const after = cells([
+    ['0:1', cell(null, '=SEQUENCE(3)', 'B1:B2')],
+    ['1:1', cell(2)],
+    ['0:4', cell(null, '=1+4')],
+  ])
+  const [a, b] = withoutFormulaResults(before, after)
+  assert.deepEqual([...a.get('S').keys()], ['0:1', '0:3', '0:4'])
+  assert.deepEqual([...b.get('S').keys()], ['0:1', '0:4'])
+  assert.equal(a.get('S').get('0:4'), b.get('S').get('0:4'))
+  // the plain value D1 lost by the save is still seen
+  assert.ok(!b.get('S').has('0:3'))
+  // a dynamic-array anchor keeps only its own address as its range (spreadsheet.md)
+  const [c, d] = withoutFormulaResults(
+    cells([['0:1', cell(1, '=SEQUENCE(3)', 'B1:B3')]]),
+    cells([['0:1', cell(null, '=SEQUENCE(3)', 'B1')]]),
+  )
+  assert.equal(c.get('S').get('0:1'), d.get('S').get('0:1'))
+})
+
+test('only the edited SmartArt frame excuses its own diagram parts and counts', () => {
+  const rel = (id, target) => `<Relationship Id="${id}" Type="x" Target="${target}"/>`
+  const frame = (id, n) =>
+    `<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="${id}" name="D"/></p:nvGraphicFramePr><a:graphic><a:graphicData><dgm:relIds ${R} r:dm="rId${n}1" r:lo="rId${n}2" r:qs="rId${n}3" r:cs="rId${n}4"/></a:graphicData></a:graphic></p:graphicFrame>`
+  const parts = {
+    'ppt/slides/slide1.xml': enc.encode(
+      `<p:sld><p:spTree>${frame(4, 1)}${frame(5, 2)}</p:spTree></p:sld>`,
+    ),
+    'ppt/slides/_rels/slide1.xml.rels': enc.encode(
+      `<Relationships>${[1, 2]
+        .map((n) =>
+          ['data', 'layout', 'quickStyle', 'colors']
+            .map((k, i) => rel(`rId${n}${i + 1}`, `../diagrams/${k}${n}.xml`))
+            .join(''),
+        )
+        .join('')}</Relationships>`,
+    ),
+    'ppt/diagrams/_rels/data1.xml.rels': enc.encode(
+      `<Relationships>${rel('rId9', 'drawing1.xml')}</Relationships>`,
+    ),
+    'ppt/diagrams/drawing1.xml': enc.encode(
+      '<dsp:drawing><dsp:spTree><dsp:sp/><dsp:sp></dsp:sp></dsp:spTree></dsp:drawing>',
+    ),
+  }
+  const excused = pptxDiagramLoss(parts, 'ppt/slides/slide1.xml', [4])
+  for (const p of [
+    'part lost: ppt/diagrams/data1.xml',
+    'part lost: ppt/diagrams/_rels/data1.xml.rels',
+    'orphan part dropped: ppt/diagrams/drawing1.xml',
+    'part lost: ppt/diagrams/colors1.xml',
+    'count changed: slides p:graphicFrame 2 → 1',
+    'count changed: slides p:sp 3 → 7',
+    'untouched part rewritten: [Content_Types].xml',
+  ])
+    assert.ok(excused(p), p)
+  for (const p of [
+    'part lost: ppt/diagrams/data2.xml',
+    'count changed: slides p:graphicFrame 2 → 0',
+    'count changed: slides p:sp 3 → 8',
+    'count changed: slides p:pic 1 → 0',
+    'untouched part rewritten: ppt/theme/theme1.xml',
+  ])
+    assert.ok(!excused(p), p)
+  assert.ok(
+    !pptxDiagramLoss(parts, 'ppt/slides/slide1.xml', [7])('part lost: ppt/diagrams/data1.xml'),
+  )
 })
 
 test(

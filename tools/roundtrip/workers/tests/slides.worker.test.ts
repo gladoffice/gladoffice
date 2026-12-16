@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs'
 import { describe, it } from 'vitest'
 import { unzipSync } from 'fflate'
 import { digest } from '../../../../packages/pptx-artboard/tests/helpers/corpus-digest'
-import { normalizeParts, packageCheck, pptxSlideParts } from '../../checks.mjs'
+import { normalizeParts, packageCheck, pptxDiagramLoss, pptxSlideParts } from '../../checks.mjs'
 import { keepSaved, passwordProtected, runList, timed } from '../worker-loop.mjs'
 
 const repo = process.env.RT_REPO ?? ''
@@ -45,19 +45,6 @@ function findText(doc: Any): { page: number; el: Any; grouped: boolean } | null 
       if (el) return { page, el, grouped }
     }
   return null
-}
-
-/** The shape ids (`p:cNvPr id`) of the slide's SmartArt frames. */
-function diagramFrameIds(xml: string): Set<number> {
-  const ids = new Set<number>()
-  for (const [frame] of xml.matchAll(
-    /<(?:[\w.-]+:)?graphicFrame\b[\s\S]*?<\/(?:[\w.-]+:)?graphicFrame>/g,
-  ))
-    if (/dgm:relIds\b/.test(frame)) {
-      const id = /<(?:[\w.-]+:)?cNvPr\b[^>]*\bid=["'](\d+)["']/.exec(frame)?.[1]
-      if (id) ids.add(Number(id))
-    }
-  return ids
 }
 
 /** The shape ids of the groups the edited box is in, outermost first (PptxSource). */
@@ -125,19 +112,16 @@ async function roundTrip(pptx: Any, file: string) {
     if (out) {
       const saved = normalizeParts(unzipSync(out))
       const part = pptxSlideParts(original)[target.page]
-      // An edited diagram saves as its shapes, like PowerPoint's Convert to Shapes
-      // (pptx-mapping.md, SmartArt), so its diagram parts and frame go; an unchanged
-      // diagram beside the edit stays.
-      const diagrams = diagramFrameIds(new TextDecoder().decode(original[part] ?? new Uint8Array()))
-      const smartArt =
-        target.grouped && editedShapeIds(doc, source, target).some((id) => diagrams.has(id))
-      const SMARTART_GONE =
-        /^(part lost: ppt\/diagrams\/|count changed: slides p:(graphicFrame|sp) |untouched part rewritten: \[Content_Types\]\.xml$)/
+      // an edited diagram saves as its shapes; an unchanged diagram beside the edit stays
+      const smartArtGone =
+        target.grouped && part
+          ? pptxDiagramLoss(original, part, editedShapeIds(doc, source, target))
+          : () => false
       edited = packageCheck('pptx', original, saved, { edited: new Set(part ? [part] : []) })
         .map((problem) => {
           // a shape with text saves back as the shape and a text box (decision 6)
           const m = /^count changed: slides p:sp (\d+) → (\d+)$/.exec(problem)
-          if (smartArt && SMARTART_GONE.test(problem))
+          if (smartArtGone(problem))
             return 'by design: edited SmartArt saves as its shapes (pptx-mapping.md, SmartArt)'
           return target.grouped && m && Number(m[2]) === Number(m[1]) + 1
             ? 'by design: a shape with text saves as two shapes (pptx-mapping.md, decision 6)'

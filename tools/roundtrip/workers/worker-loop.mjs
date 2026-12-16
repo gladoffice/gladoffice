@@ -35,6 +35,13 @@ export function passwordProtected(bytes) {
   return OLE.every((b, i) => bytes[i] === b) && Buffer.from(bytes).includes(ENCRYPTION_INFO)
 }
 
+/** A time limit hit: RT_OP_MS, or the workbook engine client's own (XlsxWorkerClient). */
+export function timeoutOf(error) {
+  if (error instanceof CorpusTimeout) return error
+  const message = String(error?.message ?? '')
+  return message.startsWith('Spreadsheet worker timed out;') ? new CorpusTimeout(message) : null
+}
+
 /** One open or save, bounded by RT_OP_MS. */
 export function timed(promise) {
   return withTimeout(Promise.resolve(promise), OP_MS)
@@ -49,14 +56,13 @@ export async function runList(format, roundTrip) {
     try {
       record = await roundTrip(file)
     } catch (error) {
-      record =
-        error instanceof CorpusTimeout
-          ? { status: 'timeout', error: error.message }
-          : {
-              status: 'crash',
-              error: String(error?.message ?? error).slice(0, 500),
-              at: stackTop(error),
-            }
+      record = timeoutOf(error)
+        ? { status: 'timeout', error: error.message }
+        : {
+            status: 'crash',
+            error: String(error?.message ?? error).slice(0, 500),
+            at: stackTop(error),
+          }
     }
     const ms = Math.round(performance.now() - start)
     appendFileSync(process.env.RT_OUT, `${JSON.stringify({ file, format, ms, ...record })}\n`)

@@ -17,11 +17,11 @@ import {
 import {
   normalizeParts,
   packageCheck,
-  partDiff,
+  withoutFormulaResults,
   xlsxCalcChainPart,
   xlsxSheetPart,
 } from '../../checks.mjs'
-import { keepSaved, passwordProtected, runList, timed } from '../worker-loop.mjs'
+import { keepSaved, passwordProtected, runList, timed, timeoutOf } from '../worker-loop.mjs'
 
 const repo = process.env.RT_REPO ?? ''
 
@@ -55,23 +55,9 @@ function calcChainLostOk(original: Record<string, Uint8Array>) {
   return (name: string) => [part, rels].includes(name.toLowerCase())
 }
 
-/**
- * Formula cells without their values, and array cells without a formula left out: an
- * edited save removes the cached results by design (spreadsheet.md, Formula results in
- * the saved file).
- */
-function withoutResults<T extends { cells: Map<string, Map<string, string>> }>(s: T): T {
-  const cells = new Map<string, Map<string, string>>()
-  for (const [sheet, map] of s.cells) {
-    const kept = new Map<string, string>()
-    for (const [key, cell] of map) {
-      const [, formula, arrayRef] = JSON.parse(cell)
-      if (formula !== null) kept.set(key, JSON.stringify([null, formula, arrayRef]))
-      else if (arrayRef === null) kept.set(key, cell)
-    }
-    cells.set(sheet, kept)
-  }
-  return { ...s, cells }
+/** A time limit ends the file as `timeout`; any other error is the caller's to record. */
+function rethrowTimeout(error: unknown) {
+  if (timeoutOf(error)) throw error
 }
 
 async function roundTrip(mods: Mods, state: { client: Any }, file: string) {
@@ -82,13 +68,13 @@ async function roundTrip(mods: Mods, state: { client: Any }, file: string) {
   let bytes: Uint8Array
   let meta: Any
   try {
-    // as the bridge opens it: entries spelled as their relationships spell them
-    bytes = await timed(browser.partCaseBytes(client, raw).catch(() => raw))
+    // as the bridge opens it: entries spelled as their relationships spell them (a failure
+    // fails the open there too)
+    bytes = await timed(browser.partCaseBytes(client, raw))
     meta = await timed(openMeta(client, bytes, 'book.xlsx', api.workbookFileSchema))
   } catch (error) {
-    const reason = String((error as Error)?.message ?? error)
-    if (/timed out/.test(reason)) throw error
-    return { status: 'refused', reason }
+    rethrowTimeout(error)
+    return { status: 'refused', reason: String((error as Error)?.message ?? error) }
   }
   const original = normalizeParts(unzipSync(bytes))
   const before = await timed(snapshot(client, meta, api.workbookRangeResultSchema))
@@ -102,6 +88,7 @@ async function roundTrip(mods: Mods, state: { client: Any }, file: string) {
     unchanged = packageCheck('xlsx', original, normalizeParts(unzipSync(clean.saved)), {})
     keepSaved(file, 'unedited', clean.saved, unchanged)
   } catch (error) {
+    rethrowTimeout(error)
     unchanged = [`save failed: ${String((error as Error)?.message ?? error)}`]
   }
   // the edit: the first constant cell of the first worksheet, or A1 when it has none; a
@@ -132,6 +119,7 @@ async function roundTrip(mods: Mods, state: { client: Any }, file: string) {
           )
         : planned
     } catch (error) {
+      rethrowTimeout(error)
       edited = [`save failed: ${String((error as Error)?.message ?? error)}`]
     }
     if (planned && saved) {
@@ -139,30 +127,32 @@ async function roundTrip(mods: Mods, state: { client: Any }, file: string) {
       const lostOk = calcChainLostOk(original)
       const plannedParts = normalizeParts(unzipSync(planned))
       const savedParts = normalizeParts(unzipSync(saved))
-      // the planner may change the edited part; the last pass any part with a formula,
-      // and neither may lose a part or break a count
+      // the planner may change the edited part, the last pass the worksheets (and the
+      // bookkeeping parts), and neither may lose a part or break a count
+      const sheets = meta.sheets.map((s: Any) => xlsxSheetPart(original, s.name)).filter(Boolean)
       edited = [
         ...new Set([
           ...packageCheck('xlsx', original, plannedParts, {
             edited: new Set(part ? [part] : []),
             lostOk,
           }),
-          ...packageCheck('xlsx', plannedParts, savedParts, {
-            edited: new Set(partDiff(plannedParts, savedParts).changed),
-            lostOk,
-          }),
+          ...packageCheck('xlsx', plannedParts, savedParts, { edited: new Set(sheets), lostOk }),
         ]),
       ]
       try {
         const reopened = await timed(openMeta(client, saved, 'book.xlsx', api.workbookFileSchema))
-        const after = await timed(snapshot(client, reopened, api.workbookRangeResultSchema))
-        const strip = (s: typeof before) => (stripped ? withoutResults(s) : s)
-        edited.push(...compareSnapshots(strip(before), strip(after), { sheet: first.name, key }))
+        let after = await timed(snapshot(client, reopened, api.workbookRangeResultSchema))
+        let from = before
+        if (stripped) {
+          const [a, b] = withoutFormulaResults(before.cells, after.cells)
+          from = { ...before, cells: a }
+          after = { ...after, cells: b }
+        }
+        edited.push(...compareSnapshots(from, after, { sheet: first.name, key }))
         await client.close(reopened.sessionId)
       } catch (error) {
-        const reason = String((error as Error)?.message ?? error)
-        if (/timed out/.test(reason)) throw error
-        edited.push(`does not reopen: ${reason}`)
+        rethrowTimeout(error)
+        edited.push(`does not reopen: ${String((error as Error)?.message ?? error)}`)
       }
       keepSaved(file, 'cell', saved, edited)
     }

@@ -50,7 +50,11 @@ Every save (`checks.mjs`, plus `apps/docs/tests/helpers/corpus-compare.ts` and
   relationship, unknown `r:id` or part without a content type;
 - an unedited save rewrites and adds nothing; an edited save rewrites only the part it
   edited and bookkeeping parts (`docProps`, and for workbooks the shared strings, the
-  workbook part, its relationships and the content types; Excel's `calcChain` may go);
+  workbook part, its relationships and the content types; the part the workbook's
+  calcChain relationship names may go; the formula-results pass may rewrite only the
+  worksheets, and the reopened cells are compared without formula values and array or
+  spill ranges); a SmartArt diagram the edit was in may go with its own parts, as its
+  shapes;
 - counts per part kind stay as they were: Word content controls, bookmark starts and ends,
   tracked changes and property changes, comments and their ranges, fields, hyperlinks,
   note references, drawings, tables and cells, equations; workbook sheets, defined names,
@@ -69,10 +73,11 @@ main checkout, or `--dirs`, or `--files <list>`), takes a seeded sample when ask
 chunks of files (`--chunk`, default 100) in `--jobs` worker processes (under `nice`, except on Windows). Relative paths in
 `--dirs` and `--files` are taken from the folder `run.mjs` was started in. A file
 gets `--file-ms` (default 300 s) before its worker is killed and the file recorded as
-`timeout`; a worker over 1.5 × `--mem-mb` resident (V8 heap cap `--mem-mb`, default 6144)
+`timeout` (the worker's process tree is killed; `taskkill /T` on Windows); a worker over 1.5 × `--mem-mb` resident (V8 heap cap `--mem-mb`, default 6144)
 is killed and the file recorded as `oom`; a worker that dies records its file as `crash`.
 The rest of the chunk then runs in a fresh worker. One open or save inside a file has
-`RT_OP_MS` (default 120 s). New chunks wait while `../tmp/quiet.flag` exists, the load is
+`RT_OP_MS` (default 120 s), and the workbook engine client its own 60 s; either is
+recorded as `timeout`. New chunks wait while `../tmp/quiet.flag` exists, the load is
 25 or more, or less than 15 GB of memory is free (`--max-load`, `--min-free-gb`,
 `--ignore-quiet 1`).
 
