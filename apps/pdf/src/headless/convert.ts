@@ -93,13 +93,13 @@ export function pdfConversionLosses(
       }
     const all = allFields(doc).map(({ field }) => field);
     const names = (list: typeof all) => new Set(list.map((field) => field.name)).size;
-    // the converter keeps text, check box and radio values; a dropdown's or list's choice is lost
-    const choice = (field: (typeof all)[number]) =>
-      field.type === FIELD.COMBOBOX || field.type === FIELD.LISTBOX;
+    // the converter keeps text, check box and radio values (pdf2docx's widget extract); a
+    // dropdown's or list's choice is lost; buttons and signatures hold no value to keep
+    const of = (...types: number[]) => names(all.filter((field) => types.includes(field.type)));
     return {
       annotations,
-      fields: names(all.filter((field) => !choice(field))),
-      choices: names(all.filter(choice)),
+      fields: of(FIELD.TEXTFIELD, FIELD.CHECKBOX, FIELD.RADIOBUTTON),
+      choices: of(FIELD.COMBOBOX, FIELD.LISTBOX),
     };
   });
 }

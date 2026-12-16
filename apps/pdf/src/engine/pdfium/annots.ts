@@ -845,8 +845,14 @@ export function updateAnnotation(
           m.EPDFAnnot_GetCalloutLine(annot, buf, lines);
           return readPoints(doc, buf, lines);
         });
-        line[lines - 1] = calloutEnd(patch.rect, line[lines - 2]!);
-        writeCallout(doc, annot, patch.rect, line, readStrokeWidth(doc, annot));
+        // an elbow the box grew over goes: the line would run through the text
+        const box = patch.rect;
+        const elbows = line
+          .slice(1, -1)
+          .filter((p) => p.x < box.left || p.x > box.right || p.y < box.bottom || p.y > box.top);
+        const from = elbows.at(-1) ?? line[0]!;
+        const next = [line[0]!, ...elbows, calloutEnd(box, from)];
+        writeCallout(doc, annot, box, next, readStrokeWidth(doc, annot));
       } else
         writeAnnotRect(
           doc,

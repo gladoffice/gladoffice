@@ -138,9 +138,14 @@ export function ribbonDispatch(deps: RibbonDispatchDeps) {
           actions.handlePageLayoutCommand(pageLayoutContext(), rest, target),
         )
       },
-      handleExportPdf: () =>
-        withPageLayout((actions) => actions.handleExportPdf(pageLayoutContext())),
-      handlePrint: () => withPageLayout((actions) => actions.handlePrint(pageLayoutContext())),
+      handleExportPdf: () => {
+        const { sheet } = activeSheetTarget(univerRef.current)
+        return withPageLayout((actions) => actions.handleExportPdf(pageLayoutContext(), sheet))
+      },
+      handlePrint: () => {
+        const { sheet } = activeSheetTarget(univerRef.current)
+        return withPageLayout((actions) => actions.handlePrint(pageLayoutContext(), sheet))
+      },
       handleExportCsv: (format) => handleExportCsvImpl(csvExportContext(), format),
       // the HTML writer loads on use (docs/spec/conversions.md, Budgets)
       handleExportHtml: async () => {

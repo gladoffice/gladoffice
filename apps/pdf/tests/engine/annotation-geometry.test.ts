@@ -1,9 +1,43 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, it } from 'vitest';
 import { PdfDocument } from '@/engine/pdfium/document';
-import { ANNOT, createAnnotation, readAnnotations, updateAnnotation } from '@/engine/pdfium/annots';
+import {
+  ANNOT,
+  createAnnotation,
+  readAnnotations,
+  updateAnnotation,
+  withAnnot,
+} from '@/engine/pdfium/annots';
 import { renderPage } from '@/engine/pdfium/render';
 import { makeFixture } from './helpers/fixtures';
+
+// docs/spec/pdf-agent.md, markup: the Callout tool's line has an elbow 20 pt left of the box
+it("a callout whose box grows over its line's elbow drops the elbow", async () => {
+  const doc = await PdfDocument.open(await makeFixture('blank'));
+  try {
+    const rect = { left: 200, bottom: 500, right: 400, top: 560 };
+    const index = createAnnotation(doc, 0, {
+      subtype: ANNOT.FREETEXT,
+      rect,
+      fontSize: 12,
+      contents: 'Note',
+      strokeWidth: 1,
+      callout: [
+        { x: 140, y: 460 },
+        { x: 180, y: 530 },
+        { x: 200, y: 530 },
+      ],
+    });
+    const count = () => withAnnot(doc, 0, index, (a) => doc.m.EPDFAnnot_GetCalloutLineCount(a));
+    expect(count()).toBe(3);
+    // the left edge moves 30 pt left, past the elbow
+    updateAnnotation(doc, 0, index, { rect: { ...rect, left: 170 } });
+    expect(count()).toBe(2);
+    expect(readAnnotations(doc, 0)[0].rect.left).toBeCloseTo(170, 1);
+  } finally {
+    doc.dispose();
+  }
+});
 
 it('moving and resizing an image stamp keeps its upright appearance', async () => {
   const doc = await PdfDocument.open(await makeFixture('blank'));

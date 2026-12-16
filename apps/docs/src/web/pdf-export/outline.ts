@@ -98,13 +98,20 @@ export function addOutline(pdf: PDFDocument, headings: readonly OutlineHeading[]
  */
 function shownText(heading: HTMLElement): string {
   const view = heading.ownerDocument.defaultView!
-  const walker = heading.ownerDocument.createTreeWalker(heading, NodeFilter.SHOW_TEXT)
+  const walker = heading.ownerDocument.createTreeWalker(
+    heading,
+    NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT,
+  )
   let text = ''
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const isText = node.nodeType === Node.TEXT_NODE
+    // a line break (Shift+Enter) separates words, as the page shows them
+    if (!isText && node.nodeName !== 'BR') continue
     let shown = true
-    for (let el = node.parentElement; shown && el && el !== heading; el = el.parentElement)
+    const first = isText ? node.parentElement : (node as Element)
+    for (let el = first; shown && el && el !== heading; el = el.parentElement)
       shown = view.getComputedStyle(el).display !== 'none'
-    if (shown) text += (node as Text).data
+    if (shown) text += isText ? (node as Text).data : ' '
   }
   return text
 }

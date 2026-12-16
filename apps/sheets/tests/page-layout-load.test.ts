@@ -37,6 +37,34 @@ it('Set Print Area while its code loads takes the selection it was chosen on', a
   ])
 })
 
+it('Export as PDF while its code loads lays out the sheet it was chosen on', async () => {
+  const f = ribbonOpsFixture()
+  fixtures.push(f)
+  let html = ''
+  const exportPdf = vi.fn(async (payload: { html: string }) => {
+    html = payload.html
+    return { canceled: true }
+  })
+  vi.stubGlobal('desktopApi', { exportPdf })
+  try {
+    const ribbon = context(f)
+    const layout = async (chosen: string, then: string) => {
+      f.select('A1', chosen)
+      const exporting = ribbon.handleExportPdf()
+      f.select('A1', then)
+      await exporting
+      return html
+    }
+    const total = await layout('total', 'total')
+    const data = await layout('data', 'data')
+    expect(data).not.toBe(total)
+    // another sheet picked while the code loads changes nothing
+    expect(await layout('data', 'total')).toBe(data)
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
+
 it('a Page Layout command, Print or Export as PDF whose code fails to load says why', async () => {
   const f = ribbonOpsFixture()
   fixtures.push(f)
