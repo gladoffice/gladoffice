@@ -311,12 +311,25 @@ function keepsAttribute(element: Element, attribute: Attr): boolean {
 }
 
 /**
+ * Kept markup is parsed again as HTML, which reads `<!-->` as a whole comment where XML
+ * opened one: whatever followed would become elements the allowlist never saw. So kept
+ * markup carries no comment or processing instruction, and a CDATA section becomes its text.
+ */
+function dropMarkupNodes(element: Element): void {
+  for (const node of Array.from(element.childNodes)) {
+    if (node.nodeType === 4) node.replaceWith(node.nodeValue ?? '')
+    else if (node.nodeType !== 1 && node.nodeType !== 3) node.remove()
+  }
+}
+
+/**
  * Keeps only what the allowlist allows (see `isAllowedElement`, `isUnsafeAttribute` and
  * `sanitizeCss`) and returns true when the tree changed. The document being imported is
  * a throwaway parse, so this mutates it. The caller has checked `element` itself.
  */
 function sanitizeElementTree(element: Element, inForeignObject = false): boolean {
   let changed = false
+  dropMarkupNodes(element)
   for (const attribute of Array.from(element.attributes)) {
     if (keepsAttribute(element, attribute)) continue
     element.removeAttributeNode(attribute)
@@ -364,6 +377,7 @@ const isDrawn = (element: Element) =>
  * `<g>`, so child indices keep matching the source, and every refused attribute goes.
  */
 export function neutralizeForMount(element: Element, inForeignObject = false): void {
+  dropMarkupNodes(element)
   for (const attribute of Array.from(element.attributes))
     if (!keepsAttribute(element, attribute)) element.removeAttributeNode(attribute)
   // a sheet inside a <foreignObject> would style the page it is mounted in (canvasMarkup)
@@ -405,12 +419,14 @@ export function sanitizeMarkup(markup: string): { markup: string; stripped: bool
   if (!root) return { markup: '', stripped: true }
   // the fragment's own root is the wrapper `<svg>`: its children are checked like any
   const stripped = sanitizeElementTree(root)
-  if (!stripped) return { markup, stripped: false }
+  // XML has no other way to write a comment, processing instruction or CDATA, which the
+  // walk drops without calling it stripped; untouched markup keeps its prefixes undeclared
+  if (!stripped && !/<!--|<\?|<!\[CDATA\[/i.test(markup)) return { markup, stripped }
   return {
     markup: Array.from(root.children)
       .map((child) => serializeElement(child, root))
       .join(''),
-    stripped: true,
+    stripped,
   }
 }
 

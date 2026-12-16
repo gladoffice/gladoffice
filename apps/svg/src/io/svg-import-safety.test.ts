@@ -7,8 +7,10 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { importSvg } from './svg-import'
-import { readSvgFile, serializeSvgFile } from './svg-file'
+import { drawingFromMarkup, readSvgFile, serializeSvgFile } from './svg-file'
 import { sanitizeCss, sanitizeMarkup } from './svg-preserve'
+import { deserializeProject, serializeProject } from './project-file'
+import { createDefaultProject, createForeign } from '../model/factories'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..')
 const SVG = 'xmlns="http://www.w3.org/2000/svg"'
@@ -165,6 +167,73 @@ describe('an imported SVG keeps no frame, script or remote load', () => {
     expect(result.stripped).toBe(true)
     expect(result.markup).not.toContain('iframe')
     expect(result.markup).toContain('<p xmlns="http://www.w3.org/1999/xhtml">ok</p>')
+  })
+})
+
+/** `<!-->` opens a comment to XML but is a whole one to HTML, which the canvas parses with */
+const SMUGGLED = `<!--><foreignObject width="2000" height="2000"><iframe ${XHTML} src="https://attacker.example/"></iframe></foreignObject>-->`
+
+/** the elements the HTML parser builds from kept markup, as the canvas draws it */
+function asCanvasDraws(markup: string): string[] {
+  const host = document.createElement('div')
+  host.innerHTML = `<svg ${SVG}>${markup}</svg>`
+  return Array.from(host.querySelectorAll('*')).map((element) => element.localName)
+}
+
+describe('kept markup carries no comment, processing instruction or CDATA', () => {
+  it('a comment in an opened file smuggles no frame onto the page', () => {
+    const svg = `<svg ${SVG} width="100" height="100"><switch>${SMUGGLED}<?xml-stylesheet href="https://attacker.example/a.css"?><rect width="5" height="5"/></switch><defs><clipPath id="c">${SMUGGLED}<rect width="1" height="1"/></clipPath></defs></svg>`
+    const observer = new MutationObserver(() => {})
+    observer.observe(document, { childList: true, subtree: true })
+    const opened = readSvgFile(svg, 'switch.svg')
+    const attached = observer
+      .takeRecords()
+      .flatMap((record) => Array.from(record.addedNodes))
+      .filter((node): node is Element => node.nodeType === 1)
+      .flatMap((node) => [node, ...Array.from(node.querySelectorAll('*'))])
+      .map((element) => element.localName)
+    observer.disconnect()
+    expect(attached).not.toContain('iframe')
+    expect(JSON.stringify(opened.project)).not.toMatch(/<!--|<\?|attacker/)
+    for (const node of Object.values(opened.project.nodes))
+      if (node.type === 'foreign') expect(asCanvasDraws(node.markup)).not.toContain('iframe')
+    expect(asCanvasDraws(opened.project.preserved?.defs ?? '')).not.toContain('iframe')
+    // a comment is not a script: no warning for it
+    expect(JSON.stringify(opened.warnings)).not.toContain('io.svg.scriptStripped')
+  })
+
+  it('Code mode and replaceMarkup keep no comment', () => {
+    const read = drawingFromMarkup(
+      `<svg ${SVG} width="100" height="100"><switch>${SMUGGLED}<rect width="5" height="5"/></switch></svg>`,
+      'Code',
+    )
+    expect(JSON.stringify(read.project)).not.toMatch(/<!--|attacker/)
+  })
+
+  it('markup from a saved project and the markup editor keep no comment', () => {
+    expect(sanitizeMarkup(`<g>${SMUGGLED}<rect width="2" height="2"/></g>`).markup).toBe(
+      '<g><rect width="2" height="2"/></g>',
+    )
+    // CDATA stays as its text
+    expect(sanitizeMarkup('<text><![CDATA[a < b]]></text>').markup).toBe('<text>a &lt; b</text>')
+    const project = createDefaultProject()
+    const foreign = createForeign({
+      id: 'foreign',
+      name: 'Foreign',
+      tag: 'switch',
+      markup: `<switch>${SMUGGLED}</switch>`,
+    })
+    const restored = deserializeProject(
+      serializeProject({
+        ...project,
+        nodes: { ...project.nodes, [foreign.id]: foreign },
+        rootIds: [...project.rootIds, foreign.id],
+        preserved: { rootAttributes: {}, head: [], defs: `<g>${SMUGGLED}</g>` },
+      }),
+    ).project
+    const loaded = restored.nodes.foreign
+    expect(loaded.type === 'foreign' && asCanvasDraws(loaded.markup)).not.toContain('iframe')
+    expect(asCanvasDraws(restored.preserved?.defs ?? '')).not.toContain('iframe')
   })
 })
 
