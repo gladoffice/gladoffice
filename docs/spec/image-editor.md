@@ -4825,16 +4825,19 @@ background with the cut-out model`, `packages/cli/tests/image-ml.test.ts`). A PS
     the browser's own decoder in the local Chrome, Chromium or Edge the `render` path uses
     (formats/diagrams.ts), as the app decodes them. Without such a browser these files are
     refused with `unavailable` (`detail.needs: "browser"`, exit 4) and the next step (install Chrome or set `CHROME_PATH`, or
-    open the picture in the app). The first bytes decide, not the name. An APNG and an
-    animated WebP open their first frame with the same warning. A batch that would write
-    an animation back over itself is refused before anything is written (`invalid_argument`,
-    exit 1, naming the animation and that only its first frame was opened; the suggestion:
-    `--out` another file for the edited first frame, or the frames in an Image tab), unless it
-    only sets a PNG's Info, which keeps every other byte. A batch of only reads and
+    open the picture in the app). The first bytes decide, not the name. An APNG (its
+    default image, which may be a cover outside its frames), an animated WebP and an AVIF
+    image sequence (brand `avis`) open one still picture with the same warning. A batch that
+    would write an animation back over itself is refused before anything is written
+    (`invalid_argument`, exit 1, naming the animation and that one still picture of it was
+    opened; the suggestion: `--out` another file for the edited still picture, or the frames
+    in an Image tab), unless it only sets a PNG's Info beside reads and selections, which keeps
+    every other byte; this refusal comes before the scaled-down one. A batch of only reads and
     selections (`pickColor`, `autoEnhance` with `analyse`, the select group's ops: no file
     keeps a selection) writes nothing without `--out` (review 2026-12-16; `image apply with
 only selection ops writes nothing back, so an animated GIF keeps its frames`, `image apply
-refuses to write an edited animation over itself, naming its frames`).
+refuses to write an edited animation over itself, naming its frames`, `image apply sets an
+APNG's Info in place beside selections, keeping its frames`).
   - **Out:** the file's own format, or `--out` by its extension: PNG, JPEG, WebP, GIF,
     TIFF, PSD (the layers), TGA, BMP, AVIF. AVIF is written without a browser by the app's
     own WebAssembly encoder (`avifBytes`, src/formats/avif-encode.ts: jSquash's

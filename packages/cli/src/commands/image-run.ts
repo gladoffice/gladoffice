@@ -315,28 +315,26 @@ async function apply(
       detail,
       ...warned,
     })
-  // a batch of only reads and selections (pickColor, autoEnhance's analyse, the select group),
-  // which no file keeps: the file stays as it is (an animation keeps its frames)
+  // reads and selections (pickColor, autoEnhance's analyse, the select group) change nothing
+  // a file keeps
   const selecting = new Set(imageOps().flatMap((d) => (d.group === 'select' ? [d.op] : [])))
-  if (
-    out === undefined &&
-    ran.length &&
-    ran.every((op) => {
-      const o = op as { op?: unknown; analyse?: unknown }
-      return (
-        o.op === 'pickColor' ||
-        (o.op === 'autoEnhance' && o.analyse === true) ||
-        selecting.has(String(o.op))
-      )
-    })
-  )
+  const reads = (op: unknown) => {
+    const o = op as { op?: unknown; analyse?: unknown } | null
+    return (
+      o?.op === 'pickColor' ||
+      (o?.op === 'autoEnhance' && o.analyse === true) ||
+      selecting.has(String(o?.op))
+    )
+  }
+  // a batch of only those: the file stays as it is (an animation keeps its frames)
+  if (out === undefined && ran.length && ran.every(reads))
     return done({ summary: `read with ${applied} op(s), nothing written`, detail, ...warned })
   const output = resolveOutput(out, ctx, {
     fallback: path,
     force: flagBool(args, 'force'),
     fresh: out !== undefined,
   })
-  // a batch that only sets the Info of a PNG (and reads colours) rewrites its text chunks, never its pixels, so
+  // a batch that only sets the Info of a PNG (and reads) rewrites its text chunks, never its pixels, so
   // an animated PNG or a larger one than the editor opens keeps every other byte; a
   // conversion, a pixel op that applied or --colors encodes the picture
   const infoOnly =
@@ -344,7 +342,18 @@ async function apply(
     target === 'png' &&
     flags.colors === undefined &&
     ran.length > 0 &&
-    ran.every((op) => [INFO_OP, 'pickColor'].includes((op as { op?: string } | null)?.op ?? ''))
+    ran.every((op) => (op as { op?: string } | null)?.op === INFO_OP || reads(op))
+  if (animation && !infoOnly && sameFile(output, path))
+    throw new CliError(
+      EXIT.usage,
+      `${basename(path)} is ${animation}: the command line opens one still picture of it, so writing it back would drop the frames`,
+      undefined,
+      {
+        reason: 'invalid_argument',
+        suggestion:
+          'add --out <other file> for the edited still picture, or edit the frames in a GladOffice Image tab',
+      },
+    )
   // the smaller picture never goes over the larger file (image-editor.md, Document)
   if (scaled && out === undefined && !infoOnly)
     throw new CliError(
@@ -352,17 +361,6 @@ async function apply(
       `${basename(path)} opened scaled down: give --out, so the file keeps its size`,
       undefined,
       { reason: 'invalid_argument', suggestion: 'add --out <file>' },
-    )
-  if (animation && !infoOnly && sameFile(output, path))
-    throw new CliError(
-      EXIT.usage,
-      `${basename(path)} is ${animation}: the command line opens only its first frame, so writing it back would drop the other frames`,
-      undefined,
-      {
-        reason: 'invalid_argument',
-        suggestion:
-          'add --out <other file> for the edited first frame, or edit the frames in a GladOffice Image tab',
-      },
     )
   await writeChecked(
     output,

@@ -681,7 +681,7 @@ describe('image command', () => {
       expect(r.code, r.stdout + r.stderr).toBe(1)
       const error = JSON.parse(r.stdout || r.stderr)
       expect(error.message).toMatch(
-        new RegExp(`^${name} is an animated (GIF of 2 frames|PNG): .*only its first frame`),
+        new RegExp(`^${name} is an animated (GIF of 2 frames|PNG): .*one still picture of it`),
       )
       expect(error.suggestion).toMatch(/--out/)
       expect(readFileSync(path).equals(Buffer.from(bytes))).toBe(true)
@@ -690,6 +690,23 @@ describe('image command', () => {
       expect(out.code, out.stdout + out.stderr).toBe(0)
       expect(JSON.stringify(JSON.parse(out.stdout).warnings)).toContain('animation_not_opened')
     }
+  })
+
+  it("image apply sets an APNG's Info in place beside selections, keeping its frames", async () => {
+    const dir = tempDir()
+    const path = join(dir, 'blink.png')
+    writeFileSync(path, twoFrameApng())
+    const ops = join(dir, 'info.json')
+    writeFileSync(
+      ops,
+      JSON.stringify([{ op: 'selectAll' }, { op: 'setDocumentInfo', title: 'blink' }]),
+    )
+    const r = await cli(['image', 'apply', path, '--ops', ops], dir)
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+    const bytes = readFileSync(path)
+    expect(bytes.includes('acTL')).toBe(true)
+    expect(bytes.includes('fdAT')).toBe(true)
+    expect(bytes.includes('blink')).toBe(true)
   })
 
   it('image apply updates the settings of an adjustment layer reopened from PSD', async () => {
