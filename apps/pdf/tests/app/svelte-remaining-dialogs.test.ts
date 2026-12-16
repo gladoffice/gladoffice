@@ -29,6 +29,7 @@ import BatchDialog from '@/app/components/dialogs/BatchDialog.svelte';
 import SignDialog from '@/app/components/dialogs/SignDialog.svelte';
 import PasswordDialog from '@/app/components/dialogs/PasswordDialog.svelte';
 import ErrorDialog from '@/app/components/dialogs/ErrorDialog.svelte';
+import RemoveMetadataDialog from '@/app/components/dialogs/RemoveMetadataDialog.svelte';
 
 const mounted: ReturnType<typeof mount>[] = [];
 const openFiles = vi.fn<Platform['openFiles']>();
@@ -358,6 +359,22 @@ it('the sign dialog refuses a document certified with no changes', async () => {
   setup(SignDialog);
   expect(screen.getByText(t('signatures.docMdp.1'))).toBeInTheDocument();
   expect(screen.getByTestId('sign-submit')).toBeDisabled();
+});
+
+it('Remove metadata on a signed PDF warns first and removes only when confirmed', async () => {
+  const remove = vi.spyOn(protectActions, 'removeMetadata').mockResolvedValue(true);
+  const cancelled = setup(RemoveMetadataDialog);
+  expect(screen.getByTestId('remove-metadata-dialog')).toHaveTextContent(
+    t('dialogs.removeMetadata.signed'),
+  );
+  click(screen.getByRole('button', { name: t('common.cancel') }));
+  expect(cancelled).toHaveBeenCalledOnce();
+  expect(remove).not.toHaveBeenCalled();
+  for (const component of mounted.splice(0)) await unmount(component);
+  const confirmed = setup(RemoveMetadataDialog);
+  click(screen.getByTestId('remove-metadata-submit'));
+  await waitFor(() => expect(confirmed).toHaveBeenCalledOnce());
+  expect(remove).toHaveBeenCalledOnce();
 });
 
 it('cancelling the digital ID save creates nothing', async () => {
