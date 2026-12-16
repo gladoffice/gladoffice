@@ -341,6 +341,25 @@ describe('service worker across a release', () => {
     expect(await other.get('https://elsewhere.test/sea.webp')).toBeUndefined()
   })
 
+  it("fetches each template, picture and font URL afresh, with no credentials and none of the page's headers", async () => {
+    const tmpl = 'https://tmpl0.gladoffice.test/'
+    const img = 'https://img0.gladoffice.test/'
+    const font = 'https://font0.gladoffice.test/'
+    const next = worker('v2', [], new Map(), tmpl, font, [img])
+    await next.activate()
+    next.network.mockImplementation(async (request: Request | string) => {
+      const url = typeof request === 'string' ? request : request.url
+      return Object.defineProperty(new Response(`network ${url}`), 'type', { value: 'cors' })
+    })
+    const urls = [`${tmpl}poster-x.json`, `${img}sea.webp`, `${font}inter/faces.json`]
+    for (const url of urls) await next.get(url)
+    // the URL string, never the page's Request: a request with the page's headers would need
+    // a CORS preflight, which the static file hosts do not answer
+    expect(next.network.mock.calls.map(([request]) => request)).toEqual(urls)
+    for (const call of next.network.mock.calls)
+      expect(call[1]).toMatchObject({ mode: 'cors', credentials: 'omit' })
+  })
+
   it('keeps font-site fonts in the font cache and serves them offline', async () => {
     const stores = new Map<string, MemoryCache>()
     const site = 'https://font0.gladoffice.test/'
