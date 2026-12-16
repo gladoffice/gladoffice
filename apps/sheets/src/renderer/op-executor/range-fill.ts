@@ -25,7 +25,7 @@ import {
   pushVisualUndo,
 } from '../univer-sync'
 import type { PlannedOp, OpRun } from './types'
-import { guardedChunk } from './range-chunks'
+import { guardedChunk, richCellText } from './range-chunks'
 
 export async function executeClearRange(
   op: Extract<PlannedOp, { op: 'clear_range' }>,
@@ -125,6 +125,7 @@ export async function executeFillRange(
               ? journalCell.value
               : ((plainCellValue(raw?.v, raw?.t) ??
                   cell.getValue() ??
+                  richCellText(raw) ??
                   null) as FillSourceCell['value']),
         formula:
           plannedCell !== undefined

@@ -156,7 +156,18 @@ describe('fill_range in value mode', () => {
     ).rejects.toThrow(/D2.*copy_range/)
     expect(written.size).toBe(0)
   })
+
+  it('fills rich text from its dataStream, which carries no plain value', async () => {
+    const rich = { p: { body: { dataStream: 'Bold word\r\n' } } } as GridCell
+    const { sheet, written } = fakeSheet(new Map([['0:0', rich], ['0:1', { v: 'x' }]]))
+    await executeFillRange(
+      { op: 'fill_range', sheetId: 's1', source: 'A1:B1', target: 'A2:B3' },
+      makeRun(valueModeState(), sheet),
+    )
+    expect(written.get('2:0')).toMatchObject({ v: 'Bold word', f: null })
+  })
 })
+
 
 describe('convert_to_values in value mode', () => {
   it('freezes file formulas that only the index knows to their cached values', async () => {
