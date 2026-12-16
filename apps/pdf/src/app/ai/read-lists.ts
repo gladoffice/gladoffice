@@ -9,7 +9,7 @@ import type { PdfDocument } from '../../engine/pdfium/document';
 import { readAnnotations } from '../../engine/pdfium/annots';
 import { listAttachments } from '../../engine/pdfium/attachments';
 import { readLinks } from '../../engine/pdfium/links';
-import { getPageBoxes } from '../../engine/pdfium/pages';
+import { visibleBox } from '../../engine/pdfium/pages';
 import { isEncrypted, readPermissions } from '../../engine/pdfium/security';
 import { verifySignatures } from '../../engine/sign/verify';
 import { readBookmarks, type Bookmark } from '../../engine/pdfium/bookmarks';
@@ -32,7 +32,7 @@ export const listPages = (doc: PdfDocument, indices: number[]) =>
   indices.map((index) => ({
     ...doc.pageInfo(index),
     page: index + 1,
-    box: getPageBoxes(doc, index).crop,
+    box: visibleBox(doc, index),
   }));
 
 /** Review annotations; a reply names the note it answers in `inReplyTo`. */

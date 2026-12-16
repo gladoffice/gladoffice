@@ -14,28 +14,34 @@ import { toLatin1 } from '@/engine/text/pdfdoc/bytes';
 import { get, readCanonicalPdf, type Value } from '@/engine/pdfdoc/compact';
 import { createSelfSignedId, signDocument, verifySignatures } from '@/engine/sign';
 import { makeFixture } from './helpers/fixtures';
+import { applyPdfOps } from '@/headless/apply';
+import { listPages } from '@/app/ai/read-lists';
 import { buildClassicPdf, streamBody } from './text/pdfFixtures';
 
 const FONT = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>';
 const thumb = (marker: string) =>
   streamBody('/Width 4 /Height 4 /ColorSpace /DeviceGray /BitsPerComponent 8', marker);
 
-/** Two pages, each with a thumbnail and a figure whose alternate text names it. */
-function taggedPdf(): Uint8Array {
+/**
+ * Two pages, each with a thumbnail and a figure whose alternate text names it; with
+ * `field`, a text field with a widget on each page.
+ */
+function taggedPdf(field = false): Uint8Array {
+  const form = field ? '/AcroForm << /Fields [20 0 R] >>' : '';
   return buildClassicPdf(
     [
       {
         num: 1,
-        body: '<< /Type /Catalog /Pages 2 0 R /StructTreeRoot 10 0 R /MarkInfo << /Marked true >> >>',
+        body: `<< /Type /Catalog /Pages 2 0 R /StructTreeRoot 10 0 R /MarkInfo << /Marked true >> ${form} >>`,
       },
       { num: 2, body: '<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >>' },
       {
         num: 3,
-        body: '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 300] /Contents 5 0 R /Resources << /Font << /F1 9 0 R >> >> /Thumb 7 0 R /StructParents 0 >>',
+        body: `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 300] /Contents 5 0 R /Resources << /Font << /F1 9 0 R >> >> /Thumb 7 0 R /StructParents 0 ${field ? '/Annots [21 0 R]' : ''} >>`,
       },
       {
         num: 4,
-        body: '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 300] /Contents 6 0 R /Resources << /Font << /F1 9 0 R >> >> /Thumb 8 0 R /StructParents 1 >>',
+        body: `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 300] /Contents 6 0 R /Resources << /Font << /F1 9 0 R >> >> /Thumb 8 0 R /StructParents 1 ${field ? '/Annots [22 0 R]' : ''} >>`,
       },
       {
         num: 5,
@@ -61,15 +67,42 @@ function taggedPdf(): Uint8Array {
       },
       {
         num: 12,
-        body: '<< /Type /StructElem /S /Figure /P 11 0 R /Pg 3 0 R /K 0 /Alt (ALT_ONE_SECRET) /ActualText (ACTUAL_ONE_SECRET) >>',
+        body: '<< /Type /StructElem /S /Figure /P 11 0 R /Pg 3 0 R /K [0 14 0 R] /Alt (ALT_ONE_SECRET) /ActualText (ACTUAL_ONE_SECRET) >>',
       },
       {
         num: 13,
         body: '<< /Type /StructElem /S /Figure /P 11 0 R /K << /Type /MCR /Pg 4 0 R /MCID 0 >> /Alt (ALT_TWO_KEEP) >>',
       },
+      {
+        // its own /Pg overrides the parent's: it is on page two
+        num: 14,
+        body: '<< /Type /StructElem /S /Span /P 12 0 R /Pg 4 0 R /K 1 /Alt (ALT_CHILD_KEEP) >>',
+      },
+      ...(field
+        ? [
+            { num: 20, body: '<< /FT /Tx /T (Shared) /V (FIELD_SECRET) /Kids [21 0 R 22 0 R] >>' },
+            {
+              num: 21,
+              body: '<< /Type /Annot /Subtype /Widget /Parent 20 0 R /P 3 0 R /Rect [40 40 200 70] >>',
+            },
+            {
+              num: 22,
+              body: '<< /Type /Annot /Subtype /Widget /Parent 20 0 R /P 4 0 R /Rect [40 40 200 70] >>',
+            },
+          ]
+        : []),
     ],
     1,
   );
+}
+
+/** Whether each page of saved bytes has a thumbnail (PDFium compresses their data). */
+function thumbs(bytes: Uint8Array): boolean[] {
+  const pdf = readCanonicalPdf(bytes);
+  const deref = (value: Value | undefined) =>
+    value?.kind === 'ref' ? pdf.object(value.num).value : value;
+  const kids = deref(get(deref(get(deref(get(pdf.trailer, 'Root'))!, 'Pages'))!, 'Kids'));
+  return kids?.kind === 'array' ? kids.items.map((page) => !!get(deref(page)!, 'Thumb')) : [];
 }
 
 it('redaction drops the thumbnail and alternate text of a redacted page and keeps the others', async () => {
@@ -82,15 +115,36 @@ it('redaction drops the thumbnail and alternate text of a redacted page and keep
   for (const gone of ['ALT_ONE_SECRET', 'ACTUAL_ONE_SECRET', 'DOC_ALT_SECRET'])
     expect(saved).not.toContain(gone);
   expect(saved).toContain('ALT_TWO_KEEP');
-  // PDFium compresses the thumbnails, so look for them through the pages
-  const pdf = readCanonicalPdf(bytes);
-  const deref = (value: Value | undefined) =>
-    value?.kind === 'ref' ? pdf.object(value.num).value : value;
-  const kids = deref(get(deref(get(deref(get(pdf.trailer, 'Root'))!, 'Pages'))!, 'Kids'));
-  expect(kids?.kind === 'array' && kids.items.map((page) => !!get(deref(page)!, 'Thumb'))).toEqual([
-    false,
-    true,
-  ]);
+  expect(saved).toContain('ALT_CHILD_KEEP');
+  expect(thumbs(bytes)).toEqual([false, true]);
+});
+
+it("redaction scrubs every page a removed field's widgets were on", async () => {
+  const doc = await PdfDocument.open(taggedPdf(true));
+  markAreaRedaction(doc, 0, { left: 30, bottom: 30, right: 210, top: 80 });
+  applyRedactions(doc);
+  const bytes = doc.save();
+  doc.dispose();
+  const saved = toLatin1(bytes);
+  expect(saved).not.toContain('FIELD_SECRET');
+  expect(saved).not.toContain('ALT_TWO_KEEP');
+  expect(thumbs(bytes)).toEqual([false, false]);
+});
+
+it('a batch that redacts and then copies a page keeps no thumbnail of it', async () => {
+  const result = await applyPdfOps(
+    taggedPdf(),
+    [
+      {
+        op: 'pdf_redact_area',
+        areas: [{ page: 1, rect: { left: 40, bottom: 140, right: 200, top: 170 } }],
+      },
+      { op: 'pdf_pages_duplicate', pages: [1] },
+    ],
+    { readFile: () => new Uint8Array() },
+  );
+  expect(result).toMatchObject({ ok: true });
+  expect(thumbs((result as { bytes: Uint8Array }).bytes)).toEqual([false, false, true]);
 });
 
 it('redaction drops hybrid XFA data', async () => {
@@ -130,13 +184,17 @@ it('redaction drops hybrid XFA data', async () => {
 });
 
 it('rasterizing keeps unrelated annotations and honours the crop box origin', async () => {
+  // the boxes are inherited from the page tree
   const source = buildClassicPdf(
     [
       { num: 1, body: '<< /Type /Catalog /Pages 2 0 R >>' },
-      { num: 2, body: '<< /Type /Pages /Kids [3 0 R] /Count 1 >>' },
+      {
+        num: 2,
+        body: '<< /Type /Pages /Kids [3 0 R] /Count 1 /MediaBox [0 0 400 400] /CropBox [100 100 300 300] >>',
+      },
       {
         num: 3,
-        body: '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 400 400] /CropBox [100 100 300 300] /Contents 4 0 R /Resources << /Font << /F1 9 0 R >> >> >>',
+        body: '<< /Type /Page /Parent 2 0 R /Contents 4 0 R /Resources << /Font << /F1 9 0 R >> >> >>',
       },
       {
         // a black square at the crop box's top right, and text to redact at its bottom left
@@ -148,6 +206,8 @@ it('rasterizing keeps unrelated annotations and honours the crop box origin', as
     1,
   );
   let doc = await PdfDocument.open(source);
+  expect(listPages(doc, [0])[0]!.box).toEqual({ left: 100, bottom: 100, right: 300, top: 300 });
+  expect(onVisiblePage(doc, 0, { left: 10, bottom: 10, right: 50, top: 50 })).toBe(false);
   createAnnotation(doc, 0, {
     subtype: ANNOT.TEXT,
     rect: { left: 150, bottom: 200, right: 170, top: 220 },

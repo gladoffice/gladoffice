@@ -8,7 +8,7 @@ import { ANNOT, newAnnotName, readAnnotations, type AnnotationInfo } from './ann
 import { withTextPage } from './text';
 import { renderPage } from './render';
 import { createImageObject, createRectObject, generateContent, insertObject } from './objects';
-import { getPageBoxes } from './pages';
+import { visibleBox } from './pages';
 
 export const FPDF_ANNOT_REDACT = 28;
 
@@ -148,7 +148,7 @@ function lineBoxes(regions: Rect[]): Rect[] {
 
 /** Whether `rect` (native points) overlaps what the page shows, its crop box. */
 export function onVisiblePage(doc: PdfDocument, pageIndex: number, rect: Rect): boolean {
-  return intersects(rect, getPageBoxes(doc, pageIndex).crop);
+  return intersects(rect, visibleBox(doc, pageIndex));
 }
 
 export const OFF_PAGE_AREA =
@@ -365,6 +365,8 @@ function removeSensitiveAnnotations(
     }
   }
   doc.excludeRedactedObjects([...removedObjects, ...removedFields]);
+  // a field's widget on another page shows its value in that page's thumbnail too
+  doc.scrubOnSave({ pageIndices: records.filter((r) => r.remove).map((r) => r.page) });
   // Indices are stable until this point; delete backwards on each page.
   for (const record of records.reverse()) {
     if (!record.remove) continue;
@@ -439,7 +441,7 @@ export function applyRedactions(doc: PdfDocument, opts: ApplyOptions = {}): numb
 export function rasterizePage(doc: PdfDocument, pageIndex: number, dpi = 200): void {
   const m = doc.m;
   const info = doc.pageInfo(pageIndex);
-  const { crop } = getPageBoxes(doc, pageIndex);
+  const crop = visibleBox(doc, pageIndex);
   const bmp = renderPage(doc, pageIndex, { scale: dpi / 72, annotations: false, forms: false });
   const page = doc.page(pageIndex);
   for (let i = m.FPDFPage_CountObjects(page) - 1; i >= 0; i--) {

@@ -224,13 +224,17 @@ command line (pdf-agent.md).
 
 - **Redaction** (`applyRedactions`) always saves as a full rewrite that keeps only reachable
   objects (`PdfDocument.save`, `compact.ts`), and that save also removes, on every page a
-  redaction touched: the page's embedded thumbnail (`/Thumb`), and the `/Alt`, `/ActualText`
-  and `/E` of every structure element tied to that page (its own or an inherited `/Pg`, or a
-  marked-content or object reference on the page, at any depth). Any applied redaction
-  drops the form's XFA data (`/AcroForm /XFA`, with the catalog's `/NeedsRendering`), so a
-  hybrid form keeps only its AcroForm fields, which redaction cleans.
-- **Areas** must overlap the page's visible area (its crop box, in native PDF points): an
-  area of `pdf_redact_area` outside it is refused, not counted as applied.
+  redaction touched (including a page that held only a removed annotation, such as another
+  widget of a removed field): the page's embedded thumbnail (`/Thumb`), and the `/Alt`,
+  `/ActualText` and `/E` of every structure element tied to that page (its own `/Pg`, else
+  the one it inherits, or a marked-content or object reference on the page, at any depth).
+  Any applied redaction drops the form's XFA data (`/AcroForm /XFA`, with the catalog's
+  `/NeedsRendering`), so a hybrid form keeps only its AcroForm fields, which redaction
+  cleans. A command-line batch continues from that save after each redaction op, so a later
+  op that copies a page takes no thumbnail or alternate text along.
+- **Areas** must overlap the page's visible area (its crop box, inherited from the page
+  tree when the page has none, clipped to the media box: `visibleBox`, in native PDF
+  points): an area of `pdf_redact_area` outside it is refused, not counted as applied.
   `pdf_pages_list` (and `pdf read`'s page sizes) give each page's crop box as `box`
   (`left`, `bottom`, `right`, `top`), the space areas are given in.
 - **Convert affected pages to images** draws each redacted page's content as one picture
@@ -246,8 +250,9 @@ command line (pdf-agent.md).
   line's `pdf_metadata_remove`, and `pdf_compress` with `removeMetadata`, refuse a signed
   source, as redaction does.
 - **Tests** (`apps/pdf/tests/engine/redaction-scrub.test.ts`): `redaction drops the
-thumbnail and alternate text of a redacted page and keeps the others`, `redaction drops
-hybrid XFA data`, `rasterizing keeps unrelated annotations and honours the crop box
+thumbnail and alternate text of a redacted page and keeps the others`, `redaction scrubs
+every page a removed field's widgets were on`, `a batch that redacts and then copies a page
+keeps no thumbnail of it`, `redaction drops hybrid XFA data`, `rasterizing keeps unrelated annotations and honours the crop box
 origin`, `an area outside the crop box is refused`, `remove metadata drops the XMP and
 rewrites a signed PDF so no revision keeps the old Info`, `remove metadata drops the XMP
 stream`; command line (`apps/pdf/tests/app/pdf-headless-redact.test.ts`): `pdf apply refuses

@@ -44,6 +44,17 @@ function pageIndex(page: number, doc: PdfDocument): number {
   return page - 1;
 }
 
+/**
+ * The copies a redaction drops go only at save (scrub.ts): a later op of the batch that
+ * copies a page from the live document would take them along, so continue from the save.
+ */
+async function reopenScrubbed(state: BatchState, env: { password?: string }): Promise<void> {
+  const bytes = state.doc.save();
+  state.doc.dispose();
+  state.doc = await PdfDocument.open(bytes, env.password);
+  state.edited = true;
+}
+
 /** The checks every redaction makes first: owner access, an unsigned source. */
 function redactable(doc: PdfDocument): void {
   // the in-app tools need modify and copy (agent-surface.ts), as here
@@ -77,7 +88,7 @@ export const REDACTION_EXECUTORS: Record<string, Run> = {
     state.edited = true;
     return `redacted ${plural(targets.length, 'phrase')}`;
   },
-  async pdf_redact_area(input, state) {
+  async pdf_redact_area(input, state, env) {
     const { doc } = state;
     redactable(doc);
     if (listRedactions(doc).length) refuse(PENDING_MARKS);
@@ -90,16 +101,16 @@ export const REDACTION_EXECUTORS: Record<string, Run> = {
     }
     if (!applyRedactions(doc, { rasterizePages: false }))
       refuse('The areas could not be redacted.');
-    state.edited = true;
+    await reopenScrubbed(state, env);
     return `redacted ${plural(areas.length, 'area')}`;
   },
-  async pdf_redactions_apply(input, state) {
+  async pdf_redactions_apply(input, state, env) {
     const { doc } = state;
     redactable(doc);
     const count = listRedactions(doc).length;
     if (!count) refuse('There are no pending redaction marks.');
     applyRedactions(doc, { rasterizePages: input.rasterizePages === true });
-    state.edited = true;
+    await reopenScrubbed(state, env);
     return `applied ${plural(count, 'redaction mark')}`;
   },
   async pdf_metadata_remove(_input, state) {

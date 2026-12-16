@@ -45,7 +45,8 @@ export function scrubCopies(pdf: CanonicalPdf, scrub: Scrub): void {
     seen.add(node);
     if (node.kind === 'array') return node.items.map((k) => visit(k, inherited)).some(Boolean);
     if (node.kind !== 'dict') return inherited;
-    const here = inherited || onPage(get(node, 'Pg'));
+    const page = get(node, 'Pg');
+    const here = page ? onPage(page) : inherited;
     const kids = visit(get(node, 'K'), here) || (here && !get(node, 'K'));
     const obj = onPage(get(node, 'Pg')) || kids;
     if (obj) for (const key of ALTERNATES) set(node, key, undefined);
