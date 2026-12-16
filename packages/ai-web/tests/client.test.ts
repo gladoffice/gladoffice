@@ -216,6 +216,21 @@ describe('explicit local key storage', () => {
     // the view is key-free: the key stays in the vault (Keys stay in the shell)
     expect((await getConfiguration())?.apiKey).toBe(KEY_HELD_BY_SHELL)
   })
+  it('a key not remembered is gone after a reload and was never written anywhere', async () => {
+    // ai.md: the key stays in memory unless the user ticks "remember"
+    const data = storage()
+    await setConfiguration(config)
+    const written = JSON.stringify(data.set.mock.calls)
+    expect(written).not.toContain(config.apiKey)
+    for (const web of [globalThis.localStorage, globalThis.sessionStorage])
+      if (web)
+        for (let i = 0; i < web.length; i++)
+          expect(web.getItem(web.key(i)!) ?? '').not.toContain(config.apiKey)
+    // a reload: the settings modules start again over the same stored settings
+    vi.resetModules()
+    const reloaded = await import('../src/settings')
+    expect(await reloaded.getConfiguration()).toBeNull()
+  })
   it('writes a key only after the user chooses remember and forget removes it', async () => {
     const store = storage()
     await setConfiguration({ ...config, remember: true })

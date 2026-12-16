@@ -2221,7 +2221,9 @@
       "defined": "packages/ai-web/src/AgentPanel.svelte",
       "tests": [
         "e2e/web/agent-confirm.spec.ts › the dock asks before a destructive call and runs it only when allowed",
-        "packages/ai-web/tests/agent-panel.test.ts › a destructive call waits in the panel for Allow once or Deny"
+        "packages/ai-web/tests/agent-panel.test.ts › a destructive call waits in the panel for Allow once or Deny",
+        "packages/ai-web/tests/agent-session-confirm.test.ts › Allow once runs that one call: a second destructive call in the same run asks again",
+        "packages/ai-web/tests/acp-session.test.ts › Allow selects the first allow_once option, falling back to allow_always; Deny the first reject_once, falling back to reject_always"
       ],
       "status": "covered"
     },
@@ -3468,7 +3470,8 @@
       "defined": "apps/web/src/control-catalog.ts",
       "tests": [
         "apps/web/tests/control.test.ts › control runs another tab's tools inside one run and ends it with the caller",
-        "apps/web/tests/control.test.ts › a bridge caller's tab_execute tells the shell of an outside edit; the dock's does not"
+        "apps/web/tests/control.test.ts › a bridge caller's tab_execute tells the shell of an outside edit; the dock's does not",
+        "apps/web/tests/control.test.ts › a tab_execute whose assess fails asks confirm(null) first: no confirm or a Deny runs nothing, Allow once runs it"
       ],
       "status": "covered"
     },

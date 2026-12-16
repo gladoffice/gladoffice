@@ -2410,6 +2410,7 @@ user`, `a long answer without visible text reports thinking and the tool being w
   `a decision never thinks and gives up after its own deadline`; agent-core: `the conversation keeps the 2 newest tool pictures`
 - `the dock asks before a destructive call and runs it only when allowed` (unit:
   `packages/ai-web/tests/agent-session-confirm.test.ts`; E2E: `e2e/web/agent-confirm.spec.ts`)
+- `Allow once runs that one call: a second destructive call in the same run asks again`
 - `a denied call changes nothing and tells the model the user declined`
 - `Stop denies a waiting confirm and ends the run`
 - `a destructive call waits in the panel for Allow once or Deny`

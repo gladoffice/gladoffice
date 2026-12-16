@@ -1138,6 +1138,39 @@ describe('workspace control', () => {
     expect(result).toEqual({ output: 'Rendered the grid', summary: 'Rendered', images: [picture] })
   })
 
+  it('a tab_execute whose assess fails asks confirm(null) first: no confirm or a Deny runs nothing, Allow once runs it', async () => {
+    // agent-rpc.md, Confirming: fail closed when the editor cannot check the call
+    const { host, surfaces } = setup([info('a'), info('c')])
+    const surfaceC = surfaces.get('c')!
+    surfaceC.assess = vi.fn<NonNullable<AgentSurface['assess']>>(async () => ({
+      ok: false,
+      code: 'unsupported',
+      message: 'cannot assess',
+    }))
+    const dock = createWorkspaceControl(host, { caller: 'dock', tabId: 'a' })
+    const call = { tabId: 'c', tool: 'delete_all', input: {} }
+    expect(await dock.call('tab_execute', call)).toMatchObject({ ok: false, code: 'forbidden' })
+    const asked: unknown[] = []
+    const answer = (allowed: boolean) => ({
+      confirm: async (notice: unknown) => {
+        asked.push(notice)
+        return allowed
+      },
+    })
+    expect(await dock.call('tab_execute', call, answer(false))).toEqual({
+      ok: false,
+      code: 'forbidden',
+      message: DECLINED,
+    })
+    expect(surfaceC.execute).not.toHaveBeenCalled()
+    expect(value(await dock.call('tab_execute', call, answer(true)))).toMatchObject({
+      output: 'ran delete_all',
+    })
+    expect(asked).toEqual([null, null])
+    expect(surfaceC.execute).toHaveBeenCalledTimes(1)
+    await dock.endRuns()
+  })
+
   it('control asks the dock before a destructive call and never asks a bridge caller', async () => {
     const { host, surfaces } = setup([
       info('a'),

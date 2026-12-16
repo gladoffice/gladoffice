@@ -567,6 +567,7 @@ Acceptance (`apps/web/tests/control.test.ts` unless noted):
 - `control answers busy for a tab whose own conversation is running`
 - `the dock skill answers workspace calls as tool results without changes`
 - `control asks the dock before a destructive call and never asks a bridge caller`
+- `a tab_execute whose assess fails asks confirm(null) first: no confirm or a Deny runs nothing, Allow once runs it`
 - `control passes a long editor call's progress to its caller`
 - `editor endpoint sends an export hook's progress before its reply`,
   `editor endpoint answers an export hook's own failure with its message and leaves other errors to the RPC`
