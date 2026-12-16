@@ -7,7 +7,7 @@ import { createRequire } from 'node:module'
 import { resolve, dirname } from 'node:path'
 import { defineConfig } from 'vite'
 import { precomputedCjkRegex } from './config/cjk-regex'
-import { hasMotionPreviews, libraryFolder, templateSiteBase } from './config/template-site'
+import { hasMotionPreviews, templateSiteBase } from './config/template-site'
 import { html2docxExtractor } from './config/html2docx-extractor'
 import { buildVersion } from './config/build-version'
 import { newLinks } from './config/new-links'
@@ -143,10 +143,6 @@ export default defineConfig(({ command }) => ({
     ),
     'import.meta.env.GLADOFFICE_TEMPLATES_URL': JSON.stringify(
       templatesUrl ?? (command === 'build' ? ownTemplates : ''),
-    ),
-    // the picture index's content-named folder in the template files (config/template-site.ts)
-    'import.meta.env.GLADOFFICE_LIBRARY': JSON.stringify(
-      libraryFolder(resolve(repoRoot, 'packages/templates')),
     ),
     // the video templates' posters and clips are there (the motion pack); empty: none asked for
     'import.meta.env.GLADOFFICE_MOTION': JSON.stringify(

@@ -132,20 +132,30 @@ describe('template site', () => {
     )
   })
 
-  it("reads the picture index from this build's own folder of it", async () => {
+  it('reads the picture index from the folder its head names, and a stale head once more past the caches', async () => {
     // a head and a shard cached in different releases never mix (architecture.md, Templates)
     vi.resetModules()
     vi.stubEnv('GLADOFFICE_TEMPLATES_URL', site)
-    vi.stubEnv('GLADOFFICE_LIBRARY', 'library/0123456789ab/')
-    const fetch = vi.fn(
-      async () => new Response('{"subjects":[],"styles":[],"shard":[],"shards":["a"]}'),
-    )
+    const head = (rev: string) =>
+      JSON.stringify({ subjects: [], styles: [], shard: [], shards: ['a'], rev })
+    const fetch = vi.fn(async (url: URL | string) => {
+      const at = String(url)
+      if (at.startsWith(`${site}library/index.json?fresh=`)) return new Response(head('new'))
+      if (at === `${site}library/index.json`) return new Response(head('old'))
+      // the site no longer has the folder the cached head names
+      if (at === `${site}library/new/a.json`) return new Response('[]')
+      return new Response('', { status: 404 })
+    })
     vi.stubGlobal('fetch', fetch)
     const { picturesFor } = await import('./picture-library')
-    await picturesFor([]).catch(() => undefined)
-    expect(String((fetch.mock.calls[0] as unknown[])[0])).toBe(
-      `${site}library/0123456789ab/index.json`,
-    )
+    await expect(picturesFor([])).rejects.toThrow('library/old/a.json: HTTP 404')
+    expect((await picturesFor([])).size).toBe(0)
+    expect(fetch.mock.calls.map((call) => String((call as unknown[])[0]))).toEqual([
+      `${site}library/index.json`,
+      `${site}library/old/a.json`,
+      expect.stringMatching(new RegExp(`^${site}library/index\\.json\\?fresh=\\d+$`)),
+      `${site}library/new/a.json`,
+    ])
   })
 })
 

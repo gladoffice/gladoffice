@@ -124,6 +124,18 @@ export function writeTemplateFiles(
       files++
     }
   }
+  // the picture index's head, unversioned, names its folder: a client of any release reads
+  // the site's head and then that head's own files
+  const library = libraryFolder(templatesPackage)
+  const headFile = resolve(templatesPackage, 'src', 'library', 'index.json')
+  if (existsSync(headFile)) {
+    const head = JSON.parse(readFileSync(headFile, 'utf8')) as Record<string, unknown>
+    writeFileSync(
+      resolve(outDir, 'library', 'index.json'),
+      JSON.stringify({ ...head, rev: library.split('/')[1] }),
+    )
+    files++
+  }
   for (const [name, bytes] of buildSearchIndexFiles(resolve(templatesPackage, 'src'))) {
     writeFileSync(resolve(outDir, 'search', name), bytes)
     files++
@@ -133,9 +145,9 @@ export function writeTemplateFiles(
 
 /**
  * The picture index's folder in the template files, `library/<hash>/`, named by the content of
- * its files (docs/spec/architecture.md, Templates, Picture index): its rows point into the
- * head's tables by position, so a page reads the head and the shards of one build, never a
- * head a cache kept from one release with a shard of the next.
+ * its files (docs/spec/architecture.md, Templates): its rows point into the head's tables by
+ * position, so a page reads a head's files from the folder that head names, never a head a
+ * cache kept from one release with a shard of the next.
  */
 export function libraryFolder(templatesPackage: string): string {
   const dir = resolve(templatesPackage, 'src', 'library')

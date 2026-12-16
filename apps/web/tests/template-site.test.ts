@@ -344,7 +344,12 @@ describe('template site build', () => {
     expect(folder).toMatch(/^library\/[0-9a-f]{12}\/$/)
     writeTemplateFiles(pkg, out, { pictures: false })
     expect(readdirSync(join(out, folder)).sort()).toEqual(['a.json', 'index.json'])
-    expect(readdirSync(join(out, 'library'))).toEqual([folder.split('/')[1]])
+    // the unversioned head names the folder, for a client of any release
+    expect(readdirSync(join(out, 'library')).sort()).toEqual([folder.split('/')[1], 'index.json'])
+    expect(JSON.parse(readFileSync(join(out, 'library', 'index.json'), 'utf8'))).toEqual({
+      subjects: ['sea'],
+      rev: folder.split('/')[1],
+    })
     writeFileSync(join(pkg, 'src', 'library', 'index.json'), '{"subjects":["sea","sky"]}')
     expect(libraryFolder(pkg)).not.toBe(folder)
   })
@@ -484,7 +489,8 @@ it('writes category catalogues, search data and the picture index in either buil
     ['site', writeTemplateSite],
   ] as const) {
     const out = join(root, name)
-    expect(write(pkg, out)).toBe(TEMPLATE_SHARDS + 6 + Number(name === 'site'))
+    // the picture index's head twice: in its folder and, naming it, at library/index.json
+    expect(write(pkg, out)).toBe(TEMPLATE_SHARDS + 7 + Number(name === 'site'))
     expect(JSON.parse(readFileSync(join(out, 'catalog/poster.json'), 'utf8'))).toEqual([poster])
     expect(
       JSON.parse(readFileSync(join(out, 'search/poster.json'), 'utf8')).extras['poster-a'].x,

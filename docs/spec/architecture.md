@@ -1249,9 +1249,9 @@ nor offers a reload`.
         content-named (`show.<hash>.html`, the hash of its markup and its headers, so a
         changed policy gets a new name; cached for a year: offline it comes from the
         browser's cache, in the desktop app from the binary), and is written into
-        `dist-usercontent/` beside `dist/` by the build, with `page-headers.json`, each page's
-        own `_headers` rule, which a deploy carrying the previous release's pages over adds back
-        (docs/deploy-cloudflare.md, step 6).
+        `dist-usercontent/` beside `dist/` by the build, with `page-headers.<hash>.json` (named
+        by its content), each page's own `_headers` rule, which a deploy carrying the previous
+        release's pages over adds back (docs/deploy-cloudflare.md, step 6).
       - Each page's policy: `default-src 'none'`, its scripts by hash (plus `'unsafe-inline'`
         for `svg-run` and `embed`, `https:` for `embed`, `'unsafe-eval'` for `lottie` only,
         `blob:` and `data:` for `present`, `data:` for `code`),
@@ -1875,15 +1875,20 @@ templates in the template cache and serves them offline`). The files under
       template published since that copy opens at once (`asks the network again for a shard
 a cache kept from before the template was published`).
     - The image library's picture index (`library/`) is written into a folder named by the
-      content of its files, `library/<hash>/` (`libraryFolder`, apps/web/config/template-site.ts;
-      the build hands it to the app as `GLADOFFICE_LIBRARY`): its shard rows point into the
-      head's subject, style and keyword tables by position, so a page reads the head and its
-      shards of one build, never a head a cache kept from one release with a shard of the
-      next. Activation drops another build's folder from the template cache
-      (`apps/web/tests/template-site.test.ts`: `writes the picture index into a folder named
-by its content`; `packages/templates/src/template-site.test.ts`: `reads the picture index
-from this build's own folder of it`; `apps/web/tests/service-worker-cache.test.ts`: `drops
-another release's picture index from the template cache`).
+      content of its files, `library/<hash>/` (`libraryFolder`, apps/web/config/template-site.ts),
+      and its head also at `library/index.json` with `rev: "<hash>"`: its shard, sentence, names
+      and keyword files point into the head's tables by position, so a page reads every file
+      from the folder its head names, never a head a cache kept from one release with a shard
+      of the next. A client of any release reads the site's head, so an older app or desktop
+      install keeps working after the index changes; a head whose folder the site no longer
+      has (a 404 there: the head came from a cache) is read once more past the caches
+      (`?fresh=<time>`) and the next read takes it. Activation drops another build's folder
+      from the template cache, never the head (`apps/web/tests/template-site.test.ts`:
+      `writes the picture index into a folder named by its content`;
+      `packages/templates/src/template-site.test.ts`: `reads the picture index from the folder
+its head names, and a stale head once more past the caches`;
+      `apps/web/tests/service-worker-cache.test.ts`: `drops another release's picture index
+from the template cache`).
     - Acceptance (`apps/web/tests/template-site.test.ts`): `a new template adds no file to
 the template files`, `writes every template into the shard its id resolves to`;
       (`packages/templates/src/template-site.test.ts`) `loads a template from its shard on

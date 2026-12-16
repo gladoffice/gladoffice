@@ -996,7 +996,12 @@ describe('releases and the host (docs/spec/architecture.md, Service worker)', ()
     const site = 'https://tmpl0.gladoffice.test/'
     const stores = new Map<string, MemoryCache>()
     const templates = new MemoryCache()
-    for (const file of ['library/1111/index.json', 'library/2222/index.json', 'template/a1.json'])
+    for (const file of [
+      'library/index.json',
+      'library/1111/index.json',
+      'library/2222/index.json',
+      'template/a1.json',
+    ])
       await templates.put(`${site}${file}`, new Response(file))
     stores.set('gladoffice-templates', templates)
     const next = worker(
@@ -1012,8 +1017,10 @@ describe('releases and the host (docs/spec/architecture.md, Service worker)', ()
       'library/2222/',
     )
     await next.activate()
+    // the unversioned head stays: it names the folder a page reads
     expect([...templates.entries.keys()].sort()).toEqual([
       `${site}library/2222/index.json`,
+      `${site}library/index.json`,
       `${site}template/a1.json`,
     ])
   })

@@ -28,14 +28,16 @@ vi.stubGlobal(
   vi.fn(async (url: URL | string) => {
     const at = String(url)
     if (at.endsWith('offline-plan.json')) return new Response(JSON.stringify(plan))
-    if (!lost.has(at)) stored.add(at)
+    // only a worker in control stores what passes it
+    if (worker.controller && !lost.has(at)) stored.add(at)
     return new Response('x')
   }),
 )
-Object.defineProperty(navigator, 'serviceWorker', {
-  configurable: true,
-  value: { controller: {}, addEventListener: vi.fn() },
-})
+const worker: { controller: object | null; addEventListener: () => void } = {
+  controller: {},
+  addEventListener: vi.fn(),
+}
+Object.defineProperty(navigator, 'serviceWorker', { configurable: true, value: worker })
 
 const { chooseOfflineMode, offline } = await import('../../src/lib/offline-mode.svelte')
 
@@ -60,6 +62,21 @@ it('the full download is done only once the caches hold every file', async () =>
     await vi.runAllTimersAsync()
     await vi.waitFor(() => expect(offline.status).toBe('done'))
   } finally {
+    vi.useRealTimers()
+  }
+})
+
+it('without a worker in control the full download is never done', async () => {
+  // a failed worker install: every file arrives over the network, none is kept
+  vi.useFakeTimers()
+  worker.controller = null
+  try {
+    chooseOfflineMode('full')
+    await vi.runAllTimersAsync()
+    await vi.waitFor(() => expect(['done', 'failed']).toContain(offline.status))
+    expect(offline.status).toBe('failed')
+  } finally {
+    worker.controller = {}
     vi.useRealTimers()
   }
 })

@@ -34,12 +34,20 @@ type BrowsePage = Awaited<ReturnType<NonNullable<PictureLibrary['browse']>>>
 /** how many similar styles' shards a ranking loads */
 const SIMILAR = 24
 
-/** a file of the index: from the template files in a build, from the package otherwise */
-async function readIndexFile<T>(file: string): Promise<T> {
+/**
+ * A file of the index: from the template files in a build, from the package otherwise. On the
+ * template site every file but the head is read from the folder its head names
+ * (`library/<rev>/`, docs/spec/architecture.md, Templates): their rows point into that head's
+ * tables by position, so a head a cache kept from one release never meets a file of the next.
+ */
+async function readIndexFile<T>(file: string, index?: IndexHead, fresh = false): Promise<T> {
   if (import.meta.env.GLADOFFICE_TEMPLATES_URL) {
-    // this build's content-named folder (library/<hash>/): every file read is of one build
-    const path = `${import.meta.env.GLADOFFICE_LIBRARY || 'library/'}${file}`
-    const response = await fetch(new URL(path, filesBase()))
+    const path = `library/${index?.rev ? `${index.rev}/` : ''}${file}`
+    const url = new URL(path, filesBase())
+    // past the service worker's cached copy and any other cache
+    if (fresh) url.search = `?fresh=${Date.now()}`
+    const response = await fetch(url)
+    if (response.status === 404 && index?.rev) staleHead(index)
     if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`)
     return response.json() as Promise<T>
   } else {
@@ -59,17 +67,38 @@ function once<T>(load: () => Promise<T>): () => Promise<T> {
   }
 }
 
-const head = once(() => readIndexFile<IndexHead>('index.json'))
+/** the head the next reads take, and the one it gave last */
+let headLoad = once(() => readIndexFile<IndexHead>('index.json'))
+let headNow: IndexHead | undefined
+const head = () =>
+  headLoad().then((index) => {
+    headNow = index
+    return index
+  })
+
+/**
+ * The site no longer has the folder `index` names: that head came from a cache, from before a
+ * release. The next read takes the site's head; what this one already gave stays as it is,
+ * each file decoded with its own head.
+ */
+function staleHead(index: IndexHead) {
+  if (headNow !== index) return
+  headNow = undefined
+  headLoad = once(() => readIndexFile<IndexHead>('index.json', undefined, true))
+}
+
+/** the key of a file of `index`'s folder */
+const keyOf = (index: IndexHead, file: string) => `${index.rev ?? ''}/${file}`
 const files = new Map<string, () => Promise<LibraryEntry[]>>()
 
 /** one file of the index (`<shard>`, `<shard>-2`, `extra-1`…), decoded */
 function shardFile(name: string, index: IndexHead): Promise<LibraryEntry[]> {
-  let load = files.get(name)
+  let load = files.get(keyOf(index, name))
   if (!load) {
     load = once(async () =>
-      (await readIndexFile<IndexRow[]>(`${name}.json`)).map((row) => decode(row, index)),
+      (await readIndexFile<IndexRow[]>(`${name}.json`, index)).map((row) => decode(row, index)),
     )
-    files.set(name, load)
+    files.set(keyOf(index, name), load)
   }
   return load()
 }
@@ -152,14 +181,14 @@ async function readAll(extra: boolean): Promise<LibraryEntry[]> {
       if (out.has(entry.name)) return
       out.set(entry.name, entry)
       // where its subject sentence is: the sentence file beside its shard file
-      sentences.set(entry.name, [names[at]!, row])
+      sentences.set(entry.name, [names[at]!, row, index])
     }),
   )
   return [...out.values()].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))
 }
 
-/** name → its shard file and row, for the sentence files */
-const sentences = new Map<string, [string, number]>()
+/** name → its shard file, row and head, for the sentence files */
+const sentences = new Map<string, [string, number, IndexHead]>()
 const texts = new Map<string, () => Promise<string[]>>()
 
 /**
@@ -170,9 +199,12 @@ const texts = new Map<string, () => Promise<string[]>>()
 export async function pictureSentence(name: string): Promise<string | undefined> {
   const at = sentences.get(name)
   if (!at) return undefined
-  let load = texts.get(at[0])
-  if (!load) texts.set(at[0], (load = once(() => readIndexFile<string[]>(`${at[0]}.text.json`))))
-  return (await load())[at[1]] || undefined
+  const [file, row, index] = at
+  const key = keyOf(index, file)
+  let load = texts.get(key)
+  if (!load)
+    texts.set(key, (load = once(() => readIndexFile<string[]>(`${file}.text.json`, index))))
+  return (await load())[row] || undefined
 }
 
 const sentenceMaps = [false, true].map((extra) =>
@@ -197,7 +229,8 @@ export async function pictureNames(lang: string): Promise<{
   subject: (id: string) => string | undefined
   style: (id: string) => string | undefined
 }> {
-  const [index, names] = await Promise.all([head(), namesFile(lang)])
+  const index = await head()
+  const names = await namesFile(lang, index)
   const subjects = new Map(index.subjects.map((id, i) => [id, names.subjects[i]]))
   const styles = new Map(index.styles.map((id, i) => [id, names.styles[i]]))
   return {
@@ -207,27 +240,32 @@ export async function pictureNames(lang: string): Promise<{
   }
 }
 
-function namesFile(lang: string): Promise<IndexNames> {
-  let load = nameFiles.get(lang)
+function namesFile(lang: string, index: IndexHead): Promise<IndexNames> {
+  const key = keyOf(index, lang)
+  let load = nameFiles.get(key)
   if (!load) {
     load = once(() =>
-      readIndexFile<IndexNames>(`names.${lang}.json`).catch((error: unknown) => {
+      readIndexFile<IndexNames>(`names.${lang}.json`, index).catch((error: unknown) => {
         if (lang === 'en') throw error
-        return namesFile('en')
+        return namesFile('en', index)
       }),
     )
-    nameFiles.set(lang, load)
+    nameFiles.set(key, load)
   }
   return load()
 }
 
-const keywordFiles = new Map<number, () => Promise<KeywordShard>>()
+const keywordFiles = new Map<string, () => Promise<KeywordShard>>()
 
 /** one shard of the keyword token index (`keywords-<n>.json`), read once */
-function keywordShard(n: number): Promise<KeywordShard> {
-  let load = keywordFiles.get(n)
+function keywordShard(n: number, index: IndexHead): Promise<KeywordShard> {
+  const key = keyOf(index, String(n))
+  let load = keywordFiles.get(key)
   if (!load)
-    keywordFiles.set(n, (load = once(() => readIndexFile<KeywordShard>(`keywords-${n}.json`))))
+    keywordFiles.set(
+      key,
+      (load = once(() => readIndexFile<KeywordShard>(`keywords-${n}.json`, index))),
+    )
   return load()
 }
 
@@ -238,11 +276,15 @@ function keywordShard(n: number): Promise<KeywordShard> {
  * (IMAGES.md §12, Browser index)
  */
 async function queryTerms(query: string, lang: string) {
-  const files = Promise.all([head(), namesFile('en'), namesFile(lang)])
+  const files = head().then((index) =>
+    Promise.all([index, namesFile('en', index), namesFile(lang, index)] as const),
+  )
   const positions = await expand(query, lang)
   const [index, en, own] = await files
   const shards = await Promise.all(
-    tokenShards(queryTokens(positions), index.keywordShards ?? 0).map(keywordShard),
+    tokenShards(queryTokens(positions), index.keywordShards ?? 0).map((n) =>
+      keywordShard(n, index),
+    ),
   )
   return { positions, terms: pictureTerms(index, [en, own], keywordTokens(shards)) }
 }
@@ -284,7 +326,7 @@ export async function browsePictures(options: BrowseOptions): Promise<BrowsePage
     list = samplesLast(list)
   } else {
     // the rail's groups in order, the most used first (libraries.md, 8)
-    list = browseOrder(list, Object.keys((await namesFile('en')).groups))
+    list = browseOrder(list, Object.keys((await namesFile('en', await head())).groups))
   }
   const groups: Record<string, number> = {}
   for (const entry of list) {

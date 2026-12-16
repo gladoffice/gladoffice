@@ -47,8 +47,7 @@ const OCR_CACHE = 'gladoffice-ocr';
 const SCOPE = new URL(self.registration.scope);
 // the template site, or the build's own templates/ folder
 const TEMPLATES = ${JSON.stringify(templates)} && new URL(${JSON.stringify(templates)}, SCOPE).href;
-// this release's picture index (library/<hash>/): its files are read together, so a head and a
-// shard always come from one release
+// this release's picture index folder (library/<hash>/), which the unversioned head names
 const LIBRARY = TEMPLATES && ${JSON.stringify(library)} && new URL(${JSON.stringify(library)}, TEMPLATES).href;
 // which release was active, so activation keeps that one for its windows rather than whichever
 // release installed last (an install that failed or was superseded has no window)
@@ -230,7 +229,12 @@ self.addEventListener('activate', event => event.waitUntil((async () => {
   // The converter modules, OCR data and heavy files of another release are gone from the server;
   // whatever this release still uses stays.
   if (!SITES_ONLY) {
-    if (LIBRARY) await prune(names, TEMPLATE_CACHE, url => !url.startsWith(new URL('../', LIBRARY).href) || url.startsWith(LIBRARY));
+    // another build's picture index folder; the unversioned head stays (a window of the
+    // previous release whose head names a dropped folder reads the site's head again)
+    if (LIBRARY) {
+      const root = new URL('../', LIBRARY).href;
+      await prune(names, TEMPLATE_CACHE, url => !url.startsWith(root) || !url.slice(root.length).includes('/') || url.startsWith(LIBRARY));
+    }
     await prune(names, CONVERT_CACHE, (url, cache) => url === CONVERT + 'manifest.json' ? currentModules(cache, url) : !url.slice(CONVERT.length).includes('/') || CONVERTER.some(folder => url.startsWith(folder)));
     await prune(names, OCR_CACHE, url => Boolean(OCR_FOLDER) && url.startsWith(OCR_FOLDER));
     for (const heavy of HEAVY) await prune(names, heavy.cache, url => Boolean(heavy.folder) && url.startsWith(heavy.folder));
