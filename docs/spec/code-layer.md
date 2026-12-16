@@ -511,7 +511,7 @@ seconds into the page (its `time` hides it outside its span, as any element), at
 export's scale, through one runner per page, closed with the page. Same file, same frames:
 the seed comes from the element's id and every frame is a capture at its moment (the
 frame's own moment, also on a page's last frame, which shows the page's end pose; never
-rounded, so `Math.floor(t * fps)` counts every frame once). A frame
+rounded, so frame 1 at 30 fps is no longer `t = 0.03333`, before its start). A frame
 is drawn at the opacity of the element and its groups that no step sets (what the still
 picture has; a step's opacity is applied as for any layer), each once. A code
 element that does not run (untrusted, not `seek`, an unknown runtime) and a frame whose

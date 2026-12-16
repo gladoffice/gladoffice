@@ -147,8 +147,9 @@ export function artworkReader(
   return {
     async frame(seconds) {
       const ms = seconds * 1000
-      // a code element (no end) gets the frame's exact moment: rounded, frame 1 at 30 fps
-      // would be 33.33 ms, and a script counting Math.floor(t * 30) would draw frame 0 again
+      // a code element (no end) gets the frame's moment as the page clock has it: rounded to
+      // 0.01 ms, frame 1 at 30 fps reached it as 33.33 ms, before the frame's start, and a
+      // script counting Math.floor(t * 30) drew frame 0 twice
       let at =
         duration === Infinity
           ? ms
