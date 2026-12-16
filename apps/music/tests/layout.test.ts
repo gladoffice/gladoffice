@@ -168,18 +168,32 @@ describe('music spacing', () => {
         q(77, { dur: { base: 2 } }),
         ...[81, 81, 81, 81].map((p) => q(p, { voice: 2 })),
       ],
+      // voices 2 and 4 rest under voices 1 and 3: voice 2's rest goes below voice 4's
+      [
+        ...[72, 72, 72, 72].map((p) => q(p)),
+        ...[64, 64, 64, 64].map((p) => q(p, { voice: 3 })),
+        { ...rest, voice: 2 },
+        q(55, { voice: 2 }),
+        q(55, { voice: 2, dur: { base: 2 } }),
+        { ...rest, voice: 4 },
+        q(53, { voice: 4 }),
+        q(53, { voice: 4, dur: { base: 2 } }),
+      ],
     ]) {
       const spec = system([staff])
       const spaced = { ...spec, ...staffSpacing(spec) }
       const target = document.body.appendChild(document.createElement('div'))
       const drawn = drawSystem(target, spaced)[0]!.staves[0]!
       const space = (drawn.bottom - drawn.top) / 4
-      const moved = drawn.events.find((e) => e.rest)!
-      const y = moved.heads[0]!
-      expect(Math.abs(y - (drawn.top + drawn.bottom) / 2)).toBeGreaterThan(2 * space)
-      // a quarter rest's ink is one and a half spaces each side of its line
-      expect(y - 1.5 * space).toBeGreaterThanOrEqual(0)
-      expect(y + 1.5 * space).toBeLessThanOrEqual(spaced.height)
+      const rests = drawn.events.filter((e) => e.rest)
+      expect(rests.length).toBeGreaterThan(0)
+      for (const moved of rests) {
+        const y = moved.heads[0]!
+        expect(Math.abs(y - (drawn.top + drawn.bottom) / 2)).toBeGreaterThan(2 * space)
+        // a quarter rest's ink is one and a half spaces each side of its line
+        expect(y - 1.5 * space).toBeGreaterThanOrEqual(0)
+        expect(y + 1.5 * space).toBeLessThanOrEqual(spaced.height)
+      }
       target.remove()
     }
   })
