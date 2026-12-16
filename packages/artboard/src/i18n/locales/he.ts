@@ -3332,4 +3332,7 @@ export default {
   'Zoom to a country or place': 'התמקדות במדינה או במקום',
   'The map reaches off the page; move or resize it':
     'חלק מהמפה חורג מגבולות העמוד; יש להזיז את המפה או לשנות את גודלה',
+  'The map already has {name}': 'The map already has {name}',
+  'No city or country called {name} in the map data':
+    'No city or country called {name} in the map data',
 } satisfies Record<keyof typeof en, string>

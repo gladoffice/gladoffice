@@ -3436,4 +3436,7 @@ export default {
   'Zoom to a country or place': 'Inzoomen op een land of plaats',
   'The map reaches off the page; move or resize it':
     'De kaart valt deels buiten de pagina; verplaats de kaart of pas het formaat aan',
+  'The map already has {name}': 'The map already has {name}',
+  'No city or country called {name} in the map data':
+    'No city or country called {name} in the map data',
 } satisfies Record<keyof typeof en, string>

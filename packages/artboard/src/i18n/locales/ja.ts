@@ -3394,4 +3394,7 @@ export default {
   'Zoom to a country or place': '国または地点にズーム',
   'The map reaches off the page; move or resize it':
     'マップがページからはみ出しています。マップを移動するか、サイズを変更してください',
+  'The map already has {name}': 'The map already has {name}',
+  'No city or country called {name} in the map data':
+    'No city or country called {name} in the map data',
 } satisfies Record<keyof typeof en, string>

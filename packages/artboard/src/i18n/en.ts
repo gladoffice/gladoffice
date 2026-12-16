@@ -3440,6 +3440,9 @@ export const en = {
   'Zoom to a country or place': 'Zoom to a country or place',
   'The map reaches off the page; move or resize it':
     'The map reaches off the page; move or resize it',
+  'The map already has {name}': 'The map already has {name}',
+  'No city or country called {name} in the map data':
+    'No city or country called {name} in the map data',
 }
 
 export type MessageKey = keyof typeof en

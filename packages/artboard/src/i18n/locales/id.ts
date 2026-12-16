@@ -3434,4 +3434,7 @@ export default {
   'Zoom to a country or place': 'Perbesar tampilan negara atau tempat',
   'The map reaches off the page; move or resize it':
     'Sebagian peta berada di luar halaman; pindahkan atau ubah ukuran peta',
+  'The map already has {name}': 'The map already has {name}',
+  'No city or country called {name} in the map data':
+    'No city or country called {name} in the map data',
 } satisfies Record<keyof typeof en, string>

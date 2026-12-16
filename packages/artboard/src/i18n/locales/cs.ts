@@ -3406,4 +3406,7 @@ export default {
   'Zoom to a country or place': 'Přiblížit zemi nebo místo',
   'The map reaches off the page; move or resize it':
     'Mapa přesahuje okraj stránky; posuňte ji nebo změňte její velikost',
+  'The map already has {name}': 'The map already has {name}',
+  'No city or country called {name} in the map data':
+    'No city or country called {name} in the map data',
 } satisfies Record<keyof typeof en, string>

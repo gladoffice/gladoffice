@@ -90,3 +90,37 @@ it("the map panel's vehicles and colours follow a language switch", async () => 
     await setLang('en')
   }
 })
+
+it('the map panel tells an unknown or repeated place in the interface language', async () => {
+  const r = applyDesignOps(
+    createDocument({ width: 1920, height: 1080 }),
+    [
+      { op: 'addMap', page: 0, id: 'm' },
+      { op: 'addMapPlace', id: 'm', name: 'Paris' },
+    ],
+    { geo: GEO },
+  )
+  if ('failure' in r) throw new Error(JSON.stringify(r.failure))
+  editor.loadDoc(r.doc)
+  const el = editor.doc.pages[0]!.elements[0] as GroupElement & { map: MapSpec }
+  apps.push(mount(MapControls, { target: document.body, props: { el } }))
+  document.querySelector<HTMLElement>('[data-map-controls]')!.click()
+  flushSync()
+  const add = async (name: string, selector = '[data-map-place-input]') => {
+    toast.mockClear()
+    const input = document.querySelector<HTMLInputElement>(selector)!
+    input.value = name
+    input.dispatchEvent(new Event('input'))
+    input.form!.requestSubmit()
+    await vi.waitFor(() => expect(toast).toHaveBeenCalledTimes(1))
+    return toast.mock.calls[0]![0] as string
+  }
+  expect(await add('Atlantis')).toBe('No city or country called Atlantis in the map data')
+  expect(await add('paris')).toBe('The map already has Paris')
+  expect(await add('Atlantis', '[data-map-highlight-input]')).toBe(
+    'No city or country called Atlantis in the map data',
+  )
+  expect(await add('Atlantis', '[data-map-camera-input]')).toBe(
+    'No city or country called Atlantis in the map data',
+  )
+})
