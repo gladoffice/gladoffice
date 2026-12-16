@@ -32,6 +32,29 @@ it('audio rests behind: the playhead stops while the sound plays on', async () =
   expect(frames.size).toBe(1)
 })
 
+it("audio behind reports the sound's position to its tab, not the resting playhead", async () => {
+  const contexts: { currentTime: number }[] = []
+  const Base = globalThis.AudioContext
+  vi.stubGlobal(
+    'AudioContext',
+    class extends Base {
+      constructor() {
+        super()
+        contexts.push(this)
+      }
+    },
+  )
+  const front = createFront(true)
+  const ctx = await open(soundFile([ramp(2), ramp(2)]), { front: front.signal })
+  click('transport.play')
+  await vi.waitFor(() => expect(ctx.onPlaying).toHaveBeenLastCalledWith(true, playing))
+  front.set(false)
+  contexts.at(-1)!.currentTime = 1
+  await vi.waitFor(() =>
+    expect(ctx.onPlaying).toHaveBeenLastCalledWith(true, expect.objectContaining({ position: 1 })),
+  )
+})
+
 it('audio that ends behind shows the playhead where it stopped', async () => {
   const front = createFront(true)
   await open(soundFile([ramp(2), ramp(2)]), { front: front.signal })
