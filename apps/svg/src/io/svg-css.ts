@@ -4,7 +4,7 @@
  * (`tag`, `.class`, `#id`, `tag.class`, `tag#id`, `*` and comma-separated lists of
  * those) with the usual specificity cascade. Everything else — combinators,
  * attribute selectors, pseudo-classes and at-rules — is kept as raw text so the
- * exporter can re-emit it untouched.
+ * exporter can re-emit it untouched, and so are a simple rule's `animation` declarations.
  */
 
 export interface CssRule {
@@ -135,6 +135,16 @@ export function parseStyleSheet(css: string): { rules: CssRule[]; unsupported: s
       continue
     }
     const { declarations, important } = parseDeclarations(text.slice(brace + 1, end - 1))
+    // `animation` is no presentation attribute, so it is never baked: it stays a rule of the
+    // kept stylesheet, in source order, so @media and :hover rules after it still override it
+    const animation = Object.keys(declarations).filter((name) => name.startsWith('animation'))
+    if (animation.length > 0) {
+      const body = animation.map(
+        (name) => `${name}: ${declarations[name]}${important.has(name) ? ' !important' : ''}`,
+      )
+      unsupported.push(`${selectors.join(', ')} { ${body.join('; ')} }`)
+      for (const name of animation) delete declarations[name]
+    }
     selectors.forEach((selector, index) => {
       rules.push({
         selector,

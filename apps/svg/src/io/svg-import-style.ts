@@ -13,7 +13,7 @@ import {
 import type { GradientStop, Paint, SceneNode, Stroke, SvgRect, Transform } from '../model/types'
 import { parseDeclarations, resolveMatchedStyle, type CssRule, type Declarations } from './svg-css'
 import { ARC_ATTRIBUTES, viewportLength } from './svg-arc'
-import { sanitizeCss, type PreservationContext } from './svg-preserve'
+import type { PreservationContext } from './svg-preserve'
 
 export const SUPPORTED_ELEMENTS = new Set([
   'g',
@@ -113,28 +113,12 @@ export const NUMBER_PATTERN = /[-+]?(?:\d*\.\d+|\d+\.?)(?:[eE][-+]?\d+)?/g
 export const URL_REFERENCE = /^url\(\s*["']?#([^\s"')]+)["']?\s*\)$/i
 export const XML_NAME = /^[A-Za-z_][\w.-]*$/
 
-/** The `@keyframes` names of the stylesheet the import keeps, sanitised as it is written. */
-export function keyframeNames(unsupported: string[]): Set<string> {
-  const css = sanitizeCss(unsupported.join('\n')).css
-  return new Set(
-    [...css.matchAll(/@(?:-webkit-)?keyframes\s+(["']?)([^\s{"']+)\1/gi)].map((match) => match[2]!),
-  )
-}
-
 /**
- * Where a declaration lives once its rule is consumed: an attribute, or `style` for a
- * property that is no XML name and for `animation`, which browsers ignore as an attribute.
- * An animation that names none of the kept `@keyframes` is dropped (null).
+ * Whether an inline declaration the importer cannot map stays an attribute: not when its
+ * property is no XML name, nor for `animation`, which browsers ignore as an attribute.
  */
-export function declarationPlace(
-  property: string,
-  value: string,
-  keyframes: Set<string>,
-): 'attribute' | 'style' | null {
-  if (!property.startsWith('animation')) return XML_NAME.test(property) ? 'attribute' : 'style'
-  if (property !== 'animation' && property !== 'animation-name') return 'style'
-  return value.split(/[\s,]+/).some((token) => keyframes.has(token)) ? 'style' : null
-}
+export const keptAsAttribute = (property: string) =>
+  XML_NAME.test(property) && !property.startsWith('animation')
 
 /**
  * Additive import options; `io` stays pure, so layout measuring is injected. The
@@ -213,8 +197,6 @@ export interface ImportContext {
   documentIds: Set<string>
   nextLayerId: number
   cssRules: CssRule[]
-  /** The `@keyframes` names the kept stylesheet defines, which an `animation` may bind. */
-  keyframes: Set<string>
   preservation: PreservationContext
   viewport: { width: number; height: number }
   foreignCount: number

@@ -257,8 +257,8 @@ function animationBindings(svg: string): Record<string, string> {
 }
 
 describe('an SVG animated by its own CSS saves with its animation', () => {
-  // `animation` is no presentation attribute (browsers ignore it there), so the importer
-  // writes a consumed rule's animation into `style`
+  // `animation` is no presentation attribute (browsers ignore it there), so a consumed rule
+  // keeps its animation as a rule of the kept stylesheet, and an inline one stays in `style`
   it('every element keeps its CSS animation binding after open and save', () => {
     const svg =
       `<svg ${SVG} width="200" height="100"><style>` +
@@ -280,13 +280,23 @@ describe('an SVG animated by its own CSS saves with its animation', () => {
     expect(animationBindings(saved)).toEqual(animationBindings(svg))
   })
 
-  it('an animation that names no kept @keyframes is not kept', () => {
+  it("a rule's animation stays in the stylesheet, so later rules and inline style still win", () => {
     const svg =
-      `<svg ${SVG} width="100" height="100"><style>#a { animation: missing 2s infinite }</style>` +
-      `<rect id="a" width="40" height="40"/>` +
-      `<circle id="c" cx="50" cy="50" r="5" style="animation: gone 1s"/></svg>`
-    const saved = serializeSvgFile(readSvgFile(svg, 'still.svg').project)
-    expect(animationBindings(saved)).toEqual({})
+      `<svg ${SVG} width="100" height="100"><style>` +
+      `@keyframes spin { to { transform: rotate(360deg) } }` +
+      `.x { fill: #ff0000; animation: spin 2s infinite }` +
+      `@media (prefers-reduced-motion: reduce) { .x { animation: none } }</style>` +
+      `<rect class="x" id="r1" width="40" height="40"/>` +
+      `<rect class="x" id="r2" x="50" width="40" height="40" style="animation-name: none"/></svg>`
+    const saved = serializeSvgFile(readSvgFile(svg, 'calm.svg').project)
+    const doc = new DOMParser().parseFromString(saved, 'image/svg+xml')
+    const css = [...doc.querySelectorAll('style')].map((style) => style.textContent).join('\n')
+    expect(css.indexOf('.x { animation: spin 2s infinite }')).toBeGreaterThanOrEqual(0)
+    expect(css.indexOf('.x { animation: spin 2s infinite }')).toBeLessThan(css.indexOf('@media'))
+    const style = (id: string) => doc.getElementById(id)?.getAttribute('style') ?? ''
+    expect(style('r1')).not.toContain('animation')
+    expect(style('r2')).toMatch(/animation-name:\s*none/)
+    expect(doc.getElementById('r1')?.getAttribute('class')).toBe('x')
   })
 })
 

@@ -63,8 +63,8 @@ import {
   STOP_ATTRIBUTES,
   NUMBER_PATTERN,
   URL_REFERENCE,
-  declarationPlace,
-  keyframeNames,
+  XML_NAME,
+  keptAsAttribute,
   type SvgImportOptions,
   type WarningList,
   createWarningList,
@@ -244,9 +244,8 @@ function collectAttrs(
       MAPPED_PROPERTIES.has(property)
     )
       continue
-    const place = declarationPlace(property, value, context.keyframes)
-    if (place === 'style') style.push(`${property}:${value}`)
-    else if (place === 'attribute') keep(property, value)
+    if (keptAsAttribute(property)) keep(property, value)
+    else style.push(`${property}:${value}`)
   }
   const display = propertyValue(element, declarations, 'display')
   if (display !== null && display.trim() !== 'none') keep('display', display)
@@ -461,8 +460,8 @@ function bakedGeometryExceptions(element: Element, context: ImportContext): Set<
 /**
  * Bakes the declarations the stylesheet resolves for one element onto it, as
  * presentation attributes. Cascade: presentation attribute < matched rule < inline
- * `style`; a property that is not a valid XML name, and an `animation`, joins the `style`
- * attribute, the same rule `attrs.style` follows (`declarationPlace`).
+ * `style`; a property that is not a valid XML name joins the `style` attribute, the
+ * same rule `attrs.style` follows. No rule brings an `animation` here (`parseStyleSheet`).
  */
 function bakeElementStyle(element: Element, context: ImportContext, quiet: WarningList): void {
   const geometry = bakedGeometryExceptions(element, context)
@@ -472,10 +471,9 @@ function bakeElementStyle(element: Element, context: ImportContext, quiet: Warni
   for (const [property, value] of Object.entries(matched)) {
     if (property in inline || NEVER_BAKED.has(property)) continue
     if (geometry && (geometry.has(property) || GEOMETRY_PROPERTIES.has(property))) continue
-    const place = declarationPlace(property, value, context.keyframes)
     if (isUnsafeAttribute(property, value)) context.preservation.scriptStripped = true
-    else if (place === 'attribute') element.setAttribute(property, value)
-    else if (place === 'style') remainder.push(`${property}:${value}`)
+    else if (XML_NAME.test(property)) element.setAttribute(property, value)
+    else remainder.push(`${property}:${value}`)
   }
   if (remainder.length > 0) {
     const existing = (element.getAttribute('style') ?? '').trim().replace(/;$/, '').trim()
@@ -844,7 +842,6 @@ export function importSvg(
     documentIds: collectDocumentIds(root),
     nextLayerId: 0,
     cssRules: stylesheet.rules,
-    keyframes: keyframeNames(stylesheet.unsupported),
     preservation,
     viewport: { width: size.width, height: size.height },
     foreignCount: 0,
