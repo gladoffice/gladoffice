@@ -120,12 +120,19 @@ interface FormFillResult {
 let pendingFieldCommit: Promise<boolean> | null = null;
 let fillingRequest = 0;
 
-/** Ends the field edit in progress and waits for every field commit; false when one was refused. */
-export async function settleFieldCommits(): Promise<boolean> {
+/**
+ * Ends the field edit in progress and waits for every field commit; false when one was
+ * refused. Synchronous `true` with nothing to wait for, so a save that follows starts in
+ * the same task.
+ */
+export function settleFieldCommits(): Promise<boolean> | true {
   const pending = pendingFieldCommit;
-  const accepted = await formFieldFocus.commitActive();
-  const previousAccepted = pending ? await pending : true;
-  return accepted && previousAccepted;
+  if (!pending && !formFieldFocus.active()) return true;
+  return (async () => {
+    const accepted = await formFieldFocus.commitActive();
+    const previousAccepted = pending ? await pending : true;
+    return accepted && previousAccepted;
+  })();
 }
 
 async function prepareFilling(request: number): Promise<FormFillResult['status'] | null> {

@@ -321,7 +321,8 @@ export async function mountEditor(
         if (isFocusInContentEditable()) (document.activeElement as HTMLElement | null)?.blur();
         // A form field commits on blur through the async document pipeline, which
         // replaces the document; save what it leaves.
-        if (!(await settleFieldCommits())) throw cancelled();
+        const settled = settleFieldCommits();
+        if (settled !== true && !(await settled)) throw cancelled();
       }
       const before = documentStore.getState();
       if (
