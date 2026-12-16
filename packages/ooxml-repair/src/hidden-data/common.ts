@@ -3,7 +3,9 @@
 // properties, custom XML, picture metadata, external links, macros.
 import { attr, children, walk } from '../xml'
 import { jpegMetadata, stripJpegMetadata } from './jpeg'
+import { gifMetadata, stripGifMetadata } from './gif'
 import { pngMetadata, stripPngMetadata } from './png'
+import { stripWebpMetadata, webpMetadata } from './webp'
 import { localName, removeEl, textOf, type Pkg } from './pkg'
 
 export interface Found {
@@ -92,17 +94,24 @@ export const customXml: Handler = {
   },
 }
 
+// each reader checks the picture's signature: a picture may be stored under any name (`image1.bin`)
 const FORMATS = [
-  { test: /\.(jpe?g|jfif)$/i, meta: jpegMetadata, strip: stripJpegMetadata },
-  { test: /\.png$/i, meta: pngMetadata, strip: stripPngMetadata },
+  { meta: jpegMetadata, strip: stripJpegMetadata },
+  { meta: pngMetadata, strip: stripPngMetadata },
+  { meta: webpMetadata, strip: stripWebpMetadata },
+  { meta: gifMetadata, strip: stripGifMetadata },
 ]
 
 const pictures = (pkg: Pkg) =>
-  pkg.parts().flatMap((name) => {
-    const format = FORMATS.find((f) => f.test.test(name))
-    const meta = format?.meta(pkg.bytesOf(name)!)
-    return format && meta ? [{ name, meta, strip: format.strip }] : []
-  })
+  pkg
+    .parts()
+    .filter((name) => !/\.(xml|rels|vml)$/i.test(name))
+    .flatMap((name) =>
+      FORMATS.flatMap(({ meta, strip }) => {
+        const found = meta(pkg.bytesOf(name)!)
+        return found ? [{ name, meta: found, strip }] : []
+      }).slice(0, 1),
+    )
 
 export const pictureMetadata: Handler = {
   inspect: (pkg) => found(pictures(pkg).map((p) => `${p.name}: ${p.meta.kinds.join(', ')}`)),

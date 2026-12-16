@@ -557,6 +557,48 @@ describe('every kind', () => {
     expect(after).toEqual(pngWith())
   })
 
+  /** `docx` with the picture at `name`, then what inspect finds and what clean leaves of it */
+  async function cleanPicture(name: string, bytes: Uint8Array, ext: string, type: string) {
+    const source = patch(hiddenDocx(), {
+      [`word/media/${name}`]: bytes,
+      'word/_rels/document.xml.rels': addRels(rel('rId30', 'image', `media/${name}`)),
+      '[Content_Types].xml': addTypes(`<Default Extension="${ext}" ContentType="${type}"/>`),
+    })
+    const found = (await inspectHiddenData(source, 'docx')).find(
+      (f) => f.category === 'picture-metadata',
+    )
+    const out = await removeHiddenData(source, 'docx', ['picture-metadata'])
+    return { items: found?.items ?? [], after: unzipSync(out)[`word/media/${name}`]! }
+  }
+
+  it('WebP metadata chunks are cut and its header follows', async () => {
+    // the Exif chunk's odd size is padded to an even one
+    const webp = webpWith(['EXIF', 'MM\0*GPS'], ['XMP ', '<x:xmpmeta>Jane Doe</x:xmpmeta>'])
+    const { items, after } = await cleanPicture('shot.webp', webp, 'webp', 'image/webp')
+    expect(items).toContain('word/media/shot.webp: Exif, XMP')
+    expect(latin(after)).not.toContain('Jane Doe')
+    expect(latin(after)).not.toContain('GPS')
+    expect(after).toEqual(webpWith())
+    // bytes after the RIFF size stay after it; a picture is found by its bytes, not its name
+    const tail = await cleanPicture('image1.bin', join(webp, [0]), 'bin', 'image/webp')
+    expect(tail.items).toContain('word/media/image1.bin: Exif, XMP')
+    expect(tail.after).toEqual(join(webpWith(), [0]))
+  })
+
+  it('GIF comments and application data are cut, the animation loop stays', async () => {
+    const gif = gifWith(true, true)
+    const { items, after } = await cleanPicture('anim.gif', gif, 'gif', 'image/gif')
+    expect(items).toContain('word/media/anim.gif: comment, XMP')
+    expect(latin(after)).not.toContain('Jane Doe')
+    expect(after).toEqual(gifWith(false, false))
+    expect(latin(after)).toContain('NETSCAPE2.0')
+    // the other loop block stays; a GIF without its trailer is left as it is
+    const animexts = gifWith(false, false, 'ANIMEXTS1.0')
+    expect((await cleanPicture('a.gif', animexts, 'gif', 'image/gif')).after).toEqual(animexts)
+    const cut = gifWith(true, false).subarray(0, -1)
+    expect((await cleanPicture('b.gif', cut, 'gif', 'image/gif')).after).toEqual(cut)
+  })
+
   it('a UTF-16 part is read and written back as UTF-8', async () => {
     const core = `<?xml version="1.0" encoding="UTF-16" standalone="yes"?>\n<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>Plan</dc:title><dc:creator>Utf Sixteen</dc:creator><cp:revision>2</cp:revision></cp:coreProperties>`
     const utf16 = new Uint8Array(2 + core.length * 2)
@@ -605,4 +647,53 @@ function pngWith(...extra: [type: string, data: string][]): Uint8Array {
   let at = 0
   for (const p of parts) out.set(p, (at += p.length) - p.length)
   return out
+}
+
+const join = (...parts: (Uint8Array | number[] | string)[]) => {
+  const arrays = parts.map((p) =>
+    typeof p === 'string' ? strToU8(p) : p instanceof Uint8Array ? p : Uint8Array.from(p),
+  )
+  const out = new Uint8Array(arrays.reduce((n, a) => n + a.length, 0))
+  let at = 0
+  for (const a of arrays) out.set(a, (at += a.length) - a.length)
+  return out
+}
+const u32le = (n: number) => [n & 255, (n >> 8) & 255, (n >> 16) & 255, n >>> 24]
+
+/** A 1 x 1 extended WebP with the given chunks after its pixels, flagged in its header. */
+function webpWith(...extra: [type: string, data: string][]): Uint8Array {
+  const chunk = (type: string, data: Uint8Array) =>
+    join(type, u32le(data.length), data, data.length % 2 ? [0] : [])
+  const flags =
+    (extra.some(([t]) => t === 'EXIF') ? 0x08 : 0) | (extra.some(([t]) => t === 'XMP ') ? 0x04 : 0)
+  const body = join(
+    'WEBP',
+    chunk('VP8X', Uint8Array.from([flags, 0, 0, 0, 0, 0, 0, 0, 0, 0])),
+    chunk(
+      'VP8L',
+      Uint8Array.from([0x2f, 0, 0, 0, 0x10, 0x07, 0x10, 0x11, 0x11, 0x88, 0x88, 0xfe, 0x07, 0]),
+    ),
+    ...extra.map(([type, data]) => chunk(type, strToU8(data))),
+  )
+  return join('RIFF', u32le(body.length), body)
+}
+
+/** A 1 x 1 GIF that loops (NETSCAPE2.0), with a comment and an XMP block when asked. */
+function gifWith(comment: boolean, xmp: boolean, loop = 'NETSCAPE2.0'): Uint8Array {
+  const blocks = (text: string) =>
+    join(...[...text.matchAll(/[^]{1,255}/g)].map((m) => join([m[0].length], m[0])), [0])
+  return join(
+    'GIF89a',
+    [1, 0, 1, 0, 0x80, 0, 0],
+    [0, 0, 0, 255, 255, 255],
+    [0x21, 0xff, 11],
+    loop,
+    [3, 1, 0, 0, 0],
+    comment ? join([0x21, 0xfe], blocks('Jane Doe was here')) : [],
+    xmp ? join([0x21, 0xff, 11], 'XMP DataXMP', blocks('<x:xmpmeta>Jane Doe</x:xmpmeta>')) : [],
+    [0x21, 0xf9, 4, 0, 0, 0, 0, 0],
+    [0x2c, 0, 0, 0, 0, 1, 0, 1, 0, 0],
+    [2, 2, 0x4c, 0x01, 0],
+    [0x3b],
+  )
 }
