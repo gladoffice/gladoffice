@@ -1,13 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { OfflineStore } from './offline'
 import {
   EmbedPreview,
   ExternalLinks,
   isAppDownload,
+  keepOnTheApp,
   mayLeave,
   ownOrigins,
   permissionAllowed,
   updaterMayReach,
+  updateTrust,
 } from './policy'
 
 it("only the app's own downloads are saved", () => {
@@ -174,11 +180,34 @@ describe("the updater's requests", () => {
     'https://github.com/gladoffice/gladoffice/releases/download/v1.1.0/latest-linux.yml'
   const asset = 'https://release-assets.githubusercontent.com/github-production-release-asset/1/2'
 
+  const running = { requesting: true }
+  const idle = { requesting: false }
+
   it("reach GitHub's releases only while a check or download the policy allows runs", () => {
-    expect(updaterMayReach(release, true)).toBe(true)
-    expect(updaterMayReach(asset, true)).toBe(true)
-    expect(updaterMayReach(release, false)).toBe(false)
-    expect(updaterMayReach(asset, false)).toBe(false)
+    expect(updaterMayReach(release, running, undefined)).toBe(true)
+    expect(updaterMayReach(asset, running, undefined)).toBe(true)
+    expect(updaterMayReach(release, idle, undefined)).toBe(false)
+    expect(updaterMayReach(asset, idle, undefined)).toBe(false)
+  })
+
+  it('Work fully offline: no request leaves the app, update checks included', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'gladoffice-updater-offline-'))
+    try {
+      const offline = new OfflineStore({
+        dir,
+        list: { version: 1, pictures: [], files: {} },
+        fetcher: (() => Promise.reject(new Error('no request'))) as typeof fetch,
+      })
+      expect(updaterMayReach(release, running, offline)).toBe(true)
+      await offline.setNoNetwork(true)
+      for (const url of [release, asset]) expect(updaterMayReach(url, running, offline)).toBe(false)
+      const feed = 'http://127.0.0.1:4190/feed/'
+      expect(updaterMayReach(`${feed}latest-linux.yml`, running, offline, feed)).toBe(false)
+      await offline.setNoNetwork(false)
+      expect(updaterMayReach(asset, running, offline)).toBe(true)
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
   })
 
   it('reach nothing else: no other site, no plain http, only the test feed it was given', () => {
@@ -189,10 +218,54 @@ describe("the updater's requests", () => {
       'https://font0.gladoffice.com/x',
       'not a url',
     ])
-      expect(updaterMayReach(url, true), url).toBe(false)
+      expect(updaterMayReach(url, running, undefined), url).toBe(false)
     const feed = 'http://127.0.0.1:4190/feed/'
-    expect(updaterMayReach('http://127.0.0.1:4190/feed/latest-linux.yml', true, feed)).toBe(true)
-    expect(updaterMayReach('http://127.0.0.1:4191/x', true, feed)).toBe(false)
-    expect(updaterMayReach('http://127.0.0.1:4190/feed/latest-linux.yml', false, feed)).toBe(false)
+    const yml = 'http://127.0.0.1:4190/feed/latest-linux.yml'
+    expect(updaterMayReach(yml, running, undefined, feed)).toBe(true)
+    expect(updaterMayReach('http://127.0.0.1:4191/x', running, undefined, feed)).toBe(false)
+    expect(updaterMayReach(yml, idle, undefined, feed)).toBe(false)
+  })
+
+  it('a packaged app never takes another update key or feed from its environment', () => {
+    const env = {
+      GLADOFFICE_UPDATE_URL: 'http://127.0.0.1:4190/feed/',
+      GLADOFFICE_UPDATE_PUBLIC_KEY: 'RWTtestkey',
+    }
+    expect(updateTrust(true, env)).toEqual({ feed: undefined, key: null })
+    expect(updateTrust(false, env)).toEqual({
+      feed: 'http://127.0.0.1:4190/feed/',
+      key: 'RWTtestkey',
+    })
+    expect(updateTrust(false, {})).toEqual({ feed: undefined, key: null })
+  })
+})
+
+describe('navigation (desktop-electron.md, Security model)', () => {
+  function contents() {
+    const listeners = new Map<string, (event: { preventDefault(): void }, url: string) => void>()
+    keepOnTheApp((name, listener) => void listeners.set(name, listener))
+    return (name: string, url = '') => {
+      let refused = false
+      listeners.get(name)!({ preventDefault: () => void (refused = true) }, url)
+      return refused
+    }
+  }
+
+  it('will-navigate, will-redirect and will-attach-webview refuse anything but the app origin', () => {
+    const refuses = contents()
+    for (const event of ['will-navigate', 'will-redirect']) {
+      expect(refuses(event, 'app://gladoffice/#/docs'), event).toBe(false)
+      for (const url of [
+        'https://example.com/',
+        'http://gladoffice/',
+        'app://evil.example/',
+        'file:///etc/passwd',
+        'javascript:alert(1)',
+        'gladoffice-offline://img0.gladoffice.com/cat.webp',
+        'not a url',
+      ])
+        expect(refuses(event, url), `${event} ${url}`).toBe(true)
+    }
+    expect(refuses('will-attach-webview', 'app://gladoffice/')).toBe(true)
   })
 })
