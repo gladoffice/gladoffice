@@ -152,6 +152,13 @@ navigate the editor.
 
 - `Docs external links open without an opener or referrer`
 
+The HTML export does the same for its reader (owner decision, 2026-12-16): a link to an
+`http:` or `https:` address gets `target="_blank" rel="noopener noreferrer"`, so it opens
+in a new tab and the exported page stays; a bookmark (`#name`) and a `mailto:` link are
+written as they are.
+
+- `Docs HTML export opens an outside link in a new tab and keeps bookmarks in the page`
+
 A link becomes navigable only through one allowlist (`safeLinkHref`): an internal
 bookmark (`#name`) or an `http:`, `https:` or `mailto:` address, the same rule the
 Markdown paste lane applies. Pasted HTML and AI output (inline HTML and formatting

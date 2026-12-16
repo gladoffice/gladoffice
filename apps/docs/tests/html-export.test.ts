@@ -94,6 +94,25 @@ describe('buildStandaloneHtml', () => {
     expect(out).toMatch(/^<!DOCTYPE html>/)
   })
 
+  it('Docs HTML export opens an outside link in a new tab and keeps bookmarks in the page', () => {
+    const root = mount(
+      '<p><a href="https://x.test/a?b=1&amp;c=2" class="doc-link">web</a> ' +
+        '<a href="HTTP://y.test" class="doc-link">caps</a> ' +
+        '<a href="#intro" class="doc-link">bookmark</a> ' +
+        '<a href="mailto:a@x.test" class="doc-link">mail</a></p>',
+    )
+    const out = buildStandaloneHtml(root, { title: 'T' })
+    const links = [...new DOMParser().parseFromString(out, 'text/html').querySelectorAll('a')]
+    const attrs = (a: HTMLAnchorElement) => [a.getAttribute('target'), a.getAttribute('rel')]
+    expect(links.map(attrs)).toEqual([
+      ['_blank', 'noopener noreferrer'],
+      ['_blank', 'noopener noreferrer'],
+      [null, null],
+      [null, null],
+    ])
+    expect(out.match(/target=/g)).toHaveLength(2)
+  })
+
   it('Docs HTML export writes a link the allowlist refuses without an href', () => {
     // the editor renders a refused target (relative path, file:, UNC) as a link without href
     const root = mount('<p><a class="doc-link" title="../report.pdf">report</a> end</p>')

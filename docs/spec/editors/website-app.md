@@ -81,7 +81,11 @@ Part of [editors.md](../editors.md).
       designed pages' relative paths and links work unchanged in `astro dev`, the build and on
       any static host; `site` is the Website settings address when there is one; HTML and CSS not
       minified (`compressHTML: false`, `cssMinify: false`: the pages stay as exported), no dev
-      toolbar; `.gitignore`.
+      toolbar; a small rehype step of its own (no dependency) that gives every `http:` or
+      `https:` link in the posts' Markdown `target="_blank" rel="noopener noreferrer"`, as the
+      designed pages' outside links have, while relative links and `#` anchors stay as written
+      (owner decision, 2026-12-16; `the Astro config opens the posts' outside links in a new
+tab and leaves relative links`); `.gitignore`.
     - `src/pages/<slug>.astro`, one per page file of the folder (`index.astro` for the first
       page; an app's overview and its `screen-<n>-<name>.astro`): the page's body markup, its
       own head tags (description, share and icon tags, head scripts) in the layout's `head`

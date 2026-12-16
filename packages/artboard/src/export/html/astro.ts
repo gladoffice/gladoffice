@@ -252,6 +252,19 @@ ${fonts ? '<link rel="stylesheet" href="/fonts/fonts.css">\n' : ''}</head>
 const config = (site?: string) => `// @ts-check
 import { defineConfig } from 'astro/config'
 
+/** A post's link to another site opens in a new tab, as the designed pages' links do. */
+function externalLinks() {
+  /** @param {any} node */
+  const visit = (node) => {
+    if (node.tagName === 'a' && /^https?:/i.test(String(node.properties?.href ?? ''))) {
+      node.properties.target = '_blank'
+      node.properties.rel = ['noopener', 'noreferrer']
+    }
+    for (const child of node.children ?? []) visit(child)
+  }
+  return visit
+}
+
 export default defineConfig({
   // a static site whose designed pages keep the export's file names (about.html), so their
   // relative links and paths work the same in \`astro dev\`, in the build and on any static
@@ -260,6 +273,7 @@ export default defineConfig({
   build: { format: 'preserve' },${site ? `\n  // the site's address: the feed's and the pages' full links\n  site: ${JSON.stringify(site)},` : ''}
   // the pages and their CSS stay exactly as exported
   compressHTML: false,
+  markdown: { rehypePlugins: [externalLinks] },
   vite: { build: { cssMinify: false } },
   devToolbar: { enabled: false },
 })

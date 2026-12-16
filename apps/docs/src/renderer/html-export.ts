@@ -558,6 +558,11 @@ function serializeNode(
     if (v !== null && v !== '') attrs.push(` ${a}="${escapeMarkup(v)}"`)
   }
   if (tag === 'a' && !el.getAttribute('href')) attrs.length = 0
+  // an outside link opens in a new tab, leaving the exported page (owner decision, 2026-12-16)
+  if (tag === 'a' && /^https?:/i.test(el.getAttribute('href') ?? '')) {
+    const kept = attrs.filter((a) => !a.startsWith(' target='))
+    attrs.splice(0, attrs.length, ...kept, ' target="_blank" rel="noopener noreferrer"')
+  }
   if (semantic?.className) attrs.push(` class="${semantic.className}"`)
   if (tag === 'img') {
     const w = Math.round(parseFloat(cs.width))

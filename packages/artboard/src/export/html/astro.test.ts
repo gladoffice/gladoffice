@@ -95,6 +95,49 @@ describe('the Astro project (website-app.md, Export › Astro project)', () => {
     expect(text(files, 'DESIGN.md')).toContain('[GladOffice](https://gladoffice.com/)')
   })
 
+  it("the Astro config opens the posts' outside links in a new tab and leaves relative links", () => {
+    const config = text(astroProject(folder(), 'Chair Studio'), 'astro.config.mjs')
+    expect(config).toMatch(/markdown: \{ rehypePlugins: \[externalLinks\] \}/)
+    // the plugin as the config holds it, run on the tree Astro's Markdown makes (hast)
+    const source = /\nfunction externalLinks\(\) \{[\s\S]*?\n\}\n/.exec(config)![0]
+    const externalLinks = new Function(`${source}; return externalLinks`)() as () => (
+      tree: unknown,
+    ) => void
+    const a = (href: string) => ({
+      type: 'element',
+      tagName: 'a',
+      properties: { href },
+      children: [],
+    })
+    const links = [
+      a('https://x.test/'),
+      a('HTTP://y.test'),
+      a('/blog/'),
+      a('about.html'),
+      a('#top'),
+      a('mailto:a@x.test'),
+    ]
+    const tree = {
+      type: 'root',
+      children: [{ type: 'element', tagName: 'p', properties: {}, children: links }],
+    }
+    externalLinks()(tree)
+    expect(
+      links.map((l) => [l.properties.href, (l.properties as Record<string, unknown>).target]),
+    ).toEqual([
+      ['https://x.test/', '_blank'],
+      ['HTTP://y.test', '_blank'],
+      ['/blog/', undefined],
+      ['about.html', undefined],
+      ['#top', undefined],
+      ['mailto:a@x.test', undefined],
+    ])
+    expect((links[0]!.properties as Record<string, unknown>).rel).toEqual([
+      'noopener',
+      'noreferrer',
+    ])
+  })
+
   it("a page's texts move to its content JSON and the page reads them", () => {
     const files = astroProject(folder(), 'Chair Studio')
     const home = JSON.parse(text(files, 'src/content/index.json'))
