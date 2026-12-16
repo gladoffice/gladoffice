@@ -805,9 +805,10 @@ keeps its own otherwise` (`apps/web/tests/workspace-rename.test.ts`).
     - a file the browser holds a handle to is renamed in place with
       `FileSystemFileHandle.move()` where the browser has it (Chromium); the notice says
       "Renamed the file on disk to …";
-    - elsewhere, or when the move fails, the handle stays and the next Save writes a new
-      file under the new name, with the save picker suggesting it (as Save As); the old
-      file stays as it was, and the notice says so;
+    - elsewhere, or when the move fails, the handle is forgotten and the next Save, also
+      after the file is reopened from Recent, writes a new file under the new name, with
+      the save picker suggesting it (as Save As); the old file stays as it was, and the
+      notice says so;
     - a document never saved, or saved by download, has no file to rename: its next save
       or download takes the new name.
 
