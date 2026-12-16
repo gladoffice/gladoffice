@@ -1231,7 +1231,8 @@ nor offers a reload`.
     2026-12-16). Every such download goes through one function (`fetchRemoteImage`,
     `packages/cli/src/remote-image.ts`): http and https only, public hosts only, each
     redirect checked again (`safe-remote-url.ts`), at most 50 MB (a workbook's picture 20 MB)
-    and 60 s in all, the retries included; a failed download rejects only its op. A web
+    and 60 s for the requests and the body, the retries included (a host name's lookup keeps
+    the system's own limit); a failed download rejects only its op. A web
     address in a `.glad` design stays a reference and is not fetched. Tests
     (`packages/cli/tests/remote-image.test.ts`, `docx-headless-tools.test.ts`):
     `gives up on a server that never answers once the time limit passes`,

@@ -733,7 +733,7 @@ http(s) URL you (or the agent you run) wrote in a spec or an op: `create_pptx` s
 `sheet apply`'s `addImage` (owner decision, 2026-12-16; docs/spec/architecture.md). Only
 http and https to public hosts (no loopback, private or link-local address, every redirect
 checked again), at most 50 MB per picture (20 MB in a workbook) and 60 s per download, retries
-included; a picture that cannot be downloaded rejects only its op. A web address in a
+included (a host name's lookup keeps the system's own limit); a picture that cannot be downloaded rejects only its op. A web address in a
 `.glad` design stays a reference and is never fetched. The only other requests are the OCR
 language data from gladoffice.com (OCR, above) and, in the MCP server's remote mode, the
 URLs a client passes for its files.

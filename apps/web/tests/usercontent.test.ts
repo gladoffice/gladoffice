@@ -261,6 +261,10 @@ describe('the content site', () => {
     expect(policy.get('connect-src')).toBe("'none'")
     expect(policy.get('img-src')).toBe('data: blob:')
     expect(policy.get('sandbox')).toBe('allow-scripts')
+    // as a browser parses the page: the bundles' text (`<!--` and the like) ends no script
+    // early, so each is the script its hash names
+    const parsed = new JSDOM(site.files[site.pages.html2docx]!).window.document.scripts
+    expect([...parsed].map((script) => script.text)).toEqual(scripts)
     // the converter answers the parent alone (a top window here: its parent is itself)
     const { window } = new JSDOM('<!doctype html><body></body>', { runScripts: 'outside-only' })
     const posted = vi.spyOn(window, 'postMessage').mockImplementation(() => {})

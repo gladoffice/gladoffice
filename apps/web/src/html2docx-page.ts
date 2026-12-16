@@ -50,7 +50,13 @@ function show(page: Document): void {
   document.body.replaceWith(document.importNode(page.body, true))
 }
 
-const nextFrame = () => new Promise((resolve) => requestAnimationFrame(() => resolve(null)))
+// Chromium runs no animation frame in a frame of another origin that is out of view, as this
+// hidden one is: a timer stands in
+const nextFrame = () =>
+  new Promise((resolve) => {
+    requestAnimationFrame(resolve)
+    setTimeout(resolve, 50)
+  })
 
 /**
  * The parent sizes the frame: on another origin, the page cannot reach its frame element.
