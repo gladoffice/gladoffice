@@ -1032,7 +1032,9 @@ runs after Semantic boxes and links, on every page of a website, flow and exact 
 - **Missing alt text.** The export dialog lists the pictures without alt text as a notice,
   never blocking. A picture is listed when its `alt` was never written (`alt: ""` is the
   user's "decorative") and nothing writes one for it: not a `deco`, `icon`, `logo` or `qr`
-  role, not a decoration, not a generated QR code, not hidden. The notice shows under the
+  role, not a decoration or inside one, not a generated QR code, not hidden, not the
+  picture of a figure with a caption (the caption is its alt), not a picture with its own
+  link (the link's destination names it). The notice shows under the
   format choice for HTML and Astro exports of a website, as `page: picture` names (the
   layer's name, else "Picture"), the first ten and a count of the rest; Export still runs.
   The CLI and MCP `export --to html` and `--to astro` of a website give the same list as

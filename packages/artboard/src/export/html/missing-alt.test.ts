@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // The website export's missing-alt notice (docs/spec/editors/website-app.md, Semantic HTML export).
 import { describe, expect, it } from 'vitest'
-import { createDocument, createGroup, createImage, createPage } from '../../utils/factory'
+import {
+  createDocument,
+  createGroup,
+  createImage,
+  createPage,
+  createText,
+} from '../../utils/factory'
 import { missingAlt, missingAltList } from './missing-alt'
 
 function site() {
@@ -27,7 +33,19 @@ describe('missing alt text', () => {
       createImage({ hidden: true }),
       createImage({ generated: { kind: 'qr', text: 'https://example.com' } as never }),
     ]
-    doc.pages[1]!.elements = [createGroup({ children: [createImage({ name: '  ' })] })]
+    doc.pages[1]!.elements = [
+      createGroup({ children: [createImage({ name: '  ' })] }),
+      // the export writes these alts itself: a figure's caption, a link's destination, and
+      // nothing at all inside a decorative group
+      createGroup({
+        children: [
+          createImage({ role: 'picture', name: 'Captioned' }),
+          createText({ role: 'caption', text: 'The harbour at dawn' }),
+        ],
+      }),
+      createImage({ name: 'Linked', link: { url: 'https://example.com/' } }),
+      createGroup({ deco: 'ornament' as never, children: [createImage({ name: 'Ornament' })] }),
+    ]
     const found = missingAlt(doc)
     expect(found).toEqual([
       { page: 0, pageName: 'Home', name: 'Harbour photo' },

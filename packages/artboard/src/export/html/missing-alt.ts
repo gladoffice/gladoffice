@@ -4,6 +4,7 @@
 // for which the export writes none of its own. Never blocks an export.
 import type { ArtboardDocument, CanvasElement, DocKind } from '../../types'
 import { resolveKind } from './kind'
+import { figureParts } from './figure-parts'
 
 /** roles whose alt the export writes itself (semantic-tags.ts) or leaves empty on purpose */
 const AUTOMATIC = new Set(['icon', 'logo', 'qr'])
@@ -20,13 +21,20 @@ export function missingAlt(doc: ArtboardDocument, kind: DocKind = resolveKind(do
   const out: MissingAlt[] = []
   doc.pages.forEach((page, index) => {
     const visit = (elements: readonly CanvasElement[]) => {
+      // a figure's caption is its picture's alt (semantic-tags.ts)
+      const figure = figureParts(elements.filter((element) => !element.hidden))
+      const captioned =
+        figure?.kind === 'figure' && figure.caption.text.trim() ? figure.main : undefined
       for (const element of elements) {
-        if (element.hidden) continue
+        // a decorative element and everything in it is hidden from readers
+        if (element.hidden || element.deco) continue
         if (element.type === 'group') visit(element.children)
         else if (
           element.type === 'image' &&
           element.alt === undefined &&
-          !element.deco &&
+          element !== captioned &&
+          // a linked picture is named by its link's destination (semantic-tags.ts linkLabel)
+          !element.link &&
           !AUTOMATIC.has(element.role ?? '') &&
           element.generated?.kind !== 'qr'
         )

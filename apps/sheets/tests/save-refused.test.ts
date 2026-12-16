@@ -4,7 +4,7 @@
 import { expect, it } from 'vitest'
 import { isSaveRefused } from '@gladoffice/platform/browser-limit'
 import { NonCanonicalPart } from '@gladoffice/xlsx-gateway/gateway/canonical-xml'
-import { saveFailure } from '../src/web/save-refused'
+import { markRefused, saveFailure } from '../src/web/save-refused'
 
 it('a save the canonical reader refuses is marked as refused', () => {
   // only the text crosses the engine worker, so the refusal is known by it
@@ -18,4 +18,8 @@ it('a save the canonical reader refuses is marked as refused', () => {
   const other = saveFailure('The save target is locked by another program')
   expect(isSaveRefused(other)).toBe(false)
   expect(other.message).toBe('The save target is locked by another program')
+  // a capture path's error (a converted workbook's value strip) is marked the same way
+  expect(isSaveRefused(markRefused(new Error(reason)))).toBe(true)
+  const kept = new TypeError('other')
+  expect(markRefused(kept)).toBe(kept)
 })

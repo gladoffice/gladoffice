@@ -88,7 +88,9 @@ export function tagCopied(slice: Slice): Slice {
     const id = token()
     const { instr, beginXml, dirty, code, simple } = mark.attrs
     held[id] = { field: { instr: String(instr), beginXml, dirty, code, simple } }
-    const tagged = mark.type.create({ ...mark.attrs, clip: id })
+    // a copy is a field of its own, also when a drag inserts this slice itself: without the
+    // source's id the save gives it one (zotero-fields.ts)
+    const tagged = mark.type.create({ ...mark.attrs, fieldId: null, fieldPart: null, clip: id })
     fieldClips.push([mark, tagged])
     return tagged
   }
