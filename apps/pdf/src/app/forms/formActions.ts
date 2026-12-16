@@ -441,7 +441,12 @@ export const formActions = {
     return true;
   },
   async remove(pageIndex: number, index: number, guard: DocumentOpGuard = {}): Promise<boolean> {
-    const ok = await runDocumentOp('field', (doc) => deleteField(doc, pageIndex, index), guard);
+    const ok = await runDocumentOp(
+      'field',
+      // a signed file keeps its old revisions (and the value in them) to keep its signatures
+      (doc) => deleteField(doc, pageIndex, index, !isSigned(doc)),
+      guard,
+    );
     if (ok) formStore.getState().select(null);
     return ok;
   },

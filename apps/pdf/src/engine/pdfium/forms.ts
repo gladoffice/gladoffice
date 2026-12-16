@@ -449,10 +449,41 @@ export function refreshFieldAppearance(doc: PdfDocument, pageIndex: number, inde
   withWidget(doc, pageIndex, index, (annot) => doc.m.EPDFAnnot_GenerateFormFieldAP(annot));
 }
 
-export function deleteField(doc: PdfDocument, pageIndex: number, index: number): void {
-  withWidget(doc, pageIndex, index, () => undefined);
-  if (!doc.m.FPDFPage_RemoveAnnot(doc.page(pageIndex), index))
+/**
+ * `purge` drops the widget and, when no other widget shares it, its field from the saved
+ * file: PDFium only takes the widget off the page, leaving the value in /AcroForm/Fields.
+ * It forces a full rewrite, so a signed document passes false.
+ */
+export function deleteField(doc: PdfDocument, pageIndex: number, index: number, purge = true): void {
+  const m = doc.m;
+  const fieldOf = (annot: number) =>
+    m.FPDFAnnot_GetSubtype(annot) === ANNOT.WIDGET
+      ? m.EPDFAnnot_GetFormFieldObjectNumber(doc.form, annot)
+      : 0;
+  const [widget, field] = withWidget(
+    doc,
+    pageIndex,
+    index,
+    (annot) => [m.EPDFAnnot_GetObjectNumber(annot), fieldOf(annot)] as const,
+  );
+  if (!m.FPDFPage_RemoveAnnot(doc.page(pageIndex), index))
     throw new PdfError('NOT_FOUND', `No annotation ${index}`);
+  if (!purge) return;
+  const shared = (): boolean => {
+    for (let p = 0; p < doc.pageCount; p++) {
+      const page = doc.page(p);
+      for (let i = m.FPDFPage_GetAnnotCount(page) - 1; i >= 0; i--) {
+        const annot = m.FPDFPage_GetAnnot(page, i);
+        try {
+          if (fieldOf(annot) === field) return true;
+        } finally {
+          m.FPDFPage_CloseAnnot(annot);
+        }
+      }
+    }
+    return false;
+  };
+  doc.excludeRedactedObjects(field && !shared() ? [widget, field] : [widget]);
 }
 
 /** Clear every field's value. */
