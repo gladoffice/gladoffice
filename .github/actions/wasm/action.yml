@@ -20,7 +20,9 @@ runs:
     - name: Rust and its targets
       uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4 # stable branch, 2026-07
       with:
-        toolchain: stable
+        # pinned: the notices take the standard library of the rustc that built the shipped WASM,
+        # the committed MP3 encoder's included (tools/web-notices/README.md, Rust toolchain)
+        toolchain: '1.94.0'
         targets: ${{ inputs.targets }}
     - name: Cargo cache
       uses: Swatinem/rust-cache@c19371144df3bb44fab255c43d04cbc2ab54d1c4 # v2.9.1
@@ -41,7 +43,7 @@ runs:
         path: |
           packages/xlsx-wasm/generated
           packages/trace-wasm/generated
-        key: wasm-${{ runner.os }}-${{ hashFiles('packages/xlsx-wasm/rust/**', 'packages/xlsx-wasm/vendor/**', 'apps/sheets/native/xlsx-engine/**', 'packages/xlsx-wasm/scripts/build.mjs', 'packages/trace-wasm/rust/**', 'packages/trace-wasm/vendor/**', 'packages/trace-wasm/scripts/build.mjs', '!packages/xlsx-wasm/rust/target/**', '!packages/trace-wasm/rust/target/**', '!apps/sheets/native/xlsx-engine/target/**') }}
+        key: wasm-${{ runner.os }}-rust-1.94.0-${{ hashFiles('packages/xlsx-wasm/rust/**', 'packages/xlsx-wasm/vendor/**', 'apps/sheets/native/xlsx-engine/**', 'packages/xlsx-wasm/scripts/build.mjs', 'packages/trace-wasm/rust/**', 'packages/trace-wasm/vendor/**', 'packages/trace-wasm/scripts/build.mjs', '!packages/xlsx-wasm/rust/target/**', '!packages/trace-wasm/rust/target/**', '!apps/sheets/native/xlsx-engine/target/**') }}
     - name: WASM bindings generator cache
       if: steps.wasm.outputs.cache-hit != 'true'
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

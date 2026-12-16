@@ -1,6 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { auditLogPath } from '../src/audit'
@@ -89,6 +97,24 @@ describe('GLADOFFICE_ALLOWED_ROOTS', () => {
     expect(realizedPath(join(inside, 'escape/new/b.xlsx'))).toBe(
       join(realizedPath(outside), 'new/b.xlsx'),
     )
+  })
+
+  it('a write to a symlink writes its target and keeps the link', async () => {
+    const inside = tempDir()
+    const outside = tempDir()
+    writeFileSync(join(inside, 'b.csv'), 'x\n1\n')
+    writeFileSync(join(inside, 'target.xlsx'), 'old')
+    symlinkSync(join(inside, 'target.xlsx'), join(outside, 'link.xlsx'))
+    const e = env({ GLADOFFICE_ALLOWED_ROOTS: inside })
+    const out = join(outside, 'link.xlsx')
+    const done = await run(
+      ['convert', join(inside, 'b.csv'), '--to', 'xlsx', '--out', out, '--force'],
+      { env: e },
+    )
+    expect(done.code, done.stderr).toBe(0)
+    expect(lstatSync(out).isSymbolicLink()).toBe(true)
+    expect(readFileSync(join(inside, 'target.xlsx')).subarray(0, 2).toString()).toBe('PK')
+    expect(readdirSync(outside)).toEqual(['link.xlsx'])
   })
 
   it('keeps names that merely start with ".." inside the root', async () => {

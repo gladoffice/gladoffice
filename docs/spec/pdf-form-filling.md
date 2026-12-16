@@ -21,6 +21,10 @@ document replacement and disposal invalidate stale focus work.
 
 Finish first awaits the focused control's actual commit, including any blur
 commit already running. A rejected validation script cannot report success.
+A validation script sees the proposed value as the text typed (`event.value`), so a
+postal code `02108` or a long identifier reaches it unchanged; a field's `value` is still
+read as a number where it looks like one, as in Acrobat (2026-12-16 review; `a
+validation script sees the typed text`, `apps/pdf/tests/engine/formScripts.test.ts`).
 After commit, it reads the current document rather than a draft or stale cache.
 Empty required logical fields are reported once, and the first missing writable
 widget receives focus. Whitespace-only text and empty choices are incomplete;

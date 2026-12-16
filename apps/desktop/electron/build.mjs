@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Bundles the main process, the preload and the compute process into electron/out/ (docs/spec/desktop-electron.md,
 // Process model). A sandboxed preload cannot load modules, so each is one CommonJS file.
-import { readFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { build } from 'esbuild'
 import { BASE_CSP, appSites, siteCsp } from '../scripts/app-web.mjs'
@@ -15,9 +16,18 @@ const shared = {
   target: 'node22',
   external: ['electron'],
   logLevel: 'warning',
+  // the inputs name the npm packages each bundle carries, for its notices
+  // (docs/spec/desktop-native-notices.md, The main process's JavaScript)
+  metafile: true,
 }
-await build({
-  ...shared,
+const inputs = new Set()
+const bundle = async (options) => {
+  const { metafile } = await build({ ...shared, ...options })
+  // `(disabled):` and `<namespace>:` inputs carry no code of a file (packages/cli/build.mjs)
+  for (const input of Object.keys(metafile.inputs))
+    if (!/^(\([^)]*\)|[\w-]{2,}):/.test(input)) inputs.add(resolve(input))
+}
+await bundle({
   entryPoints: [`${here}main.ts`],
   outfile: `${here}out/main.cjs`,
   // the sites the build names, as the web build gets them (scripts/app-web.mjs)
@@ -27,10 +37,10 @@ await build({
     __GLADOFFICE_VERSION__: JSON.stringify(desktopPackage.version),
   },
 })
-await build({ ...shared, entryPoints: [`${here}preload.ts`], outfile: `${here}out/preload.cjs` })
-await build({
-  ...shared,
+await bundle({ entryPoints: [`${here}preload.ts`], outfile: `${here}out/preload.cjs` })
+await bundle({
   entryPoints: [`${here}quickbar-preload.ts`],
   outfile: `${here}out/quickbar-preload.cjs`,
 })
-await build({ ...shared, entryPoints: [`${here}compute.ts`], outfile: `${here}out/compute.cjs` })
+await bundle({ entryPoints: [`${here}compute.ts`], outfile: `${here}out/compute.cjs` })
+writeFileSync(`${here}out/bundle-inputs.json`, `${JSON.stringify([...inputs].sort(), null, 2)}\n`)

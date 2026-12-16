@@ -31,18 +31,26 @@ Code & Text, Image, SVG Vector, Audio, Music and 3D.
 - **The file is the recent file.** Versions belong to the platform file id the shell uses for
   Recent files (`OfficeFile.id`), which a file keeps across saves and Save As.
 - **No duplicate.** A save whose bytes equal the newest version of the file (same digest)
-  keeps nothing new.
-- **What the first save replaced.** When a file has no version yet, its first save also keeps
-  the copy that save replaces (the stored copy of the opened file, read before the save writes
-  it), dated by that file's own last-modified time, unless its bytes equal the saved ones. So
-  the document as it was opened can be restored after the first save. The tab holds that copy
+  keeps nothing new, unless it keeps what it replaced (below); then the saved bytes are the
+  newest version again.
+- **What a save replaced.** A tab's first save of a file also keeps the copy that save
+  replaces (the stored copy of the opened file, read before the save writes it) when its
+  bytes differ both from the saved ones and from the file's newest version: the file's first
+  save, or a file another program changed since its last save here (saved here, edited in
+  Word, reopened, restored and saved: the Word edits stay a version; 2026-12-16 review). It is
+  dated by that file's own last-modified time, kept after the newest version and before this
+  save when that clock is off. So the document as it was opened can be restored after the
+  save. The tab holds that copy
   for its file id until a record of that file has succeeded: a first record that fails (an
   IndexedDB error) is retried with the same copy by the tab's next save, which would otherwise
   read the already overwritten file.
 - **A save never waits for a version.** The version is written after the save has finished;
   a failure says so in a notice ("Could not keep a version of {name}: {error}") and the
   save itself has still succeeded. A browser with no local storage at all is not told again:
-  recovery says so already.
+  recovery says so already. Closing the desktop window waits for the versions saves are
+  still keeping (`localVersionsSettled`), as it waits for a git folder's (within the close
+  guard's limit; desktop-electron.md, Unsaved changes on close). A save holds that wait from
+  its write until its version is queued, since the tab is clean before the version starts.
 
 ## Storage and retention
 
@@ -66,7 +74,11 @@ Code & Text, Image, SVG Vector, Audio, Music and 3D.
   oldest versions of any file until the total is under 200 MiB. A single version over 200 MiB
   is not kept, and nothing else is pruned for it.
 - Removing a file from Recent files, or Clear history, removes its versions too, as it removes
-  the copy kept of it. Delete all local data (Download & storage) deletes the database with
+  the copy kept of it. The versions go first: when they cannot (the database or the lazy chunk
+  unavailable), the recent file stays, so Remove can be retried and no version is left
+  without a way to it. A forget waits for this window's records still under way (hashing,
+  reading what they replaced), so none writes a forgotten file's versions back after it
+  (2026-12-16 review). Delete all local data (Download & storage) deletes the database with
   every other one.
 - Two windows saving at once share the database, so the transaction above orders their
   records too.
@@ -117,7 +129,10 @@ history**, the × in the header.
     saves, and that save is the newest version. The version the file had before stays in the
     list, so a restore is undone by restoring that one, or by closing the tab without saving.
     Restore is disabled for a version in another format than the tab's file now (after a Save As
-    in another format), whose bytes the tab's file could not take; Preview opens it.
+    in another format), whose bytes the tab's file could not take; Preview opens it. It is
+    disabled too in a window where the file is read-only because another window edits it
+    (shell.md, Same file in several windows): the reopened tab would write its recovery copy
+    over that window's (2026-12-16 review); Edit here first, or Preview.
 - The dialog closes on each action. Escape and the × close it.
 
 The workspace agent tool `document_version_history` lists the open file's versions with
@@ -153,12 +168,14 @@ Store (`apps/web/tests/version-store.test.ts`):
 - `each save keeps a version, newest first, with its time, name and size`
 - `a save identical to the newest version keeps no second copy`
 - `the first save also keeps the copy it replaced, dated by that file`
+- `a save keeps the copy it replaced when the file changed since its newest version`
 - `a file keeps its last 20 versions, the oldest pruned first`
 - `all versions stay under 200 MiB, the oldest of any file pruned first` (a version over the
   cap is not kept)
 - `forgetting files removes their versions and bytes`
 - `overlapping records and forgets work from the current index and leave no stray bytes`
 - `bytes no entry names are deleted by the next record or forget`
+- `a forget waits for a record of the same file still under way`
 
 Storage (`packages/platform/tests/storage.test.ts`):
 
@@ -170,7 +187,8 @@ Shell (`apps/web/tests/workspace-versions.test.ts`):
 - `a failed version record is reported and the save still succeeds`
 - `after a failed first record the next save still keeps the copy the first save replaced`
 - `Version history in an editor in the page opens the dialog for the active tab`
-- `removing a recent file removes its versions`
+- `removing a recent file removes its versions` (the versions first; a failure keeps the recent file)
+- `closing the desktop window waits for the version a save is still keeping`
 - `an editor's compare formats reach the tab once mounted, and compare hands it the version`
 - `Preview opens the version in a new tab beside, unsaved and with no file behind it`
 - `the workspace agent lists this file's versions and restores the chosen version after confirmation`
@@ -179,6 +197,7 @@ Shell (`apps/web/tests/workspace-versions.test.ts`):
 - `Restore reopens the tab on the version, unsaved, in its place`
 - `after a rename that saves anew, Restore keeps the name and the next save asks where`
 - `Restore is disabled for a version in another format` (also in the dialog's tests)
+- `Restore is disabled in a window where the file is read-only`
 
 Dialog (`apps/web/tests/components/version-history-dialog.test.ts`):
 

@@ -24,7 +24,7 @@ export class FakePort implements Port {
   readonly onDisconnect = { addListener: (l: Listener<[Port]>) => this.disconnectListeners.push(l) }
   constructor(
     readonly name: string,
-    readonly sender?: { tab?: { id?: number } },
+    readonly sender?: { tab?: { id?: number }; url?: string },
   ) {}
   postMessage(value: unknown) {
     if (this.disconnected) throw new Error('Attempting to use a disconnected port object')
@@ -74,7 +74,10 @@ export const AGENTS_ON = {
   custom: '/usr/bin/node /opt/fake-acp-agent.mjs',
 }
 
-export function setup(options: { agentSettings?: unknown } = {}) {
+/** Where the fake GladOffice tabs are, unless a test says otherwise. */
+export const APP_URL = 'https://gladoffice.com/editor.html'
+
+export function setup(options: { agentSettings?: unknown; pageOrigins?: string[] } = {}) {
   const natives: FakePort[] = []
   let connect: ((port: Port) => void) | undefined
   let lastError: string | undefined
@@ -94,6 +97,7 @@ export function setup(options: { agentSettings?: unknown } = {}) {
       connect = listener
     },
     lastError: () => lastError,
+    pageOrigins: options.pageOrigins ?? ['https://gladoffice.com'],
   }
   createBackground(api)
   const fire = (port: FakePort) => {
@@ -123,8 +127,12 @@ export function setup(options: { agentSettings?: unknown } = {}) {
       lastError = text
     },
     /** A GladOffice tab whose page announced `page_ready`. */
-    openPage(tabId: number, state: PageState = { title: `Tab ${tabId}`, focused: false }) {
-      const port = new FakePort(PAGE_PORT, { tab: { id: tabId } })
+    openPage(
+      tabId: number,
+      state: PageState = { title: `Tab ${tabId}`, focused: false },
+      url = APP_URL,
+    ) {
+      const port = new FakePort(PAGE_PORT, { tab: { id: tabId }, url })
       fire(port)
       port.receive({ state })
       port.receive({ msg: msg({ type: 'page_ready' }) })

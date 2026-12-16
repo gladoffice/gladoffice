@@ -8,7 +8,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { CLOSE_GRACE_MS, SETTLE_MS } from '../src/background'
 import { PAGE_PORT } from '../src/browser'
-import { AGENTS_ON, FakePort, lastStatus, msg, settle, setup } from './fakes'
+import { AGENTS_ON, APP_URL, FakePort, lastStatus, msg, settle, setup } from './fakes'
 
 beforeEach(() => {
   vi.useFakeTimers()
@@ -363,7 +363,7 @@ describe('messages from pages', () => {
     const bg = setup()
     const popup = bg.openPopup()
     vi.advanceTimersByTime(SETTLE_MS)
-    const port = new FakePort(PAGE_PORT, { tab: { id: 1 } })
+    const port = new FakePort(PAGE_PORT, { tab: { id: 1 }, url: APP_URL })
     bg.connect(port)
     port.receive({ state: { title: 'One', focused: true } })
     expect(lastStatus(popup).pages).toEqual([])
@@ -372,6 +372,31 @@ describe('messages from pages', () => {
     expect(lastStatus(popup).pages).toEqual([{ pageId: '1', title: 'One', focused: true }])
     expect(bg.natives).toHaveLength(2)
   })
+})
+
+it('extension admits a page only from an exact GladOffice origin', () => {
+  const bg = setup({ pageOrigins: ['https://gladoffice.com', 'http://127.0.0.1:4174'] })
+  const popup = bg.openPopup()
+  vi.advanceTimersByTime(SETTLE_MS)
+  // another program's page on localhost, another port, a look-alike host, no address at all
+  const refused = [
+    'http://127.0.0.1:8080/',
+    'http://localhost:4174/',
+    'https://gladoffice.com.evil.test/',
+    'https://evil.test/?https://gladoffice.com',
+    undefined,
+  ].map((url, i) => {
+    const port = new FakePort(PAGE_PORT, { tab: { id: 10 + i }, ...(url ? { url } : {}) })
+    bg.connect(port)
+    port.receive({ state: { title: 'Other', focused: true } })
+    port.receive({ msg: msg({ type: 'page_ready' }) })
+    return port
+  })
+  expect(refused.every((port) => port.disconnected)).toBe(true)
+  expect(lastStatus(popup).pages).toEqual([])
+  bg.openPage(1, { title: 'One', focused: true }, 'http://127.0.0.1:4174/editor.html#x')
+  bg.openPage(2, { title: 'Two', focused: false })
+  expect(lastStatus(popup).pages.map((p) => p.pageId)).toEqual(['1', '2'])
 })
 
 it('extension asks every GladOffice tab and answers with the open ones', () => {
@@ -556,6 +581,37 @@ describe('agent host messages', () => {
     again.receive({ msg: msg({ type: 'agent_line', agent: 'a1', line: '{}' }) })
     await settle()
     expect(bg.native.take()).toEqual([])
+  })
+
+  it("extension ends its pages' local agents when the native host goes away", async () => {
+    const bg = setup({ agentSettings: AGENTS_ON })
+    const one = bg.openPage(1, { title: 'One', focused: true })
+    const two = bg.openPage(2)
+    // a1 runs, a2 is still starting, a3 ended already
+    for (const agent of ['a1', 'a2', 'a3'])
+      one.receive({ msg: msg({ type: 'agent_start', agent, entry: 'custom' }) })
+    two.receive({ msg: msg({ type: 'agent_start', agent: 'b1', entry: 'custom' }) })
+    await settle()
+    bg.native.receive(
+      msg({ type: 'agent_started', agent: 'a1', cwd: '/w', mcp: null, pageId: '1' }),
+    )
+    bg.native.receive(
+      msg({ type: 'agent_exit', agent: 'a3', code: 0, reason: 'exited', pageId: '1' }),
+    )
+    // the tab of b1 closes: its agent goes with it
+    two.close()
+    one.take()
+    bg.setLastError('Native host has exited.')
+    bg.native.close()
+    bg.setLastError(undefined)
+    expect(one.take()).toEqual([
+      msg({ type: 'agent_exit', agent: 'a1', code: null, reason: 'failed', pageId: '1' }),
+      msg({ type: 'agent_exit', agent: 'a2', code: null, reason: 'failed', pageId: '1' }),
+    ])
+    // a new relay starts clean: nothing is ended twice
+    vi.advanceTimersByTime(1000)
+    bg.native.close('Native host has exited.')
+    expect(one.take()).toEqual([])
   })
 
   it("extension stops a tab's agents when its port goes away", () => {

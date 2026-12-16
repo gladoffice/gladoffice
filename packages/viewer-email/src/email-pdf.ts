@@ -4,7 +4,7 @@
  * text (the plain body, else the text of the HTML body) with the names of its attachments,
  * through the small text PDF writer. Loaded only on Save As PDF.
  */
-import type { Message } from './message'
+import { hasPlainBody, type Message } from './message'
 import { htmlText } from './sanitize'
 import { textPdf, type PdfBlock } from './text-pdf'
 
@@ -33,7 +33,7 @@ function messageBlocks(message: Message, labels: PdfLabels, date: string): PdfBl
       text: `${labels.attachments}: ${message.attachments.map((a) => a.name).join(', ')}`,
     })
   blocks.push({ kind: 'rule' })
-  const body = message.text ?? (message.html ? htmlText(message.html) : '')
+  const body = hasPlainBody(message) ? message.text! : message.html ? htmlText(message.html) : ''
   blocks.push({ kind: 'text', text: body.trimEnd() })
   return blocks
 }

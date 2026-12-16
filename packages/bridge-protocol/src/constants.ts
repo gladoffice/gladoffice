@@ -48,6 +48,21 @@ export const chromeAllowedOrigins = (): string[] =>
 export const PAGE_MATCHES: readonly string[] = ['https://gladoffice.com/*']
 /** Added by development builds of the extension. */
 export const DEV_PAGE_MATCHES: readonly string[] = ['http://localhost/*', 'http://127.0.0.1/*']
+/**
+ * The exact origins whose pages the background admits (browser-bridge.md, Page origins):
+ * Firefox match patterns cannot name a port, so any page on localhost gets the content script.
+ */
+export const PAGE_ORIGINS: readonly string[] = ['https://gladoffice.com']
+/** Added by development builds: the dev server (4173) and the test preview (4174). */
+export const DEV_PAGE_ORIGINS: readonly string[] = [
+  'http://localhost:4173',
+  'http://127.0.0.1:4173',
+  'http://localhost:4174',
+  'http://127.0.0.1:4174',
+]
+/** A `--dev-origin` a development build may add: localhost or 127.0.0.1, over http, with a port. */
+export const isDevPageOrigin = (origin: string): boolean =>
+  /^http:\/\/(localhost|127\.0\.0\.1):[1-9]\d{0,4}$/.test(origin)
 
 /** The marker property of a hop D `window.postMessage` envelope. */
 export const PAGE_MARK = 'gladofficeBridge'

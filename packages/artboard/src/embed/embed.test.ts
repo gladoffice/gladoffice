@@ -247,6 +247,28 @@ describe('embeds on the canvas', () => {
     document.body.replaceChildren()
   })
 
+  it('an embed whose id is not a string loads nothing on open', () => {
+    const el = createEmbed(ok(YOUTUBE), { x: 0, y: 0, width: 640, height: 360 })
+    const doc = createDocument({ width: 1280, height: 720 })
+    doc.pages[0]!.elements = [el]
+    const json = JSON.parse(serializeDoc(doc))
+    for (const id of [null, '']) {
+      json.pages[0].elements[0].id = id
+      const opened = parseGladOfficeFile(JSON.stringify(json))
+      const host = document.body.appendChild(document.createElement('div'))
+      const app = mount(PageRenderer, {
+        target: host,
+        props: { page: opened.pages[0]!, width: 1280, height: 720 },
+        context: embedLiveContext('canvas'),
+      })
+      flushSync()
+      expect(host.querySelector('iframe')).toBeNull()
+      expect(host.querySelector('[data-embed-preview]')).toBeNull()
+      void unmount(app)
+      host.remove()
+    }
+  })
+
   it('loads nothing until Preview, then frames it sandboxed for this session', () => {
     const el = createEmbed(ok(YOUTUBE), { x: 0, y: 0, width: 640, height: 360 })
     const doc = createDocument({ width: 1280, height: 720 })

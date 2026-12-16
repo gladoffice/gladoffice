@@ -1,9 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 // The Install dialog's Storage (docs/spec/shell.md, Install › Storage): the used size, the
 // breakdown of the offline caches and a line under each button.
-import { afterEach, expect, it } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, tick, unmount } from 'svelte'
 import type { StorageStore } from '../../src/components/StorageSection.svelte'
+
+const elsewhere = vi.hoisted(() => ({ unsaved: false, fails: false }))
+vi.mock('../../src/lib/workspace/file-lock', () => ({
+  unsavedInOtherWindows: async () => {
+    if (elsewhere.fails) throw new Error('recovery copies unreadable')
+    return elsewhere.unsaved
+  },
+}))
 
 // the shell's theme code reads a media query when it loads
 window.matchMedia ??= ((query: string) =>
@@ -87,12 +95,59 @@ it('Clear all data says what it could not clear instead of failing silently', as
   document.getElementById('install-clear-all')!.click()
   await settle()
   document.getElementById('install-clear-all-confirm-button')!.click()
-  await settle()
+  // it first asks the other windows (a lazy module)
+  await vi.waitFor(() => expect(document.getElementById('install-clear-all-error')).not.toBeNull())
   const error = document.getElementById('install-clear-all-error')
   expect(error?.getAttribute('role')).toBe('alert')
   expect(error?.textContent).toBe(
     'Some data could not be cleared: agent-work could not be deleted: Permission denied',
   )
+})
+
+it('Clear all data refuses while another window has unsaved work', async () => {
+  // that window's recovery copy would be deleted with the databases (shell.md, Install › Storage)
+  elsewhere.unsaved = true
+  let cleared = false
+  component = mount(StorageSection, {
+    target: document.body,
+    props: {
+      store: {
+        ...store({ used: 1 * MB, downloads: 0, parts: undefined }),
+        clearAll: async () => void (cleared = true),
+      },
+    },
+  })
+  try {
+    await settle()
+    document.getElementById('install-clear-all')!.click()
+    await vi.waitFor(() =>
+      expect(document.getElementById('install-clear-all-unsaved')).not.toBeNull(),
+    )
+    expect(document.getElementById('install-clear-all-confirm-button')).toBeNull()
+    expect(cleared).toBe(false)
+  } finally {
+    elsewhere.unsaved = false
+  }
+})
+
+it('Clear all data stays refused when the other windows cannot be asked', async () => {
+  elsewhere.fails = true
+  component = mount(StorageSection, {
+    target: document.body,
+    props: { store: store({ used: 1 * MB, downloads: 0, parts: undefined }) },
+  })
+  try {
+    await settle()
+    document.getElementById('install-clear-all')!.click()
+    await vi.waitFor(() =>
+      expect(document.getElementById('install-clear-all-check-failed')?.textContent).toContain(
+        'recovery copies unreadable',
+      ),
+    )
+    expect(document.getElementById('install-clear-all-confirm-button')).toBeNull()
+  } finally {
+    elsewhere.fails = false
+  }
 })
 
 it('without the Cache API Storage shows no breakdown', async () => {

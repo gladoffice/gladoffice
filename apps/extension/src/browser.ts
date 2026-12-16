@@ -11,7 +11,8 @@ export interface Event<Listener> {
 /** `runtime.Port`: a content script, popup or native host connection. */
 export interface Port {
   readonly name: string
-  readonly sender?: { tab?: { id?: number } } | undefined
+  /** `url`: the sender frame's address, from the browser (never from the page) */
+  readonly sender?: { tab?: { id?: number }; url?: string } | undefined
   /** Firefox: why the port closed. Chrome reports it in `runtime.lastError` instead. */
   readonly error?: { message?: string } | null
   postMessage(message: unknown): void
