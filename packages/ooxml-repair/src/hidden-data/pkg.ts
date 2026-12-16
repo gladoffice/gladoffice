@@ -281,6 +281,16 @@ export class Pkg {
     const named = new Set([...text.matchAll(/=\s*(["'])(.*?)\1/g)].map((m) => m[2]))
     for (const r of this.rels(source))
       if (NAMED_BY_ID.has(r.type) && !named.has(r.id)) this.dropRel(source, r.id)
+    // a diagram's drawing is named by its data part (`dsp:dataModelExt relId`)
+    const data = this.rels(source)
+      .filter((r) => r.type === 'diagramData' && this.has(r.part))
+      .map((r) => {
+        const root = this.xml(r.part)
+        return root ? serialize(root) : ''
+      })
+      .join('')
+    for (const r of this.rels(source))
+      if (r.type === 'diagramDrawing' && !data.includes(`"${r.id}"`)) this.dropRel(source, r.id)
   }
 
   /** The package rebuilt (the original bytes when nothing changed), then repaired. */

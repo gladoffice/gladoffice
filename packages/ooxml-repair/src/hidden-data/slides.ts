@@ -2,7 +2,7 @@
 // PowerPoint's categories (docs/spec/office-hidden-data.md): comments (classic and
 // modern), hidden slides, speaker notes.
 import { attr } from '../xml'
-import { dropPartTitles, found, named, type Handler } from './common'
+import { dropPartTitles, dropUnnamedPeople, found, named, type Handler } from './common'
 import { removeEl, textOf, type Pkg } from './pkg'
 
 interface Slide {
@@ -69,22 +69,24 @@ export const hiddenSlides: Handler = {
     for (const el of named(pkg.xml(pkg.main), 'sldId'))
       if (el.name !== 'p:sldId' && ids.has(attr(el, 'id') ?? '')) removeEl(el)
     dropPartTitles(pkg)
-    const commented = slides(pkg).some((s) =>
-      pkg.rels(s.part).some((r) => r.type === 'comments' && pkg.has(r.part)),
+    dropUnnamedPeople(
+      pkg,
+      authorLists(pkg),
+      slides(pkg).flatMap((s) => pkg.targets(s.part, 'comments')),
+      ['authorId'],
     )
-    if (!commented) for (const p of authorLists(pkg)) pkg.remove(p)
   },
 }
 
 const notesPages = (pkg: Pkg) =>
   slides(pkg).flatMap((s) => pkg.targets(s.part, 'notesSlide').map((part) => ({ s, part })))
 
-/** A notes page's text, or `(picture)` for one that holds only pictures. */
+/** A notes page's text, or `(picture)` for one that holds only pictures (or a picture fill). */
 function notesText(pkg: Pkg, part: string): string {
   const root = pkg.xml(part)
   const text = root ? textOf(root).trim() : ''
   if (text) return text
-  return named(root, 'pic', 'graphicFrame').length ? '(picture)' : ''
+  return named(root, 'blip', 'graphicFrame').length ? '(picture)' : ''
 }
 
 export const notes: Handler = {

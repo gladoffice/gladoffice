@@ -3,7 +3,14 @@
 // hidden sheets, hidden rows and columns, linked workbooks.
 import { shiftFormula } from '../formula-shift'
 import { attr, children, make, removeAttr, serialize, setAttr, touch, type El } from '../xml'
-import { dropPartTitles, externalRels, found, named, type Handler } from './common'
+import {
+  dropPartTitles,
+  dropUnnamedPeople,
+  externalRels,
+  found,
+  named,
+  type Handler,
+} from './common'
 import { decode, localName, removeEl, textOf, type Pkg } from './pkg'
 
 interface Sheet {
@@ -106,12 +113,18 @@ function dropSheetRefs(formula: string, names: string[]): string {
 const hasExternal = (formula: string) =>
   formula
     .split(/("(?:[^"]|"")*")/)
-    .some((part, i) => i % 2 === 0 && /(^|[^\w.\]])'?\[\d+\][^![\]"(),]*'?!/.test(part))
+    .some(
+      (part, i) =>
+        i % 2 === 0 && /(^|[^\w.\]])(?:'\[\d+\](?:[^']|'')*'|\[\d+\][\w.À-￿]*)!/.test(part),
+    )
 
-const cellAt = (ref: string | undefined) => {
+type At = { row: number; col: number }
+const cellAt = (ref: string | undefined): At | undefined => {
   const m = ref ? /^([A-Za-z]{1,3})(\d+)$/.exec(ref) : null
   return m ? { col: COLUMN(m[1]!), row: Number(m[2]) } : undefined
 }
+const inside = (c: At, a: At, b: At) =>
+  c.row >= a.row && c.row <= b.row && c.col >= a.col && c.col <= b.col
 
 /**
  * Drop a cell's formula (its last value stays). The cells that share a dropped shared formula
@@ -193,18 +206,48 @@ export const sheetComments: Handler = {
 
 /**
  * Every formula's last value and every chart's cached data go and the workbook is calculated
- * on load: a value computed from a removed sheet (directly, through another cell or INDIRECT)
- * must not stay in a cache.
+ * on load: a value computed from a removed sheet or a cleared cell (directly, through another
+ * cell or INDIRECT) must not stay in a cache.
  */
 function dropCaches(pkg: Pkg): void {
-  for (const s of present(pkg))
-    for (const f of named(pkg.xml(s.part), 'f')) {
-      const cell = f.parent!
+  for (const s of present(pkg)) {
+    const root = pkg.xml(s.part)!
+    const formulas = named(root, 'f')
+    const masters = new Map(
+      formulas
+        .filter((f) => attr(f, 't') === 'shared' && attr(f, 'ref') !== undefined)
+        .map((f) => [attr(f, 'si'), textOf(f)]),
+    )
+    const cells = new Set<El>()
+    const ranges: { a: At; b: At }[] = []
+    for (const f of formulas) {
+      const shared = attr(f, 't') === 'shared'
+      const text = (shared && masters.get(attr(f, 'si'))) || textOf(f)
+      // a linked workbook's value is the link's, and Links to other files breaks it to that value
+      if (hasExternal(text) && !text.includes('#REF!')) continue
+      cells.add(f.parent!)
+      // an array formula's other cells hold its results with no formula of their own
+      const [a, b = a] = shared ? [] : (attr(f, 'ref') ?? '').split(':').map(cellAt)
+      if (a && b) ranges.push({ a, b })
+    }
+    if (ranges.length)
+      for (const c of named(root, 'c')) {
+        const at = cellAt(attr(c, 'r'))
+        if (at && ranges.some(({ a, b }) => inside(at, a, b))) cells.add(c)
+      }
+    for (const cell of cells) {
       for (const v of children(cell).filter((k) => localName(k) === 'v')) removeEl(v)
       removeAttr(cell, 't')
     }
+  }
   for (const part of pkg.parts().filter((p) => /^xl\/charts\/[^/]+\.xml$/.test(p)))
-    for (const cache of named(pkg.xml(part), 'numCache', 'strCache', 'multiLvlStrCache'))
+    for (const cache of named(
+      pkg.xml(part),
+      'numCache',
+      'strCache',
+      'multiLvlStrCache',
+      'dlblRangeCache',
+    ))
       removeEl(cache)
   const book = pkg.xml(pkg.main)!
   const calc = named(book, 'calcPr')[0]
@@ -275,8 +318,12 @@ export const hiddenSheets: Handler = {
     blankStrings(pkg, strings)
     dropCalcChain(pkg)
     dropPartTitles(pkg)
-    if (!present(pkg).some((s) => pkg.targets(s.part, 'threadedComment').length))
-      for (const p of personLists(pkg)) pkg.remove(p)
+    dropUnnamedPeople(
+      pkg,
+      personLists(pkg),
+      present(pkg).flatMap((s) => pkg.targets(s.part, 'threadedComment')),
+      ['personId', 'mentionpersonId'],
+    )
   },
 }
 
@@ -327,9 +374,7 @@ export const hiddenRowsColumns: Handler = {
       for (const link of named(root, 'hyperlink')) {
         const [a, b = a] = (attr(link, 'ref') ?? '').split(':').map(cellAt)
         if (!a || !b) continue
-        if (
-          cleared.some((c) => c.row >= a.row && c.row <= b.row && c.col >= a.col && c.col <= b.col)
-        ) {
+        if (cleared.some((c) => inside(c, a, b))) {
           const list = link.parent!
           removeEl(link)
           if (!children(list).length) removeEl(list)
@@ -346,6 +391,7 @@ export const hiddenRowsColumns: Handler = {
         touch(el)
       }
     }
+    dropCaches(pkg)
     blankStrings(pkg, strings)
     dropCalcChain(pkg)
   },

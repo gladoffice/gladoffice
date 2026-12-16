@@ -163,12 +163,18 @@ export const hiddenText: Handler = {
   },
   remove(pkg) {
     const paragraphs = new Set<El>()
+    const holders = new Set<El>()
     for (const run of hiddenRuns(pkg)) {
       let p = run.parent
-      while (p && p.name !== 'w:p') p = p.parent
+      while (p && p.name !== 'w:p') {
+        if (p.name === 'w:fldSimple' || p.name === 'w:hyperlink') holders.add(p)
+        p = p.parent
+      }
       if (p) paragraphs.add(p)
       removeEl(run)
     }
+    // a simple field or hyperlink whose runs were all hidden keeps its code or link otherwise
+    for (const holder of holders) if (!walk(holder).some((k) => k.name === 'w:r')) removeEl(holder)
     // a paragraph left empty whose mark is hidden goes, when a paragraph follows
     for (const p of paragraphs) {
       const mark = child(child(child(p, 'w:pPr'), 'w:rPr'), 'w:vanish')

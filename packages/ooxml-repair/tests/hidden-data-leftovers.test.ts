@@ -10,6 +10,7 @@ import {
   XLSX_STYLES,
   hiddenDocx,
   hiddenPptx,
+  hiddenXlsx,
   plainPhoto,
   rels,
   types,
@@ -128,6 +129,55 @@ describe('Word', () => {
       'hidden-text',
     )
   })
+
+  it('a simple field and a hyperlink whose runs are all hidden go whole', async () => {
+    const hidden = '<w:rPr><w:vanish/></w:rPr>'
+    const source = patch(
+      docxWith(
+        `<w:p><w:r><w:t>Shown</w:t></w:r><w:fldSimple w:instr=" XE &quot;Secret index&quot; "><w:r>${hidden}<w:t>x</w:t></w:r></w:fldSimple>` +
+          `<w:hyperlink r:id="rId31"><w:r>${hidden}<w:t>mail</w:t></w:r></w:hyperlink></w:p>`,
+      ),
+      {
+        'word/_rels/document.xml.rels': addRels(
+          rel('rId31', 'hyperlink', 'mailto:secret@acme.example', true),
+        ),
+      },
+    )
+    const out = await removeHiddenData(source, 'docx', ['hidden-text'])
+    expect(holding(out, 'Secret index')).toEqual([])
+    expect(holding(out, 'secret@acme.example')).toEqual([])
+    expect(text(out, 'word/document.xml')).toContain('Shown')
+  })
+
+  it('an accepted deletion takes its SmartArt drawing with it, a kept one keeps it', async () => {
+    const diagram = (n: number) =>
+      `<w:drawing><wp:inline><wp:extent cx="1" cy="1"/><wp:docPr id="${n}" name="Diagram"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/diagram"><dgm:relIds xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" r:dm="rId4${n}" r:lo="rId5${n}" r:qs="rId6${n}" r:cs="rId7${n}"/></a:graphicData></a:graphic></wp:inline></w:drawing>`
+    const parts = (n: number, secret: string) => ({
+      [`word/diagrams/data${n}.xml`]: `${HEAD}<dgm:dataModel xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:dsp="http://schemas.microsoft.com/office/drawing/2008/diagram"><dgm:ptLst/><dgm:extLst><a:ext xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" uri="http://schemas.microsoft.com/office/drawing/2008/diagram"><dsp:dataModelExt relId="rId8${n}"/></a:ext></dgm:extLst></dgm:dataModel>`,
+      [`word/diagrams/drawing${n}.xml`]: `${HEAD}<dsp:drawing xmlns:dsp="http://schemas.microsoft.com/office/drawing/2008/diagram"><dsp:spTree>${secret}</dsp:spTree></dsp:drawing>`,
+      [`word/diagrams/layout${n}.xml`]: `${HEAD}<layoutDef/>`,
+      [`word/diagrams/quickStyle${n}.xml`]: `${HEAD}<styleDef/>`,
+      [`word/diagrams/colors${n}.xml`]: `${HEAD}<colorsDef/>`,
+    })
+    const rels = (n: number) =>
+      rel(`rId4${n}`, 'diagramData', `diagrams/data${n}.xml`) +
+      rel(`rId5${n}`, 'diagramLayout', `diagrams/layout${n}.xml`) +
+      rel(`rId6${n}`, 'diagramQuickStyle', `diagrams/quickStyle${n}.xml`) +
+      rel(`rId7${n}`, 'diagramColors', `diagrams/colors${n}.xml`) +
+      `<Relationship Id="rId8${n}" Type="http://schemas.microsoft.com/office/2007/relationships/diagramDrawing" Target="diagrams/drawing${n}.xml"/>`
+    const source = patch(
+      docxWith(`<w:p><w:del ${DEL}><w:r>${diagram(1)}</w:r></w:del><w:r>${diagram(2)}</w:r></w:p>`),
+      {
+        ...parts(1, 'SECRET-ORG-CHART'),
+        ...parts(2, 'KEPT-ORG-CHART'),
+        'word/_rels/document.xml.rels': addRels(rels(1) + rels(2)),
+      },
+    )
+    const out = await removeHiddenData(source, 'docx', ['revisions'])
+    expect(holding(out, 'SECRET-ORG-CHART')).toEqual([])
+    expect(holding(out, 'KEPT-ORG-CHART')).toEqual(['word/diagrams/drawing2.xml'])
+    expect(text(out, 'word/_rels/document.xml.rels')).toContain('diagrams/drawing2.xml')
+  })
 })
 
 const WS = `${O}spreadsheetml.worksheet+xml`
@@ -197,7 +247,7 @@ function xlsx(
 const rows = (...cells: string[]) =>
   `<sheetData>${cells.map((c, i) => `<row r="${i + 1}">${c}</row>`).join('')}</sheetData>`
 
-const CHART = `${HEAD}<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart><c:plotArea><c:barChart><c:ser><c:idx val="0"/><c:order val="0"/><c:val><c:numRef><c:f>Hidden!$A$1</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val="1"/><c:pt idx="0"><c:v>123456</c:v></c:pt></c:numCache></c:numRef></c:val></c:ser><c:ser><c:idx val="1"/><c:order val="1"/><c:tx><c:strRef><c:f>Visible!$D$1</c:f><c:strCache><c:ptCount val="1"/><c:pt idx="0"><c:v>Pay 123456</c:v></c:pt></c:strCache></c:strRef></c:tx><c:val><c:numRef><c:f>Visible!$B$2</c:f><c:numCache><c:ptCount val="1"/><c:pt idx="0"><c:v>246912</c:v></c:pt></c:numCache></c:numRef></c:val></c:ser></c:barChart></c:plotArea></c:chart></c:chartSpace>`
+const CHART = `${HEAD}<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart><c:plotArea><c:barChart><c:ser><c:idx val="0"/><c:order val="0"/><c:val><c:numRef><c:f>Hidden!$A$1</c:f><c:numCache><c:formatCode>General</c:formatCode><c:ptCount val="1"/><c:pt idx="0"><c:v>123456</c:v></c:pt></c:numCache></c:numRef></c:val><c:extLst><c:ext uri="{02D57815-91ED-43cb-92C2-25804820EDAC}" xmlns:c15="http://schemas.microsoft.com/office/drawing/2012/chart"><c15:datalabelsRange><c15:f>Hidden!$B$1</c15:f><c15:dlblRangeCache><c:ptCount val="1"/><c:pt idx="0"><c:v>Label 123456</c:v></c:pt></c15:dlblRangeCache></c15:datalabelsRange></c:ext></c:extLst></c:ser><c:ser><c:idx val="1"/><c:order val="1"/><c:tx><c:strRef><c:f>Visible!$D$1</c:f><c:strCache><c:ptCount val="1"/><c:pt idx="0"><c:v>Pay 123456</c:v></c:pt></c:strCache></c:strRef></c:tx><c:val><c:numRef><c:f>Visible!$B$2</c:f><c:numCache><c:ptCount val="1"/><c:pt idx="0"><c:v>246912</c:v></c:pt></c:numCache></c:numRef></c:val></c:ser></c:barChart></c:plotArea></c:chart></c:chartSpace>`
 const DRAWING = `${HEAD}<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart"><xdr:absoluteAnchor><xdr:pos x="0" y="0"/><xdr:ext cx="914400" cy="914400"/><xdr:graphicFrame macro=""><xdr:nvGraphicFramePr><xdr:cNvPr id="2" name="Chart 1"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart r:id="rId1"/></a:graphicData></a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:absoluteAnchor></xdr:wsDr>`
 
 describe('Excel', () => {
@@ -209,11 +259,16 @@ describe('Excel', () => {
           xml:
             rows(
               '<c r="B1"><f>Hidden!A1</f><v>123456</v></c><c r="C1" t="str"><f>INDIRECT("Hidden!A1")&amp;""</f><v>123456</v></c><c r="D1" t="str"><f>"Pay "&amp;B1</f><v>Pay 123456</v></c>',
-              '<c r="B2"><f>B1*2</f><v>246912</v></c>',
+              '<c r="B2"><f>B1*2</f><v>246912</v></c><c r="E2"><f t="array" ref="E2:E3">Hidden!A1:A2</f><v>123456</v></c>',
+              '<c r="E3"><v>654321</v></c>',
             ) + '<drawing r:id="rId1"/>',
           rels: [['rId1', 'drawing', '../drawings/drawing1.xml']],
         },
-        { name: 'Hidden', state: 'hidden', xml: rows('<c r="A1"><v>123456</v></c>') },
+        {
+          name: 'Hidden',
+          state: 'hidden',
+          xml: rows('<c r="A1"><v>123456</v></c>', '<c r="A2"><v>654321</v></c>'),
+        },
       ],
       {
         'xl/drawings/drawing1.xml': DRAWING,
@@ -224,13 +279,35 @@ describe('Excel', () => {
     const out = await removeHiddenData(source, 'xlsx', ['hidden-sheets'])
     expect(holding(out, '123456')).toEqual([])
     expect(holding(out, '246912')).toEqual([])
+    // the array formula's other cells hold its results without a formula of their own
+    expect(holding(out, '654321')).toEqual([])
     const sheet = text(out, 'xl/worksheets/sheet1.xml')!
     expect(sheet).toContain('<c r="B1"><f>#REF!</f></c>')
     expect(sheet).toContain('<c r="B2"><f>B1*2</f></c>')
     expect(text(out, 'xl/workbook.xml')).toMatch(/<calcPr [^>]*fullCalcOnLoad="1"/)
     const chart = text(out, 'xl/charts/chart1.xml')!
     expect(chart).toContain('<c:f>#REF!</c:f>')
-    expect(chart).not.toMatch(/numCache|strCache/)
+    expect(chart).not.toMatch(/numCache|strCache|dlblRangeCache/)
+  })
+
+  it('a linked value stays when hidden sheets and links go together', async () => {
+    const out = await removeHiddenData(hiddenXlsx(), 'xlsx', ['hidden-sheets', 'external-links'])
+    expect(text(out, 'xl/worksheets/sheet1.xml')).toContain('<c r="C1"><v>7</v></c>')
+  })
+
+  it('cleared hidden cells leave no value in formula or chart caches', async () => {
+    const source = xlsx([
+      {
+        name: 'Pay',
+        xml: rows(
+          '<c r="A1"><v>1</v></c><c r="B1"><f>SUM(A1:A2)</f><v>999999</v></c>',
+          '<c r="A2"><v>999998</v></c>',
+        ).replace('<row r="2">', '<row r="2" hidden="1">'),
+      },
+    ])
+    const out = await removeHiddenData(source, 'xlsx', ['hidden-rows-columns'])
+    expect(holding(out, '99999')).toEqual([])
+    expect(text(out, 'xl/worksheets/sheet1.xml')).toContain('<c r="B1"><f>SUM(A1:A2)</f></c>')
   })
 
   it('3-D references naming a removed sheet become #REF!', async () => {
@@ -287,8 +364,8 @@ describe('Excel', () => {
     const out = await removeHiddenData(source, 'xlsx', ['hidden-rows-columns'])
     const sheet = text(out, 'xl/worksheets/sheet1.xml')!
     expect(sheet).toContain('<c r="A1"/>')
-    expect(sheet).toContain('<c r="A2"><f>B2*2</f><v>4</v></c>')
-    expect(sheet).toContain('<c r="A3"><f>B3*2</f><v>6</v></c>')
+    expect(sheet).toContain('<c r="A2"><f>B2*2</f></c>')
+    expect(sheet).toContain('<c r="A3"><f>B3*2</f></c>')
   })
 
   it('a table reference is no external link', async () => {
@@ -297,7 +374,7 @@ describe('Excel', () => {
         {
           name: 'Budget',
           xml: rows(
-            '<c r="A1"><f>SUM(Budget[2025])</f><v>10</v></c><c r="B1"><f>SUM(Budget[[#This Row],[2025]])</f><v>3</v></c><c r="C1"><f>[1]Rates!A1</f><v>7</v></c>',
+            '<c r="A1"><f>SUM(Budget[2025])</f><v>10</v></c><c r="B1"><f>SUM(Budget[[#This Row],[2025]])</f><v>3</v></c><c r="C1"><f>[1]Rates!A1</f><v>7</v></c><c r="D1"><f>\'[1]Rates (USD)\'!A1</f><v>8</v></c><c r="E1"><f>[2025]+Budget!A1</f><v>9</v></c>',
           ),
         },
       ],
@@ -315,6 +392,8 @@ describe('Excel', () => {
     expect(sheet).toContain('<f>SUM(Budget[2025])</f>')
     expect(sheet).toContain('<f>SUM(Budget[[#This Row],[2025]])</f>')
     expect(sheet).toContain('<c r="C1"><v>7</v></c>')
+    expect(sheet).toContain('<c r="D1"><v>8</v></c>')
+    expect(sheet).toContain('<f>[2025]+Budget!A1</f>')
     expect(text(out, 'xl/workbook.xml')).toContain(
       '<definedName name="Year">Budget[2025]</definedName>',
     )
@@ -353,6 +432,28 @@ describe('Excel', () => {
     const out = await removeHiddenData(source, 'xlsx', ['hidden-sheets'])
     expect(holding(out, 'Reviewer Rex')).toEqual([])
     expect(holding(out, 'rex@acme.example')).toEqual([])
+    // with another reviewer's comment left, only Rex goes from the list
+    const shared = patch(source, {
+      'xl/worksheets/_rels/sheet1.xml.rels': rels([
+        [
+          'rId1',
+          'http://schemas.microsoft.com/office/2017/10/relationships/threadedComment',
+          '../threadedComments/threadedComment2.xml',
+        ],
+      ]),
+      'xl/threadedComments/threadedComment2.xml': `${HEAD}<ThreadedComments xmlns="http://schemas.microsoft.com/office/spreadsheetml/2018/threadedcomments"><threadedComment ref="A1" dT="2026-01-01T00:00:00.00" personId="{C}" id="{D}"><text>Fine</text></threadedComment></ThreadedComments>`,
+      'xl/persons/person.xml': (old) =>
+        old.replace(
+          '</personList>',
+          '<person displayName="Bob Kept" id="{C}" userId="bob@acme.example" providerId="AD"/></personList>',
+        ),
+      '[Content_Types].xml': addTypes(
+        '<Override PartName="/xl/threadedComments/threadedComment2.xml" ContentType="application/vnd.ms-excel.threadedcomments+xml"/>',
+      ),
+    })
+    const both = await removeHiddenData(shared, 'xlsx', ['hidden-sheets'])
+    expect(holding(both, 'Reviewer Rex')).toEqual([])
+    expect(holding(both, 'Bob Kept')).toEqual(['xl/persons/person.xml'])
     // a person list left behind on its own is still found, so it can be removed
     const orphan = patch(source, {
       'xl/worksheets/_rels/sheet2.xml.rels': null,
@@ -386,8 +487,30 @@ describe('PowerPoint', () => {
     expect((await inspectHiddenData(out, 'pptx')).map((f) => f.category)).not.toContain('comments')
   })
 
+  it('removing a hidden slide removes only the authors no comment names any more', async () => {
+    // Alice (id 1) commented only on hidden slide 2; Jane keeps her comments on slides 1 and 3
+    const source = patch(hiddenPptx(), {
+      'ppt/commentAuthors.xml': (old) =>
+        old.replace(
+          '</p:cmAuthorLst>',
+          '<p:cmAuthor id="1" name="Alice Gone" initials="AG" lastIdx="1" clrIdx="1"/></p:cmAuthorLst>',
+        ),
+      'ppt/comments/comment2.xml': `${HEAD}<p:cmLst xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:cm authorId="1" dt="2026-01-01T00:00:00.000" idx="1"><p:pos x="1" y="1"/><p:text>Private</p:text></p:cm></p:cmLst>`,
+      'ppt/slides/_rels/slide2.xml.rels': addRels(
+        rel('rId9', 'comments', '../comments/comment2.xml'),
+      ),
+      '[Content_Types].xml': addTypes(
+        `<Override PartName="/ppt/comments/comment2.xml" ContentType="${O}presentationml.comments+xml"/>`,
+      ),
+    })
+    const out = await removeHiddenData(source, 'pptx', ['hidden-slides'])
+    expect(holding(out, 'Alice Gone')).toEqual([])
+    expect(text(out, 'ppt/commentAuthors.xml')).toContain('name="Jane Doe"')
+  })
+
   it('image-only speaker notes are found', async () => {
-    const pic = `<p:pic><p:nvPicPr><p:cNvPr id="3" name="Shot"/><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="rId9"/></p:blipFill><p:spPr/></p:pic>`
+    // a shape filled with the picture: no text, no picture element
+    const pic = `<p:sp><p:nvSpPr><p:cNvPr id="3" name="Shot"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:blipFill><a:blip r:embed="rId9"/></a:blipFill></p:spPr></p:sp>`
     const source = patch(hiddenPptx(), {
       'ppt/notesSlides/notesSlide1.xml': (old) => old.replace(/<p:sp>.*<\/p:sp>/, pic),
       'ppt/notesSlides/_rels/notesSlide1.xml.rels': addRels(
