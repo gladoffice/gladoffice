@@ -18,10 +18,26 @@
   let field = $state<CodeField>()
   // Code & Text's entry, loaded whole: a static import would split CodeMirror out of its
   // chunk, one request more in Code & Text's first open (svg-editor.md, Code mode)
-  const codeField = import('@gladoffice/code').then((code) => code.CodeField)
+  let loadFailed = false
+  function loadField() {
+    loadFailed = false
+    return import('@gladoffice/code').then(
+      (code) => code.CodeField,
+      (reason) => {
+        loadFailed = true
+        throw reason
+      },
+    )
+  }
+  let codeField = $state(loadField())
   let pane = $state<HTMLElement>()
   const open = $derived(editor.mode.code)
   const dirty = $derived(draft !== shown)
+
+  // offline before the chunk was cached: opening Code mode again tries again
+  $effect(() => {
+    if (open && loadFailed) codeField = loadField()
+  })
 
   function showDrawing(): void {
     const text = serializeSvgFile(editor.document.project)
@@ -102,6 +118,8 @@
         onSubmit={apply}
         onEscape={toCanvas}
       />
+    {:catch}
+      <p class="code-pane-error" role="alert">{t('code.loadFailed')}</p>
     {/await}
   </div>
 </section>

@@ -93,10 +93,17 @@
         ],
       }),
     })
-    void loadSyntax('xml', 'drawing.svg').then((language) => {
-      if (language) view?.dispatch({ effects: syntax.reconfigure(language) })
-    })
-    return () => view?.destroy()
+    // offline without the language chunk the field stays plain text
+    loadSyntax('xml', 'drawing.svg').then(
+      (language) => {
+        if (language) view?.dispatch({ effects: syntax.reconfigure(language) })
+      },
+      () => {},
+    )
+    return () => {
+      view?.destroy()
+      view = undefined
+    }
   })
 </script>
 

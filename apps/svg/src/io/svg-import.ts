@@ -31,7 +31,13 @@ import {
   mapImportedFilters,
   mapImportedMarkers,
 } from './svg-import-effects'
-import { isAttributeProperty, parseStyleSheet, resolveMatchedStyle, type CssRule } from './svg-css'
+import {
+  isAttributeProperty,
+  parseDeclarations,
+  parseStyleSheet,
+  resolveMatchedStyle,
+  type CssRule,
+} from './svg-css'
 import { shapeFromPath } from './shape-file'
 import { NO_BACKGROUND } from '../model/background'
 import { BACKGROUND_ATTRIBUTE, fallbackLayerName } from './svg-serialization'
@@ -236,6 +242,8 @@ function collectAttrs(
     if (geometry.has(name) || GEOMETRY_PROPERTIES.has(name) || MAPPED_PROPERTIES.has(name)) continue
     keep(name, attribute.value)
   }
+  // a kept rule may be !important too, so an inline !important must stay one to win
+  const important = parseDeclarations(element.getAttribute('style') ?? '').important
   for (const [property, value] of declarations) {
     if (
       geometry.has(property) ||
@@ -244,7 +252,7 @@ function collectAttrs(
     )
       continue
     if (isAttributeProperty(property)) keep(property, value)
-    else style.push(`${property}:${value}`)
+    else style.push(`${property}:${value}${important.has(property) ? ' !important' : ''}`)
   }
   const display = propertyValue(element, declarations, 'display')
   if (display !== null && display.trim() !== 'none') keep('display', display)

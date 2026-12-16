@@ -45,6 +45,7 @@ export const en = {
   'code.discard': 'Discard',
   'code.notApplied': 'Not applied',
   'code.error': 'Nothing changed: {error}',
+  'code.loadFailed': 'The code editor could not be loaded. Open Code mode again to try again.',
 
   'toolbar.label': 'Drawing tools',
   'tool.select': 'Select',

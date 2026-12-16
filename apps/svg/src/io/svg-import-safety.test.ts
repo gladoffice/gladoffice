@@ -393,6 +393,16 @@ describe('an SVG animated by its own CSS saves with its animation', () => {
     expect(style('r')).not.toContain('animation')
   })
 
+  it('an inline !important declaration still wins over a kept !important rule', () => {
+    const { style } = savedCss(
+      `<svg ${SVG} width="100" height="100"><style>` +
+        `@-webkit-keyframes spin { to { transform: rotate(360deg) } }` +
+        `.x { -webkit-animation: spin 2s infinite !important }</style>` +
+        `<rect class="x" id="r" style="-webkit-animation: none !important" width="40" height="40"/></svg>`,
+    )
+    expect(style('r')).toMatch(/-webkit-animation:\s*none\s*!important/)
+  })
+
   it('a spinner keeps transform-box and transform-origin with its animation', () => {
     const { css, style } = savedCss(
       `<svg ${SVG} width="100" height="100"><style>` +
