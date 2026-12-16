@@ -62,7 +62,8 @@ where the encoder counts it (Ogg, M4A and FLAC encode in chunks and add "40%"; t
 encoder is one call and shows the step alone). A song already rendered goes straight to
 that step. While an export runs, a **Cancel** button (`cancel`) sits beside the status: it
 stops the export at once, writes no file, hands nothing to the shell and clears the
-status; it shows no error. Cancel terminates the encoder Worker and stops waiting for the
+status; it shows no error, while a converter is still loading too (`Cancel stops a notation
+export while its converter loads`, `apps/music/tests/export-cancel.test.ts`). Cancel terminates the encoder Worker and stops waiting for the
 render (the render itself is the player's and stays for playback). A score export (PDF,
 SVG, PNG) counts the systems it draws: the status adds the share drawn ("Exporting PDF…
 40%", the last share kept for writing the file), and the export gives the main thread
@@ -1256,7 +1257,8 @@ the bars' natural widths as on screen.
   command line does (cli-and-acceptance.md, Render formats; 2026-12-11 trial: one tall PNG
   came out as an unreadable strip): a score of one page is `<name>.png`; a longer one is
   `<name>.zip` holding `<name>-1.png`, `<name>-2.png`, … (stored, not compressed again:
-  PNG already is). Both have a white paper background and black ink in either theme:
+  PNG already is); the export format list says so (`png` has the extensions `png` and
+  `zip`), so a bridge client gives a `.zip` path for a longer score. Both have a white paper background and black ink in either theme:
   document content never uses chrome tokens.
 - Acceptance: `music score PDF lays the systems out on pages with title and page numbers`,
   `music score PDF uses Letter where the locale does and A4 elsewhere`,
