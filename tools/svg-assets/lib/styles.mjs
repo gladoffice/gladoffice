@@ -237,7 +237,8 @@ function checkIsometric({ m, shapes, scale, partPosition, error, warn }) {
       colours.set(`${sw.id}.${tone}`, String(colour).toLowerCase())
   }
   const used = new Map()
-  for (const { swatch } of shapes) {
+  for (const { el } of shapes) {
+    const swatch = inherited(el, 'data-gladoffice-swatch')
     if (!swatch || !colours.has(swatch)) continue
     const base = swatch.split('.')[0]
     if (!used.has(base)) used.set(base, new Set())
@@ -293,14 +294,16 @@ function checkHandDrawn({ shapes, scale, error, warn }) {
     }
     if (stroked) {
       const width = Number(inherited(el, 'stroke-width') ?? 1)
-      widths.add(width)
+      // a physical object's thickness is no line weight (section 4), as in checkStrokeWidths
+      const object = el.attrs.has('data-gladoffice-stroke-object')
+      if (!object) widths.add(width)
       const weight = Math.round(width * scale * 10) / 10
       if (
         inherited(el, 'stroke-linecap') !== 'round' ||
         inherited(el, 'stroke-linejoin') !== 'round'
       )
         error('hand-stroke', 'a hand-drawn stroke has round caps and round joins', el.line)
-      else if (!(weight >= 3 && weight <= 16))
+      else if (!object && !(weight >= 3 && weight <= 16))
         error('hand-stroke', `stroke width ${weight}; hand-drawn strokes are 3 to 16 wide`, el.line)
     }
     try {

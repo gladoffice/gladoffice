@@ -28,6 +28,7 @@
   import { exportStem } from '../../utils/first-title'
   import { aiGenerationNow, copiesPrompt } from '../../host/ai-mode'
   import { resolveKind } from '../../export/html/kind'
+  import { missingAlt, missingAltList } from '../../export/html/missing-alt'
   import { withoutGenerated } from '../../site/standard'
   import { ensureDocumentFonts, fontsSettled } from '../../fonts/loader'
   import { kindFamily, pageHeight } from '../../utils/pages'
@@ -89,6 +90,16 @@
   // a generated standard page shown is not exported: the last designed page stands for it
   const currentIndex = $derived(ui.exportDoc ? 0 : Math.min(editor.pageIndex, doc.pages.length - 1))
   const multiPage = $derived(doc.pages.length > 1)
+  // a notice, never blocking (docs/spec/editors/website-app.md, Semantic HTML export)
+  const noAlt = $derived(
+    format === 'html' || format === 'astro'
+      ? missingAltList(
+          missingAlt(doc, format === 'html' ? kind : resolveKind(doc)),
+          t('Picture|missing alt text'),
+          (count) => t('{count} more|missing alt text', { count }),
+        )
+      : '',
+  )
   const currentH = $derived(pageHeight(doc, doc.pages[currentIndex]))
   // that document is the dialog's while it is open
   $effect(() => {
@@ -579,6 +590,12 @@
     <!-- a .pptm's VBA project stays only in its own type (docs/spec/conversions.md, 11) -->
     <p class="macros-note" role="status" data-export-macros>
       {t('Macros are not saved in this format.')}
+    </p>
+  {/if}
+
+  {#if noAlt}
+    <p class="macros-note" role="status" data-export-missing-alt>
+      {t('Pictures without alt text: {list}', { list: noAlt })}
     </p>
   {/if}
 

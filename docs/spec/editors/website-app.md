@@ -480,7 +480,7 @@ theme button switches the page's look without reloading and keeps it on the next
       `a website without two schemes has no theme button`, `the window button leaves full
 screen without leaving Present`, `the window's edges resize it by drag and by arrow keys
 within its limits`, `a phone-width window has no window button`.
-    - Unit (`apps/web/tests/static-headers.test.ts`): `the present frame runs only its
+    - Unit (`apps/web/tests/usercontent.test.ts`): `the present frame runs only its
 own bootstrap and blob scripts and loads nothing`.
     - E2E (`e2e/web/web-present.spec.ts`): `presenting a website shows its exported HTML
 full screen and Esc leaves` (it also switches light and dark and resizes in a window),
@@ -1030,7 +1030,20 @@ runs after Semantic boxes and links, on every page of a website, flow and exact 
   decision, 2026-11-27); a text page the user converted is an ordinary page and is exported.
 - **Head.** Posts get `og:type` `article` and `article:published_time`; text pages as today.
 - **Missing alt text.** The export dialog lists the pictures without alt text as a notice,
-  never blocking.
+  never blocking. A picture is listed when its `alt` was never written (`alt: ""` is the
+  user's "decorative") and nothing writes one for it: not a `deco`, `icon`, `logo` or `qr`
+  role, not a decoration or inside one, not a generated QR code, not hidden, not the
+  picture of a figure with a caption (the caption is its alt), not a picture with its own
+  link (the link's destination names it). The notice shows under the
+  format choice for HTML and Astro exports of a website, as `page: picture` names (the
+  layer's name, else "Picture"), the first ten and a count of the rest; Export still runs.
+  The CLI and MCP `export --to html` and `--to astro` of a website give the same list as
+  the warning `missing_alt` (`packages/artboard/src/export/html/missing-alt.ts`).
+  Acceptance: `export/html/missing-alt.test.ts` › `pictures without alt text are listed,
+decorative and automatic ones are not`; `components/dialogs/ExportDialog.test.ts` ›
+  `the HTML export of a website lists pictures without alt text and still exports`;
+  `packages/cli/tests/design-exports.test.ts` ›
+  `the HTML export of a website warns about pictures without alt text`.
 - **Compatibility.**
   - Semantic boxes and links run first and stay as they are; the semantic pass reads their
     result (a button `<a>` gets `button` classes, a stretched-link card `li` / `article` keeps

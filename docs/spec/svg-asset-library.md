@@ -332,7 +332,8 @@ line weights below. Name the object on that individual unfilled shape with
   `none` or `parts` (the standard rigs are side and front views, so isometric characters wait).
   Size limit 40 KB. Do: build every object from boxes on the three axes, keep the same light on
   every face. Don't: a vanishing point, a fourth tone, a face shaded with a gradient.
-  Checker (`isometric`, errors): `iso-faces`, a swatch drawn in more than three colours;
+  Checker (`isometric`, errors): `iso-faces`, a swatch drawn in more than three colours (a
+  shape's swatch is its own or the nearest group's);
   `iso-angle`, a drawing whose straight edges (path, polygon, polyline, rect and line edges at
   least 12 units long; curves are not measured) are more than 40 % off the axes, by length: an
   edge is on an axis when its direction is within 2° of 0°, 90° or ±30° (or ±26.57°); a gable
@@ -355,7 +356,9 @@ line weights below. Name the object on that individual unfilled shape with
   little, one ink colour, a few patches of wash. Don't: perfect circles and straight rulers,
   outlines of even width around every fill, more colours than a pen case.
   Checker (`hand-drawn`, errors): `hand-path`, a painted shape that is not a path;
-  `hand-stroke`, a stroke without round caps and joins, or a width under 3 or over 16;
+  `hand-stroke`, a stroke without round caps and joins, or a width under 3 or over 16 (a
+  `data-gladoffice-stroke-object` stroke is no line weight: neither this range nor the
+  three widths count it);
   `hand-palette`, more than eight colours; more than three stroke widths is a `style` error.
   Warning: `hand-wobble`, when fewer than 40 % of the drawn path segments are curves (the
   lines look ruled).
@@ -1873,14 +1876,17 @@ loaded again on the next search` (`packages/artboard/src/agent/svg-assets-tools.
   Asia, the Middle East, Central America, the Caribbean, the Mediterranean, Scandinavia) is the
   land inside a rectangular frame round a longitude and latitude box, cut straight at the
   frame, not a set of countries. Each is a `symbols` asset, `mono-line`, `view: "top"`, `rig:
-"none"`, no size, id `symbols-map-<map>-mono-line`, two swatches of one colour (`ground`, the
-  land fill, and `outline`, the 3-unit coastline on a group round it, so a recolour of either
-  gives an outlined map), author `GladOffice (Natural Earth data)`, CC0-1.0 like the rest of
+"none"`, no size, id `symbols-map-<map>-mono-line`, two swatches that look alike (`ground`, the
+  land fill `#2F4858`, and `outline`, the 3-unit coastline on a group round it, `#2F4857`, so a
+  recolour of either gives an outlined map; one step apart, because the editor matches a
+  stroke to its layer's own swatch first and one colour would recolour the coastline with
+  the land), author `GladOffice (Natural Earth data)`, CC0-1.0 like the rest of
   the library. Acceptance (`tools/svg-assets/tests/natural-earth.test.mjs`): `the shapefile
 reader reads polygon rings and dBASE fields`, `the shapefile reader refuses a record that runs
 past the file`, `traced cells give one ring per area and keep diagonal neighbours apart`, `a
 continent map keeps only its own land and passes the checker without warnings`, `a framed
-region map cuts the land at its frame and passes the checker without warnings`.
+region map cuts the land at its frame and passes the checker without warnings`, `a recolour of
+the land leaves the coastline: the ground and outline swatches differ`.
 - **Acceptance** (`tools/svg-assets/tests/import.test.mjs`, `apps/svg/src/samples.test.ts`,
   the picker's component test; E2E `e2e/web/svg-assets.spec.ts`): `import puts approved
 assets into their bundles and rebuilds the index`, `a new batch adds to the existing
@@ -2147,6 +2153,7 @@ section 4, with hand-made fixtures in `tests/fixtures/styles/`):
 - `a valid hand-drawn mug and a valid hand-drawn leaf pass`
 - `a hand-drawn circle, rect or line element fails hand-path`
 - `a hand-drawn stroke with square caps or outside 3 to 16 fails hand-stroke`
+- `a hand-drawn physical object's stroke is outside the line weights`
 - `a hand-drawn file with more than eight colours fails hand-palette`
 - `hand-drawn takes two to six swatches and 80 KB`
 - `ruled hand-drawn lines warn hand-wobble`

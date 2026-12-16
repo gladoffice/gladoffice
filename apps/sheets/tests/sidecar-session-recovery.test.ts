@@ -1,6 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { noteSidecarCrash, readSheetRangeMapped } from '../src/renderer/univer-sync'
+import {
+  noteSidecarCrash,
+  readCopySourceDirect,
+  readSheetRangeMapped,
+} from '../src/renderer/univer-sync'
 import type { LazyWorkbookState } from '../src/renderer/univer-state'
 
 /// Both the Rust sidecar and sheets-main's own session guard reject an unknown
@@ -151,6 +155,32 @@ describe('a sidecar crash no longer strands the grid on a dead session', () => {
     // The journal is keyed by sheet, not by session: unsaved edits outlive the
     // crash and must not be dropped by the re-open.
     expect(lazy.editJournal.cells).toBe(journal)
+  })
+
+  // docs/spec/editors/spreadsheet.md: after a fatal engine error the editor reopens the
+  // workbook and reapplies its edits
+  it('reopens the workbook after a crash and reapplies its edits', async () => {
+    noteSidecarCrash()
+    const lazy = state()
+    lazy.file = { ...lazy.file, name: 'report.xlsx', sheets: [sheetMeta], styles: [] }
+    ;(lazy as { editJournal: LazyWorkbookState['editJournal'] }).editJournal = {
+      ...lazy.editJournal,
+      cells: new Map([['s1', new Map([['1:0', { hasValue: true, value: 'typed' }]])]]),
+      bulkConstantFills: new Map(),
+    } as unknown as LazyWorkbookState['editJournal']
+    const ref = { current: lazy }
+
+    const cells = await readCopySourceDirect(
+      ref,
+      's1',
+      { startRow: 0, endRow: 1, startColumn: 0, endColumn: 0 },
+      () => {},
+    )
+
+    expect(reopenWorkbook).toHaveBeenCalledWith('/books/report.xlsx')
+    expect(readWorkbookRange.mock.calls.at(-1)![0].sessionId).toBe(FRESH)
+    // row 0 comes from the reopened file, row 1 is the unsaved edit laid over it
+    expect(cells?.map((row) => row[0]!.v)).toEqual(['ok', 'typed'])
   })
 
   it('propagates a read failure that is not a lost session', async () => {

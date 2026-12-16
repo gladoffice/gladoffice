@@ -216,7 +216,15 @@ describe('.glad schema 6 files', () => {
     doc.site = { standardPages: { article: true } }
     const page = doc.pages[0]!
     page.role = 'article'
-    page.post = { date: '2026-11-27', author: 'Ana', tags: ['clay'] }
+    // a draft stays a draft on reopening, or the next export would publish it
+    page.post = {
+      date: '2026-11-27',
+      author: 'Ana',
+      category: 'Studio',
+      tags: ['clay'],
+      excerpt: 'Wheel day.',
+      draft: true,
+    }
     page.elements = [
       createImage({ id: 'pic', src: '', role: 'picture', alt: 'A potter at the wheel' }),
       createText({ id: 'c', role: 'legal', text: '© 2026' }),
@@ -228,7 +236,7 @@ describe('.glad schema 6 files', () => {
     const back = await readGlad(await writeGlad(doc))
     const p = back.pages[0]!
     expect(p.role).toBe('article')
-    expect(p.post).toEqual({ date: '2026-11-27', author: 'Ana', tags: ['clay'] })
+    expect(p.post).toEqual(page.post)
     expect(back.site?.standardPages).toEqual({ article: true })
     expect(p.elements.map((e) => [e.role, (e as { alt?: string }).alt])).toEqual([
       ['picture', 'A potter at the wheel'],

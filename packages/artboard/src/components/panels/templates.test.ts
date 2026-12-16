@@ -16,6 +16,13 @@ import { addPageFrom, layoutFrom, previewPage, useTemplate } from './templates'
 import { parseGladOfficeFile, serializeDoc } from '../../export/gladoffice-file'
 import { clearToast, lastToast } from '../../../dev/src/toasts'
 
+// the music library's renderer stands in for a real one: it needs the score engine and sounds
+const rendered = vi.hoisted(() => vi.fn())
+vi.mock('../../agent/video-audio', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../agent/video-audio')>()),
+  templatePieceAudio: () => rendered,
+}))
+
 afterEach(() => {
   clearToast()
 })
@@ -317,6 +324,53 @@ it('New file opens the template as a new document and leaves this one unchanged'
   expect(options).toEqual([{ untitled: true }])
   // without a host, nothing
   expect(await useTemplate(posterTemplate(), 'new')).toBe(false)
+})
+
+it("New file renders a video template's library music into the new file first", async () => {
+  designWithContent()
+  const before = editor.doc
+  const reel = {
+    ...template('mobile-video'),
+    width: 1080,
+    height: 1920,
+    audio: [
+      {
+        id: 'm1',
+        track: 'music',
+        src: '',
+        piece: 'jingle',
+        name: 'Jingle',
+        start: 0,
+        duration: 4000,
+      },
+      {
+        id: 'm2',
+        track: 'music',
+        src: '',
+        piece: 'lost',
+        name: 'Lost',
+        start: 4000,
+        duration: 4000,
+      },
+    ],
+  } as Template
+  rendered.mockImplementation(async (piece: string) => {
+    if (piece === 'lost') throw new Error('no such piece')
+    return { src: `data:audio/mpeg;base64,${btoa(piece)}`, name: piece, duration: 4000, bpm: 96 }
+  })
+  const opened: ArtboardDocument[] = []
+  // what the new tab gets at the moment it opens, not what is added after
+  await useTemplate(reel, 'new', (doc) => void opened.push(structuredClone(doc)))
+  expect(editor.doc).toBe(before)
+  expect(opened).toHaveLength(1)
+  expect(opened[0]!.kind).toBe('video')
+  const music = (opened[0]!.audio ?? []).filter((c) => c.track === 'music')
+  expect(music.map((c) => [c.piece, c.src, c.bpm])).toEqual([
+    ['jingle', `data:audio/mpeg;base64,${btoa('jingle')}`, 96],
+  ])
+  // a fresh id, so two files made from one template never share a clip id
+  expect(music[0]!.id).not.toBe('m1')
+  expect(lastToast()?.text).toBe('The music could not be added.')
 })
 
 // One template page (docs/spec/template-semantics.md)

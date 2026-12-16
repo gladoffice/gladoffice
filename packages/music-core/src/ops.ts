@@ -21,16 +21,20 @@ import { applyStructureOp } from './ops/apply-structure'
 import { applyEditOp } from './ops/apply-edits'
 import { applyLyricsOp } from './ops/apply-lyrics'
 import { setBarNotes } from './ops/apply-bar-notes'
-import { MusicFileError, serializeReadable } from './file'
+import { loadVoiceCheck, MusicFileError, serializeReadable } from './file'
 
 /**
  * The stretchRhythm engine, not in Music's first open (editor.md, Transpose): loaded on use,
  * in the Transpose dialog's chunk. The dialog, the AI panel and the command line load it
- * before they send the op; an op sent before is refused, to be sent again.
+ * before they send the op; an op sent before is refused, to be sent again. The check of kept
+ * voices loads with it: the stretched score is read back, and a song whose sounds were kept
+ * in this session never loaded it on open.
  */
 let stretchRhythm: (typeof import('./ops/stretch'))['stretchRhythm'] | undefined
 export async function loadStretchRhythm(): Promise<void> {
-  stretchRhythm ??= (await import('./ops/stretch')).stretchRhythm
+  // a song without kept sounds stretches when the check cannot load (one with them is refused)
+  const [stretch] = await Promise.all([import('./ops/stretch'), loadVoiceCheck().catch(() => {})])
+  stretchRhythm ??= stretch.stretchRhythm
 }
 
 /** The score must still open as a file (format-ops.md, Song ops › stretchRhythm). */

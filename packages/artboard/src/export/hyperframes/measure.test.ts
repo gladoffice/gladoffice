@@ -6,9 +6,15 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { ArtboardDocument, MediaElement } from '../../types'
+import { createMedia } from '../../media/media'
+import { createDocument, createPage } from '../../utils/factory'
+import { renderPageMarkup } from '../html/render'
 import { cleanComposition } from './import'
 import { answerParent, hexColour, measureComposition } from './measure'
 import { MEASURED, asMeasured } from './measure-protocol'
+import { compositionDocument } from './read'
+import { writeComposition } from './write'
 
 const FIXTURE = readFileSync(
   join(import.meta.dirname, '../../../../../fixtures/hyperframes/harbour-title.html'),
@@ -64,6 +70,41 @@ describe('measuring a composition on the content origin', () => {
       { type: MEASURED, error: 'Not a composition to measure.' },
       '*',
     )
+  })
+
+  it('HyperFrames keeps media start, rate, volume and fades through the measuring page', async () => {
+    const video = {
+      ...createMedia({ kind: 'video', src: 'data:video/mp4;base64,AAAA', mimeType: 'video/mp4' }),
+      id: 'v',
+      volume: 0.5,
+      time: { start: 1000, end: 3000 },
+      clip: { offset: 1500, rate: 2, fadeIn: 200, fadeOut: 400 },
+    }
+    const talk = {
+      ...createMedia({
+        kind: 'audio',
+        src: `data:audio/wav;base64,${btoa('RIFFxxxxWAVE')}`,
+        mimeType: 'audio/wav',
+      }),
+      id: 'a',
+      clip: { offset: 500, rate: 0.5 },
+    }
+    const doc: ArtboardDocument = {
+      ...createDocument({ width: 1920, height: 1080 }),
+      kind: 'video',
+      pages: [{ ...createPage(), advanceAfter: 4000, elements: [video, talk] }],
+    }
+    const written = writeComposition(doc, {
+      scene: (i, fileFor) => renderPageMarkup(doc, i, () => null, fileFor),
+    })
+    const clean = cleanComposition(written.html, written.media)
+    const measured = await measureComposition(clean.html, 'clips', clean.notes, page())
+    expect(measured.nodes.filter((n) => n.kind === 'video' || n.kind === 'audio')).toHaveLength(2)
+    const els = compositionDocument(measured).doc.pages[0]!.elements as MediaElement[]
+    const v = els.find((e) => e.kind === 'video')!
+    const a = els.find((e) => e.kind === 'audio')!
+    expect([v.clip, v.volume]).toEqual([video.clip, 0.5])
+    expect(a.clip).toEqual(talk.clip)
   })
 
   it('reads computed colours', () => {

@@ -16,6 +16,7 @@ vi.mock('@gladoffice/scene3d-core/am3d', async (actual) => {
   }
 })
 import { Editor } from '@tiptap/core'
+import { model3dXml, readModel3d, type Model3d } from '@gladoffice/scene3d-core/am3d'
 import { parseDocx, saveDocx, type ParsedDocFull } from '@gladoffice/docx-engine'
 import { repairPackage } from '@gladoffice/ooxml-repair'
 import { validateOoxml, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
@@ -337,6 +338,110 @@ describe('3D pictures in docx', () => {
     expect(opened.blocks[0]!.type).not.toBe('image')
     expect(opened.blocks[0]!.originalXml).toContain('am3d:model3d')
     editor.destroy()
+  })
+
+  it('a Word 3D model beside text is saved back as received, with its GLB part and relationship', async () => {
+    const { editor, parsed } = await editorWith([pictureNode()])
+    const files = unzipSync(await save(editor, parsed))
+    const doc = strFromU8(files['word/document.xml']!)
+    const run =
+      /<w:r>(?:(?!<w:r>)[\s\S])*?<mc:AlternateContent[\s\S]*?<\/mc:AlternateContent><\/w:r>/.exec(
+        doc,
+      )![0]
+    const beside = `<w:p><w:r><w:t>Beside</w:t></w:r>${run}</w:p>`
+    files['word/document.xml'] = strToU8(doc.replace('<w:body>', `<w:body>${beside}`))
+    const re = await open(zipSync(files))
+    const again = new Editor({
+      element: document.createElement('div'),
+      extensions: editorExtensions,
+    })
+    again.commands.setContent(re.json as never)
+    // an unrelated edit, so the document is written again
+    again.commands.insertContentAt(again.state.doc.content.size, {
+      type: 'docParagraph',
+      content: [{ type: 'text', text: 'Added later' }],
+    })
+    const saved = unzipSync(await save(again, re.parsed))
+    const out = strFromU8(saved['word/document.xml']!)
+    expect(out).toContain('Added later')
+    // the paragraph's runs as they came (save gives the paragraph a w14:paraId)
+    expect(out).toContain(beside.slice('<w:p>'.length))
+    const glbRId = /<am3d:model3d\b[^>]*\br:embed="([^"]*)"/.exec(beside)![1]!
+    const rel = new RegExp(`<Relationship\\b[^>]*\\bId="${glbRId}"[^>]*>`).exec(
+      strFromU8(saved['word/_rels/document.xml.rels']!),
+    )?.[0]
+    expect(rel).toContain('relationships/model3d"')
+    const target = /Target="([^"]*)"/.exec(rel!)![1]!
+    expect(saved[`word/${target}`]).toEqual(tinyGlb())
+    expect(strFromU8(saved['[Content_Types].xml']!)).toContain(
+      '<Default Extension="glb" ContentType="model/gltf-binary"/>',
+    )
+    editor.destroy()
+    again.destroy()
+  })
+
+  it('a Word-made model keeps its transform, lights and extension data through open and save', async () => {
+    const { editor, parsed } = await editorWith([pictureNode()])
+    const files = unzipSync(await save(editor, parsed))
+    const DOC = 'word/document.xml'
+    const relsXml = strFromU8(files['word/_rels/document.xml.rels']!)
+    const doc = strFromU8(files[DOC]!)
+    const alt = /<mc:AlternateContent[\s\S]*?<\/mc:AlternateContent>/.exec(doc)![0]
+    const madeByUs = readModel3d(alt, { slidePath: DOC, relsXml })!
+    // what Word 365 writes for a model it inserted (the spec marks its frame [unverified])
+    const word: Model3d = {
+      ...madeByUs,
+      raster: { rName: 'Office3DRenderer', rVer: '16.0.8326' },
+      transform: {
+        meterPerModelUnit: { n: 300000, d: 1000000 },
+        preTrans: [-3600000, 120000, 0],
+        rot: [0, 1800000, 0],
+      },
+      viewport: { type: 'object', size: 5418666 },
+      ambientLight: {
+        color: { type: 'scrgb', r: 50000, g: 50000, b: 50000 },
+        illuminance: { n: 1, d: 2 },
+      },
+      lights: [
+        {
+          type: 'directional',
+          color: { type: 'srgb', val: 'FFFFFF' },
+          illuminance: { n: 3, d: 1 },
+          pos: [0, 36000000, 36000000],
+          lookAt: [0, 0, 0],
+          angularRad: 600000,
+        },
+      ],
+      extLst:
+        '<a:ext uri="{E9DE012E-A134-456F-84FE-255F9AAD75C6}"><a3danim:posterFrame xmlns:a3danim="http://schemas.microsoft.com/office/drawing/2018/animation/model3d" animId="0"/></a:ext>',
+    }
+    const modelEl = /<am3d:model3d\b[\s\S]*?<\/am3d:model3d>/.exec(alt)![0]
+    const glbRId = /r:embed="([^"]*)"/.exec(modelEl)![1]!
+    const rasterRId = /<am3d:blip r:embed="([^"]*)"/.exec(modelEl)![1]!
+    files[DOC] = strToU8(doc.replace(modelEl, model3dXml(word, glbRId, rasterRId)))
+
+    const re = await open(zipSync(files))
+    expect(re.pictures.filter((p) => p.attrs.model3d)).toHaveLength(1)
+    const again = new Editor({
+      element: document.createElement('div'),
+      extensions: editorExtensions,
+    })
+    again.commands.setContent(re.json as never)
+    const saved = unzipSync(await save(again, re.parsed))
+    const out = strFromU8(saved[DOC]!)
+    const back = readModel3d(/<mc:AlternateContent[\s\S]*?<\/mc:AlternateContent>/.exec(out)![0], {
+      slidePath: DOC,
+      relsXml: strFromU8(saved['word/_rels/document.xml.rels']!),
+    })!
+    expect(back.transform).toEqual(word.transform)
+    expect(back.viewport).toEqual(word.viewport)
+    expect(back.ambientLight).toEqual(word.ambientLight)
+    expect(back.lights).toEqual(word.lights)
+    expect(back.extLst).toBe(word.extLst)
+    expect(back.camera).toEqual(word.camera)
+    expect(saved[back.glbPartPath]).toEqual(tinyGlb())
+    editor.destroy()
+    again.destroy()
   })
 
   it.skipIf(!xmllintAvailable())(

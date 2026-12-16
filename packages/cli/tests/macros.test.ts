@@ -249,4 +249,86 @@ describe('macro-enabled files in the apply commands', () => {
     expect(vba(pptm, 'ppt/vbaProject.bin')).toEqual(deckVba)
     expect(contentTypes(pptm)).toContain('macroEnabled')
   })
+
+  it('docs apply, sheet apply and slides apply keep the VBA signature and data parts with their relationships and content types', async () => {
+    const dir = tempDir()
+    const SIG_TYPE = 'application/vnd.ms-office.vbaProjectSignature'
+    const DATA_TYPE = 'application/vnd.ms-word.vbaData+xml'
+    // the parts Office writes beside a signed project; vbaData.xml is Word's
+    const sign = (path: string, folder: string, data: boolean) => {
+      const zip = parts(path)
+      zip[`${folder}_rels/vbaProject.bin.rels`] = strToU8(
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+          '<Relationship Id="rId1" Type="http://schemas.microsoft.com/office/2006/relationships/vbaProjectSignature" Target="vbaProjectSignature.bin"/>' +
+          '</Relationships>',
+      )
+      zip[`${folder}vbaProjectSignature.bin`] = new Uint8Array([0x30, 0x82, 1, 2, 3, 4, 5])
+      let overrides = `<Override PartName="/${folder}vbaProjectSignature.bin" ContentType="${SIG_TYPE}"/>`
+      if (data) {
+        zip[`${folder}vbaData.xml`] = strToU8(
+          '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><wne:vbaSuppData xmlns:wne="http://schemas.microsoft.com/office/word/2006/wordml"/>',
+        )
+        overrides += `<Override PartName="/${folder}vbaData.xml" ContentType="${DATA_TYPE}"/>`
+        zip[`${folder}_rels/vbaProject.bin.rels`] = strToU8(
+          strFromU8(zip[`${folder}_rels/vbaProject.bin.rels`]!).replace(
+            '</Relationships>',
+            '<Relationship Id="rId2" Type="http://schemas.microsoft.com/office/2006/relationships/wordVbaData" Target="vbaData.xml"/></Relationships>',
+          ),
+        )
+      }
+      zip['[Content_Types].xml'] = strToU8(
+        strFromU8(zip['[Content_Types].xml']!).replace('</Types>', `${overrides}</Types>`),
+      )
+      writeFileSync(path, zipSync(zip))
+      return Object.fromEntries(
+        Object.entries(parts(path)).filter(([name]) => /vbaProject|vbaData/.test(name)),
+      )
+    }
+    const kept = (path: string, before: Record<string, Uint8Array>, data: boolean) => {
+      const after = parts(path)
+      for (const [name, bytes] of Object.entries(before)) expect(after[name], name).toEqual(bytes)
+      expect(contentTypes(path)).toContain(SIG_TYPE)
+      if (data) expect(contentTypes(path)).toContain(DATA_TYPE)
+    }
+
+    const docm = withMacros(DOCX, 'docm', dir, 'signed')
+    const docParts = sign(docm, 'word/', true)
+    const d = await run([
+      'docs',
+      'apply',
+      docm,
+      '--ops',
+      ops(dir, [{ op: 'insert_content', afterBlockIndex: 0, html: '<p>Edited by the CLI.</p>' }]),
+      '--json',
+    ])
+    expect(d.code, d.stdout).toBe(0)
+    kept(docm, docParts, true)
+
+    const xlsm = join(dir, 'signed.xlsm')
+    copyFileSync(XLSM, xlsm)
+    const bookParts = sign(xlsm, 'xl/', false)
+    const s = await run([
+      'sheet',
+      'apply',
+      xlsm,
+      '--ops',
+      ops(dir, [{ op: 'setCell', address: 'A1', value: 'edited' }]),
+      '--json',
+    ])
+    expect(s.code, s.stdout).toBe(0)
+    kept(xlsm, bookParts, false)
+
+    const pptm = withMacros(BUSINESS_DECK, 'pptm', dir, 'signed')
+    const deckParts = sign(pptm, 'ppt/', false)
+    const p = await run([
+      'slides',
+      'apply',
+      pptm,
+      '--ops',
+      ops(dir, [{ op: 'setNotes', target: { slide: 0 }, text: 'edited by the CLI' }]),
+      '--json',
+    ])
+    expect(p.code, p.stdout).toBe(0)
+    kept(pptm, deckParts, false)
+  }, 120_000)
 })

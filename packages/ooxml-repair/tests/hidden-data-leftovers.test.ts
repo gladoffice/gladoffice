@@ -105,6 +105,70 @@ describe('Word', () => {
     expect(text(out, 'word/document.xml')).toContain('Shown')
   })
 
+  it('hidden text is deleted, not unhidden, and an emptied paragraph whose mark is hidden joins the next', async () => {
+    const hidden = '<w:rPr><w:vanish/></w:rPr>'
+    const source = docxWith(
+      `<w:p><w:r><w:t xml:space="preserve">Shown </w:t></w:r><w:r>${hidden}<w:t>Salary 90000</w:t></w:r></w:p>` +
+        `<w:p><w:pPr>${hidden}</w:pPr><w:r>${hidden}<w:t>Whole hidden paragraph</w:t></w:r></w:p>` +
+        `<w:p><w:r><w:t>Next</w:t></w:r></w:p>` +
+        `<w:p><w:pPr><w:rPr><w:b/></w:rPr></w:pPr><w:r>${hidden}<w:t>Visible mark</w:t></w:r></w:p>` +
+        `<w:p><w:r><w:t>Last</w:t></w:r></w:p>`,
+    )
+    const out = await removeHiddenData(source, 'docx', ['hidden-text'])
+    expect(holding(out, 'Salary 90000')).toEqual([])
+    expect(holding(out, 'Whole hidden paragraph')).toEqual([])
+    expect(holding(out, 'Visible mark')).toEqual([])
+    const doc = text(out, 'word/document.xml')!
+    expect(doc).not.toContain('<w:vanish/>')
+    const paragraphs = doc.match(/<w:p>.*?<\/w:p>/g)!
+    // the emptied paragraph with a hidden mark is gone; the one whose mark shows stays empty
+    expect(paragraphs).toHaveLength(4)
+    expect(paragraphs[0]).toContain('Shown ')
+    expect(paragraphs[1]).toContain('Next')
+    expect(paragraphs[2]).toBe('<w:p><w:pPr><w:rPr><w:b/></w:rPr></w:pPr></w:p>')
+    expect(paragraphs[3]).toContain('Last')
+  })
+
+  it('accepting revisions keeps moves-to, drops moves-from and deleted rows', async () => {
+    const mark = (id: number) => `w:id="${id}" w:author="Jane Doe" w:date="2026-01-01T00:00:00Z"`
+    const cell = (t: string) => `<w:tc><w:p><w:r><w:t>${t}</w:t></w:r></w:p></w:tc>`
+    const source = docxWith(
+      `<w:p><w:r><w:t xml:space="preserve">Before </w:t></w:r><w:moveFromRangeStart w:name="move1" ${mark(50)}/><w:moveFrom ${mark(51)}><w:r><w:t>Clause 7</w:t></w:r></w:moveFrom><w:moveFromRangeEnd w:id="50"/></w:p>` +
+        `<w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w="2000"/></w:tblGrid>` +
+        `<w:tr>${cell('Kept row')}</w:tr>` +
+        `<w:tr><w:trPr><w:del ${mark(52)}/></w:trPr>${cell('Fee 5000')}</w:tr>` +
+        `<w:tr><w:trPr><w:ins ${mark(53)}/></w:trPr>${cell('Added row')}</w:tr></w:tbl>` +
+        `<w:p><w:moveToRangeStart w:name="move1" ${mark(54)}/><w:moveTo ${mark(55)}><w:r><w:t>Clause 7</w:t></w:r></w:moveTo><w:moveToRangeEnd w:id="54"/><w:r><w:t xml:space="preserve"> after</w:t></w:r></w:p>`,
+    )
+    const out = await removeHiddenData(source, 'docx', ['revisions'])
+    const doc = text(out, 'word/document.xml')!
+    expect(doc).not.toMatch(/<w:(ins|del|moveFrom|moveTo)\b/)
+    expect(doc).not.toMatch(/Range(Start|End)/)
+    // the moved clause is at its destination, once
+    expect(doc.match(/Clause 7/g)).toHaveLength(1)
+    expect(doc).toMatch(/<w:t>Clause 7<\/w:t><\/w:r><w:r><w:t xml:space="preserve"> after/)
+    expect(doc).toContain('<w:t xml:space="preserve">Before </w:t></w:r></w:p>')
+    expect(holding(out, 'Fee 5000')).toEqual([])
+    expect(doc.match(/<w:tr>/g)).toHaveLength(2)
+    expect(doc).toContain('Kept row')
+    expect(doc).toContain('Added row')
+  })
+
+  it('breaking external links keeps a linked picture with its embedded copy', async () => {
+    const source = hiddenDocx()
+    const out = await removeHiddenData(source, 'docx', ['external-links'])
+    const doc = text(out, 'word/document.xml')!
+    expect(doc).toContain('<a:blip r:embed="rId10"/>')
+    expect(doc).toContain('<w:drawing>')
+    const relsText = text(out, 'word/_rels/document.xml.rels')!
+    expect(relsText).toContain('Id="rId10"')
+    expect(relsText).toContain('Target="media/photo.jpg"')
+    expect(relsText).not.toContain('rId11')
+    expect(holding(out, 'file:///C:/Users/jane/Pictures')).toEqual([])
+    const photo = unzipSync(out)['word/media/photo.jpg']!
+    expect([...photo]).toEqual([...unzipSync(source)['word/media/photo.jpg']!])
+  })
+
   it('a fully hidden field and hidden text in comments go', async () => {
     const hidden = '<w:rPr><w:vanish/></w:rPr>'
     const source = docxWith(

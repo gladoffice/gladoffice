@@ -62,6 +62,40 @@ describe('measureMarkupBBox', () => {
     })
   })
 
+  it("a foreign label's stylesheet is never mounted for measuring", () => {
+    const label =
+      `<foreignObject width="40" height="20"><div xmlns="http://www.w3.org/1999/xhtml">` +
+      `<style>button{display:none}</style>Label</div></foreignObject>`
+    const source = new DOMParser().parseFromString(
+      `<svg xmlns="http://www.w3.org/2000/svg"><style>rect{fill:red}</style>${label}` +
+        `<rect data-box="1 2 3 4"/></svg>`,
+      'image/svg+xml',
+    )
+    // read while the copy is mounted: measuring is the moment the page would pick it up
+    const sheetsWhileMounted: string[] = []
+    const prototype = SVGElement.prototype as unknown as Measurable
+    withStubbedBBox(() => {
+      const stub = prototype.getBBox!
+      prototype.getBBox = function getBBox(this: Element): DOMRect {
+        for (const style of document.querySelectorAll('style'))
+          sheetsWhileMounted.push(style.textContent ?? '')
+        return stub.call(this)
+      }
+      expect(measureMarkupBBox('<rect/>', source.querySelector('rect')!)).toEqual({
+        x: 1,
+        y: 2,
+        width: 3,
+        height: 4,
+      })
+      expect(measureMarkupBBox(label)).not.toBeNull()
+    })
+    expect(sheetsWhileMounted.length).toBeGreaterThan(0)
+    expect(sheetsWhileMounted.join('\n')).not.toContain('display:none')
+    // the drawing's own sheet is measured with it, and the source keeps the label's sheet
+    expect(sheetsWhileMounted).toContain('rect{fill:red}')
+    expect(source.querySelector('foreignObject style')?.textContent).toBe('button{display:none}')
+  })
+
   it('returns null without layout and leaves no element behind', () => {
     expect(measureMarkupBBox('<rect width="10" height="10"/>')).toBeNull()
     expect(document.body.querySelector('svg')).toBeNull()

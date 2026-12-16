@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/sheets-agent.md, Format Cells parity: clearConditionalFormats with a range
 // deletes the rules touching it, each with all its ranges, and keeps the others.
-import { writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { expect, it } from 'vitest'
 import { run, tempDir } from './helpers'
 import { book, part } from './xlsx-helpers'
@@ -48,6 +49,50 @@ it('sheet apply clears only the conditional formats touching a range', async () 
   ])
   expect(edited.code).toBe(0)
   expect(await sections(file)).toEqual(['C2:C3 5'])
+})
+
+async function withSheetXml(file: string, edit: (xml: string) => string) {
+  const files = unzipSync(readFileSync(file))
+  files['xl/worksheets/sheet1.xml'] = strToU8(edit(strFromU8(files['xl/worksheets/sheet1.xml']!)))
+  writeFileSync(file, zipSync(files))
+}
+
+it('a ranged clear touching one range of a rule removes the rule with all its ranges', async () => {
+  const file = await book(tempDir(), [
+    ['a', 'b', 'c'],
+    [1, 2, 3],
+    [4, 5, 6],
+  ])
+  expect((await apply(file, [rule('A2:A3', 1), rule('B2:B3', 2)])).code).toBe(0)
+  await withSheetXml(file, (xml) => xml.replace('sqref="A2:A3"', 'sqref="A2:A3 C2:C3"'))
+  expect(await sections(file)).toEqual(['A2:A3 C2:C3 1', 'B2:B3 2'])
+
+  const cleared = await apply(file, [
+    { op: 'clearConditionalFormats', sheet: 'table', range: 'C3' },
+  ])
+  expect(cleared.code, cleared.stdout).toBe(0)
+  expect(await sections(file)).toEqual(['B2:B3 2'])
+})
+
+it('a ranged clear touching a rule with an x14 extension is refused and the file kept', async () => {
+  const file = await book(tempDir(), [
+    ['a', 'b'],
+    [1, 2],
+    [4, 5],
+  ])
+  await withSheetXml(file, (xml) =>
+    xml.replace(
+      '</sheetData>',
+      '</sheetData><conditionalFormatting sqref="B2:B3"><cfRule type="dataBar" priority="1"><dataBar><cfvo type="min"/><cfvo type="max"/><color rgb="FF638EC6"/></dataBar><extLst><ext uri="{B025F937-C7B1-47D3-B67F-A62EFF666E3E}" xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"><x14:id>{00000000-0000-0000-0000-000000000001}</x14:id></ext></extLst></cfRule></conditionalFormatting>',
+    ),
+  )
+  const before = readFileSync(file)
+  const refused = await apply(file, [
+    { op: 'clearConditionalFormats', sheet: 'table', range: 'B3' },
+  ])
+  expect(refused.code).not.toBe(0)
+  expect(refused.stdout).toContain('data-bar extension format (x14)')
+  expect(readFileSync(file).equals(before)).toBe(true)
 })
 
 it('sheet apply drops a rule of the same batch that a later ranged clear touches', async () => {

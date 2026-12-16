@@ -275,3 +275,82 @@ test('a composition zip is measured on the content origin and its elements land 
   )
   expect(ran).toBe(false)
 })
+
+test('the measuring page runs nothing of an uncleaned composition and loads nothing the cleaning missed', async ({
+  page,
+}) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  const app = new URL(page.url())
+  const content = `${app.protocol}//${app.hostname}:${Number(app.port) + 10}`
+  // a request that is not to the two origins (and not data:/blob:) is one the page let out
+  const outside: string[] = []
+  page.on('request', (request) => {
+    const url = request.url()
+    if (!url.startsWith(app.origin) && !url.startsWith(content) && !/^(data|blob):/.test(url))
+      outside.push(url)
+  })
+  await page.route('http://evil.test/**', (route) => route.fulfill({ status: 204 }))
+  // what the cleaning removes or misses, sent to the page as it is: a script, inline
+  // handlers, image-set(), a CSS escape inside url() and an outside font
+  const GIF = 'data:image/gif;base64,R0lGODlhAQABAAAAACw='
+  const html = `<!doctype html><html><head><style>
+    body { margin: 0 }
+    #root { position: relative; width: 640px; height: 360px;
+      background-image: image-set("http://evil.test/image-set.png" 1x) }
+    #band { position: absolute; left: 0; top: 200px; width: 640px; height: 40px;
+      background: url(\\68ttp\\3a //evil.test/escaped.png) }
+    @font-face { font-family: Outside; src: url("http://evil.test/font.woff2") }
+    #title { font-family: Outside; margin: 0 }
+  </style>
+  <script>parent.postMessage('script ran', '*'); fetch('http://evil.test/script')</script>
+  </head><body onload="parent.postMessage('body handler ran', '*')">
+  <div id="root" data-composition-id="hostile" data-start="0" data-duration="2" data-width="640" data-height="360">
+    <div id="band"></div>
+    <h1 id="title" data-start="0" data-duration="2">Hostile</h1>
+    <img src="${GIF}" onload="parent.postMessage('handler ran', '*')" onerror="parent.postMessage('handler ran', '*')">
+  </div>
+  </body></html>`
+  const result = await page.evaluate(
+    async ({ url, html }) => {
+      const heard: string[] = []
+      const frame = document.createElement('iframe')
+      frame.setAttribute('sandbox', 'allow-scripts')
+      frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:640px;height:360px;border:0'
+      let measured: unknown
+      const answered = new Promise<void>((resolve) =>
+        addEventListener('message', (event) => {
+          if (event.source !== frame.contentWindow) return
+          const data = event.data as { type?: string } | string
+          heard.push(typeof data === 'string' ? data : String(data?.type))
+          if (typeof data === 'object' && data?.type === 'gladoffice-content-ready')
+            frame.contentWindow!.postMessage(
+              { type: 'gladoffice-content', html, name: 'hostile', notes: [] },
+              '*',
+            )
+          if (typeof data === 'object' && data?.type === 'gladoffice-measured') {
+            measured = data
+            resolve()
+          }
+        }),
+      )
+      frame.src = url
+      document.body.append(frame)
+      await answered
+      // time for a late handler or load to show itself
+      await new Promise((resolve) => setTimeout(resolve, 1500))
+      frame.remove()
+      return { heard, measured }
+    },
+    { url: `${content}/measure-hyperframes`, html },
+  )
+  expect(result.heard).toEqual(['gladoffice-content-ready', 'gladoffice-measured'])
+  const answer = result.measured as {
+    error?: string
+    measured?: { nodes: { kind: string; text?: string }[] }
+  }
+  expect(answer.error).toBeUndefined()
+  // the page was laid out and measured all the same
+  expect(answer.measured?.nodes.some((node) => node.text === 'Hostile')).toBe(true)
+  expect(outside).toEqual([])
+})

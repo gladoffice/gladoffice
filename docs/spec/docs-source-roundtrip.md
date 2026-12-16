@@ -450,3 +450,5 @@ keeps that mark` (`apps/web/tests/workspace-recovery.test.ts`)
 - `bytes written as read are not unpacked`
 - `deleting the paragraph with the field begin keeps one balanced field`
   (`apps/docs/tests/zotero-field-parts.test.ts`, saved through the check)
+- `a docs apply that would lose a field exits with a conversion error naming the part and the field`
+  (`packages/cli/tests/docx-field-guard.test.ts`)

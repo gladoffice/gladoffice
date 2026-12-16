@@ -293,6 +293,9 @@ export default {
   'Editable slides (.pptx)': 'Trang chiếu có thể chỉnh sửa (.pptx)',
   'PowerPoint plays {count} animation effects as others or leaves them out':
     'PowerPoint plays {count} animation effects as others or leaves them out',
+  'Pictures without alt text: {list}': 'Pictures without alt text: {list}',
+  'Picture|missing alt text': 'Picture',
+  '{count} more|missing alt text': '{count} more',
   '{count} elements could not be exported to PowerPoint':
     'Không thể xuất {count} phần tử sang PowerPoint',
   'Show or hide the page strip': 'Hiện hoặc ẩn dải trang',

@@ -55,6 +55,8 @@ export function artboardPlayer(
     anims: Animation[][]
     /** the step's generated pieces on the page */
     bits?: HTMLElement[]
+    /** a media step's command was scheduled */
+    sent?: true
   }
   let runs: Run[] = []
   /** parts held at their first frame until their step plays (docs/spec/motion.md, 9.7) */
@@ -511,7 +513,10 @@ export function artboardPlayer(
     const s = run.s
     const local = time() - run.at
     if (s.kind === 'media') {
-      if (pausedAt !== null || local > 0) return
+      // the clock has moved on since the step started (by microseconds when cross-origin
+      // isolated), so only a rebuild leaves out a command whose time has passed
+      if (pausedAt !== null || (run.sent && local > 0)) return
+      run.sent = true
       for (const el of run.nodes) {
         const media = el.querySelector('video, audio') as HTMLMediaElement | null
         if (!media) continue

@@ -18,6 +18,7 @@ import {
 import { searchPage } from '@/engine/pdfium/textsel';
 import { extractPageText } from '@/engine/pdfium/text';
 import { renderPage } from '@/engine/pdfium/render';
+import { get, readCanonicalPdf, type Value } from '@/engine/pdfdoc/compact';
 import { makeFixture } from './helpers/fixtures';
 
 describe('security', () => {
@@ -47,6 +48,26 @@ describe('security', () => {
     expect(isEncrypted(re)).toBe(false);
     expect(extractPageText(re, 0)).toContain('Hello');
     re.dispose();
+  });
+
+  it('password protection encrypts with AES-256', async () => {
+    const doc = await PdfDocument.open(await makeFixture('text'));
+    encryptDocument(doc, { userPassword: 'open', ownerPassword: 'owner', permissions: -1 });
+    const encrypted = doc.save();
+    doc.dispose();
+    const pdf = readCanonicalPdf(encrypted);
+    const deref = (value: Value | undefined) =>
+      value?.kind === 'ref' ? pdf.object(value.num).value : value;
+    const dict = deref(get(pdf.trailer, 'Encrypt'))!;
+    const atom = (value: Value | undefined) => (value?.kind === 'atom' ? value.raw : null);
+    expect(atom(get(dict, 'Filter'))).toBe('/Standard');
+    // V 5 with R 6 is the AES-256 security handler of PDF 2.0 (ISO 32000-2, 7.6.4).
+    expect(atom(get(dict, 'V'))).toBe('5');
+    expect(atom(get(dict, 'R'))).toBe('6');
+    const streams = atom(get(dict, 'StmF'))!.slice(1);
+    const filter = deref(get(deref(get(dict, 'CF'))!, streams))!;
+    expect(atom(get(filter, 'CFM'))).toBe('/AESV3');
+    expect(atom(get(dict, 'StrF'))).toBe(atom(get(dict, 'StmF')));
   });
 });
 

@@ -4,7 +4,16 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { flushSync, mount, unmount } from 'svelte'
-import { PDFDocument, PDFRawStream, decodePDFRawStream } from 'pdf-lib'
+import {
+  PDFArray,
+  PDFDict,
+  PDFDocument,
+  PDFName,
+  PDFNumber,
+  PDFRawStream,
+  PDFString,
+  decodePDFRawStream,
+} from 'pdf-lib'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { withRenderedPage } from './rasterize'
 import { createDocument, createShape, createText } from '../utils/factory'
@@ -297,6 +306,78 @@ describe('exportPdf', () => {
     )
     await exportPdf(blank('design', 794, 1123))
     expect(vi.mocked(pagePicture).mock.calls[0]![2]).toBe(3)
+  })
+
+  it('links on elements stay clickable in the exported PDF, over the element', async () => {
+    // jsdom has no layout: each element's box is its own style box, the page's is the page
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: Element,
+    ) {
+      const leaf = this.closest<HTMLElement>('[data-el-id]')
+      return leaf
+        ? new DOMRect(
+            parseFloat(leaf.style.left),
+            parseFloat(leaf.style.top),
+            parseFloat(leaf.style.width),
+            parseFloat(leaf.style.height),
+          )
+        : new DOMRect(0, 0, 400, 300)
+    })
+    // jsdom has no CSS.escape; the ids here need no escaping
+    vi.stubGlobal('CSS', { escape: (id: string) => id })
+    vi.mocked(withRenderedPage).mockImplementationOnce(async (page, w, h, capture) => {
+      const host = document.body.appendChild(document.createElement('div'))
+      const app = mount(PageRenderer, { target: host, props: { page, width: w, height: h } })
+      flushSync()
+      try {
+        return await capture(host.firstElementChild as HTMLElement)
+      } finally {
+        await unmount(app)
+      }
+    })
+    const linked = (x: number, y: number, link: { url: string } | { page: string }) =>
+      Object.assign(createShape({ x, y, width: 100, height: 50 }), { link })
+    const doc = { ...createDocument({ width: 400, height: 300 }), kind: 'deck' as const }
+    doc.pages[0]!.elements = [
+      linked(20, 30, { url: 'https://example.com/a' }),
+      linked(200, 100, { url: 'mailto:team@example.com' }),
+      linked(250, 200, { url: 'javascript:alert(1)' }),
+      linked(20, 200, { page: doc.pages[0]!.id }),
+      {
+        id: 'group',
+        type: 'group',
+        x: 0,
+        y: 0,
+        width: 400,
+        height: 300,
+        rotation: 0,
+        opacity: 1,
+        children: [linked(140, 220, { url: 'http://example.com/b' })],
+      },
+    ]
+    const pdf = await PDFDocument.load(new Uint8Array(await (await exportPdf(doc)).arrayBuffer()))
+    const page = pdf.getPage(0)
+    // a deck is 144 px to the inch: half a point a px, and PDF's y runs up from the bottom
+    expect(page.getMediaBox()).toMatchObject({ width: 200, height: 150 })
+    const annots = page.node
+      .Annots()!
+      .asArray()
+      .map((ref) => pdf.context.lookup(ref) as PDFDict)
+    const links = annots.map((annot) => ({
+      subtype: annot.get(PDFName.of('Subtype'))!.toString(),
+      rect: (annot.get(PDFName.of('Rect')) as PDFArray)
+        .asArray()
+        .map((n) => (n as PDFNumber).asNumber()),
+      url: (
+        (annot.get(PDFName.of('A')) as PDFDict).get(PDFName.of('URI')) as PDFString
+      ).decodeText(),
+    }))
+    expect(links).toEqual([
+      { subtype: '/Link', rect: [10, 110, 60, 135], url: 'https://example.com/a' },
+      { subtype: '/Link', rect: [100, 75, 150, 100], url: 'mailto:team@example.com' },
+      { subtype: '/Link', rect: [70, 15, 120, 40], url: 'http://example.com/b' },
+    ])
+    vi.unstubAllGlobals()
   })
 
   it("each PDF page's progress paints before the next page is drawn", async () => {

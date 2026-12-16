@@ -249,28 +249,25 @@ async function newSheet(page: Page) {
   return { frame, grid }
 }
 
+const sheetValues = (frame: Awaited<ReturnType<typeof newSheet>>['frame']) =>
+  frame.locator('body').evaluate(() => {
+    type Api = {
+      getActiveWorkbook(): {
+        getActiveSheet(): { getRange(a: string): { getValues(): unknown } }
+      }
+    }
+    const api = (window as Window & { __gladofficeDebug?: { univerAPI?: Api } }).__gladofficeDebug
+      ?.univerAPI
+    return JSON.stringify(api?.getActiveWorkbook().getActiveSheet().getRange('A1:J40').getValues())
+  })
+
 test('pasting HTML into a sheet requests nothing from another origin', async ({ page }) => {
   const { frame, grid } = await newSheet(page)
   await copyHtml(page, remoteHtml(remote), 'Before after')
   await grid.click({ position: { x: 200, y: 120 } })
   await paste(page, frame)
   // the paste landed, a remote picture as its name
-  await expect
-    .poll(() =>
-      frame.locator('body').evaluate(() => {
-        type Api = {
-          getActiveWorkbook(): {
-            getActiveSheet(): { getRange(a: string): { getValues(): unknown } }
-          }
-        }
-        const api = (window as Window & { __gladofficeDebug?: { univerAPI?: Api } })
-          .__gladofficeDebug?.univerAPI
-        return JSON.stringify(
-          api?.getActiveWorkbook().getActiveSheet().getRange('A1:J40').getValues(),
-        )
-      }),
-    )
-    .toContain('remote picture')
+  await expect.poll(() => sheetValues(frame)).toContain('remote picture')
   await settle(page)
   nothingLeft()
   if (synthetic) return
@@ -280,6 +277,9 @@ test('pasting HTML into a sheet requests nothing from another origin', async ({ 
   await page.keyboard.type('Cell ')
   await paste(page)
   await page.keyboard.press('Enter')
+  // the paste reached the cell editor: the cell holds more than the typed text, so a lost
+  // focus or a swallowed paste cannot pass for a clean one
+  await expect.poll(() => sheetValues(frame)).toMatch(/"Cell [^"]+"/)
   await settle(page)
   nothingLeft()
 })

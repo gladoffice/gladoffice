@@ -64,7 +64,13 @@ export class AudioController {
   /** seconds recorded so far, shown as the time while recording */
   elapsed = $state(0)
   level = $state(0)
-  busy = $state(false)
+  #busy = $state(0) // Working… holds until the last of overlapping steps ends
+  get busy(): boolean {
+    return this.#busy > 0
+  }
+  set busy(on: boolean) {
+    this.#busy = Math.max(0, this.#busy + (on ? 1 : -1))
+  }
   /** the long action the toolbar's status shows, with its Cancel */
   task = $state.raw<Task | null>(null)
   #message = $state('')

@@ -88,6 +88,8 @@ and the entries between them are ordinary editable paragraphs inside the field's
   - `a citation without a separate character stays a protected block`
   - `a bibliography ending in a paragraph with a picture saves unchanged`
   - `an EndNote citation keeps its link to the reference list`
+  - `a citation copied and pasted inside the editor keeps its code` (copied through the
+    editor's clipboard serializer and pasted with `pasteHTML` and the app's paste cleanup)
   - `Mendeley and Citavi citations open as their result and keep every code through edits` (the same
     fixture with `citationFixtureDocx({ allPlugins: true })`: a Mendeley citation and bibliography,
     a Citavi citation and Mendeley's document properties added)
@@ -105,7 +107,9 @@ and the entries between them are ordinary editable paragraphs inside the field's
   the results show as text without a field code; a save with no edit gives the same bytes; typing
   beside every citation and inside the Zotero (also the split one), Mendeley and Citavi results
   keeps every field code and plugin property and changes only the typed results; the saved file
-  reopens with the typed text.
+  reopens with the typed text. `a citation copied and pasted inside Docs keeps its code`: keyboard
+  Copy of the Zotero citation's line and Paste at the end of another paragraph; the save has one
+  more field with the Zotero citation's code and result.
 - Opt-in sweep over real files: `citation corpus keeps every plugin field`
   (`packages/cli/tests/citation-corpus.test.ts`, run with `CORPUS_DIRS`): for each file
   with a citation, (a) every result is shown, (b) an unedited save, (c) the `.gladdoc`

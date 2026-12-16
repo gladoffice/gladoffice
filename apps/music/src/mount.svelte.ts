@@ -6,6 +6,8 @@ import {
   MUSIC_MIME,
   groupReport,
   isMusicPackage,
+  keepsSounds,
+  loadVoiceCheck,
   measureRanges,
   type InterchangeNote,
   type MixNote,
@@ -246,13 +248,13 @@ export async function mountEditor(
     if (format === 'musicxml' || format === 'abc' || format === 'mid' || format === 'midi') {
       // the score as it is now: the converters load on first use, off the first open
       const doc = $state.snapshot(controller.doc) as MusicDoc
-      const { exportNotation } = await import('./import-score')
+      const { exportNotation } = await untilAborted(import('./import-score'), signal)
       const result = exportNotation(doc, format === 'midi' ? 'mid' : format)
       bytes = result.bytes
       // the file goes out while the report is read: an agent's export has a deadline
       void showReport(result.report)
     } else if (SCORE_EXPORTS.has(format)) {
-      const { exportScore, scorePagePngs } = await import('./score-export')
+      const { exportScore, scorePagePngs } = await untilAborted(import('./score-export'), signal)
       // characters no font could draw are never left out silently: the report lists them
       let missing = ''
       const doc = $state.snapshot(controller.doc) as MusicDoc
@@ -580,6 +582,8 @@ export async function mountEditor(
       if (readBack.has(doc)) bytes = serialize(doc)
       else
         try {
+          // a song whose sounds were kept in this session never loaded the check on open
+          if (keepsSounds(doc)) await loadVoiceCheck()
           bytes = serializeReadable(doc)
           readBack.add(doc)
         } catch (error) {

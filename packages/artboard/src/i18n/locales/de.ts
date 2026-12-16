@@ -292,6 +292,9 @@ export default {
   'Editable slides (.pptx)': 'Bearbeitbare Folien (.pptx)',
   'PowerPoint plays {count} animation effects as others or leaves them out':
     'PowerPoint plays {count} animation effects as others or leaves them out',
+  'Pictures without alt text: {list}': 'Pictures without alt text: {list}',
+  'Picture|missing alt text': 'Picture',
+  '{count} more|missing alt text': '{count} more',
   '{count} elements could not be exported to PowerPoint':
     '{count} Elemente konnten nicht nach PowerPoint exportiert werden',
   'Show or hide the page strip': 'Seitenleiste ein- oder ausblenden',

@@ -852,6 +852,37 @@ test.describe(() => {
     expect(got!.peak).toBeGreaterThan(0.01)
     expect(got!.peak).toBeLessThan(1)
   })
+
+  test('an encoding context that cannot load the bundled AAC encoder writes Opus, else no sound', async ({
+    page,
+    browserName,
+  }, testInfo) => {
+    test.skip(browserName !== 'chromium', 'the file is read back with WebCodecs')
+    test.setTimeout(240_000)
+    // offline: no browser AAC encoder and the bundled one's .wasm does not load either
+    await withoutNativeAac(page)
+    await page.context().route(/\/fdk_aac[^/]*\.wasm(?:\?.*)?$/, (route) => route.abort())
+    const doc = createDocument({ name: 'Offline sound', width: 1920, height: 1080 })
+    doc.kind = 'deck'
+    const one = createPage(WHITE)
+    one.transitionSound = 'chime'
+    one.advanceAfter = 2000
+    doc.pages = [one]
+    const dialog = await openExport(page, doc)
+    await dialog.getByTitle('Export as Video').click()
+    await choose(dialog, ['MP4', '720p', '30 fps'])
+    const bytes = await exportFile(page, dialog, testInfo)
+    // the encoder writes and muxes the Opus sound, and the file reopens with it
+    const got = await readAudio(page, bytes)
+    expect(got).not.toBeNull()
+    expect(got!.codec).toBe('opus')
+    expect(Math.abs(got!.duration - 2)).toBeLessThan(0.1)
+    expect(got!.peak).toBeGreaterThan(0.01)
+    if (Buffer.from(bytes).subarray(4, 8).toString('latin1') === 'ftyp')
+      await expect(
+        page.getByText(/The sound is Opus because this browser cannot encode AAC/),
+      ).toBeVisible()
+  })
 })
 
 test("a video document's music clip is in the exported WebM", async ({ page }, testInfo) => {

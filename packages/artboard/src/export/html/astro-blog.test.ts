@@ -3,9 +3,11 @@
 // The Astro project's standard pages (docs/spec/editors/website-app.md, Export › Astro
 // project › Standard pages): posts as a Markdown collection, the article layout from
 // articleLayout(roleStyles(doc)), list, category and tag pages, a 404 and a feed.
+import { strFromU8, unzipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
-import type { ArtboardDocument, Page, PagePost } from '../../types'
-import { createDocument, createText } from '../../utils/factory'
+import type { ArtboardDocument, CanvasElement, Page, PagePost } from '../../types'
+import { createDocument, createImage, createPage, createText } from '../../utils/factory'
+import { astroExport } from '../dialog-exports'
 import { articlePage } from '../../site/generate'
 import { withPost } from '../../site/standard-make'
 import { standardStrings } from '../../site/standard-strings'
@@ -18,6 +20,10 @@ import { withBands } from './astro-bands'
 import type { GroupElement } from '../../types'
 
 const strings = await standardStrings('en')
+const PNG =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg=='
+const PNG2 =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIW2NgYPj/HwADAgH/eL9GtQAAAABJRU5ErkJggg=='
 
 function post(doc: ArtboardDocument, id: string, name: string, data: PagePost): Page {
   return withPost(articlePage(doc, { id, name, strings, variant: 'post', post: data }), data)
@@ -296,5 +302,76 @@ describe('the Astro project’s standard pages (website-app.md, Export › Astro
     expect(pages).toEqual(['2'])
     expect(slugs.filter((s) => pages.includes(s))).toEqual([])
     expect(new Set(slugs).size).toBe(slugs.length)
+  })
+
+  it("a post's Markdown keeps bold, italic, links, its pictures from public/assets/ and their captions", () => {
+    const doc = site({ lists: true })
+    const page = doc.pages.find((p) => p.id === 'p1')!
+    const findArticle = (els: CanvasElement[]): GroupElement | undefined => {
+      for (const el of els) {
+        if (el.type !== 'group') continue
+        if (el.section === 'article') return el
+        const inner = findArticle(el.children)
+        if (inner) return inner
+      }
+    }
+    const into = findArticle(page.elements)?.children ?? page.elements
+    const runs = [
+      { text: 'Clay is ' },
+      { text: 'patient', fontWeight: 700 },
+      { text: ', and ' },
+      { text: 'so are we', italic: true },
+      { text: '. Read ' },
+      { text: 'the guide', href: 'https://example.org/clay' },
+      { text: ' or ' },
+      { text: 'the next post', href: 'page:p2' },
+      { text: '.' },
+    ]
+    into.push(
+      createImage({ id: 'lead-pic', src: PNG, role: 'picture', alt: 'The studio' }),
+      createText({
+        id: 'para',
+        role: 'body',
+        text: runs.map((r) => r.text).join(''),
+        fontWeight: 400,
+        paragraphs: [{ runs }],
+      }),
+      createImage({ id: 'kiln-pic', src: PNG2, role: 'picture', alt: 'The kiln at night' }),
+      createText({ id: 'cap', role: 'caption', text: 'Firing day' }),
+    )
+    const { blog, files } = project(doc)
+    const md = text(files, 'src/content/posts/first-steps.md')
+    const body = md.slice(md.indexOf('---', 4) + 3)
+    expect(body).toContain(
+      'Clay is **patient**, and *so are we*. Read [the guide](https://example.org/clay) or [the next post](/blog/second/).',
+    )
+    const lead = blog!.posts.find((p) => p.slug === 'first-steps')!
+    const pics = [...body.matchAll(/^!\[([^\]]*)\]\((\/assets\/[^)]+)\)$/gm)]
+    // the first picture is the post's image in the front matter, the others stay in the body
+    expect(lead.image).toMatch(/^\/assets\//)
+    expect(md).toContain(`image: "${lead.image}"`)
+    expect(pics.map((m) => m[1])).toEqual(['The kiln at night'])
+    expect(files.has(`public${pics[0]![2]}`), pics[0]![2]).toBe(true)
+    expect(body).toMatch(/^\*Firing day\*$/m)
+  })
+
+  it("the Astro export leaves out drafts and the editor's generated pages", async () => {
+    const doc = site({ article: true, lists: true })
+    doc.pages.push(post(doc, 'p3', 'Secret plans', { date: '2026-11-26', draft: true }), {
+      ...createPage(),
+      id: 'standard-404',
+      name: 'Page not found',
+      generated: '404',
+      elements: [createText({ text: 'Generated preview only' })],
+    })
+    const { blob, file } = await astroExport(doc, 'Workbench', 'site', { uiLang: 'en' })
+    expect(file).toBe('Workbench-astro.zip')
+    const zip = unzipSync(new Uint8Array(await blob.arrayBuffer()))
+    const paths = Object.keys(zip)
+    expect(paths).toContain('src/content/posts/first-steps.md')
+    expect(paths.filter((p) => /secret|standard/.test(p))).toEqual([])
+    const all = paths.map((p) => strFromU8(zip[p]!)).join('\n')
+    expect(all).not.toContain('Secret plans')
+    expect(all).not.toContain('Generated preview only')
   })
 })

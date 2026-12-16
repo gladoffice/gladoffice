@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 import { errorName } from './browser-limit'
 
-// the errors an editor's opening throws, in a module of their own (browser-limit.ts)
+// the errors an editor throws, in a module of their own (browser-limit.ts)
 export {
   BrowserLimitError,
   EditorNotReadyError,
+  SaveRefusedError,
   isBrowserLimit,
   isEditorNotReady,
+  isSaveRefused,
 } from './browser-limit'
 
 /** Stable for the UI: the shell shows each code in the user's language (docs/spec/shell.md). */

@@ -21,7 +21,16 @@ import {
   type VoiceNo,
   type WrittenAlter,
 } from '@gladoffice/music-core'
-import { beatKey, isRest, type Clef, type StaffEvent } from './staff-events'
+import {
+  beatKey,
+  isRest,
+  overlaps,
+  REST_CLEARANCE,
+  REST_INK,
+  type Clef,
+  type StaffEvent,
+} from './staff-events'
+export { REST_INK } from './staff-events'
 
 /** Accompaniment notes: a lighter document ink, the same in both themes and in exports. */
 export const LIGHT_INK = '#5c5c5c'
@@ -210,22 +219,6 @@ export type Placed = {
 }
 
 /**
- * A Bravura rest's ink below and above its key line, in staff spaces, measured from the
- * drawn glyphs (VexFlow draws a whole rest under its line, a half rest on it).
- */
-export const REST_INK: Record<string, [below: number, above: number]> = {
-  w: [0.5, 0],
-  h: [0, 0.6],
-  q: [1.5, 1.5],
-  '8': [1, 0.75],
-  '16': [2, 0.75],
-  '32': [2, 1.75],
-  '64': [3, 1.75],
-}
-/** free room between a moved rest and the nearest notehead, in staff spaces */
-const REST_CLEARANCE = 0.25
-
-/**
  * Rests on a staff of several voices (docs/spec/music/editor.md, Schema 2 notation): an
  * up-stem voice's rest moves up and a down-stem voice's down, by whole staff spaces (at
  * least one), until its whole glyph clears the noteheads of the other voices sounding in
@@ -243,18 +236,18 @@ function placeVoiceRests(placed: Placed[]) {
   for (const rest of rests) {
     const ink = REST_INK[rest.note.getDuration()]!
     const up = rest.voice % 2 === 1
-    const during = (p: Placed) =>
-      p.voice !== rest.voice && p.start < rest.start + rest.ticks && rest.start < p.start + p.ticks
+    const during = (p: Placed) => p.voice !== rest.voice && overlaps(p, rest)
+    const stacked = done.filter((p) => during(p) && p.voice % 2 === rest.voice % 2)
+    // two rests set apart both show: VexFlow hides the lower of two equal rests
+    for (const p of stacked) shown.add(p.note).add(rest.note)
     const spans = [
       ...sounding
         .filter(during)
         .flatMap((p) => p.note.getKeyProps().map((k) => [k.line - 0.5, k.line + 0.5])),
-      ...done
-        .filter((p) => during(p) && p.voice % 2 === rest.voice % 2)
-        .map((p) => {
-          const [below, above] = REST_INK[p.note.getDuration()]!
-          return [p.note.getKeyLine(0) - below, p.note.getKeyLine(0) + above]
-        }),
+      ...stacked.map((p) => {
+        const [below, above] = REST_INK[p.note.getDuration()]!
+        return [p.note.getKeyLine(0) - below, p.note.getKeyLine(0) + above]
+      }),
     ]
     done.push(rest)
     if (!spans.length) continue
@@ -268,11 +261,16 @@ function placeVoiceRests(placed: Placed[]) {
   }
 }
 const restLines = new WeakMap<StaveNote, number>()
-/** VexFlow's formatter takes a third voice for the lowest and shifts its rests again. */
+const shown = new WeakSet<StaveNote>()
+/**
+ * VexFlow's formatter takes a third voice for the lowest and shifts its rests again, and
+ * hides one of two equal rests that it takes for a shared one.
+ */
 export function keepRestLines(placed: Placed[]) {
   for (const { note } of placed) {
     const line = restLines.get(note)
     if (line !== undefined && note.getKeyLine(0) !== line) note.setKeyLine(0, line)
+    if (shown.has(note)) note.renderOptions.draw = true
   }
 }
 

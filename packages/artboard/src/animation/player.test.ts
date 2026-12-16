@@ -236,6 +236,28 @@ function run(make: typeof artboardPlayer) {
     expect(play).toHaveBeenCalledOnce()
   })
 
+  it('a Play step starts its clip while the clock moves on, and a seek past it does not again', () => {
+    vi.useFakeTimers()
+    // a cross-origin isolated page's clock ticks between the click and the step's mount
+    let now = 1000
+    vi.spyOn(performance, 'now').mockImplementation(() => (now += 0.005))
+    const root = document.createElement('div')
+    root.innerHTML = '<div data-el-id="m"><video></video></div>'
+    const video = root.querySelector('video')!
+    const play = vi.fn(() => Promise.resolve())
+    Object.assign(video, { play, pause: vi.fn() })
+    const player = make(root, { auto: [], clicks: [[step('m', 'play', { duration: 0 })]] })
+    player.reset()
+    player.next()
+    vi.runAllTimers()
+    expect(play).toHaveBeenCalledOnce()
+    player.seek(player.time() + 500)
+    player.resume()
+    vi.runAllTimers()
+    expect(play).toHaveBeenCalledOnce()
+    vi.restoreAllMocks()
+  })
+
   it('an emphasis plays on a shown element; an exit leaves it hidden', () => {
     vi.useFakeTimers()
     const root = document.createElement('div')

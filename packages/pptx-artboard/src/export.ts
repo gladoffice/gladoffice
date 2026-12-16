@@ -146,7 +146,7 @@ async function picture(
     }
     added.dirtyStroke = true
   }
-  // the artboard's cover-fit crop as the fraction cut from each edge
+  // the artboard's crop as the fraction cut from each edge; a stretch letterbox is negative
   const { imgW, imgH, left, top } = cropGeometry(el)
   const crop = {
     l: -left / imgW,
@@ -154,7 +154,7 @@ async function picture(
     r: 1 - (el.width - left) / imgW,
     b: 1 - (el.height - top) / imgH,
   }
-  if (Object.values(crop).some((v) => v > 1e-4)) editPictureSrcRect(slide, added.id, crop)
+  if (Object.values(crop).some((v) => Math.abs(v) > 1e-4)) editPictureSrcRect(slide, added.id, crop)
   if (el.flipH || el.flipV) {
     added.transform = { ...added.transform, flipH: el.flipH, flipV: el.flipV }
     added.dirtyTransform = true

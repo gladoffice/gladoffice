@@ -1342,6 +1342,8 @@ Acceptance (`packages/scene3d-core/tests/agent.test.ts`):
 
 - `model3d_create writes a GLB that model3d_read reads back`
 - `model3d apply writes the batch and rejects a bad op with its index, reason and usage, writing nothing`
+- `model3d apply refuses a scene of a newer format and writes nothing`
+- `model3d apply on a file that is not GLB needs a .glb --out and leaves the file as it was`
 - `model3d check lists the findings in the shared check envelope`
 - `model3d search finds library models and apply adds one; without the files the library is not installed`
 - `guide 3d lists the topics and prints ops, recipe and gallery`

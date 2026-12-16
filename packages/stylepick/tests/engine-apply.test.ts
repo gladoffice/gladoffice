@@ -167,6 +167,26 @@ describe('applyStyle', () => {
     expect(restyle({ ...doc, kind: 'design' }, bauhaus).doc.theme).toEqual(doc.theme)
   })
 
+  it('the deck theme takes the dark set when most pages are dark, and light on a tie', () => {
+    const deckOf = (grounds: string[]) => {
+      const d = createDocument({ width: 1920, height: 1080, name: 'Deck' })
+      d.kind = 'deck'
+      d.pages = grounds.map((g) => createPage(g))
+      return d
+    }
+    const light = rolesOf(bauhaus.values.colour, 'light')
+    const dark = rolesOf(bauhaus.values.colour, 'dark')
+    // the two sets must differ, or the case proves nothing
+    expect(light.ground).not.toBe(dark.ground)
+    const themed = (grounds: string[]) => {
+      const out = restyle(deckOf(grounds), bauhaus).doc
+      return [out.theme!.colors.lt1, out.theme!.colors.dk1, out.colorScheme!.shown]
+    }
+    expect(themed(['#101010', '#0a0a0a', '#ffffff'])).toEqual([dark.ground, dark.text, 'dark'])
+    expect(themed(['#101010', '#ffffff'])).toEqual([light.ground, light.text, undefined])
+    expect(themed(['#ffffff', '#fafafa', '#101010'])).toEqual([light.ground, light.text, undefined])
+  })
+
   it('styles only the listed pages, not masters, and still records the style', () => {
     const deck = deckWithMasters()
     const out = restyle(deck, bauhaus, { pages: [1, 7] }).doc

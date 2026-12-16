@@ -276,6 +276,27 @@ test('an oversized entry is listed but never unpacked', async () => {
   expect(written).toEqual(['ok.txt'])
 })
 
+test('an entry unpacks into a buffer of its declared size, so a size that lies cannot grow it', async () => {
+  // 16 MB of zeros deflate to a few KB; both headers then claim 64 bytes
+  const zip = zipSync({ 'liar.bin': new Uint8Array(16 * 1024 ** 2), 'ok.txt': strToU8('fine') })
+  const view = new DataView(zip.buffer)
+  for (let at = 0; at + 4 <= zip.length; at++) {
+    const sig = view.getUint32(at, true)
+    if (sig === 0x04034b50 && view.getUint32(at + 22, true) === 16 * 1024 ** 2)
+      view.setUint32(at + 22, 64, true)
+    if (sig === 0x02014b50 && view.getUint32(at + 24, true) === 16 * 1024 ** 2)
+      view.setUint32(at + 24, 64, true)
+  }
+  expect(zip.length).toBeLessThan(100_000)
+  const [liar, ok] = (await readArchive('liar.zip', zip)).entries
+  expect(liar!.size).toBe(64)
+  expect(liar!.blocked).toBeFalsy()
+  const unpacked = await liar!.read().catch((e: unknown) => e)
+  expect(unpacked).toBeInstanceOf(ArchiveError)
+  expect((unpacked as ArchiveError).reason).toBe('corrupt')
+  expect(text(await ok!.read())).toBe('fine')
+})
+
 test('Save As ZIP holds every entry', async () => {
   const bytes = tar({ 'docs/': '', 'docs/readme.txt': 'Hello', 'b.txt': 'B' })
   const archive = await readArchive('pack.tar', bytes)

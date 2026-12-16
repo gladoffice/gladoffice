@@ -5,7 +5,7 @@
 import { chmod, mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { expect, test } from '@playwright/test'
-import { editor, fileMenuItem } from '../web/helpers'
+import { closeActive, editor, fileMenuItem } from '../web/helpers'
 import { launchApp, type Launched } from './electron'
 import {
   answerDialogs,
@@ -128,6 +128,46 @@ test('Save writes atomically: a failed write leaves the old file whole', async (
   expect(await invoke(page, 'write_file', { path: file }, 'the new file')).toEqual({ ok: null })
   expect(await readFile(file, 'utf8')).toBe('the new file')
   expect(await readdir(folder)).toEqual(['kept.txt'])
+})
+
+test('a file dropped on Home opens and Save writes it in place', async () => {
+  const { app, page } = launched
+  const folder = join(root, 'dropped')
+  await mkdir(folder)
+  const file = join(folder, 'dropped.txt')
+  await writeFile(file, 'dropped line\n')
+  const before = (await dialogsAsked(app)).length
+  // a real file: set on a file input, its File carries the path, and Home gets it in a drop
+  await page.evaluate(() => {
+    const input = document.createElement('input')
+    input.type = 'file'
+    input.id = 'drop-file'
+    input.hidden = true
+    document.body.append(input)
+  })
+  await page.setInputFiles('#drop-file', file)
+  await page.evaluate(() => {
+    const input = document.querySelector<HTMLInputElement>('#drop-file')!
+    const transfer = new DataTransfer()
+    transfer.items.add(input.files![0]!)
+    input.remove()
+    document.body.dispatchEvent(
+      new DragEvent('drop', { dataTransfer: transfer, bubbles: true, cancelable: true }),
+    )
+  })
+  await expect(page.locator('.tab[aria-selected="true"]')).toContainText('dropped')
+  const code = await editor(page, 'code')
+  await expect(code.locator('.cm-content')).toContainText('dropped line')
+  await code.locator('.cm-line').last().click()
+  await page.keyboard.press('ControlOrMeta+End')
+  await page.keyboard.type('saved in place')
+  await expect(page.locator('.tab.is-dirty')).toHaveCount(1)
+  // Save writes the dropped file itself, with no dialog
+  await page.keyboard.press('ControlOrMeta+s')
+  await expect(page.locator('.tab.is-dirty')).toHaveCount(0)
+  expect(await readFile(file, 'utf8')).toBe('dropped line\nsaved in place')
+  expect(await dialogsAsked(app)).toHaveLength(before)
+  await closeActive(page)
 })
 
 test('Open and Save As use the system dialogs and start in the remembered folder', async () => {

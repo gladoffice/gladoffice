@@ -823,6 +823,11 @@ export const kindBuild = {
         module: /\/packages\/zip-gate\/src\/|\/packages\/platform\/src\/zip-parts\.ts$/,
         why: 'the ZIP checks the import Worker loads with the first compressed MusicXML (.mxl), so a first offline .mxl import finds them',
       },
+      {
+        module:
+          /\/packages\/music-core\/src\/flac\.ts$|\/packages\/audio-core\/src\/encoders\/(?:encode|mp3)\.ts$/,
+        why: 'the FLAC and MP3 encoders the audio-export Worker loads with the first export of its format, so a first offline FLAC or MP3 export finds them',
+      },
     ],
     workersOnUse: [
       {

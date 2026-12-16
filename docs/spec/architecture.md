@@ -1305,7 +1305,8 @@ submit no form` (`apps/desktop/scripts/app-web.test.mjs`); Chromium and Firefox
 'none'; object-src 'none'` (viewers.md, E-book; `packages/ebook/tests/frames.test.ts`).
     - A HyperFrames composition (video.md, 5, Import) is cleaned of everything active and
       every outside address, then laid out and measured on the content origin's
-      `measure-hyperframes` page, in a script-less frame of that page under `default-src
+      `measure-hyperframes` page, as that page's own document, which runs nothing but our
+      measuring script (its policy allows scripts only by hash) and starts with `default-src
 'none'`; the page sends back plain measurements and the editor builds its own
       elements from them. No frame of it is on the app's origin.
     - The AI key lives only in the shell's module state, never on a window global; editor

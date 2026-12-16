@@ -168,7 +168,10 @@ scripts, loads nothing and connects nowhere`; (`code/frame.test.ts`) `the page g
 worker only the init, the port and the offscreen canvas`; (`code/bootstrap.test.ts`) `the
 worker imports the author's script as a data: script`; (`code/runner.test.ts`) `the host
 talks to the code frame over its own port only`, `a page that never loads or a setup that
-never ends times out and stops the frame`, `a frame that never answers times out`; E2E
+never ends times out and stops the frame`, `a frame that never answers times out`, `the
+watchdog gives the page and setup 15 s and every frame 5 s`; (`code/CodeBody.test.ts`) `code
+the watchdog stopped shows its poster and its error`; (`code/CodeControls.test.ts`) `the
+popover tells the user the code stopped`; E2E
 (`e2e/web/code-layer.spec.ts`, Chromium, Firefox and WebKit): `a code element plays and seeks
 on the canvas, with no network and no access to the app`. The same ways out are tried in the
 frame's window, in the worker and in two levels of nested `data:` workers that run: fetch,
@@ -268,7 +271,8 @@ capture returns the frame drawn`, `a capture of a canvas the script resized is r
 (`code/runner.test.ts`) `the host talks to the code frame over its own port only`, `renders
 asked while one is drawn are coalesced to the latest`, `a frame that never answers times
 out`, `a script that fails its setup rejects ready and says why`, `a reply of the wrong kind
-or a bitmap of the wrong size answers nothing and is closed`.
+or a bitmap of the wrong size answers nothing and is closed`; (`code/bootstrap.test.ts`)
+`WebGL 2 preserves the drawing buffer and resets the viewport before every render`.
 
 ## 4. Trust
 
@@ -351,7 +355,9 @@ step`, `a capture for an element changed meanwhile is dropped`, `a new document 
 poster while the last one is still capturing`, `a capture under way is not repeated after an
 undo`, `two elements of one document both get their posters`; (`code/CodeBody.test.ts`) `a
 trusted element on the editing canvas draws its stale poster`, `the show never draws a
-poster`.
+poster`; (`code/static-exports.test.ts`) `the SVG export shows a code element as its poster`,
+`the PowerPoint export shows a code element as its poster picture`, `a code element on a
+master page becomes its poster in the drawn document`.
 
 ## 6. In the editors
 
@@ -516,18 +522,19 @@ and the export's notice says
 Acceptance (`export/video/code.test.ts`): `code that runs becomes a clip on the page clock`,
 `the last frame's code draws that frame's moment, not the page's end`, `a code frame keeps
 the opacity of the element and its groups`, `code that does not run keeps its poster and is
-noted`; (`packages/cli/tests/code-export.test.ts`, a local Chrome) `--run-code exports the
+noted`, `a frame whose capture fails shows the poster and is noted`;
+(`packages/cli/tests/code-export.test.ts`, a local Chrome) `--run-code exports the
 code's own frames, the same each time`, `without --run-code the export shows the poster and
 warns code_not_run`, `render --time --run-code draws the code at that moment`, `render
 --transitions --run-code draws the outgoing scene by its code too`;
 (`packages/cli/tests/code-page.test.ts`) `the CLI's code page runs only its own and data
 scripts and connects nowhere`; (`packages/cli/tests/mcp-params.test.ts`) `a value that looks
-like a switch never becomes one`.
+like a switch never becomes one`, `convert and render run code only with run_code: true`.
 
 Acceptance (`agent/code-ops.test.ts`): `addCode adds a runnable code element with its
 script`, `setCode changes the script and drops a stale poster`, `a script over 256 KB or an
 unknown runtime is refused`, `design read shows the script`, `an agent-added script is not
-trusted`; the CLI (`packages/cli/tests/design.test.ts`):
+trusted`, `an agent replacing a trusted script leaves the new script untrusted`; the CLI (`packages/cli/tests/design.test.ts`):
 `design apply runs addCode and the guide describes it`.
 
 ## 9. Budgets and lazy tiers

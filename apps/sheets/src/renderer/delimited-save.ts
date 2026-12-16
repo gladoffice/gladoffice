@@ -6,6 +6,9 @@ import {
   type IWorksheetData,
   type Nullable,
 } from '@univerjs/core'
+import type { FWorkbook } from '@univerjs/sheets/facade'
+import type { LazyWorkbookState } from './univer-state'
+import { toUniverStyle } from './univer-sync/style-map'
 
 type DelimitedSheet = Omit<Partial<IWorksheetData>, 'cellData'> & {
   cellData?: Record<number, Record<number, Nullable<ICellData>>>
@@ -53,4 +56,39 @@ export function delimitedSaveWouldLose(
     }
   }
   return false
+}
+
+/** The check on the live workbook and its current visuals, as the CSV or TSV Save runs it. */
+export function liveDelimitedSaveWouldLose(
+  workbook: FWorkbook,
+  state: LazyWorkbookState | null | undefined,
+): boolean {
+  const worksheets = workbook.getSheets()
+  const journal = state?.editJournal
+  const visuals =
+    state?.file.visuals.some((visual) => !journal?.visualEdits.get(visual.id)?.remove) ||
+    journal?.visualAdds.length
+  const features =
+    !!visuals ||
+    worksheets.some(
+      (sheet) =>
+        sheet.getNotes().length > 0 ||
+        sheet.getDataValidations().length > 0 ||
+        (
+          sheet as unknown as { getConditionalFormattingRules(): unknown[] }
+        ).getConditionalFormattingRules().length > 0 ||
+        !!sheet.getFilter(),
+    ) ||
+    !!journal?.tableAdds.length ||
+    !!journal?.pivotAdds.length ||
+    !!journal?.sparklineAdds.length
+  return delimitedSaveWouldLose(
+    worksheets.map((sheet) => ({
+      ...sheet.getSheet().getConfig(),
+      cellData: sheet.getSheet().getCellMatrix().getMatrix(),
+    })),
+    workbook.getWorkbook().getStyles().toJSON(),
+    features,
+    state?.file.styles[0] ? toUniverStyle(state.file.styles[0]) : {},
+  )
 }

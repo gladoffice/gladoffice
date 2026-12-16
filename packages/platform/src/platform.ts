@@ -39,6 +39,8 @@ const PICKER_FAILED_MS = 500
 export interface PlatformOptions {
   storage?: PlatformStorage
   pickers?: () => BrowserPickers
+  /** The desktop app: a dropped File's own file on disk, which it then saves in place. */
+  handleOf?: (file: File) => BrowserFileHandle | undefined
   inputFiles?: (options: OpenOptions) => Promise<File[]>
   download?: (file: OfficeFile) => Promise<void>
   confirm?: (message: string) => boolean | Promise<boolean>
@@ -236,6 +238,8 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
   }
 
   async function importFile(file: File): Promise<OfficeFile> {
+    const handle = options.handleOf?.(file)
+    if (handle) return (await importHandles([handle]))[0]!
     const id = imported.get(file)
     if (id) {
       const previous = await storage.get<StoredFile>('files', id)
