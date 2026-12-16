@@ -3068,6 +3068,14 @@ export function inlineRunsXml(runs: Run[]): string {
  * pass null where no relationship allocation is possible (textbox patches) —
  * links without an existing rId then degrade to plain runs.
  */
+// One sequence of new revision ids for every paragraph, never lowered: a sequence per paragraph
+// gave two paragraphs of one save the same ids. A save raises it above its part's w:ids first.
+let revisionIdSeq = 9000
+export const nextRevisionId = (): string => String(++revisionIdSeq)
+export function raiseRevisionIds(above: number): void {
+  revisionIdSeq = Math.max(revisionIdSeq, above)
+}
+
 function runsXml(
   input: Run[],
   allocate: ((href: string) => string) | null,
@@ -3256,9 +3264,8 @@ function runsXml(
           r.del?.move ?? null,
         ])
       : ''
-  let revSeq = 9001
   const revAttrs = (info: { author: string; date?: string; id?: string }) =>
-    ` w:id="${escapeXmlAttr(info.id ?? String(revSeq++))}"` +
+    ` w:id="${escapeXmlAttr(info.id ?? nextRevisionId())}"` +
     ` w:author="${escapeXmlAttr(info.author)}"` +
     (info.date ? ` w:date="${escapeXmlAttr(info.date)}"` : '')
 

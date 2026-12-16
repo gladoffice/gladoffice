@@ -14,8 +14,10 @@ import {
   inlineRunsXml,
   lostMarkers,
   mergePPrFormat,
+  nextRevisionId,
   onPicture,
   patchTextboxContents,
+  raiseRevisionIds,
   splitXmlChildren,
   type TextboxParaPatch,
   withMarkers,
@@ -827,11 +829,10 @@ export async function saveDocx(
           referenceOnly.has(id) ? '' : tag,
         )
       : xml
-  // run wrappers of a rewritten whole-paragraph revision, clear of every w:id in the part
-  let revisionIdSeq = 0
+  // new revisions (run wrappers of a rewritten whole-paragraph revision, generated runs),
+  // clear of every w:id in the part
   for (const m of documentXml.matchAll(/\bw:id\s*=\s*["'](\d{1,9})["']/g))
-    revisionIdSeq = Math.max(revisionIdSeq, Number(m[1]))
-  const nextRevisionId = (): string => String(++revisionIdSeq)
+    raiseRevisionIds(Number(m[1]))
 
   const newMedia: Array<{ path: string; base64: string }> = []
   const usedExtensions = new Set<string>()
@@ -1750,9 +1751,9 @@ export async function saveDocx(
         !readParagraphRevision(inner)
       ) {
         // a revision without an id (a new tracked block) takes a fresh one: ids are unique,
-        // also beside the ids the block's own runs were generated with (from 9001)
+        // also beside the ids the block's runs kept from the model
         for (const m of inner.matchAll(/\bw:id\s*=\s*["'](\d{1,9})["']/g))
-          revisionIdSeq = Math.max(revisionIdSeq, Number(m[1]))
+          raiseRevisionIds(Number(m[1]))
         const revision = { ...fb.revision, id: fb.revision.id ?? nextRevisionId() }
         const attrs =
           ` w:id="${escapeXmlAttr(revision.id)}"` +

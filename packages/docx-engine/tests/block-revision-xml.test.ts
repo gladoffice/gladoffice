@@ -242,4 +242,35 @@ describe('whole-paragraph revision metadata', () => {
     expect(ids.length).toBe(4)
     expect(new Set(ids).size).toBe(4)
   })
+
+  it('new tracked runs in two paragraphs take ids apart from each other and from the part', async () => {
+    // 9001 is where the runs' own ids used to start, in each paragraph again
+    const parsed = await parseDocx(
+      await buildDocx({
+        bodyXml: '<w:p><w:ins w:id="9001" w:author="A"><w:r><w:t>old</w:t></w:r></w:ins></w:p>',
+      }),
+    )
+    const tracked = (text: string) => ({
+      kind: 'generated' as const,
+      block: {
+        type: 'paragraph' as const,
+        runs: [
+          { text, ins: { author: 'Bob' } },
+          { text: ' kept' },
+          { text, del: { author: 'Bob' } },
+        ],
+      },
+    })
+    const saved = await saveDocx(parsed, [
+      { kind: 'original', docxIndex: (parsed.blocks[0] as { docxIndex: number }).docxIndex },
+      tracked('a'),
+      tracked('b'),
+      { ...tracked('c'), revision: { kind: 'del', author: 'New' } },
+    ] as never)
+    const xml = await (await JSZip.loadAsync(saved)).file('word/document.xml')!.async('string')
+    const ids = idsOf(xml)
+    expect(ids.length).toBeGreaterThan(6)
+    expect(ids.filter((id) => id === '9001')).toHaveLength(1)
+    expect(new Set(ids).size).toBe(ids.length)
+  })
 })
