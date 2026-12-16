@@ -61,6 +61,13 @@ if ($List) {
   $targets += @{ kind = 'excel'; proc = 'EXCEL'; f = Get-Item (Join-Path $root 'files\sheets\12-dynamic-arrays-errors.xlsx') }
 }
 
+# Office processes of $proc started since $before by automation: COM starts Office with
+# /Automation, one the user opens meanwhile has no such switch and is never touched.
+function Started($proc, $before) {
+  @(Get-CimInstance Win32_Process -Filter "Name='$proc.EXE'" -ErrorAction SilentlyContinue |
+    Where-Object { $_.CommandLine -match '/automation' -and $before -notcontains [int]$_.ProcessId } | ForEach-Object { [int]$_.ProcessId })
+}
+
 $rows = @()
 foreach ($t in $targets) {
   $before = @(Get-Process $t.proc -ErrorAction SilentlyContinue | ForEach-Object Id)
@@ -71,12 +78,11 @@ foreach ($t in $targets) {
   $sw = [Diagnostics.Stopwatch]::StartNew()
   while ($sw.Elapsed.TotalSeconds -lt $wait) {
     Start-Sleep 1
-    $mine = @(Get-Process $t.proc -ErrorAction SilentlyContinue | Where-Object { $before -notcontains $_.Id })
-    foreach ($p in $mine) { $d = [Dlg]::Find([uint32]$p.Id); if ($d -and $dialogs -notcontains $d) { $dialogs += $d } }
+    foreach ($p in (Started $t.proc $before)) { $d = [Dlg]::Find([uint32]$p); if ($d -and $dialogs -notcontains $d) { $dialogs += $d } }
     if (Test-Path $tmp) { $opened = (Get-Content $tmp -Raw) -replace '\s+', ' ' }
     if ($opened -and $sw.Elapsed.TotalSeconds -gt 8) { break }   # opened, and 8 s without blocking
   }
-  Get-Process $t.proc -ErrorAction SilentlyContinue | Where-Object { $before -notcontains $_.Id } | Stop-Process -Force -ErrorAction SilentlyContinue
+  foreach ($p in (Started $t.proc $before)) { Stop-Process -Id $p -Force -ErrorAction SilentlyContinue }
   Stop-Process -Id $child.Id -Force -ErrorAction SilentlyContinue
   Start-Sleep 1
   if (Test-Path $tmp) { $opened = (Get-Content $tmp -Raw) -replace '\s+', ' ' }

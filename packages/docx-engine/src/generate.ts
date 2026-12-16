@@ -2327,7 +2327,7 @@ function revisionPPrChangeXml(changeJson: string): string | null {
   children.push(...formatPPrChildren(oldFormat))
   children.sort((a, b) => PPR_CHILD_ORDER.indexOf(a.name) - PPR_CHILD_ORDER.indexOf(b.name))
   const attrs =
-    ` w:id="${escapeXmlAttr(String(change.id ?? '0'))}"` +
+    ` w:id="${escapeXmlAttr(change.id == null ? nextRevisionId() : String(change.id))}"` +
     ` w:author="${escapeXmlAttr(String(change.author ?? ''))}"` +
     (change.date ? ` w:date="${escapeXmlAttr(String(change.date))}"` : '')
   return `<w:pPrChange${attrs}><w:pPr>${children.map((child) => child.xml).join('')}</w:pPr></w:pPrChange>`
@@ -2756,6 +2756,11 @@ export function generateTableModelXml(model: TableModel, originalTableXml?: stri
       // replaced/inserted/removed per the model
       let trPr = model.rawTrPrs?.[ri] ?? ''
       if (trPr && !trPr.endsWith('</w:trPr>')) trPr = ''
+      // a row the editor tracked has no id yet (docs-core revisions.ts)
+      trPr = trPr.replace(
+        /<w:(?:ins|del)(?![^>]*\bw:id=)(?=[\s/>])/g,
+        (tag) => `${tag} w:id="${nextRevisionId()}"`,
+      )
       // the placeholders are the truth for the grid edges: stale raw edge tags go, the
       // computed ones lead the trPr (CT_TrPr order: cnfStyle, divId, gridBefore, gridAfter, wBefore, wAfter, …)
       trPr = trPr.replace(/<w:(?:gridBefore|gridAfter|wBefore|wAfter)\b[^>]*\/>/g, '')
@@ -3068,6 +3073,18 @@ export function inlineRunsXml(runs: Run[]): string {
  * pass null where no relationship allocation is possible (textbox patches) —
  * links without an existing rId then degrade to plain runs.
  */
+// One sequence of new revision ids for every paragraph, never lowered: a sequence per paragraph
+// gave two paragraphs of one save the same ids. A save raises it above its part's w:ids first.
+let revisionIdSeq = 9000
+export const nextRevisionId = (): string => String(++revisionIdSeq)
+export function raiseRevisionIds(above: number): void {
+  revisionIdSeq = Math.max(revisionIdSeq, above)
+}
+// a kept id is written once per save: a revision written in two parts (both sides of a
+// control's edge, a paragraph split inside it) takes a new id for the second
+const keptRevisionIds = new Set<string>()
+export const startRevisionIds = (): void => keptRevisionIds.clear()
+
 function runsXml(
   input: Run[],
   allocate: ((href: string) => string) | null,
@@ -3256,17 +3273,14 @@ function runsXml(
           r.del?.move ?? null,
         ])
       : ''
-  let revSeq = 9001
   const revAttrs = (info: { author: string; date?: string; id?: string }) =>
-    ` w:id="${escapeXmlAttr(info.id ?? String(revSeq++))}"` +
+    ` w:id="${escapeXmlAttr(info.id ?? nextRevisionId())}"` +
     ` w:author="${escapeXmlAttr(info.author)}"` +
     (info.date ? ` w:date="${escapeXmlAttr(info.date)}"` : '')
 
-  // a revision written in two parts (on both sides of a control's edge) needs two ids
-  const revIds = new Set<string>()
   const revOpen = (tag: string, info: { author: string; date?: string; id?: string }) => {
-    const id = info.id !== undefined && revIds.has(info.id) ? undefined : info.id
-    if (id !== undefined) revIds.add(id)
+    const id = info.id !== undefined && keptRevisionIds.has(info.id) ? undefined : info.id
+    if (id !== undefined) keptRevisionIds.add(id)
     return `<${tag}${revAttrs({ ...info, id })}>`
   }
   // `depth` controls of the runs are open around [from, to)
@@ -3673,7 +3687,7 @@ function revisionRPrChangeXml(run: Run): string | null {
   if (old.underline) props.push('<w:u w:val="single"/>')
   if (old.vertAlign) props.push(`<w:vertAlign w:val="${old.vertAlign}"/>`)
   const attrs =
-    ` w:id="${escapeXmlAttr(change.id ?? '0')}"` +
+    ` w:id="${escapeXmlAttr(change.id ?? nextRevisionId())}"` +
     ` w:author="${escapeXmlAttr(change.author)}"` +
     (change.date ? ` w:date="${escapeXmlAttr(change.date)}"` : '')
   return `<w:rPrChange${attrs}><w:rPr>${props.join('')}</w:rPr></w:rPrChange>`

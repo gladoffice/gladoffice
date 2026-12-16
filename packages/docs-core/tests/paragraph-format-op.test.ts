@@ -5,7 +5,8 @@
 import { expect, it, vi } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { editorExtensions } from '../src/editor/extensions'
-import { executeOps } from '../src/ai/ops'
+import { executeOps, opSignatures } from '../src/ai/ops'
+import { LINE_TWIPS_MAX, LINE_TWIPS_MIN } from '../src/ai/ops/validate'
 
 function editorWith(html: string): Editor {
   return new Editor({
@@ -68,6 +69,11 @@ it('setParagraphFormat sets exact and at-least line spacing, and a multiple clea
         .ok,
     ).toBe(false)
   editor.destroy()
+})
+
+it('the guide gives the line heights setParagraphFormat accepts', () => {
+  const signature = opSignatures().find((line) => line.includes('op: "setParagraphFormat"'))
+  expect(signature).toContain(`lineAtLeast?: twips(${LINE_TWIPS_MIN}-${LINE_TWIPS_MAX})|"18pt"`)
 })
 
 it('setParagraphFormat sets the pagination flags and the outline level like the Paragraph dialog', () => {

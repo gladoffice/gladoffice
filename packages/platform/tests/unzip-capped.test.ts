@@ -301,6 +301,14 @@ test('reserves skipped entries without inflating them', () => {
   expect(() => unzipCapped(zip, { ...caps, total: 8 }, select)).toThrow(/limit/)
 })
 
+test('select keeps only the entries it picks, a directory entry too', () => {
+  const zip = zipSync({ 'books/': new Uint8Array(0), 'books/story.fb2': strToU8('book') })
+  expect(unzipCapped(zip, CAPS, (name) => name.endsWith('.fb2'))).toEqual({
+    'books/story.fb2': strToU8('book'),
+  })
+  expect(Object.keys(unzipCapped(zip, CAPS))).toEqual(['books/', 'books/story.fb2'])
+})
+
 test('refuses a DEFLATE block with an invalid length complement', () => {
   const data = strToU8('example')
   const block = deflateSync(data, { level: 0 })

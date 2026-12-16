@@ -6,6 +6,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs'
 import { relative, resolve } from 'node:path'
 import { groupOf } from '../packs/packs-lib.mjs'
 import { isOptional } from '../packs/optional.mjs'
+import { pictureSite } from '../../packages/templates/scripts/picture-sites.mjs'
 
 /** names shown in a message before "and N more" */
 const SHOWN = 12
@@ -54,6 +55,8 @@ function packedOutputs(dist, report) {
     {
       folder: 'packages/templates/assets/img/',
       to: pictureSites.length ? pictureSites : [resolve(templates, 'img')],
+      // the app asks the site the picture's name gives, a thumbnail its picture's site
+      site: pictureSites.length ? (inside) => pictureSite(inside.split('/').pop()) : undefined,
       hashAll: false,
       skip: report.sparse === true,
     },
@@ -74,7 +77,8 @@ const list = (paths) =>
  */
 function fetchCommand(groups) {
   const from = process.env.GLADOFFICE_ASSET_PACKS
-  const command = `node tools/packs/packs.mjs fetch --replace${from ? ` --from ${from}` : ''} --group ${groups.join(',')}`
+  const quoted = from && /[^\w@%+=:,./\\-]/.test(from) ? JSON.stringify(from) : from
+  const command = `node tools/packs/packs.mjs fetch --replace${from ? ` --from ${quoted}` : ''} --group ${groups.join(',')}`
   return from
     ? `\`${command}\``
     : `\`${command}\` (with \`--from <dir>\` for a local copy of the release packs)`
@@ -103,16 +107,19 @@ export function packedCopyErrors({ dist, report, pins }) {
       if (!rel.startsWith(output.folder)) continue
       const inside = rel.slice(output.folder.length)
       checked++
-      // one stat a file: the first site that has it
+      // one stat a file: on its own site, else the first site that has it
+      const sites = output.site ? [output.to[output.site(inside)]].filter(Boolean) : output.to
       let copy = ''
       let stat
-      for (const folder of output.to) {
+      for (const folder of sites) {
         copy = `${folder}/${inside}`
         stat = statSync(copy, { throwIfNoEntry: false })
         if (stat) break
       }
       if (!stat) {
-        missing.push(shown(`${output.to[0]}/${inside}`))
+        missing.push(
+          sites.length ? shown(`${sites[0]}/${inside}`) : `${inside} (its site is not built)`,
+        )
         groups.add(groupOf(rel))
         continue
       }

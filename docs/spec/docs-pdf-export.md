@@ -442,7 +442,8 @@ out deleted heading text`, `apps/docs/tests/docs-pdf-outline.test.ts`).
 - The CLI's `convert --to pdf` and `render` of a `.docx` take `--markup all|none` (MCP
   `convert` and `render`: `markup`), so the pages an agent checks are the PDF's; another
   file given `--markup` is a usage error (`packages/cli/tests/render-markup.test.ts`: `render
-passes --markup to a Word file's PDF and refuses it elsewhere`). The default is `all`, so a PDF made for review hides nothing: in the editor
+passes --markup to a Word file's PDF and refuses it elsewhere`, `convert refuses --markup for
+a file that is not a .docx`). The default is `all`, so a PDF made for review hides nothing: in the editor
   that is Review › All Markup, then Print or Export PDF (in Print Layout the comments and
   deletions print as balloons in the markup strip, insertions underlined in the text, as
   Word prints All Markup). A document with tracked changes opens in Simple Markup, as in

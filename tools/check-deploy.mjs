@@ -41,7 +41,7 @@ export function deployRefusal(dist, check = checkWebBuild) {
   // an Alpha feature whose model comes from a pack: the build only warns without it, the
   // release must not ship without it (docs/spec/image-editor.md, Smart Denoise)
   if (report.denoise !== true)
-    return 'dist/ was built without Smart Denoise (the denoise pack is missing: bun run assets:fetch, then build again)'
+    return 'dist/ was built without Smart Denoise (the denoise pack is missing, or GLADOFFICE_MODELS_URL was set for an app build: bun run assets:fetch, then build again without it)'
   if (!check(dist)) return 'dist/ fails node tools/check-web-build.mjs (above)'
   return null
 }
