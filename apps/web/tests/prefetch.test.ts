@@ -660,6 +660,22 @@ describe('no editor before the first open', () => {
     await vi.waitFor(() => expect(browser.fetched).toHaveLength(3))
   })
 
+  it('a preload list that failed offline is asked for again once online', async () => {
+    const browser = installBrowser(openings, openings)
+    const answer = globalThis.fetch
+    let offline = true
+    vi.stubGlobal('fetch', async (input: URL | string, init?: RequestInit) => {
+      if (offline) throw new TypeError('Failed to fetch')
+      return answer(input, init)
+    })
+    const tab = await startTab()
+    await vi.advanceTimersByTimeAsync(IDLE + 2000)
+    expect(browser.fetched).toEqual([])
+    offline = false
+    tab.window.dispatchEvent(new Event('online'))
+    await vi.waitFor(() => expect(browser.fetched).toHaveLength(3))
+  })
+
   it('the installed app prefetches every editor while idle on an unmetered connection', async () => {
     const browser = installBrowser(allEditors)
     vi.stubGlobal('navigator', { connection: { type: 'wifi', effectiveType: '4g' } })

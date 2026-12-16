@@ -546,10 +546,15 @@ export function startIdlePrefetch(installed: boolean, state?: PageState, app?: s
 function startIdlePreload(state: PageState): void {
   page = state
   watchActivity(window)
-  // back online, the files that failed are asked for again at the next idle moment
+  // back online, the files that failed are asked for again at the next idle moment, and so is
+  // the preload list if it failed (a kept one stays)
   window.addEventListener('online', () => {
     idleFailed.clear()
-    void pumpIdle()
+    void (manifest ?? Promise.resolve())
+      .catch(() => {
+        manifest = undefined
+      })
+      .then(pumpIdle)
   })
   if (document.readyState === 'complete') loaded = true
   else window.addEventListener('load', () => (loaded = true), { once: true })
