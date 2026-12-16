@@ -268,6 +268,25 @@ describe('PPTX export', () => {
     expect(el.transform.offset).toMatchObject({ x: 510 * 6350, y: 320 * 6350 })
   })
 
+  it('a hidden group, also inside a shown group, leaves its children out of the pptx', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Hidden group' })
+    const group = (children: unknown[], hidden = false) =>
+      ({
+        ...createShape({}),
+        type: 'group',
+        x: 0,
+        y: 0,
+        width: 300,
+        height: 300,
+        hidden,
+        children,
+      }) as never
+    const shape = () => createShape({ shapeId: 'rect', x: 10, y: 20, width: 100, height: 100 })
+    doc.pages[0]!.elements.push(group([shape()], true), group([shape(), group([shape()], true)]))
+    const opened = await openPptx((await exportPptx(doc)).bytes)
+    expect(opened.deck.slides[0]!.elements).toHaveLength(1)
+  })
+
   it('a template becomes a deck and exports a valid pptx', async () => {
     const template = JSON.parse(
       readFileSync(
