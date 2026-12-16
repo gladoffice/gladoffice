@@ -154,8 +154,23 @@ describe('data conversions', () => {
       expect((error as ConvertError).code).toBe('parse')
       expect((error as Error).message).toContain('"Cost", "id"')
     }
-    // empty header cells are not names
-    expect(JSON.parse(await convertText('a,,\n1,2,3\n', 'csv', 'json'))).toMatchObject([{ a: 1 }])
+  })
+
+  it('a column with values but an empty header cell is refused; an empty one is left out', async () => {
+    for (const to of ['json', 'yaml', 'xml'] as const) {
+      const error = await convertText('a,,\n1,2,3\n', 'csv', to).catch((e: unknown) => e)
+      expect(error, to).toBeInstanceOf(ConvertError)
+      expect((error as ConvertError).code).toBe('parse')
+      expect((error as Error).message).toContain('2, 3')
+    }
+    // a row wider than the header has a value with no name too
+    await expect(
+      convertText('name,email\nAda,ada@example.com,London\n', 'csv', 'json'),
+    ).rejects.toThrow('column 3')
+    expect(JSON.parse(await convertText('a,,\n1,,\n4\n', 'csv', 'json'))).toEqual([
+      { a: 1 },
+      { a: 4 },
+    ])
   })
 
   it('SRT becomes WebVTT and back', async () => {

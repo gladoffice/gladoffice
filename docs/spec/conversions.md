@@ -359,7 +359,10 @@ Code & Text gets `saveFormats()`: the file's own format, plus:
   same text (`42`, `-0.5`); `980.00`, `1e3` and `007` stay text, so no digit a person wrote
   is lost (trial, 2026-12-11: `CSV numbers that would not write back the same stay text`). A
   header row naming a column twice is refused with the name, as one would overwrite the other
-  in every object (empty header cells are not names). CSV ↔ TSV skips the value: the same rows of text cells with the
+  in every object. An empty header cell (or none, in a row wider than the header) is no name:
+  its column is left out of the objects, and refused with its number when it holds a value (two such columns would overwrite each other;
+  2026-12-16, `a column with values but an empty header cell is refused; an empty one is left
+out`). CSV ↔ TSV skips the value: the same rows of text cells with the
   other delimiter, so duplicate headers, big integers and a header-only file stay as they
   are (`CSV and TSV swap delimiters cell by cell, as text`). TOML out needs an object at
   the top; `null` is left out.
@@ -1381,7 +1384,9 @@ bundled per editor by `office-page.mjs`: Docs and Sheets). Nothing is re-impleme
 CLI. The page opens at the secure address the CLI answers itself (`DiagramBrowser.launch`
 with `secure`, `packages/cli/src/formats/diagrams.ts`), so it has a secure context and
 fetches nothing from the network: the CLI answers only the local files the route gives the
-page (`files`, read by `localFile`, never outside their folder); any other address is
+page (`files`, read by `localFile`, never outside their folder, also not through a symlink
+whose real path leaves the folder's real path: `a symlink inside the folder that points
+outside it is not read; a symlinked folder still is`); any other address is
 refused. `packages/cli/src/formats/headless-export.ts` runs the export:
 `runPageExport(browser, call, opts)` calls the page's export function on a page already
 open, passes its progress on, fails an export with no progress for 120 s

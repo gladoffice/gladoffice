@@ -54,7 +54,8 @@ picker in Docs is not part of it) and no feature switch.
   the fields and each row is a record, as in a JSON array. Every value stays the text the file
   holds (`980.00`, `01067` and `1e3` are written as they are): a placeholder has no number
   format, so nothing is converted. Two columns with the same name are refused, naming it, before
-  anything is written: one of them would silently fill every placeholder. Inline data and stdin stay JSON, and so does MCP's `data`: an
+  anything is written: one of them would silently fill every placeholder; so is a column with
+  values under an empty header cell (conversions.md, Value rules). Inline data and stdin stay JSON, and so does MCP's `data`: an
   MCP client already holds the records it read, and the tool list has no bytes to spare. `guide search "mail merge"`
   finds the command (the guide search indexes every command's summary and options).
 - **MCP:** `merge`'s `data` takes an object or an array of records, and `split` is a boolean;
