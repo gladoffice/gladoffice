@@ -141,6 +141,31 @@ describe('Present for websites and apps', () => {
     void unmount(app)
   })
 
+  it('a forged ready from another window or another origin gets no page', async () => {
+    build.next = async () => shown()
+    const app = open('site')
+    await vi.waitFor(() => expect(frame()).not.toBeNull())
+    const post = vi.spyOn(frame()!.contentWindow!, 'postMessage')
+    const forged = (source: MessageEventSource | null, origin: string) => {
+      window.dispatchEvent(
+        new MessageEvent('message', {
+          data: { type: 'gladoffice-present-ready' },
+          source,
+          origin,
+        }),
+      )
+      flushSync()
+    }
+    forged(window, 'null')
+    // the frame itself, navigated off the sandboxed page to a real origin
+    forged(frame()!.contentWindow, 'https://attacker.example')
+    forged(frame()!.contentWindow, location.origin)
+    expect(post).not.toHaveBeenCalled()
+    fromFrame({ type: 'gladoffice-present-ready' })
+    expect(post).toHaveBeenCalledOnce()
+    void unmount(app)
+  })
+
   it('a link to another page opens it and a web link opens a new tab', async () => {
     build.next = async () => shown()
     const opened = vi.spyOn(window, 'open').mockReturnValue(null)

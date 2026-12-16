@@ -374,6 +374,35 @@ it('Alt+Q opens the search on Windows and Linux; AltGr+Q and Alt+Shift+Q do not'
   expect(view.field()!.value).toBe('crop')
 })
 
+it('a hidden editor in another tab never answers the search shortcut', async () => {
+  // jsdom lays nothing out: a browser's checkVisibility is false inside a hidden panel
+  const had = Object.getOwnPropertyDescriptor(Element.prototype, 'checkVisibility')
+  Object.defineProperty(Element.prototype, 'checkVisibility', {
+    configurable: true,
+    value(this: Element) {
+      return !this.closest('[hidden]')
+    },
+  })
+  try {
+    const background = editor()
+    const shown = editor()
+    // two page editors in the shell's one document; the other tab's panel is hidden
+    background.row.hidden = true
+    const input = shown.row.appendChild(document.createElement('input'))
+    input.focus()
+    expect(keyDown(input, { altKey: true, code: 'KeyQ', key: 'q' }).defaultPrevented).toBe(true)
+    await until(() => expect(document.activeElement).toBe(shown.field()))
+    expect(background.popover()).toBeNull()
+    // only hidden ones stay quiet: with no editor shown, nothing takes the key
+    shown.row.hidden = true
+    keyDown(document.body, { altKey: true, code: 'KeyQ', key: 'q' })
+    expect(background.popover()).toBeNull()
+  } finally {
+    if (had) Object.defineProperty(Element.prototype, 'checkVisibility', had)
+    else delete (Element.prototype as { checkVisibility?: unknown }).checkVisibility
+  }
+})
+
 it('Control-Command-U opens the search on macOS; Option-Q does not', () => {
   const key = (init: KeyboardEventInit) =>
     isCommandSearchKey(new KeyboardEvent('keydown', init), true)

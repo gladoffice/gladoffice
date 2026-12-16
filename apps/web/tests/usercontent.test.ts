@@ -152,6 +152,39 @@ describe('the content site', () => {
     expect(run(APP, '', true)).toEqual([])
   })
 
+  it('a page takes content only from its parent window, and only once', () => {
+    const receiver = scriptsOf('show')[0]!
+    const shown: unknown[] = []
+    const listeners = new Set<(event: unknown) => void>()
+    const parent = { postMessage: () => undefined }
+    runInNewContext(receiver, {
+      location: { protocol: 'https:', hostname: 'usercontent.gladoffice.com', port: '' },
+      parent,
+      self: {},
+      addEventListener: (_: string, listener: (event: unknown) => void) => listeners.add(listener),
+      removeEventListener: (_: string, listener: (event: unknown) => void) =>
+        listeners.delete(listener),
+      document: {
+        open: () => undefined,
+        write: (html: string) => shown.push(html),
+        close: () => undefined,
+      },
+    })
+    const send = (source: unknown, html: string) => {
+      for (const listener of [...listeners])
+        listener({ source, origin: APP, data: { type: 'gladoffice-content', html } })
+    }
+    // another window of the app's own origin (an opener, a sibling frame) is not the parent
+    send({}, '<p>from another window</p>')
+    expect(shown).toEqual([])
+    send(parent, '<p>first</p>')
+    expect(shown).toEqual(['<p>first</p>'])
+    // a second message, even from the parent, never replaces what the page shows
+    send(parent, '<p>replacement</p>')
+    expect(shown).toEqual(['<p>first</p>'])
+    expect(listeners.size).toBe(0)
+  })
+
   it('a local content server is framed by its app at the address it was reached by', () => {
     // the app's origins: this machine's, and the request's host when it is an address (a LAN preview)
     expect(localAppOrigins('http:', 4174)).toEqual([

@@ -2115,7 +2115,8 @@ rest too`, `a hidden page writes the recovery copy at once`,
   `edits after the first are still copied every 15 seconds` (continuous typing, the upper
   bound), `a tab with no edit since
 its last copy is not captured again`, `a hidden page captures an unsaved tab even
-without a new edit`, `an unsaved new document comes back after a crash`, `a recovery
+without a new edit`, `a hidden page captures every unsaved tab at once, not only the active
+one`, `an unsaved new document comes back after a crash`, `a recovery
 copy that cannot be written is reported once and the tab stays unsaved`, `in Safari the
 restore notices say copies last 7 days unless installed`; with the existing Recovery
   tests in shell.md. Elsewhere: `a slide or design text edit is captured as typed and

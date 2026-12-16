@@ -589,6 +589,29 @@ test('.glad with remote video and sound: the file is refused and asks no other s
   await expectClean(testInfo, steps)
 })
 
+test('.glad design in Recent files: its thumbnail is drawn without asking any other site', async ({
+  page,
+}, testInfo) => {
+  // shell.md, Recent files › Design thumbnails: nothing is fetched to draw it
+  const steps: Record<string, string> = {}
+  await page.goto('/')
+  const file = hostileGlad('design')
+  const path = testInfo.outputPath(file.name)
+  await writeFile(path, file.bytes)
+  await openFile(page, path)
+  await editorFrame(page)
+  await settle(page)
+  steps.open = 'opened'
+  await page.getByRole('button', { name: 'GladOffice home' }).click()
+  const thumbnail = page
+    .locator('.recent-files li', { hasText: file.name })
+    .locator('img.recent-thumbnail')
+  await expect(thumbnail).toHaveAttribute('src', /^data:image\/jpeg/, { timeout: 60_000 })
+  steps.thumbnail = 'drawn'
+  await settle(page, 5000)
+  await expectClean(testInfo, steps)
+})
+
 // --------------------------------------------------------------- the user's own consent
 
 test(".glad website: an embed's Preview loads that embed and nothing else", async ({

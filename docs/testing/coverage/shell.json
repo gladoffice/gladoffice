@@ -2872,7 +2872,9 @@
       "surface": "settings",
       "defined": "apps/web/src/components/StorageSection.svelte",
       "tests": [
-        "e2e/web/install-guide.spec.ts › clearing all data removes the recovery copy after the confirmation"
+        "e2e/web/install-guide.spec.ts › clearing all data removes the recovery copy after the confirmation",
+        "apps/web/tests/components/storage-section.test.ts › Clear all data refuses with unsaved changes in this window and offers no confirm button",
+        "apps/web/tests/components/storage-section.test.ts › Clear all data asks the other windows again on confirm and refuses when one has unsaved work by then"
       ],
       "status": "covered"
     },
