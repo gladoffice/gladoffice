@@ -46,6 +46,9 @@ describe('third-party licences', () => {
     expect(text).toMatch(/^svgo@4\.1\.0 /m)
     for (const name of ['css-tree', 'csso', 'css-select', 'css-what', 'sax', 'boolbase'])
       expect(text).toMatch(new RegExp(`^${name}@\\S+ \\(.*\\) inside svgo@4\\.1\\.0$`, 'm'))
+    // csso's own older css-tree is carried too, with its own copyright years
+    expect(text).toMatch(/^css-tree@3\.2\.1 /m)
+    expect(text).toMatch(/^css-tree@2\.2\.1 /m)
     // boolbase ships no licence file: its reviewed text
     expect(text).not.toMatch(/^License: /m)
   })

@@ -222,12 +222,14 @@ export function carriedPackages(root, modules, packages = npmPackages(root, modu
         `Cannot find ${name}, inside ${host}; install it or review a supplement for its notice.`,
       )
     }
+    // by place, not name: csso's own css-tree 2.2.1 is carried beside SVGO's 3.2.1
+    const canonical = realpathSync(directory)
+    if (found.some((other) => other.canonical === canonical)) return
     const pkg = json(join(directory, 'package.json'))
-    found.push({ directory, pkg, host })
+    found.push({ directory, canonical, pkg, host })
     if (withDependencies)
       for (const dependency of Object.keys(pkg.dependencies ?? {}))
-        if (!found.some((other) => other.pkg.name === dependency))
-          add(directory, dependency, host, true)
+        add(directory, dependency, host, true)
   }
   for (const { directory, pkg } of packages) {
     const host = `${pkg.name}@${pkg.version}`
