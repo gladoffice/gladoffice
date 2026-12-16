@@ -725,6 +725,19 @@ config folder, `GLADOFFICE_CONFIG_DIR` overrides it, so a hand-edited copy is no
 overwritten without `--force`); `gladoffice skill path` prints the bundled `SKILL.md`
 files. `gladoffice setup` installs both as well, and `setup --remove` removes both.
 
+## Network
+
+gladoffice runs on your machine as your own command, so it downloads a picture whose
+http(s) URL you (or the agent you run) wrote in a spec or an op: `create_pptx` specs,
+`docs apply`'s `insertImage`, `insertPicture`, `replacePicture` and `setWatermark`, and
+`sheet apply`'s `addImage` (owner decision, 2026-12-16; docs/spec/architecture.md). Only
+http and https to public hosts (no loopback, private or link-local address, every redirect
+checked again), at most 50 MB per picture (20 MB in a workbook) and 60 s per download, retries
+included; a picture that cannot be downloaded rejects only its op. A web address in a
+`.glad` design stays a reference and is never fetched. The only other requests are the OCR
+language data from gladoffice.com (OCR, above) and, in the MCP server's remote mode, the
+URLs a client passes for its files.
+
 ## Path policy and audit log
 
 - `GLADOFFICE_ALLOWED_ROOTS` (PATH-style list of directories) confines every file

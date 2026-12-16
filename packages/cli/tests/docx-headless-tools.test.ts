@@ -315,16 +315,17 @@ describe('docs apply runs the assistant tools headless', () => {
   )
 
   it(
-    'replacePicture takes no web address, and an unreadable path rejects only that op',
+    'replacePicture takes an http(s) URL as insertPicture does, and an unreadable path rejects only that op',
     async () => {
       const dir = tempDir()
       const docx = await docxFrom(dir, 'Intro.\n')
       expect((await apply(dir, docx, [{ op: 'insertPicture', url: PNG_2X2 }])).code).toBe(0)
+      // downloaded like insertPicture's (owner decision, 2026-12-16); a loopback host never is
       const web = await apply(dir, docx, [
-        { op: 'replacePicture', blockIndex: 1, url: 'https://example.com/a.png' },
+        { op: 'replacePicture', blockIndex: 1, url: 'http://127.0.0.1:9/a.png' },
       ])
       expect(web.code).not.toBe(0)
-      expect(web.stdout + web.stderr).toContain('local path or a data: URL')
+      expect(web.stdout + web.stderr).toContain('not downloadable: http://127.0.0.1:9/a.png')
       // a folder exists but cannot be read as a file
       const unreadable = await apply(
         dir,

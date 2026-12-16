@@ -89,6 +89,7 @@ export interface FetchWithSsrfGuardOptions {
   /** Redirect hops to follow. Each hop is revalidated. Defaults to 5. */
   maxRedirects?: number
   headers?: Record<string, string>
+  signal?: AbortSignal
   /** Injectable for tests; defaults to global fetch. */
   fetchImpl?: typeof fetch
 }
@@ -102,7 +103,7 @@ export async function fetchWithSsrfGuard(
   rawUrl: string,
   options: FetchWithSsrfGuardOptions = {},
 ): Promise<Response | null> {
-  const { maxRedirects = 5, headers, fetchImpl = fetch } = options
+  const { maxRedirects = 5, headers, signal, fetchImpl = fetch } = options
   // maxRedirects arrives from callers (CLI flags, IPC-adjacent config): an
   // Infinity value would follow redirects forever, so normalize to 0..10.
   const hopBudget = Number.isFinite(maxRedirects)
@@ -114,6 +115,7 @@ export async function fetchWithSsrfGuard(
     // headers stays absent rather than explicitly undefined (exactOptionalPropertyTypes)
     const resp = await fetchImpl(current, {
       ...(headers ? { headers } : {}),
+      ...(signal ? { signal } : {}),
       redirect: 'manual',
     })
     if (resp.status < 300 || resp.status >= 400) return resp

@@ -87,6 +87,47 @@ describe('fetchRemoteImage', () => {
     expect(resp).toBeNull()
     expect(fetchImpl).not.toHaveBeenCalled()
   })
+
+  // fetch rejects, and errors the body stream, with the signal's reason when it aborts
+  const answerWhenAborted = (init: RequestInit) =>
+    new Promise<never>((_, reject) =>
+      init.signal!.addEventListener('abort', () => reject(init.signal!.reason)),
+    )
+
+  it('gives up on a server that never answers once the time limit passes', async () => {
+    const fetchImpl = vi.fn((_url: string, init: RequestInit) => answerWhenAborted(init))
+    const started = Date.now()
+    const resp = await fetchRemoteImage('https://example.org/a.png', {
+      fetchImpl: fetchImpl as unknown as typeof fetch,
+      retryDelaysMs: [0, 0],
+      timeoutMs: 50,
+    })
+    expect(resp).toBeNull()
+    expect(Date.now() - started).toBeLessThan(2000)
+    // the time limit covers the retries: an aborted download is not tried again
+    expect(fetchImpl).toHaveBeenCalledTimes(1)
+  })
+
+  it('gives up on a body that stalls once the time limit passes', async () => {
+    const fetchImpl = vi.fn(
+      async (_url: string, init: RequestInit) =>
+        new Response(
+          new ReadableStream({
+            start(controller) {
+              controller.enqueue(new Uint8Array([1, 2, 3]))
+              init.signal!.addEventListener('abort', () => controller.error(init.signal!.reason))
+            },
+          }),
+          { status: 200 },
+        ),
+    )
+    const resp = await fetchRemoteImage('https://example.org/a.png', {
+      fetchImpl: fetchImpl as unknown as typeof fetch,
+      timeoutMs: 50,
+    })
+    expect(resp?.ok).toBe(true)
+    await expect(readBodyCapped(resp!, 1024)).rejects.toThrow()
+  })
 })
 
 describe('readBodyCapped', () => {

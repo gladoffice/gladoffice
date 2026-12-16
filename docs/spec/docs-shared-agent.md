@@ -123,8 +123,9 @@ repeatHeaderRows?}`, `splitTable {row}` and `setTableCellFormat`'s `textDirectio
   first three run the in-app tool through `executeTool`; `setDesign` takes the presets
   from `editor/theme-presets.ts`, which the Design tab also uses, and the file's page
   color and theme parts are written on save. `replacePicture` reads its `url` from a
-  local path or a `data:` URL only (no web address: AGENTS.md, no third-party requests at
-  runtime), rejects only itself when the file cannot be read, and writes
+  local path, a `data:` URL or an http(s) URL, as `insertPicture` does (the CLI downloads a
+  picture the user named: owner decision, 2026-12-16; architecture.md, the CLI's picture downloads),
+  rejects only itself when the file cannot be read or downloaded, and writes
   `replacedPictureAttrs`. A batch of only `findText` writes no file back. `cropPicture`
   (2026-12-08) takes `crop_picture`'s fields and checks them with its `resolveCrop`,
   cuts the same whole pixels (`cropBox`, `editor/image-actions.ts`), keeps a JPEG a

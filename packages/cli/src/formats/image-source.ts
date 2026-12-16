@@ -2,12 +2,7 @@
 // Modified by GladOffice.
 import { existsSync, readFileSync } from 'node:fs'
 import { extname, isAbsolute, resolve } from 'node:path'
-import {
-  MAX_REMOTE_IMAGE_BYTES,
-  ResponseTooLargeError,
-  fetchRemoteImage,
-  readBodyCapped,
-} from '../remote-image'
+import { MAX_REMOTE_IMAGE_BYTES, fetchRemoteImage, readBodyCapped } from '../remote-image'
 import { assertAllowed, isAllowed, type PathContext } from '../fs'
 import { imageSize } from './image-size'
 import { officePicture } from './picture-convert'
@@ -48,10 +43,8 @@ export async function readImageSource(
   if (/^https?:\/\//i.test(url)) {
     const resp = await fetchRemoteImage(url)
     if (!resp || !resp.ok) return null
-    const bytes = await readBodyCapped(resp, MAX_REMOTE_IMAGE_BYTES).catch((err: unknown) => {
-      if (err instanceof ResponseTooLargeError) return null
-      throw err
-    })
+    // too large, timed out or cut off: not downloadable, like a failed request
+    const bytes = await readBodyCapped(resp, MAX_REMOTE_IMAGE_BYTES).catch(() => null)
     if (!bytes) return null
     const declared = (resp.headers.get('content-type') ?? '').split('/')[1]?.split(';')[0] ?? ''
     return withType(bytes, declared)

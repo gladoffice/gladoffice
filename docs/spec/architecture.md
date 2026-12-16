@@ -1223,6 +1223,20 @@ nor offers a reload`.
     check and download from the project's GitHub releases, as the user's update setting
     allows, and none before the first run's question is answered
     ([desktop-electron.md](desktop-electron.md#updates)).
+    The CLI and the MCP server (`packages/cli`) are not the app: they run on the user's
+    machine as the user's own command, so a picture's http(s) URL written in a spec or an op
+    (`create_pptx` specs, `docs apply`'s `insertImage`, `insertPicture`,
+    `replacePicture` and `setWatermark`, `sheet apply`'s `addImage`) is
+    downloaded: the user asked for that request, as for an embed they added (owner decision,
+    2026-12-16). Every such download goes through one function (`fetchRemoteImage`,
+    `packages/cli/src/remote-image.ts`): http and https only, public hosts only, each
+    redirect checked again (`safe-remote-url.ts`), at most 50 MB (a workbook's picture 20 MB)
+    and 60 s in all, the retries included; a failed download rejects only its op. A web
+    address in a `.glad` design stays a reference and is not fetched. Tests
+    (`packages/cli/tests/remote-image.test.ts`, `docx-headless-tools.test.ts`):
+    `gives up on a server that never answers once the time limit passes`,
+    `gives up on a body that stalls once the time limit passes`,
+    `replacePicture takes an http(s) URL as insertPicture does, and an unreadable path rejects only that op`.
   - **Outside content** (owner decision, 2026-11-23; audit of opened files,
     `../tmp/sec-open-files/`). Rule: never insert outside HTML or SVG markup into an app
     page: either parse it into our own model and render from data, or sanitise it with an

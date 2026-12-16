@@ -10,6 +10,9 @@ const RETRY_DELAYS_MS: readonly number[] = [500, 1500]
 /** Cap for a single downloaded picture; the model can point any insert path at an arbitrary URL. */
 export const MAX_REMOTE_IMAGE_BYTES = 50 * 1024 * 1024
 
+/** One download, retries and body included: a server that stalls must not hang the command. */
+const REMOTE_IMAGE_TIMEOUT_MS = 60_000
+
 export class ResponseTooLargeError extends Error {
   constructor(public readonly maxBytes: number) {
     super(`response larger than ${Math.round(maxBytes / (1024 * 1024))} MB`)
@@ -82,19 +85,31 @@ export async function fetchRemoteImage(
   rawUrl: string,
   options: Pick<FetchWithSsrfGuardOptions, 'fetchImpl'> & {
     retryDelaysMs?: readonly number[]
+    timeoutMs?: number
   } = {},
 ): Promise<Response | null> {
-  const { retryDelaysMs = RETRY_DELAYS_MS, ...guardOptions } = options
+  const {
+    retryDelaysMs = RETRY_DELAYS_MS,
+    timeoutMs = REMOTE_IMAGE_TIMEOUT_MS,
+    ...guardOptions
+  } = options
+  // the returned body is read under the same signal, so the limit covers it too
+  const signal = AbortSignal.timeout(timeoutMs)
   for (let attempt = 0; ; attempt++) {
     let resp: Response | null = null
     let threw = false
     try {
-      resp = await fetchWithSsrfGuard(rawUrl, { ...guardOptions, headers: REMOTE_IMAGE_HEADERS })
+      resp = await fetchWithSsrfGuard(rawUrl, {
+        ...guardOptions,
+        headers: REMOTE_IMAGE_HEADERS,
+        signal,
+      })
     } catch {
       threw = true
     }
     if (resp?.ok) return resp
     if (resp === null && !threw) return null // blocked by the SSRF guard: permanent
+    if (signal.aborted) return null
     const transient =
       threw ||
       (resp !== null &&

@@ -118,7 +118,7 @@ const CONTENT_NOTES: Record<ContentTool, string> = {
   set_design:
     'Design tab: page color ("#RRGGBB", null = none) and theme presets by English name (theme, or themeFonts / themeColors); an unknown name lists the presets',
   replace_picture:
-    'Change Picture: new bytes for the picture block at blockIndex, or for picture pictureIndex (from 0) in the text block at blockIndex (url = local path or data: URL of a png/jpg/gif); the picture keeps its width, wrapping and position',
+    'Change Picture: new bytes for the picture block at blockIndex, or for picture pictureIndex (from 0) in the text block at blockIndex (url = local path, data: URL or http(s) URL of a png/jpg/gif); the picture keeps its width, wrapping and position',
   crop_picture:
     'Picture › Crop: the cut-away part is removed from the image (a JPEG is cut with the local Chrome, Chromium or Edge); a picture in a text block takes pictureIndex as replace_picture; the picture keeps its width, wrapping and position',
 }
@@ -166,17 +166,15 @@ const INSERT_IMAGE_SCHEMA: JsonSchema = {
   required: ['url'],
 }
 
-/** insert_picture / set_watermark headless: the in-app schema, with the image source widened to local paths */
-function insertPictureSchema(tool: JsonSchema, key: 'url' | 'local' | 'image' = 'url'): JsonSchema {
+/** insert_picture / replace_picture / set_watermark headless: the in-app schema, with the image source widened to local paths */
+function insertPictureSchema(tool: JsonSchema, key: 'url' | 'image' = 'url'): JsonSchema {
   const copy = cliToolSchema(tool)
-  const src = copy.properties?.[key === 'local' ? 'url' : key]
+  const src = copy.properties?.[key]
   if (src)
     src.description =
       key === 'url'
         ? 'local path, data: URL or http(s) URL of a png/jpg/gif'
-        : key === 'local'
-          ? 'local path or data: URL of a png/jpg/gif'
-          : 'picture watermark: local path, data: URL or http(s) URL of a png/jpg/gif, centered behind the body; null removes the watermark'
+        : 'picture watermark: local path, data: URL or http(s) URL of a png/jpg/gif, centered behind the body; null removes the watermark'
   return copy
 }
 
@@ -233,15 +231,13 @@ export async function docsCatalog(): Promise<{ catalog: OpCatalog; htmlRules: st
     const schema =
       op === 'insert_image'
         ? INSERT_IMAGE_SCHEMA
-        : op === 'insert_picture'
+        : op === 'insert_picture' || op === 'replace_picture'
           ? insertPictureSchema(tool!.inputSchema as JsonSchema)
-          : op === 'replace_picture'
-            ? insertPictureSchema(tool!.inputSchema as JsonSchema, 'local')
-            : op === 'set_watermark'
-              ? insertPictureSchema(tool!.inputSchema as JsonSchema, 'image')
-              : op === 'reply_comment'
-                ? withReplyAuthor(cliToolSchema(tool!.inputSchema as JsonSchema))
-                : cliToolSchema(tool!.inputSchema as JsonSchema)
+          : op === 'set_watermark'
+            ? insertPictureSchema(tool!.inputSchema as JsonSchema, 'image')
+            : op === 'reply_comment'
+              ? withReplyAuthor(cliToolSchema(tool!.inputSchema as JsonSchema))
+              : cliToolSchema(tool!.inputSchema as JsonSchema)
     const fieldAliases = CONTENT_FIELD_ALIASES[op]
     return {
       op: camelCase(op),

@@ -250,9 +250,11 @@ export async function loadImage(
     const resp = await fetchRemoteImage(source)
     if (!resp || !resp.ok) fail(`could not download ${source}`)
     bytes = await readBodyCapped(resp!, MAX_IMAGE_BYTES).catch((err: unknown) =>
-      err instanceof ResponseTooLargeError
-        ? fail(`image larger than 20 MB: ${source}`)
-        : Promise.reject(err),
+      fail(
+        err instanceof ResponseTooLargeError
+          ? `image larger than 20 MB: ${source}`
+          : `could not download ${source}`,
+      ),
     )
   } else {
     // without a path context there are no roots to keep to: refused, never read
