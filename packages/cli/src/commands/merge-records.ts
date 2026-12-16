@@ -86,7 +86,12 @@ export function joinDocx(copies: readonly Uint8Array[]): Uint8Array {
     const body = BODY.exec(doc)?.[1] ?? ''
     return i === 0 ? body : ownIds(body, i)
   })
-  const section = splitSection(bodies[0]!)[1] || '<w:sectPr/>'
+  // a template section that runs on (continuous, next column) would not start the next
+  // record on a new page; no type is Word's next page
+  const section = (splitSection(bodies[0]!)[1] || '<w:sectPr/>').replace(
+    /<w:type\b[^>]*w:val=["'](?:continuous|nextColumn)["'][^>]*\/>/,
+    '',
+  )
   const content = bodies.map((body) => splitSection(body)[0])
   const joined = content
     .map((body, i) =>
