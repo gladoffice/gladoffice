@@ -12,6 +12,7 @@
   import { viewStore } from '@/app/stores/viewStore';
   import { isSigned } from '@/app/document/saveDocument';
   import { readPermissions } from '@/engine/pdfium/security';
+  import { isPdfError } from '@/engine/errors';
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
   import { field, input } from './form';
@@ -66,7 +67,10 @@
       loadError = null;
       password = '';
     } catch (e) {
-      loadError = e instanceof Error ? e.message : String(e);
+      // the library's own words are English: the dialog says it in the UI language
+      loadError = isPdfError(e, 'WRONG_PASSWORD')
+        ? t('dialogs.password.wrong')
+        : t('signatures.certificateUnreadable');
     }
   };
   const submit = async () => {

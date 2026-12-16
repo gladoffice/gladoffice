@@ -316,6 +316,8 @@ it('PDF sign dialog loads an ID with Enter and certifies the document', async ()
   input(screen.getByTestId('sign-id-password'), 'wrong');
   flushSync(() => fireEvent.keyDown(screen.getByTestId('sign-id-password'), { key: 'Enter' }));
   expect(screen.getByTestId('sign-submit')).toBeDisabled();
+  // the dialog's own words, not the library's English
+  expect(screen.getByText(t('dialogs.password.wrong'))).toBeInTheDocument();
   input(screen.getByTestId('sign-id-password'), 'secret');
   flushSync(() => fireEvent.keyDown(screen.getByTestId('sign-id-password'), { key: 'Enter' }));
   expect(screen.getByTestId('sign-id-label')).toHaveTextContent('Dialog Signer');
