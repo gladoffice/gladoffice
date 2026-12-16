@@ -31,7 +31,7 @@ import {
   mapImportedFilters,
   mapImportedMarkers,
 } from './svg-import-effects'
-import { parseStyleSheet, resolveMatchedStyle, type CssRule } from './svg-css'
+import { isAttributeProperty, parseStyleSheet, resolveMatchedStyle, type CssRule } from './svg-css'
 import { shapeFromPath } from './shape-file'
 import { NO_BACKGROUND } from '../model/background'
 import { BACKGROUND_ATTRIBUTE, fallbackLayerName } from './svg-serialization'
@@ -64,7 +64,6 @@ import {
   NUMBER_PATTERN,
   URL_REFERENCE,
   XML_NAME,
-  keptAsAttribute,
   type SvgImportOptions,
   type WarningList,
   createWarningList,
@@ -222,8 +221,8 @@ function collectAttrs(
   resolved: StyleState,
 ): Record<string, string> | undefined {
   const attrs: Record<string, string> = {}
-  // Declarations whose property is not a valid XML name (`-inkscape-…`) cannot become
-  // attributes, so they are kept as a `style` remainder instead.
+  // Declarations that work only as CSS (`animation`, `-inkscape-…`) are kept as a `style`
+  // remainder instead of attributes.
   const style: string[] = []
   // `attrs` is spread onto the canvas element, so it is sanitised like markup.
   const keep = (name: string, value: string) => {
@@ -244,7 +243,7 @@ function collectAttrs(
       MAPPED_PROPERTIES.has(property)
     )
       continue
-    if (keptAsAttribute(property)) keep(property, value)
+    if (isAttributeProperty(property)) keep(property, value)
     else style.push(`${property}:${value}`)
   }
   const display = propertyValue(element, declarations, 'display')
@@ -785,17 +784,19 @@ function hasForeignObjectAncestor(element: Element): boolean {
  * Every `<style>` element, consumed and removed from the tree (spec §6.2.1). A
  * stylesheet inside a `<foreignObject>` belongs to that foreign markup and stays.
  */
-function collectStyleSheets(root: Element): { rules: CssRule[]; unsupported: string[] } {
+function collectStyleSheets(root: Element) {
   const rules: CssRule[] = []
   const unsupported: string[] = []
+  const kept: string[] = []
   for (const style of Array.from(root.getElementsByTagName('style'))) {
     if (hasForeignObjectAncestor(style)) continue
     const sheet = parseStyleSheet(style.textContent ?? '')
     for (const rule of sheet.rules) rules.push({ ...rule, order: rules.length })
     unsupported.push(...sheet.unsupported)
+    kept.push(...sheet.kept)
     style.remove()
   }
-  return { rules, unsupported }
+  return { rules, unsupported, kept }
 }
 
 function collectDocumentIds(root: Element): Set<string> {
@@ -919,12 +920,14 @@ export function importSvg(
     }
   }
 
-  if (stylesheet.unsupported.length > 0) {
+  if (stylesheet.kept.length > 0) {
     // `@keyframes` and the other rules stay; nothing in them may load (Import safety)
-    const sheet = sanitizeCss(stylesheet.unsupported.join('\n'))
+    const sheet = sanitizeCss(stylesheet.kept.join('\n'))
     if (sheet.stripped) preservation.scriptStripped = true
     const css = sheet.css
     preservation.head.push(`<style>${css.replaceAll('&', '&amp;').replaceAll('<', '&lt;')}</style>`)
+  }
+  if (stylesheet.unsupported.length > 0) {
     const selectors = selectorList(stylesheet.unsupported)
     pushWarning(
       warnings,

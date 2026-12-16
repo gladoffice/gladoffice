@@ -4,7 +4,8 @@
  * (`tag`, `.class`, `#id`, `tag.class`, `tag#id`, `*` and comma-separated lists of
  * those) with the usual specificity cascade. Everything else — combinators,
  * attribute selectors, pseudo-classes and at-rules — is kept as raw text so the
- * exporter can re-emit it untouched, and so are a simple rule's `animation` declarations.
+ * exporter can re-emit it untouched, and so are a simple rule's declarations that are no
+ * attribute (`isAttributeProperty`).
  */
 
 export interface CssRule {
@@ -93,10 +94,17 @@ function blockEnd(text: string, start: number): number {
 }
 
 /** Split a stylesheet into rules the importer can apply and raw leftovers. */
-export function parseStyleSheet(css: string): { rules: CssRule[]; unsupported: string[] } {
+export function parseStyleSheet(css: string): {
+  rules: CssRule[]
+  /** the rules the importer cannot apply, for its notice */
+  unsupported: string[]
+  /** what the saved stylesheet keeps: those rules and the rest of the applied ones, in order */
+  kept: string[]
+} {
   const text = css.replace(/\/\*[\s\S]*?\*\//g, '')
   const rules: CssRule[] = []
   const unsupported: string[] = []
+  const kept: string[] = []
   let cursor = 0
   let order = 0
 
@@ -114,6 +122,7 @@ export function parseStyleSheet(css: string): { rules: CssRule[]; unsupported: s
             ? text.length
             : semicolon + 1
       unsupported.push(text.slice(cursor, end).trim())
+      kept.push(text.slice(cursor, end).trim())
       cursor = end
       continue
     }
@@ -132,18 +141,23 @@ export function parseStyleSheet(css: string): { rules: CssRule[]; unsupported: s
 
     if (selectors.length === 0 || parsed.some((selector) => selector === null)) {
       unsupported.push(raw)
+      kept.push(raw)
       continue
     }
     const { declarations, important } = parseDeclarations(text.slice(brace + 1, end - 1))
-    // `animation` is no presentation attribute, so it is never baked: it stays a rule of the
-    // kept stylesheet, in source order, so @media and :hover rules after it still override it
-    const animation = Object.keys(declarations).filter((name) => name.startsWith('animation'))
-    if (animation.length > 0) {
-      const body = animation.map(
+    // Only attribute properties (and custom properties, which the importer resolves) are
+    // baked onto the elements; the rest (animation, transition, transform-box, prefixed
+    // properties…) means nothing as an attribute and stays a rule, in source order, so the
+    // browser's cascade still decides against later @media and :hover rules and inline style
+    const rest = Object.keys(declarations).filter(
+      (name) => !isAttributeProperty(name) && !name.startsWith('--'),
+    )
+    if (rest.length > 0) {
+      const body = rest.map(
         (name) => `${name}: ${declarations[name]}${important.has(name) ? ' !important' : ''}`,
       )
-      unsupported.push(`${selectors.join(', ')} { ${body.join('; ')} }`)
-      for (const name of animation) delete declarations[name]
+      kept.push(`${selectors.join(', ')} { ${body.join('; ')} }`)
+      for (const name of rest) delete declarations[name]
     }
     selectors.forEach((selector, index) => {
       rules.push({
@@ -156,8 +170,33 @@ export function parseStyleSheet(css: string): { rules: CssRule[]; unsupported: s
     })
   }
 
-  return { rules, unsupported }
+  return { rules, unsupported, kept }
 }
+
+/** SVG 2's presentation attributes: the properties that work as attributes too. */
+const PRESENTATION = new Set(
+  (
+    'alignment-baseline baseline-shift clip-path clip-rule color color-interpolation ' +
+    'color-interpolation-filters cursor cx cy d direction display dominant-baseline fill ' +
+    'fill-opacity fill-rule filter flood-color flood-opacity font-family font-size ' +
+    'font-size-adjust font-stretch font-style font-variant font-weight height image-rendering ' +
+    'letter-spacing lighting-color marker-end marker-mid marker-start mask opacity overflow ' +
+    'paint-order pointer-events r rx ry shape-rendering stop-color stop-opacity stroke ' +
+    'stroke-dasharray stroke-dashoffset stroke-linecap stroke-linejoin stroke-miterlimit ' +
+    'stroke-opacity stroke-width text-anchor text-decoration text-overflow text-rendering ' +
+    'transform unicode-bidi vector-effect visibility white-space width word-spacing ' +
+    'writing-mode x y'
+  ).split(' '),
+)
+
+/**
+ * Whether the importer writes a declaration as an attribute: a presentation attribute, or
+ * `mix-blend-mode`, which it maps to the layer's blend mode (svg-effects.md, Blend modes).
+ * `transform-origin` is a presentation attribute in SVG 2, but it pairs with
+ * `transform-box`, which is not, so both stay CSS.
+ */
+export const isAttributeProperty = (name: string) =>
+  PRESENTATION.has(name) || name === 'mix-blend-mode'
 
 /** True when `element` matches one of the simple selectors of the subset. */
 export function matchesSelector(element: Element, selector: string): boolean {

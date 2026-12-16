@@ -310,13 +310,20 @@ CSS px when there is no viewBox` (test depth, 2026-11-19).
   - CSS (`<style>`, `style=""`, the kept stylesheet): `@keyframes`, `animation` and
     every other rule stay; `@import`, `url(…)` to anything but a fragment or an embedded
     picture, `image-set()`, `expression()`, `behavior` and `-moz-binding` go, CSS escapes
-    read first. `animation` is no presentation attribute (browsers ignore it there): a rule
-    the importer consumes (a simple selector, its declarations written onto the elements)
-    keeps its `animation` declarations as a rule of the kept stylesheet, in source order, so
-    a later `@media` or `:hover` rule and an inline `style` still override them, and an
-    inline `animation` stays in `style` (`every element keeps its CSS animation binding
-after open and save`, `a rule's animation stays in the stylesheet, so later rules and inline
-style still win`); a `<style>` inside a `<foreignObject>` stays in the file but is never
+    read first. A rule the importer consumes (a simple selector) writes onto the elements
+    only the declarations that work as attributes: SVG 2's presentation attributes (but
+    `transform-origin`, which pairs with `transform-box`), `mix-blend-mode` (the blend mode)
+    and custom properties. Every other declaration (`animation`, `-webkit-animation`,
+    `transition`, `transform-box`, `transform-origin`, `offset-*`…) stays a rule of the
+    kept stylesheet, in source order, so a later `@media` or `:hover` rule and an inline
+    `style` still override it as in the original; such a declaration in an inline `style`
+    stays in `style`. Only the rules the importer cannot apply are named in its notice
+    (`every element keeps its CSS animation binding after open and save`, `a rule's
+animation stays in the stylesheet, so later rules and inline style still win`, `a prefixed
+animation stays in the stylesheet before its reduced-motion override`, `a spinner keeps
+transform-box and transform-origin with its animation`, `a rule's declarations kept as CSS
+are sanitised like the rest of the stylesheet`, `open, save, open and save again writes the
+same file`); a `<style>` inside a `<foreignObject>` stays in the file but is never
     drawn on the canvas or mounted for measuring, where it would style the editor's own
     controls (`a foreign label's stylesheet never reaches the editor's page`);
   - the off-screen copy measured on import (the whole document, or a kept fragment on its

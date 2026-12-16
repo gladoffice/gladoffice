@@ -114,13 +114,6 @@ export const URL_REFERENCE = /^url\(\s*["']?#([^\s"')]+)["']?\s*\)$/i
 export const XML_NAME = /^[A-Za-z_][\w.-]*$/
 
 /**
- * Whether an inline declaration the importer cannot map stays an attribute: not when its
- * property is no XML name, nor for `animation`, which browsers ignore as an attribute.
- */
-export const keptAsAttribute = (property: string) =>
-  XML_NAME.test(property) && !property.startsWith('animation')
-
-/**
  * Additive import options; `io` stays pure, so layout measuring is injected. The
  * source element is passed along so a measurer can resolve `url(#…)` references
  * against the document the markup came from.

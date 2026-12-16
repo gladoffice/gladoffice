@@ -413,7 +413,8 @@ describe('importSvg', () => {
     expect(use.type).toBe('foreign')
     if (use.type !== 'foreign') throw new Error('Expected a foreign node')
     expect(use.markup).not.toContain('fill="red"')
-    expect(use.markup).toContain('style="fill:green;-inkscape-stroke:none"')
+    // a declaration that is no attribute stays in the kept rule (Import safety)
+    expect(use.markup).toContain('style="fill:green"')
   })
 
   it('drops a script in any namespace instead of preserving it as a foreign node', () => {
@@ -514,15 +515,15 @@ describe('importSvg', () => {
     const plain = importSvg(`
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
         <rect id="boxed" class="c" width="10" height="10"
-          fill="#00ff00" fill-opacity=".25" display="none" style="-inkscape-stroke:none" />
+          fill="#00ff00" fill-opacity=".25" display="none" />
       </svg>
     `)
+    // `-inkscape-stroke` is no attribute: it stays in the kept rule (Import safety)
     expect(styled.project.nodes.boxed).toEqual(plain.project.nodes.boxed)
     expect(styled.project.nodes.boxed.attrs).toEqual({
       id: 'boxed',
       class: 'c',
       'fill-opacity': '.25',
-      style: '-inkscape-stroke:none',
     })
     expect(styled.project.nodes.boxed.visible).toBe(false)
   })

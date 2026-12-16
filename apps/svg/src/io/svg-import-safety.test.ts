@@ -298,6 +298,66 @@ describe('an SVG animated by its own CSS saves with its animation', () => {
     expect(style('r2')).toMatch(/animation-name:\s*none/)
     expect(doc.getElementById('r1')?.getAttribute('class')).toBe('x')
   })
+
+  /** the saved file's kept stylesheet and the element of `id`'s style attribute */
+  const savedCss = (svg: string) => {
+    const saved = serializeSvgFile(readSvgFile(svg, 'drawing.svg').project)
+    const doc = new DOMParser().parseFromString(saved, 'image/svg+xml')
+    return {
+      saved,
+      css: [...doc.querySelectorAll('style')].map((style) => style.textContent).join('\n'),
+      style: (id: string) => doc.getElementById(id)?.getAttribute('style') ?? '',
+    }
+  }
+
+  it('a prefixed animation stays in the stylesheet before its reduced-motion override', () => {
+    const { css, style } = savedCss(
+      `<svg ${SVG} width="100" height="100"><style>` +
+        `@-webkit-keyframes spin { to { transform: rotate(360deg) } }` +
+        `.x { -webkit-animation: spin 2s infinite }` +
+        `@media (prefers-reduced-motion: reduce) { .x { -webkit-animation: none } }</style>` +
+        `<rect class="x" id="r" width="40" height="40"/></svg>`,
+    )
+    const rule = css.indexOf('.x { -webkit-animation: spin 2s infinite }')
+    expect(rule).toBeGreaterThanOrEqual(0)
+    expect(rule).toBeLessThan(css.indexOf('@media'))
+    expect(style('r')).not.toContain('animation')
+  })
+
+  it('a spinner keeps transform-box and transform-origin with its animation', () => {
+    const { css, style } = savedCss(
+      `<svg ${SVG} width="100" height="100"><style>` +
+        `@keyframes spin { to { transform: rotate(360deg) } }` +
+        `.s { transform-box: fill-box; transform-origin: center; animation: spin 1s linear infinite }` +
+        `</style><rect class="s" id="s" x="40" y="40" width="20" height="20"/></svg>`,
+    )
+    expect(css).toContain(
+      '.s { transform-box: fill-box; transform-origin: center; animation: spin 1s linear infinite }',
+    )
+    expect(style('s')).toBe('')
+  })
+
+  it("a rule's declarations kept as CSS are sanitised like the rest of the stylesheet", () => {
+    const { saved } = savedCss(
+      `<svg ${SVG} width="100" height="100"><style>` +
+        `@keyframes a { to { opacity: 0 } }` +
+        `.x { animation: a 1s; background-image: url(https://example.com/x.png); fill: url(https://example.com/p) }` +
+        `</style><rect class="x" id="r" width="40" height="40"/></svg>`,
+    )
+    expect(saved).not.toContain('example.com')
+    expect(saved).toContain('animation: a 1s')
+  })
+
+  it('open, save, open and save again writes the same file', () => {
+    const svg =
+      `<svg ${SVG} width="100" height="100"><style>` +
+      `@keyframes spin { to { transform: rotate(360deg) } }` +
+      `#a { fill: #336699; transform-origin: center; animation: spin 2s infinite }` +
+      `@media (prefers-reduced-motion: reduce) { #a { animation: none } }</style>` +
+      `<rect id="a" width="40" height="40"/><circle id="c" cx="70" cy="70" r="9" style="animation: spin 3s"/></svg>`
+    const once = serializeSvgFile(readSvgFile(svg, 'twice.svg').project)
+    expect(serializeSvgFile(readSvgFile(once, 'twice.svg').project)).toBe(once)
+  })
 })
 
 describe('the copy measured on import carries no kept metadata', () => {
