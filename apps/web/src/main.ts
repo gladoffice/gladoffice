@@ -77,15 +77,14 @@ import { updatePrompts } from './lib/update-prompts.svelte'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { followMotionLevel } from '@gladoffice/platform/motion-level'
 import { migrateStoredAiConfiguration } from './settings/stored-keys'
+import { loadQuickBar } from './quickbar/load'
 
 // The desktop quick bar's window loads this page as `?quickbar` (desktop.md, Quick bar and file
 // manager menus) and gets the bar, not the shell. One page, so the bar takes no chunks of its
 // own out of the shell's: as quickbar.html, a second entry, it put the shell's initial
-// JavaScript over its 150 KB. The await that never settles stops the shell's start below. The
-// import itself is not awaited: Rollup keeps a top-level awaited import's modules out of the
-// shell's chunks, which splits them as the second entry did.
+// JavaScript over its 150 KB. The await that never settles stops the shell's start below.
 if (new URLSearchParams(location.search).has('quickbar')) {
-  void import('./quickbar/main')
+  void loadQuickBar()
   await new Promise<never>(() => {})
 }
 
