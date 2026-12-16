@@ -568,6 +568,53 @@ it('a version Restore reopened still asks before its Save after history stopped'
   expect(f.files.save).not.toHaveBeenCalled()
 })
 
+it('a tab Restore reopened and recovered after a restart still asks before its Save', async () => {
+  const { platform } = await import('@gladoffice/platform')
+  await workspace.restoreSession('home')
+  const tab = await mounted()
+  const version = { id: 'c0', time: 5, message: 'Save: Report.svg' }
+  const next = await shell.restoreGitVersion(tab, '/work/report', version, 'then')
+  await mount(next!, next!.file!, next!.file!.bytes)
+  await workspace.prepareReload()
+  const [, session] = vi
+    .mocked(platform.settings.set)
+    .mock.calls.findLast(([key]) => key === 'shell.session') as unknown as [
+    string,
+    { tabs: { id: string; restoredFrom?: string }[]; active: string },
+  ]
+  expect(session.tabs.find((saved) => saved.id === next!.id)?.restoredFrom).toBe('then')
+  const recovery = { ...next!.file! }
+  for (const open of [...workspace.workspace.tabs]) {
+    open.dirty = false
+    await workspace.closeTab(open)
+  }
+
+  // the restart: a new shell reads the session and the tab's recovery copy
+  vi.resetModules()
+  workspace = await import('../src/lib/workspace.svelte')
+  shell = await import('../src/git-folder/shell')
+  const restarted = (await import('@gladoffice/platform')).platform
+  vi.mocked(restarted.settings.get).mockImplementation(async (key: string, fallback: unknown) =>
+    key === 'shell.session' ? { ...session, active: 'home' } : fallback,
+  )
+  vi.mocked(restarted.autosave.get).mockImplementation(async (id: string) =>
+    id === recovery.id ? recovery : undefined,
+  )
+  f.files.get.mockImplementation(async (id?: string) => (id === source.id ? source : undefined))
+  await workspace.restoreSession('home')
+  const recovered = workspace.workspace.tabs.find((open) => open.id === next!.id)!
+  expect(recovered.dirty).toBe(true)
+  expect(recovered.opens?.bytes).toEqual(new Uint8Array([7]))
+  await mount(recovered, recovered.opens!, recovered.opens!.bytes)
+  f.askConfirm.mockClear()
+  f.askConfirm.mockResolvedValueOnce(false)
+  expect(await workspace.saveTab(recovered)).toBe(false)
+  expect(f.askConfirm).toHaveBeenLastCalledWith(
+    expect.objectContaining({ message: 'gitRestoreConfirm' }),
+  )
+  expect(f.files.save).not.toHaveBeenCalled()
+})
+
 it('a tab opened from Recent files after a restart recalls its path before the git lookup', async () => {
   // no handle known until the platform recalls the stored one
   let recalled = false
