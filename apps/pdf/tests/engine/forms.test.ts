@@ -227,6 +227,25 @@ describe('forms engine', () => {
     doc.dispose();
   });
 
+  it('a multi-select list box takes several selected options and keeps them after saving', async () => {
+    let doc = await PdfDocument.open(await makeFixture('blank'));
+    createField(doc, 0, {
+      type: FIELD.LISTBOX,
+      rect: { left: 72, bottom: 450, right: 200, top: 520 },
+      name: 'toppings',
+      options: ['Cheese', 'Ham', 'Olives'],
+      flags: FIELD_FLAG.MULTISELECT,
+    });
+    doc = await reopen(doc);
+    setFieldValue(doc, 0, 0, ['Cheese', 'Olives']);
+    doc = await reopen(doc);
+    expect(readFields(doc, 0)[0]!.options!.map((o) => o.selected)).toEqual([true, false, true]);
+    setFieldValue(doc, 0, 0, ['Ham']);
+    doc = await reopen(doc);
+    expect(readFields(doc, 0)[0]!.options!.map((o) => o.selected)).toEqual([false, true, false]);
+    doc.dispose();
+  });
+
   it('a deleted field leaves neither its widget nor its value in the saved file; a radio group keeps its other buttons', async () => {
     const doc = await PdfDocument.open(await makeFixture('blank'));
     createField(doc, 0, {

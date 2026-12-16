@@ -432,6 +432,24 @@ export function setFieldValue(
       const on =
         readUtf16(m, (b, l) => m.FPDFAnnot_GetFormFieldExportValue(doc.form, annot, b, l)) || 'Yes';
       text = value === true ? on : value === false ? 'Off' : String(value);
+    } else if (Array.isArray(value) && type === FIELD.LISTBOX) {
+      // The value setter takes one string, which a multi-select list refuses; the form
+      // environment writes /V as an array with matching /I, as a click in Acrobat does.
+      const page = doc.page(pageIndex);
+      if (!m.FORM_SetFocusedAnnot(doc.form, annot))
+        throw new PdfError('INTERNAL', 'FORM_SetFocusedAnnot failed');
+      try {
+        for (let i = 0; i < m.FPDFAnnot_GetOptionCount(doc.form, annot); i++) {
+          const label = readUtf16(m, (b, l) =>
+            m.FPDFAnnot_GetOptionLabel(doc.form, annot, i, b, l),
+          );
+          m.FORM_SetIndexSelected(doc.form, page, i, value.includes(label));
+        }
+      } finally {
+        m.FORM_ForceToKillFocus(doc.form);
+      }
+      m.EPDFAnnot_GenerateFormFieldAP(annot);
+      return;
     } else if (Array.isArray(value)) {
       text = value.join('\n');
     } else {
@@ -454,7 +472,12 @@ export function refreshFieldAppearance(doc: PdfDocument, pageIndex: number, inde
  * file: PDFium only takes the widget off the page, leaving the value in /AcroForm/Fields.
  * It forces a full rewrite, so a signed document passes false.
  */
-export function deleteField(doc: PdfDocument, pageIndex: number, index: number, purge = true): void {
+export function deleteField(
+  doc: PdfDocument,
+  pageIndex: number,
+  index: number,
+  purge = true,
+): void {
   const m = doc.m;
   const fieldOf = (annot: number) =>
     m.FPDFAnnot_GetSubtype(annot) === ANNOT.WIDGET
