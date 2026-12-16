@@ -228,6 +228,15 @@ describe('layer model', () => {
     expect(doc.history.steps.at(-1)!.label).toBe('ungroupLayers')
   })
 
+  it('a pass-through group at half opacity over transparency fades its layers, not their colour', () => {
+    const clear = layer(1, [0, 0, 0, 0])
+    const red = layer(2, [255, 0, 0, 255], { parent: 9 })
+    const group = layer(9, [], { kind: 'group', pixels: solid(0, 0, []), opacity: 0.5 })
+    expect(one([clear, red, group])).toEqual([255, 0, 0, 128])
+    // over half-transparent blue: the colours mix by how much of each shows
+    expect(one([layer(1, [0, 0, 255, 128]), red, group])).toEqual([170, 0, 85, 192])
+  })
+
   it('an adjustment layer changes what is under it and its values can be edited again', () => {
     const doc = new PictureDoc(2, 1, solid(2, 1, [100, 100, 100, 255]))
     install(doc)

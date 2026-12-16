@@ -128,7 +128,10 @@ function blendInto(
     }
 }
 
-/** `acc` moved toward `to` by `k` (and the mask): a pass-through group's opacity */
+/**
+ * `acc` moved toward `to` by `k` (and the mask): a pass-through group's opacity. Colours mix
+ * weighted by their alpha, or a layer over transparency would fade toward black.
+ */
 function mix(acc: Pixels, to: Pixels, k: number, mask: Uint8ClampedArray | null, { width, box }: Frame): void {
   const d = acc.data
   const t = to.data
@@ -136,7 +139,11 @@ function mix(acc: Pixels, to: Pixels, k: number, mask: Uint8ClampedArray | null,
     for (let x = 0; x < acc.width; x++) {
       const w = mask ? k * maskValue(mask, (box[1] + y) * width + box[0] + x) : k
       const i = (y * acc.width + x) * 4
-      for (let c = 0; c < 4; c++) d[i + c] = d[i + c]! + (t[i + c]! - d[i + c]!) * w
+      const ad = d[i + 3]! * (1 - w)
+      const at = t[i + 3]! * w
+      const ao = ad + at
+      for (let c = 0; c < 3; c++) d[i + c] = ao ? (d[i + c]! * ad + t[i + c]! * at) / ao : 0
+      d[i + 3] = ao
     }
 }
 
