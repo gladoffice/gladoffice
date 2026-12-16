@@ -414,12 +414,12 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
       if (idx !== null && idx !== undefined && originalByIndex.has(idx) && !usedIndexes.has(idx)) {
         usedIndexes.add(idx)
         mapAnchor(idx)
-        const original = originalByIndex.get(idx)!
-        if (original.blockRevision && !revision && original.originalXml) {
-          changedCount++
-          pushBlock({ kind: 'xml', xml: unwrapBlockRevisionXml(original.originalXml) })
-          return
-        }
+        const opened = originalByIndex.get(idx)!
+        // an accepted or rejected revision drops its wrapper; edits patch the bare block
+        const original =
+          opened.blockRevision && !revision && opened.originalXml
+            ? { ...opened, originalXml: unwrapBlockRevisionXml(opened.originalXml) }
+            : opened
         const imagePatch = imagePatchOf(node, original)
         const tableTexts = tableTextsPatch(node, original)
         const textboxTexts = textboxParasPatch(node, original)
@@ -610,6 +610,9 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
         ) {
           changedCount++
           pushBlock({ kind: 'xml', xml: reRankBoxes(original.originalXml, original, []) })
+        } else if (original !== opened && original.originalXml) {
+          changedCount++
+          pushBlock({ kind: 'xml', xml: original.originalXml })
         } else {
           pushBlock({ kind: 'original', docxIndex: idx })
         }

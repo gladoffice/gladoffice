@@ -878,6 +878,53 @@ describe('live structural revisions', () => {
     editor.destroy()
   })
 
+  it('keeps a resize made after rejecting a picture deletion', async () => {
+    const imageDoc = await trackedDoc(
+      IMAGE_PARAGRAPH_XML + '<w:p><w:r><w:t>tail</w:t></w:r></w:p>',
+      true,
+    )
+    imageDoc.editor.view.dispatch(
+      imageDoc.editor.state.tr.delete(0, imageDoc.editor.state.doc.firstChild!.nodeSize),
+    )
+    const plan = pmDocToSavePlan(imageDoc.editor.getJSON() as PmNode, imageDoc.parsed.blocks)
+    const reopened = await parseDocx(await saveDocx(imageDoc.parsed, plan.saveBlocks))
+    const editor = new Editor({
+      extensions: editorExtensions,
+      content: blocksToPmDoc(reopened.blocks),
+    })
+    rejectAllRevisions(editor)
+    let imagePos = -1
+    let width = 0
+    let height = 0
+    editor.state.doc.descendants((node, pos) => {
+      if (imagePos < 0 && node.attrs?.blockType === 'image') {
+        imagePos = pos
+        width = Number(node.attrs.imageWidthPx)
+        height = Number(node.attrs.imageHeightPx)
+      }
+    })
+    expect(imagePos).toBeGreaterThanOrEqual(0)
+    const node = editor.state.doc.nodeAt(imagePos)!
+    editor.view.dispatch(
+      editor.state.tr.setNodeMarkup(imagePos, undefined, {
+        ...node.attrs,
+        imageWidthPx: width * 2,
+        imageHeightPx: height * 2,
+      }),
+    )
+    const saved = await parseDocx(
+      await saveDocx(
+        reopened,
+        pmDocToSavePlan(editor.getJSON() as PmNode, reopened.blocks).saveBlocks,
+      ),
+    )
+    expect(saved.internal.documentXml).not.toMatch(/<w:del\b/)
+    const image = saved.blocks.find((block) => block.type === 'image')
+    expect(image?.imageWidthPx).toBe(width * 2)
+    imageDoc.editor.destroy()
+    editor.destroy()
+  })
+
   it('records live row insertion and preserves it through DOCX reopen', async () => {
     const { editor, parsed } = await trackedDoc(TABLE_XML)
     let firstCell = -1
