@@ -98,13 +98,13 @@ export function ribbonDispatch(deps: RibbonDispatchDeps) {
     reopenText,
   } = deps
   /** a failed load (offline before the idle fetch) says why; the next use tries again */
-  const withPageLayout = (
-    run: (actions: typeof import('../page-layout-actions')) => unknown,
-  ): Promise<void> =>
-    pageLayout().then(
-      async (actions) => void (await run(actions)),
-      (error: unknown) => setMessage(error instanceof Error ? error.message : String(error)),
-    )
+  const withPageLayout = <T>(
+    run: (actions: typeof import('../page-layout-actions')) => T | Promise<T>,
+  ): Promise<T | false> =>
+    pageLayout().then(run, (error: unknown) => {
+      setMessage(error instanceof Error ? error.message : String(error))
+      return false as const
+    })
   /** App-scope refs/state bundle for the extracted ribbon dispatcher (ribbon-actions.ts). */
   function ribbonContext(): RibbonCommandContext {
     return {
