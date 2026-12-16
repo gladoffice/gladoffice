@@ -215,6 +215,16 @@ describe('gladoffice pdf read and apply', () => {
     expect(beside.json()).toMatchObject({ output_path: join(dir, 'source-pages.pdf') })
   })
 
+  it('pdf apply never writes an extract over its own input given as --out', async () => {
+    const dir = tempDir()
+    const pdf = writeMinimalPdf(join(dir, 'report.pdf'), ['One', 'Two'])
+    const extract = ops(dir, [{ op: 'pdf_pages_extract', pages: [2] }])
+    const result = await cli(['pdf', 'apply', pdf, '--out', pdf, '--force', '--ops', extract])
+    expect(result.json()).toMatchObject({ output_path: join(dir, 'report-pages.pdf') })
+    expect(await texts(pdf)).toEqual(['One', 'Two'])
+    expect(await texts(join(dir, 'report-pages.pdf'))).toEqual(['Two'])
+  })
+
   it('pdf apply --author names the author of new notes', async () => {
     const dir = tempDir()
     const pdf = writeMinimalPdf(join(dir, 'source.pdf'), ['One'])

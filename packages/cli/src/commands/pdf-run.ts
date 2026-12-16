@@ -282,9 +282,14 @@ async function apply(
   // a name given twice in one batch (two N-ups) numbers its later files: -nup, -nup-2; names
   // compare in lower case for a case-insensitive volume
   const used = new Set<string>()
-  // the one PDF of a batch that changes nothing is the file --out names
+  // the one PDF of a batch that changes nothing is the file --out names, unless that is the
+  // input, which such a batch leaves alone (pdf-agent.md, Outputs): it goes beside it then
   const exact =
-    out !== undefined && !result.bytes && result.outputs.length === 1 && !result.outputs[0]!.ext
+    out !== undefined &&
+    target !== absolutePath(path, ctx) &&
+    !result.bytes &&
+    result.outputs.length === 1 &&
+    !result.outputs[0]!.ext
   const parts = result.outputs.map((o) => {
     const ext = o.ext ?? 'pdf'
     let suffix = o.suffix

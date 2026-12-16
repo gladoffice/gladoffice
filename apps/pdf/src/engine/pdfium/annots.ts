@@ -256,6 +256,56 @@ function boundsOf(points: Point[], pad = 0): Rect {
   };
 }
 
+/**
+ * Where a callout line from `from` meets `box`: the middle of the side nearest to it, measured
+ * to the side itself, not to its middle, so the line never crosses the text (pdf-agent.md).
+ */
+export function calloutEnd(box: Rect, from: Point): Point {
+  const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+  const midX = (box.left + box.right) / 2;
+  const midY = (box.bottom + box.top) / 2;
+  const sides = [
+    {
+      end: { x: box.left, y: midY },
+      d: Math.hypot(from.x - box.left, from.y - clamp(from.y, box.bottom, box.top)),
+    },
+    {
+      end: { x: box.right, y: midY },
+      d: Math.hypot(from.x - box.right, from.y - clamp(from.y, box.bottom, box.top)),
+    },
+    {
+      end: { x: midX, y: box.bottom },
+      d: Math.hypot(from.x - clamp(from.x, box.left, box.right), from.y - box.bottom),
+    },
+    {
+      end: { x: midX, y: box.top },
+      d: Math.hypot(from.x - clamp(from.x, box.left, box.right), from.y - box.top),
+    },
+  ];
+  return sides.reduce((a, b) => (b.d < a.d ? b : a)).end;
+}
+
+/** A callout's box and line: /Rect spans both (its appearance is clipped to it), /RD keeps the box. */
+function writeCallout(doc: PdfDocument, annot: number, box: Rect, line: Point[], width: number) {
+  const m = doc.m;
+  const corners = [
+    { x: box.left, y: box.bottom },
+    { x: box.right, y: box.top },
+  ];
+  const outer = boundsOf([...line, ...corners], width * 4 + 4);
+  writeAnnotRect(doc, annot, outer);
+  m.EPDFAnnot_SetRectangleDifferences(
+    annot,
+    box.left - outer.left,
+    box.bottom - outer.bottom,
+    outer.right - box.right,
+    outer.top - box.top,
+  );
+  const { ptr, count } = pointsToHeap(doc, line);
+  m.EPDFAnnot_SetCalloutLine(annot, ptr, count);
+  free(m, ptr);
+}
+
 /** Margins as /RD holds them here: left, bottom, right, top. */
 type Margins = [number, number, number, number];
 
@@ -548,25 +598,8 @@ export function createAnnotation(
         setColor(doc, annot, COLOR_TEXT, tc);
         m.EPDFAnnot_SetTextAlignment(annot, spec.align ?? 0);
         if (spec.callout && spec.callout.length >= 2) {
-          // the appearance is clipped to /Rect: it spans the leader line, and /RD keeps the box
-          const r = spec.rect;
-          const corners = [
-            { x: r.left, y: r.bottom },
-            { x: r.right, y: r.top },
-          ];
-          const outer = boundsOf([...spec.callout, ...corners], width * 4 + 4);
-          writeAnnotRect(doc, annot, outer);
-          m.EPDFAnnot_SetRectangleDifferences(
-            annot,
-            r.left - outer.left,
-            r.bottom - outer.bottom,
-            outer.right - r.right,
-            outer.top - r.top,
-          );
+          writeCallout(doc, annot, spec.rect, spec.callout, width);
           m.EPDFAnnot_SetIntent(annot, 'FreeTextCallout');
-          const { ptr, count } = pointsToHeap(doc, spec.callout);
-          m.EPDFAnnot_SetCalloutLine(annot, ptr, count);
-          free(m, ptr);
           m.EPDFAnnot_SetLineEndings(annot, LINE_ENDING.None, LINE_ENDING.OpenArrow);
         }
         drawFreeText(doc, annot, spec.color ?? null);
@@ -805,13 +838,21 @@ export function updateAnnotation(
           m.EPDFAnnot_UpdateAppearanceToRect(annot, p);
         });
       }
-      writeAnnotRect(
-        doc,
-        annot,
-        subtype === ANNOT.FREETEXT
-          ? inset(patch.rect, rectDifferences(doc, annot), -1)
-          : patch.rect,
-      );
+      const lines = freeText ? m.EPDFAnnot_GetCalloutLineCount(annot) : 0;
+      if (lines >= 2) {
+        // the line keeps its tip and meets the resized box again (pdf-agent.md, markup)
+        const line = withAlloc(m, lines * 8, (buf) => {
+          m.EPDFAnnot_GetCalloutLine(annot, buf, lines);
+          return readPoints(doc, buf, lines);
+        });
+        line[lines - 1] = calloutEnd(patch.rect, line[lines - 2]!);
+        writeCallout(doc, annot, patch.rect, line, readStrokeWidth(doc, annot));
+      } else
+        writeAnnotRect(
+          doc,
+          annot,
+          freeText ? inset(patch.rect, rectDifferences(doc, annot), -1) : patch.rect,
+        );
     }
     setStr(doc, annot, 'M', pdfDate());
     if (freeText) drawFreeText(doc, annot, stroke);

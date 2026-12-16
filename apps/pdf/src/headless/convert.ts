@@ -8,7 +8,7 @@ import { renderPages } from '../engine/convert/pdfToImages';
 import { documentText } from '../engine/convert/text';
 import { annotTypeName, readAnnotations } from '../engine/pdfium/annots';
 import { PdfDocument } from '../engine/pdfium/document';
-import { allFields } from '../engine/pdfium/forms';
+import { allFields, FIELD } from '../engine/pdfium/forms';
 import { scannedPages } from '../engine/pdfium/page-content';
 import { assertCopyAllowed } from '../engine/pdfium/security';
 
@@ -83,7 +83,7 @@ export function pdfPagePixels(
 export function pdfConversionLosses(
   bytes: Uint8Array,
   password?: string,
-): Promise<{ annotations: Record<string, number>; fields: number }> {
+): Promise<{ annotations: Record<string, number>; fields: number; choices: number }> {
   return withDocument(bytes, password, (doc) => {
     const annotations: Record<string, number> = {};
     for (let index = 0; index < doc.pageCount; index++)
@@ -91,8 +91,16 @@ export function pdfConversionLosses(
         const name = annotTypeName(subtype);
         annotations[name] = (annotations[name] ?? 0) + 1;
       }
-    const fields = new Set(allFields(doc).map(({ field }) => field.name)).size;
-    return { annotations, fields };
+    const all = allFields(doc).map(({ field }) => field);
+    const names = (list: typeof all) => new Set(list.map((field) => field.name)).size;
+    // the converter keeps text, check box and radio values; a dropdown's or list's choice is lost
+    const choice = (field: (typeof all)[number]) =>
+      field.type === FIELD.COMBOBOX || field.type === FIELD.LISTBOX;
+    return {
+      annotations,
+      fields: names(all.filter((field) => !choice(field))),
+      choices: names(all.filter(choice)),
+    };
   });
 }
 

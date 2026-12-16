@@ -278,6 +278,28 @@ describe('what a PDF conversion loses', () => {
     }
   })
 
+  it('a PDF conversion says a dropdown is dropped, not kept as text', async () => {
+    const dir = tempDir()
+    const doc = await PDFDocument.create()
+    const page = doc.addPage([612, 792])
+    page.drawText('Application', { x: 72, y: 700 })
+    const form = doc.getForm()
+    form.createTextField('Name').addToPage(page, { x: 72, y: 600, width: 200, height: 20 })
+    const country = form.createDropdown('Country')
+    country.addOptions(['France', 'Japan'])
+    country.select('Japan')
+    country.addToPage(page, { x: 72, y: 560, width: 120, height: 20 })
+    const pdf = join(dir, 'application.pdf')
+    writeFileSync(pdf, await doc.save())
+    const r = await run(['convert', pdf, '--to', 'docx', '--out', join(dir, 'a.docx'), '--json'])
+    expect(r.code, r.stdout).toBe(0)
+    expect(r.json().warnings).toContainEqual({
+      code: 'form_fields_flattened',
+      message:
+        '1 form field(s) become plain text: their values stay, without their field names; 1 dropdown or list field(s) are dropped with their chosen values',
+    })
+  })
+
   it('a scanned PDF to text warns that its pages have no text layer', async () => {
     const dir = tempDir()
     const picture = new PNG({ width: 8, height: 8 })
@@ -300,6 +322,43 @@ describe('what a PDF conversion loses', () => {
         message: expect.stringContaining('page 1 has no text layer'),
         suggestion: expect.stringContaining('guide pdf ocr'),
       },
+    ])
+  })
+
+  it('a scan placed inside a form XObject also warns that it has no text layer', async () => {
+    const dir = tempDir()
+    const picture = new PNG({ width: 8, height: 8 })
+    picture.data.fill(128)
+    const source = await PDFDocument.create()
+    source
+      .addPage([612, 792])
+      .drawImage(await source.embedPng(PNG.sync.write(picture)), {
+        x: 0,
+        y: 0,
+        width: 612,
+        height: 792,
+      })
+    // an imposition tool's page: the scanned page drawn as a form XObject
+    const doc = await PDFDocument.create()
+    const [placed] = await doc.embedPdf(await source.save())
+    doc.addPage([612, 792]).drawPage(placed!)
+    const pdf = join(dir, 'imposed.pdf')
+    writeFileSync(pdf, await doc.save())
+    const r = await run([
+      'convert',
+      pdf,
+      '--to',
+      'txt',
+      '--out',
+      join(dir, 'imposed.txt'),
+      '--json',
+    ])
+    expect(r.code, r.stdout).toBe(0)
+    expect(r.json().warnings).toEqual([
+      expect.objectContaining({
+        code: 'no_text_layer',
+        message: expect.stringContaining('page 1 has no text layer'),
+      }),
     ])
   })
 })
