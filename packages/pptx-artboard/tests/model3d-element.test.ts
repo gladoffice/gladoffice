@@ -27,14 +27,23 @@ const PNG = Uint8Array.from(
   (c) => c.charCodeAt(0),
 )
 const POSTER = `data:image/png;base64,${toBase64(PNG)}`
+const PNG2 = Uint8Array.from(
+  atob(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
+  ),
+  (c) => c.charCodeAt(0),
+)
+const POSTER2 = `data:image/png;base64,${toBase64(PNG2)}`
+const sameBytes = (a: Uint8Array, b: Uint8Array) =>
+  a.length === b.length && a.every((v, k) => v === b[k])
 
 /** a GLB whose JSON names one 2 m cube at x = 3 (no binary chunk: only its bounds are read) */
-function glb(): Uint8Array {
+function glb(x = 3): Uint8Array {
   let text = JSON.stringify({
     asset: { version: '2.0' },
     scene: 0,
     scenes: [{ nodes: [0] }],
-    nodes: [{ translation: [3, 0, 0], mesh: 0 }],
+    nodes: [{ translation: [x, 0, 0], mesh: 0 }],
     meshes: [{ primitives: [{ attributes: { POSITION: 0 } }] }],
     accessors: [{ min: [-1, -1, -1], max: [1, 1, 1], count: 8, type: 'VEC3', componentType: 5126 }],
   })
@@ -206,5 +215,59 @@ describe('3D model elements in PowerPoint', () => {
     expect(m.descr).toBe(model.descr)
     expect(out[m.glbPartPath]).toEqual(GLB)
     expect(out[m.fallbackPicturePath]).toEqual(PNG)
+  })
+
+  it('a model without a poster is written with a transparent 1 × 1 PNG and named in the notice', async () => {
+    const el = element()
+    delete el.poster
+    delete el.posterOf
+    const { out, files } = await exported(el)
+    expect(out.notice).toEqual([{ page: 0, kind: 'image-source', element: 'Cube' }])
+    const m = readBlock(files)
+    expect(files[m.glbPartPath]).toEqual(GLB)
+    const png = files[m.fallbackPicturePath]!
+    expect([...png.subarray(0, 8)]).toEqual([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
+    const ihdr = new DataView(png.buffer, png.byteOffset + 16, 8)
+    expect([ihdr.getUint32(0), ihdr.getUint32(4)]).toEqual([1, 1])
+  })
+
+  it('a deleted imported 3D model takes its GLB, picture and relationships out of the saved deck', async () => {
+    const { bytes, model } = await powerPointDeck()
+    const { doc, source } = await importPptx(bytes)
+    const base: PptxBase = { bytes, source, snapshot: structuredClone(doc) }
+    const page = doc.pages[0]!
+    page.elements = page.elements.filter((e) => e.type !== 'model3d')
+    const files = unzipSync((await savePptxOnto(doc, base)).bytes)
+    expect(strFromU8(files[SLIDE]!)).not.toContain('am3d:model3d')
+    expect(Object.keys(files).filter((k) => /\.glb$/i.test(k))).toEqual([])
+    expect(files[model.fallbackPicturePath]).toBeUndefined()
+    const rels = relsOf(files)
+    expect(rels).not.toContain(MODEL3D_REL_TYPE)
+    expect(rels).not.toContain(model.glbPartPath.split('/').pop())
+    expect(rels).not.toContain(model.fallbackPicturePath.split('/').pop())
+  })
+
+  it('an imported 3D model given a new model and poster saves them onto the original', async () => {
+    const { bytes, model } = await powerPointDeck()
+    const { doc, source } = await importPptx(bytes)
+    const base: PptxBase = { bytes, source, snapshot: structuredClone(doc) }
+    const el = doc.pages[0]!.elements.find((e) => e.type === 'model3d') as Model3dElement
+    const glb2 = glb(-5)
+    el.src = `data:model/gltf-binary;base64,${toBase64(glb2)}`
+    el.bounds = glbBounds(glb2)
+    el.poster = POSTER2
+    el.posterOf = posterKey(el)
+    const files = unzipSync((await savePptxOnto(doc, base)).bytes)
+    const blocks = strFromU8(files[SLIDE]!).match(
+      /<mc:AlternateContent[\s\S]*?<\/mc:AlternateContent>/g,
+    )
+    expect(blocks).toHaveLength(1)
+    const saved = readBlock(files)
+    expect(files[saved.glbPartPath]).toEqual(glb2)
+    expect(files[saved.fallbackPicturePath]).toEqual(PNG2)
+    // the replaced model and picture must not stay behind in the shared deck
+    expect(Object.keys(files).filter((k) => /\.glb$/i.test(k))).toEqual([saved.glbPartPath])
+    expect(Object.values(files).some((b) => sameBytes(b, PNG))).toBe(false)
+    expect(saved.descr).toBe(model.descr)
   })
 })

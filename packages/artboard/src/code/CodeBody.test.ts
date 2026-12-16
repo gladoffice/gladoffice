@@ -13,7 +13,7 @@ import { codeClockContext } from './context'
 import { createCode } from './model'
 import type { CodeInit } from './protocol'
 import { trustScript } from './trust.svelte'
-import { codeClock } from './ui.svelte'
+import { codeClock, codeErrors } from './ui.svelte'
 
 const runs = vi.hoisted(() => ({
   started: [] as { frame: HTMLIFrameElement; init: CodeInit }[],
@@ -21,12 +21,20 @@ const runs = vi.hoisted(() => ({
   captures: [] as number[],
   posters: [] as string[],
   closed: 0,
+  /** the watchdog's stop, as the real runner reports it */
+  stop: null as string | null,
 }))
 vi.mock('./runner', () => ({
-  startCode: (frame: HTMLIFrameElement, init: CodeInit) => {
+  startCode: (
+    frame: HTMLIFrameElement,
+    init: CodeInit,
+    opts: { onError?: (message: string) => void } = {},
+  ) => {
     runs.started.push({ frame, init })
+    const stop = runs.stop
+    if (stop) queueMicrotask(() => opts.onError?.(stop))
     return {
-      ready: Promise.resolve(),
+      ready: stop ? Promise.reject(new Error(stop)) : Promise.resolve(),
       render: async (t: number) => void runs.renders.push(t),
       capture: async (t: number) => (runs.captures.push(t), {}),
       resize: () => {},
@@ -66,6 +74,7 @@ afterEach(() => {
   runs.closed = 0
   runs.captures.length = 0
   runs.posters.length = 0
+  runs.stop = null
   codeClock.at = null
   codeClock.playing = false
 })
@@ -107,6 +116,17 @@ describe('a code element', () => {
     expect(host.querySelector<HTMLImageElement>('img')?.getAttribute('src')).toBe(POSTER)
     expect(host.querySelector('iframe')).toBeNull()
     expect(runs.started).toEqual([])
+  })
+
+  it('code the watchdog stopped shows its poster and its error', async () => {
+    const el = code({ poster: POSTER })
+    await trustScript(el.src)
+    runs.stop = 'The code stopped responding'
+    const host = draw(el, embedLiveContext('canvas'))
+    await vi.waitFor(() => expect(stateOf(host)).toBe('error'))
+    expect(host.querySelector<HTMLImageElement>('img')?.getAttribute('src')).toBe(POSTER)
+    expect(codeErrors.c).toBe('The code stopped responding')
+    expect(runs.renders).toEqual([])
   })
 
   it('a still page shows the poster', async () => {
