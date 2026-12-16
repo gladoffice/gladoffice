@@ -270,10 +270,11 @@ test('an HTML file exports as a Word document through html2docx, loading nothing
   expect(xml).not.toContain('document.title')
   expect(Object.keys(zip.files).some((path) => /^word\/media\/.+\.png$/.test(path))).toBe(true)
   expect(remote).toEqual([])
-  // the conversion frame is gone; it was a sandboxed frame of the content origin
+  // the conversion frame is gone; it was a sandboxed frame of the content origin, which keeps
+  // that origin for html2canvas (the named exception, architecture.md, Outside content)
   expect(frames.length).toBeGreaterThan(0)
   for (const frame of frames) {
-    expect(frame.sandbox).toBe('allow-scripts')
+    expect(frame.sandbox).toBe('allow-scripts allow-same-origin')
     expect(
       ownSite(page.url(), frame.src) && !frame.src.startsWith(new URL(page.url()).origin),
     ).toBe(true)
