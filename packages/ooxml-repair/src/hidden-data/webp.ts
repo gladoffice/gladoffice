@@ -1,0 +1,48 @@
+// SPDX-License-Identifier: Apache-2.0
+// Metadata chunks of a WebP (Exif, XMP), found and cut without touching the other chunks
+// (docs/spec/office-hidden-data.md, picture-metadata).
+
+const KINDS: Record<string, string> = { EXIF: 'Exif', 'XMP ': 'XMP' }
+/** the extended header's flags for the Exif and XMP chunks */
+const FLAGS = 0x08 | 0x04
+
+const ascii = (b: Uint8Array, at: number) => String.fromCharCode(...b.subarray(at, at + 4))
+
+/** Each chunk's type and byte range (padding included), or null when this cannot read it. */
+function chunks(b: Uint8Array): { type: string; start: number; end: number }[] | null {
+  if (b.length < 12 || ascii(b, 0) !== 'RIFF' || ascii(b, 8) !== 'WEBP') return null
+  const view = new DataView(b.buffer, b.byteOffset, b.byteLength)
+  const list = []
+  for (let at = 12; at < b.length;) {
+    if (at + 8 > b.length) return null
+    const size = view.getUint32(at + 4, true)
+    const end = at + 8 + size + (size % 2)
+    if (end > b.length) return null
+    list.push({ type: ascii(b, at), start: at, end })
+    at = end
+  }
+  return list
+}
+
+/** What metadata the WebP carries (Exif, XMP), or null when none. */
+export function webpMetadata(b: Uint8Array): { kinds: string[] } | null {
+  const kinds = [...new Set((chunks(b) ?? []).flatMap((c) => KINDS[c.type] ?? []))]
+  return kinds.length ? { kinds } : null
+}
+
+/** The WebP without its Exif and XMP chunks; its header's flags and size follow. */
+export function stripWebpMetadata(b: Uint8Array): Uint8Array {
+  const list = chunks(b)
+  if (!list) return b
+  const keep = list.filter((c) => !(c.type in KINDS))
+  const out = new Uint8Array(12 + keep.reduce((n, c) => n + c.end - c.start, 0))
+  out.set(b.subarray(0, 12))
+  let at = 12
+  for (const c of keep) {
+    out.set(b.subarray(c.start, c.end), at)
+    if (c.type === 'VP8X') out[at + 8] = out[at + 8]! & ~FLAGS
+    at += c.end - c.start
+  }
+  new DataView(out.buffer).setUint32(4, out.length - 8, true)
+  return out
+}

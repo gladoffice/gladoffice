@@ -3,7 +3,9 @@
 // properties, custom XML, picture metadata, external links, macros.
 import { attr, children, walk } from '../xml'
 import { jpegMetadata, stripJpegMetadata } from './jpeg'
+import { gifMetadata, stripGifMetadata } from './gif'
 import { pngMetadata, stripPngMetadata } from './png'
+import { stripWebpMetadata, webpMetadata } from './webp'
 import { localName, removeEl, textOf, type Pkg } from './pkg'
 
 export interface Found {
@@ -95,6 +97,8 @@ export const customXml: Handler = {
 const FORMATS = [
   { test: /\.(jpe?g|jfif)$/i, meta: jpegMetadata, strip: stripJpegMetadata },
   { test: /\.png$/i, meta: pngMetadata, strip: stripPngMetadata },
+  { test: /\.webp$/i, meta: webpMetadata, strip: stripWebpMetadata },
+  { test: /\.gif$/i, meta: gifMetadata, strip: stripGifMetadata },
 ]
 
 const pictures = (pkg: Pkg) =>
