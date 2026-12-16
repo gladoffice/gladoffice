@@ -22,7 +22,10 @@ vi.mock('../../src/prefetch', () => ({
   downloadEditor: vi.fn(async () => {}),
 }))
 // no editor mounts in this test: the panel shows what the tab says
-vi.mock('../../src/page-editors', () => ({ pageEditors: {} }))
+vi.mock('../../src/page-editors', async (original) => ({
+  ...(await original<typeof import('../../src/page-editors')>()),
+  pageEditors: {},
+}))
 vi.mock('../../src/lib/install.svelte', () => ({
   installEntry: () => true,
   appUpdatesEntry: () => false,
