@@ -218,21 +218,23 @@ export function nudge(ed: EditorState, e: KeyboardEvent, by: number): boolean {
     void ed.enqueue(() => {
       const layer = target()
       if (!layer) return
+      // applied at once; nudges less than a second apart are one undo step, the second
+      // counted from the end of the last nudge (a slow one still joins the next). The run's
+      // step is taken back and the whole offset applied from before the run, so the history
+      // holds one copy of the layer, not one per nudge.
+      const join = ed.nudged.layer === layer && now - ed.nudged.time < 1000 ? ed.nudged : null
+      const [ox, oy] =
+        join?.step && doc.history.cancelLast(join.step) ? join.offset : ([0, 0] as const)
       const started = startTransform(ed, 'move', false, false, layer, doc.selection)
       if (!started) return
-      const quad = shift(started.quad)
+      const quad = started.quad.map(([x, y]) => [x + ox + dx, y + oy + dy]) as Quad
       ed.moving = { ...started, quad }
       renderTransform(ed)
-      // applied at once; nudges less than a second apart are one undo step, the second
-      // counted from the end of the last nudge (a slow one still joins the next)
       const { edit } = started
       ed.moving = null
       mapShape(ed, layer, edit, started.box, quad, started.mask)
-      const step = doc.commitInto(
-        edit,
-        ed.nudged.layer === layer && now - ed.nudged.time < 1000 ? ed.nudged.step : null,
-      )
-      ed.nudged = { time: performance.now(), step, layer }
+      const step = doc.commitInto(edit)
+      ed.nudged = { time: performance.now(), step, layer, offset: [ox + dx, oy + dy] }
     })
     return true
   }

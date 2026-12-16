@@ -203,6 +203,30 @@ describe('move', () => {
     expect(labels(doc)).toEqual([])
   })
 
+  it('a run of nudges keeps the pixels of one step, not of every nudge', async () => {
+    let now = 1000
+    vi.spyOn(performance, 'now').mockImplementation(() => now)
+    const pixels = solid(40, 30, [0, 0, 0, 0])
+    pixels.data.set(RED, (10 * 40 + 10) * 4)
+    const doc = new PictureDoc(40, 30, pixels)
+    mountEditor({ doc })
+    await press('v')
+    await press('ArrowRight')
+    const one = doc.history.bytes
+    for (let i = 0; i < 19; i++) {
+      now += 100
+      await press('ArrowRight')
+    }
+    expect(labels(doc)).toEqual(['move'])
+    expect(at(doc.layer.pixels, 30, 10)).toEqual(RED)
+    expect(doc.history.bytes).toBe(one)
+    await undoKey()
+    expect(at(doc.layer.pixels, 10, 10)).toEqual(RED)
+    expect(at(doc.layer.pixels, 30, 10)).toEqual([0, 0, 0, 0])
+    await redoKey()
+    expect(at(doc.layer.pixels, 30, 10)).toEqual(RED)
+  })
+
   it('a run of slow nudges is still one undo step: the second counts from the end of the last', async () => {
     let now = 1000
     vi.spyOn(performance, 'now').mockImplementation(() => now)
