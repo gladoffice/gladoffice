@@ -248,6 +248,9 @@ test('an HTML file exports as a Word document through html2docx, loading nothing
         '<h1>Spring brochure</h1><p>Hello <b>world</b>.</p>' +
         '<div class="card"><p>Card text</p></div>' +
         '<table><tr><th>Item</th><th>Price</th></tr><tr><td>Tea</td><td>3</td></tr></table>' +
+        // what Word cannot express becomes a picture (html2canvas)
+        '<div style="width:100px;height:100px;border-radius:50%;transform:rotate(20deg);' +
+        'background:radial-gradient(circle,#f00,#00f);box-shadow:0 4px 12px #0008"></div>' +
         '<img src="https://example.com/pixel.png" alt="remote pixel">' +
         '<script>document.title = "ran"</script></body></html>',
     ),
@@ -265,6 +268,7 @@ test('an HTML file exports as a Word document through html2docx, loading nothing
   expect(xml).toContain('Card text')
   expect(xml).toContain('<w:tbl>')
   expect(xml).not.toContain('document.title')
+  expect(Object.keys(zip.files).some((path) => /^word\/media\/.+\.png$/.test(path))).toBe(true)
   expect(remote).toEqual([])
   // the conversion frame is gone; it was a sandboxed frame of the content origin
   expect(frames.length).toBeGreaterThan(0)
