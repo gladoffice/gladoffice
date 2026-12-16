@@ -6,7 +6,7 @@ import {
   readParagraphRevision,
   splitSdtShell,
 } from '../src/block-revision-xml'
-import { parseDocx, saveDocx } from '../src/index'
+import { generateTableModelXml, parseDocx, saveDocx } from '../src/index'
 import { buildDocx } from './helpers/build-docx'
 
 const mark = { kind: 'del' as const, author: 'Ann & Co', date: '2026-10-28T00:00:00Z' }
@@ -272,5 +272,40 @@ describe('whole-paragraph revision metadata', () => {
     expect(ids.length).toBeGreaterThan(6)
     expect(ids.filter((id) => id === '9001')).toHaveLength(1)
     expect(new Set(ids).size).toBe(ids.length)
+  })
+
+  it('a tracked insertion split into two paragraphs, new format changes and tracked rows take ids of their own', async () => {
+    const parsed = await parseDocx(await buildDocx({ bodyXml: '<w:p/>' }))
+    const inserted = { author: 'A', id: '5' }
+    const formatted = { author: 'B', old: { bold: true } }
+    const para = (text: string) => ({
+      kind: 'generated' as const,
+      block: {
+        type: 'paragraph' as const,
+        runs: [
+          { text, ins: inserted },
+          { text: ' bold', rPrChange: formatted },
+        ],
+        pPrChange: JSON.stringify({ author: 'B', old: { align: 'left' } }),
+      },
+    })
+    const saved = await saveDocx(parsed, [para('one'), para('two')] as never)
+    const xml = await (await JSZip.loadAsync(saved)).file('word/document.xml')!.async('string')
+    const ids = [...xml.matchAll(/<w:(?:ins|del|rPrChange|pPrChange)\b[^>]*\bw:id="([^"]*)"/g)].map(
+      (m) => m[1],
+    )
+    expect(ids).toHaveLength(6)
+    expect(ids).toContain('5')
+    expect(new Set(ids).size).toBe(ids.length)
+    // a row the editor tracked (docs-core writes its trPr without an id)
+    const row = '<w:trPr><w:ins w:author="A" w:date="2026-12-16T00:00:00Z"/></w:trPr>'
+    const table = generateTableModelXml({
+      colWidthsTwips: [2000],
+      rows: [[{ paras: ['a'] }], [{ paras: ['b'] }]],
+      rawTrPrs: [row, row],
+    })
+    const rowIds = [...table.matchAll(/<w:ins\b[^>]*\bw:id="(\d+)"/g)].map((m) => m[1])
+    expect(rowIds).toHaveLength(2)
+    expect(new Set(rowIds).size).toBe(2)
   })
 })

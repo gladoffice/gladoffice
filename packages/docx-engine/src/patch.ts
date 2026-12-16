@@ -18,6 +18,7 @@ import {
   onPicture,
   patchTextboxContents,
   raiseRevisionIds,
+  startRevisionIds,
   splitXmlChildren,
   type TextboxParaPatch,
   withMarkers,
@@ -831,6 +832,7 @@ export async function saveDocx(
       : xml
   // new revisions (run wrappers of a rewritten whole-paragraph revision, generated runs),
   // clear of every w:id in the part
+  startRevisionIds()
   for (const m of documentXml.matchAll(/\bw:id\s*=\s*["'](\d{1,9})["']/g))
     raiseRevisionIds(Number(m[1]))
 
