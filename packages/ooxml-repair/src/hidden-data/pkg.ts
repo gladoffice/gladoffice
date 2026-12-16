@@ -7,6 +7,7 @@ import { repairPackage } from '../index'
 import { entryTimes } from '../zip'
 import { resolveTarget, type Kind } from '../package'
 import { attr, children, localName, parse, serialize, touch, walk, type El } from '../xml'
+import type { HiddenItem } from './types'
 
 const R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
 const R_STRICT = 'http://purl.oclc.org/ooxml/officeDocument/relationships'
@@ -99,8 +100,10 @@ export function unwrap(el: El): void {
 }
 
 /** At most 20 items, each at most 60 characters. */
-export const short = (items: string[]) =>
-  items.slice(0, 20).map((s) => (s.length > 60 ? s.slice(0, 59) + '…' : s))
+export const short = (items: HiddenItem[]) =>
+  items
+    .slice(0, 20)
+    .map((item) => (item.text.length > 60 ? { ...item, text: item.text.slice(0, 59) + '…' } : item))
 
 export class Pkg {
   readonly names: string[]

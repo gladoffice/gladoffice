@@ -4,6 +4,7 @@
 import { attr } from '../xml'
 import { dropPartTitles, dropUnnamedPeople, found, named, type Handler } from './common'
 import { removeEl, textOf, type Pkg } from './pkg'
+import type { HiddenItem } from './types'
 
 interface Slide {
   number: number
@@ -23,7 +24,7 @@ function slides(pkg: Pkg): Slide[] {
     .filter((s) => pkg.has(s.part))
 }
 
-const label = (s: Slide, text: string) => `slide ${s.number}: ${text.trim()}`
+const label = (s: Slide, text: string): HiddenItem => ({ slide: s.number, text: text.trim() })
 
 const slideComments = (pkg: Pkg) =>
   slides(pkg).flatMap((s) =>
@@ -39,7 +40,10 @@ const authorLists = (pkg: Pkg) =>
 /** The comment authors, listed when no comment is left to name them (their slide went). */
 const authors = (pkg: Pkg) =>
   authorLists(pkg).flatMap((p) =>
-    named(pkg.xml(p), 'cmAuthor', 'author').map((a) => `author: ${attr(a, 'name') ?? ''}`),
+    named(pkg.xml(p), 'cmAuthor', 'author').map((a) => ({
+      field: 'author' as const,
+      text: attr(a, 'name') ?? '',
+    })),
   )
 
 export const slideCommentsHandler: Handler = {
@@ -81,20 +85,20 @@ export const hiddenSlides: Handler = {
 const notesPages = (pkg: Pkg) =>
   slides(pkg).flatMap((s) => pkg.targets(s.part, 'notesSlide').map((part) => ({ s, part })))
 
-/** A notes page's text, or `(picture)` for one that holds only pictures (or a picture fill). */
-function notesText(pkg: Pkg, part: string): string {
+/** A notes page's item: its text, else whether it holds pictures (or a picture fill). */
+function notesItem(pkg: Pkg, s: Slide, part: string): HiddenItem | undefined {
   const root = pkg.xml(part)
-  const text = root ? textOf(root).trim() : ''
-  if (text) return text
-  return named(root, 'blip', 'graphicFrame').length ? '(picture)' : ''
+  const item = label(s, root ? textOf(root) : '')
+  if (item.text) return item
+  return named(root, 'blip', 'graphicFrame').length ? { ...item, pictures: true } : undefined
 }
 
 export const notes: Handler = {
   inspect: (pkg) =>
     found(
       notesPages(pkg)
-        .map(({ s, part }) => label(s, notesText(pkg, part)))
-        .filter((item) => !item.endsWith(': ')),
+        .map(({ s, part }) => notesItem(pkg, s, part))
+        .filter((item) => item !== undefined),
     ),
   remove(pkg) {
     for (const { part } of notesPages(pkg)) pkg.remove(part)

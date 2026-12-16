@@ -3,7 +3,12 @@
 // Acceptance): each test unzips the result and searches every part.
 import { describe, expect, it } from 'vitest'
 import { strFromU8, strToU8, unzipSync } from 'fflate'
-import { inspectHiddenData, removeHiddenData } from '../src/hidden-data/index'
+import {
+  inspectHiddenData as inspectItems,
+  itemText,
+  removeHiddenData,
+  type Kind,
+} from '../src/hidden-data/index'
 import {
   HEAD,
   X,
@@ -17,6 +22,10 @@ import {
   zip,
   type Files,
 } from './hidden-fixtures'
+
+/** the findings with their items as the CLI prints them */
+const inspectHiddenData = async (bytes: Uint8Array, kind: Kind) =>
+  (await inspectItems(bytes, kind)).map((f) => ({ ...f, items: f.items.map(itemText) }))
 
 const O = 'application/vnd.openxmlformats-officedocument.'
 const latin = (b: Uint8Array) => {

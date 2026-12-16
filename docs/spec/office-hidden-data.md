@@ -14,7 +14,11 @@ loaded on use only (never in an editor's first open):
 
 - `inspectHiddenData(bytes, kind)` (`kind`: `docx`, `xlsx` or `pptx`; the macro and template
   variants count as their kind) returns the categories found, each with a count and short
-  items (a property's name and value, a sheet's name, a slide's number). A category with
+  items (a property's name and value, a sheet's name, a slide's number). An item is its
+  text from the file, with the field's name or the slide's number beside it as data
+  (`label`, `slide`), never as English words: the dialog says them in the interface language
+  (`an item's field and slide are data, said in the interface language`), and the CLI and
+  MCP print them in English (`itemText`: `author: Jane Doe`, `slide 3: Secret`). A category with
   nothing in it is left out. An unreadable package fails inspection and the dialog reports the error.
 - `removeHiddenData(bytes, kind, categories)` returns the package without the chosen
   categories. Minimal changes: every part it does not need to change keeps its content

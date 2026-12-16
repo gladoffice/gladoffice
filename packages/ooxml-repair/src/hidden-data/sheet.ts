@@ -174,7 +174,10 @@ const personLists = (pkg: Pkg) => pkg.targets(pkg.main, 'person')
 /** The people of threaded comments, listed when no comment is left to name them. */
 const people = (pkg: Pkg) =>
   personLists(pkg).flatMap((p) =>
-    named(pkg.xml(p), 'person').map((el) => `person: ${decode(attr(el, 'displayName') ?? '')}`),
+    named(pkg.xml(p), 'person').map((el) => ({
+      field: 'person' as const,
+      text: decode(attr(el, 'displayName') ?? ''),
+    })),
   )
 
 export const sheetComments: Handler = {
