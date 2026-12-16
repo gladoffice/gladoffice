@@ -738,7 +738,25 @@ slide size is saved, whether or not the content was scaled`.
 the glue when only the connector changed`, `… when only a shape it is glued to
 changed`, `… when the connector and both shapes changed`, `… a glue the import left out
 follows a replaced shape, and goes with a removed one`, `… inside a group, when a shape
-it is glued to changed`.
+it is glued to changed`, `… when the shapes and the connector were grouped in the editor`,
+     `… when only one end shape was grouped with the connector`. An end glued to an element
+     written as several shapes (a group, even one with a single visible shape) is not glued
+     to one of them (`a connector glued to a group is not glued to one of its shapes`, `a
+connector glued to a group with a hidden shape is not glued to the other`). A connector
+     written again inside a group kept in place keeps its glue to the group's other
+     children and to shapes outside the group, read from its XML in any attribute order and
+     quote style, and an end the document glues anew goes to that shape (`recolouring a
+connector inside a group keeps its glue`, `recolouring a grouped connector keeps its end
+on a shape outside the group`, `recolouring a grouped connector reads its glue in any
+attribute order and quotes`, `a grouped connector glued again to another top-level shape
+takes the new shape`).
+  8. A slide part that would be written as malformed XML stops the save with an error
+     naming the part; no damaged package is written. Slides written into the package
+     before the save (parsed again, pasted or duplicated) are checked too, and so is an
+     ampersand that starts no reference (outside comments and CDATA). Acceptance:
+     `a slide that would be written as malformed XML stops the save`, `a slide rewritten
+before the save as malformed XML stops the save`, `a slide pasted as malformed XML stops
+the save`, `a slide with a bare ampersand stops the save, a reference does not`.
 - **Rebase.** Each save returns the new bytes and source map; they become the base and
   the snapshot becomes the saved document, so a slide changed once is not rewritten
   again by later saves.

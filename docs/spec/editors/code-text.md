@@ -154,7 +154,8 @@ page.html` reads HTML semantically); a layout conversion there would need a brow
     driven like the diagram renderer and is not built.
 - **Print:** File › Print and Ctrl/⌘P print the rendered preview (Markdown, HTML, SVG)
   or the text itself from a hidden script-less frame; in a browser this is also the way
-  to a PDF.
+  to a PDF. CSV and TSV print the whole table: the preview's row and cell limits do not
+  apply (`printing a CSV prints every row, past the preview limits`).
 - **Fallback:** this editor opens any text file that no other editor claims. Encoding is
   detected (UTF-8, UTF-16 with BOM). A file that is not text is refused.
 - **Naming a new document:** a new document (not opened from a file, never saved) is

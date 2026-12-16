@@ -20,6 +20,7 @@ import {
   patchGroupChildXml,
   patchSlideXml,
   pruneTimingForSpids,
+  setElementConnection,
   setElementLink,
   type GroupElement as PptxGroup,
   type OpenedPptx,
@@ -249,6 +250,50 @@ const ownChanges = (g: GroupElement) =>
     section: undefined,
   })
 
+type Glue = { id: number; idx: number } | undefined
+
+/**
+ * The stCxn / endCxn of connector child `line` written again in its group: an end the
+ * document glues goes to that element's one shape now (`ids`, as written so far, else
+ * `spids`, as it was, else `outside` the group); an end it does not glue keeps the one its
+ * XML (`grpXml`) had, moved to the shape id that sibling has now. Null when it has no end.
+ */
+function childGlue(
+  line: Extract<CanvasElement, { type: 'line' }>,
+  ids: Record<string, number[]>,
+  spids: Record<string, number[]>,
+  grpXml: string,
+  outside: (id: string) => number | undefined = () => undefined,
+): { start: Glue; end: Glue } | null {
+  const now = (childId: string) => {
+    const shapes = ids[childId] ?? spids[childId]
+    return shapes?.length === 1 ? shapes[0] : outside(childId)
+  }
+  const own = spids[line.id] ?? []
+  const was = groupChildSlices(grpXml).find((s) => own.includes(Number(s.nvId)))?.xml ?? ''
+  const fromXml = (which: 'st' | 'end'): Glue => {
+    // the attributes in any order and either quote style
+    const tag = new RegExp(`<a:${which}Cxn\\b[^>]*>`).exec(was)?.[0]
+    const value = (name: string) =>
+      tag && new RegExp(`\\s${name}\\s*=\\s*["'](\\d+)["']`).exec(tag)?.[1]
+    const [rawId, rawIdx] = [value('id'), value('idx')]
+    if (!rawId || !rawIdx) return undefined
+    const oldId = Number(rawId)
+    const sibling = Object.keys(spids).find((id) => spids[id]!.includes(oldId))
+    const id = sibling === undefined ? oldId : now(sibling)
+    return id === undefined ? undefined : { id, idx: Number(rawIdx) }
+  }
+  // an end the document names without a single shape (a group, a shape not written yet) is
+  // left unglued rather than kept on the shape the XML had
+  const fromDoc = (end: { id: string; site: number }): Glue => {
+    const id = now(end.id)
+    return id === undefined ? undefined : { id, idx: end.site }
+  }
+  const start = line.connector?.start ? fromDoc(line.connector.start) : fromXml('st')
+  const end = line.connector?.end ? fromDoc(line.connector.end) : fromXml('end')
+  return start || end ? { start, end } : null
+}
+
 /**
  * A changed group saved in place (docs/spec/pptx-mapping.md, Saving onto the original).
  * The group keeps its XML and its frame moves by the change, as a moved group's does; its
@@ -272,6 +317,8 @@ export async function patchGroup(
   spids: Record<string, number[]>,
   load: LoadImage,
   notice: ExportNotice[],
+  /** the one shape id of an element outside the group (a connector inside may name it) */
+  outside?: (id: string) => number | undefined,
   /** a group nested in a kept group: its XML in its parent group, and how much slide one
    * unit of the parent's child space is */
   nested?: { group: () => PptxGroup; sx: number; sy: number },
@@ -378,8 +425,16 @@ export async function patchGroup(
       return null
     }
     writeLinks(opened, index, doc, written)
+    // a connector written again keeps its glue to the group's other children and to shapes
+    // outside it (the import glues top-level shapes only)
+    const glue =
+      c.type === 'line' ? childGlue(c, ids, spids, group().anchor.originalXml, outside) : null
     let xml = ''
     for (const x of written) {
+      if (glue) {
+        const line = findBySpid(opened, index, x.spid)
+        if (line) setElementConnection(slide(), line.id, glue)
+      }
       const a = findBySpid(opened, index, x.spid)!
       const o = a.transform.offset
       a.transform = {
@@ -479,6 +534,7 @@ export async function patchGroup(
         spids,
         load,
         notice,
+        outside,
         {
           group: inner(nvId),
           sx,

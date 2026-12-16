@@ -85,7 +85,9 @@ usable configuration exists`;
   ArrowUp (Home and End) move between the items, Escape closes it and gives the focus
   back to the button, a press outside closes it. Hover never flickers: the menu closes
   250 ms after the pointer leaves the button and the menu, and a bridge over the gap
-  keeps it open while the pointer moves from the button to the menu. The static pages,
+  keeps it open while the pointer moves from the button to the menu. A leave towards no
+  element while the point it names is still on the button or the menu is no leave (Firefox
+  sends one when the page changes under a resting pointer), so the menu stays open. The static pages,
   the style site and the Help site have no Information button: their site links name
   the same pages.
 - **Download & storage** (owner decision, 2026-11-20; named "Download & settings" until the
@@ -158,6 +160,7 @@ usable configuration exists`;
     Acceptance (`apps/web/tests/components/bar-menu.test.ts`): `at 650 px and narrower every
 icon of the bar gives way to the one Menu`, `the Menu lists every icon of the bar as a row
 with its icon and label`, `the Menu opens on hover and its submenu on hovering its row`,
+    `a leave towards no element while the pointer is still on the Menu keeps it open`,
     `arrow keys move into and out of a submenu, and Escape closes one level`, `with a mouse the
 Menu's rows are the File menu's rows; on a touch screen 44 px and no more`, `in right-to-left
 text ArrowLeft enters a submenu and ArrowRight leaves it`, `a long submenu scrolls inside the

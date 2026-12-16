@@ -215,6 +215,16 @@ describe('shader-bg', () => {
     expect(sky.fill).toEqual(presetGradient('aurora', PRESETS.aurora.colors))
   })
 
+  it('an export of some pages draws shader stills for those pages only', () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Skies' })
+    doc.pages[0]!.elements.push(backdrop())
+    doc.pages.push(page([backdrop()]), page([backdrop()]))
+    const out = withShaderStills(doc, [1])
+    expect(out.pages[0]).toBe(doc.pages[0])
+    expect(out.pages[2]).toBe(doc.pages[2])
+    expect(out.pages[1]).not.toBe(doc.pages[1])
+  })
+
   describe('with a WebGL context', () => {
     let fake: ReturnType<typeof fakeGl>
     let frames: FrameRequestCallback[] = []
