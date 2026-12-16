@@ -291,6 +291,8 @@ describe('scene command', () => {
     expect(results[0]).toMatchObject({ category: 'furniture', size: expect.any(Array) })
     const human = await run(['model3d', 'search', 'chair', '--limit', '1'], { cwd: dir, env })
     expect(human.stdout).toContain('{"op":"add","node":{"kind":"model","library":"<id>"}}')
+    // the op as shown is one design apply takes: its page included
+    expect(human.stdout).toContain('{"op":"addModel3d","page":0,"src":"model:<id>"}')
     const added = await cli(
       [
         'model3d',
@@ -330,6 +332,8 @@ describe('scene command', () => {
     const none = await cli(['model3d', 'search', 'chair'], dir)
     expect(none.code).not.toBe(0)
     expect(none.json().message).toContain('the model library is not installed')
+    // a .glb file of one's own still goes in
+    expect(none.json().suggestion).toContain('{"op":"addModel3d","page":0,"src":"<file>.glb"}')
     const noneAdd = await cli(
       [
         'model3d',

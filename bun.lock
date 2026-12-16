@@ -593,6 +593,7 @@
         "@gladoffice/scene3d-core": "*",
         "@gladoffice/tts-ui": "*",
         "@gladoffice/ui": "*",
+        "@gladoffice/zip-gate": "*",
         "@phosphor-icons/core": "2.1.1",
         "fflate": "^0.8.3",
         "gifenc": "1.0.3",

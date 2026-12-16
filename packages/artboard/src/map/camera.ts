@@ -2,9 +2,9 @@
 // A map's camera (docs/spec/map-element.md, 7): its stops as one keyframes step of the
 // `View` group, a scale about the map's centre and a move.
 import type { ElementAnimation } from '../types'
-import type { MapCameraStop } from '../types-map'
+import { MAP_ZOOM_MAX, type MapCameraStop } from '../types-map'
 import { easing } from '../animation/easing'
-import { MAX_KEYFRAMES } from '../animation/effects/keyframes'
+import { KEYFRAME_LIMITS, MAX_KEYFRAMES } from '../animation/effects/keyframes'
 
 /** a frame in the map's px: [x0, y0, x1, y1] */
 export type Rect = [number, number, number, number]
@@ -17,6 +17,19 @@ interface Shot {
 
 const r3 = (n: number) => Math.round(n * 1000) / 1000
 
+/**
+ * the largest scale about (cx, cy) whose keyframe the reader and the document check keep:
+ * the keyframes clamp a larger scale or move, which the other fields would not follow (an
+ * easing's overshoot past a stop included)
+ */
+const mostScale = (cx: number, cy: number, w: number, h: number) =>
+  Math.min(
+    MAP_ZOOM_MAX,
+    KEYFRAME_LIMITS.scale[1],
+    KEYFRAME_LIMITS.x[1] / Math.max(1, Math.abs(w / 2 - cx)),
+    KEYFRAME_LIMITS.y[1] / Math.max(1, Math.abs(h / 2 - cy)),
+  )
+
 /** each stop's frame and the scale that fits it to the map */
 export const cameraShots = (
   stops: MapCameraStop[],
@@ -27,9 +40,18 @@ export const cameraShots = (
   stops.map(({ view }) => {
     const frame = frameOf(view)
     const [x0, y0, x1, y1] = frame
-    const s = Math.max(1, Math.min(w / Math.max(x1 - x0, 1), h / Math.max(y1 - y0, 1)))
-    return { s, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, frame }
+    const [cx, cy] = [(x0 + x1) / 2, (y0 + y1) / 2]
+    const fit = Math.min(w / Math.max(x1 - x0, 1), h / Math.max(y1 - y0, 1))
+    return { s: Math.max(1, Math.min(mostScale(cx, cy, w, h), fit)), cx, cy, frame }
   })
+
+/** ms on the map's clock when the camera's last move ends (map-element.md, 7) */
+export function cameraEnd(stops: MapCameraStop[]): number {
+  let end = 0
+  for (const stop of stops.slice(1))
+    end = Math.max(end, stop.at ?? end + 500) + (stop.duration ?? 2000)
+  return end
+}
 
 /** the View group's step: its stops held and moved between, on the map's clock from 0 */
 export function cameraStep(
@@ -38,12 +60,10 @@ export function cameraStep(
   w: number,
   h: number,
 ): ElementAnimation {
-  const frame = (t: number, { s, cx, cy }: Pick<Shot, 's' | 'cx' | 'cy'>) => ({
-    t,
-    scale: r3(s),
-    x: r3(s * (w / 2 - cx)),
-    y: r3(s * (h / 2 - cy)),
-  })
+  const frame = (t: number, { s: eased, cx, cy }: Pick<Shot, 's' | 'cx' | 'cy'>) => {
+    const s = Math.min(eased, mostScale(cx, cy, w, h))
+    return { t, scale: r3(s), x: r3(s * (w / 2 - cx)), y: r3(s * (h / 2 - cy)) }
+  }
   const moves = Math.max(1, stops.length - 1)
   const samples = Math.max(2, Math.min(10, Math.floor((MAX_KEYFRAMES - 1) / moves) - 1))
   const list = [frame(0, shots[0]!)]
@@ -72,6 +92,8 @@ export function cameraStep(
     end = start + duration
   }
   const total = Math.max(end, 1)
+  // a starting view alone: held at the end too, or the step's end would show the whole map
+  if (list.length === 1) list.push(frame(total, shots[0]!))
   const kf = list.map(({ t, ...k }) => ({ offset: Math.round((t / total) * 1e4) / 1e4, ...k }))
   return {
     effect: 'keyframes',

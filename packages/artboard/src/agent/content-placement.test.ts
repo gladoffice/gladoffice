@@ -421,8 +421,16 @@ describe('written entries on a template page', () => {
     const row = (y: number) =>
       group(0, y, 800, 34, [text('heading', 0, 0, 600, 34), text('price', 620, 0, 180, 34)])
     const rule = (y: number) => createLine({ x: 0, y, width: 800, height: 20 })
-    // a rule wider than the rows is no row's
+    // a rule wider than the rows is no row's, nor an arrow down to what comes next
     const band = createLine({ x: -100, y: 520, width: 1000, height: 20 })
+    const arrow = createLine({
+      x: 380,
+      y: 374,
+      width: 40,
+      height: 20,
+      rotation: 90,
+      endCap: 'arrow',
+    })
     const services: Page = {
       id: 'menu',
       background: '#ffffff',
@@ -437,7 +445,7 @@ describe('written entries on a template page', () => {
           row(252),
           rule(298),
           row(328),
-          rule(374),
+          arrow,
           band,
         ]),
       ],
@@ -471,7 +479,7 @@ describe('written entries on a template page', () => {
       }
     }
     walk(result.pages[1]!.elements)
-    expect(lines).toEqual(['800@146', '800@222', '1000@520'])
+    expect(lines).toEqual(['800@146', '800@222', '40@374', '1000@520'])
   })
 })
 

@@ -7,6 +7,11 @@
  * The GladOfficeFontScope custom property records Used slices (section 1).
  */
 import { unzipSync, zipSync, type Zippable } from 'fflate'
+import {
+  assertDeclaredSizesWithinLimits,
+  DEFAULT_ZIP_LIMITS,
+  type ZipLimits,
+} from '@gladoffice/zip-gate'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import { partPath } from '@gladoffice/platform/part-path'
 import {
@@ -242,12 +247,14 @@ const key = (face: { family: string; style: FaceStyle }) => `${face.style}\u0000
 /**
  * The PowerPoint file with `faces` embedded as `setting` says, every face it embedded before
  * removed; with embedding off, none. A setting and faces equal to what the file holds (its
- * own faces, unchanged) give back the same bytes.
+ * own faces, unchanged) give back the same bytes. A file the faces push past `limits` (the
+ * ones a PowerPoint file is opened with, pptx-engine/zip.ts) is refused, not written.
  */
 export async function embedPptxFonts(
   pptx: Uint8Array,
   faces: readonly EmbedFace[],
   setting: FontEmbedSetting,
+  limits: ZipLimits = DEFAULT_ZIP_LIMITS,
 ): Promise<Uint8Array> {
   const files = unzipSync(pptx)
   const before = fontsOf(files)
@@ -344,6 +351,10 @@ export async function embedPptxFonts(
     if (name === TYPES || name.endsWith('/')) continue
     out[name] = [bytes, { level: /\.(png|jpe?g|gif|webp|mp4|m4a|mp3|wdp)$/i.test(name) ? 0 : 6 }]
   }
+  assertDeclaredSizesWithinLimits(
+    Object.entries(files).map(([name, bytes]) => ({ name, usize: bytes.length })),
+    limits,
+  )
   return zipSync(out, { mtime: MTIME })
 }
 

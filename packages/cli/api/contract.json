@@ -4617,13 +4617,13 @@
       "addMapCameraMove": {
         "fields": {
           "at": {
-            "maximum": 600000,
+            "maximum": 20000,
             "minimum": 0,
             "type": "number",
             "unit": "ms"
           },
           "duration": {
-            "maximum": 60000,
+            "maximum": 20000,
             "minimum": 100,
             "type": "number",
             "unit": "ms"
@@ -4641,8 +4641,6 @@
               "spring-gentle",
               "spring-bouncy",
               "spring-snappy",
-              "on-twos",
-              "on-threes",
               "flicker"
             ],
             "type": "string"
@@ -4669,7 +4667,7 @@
             "required": true
           },
           "zoom": {
-            "maximum": 1000,
+            "maximum": 100,
             "minimum": 1,
             "type": "number"
           }
@@ -4736,7 +4734,7 @@
           "delay": {
             "anyOf": [
               {
-                "maximum": 20000,
+                "maximum": 10000,
                 "minimum": 0,
                 "type": "number"
               },
@@ -10035,7 +10033,7 @@
             "required": true
           },
           "zoom": {
-            "maximum": 1000,
+            "maximum": 100,
             "minimum": 1,
             "type": "number"
           }
@@ -10077,7 +10075,7 @@
           "delay": {
             "anyOf": [
               {
-                "maximum": 20000,
+                "maximum": 10000,
                 "minimum": 0,
                 "type": "number"
               },

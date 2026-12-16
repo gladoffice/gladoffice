@@ -1895,13 +1895,20 @@ the canvas, like the other Image-menu dialogs (`ToolContext.dialog`):
   op's summary line (lines and blocks as the Result shows them; "no text found" when there is
   none), and the picture is unchanged. `addLayers: true` adds the lines as text layers as Add
   as text layers does (sans-serif, not bold, the foreground colour), one step of the batch.
+  Every layer holds the whole picture's pixels, so the op refuses, adding none, when the
+  lines' layers would take more than 512 MB together (lines × width × height × 4 bytes; a
+  300 dpi letter page holds about 15), naming the size and the way out: select fewer lines,
+  or read without `addLayers` (review 2026-12-16: 60 lines at 600 dpi took about 7.5 GB and
+  crashed the tab). The Image tab's summary of a run that changed neither the picture nor the
+  selection is "Read the picture".
   It runs in the Image tab and through the live connection; the command line refuses it as
   `unavailable` ("needs the app's browser runtime; offered through the live connection";
   the recognizer's worker and language files are the app's).
 
 Acceptance (`tests/agent-ocr.test.ts`, the recognizer faked): `returns the text of the whole
 picture and changes nothing`, `reads the selection box and adds a text layer a line at its
-place, as one step`, `says when there is no text, and is refused where no recognizer runs`,
+place, as one step`, `refuses text layers that would take more memory than the bound, adding
+none`, `says when there is no text, and is refused where no recognizer runs`,
 `the Image tab's surface reads in the chosen language and English, else the interface
 language's`; CLI (`packages/cli/tests/image-ml.test.ts`): `image apply refuses recognizeText
 and names the live connection`.
@@ -3158,8 +3165,9 @@ colour, black and white to colour, old photo, and the Chinese words for "add col
 - **The switch reaches the agents.** The op follows the same switch as the menu row: the one
   `colorizeShipped()` of `@gladoffice/cutout/folder`, read by the shared catalogue
   (`imageOps`, `imageOpCatalogBody` and `needText` take `withColorize`, defaulting to it). The
-  CLI build defines `GLADOFFICE_COLORIZE` as the web build does: off unless the environment
-  sets it to `on` (`packages/cli/build.mjs`). Off, the in-app assistant, the CLI and the MCP
+  CLI build defines `GLADOFFICE_COLORIZE` as the web build decides it: off unless the
+  environment sets it to `on` and the colorize pack is there (`packages/cli/build.mjs`,
+  `apps/web/config/heavy-files.ts`), so the CLI never names an op the app's menu hides. Off, the in-app assistant, the CLI and the MCP
   server name Colorize nowhere (op lists, the picture group's summary, `guide image`, guide
   search, `image apply --help` and the MCP tool list, whose text names no op that a switch
   hides) and refuse `colorize` as any unknown op (`unknown_op`); on, it is listed and refused
@@ -3840,8 +3848,11 @@ one chunk on use; the worker side stays out`.
       step that changes no saved bytes (the Pixel art mode) leaves the saved revision as it
       was. The queue's code (`command-queue.svelte.ts`, `prepareCommand`) is in the first
       open; the long actions it runs (`src/editor/long-actions.ts`) stay out of it, fetched
-      while idle after it, and `inertExcept` stays in the first open, so the editor is inert in
-      the same frame a hold is taken. _While held:_
+      while idle after it. `inertExcept` comes with them (first-open budget), so a hold taken
+      before that chunk has arrived leaves the controls taking pointer input until it does
+      (the keys are checked at once); a click then queues behind the job (review 2026-12-16;
+      the fix, a whole-root `inert` in the same frame, waits for first-open room: TODO.md).
+      _While held:_
       the whole editor is inert but what is marked `data-busy-exempt` (the job's notice with its
       Cancel, Smart Upscale & Enhance's and Remove Background's dialogs; `inertExcept`), which
       covers every control (menus and Feather, options, mode buttons, Layers column, frame
@@ -4814,7 +4825,19 @@ background with the cut-out model`, `packages/cli/tests/image-ml.test.ts`). A PS
     the browser's own decoder in the local Chrome, Chromium or Edge the `render` path uses
     (formats/diagrams.ts), as the app decodes them. Without such a browser these files are
     refused with `unavailable` (`detail.needs: "browser"`, exit 4) and the next step (install Chrome or set `CHROME_PATH`, or
-    open the picture in the app). The first bytes decide, not the name.
+    open the picture in the app). The first bytes decide, not the name. An APNG (its
+    default image, which may be a cover outside its frames), an animated WebP and an AVIF
+    image sequence (brand `avis`) open one still picture with the same warning. A batch that
+    would write an animation back over itself is refused before anything is written
+    (`invalid_argument`, exit 1, naming the animation and that one still picture of it was
+    opened; the suggestion: `--out` another file for the edited still picture, or the frames
+    in an Image tab), unless it only sets a PNG's Info beside reads and selections, which keeps
+    every other byte; this refusal comes before the scaled-down one. A batch of only reads and
+    selections (`pickColor`, `autoEnhance` with `analyse`, the select group's ops: no file
+    keeps a selection) writes nothing without `--out` (review 2026-12-16; `image apply with
+only selection ops writes nothing back, so an animated GIF keeps its frames`, `image apply
+refuses to write an edited animation over itself, naming its frames`, `image apply sets an
+APNG's Info in place beside selections, keeping its frames`).
   - **Out:** the file's own format, or `--out` by its extension: PNG, JPEG, WebP, GIF,
     TIFF, PSD (the layers), TGA, BMP, AVIF. AVIF is written without a browser by the app's
     own WebAssembly encoder (`avifBytes`, src/formats/avif-encode.ts: jSquash's

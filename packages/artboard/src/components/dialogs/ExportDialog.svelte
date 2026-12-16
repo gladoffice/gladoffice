@@ -36,6 +36,7 @@
   import type { DocKind } from '../../types'
   import { getEditorConfig } from '../config'
   import { confirmExportFonts, errorToast, toast } from '../overlays.svelte'
+  import { pptxLossNotice } from '../../export/pptx-notice'
   import { copyEditorError } from '@gladoffice/platform/error-report'
   import { nextPaint } from '@gladoffice/platform/yield-to-main'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
@@ -324,6 +325,7 @@
     // the fonts the file does not carry (docs/spec/fonts.md, Exports), named in the notice
     let missingFonts: string[] = []
     let notice = ''
+    let losses: string | null = null
     const onMissingFonts = (families: string[]) => (missingFonts = families)
     try {
       // "Exporting…" paints before the work starts (docs/spec/editors.md, Design, Exports)
@@ -338,22 +340,26 @@
         if (!config.toPptx) return
         // one slide size: a design's pages of other heights fit the first page's
         const { pptxDocument } = await import('../../export/pptx-pages')
-        const { bytes, skipped, flyThroughLosses } = await config.toPptx(pptxDocument(doc))
+        const { bytes, skipped, effects, flyThroughLosses } = await config.toPptx(pptxDocument(doc))
         saved = await save(
           new Blob([bytes.slice()], {
             type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
           }),
           `${name}.pptx`,
         )
-        if (saved && skipped)
-          toast(t('{count} elements could not be exported to PowerPoint', { count: skipped }))
-        // the fly-through's moves PowerPoint does not play (docs/spec/fly-through.md, 5)
-        if (saved && flyThroughLosses?.length)
-          toast(
-            t('PowerPoint leaves out: {list}|fly-through pptx notice', {
-              list: flyThroughLosses.join(', '),
-            }),
-          )
+        // what PowerPoint leaves out, and the fly-through's moves it does not play
+        // (docs/spec/fly-through.md, 5): the closing toast, in place of "Exported"
+        losses =
+          [
+            pptxLossNotice(skipped, effects),
+            flyThroughLosses?.length
+              ? t('PowerPoint leaves out: {list}|fly-through pptx notice', {
+                  list: flyThroughLosses.join(', '),
+                })
+              : null,
+          ]
+            .filter(Boolean)
+            .join('. ') || null
       } else if (format === 'docx') {
         // Design → Word (docs/spec/design-docx-export.md): the converter loads on this
         // export; the document's fonts load first, or text is measured in fallback faces
@@ -503,6 +509,7 @@
       // one toast at a time: the notice is the "Exported" message itself
       if (missingFonts.length && notice)
         toast(t(notice, { fonts: missingFonts.join(', ') }), { duration: 8000 })
+      else if (losses) toast(losses, { duration: 8000 })
       else toast(t('Exported'))
       close()
     } catch (err) {

@@ -201,12 +201,13 @@ async function drawMoment(
   const tr = at.transition
   if (!tr || !at.previous || !shown) return { ...size, index, local: at.local }
   const style = placeTransition(shown.host, tr)
-  const before = doc.pages[plan.pages[at.previous.index]!.index]!
+  const beforeIndex = plan.pages[at.previous.index]!.index
+  const before = doc.pages[beforeIndex]!
   const { node, dispose } = await mountRenderedPage(
     before,
     doc.width,
     pageHeight(doc, before),
-    plan.pages[at.previous.index]!.index + 1,
+    beforeIndex + 1,
   )
   const host = node.parentElement!
   host.style.cssText = `position:absolute;left:0;top:0;width:${size.width}px;height:${size.height}px;overflow:hidden;z-index:0`
@@ -214,6 +215,7 @@ async function drawMoment(
   player.reset()
   void player.playAuto()
   player.seek(at.previous.local)
+  await drawModels(doc, beforeIndex, at.previous.local, host)
   const idle = (await drawCode(host, before, at.previous.local)) || size.idle
   shown.under = {
     player,
@@ -330,6 +332,7 @@ async function renderFlyThroughMove(
   player.reset()
   void player.playAuto()
   player.seek(at.previous!.local)
+  await drawModels(doc, before, at.previous!.local, underHost)
   const idle = (await drawCode(underHost, page, at.previous!.local)) || size.idle
   place(underHost, 1)
   const style = at.transition && placeTransition(shown!.host, at.transition)
@@ -402,12 +405,18 @@ async function drawClips(
 }
 
 /**
- * Each moving 3D model of page `index` at `t` ms on its clock over its poster, as the
- * preview stage draws it (docs/spec/video.md, 12); one that cannot open keeps its poster.
+ * Each moving 3D model of page `index` in `host` at `t` ms on its clock in place of its
+ * poster, as the preview stage draws it (docs/spec/video.md, 12); one that cannot open keeps
+ * its poster. The frame is transparent round the model, so the poster is hidden under it.
  */
-async function drawModels(doc: ArtboardDocument, index: number, t: number): Promise<void> {
+async function drawModels(
+  doc: ArtboardDocument,
+  index: number,
+  t: number,
+  host: HTMLElement | undefined = shown?.host,
+): Promise<void> {
   for (const { el, clock } of movingClips(doc)[index] ?? []) {
-    const node = shown?.host.querySelector(`[data-el-id="${CSS.escape(el.id)}"]`)
+    const node = host?.querySelector(`[data-el-id="${CSS.escape(el.id)}"]`)
     const bytes = modelBytes(el)
     if (!node || !bytes) continue
     const glb = new Blob([bytes.slice()], { type: 'model/gltf-binary' })
@@ -419,6 +428,7 @@ async function drawModels(doc: ArtboardDocument, index: number, t: number): Prom
       canvas.height = frame.height
       canvas.getContext('2d')!.drawImage(frame, 0, 0)
       canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'
+      for (const child of node.children) (child as HTMLElement).style.visibility = 'hidden'
       node.append(canvas)
     }
     reader?.close()

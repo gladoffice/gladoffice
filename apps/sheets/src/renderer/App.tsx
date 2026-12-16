@@ -12,8 +12,6 @@ import {
 import type { OpExecutorContext } from './op-executor'
 import type { PlanContext } from './plan-operations'
 import {
-  lazy,
-  Suspense,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -104,12 +102,12 @@ import { registerSheetsAgent } from './app/agent-binding'
 import { ribbonDispatch, type RibbonDispatchDeps } from './app/ribbon-dispatch'
 import { inspectWorkbook, type InspectWorkbookDeps } from './app/inspect-workbook'
 import { listenSaveComplete, listenSaving, pendingEditsReporter } from './app/save-status'
+import { lazyOnUse } from './lazy-on-use'
 
 // The selection Ask loads on first use (editors.md, Sheets chrome, First open); the
-// floating panels are the Svelte chrome's (src/chrome/panels/).
-const AiSelectionAsk = lazy(() =>
-  import('./ai/AiSelectionAsk').then((m) => ({ default: m.AiSelectionAsk })),
-)
+// floating panels are the Svelte chrome's (src/chrome/panels/). A failed load shows nothing
+// and never unmounts this controller, which holds the workbook (lazy-on-use.ts).
+const AiSelectionAsk = lazyOnUse(() => import('./ai/AiSelectionAsk').then((m) => m.AiSelectionAsk))
 
 export function App({
   aiAvailable,
@@ -923,14 +921,12 @@ export function App({
   })
 
   return aiAvailable && aiSelectionAskAnchor && aiScopeChip.range ? (
-    <Suspense fallback={null}>
-      <AiSelectionAsk
-        anchor={aiSelectionAskAnchor}
-        range={aiScopeChip.range}
-        onDismiss={() => setAiSelectionAskAnchor(null)}
-        onSend={askAi}
-      />
-    </Suspense>
+    <AiSelectionAsk
+      anchor={aiSelectionAskAnchor}
+      range={aiScopeChip.range}
+      onDismiss={() => setAiSelectionAskAnchor(null)}
+      onSend={askAi}
+    />
   ) : null
   function namesProtectionDeps(): NamesProtectionDeps {
     return { univerRef, lazyWorkbookRef, setMessage, setPendingEdits }

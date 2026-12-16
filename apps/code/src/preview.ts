@@ -113,6 +113,11 @@ export function parseDelimited(
     else if (c === delimiter) {
       push()
       field = ''
+      // the row that reaches the cell limit ends the parse at once
+      if (cells + row.length >= cellLimit) {
+        rows.push(row)
+        return rows
+      }
     } else if (c === '\n' || c === '\r') {
       if (c === '\r' && text[i + 1] === '\n') i++
       push()
@@ -130,8 +135,13 @@ export function parseDelimited(
   return rows
 }
 
-function tableDocument(text: string, tsv: boolean): string {
-  const rows = parseDelimited(text, tsv, TABLE_PREVIEW_ROWS, TABLE_PREVIEW_CELLS)
+function tableDocument(
+  text: string,
+  tsv: boolean,
+  rowLimit = TABLE_PREVIEW_ROWS,
+  cellLimit = TABLE_PREVIEW_CELLS,
+): string {
+  const rows = parseDelimited(text, tsv, rowLimit, cellLimit)
   const cells = (row: string[], tag: string) =>
     `<tr>${row.map((c) => `<${tag}>${escapeMarkup(c)}</${tag}>`).join('')}</tr>`
   const [first, ...body] = rows
@@ -192,7 +202,9 @@ const textStyle =
  */
 export function printDocument(name: string, text: string, extras?: PreviewExtras): string {
   const kind = previewKindFor(name)
-  if (kind === 'markdown' || kind === 'html' || kind === 'table')
+  // a table prints every row: the preview's limits only keep the split preview light
+  if (kind === 'table') return tableDocument(text, /\.tsv$/i.test(name), Infinity, Infinity)
+  if (kind === 'markdown' || kind === 'html')
     return previewDocument(kind, text, { ...extras, tsv: /\.tsv$/i.test(name) })
   if (kind === 'svg')
     return printPage(name, `<img src="${svgImageUrl(text)}" style="max-width:100%">`)

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import JSZip from 'jszip'
-import { paragraphRevisionXml, readParagraphRevision } from './block-revision-xml'
+import { paragraphRevisionXml, readParagraphRevision, splitSdtShell } from './block-revision-xml'
 import { assignParaIds, paraIdKeeper } from './para-id'
 import { loadSha256Hex } from './sha256-hex'
 import {
@@ -829,7 +829,7 @@ export async function saveDocx(
       : xml
   // run wrappers of a rewritten whole-paragraph revision, clear of every w:id in the part
   let revisionIdSeq = 0
-  for (const m of documentXml.matchAll(/\bw:id="(\d{1,9})"/g))
+  for (const m of documentXml.matchAll(/\bw:id\s*=\s*["'](\d{1,9})["']/g))
     revisionIdSeq = Math.max(revisionIdSeq, Number(m[1]))
   const nextRevisionId = (): string => String(++revisionIdSeq)
 
@@ -1739,21 +1739,33 @@ export async function saveDocx(
       const injected = injectInkRunsIntoParagraph(xml, blockInks.map(inkRunXml).join(''))
       if (injected !== null) xml = injected
     }
-    if (
-      fb.revision &&
-      !new RegExp(`^<w:${fb.revision.kind}(?:\\s|>)`).test(xml) &&
-      !readParagraphRevision(xml)
-    ) {
-      const revision = fb.revision
-      const attrs =
-        ` w:id="${escapeXmlAttr(revision.id ?? '0')}"` +
-        ` w:author="${escapeXmlAttr(revision.author)}"` +
-        (revision.date ? ` w:date="${escapeXmlAttr(revision.date)}"` : '')
-      // a paragraph is written Word's way (runs and paragraph mark marked);
-      // other blocks keep the block-level wrapper
-      xml =
-        paragraphRevisionXml(xml, revision, nextRevisionId) ??
-        `<w:${revision.kind}${attrs}>${xml}</w:${revision.kind}>`
+    if (fb.revision) {
+      // patched original bytes may still carry the content control's open (or close)
+      // tags: the revision goes on the paragraph inside them, never around them
+      const split = splitSdtShell(xml)
+      const single = splitXmlChildren(split.inner).length === 1
+      const { head, inner, tail } = single ? split : { head: '', inner: xml, tail: '' }
+      if (
+        !new RegExp(`^<w:${fb.revision.kind}(?:\\s|>)`).test(inner) &&
+        !readParagraphRevision(inner)
+      ) {
+        // a revision without an id (a new tracked block) takes a fresh one: ids are unique,
+        // also beside the ids the block's own runs were generated with (from 9001)
+        for (const m of inner.matchAll(/\bw:id\s*=\s*["'](\d{1,9})["']/g))
+          revisionIdSeq = Math.max(revisionIdSeq, Number(m[1]))
+        const revision = { ...fb.revision, id: fb.revision.id ?? nextRevisionId() }
+        const attrs =
+          ` w:id="${escapeXmlAttr(revision.id)}"` +
+          ` w:author="${escapeXmlAttr(revision.author)}"` +
+          (revision.date ? ` w:date="${escapeXmlAttr(revision.date)}"` : '')
+        // a paragraph is written Word's way (runs and paragraph mark marked);
+        // other blocks keep the block-level wrapper
+        xml =
+          head +
+          (paragraphRevisionXml(inner, revision, nextRevisionId) ??
+            `<w:${revision.kind}${attrs}>${inner}</w:${revision.kind}>`) +
+          tail
+      }
     }
     // Paragraph revisions belong inside the content control, on the paragraph's runs and mark.
     const shell =

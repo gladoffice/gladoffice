@@ -441,6 +441,10 @@ selection and its presets appear without the AI mark when the mark cannot load`
 appear without the AI mark when the mark cannot load` (`packages/artboard/src/ai-mark-failure.test.ts`)
     and `Sheets Ask AI on a selection appears without the AI mark when the mark cannot load`
     (`apps/sheets/tests/ai-mark-failure.test.ts`; a failed load never takes the Sheets editor down),
+    `a part whose load fails renders nothing, keeps the tree mounted and loads on its next use`
+    (Sheets loads its selection Ask on use with `lazyOnUse`, never `React.lazy`, whose
+    rejection would unmount the controller that holds the workbook;
+    `apps/sheets/tests/ai-selection-ask-lazy.test.ts`),
     `Sheets Ask AI is placed for its width without the mark once the mark has failed` (the same
     file), `the AI mark keeps its English tooltip when the French dictionary cannot load` and
     `the one AI mark loader gives the Svelte mark and its React parts from one load`
@@ -1483,9 +1487,10 @@ content"`) and the `--content` help
     name-and-price rows, a process's steps) are cards too. While the page has a card
     slot of a role, an entry's text never takes a slot of that role outside the cards,
     so an item's name never becomes a section heading. A card left without text goes
-    with the divider that is clearly its own: a line next after it in the stack, within
-    its width and below it by less than its height (a menu's rule under each dish); a
-    wider or farther line stays (`write_content removes the divider under a menu row it
+    with the divider that is clearly its own: a plain horizontal line (no connector, no
+    arrowheads) next after it in the stack, within its width and below it by less than its
+    height (a menu's rule under each dish); a wider or farther line, a connector, an arrow
+    or a line at an angle stays (`write_content removes the divider under a menu row it
 leaves unused`).
   - **An entry stays together** (trial 2026-12-11). Once one text of an entry has a
     slot, the entry's other texts take a free slot of the same card; with no card, the

@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
-import { paragraphRevisionXml, readParagraphRevision } from '../src/block-revision-xml'
+import {
+  paragraphRevisionXml,
+  readParagraphRevision,
+  splitSdtShell,
+} from '../src/block-revision-xml'
 import { parseDocx, saveDocx } from '../src/index'
 import { buildDocx } from './helpers/build-docx'
 
@@ -104,5 +108,138 @@ describe('whole-paragraph revision attributes on save', () => {
     expect(xml).toMatch(
       /<w:del [^>]*><w:r><w:delText>one <[^]*commentReference w:id="1"\/><\/w:r><\/w:del><w:ins/,
     )
+  })
+})
+
+/** parse `bodyXml`, append "x" to the first paragraph's runs, save; document.xml */
+async function editFirstAndSave(
+  bodyXml: string,
+  extra: (blocks: unknown[]) => unknown[] = () => [],
+) {
+  const parsed = await parseDocx(await buildDocx({ bodyXml }))
+  const block = parsed.blocks[0]
+  if (block.type !== 'paragraph') throw new Error('expected a paragraph')
+  const runs = block.runs!.map((r) => ({ ...r, text: `${r.text}x` }))
+  const saved = await saveDocx(parsed, [
+    {
+      kind: 'generated',
+      block: { type: 'paragraph', runs },
+      ...(block.blockRevision ? { revision: block.blockRevision } : {}),
+    },
+    ...(extra(parsed.blocks) as never[]),
+  ])
+  return (await JSZip.loadAsync(saved)).file('word/document.xml')!.async('string')
+}
+
+const idsOf = (xml: string) =>
+  [...xml.matchAll(/<w:(?:ins|del)\b[^>]*\bw:id=["']([^"']*)["']/g)].map((m) => m[1])
+
+describe('splitSdtShell', () => {
+  it('peels a content control’s open and close tags off the block inside', () => {
+    const open = '<w:sdt><w:sdtPr><w:alias w:val="A"/></w:sdtPr><w:sdtContent>'
+    const close = '</w:sdtContent></w:sdt>'
+    const p = '<w:p><w:r><w:t>x</w:t></w:r></w:p>'
+    expect(splitSdtShell(open + p)).toEqual({ head: open, inner: p, tail: '' })
+    expect(splitSdtShell(p + close)).toEqual({ head: '', inner: p, tail: close })
+    expect(splitSdtShell(open + p + close)).toEqual({ head: open, inner: p, tail: close })
+    // a whole control inside the block is not a tail
+    const nested = `<w:p>${open}<w:r/>${close}</w:p>`
+    expect(splitSdtShell(nested).inner).toBe(nested)
+  })
+
+  it('a bookmark beside the paragraph in a content control stays outside the revision', () => {
+    const open = '<w:sdt><w:sdtPr><w:alias w:val="A"/></w:sdtPr><w:sdtContent>'
+    const mark = '<w:bookmarkStart w:id="1" w:name="here"/>'
+    const end = '<w:bookmarkEnd w:id="1"/>'
+    const p = '<w:p><w:r><w:t>x</w:t></w:r></w:p>'
+    expect(splitSdtShell(open + mark + p + end)).toEqual({
+      head: open + mark,
+      inner: p,
+      tail: end,
+    })
+    // without a control's tags the block is left whole
+    expect(splitSdtShell(mark + p).inner).toBe(mark + p)
+  })
+})
+
+describe('whole-paragraph revision metadata', () => {
+  it('a paragraph mark and runs by different authors stay separate revisions', async () => {
+    const p =
+      '<w:p><w:pPr><w:rPr><w:ins w:id="7" w:author="Alice"/></w:rPr></w:pPr>' +
+      '<w:ins w:id="8" w:author="Bob"><w:r><w:t>Bob text</w:t></w:r></w:ins></w:p>'
+    expect(readParagraphRevision(p)).toBeNull()
+    const xml = await editFirstAndSave(p)
+    expect(xml).toContain('Bob textx')
+    expect(xml).not.toMatch(/w:author="Alice"[^>]*>(?:<[^>]*>)*?<w:t>Bob textx/)
+  })
+
+  it('reads single-quoted revision attributes', () => {
+    const p =
+      "<w:p><w:pPr><w:rPr><w:ins w:id='7' w:author='Anne' w:date='2024-01-01T00:00:00Z'/></w:rPr></w:pPr>" +
+      "<w:ins w:id='8' w:author='Anne'><w:r><w:t>t</w:t></w:r></w:ins></w:p>"
+    expect(readParagraphRevision(p)?.mark).toEqual({
+      kind: 'ins',
+      author: 'Anne',
+      date: '2024-01-01T00:00:00Z',
+      id: '7',
+    })
+  })
+
+  it('decodes a revision author once: &#38;lt; stays a literal &lt;', () => {
+    const p =
+      '<w:p><w:pPr><w:rPr><w:ins w:id="7" w:author="R &#38;lt; D"/></w:rPr></w:pPr>' +
+      '<w:ins w:id="8" w:author="R &#38;lt; D"><w:r><w:t>t</w:t></w:r></w:ins></w:p>'
+    expect(readParagraphRevision(p)?.mark.author).toBe('R &lt; D')
+  })
+
+  it('new run ids skip single-quoted ids already in the part', async () => {
+    const tracked =
+      '<w:p><w:pPr><w:rPr><w:ins w:id="7" w:author="A"/></w:rPr></w:pPr>' +
+      '<w:ins w:id="8" w:author="A"><w:r><w:t>one</w:t></w:r></w:ins></w:p>'
+    const other = "<w:p><w:ins w:id='9' w:author='B'><w:r><w:t>two</w:t></w:r></w:ins></w:p>"
+    const xml = await editFirstAndSave(tracked + other, (blocks) => [
+      { kind: 'original', docxIndex: (blocks[1] as { docxIndex: number }).docxIndex },
+    ])
+    const ids = idsOf(xml)
+    expect(ids).toContain('9')
+    expect(new Set(ids).size).toBe(ids.length)
+  })
+
+  it('a newly tracked paragraph with an inserted run keeps its ids apart from the run', async () => {
+    const parsed = await parseDocx(
+      await buildDocx({
+        bodyXml: '<w:p><w:ins w:id="9000" w:author="A"><w:r><w:t>old</w:t></w:r></w:ins></w:p>',
+      }),
+    )
+    const saved = await saveDocx(parsed, [
+      { kind: 'original', docxIndex: (parsed.blocks[0] as { docxIndex: number }).docxIndex },
+      {
+        kind: 'generated',
+        block: {
+          type: 'paragraph',
+          runs: [{ text: 'a', ins: { author: 'Bob' } }, { text: 'b' }],
+        },
+        revision: { kind: 'ins', author: 'New' },
+      },
+    ] as never)
+    const xml = await (await JSZip.loadAsync(saved)).file('word/document.xml')!.async('string')
+    const ids = idsOf(xml)
+    expect(ids.length).toBeGreaterThan(2)
+    expect(new Set(ids).size).toBe(ids.length)
+  })
+
+  it('two newly tracked paragraphs get distinct paragraph-mark ids', async () => {
+    const parsed = await parseDocx(await buildDocx({ bodyXml: '<w:p/>' }))
+    const revision = { kind: 'ins' as const, author: 'New' }
+    const para = (text: string) => ({
+      kind: 'generated' as const,
+      block: { type: 'paragraph' as const, runs: [{ text }] },
+      revision,
+    })
+    const saved = await saveDocx(parsed, [para('a'), para('b')] as never)
+    const xml = await (await JSZip.loadAsync(saved)).file('word/document.xml')!.async('string')
+    const ids = idsOf(xml)
+    expect(ids.length).toBe(4)
+    expect(new Set(ids).size).toBe(4)
   })
 })

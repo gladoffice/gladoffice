@@ -6,12 +6,15 @@ import type { GroupElement, MapSpec } from '../types'
 import {
   MAX_CAMERA_STOPS,
   MAP_COLOR_KEYS,
+  MAP_DELAY_MS,
   MAP_PROJECTIONS,
+  MAP_STEP_MS,
+  MAP_VALUE_MAX,
   MAP_VEHICLES,
   type MapCameraStop,
   type MapRoute,
 } from '../types-map'
-import { EASING_IDS } from '../animation/easing'
+import { EASING_IDS, STEPPED_FPS } from '../animation/easing'
 import { isPlainColor } from '../text/runs'
 
 const num = (v: unknown, lo: number, hi: number): v is number =>
@@ -77,7 +80,7 @@ export function sanitizeMap(group: GroupElement): void {
   if (camera.length) spec.camera = camera
   if (record(raw.values)) {
     const values = Object.entries(raw.values).filter(
-      ([k, v]) => /^[A-Z0-9]{3}$/.test(k) && num(v, -1e15, 1e15),
+      ([k, v]) => /^[A-Z0-9]{3}$/.test(k) && num(v, -MAP_VALUE_MAX, MAP_VALUE_MAX),
     )
     if (values.length) spec.values = Object.fromEntries(values) as Record<string, number>
   }
@@ -91,8 +94,8 @@ function routeOf(r: MapRoute): MapRoute {
   if (num(r.width, 0.5, 40)) out.width = r.width
   if (r.dash === 'dashed' || r.dash === 'dotted') out.dash = r.dash
   if (r.arrow === true) out.arrow = true
-  if (num(r.duration, 300, 20000)) out.duration = r.duration
-  if (num(r.delay, 0, 20000)) out.delay = r.delay
+  if (num(r.duration, 300, MAP_STEP_MS)) out.duration = r.duration
+  if (num(r.delay, 0, MAP_DELAY_MS)) out.delay = r.delay
   if (MAP_VEHICLES.includes(r.vehicle as never)) out.vehicle = r.vehicle
   return out
 }
@@ -106,8 +109,9 @@ function stopOf(s: unknown): MapCameraStop[] {
       : region(v)
   if (!view) return []
   const out: MapCameraStop = { view }
-  if (num(s.at, 0, 600000)) out.at = s.at
-  if (num(s.duration, 100, 60000)) out.duration = s.duration
-  if (EASING_IDS.includes(s.easing as never)) out.easing = s.easing as MapCameraStop['easing']
+  if (num(s.at, 0, MAP_STEP_MS)) out.at = s.at
+  if (num(s.duration, 100, MAP_STEP_MS)) out.duration = s.duration
+  if (EASING_IDS.includes(s.easing as never) && !Object.hasOwn(STEPPED_FPS, s.easing as string))
+    out.easing = s.easing as MapCameraStop['easing']
   return [out]
 }

@@ -152,6 +152,37 @@ it('the Sketch tab gives each selected shape a solid colour of its own, so it dr
   for (const id of ['g', 'b', 'n']) expect(after[id]!.fillSketch).toEqual({ style: 'hachure' })
 })
 
+it('the Sketch tab gives the shapes without a hand-drawn fill one, when the first has one', async () => {
+  const gradient = {
+    type: 'linear' as const,
+    angle: 0,
+    stops: [
+      { color: '#00aa55', offset: 0 },
+      { color: '#000000', offset: 1 },
+    ],
+  }
+  const doc = createDocument({ width: 800, height: 600 })
+  doc.pages[0]!.elements = [
+    createShape({ id: 'd', fill: '#2244cc', fillSketch: { style: 'dots' } }),
+    createShape({ id: 'g', fill: gradient }),
+    createShape({ id: 'z', fill: '#cc4422', fillSketch: { style: 'zigzag' } }),
+  ]
+  editor.loadDoc(doc)
+  editor.select(['d', 'g', 'z'])
+  render(ContextToolbar)
+  flushSync()
+  await fireEvent.click(document.querySelector('[data-command="picker.color.Fill color"]')!)
+  flushSync()
+  await fireEvent.click(await shown('[data-fill-tab="sketch"]'))
+  flushSync()
+  const after = shapes()
+  expect(after.g!.fill).toBe('#00aa55')
+  expect(after.g!.fillSketch).toEqual({ style: 'dots' })
+  // the shapes that had one keep their own
+  expect(after.d!.fillSketch).toEqual({ style: 'dots' })
+  expect(after.z!.fillSketch).toEqual({ style: 'zigzag' })
+})
+
 it('a slider moved with the keyboard makes an undo step', async () => {
   const doc = createDocument({ width: 800, height: 600 })
   doc.pages[0]!.elements = [createShape({ id: 's', opacity: 0.6 })]

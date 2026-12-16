@@ -4,6 +4,7 @@
 // such a file opens or saves; HEIC on the page (it needs the browser's video decoder).
 import { sniffMagic } from '@gladoffice/platform/magic'
 import { fitScale } from './doc'
+import { animated } from './formats/animated'
 import { canvasEncode, drawnPixels } from './formats/canvas-codec'
 import type { SaveOptions } from './formats/save-options'
 import type { LayeredReply } from './formats/formats.worker'
@@ -107,24 +108,6 @@ export function sniff(head: Uint8Array): 'tiff' | 'psd' | 'heic' | 'gif' | null 
   const id = sniffMagic(head)?.id
   // the browser opens a GIF too, but only its first frame
   return id === 'tiff' || id === 'psd' || id === 'heic' || id === 'gif' ? id : null
-}
-
-/** an animated PNG (an `acTL` chunk before the first `IDAT`) or WebP (`VP8X` with the animation flag) */
-function animated(b: Uint8Array): 'image/png' | 'image/webp' | null {
-  const text = (at: number) => String.fromCharCode(...b.subarray(at, at + 4))
-  if (b[0] === 0x89 && text(1) === 'PNG\r')
-    for (
-      let at = 8;
-      at + 8 <= b.length;
-      at += 12 + (((b[at]! << 24) | (b[at + 1]! << 16) | (b[at + 2]! << 8) | b[at + 3]!) >>> 0)
-    ) {
-      const type = text(at + 4)
-      if (type === 'acTL') return 'image/png'
-      if (type === 'IDAT') return null
-    }
-  return text(0) === 'RIFF' && text(8) === 'WEBP' && text(12) === 'VP8X' && b[20]! & 0x02
-    ? 'image/webp'
-    : null
 }
 
 /**
