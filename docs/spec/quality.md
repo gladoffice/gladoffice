@@ -1345,8 +1345,12 @@ library controls are links to the library route that handle only a plain click`
   generated and fixture folders are not checked; a GenOffice file rewritten so that no
   upstream code is left needs no `Modified by GladOffice.` line and is listed in the tool's
   `REWRITTEN` with its reason; a new file that says MIT fails unless it is a template or
-  names third-party code by its copyright.
+  names third-party code by its copyright; a new file that says any other licence fails
+  unless the licence is a permissive one GladOffice can ship (BSD-2-Clause, BSD-3-Clause,
+  ISC, Zlib, 0BSD) and the file names third-party code by its copyright, so a GPL, LGPL,
+  AGPL, MPL or unknown header always fails (2026-12-16 notices review).
   Acceptance (`tools/tests/check-licence-headers.test.mjs`):
+  `a new file with a licence GladOffice does not accept fails`,
   `a changed GenOffice file without Apache-2.0 and the notice fails`,
   `a new file needs an SPDX line; vendored code, generated output and data are not checked`,
   `the command compares with the base commit and names each problem`.

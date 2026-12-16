@@ -197,6 +197,11 @@
         "file": "licenses/pdf-lib-fontkit-README-LICENSE.txt",
         "source": "node_modules/@pdf-lib/fontkit/README.md in npm @pdf-lib/fontkit@1.1.1 (License: MIT, linking https://choosealicense.com/licenses/mit/); README sha256 7315fcc54511f5ffc906969c39333f93cd47f5217ab014fe45acff14bd5ec4c0",
         "sha256": "5d947e1da61302b3fda8c578b24ebf39533d4fb1f8d55ce10a16423d20c242c4"
+      },
+      {
+        "file": "licenses/fontkit-embedded-NOTICES.txt",
+        "source": "The notices of the Brotli decoder (Google), Node.js string_decoder (Joyent) and base64-arraybuffer (Niklas von Hertzen) as npm @pdf-lib/fontkit@1.1.1 dist/fontkit.es.js writes them, with the full Apache-2.0 text (the repository LICENSE-APACHE, terms only) and MIT text",
+        "sha256": "535b680653baa82cb0a028233ddefe4640741206134ee56c24968f5548c1ed83"
       }
     ],
     "@embedpdf/pdfium@2.15.1": [
@@ -363,6 +368,105 @@
         "source": "the Rust crates compiled into the package's index_bg.wasm (sha256 22bf6e9f9a100d972da0411a69c5ba504367fc1fa87b3b64e3f35e53926d2d70), from resvg-js commit 9ca058462ac529120c8cc84ddcd6fef644cc5406 with the graph reconstructed in resvg-js-2.6.2-Cargo.lock, and the Rust standard library of the rustc revision the module names; written by resvg-crates.mjs",
         "sha256": "be382bf07b569173c8fbb2e8f59ea677c04607dd87ccce7c8e262db63810c1dd"
       }
+    ],
+    "pako@1.0.11": [
+      {
+        "file": "licenses/pako-zlib-NOTICE.txt",
+        "source": "The Zlib notice heading lib/zlib/*.js in npm pako 1.0.11 and 2.1.0 (identical lines)",
+        "sha256": "277a31a2484880b4387745b76b960d5969374e65d012aef20055e5fa186a9341"
+      }
+    ],
+    "pako@2.1.0": [
+      {
+        "file": "licenses/pako-zlib-NOTICE.txt",
+        "source": "The Zlib notice heading lib/zlib/*.js in npm pako 1.0.11 and 2.1.0 (identical lines)",
+        "sha256": "277a31a2484880b4387745b76b960d5969374e65d012aef20055e5fa186a9341"
+      }
+    ],
+    "@mermaid-js/parser@1.2.1": [
+      {
+        "file": "licenses/langium-LICENSE.txt",
+        "source": "LICENSE in npm langium@4.2.1, which @mermaid-js/parser 1.2.1 carries (its source map names .pnpm/langium@4.2.1)",
+        "sha256": "599bf70b4e55f06250571d103dbd8441e0c47cb7f858c0147ca312ce38e9ef2a"
+      },
+      {
+        "file": "licenses/chevrotain-LICENSE.txt",
+        "source": "LICENSE.txt in npm chevrotain, @chevrotain/gast, @chevrotain/regexp-to-ast and @chevrotain/utils 11.1.2 (identical), which @mermaid-js/parser 1.2.1 carries",
+        "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+      },
+      {
+        "file": "licenses/chevrotain-allstar-LICENSE.txt",
+        "source": "LICENSE in npm chevrotain-allstar@0.3.1, which @mermaid-js/parser 1.2.1 carries",
+        "sha256": "1db2cfbc7ce5fa3b82699b4ac4badce8984084d25b5308ece00f5c9b1381a0a5"
+      },
+      {
+        "file": "licenses/vscode-languageserver-node-License.txt",
+        "source": "License.txt in npm vscode-jsonrpc@8.2.0, vscode-languageserver-protocol@3.17.5, vscode-languageserver-types@3.17.5 and vscode-languageserver-textdocument@1.0.12 (identical), which @mermaid-js/parser 1.2.1 carries",
+        "sha256": "ec9ee83580841e8eb687aca9867f221503809ba6426c7f876ede17d91b9fcfd0"
+      },
+      {
+        "file": "licenses/path-browserify-LICENSE.txt",
+        "source": "LICENSE in npm path-browserify@1.0.1 (its last release), which vscode-uri bundles inside @mermaid-js/parser 1.2.1",
+        "sha256": "a22b9d5763f574e5db347c30acc0b33eaf4846767c03d2e27d012e864e79a824"
+      }
+    ],
+    "pdfjs-dist@6.2.108": [
+      {
+        "file": "licenses/core-js-LICENSE.txt",
+        "source": "LICENSE in npm core-js@3.49.0, whose polyfills pdfjs-dist 6.2.108 legacy/build/pdf.mjs carries (its source map names node_modules/core-js; the bundle says version 3.49.0)",
+        "sha256": "b87653fff2d44426ab5cd4723cee3b1364dc8d35a0acdf098c54689543123bf8"
+      }
+    ],
+    "boolbase@1.0.0": [
+      {
+        "file": "licenses/boolbase-LICENSE.txt",
+        "source": "https://github.com/fb55/boolbase/blob/be0bcd8a4e917a0a5895e95b523fbbed05a64871/LICENSE (Git blob a689aae96e8957e4ab7a3a7449fe5271a6516e4b, added 2015-10-14 for the same ISC terms the npm package 1.0.0 by Felix Boehm declares; the package ships no licence file)",
+        "sha256": "cdf4d87ae0a6c160227263bf4e39a0a10e30e89ae7256e0f7ac7bde0836552c6"
+      }
+    ],
+    "lazy-val@1.0.5": [
+      {
+        "file": "licenses/lazy-val-MIT.txt",
+        "source": "npm lazy-val@1.0.5 package.json (license MIT, author Vladimir Krivosheev; sha256 a5096f95098452cf6fe5c8ac9be8f13f59ab7c9f605ba5ef92c91b2c505744f0); no licence file in the package or at github.com/develar/lazy-val commit b69ad4119f1b19bdab13c61ee2fcc88d46b89071",
+        "sha256": "a7e63ad6ffa3e2902aaf3282fabc926da4159b047dd6a711617b544bdf9250c3"
+      }
     ]
+  },
+  "embedded": {
+    "svgo@4.1.0": ["css-select", "css-tree", "css-what", "csso", "sax"]
+  },
+  "derived": [
+    {
+      "marker": "Stirling PDF contributors",
+      "name": "Stirling PDF",
+      "license": "MIT",
+      "source": "https://github.com/Stirling-Tools/Stirling-PDF/blob/21b53c2055f3280a5717696de2e05f45b2670fa3/LICENSE (Git blob 55798230305f065230c12fb05df6b0eb791608ce; frontend/editor/src/core/ is under its MIT terms)",
+      "file": "licenses/stirling-pdf-LICENSE.txt",
+      "sha256": "0f8255f64436045a3302d6c37b0c9b9e984e172938bbb0445b4613db3c05c8a5"
+    },
+    {
+      "marker": "From @tiptap/core",
+      "name": "Tiptap (@tiptap/core 3.31.0 stylesheet)",
+      "license": "MIT",
+      "source": "node_modules/@tiptap/core/LICENSE.md in npm @tiptap/core@3.31.0 (Git blob 4b28a553b563cc04587a3768c11755512ad42638)",
+      "file": "licenses/tiptap-core-LICENSE.md",
+      "sha256": "c96e5ecb55ac593157ad1d21d1f44a611187f494a0f04c235a1ae692c88d6ba9"
+    }
+  ],
+  "carried": {
+    "@mermaid-js/parser@1.2.1": [
+      "@chevrotain/gast",
+      "@chevrotain/regexp-to-ast",
+      "@chevrotain/utils",
+      "chevrotain",
+      "chevrotain-allstar",
+      "langium",
+      "path-browserify",
+      "vscode-jsonrpc",
+      "vscode-languageserver-protocol",
+      "vscode-languageserver-textdocument",
+      "vscode-languageserver-types"
+    ],
+    "pdfjs-dist@6.2.108": ["core-js"]
   }
 }
