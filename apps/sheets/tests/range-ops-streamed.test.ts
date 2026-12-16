@@ -168,6 +168,31 @@ describe('fill_range in value mode', () => {
   })
 })
 
+describe('filtered copy_range', () => {
+  it('matches rich-text cells by their text', async () => {
+    const rich = (text: string) => ({ p: { body: { dataStream: `${text}\r\n` } } }) as GridCell
+    const { sheet, written } = fakeSheet(
+      new Map([
+        ['0:0', { v: 'order-1' }],
+        ['0:1', rich('Approved')],
+        ['1:0', { v: 'order-2' }],
+        ['1:1', { v: 'Pending' }],
+      ]),
+    )
+    await executeCopyRange(
+      {
+        op: 'copy_range',
+        sheetId: 's1',
+        source: 'A1:B2',
+        target: 'D1',
+        filterColumn: 'B',
+        filterValues: ['approved'],
+      },
+      makeRun(valueModeState(), sheet),
+    )
+    expect(written.get('0:3')).toMatchObject({ v: 'order-1' })
+  })
+})
 
 describe('convert_to_values in value mode', () => {
   it('freezes file formulas that only the index knows to their cached values', async () => {

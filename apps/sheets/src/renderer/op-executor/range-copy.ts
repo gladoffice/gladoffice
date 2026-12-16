@@ -153,7 +153,7 @@ export async function executeCopyRange(
   const filtered = op.filterColumn !== undefined
   const sourceRows = filteredCopySourceRows(op, (row, column) => {
     const cell = sourceCells[row - src.startRow]?.[column - src.startColumn]
-    return matchableCellText(cell?.display ?? null)
+    return matchableCellText(cell?.display ?? cell?.v ?? null)
   })
   if (sourceRows === null) {
     throw new Error(
