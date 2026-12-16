@@ -3,7 +3,7 @@
      CodeMirror look and keys, XML only, no search panel (its labels are not translated). -->
 <script lang="ts">
   import { onMount } from 'svelte'
-  import { EditorState, Prec, Transaction } from '@codemirror/state'
+  import { Compartment, EditorState, Prec } from '@codemirror/state'
   import {
     EditorView,
     drawSelection,
@@ -12,7 +12,7 @@
     keymap,
     lineNumbers,
   } from '@codemirror/view'
-  import { defaultKeymap, history, historyKeymap } from '@codemirror/commands'
+  import { defaultKeymap, history, historyKeymap, redo } from '@codemirror/commands'
   import { bracketMatching, syntaxHighlighting } from '@codemirror/language'
   import { xml } from '@codemirror/lang-xml'
   import { codeHighlight, codeTheme } from './theme'
@@ -35,14 +35,18 @@
   let host: HTMLDivElement
   let view: EditorView | undefined
 
+  const undoHistory = new Compartment()
+
   /**
    * Shows `next` in place of the text, replacing only the part that differs, so the scroll
-   * position and the cursor stay; not a step of the field's own undo history.
+   * position stays. The field's undo history starts again: typing undone across a
+   * replacement would put pieces of both texts together.
    */
   export function show(next: string): void {
     if (!view) return
     const now = view.state.doc.toString()
     if (now === next) return
+    view.dispatch({ effects: undoHistory.reconfigure([]) })
     let from = 0
     while (from < now.length && from < next.length && now[from] === next[from]) from++
     let to = now.length
@@ -51,10 +55,8 @@
       to--
       end--
     }
-    view.dispatch({
-      changes: { from, to, insert: next.slice(from, end) },
-      annotations: Transaction.addToHistory.of(false),
-    })
+    view.dispatch({ changes: { from, to, insert: next.slice(from, end) } })
+    view.dispatch({ effects: undoHistory.reconfigure(history()) })
   }
 
   onMount(() => {
@@ -65,7 +67,7 @@
         extensions: [
           lineNumbers(),
           highlightSpecialChars(),
-          history(),
+          undoHistory.of(history()),
           drawSelection(),
           bracketMatching(),
           highlightActiveLine(),
@@ -77,6 +79,9 @@
             keymap.of([
               { key: 'Mod-Enter', preventDefault: true, run: () => (onSubmit(), true) },
               { key: 'Escape', run: () => (onEscape(), true) },
+              // the pane promises both redo keys on every system
+              { key: 'Mod-Shift-z', preventDefault: true, run: redo },
+              { key: 'Mod-y', preventDefault: true, run: redo },
             ]),
           ),
           keymap.of([...defaultKeymap, ...historyKeymap]),

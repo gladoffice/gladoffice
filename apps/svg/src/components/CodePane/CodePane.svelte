@@ -26,13 +26,12 @@
     field?.show(text)
   }
 
-  // follows the drawing after its edits settle; unapplied edits are never overwritten
+  // follows the drawing after its edits settle; unapplied edits are never overwritten, and
+  // typing undone back to the shown text catches up
   $effect(() => {
     void editor.document.project
-    if (!open) return
-    const timer = setTimeout(() => {
-      if (draft === shown) showDrawing()
-    }, 200)
+    if (!open || dirty) return
+    const timer = setTimeout(showDrawing, 200)
     return () => clearTimeout(timer)
   })
 

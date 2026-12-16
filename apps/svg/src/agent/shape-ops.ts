@@ -20,8 +20,10 @@ export const importShapeKit = (): Promise<ShapeKit> => import('../shapes/shape-p
  */
 export function needsShapeKit(project: Project, ops: unknown[]): boolean {
   return (
-    ops.some((raw) => (raw as { op?: unknown } | null)?.op === 'addShape') ||
-    Object.values(project.nodes).some((node) => node.type === 'shape')
+    // replaced markup may bring gallery shapes that later ops of the batch edit
+    ops.some((raw) =>
+      ['addShape', 'replaceMarkup'].includes(String((raw as { op?: unknown } | null)?.op)),
+    ) || Object.values(project.nodes).some((node) => node.type === 'shape')
   )
 }
 

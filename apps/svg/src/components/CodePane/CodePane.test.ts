@@ -28,7 +28,7 @@ function setup() {
   }
   const button = (command: string) =>
     view.container.querySelector<HTMLButtonElement>(`[data-command="svg.code.${command}"]`)!
-  return { editor, view, text, type, button }
+  return { editor, view, text, type, button, field }
 }
 
 describe('the code pane', () => {
@@ -80,5 +80,29 @@ describe('the code pane', () => {
     flushSync()
     expect(text()).toContain('width="99"')
     expect(view.queryByText('Not applied')).toBeNull()
+  })
+
+  it('typing taken back after a canvas edit catches up with the drawing', async () => {
+    const { editor, type, text } = setup()
+    const shown = text()
+    type(PLAIN)
+    editor.document.execute(
+      ReplaceProjectCommand({ ...editor.document.project, width: 77 }, 'test'),
+    )
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    type(shown)
+    await vi.waitFor(() => expect(text()).toContain('width="77"'))
+  })
+
+  it('undo in the pane after Discard never mixes two texts', () => {
+    const { type, button, text, field } = setup()
+    const shown = text()
+    type(PLAIN)
+    button('discard').click()
+    flushSync()
+    field.contentDOM.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'z', ctrlKey: true, bubbles: true, cancelable: true }),
+    )
+    expect(text()).toBe(shown)
   })
 })

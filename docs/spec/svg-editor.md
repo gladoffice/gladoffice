@@ -395,9 +395,12 @@ origin only`, `Preview original animation plays the Lottie on the content origin
   - **Unapplied edits:** while the pane's text differs from the drawing, the pane says
     "Not applied" beside Apply and **Discard** (back to the drawing's markup), and edits on
     the canvas do not overwrite it. Leaving Code mode keeps the pane and its text (with its
-    own undo history) for the tab's life, hidden; coming back shows it as it was. The draft
-    is not part of the document: Save writes the drawing, and closing the tab drops it
-    (the simplest correct behaviour: no extra dialog).
+    own undo history) for the tab's life, hidden; coming back shows it as it was. Typing
+    taken back to the shown text catches up with the drawing again. Each time the pane shows
+    the drawing (an edit followed, Apply, Discard) its own undo history starts again, so
+    undoing typing never puts pieces of two texts together. The draft is not part of the
+    document: Save writes the drawing, and closing the tab drops it (the simplest correct
+    behaviour: no extra dialog).
   - **Keys:** in the pane Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z and Ctrl/Cmd+Y undo and redo the
     typing, not the drawing; Escape (with the search panel closed) moves the focus to the
     canvas. The pane is a labelled region ("Code"), after the canvas in the focus order.
@@ -409,7 +412,9 @@ Animate leaves it`; `io/svg-markup.test.ts`: `markup round trip keeps the drawin
 artwork wins over the model`, `invalid markup throws the parser's message`;
     `components/CodePane/CodePane.test.ts`: `the pane shows what Save writes and follows an
 undo`, `Apply replaces the drawing in one undo step`, `invalid markup shows the error and
-changes nothing`, `unapplied edits are marked and kept across a canvas edit`;
+changes nothing`, `unapplied edits are marked and kept across a canvas edit`, `typing taken
+back after a canvas edit catches up with the drawing`, `undo in the pane after Discard never
+mixes two texts`;
     `e2e/web/svg-code-mode.spec.ts`: `Code mode shows the markup, Apply changes the drawing and
 Undo brings it back`.
 - **Loop** (play once): a **Loop** checkbox beside Duration and Frame rate in the
