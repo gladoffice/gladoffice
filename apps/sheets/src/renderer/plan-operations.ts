@@ -136,10 +136,40 @@ export function proposeOperations(
         ranges.push(range)
         pendingBulkWrites.set(sheetId, ranges)
       }
+      // Single-cell writes land after every range copy, so a copy of a cell
+      // an earlier op wrote would read its old value.
+      const pendingCellWrites = new Map<string, { row: number; column: number }[]>()
       for (const operation of expandToPrimitiveOps(batch.operations, reader)) {
-        if (operation.op === 'fill_range') {
+        if (
+          operation.op === 'set_cell' ||
+          operation.op === 'set_formula' ||
+          operation.op === 'clear_cell'
+        ) {
+          const cells = pendingCellWrites.get(operation.sheetId) ?? []
+          cells.push(parseAddress(operation.address))
+          pendingCellWrites.set(operation.sheetId, cells)
+        } else if (operation.op === 'fill_range') {
           recordPendingWrite(operation.sheetId, parseRange(operation.target))
         } else if (operation.op === 'copy_range') {
+          const source = parseRange(operation.source)
+          const written = pendingCellWrites
+            .get(operation.sourceSheetId ?? operation.sheetId)
+            ?.find(
+              (cell) =>
+                cell.row >= source.startRow &&
+                cell.row <= source.endRow &&
+                cell.column >= source.startColumn &&
+                cell.column <= source.endColumn,
+            )
+          if (written) {
+            return {
+              ok: false,
+              error:
+                `copy_range from ${operation.source} reads ${formatAddress(written.row, written.column)}, ` +
+                'which an earlier op in this batch writes — cell writes apply after range copies, so ' +
+                'the copy would take the old value. Propose the copy in a separate batch after this one.',
+            }
+          }
           recordPendingWrite(operation.sheetId, copyTargetBounds(operation))
         } else if (operation.op === 'set_theme') {
           const { unknown } = themeSchemes(operation)

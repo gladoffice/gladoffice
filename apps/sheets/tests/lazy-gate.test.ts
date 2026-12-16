@@ -405,6 +405,28 @@ describe('proposeOperations: gate rejection (lazy workbook)', () => {
     if (!outcome.ok) expect(outcome.error).toContain('still being indexed')
   })
 
+  it('rejects a copy_range whose source an earlier cell write in the batch changes', () => {
+    const outcome = proposeOperations(
+      lazyContext(lazyState()),
+      [
+        { op: 'set_cell', sheetId: 'sh1', address: 'A2', value: 'New' },
+        { op: 'copy_range', sheetId: 'sh1', source: 'A1:A3', target: 'C1' },
+      ],
+      'test',
+    )
+    expect(outcome.ok).toBe(false)
+    if (!outcome.ok) expect(outcome.error).toMatch(/reads A2.*separate batch/)
+    const elsewhere = proposeOperations(
+      lazyContext(lazyState()),
+      [
+        { op: 'set_cell', sheetId: 'sh1', address: 'B2', value: 'New' },
+        { op: 'copy_range', sheetId: 'sh1', source: 'A1:A3', target: 'C1' },
+      ],
+      'test',
+    )
+    expect(elsewhere.ok).toBe(true)
+  })
+
   it('still proposes the same ops on non-gated sheets', () => {
     const outcome = propose(lazyState(), { op: 'insert_rows', sheetId: 'sh1', row: 2, count: 1 })
     expect(outcome.ok).toBe(true)
