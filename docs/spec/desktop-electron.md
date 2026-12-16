@@ -1123,7 +1123,10 @@ Beta looks at downloading the models on demand instead of shipping them.
 - **Unit (Vitest).** `packages/platform`'s Tauri tests become desktop transport tests with a
   fake `gladofficeDesktop`; `electron/` gets tests for the gate (unknown command, wrong frame,
   bad arguments refused), the protocol handler (no path outside `dist/`, headers present),
-  window state and the close guard. They run in `bun run test:all`
+  window state and the close guard. `policy.test.ts` holds
+  `will-navigate, will-redirect and will-attach-webview refuse anything but the app origin`
+  and `a packaged app never takes another update key or feed from its environment`. They run
+  in `bun run test:all`
   (`bun run --filter @gladoffice/desktop test:electron`) and first in the desktop's `test`.
 - **E2E (Playwright's `_electron`), Linux only** (owner decision, 2026-12-10). A project
   `electron` in `e2e/desktop/` launches the packaged app with a temporary `userData` folder,

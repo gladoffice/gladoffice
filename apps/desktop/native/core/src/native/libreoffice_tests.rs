@@ -214,6 +214,49 @@ fn profiles_never_run_document_macros() {
     let _ = std::fs::remove_dir_all(&base);
 }
 
+/// An ODF text whose Basic macro, run on load, writes `marker`.
+fn document_with_an_open_macro(marker: &Path) -> String {
+    format!(
+        r#"<?xml version="1.0" encoding="UTF-8"?>
+<office:document xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:script="urn:oasis:names:tc:opendocument:xmlns:script:1.0" xmlns:ooo="http://openoffice.org/2004/office" xmlns:xlink="http://www.w3.org/1999/xlink" office:version="1.3" office:mimetype="application/vnd.oasis.opendocument.text">
+<office:scripts>
+<office:script script:language="ooo:Basic"><ooo:libraries><ooo:library-embedded ooo:name="Standard"><ooo:module ooo:name="Module1"><ooo:source-code>Sub Main
+Open "{}" For Output As #1
+Print #1, "ran"
+Close #1
+End Sub
+</ooo:source-code></ooo:module></ooo:library-embedded></ooo:libraries></office:script>
+<office:event-listeners><script:event-listener script:language="ooo:script" script:event-name="dom:load" xlink:href="vnd.sun.star.script:Standard.Module1.Main?language=Basic&amp;location=document"/></office:event-listeners>
+</office:scripts>
+<office:body><office:text><text:p>Hello</text:p></office:text></office:body>
+</office:document>
+"#,
+        marker.display()
+    )
+}
+
+// The outcome beside the seeded settings above. LibreOffice 26.2's `--convert-to` did not run
+// this macro even with a profile at the lowest security level (checked 2026-12-16), so this
+// guards against a conversion path that would run it, not the settings alone.
+#[test]
+fn a_documents_open_macro_never_runs_in_a_conversion() {
+    let Some(soffice) = soffice() else { return };
+    let (pool, base) = test_pool("macro-run");
+    let marker = base.join("macro-ran.txt");
+    let converted = pool
+        .convert(
+            &soffice,
+            document_with_an_open_macro(&marker).as_bytes(),
+            // flat ODF XML: LibreOffice finds it by its content
+            &meta("odt", "docx", None),
+            TIMEOUT,
+        )
+        .unwrap();
+    assert!(is_ooxml_with(&converted, "word/document.xml"));
+    assert!(!marker.exists(), "the document's macro ran");
+    let _ = std::fs::remove_dir_all(&base);
+}
+
 #[test]
 fn a_document_libreoffice_cannot_read_never_answers_empty_bytes() {
     let Some(soffice) = soffice() else { return };

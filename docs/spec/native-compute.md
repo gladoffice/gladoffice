@@ -723,7 +723,7 @@ Acceptance criteria: native (`cargo test --lib native::libreoffice`):
 `only_the_converters_formats_and_plain_filter_names_reach_soffice`,
 `a_profile_path_becomes_a_file_url`, `caps_answers_the_installed_libreoffice_or_null`,
 `converts_legacy_and_open_formats_to_ooxml`, `writes_legacy_formats_too`,
-`profiles_never_run_document_macros`,
+`profiles_never_run_document_macros`, `a_documents_open_macro_never_runs_in_a_conversion`,
 `a_document_libreoffice_cannot_read_never_answers_empty_bytes`,
 `concurrent_conversions_each_get_their_own_profile`,
 `a_conversion_past_its_time_is_killed_and_cleaned_up` (the conversions skip without an

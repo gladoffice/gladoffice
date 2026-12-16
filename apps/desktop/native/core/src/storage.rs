@@ -94,4 +94,58 @@ mod tests {
         assert_eq!(usage, Usage { used: 1015, cached: 1000 });
         let _ = std::fs::remove_dir_all(&root);
     }
+
+    #[cfg(desktop)]
+    #[test]
+    fn clear_all_data_revokes_the_granted_paths_now_and_after_a_restart() {
+        struct Folders(PathBuf);
+        impl crate::Host for Folders {
+            fn config_dir(&self) -> Option<PathBuf> {
+                Some(self.0.join("config"))
+            }
+            fn data_dir(&self) -> Option<PathBuf> {
+                Some(self.0.join("data"))
+            }
+            fn cache_dir(&self) -> Option<PathBuf> {
+                None
+            }
+            fn documents_dir(&self) -> Option<PathBuf> {
+                None
+            }
+            fn home_dir(&self) -> Option<PathBuf> {
+                None
+            }
+            fn asset(&self, _: &str) -> Option<Vec<u8>> {
+                None
+            }
+            fn asset_paths(&self) -> Vec<String> {
+                Vec::new()
+            }
+            fn emit(&self, _: &str, _: serde_json::Value) {}
+            fn confirm(&self, _: &crate::host::Confirmation) -> bool {
+                false
+            }
+        }
+        let root = std::env::temp_dir().join(format!("gladoffice-clear-grants-{}", std::process::id()));
+        std::fs::create_dir_all(root.join("documents")).unwrap();
+        let document = root.join("documents").join("Report.docx");
+        std::fs::write(&document, b"mine").unwrap();
+        let path = document.to_string_lossy().into_owned();
+        let list = root.join("data").join("granted-paths.json");
+        let grants = crate::Grants::default();
+        grants.load(Some(list.clone()));
+        grants.grant(std::slice::from_ref(&path));
+        assert!(grants.check(&path).is_ok());
+        assert!(list.exists());
+
+        forget_app_data(&Folders(root.clone()), &grants, None, None, None, None).unwrap();
+        assert!(grants.check(&path).is_err(), "refused at once");
+        assert!(crate::package_folders::read_file(&grants, path.clone(), None).is_err());
+        assert!(!list.exists());
+        let restarted = crate::Grants::default();
+        restarted.load(Some(list));
+        assert!(restarted.check(&path).is_err(), "refused after a restart");
+        assert_eq!(std::fs::read(&document).unwrap(), b"mine", "the file itself stays");
+        let _ = std::fs::remove_dir_all(&root);
+    }
 }
