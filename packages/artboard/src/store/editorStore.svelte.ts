@@ -405,7 +405,7 @@ class EditorStore {
     }
     // the visit is one undo step: history inside it starts empty
     this.past = []
-    this.future = []
+    this.#dropFuture()
     this.pageIndex = Math.min(1, this.doc.pages.length - 1)
     this.selection = []
   }
