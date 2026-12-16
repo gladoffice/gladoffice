@@ -14,7 +14,7 @@
   } from '@codemirror/view'
   import { defaultKeymap, history, historyKeymap, redo } from '@codemirror/commands'
   import { bracketMatching, syntaxHighlighting } from '@codemirror/language'
-  import { xml } from '@codemirror/lang-xml'
+  import { loadSyntax } from './languages'
   import { codeHighlight, codeTheme } from './theme'
   import './code-tokens.css'
 
@@ -36,6 +36,8 @@
   let view: EditorView | undefined
 
   const undoHistory = new Compartment()
+  // the XML syntax loads as Code & Text loads it, apart from its first open
+  const syntax = new Compartment()
 
   /**
    * Shows `next` in place of the text, replacing only the part that differs, so the scroll
@@ -71,7 +73,7 @@
           drawSelection(),
           bracketMatching(),
           highlightActiveLine(),
-          xml(),
+          syntax.of([]),
           syntaxHighlighting(codeHighlight),
           codeTheme,
           EditorView.contentAttributes.of({ 'aria-label': label, spellcheck: 'false' }),
@@ -90,6 +92,9 @@
           }),
         ],
       }),
+    })
+    void loadSyntax('xml', 'drawing.svg').then((language) => {
+      if (language) view?.dispatch({ effects: syntax.reconfigure(language) })
     })
     return () => view?.destroy()
   })

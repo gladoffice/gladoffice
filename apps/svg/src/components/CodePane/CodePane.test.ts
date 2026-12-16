@@ -16,11 +16,20 @@ afterEach(() => document.body.replaceChildren())
 const PLAIN =
   '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="48"><rect width="10" height="10"/></svg>'
 
-function setup() {
+async function setup() {
   const editor = new Editor({ project: { ...createDefaultProject(), name: 'Drawing' } })
   enterMode(editor, 'code')
   const view = render(CodePane, { context: editorContext(editor) })
-  const field = EditorView.findFromDOM(view.container.querySelector<HTMLElement>('.cm-editor')!)!
+  // the field comes with Code & Text's entry, loaded on use
+  const host = await vi.waitFor(
+    () => {
+      const editorElement = view.container.querySelector<HTMLElement>('.cm-editor')
+      if (!editorElement) throw new Error('the code field is not there yet')
+      return editorElement
+    },
+    { timeout: 20_000 },
+  )
+  const field = EditorView.findFromDOM(host)!
   const text = () => field.state.doc.toString()
   const type = (markup: string) => {
     field.dispatch({ changes: { from: 0, to: field.state.doc.length, insert: markup } })
@@ -33,7 +42,7 @@ function setup() {
 
 describe('the code pane', () => {
   it('the pane shows what Save writes and follows an undo', async () => {
-    const { editor, text, view } = setup()
+    const { editor, text, view } = await setup()
     const before = editor.document.project
     expect(view.getByRole('region', { name: 'Code' })).toBeTruthy()
     expect(text()).toBe(serializeSvgFile(before))
@@ -43,8 +52,8 @@ describe('the code pane', () => {
     await vi.waitFor(() => expect(text()).toBe(serializeSvgFile(before)))
   })
 
-  it('Apply replaces the drawing in one undo step', () => {
-    const { editor, type, button } = setup()
+  it('Apply replaces the drawing in one undo step', async () => {
+    const { editor, type, button } = await setup()
     const before = editor.document.project
     expect(button('apply').disabled).toBe(true)
     type(PLAIN)
@@ -56,8 +65,8 @@ describe('the code pane', () => {
     expect(editor.document.canUndo()).toBe(false)
   })
 
-  it('invalid markup shows the error and changes nothing', () => {
-    const { editor, type, button, view } = setup()
+  it('invalid markup shows the error and changes nothing', async () => {
+    const { editor, type, button, view } = await setup()
     const before = editor.document.project
     type('<svg xmlns="http://www.w3.org/2000/svg"><rect></svg>')
     button('apply').click()
@@ -68,7 +77,7 @@ describe('the code pane', () => {
   })
 
   it('unapplied edits are marked and kept across a canvas edit', async () => {
-    const { editor, type, button, text, view } = setup()
+    const { editor, type, button, text, view } = await setup()
     type(PLAIN)
     expect(view.getByText('Not applied')).toBeTruthy()
     editor.document.execute(
@@ -83,7 +92,7 @@ describe('the code pane', () => {
   })
 
   it('typing taken back after a canvas edit catches up with the drawing', async () => {
-    const { editor, type, text } = setup()
+    const { editor, type, text } = await setup()
     const shown = text()
     type(PLAIN)
     editor.document.execute(
@@ -94,8 +103,8 @@ describe('the code pane', () => {
     await vi.waitFor(() => expect(text()).toContain('width="77"'))
   })
 
-  it('undo in the pane after Discard never mixes two texts', () => {
-    const { type, button, text, field } = setup()
+  it('undo in the pane after Discard never mixes two texts', async () => {
+    const { type, button, text, field } = await setup()
     const shown = text()
     type(PLAIN)
     button('discard').click()

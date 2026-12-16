@@ -3,7 +3,7 @@
      applied through the same reading as the replaceMarkup op. Mounted with the first use of
      Code mode and kept, hidden, so a draft and its undo history stay for the tab's life. -->
 <script lang="ts">
-  import { CodeField } from '@gladoffice/code'
+  import type { CodeField } from '@gladoffice/code'
   import { drawingFromMarkup, serializeSvgFile } from '../../io/svg-file'
   import { getEditor } from '../../store/editor.svelte'
   import { ReplaceProjectCommand } from '../../utils/file-operations'
@@ -16,6 +16,9 @@
   let draft = $state(initial)
   let error = $state<string | null>(null)
   let field = $state<CodeField>()
+  // Code & Text's entry, loaded whole: a static import would split CodeMirror out of its
+  // chunk, one request more in Code & Text's first open (svg-editor.md, Code mode)
+  const codeField = import('@gladoffice/code').then((code) => code.CodeField)
   let pane = $state<HTMLElement>()
   const open = $derived(editor.mode.code)
   const dirty = $derived(draft !== shown)
@@ -90,14 +93,16 @@
   </div>
   {#if error}<p class="code-pane-error" role="alert">{t('code.error', { error })}</p>{/if}
   <div class="code-pane-field">
-    <CodeField
-      bind:this={field}
-      text={draft}
-      label={t('code.region')}
-      onEdit={(text) => (draft = text)}
-      onSubmit={apply}
-      onEscape={toCanvas}
-    />
+    {#await codeField then CodeField}
+      <CodeField
+        bind:this={field}
+        text={draft}
+        label={t('code.region')}
+        onEdit={(text) => (draft = text)}
+        onSubmit={apply}
+        onEscape={toCanvas}
+      />
+    {/await}
   </div>
 </section>
 
