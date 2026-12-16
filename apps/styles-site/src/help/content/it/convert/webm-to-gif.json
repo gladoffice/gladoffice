@@ -1,6 +1,6 @@
 {
   "title": "Converti WebM in GIF gratis nel browser | GladOffice",
-  "description": "Trasforma registrazioni WebM di schermo o browser in GIF cicliche sul dispositivo. 15 fotogrammi al secondo, fino a 480 px. Gratis, senza caricamenti o account.",
+  "description": "Trasforma una registrazione WebM dello schermo o del browser in una GIF ciclica sul tuo dispositivo. Scegli fino a 720 px di larghezza e da 10 a 24 fotogrammi al secondo. Gratis, senza caricamenti o account.",
   "h1": "Converti WebM in GIF",
   "lead": "Trasforma una registrazione WebM in una GIF visualizzata in linea ovunque si mostrino immagini.",
   "app": "video",
@@ -23,18 +23,22 @@
     },
     {
       "title": "Salva come GIF",
-      "text": "Scegli File › Salva con nome, seleziona **GIF animata (.gif)** in Tipo di file e scegli dove salvare."
+      "text": "Scegli File › Salva con nome e seleziona **GIF animata (.gif)** in Tipo di file."
+    },
+    {
+      "title": "Scegli la larghezza e la frequenza dei fotogrammi",
+      "text": "La finestra **Salva come GIF** chiede **Larghezza** (240, 360, 480 o 720 px) e **Frequenza fotogrammi** (10, 12, 15 o 24 fps) e propone inizialmente 480 px e 15 fps. Premi **Salva**, poi scegli dove salvare. Con **Annulla** non viene scritto nulla."
     }
   ],
   "kept": [
     {
-      "text": "La parte segnata, un fotogramma ogni 1/15 di secondo."
+      "text": "La parte segnata, con un fotogramma ogni 1/15 di secondo o alla cadenza scelta in **Frequenza fotogrammi**."
     },
     {
       "text": "I tempi reali, anche quando la frequenza dei fotogrammi varia: i fotogrammi vengono presi in base al tempo, non contati."
     },
     {
-      "text": "Le dimensioni dell'immagine, fino a 480 px di larghezza."
+      "text": "Le dimensioni dell’immagine, fino alla **Larghezza** scelta. Una registrazione più stretta non viene mai ingrandita."
     }
   ],
   "changes": [
@@ -42,7 +46,7 @@
       "text": "Le aree trasparenti di un WebM con canale alfa non restano trasparenti; la GIF non ha un colore trasparente."
     },
     {
-      "text": "Una registrazione larga oltre 480 px viene ridotta: 1280 × 720 diventa 480 × 270."
+      "text": "Una registrazione più larga viene ridotta alla **Larghezza** scelta: con il valore predefinito di 480 px, 1280 × 720 diventa 480 × 270."
     },
     {
       "text": "Ogni fotogramma ha massimo 256 colori."
@@ -70,6 +74,10 @@
     {
       "q": "Funziona in ogni browser?",
       "a": "Sì, in ogni browser che riproduce WebM. GIF animata non richiede un encoder video del browser, quindi è sempre in Salva con nome."
+    },
+    {
+      "q": "Posso creare la GIF da un WebM dalla riga di comando?",
+      "a": "Sì, su un computer con Chrome, Chromium o Edge. `gladoffice convert clip.webm --to gif` scrive `clip.gif` nella cartella della registrazione. `--width` (da 16 a 720 px) e `--fps` (da 1 a 24) corrispondono a **Larghezza** e **Frequenza fotogrammi** nella finestra di dialogo."
     }
   ]
 }

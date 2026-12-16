@@ -34,11 +34,11 @@ export default {
   opusSound:
     'Het geluid is in Opus omdat deze browser niet in AAC kan coderen. Sommige spelers en apps kunnen het mogelijk niet afspelen',
   // English until translated
-  gifTitle: 'Save as GIF',
-  gifWidth: 'Width',
-  gifFrameRate: 'Frame rate',
+  gifTitle: 'Opslaan als GIF',
+  gifWidth: 'Breedte',
+  gifFrameRate: 'Framesnelheid',
   gifFps: '{n} fps',
-  save: 'Save',
-  cancel: 'Cancel',
-  close: 'Close',
+  save: 'Opslaan',
+  cancel: 'Annuleren',
+  close: 'Sluiten',
 } satisfies Record<keyof typeof en, string>

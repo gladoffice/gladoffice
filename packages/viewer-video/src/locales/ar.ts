@@ -32,11 +32,11 @@ export default {
   opusSound:
     'الصوت بترميز Opus لأن هذا المتصفح لا يستطيع ترميز AAC. قد يتعذّر تشغيله في بعض المشغّلات والتطبيقات',
   // English until translated
-  gifTitle: 'Save as GIF',
-  gifWidth: 'Width',
-  gifFrameRate: 'Frame rate',
-  gifFps: '{n} fps',
-  save: 'Save',
-  cancel: 'Cancel',
-  close: 'Close',
+  gifTitle: 'حفظ بتنسيق GIF',
+  gifWidth: 'العرض',
+  gifFrameRate: 'معدل الإطارات',
+  gifFps: '{n} إطار/ث',
+  save: 'حفظ',
+  cancel: 'إلغاء',
+  close: 'إغلاق',
 } satisfies Record<keyof typeof en, string>

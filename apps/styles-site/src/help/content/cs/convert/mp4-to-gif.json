@@ -1,6 +1,6 @@
 {
   "title": "MP4 na GIF zdarma, bez nahrávání | GladOffice",
-  "description": "Vytvořte animovaný GIF z části videa MP4 na svém zařízení. Až 480 px na šířku, 15 snímků za sekundu, ve smyčce. Zdarma, bez nahrávání a vodoznaku.",
+  "description": "Vytvořte animovaný GIF z části videa MP4 na svém zařízení. Zvolte šířku 240 až 720 px a 10 až 24 snímků za sekundu. Zdarma, bez nahrávání a vodoznaku.",
   "h1": "Převod MP4 na GIF",
   "lead": "Vyberte několik sekund videa a změňte je na GIF ve smyčce pro chat, dokument nebo hlášení chyby.",
   "app": "video",
@@ -23,26 +23,30 @@
     },
     {
       "title": "Uložte jako GIF",
-      "text": "Zvolte Soubor › Uložit jako…, v poli Uložit jako typ vyberte **Animovaný GIF (.gif)** a zvolte místo uložení."
+      "text": "Zvolte Soubor › Uložit jako… a v poli Uložit jako typ vyberte **Animovaný GIF (.gif)**."
+    },
+    {
+      "title": "Zvolte šířku a snímkovou frekvenci",
+      "text": "V dialogu **Uložit jako GIF** nastavte hodnoty v polích **Šířka** (240, 360, 480 nebo 720 px) a **Snímková frekvence** (10, 12, 15 nebo 24 fps). Výchozí hodnoty jsou 480 px a 15 fps. Stiskněte **Uložit** a zvolte místo uložení. Tlačítkem **Zrušit** dialog zavřete bez uložení."
     }
   ],
   "kept": [
     {
-      "text": "Každý okamžik části, jeden snímek každou 1/15 sekundy."
+      "text": "Každý okamžik označené části, jeden snímek každou 1/15 sekundy nebo tak často, jak určuje nastavení **Snímková frekvence**."
     },
     {
       "text": "Časování: GIF trvá stejně dlouho jako označená část."
     },
     {
-      "text": "Poměr stran obrazu. Video do šířky 480 px si zachová rozměry."
+      "text": "Poměr stran obrazu. Video užší než hodnota v poli **Šířka** si zachová rozměry: GIF se nikdy nezvětšuje."
     }
   ],
   "changes": [
     {
-      "text": "Širší video se zmenší na šířku 480 px: video 1920 × 1080 se změní na GIF 480 × 270."
+      "text": "Širší video se zmenší na hodnotu v poli **Šířka**: při výchozích 480 px se video 1920 × 1080 změní na GIF 480 × 270."
     },
     {
-      "text": "Video s 30 nebo 60 snímky za sekundu se změní na 15 snímků za sekundu."
+      "text": "Video s 30 nebo 60 snímky za sekundu se změní na GIF s 15 snímky za sekundu, nejvýše s 24, pokud tuto hodnotu zvolíte v poli **Snímková frekvence**."
     },
     {
       "text": "Každý snímek má nejvýše 256 barev, takže plynulé přechody mohou vykazovat pruhy."
@@ -58,7 +62,7 @@
     {
       "h2": "Udržte GIF malý",
       "paragraphs": [
-        "GIF komprimuje mnohem méně než MP4 a aplikace Video nestanovuje limit délky. Každá sekunda videa přidá až 15 snímků, proto označte jen potřebné sekundy. Snímky, které se nemění, se uloží jednou, což pomáhá u záznamů obrazovky a nehybných scén."
+        "GIF komprimuje mnohem méně než MP4 a aplikace Video nestanovuje limit délky. Každá sekunda videa přidá tolik snímků, kolik určuje pole **Snímková frekvence**, ve výchozím nastavení 15. Označte proto jen potřebné sekundy. Soubor zmenšíte i snížením hodnot v polích **Šířka** a **Snímková frekvence**. Snímky, které se nemění, se uloží jednou, což pomáhá u záznamů obrazovky a nehybných scén."
       ]
     },
     {
@@ -72,6 +76,10 @@
     {
       "q": "Umí GIF vytvořit každý prohlížeč?",
       "a": "Ano, každý prohlížeč, který přehraje MP4. GIF zapisuje malý kodér dodávaný s GladOffice, ne prohlížeč, takže Animovaný GIF je v nabídce Uložit jako vždy."
+    },
+    {
+      "q": "Mohu GIF vytvořit z příkazového řádku?",
+      "a": "Ano, v počítači s prohlížečem Chrome, Chromium nebo Edge. Příkaz `gladoffice convert clip.mp4 --to gif` zapíše `clip.gif` do složky s videem. Volbami `--width`, `--fps`, `--start` a `--end` nastavíte šířku, snímkovou frekvenci a část videa. Rozsahy hodnot najdete na stránce [aplikace Video](apps/video)."
     }
   ],
   "related": [

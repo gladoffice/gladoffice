@@ -44,7 +44,7 @@
     {
       "glyph": "images",
       "title": "Ein animiertes GIF erstellen",
-      "text": "Speichern unter… **Animiertes GIF** macht aus dem Ausschnitt ein GIF in Endlosschleife. Das funktioniert in jedem Browser, der das Video abspielt."
+      "text": "Mit „Speichern unter…“ und **Animiertes GIF** erstellen Sie aus dem Ausschnitt ein GIF in Endlosschleife. Zuvor fragt ein Dialog nach **Breite** und **Bildrate**. Das funktioniert in jedem Browser, der das Video abspielt."
     },
     {
       "glyph": "audio-lines",
@@ -72,7 +72,10 @@
           "text": "Transparenz in WebM bleibt nicht erhalten."
         },
         {
-          "text": "Ein animiertes GIF entnimmt alle 1/15 Sekunde ein Bild und hat daher höchstens 15 Bilder pro Sekunde. Videos breiter als 480 px werden auf 480 px Breite verkleinert, kleinere behalten ihre Größe. Jedes Bild erhält eine eigene Palette mit bis zu 256 Farben. Unveränderte Bilder werden zu einem längeren Bild zusammengefasst, und das GIF läuft endlos. Ein GIF hat keinen Ton. Es gibt kein Längenlimit. Markieren Sie daher einen kurzen Ausschnitt, um die Datei klein zu halten."
+          "text": "Bei „Speichern unter…“ mit **Animiertes GIF** wählen Sie die **Breite** (240, 360, 480 oder 720 px) und die **Bildrate** (10, 12, 15 oder 24 fps). Der Dialog zeigt anfangs 480 px und 15 fps, danach die zuletzt in diesem Tab gewählten Werte. Mit **Abbrechen** wird nichts gespeichert. Bei einer Stapelkonvertierung oder wenn eine KI speichert, entfällt die Abfrage. Es gelten die zuletzt gewählten Werte, andernfalls 480 px und 15 fps."
+        },
+        {
+          "text": "Das GIF übernimmt aus dem Ausschnitt in gleichmäßigen Abständen pro Sekunde so viele Bilder, wie die **Bildrate** vorgibt. Breitere Videos werden auf die gewählte **Breite** verkleinert, schmalere behalten ihre Breite. Ein GIF wird also nie vergrößert. Die Höhe ergibt sich aus dem Seitenverhältnis des Videos. Jedes Bild erhält eine eigene Palette mit bis zu 256 Farben. Unveränderte Bilder werden zu einem längeren Bild zusammengefasst, und das GIF läuft endlos. Ein GIF hat keinen Ton. Es gibt kein Längenlimit. Markieren Sie daher einen kurzen Ausschnitt und wählen Sie eine geringere **Breite** und eine niedrigere **Bildrate**, um die Datei klein zu halten."
         }
       ]
     },
@@ -89,6 +92,10 @@
     {
       "q": "Kann ich Text, Musik oder Übergänge zu einem Video hinzufügen?",
       "a": "Nicht in dieser App. Sie spielt eine Datei ab und konvertiert sie, verändert sie aber niemals. Ihr Dateimenü hat Öffnen, Öffnen mit und Speichern unter…, aber kein Speichern. Für ein Video mit Text, Musik und Übergängen nutzen Sie [Video](apps/movie), das ein neues Video aus Szenen erstellt und Ihren Clip aufnehmen kann."
+    },
+    {
+      "q": "Kann ich auf der Befehlszeile aus einem Video ein GIF erstellen?",
+      "a": "Ja, aus MP4, WebM, MOV oder M4V auf einem Computer mit Chrome, Chromium oder Edge. `gladoffice convert clip.mp4 --to gif` speichert `clip.gif` neben dem Video und verwendet dafür denselben Code wie „Speichern unter…“. Für `--width` sind 16 bis 720 px zulässig (Standard: 480, nie vergrößert), für `--fps` 1 bis 24 (Standard: 15). Mit `--start` und `--end` (in Sekunden) bleibt nur der Ausschnitt dazwischen erhalten, ohne diese Angaben das gesamte Video. Ein über MCP verbundener Agent kann das Gleiche mit dem Werkzeug `convert` tun."
     }
   ],
   "related": ["apps/audio", "apps/image", "apps/movie"]

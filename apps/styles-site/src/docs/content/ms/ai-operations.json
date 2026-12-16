@@ -24,7 +24,7 @@
   "d388c4e89cb634ca": "suntingan blok sedia ada yang dikenal pasti melalui medan target",
   "08b3afdb1e5c887e": "kandungan baharu, gambar, kotak teks, carta, pengepala/pengaki, persediaan halaman, pemisah, reka bentuk, tera air, gaya, komen, perubahan dijejak, nota kaki dan carian",
   "bf4646154ca5ed2a": "semua pelarasan dalam menu Imej, pada lapisan aktif atau sebagai lapisan pelarasan",
-  "95135d3767ca4cce": "menu Penapis: kabur, tajamkan, hingar dan kesan piksel",
+  "e312bf7ee8fec238": "Menu Penapis: kaburkan, tajamkan, hingar, Butiran filem, Vignet dan pikselkan",
   "9de8b7013809027f": "pangkas, saiz imej, saiz kanvas, padankan kanvas dengan kandungan, balikkan dan putar",
   "bb6f3be2f227f110": "pemilihan: semua, tiada, songsangkan, lembutkan tepi, segi empat tepat, elips, mengikut warna, subjek atau perihalan; laso atau poligon daripada titik, pemilihan pantas daripada titik permulaan, atau pemilihan daripada piksel lapisan",
   "b29404e5f4f9a297": "tambah, pendua, padam, namakan semula dan susun semula lapisan; keterlihatan, kelegapan, mod adunan, kumpulan, topeng, penggabungan, lapisan aktif dan gaya lapisan; alihkan dan ubah bentuk pikselnya",
@@ -93,5 +93,6 @@
   "2f0afe64cec87dbe": "padamkan teks yang sepadan tepat, kandungan dalam kawasan tertentu atau kandungan di bawah tanda pemadaman yang tersimpan dalam fail; pemadaman ini kekal (ditolak bagi PDF bertandatangan)",
   "0854fcbb6a486765": "buang atau kaburkan latar belakang, besarkan atau pertingkatkan imej, kurangkan hingar secara pintar, sisipkan gambar sebagai lapisan, kenal pasti teks (OCR)",
   "f4121055bf0b74f3": "tempat, laluan, negara, kamera",
-  "e27116c79882d261": "skrip kanvas"
+  "e27116c79882d261": "skrip kanvas",
+  "77265e0947fdbf4f": "Isian, kecerunan, bentuk, teks; goresan berus, pemadam dan comot mengikut titik (setiap titik boleh membawa tekanan pen), daripada pratetap terbina (dakwat: xieyi, garis putih kering, basuhan dakwat; minyak; cat air; media kering; pen) dengan sebarang medan berus ditindih: hujung (bulat, leper, bulu atau bitmap), penirusan, lengkung tekanan, variasi rawak (dinamik), ira kertas imej (tekstur), muatan dakwat dan dakwat semakin kering (dakwat); semuanya mewarnai piksel lapisan, bukan topengnya. editText mengubah lapisan teks; shapeLayer menambah lapisan bentuk boleh sunting, editShape mengubah lapisan tersebut; pickColor membaca warna piksel"
 }

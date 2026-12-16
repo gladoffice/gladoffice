@@ -1,6 +1,6 @@
 {
   "title": "Konversi WebM ke GIF gratis di browser tanpa unggah | GladOffice",
-  "description": "Ubah rekaman layar atau browser WebM ke GIF berulang di perangkat Anda. 15 bingkai per detik, lebar hingga 480 px. Gratis, tanpa unggah atau akun.",
+  "description": "Ubah rekaman layar atau peramban berformat WebM menjadi GIF berulang di perangkat Anda. Pilih lebar hingga 720 px dan 10 hingga 24 bingkai per detik. Gratis, tanpa unggahan dan tanpa akun.",
   "h1": "Konversi WebM ke GIF",
   "lead": "Ubah rekaman WebM menjadi GIF yang tampil langsung di mana pun gambar dapat ditampilkan.",
   "app": "video",
@@ -23,18 +23,22 @@
     },
     {
       "title": "Simpan sebagai GIF",
-      "text": "Pilih File › Simpan Sebagai…, pilih **GIF Animasi (.gif)** pada Simpan sebagai jenis, lalu pilih lokasi penyimpanan."
+      "text": "Pilih Berkas › Simpan sebagai, lalu pilih **GIF Animasi (.gif)** sebagai jenis berkas."
+    },
+    {
+      "title": "Pilih lebar dan laju bingkai",
+      "text": "Dialog **Simpan sebagai GIF** meminta **Lebar** (240, 360, 480, atau 720 px) dan **Laju bingkai** (10, 12, 15, atau 24 fps), dengan nilai awal 480 px dan 15 fps. Tekan **Simpan**, lalu pilih lokasi penyimpanan. **Batal** tidak menulis apa pun."
     }
   ],
   "kept": [
     {
-      "text": "Bagian yang Anda tandai, satu bingkai setiap 1/15 detik."
+      "text": "Bagian yang Anda tandai: satu bingkai setiap 1/15 detik atau sesuai **Laju bingkai** pilihan Anda."
     },
     {
       "text": "Waktu sebenarnya, bahkan jika laju bingkai rekaman bervariasi: bingkai diambil berdasarkan waktu, bukan dihitung."
     },
     {
-      "text": "Ukuran gambar, hingga lebar 480 px."
+      "text": "Ukuran gambar, hingga **Lebar** yang Anda pilih. Rekaman yang lebih sempit tidak pernah diperbesar."
     }
   ],
   "changes": [
@@ -42,7 +46,7 @@
       "text": "Area transparan WebM dengan kanal alfa tidak tetap transparan; GIF tidak memiliki warna transparan."
     },
     {
-      "text": "Rekaman yang lebih lebar dari 480 px diperkecil: 1280 × 720 menjadi 480 × 270."
+      "text": "Rekaman yang lebih lebar dari **Lebar** pilihan diperkecil. Dengan nilai bawaan 480 px, 1280 × 720 menjadi 480 × 270."
     },
     {
       "text": "Setiap bingkai memiliki paling banyak 256 warna."
@@ -70,6 +74,10 @@
     {
       "q": "Apakah ini berfungsi di setiap browser?",
       "a": "Ya, di setiap browser yang dapat memutar WebM tersebut. GIF animasi tidak memerlukan encoder video dari browser, sehingga selalu ada dalam Simpan Sebagai."
+    },
+    {
+      "q": "Bisakah saya membuat GIF dari WebM lewat baris perintah?",
+      "a": "Bisa, di komputer dengan Chrome, Chromium, atau Edge. `gladoffice convert clip.webm --to gif` menulis `clip.gif` di folder rekaman. `--width` (16 hingga 720 px) dan `--fps` (1 hingga 24) mengatur pilihan yang sama dengan **Lebar** dan **Laju bingkai** di dialog."
     }
   ]
 }

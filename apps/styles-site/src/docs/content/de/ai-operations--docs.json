@@ -84,5 +84,7 @@
   "fe6ee4a422963569": "Indexeintrag (Word-Feld XE) für term in einem Block; insertIndex listet die markierten Begriffe auf",
   "d56038dbdd7315d6": "Sortierter Index aller markierten Begriffe nach einem Block (ohne Angabe am Dokumentende); die Seitenzahlen ermittelt Word",
   "231dc8fd143371ad": "Bild ändern: neue Bilddaten für den Bildblock an blockIndex oder für das Bild mit pictureIndex (ab 0) im Textblock an blockIndex (url = lokaler Pfad oder data:-URL eines png/jpg/gif). Breite, Textumbruch und Position bleiben erhalten.",
-  "881909ac3091b90c": "Bild › Zuschneiden: Der abgeschnittene Teil wird aus dem Bild entfernt (bei JPEG mit lokalem Chrome, Chromium oder Edge). Für ein Bild im Textblock gilt pictureIndex wie bei replacePicture; Breite, Textumbruch und Position bleiben erhalten."
+  "881909ac3091b90c": "Bild › Zuschneiden: Der abgeschnittene Teil wird aus dem Bild entfernt (bei JPEG mit lokalem Chrome, Chromium oder Edge). Für ein Bild im Textblock gilt pictureIndex wie bei replacePicture; Breite, Textumbruch und Position bleiben erhalten.",
+  "10d6457fb5c6b03b": "Nur Bilder (target mit nodeType \"image\": Bildblöcke und Bilder in einem Textblock; align gilt für Bildblöcke); eine Größenangabe skaliert die andere proportional; rotation = Drehung in Grad im Uhrzeigersinn; position = Position in den Seitenrändern mit rechteckigem Textumbruch (z. B. \"top-right\")",
+  "7c5815fc5ad7e9c6": "Anordnen für die angegebenen Bilder und Textfelder (bei einem Textblock die Bilder im Text): front / back = In den Vordergrund / In den Hintergrund unter allen schwebenden Objekten, forward / backward = eine Ebene vor bzw. zurück; ein Bild in der Textzeile wird wie in Word zu einem schwebenden Bild vor dem Text"
 }

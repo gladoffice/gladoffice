@@ -44,7 +44,7 @@
     {
       "glyph": "images",
       "title": "Een geanimeerde GIF maken",
-      "text": "Opslaan als **Geanimeerde GIF** maakt van het deel een herhalende GIF. Dit werkt in elke browser die de video afspeelt."
+      "text": "Opslaan als **Geanimeerde GIF** maakt van het deel een herhalende GIF nadat je in een dialoogvenster de **Breedte** en **Framesnelheid** hebt gekozen. Dit werkt in elke browser die de video afspeelt."
     },
     {
       "glyph": "audio-lines",
@@ -72,7 +72,10 @@
           "text": "Transparantie in een WebM blijft niet behouden."
         },
         {
-          "text": "Een geanimeerde GIF neemt elke 1/15 seconde een frame, dus maximaal 15 frames per seconde. Een video breder dan 480 px wordt verkleind tot 480 px breed; een kleinere behoudt zijn grootte. Elk frame krijgt een eigen palet van maximaal 256 kleuren; ongewijzigde frames worden samengevoegd tot één langer frame en de GIF herhaalt eindeloos. Een GIF heeft geen geluid. Er is geen duurlimiet, dus markeer een kort deel om het bestand klein te houden."
+          "text": "Bij Opslaan als **Geanimeerde GIF** kies je de **Breedte** (240, 360, 480 of 720 px) en de **Framesnelheid** (10, 12, 15 of 24 fps). Het dialoogvenster toont eerst 480 px en 15 fps, daarna de laatst gekozen waarden op dat tabblad. Met **Annuleren** wordt er niets opgeslagen. Bij een batchconversie of als een AI het bestand opslaat, krijg je geen vraag. Dan gelden de laatst gekozen waarden of anders 480 px en 15 fps."
+        },
+        {
+          "text": "De GIF neemt per seconde uit het fragment op gelijke tijdsafstanden zoveel frames als de **Framesnelheid** aangeeft. Een bredere video wordt verkleind tot de gekozen **Breedte**; een smallere behoudt zijn breedte. Een GIF wordt dus nooit vergroot. De hoogte volgt uit de beeldverhouding van de video. Elk frame krijgt een eigen palet van maximaal 256 kleuren; ongewijzigde frames worden samengevoegd tot één langer frame en de GIF wordt eindeloos herhaald. Een GIF heeft geen geluid. Er is geen duurlimiet, dus markeer een kort deel en kies een kleinere **Breedte** en een lagere **Framesnelheid** om het bestand klein te houden."
         }
       ]
     },
@@ -89,6 +92,10 @@
     {
       "q": "Kan ik tekst, muziek of overgangen aan een video toevoegen?",
       "a": "Niet in deze app. Die speelt een bestand af en converteert het zonder het ooit te wijzigen: het menu Bestand heeft Openen, Openen met en Opslaan als, maar geen Opslaan. Gebruik [Video](apps/movie) om een video met tekst, muziek en overgangen te maken; die app bouwt een nieuwe video uit scènes en kan je clip bevatten."
+    },
+    {
+      "q": "Kan ik via de opdrachtregel een GIF van een video maken?",
+      "a": "Ja, van een MP4, WebM, MOV of M4V op een computer met Chrome, Chromium of Edge. `gladoffice convert clip.mp4 --to gif` schrijft `clip.gif` naar dezelfde map als de video, met dezelfde code als Opslaan als. Voor `--width` kun je 16 tot 720 px opgeven (standaard 480, nooit vergroot), voor `--fps` 1 tot 24 (standaard 15). Met `--start` en `--end` (in seconden) blijft alleen het deel ertussen over; zonder die opties wordt de hele video gebruikt. Een agent die je via MCP verbindt, kan hetzelfde doen met de tool `convert`."
     }
   ],
   "related": ["apps/audio", "apps/image", "apps/movie"]

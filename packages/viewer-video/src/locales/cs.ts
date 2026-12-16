@@ -32,11 +32,11 @@ export default {
   opusSound:
     'Zvuk je ve formátu Opus, protože tento prohlížeč neumí kódovat do AAC. Některé přehrávače a aplikace ho nemusí přehrát',
   // English until translated
-  gifTitle: 'Save as GIF',
-  gifWidth: 'Width',
-  gifFrameRate: 'Frame rate',
+  gifTitle: 'Uložit jako GIF',
+  gifWidth: 'Šířka',
+  gifFrameRate: 'Snímková frekvence',
   gifFps: '{n} fps',
-  save: 'Save',
-  cancel: 'Cancel',
-  close: 'Close',
+  save: 'Uložit',
+  cancel: 'Zrušit',
+  close: 'Zavřít',
 } satisfies Record<keyof typeof en, string>

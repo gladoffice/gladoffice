@@ -44,7 +44,7 @@
     {
       "glyph": "images",
       "title": "Crie um GIF animado",
-      "text": "Salvar Como **GIF animado** transforma o trecho em um GIF repetido em loop. Funciona em todos os navegadores que reproduzem o vídeo."
+      "text": "Salvar Como **GIF animado** transforma o trecho em um GIF em loop depois que uma caixa de diálogo pede a **Largura** e a **Taxa de quadros**. Funciona em todos os navegadores que reproduzem o vídeo."
     },
     {
       "glyph": "audio-lines",
@@ -72,7 +72,10 @@
           "text": "A transparência de um WebM não é mantida."
         },
         {
-          "text": "Um GIF animado captura um quadro a cada 1/15 de segundo, então tem no máximo 15 quadros por segundo. Um vídeo com largura maior que 480 px é reduzido para 480 px; um menor mantém o tamanho. Cada quadro recebe sua própria paleta de até 256 cores; quadros que não mudam são reunidos em um quadro mais longo, e o GIF se repete para sempre. Um GIF não tem som. Não há limite de duração, então marque um trecho curto para manter o arquivo pequeno."
+          "text": "Em Salvar Como **GIF animado**, escolha a **Largura** (240, 360, 480 ou 720 px) e a **Taxa de quadros** (10, 12, 15 ou 24 fps). A caixa de diálogo começa com 480 px e 15 fps e depois mostra os últimos valores escolhidos nessa aba. **Cancelar** não grava nada. Na conversão em lote ou quando uma IA salva o arquivo, a caixa de diálogo não aparece: valem os últimos valores escolhidos ou, na falta deles, 480 px e 15 fps."
+        },
+        {
+          "text": "A cada segundo do trecho, o GIF captura em intervalos iguais o número de quadros indicado pela **Taxa de quadros**. Um vídeo mais largo é reduzido à **Largura** escolhida; um mais estreito mantém a largura. Assim, o GIF nunca é ampliado. A altura segue as proporções do vídeo. Cada quadro recebe sua própria paleta de até 256 cores; quadros idênticos são combinados em um só, de maior duração, e o GIF se repete para sempre. Um GIF não tem som. Não há limite de duração, então marque um trecho curto e reduza a **Largura** e a **Taxa de quadros** para manter o arquivo pequeno."
         }
       ]
     },
@@ -89,6 +92,10 @@
     {
       "q": "Posso adicionar texto, música ou transições a um vídeo?",
       "a": "Não neste app. Ele reproduz e converte um arquivo sem nunca alterá-lo: seu menu Arquivo tem Abrir, Abrir com e Salvar Como, mas não Salvar. Para criar um vídeo com texto, música e transições, use [Vídeo](apps/movie), que monta um novo vídeo a partir de cenas e pode conter seu clipe."
+    },
+    {
+      "q": "Posso criar um GIF a partir de um vídeo pela linha de comando?",
+      "a": "Sim, a partir de um MP4, WebM, MOV ou M4V, em um computador com Chrome, Chromium ou Edge. `gladoffice convert clip.mp4 --to gif` grava `clip.gif` na mesma pasta do vídeo com o mesmo código de Salvar Como. `--width` aceita de 16 a 720 px (padrão: 480, sem ampliar) e `--fps` de 1 a 24 (padrão: 15). `--start` e `--end` (em segundos) mantêm só o trecho entre os dois pontos. Sem essas opções, usa-se o vídeo inteiro. Um agente conectado via MCP pode fazer o mesmo com a ferramenta `convert`."
     }
   ],
   "related": ["apps/audio", "apps/image", "apps/movie"]

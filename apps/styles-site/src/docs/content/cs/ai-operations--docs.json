@@ -84,5 +84,7 @@
   "fe6ee4a422963569": "položka rejstříku (pole XE Wordu) pro term uvnitř bloku; insertIndex vypíše označené pojmy",
   "d56038dbdd7315d6": "seřazený rejstřík všech označených pojmů za blokem (při vynechání na konci dokumentu); čísla stránek doplní Word",
   "231dc8fd143371ad": "Změnit obrázek: nová data pro obrázkový blok na pozici blockIndex nebo pro obrázek s indexem pictureIndex (počítáno od 0) v textovém bloku na pozici blockIndex (url = místní cesta nebo data: URL obrázku png/jpg/gif). Obrázek si zachová šířku, obtékání i polohu.",
-  "881909ac3091b90c": "Obrázek › Oříznout: oříznutá část se z obrázku odstraní (JPEG se ořízne v místním prohlížeči Chrome, Chromium nebo Edge). U obrázku v textovém bloku se zadává pictureIndex jako u replacePicture; obrázek si zachová šířku, obtékání i polohu."
+  "881909ac3091b90c": "Obrázek › Oříznout: oříznutá část se z obrázku odstraní (JPEG se ořízne v místním prohlížeči Chrome, Chromium nebo Edge). U obrázku v textovém bloku se zadává pictureIndex jako u replacePicture; obrázek si zachová šířku, obtékání i polohu.",
+  "10d6457fb5c6b03b": "Pouze obrázky (target s hodnotou nodeType \"image\": bloky obrázků a obrázky v textovém bloku; align platí pro bloky obrázků); jeden rozměr úměrně změní druhý; rotation = otočení ve stupních po směru hodinových ručiček; position = umístění v okrajích se čtvercovým obtékáním textu (např. \"top-right\")",
+  "7c5815fc5ad7e9c6": "Uspořádá cílové obrázky a textová pole (u textového bloku pro obrázky v jeho textu): front / back = Přenést do popředí / Přenést do pozadí mezi všemi plovoucími objekty, forward / backward = o jednu úroveň vpřed nebo vzad; obrázek v řádku se změní na plovoucí obrázek před textem jako ve Wordu"
 }

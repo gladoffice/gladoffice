@@ -1,6 +1,6 @@
 {
   "title": "Đổi WebM sang GIF miễn phí, không tải lên | GladOffice",
-  "description": "Đổi bản ghi màn hình hoặc trình duyệt WebM thành GIF lặp lại trên thiết bị. 15 khung hình mỗi giây, rộng tối đa 480 px. Miễn phí, không tải lên.",
+  "description": "Đổi bản ghi màn hình hoặc bản ghi trong trình duyệt ở định dạng WebM thành GIF lặp lại ngay trên thiết bị. Chọn chiều rộng tối đa 720 px và từ 10 đến 24 khung hình mỗi giây. Miễn phí, không tải lên, không cần tài khoản.",
   "h1": "Đổi WebM sang GIF",
   "lead": "Đổi bản ghi WebM thành GIF hiển thị trực tiếp ở mọi nơi hiển thị được ảnh.",
   "app": "video",
@@ -23,18 +23,22 @@
     },
     {
       "title": "Lưu dưới dạng GIF",
-      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **GIF động (.gif)** dưới Loại tệp rồi chọn nơi lưu."
+      "text": "Chọn Tệp › Lưu dưới dạng, rồi chọn **GIF động (.gif)** ở mục loại tệp."
+    },
+    {
+      "title": "Chọn chiều rộng và tốc độ khung hình",
+      "text": "Hộp thoại **Lưu dưới dạng GIF** hỏi **Chiều rộng** (240, 360, 480 hoặc 720 px) và **Tốc độ khung hình** (10, 12, 15 hoặc 24 fps), mặc định là 480 px và 15 fps. Bấm **Lưu** rồi chọn nơi lưu. **Hủy** sẽ không ghi tệp."
     }
   ],
   "kept": [
     {
-      "text": "Đoạn bạn đã đánh dấu, một khung hình mỗi 1/15 giây."
+      "text": "Đoạn bạn đánh dấu: mỗi 1/15 giây một khung hình, hoặc theo **Tốc độ khung hình** bạn chọn."
     },
     {
       "text": "Thời gian thực, ngay cả khi tốc độ khung hình bản ghi thay đổi: khung hình được lấy theo thời gian, không theo số đếm."
     },
     {
-      "text": "Kích thước ảnh, rộng tối đa 480 px."
+      "text": "Kích thước ảnh, không quá **Chiều rộng** đã chọn. Bản ghi hẹp hơn giá trị đó không được phóng to."
     }
   ],
   "changes": [
@@ -42,7 +46,7 @@
       "text": "Vùng trong suốt của WebM có kênh alpha không được giữ trong suốt; GIF không có màu trong suốt."
     },
     {
-      "text": "Bản ghi rộng hơn 480 px được thu nhỏ: 1280 × 720 thành 480 × 270."
+      "text": "Bản ghi rộng hơn **Chiều rộng** đã chọn sẽ được thu nhỏ. Ở mức mặc định 480 px, 1280 × 720 thành 480 × 270."
     },
     {
       "text": "Mỗi khung hình có tối đa 256 màu."
@@ -70,6 +74,10 @@
     {
       "q": "Có hoạt động trong mọi trình duyệt không?",
       "a": "Có, trong mọi trình duyệt phát được WebM. GIF động không cần bộ mã hóa video của trình duyệt nên luôn có trong Lưu dưới dạng."
+    },
+    {
+      "q": "Tôi có thể tạo GIF từ tệp WebM bằng dòng lệnh không?",
+      "a": "Có, trên máy tính có Chrome, Chromium hoặc Edge. `gladoffice convert clip.webm --to gif` ghi `clip.gif` cạnh bản ghi. `--width` (16 đến 720 px) và `--fps` (1 đến 24) tương ứng với **Chiều rộng** và **Tốc độ khung hình** trong hộp thoại."
     }
   ]
 }

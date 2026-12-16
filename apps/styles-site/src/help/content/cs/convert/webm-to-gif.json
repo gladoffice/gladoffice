@@ -1,6 +1,6 @@
 {
   "title": "WebM do GIF zdarma v prohlížeči, bez nahrávání | GladOffice",
-  "description": "Převeďte záznam obrazovky či prohlížeče WebM na GIF ve smyčce na svém zařízení. 15 snímků za sekundu, šířka až 480 px. Zdarma, bez nahrávání a účtu.",
+  "description": "Převeďte záznam obrazovky či prohlížeče ve formátu WebM na GIF ve smyčce na svém zařízení. Zvolte šířku až 720 px a 10 až 24 snímků za sekundu. Zdarma, bez nahrávání a účtu.",
   "h1": "Převést WebM do GIF",
   "lead": "Převeďte záznam WebM na GIF, který se zobrazí přímo všude jako obrázek.",
   "app": "video",
@@ -23,18 +23,22 @@
     },
     {
       "title": "Uložte jako GIF",
-      "text": "Zvolte Soubor › Uložit jako…, v poli Uložit jako typ vyberte **Animovaný GIF (.gif)** a zvolte místo uložení."
+      "text": "Zvolte Soubor › Uložit jako… a v poli Uložit jako typ vyberte **Animovaný GIF (.gif)**."
+    },
+    {
+      "title": "Zvolte šířku a snímkovou frekvenci",
+      "text": "V dialogu **Uložit jako GIF** nastavte hodnoty v polích **Šířka** (240, 360, 480 nebo 720 px) a **Snímková frekvence** (10, 12, 15 nebo 24 fps). Výchozí hodnoty jsou 480 px a 15 fps. Stiskněte **Uložit** a zvolte místo uložení. Tlačítkem **Zrušit** dialog zavřete bez uložení."
     }
   ],
   "kept": [
     {
-      "text": "Označená část, jeden snímek každou 1/15 sekundy."
+      "text": "Označená část, jeden snímek každou 1/15 sekundy nebo tak často, jak určuje nastavení **Snímková frekvence**."
     },
     {
       "text": "Skutečné časování i při proměnlivé snímkové frekvenci záznamu: snímky se vybírají podle času, ne podle počtu."
     },
     {
-      "text": "Rozměry obrazu až do šířky 480 px."
+      "text": "Rozměry obrazu až do šířky určené polem **Šířka**. Užší záznam se nikdy nezvětšuje."
     }
   ],
   "changes": [
@@ -42,7 +46,7 @@
       "text": "Průhledné oblasti WebM s alfa kanálem nezůstanou průhledné; GIF nemá průhlednou barvu."
     },
     {
-      "text": "Záznam širší než 480 px se zmenší: 1280 × 720 se změní na 480 × 270."
+      "text": "Širší záznam se zmenší na hodnotu v poli **Šířka**: při výchozích 480 px se 1280 × 720 změní na 480 × 270."
     },
     {
       "text": "Každý snímek má nejvýše 256 barev."
@@ -70,6 +74,10 @@
     {
       "q": "Funguje to v každém prohlížeči?",
       "a": "Ano, v každém prohlížeči, který přehraje WebM. Animovaný GIF nepotřebuje kodér videa prohlížeče, takže je v nabídce Uložit jako vždy."
+    },
+    {
+      "q": "Mohu ze souboru WebM vytvořit GIF z příkazového řádku?",
+      "a": "Ano, v počítači s prohlížečem Chrome, Chromium nebo Edge. Příkaz `gladoffice convert clip.webm --to gif` zapíše `clip.gif` do složky se záznamem. Volby `--width` (16 až 720 px) a `--fps` (1 až 24) odpovídají polím **Šířka** a **Snímková frekvence** v dialogu."
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
   "title": "Converti MP4 in GIF gratis nel browser | GladOffice",
-  "description": "Crea una GIF animata da una parte di un MP4 sul tuo dispositivo. Fino a 480 px di larghezza, 15 fotogrammi al secondo, in ciclo. Gratis, senza filigrana.",
+  "description": "Crea una GIF animata da una parte di un video MP4 sul tuo dispositivo. Scegli da 240 a 720 px di larghezza e da 10 a 24 fotogrammi al secondo. Gratis, senza caricamenti né filigrana.",
   "h1": "Converti MP4 in GIF",
   "lead": "Scegli pochi secondi di video e trasformali in una GIF ciclica per una chat, un documento o una segnalazione di errore.",
   "app": "video",
@@ -23,26 +23,30 @@
     },
     {
       "title": "Salva come GIF",
-      "text": "Scegli File › Salva con nome, seleziona **GIF animata (.gif)** in Tipo di file e scegli dove salvare."
+      "text": "Scegli File › Salva con nome e seleziona **GIF animata (.gif)** in Tipo di file."
+    },
+    {
+      "title": "Scegli la larghezza e la frequenza dei fotogrammi",
+      "text": "La finestra **Salva come GIF** chiede **Larghezza** (240, 360, 480 o 720 px) e **Frequenza fotogrammi** (10, 12, 15 o 24 fps) e propone inizialmente 480 px e 15 fps. Premi **Salva**, poi scegli dove salvare. Con **Annulla** non viene scritto nulla."
     }
   ],
   "kept": [
     {
-      "text": "Ogni momento della parte, un fotogramma ogni 1/15 di secondo."
+      "text": "Ogni momento della parte selezionata, con un fotogramma ogni 1/15 di secondo o alla cadenza scelta in **Frequenza fotogrammi**."
     },
     {
       "text": "I tempi: la GIF dura quanto la parte."
     },
     {
-      "text": "La forma dell'immagine. Un video largo fino a 480 px mantiene le dimensioni."
+      "text": "Le proporzioni dell’immagine. Un video più stretto della **Larghezza** scelta mantiene le dimensioni: una GIF non viene mai ingrandita."
     }
   ],
   "changes": [
     {
-      "text": "Un video più largo viene ridotto a 480 px: un video 1920 × 1080 diventa una GIF 480 × 270."
+      "text": "Un video più largo viene ridotto alla **Larghezza** scelta: con il valore predefinito di 480 px, un video 1920 × 1080 diventa una GIF 480 × 270."
     },
     {
-      "text": "Un video a 30 o 60 fotogrammi al secondo diventa 15 fotogrammi al secondo."
+      "text": "Un video a 30 o 60 fotogrammi al secondo diventa una GIF a 15 fotogrammi al secondo o al massimo a 24 se scegli questo valore in **Frequenza fotogrammi**."
     },
     {
       "text": "Ogni fotogramma ha massimo 256 colori, quindi le sfumature uniformi possono mostrare bande."
@@ -58,7 +62,7 @@
     {
       "h2": "Mantieni piccola la GIF",
       "paragraphs": [
-        "Una GIF comprime molto meno di un MP4 e l'app Video non impone limiti di durata. Ogni secondo di video aggiunge fino a 15 fotogrammi, quindi segna solo i secondi necessari. I fotogrammi invariati sono memorizzati una volta sola, utile per registrazioni schermo e scene statiche."
+        "Una GIF comprime molto meno di un MP4 e l’app Video non impone limiti di durata. Ogni secondo di video aggiunge il numero di fotogrammi indicato da **Frequenza fotogrammi**, 15 per impostazione predefinita, quindi segna solo i secondi necessari. Anche ridurre **Larghezza** e **Frequenza fotogrammi** rende il file più piccolo. I fotogrammi invariati sono memorizzati una volta sola, il che è utile per le registrazioni dello schermo e le scene statiche."
       ]
     },
     {
@@ -72,6 +76,10 @@
     {
       "q": "Ogni browser crea GIF?",
       "a": "Sì, ogni browser che riproduce l'MP4. La GIF viene scritta da un piccolo encoder incluso in GladOffice, non dal browser, quindi GIF animata compare sempre in Salva con nome."
+    },
+    {
+      "q": "Posso creare la GIF dalla riga di comando?",
+      "a": "Sì, su un computer con Chrome, Chromium o Edge. `gladoffice convert clip.mp4 --to gif` scrive `clip.gif` nella cartella del video. `--width`, `--fps`, `--start` e `--end` impostano la larghezza, la frequenza dei fotogrammi e la parte da usare. La pagina dell’[app Video](apps/video) elenca i limiti."
     }
   ],
   "related": [

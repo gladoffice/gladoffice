@@ -10,7 +10,7 @@
   "251a3f1f3577bf3f": "문서의 메타데이터와 구조 요약을 출력합니다.",
   "f141cb7ab67eb131": "암호화된 PDF 파일의 암호(password)",
   "01ef5c3840ae2cbf": "GladOffice 엔진으로 문서를 다른 형식으로 변환합니다. 다음은 앱 자체의 내보내기 기능이며 대부분 로컬 Chrome에서 실행합니다. .glad 또는 .pptx를 PDF, 그림, SVG, Word, 동영상, 움직이는 그림, PowerPoint, 웹사이트(--to html)로, .docx 또는 .xlsx를 PDF로, .svg를 PDF, 프레임 또는 동영상으로 내보냅니다. --to hyperframes(.glad에서는 zip도 같은 뜻)는 웹사이트가 아니라 HyperFrames 동영상 합성 프로젝트를 만듭니다. --to zip은 .pptx에서는 슬라이드 그림, .pdf에서는 페이지 그림, .svg에서는 프레임, 압축 파일에서는 수록 파일을 담습니다. 모든 경로 및 convert에서 직접 만들 수 없는 형식에 필요한 명령은 `gladoffice guide export`로, 특정 파일의 경로는 `gladoffice export <file>`로 확인합니다.",
-  "6c3dd45904999d6d": "형식 또는 <category>=<format>(예: docs=pdf): pdf→docx/pptx/xlsx/png/jpg/zip/txt, csv/xls/xlsb/ods→xlsx, md/markdown→docx/html/epub/pdf, docx→md/html/txt/epub/gladdoc/pdf, xlsx→csv/tsv/json/html/gladsheet/pdf, xlsm→xlsx/csv/gladsheet/tsv/json/html/pdf, gladmusic→musicxml/mid/midi/abc/wav/mp3/m4a/flac/pdf/svg/png, abc/musicxml/mxl/xml/mid/midi→gladmusic, epub→azw3, eml/png/jpg/jpeg/webp/gif/psd/tif/tiff/tga/bmp/html/htm/txt→pdf, msg→eml/pdf, ics/vcf→csv/xlsx, ipynb→py/html/pdf, ttf→otf/woff2, otf→ttf/woff2, woff/ttc/otc→ttf/otf/woff2, woff2→ttf/otf, 7z/tar/tgz/gz→zip, srt→vtt, vtt→srt, glad→pdf/png/jpg/svg/html/mp4/webm/gif/apng/webp/hyperframes/zip/docx/pptx/handouts/astro/srt/vtt, pptx→pdf/png/jpg/svg/html/mp4/webm/gif/apng/webp/hyperframes/zip/docx/handouts/glad, pptm/potx→pptx/glad/pdf/png/jpg/svg/html/mp4/webm/gif/apng/webp/hyperframes/zip/docx/handouts, ppsx→glad, svg→pdf/png/webp/gif/mp4/webm/zip/json/lottie/svg, wav→flac/mp3/m4a, flac→wav/mp3/m4a, mp3→wav/flac/m4a, m4a→wav/flac/mp3, aac/ogg/opus/mp4/webm→wav/flac/mp3/m4a, gladdoc→docx/docm/md/html/txt/epub/pdf, gladsheet→xlsx/xlsm/csv/tsv/json/html/pdf, docm/dotm/dotx→docx/md/html/txt/epub/gladdoc/pdf, xltm/xltx→xlsx/csv/tsv/json/html/gladsheet/pdf, potm/ppsm→pptx/pdf/png/jpg/svg/html/mp4/webm/gif/apng/webp/hyperframes/zip/docx/handouts/glad, png/jpg/webp/gif/psd/tif/tga/bmp/avif→서로 변환, json/yaml/toml/xml/csv/tsv→서로 변환(Code & Text의 다른 이름으로 저장)",
+  "9339aea2e9c2b7fb": "형식 또는 <category>=<format>(예: docs=pdf): pdf→docx/pptx/xlsx/png/jpg/zip/txt, csv/xls/xlsb/ods→xlsx, md/markdown→docx/html/epub/pdf, docx→md/html/txt/epub/gladdoc/pdf, xlsx→csv/tsv/json/html/gladsheet/pdf, xlsm→xlsx/csv/gladsheet/tsv/json/html/pdf, gladmusic→musicxml/mid/midi/abc/wav/mp3/m4a/flac/pdf/svg/png, abc/musicxml/mxl/xml/mid/midi→gladmusic, epub→azw3, eml/png/jpg/jpeg/webp/gif/psd/tif/tiff/tga/bmp/html/htm/txt→pdf, msg→eml/pdf, ics/vcf→csv/xlsx, ipynb→py/html/pdf, ttf→otf/woff2, otf→ttf/woff2, woff/ttc/otc→ttf/otf/woff2, woff2→ttf/otf, 7z/tar/tgz/gz→zip, srt→vtt, vtt→srt, glad→pdf/png/jpg/svg/html/mp4/webm/gif/apng/webp/hyperframes/zip/docx/pptx/handouts/astro/srt/vtt, pptx→pdf/png/jpg/svg/html/mp4/webm/gif/apng/webp/hyperframes/zip/docx/handouts/glad, pptm/potx→pptx/glad/pdf/png/jpg/svg/html/mp4/webm/gif/apng/webp/hyperframes/zip/docx/handouts, ppsx→glad, svg→pdf/png/webp/gif/mp4/webm/zip/json/lottie/svg, wav→flac/mp3/m4a, flac→wav/mp3/m4a, mp3→wav/flac/m4a, m4a→wav/flac/mp3, aac/ogg/opus→wav/flac/mp3/m4a, mp4/webm→wav/flac/mp3/m4a/gif, mov/m4v→gif, gladdoc→docx/docm/md/html/txt/epub/pdf, gladsheet→xlsx/xlsm/csv/tsv/json/html/pdf, docm/dotm/dotx→docx/md/html/txt/epub/gladdoc/pdf, xltm/xltx→xlsx/csv/tsv/json/html/gladsheet/pdf, potm/ppsm→pptx/pdf/png/jpg/svg/html/mp4/webm/gif/apng/webp/hyperframes/zip/docx/handouts/glad, png/jpg/webp/gif/psd/tif/tga/bmp/avif→서로 변환, json/yaml/toml/xml/csv/tsv→서로 변환(Code & Text의 다른 이름으로 저장)",
   "902ec43de243f3c6": "출력 파일 또는 폴더(기본값: 입력 파일과 같은 위치). `convert <file> <output>`에서 --to를 생략하면 출력 경로로 형식을 판단",
   "15b1a423c90f8641": "출력 파일 덮어쓰기",
   "cc8db79c8aca8864": "docx, pptx, .gladdoc, .glad: 글꼴 포함. all은 GladOffice 글꼴 패밀리와 이미 포함된 패밀리(families)를 뜻하며, 쉼표로 구분한 글꼴 패밀리 목록(families)도 지정 가능(기본값: 파일에 저장된 설정)",
@@ -32,8 +32,8 @@
   "23a86be3f9580617": "그림(pictures): --colors를 사용한 PNG 및 GIF에 Floyd–Steinberg 디더링 적용",
   "4c12f4f29822c511": "소리: WAV 또는 FLAC 비트 깊이(기본값은 원본과 같음. 음악을 내보낼 때의 기본값은 WAV 16비트, FLAC 24비트)",
   "21694634a12e6d9b": "소리: MP3 비트 전송률(bitrate). MPEG-1 전송률 중 32~320 kbps 사용(기본값 192)",
-  "7878d141e3aeb5a9": "음악 → 소리: 지정한 초부터 시작(기본값 0)",
-  "5b34c2afc5e738b2": "음악 → 소리: 지정한 초에서 끝냄(기본값: 곡의 끝)",
+  "f2f85be5f24b1c8a": "음악 → 소리, 동영상 → gif: 지정한 초부터 시작(기본값 0)",
+  "31b1d81cbc88feea": "음악 → 소리, 동영상 → gif: 지정한 초에서 끝냄(기본값: 곡이나 동영상의 끝)",
   "aecf99c745b936f0": "음악 → pdf/svg/png: 음표 트랙만 포함하고 자동 반주 트랙은 제외",
   "a17e327e8796607d": "파일을 어떤 형식으로 내보낼 수 있는지, 각 형식에 어떤 명령을 쓰는지 표시합니다. --to를 지정하면 실제로 생성합니다(convert, render, music render, audio render 또는 svg export). 모든 변환 경로: `gladoffice guide export`.",
   "182666c39a4aad17": "생성할 형식(format). 생략하면 형식과 해당 명령을 나열",
@@ -360,5 +360,7 @@
   "66795e2df9f1154f": "스캔한 PDF→docx/pptx/txt, image read --ocr: OCR 언어 코드를 최대 세 개까지 +로 연결(예: eng+deu, 기본값: eng, chi_sim, jpn 등은 `guide pdf ocr` 참조). none은 OCR을 사용하지 않음. 언어 데이터는 gladoffice.com에서 한 번만 다운로드하며, 대신 GLADOFFICE_TESSDATA_DIR을 설정할 수도 있음",
   "86dcc57c974a3c5b": "동영상, gif: 신뢰하는 .glad 파일의 코드 요소를 오프라인 샌드박스에서 실행하고 각 프레임을 내보냄. 그 외에는 포스터 프레임을 내보냄",
   "525cc796f5dffdd8": "read: 대신 텍스트와 각 단어의 경계 상자(픽셀 단위)를 반환(여기서 OCR을 실행하므로 앱이 필요 없으며 JPEG, PNG, GIF, TIFF, PSD, TGA는 브라우저도 불필요)",
-  "d3cc5ecf2b2aea8d": ".glad에 --time, --every 또는 --around를 사용하는 경우: 신뢰하는 코드 요소를 오프라인 샌드박스에서 실행해 지정한 시점의 프레임을 그림. 그 외에는 포스터 프레임을 그림"
+  "d3cc5ecf2b2aea8d": ".glad에 --time, --every 또는 --around를 사용하는 경우: 신뢰하는 코드 요소를 오프라인 샌드박스에서 실행해 지정한 시점의 프레임을 그림. 그 외에는 포스터 프레임을 그림",
+  "2124e3b1a0bdf928": "mp4, webm: 초당 프레임 수, 1-60(기본값 30, gif, apng, webp는 15. svg는 1-120이며 기본값은 그림의 프레임 속도. video→gif는 1-24, 기본값 15)",
+  "72f7913512262d46": "svg: 출력 너비(또는 --height, --scale 사용). video→gif: 16-720, 기본값 480, 확대하지 않음"
 }

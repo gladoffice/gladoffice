@@ -84,5 +84,7 @@
   "fe6ee4a422963569": "为块中的term插入索引项（Word的XE域）；insertIndex会列出已标记的词条",
   "d56038dbdd7315d6": "在指定块后插入所有标记词条排序后的索引（省略位置则插入文档末尾）；页码由Word计算",
   "231dc8fd143371ad": "更换图片：为blockIndex处的图片块，或该位置文字块内第pictureIndex张图片（从0计数）提供新的图像数据（url为png/jpg/gif的本地路径或data: URL）。图片的宽度、环绕方式和位置保持不变。",
-  "881909ac3091b90c": "图片 › 裁剪：直接从图像中删除被裁掉的部分（JPEG使用本机Chrome、Chromium或Edge裁剪）。文字块中的图片和replacePicture一样使用pictureIndex；保留原宽度、环绕方式和位置。"
+  "881909ac3091b90c": "图片 › 裁剪：直接从图像中删除被裁掉的部分（JPEG使用本机Chrome、Chromium或Edge裁剪）。文字块中的图片和replacePicture一样使用pictureIndex；保留原宽度、环绕方式和位置。",
+  "10d6457fb5c6b03b": "仅适用于图片（目标target的nodeType为\"image\"：图片块和文字块中的图片；align仅用于图片块）；指定一个尺寸时，另一个按比例缩放；rotation为顺时针旋转的度数；position指定相对于页边距的位置并使用四周型环绕（如\"top-right\"）",
+  "7c5815fc5ad7e9c6": "对目标图片和文本框执行“排列”操作（目标为文字块时，处理其文字中的图片）：front / back表示在所有浮动对象中置于顶层/置于底层，forward / backward表示上移/下移一层；嵌入型图片会变为浮于文字上方的图片，与Word相同"
 }

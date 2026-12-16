@@ -84,5 +84,7 @@
   "fe6ee4a422963569": "một mục chỉ mục (trường XE của Word) cho term trong khối; insertIndex liệt kê các thuật ngữ được đánh dấu",
   "d56038dbdd7315d6": "chỉ mục gồm mọi thuật ngữ được đánh dấu, được sắp thứ tự và đặt sau khối (mặc định: cuối tài liệu); Word xử lý số trang",
   "231dc8fd143371ad": "Thay ảnh: dữ liệu mới cho khối ảnh ở blockIndex hoặc cho ảnh pictureIndex (tính từ 0) trong khối văn bản ở blockIndex (url = đường dẫn trên máy hoặc URL data: của ảnh png/jpg/gif); ảnh giữ nguyên chiều rộng, cách ngắt dòng văn bản xung quanh và vị trí",
-  "881909ac3091b90c": "Ảnh › Cắt xén: loại bỏ hẳn phần bị cắt khỏi ảnh (dùng Chrome, Chromium hoặc Edge trên máy để cắt JPEG). Ảnh trong khối văn bản nhận pictureIndex như ở replacePicture; ảnh giữ nguyên chiều rộng, cách ngắt dòng văn bản xung quanh và vị trí"
+  "881909ac3091b90c": "Ảnh › Cắt xén: loại bỏ hẳn phần bị cắt khỏi ảnh (dùng Chrome, Chromium hoặc Edge trên máy để cắt JPEG). Ảnh trong khối văn bản nhận pictureIndex như ở replacePicture; ảnh giữ nguyên chiều rộng, cách ngắt dòng văn bản xung quanh và vị trí",
+  "10d6457fb5c6b03b": "Chỉ áp dụng cho ảnh (nodeType của target là \"image\": khối ảnh và ảnh bên trong khối văn bản; align dành cho khối ảnh); đổi một kích thước sẽ đổi kích thước kia theo tỷ lệ; rotation là góc xoay theo chiều kim đồng hồ, tính bằng độ; position là vị trí trong các lề với văn bản bao quanh theo khung chữ nhật (ví dụ \"top-right\")",
+  "7c5815fc5ad7e9c6": "Sắp xếp ảnh và hộp văn bản đã chọn (với khối văn bản: các ảnh trong nội dung khối): front / back = Đưa lên trên cùng / Đưa xuống dưới cùng trong số tất cả đối tượng nổi, forward / backward = tiến hoặc lùi một lớp; ảnh nằm cùng dòng trở thành ảnh nổi phía trước văn bản, như trong Word"
 }

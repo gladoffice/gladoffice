@@ -33,11 +33,11 @@ export default {
   opusSound:
     'इस ब्राउज़र में AAC एन्कोड नहीं हो सकता, इसलिए ऑडियो Opus में है। कुछ प्लेयर और ऐप शायद इसे न चला पाएँ',
   // English until translated
-  gifTitle: 'Save as GIF',
-  gifWidth: 'Width',
-  gifFrameRate: 'Frame rate',
-  gifFps: '{n} fps',
-  save: 'Save',
-  cancel: 'Cancel',
-  close: 'Close',
+  gifTitle: 'GIF के रूप में सहेजें',
+  gifWidth: 'चौड़ाई',
+  gifFrameRate: 'फ़्रेम दर',
+  gifFps: '{n} फ़्रेम प्रति सेकंड',
+  save: 'सहेजें',
+  cancel: 'रद्द करें',
+  close: 'बंद करें',
 } satisfies Record<keyof typeof en, string>

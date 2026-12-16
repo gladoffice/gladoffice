@@ -1,6 +1,6 @@
 {
   "title": "MOV na GIF za darmo, bez wysyłania | GladOffice",
-  "description": "Zamień nagranie ekranu Mac lub MOV z iPhone na zapętlony GIF na urządzeniu. Wybierz sekundy, zapisz do 480 px szerokości. Za darmo, bez wysyłania i konta.",
+  "description": "Zamień nagranie ekranu komputera Mac lub plik MOV z iPhone’a w zapętlony GIF na swoim urządzeniu. Zaznacz potrzebne sekundy i wybierz szerokość do 720 px. Za darmo, bez wysyłania i konta.",
   "h1": "Konwersja MOV na GIF",
   "lead": "Zamień nagranie ekranu lub klip z telefonu na GIF do wklejenia w zgłoszeniu, czacie lub instrukcji.",
   "app": "video",
@@ -19,12 +19,16 @@
     },
     {
       "title": "Zapisz jako GIF",
-      "text": "Wybierz Plik › Zapisz jako…, **Animowany GIF (.gif)** w polu Zapisz jako typ i miejsce zapisu."
+      "text": "Wybierz Plik › Zapisz jako…, a w polu Zapisz jako typ wybierz **Animowany GIF (.gif)**."
+    },
+    {
+      "title": "Wybierz szerokość i liczbę klatek na sekundę",
+      "text": "W oknie **Zapisz jako GIF** ustaw wartości w polach **Szerokość** (240, 360, 480 lub 720 px) i **Liczba klatek na sekundę** (10, 12, 15 lub 24 kl./s). Początkowe wartości to 480 px i 15 kl./s. Naciśnij **Zapisz**, a następnie wybierz miejsce zapisu. Przycisk **Anuluj** zamyka okno bez zapisywania."
     }
   ],
   "kept": [
     {
-      "text": "Zaznaczony fragment, jedna klatka co 1/15 sekundy, z rzeczywistym czasem."
+      "text": "Zaznaczony fragment w oryginalnym tempie, jedna klatka co 1/15 sekundy lub z częstotliwością wybraną w polu **Liczba klatek na sekundę**."
     },
     {
       "text": "Proporcje nagrania, także pionowe wideo iPhone."
@@ -35,10 +39,10 @@
   ],
   "changes": [
     {
-      "text": "Nagrania ekranów Retina są szerokie, a GIF ma najwyżej 480 px: 2880 × 1800 staje się 480 × 300, więc mały tekst trudno czytać. Nagrywaj mniejszy obszar ekranu, aby zachować czytelność."
+      "text": "Nagrania ekranów Retina są szerokie. Szerokość GIF-a nie przekracza wartości z pola **Szerokość**, czyli maksymalnie 720 px. Przy domyślnych 480 px nagranie 2880 × 1800 zmniejsza się do 480 × 300, więc mały tekst trudno czytać. Nagrywaj mniejszy obszar ekranu, aby zachować czytelność."
     },
     {
-      "text": "Pionowe wideo telefonu 1080 × 1920 staje się 480 × 853."
+      "text": "Pionowe wideo z telefonu o wymiarach 1080 × 1920 przy domyślnej wartości pola **Szerokość** zmniejsza się do 480 × 853. Chodzi o szerokość GIF-a, a nie o jego dłuższy bok."
     },
     {
       "text": "Każda klatka jest redukowana do najwyżej 256 kolorów."
@@ -58,11 +62,15 @@
   "faq": [
     {
       "q": "Jak długi może być GIF?",
-      "a": "Nie ma limitu, ale każda sekunda dodaje do 15 klatek. Ogranicz się do kilku sekund pokazujących istotę."
+      "a": "Nie ma limitu, ale każda sekunda dodaje tyle klatek, ile wskazuje pole **Liczba klatek na sekundę**, domyślnie 15, maksymalnie 24. Ogranicz się do kilku sekund pokazujących to, co istotne."
     },
     {
       "q": "Czy GIF zachowuje kliknięcia myszy i wyróżnienia nagrania?",
-      "a": "Tak, wszystko narysowane w klatkach wideo trafia do GIF przy 15 klatkach na sekundę. Bardzo krótkie błyski mogą wypaść między klatkami."
+      "a": "Tak, wszystko narysowane w klatkach wideo trafia do GIF-a przy 15 klatkach na sekundę, chyba że wybierzesz inną wartość w polu **Liczba klatek na sekundę**. Bardzo krótkie błyski mogą wypaść między klatkami. Przy większej liczbie klatek na sekundę zdarza się to rzadziej."
+    },
+    {
+      "q": "Czy mogę utworzyć GIF z pliku MOV w wierszu poleceń?",
+      "a": "Tak, jeśli przeglądarka Chrome, Chromium lub Edge na komputerze odtwarza nagranie. Polecenie `gladoffice convert recording.mov --to gif` zapisuje `recording.gif` w tym samym folderze, a opcje `--start` i `--end` (w sekundach) zachowują tylko fragment między tymi punktami."
     }
   ],
   "related": [

@@ -44,7 +44,7 @@
     {
       "glyph": "images",
       "title": "Vytvořte animovaný GIF",
-      "text": "Uložit jako **Animovaný GIF** změní část na opakující se GIF. Funguje v každém prohlížeči, který video přehraje."
+      "text": "Příkaz Uložit jako **Animovaný GIF** převede označenou část na GIF ve smyčce. Nejdřív se zobrazí dialog s poli **Šířka** a **Snímková frekvence**. Funguje to v každém prohlížeči, který video přehraje."
     },
     {
       "glyph": "audio-lines",
@@ -72,7 +72,10 @@
           "text": "Průhlednost WebM se nezachová."
         },
         {
-          "text": "Animovaný GIF bere snímek každou 1/15 sekundy, takže má nejvýše 15 snímků za sekundu. Video širší než 480 px se zmenší na šířku 480 px; menší si zachová velikost. Každý snímek má vlastní paletu až 256 barev, nezměněné snímky se sloučí do jednoho delšího a GIF se opakuje stále. GIF nemá zvuk. Délka není omezená, proto označte krátkou část, aby byl soubor malý."
+          "text": "Po volbě Uložit jako **Animovaný GIF** nastavte hodnoty v polích **Šířka** (240, 360, 480 nebo 720 px) a **Snímková frekvence** (10, 12, 15 nebo 24 fps). Dialog nejprve nabízí 480 px a 15 fps, poté hodnoty naposledy zvolené na této kartě. Tlačítkem **Zrušit** dialog zavřete bez uložení. Při dávkovém převodu nebo ukládání pomocí AI se dialog nezobrazuje. Použijí se poslední zvolené hodnoty, jinak 480 px a 15 fps."
+        },
+        {
+          "text": "Z každé sekundy označené části se do GIFu v pravidelných rozestupech převezme tolik snímků, kolik určuje pole **Snímková frekvence**. Širší video se zmenší na hodnotu v poli **Šířka**, užší si zachová šířku. GIF se tedy nikdy nezvětšuje. Výška odpovídá poměru stran videa. Každý snímek má vlastní paletu až 256 barev, nezměněné snímky se sloučí do jednoho delšího a GIF se opakuje stále dokola. GIF nemá zvuk. Délka není omezená, proto označte krátkou část a v polích **Šířka** a **Snímková frekvence** zvolte menší hodnoty, aby byl soubor malý."
         }
       ]
     },
@@ -89,6 +92,10 @@
     {
       "q": "Mohu do videa přidat text, hudbu nebo přechody?",
       "a": "Ne v této aplikaci. Přehrává a převádí soubor, ale nikdy jej nemění: nabídka Soubor má Otevřít, Otevřít v editoru a Uložit jako, ne Uložit. Pro video s textem, hudbou a přechody použijte [Video](apps/movie), které tvoří nové video ze scén a může obsahovat váš klip."
+    },
+    {
+      "q": "Mohu z videa vytvořit GIF z příkazového řádku?",
+      "a": "Ano, ze souboru MP4, WebM, MOV nebo M4V v počítači s prohlížečem Chrome, Chromium nebo Edge. Příkaz `gladoffice convert clip.mp4 --to gif` zapíše `clip.gif` do složky s videem. Používá stejný kód jako Uložit jako. Volba `--width` přijímá 16 až 720 px (výchozí hodnota 480, bez zvětšení) a `--fps` přijímá 1 až 24 (výchozí hodnota 15). Volby `--start` a `--end` (v sekundách) zachovají jen část mezi zadanými časy, bez nich se použije celé video. Totéž dokáže agent připojený přes MCP pomocí nástroje `convert`."
     }
   ],
   "related": ["apps/audio", "apps/image", "apps/movie"]

@@ -24,7 +24,7 @@
   "d388c4e89cb634ca": "edycja istniejących bloków wskazywanych przez target",
   "08b3afdb1e5c887e": "nowa treść, obrazy, pola tekstowe, wykresy, nagłówki i stopki, ustawienia strony, podziały, projekt, znak wodny, style, komentarze, śledzone zmiany, przypisy dolne, wyszukiwanie",
   "bf4646154ca5ed2a": "wszystkie korekty z menu Obraz, na aktywnej warstwie lub jako warstwa dopasowania",
-  "95135d3767ca4cce": "menu Filtr: rozmycie, wyostrzenie, szum i pikselizacja",
+  "e312bf7ee8fec238": "menu Filtr: rozmycie, wyostrzenie, szum, Ziarno filmowe, Winieta i pikselizacja",
   "9de8b7013809027f": "kadrowanie, rozmiar obrazu i obszaru roboczego, dopasowanie obszaru roboczego do zawartości, odbicie i obrót",
   "bb6f3be2f227f110": "zaznaczenie: wszystko, nic, odwrócenie, wtapianie krawędzi, prostokąt, elipsa, według koloru, obiektu lub opisu, lasso i wielokąt według punktów, szybkie zaznaczenie na podstawie punktów początkowych, zaznaczenie na podstawie pikseli warstwy",
   "b29404e5f4f9a297": "dodawanie, powielanie, usuwanie, zmiana nazw i kolejności warstw, widoczność, krycie, tryb mieszania, grupowanie, maskowanie, scalanie, wybór aktywnej warstwy i jej styl; przesuwanie i przekształcanie jej pikseli",
@@ -93,5 +93,6 @@
   "2f0afe64cec87dbe": "trwałe usuwanie dokładnego tekstu lub obszarów albo stosowanie zapisanych w pliku oznaczeń do usunięcia (niedozwolone w podpisanych PDF)",
   "0854fcbb6a486765": "usuń lub rozmyj tło, powiększ lub popraw obraz, zastosuj inteligentne odszumianie, wstaw obraz jako warstwę, rozpoznaj tekst (OCR)",
   "f4121055bf0b74f3": "miejsca, trasy, kraje, kamera",
-  "e27116c79882d261": "skrypty rysujące na płótnie"
+  "e27116c79882d261": "skrypty rysujące na płótnie",
+  "77265e0947fdbf4f": "wypełnienie, gradient, kształt, tekst; pociągnięcia pędzla, gumki i narzędzia do rozmazywania wzdłuż punktów (każdy punkt może zawierać siłę nacisku pióra) z wbudowanym ustawieniem (tusz: xieyi, latająca biel, lawowanie; olej; akwarela; techniki suche; pisaki) i dowolnymi nadpisującymi je polami pędzla: końcówka (okrągła, płaska, z włosiem lub bitmapowa), zwężenie, krzywe nacisku, losowe odchylenia (dynamika), ziarno papieru obrazu (tekstura), ilość tuszu i jego wyczerpywanie się (tusz); pociągnięcia zmieniają piksele warstwy, nigdy jej maskę. editText zmienia warstwę tekstową; shapeLayer dodaje edytowalną warstwę kształtu, editShape ją zmienia; pickColor odczytuje kolor piksela"
 }

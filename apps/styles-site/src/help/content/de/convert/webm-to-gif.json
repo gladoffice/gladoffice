@@ -1,6 +1,6 @@
 {
   "title": "WebM kostenlos im Browser in GIF umwandeln | GladOffice",
-  "description": "Erstellen Sie lokal aus einer WebM-Bildschirm- oder Browseraufnahme ein GIF in Endlosschleife. 15 Bilder/s, bis zu 480 px breit. Kostenlos, ohne Upload.",
+  "description": "Erstellen Sie lokal aus einer WebM-Bildschirm- oder Browseraufnahme ein GIF in Endlosschleife. Wählen Sie bis zu 720 px Breite und 10 bis 24 Bilder pro Sekunde. Kostenlos, ohne Upload oder Konto.",
   "h1": "WebM in GIF umwandeln",
   "lead": "Wandeln Sie eine WebM-Aufnahme in ein GIF um, das überall direkt angezeigt wird, wo ein Bild möglich ist.",
   "app": "video",
@@ -23,18 +23,22 @@
     },
     {
       "title": "Als GIF speichern",
-      "text": "Wählen Sie Datei › Speichern unter…, unter Dateityp **Animiertes GIF (.gif)** und den Speicherort."
+      "text": "Wählen Sie Datei › Speichern unter… und unter Dateityp **Animiertes GIF (.gif)**."
+    },
+    {
+      "title": "Breite und Bildrate wählen",
+      "text": "Im Dialog **Als GIF speichern** wählen Sie die **Breite** (240, 360, 480 oder 720 px) und die **Bildrate** (10, 12, 15 oder 24 fps). Voreingestellt sind 480 px und 15 fps. Klicken Sie auf **Speichern** und wählen Sie dann den Speicherort. Mit **Abbrechen** wird nichts gespeichert."
     }
   ],
   "kept": [
     {
-      "text": "Der markierte Abschnitt mit einem Einzelbild alle 1/15 Sekunde."
+      "text": "Der markierte Ausschnitt mit einem Bild alle 1/15 Sekunde oder in den Abständen, die sich aus der gewählten **Bildrate** ergeben."
     },
     {
       "text": "Der tatsächliche Zeitablauf auch bei variabler Bildrate: Einzelbilder werden nach Zeitpunkt ausgewählt, nicht gezählt."
     },
     {
-      "text": "Die Bildgröße bis zu einer Breite von 480 px."
+      "text": "Die Bildgröße bis zur gewählten **Breite**. Eine schmalere Aufnahme wird nie vergrößert."
     }
   ],
   "changes": [
@@ -42,7 +46,7 @@
       "text": "Transparente Bereiche einer WebM mit Alphakanal bleiben nicht transparent; das GIF hat keine transparente Farbe."
     },
     {
-      "text": "Eine Aufnahme über 480 px Breite wird verkleinert: Aus 1280 × 720 wird 480 × 270."
+      "text": "Eine breitere Aufnahme wird auf die gewählte **Breite** verkleinert: Beim Standardwert von 480 px werden 1280 × 720 auf 480 × 270 reduziert."
     },
     {
       "text": "Jedes Einzelbild hat höchstens 256 Farben."
@@ -70,6 +74,10 @@
     {
       "q": "Funktioniert es in jedem Browser?",
       "a": "Ja, in jedem Browser, der die WebM abspielt. Animiertes GIF benötigt keinen Videoencoder des Browsers und steht daher immer unter Speichern unter…."
+    },
+    {
+      "q": "Kann ich auf der Befehlszeile aus einer WebM-Datei ein GIF erstellen?",
+      "a": "Ja, auf einem Computer mit Chrome, Chromium oder Edge. `gladoffice convert clip.webm --to gif` speichert `clip.gif` neben der Aufnahme. `--width` (16 bis 720 px) und `--fps` (1 bis 24) entsprechen den Einstellungen **Breite** und **Bildrate** im Dialog."
     }
   ]
 }

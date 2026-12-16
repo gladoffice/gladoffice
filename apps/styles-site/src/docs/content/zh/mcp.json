@@ -407,7 +407,7 @@
   "be6b2f6cad9a190c": "将曲库中的乐曲复制到新的.gladmusic文件，或让out路径以.mxl结尾以输出MusicXML：曲库有经核验的原始乐谱时直接使用，否则从乐曲导出。",
   "d325f0d576ce5612": "not-ai或模型名（Claude Fable 5.2、GPT 6.2 Astra等）；每个模型均包含所有推理强度",
   "794a416549d32561": "xlsx→csv/tsv：导出显示的文本，而非底层值",
-  "f9749413de918171": "docx→pdf：none仅显示最终文本（默认all）",
+  "da8c1f6bd63c5df9": "docx→pdf：all显示批注和修订（默认）；none仅显示最终文本",
   "f3150b24752ffa4a": "搜索CC0 3D模型库，查看模型ID、名称、类别、尺寸（米）和三角形数。在design_apply中以{\"op\":\"addModel3d\",\"src\":\"model:<id>\"}使用ID，也可在3D场景节点中使用\"library\":\"<id>\"。未安装模型库时会给出提示。",
   "9b7f3d9fda5255e7": "类别可取furniture、office、electronics、kitchen、food、buildings、street、nature、vehicles、space、people、animals、props或shapes",
   "a0b8eb99bc564582": "最多返回的结果数（默认20）",
@@ -420,5 +420,8 @@
   "2281917de8dc336c": "改为识别文字（OCR）",
   "caacdd9b2f2fd4d3": "OCR语言：eng+deu（默认为eng）",
   "7a67013709e0d440": "作曲家ID（bach、chopin等）、other-classical、模型名（Claude Fable 5.2、GPT 6.2 Astra等，每个模型均包含所有推理强度），或human和ai这两个分组",
-  "c3469e6c45142491": ".glad帧：在沙箱中运行你信任的代码，否则使用封面帧"
+  "c3469e6c45142491": ".glad帧：在沙箱中运行你信任的代码，否则使用封面帧",
+  "69226b7234a79b3c": "视频→gif：s",
+  "00caa6b76b6a8cfe": "视频30，gif/apng/webp为15；视频→gif为1-24",
+  "35d1e8fd613ca22a": "svg：px；视频→gif：16-720（480）"
 }

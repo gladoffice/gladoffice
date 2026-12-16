@@ -3640,6 +3640,17 @@
     "id"
   ],
   "packages/viewer-paged/src/locales|pageLabel": ["fr"],
+  "packages/viewer-video/src/locales|gifFps": [
+    "de",
+    "es",
+    "pt",
+    "it",
+    "nl",
+    "cs",
+    "vi",
+    "id",
+    "ms"
+  ],
   "packages/viewer-video/src/locales|pause": ["fr", "de"],
   "packages/viewer-video/src/locales|position": ["fr", "de"],
   "packages/viewer-video/src/locales|video": ["de", "it", "nl", "cs", "vi", "id", "ms"],

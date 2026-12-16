@@ -1,6 +1,6 @@
 {
   "title": "Convertir WebM en GIF gratuit, sans envoi | GladOffice",
-  "description": "Transformez un enregistrement WebM en GIF en boucle sur votre appareil. 15 images par seconde, jusqu’à 480 px de large. Gratuit, sans envoi ni compte.",
+  "description": "Transformez un enregistrement WebM de l’écran ou du navigateur en GIF en boucle sur votre appareil. Choisissez jusqu’à 720 px de large et de 10 à 24 images par seconde. Gratuit, sans envoi ni compte.",
   "h1": "Convertir WebM en GIF",
   "lead": "Transformez un enregistrement WebM en GIF affichable directement partout où une image peut l’être.",
   "app": "video",
@@ -23,18 +23,22 @@
     },
     {
       "title": "Enregistrez en GIF",
-      "text": "Choisissez Fichier › Enregistrer sous…, sélectionnez **GIF animé (.gif)** dans Type de fichier, puis choisissez où l’enregistrer."
+      "text": "Choisissez Fichier › Enregistrer sous…, puis sélectionnez **GIF animé (.gif)** dans Type de fichier."
+    },
+    {
+      "title": "Choisissez la largeur et la fréquence d’images",
+      "text": "La boîte de dialogue **Enregistrer au format GIF** vous demande de choisir la **Largeur** (240, 360, 480 ou 720 px) et la **Fréquence d’images** (10, 12, 15 ou 24 i/s). Elle propose d’abord 480 px et 15 i/s. Appuyez sur **Enregistrer**, puis choisissez l’emplacement. **Annuler** n’enregistre rien."
     }
   ],
   "kept": [
     {
-      "text": "Le passage délimité, à raison d’une image tous les 1/15 de seconde."
+      "text": "Le passage délimité, à raison d’une image par intervalle de 1/15 de seconde ou selon la **Fréquence d’images** choisie."
     },
     {
       "text": "Le minutage réel, même si la fréquence d’images de l’enregistrement varie : les images sont prises selon le temps, pas comptées."
     },
     {
-      "text": "Les dimensions de l’image, jusqu’à 480 px de large."
+      "text": "Les dimensions de l’image, dans la limite de la **Largeur** choisie. Un enregistrement plus étroit n’est jamais agrandi."
     }
   ],
   "changes": [
@@ -42,7 +46,7 @@
       "text": "Les zones transparentes d’un WebM avec canal alpha ne restent pas transparentes ; le GIF n’a pas de couleur transparente."
     },
     {
-      "text": "Un enregistrement plus large que 480 px est réduit : 1280 × 720 devient 480 × 270."
+      "text": "Un enregistrement plus large que la **Largeur** choisie est réduit : avec le réglage par défaut de 480 px, 1280 × 720 devient 480 × 270."
     },
     {
       "text": "Chaque image contient au maximum 256 couleurs."
@@ -70,6 +74,10 @@
     {
       "q": "Cela fonctionne-t-il dans tous les navigateurs ?",
       "a": "Oui, dans tout navigateur qui lit le WebM. Le GIF animé n’a pas besoin d’un encodeur vidéo du navigateur : il figure donc toujours dans Enregistrer sous."
+    },
+    {
+      "q": "Puis-je créer le GIF à partir d’un WebM en ligne de commande ?",
+      "a": "Oui, sur un ordinateur équipé de Chrome, Chromium ou Edge. La commande `gladoffice convert clip.webm --to gif` crée `clip.gif` à côté de l’enregistrement. Les options `--width` (16 à 720 px) et `--fps` (1 à 24) correspondent aux réglages **Largeur** et **Fréquence d’images** de la boîte de dialogue."
     }
   ]
 }

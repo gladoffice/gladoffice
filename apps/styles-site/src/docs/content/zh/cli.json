@@ -10,7 +10,7 @@
   "251a3f1f3577bf3f": "输出文档的元数据和结构摘要。",
   "f141cb7ab67eb131": "加密PDF文件的密码（password）",
   "01ef5c3840ae2cbf": "使用GladOffice引擎将文档转换为其他格式。.glad和.pptx导出为PDF、图片、SVG、Word、视频、动图、PowerPoint和网站（--to html），.docx和.xlsx导出为PDF，.svg导出为PDF、帧和视频，均使用应用自身的导出功能，大多在本机Chrome中运行。--to hyperframes（对.glad也可写作zip）生成HyperFrames视频合成项目，而非网站；--to zip对.pptx打包幻灯片图片，对.pdf打包页面图片，对.svg打包各帧，对归档打包其中的文件。使用`gladoffice guide export`查看所有转换路径及convert无法生成某种格式时所需的命令；使用`gladoffice export <file>`查看指定文件可用的路径。",
-  "6c3dd45904999d6d": "格式，或<category>=<format>（docs=pdf）：pdf→docx/pptx/xlsx/png/jpg/zip/txt, csv/xls/xlsb/ods→xlsx, md/markdown→docx/html/epub/pdf, docx→md/html/txt/epub/gladdoc/pdf, xlsx→csv/tsv/json/html/gladsheet/pdf, xlsm→xlsx/csv/gladsheet/tsv/json/html/pdf, gladmusic→musicxml/mid/midi/abc/wav/mp3/m4a/flac/pdf/svg/png, abc/musicxml/mxl/xml/mid/midi→gladmusic, epub→azw3, eml/png/jpg/jpeg/webp/gif/psd/tif/tiff/tga/bmp/html/htm/txt→pdf, msg→eml/pdf, ics/vcf→csv/xlsx, ipynb→py/html/pdf, ttf→otf/woff2, otf→ttf/woff2, woff/ttc/otc→ttf/otf/woff2, woff2→ttf/otf, 7z/tar/tgz/gz→zip, srt→vtt, vtt→srt, glad→pdf/png/jpg/svg/html/mp4/webm/gif/apng/webp/hyperframes/zip/docx/pptx/handouts/astro/srt/vtt, pptx→pdf/png/jpg/svg/html/mp4/webm/gif/apng/webp/hyperframes/zip/docx/handouts/glad, pptm/potx→pptx/glad/pdf/png/jpg/svg/html/mp4/webm/gif/apng/webp/hyperframes/zip/docx/handouts, ppsx→glad, svg→pdf/png/webp/gif/mp4/webm/zip/json/lottie/svg, wav→flac/mp3/m4a, flac→wav/mp3/m4a, mp3→wav/flac/m4a, m4a→wav/flac/mp3, aac/ogg/opus/mp4/webm→wav/flac/mp3/m4a, gladdoc→docx/docm/md/html/txt/epub/pdf, gladsheet→xlsx/xlsm/csv/tsv/json/html/pdf, docm/dotm/dotx→docx/md/html/txt/epub/gladdoc/pdf, xltm/xltx→xlsx/csv/tsv/json/html/gladsheet/pdf, potm/ppsm→pptx/pdf/png/jpg/svg/html/mp4/webm/gif/apng/webp/hyperframes/zip/docx/handouts/glad，png/jpg/webp/gif/psd/tif/tga/bmp/avif→相互转换，json/yaml/toml/xml/csv/tsv→相互转换（“代码与文本”的“另存为”）",
+  "9339aea2e9c2b7fb": "格式，或<category>=<format>（docs=pdf）：pdf→docx/pptx/xlsx/png/jpg/zip/txt, csv/xls/xlsb/ods→xlsx, md/markdown→docx/html/epub/pdf, docx→md/html/txt/epub/gladdoc/pdf, xlsx→csv/tsv/json/html/gladsheet/pdf, xlsm→xlsx/csv/gladsheet/tsv/json/html/pdf, gladmusic→musicxml/mid/midi/abc/wav/mp3/m4a/flac/pdf/svg/png, abc/musicxml/mxl/xml/mid/midi→gladmusic, epub→azw3, eml/png/jpg/jpeg/webp/gif/psd/tif/tiff/tga/bmp/html/htm/txt→pdf, msg→eml/pdf, ics/vcf→csv/xlsx, ipynb→py/html/pdf, ttf→otf/woff2, otf→ttf/woff2, woff/ttc/otc→ttf/otf/woff2, woff2→ttf/otf, 7z/tar/tgz/gz→zip, srt→vtt, vtt→srt, glad→pdf/png/jpg/svg/html/mp4/webm/gif/apng/webp/hyperframes/zip/docx/pptx/handouts/astro/srt/vtt, pptx→pdf/png/jpg/svg/html/mp4/webm/gif/apng/webp/hyperframes/zip/docx/handouts/glad, pptm/potx→pptx/glad/pdf/png/jpg/svg/html/mp4/webm/gif/apng/webp/hyperframes/zip/docx/handouts, ppsx→glad, svg→pdf/png/webp/gif/mp4/webm/zip/json/lottie/svg, wav→flac/mp3/m4a, flac→wav/mp3/m4a, mp3→wav/flac/m4a, m4a→wav/flac/mp3, aac/ogg/opus→wav/flac/mp3/m4a, mp4/webm→wav/flac/mp3/m4a/gif, mov/m4v→gif, gladdoc→docx/docm/md/html/txt/epub/pdf, gladsheet→xlsx/xlsm/csv/tsv/json/html/pdf, docm/dotm/dotx→docx/md/html/txt/epub/gladdoc/pdf, xltm/xltx→xlsx/csv/tsv/json/html/gladsheet/pdf, potm/ppsm→pptx/pdf/png/jpg/svg/html/mp4/webm/gif/apng/webp/hyperframes/zip/docx/handouts/glad，png/jpg/webp/gif/psd/tif/tga/bmp/avif→相互转换，json/yaml/toml/xml/csv/tsv→相互转换（“代码与文本”的“另存为”）",
   "902ec43de243f3c6": "输出文件或文件夹（默认位于输入文件旁）；未指定--to时，`convert <file> <output>`从输出路径推断格式",
   "15b1a423c90f8641": "覆盖输出文件",
   "cc8db79c8aca8864": "docx、pptx、.gladdoc、.glad：嵌入字体；all表示GladOffice的字体族及已嵌入的字体族（families），也可用逗号分隔的字体族列表（families）；默认采用文件中保存的设置",
@@ -32,8 +32,8 @@
   "23a86be3f9580617": "图片（pictures）：对指定--colors的PNG以及GIF使用Floyd–Steinberg抖动",
   "4c12f4f29822c511": "音频：WAV或FLAC的位深（默认与源音频相同；音乐导出默认16位，FLAC默认24位）",
   "21694634a12e6d9b": "音频：MP3比特率（bitrate），取MPEG-1支持的32至320kbps之间的有效比特率（默认192）",
-  "7878d141e3aeb5a9": "音乐转音频：从指定秒数开始（默认0）",
-  "5b34c2afc5e738b2": "音乐转音频：在指定秒数处停止（默认至结尾）",
+  "f2f85be5f24b1c8a": "音乐→音频、视频→gif：从指定秒数开始（默认0）",
+  "31b1d81cbc88feea": "音乐→音频、视频→gif：在指定秒数处停止（默认至结尾）",
   "aecf99c745b936f0": "音乐转pdf/svg/png：只包含音符轨，不包含自动伴奏轨",
   "a17e327e8796607d": "列出文件可导出的格式及相应命令；指定--to则实际执行（convert、render、music render、audio render或svg export）。查看全部转换路径：`gladoffice guide export`。",
   "182666c39a4aad17": "要生成的格式（format）；省略时列出可用格式及其命令",
@@ -360,5 +360,7 @@
   "66795e2df9f1154f": "扫描版PDF→docx/pptx/txt、image read --ocr：用+连接最多三个OCR语言代码（如eng+deu；默认为eng；chi_sim、jpn等见`guide pdf ocr`）；none表示不执行OCR。语言数据只从gladoffice.com下载一次，也可设置GLADOFFICE_TESSDATA_DIR",
   "86dcc57c974a3c5b": "视频、gif：在离线沙箱中运行你信任的.glad文件中的代码元素并导出各帧，否则导出封面帧",
   "525cc796f5dffdd8": "read：改为返回文字及每个词的边界框，单位为像素（此处直接执行OCR，无需应用；JPEG、PNG、GIF、TIFF、PSD和TGA无需浏览器）",
-  "d3cc5ecf2b2aea8d": ".glad配合--time、--every或--around使用时：在离线沙箱中运行你信任的代码元素，绘制指定时刻的画面，否则绘制封面帧"
+  "d3cc5ecf2b2aea8d": ".glad配合--time、--every或--around使用时：在离线沙箱中运行你信任的代码元素，绘制指定时刻的画面，否则绘制封面帧",
+  "2124e3b1a0bdf928": "mp4、webm：每秒帧数，1-60（默认30；gif、apng、webp默认15；svg：1-120，默认沿用原图帧率；视频→gif：1-24，默认15）",
+  "72f7913512262d46": "svg：输出宽度（也可用--height或--scale）；视频→gif：16-720，默认480，不会放大"
 }

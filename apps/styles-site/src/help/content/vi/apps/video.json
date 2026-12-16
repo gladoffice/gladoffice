@@ -44,7 +44,7 @@
     {
       "glyph": "images",
       "title": "Tạo GIF động",
-      "text": "Lưu dưới dạng **GIF động** biến đoạn thành GIF lặp. Hoạt động trong mọi trình duyệt phát được video."
+      "text": "Lưu dưới dạng **GIF động** biến đoạn đã chọn thành ảnh GIF lặp lại, sau khi hộp thoại hỏi **Chiều rộng** và **Tốc độ khung hình**. Tính năng này hoạt động trong mọi trình duyệt phát được video."
     },
     {
       "glyph": "audio-lines",
@@ -72,7 +72,10 @@
           "text": "Không giữ độ trong suốt trong WebM."
         },
         {
-          "text": "GIF động lấy một khung mỗi 1/15 giây nên tối đa 15 khung mỗi giây. Video rộng hơn 480 px được thu về 480 px; nhỏ hơn giữ kích thước. Mỗi khung có bảng màu riêng tối đa 256 màu; các khung không đổi được gộp thành khung dài hơn; GIF lặp mãi. GIF không có âm thanh. Không giới hạn thời lượng, nên hãy đánh dấu đoạn ngắn để tệp nhỏ."
+          "text": "Lưu dưới dạng **GIF động** sẽ hỏi **Chiều rộng** là 240, 360, 480 hoặc 720 px và **Tốc độ khung hình** là 10, 12, 15 hoặc 24 fps. Lần đầu, hộp thoại dùng 480 px và 15 fps; lần sau, nó dùng các giá trị đã chọn gần nhất trong thẻ đó. **Hủy** sẽ không ghi tệp. Khi chuyển đổi hàng loạt hoặc để AI lưu, ứng dụng không hỏi mà dùng các giá trị gần nhất, hoặc 480 px và 15 fps nếu chưa có."
+        },
+        {
+          "text": "Trong mỗi giây của đoạn đã chọn, các khung hình được lấy cách đều nhau theo **Tốc độ khung hình** để tạo ảnh GIF. Video rộng hơn **Chiều rộng** đã chọn sẽ được thu nhỏ đến mức đó; video hẹp hơn giữ nguyên chiều rộng, vì GIF không bao giờ được phóng to. Chiều cao thay đổi theo tỷ lệ video. Mỗi khung hình có bảng màu riêng với tối đa 256 màu; các khung hình liên tiếp giống nhau được gộp thành một khung dài hơn; ảnh GIF lặp lại vô hạn. GIF không có âm thanh. Không có giới hạn thời lượng, vì vậy hãy đánh dấu một đoạn ngắn, chọn **Chiều rộng** nhỏ hơn và **Tốc độ khung hình** thấp hơn để tệp nhẹ hơn."
         }
       ]
     },
@@ -89,6 +92,10 @@
     {
       "q": "Tôi có thể thêm chữ, nhạc hoặc chuyển cảnh vào video không?",
       "a": "Không trong ứng dụng này. Ứng dụng phát và chuyển đổi tệp, không bao giờ thay đổi tệp: menu Tệp có Mở, Mở bằng và Lưu dưới dạng, không có Lưu. Để tạo video có chữ, nhạc, chuyển cảnh, dùng [Video](apps/movie), ứng dụng dựng video mới từ các cảnh và chứa được đoạn phim của bạn."
+    },
+    {
+      "q": "Tôi có thể tạo GIF từ video bằng dòng lệnh không?",
+      "a": "Có, với tệp MP4, WebM, MOV hoặc M4V trên máy tính có Chrome, Chromium hoặc Edge. `gladoffice convert clip.mp4 --to gif` ghi `clip.gif` cạnh tệp video bằng cùng mã xử lý với Lưu dưới dạng. `--width` nhận từ 16 đến 720 px (mặc định 480, không phóng to), `--fps` nhận từ 1 đến 24 (mặc định 15), còn `--start` và `--end` (tính bằng giây) chỉ giữ đoạn ở giữa. Nếu bỏ qua hai tùy chọn này thì dùng toàn bộ video. Tác nhân kết nối qua MCP cũng làm được việc này bằng công cụ `convert`."
     }
   ],
   "related": ["apps/audio", "apps/image", "apps/movie"]

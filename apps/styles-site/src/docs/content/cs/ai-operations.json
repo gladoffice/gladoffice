@@ -24,7 +24,7 @@
   "d388c4e89cb634ca": "úpravy stávajících bloků vybraných pomocí pole target",
   "08b3afdb1e5c887e": "nový obsah, obrázky, textová pole, grafy, záhlaví a zápatí, nastavení stránky, konce, návrh, vodoznak, styly, komentáře, sledované změny, poznámky pod čarou, hledání",
   "bf4646154ca5ed2a": "všechny úpravy z nabídky Obraz, na aktivní vrstvě nebo jako vrstva úprav",
-  "95135d3767ca4cce": "nabídka Filtr: rozostření, doostření, šum a pixelizace",
+  "e312bf7ee8fec238": "nabídka Filtr: rozostření, doostření, šum, Filmové zrno, Vinětace a pixelizace",
   "9de8b7013809027f": "ořez, velikost obrazu a plátna, přizpůsobení plátna obsahu, převrácení a otočení",
   "bb6f3be2f227f110": "výběr: vše, nic, invertovat, prolnout okraje, obdélník, elipsa, podle barvy, předmětu nebo popisu, laso a mnohoúhelník podle bodů a rychlý výběr z výchozích bodů, výběr z pixelů vrstvy",
   "b29404e5f4f9a297": "přidání, duplikování, odstranění, přejmenování a změna pořadí vrstev; viditelnost, krytí, režim prolnutí, seskupení, maskování, sloučení, výběr aktivní vrstvy a styl vrstvy; přesun a transformace jejích pixelů",
@@ -93,5 +93,6 @@
   "2f0afe64cec87dbe": "trvalé odstranění přesně zadaného textu či obsahu oblastí nebo použití uložených značek pro začernění (u podepsaných PDF odmítnuto)",
   "0854fcbb6a486765": "odstranit či rozostřit pozadí, zvětšit nebo vylepšit obrázek, použít chytré odšumění, vložit obrázek jako vrstvu, rozpoznat text (OCR)",
   "f4121055bf0b74f3": "místa, trasy, země, kamera",
-  "e27116c79882d261": "skripty pro kreslení na plátno"
+  "e27116c79882d261": "skripty pro kreslení na plátno",
+  "77265e0947fdbf4f": "výplň, přechod, tvar, text; tahy štětcem, gumou a nástrojem pro rozmazání po zadaných bodech (každý bod může obsahovat přítlak pera) podle vestavěné předvolby (tuš: sie-i, létající běl, lavírovaná tuš; olej; akvarel; suché techniky; pera) s možností přepsat libovolná pole štětce: hrot (kulatý, plochý, štětinový nebo bitmapový), zužování, křivky přítlaku, náhodné odchylky (dynamika), zrnitost papíru obrázku (textura), množství a ubývání tuše (tuš); tahy mění pixely vrstvy, nikdy její masku. editText změní textovou vrstvu; shapeLayer přidá upravitelnou vrstvu tvaru, editShape ji změní; pickColor přečte barvu pixelu"
 }

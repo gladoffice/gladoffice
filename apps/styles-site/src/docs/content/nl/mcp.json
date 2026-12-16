@@ -407,7 +407,7 @@
   "be6b2f6cad9a190c": "Kopieer een stuk uit de muziekbibliotheek naar een nieuw .gladmusic-bestand of, met een .mxl-pad als out, naar MusicXML. Gebruik de geverifieerde bronpartituur als de bibliotheek die heeft; exporteer anders het stuk zelf.",
   "d325f0d576ce5612": "not-ai of modellen (Claude Fable 5.2, GPT 6.2 Astra…), elk met alle redeneerniveaus",
   "794a416549d32561": "xlsx→csv/tsv: weergegeven tekst, niet de onderliggende waarden",
-  "f9749413de918171": "docx→pdf: none voor de uiteindelijke tekst (standaard all)",
+  "da8c1f6bd63c5df9": "docx→pdf: all toont opmerkingen en wijzigingen (standaard); none alleen de uiteindelijke tekst",
   "f3150b24752ffa4a": "Doorzoek de CC0-bibliotheek met 3D-modellen: ID’s, namen, categorieën, afmetingen in meters en aantallen driehoeken. Gebruik een ID als {\"op\":\"addModel3d\",\"src\":\"model:<id>\"} in design_apply of als \"library\":\"<id>\" in een knooppunt van een 3D-scène. Geeft aan wanneer de bibliotheek niet is geïnstalleerd.",
   "9b7f3d9fda5255e7": "categorie: furniture, office, electronics, kitchen, food, buildings, street, nature, vehicles, space, people, animals, props of shapes",
   "a0b8eb99bc564582": "maximumaantal resultaten (standaard 20)",
@@ -420,5 +420,8 @@
   "2281917de8dc336c": "herken in plaats daarvan de tekst (OCR)",
   "caacdd9b2f2fd4d3": "OCR-talen: eng+deu (eng)",
   "7a67013709e0d440": "componist-ID’s (bach, chopin…), other-classical, modelnamen (Claude Fable 5.2, GPT 6.2 Astra…, elk met alle redeneerniveaus) of de groepen human en ai",
-  "c3469e6c45142491": "beelden uit .glad-bestanden: voer de code die je vertrouwt in een sandbox uit; gebruik anders de stilstaande beelden"
+  "c3469e6c45142491": "beelden uit .glad-bestanden: voer de code die je vertrouwt in een sandbox uit; gebruik anders de stilstaande beelden",
+  "69226b7234a79b3c": "video→gif: s",
+  "00caa6b76b6a8cfe": "30 voor video, 15 voor gif/apng/webp; 1-24 voor video→gif",
+  "35d1e8fd613ca22a": "svg: px; video→gif: 16-720 (480)"
 }

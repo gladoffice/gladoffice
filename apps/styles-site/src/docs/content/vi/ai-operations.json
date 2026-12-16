@@ -24,7 +24,7 @@
   "d388c4e89cb634ca": "Sửa các khối hiện có bằng cách chỉ định target",
   "08b3afdb1e5c887e": "nội dung mới, hình ảnh, hộp văn bản, biểu đồ, đầu/chân trang, thiết lập trang, ngắt, thiết kế, hình mờ, kiểu, bình luận, thay đổi được theo dõi, cước chú, tìm kiếm",
   "bf4646154ca5ed2a": "Mọi phép hiệu chỉnh trong trình đơn Hình ảnh, áp dụng lên lớp đang hoạt động hoặc dưới dạng lớp hiệu chỉnh",
-  "95135d3767ca4cce": "Trình đơn Bộ lọc: làm mờ, làm sắc, nhiễu và điểm ảnh hóa",
+  "e312bf7ee8fec238": "Trình đơn Bộ lọc: làm mờ, làm sắc, nhiễu, Hạt phim, Tối góc và điểm ảnh hóa",
   "9de8b7013809027f": "xén, kích thước ảnh, kích thước khung vẽ, thu khung vẽ vừa nội dung, lật, xoay",
   "bb6f3be2f227f110": "vùng chọn: chọn tất cả, bỏ chọn, đảo vùng chọn, làm mềm biên, hình chữ nhật, elip, theo màu, theo chủ thể, theo mô tả, thòng lọng và đa giác từ các điểm, chọn nhanh từ các điểm khởi đầu, chọn từ điểm ảnh của một lớp",
   "b29404e5f4f9a297": "Thêm, nhân đôi, xóa, đổi tên, đổi thứ tự, hiển thị, độ mờ đục, chế độ hòa trộn, nhóm, mặt nạ, gộp, lớp đang hoạt động và kiểu lớp; di chuyển và biến đổi các pixel của lớp",
@@ -93,5 +93,6 @@
   "2f0afe64cec87dbe": "xóa vĩnh viễn văn bản khớp chính xác, nội dung trong vùng chỉ định, hoặc nội dung bên dưới các dấu bôi xóa đã lưu trong tệp (từ chối với PDF đã ký)",
   "0854fcbb6a486765": "xóa hoặc làm mờ nền, phóng to hoặc cải thiện ảnh, khử nhiễu thông minh, chèn ảnh dưới dạng lớp, nhận dạng văn bản (OCR)",
   "f4121055bf0b74f3": "địa điểm, tuyến đường, quốc gia, máy quay",
-  "e27116c79882d261": "tập lệnh cho vùng vẽ"
+  "e27116c79882d261": "tập lệnh cho vùng vẽ",
+  "77265e0947fdbf4f": "Tô màu, chuyển sắc, hình dạng, văn bản; nét cọ, tẩy và miết đi qua các điểm (mỗi điểm có thể mang lực nhấn bút), sử dụng thiết lập có sẵn (mực: tả ý, phi bạch, loang thủy mặc; sơn dầu; màu nước; chất liệu khô; bút) và giá trị ghi đè ở bất kỳ trường cọ nào: đầu cọ (tròn, dẹt, lông cọ hoặc đầu cọ bitmap), thuôn nét, đường cong lực nhấn, dao động (động lực), vân giấy trên ảnh (kết cấu), lượng mực và cạn mực (mực); chúng vẽ lên điểm ảnh của lớp, không vẽ lên mặt nạ. editText chỉnh sửa lớp văn bản; shapeLayer thêm lớp hình có thể sửa, editShape chỉnh sửa lớp đó; pickColor đọc màu của một điểm ảnh"
 }

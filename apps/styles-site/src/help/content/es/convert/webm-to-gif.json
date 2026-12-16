@@ -1,6 +1,6 @@
 {
   "title": "Convertir WebM a GIF gratis, sin subir archivos | GladOffice",
-  "description": "Convierte grabaciones WebM de pantalla o navegador en GIF en bucle en tu dispositivo. 15 fotogramas por segundo y hasta 480 px. Gratis y sin cuenta.",
+  "description": "Convierte una grabación WebM de la pantalla o del navegador en un GIF en bucle en tu dispositivo. Elige hasta 720 px de ancho y de 10 a 24 fotogramas por segundo. Gratis, sin subidas ni cuenta.",
   "h1": "Convertir WebM a GIF",
   "lead": "Convierte una grabación WebM en un GIF que se muestre integrado donde se pueda mostrar una imagen.",
   "app": "video",
@@ -23,18 +23,22 @@
     },
     {
       "title": "Guarda como GIF",
-      "text": "Elige Archivo › Guardar como…, selecciona **GIF animado (.gif)** en Guardar como tipo y elige dónde guardarlo."
+      "text": "Elige Archivo › Guardar como… y selecciona **GIF animado (.gif)** en Guardar como tipo."
+    },
+    {
+      "title": "Elige el ancho y la frecuencia de fotogramas",
+      "text": "El cuadro de diálogo **Guardar como GIF** te pide el **Ancho** (240, 360, 480 o 720 px) y la **Frecuencia de fotogramas** (10, 12, 15 o 24 fps). Los valores iniciales son 480 px y 15 fps. Pulsa **Guardar** y elige dónde guardar el archivo. **Cancelar** no guarda nada."
     }
   ],
   "kept": [
     {
-      "text": "La parte marcada, un fotograma cada 1/15 de segundo."
+      "text": "La parte marcada: un fotograma cada 1/15 de segundo o al ritmo que marque la **Frecuencia de fotogramas** que elijas."
     },
     {
       "text": "Los tiempos reales incluso si varía la frecuencia de fotogramas: se toman por tiempo, no se cuentan."
     },
     {
-      "text": "Las dimensiones de imagen, hasta 480 px de ancho."
+      "text": "Las dimensiones de la imagen, hasta el **Ancho** que elijas. Una grabación más estrecha nunca se amplía."
     }
   ],
   "changes": [
@@ -42,7 +46,7 @@
       "text": "Las zonas transparentes de un WebM con canal alfa no conservan transparencia; el GIF no tiene color transparente."
     },
     {
-      "text": "Una grabación de más de 480 px de ancho se reduce: 1280 × 720 pasa a 480 × 270."
+      "text": "Si la grabación supera el **Ancho** que elijas, se reduce: con el valor por defecto de 480 px, 1280 × 720 pasa a 480 × 270."
     },
     {
       "text": "Cada fotograma tiene como máximo 256 colores."
@@ -70,6 +74,10 @@
     {
       "q": "¿Funciona en cualquier navegador?",
       "a": "Sí, en cualquiera que reproduzca WebM. GIF animado no necesita un codificador de vídeo del navegador, así que siempre está en Guardar como."
+    },
+    {
+      "q": "¿Puedo crear el GIF a partir de un WebM en la línea de comandos?",
+      "a": "Sí, en un equipo con Chrome, Chromium o Edge. El comando `gladoffice convert clip.webm --to gif` crea `clip.gif` junto a la grabación. Las opciones `--width` (de 16 a 720 px) y `--fps` (de 1 a 24) equivalen a **Ancho** y **Frecuencia de fotogramas** en el cuadro de diálogo."
     }
   ]
 }

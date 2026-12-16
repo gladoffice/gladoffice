@@ -1,6 +1,6 @@
 {
   "title": "Đổi MP4 sang GIF miễn phí trong trình duyệt | GladOffice",
-  "description": "Tạo GIF động từ đoạn MP4 trên thiết bị. Rộng tối đa 480 px, 15 khung mỗi giây, lặp lại. Miễn phí, không tải lên hay hình mờ.",
+  "description": "Tạo GIF động từ một đoạn video MP4 ngay trên thiết bị của bạn. Chọn chiều rộng từ 240 đến 720 px và từ 10 đến 24 khung hình mỗi giây. Miễn phí, không tải lên và không có dấu chìm.",
   "h1": "Đổi MP4 sang GIF",
   "lead": "Chọn vài giây video rồi chuyển thành GIF lặp cho trò chuyện, tài liệu hoặc báo lỗi.",
   "app": "video",
@@ -23,26 +23,30 @@
     },
     {
       "title": "Lưu dưới dạng GIF",
-      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **GIF động (.gif)** trong Loại tệp rồi chọn nơi lưu."
+      "text": "Chọn Tệp › Lưu dưới dạng, rồi chọn **GIF động (.gif)** ở mục loại tệp."
+    },
+    {
+      "title": "Chọn chiều rộng và tốc độ khung hình",
+      "text": "Hộp thoại **Lưu dưới dạng GIF** hỏi **Chiều rộng** (240, 360, 480 hoặc 720 px) và **Tốc độ khung hình** (10, 12, 15 hoặc 24 fps), mặc định là 480 px và 15 fps. Bấm **Lưu** rồi chọn nơi lưu. **Hủy** sẽ không ghi tệp."
     }
   ],
   "kept": [
     {
-      "text": "Mọi khoảnh khắc của đoạn, mỗi 1/15 giây một khung."
+      "text": "Mọi khoảnh khắc trong đoạn: mỗi 1/15 giây một khung hình, hoặc theo **Tốc độ khung hình** bạn chọn."
     },
     {
       "text": "Thời gian: GIF dài bằng đoạn."
     },
     {
-      "text": "Tỷ lệ ảnh. Video rộng tối đa 480 px giữ cỡ."
+      "text": "Tỷ lệ khung hình. Video hẹp hơn **Chiều rộng** đã chọn sẽ giữ nguyên kích thước: GIF không bao giờ được phóng to."
     }
   ],
   "changes": [
     {
-      "text": "Video rộng hơn bị thu về 480 px: 1920 × 1080 thành GIF 480 × 270."
+      "text": "Video rộng hơn **Chiều rộng** đã chọn sẽ được thu nhỏ. Ở mức mặc định 480 px, video 1920 × 1080 trở thành GIF 480 × 270."
     },
     {
-      "text": "Video 30 hoặc 60 khung mỗi giây thành 15 khung mỗi giây."
+      "text": "Video 30 hoặc 60 khung hình mỗi giây thành GIF 15 khung hình mỗi giây, hoặc tối đa 24 nếu bạn chọn **Tốc độ khung hình** đó."
     },
     {
       "text": "Mỗi khung tối đa 256 màu nên chuyển sắc mượt có thể thành dải."
@@ -58,7 +62,7 @@
     {
       "h2": "Giữ GIF nhỏ",
       "paragraphs": [
-        "GIF nén kém MP4 nhiều, ứng dụng Video không giới hạn thời lượng. Mỗi giây thêm tối đa 15 khung nên chỉ đánh dấu đoạn cần. Khung không đổi lưu một lần, giúp giảm dung lượng bản ghi màn hình và cảnh tĩnh."
+        "GIF nén kém hơn MP4 nhiều và ứng dụng Video không giới hạn thời lượng. Mỗi giây video thêm số khung hình theo **Tốc độ khung hình**, mặc định là 15, nên chỉ đánh dấu những giây cần thiết. **Chiều rộng** nhỏ hơn và **Tốc độ khung hình** thấp hơn cũng làm tệp nhẹ hơn. Các khung hình liên tiếp giống nhau chỉ được lưu một lần, hữu ích cho bản ghi màn hình và cảnh tĩnh."
       ]
     },
     {
@@ -72,6 +76,10 @@
     {
       "q": "Mọi trình duyệt đều tạo GIF được?",
       "a": "Có, mọi trình duyệt phát MP4 được. GIF do bộ mã hóa nhỏ đi kèm GladOffice ghi, không phải trình duyệt, nên GIF động luôn có trong Lưu dưới dạng."
+    },
+    {
+      "q": "Tôi có thể tạo GIF bằng dòng lệnh không?",
+      "a": "Có, trên máy tính có Chrome, Chromium hoặc Edge. `gladoffice convert clip.mp4 --to gif` ghi `clip.gif` cạnh video. Các tùy chọn `--width`, `--fps`, `--start` và `--end` đặt chiều rộng, tốc độ khung hình và đoạn cần chuyển đổi. Trang [ứng dụng Video](apps/video) liệt kê các giới hạn."
     }
   ],
   "related": [

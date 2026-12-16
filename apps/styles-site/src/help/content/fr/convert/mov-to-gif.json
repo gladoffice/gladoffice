@@ -1,6 +1,6 @@
 {
   "title": "Convertir MOV en GIF gratuitement, sans envoi | GladOffice",
-  "description": "Transformez un MOV d’iPhone ou une capture Mac en GIF en boucle sur votre appareil. Choisissez l’extrait, jusqu’à 480 px de large. Gratuit, sans compte.",
+  "description": "Transformez un fichier MOV d’iPhone ou un enregistrement de l’écran d’un Mac en GIF en boucle sur votre appareil. Marquez les secondes utiles et choisissez une largeur jusqu’à 720 px. Gratuit, sans envoi ni compte.",
   "h1": "Convertir MOV en GIF",
   "lead": "Transformez un enregistrement d’écran ou un clip de téléphone en GIF à coller dans un ticket, une conversation ou un tutoriel.",
   "app": "video",
@@ -19,12 +19,16 @@
     },
     {
       "title": "Enregistrez au format GIF",
-      "text": "Choisissez Fichier › Enregistrer sous…, sélectionnez **GIF animé (.gif)** dans Type de fichier, puis l’emplacement."
+      "text": "Choisissez Fichier › Enregistrer sous…, puis sélectionnez **GIF animé (.gif)** dans Type de fichier."
+    },
+    {
+      "title": "Choisissez la largeur et la fréquence d’images",
+      "text": "La boîte de dialogue **Enregistrer au format GIF** vous demande de choisir la **Largeur** (240, 360, 480 ou 720 px) et la **Fréquence d’images** (10, 12, 15 ou 24 i/s). Elle propose d’abord 480 px et 15 i/s. Appuyez sur **Enregistrer**, puis choisissez l’emplacement. **Annuler** n’enregistre rien."
     }
   ],
   "kept": [
     {
-      "text": "L’extrait marqué, à raison d’une image tous les 1/15 de seconde, avec sa durée réelle."
+      "text": "L’extrait marqué, avec sa durée réelle, à raison d’une image par intervalle de 1/15 de seconde ou selon la **Fréquence d’images** choisie."
     },
     {
       "text": "Les proportions de la vidéo, y compris le portrait de l’iPhone."
@@ -35,10 +39,10 @@
   ],
   "changes": [
     {
-      "text": "Les captures Retina sont larges, mais le GIF est limité à 480 px : une capture de 2880 × 1800 devient 480 × 300, rendant les petits textes difficiles à lire. Enregistrez une zone plus petite pour garder un texte lisible."
+      "text": "Les enregistrements d’un écran Retina sont larges, mais le GIF ne dépasse pas la **Largeur** choisie, soit 720 px au maximum : avec le réglage par défaut de 480 px, un enregistrement de 2880 × 1800 passe à 480 × 300, ce qui rend les petits caractères difficiles à lire. Enregistrez une zone plus petite pour garder un texte lisible."
     },
     {
-      "text": "Une vidéo portrait de 1080 × 1920 devient 480 × 853."
+      "text": "Une vidéo verticale de 1080 × 1920 filmée au téléphone passe à 480 × 853 avec la **Largeur** par défaut. Il s’agit de la largeur du GIF, pas de son plus grand côté."
     },
     {
       "text": "Chaque image est réduite à 256 couleurs au maximum."
@@ -58,11 +62,15 @@
   "faq": [
     {
       "q": "Quelle durée peut avoir le GIF ?",
-      "a": "Il n’y a pas de limite, mais chaque seconde ajoute jusqu’à 15 images. Gardez seulement les quelques secondes nécessaires."
+      "a": "Il n’y a pas de limite, mais chaque seconde ajoute le nombre d’images indiqué par la **Fréquence d’images**, soit 15 par défaut et 24 au maximum. Gardez seulement les quelques secondes nécessaires."
     },
     {
       "q": "Le GIF garde-t-il les clics et surbrillances de ma capture ?",
-      "a": "Oui, tout ce qui est dessiné dans les images vidéo entre dans le GIF à 15 images par seconde. Les éclats très brefs peuvent tomber entre deux images."
+      "a": "Oui, tout ce qui apparaît dans les images de la vidéo se retrouve dans le GIF à 15 images par seconde, sauf si vous choisissez une autre **Fréquence d’images**. Les éclats très brefs peuvent tomber entre deux images. Une fréquence plus élevée réduit ce risque."
+    },
+    {
+      "q": "Puis-je créer le GIF à partir d’un MOV en ligne de commande ?",
+      "a": "Oui, si Chrome, Chromium ou Edge peut lire l’enregistrement sur votre ordinateur. La commande `gladoffice convert recording.mov --to gif` crée `recording.gif` à côté de l’enregistrement. Les options `--start` et `--end` (en secondes) ne conservent que l’extrait compris entre ces deux points."
     }
   ],
   "related": [

@@ -24,7 +24,7 @@
   "d388c4e89cb634ca": "bestaande blokken bewerken aan de hand van hun doelverwijzing",
   "08b3afdb1e5c887e": "nieuwe inhoud, afbeeldingen, tekstvakken, grafieken, kop- en voettekst, pagina-instelling, einden, ontwerp, watermerk, stijlen, opmerkingen, bijgehouden wijzigingen, voetnoten en zoeken",
   "bf4646154ca5ed2a": "alle aanpassingen uit het menu Afbeelding, op de actieve laag of als aanpassingslaag",
-  "95135d3767ca4cce": "het menu Filter: vervagen, verscherpen, ruis en pixeleffect",
+  "e312bf7ee8fec238": "het menu Filter: vervagen, verscherpen, ruis, Filmkorrel, Vignettering en pixeleffect",
   "9de8b7013809027f": "bijsnijden, afbeeldings- en canvasgrootte, canvas aanpassen aan inhoud, spiegelen en draaien",
   "bb6f3be2f227f110": "selectie: alles, niets, omkeren, zachte rand, rechthoek, ellips, op kleur, onderwerp of beschrijving, lasso en veelhoek via punten en snelle selectie vanaf startpunten, of vanuit de pixels van een laag",
   "b29404e5f4f9a297": "lagen toevoegen, dupliceren, verwijderen, hernoemen en herschikken; zichtbaarheid, dekking en overvloeimodus instellen, groeperen, maskeren, samenvoegen, de actieve laag en laagstijl kiezen; pixels verplaatsen en transformeren",
@@ -93,5 +93,6 @@
   "2f0afe64cec87dbe": "exacte tekst, gebieden of inhoud onder opgeslagen lakmarkeringen definitief verwijderen (niet toegestaan bij ondertekende PDF’s)",
   "0854fcbb6a486765": "de achtergrond verwijderen of vervagen, vergroten of verbeteren, slimme ruisonderdrukking toepassen, een afbeelding als laag invoegen, tekst herkennen (OCR)",
   "f4121055bf0b74f3": "plaatsen, routes, landen, camera",
-  "e27116c79882d261": "canvasscripts"
+  "e27116c79882d261": "canvasscripts",
+  "77265e0947fdbf4f": "vulling, verloop, vorm, tekst; penseel-, gum- en veegstreken langs punten (elk punt kan de pendruk bevatten), op basis van een ingebouwde voorinstelling (inkt: xieyi, vliegend wit, gewassen inkt; olieverf; aquarel; droge technieken; pennen) met eventuele aangepaste penseelvelden: punt (rond, plat, met haren of een bitmap), versmalling, drukcurven, willekeurige variatie (dynamiek), korrel van het papier van de afbeelding (textuur), inktvoorraad en opdrogen (inkt); de streken bewerken de pixels van de laag, nooit het masker. editText wijzigt een tekstlaag; shapeLayer voegt een bewerkbare vormlaag toe, editShape wijzigt zo’n laag; pickColor leest de kleur van een pixel"
 }

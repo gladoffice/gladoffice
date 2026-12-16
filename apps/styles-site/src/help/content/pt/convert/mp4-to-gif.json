@@ -1,6 +1,6 @@
 {
   "title": "Converta MP4 em GIF grátis no navegador, sem envio | GladOffice",
-  "description": "Crie GIF animado de um trecho de MP4 no dispositivo. Até 480 px de largura, 15 quadros por segundo, em loop. Grátis, sem envio nem marca-d'água.",
+  "description": "Crie um GIF animado com um trecho de vídeo MP4 no seu dispositivo. Escolha de 240 a 720 px de largura e de 10 a 24 quadros por segundo. Grátis, sem envio nem marca-d'água.",
   "h1": "Converta MP4 em GIF",
   "lead": "Escolha alguns segundos de um vídeo e transforme em GIF em loop para uma conversa, documento ou relato de erro.",
   "app": "video",
@@ -23,26 +23,30 @@
     },
     {
       "title": "Salve como GIF",
-      "text": "Escolha Arquivo › Salvar Como…, selecione **GIF animado (.gif)** em Salvar como tipo e escolha onde salvar."
+      "text": "Escolha Arquivo › Salvar Como… e selecione **GIF animado (.gif)** em Salvar como tipo."
+    },
+    {
+      "title": "Escolha a largura e a taxa de quadros",
+      "text": "A caixa de diálogo **Salvar como GIF** pede a **Largura** (240, 360, 480 ou 720 px) e a **Taxa de quadros** (10, 12, 15 ou 24 fps) e começa com 480 px e 15 fps. Clique em **Salvar** e escolha onde salvar. **Cancelar** não grava nada."
     }
   ],
   "kept": [
     {
-      "text": "Cada momento da parte, um quadro a cada 1/15 de segundo."
+      "text": "Cada momento do trecho, com um quadro a cada 1/15 de segundo ou na frequência indicada pela **Taxa de quadros** escolhida."
     },
     {
       "text": "A temporização: o GIF dura o mesmo tempo que a parte."
     },
     {
-      "text": "As proporções da imagem. Um vídeo de até 480 px de largura mantém o tamanho."
+      "text": "As proporções da imagem. Um vídeo mais estreito que a **Largura** escolhida mantém o tamanho: o GIF nunca é ampliado."
     }
   ],
   "changes": [
     {
-      "text": "Um vídeo mais largo é reduzido a 480 px de largura: um vídeo de 1920 × 1080 vira um GIF de 480 × 270."
+      "text": "Um vídeo mais largo é reduzido à **Largura** escolhida: com o padrão de 480 px, um vídeo de 1920 × 1080 vira um GIF de 480 × 270."
     },
     {
-      "text": "Um vídeo de 30 ou 60 quadros por segundo vira 15 quadros por segundo."
+      "text": "Um vídeo de 30 ou 60 quadros por segundo vira um GIF de 15 quadros por segundo ou, no máximo, 24 se você escolher essa **Taxa de quadros**."
     },
     {
       "text": "Cada quadro tem no máximo 256 cores, então gradientes suaves podem mostrar faixas."
@@ -58,7 +62,7 @@
     {
       "h2": "Mantenha o GIF pequeno",
       "paragraphs": [
-        "Um GIF comprime muito menos que MP4, e o app Vídeo não define limite de duração. Cada segundo de vídeo adiciona até 15 quadros, então marque só os segundos necessários. Quadros que não mudam são armazenados uma vez, o que ajuda com gravações de tela e cenas estáticas."
+        "A compressão de um GIF é bem menor que a de um MP4, e o app Vídeo não limita a duração. Cada segundo de vídeo adiciona o número de quadros indicado pela **Taxa de quadros**, 15 por padrão, então marque só os segundos necessários. Reduzir a **Largura** e a **Taxa de quadros** também diminui o tamanho do arquivo. Quadros que não mudam são armazenados uma vez, o que ajuda com gravações de tela e cenas estáticas."
       ]
     },
     {
@@ -72,6 +76,10 @@
     {
       "q": "Todos os navegadores criam GIFs?",
       "a": "Sim, todos que conseguem reproduzir o MP4. O GIF é gravado por um pequeno codificador incluído no GladOffice, não pelo navegador, então GIF animado sempre aparece em Salvar Como."
+    },
+    {
+      "q": "Posso criar o GIF pela linha de comando?",
+      "a": "Sim, em um computador com Chrome, Chromium ou Edge. `gladoffice convert clip.mp4 --to gif` grava `clip.gif` na mesma pasta do vídeo. `--width`, `--fps`, `--start` e `--end` definem a largura, a taxa de quadros e o trecho. A página do [app Vídeo](apps/video) lista os limites dessas opções."
     }
   ],
   "related": [

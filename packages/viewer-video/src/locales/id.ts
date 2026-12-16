@@ -34,11 +34,11 @@ export default {
   opusSound:
     'Audio menggunakan Opus karena peramban ini tidak dapat mengodekan AAC. Beberapa pemutar dan aplikasi mungkin tidak dapat memutarnya',
   // English until translated
-  gifTitle: 'Save as GIF',
-  gifWidth: 'Width',
-  gifFrameRate: 'Frame rate',
+  gifTitle: 'Simpan sebagai GIF',
+  gifWidth: 'Lebar',
+  gifFrameRate: 'Laju bingkai',
   gifFps: '{n} fps',
-  save: 'Save',
-  cancel: 'Cancel',
-  close: 'Close',
+  save: 'Simpan',
+  cancel: 'Batal',
+  close: 'Tutup',
 } satisfies Record<keyof typeof en, string>

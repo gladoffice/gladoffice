@@ -44,7 +44,7 @@
     {
       "glyph": "images",
       "title": "Crea un GIF animado",
-      "text": "Guardar como **GIF animado** convierte el fragmento en un GIF en bucle. Funciona en cualquier navegador que reproduzca el vídeo."
+      "text": "Guardar como **GIF animado** convierte el fragmento en un GIF en bucle tras pedirte el **Ancho** y la **Frecuencia de fotogramas** en un cuadro de diálogo. Funciona en cualquier navegador que reproduzca el vídeo."
     },
     {
       "glyph": "audio-lines",
@@ -72,7 +72,10 @@
           "text": "No se conserva la transparencia de un WebM."
         },
         {
-          "text": "Un GIF animado toma un fotograma cada 1/15 de segundo, así que tiene como máximo 15 por segundo. Los vídeos de más de 480 px de ancho se reducen a 480 px; los menores conservan su tamaño. Cada fotograma tiene su paleta de hasta 256 colores, los que no cambian se unen en uno más largo y el GIF se repite indefinidamente. Un GIF no tiene sonido. No hay límite de duración; marca un fragmento corto para que el archivo sea pequeño."
+          "text": "Al elegir Guardar como **GIF animado**, se te piden el **Ancho** (240, 360, 480 o 720 px) y la **Frecuencia de fotogramas** (10, 12, 15 o 24 fps). El cuadro de diálogo muestra al principio 480 px y 15 fps y, en adelante, los últimos valores que elegiste en esa pestaña. **Cancelar** no guarda nada. Al convertir por lotes o guardar mediante IA, se usan sin preguntar los últimos valores elegidos o, en su defecto, 480 px y 15 fps."
+        },
+        {
+          "text": "Cada segundo, el GIF toma del fragmento tantos fotogramas como indique la **Frecuencia de fotogramas**, a intervalos regulares. Si el vídeo supera el **Ancho** elegido, se reduce a ese ancho; si es más estrecho, conserva el suyo. El GIF nunca se amplía y su altura respeta las proporciones del vídeo. Cada fotograma tiene su propia paleta de hasta 256 colores. Los fotogramas idénticos se combinan en uno de mayor duración y el GIF se repite indefinidamente. Un GIF no tiene sonido. No hay límite de duración. Para que el archivo sea pequeño, marca un fragmento corto y reduce el **Ancho** y la **Frecuencia de fotogramas**."
         }
       ]
     },
@@ -89,6 +92,10 @@
     {
       "q": "¿Puedo añadir texto, música o transiciones a un vídeo?",
       "a": "No en esta aplicación. Reproduce y convierte un archivo, pero nunca lo modifica: su menú Archivo tiene Abrir, Abrir con y Guardar como, no Guardar. Para crear un vídeo con texto, música y transiciones, usa [Vídeo](apps/movie), que crea un vídeo nuevo a partir de escenas y puede incluir tu clip."
+    },
+    {
+      "q": "¿Puedo crear un GIF a partir de un vídeo en la línea de comandos?",
+      "a": "Sí, con un archivo MP4, WebM, MOV o M4V en un equipo con Chrome, Chromium o Edge. El comando `gladoffice convert clip.mp4 --to gif` crea `clip.gif` junto al vídeo con el mismo código que Guardar como. La opción `--width` admite de 16 a 720 px (480 por defecto, sin ampliar nunca la imagen) y `--fps`, de 1 a 24 (15 por defecto). Con `--start` y `--end` (en segundos) se conserva solo el fragmento entre ambos puntos; sin esas opciones se usa todo el vídeo. Un agente que conectes por MCP puede hacer lo mismo con la herramienta `convert`."
     }
   ],
   "related": ["apps/audio", "apps/image", "apps/movie"]

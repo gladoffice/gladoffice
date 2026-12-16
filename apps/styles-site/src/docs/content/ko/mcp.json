@@ -407,7 +407,7 @@
   "be6b2f6cad9a190c": "음악 라이브러리의 곡을 새 .gladmusic 파일에 복사합니다. out이 .mxl이면 MusicXML로 저장합니다. 라이브러리에 검증된 원본 악보가 있으면 이를 사용하고, 없으면 곡에서 내보냅니다.",
   "d325f0d576ce5612": "not-ai 또는 각 모델(Claude Fable 5.2, GPT 6.2 Astra…)의 모든 추론 강도",
   "794a416549d32561": "xlsx→csv/tsv: 실제 값 대신 표시된 텍스트",
-  "f9749413de918171": "docx→pdf: none은 최종 텍스트(기본값 all)",
+  "da8c1f6bd63c5df9": "docx→pdf: all은 메모와 변경 내용 표시(기본값), none은 최종 텍스트만 표시",
   "f3150b24752ffa4a": "CC0 3D 모델 라이브러리에서 ID, 이름, 카테고리, 미터 단위 크기, 삼각형 수를 검색합니다. ID를 design_apply에서 {\"op\":\"addModel3d\",\"src\":\"model:<id>\"}로 사용하거나 3D 장면 노드에서 \"library\":\"<id>\"로 사용합니다. 라이브러리가 설치되지 않은 경우 이를 알려줍니다.",
   "9b7f3d9fda5255e7": "카테고리: furniture, office, electronics, kitchen, food, buildings, street, nature, vehicles, space, people, animals, props 또는 shapes",
   "a0b8eb99bc564582": "최대 결과 수(기본값 20)",
@@ -420,5 +420,8 @@
   "2281917de8dc336c": "대신 텍스트 인식(OCR) 수행",
   "caacdd9b2f2fd4d3": "OCR 언어: eng+deu(기본값: eng)",
   "7a67013709e0d440": "작곡가 ID(bach, chopin 등), other-classical, 모델 이름(Claude Fable 5.2, GPT 6.2 Astra 등, 각 모델의 모든 추론 강도 포함) 또는 그룹 이름 human, ai",
-  "c3469e6c45142491": ".glad 프레임: 신뢰하는 코드를 샌드박스에서 실행. 그 외에는 포스터 프레임 사용"
+  "c3469e6c45142491": ".glad 프레임: 신뢰하는 코드를 샌드박스에서 실행. 그 외에는 포스터 프레임 사용",
+  "69226b7234a79b3c": "video→gif: s",
+  "00caa6b76b6a8cfe": "동영상 30, gif/apng/webp 15, 동영상→gif 1-24",
+  "35d1e8fd613ca22a": "svg: px; video→gif: 16-720 (480)"
 }

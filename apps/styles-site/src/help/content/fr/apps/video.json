@@ -44,7 +44,7 @@
     {
       "glyph": "images",
       "title": "Créez un GIF animé",
-      "text": "Enregistrer sous **GIF animé** transforme le passage en GIF en boucle. Cela fonctionne dans tout navigateur capable de lire la vidéo."
+      "text": "Enregistrer sous **GIF animé** transforme le passage en GIF en boucle après vous avoir demandé sa **Largeur** et sa **Fréquence d’images** dans une boîte de dialogue. Cela fonctionne dans tout navigateur capable de lire la vidéo."
     },
     {
       "glyph": "audio-lines",
@@ -72,7 +72,10 @@
           "text": "La transparence d’un WebM n’est pas conservée."
         },
         {
-          "text": "Un GIF animé prend une image tous les 1/15 de seconde, soit 15 images par seconde maximum. Une vidéo de plus de 480 px de large est réduite à 480 px ; une plus petite garde sa taille. Chaque image reçoit une palette de 256 couleurs maximum ; les images identiques sont regroupées en une image plus longue et le GIF boucle indéfiniment. Un GIF n’a pas de son. Il n’y a pas de limite de durée : marquez un passage court pour limiter la taille."
+          "text": "Enregistrer sous **GIF animé** vous demande de choisir la **Largeur** (240, 360, 480 ou 720 px) et la **Fréquence d’images** (10, 12, 15 ou 24 i/s). La boîte de dialogue propose d’abord 480 px et 15 i/s, puis les dernières valeurs choisies dans cet onglet. **Annuler** n’enregistre rien. Lors d’une conversion par lots ou d’un enregistrement par l’IA, les dernières valeurs choisies s’appliquent sans demande de confirmation, ou à défaut 480 px et 15 i/s."
+        },
+        {
+          "text": "Pour chaque seconde de l’extrait, le GIF prélève à intervalles réguliers le nombre d’images indiqué par la **Fréquence d’images**. Une vidéo plus large que la **Largeur** choisie est réduite à cette valeur ; une vidéo plus étroite garde sa largeur. Le GIF n’est donc jamais agrandi et sa hauteur respecte les proportions de la vidéo. Chaque image reçoit une palette de 256 couleurs maximum ; les images consécutives identiques sont regroupées en une image plus longue et le GIF boucle indéfiniment. Un GIF n’a pas de son. Il n’y a pas de limite de durée : pour limiter la taille du fichier, marquez un passage court et réduisez la **Largeur** et la **Fréquence d’images**."
         }
       ]
     },
@@ -89,6 +92,10 @@
     {
       "q": "Puis-je ajouter texte, musique ou transitions à une vidéo ?",
       "a": "Pas dans cette application. Elle lit et convertit un fichier sans le modifier : son menu Fichier contient Ouvrir, Ouvrir avec et Enregistrer sous, mais pas Enregistrer. Pour créer une vidéo avec textes, musique et transitions, utilisez [Vidéo](apps/movie), qui compose une nouvelle vidéo par scènes et peut inclure votre clip."
+    },
+    {
+      "q": "Puis-je créer un GIF à partir d’une vidéo en ligne de commande ?",
+      "a": "Oui, pour un fichier MP4, WebM, MOV ou M4V, sur un ordinateur équipé de Chrome, Chromium ou Edge. La commande `gladoffice convert clip.mp4 --to gif` crée `clip.gif` à côté de la vidéo avec le même code qu’Enregistrer sous. L’option `--width` accepte de 16 à 720 px (480 par défaut, sans agrandissement) et `--fps` de 1 à 24 (15 par défaut). Les options `--start` et `--end` (en secondes) ne conservent que l’extrait compris entre ces deux points ; sans elles, toute la vidéo est utilisée. Un agent connecté via MCP peut faire de même avec l’outil `convert`."
     }
   ],
   "related": ["apps/audio", "apps/image", "apps/movie"]

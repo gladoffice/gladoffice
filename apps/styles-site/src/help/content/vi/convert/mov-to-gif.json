@@ -1,6 +1,6 @@
 {
   "title": "Đổi MOV sang GIF miễn phí trong trình duyệt | GladOffice",
-  "description": "Chuyển bản ghi màn hình Mac hoặc MOV iPhone thành GIF lặp trên thiết bị. Đánh dấu đoạn cần, lưu rộng tối đa 480 px. Miễn phí, không tải lên.",
+  "description": "Đổi bản ghi màn hình trên Mac hoặc video MOV từ iPhone thành GIF lặp lại ngay trên thiết bị. Đánh dấu đoạn cần dùng và chọn chiều rộng tối đa 720 px. Miễn phí, không tải lên, không cần tài khoản.",
   "h1": "Đổi MOV sang GIF",
   "lead": "Chuyển bản ghi màn hình hoặc đoạn video điện thoại thành GIF để dán vào báo lỗi, trò chuyện hay hướng dẫn.",
   "app": "video",
@@ -19,12 +19,16 @@
     },
     {
       "title": "Lưu dưới dạng GIF",
-      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **GIF động (.gif)** trong Loại tệp rồi chọn nơi lưu."
+      "text": "Chọn Tệp › Lưu dưới dạng, rồi chọn **GIF động (.gif)** ở mục loại tệp."
+    },
+    {
+      "title": "Chọn chiều rộng và tốc độ khung hình",
+      "text": "Hộp thoại **Lưu dưới dạng GIF** hỏi **Chiều rộng** (240, 360, 480 hoặc 720 px) và **Tốc độ khung hình** (10, 12, 15 hoặc 24 fps), mặc định là 480 px và 15 fps. Bấm **Lưu** rồi chọn nơi lưu. **Hủy** sẽ không ghi tệp."
     }
   ],
   "kept": [
     {
-      "text": "Đoạn đánh dấu, mỗi 1/15 giây một khung với thời gian thật."
+      "text": "Đoạn đã đánh dấu giữ đúng thời gian thực: mỗi 1/15 giây một khung hình, hoặc theo **Tốc độ khung hình** bạn chọn."
     },
     {
       "text": "Tỷ lệ bản ghi, kể cả video iPhone dọc."
@@ -35,10 +39,10 @@
   ],
   "changes": [
     {
-      "text": "Bản ghi màn hình Retina rộng, GIF chỉ rộng tối đa 480 px: bản 2880 × 1800 thành 480 × 300 nên chữ nhỏ khó đọc. Ghi vùng màn hình nhỏ hơn để chữ dễ đọc."
+      "text": "Bản ghi màn hình Retina thường rộng, nhưng GIF không rộng hơn **Chiều rộng** bạn chọn, tối đa 720 px. Ở mức mặc định 480 px, bản ghi 2880 × 1800 thành 480 × 300, nên chữ nhỏ khó đọc. Hãy ghi một vùng màn hình nhỏ hơn để chữ dễ đọc."
     },
     {
-      "text": "Video điện thoại dọc 1080 × 1920 thành 480 × 853."
+      "text": "Video dọc 1080 × 1920 từ điện thoại trở thành 480 × 853 ở **Chiều rộng** mặc định. Giá trị này là chiều rộng của GIF chứ không phải cạnh dài nhất."
     },
     {
       "text": "Mỗi khung giảm còn tối đa 256 màu."
@@ -58,11 +62,15 @@
   "faq": [
     {
       "q": "GIF có thể dài bao lâu?",
-      "a": "Không giới hạn nhưng mỗi giây thêm tối đa 15 khung. Chỉ giữ vài giây thể hiện ý cần nói."
+      "a": "Không có giới hạn, nhưng mỗi giây thêm số khung hình theo **Tốc độ khung hình**, mặc định 15 và tối đa 24. Chỉ giữ vài giây thể hiện điều cần xem."
     },
     {
       "q": "GIF có giữ cú nhấp chuột và phần tô sáng bản ghi không?",
-      "a": "Có, mọi thứ vẽ trong khung video đều vào GIF ở 15 khung mỗi giây. Chớp rất ngắn có thể rơi giữa hai khung."
+      "a": "Có. Mọi thứ hiển thị trong khung hình của video đều xuất hiện trong GIF, ở 15 khung hình mỗi giây trừ khi bạn chọn **Tốc độ khung hình** khác. Chớp sáng rất ngắn có thể lọt giữa hai khung hình; tốc độ cao hơn giảm những khoảng trống như vậy."
+    },
+    {
+      "q": "Tôi có thể tạo GIF từ tệp MOV bằng dòng lệnh không?",
+      "a": "Có, nếu Chrome, Chromium hoặc Edge trên máy tính phát được bản ghi. `gladoffice convert recording.mov --to gif` ghi `recording.gif` cạnh bản ghi. `--start` và `--end` (tính bằng giây) chỉ giữ đoạn ở giữa."
     }
   ],
   "related": [
