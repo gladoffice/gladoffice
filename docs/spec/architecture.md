@@ -994,7 +994,10 @@ offline too`, `apps/web/tests/service-worker-cache.test.ts`). The only cross-ori
   its own shell cache), and a window still on that release gets its hashed `assets/` and
   `pdfjs/` files from them, offline too; nothing is stored for another release. A hashed file
   both releases share comes from the kept cache when this release's caches lack it (the
-  page's full download counts it as held), and is copied into this release's cache. Such a
+  page's full download counts it as held), and is copied into this release's cache when it is
+  served; one the page never asked for is copied at the activation that drops the release
+  holding it, so a file three releases share stays offline (`an activation copies the shared
+files of a release it drops into this release's cache`). Such a
   window's editor frames name its entry script (`editor.html?shell=<path>`, the web app's
   worker only), and the worker answers with the `editor.html` of the release whose shell
   cache holds that script, this release's first, so an older shell never talks to a newer

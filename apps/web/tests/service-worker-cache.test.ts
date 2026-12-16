@@ -985,6 +985,28 @@ describe('releases and the host (docs/spec/architecture.md, Service worker)', ()
     )
   })
 
+  it("an activation copies the shared files of a release it drops into this release's cache", async () => {
+    // v1 stored the chunk; v2 shares it but its page counted it as held and never asked
+    const stores = new Map<string, MemoryCache>()
+    const v1 = new MemoryCache()
+    await v1.put(`${SCOPE}assets/shared-AAAA.js`, new Response('kept chunk'))
+    await v1.put(`${SCOPE}assets/gone-BBBB.js`, new Response('v1 only'))
+    await v1.put(`${SCOPE}index.html`, new Response('v1 shell'))
+    stores.set('gladoffice-assets-v1', v1)
+    const assets = ['assets/shared-AAAA.js', 'index.html']
+    await worker('v2', assets, stores).activate()
+    const v3 = worker('v3', assets, stores)
+    await v3.activate()
+    expect(stores.has('gladoffice-assets-v1')).toBe(false)
+    const own = stores.get('gladoffice-assets-v3')!
+    expect(own.entries.has(`${SCOPE}assets/shared-AAAA.js`)).toBe(true)
+    // only the build's hashed files this release uses: never another release's shell page
+    expect(own.entries.has(`${SCOPE}assets/gone-BBBB.js`)).toBe(false)
+    expect(own.entries.has(`${SCOPE}index.html`)).toBe(false)
+    v3.network.mockRejectedValue(new TypeError('Failed to fetch'))
+    expect(await v3.get('assets/shared-AAAA.js')).toBe('kept chunk')
+  })
+
   it('a window of the previous release opens the editor of its own release', async () => {
     const stores = new Map<string, MemoryCache>()
     const old = new MemoryCache()
