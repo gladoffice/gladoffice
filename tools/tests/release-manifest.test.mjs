@@ -482,24 +482,27 @@ test("the previous release's pages that the new build does not write are carried
   )
 })
 
-test("a carried page keeps its own header rules, from the previous release's page-headers.json checked against its manifest", async () => {
+test("a carried page keeps its own header rules, from the previous release's content-named page-headers file checked against its manifest", async () => {
   const rules = JSON.stringify({
     'show.a.html': ['! Content-Security-Policy', 'Content-Security-Policy: old a'],
     'show.b.html': ['! Content-Security-Policy', 'Content-Security-Policy: framed b'],
   })
   const entries = () =>
-    [...previousEntries(), entryOf('dist-usercontent/page-headers.json', rules)].sort((a, b) =>
+    [...previousEntries(), entryOf('dist-usercontent/page-headers.0ld.json', rules)].sort((a, b) =>
       Buffer.compare(Buffer.from(a.path), Buffer.from(b.path)),
     )
+  // after a deploy that stopped once this folder was up, the site holds both lists, so the
+  // retry still finds the previous release's (the live check of that deploy never passed)
   const site = {
     [`${USER}show.b.html`]: 'page b',
     [`${USER}embed.c.html`]: 'page c',
     [`${USER}sub/present.d.html`]: 'page d',
-    [`${USER}page-headers.json`]: rules,
+    [`${USER}page-headers.0ld.json`]: rules,
+    [`${USER}page-headers.new.json`]: '{}',
   }
   const files = {
     'dist-usercontent/show.a.html': 'page a, this build',
-    'dist-usercontent/page-headers.json': '{}',
+    'dist-usercontent/page-headers.new.json': '{}',
     'dist-usercontent/_headers': '/*\n  X: new\n',
   }
   await withFiles(files, async (root) => {
@@ -507,30 +510,41 @@ test("a carried page keeps its own header rules, from the previous release's pag
       from: USER,
       fetch: fakeFetch(site),
     })
-    assert.equal(report.carried.length, 3)
+    // the pages and the list of their rules, which stays on the site for the next retry
+    assert.ok(report.carried.includes('dist-usercontent/page-headers.0ld.json'))
+    assert.equal(report.carried.length, 4)
     assert.equal(
       readFileSync(join(root, 'dist-usercontent', '_headers'), 'utf8'),
       '/*\n  X: new\n/show.b.html\n  ! Content-Security-Policy\n  Content-Security-Policy: framed b\n',
     )
-    // the new build's own list stays
-    assert.equal(readFileSync(join(root, 'dist-usercontent', 'page-headers.json'), 'utf8'), '{}')
-  })
-  // rules that are not the attested ones: nothing is written
-  await withFiles(files, async (root) => {
-    await assert.rejects(
-      carryOver(entries(), 'dist-usercontent', root, {
-        from: USER,
-        fetch: fakeFetch({ ...site, [`${USER}page-headers.json`]: '{"show.b.html":["X: 1"]}' }),
-        retryDelayMs: 0,
-      }),
-      /page-headers\.json/,
+    assert.equal(
+      readFileSync(join(root, 'dist-usercontent', 'page-headers.new.json'), 'utf8'),
+      '{}',
     )
-    assert.deepEqual(readdirSync(join(root, 'dist-usercontent')).sort(), [
-      '_headers',
-      'page-headers.json',
-      'show.a.html',
-    ])
   })
+  // unchanged rules: the new build wrote the same file, which is read from the folder
+  await withFiles({ ...files, 'dist-usercontent/page-headers.0ld.json': rules }, async (root) => {
+    const { [`${USER}page-headers.0ld.json`]: _, ...rest } = site
+    await carryOver(entries(), 'dist-usercontent', root, { from: USER, fetch: fakeFetch(rest) })
+    assert.match(readFileSync(join(root, 'dist-usercontent', '_headers'), 'utf8'), /framed b/)
+  })
+  // rules that are not the attested ones, or gone from the site: nothing is written
+  for (const answer of ['{"show.b.html":["X: 1"]}', undefined])
+    await withFiles(files, async (root) => {
+      await assert.rejects(
+        carryOver(entries(), 'dist-usercontent', root, {
+          from: USER,
+          fetch: fakeFetch({ ...site, [`${USER}page-headers.0ld.json`]: answer }),
+          retryDelayMs: 0,
+        }),
+        /page-headers\.0ld\.json/,
+      )
+      assert.deepEqual(readdirSync(join(root, 'dist-usercontent')).sort(), [
+        '_headers',
+        'page-headers.new.json',
+        'show.a.html',
+      ])
+    })
 })
 
 test('a page that differs from the previous manifest or cannot be read is not carried over, and nothing is written', async () => {

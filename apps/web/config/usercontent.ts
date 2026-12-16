@@ -300,8 +300,14 @@ export function writeContentSite(dir: string, siteUrl: string): ContentSite {
   }
   writeFileSync(resolve(dir, '_headers'), `${rules.join('\n')}\n`)
   // the next release's deploy keeps this release's pages for windows still open on it, and
-  // gives them these rules again (tools/release-manifest.mjs --carry-over)
-  writeFileSync(resolve(dir, 'page-headers.json'), `${JSON.stringify(own, null, 2)}\n`)
+  // gives them these rules again (tools/release-manifest.mjs --carry-over); named by content so
+  // a deploy that stops halfway leaves the previous list on the site for its retry
+  const list = `${JSON.stringify(own, null, 2)}\n`
+  const listName = hash(list)
+    .replace(/[^a-z0-9]/gi, '')
+    .slice(0, 12)
+    .toLowerCase()
+  writeFileSync(resolve(dir, `page-headers.${listName}.json`), list)
   writeFileSync(resolve(dir, 'desktop-headers.json'), `${JSON.stringify(desktop, null, 2)}\n`)
   return site
 }

@@ -74,8 +74,8 @@ const NOT_BUILT = 'gladoffice-release-manifest-check-not-a-page'
 
 /** the files a host reads as configuration and never serves (at the root of a folder) */
 const NOT_SERVED = new Set(['_headers', '_redirects'])
-/** a folder's list of each page's own `_headers` lines (apps/web/config/usercontent.ts) */
-const PAGE_HEADERS = 'page-headers.json'
+/** a folder's list of each page's own `_headers` lines, named by its content (apps/web/config/usercontent.ts) */
+const PAGE_HEADERS = /^page-headers\.[0-9a-z]+\.json$/i
 /** the problem lines printed for one target before "and N more" */
 const PROBLEM_LINES = 50
 const RETRIES = 2
@@ -381,7 +381,7 @@ export async function carryOver(previous, folder, root, options = {}) {
       throw new Error(`${siteUrl(base, entry)} is not the file the previous manifest lists`)
     else kept.push({ path: entry.path, body: answer.body })
   })
-  const rules = kept.length ? await pageRules(previous, folder, base, fetchSite, retryDelayMs) : {}
+  const rules = kept.length ? await pageRules(previous, folder, root, kept) : {}
   const added = kept.flatMap(({ path }) => {
     const lines = rules[restOf(path)]
     return lines ? [`/${restOf(path)}`, ...lines.map((line) => `  ${line}`)] : []
@@ -402,27 +402,32 @@ export async function carryOver(previous, folder, root, options = {}) {
 }
 
 /**
- * The previous release's `_headers` lines of each page of `folder` (its `page-headers.json`,
- * `{ "<page>": ["<line>", …] }`), read from the live site and checked against the previous
- * manifest: a carried page without its own rule would get only the site-wide policy, which
- * lets nothing frame it or run (docs/deploy-cloudflare.md, step 6). None when that release
- * wrote no such list.
+ * The previous release's `_headers` lines of each page of `folder` (its
+ * `page-headers.<hash>.json`, `{ "<page>": ["<line>", …] }`): a carried page without its own
+ * rule would get only the site-wide policy, which lets nothing frame it or run
+ * (docs/deploy-cloudflare.md, step 6). The file is named by its content, so it is carried like
+ * a page (`kept`, checked against the previous manifest) and stays on the site beside the new
+ * one: a deploy that stops after this folder's upload leaves it there for the retry. The new
+ * build writes the same name when the rules did not change. None when that release wrote no
+ * such list; one it lists that is gone from the site throws.
  */
-async function pageRules(previous, folder, base, fetchSite, retryDelayMs) {
-  const entry = previous.find((e) => e.path === `${folder}/${PAGE_HEADERS}`)
+async function pageRules(previous, folder, root, kept) {
+  const entry = previous.find(
+    (e) => folderOf(e.path) === folder && PAGE_HEADERS.test(restOf(e.path)),
+  )
   if (!entry) return {}
-  const answer = await readSite(fetchSite, siteUrl(base, entry), retryDelayMs, true)
-  if (answer.state !== 'ok' || answer.hash !== entry.hash)
-    throw new Error(
-      `${siteUrl(base, entry)} is not the file the previous manifest lists${answer.detail ? ` (${answer.detail})` : ''}`,
-    )
-  const rules = JSON.parse(answer.body.toString('utf8'))
+  const body =
+    kept.find((file) => file.path === entry.path)?.body ??
+    (isFile(join(root, entry.path)) ? await readFile(join(root, entry.path)) : undefined)
+  if (!body || sha256(body) !== entry.hash)
+    throw new Error(`${entry.path}, the carried pages' header rules, is not on the site`)
+  const rules = JSON.parse(body.toString('utf8'))
   for (const [page, lines] of Object.entries(rules))
     if (
       !Array.isArray(lines) ||
       lines.some((line) => typeof line !== 'string' || /[\r\n]/.test(line))
     )
-      throw new Error(`${PAGE_HEADERS}: the rule of ${page} is not a list of lines`)
+      throw new Error(`${entry.path}: the rule of ${page} is not a list of lines`)
   return rules
 }
 
