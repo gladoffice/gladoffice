@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The 3D object's layer (docs/spec/fly-through.md, 2.2 and 3.2): in `edit` and `still` the
+// The 3D model's layer (docs/spec/fly-through.md, 2.2 and 3.2): in `edit` and `still` the
 // stop's poster as an <img> (stale posters are drawn again in `edit`); in `show` one live
 // WebGL canvas drawing poseAt(t) on each draw call, over the poster until it is ready.
 import type { ModelFlyThrough, FlyThrough } from '../../types-fly-through'
@@ -58,7 +58,7 @@ export function mountModelLayer(
   img.dataset.flyThroughModelPoster = ''
   img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none'
   box.append(img)
-  // the background layers stand: the 3D object's camera is fixed (12.2)
+  // the background layers stand: the 3D model's camera is fixed (12.2)
   // (only where the layers' code is: the hook)
   const part = layersPart()
   const backs = part ? [part.layerBox(doc), part.layerBox(doc)] : []

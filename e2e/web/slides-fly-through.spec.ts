@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The fly-through in a deck (docs/spec/fly-through.md, 8): a platformer played in Present
-// and edited in Fly-through mode, a 3D object posed per slide and written to PowerPoint, and a depth
+// and edited in Fly-through mode, a 3D model posed per slide and written to PowerPoint, and a depth
 // road flying in the exported HTML. The decks are the catalogue's own fly-through templates.
 import { expect, test, type Frame, type FrameLocator, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
@@ -184,7 +184,7 @@ test('Fly-through mode places a coin and the preview jumps it', async ({ page })
   await expect(frame.locator(preview)).toHaveCount(0, { timeout: 15_000 })
 })
 
-test('a 3D object fly-through poses per slide and exports to pptx', async ({ page }, testInfo) => {
+test('a 3D model fly-through poses per slide and exports to pptx', async ({ page }, testInfo) => {
   const { frame } = await openTemplate(page, MODEL)
   const { ids } = await enterFlyThrough(frame)
   expect(ids.length).toBeGreaterThan(2)
@@ -245,7 +245,7 @@ async function openExport(page: Page, dir: string, host: string) {
   return { shown, errors }
 }
 
-test('a deck without a fly-through gets a 3D object from its model file, and undo takes it away', async ({
+test('a deck without a fly-through gets a 3D model fly-through from its model file, and undo takes it away', async ({
   page,
 }) => {
   const { frame } = await openTemplate(page, PLAIN)

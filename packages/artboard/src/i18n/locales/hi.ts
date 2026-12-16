@@ -3040,10 +3040,10 @@ export default {
   'Drag to move it; Delete removes it.|platformer item':
     'जगह बदलने के लिए खींचें या हटाने के लिए Delete दबाएँ।',
   // ── fly-through: 3D object (docs/spec/fly-through.md, 4.4)
-  '3D object|fly-through kind': '3D ऑब्जेक्ट',
+  '3D model|fly-through kind': '3D ऑब्जेक्ट',
   'Model|3D object': 'मॉडल',
   'From a file|3D object': 'फ़ाइल से',
-  'Pick a model for the 3D object|3D object': '3D ऑब्जेक्ट के लिए मॉडल चुनें',
+  'Pick a file for the 3D model|3D object': '3D ऑब्जेक्ट के लिए मॉडल चुनें',
   'Pose on this slide|3D object': 'इस स्लाइड में मॉडल की स्थिति',
   'X|3D object pose': 'X',
   'Y|3D object pose': 'Y',

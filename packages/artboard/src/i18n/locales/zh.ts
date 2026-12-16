@@ -2929,10 +2929,10 @@ export default {
   'Drag a piece onto the slide to place it.|platformer palette': '将部件拖到幻灯片上即可放置。',
   'Drag to move it; Delete removes it.|platformer item': '拖动可移动，按Delete键可删除。',
   // ── fly-through: 3D object (docs/spec/fly-through.md, 4.4)
-  '3D object|fly-through kind': '3D对象',
+  '3D model|fly-through kind': '3D对象',
   'Model|3D object': '模型',
   'From a file|3D object': '从文件导入',
-  'Pick a model for the 3D object|3D object': '为3D对象选择模型',
+  'Pick a file for the 3D model|3D object': '为3D对象选择模型',
   'Pose on this slide|3D object': '此幻灯片上的姿态',
   'X|3D object pose': 'X',
   'Y|3D object pose': 'Y',

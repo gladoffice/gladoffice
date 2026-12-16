@@ -8248,7 +8248,7 @@
     },
     {
       "id": "fly-through.chip",
-      "label": "Transition chip (its duration and the move of a 3D object)",
+      "label": "Transition chip (its duration and the move of a 3D model)",
       "surface": "panel",
       "defined": "packages/artboard/src/components/fly-through/TransitionChip.svelte",
       "tests": [
@@ -8492,7 +8492,7 @@
       "defined": "packages/artboard/src/components/fly-through/layers/Panel.svelte",
       "tests": [
         "packages/artboard/src/components/fly-through/layers/Panel.test.ts › the panel adds, reorders, removes and sets the depth of a layer, one undo step each",
-        "packages/artboard/src/components/fly-through/layers/Panel.test.ts › the panel offers a road only sky layers and a 3D object only standing ones"
+        "packages/artboard/src/components/fly-through/layers/Panel.test.ts › the panel offers a road only sky layers and a 3D model only standing ones"
       ],
       "status": "covered"
     },
@@ -8518,12 +8518,12 @@
     },
     {
       "id": "fly-through.object.press",
-      "label": "3D object gizmo: move, turn, resize",
+      "label": "3D model gizmo: move, turn, resize",
       "surface": "canvas",
       "defined": "packages/artboard/src/components/fly-through/model/PageObject.svelte",
       "tests": [
         "packages/artboard/src/components/fly-through/model/gizmo.test.ts › drags move, size and turn the pose",
-        "packages/artboard/src/components/fly-through/model/gizmo.test.ts › the 3D object is posed per slide with the gizmo in Page mode"
+        "packages/artboard/src/components/fly-through/model/gizmo.test.ts › the 3D model is posed per slide with the gizmo in Page mode"
       ],
       "status": "covered"
     },

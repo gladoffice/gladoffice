@@ -246,7 +246,7 @@ describe('TemplateGallery on the real catalog', () => {
     // named as the Fly-through mode names the kinds
     const names: Record<string, string> = {
       strip: 'Platformer',
-      model: '3D object',
+      model: '3D model',
       road: 'Depth road',
       canvas: '2D canvas',
       'canvas-foreground': 'Slides on a 2D canvas',

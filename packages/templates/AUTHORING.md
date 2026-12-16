@@ -1779,7 +1779,7 @@ a deck or video template, or on a website page. Key `flyThrough.stops` by slide 
 id, or by the website page's section ids (`role: "section"` groups).
 Check with `bun tools/fly-through-check.ts <slug>` (the reader must keep the fly-through unchanged).
 
-- **Kinds:** `strip` (platformer: `theme`, `hero`, `items`, `assets`), `model` (a 3D object posed
+- **Kinds:** `strip` (platformer: `theme`, `hero`, `items`, `assets`), `model` (a 3D model posed
   per stop: `src` a library model as `model:<id>`, `bounds`, each stop's `pose` and `motion`), `road` (billboards
   on a light-field road or a landscape: `theme`, `foreground`, each stop's `bend`, `rise`
   and `gap`), `space` (boards and objects in a 3D world with an `environment` and a camera

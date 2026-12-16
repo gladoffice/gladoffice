@@ -147,7 +147,7 @@ describe('gallery filters', () => {
   it('names the fly-through looks with the Fly-through mode names, and filters by them', () => {
     expect(flyThroughLookNames()).toEqual({
       'fly-through-strip': 'Platformer',
-      'fly-through-model': '3D object',
+      'fly-through-model': '3D model',
       'fly-through-road': 'Depth road',
       'fly-through-space': '3D space',
       'fly-through-canvas': '2D canvas',

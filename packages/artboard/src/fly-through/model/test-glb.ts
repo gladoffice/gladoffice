@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// A GLB for the 3D object's tests: its JSON names one 2 m cube at the origin, with no binary
+// A GLB for the 3D model fly-through's tests: its JSON names one 2 m cube at the origin, with no binary
 // chunk (only its bounds are read).
 import { toBase64 } from '@gladoffice/platform/base64'
 

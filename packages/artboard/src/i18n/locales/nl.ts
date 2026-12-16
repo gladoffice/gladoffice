@@ -3071,10 +3071,10 @@ export default {
   'Drag to move it; Delete removes it.|platformer item':
     'Sleep het onderdeel om het te verplaatsen of druk op Delete om het te verwijderen.',
   // ── fly-through: 3D object (docs/spec/fly-through.md, 4.4)
-  '3D object|fly-through kind': '3D-object',
+  '3D model|fly-through kind': '3D-object',
   'Model|3D object': 'Model',
   'From a file|3D object': 'Uit een bestand',
-  'Pick a model for the 3D object|3D object': 'Kies een model voor het 3D-object',
+  'Pick a file for the 3D model|3D object': 'Kies een model voor het 3D-object',
   'Pose on this slide|3D object': 'Stand op deze dia',
   'X|3D object pose': 'X',
   'Y|3D object pose': 'Y',

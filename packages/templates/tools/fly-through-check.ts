@@ -26,7 +26,7 @@ export function flyThroughCheck(raw: Template): string[] {
     const kept = sanitizeFlyThrough(flyThrough, flyThroughStopIds(holder))
     if (!isDeepStrictEqual(kept, flyThrough))
       out.push(`${t.id}.json: ${where}: the reader would change it (sanitizeFlyThrough)`)
-    // a road takes sky layers only, a 3D object standing ones (12.1)
+    // a road takes sky layers only, a 3D model standing ones (12.1)
     const kind = (flyThrough as { kind: string }).kind
     for (const i of misfitLayers(flyThrough as { kind: string }))
       out.push(`${t.id}.json: ${where}: layer ${i + 1} does not fit a ${kind} (12.1)`)

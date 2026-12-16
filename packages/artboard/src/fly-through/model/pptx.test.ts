@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// A 3D object fly-through in PowerPoint (docs/spec/fly-through.md, 5), written by pptx-artboard.
+// A 3D model fly-through in PowerPoint (docs/spec/fly-through.md, 5), written by pptx-artboard.
 import { strFromU8, unzipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import { exportPptx } from '@gladoffice/pptx-artboard'
@@ -15,7 +15,7 @@ import { CUBE_SRC } from './test-glb'
 const POSTER =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
 
-describe('a 3D object fly-through in PowerPoint', () => {
+describe('a 3D model fly-through in PowerPoint', () => {
   it('a model fly-through exports a 3D model on every slide with Morph', async () => {
     const doc = createDocument({ width: 1600, height: 900 })
     doc.kind = 'deck'

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// The 3D model element and the 3D object without the 3D switch (docs/spec/fly-through.md,
+// The 3D model element and the 3D model fly-through without the 3D switch (docs/spec/fly-through.md,
 // 3.2): Slides and Website & App insert, turn and replace 3D models and the AI adds them;
 // the 3D editor and Edit in 3D editor stay behind FEATURE_3D (docs/spec/scene3d.md).
 import { render } from '@testing-library/svelte'
@@ -65,7 +65,7 @@ afterEach(() => {
   document.body.replaceChildren()
 })
 
-it('the 3D model element and the 3D object are offered in Slides with FEATURE_3D off', async () => {
+it('the 3D model element and the 3D model fly-through are offered in Slides with FEATURE_3D off', async () => {
   expect(FEATURE_3D).toBe(false)
   linkHost.openLinked = vi.fn()
   for (const kind of ['deck', 'site', 'app'] as const) {
@@ -101,8 +101,8 @@ it('the 3D model element and the 3D object are offered in Slides with FEATURE_3D
   expect('failure' in out).toBe(false)
   // the model library's browser picks a model
   await expect(pickFromLibrary({ lang: 'en' })).resolves.toMatchObject({ name: 'Car.glb' })
-  // the 3D object fly-through kind
-  expect(FLY_THROUGH_KIND_NAMES.model).toBe('3D object|fly-through kind')
+  // the 3D model fly-through kind
+  expect(FLY_THROUGH_KIND_NAMES.model).toBe('3D model|fly-through kind')
   const kind = await loadFlyThroughKind('model')
   expect(kind.planes).toBeTypeOf('function')
 })

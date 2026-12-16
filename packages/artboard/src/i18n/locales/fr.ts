@@ -3097,10 +3097,10 @@ export default {
   'Drag to move it; Delete removes it.|platformer item':
     'Glissez l’élément pour le déplacer ou appuyez sur Suppr pour le supprimer.',
   // ── fly-through: 3D object (docs/spec/fly-through.md, 4.4)
-  '3D object|fly-through kind': 'Objet 3D',
+  '3D model|fly-through kind': 'Objet 3D',
   'Model|3D object': 'Modèle',
   'From a file|3D object': 'À partir d’un fichier',
-  'Pick a model for the 3D object|3D object': 'Choisir le modèle de l’objet 3D',
+  'Pick a file for the 3D model|3D object': 'Choisir le modèle de l’objet 3D',
   'Pose on this slide|3D object': 'Pose sur cette diapositive',
   'X|3D object pose': 'X',
   'Y|3D object pose': 'Y',

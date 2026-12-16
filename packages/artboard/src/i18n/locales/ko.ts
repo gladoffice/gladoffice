@@ -3029,10 +3029,10 @@ export default {
   'Drag to move it; Delete removes it.|platformer item':
     '드래그하여 이동하거나 Delete 키를 눌러 삭제하세요.',
   // ── fly-through: 3D object (docs/spec/fly-through.md, 4.4)
-  '3D object|fly-through kind': '3D 개체',
+  '3D model|fly-through kind': '3D 개체',
   'Model|3D object': '모델',
   'From a file|3D object': '파일에서 가져오기',
-  'Pick a model for the 3D object|3D object': '3D 개체의 모델 선택',
+  'Pick a file for the 3D model|3D object': '3D 개체의 모델 선택',
   'Pose on this slide|3D object': '이 슬라이드의 포즈',
   'X|3D object pose': 'X',
   'Y|3D object pose': 'Y',

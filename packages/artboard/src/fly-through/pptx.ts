@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // A deck with a fly-through as PowerPoint (docs/spec/fly-through.md, 5): a copy of the
 // document in which every slide carries its stop's still as its background picture and the
-// transition that maps (a strip a push from the right, a road a zoom); a 3D object becomes a
-// 3D model on every slide with Morph (`withFlyThroughModels`); a canvas's plane is one picture that
+// transition that maps (a strip a push from the right, a road a zoom); a 3D model fly-through becomes a
+// 3D model element on every slide with Morph (`withFlyThroughModels`); a canvas's plane is one picture that
 // Morph pans and zooms (`withCanvasPlane`). A fixed camera's objects are shapes on every slide
 // that Morph moves (`withFixedScene`). The deck's own fly-through is left out.
 import type { ArtboardDocument, ElementAnimation } from '../types'

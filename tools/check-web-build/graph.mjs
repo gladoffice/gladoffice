@@ -292,8 +292,8 @@ export const WORKERS_ON_USE = Object.fromEntries(
 /**
  * the 3D editor's own code: in no chunk of a build with 3D off (architecture.md, Feature
  * switches). The model library's browser (`@gladoffice/scene3d/library`: its picker, its
- * strings and the catalogue) stays, loaded on use for the 3D model element and the 3D object
- * of Slides and Website & App (fly-through.md, 3.2); the scenes browser does not.
+ * strings and the catalogue) stays, loaded on use for the 3D model element and the 3D model
+ * fly-through of Slides and Website & App (fly-through.md, 3.2); the scenes browser does not.
  */
 const feature3dOnly =
   /apps\/scene3d\/src\/(?!library\/(?:pick|browser|files|place|strings\.en)\.ts$|library\/LibraryBrowser\.svelte|i18n\.ts$|locales\/)/

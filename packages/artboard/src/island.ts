@@ -45,7 +45,7 @@ export async function mountEditor(
       (await import('@gladoffice/office-convert')).available('pptx', to),
     convertFromPptx: (bytes, to, options) => convertPresentation(bytes, 'pptx', to, options),
     // the 3D editor's model library over the editor, in its theme (scene3d-embed.md); also
-    // with the 3D switch off, for the 3D model element and the 3D object (fly-through.md, 3.2)
+    // with the 3D switch off, for the 3D model element and the 3D model fly-through (fly-through.md, 3.2)
     pickLibraryModel: () =>
       import('./mount').then(({ pickFromLibrary }) =>
         pickFromLibrary({

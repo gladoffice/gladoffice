@@ -15,7 +15,7 @@ export type FlyThroughKind = 'strip' | 'model' | 'road' | 'space' | 'canvas' | '
 /** how a model's pose travels to a stop (docs/spec/fly-through.md, 3.2) */
 export type FlyThroughMotion = 'straight' | 'spin' | 'bounce' | 'burst'
 
-/** a 3D object's pose at a stop: its bounding sphere on the frame and its turn */
+/** a 3D model's pose at a stop: its bounding sphere on the frame and its turn */
 export interface ModelPose {
   /** the sphere's centre on the frame, px */
   x: number
