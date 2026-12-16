@@ -33,7 +33,7 @@ function lazyState(overrides: Record<string, unknown> = {}): LazyWorkbookState {
     editJournal: {
       cells: new Map(),
       structuralOps: new Map(),
-      sheets: { added: new Set(), removed: new Set() },
+      sheets: { added: new Map(), removed: new Set() },
       visualAdds: [],
       tableAdds: [],
     },
