@@ -144,7 +144,9 @@ describe('docs/format/gladdoc.md', () => {
     expect(workedJson).toContain('"minor": 0')
     expect(page).toContain('gladoffice.com/schema/gladdoc.json')
     expect(page).toContain('gladoffice.com/schema/gladdoc-1.0.json')
-    expect(fenced('gitattributes')).toEqual(['**/*.gladdoc/** text=auto eol=lf\n'])
+    expect(fenced('gitattributes')).toEqual([
+      '**/*.gladdoc/** text=auto eol=lf\n**/*.gladdoc/media/** binary\n',
+    ])
     // the writer's own envelope has what the page's tables list, minor 0 and info included
     const docx = new Uint8Array(
       readFileSync(new URL('../../../fixtures/docs/13-comments.docx', import.meta.url)),

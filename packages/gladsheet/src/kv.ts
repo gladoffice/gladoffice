@@ -2,12 +2,19 @@
 // The `key=value` lists of `.gst` directives (docs/format/gladsheet.md, The sheet file), on
 // their own so that `sniff.ts` can read a sheet's name without the codec.
 
+/**
+ * A string as JSON with U+2028 and U+2029 escaped: JSON.stringify leaves them raw, and editors
+ * and other tools take them for line breaks (docs/format/gladsheet.md, Cells).
+ */
+export const jsonLine = (s: string): string =>
+  JSON.stringify(s).replace(/[\p{Zl}\p{Zp}]/gu, (c) => '\\u' + c.charCodeAt(0).toString(16))
+
 const KV = /([^\s="{}]+)=("(?:[^"\\]|\\.)*"|[^\s"{}]*)/y
 
 /** Emit `k=v k="v w"`: a value with a space, a quote, a brace or a backslash, or an empty one, as JSON. */
 export function kvEmit(d: Record<string, string>): string {
   return Object.entries(d)
-    .map(([k, v]) => `${k}=${v === '' || /[\s"{}\\]/.test(v) ? JSON.stringify(v) : v}`)
+    .map(([k, v]) => `${k}=${v === '' || /[\s"{}\\]/.test(v) ? jsonLine(v) : v}`)
     .join(' ')
 }
 

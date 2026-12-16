@@ -104,7 +104,7 @@ export function readXlsx(
   if (!pkg.has(wbPart)) throw new GladsheetError('xlsx', `not an Excel workbook: no ${wbPart}`)
   const wbRels = relsOf(wbPart)
   const target = (r: Rel) => resolveTarget(wbPart, r.target)
-  const wroot = parseXml(text(wbPart), wbPart)
+  const wroot = unprefixedSml(parseXml(text(wbPart), wbPart))
   const handled = new Set<string>([wbPart, relsPathOf(wbPart), '[Content_Types].xml'])
   const styles = new Map<string, string>()
   const parts = new Map<string, string>()
@@ -113,7 +113,7 @@ export function readXlsx(
   let byIndex: string[] = []
   if (stylesRel && pkg.has(target(stylesRel))) {
     const sp = target(stylesRel)
-    const rs = readStyles(parseXml(text(sp), sp), styles, taken)
+    const rs = readStyles(unprefixedSml(parseXml(text(sp), sp)), styles, taken)
     byIndex = rs.byIndex
     parts.set(sp, prettyXml(rs.shell))
     handled.add(sp)
@@ -185,7 +185,15 @@ export function readXlsx(
       if (hasSharedStringCell(sh.raw)) inline.indexed = true
     } else {
       try {
-        readSheet(parseXml(dec(body), part), sh, sst, byIndex, defaultStyle, cache, inline)
+        readSheet(
+          unprefixedSml(parseXml(dec(body), part)),
+          sh,
+          sst,
+          byIndex,
+          defaultStyle,
+          cache,
+          inline,
+        )
       } catch {
         // verify or fall back: a sheet the codec cannot model rides as one raw part, its
         // shared strings inline where they can be (else the table is kept)
@@ -198,7 +206,8 @@ export function readXlsx(
   }
   // the table goes, rebuilt on export from the cells, unless kept XML still indexes into it:
   // then it is kept as its strings in index order, which export extends with the cells' own
-  const keepSst = !!sstPart && inline.indexed
+  // (a workbook whose sheets the reader did not find keeps its worksheets as they are)
+  const keepSst = !!sstPart && (inline.indexed || !sheetsEl)
   if (keepSst)
     parts.set(
       sstPart!,
@@ -471,6 +480,34 @@ function scopeOf(e: XEl, outer: NsScope): NsScope {
       ;(scope as Map<string, string>).set(k === 'xmlns' ? '' : k.slice(6), v)
     }
   return scope
+}
+
+/**
+ * A part whose root is SpreadsheetML under a prefix (`<x:workbook>`, as the Open XML SDK can
+ * write it) with that prefix's elements unprefixed and SpreadsheetML the default namespace, so
+ * the reader finds its sheets, rows and formats by name; the prefix stays declared for its
+ * attributes. Only an element whose prefix is SpreadsheetML where it stands, inside no other
+ * default namespace, loses it: an extension that binds the prefix or the default namespace to
+ * its own keeps its names. A root that declares a default namespace is left as it is.
+ */
+function unprefixedSml(root: XEl): XEl {
+  const p = prefixOf(root.name)
+  const rootScope = scopeOf(root, new Map())
+  const ns = rootScope.get(p.slice(0, -1))
+  if (!p || !ns || !SML_NS.has(ns) || rootScope.has('')) return root
+  const strip = (e: XEl, outer: NsScope): XEl => {
+    const scope = scopeOf(e, outer)
+    const sml = prefixOf(e.name) === p && SML_NS.has(scope.get(p.slice(0, -1)) ?? '')
+    const plain = (scope.get('') ?? ns) === ns
+    return {
+      ...e,
+      name: sml && plain ? localOf(e.name) : e.name,
+      kids: e.kids.map((k) => (k.t === 'el' ? strip(k, scope) : k)),
+    }
+  }
+  const out = strip(root, new Map([['', ns]]))
+  out.attrs = [['xmlns', ns], ...out.attrs]
+  return out
 }
 
 /** Whether `name` is SpreadsheetML's `local` in `scope`. */

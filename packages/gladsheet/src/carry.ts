@@ -101,7 +101,8 @@ export function lcs(a: string[], b: string[], budget = 4000): [number, number][]
   }
   const out: [number, number][] = []
   for (let k = 0; k < s; k++) out.push([k, k])
-  out.push(...myers(a, b, s, ea, s, eb, budget))
+  // a loop, not push(...): the middle can match more rows than a call takes arguments
+  for (const pair of myers(a, b, s, ea, s, eb, budget)) out.push(pair)
   for (let k = 0; ea + k < a.length; k++) out.push([ea + k, eb + k])
   return out
 }

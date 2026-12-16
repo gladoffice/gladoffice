@@ -259,8 +259,12 @@ export function normalize(
   const scoped = inMainTree(owner)
   const byId = new Map(rels.map((r) => [r.id, r]))
   const bmNames = new Map<string, string>()
+  const moveNames = new Map<string, string>()
   walk(root, (e) => {
     if (e.name === 'w:bookmarkStart') bmNames.set(attr(e, 'w:id') ?? '', attr(e, 'w:name') ?? '')
+    const move = MOVE_START[e.name]
+    const name = move && attr(e, 'w:name')
+    if (name) moveNames.set(`${move}|${attr(e, 'w:id') ?? ''}`, name)
   })
   walkRels(root, (e, isRel) => {
     for (const a of e.attrs) {
@@ -284,8 +288,22 @@ export function normalize(
       }
     }
     if (e.name === 'wp:docPr') delAttr(e, 'id')
+    // a move range's end names its start, as a bookmark's end does, so the pair keeps one id
+    const end = MOVE_END[e.name]
+    const moveName = end && moveNames.get(`${end}|${attr(e, 'w:id') ?? ''}`)
     if (REV_TAGS.has(e.name)) delAttr(e, 'w:id')
+    if (moveName) e.attrs.push(['w:name', moveName])
   })
+}
+
+/** a tracked move's range starts and ends, by the kind of move they bound */
+const MOVE_START: Record<string, string> = {
+  'w:moveFromRangeStart': 'from',
+  'w:moveToRangeStart': 'to',
+}
+const MOVE_END: Record<string, string> = {
+  'w:moveFromRangeEnd': 'from',
+  'w:moveToRangeEnd': 'to',
 }
 
 /** the containers of comments and notes are named only in their own parts (settings refer to separators) */
@@ -400,6 +418,7 @@ interface RelOut {
 export function denormalize(root: XEl, owner: string, ctx: OutCtx, rel: RelOut): void {
   const scoped = inMainTree(owner)
   const bm = new Map<string, string>()
+  const moves = new Map<string, string>()
   walkRels(root, (e, isRel) => {
     for (const a of e.attrs) {
       if (!isRel(a[0])) continue
@@ -413,7 +432,15 @@ export function denormalize(root: XEl, owner: string, ctx: OutCtx, rel: RelOut):
       e.attrs.unshift(['w:id', bm.get(name)!])
     }
     if (e.name === 'wp:docPr') e.attrs.unshift(['id', String(ctx.counter.n++)])
-    if (REV_TAGS.has(e.name)) e.attrs.unshift(['w:id', String(ctx.counter.n++)])
+    if (!REV_TAGS.has(e.name)) return
+    const start = MOVE_START[e.name]
+    const end = MOVE_END[e.name]
+    const name = (start || end) && attr(e, 'w:name')
+    const paired = end && name ? moves.get(`${end}|${name}`) : undefined
+    if (end && name) delAttr(e, 'w:name')
+    const id = paired ?? String(ctx.counter.n++)
+    if (start && name) moves.set(`${start}|${name}`, id)
+    e.attrs.unshift(['w:id', id])
   })
   walk(root, (e) => {
     if (e.name !== 'w:bookmarkEnd') return

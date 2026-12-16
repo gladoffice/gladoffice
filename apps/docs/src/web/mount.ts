@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { readImageBytes } from './image-bytes'
+import { infoToSave } from '../renderer/doc-state'
 import { COMPARE_EXTENSIONS, comparisonSource } from './compare-version'
 import { flushSync, mount, unmount, untrack } from 'svelte'
 import { htmlDir, htmlLang, isLang } from '@gladoffice/i18n'
@@ -774,7 +775,7 @@ export async function mountEditor(
       // ids and Info carry from the file as it was opened or last saved (docs/spec/gladdoc.md)
       if (sourceFormat === 'gladdoc') {
         const codec = await import('./gladdoc-format')
-        const info = controller.fileCtxRef.current.docInfo
+        const info = infoToSave(controller.fileCtxRef.current)
         try {
           bytes = codec.docxToGladdocBytes(bytes, session.file?.bytes, info)
         } catch (error) {

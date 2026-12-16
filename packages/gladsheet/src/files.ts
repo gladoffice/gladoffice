@@ -27,9 +27,13 @@ import {
 } from './workbook'
 import type { GladsheetFiles } from './index'
 
-/** an entry of text (a checkout may have given it CRLF line ends: `lfEntries`); media are binary */
+/**
+ * an entry of text (a checkout may have given it CRLF line ends: `lfEntries`); media are
+ * bytes named by their hash whatever their extension (a `.txt` part keeps its CRLF)
+ */
 export const isTextEntry = (name: string): boolean =>
-  /\.(gst|json|xml|txt|rels|tsv)$|^mimetype$/.test(name) || name.startsWith('parts/')
+  !name.startsWith('media/') &&
+  (/\.(gst|json|xml|txt|rels|tsv)$|^mimetype$/.test(name) || name.startsWith('parts/'))
 
 const SHEET_ENTRY = /^sheets\/([a-km-z2-9]{6})\.gst$/
 const STYLE_ENTRY = /^styles\/([0-9a-f]{6,64})\.txt$/

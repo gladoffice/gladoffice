@@ -20,6 +20,15 @@ export function cleanDocInfo(info: DocInfo): DocInfo {
   return out
 }
 
+/**
+ * The Info a save writes when "Remove personal information" is on: without the authors and
+ * the company, which the scrub removed from the package and Info must not write back.
+ */
+export function withoutPersonalInfo(info: DocInfo): DocInfo {
+  const { authors: _authors, company: _company, ...rest } = info
+  return rest
+}
+
 /** Two Infos say the same: every field equal, an empty one equal to an absent one. */
 export const sameDocInfo = (a: DocInfo, b: DocInfo): boolean =>
   JSON.stringify(cleanDocInfo(a)) === JSON.stringify(cleanDocInfo(b))

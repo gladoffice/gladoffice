@@ -44,7 +44,9 @@ pub const GITATTRIBUTES: &str = "\
 **/*.glad/mimetype -text
 **/*.glad/kind -text
 **/*.gladdoc/** text=auto eol=lf
+**/*.gladdoc/media/** binary
 **/*.gladsheet/** text=auto eol=lf
+**/*.gladsheet/media/** binary
 **/*.gladaudio/media/** binary
 **/*.gladaudio/project.json text eol=lf
 **/*.gladaudio/mimetype -text
