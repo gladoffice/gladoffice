@@ -844,6 +844,40 @@ describe('live structural revisions', () => {
     reopenedEditor.destroy()
   })
 
+  it('keeps a cell edit made after accepting an inserted table', async () => {
+    const inserted = await trackedDoc('<w:p><w:r><w:t>base</w:t></w:r></w:p>')
+    inserted.editor.commands.insertContentAt(
+      inserted.editor.state.doc.content.size,
+      tableModelToPmNode({ rows: [[{ paras: ['cell'] }]] }),
+    )
+    const plan = pmDocToSavePlan(inserted.editor.getJSON() as PmNode, inserted.parsed.blocks)
+    const reopened = await parseDocx(await saveDocx(inserted.parsed, plan.saveBlocks))
+    expect(reopened.blocks.some((b) => b.type === 'table' && b.blockRevision?.kind === 'ins')).toBe(
+      true,
+    )
+    const editor = new Editor({
+      extensions: editorExtensions,
+      content: blocksToPmDoc(reopened.blocks),
+    })
+    acceptAllRevisions(editor)
+    let cellText = -1
+    editor.state.doc.descendants((node, pos) => {
+      if (cellText < 0 && node.isText && node.text === 'cell') cellText = pos
+    })
+    editor.view.dispatch(editor.state.tr.insertText('edited', cellText, cellText + 4))
+    const saved = await parseDocx(
+      await saveDocx(
+        reopened,
+        pmDocToSavePlan(editor.getJSON() as PmNode, reopened.blocks).saveBlocks,
+      ),
+    )
+    expect(saved.internal.documentXml).not.toMatch(/<w:ins\b/)
+    expect(saved.internal.documentXml).toContain('edited')
+    expect(saved.internal.documentXml).not.toMatch(/>cell</)
+    inserted.editor.destroy()
+    editor.destroy()
+  })
+
   it('records live row insertion and preserves it through DOCX reopen', async () => {
     const { editor, parsed } = await trackedDoc(TABLE_XML)
     let firstCell = -1

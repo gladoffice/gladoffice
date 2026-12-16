@@ -356,17 +356,12 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
           node.attrs?.originalStructure === tableStructureSignature(node)
         const formatting = tableFormattingSignature(node, node.attrs?.originalFormatting)
         const formattingUnchanged = node.attrs?.originalFormatting === formatting
-        if (
-          original.blockRevision &&
-          !revision &&
-          structurallyUnchanged &&
-          formattingUnchanged &&
-          original.originalXml
-        ) {
-          changedCount++
-          pushBlock({ kind: 'xml', xml: unwrapBlockRevisionXml(original.originalXml) })
-          return
-        }
+        // an accepted or rejected table revision drops its wrapper; edits patch the bare table
+        const revisionCleared = !!original.blockRevision && !revision
+        const baseXml =
+          revisionCleared && original.originalXml
+            ? unwrapBlockRevisionXml(original.originalXml)
+            : original.originalXml
         // only the cells' character formatting changed: the cell patch writes it
         const runsOnly =
           structurallyUnchanged &&
@@ -378,8 +373,8 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
             : null
         let unpatched = false
         const patched =
-          tableTexts && tableTexts !== 'regenerate' && original.originalXml
-            ? patchTableCellTexts(original.originalXml, tableTexts, () => (unpatched = true))
+          tableTexts && tableTexts !== 'regenerate' && baseXml
+            ? patchTableCellTexts(baseXml, tableTexts, () => (unpatched = true))
             : null
         if (patched !== null && !unpatched) {
           changedCount++
@@ -389,16 +384,19 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
           structurallyUnchanged &&
           (formattingUnchanged || runsOnly)
         ) {
-          pushBlock({ kind: 'original', docxIndex: idx! })
+          if (revisionCleared && baseXml) {
+            changedCount++
+            pushBlock({ kind: 'xml', xml: baseXml })
+          } else pushBlock({ kind: 'original', docxIndex: idx! })
         } else {
           changedCount++
           // rows the edit left keep their bytes (docs-source-roundtrip.md, Writer hygiene)
-          const keepRows = original.originalXml ? unchangedTableRows(node) : null
+          const keepRows = baseXml ? unchangedTableRows(node) : null
           pushBlock({
             kind: 'xml',
             xml: generateTableModelXml(
               keepRows ? { ...model, keepRows } : model,
-              original.originalXml ?? undefined,
+              baseXml ?? undefined,
             ),
             // the table keeps its first paragraph's id (agent-editors.md, Docs block ids)
             docxIndex: idx!,
