@@ -441,6 +441,10 @@ selection and its presets appear without the AI mark when the mark cannot load`
 appear without the AI mark when the mark cannot load` (`packages/artboard/src/ai-mark-failure.test.ts`)
     and `Sheets Ask AI on a selection appears without the AI mark when the mark cannot load`
     (`apps/sheets/tests/ai-mark-failure.test.ts`; a failed load never takes the Sheets editor down),
+    `a part whose load fails renders nothing, keeps the tree mounted and loads on its next use`
+    (Sheets loads its selection Ask on use with `lazyOnUse`, never `React.lazy`, whose
+    rejection would unmount the controller that holds the workbook;
+    `apps/sheets/tests/ai-selection-ask-lazy.test.ts`),
     `Sheets Ask AI is placed for its width without the mark once the mark has failed` (the same
     file), `the AI mark keeps its English tooltip when the French dictionary cannot load` and
     `the one AI mark loader gives the Svelte mark and its React parts from one load`
@@ -1483,9 +1487,10 @@ content"`) and the `--content` help
     name-and-price rows, a process's steps) are cards too. While the page has a card
     slot of a role, an entry's text never takes a slot of that role outside the cards,
     so an item's name never becomes a section heading. A card left without text goes
-    with the divider that is clearly its own: a line next after it in the stack, within
-    its width and below it by less than its height (a menu's rule under each dish); a
-    wider or farther line stays (`write_content removes the divider under a menu row it
+    with the divider that is clearly its own: a plain horizontal line (no connector, no
+    arrowheads) next after it in the stack, within its width and below it by less than its
+    height (a menu's rule under each dish); a wider or farther line, a connector, an arrow
+    or a line at an angle stays (`write_content removes the divider under a menu row it
 leaves unused`).
   - **An entry stays together** (trial 2026-12-11). Once one text of an entry has a
     slot, the entry's other texts take a free slot of the same card; with no card, the
@@ -1812,7 +1817,8 @@ rewritten`, `info names a .glad saved under an Office name as the design it is`.
     file. They are command-line verbs only (a git workflow), not MCP tools. Tests
     (`packages/cli/tests/design-folder.test.ts`): `pack then unpack is byte-identical with
 the pages/ files`, `check warns on reset values`, `check warns on a newer minor and an
-in-place write is refused while --out works`, `a renamed folder is written back
+in-place write is refused while --out works`, `apply-template and a packed newer-minor .glad
+are refused in place too, and nothing is written over them`, `a renamed folder is written back
 unchanged: the name is never the folder name`, `pack refuses a folder without the mimetype file`, `pack refuses an existing
 output without --force`, `unpack refuses a folder that
 holds other files`, `unpack updates a .glad folder in place and keeps its dot-files`,
@@ -2405,6 +2411,7 @@ user`, `a long answer without visible text reports thinking and the tool being w
   `a decision never thinks and gives up after its own deadline`; agent-core: `the conversation keeps the 2 newest tool pictures`
 - `the dock asks before a destructive call and runs it only when allowed` (unit:
   `packages/ai-web/tests/agent-session-confirm.test.ts`; E2E: `e2e/web/agent-confirm.spec.ts`)
+- `Allow once runs that one call: a second destructive call in the same run asks again`
 - `a denied call changes nothing and tells the model the user declined`
 - `Stop denies a waiting confirm and ends the run`
 - `a destructive call waits in the panel for Allow once or Deny`

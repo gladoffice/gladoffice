@@ -8,6 +8,7 @@ import { Buffer } from 'buffer'
  * path (proving fidelity). Element-level patch regeneration is left for Phase 3.
  */
 import JSZip from 'jszip'
+import { XMLValidator } from 'fast-xml-parser'
 import { PackageArchive, relsPathFor, resolveTarget, type Relationship } from './zip'
 import { parseClrMap, parseTheme, type Theme } from './theme'
 import { beginParseMemo, endParseMemo } from './parse-memo'
@@ -759,6 +760,16 @@ export async function savePptx(opened: OpenedPptx): Promise<Uint8Array> {
  */
 const saveSnapshot = new WeakMap<OpenedPptx, Map<string, string>>()
 
+/** the slide parts written into each deck's archive outside a save, to be checked by the
+ * next one (GladOffice) */
+const rewrittenSlides = new WeakMap<OpenedPptx, Set<string>>()
+
+function noteRewrittenSlide(opened: OpenedPptx, path: string): void {
+  let rewritten = rewrittenSlides.get(opened)
+  if (!rewritten) rewrittenSlides.set(opened, (rewritten = new Set()))
+  rewritten.add(path)
+}
+
 /**
  * Sync the in-memory model with what savePptx/savePptxToFile just wrote, without
  * the full reopen (readFile + sha256 + unzip + reparse) that used to double save
@@ -821,6 +832,30 @@ export function buildZip(opened: OpenedPptx): JSZip {
   const patched = new Map<string, string>()
   for (const s of deck.slides) {
     if (slideIsDirty(s)) patched.set(s.path, patchSlideXml(s))
+  }
+  // a rewritten slide that is not well-formed XML stops the save: a damaged package is
+  // never written (GladOffice)
+  const check = (path: string, xml: string) => {
+    // a byte-order mark before the declaration is no markup
+    const result = XMLValidator.validate(xml.charCodeAt(0) === 0xfeff ? xml.slice(1) : xml)
+    if (result !== true)
+      throw new Error(`Refusing to save damaged XML in ${path} (line ${result.err.line})`)
+    // the validator lets an ampersand that starts no reference through (comments and CDATA
+    // may hold one)
+    const markup = xml.includes('<!')
+      ? xml.replace(/<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>/g, '')
+      : xml
+    if (/&(?![A-Za-z_][\w.-]*;|#\d+;|#x[0-9A-Fa-f]+;)/.test(markup))
+      throw new Error(`Refusing to save damaged XML in ${path} (a bare ampersand)`)
+  }
+  for (const [path, xml] of patched) check(path, xml)
+  // slides written into the archive since the last check (parsed again, pasted, duplicated),
+  // one at a time; once well-formed they need no second check
+  const rewritten = rewrittenSlides.get(opened)
+  for (const path of [...(rewritten ?? [])]) {
+    const data = archive.entries.get(path)
+    if (!patched.has(path) && data) check(path, Buffer.from(data).toString('utf8'))
+    rewritten!.delete(path)
   }
   saveSnapshot.set(opened, patched)
 
@@ -1878,6 +1913,8 @@ function registerNewSlide(opened: OpenedPptx, sourceIndex: number, newPath: stri
   const { deck, archive } = opened
   const src = deck.slides[sourceIndex]
   if (!src) return null
+  // a pasted or duplicated slide's XML is checked by the next save (GladOffice)
+  noteRewrittenSlide(opened, newPath)
 
   const ctPath = '[Content_Types].xml'
   const ct = archive.readText(ctPath)
@@ -2361,6 +2398,7 @@ export function materializeSlide(opened: OpenedPptx, slideIndex: number): Slide 
   const slide = deck.slides[slideIndex]
   if (!slide) return null
   archive.entries.set(slide.path, Buffer.from(patchSlideXml(slide), 'utf8'))
+  noteRewrittenSlide(opened, slide.path)
   const fresh = parseSlideFromArchive(archive, slide.path)
   if (!fresh) return null
   deck.slides[slideIndex] = fresh

@@ -511,6 +511,26 @@ mod tests {
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
+    #[cfg(unix)]
+    #[test]
+    fn a_save_through_a_granted_link_writes_the_file_it_leads_to() {
+        let dir = temp("save-link");
+        std::fs::create_dir_all(dir.join("documents")).unwrap();
+        let target = dir.join("documents/Report.docx");
+        let link = dir.join("Report link.docx");
+        std::fs::write(&target, b"old").unwrap();
+        std::os::unix::fs::symlink(&target, &link).unwrap();
+        let grants = Grants::default();
+        grants.grant(&[link.to_string_lossy().into_owned()]);
+        assert_eq!(grants.check(&link.to_string_lossy()).unwrap(), std::fs::canonicalize(&target).unwrap());
+        write_file(&grants, link.to_string_lossy().into_owned(), b"new").unwrap();
+        assert_eq!(std::fs::read(&target).unwrap(), b"new");
+        assert!(std::fs::symlink_metadata(&link).unwrap().file_type().is_symlink(), "the link stays a link");
+        assert_eq!(std::fs::read_link(&link).unwrap(), target);
+        assert_eq!(read_file(&grants, link.to_string_lossy().into_owned(), None).unwrap(), b"new");
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
     #[test]
     fn a_listing_gives_each_entrys_size_in_bytes_and_zero_for_a_folder() {
         let dir = temp("list");

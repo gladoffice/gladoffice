@@ -130,6 +130,69 @@ it('Clear all data refuses while another window has unsaved work', async () => {
   }
 })
 
+it('Clear all data refuses with unsaved changes in this window and offers no confirm button', async () => {
+  const { Tab, workspace } = await import('../../src/lib/workspace.svelte')
+  workspace.tabs.push(new Tab('t-dirty', 'docs', 'Report.docx', undefined, false))
+  const tab = workspace.tabs[workspace.tabs.length - 1]!
+  let cleared = false
+  component = mount(StorageSection, {
+    target: document.body,
+    props: {
+      store: {
+        ...store({ used: 1 * MB, downloads: 0, parts: undefined }),
+        clearAll: async () => void (cleared = true),
+      },
+    },
+  })
+  try {
+    await settle()
+    document.getElementById('install-clear-all')!.click()
+    await vi.waitFor(() =>
+      expect(document.getElementById('install-clear-all-confirm-button')).not.toBeNull(),
+    )
+    // an edit made while the confirmation is open takes the button away at once
+    tab.dirty = true
+    flushSync()
+    expect(document.getElementById('install-clear-all-unsaved')?.textContent).toContain(
+      'Save or close them first',
+    )
+    expect(document.getElementById('install-clear-all-confirm-button')).toBeNull()
+    expect(cleared).toBe(false)
+  } finally {
+    workspace.tabs.splice(workspace.tabs.indexOf(tab), 1)
+  }
+})
+
+it('Clear all data asks the other windows again on confirm and refuses when one has unsaved work by then', async () => {
+  let cleared = false
+  component = mount(StorageSection, {
+    target: document.body,
+    props: {
+      store: {
+        ...store({ used: 1 * MB, downloads: 0, parts: undefined }),
+        clearAll: async () => void (cleared = true),
+      },
+    },
+  })
+  try {
+    await settle()
+    document.getElementById('install-clear-all')!.click()
+    await vi.waitFor(() =>
+      expect(document.getElementById('install-clear-all-confirm-button')).not.toBeNull(),
+    )
+    // another window gets an unsaved edit after the confirmation opened
+    elsewhere.unsaved = true
+    document.getElementById('install-clear-all-confirm-button')!.click()
+    await vi.waitFor(() =>
+      expect(document.getElementById('install-clear-all-unsaved')).not.toBeNull(),
+    )
+    expect(document.getElementById('install-clear-all-confirm-button')).toBeNull()
+    expect(cleared).toBe(false)
+  } finally {
+    elsewhere.unsaved = false
+  }
+})
+
 it('Clear all data stays refused when the other windows cannot be asked', async () => {
   elsewhere.fails = true
   component = mount(StorageSection, {

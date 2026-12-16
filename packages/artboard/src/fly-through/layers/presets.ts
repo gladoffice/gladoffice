@@ -73,7 +73,7 @@ export const LAYER_PRESETS: LayerPreset[] = [
   landscape('open-water-surf', 'nature-open-water', ['#7fcff0', '#eaf6f2']),
   {
     // a static Moon backdrop: every layer stands (depth 0), so it fits every kind that takes
-    // standing layers, a 3D object included (fit.ts); not a road, whose ground layers it has
+    // standing layers, a 3D model included (fit.ts); not a road, whose ground layers it has
     id: 'lunar',
     group: 'landscape',
     layers: [

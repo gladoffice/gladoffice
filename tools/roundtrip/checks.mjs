@@ -250,6 +250,19 @@ export function xlsxSheetPart(parts, name) {
   return undefined
 }
 
+const CALC_CHAIN =
+  /^http:\/\/(schemas\.openxmlformats\.org\/officeDocument\/2006|purl\.oclc\.org\/ooxml\/officeDocument)\/relationships\/calcChain$/
+
+/** The calculation chain: the part the workbook's calcChain relationship names (spreadsheet.md). */
+export function xlsxCalcChainPart(parts) {
+  const rels = text(parts['xl/_rels/workbook.xml.rels']).replace(/<!--[\s\S]*?-->/g, '')
+  for (const r of rels.matchAll(RELATIONSHIP)) {
+    const attr = (name) => new RegExp(`\\b${name}=(["'])(.*?)\\1`).exec(r[0])?.[2] ?? ''
+    if (CALC_CHAIN.test(attr('Type'))) return resolvePart('xl/', attr('Target'))
+  }
+  return undefined
+}
+
 /** A relationship target against its owner's folder (`xl/`, `ppt/`). */
 function resolvePart(folder, target) {
   if (target.startsWith('/')) return target.slice(1)
@@ -267,6 +280,107 @@ export function pptxSlideParts(parts) {
   return [...text(parts['ppt/presentation.xml']).matchAll(/<(?:[\w.-]+:)?sldId\b[^>]*>/g)].map(
     (m) => targets.get(REL_ID.exec(m[0])?.[1]),
   )
+}
+
+const relsPartOf = (part) => part.replace(/([^/]*)$/, '_rels/$1.rels')
+const folderOf = (part) => part.slice(0, part.lastIndexOf('/') + 1)
+const GRAPHIC_FRAME = /<(?:[\w.-]+:)?graphicFrame\b[\s\S]*?<\/(?:[\w.-]+:)?graphicFrame>/g
+
+/**
+ * Whether a problem of an edited slide is the conversion of its SmartArt frames with these
+ * shape ids to shapes, like PowerPoint's Convert to Shapes (pptx-mapping.md, SmartArt):
+ * those diagrams' parts (r:dm, r:lo, r:qs, r:cs and the drawing they point to) and their
+ * relationships, the frames, at most two shapes per drawing shape (decision 6), and the
+ * content types.
+ */
+export function pptxDiagramLoss(parts, slide, shapeIds) {
+  const slideRels = relTargets(parts[relsPartOf(slide)], folderOf(slide))
+  const lost = new Set()
+  let frames = 0
+  for (const [frame] of text(parts[slide]).matchAll(GRAPHIC_FRAME)) {
+    const relIds = /<(?:[\w.-]+:)?relIds\b[^>]*>/.exec(frame)?.[0]
+    const id = Number(/<(?:[\w.-]+:)?cNvPr\b[^>]*\bid=["'](\d+)["']/.exec(frame)?.[1])
+    if (!relIds || !shapeIds.includes(id)) continue
+    frames++
+    for (const [, rid] of relIds.matchAll(/\s[\w.-]+:(?:dm|lo|qs|cs)=["']([^"']*)["']/g)) {
+      const target = slideRels.get(rid)
+      if (!target) continue
+      lost.add(target).add(relsPartOf(target))
+      for (const inner of relTargets(parts[relsPartOf(target)], folderOf(target)).values())
+        lost.add(inner).add(relsPartOf(inner))
+    }
+  }
+  let shapes = 0
+  for (const name of lost)
+    if (name.endsWith('.xml')) shapes += count(text(parts[name]), /<(?:[\w.-]+:)?sp[\s>/]/g)
+  return (problem) => {
+    if (!frames) return false
+    const part = /^(?:part lost|orphan part dropped): (.+)$/.exec(problem)?.[1]
+    if (part) return lost.has(part)
+    const m = /^count changed: slides p:(graphicFrame|sp) (\d+) → (\d+)$/.exec(problem)
+    if (m) {
+      const more = Number(m[3]) - Number(m[2])
+      return m[1] === 'graphicFrame' ? more === -frames : more > 0 && more <= 2 * shapes
+    }
+    return problem === 'untouched part rewritten: [Content_Types].xml'
+  }
+}
+
+/** An A1 cell or range as zero-based rows and columns. */
+function a1Range(ref) {
+  const cell = (a1) => {
+    const m = /^\$?([A-Z]+)\$?(\d+)$/i.exec(a1) ?? ['', 'A', '1']
+    let column = 0
+    for (const c of m[1].toUpperCase()) column = column * 26 + c.charCodeAt(0) - 64
+    return [Number(m[2]) - 1, column - 1]
+  }
+  const [from, to = from] = ref.split(':')
+  const [top, left] = cell(from)
+  const [bottom, right] = cell(to)
+  return { top, left, bottom, right }
+}
+
+/**
+ * Two snapshots' cells (sheet → `row:column` → JSON [value, formula, arrayRef]) without
+ * what an edited save's formula-results pass removes (spreadsheet.md, Formula results in
+ * the saved file): formula values, and the cells of every array or spill range of either
+ * snapshot, whose followers carry neither formula nor range and may shrink.
+ */
+export function withoutFormulaResults(a, b) {
+  const ranges = new Map()
+  for (const snapshot of [a, b])
+    for (const [sheet, cells] of snapshot)
+      for (const cell of cells.values()) {
+        const ref = JSON.parse(cell)[2]
+        if (ref) ranges.set(sheet, [...(ranges.get(sheet) ?? []), a1Range(ref)])
+      }
+  // a dynamic-array anchor keeps only its own address as its range on such a save; the
+  // snapshot cannot tell it from a fixed array, so any anchor cut to its own cell passes
+  const anchorRange = (sheet, key, arrayRef) => {
+    const was = a.get(sheet)?.get(key)
+    const ref = was && JSON.parse(was)[2]
+    return ref && arrayRef === ref.split(':')[0] ? ref : arrayRef
+  }
+  const strip = (snapshot, saved) =>
+    new Map(
+      [...snapshot].map(([sheet, cells]) => {
+        const kept = new Map()
+        for (const [key, cell] of cells) {
+          const [, formula, arrayRef] = JSON.parse(cell)
+          const [row, column] = key.split(':').map(Number)
+          const range = saved && arrayRef ? anchorRange(sheet, key, arrayRef) : arrayRef
+          if (formula !== null) kept.set(key, JSON.stringify([null, formula, range]))
+          else if (
+            !(ranges.get(sheet) ?? []).some(
+              (r) => row >= r.top && row <= r.bottom && column >= r.left && column <= r.right,
+            )
+          )
+            kept.set(key, cell)
+        }
+        return [sheet, kept]
+      }),
+    )
+  return [strip(a, false), strip(b, true)]
 }
 
 /** `ids:` problems the save added or made worse. */

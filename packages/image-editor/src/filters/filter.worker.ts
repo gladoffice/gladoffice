@@ -29,7 +29,8 @@ export async function runFilter(
       import('./remove-scratches'),
     ])
     scratches.usePatchFill(inpaint)
-    useDetector(scratches)
+    // its two functions by name: the dead-code check does not follow a whole module passed on
+    useDetector({ findDefects: scratches.findDefects, fillDefects: scratches.fillDefects })
   }
   const dst = blank(request.src.width, request.src.height)
   def.render(request.values, request.data)(request.src, dst, progress)

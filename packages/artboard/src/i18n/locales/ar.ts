@@ -291,6 +291,8 @@ export default {
   'No notes for this slide': 'لا توجد ملاحظات لهذه الشريحة',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'شرائح قابلة للتحرير (.pptx)',
+  'PowerPoint plays {count} animation effects as others or leaves them out':
+    'PowerPoint plays {count} animation effects as others or leaves them out',
   '{count} elements could not be exported to PowerPoint':
     'تعذّر تصدير {count} من العناصر إلى PowerPoint',
   'Show or hide the page strip': 'إظهار شريط الصفحات أو إخفاؤه',
@@ -2988,10 +2990,10 @@ export default {
   'Drag to move it; Delete removes it.|platformer item':
     'اسحب العنصر لنقله، أو اضغط على Delete لحذفه.',
   // ── fly-through: 3D object (docs/spec/fly-through.md, 4.4)
-  '3D object|fly-through kind': 'كائن ثلاثي الأبعاد',
+  '3D model|fly-through kind': 'كائن ثلاثي الأبعاد',
   'Model|3D object': 'النموذج',
   'From a file|3D object': 'من ملف',
-  'Pick a model for the 3D object|3D object': 'اختر نموذجًا للكائن الثلاثي الأبعاد',
+  'Pick a file for the 3D model|3D object': 'اختر نموذجًا للكائن الثلاثي الأبعاد',
   'Pose on this slide|3D object': 'وضعية الكائن في هذه الشريحة',
   'X|3D object pose': 'X',
   'Y|3D object pose': 'Y',

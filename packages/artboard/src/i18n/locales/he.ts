@@ -290,6 +290,8 @@ export default {
   'No notes for this slide': 'אין הערות לשקופית זו',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'שקופיות הניתנות לעריכה (.pptx)',
+  'PowerPoint plays {count} animation effects as others or leaves them out':
+    'PowerPoint plays {count} animation effects as others or leaves them out',
   '{count} elements could not be exported to PowerPoint':
     'לא ניתן היה לייצא {count} רכיבים אל PowerPoint',
   'Show or hide the page strip': 'הצגה או הסתרה של סרגל העמודים',
@@ -2971,10 +2973,10 @@ export default {
   'Drag to move it; Delete removes it.|platformer item':
     'גררו את הפריט כדי להזיז אותו או לחצו על Delete כדי למחוק אותו.',
   // ── fly-through: 3D object (docs/spec/fly-through.md, 4.4)
-  '3D object|fly-through kind': 'אובייקט תלת־ממדי',
+  '3D model|fly-through kind': 'אובייקט תלת־ממדי',
   'Model|3D object': 'מודל',
   'From a file|3D object': 'מקובץ',
-  'Pick a model for the 3D object|3D object': 'בחירת מודל לאובייקט התלת־ממדי',
+  'Pick a file for the 3D model|3D object': 'בחירת מודל לאובייקט התלת־ממדי',
   'Pose on this slide|3D object': 'תנוחת האובייקט בשקופית זו',
   'X|3D object pose': 'X',
   'Y|3D object pose': 'Y',

@@ -171,6 +171,25 @@ it('PDF agent Undo run answers not-latest after a later manual edit and Undo wor
   expect(rotations()).toEqual([0, 0]);
 });
 
+it('PDF agent Undo run answers not-latest when a manual edit came between two edits of the same run', async () => {
+  // pdf-agent.md, Undo run: the run's entries are not one unbroken block
+  const agent = await setup();
+  expect(await agent.beginRun({ runId: 'run', attachmentIds: [] })).toEqual({
+    ok: true,
+    value: null,
+  });
+  expect(await agent.execute({ runId: 'run', call: rotate(1) })).toMatchObject({ ok: true });
+  expect(await pageActions.rotate([1], 2)).toBe(true);
+  expect(await agent.execute({ runId: 'run', call: rotate(1, 2) })).toMatchObject({ ok: true });
+  await agent.endRun({ runId: 'run' });
+  expect(historyStore.getState().past.map((entry) => entry.run)).toEqual(['run', undefined, 'run']);
+  expect(rotations()).toEqual([3, 2]);
+  expect(await agent.undoRun({ runId: 'run' })).toEqual({ ok: true, value: 'not-latest' });
+  // nothing changed: the manual rotation of page 2 and both agent edits stay
+  expect(rotations()).toEqual([3, 2]);
+  expect(historyStore.getState().past).toHaveLength(3);
+});
+
 it('PDF agent Undo run answers not-latest after text typed in edit mode', async () => {
   const agent = await setup();
   await run(agent, 'run', [rotate(2)]);

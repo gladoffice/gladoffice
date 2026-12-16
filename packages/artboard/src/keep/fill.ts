@@ -281,12 +281,14 @@ function pruneEmptyGroups(list: CanvasElement[], held: Set<CanvasElement>): void
 }
 
 /**
- * The divider drawn right after a row that went (a menu's rule under a dish): a line, next
- * in the stack, within the row's width and below it by less than the row's height. A rule
- * wider than the row or farther down belongs to something else and stays.
+ * The divider drawn right after a row that went (a menu's rule under a dish): a plain
+ * horizontal line, next in the stack, within the row's width and below it by less than the
+ * row's height. A rule wider than the row or farther down belongs to something else and
+ * stays, and so does a connector, an arrow or a line at an angle.
  */
 function isRuleUnder(next: CanvasElement | undefined, row: GroupElement): boolean {
-  if (next?.type !== 'line') return false
+  if (next?.type !== 'line' || next.connector) return false
+  if (next.rotation % 180 !== 0 || next.startCap !== 'none' || next.endCap !== 'none') return false
   const bottom = row.y + row.height
   return (
     next.x >= row.x - 2 &&

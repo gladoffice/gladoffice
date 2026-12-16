@@ -291,6 +291,8 @@ export default {
   'No notes for this slide': 'K tomuto snímku nejsou žádné poznámky',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'Upravitelné snímky (.pptx)',
+  'PowerPoint plays {count} animation effects as others or leaves them out':
+    'PowerPoint plays {count} animation effects as others or leaves them out',
   '{count} elements could not be exported to PowerPoint':
     'Prvky, které se nepodařilo exportovat do PowerPointu: {count}',
   'Show or hide the page strip': 'Zobrazit nebo skrýt pás stránek',
@@ -3044,10 +3046,10 @@ export default {
   'Drag to move it; Delete removes it.|platformer item':
     'Přetažením prvek přesunete, klávesou Delete ho odstraníte.',
   // ── fly-through: 3D object (docs/spec/fly-through.md, 4.4)
-  '3D object|fly-through kind': '3D objekt',
+  '3D model|fly-through kind': '3D objekt',
   'Model|3D object': 'Model',
   'From a file|3D object': 'Ze souboru',
-  'Pick a model for the 3D object|3D object': 'Vybrat model pro 3D objekt',
+  'Pick a file for the 3D model|3D object': 'Vybrat model pro 3D objekt',
   'Pose on this slide|3D object': 'Póza na tomto snímku',
   'X|3D object pose': 'X',
   'Y|3D object pose': 'Y',

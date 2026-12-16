@@ -128,7 +128,7 @@ test('pinned files are found on the font and picture sites', (t) => {
     'dist-tmpl/svg/library/bundles/animals.json': BUNDLE,
     'dist-font/manifest.json': FONTS,
     'dist-font1/inter/inter-400.woff2': FACE,
-    'dist-img1/a.webp': PICTURE,
+    'dist-img/a.webp': PICTURE,
     'dist/index.html': '',
   })
   const report = {
@@ -139,6 +139,45 @@ test('pinned files are found on the font and picture sites', (t) => {
   const result = packedCopyErrors({ dist: join(root, 'dist'), report, pins })
   assert.deepEqual(result.errors, [])
   assert.equal(result.checked, 5)
+})
+
+test('a picture is checked on the site its name gives, not on any site that has it', (t) => {
+  const pictures = {
+    'packages/templates/assets/img/a.webp': pin(PICTURE),
+    'packages/templates/assets/img/img1-b.webp': pin(PICTURE),
+    'packages/templates/assets/img/thumb/img1-b.webp': pin(PICTURE),
+  }
+  const report = { pictureSites: ['https://img0.example/', 'https://img1.example/'] }
+  const right = folder(t, {
+    'dist-img/a.webp': PICTURE,
+    'dist-img1/img1-b.webp': PICTURE,
+    'dist-img1/thumb/img1-b.webp': PICTURE,
+  })
+  assert.deepEqual(
+    packedCopyErrors({ dist: join(right, 'dist'), report, pins: pictures }).errors,
+    [],
+  )
+  // the two sites' outputs swapped: the app asks img1 for img1-b.webp, which it lacks
+  const swapped = folder(t, {
+    'dist-img1/a.webp': PICTURE,
+    'dist-img/img1-b.webp': PICTURE,
+    'dist-img/thumb/img1-b.webp': PICTURE,
+  })
+  const [error] = packedCopyErrors({ dist: join(swapped, 'dist'), report, pins: pictures }).errors
+  assert.match(error, /3 pinned file\(s\) of packs\.json are missing/)
+  assert.match(error, /dist-img\/a\.webp, dist-img1\/img1-b\.webp, dist-img1\/thumb\/img1-b\.webp/)
+})
+
+test('the fetch command quotes a packs folder with a space', (t) => {
+  const before = process.env.GLADOFFICE_ASSET_PACKS
+  t.after(() => {
+    if (before === undefined) delete process.env.GLADOFFICE_ASSET_PACKS
+    else process.env.GLADOFFICE_ASSET_PACKS = before
+  })
+  process.env.GLADOFFICE_ASSET_PACKS = '/Volumes/Build Assets/packs'
+  const root = folder(t, {})
+  const [error] = packedCopyErrors({ dist: join(root, 'dist'), report: {}, pins }).errors
+  assert.match(error, /--from "\/Volumes\/Build Assets\/packs" --group/)
 })
 
 test('the classical MusicXML scores are checked in the music library they were built into', (t) => {

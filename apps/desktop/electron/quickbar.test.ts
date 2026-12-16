@@ -17,6 +17,7 @@ import {
   admitted,
   checkQuickBarCall,
   defaultShortcut,
+  fromBar,
   quickBarLaunch,
   readShortcut,
   validShortcut,
@@ -186,5 +187,27 @@ describe("the quick bar's calls", () => {
     ]
     for (const [command, args, body] of refused)
       expect(() => checkQuickBarCall(command, args, body), command).toThrow()
+  })
+})
+
+describe("the quick bar's channel (desktop-electron.md, The quick bar window)", () => {
+  const ORIGIN = 'app://gladoffice'
+  const contents = (origin = ORIGIN) => ({ mainFrame: { origin } })
+
+  it("answers only the bar's own web contents, its top frame, at the app's origin", () => {
+    const bar = contents()
+    const main = contents()
+    expect(fromBar({ sender: bar, senderFrame: bar.mainFrame }, bar, ORIGIN)).toBe(true)
+    // the main window's page calling on the bar's channel
+    expect(fromBar({ sender: main, senderFrame: main.mainFrame }, bar, ORIGIN)).toBe(false)
+    // a frame inside the bar's page, even at the app's own origin
+    expect(fromBar({ sender: bar, senderFrame: { origin: ORIGIN } }, bar, ORIGIN)).toBe(false)
+    expect(fromBar({ sender: bar, senderFrame: { origin: 'null' } }, bar, ORIGIN)).toBe(false)
+    // the bar's top frame navigated to another origin
+    const moved = contents('https://example.com')
+    expect(fromBar({ sender: moved, senderFrame: moved.mainFrame }, moved, ORIGIN)).toBe(false)
+    // a frame that is gone, and no bar at all
+    expect(fromBar({ sender: bar, senderFrame: null }, bar, ORIGIN)).toBe(false)
+    expect(fromBar({ sender: bar, senderFrame: bar.mainFrame }, undefined, ORIGIN)).toBe(false)
   })
 })

@@ -777,6 +777,14 @@ it('recovery copies no tab claims are offered in one notice, to restore or disca
     'Untitled.md',
   ])
   expect(workspace.workspace.tabs.every((tab) => tab.dirty)).toBe(true)
+  // each tab opens its own copy: two drafts with one name never swap or merge
+  expect(
+    workspace.workspace.tabs.map((tab) => [tab.docId, tab.title, text(tab.opens)]).sort(),
+  ).toEqual([
+    ['a', 'Untitled.md', 'first'],
+    ['b', 'Untitled.md', 'second'],
+    ['report', 'Report.docx', 'unsaved work'],
+  ])
   // a copy of a file that exists keeps that file as its own; one of a new document has none,
   // so its first Save As in another format takes the written file (shell.md, Save as type)
   expect(workspace.workspace.tabs.map((tab) => [tab.title, tab.named]).sort()).toEqual([
@@ -1096,6 +1104,38 @@ it('a hidden page captures an unsaved tab even without a new edit', async () => 
     document.dispatchEvent(new Event('visibilitychange'))
     await vi.advanceTimersByTimeAsync(0)
     expect(captures).toBe(2)
+  } finally {
+    delete (document as { hidden?: boolean }).hidden
+    if (hidden) Object.defineProperty(Document.prototype, 'hidden', hidden)
+    vi.useRealTimers()
+  }
+})
+
+it('a hidden page captures every unsaved tab at once, not only the active one', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] })
+  const hidden = Object.getOwnPropertyDescriptor(Document.prototype, 'hidden')
+  try {
+    workspace.startWorkspace()
+    const contents: Record<string, string> = { report: 'v0', notes: 'n0' }
+    const background = workspace.createTab('docs', (await platform.files.get('report'))!)
+    const backgroundContext = await mount(background, () =>
+      officeFile('report', 'Report.docx', contents.report!),
+    )
+    const active = workspace.createTab('docs', officeFile('notes', 'Notes.docx', 'n0'))
+    const activeContext = await mount(active, () =>
+      officeFile('notes', 'Notes.docx', contents.notes!),
+    )
+    workspace.activate(active.id)
+    expect(workspace.workspace.active).toBe(active.id)
+    contents.report = 'typed in the background tab'
+    backgroundContext.onDirty(true)
+    contents.notes = 'typed in the active tab'
+    activeContext.onDirty(true)
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => true })
+    document.dispatchEvent(new Event('visibilitychange'))
+    await vi.advanceTimersByTimeAsync(0)
+    expect(text(await platform.autosave.get('report'))).toBe('typed in the background tab')
+    expect(text(await platform.autosave.get('notes'))).toBe('typed in the active tab')
   } finally {
     delete (document as { hidden?: boolean }).hidden
     if (hidden) Object.defineProperty(Document.prototype, 'hidden', hidden)

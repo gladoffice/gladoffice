@@ -129,7 +129,7 @@ export function siteJsonLd(siteUrl: string): Record<string, unknown> {
 
 /** the app page's description for search results and link previews */
 const APP_DESCRIPTION =
-  'Open-source office suite for web browser and desktop: documents, spreadsheets, slides, PDF, design, video, images and more. No account, no tracking'
+  'Privacy-first, open-source office app for web browser and desktop: docs, sheets, slides, PDF, design, video, images, music, etc. No sign-up, no tracking'
 
 /**
  * The app page's head tags: one address for every language (hash routes), so no

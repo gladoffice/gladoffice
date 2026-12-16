@@ -291,6 +291,32 @@ const placeOf = (spec: MapSpec, name: string) => spec.places?.find((p) => p.name
 
 const routeName = (r: { from: string; to: string }) => `Route: ${r.from} → ${r.to}`
 
+/** a route's own draw time at 600 px/s, and the wait before it (map-element.md, 3) */
+const drawTime = (route: CanvasElement) =>
+  Math.round(Math.min(2600, Math.max(1200, Math.hypot(route.width, route.height) / 0.6)))
+const ROUTE_GAP = 300
+
+/**
+ * A route's `duration` or `delay` cleared (setMapRoute null): its kept step goes back to the
+ * map's own, as a route added on its own gets it; a rebuild leaves a field the route lacks
+ * as the step has it, the Animate panel's to change.
+ */
+export function clearRouteTiming(
+  group: GroupElement,
+  r: { from: string; to: string },
+  keys: ('duration' | 'delay')[],
+) {
+  const part = [...group.children, ...group.children.flatMap(viewChildren)].find(
+    (c) => c.name === routeName(r),
+  )
+  if (part?.animation?.effect !== 'route-draw') return
+  part.animation = {
+    ...part.animation,
+    ...(keys.includes('duration') ? { duration: drawTime(part) } : {}),
+    ...(keys.includes('delay') ? { delay: ROUTE_GAP } : {}),
+  }
+}
+
 function routeLines(f: Frame, spec: MapSpec, r: NonNullable<MapSpec['routes']>[number]): Pt[][] {
   const a = placeOf(spec, r.from)
   const b = placeOf(spec, r.to)
@@ -525,7 +551,10 @@ export function rebuildMap(doc: MapDoc, group: GroupElement, geo: GeoData) {
   if (scale.length) parts.push(legendOf(scale, fontSize, font, colors, h, videoTextFloor(doc)))
   const old = [...group.children, ...group.children.flatMap(viewChildren)]
   keepAndAnimate(old, parts, spec)
-  const extra = group.children.filter((c) => !c.name || !NAMED.test(c.name))
+  const own = (c: CanvasElement) => !c.name || !NAMED.test(c.name)
+  const extra = group.children.filter(own)
+  // the user's own layers inside the View zoom with the camera, and stay when it goes
+  const viewExtra = group.children.flatMap(viewChildren).filter(own)
   const viewId = old.find((c) => c.name === 'View')?.id ?? uid()
   // the camera's inverse steps are made again (or dropped) on every rebuild
   for (const p of parts) {
@@ -537,7 +566,7 @@ export function rebuildMap(doc: MapDoc, group: GroupElement, geo: GeoData) {
   }
   if (!camera) {
     delete group.clipShape
-    group.children = [...parts, ...extra]
+    group.children = [...parts, ...viewExtra, ...extra]
     return
   }
   const orders = parts.flatMap((p) =>
@@ -554,7 +583,7 @@ export function rebuildMap(doc: MapDoc, group: GroupElement, geo: GeoData) {
     rotation: 0,
     opacity: 1,
     name: 'View',
-    children: parts.filter((p) => p.name !== 'Legend'),
+    children: [...parts.filter((p) => p.name !== 'Legend'), ...viewExtra],
     animation: cam,
   }
   sizeVehicles({ ...view, children: parts }, vehicles, anchors, thin, least)
@@ -717,8 +746,9 @@ function legendOf(
 
 const vehicleName = (r: { from: string; to: string }) => `Vehicle: ${r.from} → ${r.to}`
 
+// whole names, so a layer of the user's own called "Watermark" or "Viewpoint" is theirs
 const NAMED =
-  /^(Water|Land|States|View|Legend|Values \d|(Highlight|Route|Arrow|Vehicle|Marker|Label): )/
+  /^((Water|Land|States|View|Legend|Values \d+)$|(Highlight|Route|Arrow|Vehicle|Marker|Label): )/
 
 /** the old parts' ids, animations and times kept; new parts' default steps appended */
 function keepAndAnimate(children: CanvasElement[], parts: CanvasElement[], spec: MapSpec) {
@@ -771,18 +801,18 @@ function keepAndAnimate(children: CanvasElement[], parts: CanvasElement[], spec:
     place(r.from)
     const route = byName.get(routeName(r))
     if (!route) continue
-    const length = route.type === 'shape' ? Math.hypot(route.width, route.height) : 0
-    const duration = r.duration ?? Math.round(Math.min(2600, Math.max(1200, length / 0.6)))
-    animate(routeName(r), step('route-draw', duration), 300)
+    const duration = r.duration ?? drawTime(route)
+    animate(routeName(r), step('route-draw', duration), ROUTE_GAP)
     if (route.animation?.effect === 'route-draw') {
       const a = {
         ...route.animation,
         ...(r.duration !== undefined ? { duration: r.duration } : {}),
         ...(r.delay !== undefined ? { delay: r.delay } : {}),
       }
+      // the rider is the Animate panel's to choose, unless a vehicle comes or goes
       const params = { ...a.params }
-      delete params.follower
       if (r.vehicle) params.follower = 'none'
+      else if (old.has(vehicleName(r))) delete params.follower
       if (Object.keys(params).length) a.params = params
       else delete a.params
       route.animation = a

@@ -290,6 +290,8 @@ export default {
   'No notes for this slide': 'ไม่มีบันทึกย่อสำหรับสไลด์นี้',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'สไลด์ที่แก้ไขได้ (.pptx)',
+  'PowerPoint plays {count} animation effects as others or leaves them out':
+    'PowerPoint plays {count} animation effects as others or leaves them out',
   '{count} elements could not be exported to PowerPoint':
     'ส่งออกองค์ประกอบ {count} รายการไปยัง PowerPoint ไม่ได้',
   'Show or hide the page strip': 'แสดงหรือซ่อนแถบหน้า',
@@ -2993,10 +2995,10 @@ export default {
   'Drag a piece onto the slide to place it.|platformer palette': 'ลากชิ้นส่วนไปวางบนสไลด์',
   'Drag to move it; Delete removes it.|platformer item': 'ลากเพื่อย้าย หรือกด Delete เพื่อลบ',
   // ── fly-through: 3D object (docs/spec/fly-through.md, 4.4)
-  '3D object|fly-through kind': 'วัตถุ 3D',
+  '3D model|fly-through kind': 'วัตถุ 3D',
   'Model|3D object': 'โมเดล',
   'From a file|3D object': 'จากไฟล์',
-  'Pick a model for the 3D object|3D object': 'เลือกโมเดลสำหรับวัตถุ 3D',
+  'Pick a file for the 3D model|3D object': 'เลือกโมเดลสำหรับวัตถุ 3D',
   'Pose on this slide|3D object': 'ท่าจัดวางบนสไลด์นี้',
   'X|3D object pose': 'X',
   'Y|3D object pose': 'Y',

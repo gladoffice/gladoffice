@@ -133,6 +133,23 @@ describe('acp session', () => {
     }
   })
 
+  it('Allow selects the first allow_once option, falling back to allow_always; Deny the first reject_once, falling back to reject_always', async () => {
+    // an Allow that picked allow_always would give the agent a standing permission
+    const { session } = await open('fake')
+    for (const [command, allow, word] of [
+      ['permission', true, 'allowed'],
+      ['permission-reversed', true, 'allowed'],
+      ['permission-always', true, 'allowed always'],
+      ['permission-reversed', false, 'denied'],
+      ['permission-always', false, 'denied always'],
+    ] as const) {
+      const done = session.send({ text: `${command} Delete the table` })
+      await vi.waitFor(() => expect(session.snapshot.confirm).toBeTruthy())
+      session.confirm(session.snapshot.confirm!.id, allow)
+      expect((await done).text, `${command} ${allow}`).toBe(word)
+    }
+  })
+
   it('a host that asks in its own dialog answers the agent; the panel only waits', async () => {
     // the desktop app's main process (agent-guard.ts): it answers Reject itself, and the
     // page's answers stop there

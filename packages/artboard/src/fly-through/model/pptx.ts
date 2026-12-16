@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// A 3D object fly-through for PowerPoint (docs/spec/fly-through.md, 5): a 3D model named
+// A 3D model fly-through for PowerPoint (docs/spec/fly-through.md, 5): a 3D model named
 // `!!fly-through-object` on every slide at its stop's pose, and Morph as each slide's transition.
 import type { ArtboardDocument } from '../../types'
 import type { ModelFlyThrough } from '../../types-fly-through'

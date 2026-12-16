@@ -2,7 +2,7 @@
 /**
  * A space object's pose at any driver value (docs/spec/fly-through.md, 9.4): its pose per
  * stop (absent: the previous stop's), and between two stops the arriving stop's motion, as a
- * 3D object's (3.2): straight, spin, bounce, burst. Pure, no DOM.
+ * 3D model's (3.2): straight, spin, bounce, burst. Pure, no DOM.
  */
 import type { SpaceObject, SpacePose, Vec3 } from '../../types-fly-through-space'
 import type { SpaceFlyThrough } from '../../types-fly-through'

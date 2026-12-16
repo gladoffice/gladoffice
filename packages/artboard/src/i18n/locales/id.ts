@@ -292,6 +292,8 @@ export default {
   'No notes for this slide': 'Tidak ada catatan untuk slide ini',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'Slide yang dapat diedit (.pptx)',
+  'PowerPoint plays {count} animation effects as others or leaves them out':
+    'PowerPoint plays {count} animation effects as others or leaves them out',
   '{count} elements could not be exported to PowerPoint':
     '{count} elemen tidak dapat diekspor ke PowerPoint',
   'Show or hide the page strip': 'Tampilkan atau sembunyikan strip halaman',
@@ -3069,10 +3071,10 @@ export default {
   'Drag to move it; Delete removes it.|platformer item':
     'Seret untuk memindahkan objek atau tekan Delete untuk menghapusnya.',
   // ── fly-through: 3D object (docs/spec/fly-through.md, 4.4)
-  '3D object|fly-through kind': 'Objek 3D',
+  '3D model|fly-through kind': 'Objek 3D',
   'Model|3D object': 'Model',
   'From a file|3D object': 'Dari file',
-  'Pick a model for the 3D object|3D object': 'Pilih model untuk objek 3D',
+  'Pick a file for the 3D model|3D object': 'Pilih model untuk objek 3D',
   'Pose on this slide|3D object': 'Pose pada slide ini',
   'X|3D object pose': 'X',
   'Y|3D object pose': 'Y',

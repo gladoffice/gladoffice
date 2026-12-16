@@ -176,21 +176,66 @@ export function paragraphRevisionXml(
   return parts.open + markParagraphMark(wrapRuns(parts.inner, mark, nextId), mark) + parts.close
 }
 
+/**
+ * Split a block's XML into the content-control tags it starts or ends with and the
+ * block inside them: patched original bytes of a control's first (or last) member carry
+ * the control's open (or close) tags, and a revision belongs on the block inside them.
+ */
+export function splitSdtShell(xml: string): { head: string; inner: string; tail: string } {
+  let head = ''
+  let inner = xml
+  for (let m; (m = /^<w:sdt[\s>][\s\S]*?<w:sdtContent(?:\s[^>]*)?>/.exec(inner));) {
+    head += m[0]
+    inner = inner.slice(m[0].length)
+  }
+  let tail = ''
+  const CLOSE = '</w:sdtContent></w:sdt>'
+  const count = (s: string, re: RegExp) => s.match(re)?.length ?? 0
+  while (inner.endsWith(CLOSE) && count(inner, /<\/w:sdt>/g) > count(inner, /<w:sdt[\s>]/g)) {
+    tail = CLOSE + tail
+    inner = inner.slice(0, -CLOSE.length)
+  }
+  // range markers beside the block inside the control stay outside its revision
+  if (head || tail) {
+    const children = splitXmlChildren(inner)
+    let first = 0
+    let last = children.length
+    while (first < last && RANGE_MARKERS.has(children[first].name)) first++
+    while (last > first && RANGE_MARKERS.has(children[last - 1].name)) last--
+    if (first > 0 || last < children.length) {
+      const join = (from: number, to: number) =>
+        children
+          .slice(from, to)
+          .map((c) => c.xml)
+          .join('')
+      head += join(0, first)
+      tail = join(last, children.length) + tail
+      inner = join(first, last)
+    }
+  }
+  return { head, inner, tail }
+}
+
 /** Attribute values of a raw tag, references decoded (escaped again on write). */
 function attrsOfTag(tag: string): Record<string, string> {
   const out: Record<string, string> = {}
-  for (const m of tag.matchAll(/([A-Za-z0-9:_-]+)="([^"]*)"/g)) out[m[1]] = decodeEntities(m[2])
+  const open = tag.slice(0, tag.indexOf('>') + 1)
+  for (const m of open.matchAll(/([A-Za-z0-9:_-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g))
+    out[m[1]] = decodeEntities(m[2] ?? m[3])
   return out
 }
 
-/** Every run (at any run-container depth) sits inside a w:<kind> wrapper. */
-function allRunsWrapped(innerXml: string, kind: 'ins' | 'del'): boolean {
+/**
+ * Every run (at any run-container depth) sits inside a w:<kind> wrapper by `author`:
+ * runs another reviewer inserted or deleted stay their own revisions.
+ */
+function allRunsWrapped(innerXml: string, kind: 'ins' | 'del', author: string): boolean {
   return splitXmlChildren(innerXml).every((child) => {
     if (child.name === 'w:r') return false
-    if (child.name === `w:${kind}`) return true
+    if (child.name === `w:${kind}`) return (attrsOfTag(child.xml)['w:author'] ?? '') === author
     if (child.name === 'w:ins' || child.name === 'w:del' || RUN_CONTAINERS.has(child.name)) {
       const parts = splitElement(child.xml)
-      return !parts || allRunsWrapped(parts.inner, kind)
+      return !parts || allRunsWrapped(parts.inner, kind, author)
     }
     return true
   })
@@ -248,9 +293,9 @@ export function readParagraphRevision(
     .filter((c) => c.name !== 'w:pPr')
     .map((c) => c.xml)
     .join('')
-  if (!allRunsWrapped(runContent, kind)) return null
   const attrs = attrsOfTag(rPrChildren[markerIndex].xml)
   const mark: BlockRevisionMark = { kind, author: attrs['w:author'] ?? '' }
+  if (!allRunsWrapped(runContent, kind, mark.author)) return null
   if (attrs['w:date']) mark.date = attrs['w:date']
   if (attrs['w:id']) mark.id = attrs['w:id']
 

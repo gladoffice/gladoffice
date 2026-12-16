@@ -92,7 +92,7 @@ export const decoderFile =
   /(?:^|\/)(?:draco_decoder|draco_wasm_wrapper|basis_transcoder)[^/]*\.(?:js|wasm)$/
 
 /**
- * The 3D model element of Design and Slides (scene3d-embed.md, Budgets) and the 3D object
+ * The 3D model element of Design and Slides (scene3d-embed.md, Budgets) and the 3D model
  * fly-through (fly-through.md, 3.2 and 7): three.js, core, the 3D editor's model library
  * (apps/scene3d, its catalogue), the element's drawing, live view, insert, linked-tab and
  * website modules and the fly-through's model kind load on use, so none is in the initial shell

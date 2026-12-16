@@ -290,6 +290,8 @@ export default {
   'No notes for this slide': 'このスライドにノートはありません',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': '編集できるスライド(.pptx)',
+  'PowerPoint plays {count} animation effects as others or leaves them out':
+    'PowerPoint plays {count} animation effects as others or leaves them out',
   '{count} elements could not be exported to PowerPoint':
     '{count}個の要素をPowerPointにエクスポートできませんでした',
   'Show or hide the page strip': 'ページ一覧の表示/非表示',
@@ -3031,10 +3033,10 @@ export default {
   'Drag to move it; Delete removes it.|platformer item':
     'ドラッグで移動、Deleteキーで削除できます。',
   // ── fly-through: 3D object (docs/spec/fly-through.md, 4.4)
-  '3D object|fly-through kind': '3Dオブジェクト',
+  '3D model|fly-through kind': '3Dオブジェクト',
   'Model|3D object': 'モデル',
   'From a file|3D object': 'ファイルから読み込む',
-  'Pick a model for the 3D object|3D object': '3Dオブジェクトのモデルを選択',
+  'Pick a file for the 3D model|3D object': '3Dオブジェクトのモデルを選択',
   'Pose on this slide|3D object': 'このスライドでのポーズ',
   'X|3D object pose': 'X',
   'Y|3D object pose': 'Y',

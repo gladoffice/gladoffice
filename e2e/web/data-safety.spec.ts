@@ -165,6 +165,12 @@ const cases: Case[] = [
     },
     // a rect is the default shape, left out of the file: the new shape is what shows
     holds: async (bytes) => /"type":"shape"/.test(gladCopy(bytes)),
+    async shows(page) {
+      const frame = await editor(page, kind)
+      await expect(
+        frame.locator('[data-artboard-page]:not([data-page-thumb] *) [data-el-type="shape"]'),
+      ).toHaveCount(1, { timeout: 60_000 })
+    },
   })),
   {
     kind: 'pdf',
@@ -180,6 +186,14 @@ const cases: Case[] = [
       await expect(page.locator('.tab.is-dirty')).toHaveCount(1)
     },
     holds: async (bytes) => !!bytes && (await independentlyReadPdfText(bytes)).includes('the fox'),
+    async shows(page) {
+      const frame = await editor(page, 'pdf')
+      await frame.getByTestId('tab-edit').click()
+      await expect(frame.locator('[data-testid^="pdf-editor-run-"]').first()).toContainText(
+        'the fox',
+        { timeout: 60_000 },
+      )
+    },
   },
   {
     kind: 'music',
@@ -204,6 +218,20 @@ const cases: Case[] = [
     },
     holds: async (bytes) =>
       !!bytes && Buffer.compare(Buffer.from(bytes), await readFile(musicSample)) !== 0,
+    // the restored score has the raised note, not the sample's
+    async shows(page) {
+      const music = await editor(page, 'music')
+      await expect(music.locator('.music-render-state')).toHaveText('Ready', { timeout: 120_000 })
+      const note = music
+        .locator('.music-system-svg')
+        .first()
+        .locator('[data-track="melody"] .vf-notehead')
+        .nth(2)
+      await note.scrollIntoViewIfNeeded()
+      const box = (await note.boundingBox())!
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+      await expect(music.locator('.music-status')).toContainText('G5')
+    },
   },
 ]
 

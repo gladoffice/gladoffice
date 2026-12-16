@@ -307,7 +307,10 @@ width?, roughness? }`, drawn instead of the fill; `fill` stays and is its colour
 - **The fill picker** (shape Fill color popover): a fifth tab, **Sketch**, after Texture.
   Opening it makes a hachure fill with the defaults (the fill stays the colour; a gradient
   becomes its first stop and a fill with no colour becomes `#1f232d`, `SKETCH_INK`, so the
-  strokes show; with several shapes selected, each shape's own: `sketchInk`); it shows
+  strokes show; with several shapes selected, each shape's own: `sketchInk`). With several
+  shapes selected, every one without a hand-drawn fill gets the one shown (the first
+  shape's, or the defaults), and a shape that has one keeps its own (`the Sketch tab gives
+the shapes without a hand-drawn fill one, when the first has one`). It shows
   the four styles as buttons drawn with the real geometry (Hachure, Cross-hatch, Zigzag,
   Dots), sliders for **Angle** (−90° to 90°; a stored angle shows folded into that range,
   the same rows), **Gap** (2–100 px, the model's range), **Line width**

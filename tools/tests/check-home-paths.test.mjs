@@ -2,7 +2,7 @@
 // docs/spec/quality.md, Code: Home-folder paths: no tracked file names a contributor's home folder.
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, test } from 'node:test'
@@ -37,4 +37,33 @@ test('check reads tracked files in the worktree, an untracked or binary file is 
   assert.deepEqual(check(root), [])
   writeFileSync(join(root, 'notes.md'), `kept in /home/${KIM}/work/tmp/job\n`)
   assert.deepEqual(check(root), [`notes.md:1: /home/${KIM}`])
+})
+
+test('a placeholder account passes only where tests or quoted texts use one', () => {
+  const root = mkdtempSync(join(tmpdir(), 'home-paths-'))
+  roots.push(root)
+  const git = (...args) => execFileSync('git', ['-C', root, ...args], { stdio: 'pipe' })
+  git('init', '-q')
+  mkdirSync(join(root, 'src'))
+  mkdirSync(join(root, 'tests'))
+  writeFileSync(join(root, 'notes.md'), 'kept in /home/tom/work/tmp/job\n')
+  writeFileSync(join(root, 'src', 'paths.ts'), "const dir = '/Users/sam/tmp'\n")
+  writeFileSync(join(root, 'src', 'paths.test.ts'), "const p = '/home/user/a.txt'\n")
+  writeFileSync(join(root, 'tests', 'helpers.ts'), "const p = '/Users/jane/b.pdf'\n")
+  // Rust keeps its tests in the source file, after #[cfg(test)]
+  writeFileSync(
+    join(root, 'src', 'lib.rs'),
+    '#[cfg(test)]\nuse std::path::Path;\nconst DIR: &str = "/home/me/x";\n#[cfg(test)]\nmod tests {\n    const P: &str = "/home/me/a";\n}\n',
+  )
+  // an example in a third-party text quoted unchanged is allowed in that text only
+  const example = 'OOo10x'
+  writeFileSync(join(root, 'THIRD-PARTY-NOTICES.txt'), `/home/${example}/user/wordbook/\n`)
+  writeFileSync(join(root, 'tests', 'notices.test.ts'), `const p = '/home/${example}/user'\n`)
+  git('add', '.')
+  assert.deepEqual(check(root).sort(), [
+    'notes.md:1: /home/tom',
+    'src/lib.rs:3: /home/me',
+    'src/paths.ts:1: /Users/sam',
+    `tests/notices.test.ts:1: /home/${example}`,
+  ])
 })

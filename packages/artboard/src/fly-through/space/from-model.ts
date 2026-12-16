@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * A 3D object fly-through as a space (docs/spec/fly-through.md, 3.2 and 9.8): its object becomes
+ * A 3D model fly-through as a space (docs/spec/fly-through.md, 3.2 and 9.8): its object becomes
  * one space object, its fixed camera (the eye at the origin looking down −z, fov 30°) every
  * stop's view, its key light the sun, and each pose on the frame (`ModelPose`) a world pose
- * whose model matrix is the 3D object's own (`poseMatrix`) in thousandths of a metre. Pure: the
+ * whose model matrix is the 3D model's own (`poseMatrix`) in thousandths of a metre. Pure: the
  * file stays a model.
  */
 import type { ModelFlyThrough, SpaceFlyThrough, FlyThroughStop } from '../../types-fly-through'
@@ -13,12 +13,12 @@ import { poseMatrix, FLY_THROUGH_FOV } from '../model/pose'
 import { quatOfPose } from '../model/motion'
 import { OBJECT_SIZE, type MovingSpacePose } from './motion'
 
-/** the space's units a metre of the 3D object's scene (its camera's near plane stays far) */
+/** the space's units a metre of the 3D model's scene (its camera's near plane stays far) */
 const UNITS = 1000
 /** the one object's id in the space */
 export const MODEL_OBJECT = 'model'
 
-/** the 3D object as a space, every stop seen from the fixed camera */
+/** the 3D model as a space, every stop seen from the fixed camera */
 export function spaceOfModel(
   model: ModelFlyThrough,
   track: Track,
@@ -50,14 +50,14 @@ export function spaceOfModel(
         pose: { at: [0, 0, -UNITS] },
       },
     ],
-    // the 3D object's key light, from (1, 2, 3) towards its scene
+    // the 3D model's key light, from (1, 2, 3) towards its scene
     environment: { light: { sun: [-1, -2, -3] } },
     show: 'fade',
   }
   return { flyThrough, track: mapped }
 }
 
-/** a pose on the frame as the object's world pose (its matrix the 3D object's own) */
+/** a pose on the frame as the object's world pose (its matrix the 3D model's own) */
 export function worldPose(
   model: Pick<ModelFlyThrough, 'bounds'>,
   pose: MovingPose,

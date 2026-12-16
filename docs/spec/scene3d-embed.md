@@ -269,7 +269,7 @@ key on `beta`: `3D models`, `3D model`, `Insert 3D model`, `Turn`, `View`, `Rese
 `tools/check-web-build.mjs` (`model3dLazyErrors`): no module of three.js, of
 `packages/scene3d-core/src/`, of `apps/scene3d/src/` and `packages/model-library/` (the
 library browser and its catalogue), of `packages/artboard/src/model3d/{draw,live,insert,linked}.ts`,
-of `packages/artboard/src/model3d/site/` or of the 3D object fly-through
+of `packages/artboard/src/model3d/site/` or of the 3D model fly-through
 (`packages/artboard/src/fly-through/model/`) in the initial shell or in the first open of
 `design` or `slides`. `feature3dOffErrors`: a build with 3D off holds no module of
 `apps/scene3d/src/` but the library browser (`library/{pick,browser,files,place,strings.en}.ts`,
@@ -339,7 +339,7 @@ PowerPoint (`packages/pptx-artboard/tests/model3d-element.test.ts`):
 - `an imported 3D model exports its PowerPoint parts back`
 
 Without the 3D switch (`packages/artboard/src/fly-through/model/switch.test.ts`):
-`the 3D model element and the 3D object are offered in Slides with FEATURE_3D off`,
+`the 3D model element and the 3D model fly-through are offered in Slides with FEATURE_3D off`,
 `the 3D editor and Edit in 3D editor stay behind FEATURE_3D`.
 
 Budgets (`tools/tests/check-web-build-lazy.test.mjs`): `three.js and the 3D model element's

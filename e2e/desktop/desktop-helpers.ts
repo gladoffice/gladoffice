@@ -3,9 +3,9 @@
 // main process: what each was asked is kept, and the next answer given (none: cancelled).
 import { mkdtemp, realpath, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { basename, dirname, join, parse, relative, sep } from 'node:path'
+import { basename, dirname, isAbsolute, join, parse, relative, sep } from 'node:path'
 import { expect, type ElectronApplication, type Page } from '@playwright/test'
-import { editor, fileMenuItem } from '../web/helpers'
+import { editor, fileMenuItem, repoRoot } from '../web/helpers'
 
 interface Asked {
   kind: 'open' | 'save' | 'message'
@@ -134,7 +134,8 @@ export async function answerClose(page: Page, name: string, button: string) {
 /**
  * A new folder the folder dialog accepts: it refuses a folder inside a hidden one
  * (dialogs.ts, refusedFolder), and a TMPDIR such as ~/.cache/… is one, so then the nearest
- * writable folder above the first hidden one holds it.
+ * writable folder above the first hidden one holds it. Never inside the checkout (a TMPDIR of
+ * <checkout>/.cache/…): the Git-folder tests need a folder outside any repository.
  */
 export async function pickableTemp(prefix: string): Promise<string> {
   const real = await realpath(tmpdir())
@@ -142,6 +143,9 @@ export async function pickableTemp(prefix: string): Promise<string> {
   const names = relative(root, real).split(sep)
   const hidden = names.findIndex((name) => name.startsWith('.'))
   let base = hidden < 0 ? real : join(root, ...names.slice(0, hidden))
+  const checkout = await realpath(repoRoot)
+  const inside = relative(checkout, base)
+  if (!inside.startsWith('..') && !isAbsolute(inside)) base = dirname(checkout)
   for (;;) {
     try {
       return await mkdtemp(join(base, prefix))

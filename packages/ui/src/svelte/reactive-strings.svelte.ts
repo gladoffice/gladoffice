@@ -5,7 +5,7 @@
  * label it gave updates when it does (docs/spec/i18n.md). For the dictionaries of parts that
  * load on use (the shell's Settings, the editors' late strings and shortcut lists).
  */
-import type { Params } from '@gladoffice/i18n'
+import type { Lang, Params } from '@gladoffice/i18n'
 import { lazyStrings, uiLang } from '@gladoffice/i18n/lazy-strings'
 
 export function reactiveStrings<S extends Record<string, string>>(
@@ -15,6 +15,17 @@ export function reactiveStrings<S extends Record<string, string>>(
   const dictionary = lazyStrings(en, loaders)
   /** the languages fetched so far (reactive) */
   const arrived = $state<Record<string, S>>({ en })
+  /** languages being fetched: one fetch at a time each */
+  const fetching = new Set<string>()
+  /** fetch `lang` once; a failed fetch (English back) is no arrival and is tried again later */
+  const fetchLang = (lang: Lang) => {
+    if (fetching.has(lang)) return
+    fetching.add(lang)
+    void dictionary.stringsFor(lang).then((strings) => {
+      fetching.delete(lang)
+      if (strings !== en) arrived[lang] = strings
+    })
+  }
 
   return {
     /** the language's strings once fetched, for a caller that awaits them */
@@ -24,7 +35,7 @@ export function reactiveStrings<S extends Record<string, string>>(
     /** `key` in UI language `code`: English until that language's dictionary has arrived */
     text(code: string, key: keyof S, params?: Params): string {
       const lang = uiLang(code)
-      if (!arrived[lang]) void dictionary.stringsFor(lang).then((s) => (arrived[lang] = s))
+      if (!arrived[lang]) fetchLang(lang)
       return dictionary.text(arrived[lang] ?? en, lang, key, params)
     },
   }

@@ -290,6 +290,8 @@ export default {
   'No notes for this slide': 'इस स्लाइड के लिए कोई नोट्स नहीं हैं',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'संपादन योग्य स्लाइड (.pptx)',
+  'PowerPoint plays {count} animation effects as others or leaves them out':
+    'PowerPoint plays {count} animation effects as others or leaves them out',
   '{count} elements could not be exported to PowerPoint':
     '{count} तत्व PowerPoint में निर्यात नहीं हो सके',
   'Show or hide the page strip': 'पेज स्ट्रिप दिखाएँ या छिपाएँ',
@@ -3040,10 +3042,10 @@ export default {
   'Drag to move it; Delete removes it.|platformer item':
     'जगह बदलने के लिए खींचें या हटाने के लिए Delete दबाएँ।',
   // ── fly-through: 3D object (docs/spec/fly-through.md, 4.4)
-  '3D object|fly-through kind': '3D ऑब्जेक्ट',
+  '3D model|fly-through kind': '3D ऑब्जेक्ट',
   'Model|3D object': 'मॉडल',
   'From a file|3D object': 'फ़ाइल से',
-  'Pick a model for the 3D object|3D object': '3D ऑब्जेक्ट के लिए मॉडल चुनें',
+  'Pick a file for the 3D model|3D object': '3D ऑब्जेक्ट के लिए मॉडल चुनें',
   'Pose on this slide|3D object': 'इस स्लाइड में मॉडल की स्थिति',
   'X|3D object pose': 'X',
   'Y|3D object pose': 'Y',

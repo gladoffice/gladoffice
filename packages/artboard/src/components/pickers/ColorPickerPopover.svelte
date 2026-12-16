@@ -33,7 +33,7 @@
     onTexture?: (image: BackgroundImage | null, transient?: boolean) => void
     /** a shape's hand-drawn fill (ColorPicker's Sketch tab) */
     sketch?: SketchFill | null
-    onSketch?: (sketch: SketchFill | null, transient?: boolean) => void
+    onSketch?: (sketch: SketchFill | null, transient?: boolean, keep?: boolean) => void
     /** the coverage id, as `data-command` (docs/testing/coverage.md) */
     command?: string
   } = $props()

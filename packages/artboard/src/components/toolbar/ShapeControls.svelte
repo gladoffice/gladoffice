@@ -155,7 +155,7 @@
       { transient },
     )}
   sketch={s.fillSketch ?? null}
-  onSketch={(sketch, transient) =>
+  onSketch={(sketch, transient, keep) =>
     editor.updateElements(
       ids,
       (el) => {
@@ -165,6 +165,7 @@
         // colour: the default ink), never another selected shape's
         if (sketch) {
           if (!el.fillSketch) el.fill = sketchInk(el.fill)
+          else if (keep) return
           el.fillSketch = { ...sketch }
           delete el.fillPattern
           delete el.fillImage

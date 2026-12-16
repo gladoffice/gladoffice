@@ -50,6 +50,18 @@ export interface MapRoute {
 /** at most this many camera stops: each move takes at least three of the 64 keyframes */
 export const MAX_CAMERA_STOPS = 16
 
+/**
+ * The longest a step runs and the longest it waits, in ms: the document check's limits for
+ * every animation (template-rules/validate-rules.mjs), so `design apply` keeps what a map
+ * op makes. The camera is one step: its last move ends by `MAP_STEP_MS`.
+ */
+export const MAP_STEP_MS = 20000
+export const MAP_DELAY_MS = 10000
+/** the largest camera zoom: a keyframe's scale stops at 100 (animation/effects/keyframes.ts) */
+export const MAP_ZOOM_MAX = 100
+/** the largest value magnitude the reader keeps (map/glad.ts) */
+export const MAP_VALUE_MAX = 1e15
+
 /** the first stop is the view at the start, each later one a move (map-element.md, 7) */
 export interface MapCameraStop {
   /** a region ('world': the whole map) or a point with a zoom (2: half the map's width) */

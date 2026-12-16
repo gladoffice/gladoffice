@@ -738,7 +738,25 @@ slide size is saved, whether or not the content was scaled`.
 the glue when only the connector changed`, `… when only a shape it is glued to
 changed`, `… when the connector and both shapes changed`, `… a glue the import left out
 follows a replaced shape, and goes with a removed one`, `… inside a group, when a shape
-it is glued to changed`.
+it is glued to changed`, `… when the shapes and the connector were grouped in the editor`,
+     `… when only one end shape was grouped with the connector`. An end glued to an element
+     written as several shapes (a group, even one with a single visible shape) is not glued
+     to one of them (`a connector glued to a group is not glued to one of its shapes`, `a
+connector glued to a group with a hidden shape is not glued to the other`). A connector
+     written again inside a group kept in place keeps its glue to the group's other
+     children and to shapes outside the group, read from its XML in any attribute order and
+     quote style, and an end the document glues anew goes to that shape (`recolouring a
+connector inside a group keeps its glue`, `recolouring a grouped connector keeps its end
+on a shape outside the group`, `recolouring a grouped connector reads its glue in any
+attribute order and quotes`, `a grouped connector glued again to another top-level shape
+takes the new shape`).
+  8. A slide part that would be written as malformed XML stops the save with an error
+     naming the part; no damaged package is written. Slides written into the package
+     before the save (parsed again, pasted or duplicated) are checked too, and so is an
+     ampersand that starts no reference (outside comments and CDATA). Acceptance:
+     `a slide that would be written as malformed XML stops the save`, `a slide rewritten
+before the save as malformed XML stops the save`, `a slide pasted as malformed XML stops
+the save`, `a slide with a bare ampersand stops the save, a reference does not`.
 - **Rebase.** Each save returns the new bytes and source map; they become the base and
   the snapshot becomes the saved document, so a slide changed once is not rewritten
   again by later saves.
@@ -974,7 +992,14 @@ a clip or a 3D model that could not be written, a picture that could not be read
 the animation effects it plays as another one or leaves out. Only the first count as left
 out (`exportLosses` in `packages/pptx-artboard/src/export-paint.ts`, shared by the app's
 toast, the save onto a .pptx and the CLI's warning): the second leave their element in the
-file. An element without a name of its own is written under PowerPoint's default name
+file. The editor's toast (Export › PowerPoint, where it is the closing toast in place of
+"Exported", and a save onto a .pptx, the save worker's included) says both in one:
+`{count} elements could not be exported to PowerPoint` and `PowerPoint plays {count}
+animation effects as others or leaves them out` (each effect counted once, as
+`exportLosses` lists them; `export/pptx-notice.ts`). A recovery capture says nothing, and
+what it wrote is said at the next save, whose own notice no longer has it (the capture
+already wrote those slides): `saving onto a PowerPoint file says when it plays animations as
+others`, `mount.test.ts`. An element without a name of its own is written under PowerPoint's default name
 (`Video 3`), never under its `.glad` id. Acceptance: `approximated animation effects are not
 counted as elements left out` (`tests/export.test.ts`), `an unnamed clip is written under
 PowerPoint's name, not its id` (`tests/media.test.ts`), `the PowerPoint warning names each
@@ -1010,10 +1035,11 @@ validates`.
 - **Gradient angle** is written with `scaled="1"` (E/generate.ts:1097): an angle that is not
   a multiple of 90° on a non-square box draws differently. Shapes can pass `rawFillXml` to
   `setElementFill` to write `scaled="0"`; backgrounds cannot.
-- **Transition duration:** the engine writes no `spd`/`p14:dur` (E/generate.ts:1536).
-  Patching `slide.bodySuffix` in the new package can add `spd`. The slides op
-  `setTransition` takes `duration` (ms) and writes it as that `spd` (fast up to 600 ms, med
-  up to 875 ms, slow above), as the export does.
+- **Transition duration:** the engine writes no `spd`/`p14:dur` (E/generate.ts:1536), but
+  for a morph its own `spd="slow" p14:dur="800"`. Patching `slide.bodySuffix` in the new
+  package can add `spd`. The slides op `setTransition` takes `duration` (ms) and writes it as
+  that `spd` (fast up to 600 ms, med up to 875 ms, slow above), as the export does, over
+  the engine's own; where the engine wrote a `p14:dur` (a morph), the exact ms too.
 - **Animation effects** `typewriter` and `count-up` (played as wipe and fade), `loop`,
   `hover` and `scroll` steps and `scroll-parallax` (left out), the page camera when it has
   more than three depth layers or moves an element touching the slide's edge (`drift`).

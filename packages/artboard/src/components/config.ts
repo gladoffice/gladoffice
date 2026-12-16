@@ -68,12 +68,16 @@ export interface EditorConfig {
   saveExport: (blob: Blob, name: string) => Promise<boolean>
   /**
    * a deck as PowerPoint (`@gladoffice/pptx-artboard`, loaded by the host on demand);
-   * `skipped` counts the elements the file could not hold. Hidden without it.
+   * `skipped` counts the elements the file could not hold, `effects` names those whose
+   * animations it plays as others or leaves out. Hidden without it.
    */
   /** `flyThroughLosses`: what of a fly-through PowerPoint does not play, in words (fly-through.md, 5) */
-  toPptx?: (
-    doc: ArtboardDocument,
-  ) => Promise<{ bytes: Uint8Array; skipped: number; flyThroughLosses?: string[] }>
+  toPptx?: (doc: ArtboardDocument) => Promise<{
+    bytes: Uint8Array
+    skipped: number
+    effects?: string[]
+    flyThroughLosses?: string[]
+  }>
   /** open generated code next to the design (the host's Code & Text) */
   onOpenCode?: (name: string, html: string) => void
   /** persistence for the uploads library; uploads last one session without it */

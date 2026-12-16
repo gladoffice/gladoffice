@@ -68,7 +68,23 @@ export class HoverMenu {
     if (this.#pointer === 'mouse') this.show()
   }
   leave = (event: PointerEvent): void => {
-    if (event.pointerType === 'mouse') this.#closeTimer = setTimeout(this.hide, 250)
+    if (event.pointerType !== 'mouse') return
+    // Firefox sends a leave towards nothing when the page changes under a resting pointer
+    // (opening this very menu does it); the point it names is still on the menu. It then
+    // takes the pointer for gone, so the next pointerover says where it really is.
+    const doc = this.root?.ownerDocument ?? document
+    if (
+      !event.relatedTarget &&
+      this.root?.contains(doc.elementFromPoint?.(event.clientX, event.clientY) ?? null)
+    ) {
+      const next = (over: PointerEvent) => {
+        if (!this.root?.contains(over.target as Node)) this.leave(over)
+      }
+      doc.addEventListener('pointerover', next, { capture: true, once: true })
+      return
+    }
+    clearTimeout(this.#closeTimer)
+    this.#closeTimer = setTimeout(this.hide, 250)
   }
   press = (event: MouseEvent): void => {
     // Enter and Space click with detail 0

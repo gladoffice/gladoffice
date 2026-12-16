@@ -9,6 +9,8 @@ import { PNG } from 'pngjs'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { encodePsd, decodePsd } from '@gladoffice/image-editor/formats/psd'
 import { fromPsd } from '@gladoffice/image-editor/layers/psd'
+import { encodeGif } from '@gladoffice/image-editor/formats/gif'
+import { writeApng } from '@gladoffice/platform/animated-image'
 import { defaultRegistry } from '../src/cli'
 import { createContext, disposeContext, type McpContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'
@@ -51,6 +53,29 @@ function psd(dir: string): string {
   const path = join(dir, 'layers.psd')
   writeFileSync(path, bytes)
   return path
+}
+
+const frames = [solid(8, 6, [255, 0, 0, 255]), solid(8, 6, [0, 0, 255, 255])]
+
+/** an animated GIF of two frames: red, then blue */
+const twoFrameGif = () =>
+  encodeGif(
+    frames.map((pixels, i) => ({ name: `${i}`, visible: true, opacity: 1, pixels })),
+    8,
+    6,
+  )
+
+/** an APNG of the same two frames */
+function twoFrameApng(): Uint8Array {
+  const still = (p: ReturnType<typeof solid>) => {
+    const png = new PNG({ width: p.width, height: p.height })
+    png.data.set(p.data)
+    return new Uint8Array(PNG.sync.write(png))
+  }
+  return writeApng(
+    frames.map((p) => ({ png: still(p), delay: 100 })),
+    0,
+  )
 }
 
 const pixel = (path: string, x: number, y: number) => {
@@ -624,6 +649,64 @@ describe('image command', () => {
     expect(body.summary).toMatch(/nothing written/)
     expect(body.detail.records[0]).toMatch(/^autoEnhance analysis of #0: noise: /)
     expect(readFileSync(path).equals(before)).toBe(true)
+  })
+
+  it('image apply with only selection ops writes nothing back, so an animated GIF keeps its frames', async () => {
+    const dir = tempDir()
+    const path = join(dir, 'blink.gif')
+    writeFileSync(path, twoFrameGif())
+    const before = readFileSync(path)
+    const ops = join(dir, 'select.json')
+    writeFileSync(
+      ops,
+      JSON.stringify([{ op: 'selectAll' }, { op: 'selectInvert' }, { op: 'selectNone' }]),
+    )
+    const r = await cli(['image', 'apply', path, '--ops', ops], dir)
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+    expect(JSON.parse(r.stdout).summary).toMatch(/nothing written/)
+    expect(readFileSync(path).equals(before)).toBe(true)
+  })
+
+  it('image apply refuses to write an edited animation over itself, naming its frames', async () => {
+    const dir = tempDir()
+    const ops = join(dir, 'flip.json')
+    writeFileSync(ops, JSON.stringify([{ op: 'flip', direction: 'horizontal' }]))
+    for (const [name, bytes] of [
+      ['blink.gif', twoFrameGif()],
+      ['blink.png', twoFrameApng()],
+    ] as const) {
+      const path = join(dir, name)
+      writeFileSync(path, bytes)
+      const r = await cli(['image', 'apply', path, '--ops', ops], dir)
+      expect(r.code, r.stdout + r.stderr).toBe(1)
+      const error = JSON.parse(r.stdout || r.stderr)
+      expect(error.message).toMatch(
+        new RegExp(`^${name} is an animated (GIF of 2 frames|PNG): .*one still picture of it`),
+      )
+      expect(error.suggestion).toMatch(/--out/)
+      expect(readFileSync(path).equals(Buffer.from(bytes))).toBe(true)
+      // to another file, the first frame is written, with the warning (the APNG's as the GIF's)
+      const out = await cli(['image', 'apply', path, '--ops', ops, '--out', `still-${name}`], dir)
+      expect(out.code, out.stdout + out.stderr).toBe(0)
+      expect(JSON.stringify(JSON.parse(out.stdout).warnings)).toContain('animation_not_opened')
+    }
+  })
+
+  it("image apply sets an APNG's Info in place beside selections, keeping its frames", async () => {
+    const dir = tempDir()
+    const path = join(dir, 'blink.png')
+    writeFileSync(path, twoFrameApng())
+    const ops = join(dir, 'info.json')
+    writeFileSync(
+      ops,
+      JSON.stringify([{ op: 'selectAll' }, { op: 'setDocumentInfo', title: 'blink' }]),
+    )
+    const r = await cli(['image', 'apply', path, '--ops', ops], dir)
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+    const bytes = readFileSync(path)
+    expect(bytes.includes('acTL')).toBe(true)
+    expect(bytes.includes('fdAT')).toBe(true)
+    expect(bytes.includes('blink')).toBe(true)
   })
 
   it('image apply updates the settings of an adjustment layer reopened from PSD', async () => {

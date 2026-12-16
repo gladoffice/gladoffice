@@ -16,7 +16,11 @@
  *   say <text>        an agent_message_chunk with <text>
  *   think <text>      an agent_thought_chunk
  *   tool <title>      a tool_call, then a completed tool_call_update with output "done"
- *   permission <title> asks session/request_permission; says "allowed" or "denied" or "cancelled"
+ *   permission <title> asks session/request_permission offering Allow (allow_once), Always
+ *                     allow (allow_always) and Reject (reject_once); says what was picked:
+ *                     "allowed", "allowed always", "denied", "denied always" or "cancelled"
+ *   permission-reversed <title> the same, listing Always allow, Allow, Always reject, Reject
+ *   permission-always <title>   the same, offering only Always allow and Always reject
  *   big <n>           one agent_message_chunk of <n> characters ("x" repeated)
  *   wait              waits until session/cancel, then answers stopReason "cancelled"
  *   exit <code>       exits at once with that code
@@ -117,6 +121,13 @@ async function handle(msg) {
   }
 }
 
+const ANSWERS = {
+  allow_once: 'allowed',
+  allow_always: 'allowed always',
+  reject_once: 'denied',
+  reject_always: 'denied always',
+}
+
 async function prompt({ sessionId, prompt: blocks }) {
   const session = sessions.get(sessionId)
   if (!session) throw new Error('unknown session')
@@ -159,7 +170,9 @@ async function prompt({ sessionId, prompt: blocks }) {
         })
         break
       }
-      case 'permission': {
+      case 'permission':
+      case 'permission-reversed':
+      case 'permission-always': {
         const toolCallId = `tool-${nextId++}`
         update(sessionId, {
           sessionUpdate: 'tool_call',
@@ -168,22 +181,27 @@ async function prompt({ sessionId, prompt: blocks }) {
           kind: 'edit',
           status: 'pending',
         })
+        const once = { optionId: 'yes', name: 'Allow', kind: 'allow_once' }
+        const always = { optionId: 'always', name: 'Always allow', kind: 'allow_always' }
+        const reject = { optionId: 'no', name: 'Reject', kind: 'reject_once' }
+        const never = { optionId: 'never', name: 'Always reject', kind: 'reject_always' }
+        const options =
+          verb === 'permission'
+            ? [once, always, reject]
+            : verb === 'permission-reversed'
+              ? [always, once, never, reject]
+              : [always, never]
         const reply = await request('session/request_permission', {
           sessionId,
           toolCall: { toolCallId, title: rest },
-          options: [
-            { optionId: 'yes', name: 'Allow', kind: 'allow_once' },
-            { optionId: 'always', name: 'Always allow', kind: 'allow_always' },
-            { optionId: 'no', name: 'Reject', kind: 'reject_once' },
-          ],
+          options,
         })
         const outcome = reply.result?.outcome
-        const said =
+        const picked =
           outcome?.outcome === 'selected'
-            ? outcome.optionId === 'no'
-              ? 'denied'
-              : 'allowed'
-            : 'cancelled'
+            ? options.find((o) => o.optionId === outcome.optionId)
+            : undefined
+        const said = picked ? ANSWERS[picked.kind] : 'cancelled'
         say(sessionId, said)
         if (said === 'cancelled') return { stopReason: 'cancelled' }
         break

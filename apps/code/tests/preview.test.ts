@@ -160,6 +160,14 @@ describe('CSV and TSV previews', () => {
     expect(html.split('<td>').length - 1).toBeLessThanOrEqual(100_000)
     expect(html).toContain('<th>c999</th>')
   })
+
+  it('printing a CSV prints every row, past the preview limits', () => {
+    const row = (r: number) => Array.from({ length: 1000 }, (_, i) => `r${r}c${i}`).join(',')
+    const text = Array.from({ length: 101 }, (_, r) => row(r)).join('\n')
+    const html = printDocument('wide.csv', text)
+    expect(html).toContain('<td>r100c999</td>')
+    expect(html.split('<tr>').length - 1).toBe(101)
+  })
 })
 
 describe('the Markdown preview off the page', () => {

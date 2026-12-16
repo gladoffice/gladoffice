@@ -595,3 +595,65 @@ it("a local agent's own run does not hold its tab against the agent's live tools
     value: { changed: true },
   })
 })
+
+it('AI provider keys never cross the bridge: no message the page sends holds a configured key', async () => {
+  // browser-bridge.md: the control has no access to settings. Every tool of the real
+  // catalog is called over the real page bridge with a remembered key configured.
+  const KEY = 'sk-bridge-sentinel-7f3a9c'
+  const stored = new Map<string, unknown>()
+  f.settings.get.mockImplementation(async (key: string, fallback: unknown) =>
+    stored.has(key) ? stored.get(key) : fallback,
+  )
+  f.settings.set.mockImplementation(async (key: string, value: unknown) => {
+    stored.set(key, value)
+  })
+  const ai = await import('@gladoffice/ai-web/settings')
+  await ai.setConfiguration({
+    provider: 'openai',
+    apiKey: KEY,
+    model: 'gpt-test',
+    remember: true,
+    verified: true,
+  })
+  expect(JSON.stringify([...stored.values()])).toContain(KEY)
+  const tab = await mounted()
+  const { createPageBridge } = await import('../src/page-bridge')
+  const { parseMessage } = await import('@gladoffice/bridge-protocol')
+  const sent: unknown[] = []
+  let receive: ((result: ReturnType<typeof parseMessage>) => void) | undefined
+  const bridge = createPageBridge({
+    transport: {
+      kind: 'web',
+      send: (message) => void sent.push(structuredClone(message)),
+      listen: (receiver) => void (receive = receiver),
+    },
+    version: '1.0.0',
+    controlVersion: 1,
+    createControl: () => host.createShellControl({ caller: 'bridge' }),
+    ask: async () => true,
+    onClients: () => {},
+  })
+  const deliver = (fields: Record<string, unknown>) => receive!(parseMessage({ v: 1, ...fields }))
+  const of = (type: string) => sent.filter((m) => (m as { type?: string }).type === type)
+  deliver({ type: 'hello', id: 'h', client: { name: 'outside', version: '1' } })
+  await vi.waitFor(() => expect(of('welcome')).toHaveLength(1))
+  deliver({ type: 'list_tools', id: 'l' })
+  const tools = await vi.waitFor(() => {
+    const listed = of('tools')[0] as { tools: { name: string }[] } | undefined
+    if (!listed) throw new Error('no tools yet')
+    return listed.tools.map((tool) => tool.name)
+  })
+  expect(tools.length).toBeGreaterThan(10)
+  // read tools first, so a closing call cannot hide what the others answer
+  const ordered = [
+    ...tools.filter((t) => !/close/.test(t)),
+    ...tools.filter((t) => /close/.test(t)),
+  ]
+  for (const [index, name] of ordered.entries())
+    deliver({ type: 'call', id: `c${index}`, tool: name, input: { tabId: tab.id } })
+  await vi.waitFor(() => expect(of('result')).toHaveLength(tools.length), { timeout: 10_000 })
+  bridge.disconnect()
+  expect(JSON.stringify(sent)).not.toContain(KEY)
+  expect(JSON.stringify(sent)).not.toContain(KEY.slice(-8))
+  await ai.forgetConfiguration()
+})

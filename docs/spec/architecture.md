@@ -760,7 +760,8 @@ sitemaps of the style, Help and docs folders`).
   `node tools/check-deploy.mjs <site>` for its own folder. The guard refuses the app's
   `dist/` without `gladoffice-build.json`, one marked sparse (Sparse worktrees, below), one
   whose record does not say `"denoise": true` (built without the `denoise` pack, so without
-  the Alpha feature Smart Denoise: the build itself only warns, image-editor.md) and
+  the Alpha feature Smart Denoise: the build itself only warns, image-editor.md; or built
+  for the apps with `GLADOFFICE_MODELS_URL`, which leaves the model's pieces out) and
   one that fails `node tools/check-web-build.mjs`, which it runs on that `dist/`; a
   `dist-styles/`, `dist-help/` or `dist-docs/` that is missing, a `dist-styles/` or
   `dist-help/` built with `--local-assets`, a `dist-styles/` that still holds
@@ -1268,7 +1269,12 @@ allow-scripts` (with popups for `show` and `embed`): an opaque origin however it
         the app's origins (production, the desktop app's, or a local app on its own scheme and
         host ten ports down), and only once. Present keeps its own messages with the same checks.
         `measure-hyperframes` answers its parent alone with `gladoffice-measured` (plain
-        data), which the app takes only from that frame and checks field by field.
+        data), which the app takes only from that frame and checks field by field. Tests:
+        `the app answers only its own frame’s ready, from the opaque origin, with the content`
+        (`packages/ui/tests/content-frame-ready.test.ts`), `a page takes content only from the
+app that framed it`, `a page takes content only from its parent window, and only once`
+        (`apps/web/tests/usercontent.test.ts`), `a forged ready from another window or another
+origin gets no page` (Present, `packages/artboard/src/components/dialogs/WebPresent.test.ts`).
       - The app's CSP frames it: `frame-src … https:` on the web (the preview server adds
         the local content port), `gladoffice-content: http://gladoffice-content.localhost`
         in the desktop app.

@@ -6994,7 +6994,7 @@
                   "delay": {
                     "type": "number",
                     "minimum": 0,
-                    "maximum": 20000
+                    "maximum": 10000
                   },
                   "vehicle": {
                     "enum": ["plane", "rocket", "car", "ship"]
@@ -7111,12 +7111,12 @@
                   "at": {
                     "type": "number",
                     "minimum": 0,
-                    "maximum": 600000
+                    "maximum": 20000
                   },
                   "duration": {
                     "type": "number",
                     "minimum": 100,
-                    "maximum": 60000
+                    "maximum": 20000
                   },
                   "easing": {
                     "enum": [
@@ -7131,8 +7131,6 @@
                       "spring-gentle",
                       "spring-bouncy",
                       "spring-snappy",
-                      "on-twos",
-                      "on-threes",
                       "flicker"
                     ]
                   }

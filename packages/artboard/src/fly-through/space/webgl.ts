@@ -4,7 +4,7 @@
  * objects (each posed per stop, `./motion`) with the space camera at t. three.js loads with
  * this module only: the layer imports it when the fly-through needs WebGL (`./needs`), the
  * `fly-through-space-3d.js` runtime bundles it, `fly-through-space.js` never does. The GLBs are read with
- * three's plain GLTFLoader, as the 3D object's live view reads them.
+ * three's plain GLTFLoader, as the 3D model's live view reads them.
  */
 import {
   BufferGeometry,
@@ -44,7 +44,7 @@ export interface SpaceGl {
       still?: boolean
       /** a gizmo drag: this object at this matrix (its sphere at the origin, a board tall) */
       object?: { id: string; matrix: Matrix4 }
-      /** these objects at these poses (the 3D object kind's poses on the frame, 9.8) */
+      /** these objects at these poses (the 3D model kind's poses on the frame, 9.8) */
       poses?: Record<string, MovingSpacePose>
       /** a direct jump's view of the track (11.1) */
       jump?: Track

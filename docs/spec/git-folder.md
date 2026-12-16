@@ -545,6 +545,7 @@ Shell, through the real save (`apps/web/tests/workspace-git-folder.test.ts`):
 - `an AI save outside a git folder writes nothing`
 - `Stop keeping history: later saves keep local versions and the history stays`
 - `a version Restore reopened still asks before its Save after history stopped`
+- `a tab Restore reopened and recovered after a restart still asks before its Save`
 - `a tab opened from Recent files after a restart recalls its path before the git lookup`
 - `closing the window waits for the version a save is still making`
 - `closing right after Saved waits for the git lookup and the version it starts`

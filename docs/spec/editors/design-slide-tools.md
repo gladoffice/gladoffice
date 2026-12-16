@@ -258,7 +258,9 @@ Beginning and From Current Slide rows).
   last. Escape and Tab close it and give the focus back to the arrow (Tab then moves on
   from there), as do Loop until Esc and Custom Slide Show…, which leave the editor in
   front. No key pressed in the menu reaches the editor's shortcuts (an arrow would nudge
-  the selection, Enter edit its text). Alt+F5 in the show and the menu itself take any
+  the selection, Enter edit its text), nor one pressed on the arrow while the menu is open
+  and still loading (`a key pressed while the present menu loads stays out of the editor`,
+  `top-bar.test.ts`). Alt+F5 in the show and the menu itself take any
   document the editor reads as a deck (Slide Master view included).
 - **Loop until Esc** (owner request, 2026-12-03; PowerPoint's Set Up Slide Show › Loop
   continuously until 'Esc'): a deck setting, `ArtboardDocument.show.loop` (`true` or

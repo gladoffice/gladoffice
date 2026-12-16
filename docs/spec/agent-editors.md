@@ -1258,7 +1258,8 @@ no reason`). A new number input starts at 0, or at its nearest bound when 0 is o
     `fixPositions`, which work against the layout (guide layout).
     Boxes on a laid-out page are reported as its layout places them (`relaidOut`, the
     editor's layout pass, which the HTML export's CSS reproduces), not as stored, which an
-    older save can leave stale; a read of one page lays out that page only. A batch lays
+    older save can leave stale; a read of one page lays out that page only. A laid-out page
+    is one with auto layout anywhere: on the page or on a group in it. A batch lays
     out every laid-out page of the document before its first op, so a position taken from
     `design_read` (the CLI, MCP and the in-app agent alike) lands where it was read, and
     stale boxes on pages the batch does not touch are refreshed too; `addFormControl`
@@ -1267,7 +1268,8 @@ no reason`). A new number input starts at 0, or at its nearest bound when 0 is o
     `design-read-layout.test.ts`: "a form control placed at a y inside the section design
     read reports lands in that section", "an element placed at a y inside the section design
     read reports lands in that section"; `describe-design-layout.test.ts`: "with one page
-    named, lays out that page only").
+    named, lays out that page only", "reports a page whose auto layout is only in a group as
+    its layout places it").
 
   - **Page structures** (Alpha borrow round, owner-approved 2026-12-02): `guide layout`
     ends with the bones of common pages, independent of the page's style (colour, type and

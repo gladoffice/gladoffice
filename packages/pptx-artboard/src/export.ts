@@ -388,11 +388,18 @@ export async function writeElements(
   return written
 }
 
-/** Connector glue written as PowerPoint's stCxn/endCxn, to elements written alongside. */
-function glue(slide: Slide, written: Written): void {
+/**
+ * Connector glue written as PowerPoint's stCxn/endCxn, to elements written alongside, or
+ * to any other shape on the slide `shapeOf` names (a save keeps untouched shapes' ids).
+ */
+export function glue(
+  slide: Slide,
+  written: Written,
+  shapeOf: (id: string) => number | undefined = () => undefined,
+): void {
   const spids = new Map(written.map((w) => [w.el.id, w.spid]))
   const ref = (end?: { id: string; site: number }) => {
-    const spid = end ? spids.get(end.id) : undefined
+    const spid = end ? (spids.get(end.id) ?? shapeOf(end.id)) : undefined
     return spid != null ? { id: spid, idx: end!.site } : undefined
   }
   for (const w of written) {

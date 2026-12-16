@@ -292,6 +292,8 @@ export default {
   'No notes for this slide': 'Sem notas para este slide',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'Slides editáveis (.pptx)',
+  'PowerPoint plays {count} animation effects as others or leaves them out':
+    'PowerPoint plays {count} animation effects as others or leaves them out',
   '{count} elements could not be exported to PowerPoint':
     'Não foi possível exportar {count} elementos para o PowerPoint',
   'Show or hide the page strip': 'Mostrar ou ocultar a faixa de páginas',
@@ -3076,10 +3078,10 @@ export default {
   'Drag to move it; Delete removes it.|platformer item':
     'Arraste para mover o item ou pressione Delete para excluí-lo.',
   // ── fly-through: 3D object (docs/spec/fly-through.md, 4.4)
-  '3D object|fly-through kind': 'Objeto 3D',
+  '3D model|fly-through kind': 'Objeto 3D',
   'Model|3D object': 'Modelo',
   'From a file|3D object': 'De um arquivo',
-  'Pick a model for the 3D object|3D object': 'Escolher o modelo do objeto 3D',
+  'Pick a file for the 3D model|3D object': 'Escolher o modelo do objeto 3D',
   'Pose on this slide|3D object': 'Pose neste slide',
   'X|3D object pose': 'X',
   'Y|3D object pose': 'Y',

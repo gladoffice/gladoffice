@@ -73,7 +73,7 @@
 
   const flyThrough = $derived(flyThroughOf(editor.doc, target))
   const layers = $derived(flyThrough?.layers ?? [])
-  // a road takes sky layers, a 3D object standing ones (docs/spec/fly-through.md, 12.1 and 12.5)
+  // a road takes sky layers, a 3D model standing ones (docs/spec/fly-through.md, 12.1 and 12.5)
   const standing = $derived(standsOnly(flyThrough?.kind))
   const presets = $derived(presetsFor(flyThrough?.kind))
   const landscapes = $derived(presets.filter(({ group }) => group === 'landscape'))

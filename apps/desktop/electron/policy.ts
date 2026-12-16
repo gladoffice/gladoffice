@@ -56,6 +56,39 @@ export class ExternalLinks {
   }
 }
 
+type Refusable = { preventDefault(): void }
+
+/** the part of Electron's `WebContents` that navigation and webviews go through */
+interface Navigable {
+  on(
+    event: 'will-navigate' | 'will-redirect',
+    listener: (event: Refusable, url: string) => void,
+  ): unknown
+  on(event: 'will-attach-webview', listener: (event: Refusable) => void): unknown
+}
+
+/** Keeps a web contents on the app's origin (desktop-electron.md, Security model, Navigation). */
+export function keepOnTheApp(contents: Navigable): void {
+  const refuseOutside = (event: Refusable, url: string) => {
+    if (!isAppUrl(url)) event.preventDefault()
+  }
+  contents.on('will-navigate', refuseOutside)
+  contents.on('will-redirect', refuseOutside)
+  contents.on('will-attach-webview', (event) => event.preventDefault())
+}
+
+/**
+ * The update feed and signing key a run trusts (desktop-electron.md, Updates): a development
+ * run takes test ones from its environment, a packaged app never does.
+ */
+export function updateTrust(
+  packaged: boolean,
+  env: Readonly<Record<string, string | undefined>>,
+): { feed: string | undefined; key: string | null } {
+  if (packaged) return { feed: undefined, key: null }
+  return { feed: env.GLADOFFICE_UPDATE_URL, key: env.GLADOFFICE_UPDATE_PUBLIC_KEY ?? null }
+}
+
 /** The https origins the CSP names: our own sites (AGENTS.md, No third-party requests). */
 export function ownOrigins(csp: string): Set<string> {
   return new Set([...csp.matchAll(/https:\/\/[^\s;]+/g)].map(([source]) => new URL(source).origin))
@@ -126,10 +159,16 @@ const RELEASE_ORIGINS = new Set([
 /**
  * Whether electron-updater's own session may send a request (desktop-electron.md, Updates):
  * only while a check or download the update policy allows runs, and only to GitHub's
- * releases or the test feed (`GLADOFFICE_UPDATE_URL`) it was given.
+ * releases or the test feed (`GLADOFFICE_UPDATE_URL`) it was given. Work fully offline stops
+ * it too (desktop.md, Offline mode: update checks included).
  */
-export function updaterMayReach(url: string, running: boolean, feed?: string): boolean {
-  if (!running) return false
+export function updaterMayReach(
+  url: string,
+  updates: { readonly requesting: boolean },
+  offline: { readonly noNetwork: boolean } | undefined,
+  feed?: string,
+): boolean {
+  if (!updates.requesting || offline?.noNetwork) return false
   try {
     const { origin } = new URL(url)
     return RELEASE_ORIGINS.has(origin) || (!!feed && origin === new URL(feed).origin)

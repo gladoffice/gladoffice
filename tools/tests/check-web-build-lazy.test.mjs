@@ -890,7 +890,7 @@ test("three.js and the 3D model element's lazy parts stay out of Design's and Sl
   assert.deepEqual(shell, [
     'A part of the 3D model element loaded on use entered the initial shell: /r/packages/artboard/src/model3d/live.ts',
   ])
-  // the 3D object fly-through's kind (fly-through.md, 3.2) is never in a first open either
+  // the 3D model fly-through's kind (fly-through.md, 3.2) is never in a first open either
   assert.deepEqual(
     model3dLazyErrors({
       ...report,
@@ -1397,7 +1397,7 @@ test('a build with 3D off holds no 3D editor module but may hold the model libra
       '/repo/apps/scene3d/src/library/scenes.ts',
       '/repo/packages/viewer-model/src/index.ts',
     ],
-    // the library's browser, for the 3D model element and the 3D object (fly-through.md, 3.2)
+    // the library's browser, for the 3D model element and the 3D model fly-through (fly-through.md, 3.2)
     'assets/library.js': [
       '/repo/apps/scene3d/src/library/pick.ts',
       '/repo/apps/scene3d/src/library/browser.ts',

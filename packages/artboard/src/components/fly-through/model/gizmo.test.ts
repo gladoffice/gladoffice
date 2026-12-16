@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// The 3D object in Page mode and its side panel (docs/spec/fly-through.md, 4.2 and 4.4).
+// The 3D model in Page mode and its side panel (docs/spec/fly-through.md, 4.2 and 4.4).
 // WebGL is not in jsdom: the live view and the poster drawing are fakes.
 import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync, mount, unmount } from 'svelte'
@@ -61,7 +61,7 @@ afterEach(() => {
   document.body.replaceChildren()
 })
 
-describe('the 3D object gizmo', () => {
+describe('the 3D model gizmo', () => {
   it('drags move, size and turn the pose', () => {
     const pose: ModelPose = { x: 100, y: 100, size: 100, rx: 0, ry: 0, rz: 0 }
     expect(dragPose('move', pose, { x: 0, y: 0 }, { x: 10, y: -5 })).toMatchObject({
@@ -76,7 +76,7 @@ describe('the 3D object gizmo', () => {
     expect(dragPose('turn-y', { ...pose, ry: 170 }, { x: 0, y: 0 }, { x: 40, y: 0 }).ry).toBe(-170)
   })
 
-  it('the 3D object is posed per slide with the gizmo in Page mode', async () => {
+  it('the 3D model is posed per slide with the gizmo in Page mode', async () => {
     editor.loadDoc(deck())
     const text = createText({ text: 'Title', x: 0, y: 0, width: 100, height: 40 })
     editor.mapDocument((d) => void d.pages[1]!.elements.push(text), { noHistory: true })

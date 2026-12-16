@@ -20,6 +20,7 @@ import {
   admitted,
   checkQuickBarCall,
   defaultShortcut,
+  fromBar,
   readGiven,
   readShortcut,
   writeResult,
@@ -223,22 +224,19 @@ export function startQuickBar(options: QuickBarOptions) {
   }
 
   // only the bar's own page, at the app's origin (desktop-electron.md, The quick bar window)
-  const fromBar = (event: IpcMainEvent | IpcMainInvokeEvent) =>
-    !!bar &&
-    event.sender === bar.webContents &&
-    event.senderFrame === event.sender.mainFrame &&
-    event.senderFrame?.origin === options.origin
+  const sentByBar = (event: IpcMainEvent | IpcMainInvokeEvent) =>
+    fromBar(event, bar?.webContents, options.origin)
 
   ipcMain.handle('gladoffice:quickbar', (event, command: unknown, args: unknown, body: unknown) =>
     answer(async () => {
-      if (!fromBar(event)) throw new Error('Refused: not the quick bar')
+      if (!sentByBar(event)) throw new Error('Refused: not the quick bar')
       if (typeof command !== 'string') throw new Error('Unknown command')
       const values = checkQuickBarCall(command, args, body)
       return serve[command]!(...(values as never[]))
     }),
   )
   ipcMain.on('gladoffice:quickbar-add', (event, paths: unknown) => {
-    if (!fromBar(event) || !Array.isArray(paths) || paths.length > 1_000) return
+    if (!sentByBar(event) || !Array.isArray(paths) || paths.length > 1_000) return
     const kept = paths.filter(
       (path): path is string => typeof path === 'string' && path.length <= 32_768,
     )

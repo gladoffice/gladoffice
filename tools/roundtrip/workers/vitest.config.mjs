@@ -5,12 +5,13 @@
  * with the harness's folder allowed to the dev server when it lies outside that checkout.
  */
 import { join, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { mergeConfig } from 'vitest/config'
 
 const repo = process.env.RT_REPO
 const app = process.env.RT_APP
 const own = resolve(import.meta.dirname, '../../..')
-const loaded = (await import(join(repo, app, 'vitest.config.ts'))).default
+const loaded = (await import(pathToFileURL(join(repo, app, 'vitest.config.ts')).href)).default
 const base =
   typeof loaded === 'function' ? await loaded({ command: 'serve', mode: 'test' }) : loaded
 

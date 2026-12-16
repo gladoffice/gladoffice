@@ -496,6 +496,8 @@ export const en = {
   'Editable slides (.pptx)': 'Editable slides (.pptx)',
   '{count} elements could not be exported to PowerPoint':
     '{count} elements could not be exported to PowerPoint',
+  'PowerPoint plays {count} animation effects as others or leaves them out':
+    'PowerPoint plays {count} animation effects as others or leaves them out',
   'Generate semantic code': 'Generate semantic code',
   'Generating code…': 'Generating code…',
   'Responsive HTML and CSS written by your AI provider, opened as code':
@@ -3129,11 +3131,11 @@ export const en = {
     'Drag a piece onto the scene to place it.|platformer palette',
   'Drag to move it; Delete removes it.|platformer item':
     'Drag to move it; Delete removes it.|platformer item',
-  // ── fly-through: 3D object (docs/spec/fly-through.md, 4.4)
-  '3D object|fly-through kind': '3D object|fly-through kind',
+  // ── fly-through: 3D model (docs/spec/fly-through.md, 4.4); a `|context` is never shown, so these keep their ids
+  '3D model|fly-through kind': '3D model|fly-through kind',
   'Model|3D object': 'Model|3D object',
   'From a file|3D object': 'From a file|3D object',
-  'Pick a model for the 3D object|3D object': 'Pick a model for the 3D object|3D object',
+  'Pick a file for the 3D model|3D object': 'Pick a file for the 3D model|3D object',
   'Pose on this slide|3D object': 'Pose on this slide|3D object',
   'Pose on this scene|3D object': 'Pose on this scene|3D object',
   'X|3D object pose': 'X|3D object pose',

@@ -413,6 +413,30 @@ describe('setup command shim', () => {
     )
     expect(commandShim('standalone', 'linux', {}, '/home/u', '/x/gladoffice')).toBeNull()
   })
+
+  it('Windows setup writes %LOCALAPPDATA%\\GladOffice\\bin\\gladoffice.cmd running npx -y gladoffice@<major> with every argument', () => {
+    // agent-connector.md, Setup › Command: cmd.exe needs CRLF lines and %* passes the arguments
+    const shim = commandShim('npm', 'win32', { LOCALAPPDATA: 'D:\\Data\\Local' }, 'C:\\Users\\u')!
+    expect(shim.path).toBe('D:\\Data\\Local\\GladOffice\\bin\\gladoffice.cmd')
+    expect(shim.text).toMatch(/^@echo off\r\nrem .+\r\nnpx -y gladoffice@\S+ %\*\r\n$/)
+    expect(shim.text.replace(/\r\n/g, '')).not.toContain('\n')
+    // without LOCALAPPDATA: the profile's AppData\Local
+    expect(commandShim('npm', 'win32', {}, 'C:\\Users\\u')!.path).toBe(
+      'C:\\Users\\u\\AppData\\Local\\GladOffice\\bin\\gladoffice.cmd',
+    )
+    // the desktop app's sidecar, quoted for a path with spaces
+    const desktop = commandShim(
+      'desktop',
+      'win32',
+      { LOCALAPPDATA: 'C:\\Users\\u\\AppData\\Local' },
+      'C:\\Users\\u',
+      'C:\\Program Files\\GladOffice\\gladoffice-connector.exe',
+    )!
+    expect(desktop.text).toContain(
+      '"C:\\Program Files\\GladOffice\\gladoffice-connector.exe" %*\r\n',
+    )
+    expect(commandShim('standalone', 'win32', {}, 'C:\\Users\\u', 'x.exe')).toBeNull()
+  })
 })
 
 describe('packagings', () => {

@@ -171,6 +171,8 @@ describe('slides and design', () => {
     const slidesOps = [
       { op: 'addBlankSlide', target: { slide: 0 } },
       { op: 'setTransition', target: { slide: 0 }, effect: 'fade', duration: 1000 },
+      { op: 'addBlankSlide', target: { slide: 1 } },
+      { op: 'setTransition', target: { slide: 1 }, kind: 'morph', duration: 300 },
       {
         op: 'addChart',
         target: { slide: 0 },
@@ -192,6 +194,10 @@ describe('slides and design', () => {
     expect(await zip.file('ppt/slides/slide1.xml')!.async('string')).toMatch(
       /<p:transition\b[^>]*\bspd="slow"/,
     )
+    // a morph's own speed and length give way to the duration asked for
+    const morph = await zip.file('ppt/slides/slide2.xml')!.async('string')
+    expect(morph).toMatch(/<p:transition\b[^>]*\bspd="fast"[^>]*\bp14:dur="300"/)
+    expect(morph).not.toMatch(/spd="slow"/)
 
     const design = await made(['design', 'create', '--blank', '400x300'], dir, 'd.glad')
     const picture = join(import.meta.dirname, '../../../e2e/fixtures/conversion-matrix/pic.png')
