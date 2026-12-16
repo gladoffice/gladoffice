@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 import { PNG } from 'pngjs'
 import { unzipSync } from 'fflate'
 import { findBrowser } from '../src/formats/diagrams'
-import { readGladFile, run, tempDir } from './helpers'
+import { readGladFile, run, tempDir, writeGladFile } from './helpers'
 
 const CAR = join(__dirname, '../../model-library/files/models/kenney-car-race.glb')
 /** a 1 s 160 x 120 H.264 clip */
@@ -51,6 +51,20 @@ async function carVideo(dir: string) {
   expect(r.code, r.stdout).toBe(0)
   return file
 }
+
+/** samples inside the car's box drawn in `a` that are white page again in `b` */
+function uncovered(a: PNG, b: PNG, keep = false): number {
+  const ink = (png: PNG, i: number) => 765 - png.data[i]! - png.data[i + 1]! - png.data[i + 2]! > 60
+  let n = 0
+  for (let y = 40; y < 340; y += 2)
+    for (let x = 120; x < 520; x += 2) {
+      const i = (y * a.width + x) * 4
+      if (ink(a, i) && ink(b, i) === keep) n++
+    }
+  return n
+}
+/** samples inside the car's box drawn in both */
+const shared = (a: PNG, b: PNG) => uncovered(a, b, true)
 
 describe('gladoffice design: 3D clips for outside agents', () => {
   it('addModel3d takes a library id and a .glb path in the CLI', async () => {
@@ -128,8 +142,51 @@ describe('gladoffice design: 3D clips for outside agents', () => {
             changed++
         }
       expect(changed).toBeGreaterThan(500)
+      // the turned car alone: where the car stood at the start is page again, not its poster
+      expect(uncovered(a, b), 'the poster shows under the turned car').toBeGreaterThan(200)
     },
     180_000,
+  )
+
+  it.skipIf(!findBrowser())(
+    "render --transitions turns the outgoing scene's model too",
+    async () => {
+      const dir = tempDir()
+      const file = await carVideo(dir)
+      const doc = await readGladFile(file)
+      doc.pages[0].advanceAfter = 1000
+      doc.pages.push({
+        ...doc.pages[0],
+        id: 'two',
+        elements: [],
+        transition: { effect: 'fade', duration: 1000 },
+      })
+      await writeGladFile(file, doc)
+      const shot = async (time: number, extra: string[] = []) => {
+        const out = await run([
+          'render',
+          file,
+          '--time',
+          String(time),
+          ...extra,
+          '--out',
+          join(dir, `t${time}`),
+          '--json',
+        ])
+        expect(out.code, out.stdout).toBe(0)
+        return PNG.sync.read(readFileSync(out.json().detail.files[0].path))
+      }
+      // under the fade the car is at the end of its scene, not back at its starting pose
+      const [start, turned, fading] = [
+        await shot(0),
+        await shot(990),
+        await shot(1100, ['--transitions']),
+      ]
+      expect(uncovered(start, fading)).toBeGreaterThan(200)
+      // and it is there: drawn where the scene's own last frame draws it
+      expect(shared(turned, fading)).toBeGreaterThan(0.8 * shared(turned, turned))
+    },
+    300_000,
   )
 
   it.skipIf(!findBrowser())(

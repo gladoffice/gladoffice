@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import { createDocument } from '../utils/factory'
 import type { CanvasElement, GroupElement, ImageElement, ShapeElement, TextElement } from '../types'
-import { createMap, mapColors, rebuildMap } from './build'
+import { clearRouteTiming, createMap, mapColors, rebuildMap } from './build'
 import { GEO } from './fixtures/geo'
 import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
 import { themeOf } from '../utils/theme'
@@ -82,6 +82,71 @@ describe('the full map', () => {
     expect(map.children.some((c) => c.name === 'View')).toBe(false)
     expect(map.clipShape).toBeUndefined()
     expect(part(map, 'Route: Paris → Rome').id).toBe(routeId)
+  })
+
+  it("a part the user added inside the camera's View stays there on a rebuild", () => {
+    const map = trip({ camera: [{ view: 'world' }, { view: { country: 'FRA' } }] })
+    const view = map.children[0] as GroupElement
+    // ordinary names that only begin like a part's
+    const names = ['My note', 'Watermark', 'Landing site', 'Legend notes', 'Viewpoint']
+    for (const name of names) view.children.push({ ...part(map, 'Label: Paris'), id: name, name })
+    map.map!.colors = { route: '#ff0000' }
+    rebuildMap({}, map, GEO)
+    const kept = (map.children[0] as GroupElement).children.slice(-names.length)
+    expect(kept.map((c) => c.id)).toEqual(names)
+    // without the camera they stay in the map
+    delete map.map!.camera
+    rebuildMap({}, map, GEO)
+    for (const name of names)
+      expect(
+        map.children.some((c) => c.id === name),
+        name,
+      ).toBe(true)
+  })
+
+  it('a starting view without moves holds for the whole run', () => {
+    const map = trip({ camera: [{ view: { country: 'FRA' } }] })
+    const view = map.children[0] as GroupElement
+    for (const t of [0, 5000, 30000])
+      expect(framesOf(map, t).get(view.id)!.scale).toBeGreaterThan(2)
+  })
+
+  it('a zoom past the keyframes scale keeps its place in the middle', () => {
+    const map = trip({
+      camera: [{ view: 'world' }, { view: { lat: 41.9, lon: 12.5, zoom: 1000 } }],
+    })
+    const view = map.children[0] as GroupElement
+    const last = (JSON.parse(view.animation!.params!.kf as string) as Record<string, number>[]).at(
+      -1,
+    )!
+    expect(last.scale).toBe(100)
+    const rome = part(map, 'Marker: Rome')
+    expect(500 + (rome.x + rome.width / 2 - 500) * last.scale + last.x!).toBeCloseTo(500, 0)
+  })
+
+  it("a route's cleared timing goes back to the map's own; a rebuild keeps its rider", () => {
+    const map = trip({ routes: [{ from: 'Paris', to: 'Rome', duration: 8000, delay: 2000 }] })
+    const route = () => part(map, 'Route: Paris → Rome')
+    const own = part(trip(), 'Route: Paris → Rome').animation!
+    expect(route().animation).toMatchObject({ duration: 8000, delay: 2000 })
+    const r = map.map!.routes![0]!
+    clearRouteTiming(map, r, ['duration', 'delay'])
+    delete r.duration
+    delete r.delay
+    rebuildMap({}, map, GEO)
+    expect(route().animation).toMatchObject({ duration: own.duration, delay: own.delay })
+    // the rider chosen in the Animate panel stays through an unrelated edit
+    route().animation!.params = { follower: 'pin' }
+    map.map!.colors = { water: '#0000ff' }
+    rebuildMap({}, map, GEO)
+    expect(route().animation!.params).toEqual({ follower: 'pin' })
+    // a vehicle takes the rider's place; without it the default dot comes back
+    map.map!.routes![0]!.vehicle = 'car'
+    rebuildMap({}, map, GEO)
+    expect(route().animation!.params).toEqual({ follower: 'none' })
+    delete map.map!.routes![0]!.vehicle
+    rebuildMap({}, map, GEO)
+    expect(route().animation!.params).toBeUndefined()
   })
 
   it('a vehicle rides its route with a synced path step', () => {

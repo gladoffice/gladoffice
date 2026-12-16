@@ -293,6 +293,8 @@ export default {
   'No notes for this slide': 'No hay notas para esta diapositiva',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'Diapositivas editables (.pptx)',
+  'PowerPoint plays {count} animation effects as others or leaves them out':
+    'PowerPoint plays {count} animation effects as others or leaves them out',
   '{count} elements could not be exported to PowerPoint':
     'No se pudieron exportar {count} elementos a PowerPoint',
   'Show or hide the page strip': 'Mostrar u ocultar la tira de páginas',

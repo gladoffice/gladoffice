@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// The map panel's off-page warning (docs/spec/map-element.md, Box).
+// The map panel's off-page warning (docs/spec/map-element.md, Box) and its live language.
 import { flushSync, mount, unmount } from 'svelte'
 import { afterEach, expect, it, vi } from 'vitest'
 import { GEO } from './fixtures/geo'
@@ -9,6 +9,7 @@ import { createDocument } from '../utils/factory'
 import { editor } from '../store/editorStore.svelte'
 import type { GroupElement, MapSpec } from '../types'
 import MapControls from './MapControls.svelte'
+import { setLang } from '../i18n'
 
 const toast = vi.hoisted(() => vi.fn())
 vi.mock('../components/overlays.svelte', async (original) => ({
@@ -61,4 +62,31 @@ it('the map panel warns when its change leaves the map off the page', async () =
   // a full-bleed map reaches off the page on purpose
   await removeParisFrom({ x: -240, y: -40, width: 2400 })
   expect(toast).not.toHaveBeenCalled()
+})
+
+it("the map panel's vehicles and colours follow a language switch", async () => {
+  const r = applyDesignOps(
+    createDocument({ width: 1920, height: 1080 }),
+    [
+      { op: 'addMap', page: 0, id: 'm' },
+      { op: 'addMapRoute', id: 'm', from: 'Paris', to: 'Rome', vehicle: 'plane' },
+    ],
+    { geo: GEO },
+  )
+  if ('failure' in r) throw new Error(JSON.stringify(r.failure))
+  editor.loadDoc(r.doc)
+  const el = editor.doc.pages[0]!.elements[0] as GroupElement & { map: MapSpec }
+  apps.push(mount(MapControls, { target: document.body, props: { el } }))
+  document.querySelector<HTMLElement>('[data-map-controls]')!.click()
+  flushSync()
+  try {
+    await setLang('de')
+    flushSync()
+    await vi.waitFor(() => {
+      expect(document.body.innerHTML).toContain('Flugzeug')
+      expect(document.body.innerHTML).toContain('Landfläche')
+    })
+  } finally {
+    await setLang('en')
+  }
 })

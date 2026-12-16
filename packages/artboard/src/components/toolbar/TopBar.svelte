@@ -230,6 +230,12 @@
               data-show-menu-button
               data-command="toolbar.top.Slide show options"
               class="split-arrow {open ? 'open' : ''}"
+              onkeydown={(e) => {
+                // the menu loads on first use: until it takes the focus, no key reaches the
+                // editor's shortcuts (an arrow would nudge the selection; the popover's own
+                // Escape listens before this)
+                if (open) e.stopPropagation()
+              }}
             >
               <Icon icon={ChevronDown} size={14} />
             </button>

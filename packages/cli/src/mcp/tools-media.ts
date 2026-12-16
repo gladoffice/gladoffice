@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { LIBRARY_SORTS } from '@gladoffice/music-library/sort'
+import { FEATURE_3D } from '@gladoffice/platform/features'
 import { SVG_ASSET_CATEGORIES, SVG_ASSET_STYLES } from '@gladoffice/platform/library-search-tools'
 import { OPS_JSON, READ_THEN_APPLY, type ToolSpec } from './tool-spec'
 
@@ -342,8 +343,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     command: 'model3d',
     verb: 'search',
     readOnly: true,
-    description:
-      'Search the CC0 3D model library: ids, names, categories, sizes in metres, triangles. Use an id as {"op":"addModel3d","src":"model:<id>"} in design_apply, or "library":"<id>" in a 3D scene node. Says so when not installed.',
+    description: `Search the CC0 3D model library: ids, names, categories, sizes in metres, triangles. Use an id as {"op":"addModel3d","page":0,"src":"model:<id>"} in design_apply${FEATURE_3D ? ', or "library":"<id>" in a 3D scene node' : ''}. Says so when not installed.`,
     positionals: [
       { key: 'query', description: 'words of the name or tags, such as "office chair"' },
     ],

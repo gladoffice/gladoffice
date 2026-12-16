@@ -494,14 +494,19 @@ register({
   apply(op, ctx): OpRecord {
     const { slide } = resolveSlide(ctx, op)
     setSlideTransition(slide, op.kind as SlideTransitionKind)
-    // the engine writes no speed: PowerPoint's three, nearest to the duration (as the
-    // pptx-artboard export writes them)
+    // PowerPoint's three speeds, nearest to the duration (as the pptx-artboard export writes
+    // them), over the engine's own (a morph's spd="slow" p14:dur="800"), and the exact length
+    // where the engine writes one
     const ms = op.duration as number | undefined
-    if (ms !== undefined && op.kind !== 'none')
-      slide.bodySuffix = slide.bodySuffix.replace(
-        /<p:transition\b(?![^>]*\bspd=)/g,
-        `<p:transition spd="${ms <= 600 ? 'fast' : ms <= 875 ? 'med' : 'slow'}"`,
+    if (ms !== undefined && op.kind !== 'none') {
+      const spd = `spd="${ms <= 600 ? 'fast' : ms <= 875 ? 'med' : 'slow'}"`
+      slide.bodySuffix = slide.bodySuffix.replace(/<p:transition\b[^>]*>/g, (tag) =>
+        (/\bspd="/.test(tag)
+          ? tag.replace(/\bspd="[^"]*"/, spd)
+          : tag.replace('<p:transition', `<p:transition ${spd}`)
+        ).replace(/\bp14:dur="[^"]*"/, `p14:dur="${Math.round(ms)}"`),
       )
+    }
     return { op, after: op.kind }
   },
 })

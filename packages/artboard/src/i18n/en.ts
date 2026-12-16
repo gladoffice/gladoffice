@@ -496,6 +496,8 @@ export const en = {
   'Editable slides (.pptx)': 'Editable slides (.pptx)',
   '{count} elements could not be exported to PowerPoint':
     '{count} elements could not be exported to PowerPoint',
+  'PowerPoint plays {count} animation effects as others or leaves them out':
+    'PowerPoint plays {count} animation effects as others or leaves them out',
   'Generate semantic code': 'Generate semantic code',
   'Generating code…': 'Generating code…',
   'Responsive HTML and CSS written by your AI provider, opened as code':

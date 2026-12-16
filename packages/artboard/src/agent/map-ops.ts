@@ -12,13 +12,18 @@ import type { ArtboardDocument, GroupElement, MapRegion, MapSpec } from '../type
 import {
   MAX_CAMERA_STOPS,
   MAP_COLOR_KEYS,
+  MAP_DELAY_MS,
   MAP_PROJECTIONS,
+  MAP_STEP_MS,
+  MAP_VALUE_MAX,
   MAP_VEHICLES,
+  MAP_ZOOM_MAX,
   type MapCameraStop,
   type MapRoute,
 } from '../types-map'
-import { EASING_IDS } from '../animation/easing'
-import { newMap, rebuildMap, type GeoData } from '../map/build'
+import { EASING_IDS, STEPPED_FPS } from '../animation/easing'
+import { clearRouteTiming, newMap, rebuildMap, type GeoData } from '../map/build'
+import { cameraEnd } from '../map/camera'
 import { pageHeight } from '../utils/pages'
 import {
   boxFields,
@@ -56,11 +61,17 @@ const routeStyle = {
   width: z.number().min(0.5).max(40).nullable().optional().describe('px'),
   dash: z.enum(['dashed', 'dotted']).nullable().optional(),
   arrow: z.boolean().nullable().optional().describe('an arrowhead at its end'),
-  duration: z.number().min(300).max(20000).nullable().optional().describe('ms it takes to draw'),
+  duration: z
+    .number()
+    .min(300)
+    .max(MAP_STEP_MS)
+    .nullable()
+    .optional()
+    .describe('ms it takes to draw'),
   delay: z
     .number()
     .min(0)
-    .max(20000)
+    .max(MAP_DELAY_MS)
     .nullable()
     .optional()
     .describe('ms after the step before it starts'),
@@ -73,7 +84,18 @@ const routeStyle = {
 const target = region.describe(
   '"world", a country or a place (a name; a country first), or [west, south, east, north]',
 )
-const zoom = z.number().min(1).max(1000).optional().describe('times, 1-1000 (a place: 6)')
+const zoom = z
+  .number()
+  .min(1)
+  .max(MAP_ZOOM_MAX)
+  .optional()
+  .describe(`times, 1-${MAP_ZOOM_MAX} (a place: 6)`)
+// on-twos and on-threes step a whole step's time, not a move inside the camera's keyframes
+type CameraEasing = Exclude<(typeof EASING_IDS)[number], keyof typeof STEPPED_FPS>
+const cameraEasings = EASING_IDS.filter((e) => !Object.hasOwn(STEPPED_FPS, e)) as [
+  CameraEasing,
+  ...CameraEasing[],
+]
 
 export const MAP_OP_SCHEMAS = {
   addMap: z
@@ -151,9 +173,14 @@ export const MAP_OP_SCHEMAS = {
       id: elementId,
       view: target,
       zoom,
-      at: z.number().min(0).max(600000).optional().describe('ms on the map clock it starts'),
-      duration: z.number().min(100).max(60000).optional().describe('ms, default 2000'),
-      easing: z.enum(EASING_IDS).optional().describe('default glide'),
+      at: z
+        .number()
+        .min(0)
+        .max(MAP_STEP_MS)
+        .optional()
+        .describe(`ms on the map clock it starts; the last move ends by ${MAP_STEP_MS}`),
+      duration: z.number().min(100).max(MAP_STEP_MS).optional().describe('ms, default 2000'),
+      easing: z.enum(cameraEasings).optional().describe('default glide'),
     })
     .describe(
       'Fly the map: the camera zooms and pans to a country, place or box (world → country → city)',
@@ -163,7 +190,7 @@ export const MAP_OP_SCHEMAS = {
       op: z.literal('setMapValues'),
       id: elementId,
       values: z
-        .record(z.string().min(1), z.number().nullable())
+        .record(z.string().min(1), z.number().min(-MAP_VALUE_MAX).max(MAP_VALUE_MAX).nullable())
         .nullable()
         .describe('country names or codes to numbers; a null value removes one, null all'),
     })
@@ -327,6 +354,9 @@ export function applyMapOp(doc: ArtboardDocument, op: MapOp, context: OpContext)
     case 'setMapRoute': {
       const route = map.routes?.find((r) => r.from === op.from && r.to === op.to)
       if (!route) throw new OpError(`the map has no route from "${op.from}" to "${op.to}"`)
+      // null gives the map's own back, also over a time set in the Animate panel
+      const cleared = (['duration', 'delay'] as const).filter((key) => op[key] === null)
+      clearRouteTiming(group, route, cleared)
       styleRoute(route, op)
       break
     }
@@ -339,6 +369,11 @@ export function applyMapOp(doc: ArtboardDocument, op: MapOp, context: OpContext)
       const { op: _, id: __, view, zoom, ...timing } = op
       if ((map.camera?.length ?? 1) >= MAX_CAMERA_STOPS)
         throw new OpError(`a map's camera has at most ${MAX_CAMERA_STOPS} stops`)
+      const end = cameraEnd([...(map.camera ?? [{ view: 'world' }]), { view: 'world', ...timing }])
+      if (end > MAP_STEP_MS)
+        throw new OpError(
+          `the camera's moves end by ${MAP_STEP_MS} ms, the longest a step runs; this move would end at ${end} ms (give a shorter duration or an earlier at)`,
+        )
       ;(map.camera ??= [{ view: 'world' }]).push({ view: cameraView(geo, view, zoom), ...timing })
       break
     }

@@ -290,6 +290,8 @@ export default {
   'No notes for this slide': '此幻灯片没有备注',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': '可编辑的演示文稿(.pptx)',
+  'PowerPoint plays {count} animation effects as others or leaves them out':
+    'PowerPoint plays {count} animation effects as others or leaves them out',
   '{count} elements could not be exported to PowerPoint': '有{count}个元素无法导出到PowerPoint',
   'Show or hide the page strip': '显示或隐藏页面栏',
   'Undo / redo': '撤销 / 重做',

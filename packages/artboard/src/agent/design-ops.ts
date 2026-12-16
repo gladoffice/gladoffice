@@ -15,6 +15,7 @@ import { listedSteps } from '../animation/timeline'
 import { soundSummary } from '../sound/sounds'
 import { sectionRanges } from '../sections/sections'
 import { relaidOut } from '../store/relaid-out'
+import { hasAutoLayout } from '../components/responsive/ops'
 import type {
   ArtboardDocument,
   CanvasElement,
@@ -178,7 +179,7 @@ export function describeDesign(doc: ArtboardDocument, only?: number): DesignSumm
   // boxes as the editor's layout pass places them: stored ones on a laid-out page can be
   // stale, and a position read from them lands elsewhere (agent-editors.md, Layout ops)
   doc = doc.pages.reduce(
-    (d, p, i) => (p.autoLayout && (only === undefined || i === only) ? relaidOut(d, i) : d),
+    (d, p, i) => (hasAutoLayout(p) && (only === undefined || i === only) ? relaidOut(d, i) : d),
     doc,
   )
   let elementCount = 0
@@ -872,7 +873,7 @@ export function applyDesignOpsInPlace(
   const records: DesignOpRecord[] = []
   const placing: Placing = new Map()
   // the boxes `describeDesign` reported, so a position read there lands in the same section
-  for (const page of doc.pages) if (page.autoLayout) relayIn(doc, page)
+  for (const page of doc.pages) if (hasAutoLayout(page)) relayIn(doc, page)
   for (let index = 0; index < rawOps.length; index++) {
     const raw = rawOps[index]
     const name = String((raw as { op?: unknown } | null)?.op ?? '?')

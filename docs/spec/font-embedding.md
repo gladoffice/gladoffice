@@ -344,7 +344,9 @@ embedFaces(uses, stored, setting): Promise<{ faces: EmbedFace[]; kept: { family:
   relationship of type `…/relationships/font` from `ppt/presentation.xml` and the `fntdata`
   Default (`application/x-fontdata`); `embedTrueTypeFonts` and `saveSubsetFonts` on
   `p:presentation`. Slides reads them already (pptx-embedded-fonts.md); a deck opened from a
-  pptx keeps its faces as `stored`.
+  pptx keeps its faces as `stored`. A deck its faces push past the limits a pptx is opened
+  with (10,000 parts, 256 MiB a part, 512 MiB in all) is refused with the reason, never
+  written: the save would not open again.
 - **.glad**: each face is a `media/<16 hex>.ttf` (or `.otf`) file, named and checked like any
   media, listed in `document.json` as
   `"fonts": {"embed": true, "scope": "characters", "files": [{"family": "Lora", "style": "bold", "src": "media/….ttf"}]}`
@@ -487,6 +489,7 @@ pptx (`embedPptxFonts`):
 
 - `embedded pptx fonts are EOT fntdata parts in the embedded font list`
 - `an embedded pptx font decodes back to the face that was written`
+- `a deck its fonts push past the limits GladOffice opens is refused, not written`
 - `the presentation names embedTrueTypeFonts and saveSubsetFonts`
 - `each scope maps to saveSubsetFonts, and Used slices to the GladOfficeFontScope custom property`
 - `a pptx reopens with the scope it was saved with`
